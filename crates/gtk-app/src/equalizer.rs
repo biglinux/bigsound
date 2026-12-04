@@ -5,13 +5,16 @@ use crate::choices::choices_factory;
 use crate::client::{Client, Command, send};
 use crate::eq_graph::{EqGraph, Limits, Point, Shape, frequency_text};
 use crate::{targets, tr};
-use bigsound_audio::{GlobalId, SPECTRUM_FINE_BANDS, SPECTRUM_FINE_HIGH_HZ, SPECTRUM_FINE_LOW_HZ};
+use bigsound_audio::{
+    CLIP_LEVEL, GlobalId, SPECTRUM_FINE_BANDS, SPECTRUM_FINE_HIGH_HZ, SPECTRUM_FINE_LOW_HZ,
+};
 use bigsound_core::state::State;
 use gtk::prelude::*;
 use libadwaita as adw;
 use libadwaita::prelude::*;
 use std::cell::Cell;
 use std::rc::{Rc, Weak};
+use std::time::{Duration, Instant};
 
 /// The twelve points as they start: each at 0 dB, a low shelf and a high
 /// shelf among peaks. Six of them are the bands profiles name (see
@@ -40,6 +43,9 @@ const NAMED: [(usize, &str); 6] = [
     (9, "bigeq:6k"),
     (10, "bigeq:high"),
 ];
+
+/// How long the warning stays after the sound last reached full scale.
+const CLIP_HELD: Duration = Duration::from_secs(3);
 
 const LIMITS: Limits = Limits {
     gain: 12.0,
@@ -71,6 +77,11 @@ pub struct Equalizer {
     gain: adw::SpinRow,
     width: adw::SpinRow,
     legend: gtk::Label,
+    /// Said while what comes out reaches full scale, near which frequency.
+    clipped: gtk::Box,
+    clipped_text: gtk::Label,
+    /// When it last reached full scale.
+    clipped_at: Cell<Option<Instant>>,
     client: Weak<Client>,
     /// Set while the page shows a value, which it then does not write.
     updating: Cell<bool>,
@@ -99,6 +110,8 @@ impl Equalizer {
         ] {
             curve.add(adw::Toggle::builder().name(name).label(label).build());
         }
+        let clipped = crate::home::advice();
+        clipped.0.add_css_class("caution");
         let equalizer = Rc::new(Equalizer {
             page: adw::PreferencesPage::new(),
             graph: EqGraph::new(layout(), LIMITS),
@@ -132,6 +145,9 @@ impl Equalizer {
                 .wrap(true)
                 .css_classes(["caption", "dim-label"])
                 .build(),
+            clipped: clipped.0,
+            clipped_text: clipped.1,
+            clipped_at: Cell::new(None),
             client: client.clone(),
             updating: Cell::new(false),
             analyzed: Cell::new(None),
@@ -164,6 +180,7 @@ impl Equalizer {
             .spacing(8)
             .build();
         column.append(&card);
+        column.append(&self.clipped);
         column.append(&self.legend);
         graph_group.add(&column);
         self.page.add(&graph_group);
@@ -308,6 +325,38 @@ impl Equalizer {
     pub fn analyzed(&self, node: Option<GlobalId>) {
         if self.analyzed.replace(node) != node && node.is_none() {
             self.graph.set_spectrum(None);
+            self.clipped.set_visible(false);
+            self.graph.set_clipping(false);
+        }
+    }
+
+    /// A reading of the level of `node`, a linear peak: reaching full scale
+    /// says so, near the loudest frequency, until it has not for a while.
+    pub fn level(&self, node: GlobalId, peak: f32) {
+        if self.analyzed.get() != Some(node) {
+            return;
+        }
+        let now = Instant::now();
+        if peak >= CLIP_LEVEL {
+            self.clipped_at.set(Some(now));
+            let near = self
+                .graph
+                .loudest()
+                .map_or_else(String::new, frequency_text);
+            self.clipped_text.set_text(
+                &tr("The sound is reaching full scale near {frequency}. Lower the points above 0 dB there, or the volume.")
+                    .replace("{frequency}", &near),
+            );
+            self.clipped.set_visible(true);
+            self.graph.set_clipping(true);
+        } else if self
+            .clipped_at
+            .get()
+            .is_some_and(|at| now.duration_since(at) > CLIP_HELD)
+        {
+            self.clipped_at.set(None);
+            self.clipped.set_visible(false);
+            self.graph.set_clipping(false);
         }
     }
 

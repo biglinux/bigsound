@@ -6,8 +6,8 @@
 //! waits for PipeWire.
 
 use bigsound_audio::{
-    AudioCommand, AudioConnection, AudioEvent, GlobalId, Graph, Identity, SPECTRUM_BANDS,
-    SPECTRUM_FLOOR_DB, SpectrumBands, Volume,
+    AudioCommand, AudioConnection, AudioEvent, GlobalId, Graph, Identity, SPECTRUM_FLOOR_DB,
+    SpectrumBands, Volume,
 };
 use gtk::glib;
 use std::cell::{Cell, Ref, RefCell};

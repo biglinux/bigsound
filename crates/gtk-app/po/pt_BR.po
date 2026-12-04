@@ -3313,3 +3313,6 @@ msgstr "Curva do equalizador"
 
 msgid "Point {number}: {frequency}, {gain}, width {width}"
 msgstr "Ponto {number}: {frequency}, {gain}, largura {width}"
+
+msgid "The sound is reaching full scale near {frequency}. Lower the points above 0 dB there, or the volume."
+msgstr "O som está chegando ao máximo perto de {frequency}. Abaixe os pontos acima de 0 dB nessa região, ou o volume."

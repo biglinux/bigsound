@@ -366,12 +366,14 @@ impl Pages {
             self.speak.clone(),
             sidebar.downgrade(),
         );
+        let equalizer = self.equalizer.clone();
         self.audio.connect_level(
             move |node, peak| match sidebar.upgrade().map(|s| s.selected()) {
                 Some(HOME_PAGE) => home.level(node, peak),
                 Some(LISTEN_PAGE) => {
                     hero.level(node, peak);
                     outputs.level(node, peak);
+                    equalizer.level(node, peak);
                 }
                 Some(SPEAK_PAGE) => {
                     speak.level(node, peak);

@@ -59,8 +59,19 @@ const AXIS_HZ: (f32, f32) = (20.0, 20_000.0);
 const RATE: f32 = 48_000.0;
 /// The spectrum's scale: its floor at the bottom, full scale at the top.
 const SPECTRUM_FLOOR_DB: f32 = -90.0;
-/// Where a band of the spectrum reads as close to full scale.
-const SPECTRUM_HOT_DB: f32 = -6.0;
+/// Where the spectrum turns from green to yellow, and from yellow to red,
+/// in dBFS: the zones of OBS Studio's meters, which people who tune sound
+/// know.
+const SPECTRUM_ZONES_DB: (f32, f32) = (-20.0, -9.0);
+/// While the sound reaches full scale, the bands this close to the
+/// loudest are marked red: a spread spectrum clips with each band low.
+const CLIPPING_RANGE_DB: f32 = 6.0;
+/// The zones' colors, soft so the curve stays in front: green, yellow, red.
+const ZONE_COLORS: [RGBA; 3] = [
+    RGBA::new(0.20, 0.69, 0.35, 0.45),
+    RGBA::new(0.93, 0.76, 0.10, 0.5),
+    RGBA::new(0.88, 0.22, 0.20, 0.55),
+];
 const LEFT: f32 = 40.0;
 const RIGHT: f32 = 14.0;
 const TOP: f32 = 12.0;
@@ -119,6 +130,8 @@ mod imp {
         /// The spectrum's bands in dBFS, the lowest first, and the
         /// frequency each starts and ends at.
         pub(super) spectrum: RefCell<Option<(Vec<f32>, f32, f32)>>,
+        /// What comes out reaches full scale: its loudest bands turn red.
+        pub(super) clipping: Cell<bool>,
         /// The curve's points as drawn, for the size they were drawn at.
         pub(super) curve: RefCell<Option<(f32, f32, Vec<(f32, f32)>)>>,
         pub(super) on_changed: RefCell<Option<Changed>>,
@@ -168,7 +181,7 @@ mod imp {
             let ink = graph.color();
             let accent = adw::StyleManager::default().accent_color_rgba();
             graph.grid(snapshot, &plot, &ink, limits);
-            graph.spectrum(snapshot, &plot, &ink);
+            graph.spectrum(snapshot, &plot);
             graph.curve(snapshot, &plot, &accent, limits);
             graph.handles(snapshot, &plot, (&ink, &accent), limits);
         }
@@ -270,6 +283,23 @@ impl EqGraph {
         }
         self.imp().spectrum.replace(spectrum);
         self.queue_draw();
+    }
+
+    /// Whether what comes out reaches full scale, which marks in red the
+    /// bands within [`CLIPPING_RANGE_DB`] of the loudest.
+    pub fn set_clipping(&self, clipping: bool) {
+        if self.imp().clipping.replace(clipping) != clipping {
+            self.queue_draw();
+        }
+    }
+
+    /// The middle of the spectrum's loudest band, in Hz.
+    pub fn loudest(&self) -> Option<f32> {
+        let spectrum = self.imp().spectrum.borrow();
+        let (bands, low, high) = spectrum.as_ref()?;
+        let index = (0..bands.len()).max_by(|a, b| bands[*a].total_cmp(&bands[*b]))?;
+        let ratio = (high / low).powf(1.0 / bands.len() as f32);
+        Some(low * ratio.powf(index as f32 + 0.5))
     }
 
     /// Run `changed` with each point the person moves, as it moves.
@@ -653,8 +683,9 @@ impl EqGraph {
     }
 
     /// The spectrum as a filled shape from the bottom through the middle of
-    /// each band, its bands close to full scale in the warning color.
-    fn spectrum(&self, snapshot: &gtk::Snapshot, plot: &Plot, ink: &RGBA) {
+    /// each band, colored by zone as a meter: green under −20 dBFS, yellow
+    /// to −9, red above.
+    fn spectrum(&self, snapshot: &gtk::Snapshot, plot: &Plot) {
         let spectrum = self.imp().spectrum.borrow();
         let Some((bands, low, high)) = spectrum.as_ref() else {
             return;
@@ -670,26 +701,44 @@ impl EqGraph {
         let bottom = plot.y + plot.height;
         let builder = gsk::PathBuilder::new();
         builder.move_to(plot.x_of(*low), bottom);
-        let mut hot = Vec::new();
         for (index, db) in bands.iter().enumerate() {
             let start = low * ratio.powi(index as i32);
-            let (x1, x2) = (plot.x_of(start), plot.x_of(start * ratio));
-            let y = y_of(*db);
-            builder.line_to((x1 + x2) / 2.0, y);
-            if *db >= SPECTRUM_HOT_DB {
-                hot.push((x1, x2, y));
-            }
+            let middle = (plot.x_of(start) + plot.x_of(start * ratio)) / 2.0;
+            builder.line_to(middle, y_of(*db));
         }
         builder.line_to(plot.x_of(*high), bottom);
         builder.close();
-        let fill = ink.with_alpha(ink.alpha() * 0.12);
-        snapshot.append_fill(&builder.to_path(), gsk::FillRule::Winding, &fill);
-        let warning = RGBA::new(0.9, 0.38, 0.0, 0.55);
-        for (x1, x2, y) in hot {
-            snapshot.append_color(
-                &warning,
-                &graphene::Rect::new(x1, y, (x2 - x1).max(1.0), bottom - y),
-            );
+        let shape = builder.to_path();
+        // The same shape in each zone's strip, as a meter's bar is.
+        let (yellow, red) = (y_of(SPECTRUM_ZONES_DB.0), y_of(SPECTRUM_ZONES_DB.1));
+        let strips = [(yellow, bottom), (red, yellow), (plot.y, red)];
+        for ((top, end), color) in strips.into_iter().zip(&ZONE_COLORS) {
+            snapshot.push_clip(&graphene::Rect::new(plot.x, top, plot.width, end - top));
+            snapshot.append_fill(&shape, gsk::FillRule::Winding, color);
+            snapshot.pop();
+        }
+        if !self.imp().clipping.get() {
+            return;
+        }
+        // The shape itself in red over each run of those bands, so its
+        // outline stays and no seam shows between neighbors.
+        let loudest = bands.iter().copied().fold(SPECTRUM_FLOOR_DB, f32::max);
+        let mut runs: Vec<(f32, f32)> = Vec::new();
+        for (index, db) in bands.iter().enumerate() {
+            if *db < loudest - CLIPPING_RANGE_DB {
+                continue;
+            }
+            let start = low * ratio.powi(index as i32);
+            let (x1, x2) = (plot.x_of(start), plot.x_of(start * ratio));
+            match runs.last_mut() {
+                Some(run) if (run.1 - x1).abs() < 0.5 => run.1 = x2,
+                _ => runs.push((x1, x2)),
+            }
+        }
+        for (x1, x2) in runs {
+            snapshot.push_clip(&graphene::Rect::new(x1, plot.y, x2 - x1, plot.height));
+            snapshot.append_fill(&shape, gsk::FillRule::Winding, &ZONE_COLORS[2]);
+            snapshot.pop();
         }
     }
 

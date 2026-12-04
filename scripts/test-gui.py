@@ -1929,7 +1929,9 @@ def prepare(source, target, work, theme):
         dest = work / 'data/icons/hicolor' / kind / 'apps' / file
         dest.parent.mkdir(parents=True)
         shutil.copyfile(source / 'crates/gtk-app/data/icons' / file, dest)
-    (work / 'data/icons/hicolor/index.theme').write_text('[Icon Theme]\nName=BigSound test\nDirectories=scalable/apps,symbolic/apps\n[scalable/apps]\nSize=128\nType=Scalable\nMinSize=16\nMaxSize=512\nContext=Applications\n[symbolic/apps]\nSize=16\nType=Scalable\nMinSize=16\nMaxSize=512\nContext=Applications\n')
+    # This index replaces the system's for hicolor, whose directories also
+    # find libadwaita's own icons (scalable/actions): the system's, as it is.
+    shutil.copyfile('/usr/share/icons/hicolor/index.theme', work / 'data/icons/hicolor/index.theme')
     return session
 
 

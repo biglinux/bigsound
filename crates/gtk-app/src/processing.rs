@@ -253,14 +253,16 @@ fn quick_group(controls: &Controls) -> (adw::PreferencesGroup, Vec<Rc<Slider>>) 
             ),
             None,
         ),
-        // The word compressor only in the tooltip, for whoever knows it.
+        // The technical words only in the tooltip, for whoever knows them.
         (
             Spec::amount(
-                "bigloud:amount",
+                "bigloud:level",
                 n("Even volume"),
                 n("Brings quiet speech and loud scenes to a similar volume"),
             ),
-            Some(tr("A compressor: keeps ads and loud scenes from shouting")),
+            Some(tr(
+                "A leveler of perceived loudness (EBU R128): raises quiet passages and lowers loud ones over a few seconds",
+            )),
         ),
     ] {
         let slider = controls.slider(spec, gtk::Orientation::Horizontal, true);
@@ -369,7 +371,7 @@ fn changed_groups(changes: &[String]) -> String {
     let group = |name: &str| match name {
         "bigbass:mix" => 0,
         "bigclarity:mix" => 1,
-        "bigloud:amount" => 2,
+        "bigloud:level" => 2,
         HEAD_MODEL => 4,
         name if name.starts_with("bigeq:") => 3,
         name if name.starts_with("bighrtf:") || name.starts_with("bigcross:") => 4,

@@ -101,7 +101,13 @@ pub const PARAMS: &[(&str, &[&str], Control)] = &[
     (POINT_CONTROLS[11][2], &[POINT_PORTS[11][2]], POINT_GAIN_DB),
     // The preamp follows the points (see `auto_preamp`).
     (AUTO_VOLUME, &[PREAMP], AUTO),
-    ("bigloud:amount", &["bigloud:amount"], big_loud::AMOUNT),
+    (LEGACY_LEVEL, &[LEGACY_LEVEL], COMPRESSOR),
+    (LEVEL, &[LEVEL], EVEN_VOLUME),
+    (
+        TARGET_LUFS.0,
+        &[TARGET_LUFS.0],
+        big_loud::TARGET_LUFS,
+    ),
     (
         "bigloud:ceiling_db",
         &["bigloud:ceiling_db"],
@@ -170,6 +176,19 @@ pub(crate) fn legacy_points(gain: impl Fn(&str) -> Option<f64>) -> [(&'static st
         (POINT_CONTROLS[index][2], (clamped * 10.0).round() / 10.0)
     })
 }
+
+/// Even volume: how close BigLoud brings what plays to its loudness target.
+pub const LEVEL: &str = "bigloud:level";
+/// What Even volume was before it was [`LEVEL`]: BigLoud's compressor with
+/// its makeup, which an output no longer runs.
+pub(crate) const LEGACY_LEVEL: &str = "bigloud:amount";
+/// Even volume's loudness target, and where state saved before it was a
+/// control starts it.
+pub(crate) const TARGET_LUFS: (&str, f64) = ("bigloud:target_lufs", -16.0);
+/// Even volume on an output, starting where the BigSound profile has it.
+const EVEN_VOLUME: Control = Control::new(big_loud::LEVEL.min, big_loud::LEVEL.max, 0.4);
+/// BigLoud's compressor on an output: off unless set by hand.
+const COMPRESSOR: Control = Control::new(big_loud::AMOUNT.min, big_loud::AMOUNT.max, 0.0);
 
 /// Whether the equalizer lowers its preamp by the loudness its points add
 /// (see [`auto_preamp`]): 1 on, 0 off.
@@ -663,8 +682,12 @@ mod tests {
         let bluetooth = &caps["bluez5"];
         assert_eq!(bluetooth.hold("bigloud:ceiling_db", 0.0), -1.5);
         assert_eq!(bluetooth.hold(LIMITER, 0.0), 1.0);
-        let compressor_off = with_defaults(&HashMap::from([("bigloud:amount".into(), 0.0)]));
-        let mut wanted: Vec<(String, f64)> = all_values(&compressor_off)
+        // The limiter graph evens nothing: Even volume and the compressor off.
+        let limiter_only = with_defaults(&HashMap::from([
+            (LEGACY_LEVEL.into(), 0.0),
+            (LEVEL.into(), 0.0),
+        ]));
+        let mut wanted: Vec<(String, f64)> = all_values(&limiter_only)
             .into_iter()
             .filter(|(internal, _)| internal.starts_with("bigloud:"))
             .map(|(internal, value)| (internal.to_string(), bluetooth.hold(internal, value)))

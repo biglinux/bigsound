@@ -59,6 +59,8 @@
     "bigeq:12_gain":          0.0,
     "bigeq:auto_volume":      0.0,
     "bigloud:amount":         0.0,
+    "bigloud:level":          0.0,
+    "bigloud:target_lufs":    -16.0,
     "bigloud:ceiling_db":     0.0,
     "bigloud:mix":            1.0,
     "bigloud:release_ms":    10.0,

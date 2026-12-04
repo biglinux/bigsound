@@ -677,8 +677,9 @@ mod tests {
     }
 
     /// Lower takes the curve down where the sound is loudest among the
-    /// boosts, from the points that boost there, in proportion; it leaves
-    /// cuts, frequencies and widths alone and lowers no boost below 0 dB.
+    /// boosts, from the points the curve follows there: at a point's own
+    /// frequency that point alone. It leaves cuts, frequencies and widths
+    /// alone and lowers no boost below 0 dB.
     #[test]
     fn lowers_the_boosts_where_loud() {
         let mut points = LISTEN_POINTS;
@@ -692,8 +693,8 @@ mod tests {
         let before = big_eq::curve(48_000.0, 0.0, &points).db_at(freq);
         let now = big_eq::curve(48_000.0, 0.0, &after).db_at(freq);
         assert!((before - now - 3.0).abs() < 0.2, "{before} -> {now}");
-        assert!(after[6].gain_db < 6.0 && after[7].gain_db < 3.0);
-        assert!(6.0 - after[6].gain_db > 3.0 - after[7].gain_db);
+        assert!((after[6].gain_db - 3.0).abs() < 0.2, "{}", after[6].gain_db);
+        assert_eq!((after[7].gain_db, after[10].gain_db), (3.0, 4.0));
         assert_eq!(after[1].gain_db, -4.0);
         assert!(after.iter().all(|point| point.gain_db >= -4.0));
         for (was, now) in points.iter().zip(&after) {

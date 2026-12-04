@@ -330,8 +330,15 @@ impl Adjustments {
             }
         }
         if adjustments.version < 4 {
+            use crate::controls::{LEGACY_LEVEL, LEVEL};
             for entry in &mut adjustments.devices {
                 migrate_equalizer_changes(entry);
+                // Even volume moves from the compressor to the leveler.
+                if !entry.changes.contains_key(LEVEL)
+                    && let Some(amount) = entry.changes.remove(LEGACY_LEVEL)
+                {
+                    entry.changes.insert(LEVEL.to_string(), amount);
+                }
             }
         }
         adjustments.version = VERSION;

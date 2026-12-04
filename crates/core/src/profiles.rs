@@ -3,7 +3,8 @@
 
 use crate::adjustments;
 use crate::controls::{
-    AZIMUTH, ELEVATION, FIXED_RELEASE, HRTF_AMOUNT, HRTF_MODE, LEGACY_EQUALIZER, LIMITER, PARAMS,
+    AZIMUTH, ELEVATION, FIXED_RELEASE, HRTF_AMOUNT, HRTF_MODE, LEGACY_EQUALIZER, LEGACY_LEVEL, LEVEL,
+    LIMITER, PARAMS, TARGET_LUFS,
     control_value, legacy_points,
 };
 use crate::correction::Corrections;
@@ -229,6 +230,14 @@ pub(crate) fn migrate_saved_profile(profile: &mut Profile) {
     }
     if profile.version < 9 {
         migrate_equalizer_points(profile);
+        // Even volume moves from the compressor to the leveler at the
+        // same amount; an output runs no compressor.
+        if !profile.params.contains_key(LEVEL) {
+            let amount = profile.params.insert(LEGACY_LEVEL.to_string(), 0.0);
+            profile.params.insert(LEVEL.to_string(), amount.unwrap_or(0.0));
+        }
+        let (target, lufs) = TARGET_LUFS;
+        profile.params.entry(target.to_string()).or_insert(lufs);
     }
     profile.version = PROFILE_VERSION;
 }
@@ -786,7 +795,9 @@ mod tests {
         migrate_saved_profile(&mut old);
         assert_eq!(old.version, PROFILE_VERSION);
         assert_eq!(old.params["bigloud:release_ms"], 50.0);
-        assert_eq!(old.params["bigloud:amount"], 0.7);
+        // Even volume moved to the leveler at the same amount.
+        assert_eq!(old.params["bigloud:level"], 0.7);
+        assert_eq!(old.params["bigloud:amount"], 0.0);
         assert_eq!(old.params["bigloud:limiter"], 1.0);
         let mut current = profile("Mine", 4, &[("bigloud:release_ms", 10.0)]);
         migrate_saved_profile(&mut current);
@@ -814,7 +825,7 @@ mod tests {
                 .map(|name| old.params[*name])
                 .collect();
             assert_eq!(hrtf, [mode, 1.0, azimuth, 0.0], "mode {mode}");
-            assert_eq!(old.params["bigloud:amount"], 0.7);
+            assert_eq!(old.params["bigloud:level"], 0.7);
         }
         let mut current = profile(
             "Mine",

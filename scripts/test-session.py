@@ -288,7 +288,8 @@ class Session(routing.AudioSession):
     def neutral_modules(self):
         """Every module but the HRTF passes the sound unchanged."""
         for name, value in [('bigbass:mix', 0), ('bigbass:loudness_db', 0), ('bigclarity:mix', 0),
-                            ('bigspace:width', 1), ('bigcross:amount', 0), ('bigloud:amount', 0)]:
+                            ('bigspace:width', 1), ('bigcross:amount', 0), ('bigloud:amount', 0),
+                            ('bigloud:level', 0)]:
             self.cli('set', name, str(value))
         for gain in POINT_GAINS:
             self.cli('set', gain, '0')
@@ -1643,8 +1644,8 @@ def check_original_bluetooth(s):
 
     def limiter_alone(why):
         player = s.start(['pw-cat', '--playback', '--target', BLUETOOTH, str(s.silence(5))], 'bluetooth-player')
-        held = {'bigloud:amount': 0, 'bigloud:ceiling_db': -1.5, 'bigloud:limiter': 1, 'bigloud:mix': 1,
-                'bigloud:release_ms': 10}
+        held = {'bigloud:amount': 0, 'bigloud:level': 0, 'bigloud:ceiling_db': -1.5, 'bigloud:limiter': 1,
+                'bigloud:mix': 1, 'bigloud:release_ms': 10}
         wait_for(lambda: {k: v for k, v in s.live_controls(BLUETOOTH).items() if k in held} == held
                  and all(k.startswith('bigloud:') for k in s.live_controls(BLUETOOTH)), why)
         return player

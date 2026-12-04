@@ -358,11 +358,13 @@ bigsound.filter-graph = {
             plugin  = "__BIG_LOUD_SO_PATH__"
             label   = big_loud
             control = {
-                "amount"     = 0.4
-                "ceiling_db" = -1.0
-                "mix"        = 1.0
-                "release_ms" = 10.0
-                "limiter"    = 1.0
+                "amount"      = 0.0
+                "level"       = 0.4
+                "target_lufs" = -16.0
+                "ceiling_db"  = -1.0
+                "mix"         = 1.0
+                "release_ms"  = 10.0
+                "limiter"     = 1.0
             }
         }
     ]
@@ -414,11 +416,13 @@ bigsound.limiter-graph = {
             plugin  = "__BIG_LOUD_SO_PATH__"
             label   = big_loud
             control = {
-                "amount"     = 0.0
-                "ceiling_db" = -1.5
-                "mix"        = 1.0
-                "release_ms" = 10.0
-                "limiter"    = 1.0
+                "amount"      = 0.0
+                "level"       = 0.0
+                "target_lufs" = -16.0
+                "ceiling_db"  = -1.5
+                "mix"         = 1.0
+                "release_ms"  = 10.0
+                "limiter"     = 1.0
             }
         }
     ]
@@ -1445,11 +1449,13 @@ bigsound.profiles = {
             "bigeq:9 gain": 0.0,
             "bigeq:9 q": 1.8,
             "bigeq:preamp": 0.0,
-            "bigloud:amount": 0.4,
+            "bigloud:amount": 0.0,
             "bigloud:ceiling_db": -1.0,
+            "bigloud:level": 0.4,
             "bigloud:limiter": 1.0,
             "bigloud:mix": 1.0,
             "bigloud:release_ms": 10.0,
+            "bigloud:target_lufs": -16.0,
             "bigspace:bass_keep_hz": 150.0,
             "bigspace:mix": 1.0,
             "bigspace:width": 1.2,
@@ -1550,11 +1556,13 @@ bigsound.profiles = {
             "bigeq:9 gain": 0.0,
             "bigeq:9 q": 1.8,
             "bigeq:preamp": 0.0,
-            "bigloud:amount": 0.5,
+            "bigloud:amount": 0.0,
             "bigloud:ceiling_db": -1.5,
+            "bigloud:level": 0.5,
             "bigloud:limiter": 1.0,
             "bigloud:mix": 1.0,
             "bigloud:release_ms": 10.0,
+            "bigloud:target_lufs": -16.0,
             "bigspace:bass_keep_hz": 150.0,
             "bigspace:mix": 1.0,
             "bigspace:width": 1.15,
@@ -1655,11 +1663,13 @@ bigsound.profiles = {
             "bigeq:9 gain": 0.0,
             "bigeq:9 q": 1.8,
             "bigeq:preamp": 0.0,
-            "bigloud:amount": 0.4,
+            "bigloud:amount": 0.0,
             "bigloud:ceiling_db": -1.5,
+            "bigloud:level": 0.4,
             "bigloud:limiter": 1.0,
             "bigloud:mix": 1.0,
             "bigloud:release_ms": 10.0,
+            "bigloud:target_lufs": -16.0,
             "bigspace:bass_keep_hz": 150.0,
             "bigspace:mix": 1.0,
             "bigspace:width": 1.0,
@@ -1762,9 +1772,11 @@ bigsound.profiles = {
             "bigeq:preamp": 0.0,
             "bigloud:amount": 0.0,
             "bigloud:ceiling_db": 0.0,
+            "bigloud:level": 0.0,
             "bigloud:limiter": 1.0,
             "bigloud:mix": 1.0,
             "bigloud:release_ms": 10.0,
+            "bigloud:target_lufs": -16.0,
             "bigspace:bass_keep_hz": 100.0,
             "bigspace:mix": 1.0,
             "bigspace:width": 1.0,
@@ -1865,11 +1877,13 @@ bigsound.profiles = {
             "bigeq:9 gain": 0.0,
             "bigeq:9 q": 1.8,
             "bigeq:preamp": 0.0,
-            "bigloud:amount": 0.8,
+            "bigloud:amount": 0.0,
             "bigloud:ceiling_db": -1.0,
+            "bigloud:level": 0.8,
             "bigloud:limiter": 1.0,
             "bigloud:mix": 1.0,
             "bigloud:release_ms": 10.0,
+            "bigloud:target_lufs": -14.0,
             "bigspace:bass_keep_hz": 200.0,
             "bigspace:mix": 1.0,
             "bigspace:width": 1.2,
@@ -1972,9 +1986,11 @@ bigsound.profiles = {
             "bigeq:preamp": 0.0,
             "bigloud:amount": 0.0,
             "bigloud:ceiling_db": 0.0,
+            "bigloud:level": 0.0,
             "bigloud:limiter": 0.0,
             "bigloud:mix": 1.0,
             "bigloud:release_ms": 10.0,
+            "bigloud:target_lufs": -16.0,
             "bigspace:bass_keep_hz": 200.0,
             "bigspace:mix": 0.0,
             "bigspace:width": 1.0,

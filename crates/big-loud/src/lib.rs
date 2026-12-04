@@ -1,15 +1,11 @@
-//! BigLoud: single-band loudness shaping: stereo-linked feed-forward
-//! compressor with soft knee, followed by a stereo lookahead true-peak
-//! limiter.
+//! BigLoud: loudness shaping in three stages, then a stereo lookahead
+//! true-peak limiter.
 //!
-//! This is the module that gives BigSound the "FxSound feel": when you
-//! flip it on, music feels louder and more present without the master
-//! volume changing. The compressor lifts the RMS by squashing peaks and
-//! adding makeup gain; the limiter catches the remaining peaks so the
+//! Even volume (`leveler`) brings what plays toward a loudness target over
+//! seconds, raising quiet passages and lowering loud ones. The stereo-linked
+//! feed-forward compressor with soft knee evens a voice syllable by
+//! syllable, on a microphone. The limiter catches the remaining peaks so the
 //! signal never clips.
-//!
-//! The compressor is single-band (broadband) and lives here; the limiter is
-//! in `limiter`.
 
 use big_bass::PeakHold;
 use big_bass::biquad::{INPUT_LIMIT, finite_clamp, flush_denormal};
@@ -28,8 +24,14 @@ pub const RELEASE_MS: Control = Control::new(5.0, 200.0, 10.0);
 pub const LIMITER: Control = Control::new(0.0, 1.0, 1.0);
 /// The linear volume of each channel, [`LoudnessProcessor::set_volume`].
 pub const VOLUME: Control = Control::new(0.0, 4.0, 1.0);
+/// [`LoudnessParams::level`]: Even volume off.
+pub const LEVEL: Control = Control::new(0.0, 1.0, 0.0);
+/// [`LoudnessParams::target_lufs`]: the loudness of streamed music.
+pub const TARGET_LUFS: Control = Control::new(-30.0, -10.0, -16.0);
 
+mod leveler;
 mod limiter;
+use leveler::Leveler;
 use limiter::LookaheadLimiter;
 
 /// Compressor amount (0..=1) maps linearly onto threshold and ratio:
@@ -86,6 +88,12 @@ const SHARE_RELEASE_MS: f32 = 1000.0;
 const MAKEUP_FULL_POWER: f32 = 1.0e-4;
 const MAKEUP_NONE_POWER: f32 = 1.0e-5;
 
+/// A gain in dB as a linear factor.
+#[inline]
+fn db_to_gain(db: f32) -> f32 {
+    (db * (std::f32::consts::LN_10 / 20.0)).exp()
+}
+
 /// The detector level where the knee of a compressor at `threshold_db`
 /// starts.
 fn knee_start(threshold_db: f32) -> f32 {
@@ -109,6 +117,11 @@ pub struct LoudnessParams {
     /// Compression amount. Internally maps to threshold + ratio +
     /// makeup. 0 = no compression (pass through). 1 = aggressive squash.
     pub amount: f32,
+    /// How close Even volume brings what plays to [`Self::target_lufs`]:
+    /// 0 leaves it, 1 brings it all the way.
+    pub level: f32,
+    /// The loudness Even volume aims for, in LUFS.
+    pub target_lufs: f32,
     /// Output ceiling in dBFS: the limiter holds the true peak under this.
     pub ceiling_db: f32,
     /// Dry/wet mix. 1.0 = fully processed. 0.0 = pass through.
@@ -126,15 +139,15 @@ pub struct LoudnessParams {
 
 impl LoudnessParams {
     /// The largest gain the processor applies ahead of its limiter at unit
-    /// volume: the compressor's whole makeup, which a sudden peak meets
-    /// before the attack pulls it down.
+    /// volume: Even volume's largest raise and the compressor's whole
+    /// makeup, which a sudden peak meets before they pull back.
     #[must_use]
     pub fn largest_gain(&self) -> f32 {
         let (_, _, makeup_db) = curve(
             AMOUNT.sanitize(self.amount),
             CEILING_DB.sanitize(self.ceiling_db),
         );
-        10.0_f32.powf(makeup_db / 20.0)
+        db_to_gain(makeup_db + LEVEL.sanitize(self.level) * leveler::MOST_RAISE_DB)
     }
 }
 
@@ -142,6 +155,8 @@ impl Default for LoudnessParams {
     fn default() -> Self {
         Self {
             amount: AMOUNT.default as f32,
+            level: LEVEL.default as f32,
+            target_lufs: TARGET_LUFS.default as f32,
             ceiling_db: CEILING_DB.default as f32,
             mix: MIX.default as f32,
             release_ms: RELEASE_MS.default as f32,
@@ -246,7 +261,7 @@ impl Compressor {
         self.gain_db = flush_denormal(target_gr_db + coef * (self.gain_db - target_gr_db));
 
         let total_db = self.gain_db + self.makeup_db.tick() * self.makeup_share(l, r);
-        let gain = (total_db * (std::f32::consts::LN_10 / 20.0)).exp();
+        let gain = db_to_gain(total_db);
         (l * gain, r * gain)
     }
 
@@ -288,6 +303,7 @@ impl Compressor {
 
 #[derive(Debug)]
 pub struct LoudnessProcessor {
+    leveler: Leveler,
     compressor: Compressor,
     limiter: LookaheadLimiter,
     bypass: bool,
@@ -306,6 +322,7 @@ impl LoudnessProcessor {
             "unsupported sample rate"
         );
         let mut s = Self {
+            leveler: Leveler::new(sample_rate),
             compressor: Compressor::new(sample_rate),
             limiter: LookaheadLimiter::new(sample_rate, -1.0, 50.0),
             bypass: false,
@@ -326,6 +343,8 @@ impl LoudnessProcessor {
         self.bypass = p.bypass;
         self.mix.set(MIX.sanitize(p.mix));
         self.compressor.set_amount(amount, ceiling_db);
+        self.leveler
+            .set(LEVEL.sanitize(p.level), TARGET_LUFS.sanitize(p.target_lufs));
         self.limiter.set_ceiling_db(ceiling_db);
         self.limiter.set_enabled(p.limiter);
         self.limiter
@@ -342,6 +361,7 @@ impl LoudnessProcessor {
 
     /// Clears the audio state and lands every control on its target.
     pub fn reset(&mut self) {
+        self.leveler.reset();
         self.compressor.reset();
         self.limiter.reset();
         self.mix.snap();
@@ -374,7 +394,9 @@ impl LoudnessProcessor {
             return (l, r);
         }
 
-        let (cl, cr) = self.compressor.process_stereo(l, r);
+        let reduction_db = -20.0 * self.limiter.gain().max(1e-6).log10();
+        let level = db_to_gain(self.leveler.process(l, r, reduction_db));
+        let (cl, cr) = self.compressor.process_stereo(l * level, r * level);
 
         // Linear dry/wet crossfade, useful for A/B and for a "subtle" preset.
         let m = self.mix.tick();
@@ -430,6 +452,8 @@ mod tests {
         let mut p = LoudnessProcessor::new(
             SR,
             LoudnessParams {
+                level: 0.0,
+                target_lufs: TARGET_LUFS.default as f32,
                 bypass: true,
                 ..Default::default()
             },
@@ -445,6 +469,8 @@ mod tests {
             let mut p = LoudnessProcessor::new(
                 SR,
                 LoudnessParams {
+                    level: 0.0,
+                    target_lufs: TARGET_LUFS.default as f32,
                     amount: 0.0,
                     mix: 0.0,
                     ceiling_db: 0.0,
@@ -473,6 +499,8 @@ mod tests {
             let mut p = LoudnessProcessor::new(
                 SR,
                 LoudnessParams {
+                    level: 0.0,
+                    target_lufs: TARGET_LUFS.default as f32,
                     amount: 0.8,
                     ceiling_db: -1.0,
                     mix: 1.0,
@@ -508,6 +536,8 @@ mod tests {
     fn reset_matches_fresh_processor() {
         for release_ms in RELEASES {
             let params = LoudnessParams {
+                level: 0.0,
+                target_lufs: TARGET_LUFS.default as f32,
                 amount: 0.9,
                 ceiling_db: -3.0,
                 mix: 0.7,
@@ -538,6 +568,8 @@ mod tests {
             let mut p = LoudnessProcessor::new(
                 SR,
                 LoudnessParams {
+                    level: 0.0,
+                    target_lufs: TARGET_LUFS.default as f32,
                     amount: 0.0,
                     ceiling_db: 0.0,
                     mix: 1.0,
@@ -564,6 +596,8 @@ mod tests {
         // A 4.0 burst pulls the limiter gain to about 0.24, then a steady
         // 0.5 lets it recover; output / 0.5 is the gain.
         let slow = LoudnessParams {
+            level: 0.0,
+            target_lufs: TARGET_LUFS.default as f32,
             amount: 0.0,
             ceiling_db: 0.0,
             mix: 1.0,
@@ -578,6 +612,8 @@ mod tests {
         for i in 0..switch + 4800 {
             if i == switch {
                 p.set_params(LoudnessParams {
+                    level: 0.0,
+                    target_lufs: TARGET_LUFS.default as f32,
                     release_ms: 5.0,
                     ..slow
                 });
@@ -629,6 +665,8 @@ mod tests {
     #[test]
     fn makeup_spares_the_noise_floor() {
         let params = LoudnessParams {
+            level: 0.0,
+            target_lufs: TARGET_LUFS.default as f32,
             amount: 0.3,
             ceiling_db: -1.0,
             mix: 1.0,
@@ -655,6 +693,8 @@ mod tests {
     #[test]
     fn sudden_peak_stays_within_largest_gain() {
         let params = LoudnessParams {
+            level: 0.0,
+            target_lufs: TARGET_LUFS.default as f32,
             amount: 1.0,
             ceiling_db: 0.0,
             mix: 1.0,
@@ -678,6 +718,8 @@ mod tests {
         let mut p = LoudnessProcessor::new(
             SR,
             LoudnessParams {
+                level: 0.0,
+                target_lufs: TARGET_LUFS.default as f32,
                 amount: 1.0,
                 ..LoudnessParams::default()
             },
@@ -715,6 +757,8 @@ mod tests {
         let mut p = LoudnessProcessor::new(
             SR,
             LoudnessParams {
+                level: 0.0,
+                target_lufs: TARGET_LUFS.default as f32,
                 amount: 1.0,
                 ..LoudnessParams::default()
             },
@@ -750,6 +794,8 @@ mod tests {
     #[test]
     fn limiter_off_waits_for_ramps() {
         let on = LoudnessParams {
+            level: 0.0,
+            target_lufs: TARGET_LUFS.default as f32,
             amount: 0.0,
             ceiling_db: 0.0,
             mix: 1.0,
@@ -768,6 +814,8 @@ mod tests {
         };
         process(&mut p, &tone(4800));
         p.set_params(LoudnessParams {
+            level: 0.0,
+            target_lufs: TARGET_LUFS.default as f32,
             limiter: false,
             ..on
         });
@@ -796,6 +844,8 @@ mod tests {
         let mut p = LoudnessProcessor::new(
             SR,
             LoudnessParams {
+                level: 0.0,
+                target_lufs: TARGET_LUFS.default as f32,
                 amount: 0.0,
                 ceiling_db: 0.0,
                 mix: 1.0,

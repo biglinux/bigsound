@@ -764,8 +764,9 @@ def check_fault_notification(s, manager, server, faults):
 
 def check_controls_and_depth(s):
     cli = s.cli
-    # 29 controls and the depth alias.
-    assert len(cli('list').splitlines()) == 30
+    # 23 controls, the equalizer's 12 points of three each and its
+    # automatic volume, and the depth alias.
+    assert len(cli('list').splitlines()) == 61
     # Profiles installed on the host (/usr/share/bigsound/profiles)
     # are listed too.
     bundle = {json.loads(p.read_text())['name'] for p in (s.root / 'crates/core/data/profiles').glob('*.json')}
@@ -1091,7 +1092,7 @@ def check_faults_and_doctor(s):
     pipewire = s.run('pipewire', '--version').split()[-1]
     assert doctor.stdout.startswith('version  BigSound '), doctor.stdout
     # VoxLock's plugin comes from an optional package: it counts only where installed.
-    plugins = 10 + Path('/usr/lib/ladspa/libvoxlock.so').exists()
+    plugins = 11 + Path('/usr/lib/ladspa/libvoxlock.so').exists()
     # The noise filters come from BigLinux's packages, which a plain Arch host
     # (the CI container) lacks: the doctor names each one missing.
     missing = [plugin for plugin in ('/usr/lib/ladspa/libdfn3_ladspa.so', '/usr/lib/ladspa/libdpdfnet_native.so')

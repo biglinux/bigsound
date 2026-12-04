@@ -2450,7 +2450,8 @@ def listen_pages(gui):
     wait_for(lambda: accessible('Neumann KU100 (padrão)', 'label'), 'KU100 shown')
     view('equalizer-view')
     assert accessible('Padrão', 'radio button'), 'Standard on the equalizer'
-    assert len(accessibles('Ponto', 'slider')) >= 12, 'a slider for each point'
+    named = [node.get_name() for node in accessibles(None, 'slider') if node.get_name().startswith('Ponto ')]
+    assert sorted(named) == sorted(f'Ponto {n}' for n in range(1, 13)), named
     captures.append(shot('equalizer'))
     view('listen-view')
     press('Tipo de som', 'button')

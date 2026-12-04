@@ -153,6 +153,13 @@ impl ListenEqualizer {
         });
         equalizer.assemble();
         equalizer.connect();
+        // A window that ended on the page left its entry, and that output
+        // writes the ring for nobody until the entry goes.
+        audio.send(AudioCommand::SetMetadata {
+            name: METADATA.to_owned(),
+            key: TAP.to_owned(),
+            value: None,
+        });
         equalizer
     }
 

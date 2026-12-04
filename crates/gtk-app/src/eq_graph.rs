@@ -56,8 +56,8 @@ const SPECTRUM_ZONES_DB: (f32, f32) = (-30.0, -18.0);
 const RELEASE_DB_PER_SECOND: f32 = 20.0;
 /// How fast the held loudest of each band falls, in dB a second.
 const HOLD_RELEASE_DB_PER_SECOND: f32 = 4.0;
-/// While the sound is too loud, the bands this close to the loudest where
-/// the points boost at least [`BOOST_CAUSE_DB`] are marked red: there the
+/// While the sound distorts, the bands this close to the loudest where the
+/// points boost at least [`BOOST_CAUSE_DB`] are marked red: there the
 /// points cause it.
 pub const HOT_RANGE_DB: f32 = 6.0;
 /// The least the curve boosts a band for the points to be a cause of what
@@ -557,8 +557,8 @@ impl EqGraph {
         self.imp().dragging.get().is_some() || self.imp().pinched.get().is_some()
     }
 
-    /// Whether the sound is too loud, which marks in red where the points
-    /// cause it (see [`HOT_RANGE_DB`]).
+    /// Whether the sound distorts, which marks in red where the points cause
+    /// it (see [`HOT_RANGE_DB`]).
     pub fn set_hot(&self, hot: bool) {
         if self.imp().hot.replace(hot) != hot
             && let Some(layer) = self.imp().spectrum_layer.borrow().as_ref()

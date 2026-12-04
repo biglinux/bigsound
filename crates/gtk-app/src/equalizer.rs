@@ -526,7 +526,9 @@ impl EqPanel {
         };
         self.status.hot.set_text(&said);
         self.status.stack.set_visible_child_name("hot");
-        self.graph.set_hot(true);
+        // Whole bands turn red only where the sound distorts: the protection
+        // lowers the volume and cuts nothing.
+        self.graph.set_hot(loud == Loud::Distorting);
     }
 
     /// Lower the points that boost where the sound is too loud, by what

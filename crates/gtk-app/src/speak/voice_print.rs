@@ -80,26 +80,44 @@ impl Asked {
     }
 }
 
-/// Why Only my voice cannot be chosen, after "Only my voice:"; `None`
-/// once this computer can use it, recorded voice or not.
-pub(crate) fn unavailable(standing: &Standing) -> Option<String> {
-    match standing {
-        Err(cause) => Some(tr("Could not check this computer: {cause}").replace("{cause}", cause)),
-        Ok(standing) if !standing.installed => Some(tr("Not installed")),
-        Ok(standing) if standing.realtime == Some(true) => None,
-        Ok(VoicePrint {
-            error: Some(error), ..
-        }) => Some(tr("Could not measure this computer: {error}").replace("{error}", error)),
-        Ok(_) => Some(tr(
-            "This computer cannot use this without delaying the sound",
-        )),
+/// What keeps Only my voice from playing, as the microphone app refuses it.
+#[derive(Clone, Copy)]
+pub(crate) enum Lack {
+    NotInstalled,
+    TooSlow,
+    NoVoice,
+}
+
+impl Lack {
+    /// The sentence, beside Only my voice's name.
+    pub(crate) fn said(self) -> String {
+        match self {
+            Lack::NotInstalled => {
+                tr("It needs the voxlock-native package, which is not installed.")
+            }
+            Lack::TooSlow => tr("This computer is too slow to use it without delaying the voice."),
+            Lack::NoVoice => tr("Record your voice first."),
+        }
     }
 }
 
-/// The line that says why Only my voice cannot be chosen: `reason` after
-/// its name.
+/// Why Only my voice cannot be chosen, a sentence said beside its name;
+/// `None` once this computer can use it, recorded voice or not.
+pub(crate) fn unavailable(standing: &Standing) -> Option<String> {
+    match standing {
+        Err(cause) => Some(tr("Could not check this computer: {cause}.").replace("{cause}", cause)),
+        Ok(standing) if !standing.installed => Some(Lack::NotInstalled.said()),
+        Ok(standing) if standing.realtime == Some(true) => None,
+        Ok(VoicePrint {
+            error: Some(error), ..
+        }) => Some(tr("Could not measure this computer: {error}.").replace("{error}", error)),
+        Ok(_) => Some(Lack::TooSlow.said()),
+    }
+}
+
+/// [`unavailable`]'s `reason` where nothing beside it names Only my voice.
 pub(crate) fn unavailable_line(reason: &str) -> String {
-    tr("Only my voice: {reason}.").replace("{reason}", reason)
+    tr("Only my voice is unavailable. {reason}").replace("{reason}", reason)
 }
 
 /// Whether Only my voice's switch can be used: `on`, to turn it off, or
@@ -124,11 +142,9 @@ pub(crate) fn choose(widget: &impl IsA<gtk::Widget>, choice: Choice) {
         let standing = standing().await;
         (choice.told)(&standing);
         match (unavailable(&standing), &standing) {
-            (Some(reason), _) => crate::show_error(
-                &widget,
-                &tr("Could not use Only my voice"),
-                &unavailable_line(&reason),
-            ),
+            (Some(reason), _) => {
+                crate::show_error(&widget, &tr("Could not use Only my voice"), &reason)
+            }
             (None, Ok(VoicePrint { voice: true, .. })) => (choice.use_it)(),
             (None, _) => {
                 // Chosen before a voice was recorded: saving one switches it
@@ -213,6 +229,7 @@ mod tests {
         assert!(!cause.contains("refused"), "{cause}");
         let line = unavailable_line(&unavailable(&Err(cause)).unwrap());
         assert!(line.ends_with("answer.") && !line.ends_with(".."), "{line}");
+        assert!(line.starts_with("Only my voice is unavailable. "), "{line}");
     }
 
     /// Each standing `voice-print show` prints against whether Only my
@@ -230,20 +247,20 @@ mod tests {
         };
         assert_eq!(
             unavailable(&standing(false, None, None)).as_deref(),
-            Some("Not installed")
+            Some("It needs the voxlock-native package, which is not installed.")
         );
         assert_eq!(
             unavailable(&standing(true, Some(false), None)).as_deref(),
-            Some("This computer cannot use this without delaying the sound")
+            Some("This computer is too slow to use it without delaying the voice.")
         );
         assert_eq!(
             unavailable(&standing(true, Some(false), Some("no audio"))).as_deref(),
-            Some("Could not measure this computer: no audio")
+            Some("Could not measure this computer: no audio.")
         );
         assert_eq!(unavailable(&standing(true, Some(true), None)), None);
         assert_eq!(
             unavailable(&Err("broken".to_owned())).as_deref(),
-            Some("Could not check this computer: broken")
+            Some("Could not check this computer: broken.")
         );
     }
 }

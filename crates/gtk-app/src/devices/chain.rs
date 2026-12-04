@@ -392,11 +392,8 @@ impl Chain {
         let standing = self.asked.standing.borrow();
         voice.set_sensitive(voice_print::offered(standing.as_ref(), voice.is_active()));
         let reason = standing.as_ref().and_then(voice_print::unavailable);
-        self.voice_row.set_subtitle(
-            &reason
-                .as_deref()
-                .map_or_else(voice_about, voice_print::unavailable_line),
-        );
+        self.voice_row
+            .set_subtitle(&reason.unwrap_or_else(voice_about));
     }
 
     /// The person turned Only my voice on with `switch`: it stays off until

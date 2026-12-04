@@ -182,11 +182,16 @@ fn tile(icon: &str) -> gtk::Image {
         .build()
 }
 
+/// What Only my voice does.
+fn voice_about() -> String {
+    tr("Keeps only your voice: other voices near you and the TV are removed.")
+}
+
 /// Only my voice's line: its tile, its title with the experimental tag
 /// over what it does, and its switch.
 fn voice_line() -> (gtk::Box, gtk::Switch) {
     let feature = tr("Only my voice");
-    let note = tr("Keeps only your voice: other voices near you and the TV are removed.");
+    let note = voice_about();
     let switch = gtk::Switch::builder().valign(gtk::Align::Start).build();
     switch.update_property(&[
         gtk::accessible::Property::Label(&feature),
@@ -465,13 +470,16 @@ impl Cleaning {
     fn show_standing(&self) {
         let standing = self.asked.standing.borrow();
         let reason = standing.as_ref().and_then(voice_print::unavailable);
-        let line = reason.as_deref().map(voice_print::unavailable_line);
         let usable = voice_print::offered(standing.as_ref(), self.voice.is_active());
         self.voice
             .set_sensitive(usable && self.writer.chain.borrow().is_some());
-        self.voice_off.set_visible(line.is_some());
+        self.voice_off.set_visible(reason.is_some());
         self.voice_off_text
-            .set_text(line.as_deref().unwrap_or_default());
+            .set_text(reason.as_deref().unwrap_or_default());
+        // A screen reader hears why the switch is unavailable.
+        let about = reason.unwrap_or_else(voice_about);
+        self.voice
+            .update_property(&[gtk::accessible::Property::Description(&about)]);
     }
 
     /// The quality and the intensity usable while the noise filter is `on`,

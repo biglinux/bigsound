@@ -897,7 +897,7 @@ def microphone_chain(gui, work):
     press('Mais configurações de Microfone interno', 'toggle button')
     wait_for(lambda: accessible('Segue os filtros de todos os microfones', 'label'), 'following the app')
     assert accessible('Voltar ao padrão de Microfone interno', 'button') is None
-    wait_for(lambda: accessible('Só a minha voz: Não instalado.', 'label')
+    wait_for(lambda: accessible('Precisa do pacote voxlock-native, que não está instalado.', 'label')
              and not sensitive('Só a minha voz', 'switch'), 'Only my voice resting with its reason')
     standing_file.unlink()
     # An expander offers a screen reader no action; Enter opens it from the keyboard.
@@ -1411,8 +1411,9 @@ def only_my_voice(gui, work):
     wait_for(offered, 'Only my voice offered')
     assert accessible('Só a minha voz', 'switch').get_description() != '', 'what it does read as its description'
 
-    unavailable = [({'installed': False, 'realtime': None}, 'Não instalado', 'speak-voice-missing'),
-                   ({'realtime': False}, 'Este computador não consegue usar isto sem atrasar o som',
+    unavailable = [({'installed': False, 'realtime': None},
+                    'Precisa do pacote voxlock-native, que não está instalado.', 'speak-voice-missing'),
+                   ({'realtime': False}, 'Este computador é lento demais para usar sem atrasar a voz.',
                     'speak-voice-slow')]
     gui.view('microphones-view')
     if not pressed('Mais configurações de Microfone interno', 'toggle button'):
@@ -1426,9 +1427,9 @@ def only_my_voice(gui, work):
     for changes, reason, name in unavailable:
         standing(**changes)
         speak_again(gui)
-        said = f'Só a minha voz: {reason}.'
-        wait_for(lambda said=said: accessible(said, 'label'), f'the reason: {reason}')
+        wait_for(lambda reason=reason: accessible(reason, 'label'), f'the reason: {reason}')
         assert not offered(), f'Only my voice insensitive: {reason}'
+        assert accessible('Só a minha voz', 'switch').get_description() == reason, 'the reason read with the switch'
         captures.append(shot(name))
     standing()
     speak_again(gui)

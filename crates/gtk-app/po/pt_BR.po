@@ -1712,8 +1712,6 @@ msgstr "O programa do microfone recusou a mudança."
 msgid "the microphone app did not answer"
 msgstr "o programa do microfone não respondeu"
 
-msgid "No voice is recorded"
-msgstr "Nenhuma voz gravada"
 
 msgid "{file} cannot be read, so nothing changed: fix the file or move it away."
 msgstr "Não é possível ler {file}, então nada mudou: corrija o arquivo ou tire-o do lugar."
@@ -2633,20 +2631,25 @@ msgstr "Excluir a gravação da sua voz"
 msgid "The check stopped unexpectedly"
 msgstr "A verificação parou sem aviso"
 
-msgid "Could not check this computer: {cause}"
-msgstr "Não foi possível verificar este computador: {cause}"
+msgid "Could not check this computer: {cause}."
+msgstr "Não foi possível verificar este computador: {cause}."
 
-msgid "Not installed"
-msgstr "Não instalado"
 
-msgid "Could not measure this computer: {error}"
-msgstr "Não foi possível medir este computador: {error}"
+msgid "Could not measure this computer: {error}."
+msgstr "Não foi possível medir este computador: {error}."
 
-msgid "This computer cannot use this without delaying the sound"
-msgstr "Este computador não consegue usar isto sem atrasar o som"
 
-msgid "Only my voice: {reason}."
-msgstr "Só a minha voz: {reason}."
+msgid "Only my voice is unavailable. {reason}"
+msgstr "Só a minha voz não está disponível. {reason}"
+
+msgid "It needs the voxlock-native package, which is not installed."
+msgstr "Precisa do pacote voxlock-native, que não está instalado."
+
+msgid "This computer is too slow to use it without delaying the voice."
+msgstr "Este computador é lento demais para usar sem atrasar a voz."
+
+msgid "Record your voice first."
+msgstr "Grave sua voz primeiro."
 
 msgid "Could not use Only my voice"
 msgstr "Não foi possível usar Só a minha voz"

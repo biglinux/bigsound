@@ -361,6 +361,9 @@ pub struct Strip {
     over: gtk::Box,
     channels: gtk::Grid,
     lines: RefCell<Vec<Line>>,
+    /// Tools the page adds at the end of the volume line, such as "Test the
+    /// sound", which leave the first line's room to the name.
+    pub volume_tools: gtk::Box,
     /// A line the page adds under the strip, such as "Looks like headphones?".
     pub below: gtk::Box,
     /// Lines the page adds under the strip's own, such as the answer to
@@ -431,6 +434,7 @@ impl Strip {
             over: over_line(),
             channels: channels_grid(),
             lines: RefCell::default(),
+            volume_tools: gtk::Box::builder().valign(gtk::Align::Center).build(),
             below: page_line(),
             after: gtk::Box::new(gtk::Orientation::Vertical, 0),
             details: gtk::Revealer::builder()
@@ -466,6 +470,7 @@ impl Strip {
         line.append(&self.together);
         line.append(&self.main.value);
         line.append(&self.automatic);
+        line.append(&self.volume_tools);
         let grid = gtk::Grid::builder()
             .column_spacing(12)
             .css_classes(["strip-grid"])

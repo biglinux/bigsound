@@ -295,9 +295,9 @@ fn clip_mark() -> (gtk::Button, gtk::Label) {
     (button, word)
 }
 
-/// The tools before ⌄ on the strip of a device of `page`: "Too loud",
-/// and on an output "Test the sound", shown on the one in use, with its
-/// question and reply under the strip.
+/// The tools of the strip of a device of `page`: "Too loud" before ⌄,
+/// and on an output "Test the sound" after the volume, shown on the one in
+/// use, with its question and reply under the strip.
 fn mark_and_test(strip: &Strip, page: &Devices) -> (gtk::Button, Option<Rc<Hearing>>) {
     let (clip, clip_word) = clip_mark();
     strip.tools.append(&clip);
@@ -305,7 +305,7 @@ fn mark_and_test(strip: &Strip, page: &Devices) -> (gtk::Button, Option<Rc<Heari
     let hearing = (page.kind == NodeKind::Sink).then(|| {
         let hearing = Hearing::new(&page.audio, &page.program_name);
         hearing.test.set_visible(false);
-        strip.tools.append(&hearing.test);
+        strip.volume_tools.append(&hearing.test);
         strip.add_word(&hearing.word);
         strip.after.append(&hearing.answer);
         hearing

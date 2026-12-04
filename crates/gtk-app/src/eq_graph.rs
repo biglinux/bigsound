@@ -57,8 +57,9 @@ type Chosen = Box<dyn Fn(usize)>;
 const AXIS_HZ: (f32, f32) = (20.0, 20_000.0);
 /// The rate the curve is computed at, the one the filters run at.
 const RATE: f32 = 48_000.0;
-/// The spectrum's scale: its floor at the bottom, full scale at the top.
-const SPECTRUM_FLOOR_DB: f32 = -90.0;
+/// The spectrum's scale: its floor at the bottom, full scale at the top,
+/// as OBS Studio's meters run.
+const SPECTRUM_FLOOR_DB: f32 = -60.0;
 /// Where the spectrum turns from green to yellow, and from yellow to red,
 /// in dBFS: the zones of OBS Studio's meters, which people who tune sound
 /// know.

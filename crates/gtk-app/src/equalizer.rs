@@ -77,8 +77,9 @@ pub struct Equalizer {
     gain: adw::SpinRow,
     width: adw::SpinRow,
     legend: gtk::Label,
-    /// Said while what comes out reaches full scale, near which frequency.
-    clipped: gtk::Box,
+    /// Said while what comes out reaches full scale, near which frequency,
+    /// in place of the legend.
+    clipped: gtk::Stack,
     clipped_text: gtk::Label,
     /// When it last reached full scale.
     clipped_at: Cell<Option<Instant>>,
@@ -110,8 +111,15 @@ impl Equalizer {
         ] {
             curve.add(adw::Toggle::builder().name(name).label(label).build());
         }
-        let clipped = crate::home::advice();
-        clipped.0.add_css_class("caution");
+        let (line, said) = crate::home::advice();
+        line.add_css_class("caution");
+        line.set_visible(true);
+        if let Some(icon) = line.first_child() {
+            icon.set_valign(gtk::Align::Center);
+        }
+        let stack = gtk::Stack::builder().vhomogeneous(true).build();
+        stack.add_named(&line, Some("clipped"));
+        let clipped = (stack, said);
         let equalizer = Rc::new(Equalizer {
             page: adw::PreferencesPage::new(),
             graph: EqGraph::new(layout(), LIMITS),
@@ -180,8 +188,11 @@ impl Equalizer {
             .spacing(8)
             .build();
         column.append(&card);
+        // The legend and the warning share one place: the warning takes the
+        // legend's while the sound clips, so nothing under them moves.
+        self.clipped.add_named(&self.legend, Some("quiet"));
+        self.clipped.set_visible_child_name("quiet");
         column.append(&self.clipped);
-        column.append(&self.legend);
         graph_group.add(&column);
         self.page.add(&graph_group);
 
@@ -325,7 +336,7 @@ impl Equalizer {
     pub fn analyzed(&self, node: Option<GlobalId>) {
         if self.analyzed.replace(node) != node && node.is_none() {
             self.graph.set_spectrum(None);
-            self.clipped.set_visible(false);
+            self.clipped.set_visible_child_name("quiet");
             self.graph.set_clipping(false);
         }
     }
@@ -347,7 +358,7 @@ impl Equalizer {
                 &tr("The sound is reaching full scale near {frequency}. Lower the points above 0 dB there, or the volume.")
                     .replace("{frequency}", &near),
             );
-            self.clipped.set_visible(true);
+            self.clipped.set_visible_child_name("clipped");
             self.graph.set_clipping(true);
         } else if self
             .clipped_at
@@ -355,7 +366,7 @@ impl Equalizer {
             .is_some_and(|at| now.duration_since(at) > CLIP_HELD)
         {
             self.clipped_at.set(None);
-            self.clipped.set_visible(false);
+            self.clipped.set_visible_child_name("quiet");
             self.graph.set_clipping(false);
         }
     }

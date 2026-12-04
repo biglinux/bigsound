@@ -432,7 +432,7 @@ def devices_page(gui):
              and accessible(missing, 'label'), 'the missing microphone said')
     captures.append(gui.shot('devices-no-microphone'))
     assert accessible('Usar Ouvir e falar', 'button') is None, 'the headset offers its microphone too'
-    press('Usar Som e microfone', 'button')
+    press('Usar o modo Som e microfone', 'button')
     wait_for(lambda: profile(internal) == 1 and accessible(missing, 'label') is None,
              'the mode with the microphone chosen')
 

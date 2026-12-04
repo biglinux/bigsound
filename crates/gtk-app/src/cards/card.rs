@@ -155,6 +155,8 @@ impl Card {
         let (warning, warned) = advice();
         warning.add_css_class("caution");
         let (no_microphone_line, no_microphone_said) = advice();
+        // A mode the person may have chosen: a caution, not an error.
+        no_microphone_line.add_css_class("caution");
         no_microphone_said.set_text(&tr(
             "This mode has no microphone: your voice does not reach calls.",
         ));

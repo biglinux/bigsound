@@ -1137,7 +1137,7 @@ msgid "Every mode of each card, in Devices"
 msgstr "Todos os modos de cada placa, em Dispositivos"
 
 msgid "Use {profile}"
-msgstr "Usar {profile}"
+msgstr "Usar o modo {profile}"
 
 msgid "Puts {card} on {profile}. Change it back in Devices at any time."
 msgstr "Põe {card} no modo {profile}. Dá para voltar em Dispositivos quando quiser."

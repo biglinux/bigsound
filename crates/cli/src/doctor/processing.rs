@@ -167,7 +167,7 @@ fn graph_values(state: &State, graph: &str) -> serde_json::Value {
         "device": state.device,
         "description": state.device_description,
         "profile": state.profile,
-        "adjusted": state.profile_modified,
+        "adjusted": !state.profile_changes.is_empty(),
         "graph": graph,
     })
 }
@@ -295,7 +295,7 @@ fn graph_verdict(
         unseen_graph_verdict(report, state, name, dump);
         return;
     }
-    let adjusted = if state.profile_modified {
+    let adjusted = if !state.profile_changes.is_empty() {
         ", adjusted"
     } else {
         ""

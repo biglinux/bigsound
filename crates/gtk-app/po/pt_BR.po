@@ -919,8 +919,8 @@ msgstr "Escolha automática"
 msgid "Reload"
 msgstr "Recarregar"
 
-msgid "You changed these settings."
-msgstr "Você mudou estas configurações."
+msgid "You changed: {settings}"
+msgstr "Você mudou: {settings}"
 
 msgid "Bluetooth: the maximum volume is limited and the sound arrives a little late. To play or record live, use a cable."
 msgstr "Bluetooth: o volume máximo é limitado e o som chega um pouco atrasado. Para tocar ou gravar ao vivo, use cabo."

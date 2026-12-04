@@ -168,6 +168,9 @@ pub struct Sink<'a> {
     pub running: bool,
 }
 
+/// The name [`State::profile_changes`] gives a changed head model.
+pub const HEAD_MODEL: &str = "head-model";
+
 /// Everything the command line and the window show.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct State {
@@ -176,9 +179,10 @@ pub struct State {
     /// The profile the device in use plays; BigSound without one. `original`
     /// is Original sound: `parameters` are then neutral.
     pub profile: String,
-    /// Some controls or the head model differ from `profile`, as a headphone
-    /// correction has it (see `crate::profiles::corrected_base`).
-    pub profile_modified: bool,
+    /// The controls that differ from `profile`, as a headphone correction
+    /// has it (see `crate::profiles::corrected_base`), and [`HEAD_MODEL`]
+    /// when the head model does, in order.
+    pub profile_changes: Vec<String>,
     /// The headphone correction of the device in use.
     pub headphone: Option<Headphone>,
     /// What the hearing test found on the device in use.
@@ -333,11 +337,18 @@ impl State {
             .and_then(|listening| files.adjustments.get(&listening.key))
             .map(|entry| entry.corrections.clone())
             .unwrap_or_default();
-        let profile_modified = profiles.get(&profile.name).is_some_and(|base| {
-            let base = corrected_base(base, &corrections);
-            !changes_from(&profile.params, &base).is_empty()
-                || profile.hrtf.model != base.hrtf.model
-        });
+        let profile_changes = profiles
+            .get(&profile.name)
+            .map(|base| {
+                let base = corrected_base(base, &corrections);
+                let mut changes: Vec<String> =
+                    changes_from(&profile.params, &base).into_keys().collect();
+                if profile.hrtf.model != base.hrtf.model {
+                    changes.push(HEAD_MODEL.to_owned());
+                }
+                changes
+            })
+            .unwrap_or_default();
         let mut parameters = profile.params.clone();
         parameters.insert(DEPTH.to_string(), depth(&parameters));
         let (names, presets) = profile_names(profiles);
@@ -369,7 +380,7 @@ impl State {
                 .as_ref()
                 .and_then(|runtime| Hosted::told(runtime, CLEANING)),
             profile: profile.name.clone(),
-            profile_modified,
+            profile_changes,
             headphone: corrections.headphone,
             hearing: corrections.hearing,
             chosen,

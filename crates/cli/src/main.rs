@@ -531,7 +531,7 @@ fn print_status(out: &mut impl Write, state: &State) -> std::io::Result<()> {
         let readiness = bigsound_core::voice::Readiness::told(Some(told.clone()), false);
         writeln!(out, "voice cleanup: {}", voice::shown(&readiness))?;
     }
-    if state.profile_modified {
+    if !state.profile_changes.is_empty() {
         writeln!(out, "profile: {} (adjusted)", state.profile)?;
     } else {
         writeln!(out, "profile: {}", state.profile)?;

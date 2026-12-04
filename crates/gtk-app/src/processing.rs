@@ -19,7 +19,7 @@ use crate::report::Fix;
 use crate::running::{Fault, Running};
 use crate::targets;
 use crate::{icon_tile, n, tr};
-use bigsound_core::state::State;
+use bigsound_core::state::{HEAD_MODEL, State};
 use gtk::prelude::*;
 use gtk::{gio, glib};
 use libadwaita as adw;
@@ -112,21 +112,23 @@ pub struct Processing {
     /// the device in use plays Original sound, on each subpage.
     off_notes: [adw::PreferencesGroup; 2],
     original_notes: [gtk::Box; 2],
-    /// "You changed these settings.", with Back to default and Save as preset.
+    /// What the person changed, with Back to default and Save as preset.
     adjusted: adw::PreferencesGroup,
     restore: gtk::Button,
     save: gtk::Button,
     targets: Targets,
     presets: RefCell<Vec<Tile>>,
     quick: adw::PreferencesGroup,
-    /// The sliders of the page: "You changed these settings." waits for their handle
-    /// to be let go.
+    /// The sliders of the page: what the person changed waits for their
+    /// handle to be let go.
     scales: Vec<gtk::Scale>,
     /// The rows into Advanced settings and the equalizer, unavailable while
     /// Original sound plays.
     advanced: [adw::ActionRow; 2],
     /// Whether the settings differ from the optimization's.
     modified: Cell<bool>,
+    /// Which of them, in the adjusted group.
+    adjusted_note: gtk::Label,
     /// The person picked Choose and has not chosen a tile yet: the
     /// device still plays Automatic's pick.
     choosing: Cell<bool>,
@@ -323,8 +325,9 @@ fn taste_row() -> gtk::ListBox {
     )])
 }
 
-/// "You changed these settings.", with Back to default and Save as preset.
-fn adjusted_group() -> (adw::PreferencesGroup, gtk::Button, gtk::Button) {
+/// What the person changed from the optimization, with Back to default
+/// and Save as preset.
+fn adjusted_group() -> (adw::PreferencesGroup, gtk::Label, gtk::Button, gtk::Button) {
     let action = |icon: &str, label: &str| {
         gtk::Button::builder()
             .child(
@@ -341,8 +344,12 @@ fn adjusted_group() -> (adw::PreferencesGroup, gtk::Button, gtk::Button) {
         .child_spacing(8)
         .line_spacing(6)
         .build();
-    let note = info_note(&tr("You changed these settings."));
+    let note = info_note("");
     note.set_valign(gtk::Align::Center);
+    let said = note
+        .last_child()
+        .and_downcast::<gtk::Label>()
+        .expect("an info note ends with its label");
     line.append(&note);
     let linked = gtk::Box::builder()
         .css_classes(["linked"])
@@ -353,7 +360,40 @@ fn adjusted_group() -> (adw::PreferencesGroup, gtk::Button, gtk::Button) {
     line.append(&linked);
     let group = adw::PreferencesGroup::builder().visible(false).build();
     group.add(&line);
-    (group, restore, save)
+    (group, said, restore, save)
+}
+
+/// The groups of settings `changes` falls in, as the pages name them, in
+/// the order they appear: "Bass, Equalizer".
+fn changed_groups(changes: &[String]) -> String {
+    let group = |name: &str| match name {
+        "bigbass:mix" => 0,
+        "bigclarity:mix" => 1,
+        "bigloud:amount" => 2,
+        HEAD_MODEL => 4,
+        name if name.starts_with("bigeq:") => 3,
+        name if name.starts_with("bighrtf:") || name.starts_with("bigcross:") => 4,
+        _ => 5,
+    };
+    let names = [
+        n("Bass"),
+        n("Clarity"),
+        n("Even volume"),
+        n("Equalizer"),
+        n("Enveloping sound"),
+        n("Advanced settings"),
+    ];
+    let mut changed = [false; 6];
+    for name in changes {
+        changed[group(name)] = true;
+    }
+    let said: Vec<String> = names
+        .iter()
+        .zip(changed)
+        .filter(|(_, changed)| *changed)
+        .map(|(name, _)| tr(name))
+        .collect();
+    said.join(", ")
 }
 
 /// The rows of Adjust to my taste into the equalizer, Advanced settings
@@ -417,7 +457,7 @@ impl Processing {
         kind_page.add(&original_group);
         kind_page.add(&targets.group);
         let taste_page = adw::PreferencesPage::new();
-        let (adjusted, restore, save) = adjusted_group();
+        let (adjusted, adjusted_note, restore, save) = adjusted_group();
         taste_page.add(&adjusted);
         taste_page.add(&off_notes[1]);
         let original_group = adw::PreferencesGroup::new();
@@ -450,6 +490,7 @@ impl Processing {
             off_notes,
             original_notes,
             adjusted,
+            adjusted_note,
             restore,
             save,
             targets,
@@ -655,7 +696,7 @@ impl Processing {
         focused
     }
 
-    /// "You changed these settings." while the settings differ from the
+    /// What the person changed, while the settings differ from the
     /// optimization's. The line is above the sliders: it changes once their
     /// handle is let go, so a dragged slider stays under the pointer.
     fn show_adjusted(&self) {
@@ -763,7 +804,10 @@ impl Processing {
         self.enhance
             .kind
             .update_property(&[gtk::accessible::Property::Description(&kind)]);
-        self.modified.set(state.profile_modified);
+        let changed = changed_groups(&state.profile_changes);
+        self.modified.set(!changed.is_empty());
+        self.adjusted_note
+            .set_text(&tr("You changed: {settings}").replace("{settings}", &changed));
         self.show_adjusted();
         // AdwButtonContent names the button after its label by a relation,
         // which outranks a label, so that goes first.
@@ -884,5 +928,27 @@ pub fn set_class(widget: &impl IsA<gtk::Widget>, class: &str, on: bool) {
         widget.add_css_class(class);
     } else {
         widget.remove_css_class(class);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn changes_named_by_group() {
+        let changes = [
+            "bigeq:low",
+            "bigspace:width",
+            "bigbass:mix",
+            "bigeq:1k",
+            HEAD_MODEL,
+        ]
+        .map(String::from);
+        assert_eq!(
+            changed_groups(&changes),
+            "Bass, Equalizer, Enveloping sound, Advanced settings"
+        );
+        assert_eq!(changed_groups(&[]), "");
     }
 }

@@ -2717,7 +2717,8 @@ def depth_controls(gui):
     captures = [shot('depth-amount')]
     view('listen-view')
     open_row('Ajustar ao meu gosto')
-    wait_for(lambda: accessible('Você mudou estas configurações.', 'label'), 'You changed these settings.')
+    # Amount is part of the enveloping sound.
+    wait_for(lambda: accessible('Você mudou: Som envolvente', 'label'), 'what changed')
     view('listen-view')
     # Off plays no HRTF: Amount and the angles wait for a voicing.
     cli('set', 'depth', '0')

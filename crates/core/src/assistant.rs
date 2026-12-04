@@ -156,9 +156,15 @@ fn unit_lines(output: &str) -> Vec<String> {
     lines
 }
 
+/// What PipeWire's ALSA node logs for each filter graph longer than 511
+/// bytes, BigSound's among them, though the converter loads the graph: in
+/// the text, its translated "no space left on device" leads astray.
+const GRAPH_COPY_WARNING: &str = "can't copy value for 'audioconvert.filter-graph.";
+
 /// The lines of `journalctl --output=json`: who said it, then the message.
-/// The same line in a row is said once, and the newest [`JOURNAL_LINES`]
-/// stay. An entry that is not an object with a text message is no line.
+/// The same line in a row is said once, [`GRAPH_COPY_WARNING`] never, and
+/// the newest [`JOURNAL_LINES`] stay. An entry that is not an object with
+/// a text message is no line.
 fn journal_lines(output: &[u8]) -> Vec<String> {
     let mut lines = Vec::new();
     for entry in output.split(|byte| *byte == b'\n') {
@@ -166,7 +172,8 @@ fn journal_lines(output: &[u8]) -> Vec<String> {
             continue;
         };
         let text = |key: &str| entry.get(key).and_then(serde_json::Value::as_str);
-        let Some(message) = text("MESSAGE") else {
+        let Some(message) = text("MESSAGE").filter(|message| !message.contains(GRAPH_COPY_WARNING))
+        else {
             continue;
         };
         let who = text("SYSLOG_IDENTIFIER")
@@ -386,6 +393,8 @@ mod tests {
             r#"{"_COMM":"wireplumber","MESSAGE":"second"}"#,
             "\n",
             r#"{"SYSLOG_IDENTIFIER":"pipewire","MESSAGE":[1,2,3]}"#,
+            "\n",
+            r#"{"SYSLOG_IDENTIFIER":"pipewire","MESSAGE":"spa.alsa: can't copy value for 'audioconvert.filter-graph.7' (max 511 bytes): No space left on device"}"#,
             "\nnot json\n[1]\n\n",
         ));
         assert_eq!(

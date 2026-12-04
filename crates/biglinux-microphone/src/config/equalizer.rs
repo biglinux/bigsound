@@ -67,7 +67,10 @@ fn from_bands(bands: &[f64]) -> Vec<EqPoint> {
 /// `points` within their ranges, or `None` when they are not twelve finite
 /// points.
 fn valid(points: &[EqPoint]) -> Option<Vec<EqPoint>> {
-    let points: Vec<EqPoint> = points.iter().map(|point| point.valid()).collect::<Option<_>>()?;
+    let points: Vec<EqPoint> = points
+        .iter()
+        .map(|point| point.valid())
+        .collect::<Option<_>>()?;
     (points.len() == big_eq::POINTS).then_some(points)
 }
 
@@ -84,9 +87,8 @@ impl EqualizerConfig {
                 self.custom = self.points.clone();
             }
         }
-        self.points = valid(&self.points).unwrap_or_else(|| {
-            eq_preset_points(&self.preset).unwrap_or_else(voice_points)
-        });
+        self.points = valid(&self.points)
+            .unwrap_or_else(|| eq_preset_points(&self.preset).unwrap_or_else(voice_points));
         self.custom = valid(&self.custom).unwrap_or_default();
     }
 
@@ -157,7 +159,9 @@ const PRESETS: &[Preset] = &[
     },
     Preset {
         id: "voice_boost",
-        gains: [-10.0, -5.0, 0.0, 5.0, 15.0, 20.0, 15.0, 0.0, 10.0, 0.0, 5.0, 0.0],
+        gains: [
+            -10.0, -5.0, 0.0, 5.0, 15.0, 20.0, 15.0, 0.0, 10.0, 0.0, 5.0, 0.0,
+        ],
     },
     // Body under the voice, the boxy 500 Hz a little down and the presence
     // where consonants live a little up, with an air of top cut. Gentle
@@ -168,19 +172,27 @@ const PRESETS: &[Preset] = &[
     },
     Preset {
         id: "warm",
-        gains: [10.0, 15.0, 10.0, 5.0, 0.0, -5.0, -10.0, 0.0, -15.0, 0.0, -15.0, -20.0],
+        gains: [
+            10.0, 15.0, 10.0, 5.0, 0.0, -5.0, -10.0, 0.0, -15.0, 0.0, -15.0, -20.0,
+        ],
     },
     Preset {
         id: "bright",
-        gains: [-10.0, -5.0, 0.0, 5.0, 10.0, 15.0, 20.0, 0.0, 20.0, 0.0, 20.0, 15.0],
+        gains: [
+            -10.0, -5.0, 0.0, 5.0, 10.0, 15.0, 20.0, 0.0, 20.0, 0.0, 20.0, 15.0,
+        ],
     },
     Preset {
         id: "de_esser",
-        gains: [0.0, 0.0, 0.0, 0.0, 0.0, -5.0, -15.0, 0.0, -25.0, 0.0, -20.0, -10.0],
+        gains: [
+            0.0, 0.0, 0.0, 0.0, 0.0, -5.0, -15.0, 0.0, -25.0, 0.0, -20.0, -10.0,
+        ],
     },
     Preset {
         id: "bass_cut",
-        gains: [-40.0, -35.0, -25.0, -15.0, -5.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+        gains: [
+            -40.0, -35.0, -25.0, -15.0, -5.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+        ],
     },
     // Broadcast-style presence boost: keeps the voice fundamental intact
     // (0 dB at 125 Hz), trims the "boxy" 250-500 Hz region that muddies
@@ -189,7 +201,9 @@ const PRESETS: &[Preset] = &[
     // amplifying the hiss floor at 16 kHz.
     Preset {
         id: "presence",
-        gains: [0.0, 0.0, 0.0, -3.0, -2.0, 2.0, 8.0, 0.0, 10.0, 0.0, 5.0, 0.0],
+        gains: [
+            0.0, 0.0, 0.0, -3.0, -2.0, 2.0, 8.0, 0.0, 10.0, 0.0, 5.0, 0.0,
+        ],
     },
 ];
 

@@ -855,7 +855,11 @@ mod tests {
                 (Kind::HighShelf, 12000.0, 0.707, 2.5),
             ]
         );
-        assert!(!old.params.keys().any(|name| gains.iter().any(|(old, _)| old == name)));
+        assert!(
+            !old.params
+                .keys()
+                .any(|name| gains.iter().any(|(old, _)| old == name))
+        );
         assert_eq!(old.params[crate::controls::AUTO_VOLUME], 0.0);
     }
 

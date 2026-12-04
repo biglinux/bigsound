@@ -219,7 +219,8 @@ impl TapReader {
         let first = written.saturating_sub(wanted);
         for (at, sample) in (first..written).zip(mono.iter_mut()) {
             let slot = &ring.samples[at as usize % FRAMES];
-            let [l, r] = [0, 1].map(|channel| f32::from_bits(slot[channel].load(Ordering::Relaxed)));
+            let [l, r] =
+                [0, 1].map(|channel| f32::from_bits(slot[channel].load(Ordering::Relaxed)));
             *sample = 0.5 * (l + r);
         }
         let playing = written != self.read;

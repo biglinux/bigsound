@@ -82,11 +82,11 @@ static EQ_MONO: Descriptor = ladspa_wrapper::descriptor::<Instance<1, POINTS>, E
 );
 static CORRECTION: Descriptor =
     ladspa_wrapper::descriptor::<Instance<1, { correction::BANDS }>, CORRECTION_PORTS>(
-    7784,
-    c"big_correction",
-    c"BigSound correction - preamp and 16 parametric bands, one channel",
-    &CORRECTION_TABLE,
-);
+        7784,
+        c"big_correction",
+        c"BigSound correction - preamp and 16 parametric bands, one channel",
+        &CORRECTION_TABLE,
+    );
 
 /// The preamp and the bands as the ports hold them, each value its port's
 /// default while unconnected; the processor clamps them.

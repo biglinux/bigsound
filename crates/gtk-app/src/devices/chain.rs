@@ -9,9 +9,9 @@
 use crate::client::{Client, Command, drag_chain, send};
 use crate::controls::{Slider, Spec, Unit, slider_row, switch_row, titled_row};
 use crate::equalizer::voice::{VoiceEqualizer, Writes};
-use big_gtk_kit::dialog::Dialog;
 use crate::speak::voice_print;
 use crate::tr;
+use big_gtk_kit::dialog::Dialog;
 use bigsound_audio::GlobalId;
 use bigsound_core::metadata::{Capturing, ORIGINAL_GRAPH};
 use bigsound_core::microphone_chains::{
@@ -228,7 +228,7 @@ fn more_filters(
 fn equalizer_row() -> adw::ActionRow {
     let row = adw::ActionRow::builder()
         .title(tr("Adjust equalizer"))
-        .subtitle(tr("Twelve points, Cut rumble and automatic volume"))
+        .subtitle(tr("Twelve points, Cut excess bass and automatic volume"))
         .activatable(true)
         .build();
     row.add_suffix(
@@ -586,7 +586,6 @@ impl Chain {
     }
 }
 
-
 /// What the microphone's graph does now, when it is not simply its
 /// filters: a fault keeps them out, the echo canceler runs them, or it
 /// records without them.
@@ -628,5 +627,4 @@ mod tests {
                 .is_some_and(|note| note.starts_with("Noise filter stopped working"))
         );
     }
-
 }

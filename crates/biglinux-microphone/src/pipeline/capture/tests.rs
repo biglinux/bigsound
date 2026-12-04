@@ -553,7 +553,10 @@ fn master_switch_and_each_effect() {
     assert!(!filter_wanted(&flat), "a flat equalizer shapes nothing");
     let mut rumble = settings.clone();
     rumble.equalizer.cut_rumble = true;
-    assert!(filter_wanted(&rumble), "cutting rumble alone asks for the graph");
+    assert!(
+        filter_wanted(&rumble),
+        "cutting rumble alone asks for the graph"
+    );
     assert_eq!(params(&rumble)["hpf:Freq"], 80.0);
     assert_eq!(params(&rumble)["hpf_pre:Freq"], 80.0);
 }
@@ -688,11 +691,16 @@ fn equalizer_presets_custom_and_auto_volume() {
     settings.equalizer.enabled = true;
     let gains = |s: &AppSettings| -> Vec<f64> {
         let params = params(s);
-        (1..=12).map(|point| params[&format!("voiceeq:{point} gain")]).collect()
+        (1..=12)
+            .map(|point| params[&format!("voiceeq:{point} gain")])
+            .collect()
     };
     assert!(settings.equalizer.choose("voice_boost"));
     let preset = gains(&settings);
-    assert!(preset.contains(&20.0) && preset.contains(&-10.0), "{preset:?}");
+    assert!(
+        preset.contains(&20.0) && preset.contains(&-10.0),
+        "{preset:?}"
+    );
     assert!(!settings.equalizer.choose(crate::config::CUSTOM_PRESET));
     let mut shaped = settings.equalizer.points.clone();
     shaped[2].gain = 7.0;

@@ -1,7 +1,7 @@
 //! The voice's equalizer: which curve the microphone plays (Natural,
-//! Podcast or Custom, the person's), Cut rumble, and the panel of its twelve
-//! points over the spectrum of what the microphone records after its
-//! filters. Speak shows it for the microphone in use; a microphone's own
+//! Podcast or Custom, the person's), Cut excess bass, and the panel of its
+//! twelve points over the spectrum of what the microphone records after
+//! its filters. Speak shows it for the microphone in use; a microphone's own
 //! chain shows it for that microphone.
 use super::{EqPanel, Loud, Shaped};
 use crate::eq_graph::Limits;
@@ -128,11 +128,13 @@ pub(crate) fn sound_toggles() -> adw::ToggleGroup {
     sound
 }
 
-/// The switch of Cut rumble.
+/// The switch of Cut excess bass.
 pub(crate) fn rumble_row() -> adw::SwitchRow {
     adw::SwitchRow::builder()
-        .title(tr("Cut rumble"))
-        .subtitle(tr("Removes the low hum of a desk, a fan or traffic under the voice"))
+        .title(tr("Cut excess bass"))
+        .subtitle(tr(
+            "Removes the low hum of a desk, a fan or traffic under the voice",
+        ))
         .build()
 }
 
@@ -141,7 +143,9 @@ impl VoiceEqualizer {
         let panel = EqPanel::new(
             bands_of(&voice_points()),
             LIMITS,
-            &tr("Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"),
+            &tr(
+                "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness",
+            ),
         );
         let voice = Rc::new(VoiceEqualizer {
             page: adw::PreferencesPage::new(),
@@ -299,6 +303,9 @@ mod tests {
             ]
         );
         assert_eq!(sound_sets(NATURAL)[1], (EQUALIZER, "off".to_owned()));
-        assert_eq!(sound_sets(CUSTOM)[0], (EQUALIZER_PRESET, "custom".to_owned()));
+        assert_eq!(
+            sound_sets(CUSTOM)[0],
+            (EQUALIZER_PRESET, "custom".to_owned())
+        );
     }
 }

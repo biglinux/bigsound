@@ -3283,8 +3283,8 @@ msgstr "Volume automático"
 msgid "Curve"
 msgstr "Curva"
 
-msgid "Cut rumble"
-msgstr "Cortar ronco"
+msgid "Cut excess bass"
+msgstr "Cortar excesso de graves"
 
 msgid "Equalizer of {device}"
 msgstr "Equalizador de {device}"
@@ -3298,8 +3298,8 @@ msgstr "Abaixa a voz o quanto os pontos a elevam, para que um reforço mude o ti
 msgid "Lowers the volume as much as the points raise it, so a boost changes the tone and not the loudness"
 msgstr "Abaixa o volume o quanto os pontos o elevam, para que um reforço mude o timbre e não o volume"
 
-msgid "Lower the points there"
-msgstr "Abaixar os pontos ali"
+msgid "Lower these points"
+msgstr "Abaixar esses pontos"
 
 msgid "More body and presence, as on the radio"
 msgstr "Mais corpo e presença, como no rádio"
@@ -3328,8 +3328,8 @@ msgstr "Alto demais perto de {frequency}: a proteção o segura no limite para n
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "Alto demais perto de {frequency}: a proteção abaixa o volume em {amount} para não distorcer."
 
-msgid "Twelve points, Cut rumble and automatic volume"
-msgstr "Doze pontos, Cortar ronco e volume automático"
+msgid "Twelve points, Cut excess bass and automatic volume"
+msgstr "Doze pontos, Cortar excesso de graves e volume automático"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Aumenta ou diminui cada parte da voz"

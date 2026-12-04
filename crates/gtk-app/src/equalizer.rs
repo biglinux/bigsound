@@ -154,7 +154,7 @@ impl Status {
             .css_classes(["caption", "dim-label"])
             .build();
         stack.add_named(&legend, Some("quiet"));
-        let lower = gtk::Button::with_label(&tr("Lower the points there"));
+        let lower = gtk::Button::with_label(&tr("Lower these points"));
         let (hot_line, hot) = status_line(Some("dialog-warning-symbolic"), &lower);
         hot_line.add_css_class("caution");
         stack.add_named(&hot_line, Some("hot"));
@@ -253,7 +253,12 @@ impl EqPanel {
         let graph_group = adw::PreferencesGroup::new();
         graph_group.add(&column);
         let point_group = adw::PreferencesGroup::new();
-        for row in [point.upcast_ref::<gtk::Widget>(), frequency.upcast_ref(), gain.upcast_ref(), width.upcast_ref()] {
+        for row in [
+            point.upcast_ref::<gtk::Widget>(),
+            frequency.upcast_ref(),
+            gain.upcast_ref(),
+            width.upcast_ref(),
+        ] {
             point_group.add(row);
         }
         let volume_group = adw::PreferencesGroup::new();
@@ -336,7 +341,13 @@ impl EqPanel {
             if let Some(panel) = weak.upgrade() {
                 let index = panel.graph.chosen();
                 if let Some(point) = panel.graph.points().get(index).copied()
-                    && panel.graph.change(index, Band { gain_db: 0.0, ..point })
+                    && panel.graph.change(
+                        index,
+                        Band {
+                            gain_db: 0.0,
+                            ..point
+                        },
+                    )
                 {
                     panel.tell(Shaped::Settled(panel.graph.points()));
                 }
@@ -595,7 +606,11 @@ mod tests {
     fn loud_at(hz: f32) -> [f32; SPECTRUM_FINE_BANDS] {
         std::array::from_fn(|index| {
             let (low, high) = spectrum_band_hz(index);
-            if (low..high).contains(&hz) { -3.0 } else { -40.0 }
+            if (low..high).contains(&hz) {
+                -3.0
+            } else {
+                -40.0
+            }
         })
     }
 
@@ -620,7 +635,10 @@ mod tests {
         assert_eq!(after[1].gain_db, -4.0);
         assert!(after.iter().all(|point| point.gain_db >= -4.0));
         for (was, now) in points.iter().zip(&after) {
-            assert_eq!((was.freq_hz, was.q, was.kind), (now.freq_hz, now.q, now.kind));
+            assert_eq!(
+                (was.freq_hz, was.q, was.kind),
+                (now.freq_hz, now.q, now.kind)
+            );
         }
     }
 

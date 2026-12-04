@@ -264,7 +264,11 @@ pub(crate) fn internal_values(
     let internals = resolve_internal(public).unwrap_or_default();
     if public == AUTO_VOLUME {
         let on = controls[AUTO_VOLUME] > 0.5;
-        let preamp = if on { auto_preamp(&listen_points(controls)) } else { 0.0 };
+        let preamp = if on {
+            auto_preamp(&listen_points(controls))
+        } else {
+            0.0
+        };
         vec![(PREAMP, preamp)]
     } else if public == HRTF_MODE || public == HRTF_AMOUNT {
         let gains = hrtf_gains(controls[HRTF_MODE], controls[HRTF_AMOUNT]);

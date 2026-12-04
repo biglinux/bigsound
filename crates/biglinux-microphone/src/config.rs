@@ -46,8 +46,7 @@ pub use echo_cancel::{EchoCancelConfig, EchoMode};
 pub use equalizer::{CUSTOM_PRESET, EqualizerConfig, eq_preset_ids, eq_preset_points};
 pub use output_filter::{OutputChannelMode, OutputFilterSettings};
 pub use paths::{
-    APP_ID, GETTEXT_PACKAGE, app_id, app_version, config_dir, gettext_package,
-    settings_file,
+    APP_ID, GETTEXT_PACKAGE, app_id, app_version, config_dir, gettext_package, settings_file,
 };
 pub use processing::{CompressorConfig, DeEsserConfig};
 pub use profiles::{Profile, ProfileAudio, ProfilesConfig};

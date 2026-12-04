@@ -337,10 +337,16 @@ mod tests {
         ];
         for changed in cases {
             let step = largest_step(boosted, &[(30000, changed)]);
-            assert!(step <= steady * 1.1, "{changed:?}: {step} vs steady {steady}");
+            assert!(
+                step <= steady * 1.1,
+                "{changed:?}: {step} vs steady {steady}"
+            );
         }
         let off = largest_step(boosted, &[(30000, LISTEN_POINTS), (60000, boosted)]);
-        assert!(off <= steady * 1.1, "off and back: {off} vs steady {steady}");
+        assert!(
+            off <= steady * 1.1,
+            "off and back: {off} vs steady {steady}"
+        );
     }
 
     #[test]
@@ -398,7 +404,10 @@ mod tests {
             loudness_added_db(&points)
         };
         let (bass, presence) = (boosted(1), boosted(8));
-        assert!(0.0 < bass && bass < presence && presence < 9.0, "{bass} {presence}");
+        assert!(
+            0.0 < bass && bass < presence && presence < 9.0,
+            "{bass} {presence}"
+        );
         let mut cut = LISTEN_POINTS;
         cut[6].gain_db = -9.0;
         assert!(loudness_added_db(&cut) < 0.0);

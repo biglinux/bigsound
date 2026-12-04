@@ -280,9 +280,8 @@ fn apply_one(sound: &mut Sound, command: Command) -> Result<(), Error> {
         Command::Profile(name) => sound.change(|files, profiles, runtime| {
             change::apply_profile(files, profiles, runtime, &name)
         }),
-        Command::Curve(curve) => sound.change(|files, profiles, runtime| {
-            change::set_curve(files, profiles, runtime, curve)
-        }),
+        Command::Curve(curve) => sound
+            .change(|files, profiles, runtime| change::set_curve(files, profiles, runtime, curve)),
         Command::Automatic => sound.change(change::use_automatic),
         Command::SaveProfile(name) => sound.change(|files, profiles, runtime| {
             change::save_profile(files, profiles, runtime, &name)

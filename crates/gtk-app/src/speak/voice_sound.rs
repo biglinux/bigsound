@@ -1,5 +1,5 @@
 //! Speak's card Voice sound: Natural, Podcast or Custom, a line that says
-//! what the one chosen does, Cut rumble, and the way to the voice's
+//! what the one chosen does, Cut excess bass, and the way to the voice's
 //! equalizer (see [`crate::equalizer::voice`]). Each sound is a preset of
 //! the microphone app's equalizer on the chain the microphone in use
 //! plays.

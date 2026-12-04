@@ -110,7 +110,8 @@ fn point_text(index: usize, point: &Band) -> String {
 
 /// Where band `index` of the fine spectrum starts and ends, in Hz.
 pub fn spectrum_band_hz(index: usize) -> (f32, f32) {
-    let ratio = (SPECTRUM_FINE_HIGH_HZ / SPECTRUM_FINE_LOW_HZ).powf(1.0 / SPECTRUM_FINE_BANDS as f32);
+    let ratio =
+        (SPECTRUM_FINE_HIGH_HZ / SPECTRUM_FINE_LOW_HZ).powf(1.0 / SPECTRUM_FINE_BANDS as f32);
     let start = SPECTRUM_FINE_LOW_HZ * ratio.powi(index as i32);
     (start, start * ratio)
 }
@@ -499,7 +500,12 @@ impl EqGraph {
         if index >= self.imp().points.borrow().len() || index == self.chosen() {
             return;
         }
-        let focused = self.imp().handles.borrow().iter().any(|handle| handle.has_focus());
+        let focused = self
+            .imp()
+            .handles
+            .borrow()
+            .iter()
+            .any(|handle| handle.has_focus());
         self.imp().chosen.set(index);
         self.show_handles();
         if focused && let Some(handle) = self.imp().handles.borrow().get(index) {
@@ -549,7 +555,11 @@ impl EqGraph {
     /// Each band's loudest of the last seconds, in dBFS; `None` while
     /// nothing is measured.
     pub fn held_spectrum(&self) -> Option<[f32; SPECTRUM_FINE_BANDS]> {
-        self.imp().spectrum.borrow().as_ref().map(|spectrum| spectrum.held)
+        self.imp()
+            .spectrum
+            .borrow()
+            .as_ref()
+            .map(|spectrum| spectrum.held)
     }
 
     /// Whether the person holds a point: drags it or pinches it.
@@ -613,7 +623,11 @@ impl EqGraph {
 
     /// The gain in dB of the points together at `freq`.
     pub fn response(&self) -> Response {
-        Response::new(self.imp().sample_rate.get(), 0.0, &self.imp().points.borrow())
+        Response::new(
+            self.imp().sample_rate.get(),
+            0.0,
+            &self.imp().points.borrow(),
+        )
     }
 
     fn redraw_all(&self) {
@@ -754,7 +768,13 @@ impl EqGraph {
             move |_, presses, _, _| {
                 if presses == 2 {
                     let point = graph.imp().points.borrow()[index];
-                    if graph.change(index, Band { gain_db: 0.0, ..point }) {
+                    if graph.change(
+                        index,
+                        Band {
+                            gain_db: 0.0,
+                            ..point
+                        },
+                    ) {
                         graph.released();
                     }
                 }
@@ -1014,7 +1034,14 @@ impl EqGraph {
             line(snapshot, (x, plot.y), (x, plot.y + plot.height), &faint);
             let bottom = plot.y + plot.height + BOTTOM / 2.0 + 2.0;
             if WRITTEN_HZ.contains(&hz) {
-                write(self, snapshot, (x, bottom), &frequency_text(hz), &label, true);
+                write(
+                    self,
+                    snapshot,
+                    (x, bottom),
+                    &frequency_text(hz),
+                    &label,
+                    true,
+                );
             }
         }
     }
@@ -1128,8 +1155,12 @@ impl EqGraph {
 pub fn reach_text(point: &Band) -> String {
     let frequency = frequency_text(point.freq_hz);
     match point.kind {
-        Kind::LowShelf => tr("{frequency} and everything below it").replace("{frequency}", &frequency),
-        Kind::HighShelf => tr("{frequency} and everything above it").replace("{frequency}", &frequency),
+        Kind::LowShelf => {
+            tr("{frequency} and everything below it").replace("{frequency}", &frequency)
+        }
+        Kind::HighShelf => {
+            tr("{frequency} and everything above it").replace("{frequency}", &frequency)
+        }
         Kind::Peaking | Kind::Off => frequency,
     }
 }

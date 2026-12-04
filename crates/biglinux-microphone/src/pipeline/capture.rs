@@ -23,7 +23,7 @@
 //!   its place while it is off, which runs the voice gate on its `Raw` input
 //!   (see `voxlock_controls`);
 //! - the high-pass onto `hpf_pre:` and `hpf:` (5 Hz while off), which the
-//!   Voice filter sets and the equalizer's Cut rumble switch sets at
+//!   Voice filter sets and the equalizer's Cut excess bass switch sets at
 //!   [`RUMBLE_HZ`], and the volume gate onto PipeWire's builtin `noisegate`
 //!   in `gate:` (see `gate_controls`), which only the Voice filter sets;
 //! - the equalizer onto BigEq's twelve points in `voiceeq:` (see
@@ -359,9 +359,8 @@ pub fn params(settings: &AppSettings) -> BTreeMap<String, f64> {
 /// while the equalizer is off, and the preamp that takes back the loudness
 /// they add while the automatic volume is on.
 fn equalizer_controls(equalizer: &EqualizerConfig) -> Vec<(String, f64)> {
-    let port = |name: &std::ffi::CStr| {
-        format!("voiceeq:{}", name.to_str().expect("ASCII port names"))
-    };
+    let port =
+        |name: &std::ffi::CStr| format!("voiceeq:{}", name.to_str().expect("ASCII port names"));
     let points = equalizer.effective_points();
     let bands: Vec<Band> = points
         .iter()

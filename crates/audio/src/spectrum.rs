@@ -250,7 +250,9 @@ mod tests {
         let mut spectrum = Spectrum::new();
         let mut summed = [0.0_f64; FINE_BANDS];
         for _ in 0..64 {
-            let samples: Vec<f32> = (0..WINDOW).map(|_| noise.between(-0.1, 0.1) as f32).collect();
+            let samples: Vec<f32> = (0..WINDOW)
+                .map(|_| noise.between(-0.1, 0.1) as f32)
+                .collect();
             spectrum.push_mono(&samples);
             let bands = spectrum.bands(rate);
             for (sum, db) in summed.iter_mut().zip(bands.fine) {
@@ -264,7 +266,10 @@ mod tests {
         let (narrow, wide) = (fine_band_of(40.0), fine_band_of(4_000.0));
         let measured = 10.0 * (summed[wide] / summed[narrow]).log10();
         let wanted = 10.0 * (width(wide) / width(narrow)).log10();
-        assert!((measured - wanted).abs() < 2.0, "{measured} dB vs {wanted} dB");
+        assert!(
+            (measured - wanted).abs() < 2.0,
+            "{measured} dB vs {wanted} dB"
+        );
     }
 
     /// Oracle: two sines of one amplitude in one wide band carry twice the
@@ -320,7 +325,10 @@ mod tests {
             let (low, high) = edges(fine_band_of(hz), FINE_BANDS, (FINE_LOW_HZ, FINE_HIGH_HZ));
             if (high - low) * WINDOW as f32 / rate as f32 >= 4.0 {
                 let fine = both.fine[fine_band_of(hz)];
-                assert!((fine - dbfs(0.5)).abs() < 1.5, "{hz} Hz at {rate}, fine: {fine}");
+                assert!(
+                    (fine - dbfs(0.5)).abs() < 1.5,
+                    "{hz} Hz at {rate}, fine: {fine}"
+                );
             }
             let bands = both.coarse;
             let at = band_of(hz);

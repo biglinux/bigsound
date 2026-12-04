@@ -1317,13 +1317,13 @@ def speak_page(gui, work):
     wait_for(lambda: every()['params']['voiceeq:8 gain'] == 3, 'the podcast curve in the shared entry')
     # Custom plays the curve the person shaped, and there is none yet.
     assert not sensitive('Personalizado', 'radio button'), 'Custom before a curve was shaped'
-    press('Cortar ronco', 'switch')
-    wait_for(lambda: saved('equalizer', 'cut_rumble') is True, 'Cut rumble in the settings')
+    press('Cortar excesso de graves', 'switch')
+    wait_for(lambda: saved('equalizer', 'cut_rumble') is True, 'Cut excess bass in the settings')
     wait_for(lambda: every()['params']['hpf:Freq'] == 80, 'the high-pass at 80 Hz in the shared entry')
     scroll_to(accessible('Natural', 'radio button'))
     captures.append(shot('speak-voice-sound'))
-    press('Cortar ronco', 'switch')
-    wait_for(lambda: saved('equalizer', 'cut_rumble') is False, 'Cut rumble off')
+    press('Cortar excesso de graves', 'switch')
+    wait_for(lambda: saved('equalizer', 'cut_rumble') is False, 'Cut excess bass off')
     press('Natural', 'radio button')
     wait_for(lambda: (saved('equalizer', 'preset'), saved('equalizer', 'enabled')) == ('flat', False),
              'Natural in the settings')

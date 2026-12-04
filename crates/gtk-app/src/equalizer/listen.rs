@@ -134,7 +134,9 @@ impl ListenEqualizer {
         let panel = EqPanel::new(
             LISTEN_POINTS.to_vec(),
             LIMITS,
-            &tr("Lowers the volume as much as the points raise it, so a boost changes the tone and not the loudness"),
+            &tr(
+                "Lowers the volume as much as the points raise it, so a boost changes the tone and not the loudness",
+            ),
         );
         let equalizer = Rc::new(ListenEqualizer {
             page: adw::PreferencesPage::new(),
@@ -242,7 +244,10 @@ impl ListenEqualizer {
         let standard = points_of(&state.standard_curve).unwrap_or_else(|| LISTEN_POINTS.to_vec());
         let custom = points_of(&state.custom_curve);
         self.curves.replace((standard, custom));
-        let auto_volume = state.parameters.get(AUTO_VOLUME).is_some_and(|on| *on > 0.5);
+        let auto_volume = state
+            .parameters
+            .get(AUTO_VOLUME)
+            .is_some_and(|on| *on > 0.5);
         self.panel.show(&points, auto_volume);
         self.show_curve(&self.panel.graph.points());
         let original = state.profile == targets::ORIGINAL;
@@ -268,7 +273,10 @@ impl ListenEqualizer {
         let Some(audio) = self.audio.upgrade() else {
             return;
         };
-        let Some(name) = audio.graph().as_ref().and_then(|graph| Some(graph.node(node)?.name.clone()))
+        let Some(name) = audio
+            .graph()
+            .as_ref()
+            .and_then(|graph| Some(graph.node(node)?.name.clone()))
         else {
             return;
         };

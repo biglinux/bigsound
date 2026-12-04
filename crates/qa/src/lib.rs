@@ -40,6 +40,7 @@ impl Chain {
             target_freq: get("bigbass:target_freq", big_bass::TARGET_FREQ),
             drive: get("bigbass:drive", big_bass::DRIVE),
             mix: get("bigbass:mix", big_bass::MIX),
+            boost_db: get("bigbass:boost_db", big_bass::BOOST_DB),
             cut_dry_lows: get("bigbass:cut_dry_lows", big_bass::CUT_DRY_LOWS),
             loudness_db: get("bigbass:loudness_db", big_bass::LOUDNESS_DB),
             bypass: false,

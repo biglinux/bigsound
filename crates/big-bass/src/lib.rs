@@ -33,9 +33,24 @@ const DRIVE_MIN: f32 = 1.0;
 const DRIVE_MAX: f32 = 10.0;
 
 /// Harmonic gain at drive 0 and mix 1. Set so the BigSound profile (drive
-/// 0.45, mix 0.35) puts the harmonics 34 dB under a bass line at the band
-/// center.
-const HARMONIC_GAIN: f32 = 0.042;
+/// 0.45, mix 0.35) puts the harmonics 22 dB under a bass line at the band
+/// center, and drive and mix at their top 14 dB under it.
+const HARMONIC_GAIN: f32 = 0.17;
+
+/// The bass the boost raises: low-passed at the corner of the Harman
+/// target's bass shelf and high-passed under what a speaker plays, so the
+/// boost spends no headroom on subsonic content.
+const BOOST_CORNER_HZ: f32 = 105.0;
+const SUBSONIC_HZ: f32 = 25.0;
+/// The boosted bass alone stays under this peak, 1 dB under full scale:
+/// past it the boost gives way instead of leaving the limiter to pump.
+const BOOST_HEADROOM: f32 = 0.891;
+/// The bass peak the boost reads holds for 33 ms, a cycle at 30 Hz, and
+/// the boost gives way in 5 ms and comes back in 200 ms.
+const BOOST_HOLD_MS: f32 = 33.0;
+const BOOST_RELEASE_MS: f32 = 50.0;
+const BOOST_ATTACK_MS: f32 = 5.0;
+const BOOST_RETURN_MS: f32 = 200.0;
 
 /// Band whose harmonics are synthesized, centered below `target_freq` on the
 /// bass the speaker is rolling off.
@@ -71,7 +86,9 @@ pub const MIX: Control = Control::new(0.0, 1.0, 0.35);
 /// [`BassEnhancerParams::cut_dry_lows`]: off.
 pub const CUT_DRY_LOWS: Control = Control::new(0.0, 1.0, 0.0);
 /// [`BassEnhancerParams::loudness_db`] in dB.
-pub const LOUDNESS_DB: Control = Control::new(-12.0, 12.0, 2.5);
+pub const LOUDNESS_DB: Control = Control::new(-12.0, 12.0, 0.0);
+/// [`BassEnhancerParams::boost_db`] in dB.
+pub const BOOST_DB: Control = Control::new(0.0, 12.0, 8.0);
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BassEnhancerParams {
@@ -80,8 +97,12 @@ pub struct BassEnhancerParams {
     pub target_freq: f32,
     /// Harmonic level, scaled 1× to 10× over 0..=1.
     pub drive: f32,
-    /// Mix amount of the synthesized harmonics into the dry signal. 0..=1
+    /// How much bass: the share of [`Self::boost_db`] the bass gets and the
+    /// mix of the synthesized harmonics into the dry signal. 0..=1
     pub mix: f32,
+    /// The bass boost at full mix, in dB: a low shelf at 105 Hz that gives
+    /// way whenever the boosted bass would pass 1 dB under full scale.
+    pub boost_db: f32,
     /// High-pass the dry signal at `target_freq` so cone excursion isn't
     /// wasted on un-reproducible content. Treated as a soft boolean: any
     /// value `> 0.5` enables the high-pass. The field is `f32` rather
@@ -104,6 +125,7 @@ impl BassEnhancerParams {
         self.target_freq = TARGET_FREQ.sanitize(self.target_freq);
         self.drive = DRIVE.sanitize(self.drive);
         self.mix = MIX.sanitize(self.mix);
+        self.boost_db = BOOST_DB.sanitize(self.boost_db);
         self.cut_dry_lows = CUT_DRY_LOWS.sanitize(self.cut_dry_lows);
         self.loudness_db = LOUDNESS_DB.sanitize(self.loudness_db);
         self
@@ -116,6 +138,7 @@ impl Default for BassEnhancerParams {
             target_freq: TARGET_FREQ.default as f32,
             drive: DRIVE.default as f32,
             mix: MIX.default as f32,
+            boost_db: BOOST_DB.default as f32,
             cut_dry_lows: CUT_DRY_LOWS.default as f32,
             loudness_db: LOUDNESS_DB.default as f32,
             bypass: false,
@@ -167,6 +190,8 @@ impl PeakHold {
 #[derive(Clone, Copy)]
 struct Controls {
     harmonic_gain: f32,
+    /// The boost asked, as a linear gain of the bass.
+    boost: f32,
     cut_dry_lows: f32,
     makeup_gain: f32,
 }
@@ -181,6 +206,13 @@ struct BassEnhancerChannels<const N: usize> {
     envelope: [PeakHold; N],
     gate: [f32; N],
     gate_coef: f32,
+    /// The bass the boost raises, its peak over every lane, and the boost
+    /// it plays now, a linear gain.
+    boost_band: [Biquads<N>; 2],
+    boost_peak: PeakHold,
+    boost_now: f32,
+    boost_attack: f32,
+    boost_return: f32,
 }
 
 impl<const N: usize> BassEnhancerChannels<N> {
@@ -193,6 +225,14 @@ impl<const N: usize> BassEnhancerChannels<N> {
             envelope: [PeakHold::new(sample_rate, ENVELOPE_HOLD_MS, ENVELOPE_RELEASE_MS); N],
             gate: [0.0; N],
             gate_coef: one_pole_coef(sample_rate, GATE_MS),
+            boost_band: [
+                Biquads::new(BiquadCoeffs::lowpass(sample_rate, BOOST_CORNER_HZ, 0.707)),
+                Biquads::new(BiquadCoeffs::highpass(sample_rate, SUBSONIC_HZ, 0.707)),
+            ],
+            boost_peak: PeakHold::new(sample_rate, BOOST_HOLD_MS, BOOST_RELEASE_MS),
+            boost_now: 1.0,
+            boost_attack: one_pole_coef(sample_rate, BOOST_ATTACK_MS),
+            boost_return: one_pole_coef(sample_rate, BOOST_RETURN_MS),
         }
     }
 
@@ -210,6 +250,11 @@ impl<const N: usize> BassEnhancerChannels<N> {
             envelope.reset();
         }
         self.gate = [0.0; N];
+        for f in &mut self.boost_band {
+            f.reset();
+        }
+        self.boost_peak.reset();
+        self.boost_now = 1.0;
     }
 
     fn set_target(&mut self, sample_rate: f32, target: f32) {
@@ -267,10 +312,33 @@ impl<const N: usize> BassEnhancerChannels<N> {
         for f in &mut self.dry_hp {
             cut = f.process(cut);
         }
+        // The boost raises the bass by what is asked, as much as the bass
+        // alone stays under the headroom: a parallel low shelf, `x + (g - 1)
+        // * bass`, whose gain moves without new coefficients.
+        let mut bass = input;
+        for f in &mut self.boost_band {
+            bass = f.process(bass);
+        }
+        let loudest = bass.iter().fold(0.0_f32, |most, x| most.max(x.abs()));
+        let peak = self.boost_peak.process(loudest);
+        let room = if peak > 0.0 {
+            BOOST_HEADROOM / peak
+        } else {
+            f32::MAX
+        };
+        let wanted = controls.boost.min(room.max(1.0));
+        let coef = if wanted < self.boost_now {
+            self.boost_attack
+        } else {
+            self.boost_return
+        };
+        self.boost_now = wanted + coef * (self.boost_now - wanted);
+        let raise = self.boost_now - 1.0;
         let mut out = [0.0; N];
         for lane in 0..N {
             let dry = input[lane] + controls.cut_dry_lows * (cut[lane] - input[lane]);
-            out[lane] = (dry + controls.harmonic_gain * harm[lane]) * controls.makeup_gain;
+            let boosted = dry + raise * bass[lane];
+            out[lane] = (boosted + controls.harmonic_gain * harm[lane]) * controls.makeup_gain;
         }
         out
     }
@@ -284,6 +352,7 @@ pub struct BassEnhancer<const N: usize> {
     bypass: bool,
     target_freq: SmoothedFreq,
     harmonic_gain: Smoothed,
+    boost: Smoothed,
     cut_dry_lows: Smoothed,
     makeup_gain: Smoothed,
 }
@@ -303,6 +372,7 @@ impl<const N: usize> BassEnhancer<N> {
             bypass: false,
             target_freq: SmoothedFreq::new(sample_rate, 100.0),
             harmonic_gain: Smoothed::new(sample_rate, 0.0),
+            boost: Smoothed::new(sample_rate, 1.0),
             cut_dry_lows: Smoothed::new(sample_rate, 0.0),
             makeup_gain: Smoothed::new(sample_rate, 1.0),
         };
@@ -318,6 +388,7 @@ impl<const N: usize> BassEnhancer<N> {
         self.target_freq.set(p.target_freq);
         let drive = DRIVE_MIN + p.drive * (DRIVE_MAX - DRIVE_MIN);
         self.harmonic_gain.set(p.mix * HARMONIC_GAIN * drive);
+        self.boost.set(10.0_f32.powf(p.mix * p.boost_db / 20.0));
         self.cut_dry_lows
             .set(if p.cut_dry_lows > 0.5 { 1.0 } else { 0.0 });
         self.makeup_gain.set(10.0_f32.powf(p.loudness_db / 20.0));
@@ -326,6 +397,7 @@ impl<const N: usize> BassEnhancer<N> {
     /// Clears the audio state and lands every control on its target.
     pub fn reset(&mut self) {
         self.harmonic_gain.snap();
+        self.boost.snap();
         self.cut_dry_lows.snap();
         self.makeup_gain.snap();
         let target = self.target_freq.snap();
@@ -347,6 +419,7 @@ impl<const N: usize> BassEnhancer<N> {
         }
         let controls = Controls {
             harmonic_gain: self.harmonic_gain.tick(),
+            boost: self.boost.tick(),
             cut_dry_lows: self.cut_dry_lows.tick(),
             makeup_gain: self.makeup_gain.tick(),
         };
@@ -431,6 +504,7 @@ mod tests {
             target_freq: 150.0,
             drive: 0.8,
             mix: 0.6,
+            boost_db: 0.0,
             cut_dry_lows: 1.0,
             loudness_db: -3.0,
             bypass: false,

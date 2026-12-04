@@ -131,8 +131,9 @@ bigsound.filter-graph = {
                 "target_freq"  = 90.0
                 "drive"        = 0.45
                 "mix"          = 0.35
+                "boost_db"     = 8.0
                 "cut_dry_lows" = 0.0
-                "loudness_db"  = 2.5
+                "loudness_db"  = 0.0
             }
         }
         {
@@ -1401,9 +1402,10 @@ bigsound.profiles = {
         "graph": "chain",
         "model": "Neumann KU100",
         "params": {
+            "bigbass:boost_db": 8.0,
             "bigbass:cut_dry_lows": 0.0,
             "bigbass:drive": 0.45,
-            "bigbass:loudness_db": 2.5,
+            "bigbass:loudness_db": 0.0,
             "bigbass:mix": 0.35,
             "bigbass:target_freq": 90.0,
             "bigclarity:drive": 0.3,
@@ -1508,9 +1510,10 @@ bigsound.profiles = {
         "graph": "chain",
         "model": "Neumann KU100",
         "params": {
+            "bigbass:boost_db": 6.0,
             "bigbass:cut_dry_lows": 0.0,
             "bigbass:drive": 0.5,
-            "bigbass:loudness_db": 3.5,
+            "bigbass:loudness_db": 0.0,
             "bigbass:mix": 0.42,
             "bigbass:target_freq": 85.0,
             "bigclarity:drive": 0.5,
@@ -1615,9 +1618,10 @@ bigsound.profiles = {
         "graph": "chain",
         "model": "Neumann KU100",
         "params": {
+            "bigbass:boost_db": 5.0,
             "bigbass:cut_dry_lows": 0.0,
             "bigbass:drive": 0.5,
-            "bigbass:loudness_db": 2.0,
+            "bigbass:loudness_db": 0.0,
             "bigbass:mix": 0.3,
             "bigbass:target_freq": 90.0,
             "bigclarity:drive": 0.3,
@@ -1722,6 +1726,7 @@ bigsound.profiles = {
         "graph": "chain",
         "model": "Neumann KU100",
         "params": {
+            "bigbass:boost_db": 10.0,
             "bigbass:cut_dry_lows": 0.0,
             "bigbass:drive": 0.3,
             "bigbass:loudness_db": 0.0,
@@ -1829,9 +1834,10 @@ bigsound.profiles = {
         "graph": "chain",
         "model": "Neumann KU100",
         "params": {
+            "bigbass:boost_db": 0.0,
             "bigbass:cut_dry_lows": 1.0,
             "bigbass:drive": 0.7,
-            "bigbass:loudness_db": 6.0,
+            "bigbass:loudness_db": 0.0,
             "bigbass:mix": 0.55,
             "bigbass:target_freq": 150.0,
             "bigclarity:drive": 0.45,
@@ -1936,6 +1942,7 @@ bigsound.profiles = {
         "graph": "chain",
         "model": "Neumann KU100",
         "params": {
+            "bigbass:boost_db": 0.0,
             "bigbass:cut_dry_lows": 0.0,
             "bigbass:drive": 0.0,
             "bigbass:loudness_db": 0.0,

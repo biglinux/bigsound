@@ -45,6 +45,7 @@ fn bass_harmonic_ratio_ignores_level() {
         target_freq: 90.0,
         drive: 0.45,
         mix: 0.35,
+        boost_db: 0.0,
         cut_dry_lows: 0.0,
         loudness_db: 0.0,
         bypass: false,
@@ -75,6 +76,7 @@ fn bass_harmonic_path_rejects_fundamental() {
         target_freq: 90.0,
         drive: 1.0,
         mix: 1.0,
+        boost_db: 0.0,
         cut_dry_lows: 0.0,
         loudness_db: 0.0,
         bypass: false,
@@ -96,6 +98,7 @@ fn bass_gate_mutes_noise_floor() {
     let params = BassEnhancerParams {
         drive: 1.0,
         mix: 1.0,
+        boost_db: 0.0,
         loudness_db: 0.0,
         ..BassEnhancerParams::default()
     };
@@ -364,6 +367,7 @@ fn stereo_modules() -> [(&'static str, NewStereo); 6] {
             let params = BassEnhancerParams {
                 drive: 1.0,
                 mix: 1.0,
+                boost_db: 0.0,
                 cut_dry_lows: 1.0,
                 ..BassEnhancerParams::default()
             };

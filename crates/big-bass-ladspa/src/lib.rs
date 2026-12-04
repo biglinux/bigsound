@@ -5,7 +5,7 @@
 //! The C-ABI scaffolding lives in `ladspa-wrapper`.
 
 use big_bass::{
-    BassEnhancer, BassEnhancerParams, CUT_DRY_LOWS, DRIVE, LOUDNESS_DB, MIX, TARGET_FREQ,
+    BOOST_DB, BassEnhancer, BassEnhancerParams, CUT_DRY_LOWS, DRIVE, LOUDNESS_DB, MIX, TARGET_FREQ,
 };
 use ladspa_wrapper::{Descriptor, Plugin, Port, PortTable, Ports, c_ulong, c_void};
 
@@ -20,7 +20,8 @@ const PORT_AUDIO_IN_L: usize = 5;
 const PORT_AUDIO_IN_R: usize = 6;
 const PORT_AUDIO_OUT_L: usize = 7;
 const PORT_AUDIO_OUT_R: usize = 8;
-const PORT_COUNT: usize = 9;
+const PORT_BOOST_DB: usize = 9;
+const PORT_COUNT: usize = 10;
 
 static PORTS: PortTable<PORT_COUNT> = PortTable::new([
     Port::control(
@@ -42,6 +43,7 @@ static PORTS: PortTable<PORT_COUNT> = PortTable::new([
     Port::audio_input(c"Input_R"),
     Port::audio_output(c"Output_L"),
     Port::audio_output(c"Output_R"),
+    Port::control(c"boost_db", BOOST_DB.min, BOOST_DB.max, BOOST_DB.default),
 ]);
 
 // UniqueID 7000-9999 is the LADSPA "experimental/personal" range, so it
@@ -79,6 +81,7 @@ impl Plugin<PORT_COUNT> for Instance {
                 target_freq: ports.control(PORT_TARGET_FREQ, TARGET_FREQ.default as f32),
                 drive: ports.control(PORT_DRIVE, DRIVE.default as f32),
                 mix: ports.control(PORT_MIX, MIX.default as f32),
+                boost_db: ports.control(PORT_BOOST_DB, BOOST_DB.default as f32),
                 cut_dry_lows: if ports.switch(PORT_CUT_DRY, CUT_DRY_LOWS.default > 0.5) {
                     1.0
                 } else {

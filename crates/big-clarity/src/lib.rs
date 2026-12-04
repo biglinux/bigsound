@@ -1,4 +1,11 @@
-//! BigClarity: treble exciter.
+//! BigClarity: presence and air, with a treble exciter.
+//!
+//! What listeners hear as clarity is mostly level where the ear is keen:
+//! the mix raises a bell at 3 kHz (presence) up to [`PRESENCE_DB`] and the
+//! treble from 10 kHz (air) up to [`AIR_DB`], both as parallel bands added
+//! to the signal. A stereo-linked sibilance detector takes them back while
+//! the 5 to 9 kHz band leads the sound, an "s", so the boost never sharpens
+//! one; it only undoes what it added.
 //!
 //! Adds "air" and "presence" by synthesizing the 2nd harmonic of the
 //! high-mid band, as classic exciters do. The band above `target_freq` is
@@ -11,7 +18,7 @@
 //! level. A high-pass at `target_freq` removes the slow envelope term before
 //! the mix.
 
-use big_bass::biquad::{BiquadCoeffs, Biquads, INPUT_LIMIT, finite_clamp};
+use big_bass::biquad::{BiquadCoeffs, Biquads, INPUT_LIMIT, finite_clamp, flush_denormal};
 use big_bass::control::Control;
 
 /// [`ClarityParams::target_freq`] in Hz.
@@ -21,7 +28,7 @@ pub const DRIVE: Control = Control::new(0.0, 1.0, 0.3);
 /// [`ClarityParams::mix`].
 pub const MIX: Control = Control::new(0.0, 1.0, 0.2);
 use big_bass::PeakHold;
-use big_bass::smooth::{Smoothed, SmoothedFreq};
+use big_bass::smooth::{Smoothed, SmoothedFreq, one_pole_coef};
 
 /// The band is low-passed at a quarter of the sample rate, capped here.
 const BAND_LP_MAX_HZ: f32 = 12000.0;
@@ -65,6 +72,21 @@ impl Default for ClarityParams {
     }
 }
 
+/// The most the presence bell and the air shelf raise, at full mix, in dB.
+pub const PRESENCE_DB: f32 = 4.0;
+pub const AIR_DB: f32 = 6.0;
+const PRESENCE_HZ: f32 = 3000.0;
+const PRESENCE_Q: f32 = 0.8;
+const AIR_HZ: f32 = 10000.0;
+/// The sibilance band and the share of the whole sound's power past which
+/// it leads: a held "s".
+const SIBILANCE_HZ: f32 = 6500.0;
+const SIBILANCE_Q: f32 = 1.0;
+const SIBILANCE_SHARE: f32 = 0.25;
+/// The detector's power follows a rise in 5 ms and a fall in 120 ms.
+const DETECTOR_ATTACK_MS: f32 = 5.0;
+const DETECTOR_RELEASE_MS: f32 = 120.0;
+
 /// Every channel's filters and envelope, one lane per channel.
 #[derive(Debug)]
 struct ClarityChannels<const N: usize> {
@@ -72,17 +94,46 @@ struct ClarityChannels<const N: usize> {
     band_lp: [Biquads<N>; 2],
     envelope: [PeakHold; N],
     harmonic_hp: [Biquads<N>; 2],
+    presence: Biquads<N>,
+    air: Biquads<N>,
+    sibilance: Biquads<N>,
+    /// The power of the sibilance band and of the whole sound, over every
+    /// lane, and their coefficients.
+    sibilant_power: f32,
+    whole_power: f32,
+    attack: f32,
+    release: f32,
+}
+
+/// The presence and air the mix asks, as the gains of their added bands.
+#[derive(Clone, Copy)]
+struct Shine {
+    exciter: f32,
+    presence: f32,
+    air: f32,
 }
 
 impl<const N: usize> ClarityChannels<N> {
     fn new(sample_rate: f32) -> Self {
         let lp =
             BiquadCoeffs::lowpass(sample_rate, (sample_rate * 0.25).min(BAND_LP_MAX_HZ), 0.707);
+        let air = AIR_HZ.min(sample_rate * 0.45);
         Self {
             band_hp: [Biquads::default(); 2],
             band_lp: [Biquads::new(lp); 2],
             envelope: [PeakHold::new(sample_rate, ENVELOPE_HOLD_MS, ENVELOPE_RELEASE_MS); N],
             harmonic_hp: [Biquads::default(); 2],
+            presence: Biquads::new(BiquadCoeffs::bandpass(sample_rate, PRESENCE_HZ, PRESENCE_Q)),
+            air: Biquads::new(BiquadCoeffs::highpass(sample_rate, air, 0.707)),
+            sibilance: Biquads::new(BiquadCoeffs::bandpass(
+                sample_rate,
+                SIBILANCE_HZ.min(sample_rate * 0.4),
+                SIBILANCE_Q,
+            )),
+            sibilant_power: 0.0,
+            whole_power: 0.0,
+            attack: one_pole_coef(sample_rate, DETECTOR_ATTACK_MS),
+            release: one_pole_coef(sample_rate, DETECTOR_RELEASE_MS),
         }
     }
 
@@ -98,6 +149,11 @@ impl<const N: usize> ClarityChannels<N> {
         for envelope in &mut self.envelope {
             envelope.reset();
         }
+        for f in [&mut self.presence, &mut self.air, &mut self.sibilance] {
+            f.reset();
+        }
+        self.sibilant_power = 0.0;
+        self.whole_power = 0.0;
     }
 
     fn set_target(&mut self, sample_rate: f32, target: f32) {
@@ -108,7 +164,7 @@ impl<const N: usize> ClarityChannels<N> {
     }
 
     #[inline]
-    fn process(&mut self, input: [f32; N], gain: f32) -> [f32; N] {
+    fn process(&mut self, input: [f32; N], shine: Shine) -> [f32; N] {
         let mut band = input;
         for f in self.band_hp.iter_mut().chain(&mut self.band_lp) {
             band = f.process(band);
@@ -126,9 +182,30 @@ impl<const N: usize> ClarityChannels<N> {
         for f in &mut self.harmonic_hp {
             harmonic = f.process(harmonic);
         }
+        let presence = self.presence.process(input);
+        let air = self.air.process(input);
+        let sibilant = self.sibilance.process(input);
+        let follow = |power: f32, now: f32, (attack, release): (f32, f32)| {
+            let coef = if now > power { attack } else { release };
+            flush_denormal(now + coef * (power - now))
+        };
+        let coefs = (self.attack, self.release);
+        let sum = |x: [f32; N]| x.iter().map(|v| v * v).sum::<f32>();
+        self.sibilant_power = follow(self.sibilant_power, sum(sibilant), coefs);
+        self.whole_power = follow(self.whole_power, sum(input), coefs);
+        // Only undo: while the "s" leads, the added bands give way.
+        let lead = SIBILANCE_SHARE * self.whole_power;
+        let guard = if self.sibilant_power > lead {
+            lead / self.sibilant_power
+        } else {
+            1.0
+        };
         let mut out = [0.0; N];
         for lane in 0..N {
-            out[lane] = input[lane] + gain * harmonic[lane];
+            let added = shine.exciter * harmonic[lane]
+                + shine.presence * presence[lane]
+                + shine.air * air[lane];
+            out[lane] = input[lane] + guard * added;
         }
         out
     }
@@ -142,6 +219,8 @@ pub struct ClarityProcessor<const N: usize> {
     bypass: bool,
     target_freq: SmoothedFreq,
     gain: Smoothed,
+    presence: Smoothed,
+    air: Smoothed,
 }
 
 impl<const N: usize> ClarityProcessor<N> {
@@ -159,6 +238,8 @@ impl<const N: usize> ClarityProcessor<N> {
             bypass: false,
             target_freq: SmoothedFreq::new(sample_rate, 3500.0),
             gain: Smoothed::new(sample_rate, 0.0),
+            presence: Smoothed::new(sample_rate, 0.0),
+            air: Smoothed::new(sample_rate, 0.0),
         };
         s.set_params(params);
         s.reset();
@@ -171,11 +252,17 @@ impl<const N: usize> ClarityProcessor<N> {
         self.bypass = p.bypass;
         self.target_freq.set(p.target_freq);
         self.gain.set(p.mix * p.drive);
+        // The bandpass peaks at its Q: the bell's gain over it.
+        let raise = |db: f32| 10.0_f32.powf(p.mix * db / 20.0) - 1.0;
+        self.presence.set(raise(PRESENCE_DB) / PRESENCE_Q);
+        self.air.set(raise(AIR_DB));
     }
 
     /// Clears the audio state and lands every control on its target.
     pub fn reset(&mut self) {
         self.gain.snap();
+        self.presence.snap();
+        self.air.snap();
         let target = self.target_freq.snap();
         self.channels.reset();
         self.channels.set_target(self.sample_rate, target);
@@ -192,8 +279,12 @@ impl<const N: usize> ClarityProcessor<N> {
         if let Some(target) = self.target_freq.tick() {
             self.channels.set_target(self.sample_rate, target);
         }
-        let gain = self.gain.tick();
-        *frame = self.channels.process(*frame, gain);
+        let shine = Shine {
+            exciter: self.gain.tick(),
+            presence: self.presence.tick(),
+            air: self.air.tick(),
+        };
+        *frame = self.channels.process(*frame, shine);
     }
 }
 
@@ -286,5 +377,53 @@ mod tests {
             stereo.process_frame(&mut frame);
             assert_eq!(frame, [process_mono(&mut mono, &[x])[0], 0.0]);
         }
+    }
+
+    /// Gain in dB at `freq` of a sine at -20 dBFS through Clarity at
+    /// `mix`, the exciter off, measured over its last second.
+    fn tone_gain(mix: f32, freq: f32) -> f32 {
+        let mut p = ClarityProcessor::<1>::new(
+            SR,
+            ClarityParams {
+                mix,
+                drive: 0.0,
+                ..ClarityParams::default()
+            },
+        );
+        let n = 2 * SR as usize;
+        let input: Vec<f32> = (0..n)
+            .map(|i| 0.1 * (std::f32::consts::TAU * freq * i as f32 / SR).sin())
+            .collect();
+        let output = process_mono(&mut p, &input);
+        let at = |x: &[f32]| {
+            let (mut re, mut im) = (0.0_f64, 0.0_f64);
+            for (i, v) in x.iter().enumerate() {
+                let w = std::f64::consts::TAU * f64::from(freq) * i as f64 / f64::from(SR);
+                re += f64::from(*v) * w.cos();
+                im += f64::from(*v) * w.sin();
+            }
+            re.hypot(im)
+        };
+        let tail = SR as usize..n;
+        (20.0 * (at(&output[tail.clone()]) / at(&input[tail])).log10()) as f32
+    }
+
+    /// Oracle: the specification, presence up to +4 dB at 3 kHz and air up
+    /// to +6 dB high in the treble at full mix, nothing at 500 Hz, and
+    /// nothing at all with the mix at 0.
+    #[test]
+    fn presence_and_air_raise_their_bands() {
+        assert!((tone_gain(1.0, 3000.0) - PRESENCE_DB).abs() < 0.4);
+        assert!((tone_gain(1.0, 16000.0) - AIR_DB).abs() < 0.8);
+        assert!(tone_gain(1.0, 500.0).abs() < 0.4);
+        assert_eq!(tone_gain(0.0, 3000.0), 0.0);
+    }
+
+    /// An "s" alone, the sibilance band leading, gets back almost nothing
+    /// of the treble the mix adds.
+    #[test]
+    fn sibilance_takes_the_boost_back() {
+        let held = tone_gain(1.0, 7000.0);
+        assert!(held < 1.0, "{held} dB");
     }
 }

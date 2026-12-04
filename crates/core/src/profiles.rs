@@ -3,9 +3,8 @@
 
 use crate::adjustments;
 use crate::controls::{
-    AZIMUTH, ELEVATION, FIXED_RELEASE, HRTF_AMOUNT, HRTF_MODE, LEGACY_EQUALIZER, LEGACY_LEVEL, LEVEL,
-    LIMITER, PARAMS, TARGET_LUFS,
-    control_value, legacy_points,
+    AZIMUTH, ELEVATION, FIXED_RELEASE, HRTF_AMOUNT, HRTF_MODE, LEGACY_EQUALIZER, LEGACY_LEVEL,
+    LEVEL, LIMITER, PARAMS, TARGET_LUFS, control_value, legacy_points,
 };
 use crate::correction::Corrections;
 use crate::head_model::Hrtf;
@@ -234,7 +233,9 @@ pub(crate) fn migrate_saved_profile(profile: &mut Profile) {
         // same amount; an output runs no compressor.
         if !profile.params.contains_key(LEVEL) {
             let amount = profile.params.insert(LEGACY_LEVEL.to_string(), 0.0);
-            profile.params.insert(LEVEL.to_string(), amount.unwrap_or(0.0));
+            profile
+                .params
+                .insert(LEVEL.to_string(), amount.unwrap_or(0.0));
         }
         let (target, lufs) = TARGET_LUFS;
         profile.params.entry(target.to_string()).or_insert(lufs);

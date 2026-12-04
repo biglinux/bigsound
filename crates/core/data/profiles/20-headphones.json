@@ -6,6 +6,7 @@
     "bigbass:target_freq":   60.0,
     "bigbass:drive":          0.3,
     "bigbass:mix":            0.0,
+    "bigbass:boost_db":       10.0,
     "bigbass:cut_dry_lows":   0.0,
     "bigbass:loudness_db":    0.0,
     "bigclarity:target_freq": 4000.0,

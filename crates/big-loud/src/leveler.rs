@@ -47,7 +47,11 @@ pub(crate) const LIMITED_DB: f32 = 3.0;
 fn k_weighting(sample_rate: f32) -> (WideCoeffs, WideCoeffs) {
     let rate = f64::from(sample_rate);
     let shelf = {
-        let (f0, gain_db, q) = (1_681.974_450_955_533, 3.999_843_853_973_347, 0.707_175_236_955_419_6);
+        let (f0, gain_db, q) = (
+            1_681.974_450_955_533,
+            3.999_843_853_973_347,
+            0.707_175_236_955_419_6,
+        );
         let k = (std::f64::consts::PI * f0 / rate).tan();
         let vh = 10f64.powf(gain_db / 20.0);
         let vb = vh.powf(0.499_666_774_154_541_6);
@@ -173,7 +177,7 @@ impl Leveler {
                 self.aim_db
             } else {
                 let wanted = error - DEAD_ZONE_LU.copysign(error);
-                (self.amount * wanted).clamp(-MOST_LOWER_DB, MOST_RAISE_DB)
+                self.amount * wanted.clamp(-MOST_LOWER_DB, MOST_RAISE_DB)
             };
             if limiter_reduction_db > LIMITED_DB {
                 aim = aim.min(self.gain_db);
@@ -270,9 +274,13 @@ mod tests {
         // A 1 kHz tone on both channels reads its dBFS in LUFS (see above).
         let quiet = settled(1.0, -30.0);
         let loud = settled(1.0, -8.0);
-        assert!((quiet - (14.0 - DEAD_ZONE_LU).min(MOST_RAISE_DB)).abs() < 0.2, "{quiet}");
+        assert!(
+            (quiet - (14.0 - DEAD_ZONE_LU).min(MOST_RAISE_DB)).abs() < 0.2,
+            "{quiet}"
+        );
         assert!((loud + 8.0 - DEAD_ZONE_LU).abs() < 0.2, "{loud}");
-        assert!((settled(0.5, -30.0) - 0.5 * (14.0 - DEAD_ZONE_LU)).abs() < 0.2);
+        let half = 0.5 * (14.0 - DEAD_ZONE_LU).min(MOST_RAISE_DB);
+        assert!((settled(0.5, -30.0) - half).abs() < 0.2);
         assert_eq!(settled(0.0, -30.0), 0.0);
         assert_eq!(settled(1.0, -16.5), 0.0);
     }

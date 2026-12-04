@@ -22,6 +22,11 @@ pub const PARAMS: &[(&str, &[&str], Control)] = &[
     ),
     ("bigbass:drive", &["bigbass:drive"], big_bass::DRIVE),
     ("bigbass:mix", &["bigbass:mix"], big_bass::MIX),
+    (
+        "bigbass:boost_db",
+        &["bigbass:boost_db"],
+        big_bass::BOOST_DB,
+    ),
     (CUT_DRY_LOWS, &[CUT_DRY_LOWS], big_bass::CUT_DRY_LOWS),
     (
         "bigbass:loudness_db",
@@ -103,11 +108,7 @@ pub const PARAMS: &[(&str, &[&str], Control)] = &[
     (AUTO_VOLUME, &[PREAMP], AUTO),
     (LEGACY_LEVEL, &[LEGACY_LEVEL], COMPRESSOR),
     (LEVEL, &[LEVEL], EVEN_VOLUME),
-    (
-        TARGET_LUFS.0,
-        &[TARGET_LUFS.0],
-        big_loud::TARGET_LUFS,
-    ),
+    (TARGET_LUFS.0, &[TARGET_LUFS.0], big_loud::TARGET_LUFS),
     (
         "bigloud:ceiling_db",
         &["bigloud:ceiling_db"],

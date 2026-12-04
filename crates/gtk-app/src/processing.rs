@@ -12,7 +12,7 @@ use kind_prompt::KindPrompt;
 use target_tiles::{Targets, Tile, tile};
 
 use crate::client::{Client, Command, send};
-use crate::controls::{Controls, Spec, quick_row};
+use crate::controls::{Controls, Slider, Spec, quick_row};
 use crate::mixer;
 use crate::presets::Presets;
 use crate::report::Fix;
@@ -121,7 +121,7 @@ pub struct Processing {
     quick: adw::PreferencesGroup,
     /// The sliders of the page: what the person changed waits for their
     /// handle to be let go.
-    scales: Vec<gtk::Scale>,
+    scales: Vec<Rc<Slider>>,
     /// The rows into Advanced settings and the equalizer, unavailable while
     /// Original sound plays.
     advanced: [adw::ActionRow; 2],
@@ -235,7 +235,7 @@ fn surround_card() -> (gtk::Box, adw::ToggleGroup, gtk::Label) {
 }
 
 /// Quick adjustments: Bass, Clarity and Even volume, and their sliders.
-fn quick_group(controls: &Controls) -> (adw::PreferencesGroup, Vec<gtk::Scale>) {
+fn quick_group(controls: &Controls) -> (adw::PreferencesGroup, Vec<Rc<Slider>>) {
     let quick = adw::PreferencesGroup::builder()
         .title(tr("Quick adjustments"))
         .build();
@@ -265,7 +265,7 @@ fn quick_group(controls: &Controls) -> (adw::PreferencesGroup, Vec<gtk::Scale>) 
     ] {
         let slider = controls.slider(spec, gtk::Orientation::Horizontal, true);
         quick.add(&quick_row(&slider, tooltip.as_deref()));
-        scales.push(slider.scale.clone());
+        scales.push(slider);
     }
     (quick, scales)
 }
@@ -321,7 +321,7 @@ fn taste_row() -> gtk::ListBox {
         "taste",
         None,
         &tr("Adjust to my taste"),
-        &tr("Bass, clarity, equalizer, profiles and more options"),
+        &tr("Bass, clarity, equalizer and more options"),
     )])
 }
 
@@ -512,9 +512,9 @@ impl Processing {
     }
 
     fn connect(self: &Rc<Self>) {
-        for scale in &self.scales {
+        for slider in &self.scales {
             let weak = Rc::downgrade(self);
-            mixer::on_release(scale, move || {
+            mixer::on_release(&slider.scale, move || {
                 if let Some(page) = weak.upgrade() {
                     page.show_adjusted();
                 }
@@ -547,7 +547,7 @@ impl Processing {
                 drop(state);
                 send(&page.client, button, command);
                 if let Some(first) = page.scales.first() {
-                    first.grab_focus();
+                    first.scale.grab_focus();
                 }
             }
         });
@@ -700,7 +700,7 @@ impl Processing {
     /// optimization's. The line is above the sliders: it changes once their
     /// handle is let go, so a dragged slider stays under the pointer.
     fn show_adjusted(&self) {
-        if !self.scales.iter().any(mixer::held) {
+        if !self.scales.iter().any(|slider| mixer::held(&slider.scale)) {
             self.adjusted.set_visible(self.modified.get());
         }
     }
@@ -749,10 +749,8 @@ impl Processing {
         // A screen reader hears the toggles disabled only when they are.
         self.depth.set_sensitive(settings && !original);
         self.surround.set_sensitive(settings && !original);
-        // A screen reader hears a slider disabled only when the slider
-        // itself is insensitive.
-        for scale in &self.scales {
-            scale.set_sensitive(!original);
+        for slider in &self.scales {
+            slider.offer(!original);
         }
         for row in &self.advanced {
             row.set_sensitive(!original);

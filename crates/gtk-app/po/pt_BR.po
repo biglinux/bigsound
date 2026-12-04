@@ -2438,8 +2438,8 @@ msgstr[1] "{count} lugares"
 msgid "More bass, clear voices and steady volume"
 msgstr "Mais grave, vozes claras e volume firme"
 
-msgid "Bass, clarity, equalizer, profiles and more options"
-msgstr "Grave, clareza, equalizador, perfis e mais opções"
+msgid "Bass, clarity, equalizer and more options"
+msgstr "Grave, clareza, equalizador e mais opções"
 
 msgid "Six points, from 100 Hz to 12 kHz"
 msgstr "Seis pontos, de 100 Hz a 12 kHz"

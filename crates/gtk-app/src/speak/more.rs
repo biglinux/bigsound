@@ -202,7 +202,7 @@ fn echo_row() -> adw::ComboRow {
 fn tuned_row() -> (adw::ActionRow, gtk::Button) {
     let tuned = adw::ActionRow::builder()
         .title(tr(
-            "Values set on the command line replace the recommended ones for DFN3.",
+            "Values set on the command line replace the recommended ones for the Light noise filter.",
         ))
         .title_lines(0)
         .activatable(false)

@@ -1597,7 +1597,7 @@ def dfn3_tunings(gui, work):
     options; Back to default there puts every tuning back to the settings'
     defaults (oracle: the file) and the note goes."""
     settings = work / 'config/biglinux-microphone/settings.json'
-    note = 'Valores definidos pela linha de comando substituem os recomendados para o DFN3.'
+    note = 'Valores definidos pela linha de comando substituem os recomendados para o filtro de ruído Leve.'
 
     def tunings():
         nr = json.loads(settings.read_text()).get('noise_reduction', {})

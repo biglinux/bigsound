@@ -1567,10 +1567,8 @@ msgstr[1] "{count} microfones têm filtros próprios."
 msgid "Voice sound"
 msgstr "Som da voz"
 
-msgid "Values set on the command line replace the recommended ones for DFN3."
-msgstr ""
-"Valores definidos pela linha de comando substituem os recomendados para o "
-"DFN3."
+msgid "Values set on the command line replace the recommended ones for the Light noise filter."
+msgstr "Valores definidos pela linha de comando substituem os recomendados para o filtro de ruído Leve."
 
 msgid "Mutes leftover noise while you are not talking."
 msgstr "Silencia o ruído que sobra enquanto você não fala."

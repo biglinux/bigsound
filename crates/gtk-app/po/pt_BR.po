@@ -674,6 +674,9 @@ msgstr "Não foi possível exportar o perfil"
 msgid "“{file}” is not a head measurements file (SOFA) BigSound can use."
 msgstr "“{file}” não é um arquivo de medições da cabeça (SOFA) que o BigSound consiga usar."
 
+msgid "Choose another SOFA file of head measurements."
+msgstr "Escolha outro arquivo SOFA de medições da cabeça."
+
 msgid "Could not load the head measurements"
 msgstr "Não foi possível carregar as medições da cabeça"
 

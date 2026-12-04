@@ -124,6 +124,9 @@ levelmeter.high > .fill, levelmeter > .clip { color: var(--error-bg-color); }
 levelmeter.good > label { color: var(--success-color); }
 levelmeter.low > label, levelmeter.mid > label { color: var(--warning-color); }
 levelmeter.high > label { color: var(--error-color); }
+/* Quiet passages of what plays are no problem: the fill stays green. */
+levelmeter.played.low > .fill { color: var(--success-bg-color); }
+levelmeter.played.low > label { color: inherit; }
 
 /* Home (home.rs): the state's sentence, the largest text of the page and
    the one place its tone colors; then the cards, outlined in the tone of

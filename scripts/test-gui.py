@@ -598,13 +598,14 @@ def programs_page(gui, work):
     wait_for(lambda: subtitle() == '2 tocando · 1 gravando', 'the programs row counts who plays and who records')
     captures.append(shot('programs'))
 
-    # A card's meter: silence at rest, a tone near full scale, and muted.
+    # A card's meter: silence at rest, a tone near full scale, which plays
+    # without clipping, and muted.
     wait_for(lambda: level('Jogo') == 'Em silêncio' and level('Notificações do computador') == 'Em silêncio',
              'the meters of what plays nothing')
     tone = work / 'program-tone.wav'
     write_tone(tone)
     bell = start(['pw-cat', '--playback', '-P', '{ application.name = "Sino" }', str(tone)], 'bell')
-    wait_for(lambda: level('Sino') in ('Alto demais', 'Quase alto demais'), 'the tone on its card\'s meter')
+    wait_for(lambda: level('Sino') == 'Bom nível', 'the tone on its card\'s meter')
     wait_for(lambda: subtitle() == '3 tocando · 1 gravando', 'the programs row counts the third')
     press('Mudo de Sino', 'toggle button')
     wait_for(lambda: level('Sino') == 'Mudo', 'a muted program\'s meter')
@@ -2118,10 +2119,11 @@ def home_failure(gui):
     return capture
 
 
-def write_tone(path, seconds=40):
-    """A 1 kHz sine at 0.9 of full scale (−0.9 dBFS), stereo, 48 kHz."""
+def write_tone(path, seconds=40, amplitude=0.9):
+    """A 1 kHz sine at `amplitude` of full scale (0.9 is −0.9 dBFS), stereo,
+    48 kHz."""
     rate = 48_000
-    period = [round(0.9 * 32767 * math.sin(2 * math.pi * 1000 * n / rate)) for n in range(48)]
+    period = [round(amplitude * 32767 * math.sin(2 * math.pi * 1000 * n / rate)) for n in range(48)]
     frames = b''.join(struct.pack('<hh', sample, sample) for sample in period)
     with wave.open(str(path), 'wb') as out:
         out.setnchannels(2)
@@ -2132,15 +2134,15 @@ def write_tone(path, seconds=40):
 
 def output_level(gui, work):
     """The meters of the output in use, on Home and on Listen, read what
-    plays out, after the output's volume: a tone near full scale is too
-    loud, or almost, at 100 %, a good level at 30 % (PipeWire's cubic
-    volume, about −32 dBFS), and the meters rest muted. Oracle: the meter's
-    thresholds, −9 and −42 dBFS. Returns the captures of Listen playing
-    loud, with Details open, and quieter."""
+    plays out, after the output's volume: a tone at full scale clips at
+    100 %, which is too loud, a good level at 30 % (PipeWire's cubic volume,
+    about −32 dBFS), and the meters rest muted. Oracle: what plays is too
+    loud once it clips, and low under −42 dBFS. Returns the captures of
+    Listen playing loud, with Details open, and quieter."""
     run = gui.run
     before = run(['pactl', 'get-sink-volume', SINK]).split('/')[1].strip()
     tone = work / 'tone.wav'
-    write_tone(tone)
+    write_tone(tone, amplitude=1.0)
     player = gui.session.start(['pw-cat', '--playback', '--target', SINK, str(tone)], 'tone-player')
 
     def said(words):
@@ -2153,7 +2155,7 @@ def output_level(gui, work):
     details = 'Mostrar os detalhes do analisador: dB, régua e frequências'
     try:
         run(['pactl', 'set-sink-volume', SINK, '100%'])
-        wait_for(lambda: said({'Alto demais', 'Quase alto demais'}), 'the tone loud at 100 %')
+        wait_for(lambda: said({'Alto demais'}), 'the tone clipping at 100 %')
         captures = [gui.shot('listen-loud')]
         press(details, 'toggle button')
         analyzer = wait_for(lambda: accessible('Analisador do som que toca', 'image'), 'the analyzer')

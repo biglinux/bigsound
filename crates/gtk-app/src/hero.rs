@@ -227,7 +227,7 @@ impl Hero {
     pub fn new(audio: &Rc<Audio>, client: &Weak<Client>, program_name: &ProgramName) -> Rc<Self> {
         let weak_audio = Rc::downgrade(audio);
         let head = DeviceHead::new(NodeKind::Sink, None, (&weak_audio, client));
-        let meter = Meter::new(Size::Page, &tr("Nothing playing"));
+        let meter = Meter::of_played(Size::Page, &tr("Nothing playing"));
         let details = Details::new(&tr("Analyzer of the sound that plays"));
         let (problem, problem_text, fix) = problem_line();
         let volume = VolumeLine::new(true, &weak_audio);

@@ -98,10 +98,11 @@ impl VoiceSound {
             return;
         };
         let name = voice_sound(&chain.view);
-        self.sound.set_active_name(Some(name));
+        // Enabled first: a disabled toggle refuses to become the active one.
         if let Some(toggle) = self.sound.toggle_by_name(CUSTOM) {
             toggle.set_enabled(!chain.view.mic_eq_custom.is_empty() || name == CUSTOM);
         }
+        self.sound.set_active_name(Some(name));
         self.show_sound(name);
         self.rumble.set_active(chain.view.cut_rumble);
     }

@@ -244,10 +244,11 @@ impl VoiceEqualizer {
         self.shown.replace(Some(view.clone()));
         let updating = self.updating.replace(true);
         let sound = voice_sound(view);
-        self.sound.set_active_name(Some(sound));
+        // Enabled first: a disabled toggle refuses to become the active one.
         if let Some(toggle) = self.sound.toggle_by_name(CUSTOM) {
             toggle.set_enabled(!view.mic_eq_custom.is_empty() || sound == CUSTOM);
         }
+        self.sound.set_active_name(Some(sound));
         self.rumble.set_active(view.cut_rumble);
         let points = if view.mic_equalizer {
             bands_of(&view.mic_eq_points)

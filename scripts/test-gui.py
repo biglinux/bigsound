@@ -2456,6 +2456,9 @@ def listen_pages(gui):
         x, y = left + box.x + box.width // 2, top + box.y + box.height // 2
         keys.drag(x, y, x + 30, y - 50)
     wait_for(lambda: float(cli('get', 'bigeq:7_gain')) > 1, 'the dragged gain saved')
+    # The first curve shaped turns on Custom and is the one chosen.
+    wait_for(lambda: accessible('Personalizado', 'radio button').get_state_set().contains(Atspi.StateType.CHECKED),
+             'the shaped curve chosen as Custom')
     moved = accessible('Ponto 7', 'slider').get_extents(Atspi.CoordType.WINDOW)
     center = (left + moved.x + moved.width // 2, top + moved.y + moved.height // 2)
     assert abs(center[0] - (x + 30)) <= 6 and abs(center[1] - (y - 50)) <= 6, (center, x + 30, y - 50)

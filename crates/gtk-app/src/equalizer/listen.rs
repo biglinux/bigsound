@@ -232,10 +232,11 @@ impl ListenEqualizer {
         let (standard, custom) = &*self.curves.borrow();
         let name = curve_name(points, standard);
         let updating = self.updating.replace(true);
-        self.curve.set_active_name(Some(name));
+        // Enabled first: a disabled toggle refuses to become the active one.
         if let Some(toggle) = self.curve.toggle_by_name("custom") {
             toggle.set_enabled(custom.is_some() || name == "custom");
         }
+        self.curve.set_active_name(Some(name));
         self.updating.set(updating);
     }
 

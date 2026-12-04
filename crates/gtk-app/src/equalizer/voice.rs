@@ -11,7 +11,7 @@ use big_eq::{POINT_FREQ_HZ, POINT_Q};
 use bigsound_audio::SPECTRUM_BANDS;
 use bigsound_core::microphone_chains::{
     CUT_RUMBLE, ChainView, EQUALIZER, EQUALIZER_AUTO_VOLUME, EQUALIZER_LIMIT_DB, EQUALIZER_POINTS,
-    EQUALIZER_PRESET, EqPoint, points_text, voice_points,
+    EQUALIZER_PRESET, EqPoint, LIMIT_CEILING_DB, points_text, voice_points,
 };
 use gtk::prelude::*;
 use libadwaita as adw;
@@ -24,9 +24,8 @@ pub(crate) const NATURAL: &str = "flat";
 pub(crate) const PODCAST: &str = "podcast";
 pub(crate) const CUSTOM: &str = "custom";
 
-/// A voice reaching this, the gain safety's ceiling, is held there.
-const LIMITED: f32 = 0.89;
-/// A sample this loud reached full scale.
+/// A sample this loud reached full scale; the limiter's ceiling the same
+/// fraction of it.
 const FULL_SCALE: f32 = 0.999;
 
 const LIMITS: Limits = Limits {
@@ -92,6 +91,19 @@ fn points_of(bands: &[Band]) -> Vec<EqPoint> {
         .collect()
 }
 
+/// Why a voice whose peak is `peak` is too loud: it reached full scale,
+/// or with the `limiter` on, its ceiling, where it is held.
+fn loud_of(peak: f32, limiter: bool) -> Option<Loud> {
+    let ceiling = 10f32.powf(LIMIT_CEILING_DB as f32 / 20.0) * FULL_SCALE;
+    if peak >= FULL_SCALE {
+        Some(Loud::Distorting)
+    } else if limiter && peak >= ceiling {
+        Some(Loud::Limited)
+    } else {
+        None
+    }
+}
+
 pub(crate) struct VoiceEqualizer {
     pub(crate) page: adw::PreferencesPage,
     sound: adw::ToggleGroup,
@@ -102,6 +114,9 @@ pub(crate) struct VoiceEqualizer {
     writes: Writes,
     /// Set while the page shows a value, which it then does not write.
     updating: Cell<bool>,
+    /// The limiter holds the voice's peaks: a voice at its ceiling is held
+    /// there, not distorting.
+    limiter: Cell<bool>,
 }
 
 /// The toggles of the voice's sounds, labeled.
@@ -150,6 +165,7 @@ impl VoiceEqualizer {
             shown: RefCell::new(None),
             writes,
             updating: Cell::new(false),
+            limiter: Cell::new(true),
         });
         let top = adw::PreferencesGroup::new();
         top.add(&voice.sound);
@@ -248,17 +264,16 @@ impl VoiceEqualizer {
         self.panel.spectrum(bands);
     }
 
+    /// Whether the limiter holds the voice's peaks, as the microphone app's
+    /// settings say.
+    pub(crate) fn set_limiter(&self, on: bool) {
+        self.limiter.set(on);
+    }
+
     /// A reading of the level of what the microphone records, a linear
     /// peak.
     pub(crate) fn level(&self, peak: f32) {
-        let loud = if peak >= FULL_SCALE {
-            Some(Loud::Distorting)
-        } else if peak >= LIMITED {
-            Some(Loud::Limited)
-        } else {
-            None
-        };
-        self.panel.loudness(loud);
+        self.panel.loudness(loud_of(peak, self.limiter.get()));
     }
 }
 
@@ -284,6 +299,21 @@ mod tests {
         ];
         for (on, preset, sound) in rows {
             assert_eq!(voice_sound(&chain(on, preset)), sound, "{on} {preset}");
+        }
+    }
+
+    /// Oracle: the ceiling is −1 dBFS, a peak of 0.891; full scale is 1.
+    #[test]
+    fn loud_follows_the_limiter() {
+        let rows = [
+            (0.80, true, None),
+            (0.90, true, Some(Loud::Limited)),
+            (0.90, false, None),
+            (1.00, true, Some(Loud::Distorting)),
+            (1.00, false, Some(Loud::Distorting)),
+        ];
+        for (peak, limiter, loud) in rows {
+            assert_eq!(loud_of(peak, limiter), loud, "{peak} {limiter}");
         }
     }
 

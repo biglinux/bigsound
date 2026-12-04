@@ -5,8 +5,6 @@
 //! lookahead limiter turns that into a short gain reduction, so the level a
 //! person set is kept and only the peak is bent.
 
-/// One decibel under full scale, so the int16 conversion of most recorders
-/// never clips on rounding.
-pub(super) const CEILING_DB: f64 = -1.0;
+pub(super) use bigsound_core::microphone_chains::LIMIT_CEILING_DB as CEILING_DB;
 /// Short enough that a limited syllable does not duck the next one.
 pub(super) const RELEASE_S: f64 = 0.1;

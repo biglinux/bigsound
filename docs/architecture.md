@@ -490,7 +490,8 @@ the words of `set`: the main switch `mic`, the echo cancellation mode
 `echo`, the voice gate `voice-gate` of the chosen model, its sensitivity
 `voice-sensitivity` and the chain. `dfn3-tuned` says whether DFN3 is chosen
 with `dfn-snr-gate`, `dfn-post-filter` or `dfn-startup-mute` off their
-defaults. `render` prints the `capture` entry a setting would produce,
+defaults, and `limiter` whether the limiter at the end of each chain holds
+the peaks at −1 dBFS, which hand-edited settings can leave off. `render` prints the `capture` entry a setting would produce,
 without writing anything. The **Every microphone** section of Speak's
 **More options** uses them, as the ⌄ of each microphone uses its own.
 

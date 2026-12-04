@@ -116,22 +116,7 @@ pub const PARAMS: &[(&str, &[&str], Control)] = &[
     (LIMITER, &[LIMITER], big_loud::LIMITER),
 ];
 
-/// The controls of an output's equalizer points, first to twelfth (see
-/// [`big_eq::LISTEN_POINTS`]): frequency, width (Q) and gain.
-pub const POINT_CONTROLS: [[&str; 3]; POINTS] = [
-    ["bigeq:1_freq", "bigeq:1_q", "bigeq:1_gain"],
-    ["bigeq:2_freq", "bigeq:2_q", "bigeq:2_gain"],
-    ["bigeq:3_freq", "bigeq:3_q", "bigeq:3_gain"],
-    ["bigeq:4_freq", "bigeq:4_q", "bigeq:4_gain"],
-    ["bigeq:5_freq", "bigeq:5_q", "bigeq:5_gain"],
-    ["bigeq:6_freq", "bigeq:6_q", "bigeq:6_gain"],
-    ["bigeq:7_freq", "bigeq:7_q", "bigeq:7_gain"],
-    ["bigeq:8_freq", "bigeq:8_q", "bigeq:8_gain"],
-    ["bigeq:9_freq", "bigeq:9_q", "bigeq:9_gain"],
-    ["bigeq:10_freq", "bigeq:10_q", "bigeq:10_gain"],
-    ["bigeq:11_freq", "bigeq:11_q", "bigeq:11_gain"],
-    ["bigeq:12_freq", "bigeq:12_q", "bigeq:12_gain"],
-];
+pub use big_eq::POINT_CONTROLS;
 
 /// The graph controls of [`POINT_CONTROLS`], the plugin's ports.
 const POINT_PORTS: [[&str; 3]; POINTS] = [

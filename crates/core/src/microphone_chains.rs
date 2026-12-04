@@ -196,6 +196,11 @@ pub const DFN3_RECOMMENDED: [(&str, &str); 3] = [
 /// The most a point boosts or cuts, in dB.
 pub const EQUALIZER_LIMIT_DB: f64 = 40.0;
 
+/// Where the limiter at the end of a microphone's chain holds the peaks, in
+/// dBFS: one decibel under full scale, so the int16 conversion of most
+/// recorders never clips on rounding.
+pub const LIMIT_CEILING_DB: f64 = -1.0;
+
 /// Where [`CUT_RUMBLE`] cuts: below a voice's lowest fundamental.
 pub const RUMBLE_HZ: f32 = 80.0;
 
@@ -328,6 +333,9 @@ pub struct SharedView {
     pub echo: String,
     /// [`VOICE_GATE`] of the model chosen.
     pub voice_gate: bool,
+    /// The limiter holds every chain's peaks at [`LIMIT_CEILING_DB`]; off
+    /// when the settings leave the gain unrestricted.
+    pub limiter: bool,
     /// [`VOICE_SENSITIVITY`].
     pub voice_sensitivity: u8,
     /// DFN3 is the model chosen and a tuning of [`DFN3_RECOMMENDED`] holds

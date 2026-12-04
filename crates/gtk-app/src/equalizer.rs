@@ -117,8 +117,9 @@ pub(crate) fn lowered(
     held: &[f32; SPECTRUM_BANDS],
     need: f64,
 ) -> Option<(Vec<Band>, f32)> {
-    let freq = loud_boost(&Response::new(rate, 0.0, points), held)?;
-    let boost = Response::new(rate, 0.0, points).db_at(freq);
+    let curve = Response::new(rate, 0.0, points);
+    let freq = loud_boost(&curve, held)?;
+    let boost = curve.db_at(freq);
     let target = boost - need.max(LEAST_LOWERING_DB).min(boost);
     let mut lowered = points.to_vec();
     for _ in 0..3 {
@@ -267,7 +268,8 @@ impl EqPanel {
     pub(crate) fn new(points: Vec<Band>, limits: Limits, about: &str) -> Rc<Self> {
         let numbers: Vec<String> = (1..=points.len()).map(|n| n.to_string()).collect();
         let numbers: Vec<&str> = numbers.iter().map(String::as_str).collect();
-        // Every point can be chosen; the factory names each item.
+        // Every point can be chosen; the factory names each item for a
+        // screen reader, as every choice row's does (clippy.toml).
         let choices = Rc::default();
         let point = adw::ComboRow::builder()
             .title(tr("Point"))

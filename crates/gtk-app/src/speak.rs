@@ -384,6 +384,9 @@ impl Speak {
         self.voice.show(chain.as_ref());
         self.voice_equalizer
             .show(chain.as_ref().map(|chain| &chain.view));
+        // Unread settings are the app's defaults, the limiter on.
+        self.voice_equalizer
+            .set_limiter(state.shared.as_ref().is_none_or(|shared| shared.limiter));
         self.more
             .show(&state, (chain.as_ref(), fresh), device.as_deref());
         self.writer.updating.set(false);

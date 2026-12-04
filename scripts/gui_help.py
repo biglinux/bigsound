@@ -27,7 +27,7 @@ SYMPTOMS = ['Não ouço som nenhum', 'Meu microfone não funciona', 'Meu microfo
             'O som picota ou demora a começar', 'Ouço de um lado só', 'Um programa está sem som',
             'O fone Bluetooth soa mal', 'A TV ou o monitor (HDMI) não aparece',
             'O som parou depois de suspender o computador']
-KEPT_SYMPTOMS = ['O som sai no lugar errado', 'O volume está baixo mesmo em 100 %']
+KEPT_SYMPTOMS = ['O som sai no lugar errado', 'O volume está baixo mesmo em 100%']
 TROUBLE_TITLE = 'O que está acontecendo?'
 TROUBLE_INTRO = 'Escolha o que você percebe. O que o BigSound detecta sozinho já aparece no Início.'
 REPORT_INTRO = 'Copie e envie a quem está ajudando você. Endereços, nomes e números de série saem antes de copiar.'
@@ -198,7 +198,7 @@ def muted_microphone_fix(gui, app):
     captures = [gui.shot('help-trouble-muted')]
     assert unmute_button().get_action_iface().do_action(0), 'Unmute'
     wait_for(lambda: not muted() and unmute_button() is None, 'the microphone unmuted')
-    wait_for(lambda: any(node.get_name().endswith(' está ouvindo') for node in accessibles(None, 'label')),
+    wait_for(lambda: any(node.get_name().endswith(': captando som') for node in accessibles(None, 'label')),
              'the finding following the unmute')
     assert app_connections(gui, app) == connections, 'the dialog reads the window\'s own graph'
     return captures

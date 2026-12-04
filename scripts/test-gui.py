@@ -2259,7 +2259,7 @@ def home_page(gui, work):
 
     # A muted output is said, with its fix in place of the sound test.
     run(['pactl', 'set-sink-mute', SINK, '1'])
-    wait_for(lambda: accessible('Sem som: Alto-falantes está no mudo', 'label'), 'the muted output said')
+    wait_for(lambda: accessible('Sem som: Alto-falantes no mudo', 'label'), 'the muted output said')
     assert accessible('Início', 'list item').get_description() == 'Sem som: no mudo'
     assert accessible('Nível do som de Alto-falantes', 'level bar').get_description() == 'Mudo'
     number = accessible('Volume de Alto-falantes, em porcentagem', 'text')
@@ -2268,7 +2268,7 @@ def home_page(gui, work):
     press('Ativar o som de Alto-falantes', 'button')
     wait_for(lambda: run(['pactl', 'get-sink-mute', SINK]).endswith('no'), 'Unmute unmuted them')
     wait_for(lambda: accessible('Início', 'list item').get_description() == 'Tudo certo', 'all good again')
-    wait_for(lambda: accessible('Sem som: Alto-falantes está no mudo', 'label') is None, 'the sentence gone')
+    wait_for(lambda: accessible('Sem som: Alto-falantes no mudo', 'label') is None, 'the sentence gone')
     assert Atspi.Text.get_text(number, 0, -1).endswith('%'), 'the number back to the volume'
 
     # Test the sound plays the tone and asks.
@@ -2571,13 +2571,13 @@ def no_sound_causes(gui):
 
     view('listen-view')
     run(['pactl', 'set-sink-mute', SINK, '1'])
-    wait_for(lambda: accessible('Sem som: Alto-falantes está no mudo', 'label'), 'the speakers muted, said')
-    assert accessible('Ouvir', 'list item').get_description() == 'Alto-falantes · sem som'
+    wait_for(lambda: accessible('Sem som: Alto-falantes no mudo', 'label'), 'the speakers muted, said')
+    assert accessible('Ouvir', 'list item').get_description() == 'Alto-falantes · no mudo'
     assert accessible('Nível do som de Alto-falantes', 'level bar').get_description() == 'Mudo'
     assert accessible('Testar o som', 'button'), 'the sound test on the card'
     captures = [shot('listen-muted')]
     press('Ativar o som de Alto-falantes', 'button')
-    wait_for(lambda: not muted() and accessible('Sem som: Alto-falantes está no mudo', 'label') is None,
+    wait_for(lambda: not muted() and accessible('Sem som: Alto-falantes no mudo', 'label') is None,
              'Unmute unmuted the speakers')
     before = run(['pactl', 'get-sink-volume', SINK]).split('/')[1].strip()
     run(['pactl', 'set-sink-volume', SINK, '0%'])
@@ -2753,7 +2753,8 @@ def depth_controls(gui):
     assert restore.get_action_iface().do_action(0), 'Back to default'
     wait_for(lambda: [control(name) for name in ('bighrtf:amount', 'bighrtf:azimuth', 'bighrtf:elevation')]
              == [.5, 47, 0] and loaded_graph(gui) == 'Neumann KU100@47,0/separated', 'Back to default')
-    wait_for(lambda: accessible('Você mudou estas configurações.', 'label') is None, 'the profile as it is')
+    wait_for(lambda: not any(node.get_name().startswith('Você mudou: ') for node in accessibles(None, 'label')),
+             'the profile as it is')
     return captures
 
 

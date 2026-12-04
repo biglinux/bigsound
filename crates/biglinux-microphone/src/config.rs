@@ -172,6 +172,9 @@ impl AppSettings {
         settings.output_filter.noise_reduction.only_my_voice = false;
         settings.equalizer.normalize();
         settings.output_filter.equalizer.normalize();
+        for scenario in settings.profiles.profiles.values_mut() {
+            scenario.audio.equalizer.normalize();
+        }
         Ok(settings)
     }
 
@@ -431,6 +434,27 @@ mod tests {
             s.output_filter.equalizer.points,
             EqualizerConfig::default().points
         );
+    }
+
+    /// A file saved since points keeps the ten bands it was read with, as
+    /// the save preserves keys it does not know: its points outrank them. A
+    /// scenario saved before points migrates as the settings do.
+    #[test]
+    fn saved_points_outrank_leftover_bands() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("settings.json");
+        let mut points = bigsound_core::microphone_chains::voice_points();
+        points[2].gain = -3.0;
+        let file = serde_json::json!({
+            "equalizer": {"preset": "custom", "bands": [7, 0, 0, 0, 0, 0, 0, 0, 0, 0], "points": points},
+            "profiles": {"profiles": {"live": {"label": "Live",
+                "audio": {"equalizer": {"enabled": true, "bands": [0, 0, 0, 0, 0, 7, 0, 0, 0, 0]}}}}}
+        });
+        atomic_write_private(&path, file.to_string().as_bytes()).unwrap();
+        let s = AppSettings::load_from(&path);
+        assert_eq!(s.equalizer.points, points);
+        let scenario = &s.profiles.profiles["live"].audio.equalizer;
+        assert_eq!(scenario.points[5].gain, 7.0);
     }
 
     /// The ten gains of a file from before points play on the points at

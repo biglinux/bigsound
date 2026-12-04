@@ -2453,6 +2453,21 @@ def listen_pages(gui):
     named = [node.get_name() for node in accessibles(None, 'slider') if node.get_name().startswith('Ponto ')]
     assert sorted(named) == sorted(f'Ponto {n}' for n in range(1, 13)), named
     captures.append(shot('equalizer'))
+    # A point dragged follows the pointer: it ends under it, its gain saved.
+    point = accessible('Ponto 7', 'slider')
+    frame = next(accessibles(None, 'frame')).get_extents(Atspi.CoordType.WINDOW)
+    box = point.get_extents(Atspi.CoordType.WINDOW)
+    with eis_input().Keyboard() as keys:
+        width, height = keys.screen()
+        left, top = (width - frame.width) // 2, (height - frame.height) // 2
+        x, y = left + box.x + box.width // 2, top + box.y + box.height // 2
+        keys.drag(x, y, x + 30, y - 50)
+    wait_for(lambda: float(cli('get', 'bigeq:7_gain')) > 1, 'the dragged gain saved')
+    moved = accessible('Ponto 7', 'slider').get_extents(Atspi.CoordType.WINDOW)
+    center = (left + moved.x + moved.width // 2, top + moved.y + moved.height // 2)
+    assert abs(center[0] - (x + 30)) <= 6 and abs(center[1] - (y - 50)) <= 6, (center, x + 30, y - 50)
+    cli('set', 'bigeq:7_gain', '0')
+    cli('set', 'bigeq:7_freq', '1000')
     view('listen-view')
     press('Tipo de som', 'button')
     cli('profile', 'apply', 'Laptop Speaker')

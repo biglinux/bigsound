@@ -23,6 +23,9 @@ const LEGACY_BOOST_DB: f64 = 20.0;
 #[serde(default)]
 pub struct EqualizerConfig {
     pub enabled: bool,
+    /// Empty when the file names none: an older file's ten bands then
+    /// become the points (see [`Self::normalize`]).
+    #[serde(default)]
     pub points: Vec<EqPoint>,
     pub preset: String,
     /// The points the person last shaped, kept while a preset plays; empty
@@ -80,8 +83,11 @@ impl EqualizerConfig {
     /// frequencies, and points that are not twelve finite ones are the
     /// preset's.
     pub fn normalize(&mut self) {
+        // A file saved since keeps the ten bands it was read with beside
+        // its points (the save preserves keys it does not know), which the
+        // points then outrank.
         let bands = std::mem::take(&mut self.bands);
-        if bands.len() == 10 && bands.iter().all(|gain| gain.is_finite()) {
+        if self.points.is_empty() && bands.len() == 10 && bands.iter().all(|gain| gain.is_finite()) {
             self.points = from_bands(&bands);
             if self.preset == CUSTOM_PRESET {
                 self.custom = self.points.clone();
@@ -93,10 +99,10 @@ impl EqualizerConfig {
     }
 
     /// The points this equalizer applies: its own while on, every one at
-    /// 0 dB while off.
+    /// 0 dB while off or before [`Self::normalize`] gave it twelve.
     #[must_use]
     pub fn effective_points(&self) -> Vec<EqPoint> {
-        if self.enabled {
+        if self.enabled && self.points.len() == big_eq::POINTS {
             self.points.clone()
         } else {
             voice_points()

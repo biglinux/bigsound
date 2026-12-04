@@ -288,6 +288,9 @@ impl Adjustments {
                 for (old, new) in crate::controls::LEGACY_EQUALIZER {
                     if let Some(gain) = entry.changes.remove(old) {
                         entry.changes.insert(new.to_string(), gain);
+                        // The gains the person set are their own curve, which
+                        // Custom brings back once another curve played.
+                        entry.custom_curve.insert(new.to_string(), gain);
                     }
                 }
             }
@@ -383,7 +386,8 @@ mod tests {
     }
 
     /// A change of one of the equalizer's six gains, saved before it had
-    /// points, is a change of the point at that gain's frequency and width.
+    /// points, is a change of the point at that gain's frequency and width,
+    /// and the person's own curve.
     #[test]
     fn version_three_gains_become_points() {
         let old = br#"{"version": 3, "devices": [{"device": "sink0",
@@ -397,6 +401,12 @@ mod tests {
             ("bigeq:10_gain".to_string(), 1.5),
         ]);
         assert_eq!(*changes, wanted);
+        let custom = &parsed.get("sink0").unwrap().custom_curve;
+        let kept = BTreeMap::from([
+            ("bigeq:3_gain".to_string(), -2.0),
+            ("bigeq:10_gain".to_string(), 1.5),
+        ]);
+        assert_eq!(*custom, kept);
     }
 
     /// A device whose voicing the person changed before the angle was a

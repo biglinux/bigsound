@@ -34,6 +34,17 @@ pub struct Limits {
     pub q: (f32, f32),
 }
 
+/// A drag of a point: which, the point when it began, where the pointer
+/// was then in the graph's coordinates, and the axis' range, which holds
+/// until the drag ends so the pointer keeps one scale.
+#[derive(Clone, Copy)]
+struct Drag {
+    index: usize,
+    start: Band,
+    from: (f32, f32),
+    range: f32,
+}
+
 /// The curve's points as drawn, and the plot's width and height then.
 type Drawn = (f32, f32, Vec<(f32, f32)>);
 
@@ -351,8 +362,8 @@ mod imp {
         /// The rate the filters run at, which the curve is computed at.
         pub(super) sample_rate: Cell<f32>,
         pub(super) chosen: Cell<usize>,
-        /// The point being dragged, and its point when the drag began.
-        pub(super) dragging: Cell<Option<(usize, Band)>>,
+        /// The point being dragged.
+        pub(super) dragging: Cell<Option<Drag>>,
         /// The width when a pinch began.
         pub(super) pinched: Cell<Option<f32>>,
         pub(super) spectrum: RefCell<Option<Spectrum>>,
@@ -367,6 +378,8 @@ mod imp {
         pub(super) on_changed: RefCell<Option<Changed>>,
         pub(super) on_chosen: RefCell<Option<Chosen>>,
         pub(super) on_released: RefCell<Option<Released>>,
+        /// The style manager's handler that redraws on a change of theme.
+        pub(super) theme: RefCell<Option<glib::SignalHandlerId>>,
     }
 
     #[glib::object_subclass]
@@ -383,6 +396,9 @@ mod imp {
 
     impl ObjectImpl for EqGraph {
         fn dispose(&self) {
+            if let Some(theme) = self.theme.take() {
+                adw::StyleManager::default().disconnect(theme);
+            }
             for layer in [&self.grid, &self.spectrum_layer, &self.curve_layer] {
                 if let Some(layer) = layer.take() {
                     layer.unparent();
@@ -462,11 +478,12 @@ impl EqGraph {
         graph.show_handles();
         // The theme's colors change the grid's ink and the accent.
         let weak = graph.downgrade();
-        adw::StyleManager::default().connect_dark_notify(move |_| {
+        let theme = adw::StyleManager::default().connect_dark_notify(move |_| {
             if let Some(graph) = weak.upgrade() {
                 graph.redraw_all();
             }
         });
+        imp.theme.replace(Some(theme));
         graph
     }
 
@@ -663,6 +680,9 @@ impl EqGraph {
     /// The gain the axis shows above and below 0 dB: the limits' when they
     /// are small, else enough for the points, in steps of 12 dB.
     fn range(&self) -> f32 {
+        if let Some(held) = self.imp().dragging.get() {
+            return held.range;
+        }
         let Some(limits) = self.imp().limits.get() else {
             return 12.0;
         };
@@ -713,38 +733,64 @@ impl EqGraph {
         drag.connect_drag_begin(glib::clone!(
             #[weak(rename_to = graph)]
             self,
-            move |drag, _, _| {
+            move |drag, x, y| {
                 // A touch on a handle moves it, not the page.
                 drag.set_state(gtk::EventSequenceState::Claimed);
                 graph.choose(index);
-                if let Some(handle) = graph.imp().handles.borrow().get(index) {
-                    handle.grab_focus();
-                }
-                let point = graph.imp().points.borrow()[index];
-                graph.imp().dragging.set(Some((index, point)));
+                let handles = graph.imp().handles.borrow();
+                let Some(handle) = handles.get(index) else {
+                    return;
+                };
+                handle.grab_focus();
+                let at = graphene::Point::new(x as f32, y as f32);
+                let Some(from) = handle.compute_point(&graph, &at) else {
+                    return;
+                };
+                let start = graph.imp().points.borrow()[index];
+                let range = graph.range();
+                graph.imp().dragging.set(Some(Drag {
+                    index,
+                    start,
+                    from: (from.x(), from.y()),
+                    range,
+                }));
             }
         ));
         drag.connect_drag_update(glib::clone!(
             #[weak(rename_to = graph)]
             self,
             move |drag, dx, dy| {
-                let Some((index, start)) = graph.imp().dragging.get() else {
+                let Some(held) = graph.imp().dragging.get() else {
                     return;
                 };
+                // The handle moved with the point: the pointer is read in the
+                // graph's coordinates, where the drag began.
+                let Some((x, y)) = drag.start_point() else {
+                    return;
+                };
+                let now = graphene::Point::new((x + dx) as f32, (y + dy) as f32);
+                let handles = graph.imp().handles.borrow();
+                let Some(now) = handles
+                    .get(held.index)
+                    .and_then(|handle| handle.compute_point(&graph, &now))
+                else {
+                    return;
+                };
+                drop(handles);
                 // Shift moves a quarter as far, for fine steps.
                 let fine = drag
                     .current_event_state()
                     .contains(gtk::gdk::ModifierType::SHIFT_MASK);
                 let scale = if fine { 0.25 } else { 1.0 };
-                let (plot, range) = (graph.plot(), graph.range());
-                let x = plot.x_of(start.freq_hz) + dx as f32 * scale;
-                let y = plot.y_of(start.gain_db, range) + dy as f32 * scale;
+                let plot = graph.plot();
+                let x = plot.x_of(held.start.freq_hz) + (now.x() - held.from.0) * scale;
+                let y = plot.y_of(held.start.gain_db, held.range) + (now.y() - held.from.1) * scale;
                 let point = Band {
                     freq_hz: plot.hz_at(x),
-                    gain_db: plot.db_at(y, range),
-                    ..start
+                    gain_db: plot.db_at(y, held.range),
+                    ..held.start
                 };
-                graph.change(index, point);
+                graph.change(held.index, point);
             }
         ));
         drag.connect_drag_end(glib::clone!(
@@ -752,8 +798,8 @@ impl EqGraph {
             self,
             move |_, _, _| {
                 // A press that moved nothing changes nothing.
-                if let Some((index, start)) = graph.imp().dragging.take()
-                    && graph.imp().points.borrow().get(index) != Some(&start)
+                if let Some(held) = graph.imp().dragging.take()
+                    && graph.imp().points.borrow().get(held.index) != Some(&held.start)
                 {
                     graph.released();
                 }

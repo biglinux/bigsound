@@ -104,10 +104,10 @@ impl VoiceGate {
         self.detection.set_sensitive(offered);
     }
 
-    /// Show the gate of `shared`, offered while the noise filter of every
-    /// microphone is on.
+    /// Show the gate of `shared`, offered while the microphone filters and
+    /// the noise filter of every microphone are on.
     fn show(&self, shared: Option<&SharedView>) {
-        let offered = shared.is_some_and(|shared| shared.chain.denoiser);
+        let offered = shared.is_some_and(|shared| shared.mic && shared.chain.denoiser);
         self.row.set_sensitive(offered);
         self.switch.set_sensitive(offered);
         if let Some(shared) = shared {

@@ -3236,6 +3236,8 @@ def plugin_faults(gui):
     session.run('pw-metadata', '-n', 'bigsound-devices', '0', 'microphone', '1')
     wait_for(lambda: microphone() == {'graph': 'original', 'fault': noise_filter}, 'the microphone kept unfiltered')
     said = 'Filtro de ruído parou de funcionar, então o microfone grava sem os filtros até você tentar de novo.'
+    # Speak tells of the microphone's filters; Listen of the outputs alone.
+    view('input-view')
     wait_for(lambda: accessible(said, 'label'), 'the banner names the microphone\'s module')
     time.sleep(1)
     captures.append(shot('fault-microphone'))
@@ -3246,6 +3248,7 @@ def plugin_faults(gui):
     wait_for(lambda: accessible(said, 'label') is None, 'the microphone\'s banner gone')
     session.run('pw-metadata', '-n', 'bigsound-devices', '-d', '0', 'microphone')
     wait_for(lambda: 'capturing' not in session.metadata(), 'the microphone switch off')
+    view('listen-view')
     return captures
 
 

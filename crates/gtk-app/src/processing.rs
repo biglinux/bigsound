@@ -164,11 +164,19 @@ pub fn info_note(text: &str) -> gtk::Box {
     note
 }
 
-/// The note that the settings wait for processing to be on.
-fn off_note() -> adw::PreferencesGroup {
+/// The note that the settings wait for processing to be on, hidden.
+pub fn off_line() -> gtk::Box {
     let note = info_note(&tr(
         "Turn on Improve the sound to choose the optimization and the other settings.",
     ));
+    note.set_visible(false);
+    note
+}
+
+/// [`off_line`] in a group of its own, hidden.
+fn off_note() -> adw::PreferencesGroup {
+    let note = off_line();
+    note.set_visible(true);
     // A hidden group keeps no room between its neighbors.
     let group = adw::PreferencesGroup::builder().visible(false).build();
     group.add(&note);

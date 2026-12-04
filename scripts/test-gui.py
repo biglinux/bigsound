@@ -1901,6 +1901,10 @@ def prepare(source, target, work, theme):
     for d in ('config', 'data', 'cache', 'state', 'Downloads'):
         (work / d).mkdir(mode=0o700)
     (work / 'config/user-dirs.dirs').write_text(f'XDG_DOWNLOAD_DIR="{work / "Downloads"}"\n', encoding='utf-8')
+    # No transitions: a capture never catches a dialog fading in or a
+    # revealer half open.
+    (work / 'config/gtk-4.0').mkdir()
+    (work / 'config/gtk-4.0/settings.ini').write_text('[Settings]\ngtk-enable-animations=false\n', encoding='utf-8')
     # The compositor's socket lives in the session's own runtime directory.
     wayland = Path(os.environ['WAYLAND_DISPLAY'])
     if not wayland.is_absolute():

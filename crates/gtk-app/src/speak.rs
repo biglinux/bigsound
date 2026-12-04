@@ -24,7 +24,7 @@ use crate::tr;
 use bigsound_audio::{GlobalId, Graph, SPECTRUM_BANDS};
 use bigsound_core::metadata::{Capturing, Hosted};
 use bigsound_core::microphone_chains::{
-    ChainView, DENOISER, ONLY_MY_VOICE, Owner, SWITCH, SharedView,
+    ChainView, DENOISER, ECHO, ONLY_MY_VOICE, Owner, SWITCH, SharedView,
 };
 use bigsound_core::state::State;
 use card::MicrophoneCard;
@@ -90,7 +90,7 @@ impl MicrophoneChain {
     }
 
     /// Turn the chain's switch `word` on or off, the app's filters on with
-    /// it when they are off.
+    /// it when they are off (see [`Self::wake`]).
     fn write_switch(
         &self,
         client: &Weak<Client>,
@@ -99,11 +99,35 @@ impl MicrophoneChain {
         on: bool,
     ) {
         if on && !self.filters_on {
-            let every = Command::Chain(Owner::Every, vec![(SWITCH, switch_word(true))]);
-            send(client, widget, every);
+            self.wake(client, widget, word, ECHO_AUTOMATIC);
+            return;
         }
         let sets = vec![(word, switch_word(on))];
         send(client, widget, Command::Chain(self.owner.clone(), sets));
+    }
+
+    /// Turn the app's filters on for `word` alone, echo removal in `echo`
+    /// mode when it is `word`: while they were off every switch showed off,
+    /// so the others stay off whatever they held.
+    pub(crate) fn wake(
+        &self,
+        client: &Weak<Client>,
+        widget: &impl IsA<gtk::Widget>,
+        word: &'static str,
+        echo: &str,
+    ) {
+        let echo = if word == ECHO { echo } else { ECHO_OFF };
+        let mut every = vec![(SWITCH, switch_word(true)), (ECHO, echo.to_owned())];
+        let own: Vec<_> = [DENOISER, ONLY_MY_VOICE]
+            .into_iter()
+            .map(|each| (each, switch_word(each == word)))
+            .collect();
+        if self.owner == Owner::Every {
+            every.extend(own);
+        } else {
+            send(client, widget, Command::Chain(self.owner.clone(), own));
+        }
+        send(client, widget, Command::Chain(Owner::Every, every));
     }
 
     /// Whether Only my voice plays.
@@ -116,6 +140,10 @@ impl MicrophoneChain {
 fn switch_word(on: bool) -> String {
     if on { "on" } else { "off" }.to_owned()
 }
+
+/// Echo removal's modes off and automatic, in the microphone app's words.
+const ECHO_OFF: &str = "off";
+const ECHO_AUTOMATIC: &str = "auto";
 
 /// Echo removal's mode off, as its choices and its line say it.
 fn echo_off() -> String {

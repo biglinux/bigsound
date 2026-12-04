@@ -7,24 +7,20 @@
 //! Only my voice runs VoxLock after the noise filter, or alone while the
 //! filter is off: each switch turns its own on or off.
 use super::voice_print::{self, Choice, Standing};
-use super::{MicrophoneChain, Writer, canceler_note, echo_off, switch_word};
+use super::{ECHO_AUTOMATIC, ECHO_OFF, MicrophoneChain, Writer, canceler_note, echo_off};
 use crate::controls::{Slider, Spec, Unit, titled_slider};
 use crate::home::{advice, feature_line, text};
 use crate::programs::experimental;
 use crate::tr;
 use bigsound_audio::GlobalId;
 use bigsound_core::metadata::{FALLBACK_PLUGIN_MISSING, FALLBACK_VOICE_MISSING};
-use bigsound_core::microphone_chains::{ECHO, INTENSITY, MODEL, SWITCH, VoicePrint};
+use bigsound_core::microphone_chains::{ECHO, INTENSITY, MODEL, VoicePrint};
 use bigsound_core::state::State;
 use gtk::glib;
 use gtk::prelude::*;
 use libadwaita as adw;
 use std::cell::RefCell;
 use std::rc::{Rc, Weak};
-
-/// Echo removal's mode when it is off, and the one turning it on chooses.
-const ECHO_OFF: &str = "off";
-const ECHO_AUTOMATIC: &str = "auto";
 
 pub(super) struct Cleaning {
     pub(super) root: gtk::Box,
@@ -45,6 +41,9 @@ pub(super) struct Cleaning {
     intensity: Rc<Slider>,
     echo: gtk::Switch,
     echo_note: gtk::Label,
+    /// The last mode of echo removal other than off, which the switch turns
+    /// back on.
+    echo_mode: RefCell<String>,
     /// Said while the microphone in use has filters of its own.
     scope: gtk::Label,
     writer: Rc<Writer>,
@@ -306,6 +305,7 @@ impl Cleaning {
             writer: writer.clone(),
             asked: Rc::default(),
             microphone: RefCell::default(),
+            echo_mode: RefCell::new(ECHO_AUTOMATIC.to_owned()),
         });
         cleaning.show_standing();
         cleaning.connect();
@@ -374,20 +374,22 @@ impl Cleaning {
             let Some(cleaning) = weak.upgrade() else {
                 return;
             };
-            let on = switch.is_active();
-            let filters_on = cleaning
-                .writer
-                .chain
-                .borrow()
-                .as_ref()
-                .is_some_and(|chain| chain.filters_on);
-            let mut sets = Vec::new();
-            if on && !filters_on {
-                sets.push((SWITCH, switch_word(true)));
+            if cleaning.writer.updating.get() {
+                return;
             }
-            let mode = if on { ECHO_AUTOMATIC } else { ECHO_OFF };
-            sets.push((ECHO, mode.to_owned()));
-            cleaning.writer.every(switch, sets);
+            let on = switch.is_active();
+            // On again, it takes back the mode More options set.
+            let mode = cleaning.echo_mode.borrow().clone();
+            let chain = cleaning.writer.chain.borrow().clone();
+            match chain {
+                Some(chain) if on && !chain.filters_on => {
+                    chain.wake(&cleaning.writer.client, switch, ECHO, &mode);
+                }
+                _ => {
+                    let mode = if on { mode } else { ECHO_OFF.to_owned() };
+                    cleaning.writer.every(switch, vec![(ECHO, mode)]);
+                }
+            }
         });
     }
 
@@ -518,6 +520,9 @@ impl Cleaning {
             );
         }
         let shared = state.shared.as_ref();
+        if let Some(shared) = shared.filter(|shared| shared.echo != ECHO_OFF) {
+            self.echo_mode.replace(shared.echo.clone());
+        }
         self.echo.set_sensitive(shared.is_some());
         big_gtk_kit::switch::set_active(
             &self.echo,

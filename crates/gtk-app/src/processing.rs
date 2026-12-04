@@ -771,16 +771,18 @@ impl Processing {
         self.banner.set_revealed(problem.is_some());
         self.banner_fix.set(problem.as_ref().map(|(_, fix)| *fix));
         if let Some((title, fix)) = problem {
-            // A banner's title is markup.
-            self.banner.set_title(&glib::markup_escape_text(&title));
             let waiting =
                 fix == Fix::RestartSoundService && crate::client::restarting(&self.client);
-            let label = if waiting {
+            // While it restarts, the title says so and no button waits
+            // disabled; a banner's title is markup.
+            let title = if waiting {
                 tr("Restarting the sound service…")
             } else {
-                fix.label()
+                title
             };
-            self.banner.set_button_label(Some(&label));
+            self.banner.set_title(&glib::markup_escape_text(&title));
+            let label = (!waiting).then(|| fix.label());
+            self.banner.set_button_label(label.as_deref());
             self.fix_action.set_enabled(!waiting);
         }
     }

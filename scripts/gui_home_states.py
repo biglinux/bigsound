@@ -338,10 +338,10 @@ def pipewire_stopped(gui, systemd, work):
 
 
 def listen_restart(gui, systemd, work):
-    """Listen's Restart the sound service, PipeWire stopped: the banner's
-    button waits, saying so, as Home's does for the same restart, and the
-    three units restart once; the volume number comes back with the
-    output."""
+    """Listen's Restart the sound service, PipeWire stopped: the banner
+    says it restarts, with no button, while Home's button waits for the same
+    restart, and the three units restart once; the volume number comes back
+    with the output."""
     session = gui.session
     stop_pipewire(session, work)
     gui.view('listen-view')
@@ -350,8 +350,8 @@ def listen_restart(gui, systemd, work):
     systemd.going.clear()
     try:
         press(RESTART, 'button')
-        wait_for(lambda: accessible(RESTARTING, 'button'), "the banner's button saying the restart")
-        assert not sensitive(RESTARTING, 'button'), "the banner's button waits for the restart"
+        wait_for(lambda: accessible(RESTARTING, 'label'), "the banner saying the restart")
+        assert not accessible(RESTART, 'button'), "no button on the banner while it restarts"
         captures = [gui.shot('listen-restarting')]
         gui.view('home-view')
         wait_for(lambda: accessible(RESTARTING, 'button'), "Home's button saying the same restart")

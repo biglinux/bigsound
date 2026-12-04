@@ -17,7 +17,7 @@ use crate::client::{Command, HEADPHONE};
 use crate::controls::{self, Unit, number_label, typed_number};
 use crate::hearing::{Hearing, tone_on};
 use crate::mixer::{self, Strip, Write};
-use crate::naming::{Naming, naming, show_icon};
+use crate::naming::{LAPTOP_ICONS, Naming, SCREEN_ICONS, naming, show_icon};
 use crate::targets::ORIGINAL;
 use crate::tr;
 use bigsound_audio::{
@@ -741,11 +741,16 @@ impl Device {
         if let Some(chain) = &self.chain {
             chain.show((node.id, &node.name), &naming.name, state);
         }
+        // A headphone's corrections and the test of each ear mean nothing
+        // on a laptop's speakers or a screen; any other output, a desktop's
+        // line out among them, may have headphones on it.
+        let speaker = [LAPTOP_ICONS, SCREEN_ICONS].contains(&naming.icons);
+        let for_ears = in_use && !speaker;
         if let Some(correction) = &self.correction {
-            correction.show(in_use, &naming.name, state);
+            correction.show(for_ears, &naming.name, state);
         }
         if let Some(hearing_test) = &self.hearing_test {
-            hearing_test.show(graph, node, in_use, &naming.name, state);
+            hearing_test.show(graph, node, for_ears, &naming.name, state);
         }
         self.show_format(node, &naming.name);
         self.show_more(&naming.name);

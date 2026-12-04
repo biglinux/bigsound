@@ -571,28 +571,20 @@ impl Processing {
             }
         });
 
+        // A click, Enter or Space chooses; the arrows only move the focus.
         for list in [&self.targets.list, &self.targets.presets_box] {
-            let weak = Rc::downgrade(self);
-            list.connect_selected_children_changed(move |list| {
-                if let Some(page) = weak.upgrade()
-                    && !page.updating.get()
-                    && let Some(child) = list.selected_children().first()
-                {
-                    page.choose(child, false);
-                }
-            });
             let weak = Rc::downgrade(self);
             list.connect_child_activated(move |_, child| {
                 if let Some(page) = weak.upgrade() {
-                    page.choose(child, true);
+                    page.choose(child);
                 }
             });
         }
     }
 
-    /// Apply the profile of tile `child`. An activation also applies the
-    /// profile in use, which Automatic was playing, as the person's choice.
-    fn choose(&self, child: &gtk::FlowBoxChild, activated: bool) {
+    /// Apply the profile of tile `child`, also the profile in use, which
+    /// Automatic was playing, as the person's choice.
+    fn choose(&self, child: &gtk::FlowBoxChild) {
         let tiles = self.presets.borrow();
         let Some(tile) = self
             .targets
@@ -604,12 +596,7 @@ impl Processing {
             return;
         };
         let state = self.state.borrow();
-        let in_use = tile.profile == state.profile;
-        if in_use && (!activated || state.chosen) {
-            return;
-        }
-        if !in_use && activated {
-            // The selection that came with the click applied it.
+        if tile.profile == state.profile && state.chosen {
             return;
         }
         send(&self.client, child, Command::Profile(tile.profile.clone()));
@@ -827,16 +814,16 @@ impl Processing {
         let presets = self.presets.borrow();
         for tile in self.targets.tiles.iter().chain(presets.iter()) {
             tile.caption.set_visible(tile.profile == state.auto_profile);
-            let list = tile.child.parent().and_downcast::<gtk::FlowBox>();
-            if tile.profile == state.profile {
-                if let Some(list) = &list {
-                    list.select_child(&tile.child);
-                }
-            } else if tile.child.is_selected()
-                && let Some(list) = &list
-            {
-                list.unselect_child(&tile.child);
+            // The boxes select nothing themselves, since their arrows would
+            // choose each tile they pass: the profile in use is marked here.
+            let chosen = tile.profile == state.profile;
+            if chosen {
+                tile.child.set_state_flags(gtk::StateFlags::SELECTED, false);
+            } else {
+                tile.child.unset_state_flags(gtk::StateFlags::SELECTED);
             }
+            tile.child
+                .update_state(&[gtk::accessible::State::Selected(Some(chosen))]);
         }
         // A tile that held the focus went: the chosen tile takes it.
         if focus_lost {
@@ -845,7 +832,7 @@ impl Processing {
                 .tiles
                 .iter()
                 .chain(presets.iter())
-                .find(|tile| tile.child.is_selected());
+                .find(|tile| tile.child.state_flags().contains(gtk::StateFlags::SELECTED));
             if let Some(tile) = chosen.or(self.targets.tiles.first()) {
                 tile.child.grab_focus();
             }

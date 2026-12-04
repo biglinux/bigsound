@@ -127,7 +127,7 @@ pub(super) fn tile_box() -> gtk::FlowBox {
         .homogeneous(true)
         .column_spacing(8)
         .row_spacing(8)
-        .selection_mode(gtk::SelectionMode::Single)
+        .selection_mode(gtk::SelectionMode::None)
         .css_classes(["tiles"])
         .build()
 }

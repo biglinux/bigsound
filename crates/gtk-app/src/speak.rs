@@ -17,11 +17,12 @@ mod voice_sound;
 
 use crate::audio::Audio;
 use crate::client::{Client, Command, drag_chain, send};
+use crate::equalizer::voice::{VoiceEqualizer, Writes};
 use crate::naming::naming;
 use crate::processing::{way_list, way_row};
 use crate::report::Fix;
 use crate::tr;
-use bigsound_audio::{GlobalId, Graph, SPECTRUM_BANDS};
+use bigsound_audio::{GlobalId, Graph, SPECTRUM_BANDS, SPECTRUM_FINE_BANDS};
 use bigsound_core::metadata::{Capturing, Hosted};
 use bigsound_core::microphone_chains::{
     ChainView, DENOISER, ECHO, ONLY_MY_VOICE, Owner, SWITCH, SharedView,
@@ -220,6 +221,23 @@ impl Writer {
     }
 }
 
+/// The voice equalizer's writes, through `writer`.
+fn writes(writer: &Rc<Writer>) -> Writes {
+    let (chain, drag) = (Rc::downgrade(writer), Rc::downgrade(writer));
+    Writes {
+        chain: Box::new(move |widget, sets| {
+            if let Some(writer) = chain.upgrade() {
+                writer.chain(widget, sets);
+            }
+        }),
+        drag: Box::new(move |word, value| {
+            if let Some(writer) = drag.upgrade() {
+                writer.drag(word, value);
+            }
+        }),
+    }
+}
+
 /// The microphone in use, as Speak names it: its node, `node.name` and
 /// name.
 type InUse = Option<(GlobalId, String, String)>;
@@ -230,6 +248,8 @@ pub struct Speak {
     /// with Try again, as Listen's banner says it.
     banner: adw::Banner,
     pub more_page: adw::PreferencesPage,
+    /// The voice's equalizer, a page of its own.
+    pub voice_equalizer: Rc<VoiceEqualizer>,
     card: Rc<MicrophoneCard>,
     cleaning: Rc<Cleaning>,
     voice: Rc<VoiceSound>,
@@ -256,6 +276,7 @@ impl Speak {
         let card = MicrophoneCard::new(&weak_audio, client);
         let cleaning = Cleaning::new(&writer);
         let voice = VoiceSound::new(&writer);
+        let voice_equalizer = VoiceEqualizer::new(writes(&writer));
         let more = More::new(&writer);
         let more_row = way_row(
             "speak-more",
@@ -283,6 +304,7 @@ impl Speak {
             page,
             banner,
             more_page: more.page.clone(),
+            voice_equalizer,
             card,
             cleaning,
             voice,
@@ -359,7 +381,9 @@ impl Speak {
             (chain.as_ref(), fresh),
             (device.as_deref(), fallback),
         );
-        self.voice.show(chain.as_ref(), fresh);
+        self.voice.show(chain.as_ref());
+        self.voice_equalizer
+            .show(chain.as_ref().map(|chain| &chain.view));
         self.more
             .show(&state, (chain.as_ref(), fresh), device.as_deref());
         self.writer.updating.set(false);
@@ -397,12 +421,31 @@ impl Speak {
     /// A reading of the sound arriving at `node`.
     pub fn level(&self, node: GlobalId, peak: f32) {
         self.card.level(node, peak);
+        if self.in_use(node) {
+            self.voice_equalizer.level(peak);
+        }
         voice_print::level(node, peak);
     }
 
-    /// A reading of the spectrum of `node`.
-    pub fn spectrum(&self, node: GlobalId, bands: &[f32; SPECTRUM_BANDS]) {
+    /// A reading of the spectrum of `node`, both ways.
+    pub fn spectrum(
+        &self,
+        node: GlobalId,
+        bands: &[f32; SPECTRUM_BANDS],
+        fine: &[f32; SPECTRUM_FINE_BANDS],
+    ) {
         self.card.spectrum(node, bands);
+        if self.in_use(node) {
+            self.voice_equalizer.spectrum(Some(fine));
+        }
+    }
+
+    /// Whether `node` is the microphone in use.
+    fn in_use(&self, node: GlobalId) -> bool {
+        self.shown_in_use
+            .borrow()
+            .as_ref()
+            .is_some_and(|(in_use, _, _)| *in_use == node)
     }
 
     /// "Details", whose analyzer needs the spectrum while it is open.

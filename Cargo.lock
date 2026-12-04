@@ -287,6 +287,7 @@ dependencies = [
  "big-loud",
  "big-os-kit",
  "big-space",
+ "big-tap",
  "bigsound-audio",
  "bigsound-core",
  "gettext-rs",

@@ -113,6 +113,7 @@ impl Default for Spectrum {
 }
 
 impl Spectrum {
+    /// An analyzer of silence, with its window and FFT made.
     pub fn new() -> Self {
         let fft = FftPlanner::<f32>::new().plan_fft_forward(WINDOW);
         let hann: Vec<f32> = (0..WINDOW)

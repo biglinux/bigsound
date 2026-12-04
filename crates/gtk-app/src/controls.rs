@@ -292,10 +292,6 @@ impl Slider {
         }
         self.describe();
     }
-
-    pub fn reference(&self) -> Option<f64> {
-        self.mark.get()
-    }
 }
 
 /// `title`, the value of `slider` at the right, over the slider.

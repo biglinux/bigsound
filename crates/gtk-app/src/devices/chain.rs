@@ -8,14 +8,15 @@
 //! [`bigsound_core::microphone_chains`]).
 use crate::client::{Client, Command, drag_chain, send};
 use crate::controls::{Slider, Spec, Unit, slider_row, switch_row, titled_row};
+use crate::equalizer::voice::{VoiceEqualizer, Writes};
+use big_gtk_kit::dialog::Dialog;
 use crate::speak::voice_print;
 use crate::tr;
 use bigsound_audio::GlobalId;
 use bigsound_core::metadata::{Capturing, ORIGINAL_GRAPH};
 use bigsound_core::microphone_chains::{
     COMPRESSOR, COMPRESSOR_INTENSITY, ChainView, DEESSER, DEESSER_INTENSITY, DENOISER, EQUALIZER,
-    EQUALIZER_BANDS, EQUALIZER_BANDS_HZ, EQUALIZER_LIMIT_DB, INTENSITY, MODEL, ONLY_MY_VOICE,
-    Owner,
+    INTENSITY, MODEL, ONLY_MY_VOICE, Owner,
 };
 use bigsound_core::state::State;
 use gtk::glib;
@@ -62,7 +63,12 @@ pub(super) struct Chain {
     known: Cell<bool>,
     /// The noise filter's, the compressor's and the de-esser's intensity.
     amounts: Vec<Rc<Slider>>,
-    bands: Vec<Rc<Slider>>,
+    /// The row that opens the equalizer of this microphone.
+    equalizer_row: adw::ActionRow,
+    /// The equalizer's dialog while it is open.
+    equalizer: RefCell<Option<(Dialog, Rc<VoiceEqualizer>)>>,
+    /// The microphone's name, for the dialog's title.
+    device: RefCell<String>,
     /// The microphone's key while `processing.lua` tells of it.
     owner: RefCell<Option<Owner>>,
     /// The microphone: its node and `node.name`.
@@ -153,8 +159,8 @@ impl Heading {
 }
 
 /// The intensities of the noise filter, the compressor and the de-esser,
-/// then the equalizer's bands, each dragging the chain `chain`.
-fn sliders(chain: &Weak<Chain>) -> (Vec<Rc<Slider>>, Vec<Rc<Slider>>) {
+/// each dragging the chain `chain`.
+fn sliders(chain: &Weak<Chain>) -> Vec<Rc<Slider>> {
     let slider = |word: &'static str, title: &str| {
         let chain = chain.clone();
         Slider::new(
@@ -168,43 +174,11 @@ fn sliders(chain: &Weak<Chain>) -> (Vec<Rc<Slider>>, Vec<Rc<Slider>>) {
             },
         )
     };
-    let amounts = vec![
+    vec![
         slider(INTENSITY, "Intensity"),
         slider(COMPRESSOR_INTENSITY, "How much to even out (compressor)"),
         slider(DEESSER_INTENSITY, "How much to soften (de-esser)"),
-    ];
-    let bands = band_sliders(|| {
-        let chain = chain.clone();
-        move |_: &Slider| {
-            if let Some(chain) = chain.upgrade() {
-                chain.drag(EQUALIZER_BANDS, gains(&chain.bands));
-            }
-        }
-    });
-    (amounts, bands)
-}
-
-/// A slider per band of the equalizer, each running a closure `moved`
-/// makes for it.
-pub(crate) fn band_sliders<F: Fn(&Slider) + 'static>(moved: impl Fn() -> F) -> Vec<Rc<Slider>> {
-    let limit = f64::from(EQUALIZER_LIMIT_DB);
-    EQUALIZER_BANDS_HZ
-        .iter()
-        .map(|hz| {
-            let mut spec = Spec::new(EQUALIZER_BANDS, "", "", -limit, limit, 0.5, 1.0, Unit::Db);
-            spec.title = tr("Equalizer, {band}").replace("{band}", &band_name(*hz));
-            Slider::new(spec, gtk::Orientation::Horizontal, false, moved())
-        })
-        .collect()
-}
-
-/// The gains of `bands`, as `mic-eq-bands` takes them.
-pub(crate) fn gains(bands: &[Rc<Slider>]) -> String {
-    let gains: Vec<String> = bands
-        .iter()
-        .map(|band| format!("{}", band.spec.snap(band.scale.value())))
-        .collect();
-    gains.join(",")
+    ]
 }
 
 /// The row of `slider`, its title over it.
@@ -218,12 +192,12 @@ pub(crate) fn amount_row(slider: &Rc<Slider>) -> adw::PreferencesRow {
     )
 }
 
-/// More filters: the compressor, the de-esser and the equalizer with its
-/// bands, behind one row.
+/// More filters: the compressor, the de-esser and the equalizer, with the
+/// row that opens it, behind one row.
 fn more_filters(
     toggles: &[Toggle],
     [compressor, deesser]: [&adw::PreferencesRow; 2],
-    bands: &[Rc<Slider>],
+    equalizer: &adw::ActionRow,
 ) -> adw::ExpanderRow {
     let more = adw::ExpanderRow::builder()
         .title(tr("More filters"))
@@ -244,17 +218,26 @@ fn more_filters(
     more.add_row(&switch(
         &toggles[3],
         "Equalizer",
-        "Raises or lowers each band of the voice",
+        "Raises or lowers each part of the voice",
     ));
-    let band_rows = adw::ExpanderRow::builder()
-        .title(tr("Adjust equalizer"))
-        .build();
-    named(&band_rows);
-    for band in bands {
-        band_rows.add_row(&amount_row(band));
-    }
-    more.add_row(&band_rows);
+    more.add_row(equalizer);
     more
+}
+
+/// The row that opens a microphone's equalizer.
+fn equalizer_row() -> adw::ActionRow {
+    let row = adw::ActionRow::builder()
+        .title(tr("Adjust equalizer"))
+        .subtitle(tr("Twelve points, Cut rumble and automatic volume"))
+        .activatable(true)
+        .build();
+    row.add_suffix(
+        &gtk::Image::builder()
+            .icon_name("go-next-symbolic")
+            .accessible_role(gtk::AccessibleRole::Presentation)
+            .build(),
+    );
+    row
 }
 
 impl Chain {
@@ -269,7 +252,8 @@ impl Chain {
                     switch: gtk::Switch::new(),
                 })
                 .collect();
-            let (amounts, bands) = sliders(chain);
+            let amounts = sliders(chain);
+            let equalizer_row = equalizer_row();
             let (quality_row, quality) = quality_row();
             let filter = switch_row(
                 &toggles[0].switch,
@@ -281,7 +265,7 @@ impl Chain {
             let voice_row = switch_row(&toggles[4].switch, &tr("Only my voice"), &voice_about());
             let [intensity, compressor, deesser] =
                 [0, 1, 2].map(|amount| amount_row(&amounts[amount]));
-            let more = more_filters(&toggles, [&compressor, &deesser], &bands);
+            let more = more_filters(&toggles, [&compressor, &deesser], &equalizer_row);
             let resting = vec![
                 (quality_row.clone().upcast(), 0),
                 (intensity.clone().upcast(), 0),
@@ -311,7 +295,9 @@ impl Chain {
                 resting,
                 known: Cell::new(false),
                 amounts,
-                bands,
+                equalizer_row,
+                equalizer: RefCell::new(None),
+                device: RefCell::default(),
                 owner: RefCell::new(None),
                 microphone: RefCell::default(),
                 shown: RefCell::default(),
@@ -348,6 +334,12 @@ impl Chain {
         self.quality.connect_active_name_notify(move |quality| {
             if let (Some(chain), Some(model)) = (chain.upgrade(), quality.active_name()) {
                 chain.write(quality, MODEL, model.to_string());
+            }
+        });
+        let chain = Rc::downgrade(self);
+        self.equalizer_row.connect_activated(move |row| {
+            if let Some(chain) = chain.upgrade() {
+                chain.open_equalizer(row);
             }
         });
         let chain = Rc::downgrade(self);
@@ -431,6 +423,43 @@ impl Chain {
         voice_print::choose(switch, choice);
     }
 
+    /// Open the equalizer of this microphone over `row`'s window.
+    fn open_equalizer(self: &Rc<Self>, row: &adw::ActionRow) {
+        let (chain, drag) = (Rc::downgrade(self), Rc::downgrade(self));
+        let equalizer = VoiceEqualizer::new(Writes {
+            chain: Box::new(move |widget, sets| {
+                if let Some(chain) = chain.upgrade() {
+                    chain.write_all(widget, sets);
+                }
+            }),
+            drag: Box::new(move |word, value| {
+                if let Some(chain) = drag.upgrade() {
+                    chain.drag(word, value);
+                }
+            }),
+        });
+        equalizer.show(self.shown.borrow().as_ref());
+        let view = adw::ToolbarView::new();
+        view.add_top_bar(&big_gtk_kit::window_handle::header_bar(
+            adw::HeaderBar::builder(),
+        ));
+        view.set_content(Some(&equalizer.page));
+        let dialog = Dialog::builder(Some(row))
+            .title(tr("Equalizer of {device}").replace("{device}", &self.device.borrow()))
+            .content_width(720)
+            .content_height(720)
+            .child(&view)
+            .build();
+        let chain = Rc::downgrade(self);
+        dialog.connect_closed(move |_| {
+            if let Some(chain) = chain.upgrade() {
+                chain.equalizer.replace(None);
+            }
+        });
+        dialog.present();
+        self.equalizer.replace(Some((dialog, equalizer)));
+    }
+
     /// A slider of the chain moved to `value`.
     fn drag(&self, word: &'static str, value: String) {
         if self.updating.get() {
@@ -443,15 +472,16 @@ impl Chain {
 
     /// A switch or the quality of the chain changed to `value`.
     fn write(&self, widget: &impl IsA<gtk::Widget>, word: &'static str, value: String) {
+        self.write_all(widget, vec![(word, value)]);
+    }
+
+    /// Settings of the chain changed together, each word to its value.
+    fn write_all(&self, widget: &impl IsA<gtk::Widget>, sets: Vec<(&'static str, String)>) {
         if self.updating.get() {
             return;
         }
         if let Some(owner) = self.owner.borrow().clone() {
-            send(
-                &self.client,
-                widget,
-                Command::Chain(owner, vec![(word, value)]),
-            );
+            send(&self.client, widget, Command::Chain(owner, sets));
         }
     }
 
@@ -459,6 +489,7 @@ impl Chain {
     /// `name`, called `device`, as `state` tells of it.
     pub(super) fn show(&self, (node, name): (GlobalId, &str), device: &str, state: &State) {
         self.microphone.replace(Some((node, name.to_owned())));
+        device.clone_into(&mut self.device.borrow_mut());
         let heading = &self.heading;
         let told = Capturing::of(&state.microphones, name);
         let key = told.map(|(key, _)| key.clone());
@@ -545,8 +576,8 @@ impl Chain {
         for (amount, value) in self.amounts.iter().zip(amounts) {
             amount.scale.set_value(f64::from(value));
         }
-        for (band, gain) in self.bands.iter().zip(&view.mic_eq_bands) {
-            band.scale.set_value(f64::from(*gain));
+        if let Some((_, equalizer)) = self.equalizer.borrow().as_ref() {
+            equalizer.show(Some(view));
         }
         self.quality.set_active_name(Some(&view.model));
         self.updating.set(false);
@@ -555,14 +586,6 @@ impl Chain {
     }
 }
 
-/// A band's center as its slider names it: "31 Hz", "1 kHz".
-pub(crate) fn band_name(hz: u32) -> String {
-    if hz >= 1000 {
-        crate::controls::with_unit(&(hz / 1000).to_string(), Unit::KHz)
-    } else {
-        crate::controls::with_unit(&hz.to_string(), Unit::Hz)
-    }
-}
 
 /// What the microphone's graph does now, when it is not simply its
 /// filters: a fault keeps them out, the echo canceler runs them, or it
@@ -606,11 +629,4 @@ mod tests {
         );
     }
 
-    #[test]
-    fn band_names_switch_to_khz() {
-        let names: Vec<String> = EQUALIZER_BANDS_HZ.iter().map(|hz| band_name(*hz)).collect();
-        assert_eq!(names[0], "31 Hz");
-        assert_eq!(names[5], "1 kHz");
-        assert_eq!(names[9], "16 kHz");
-    }
 }

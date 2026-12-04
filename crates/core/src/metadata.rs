@@ -25,6 +25,12 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 /// The metadata object BigSound's WirePlumber configuration creates.
 pub const METADATA: &str = "bigsound";
 
+/// The [`METADATA`] entry where the window names the output it reads after
+/// its graph, `{"node": <node.name>, "token": <1 to 16777215>}`, while its
+/// equalizer shows: `processing.lua` has that output's BigLoud write what it
+/// plays, for the token, into the ring of `big_tap`.
+pub const TAP: &str = "tap";
+
 /// The metadata object `processing.lua` creates and WirePlumber keeps in its
 /// state directory; only BigSound's writer writes it.
 pub const DEVICES: &str = "bigsound-devices";

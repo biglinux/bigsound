@@ -68,6 +68,9 @@ pub enum Command {
     /// and play it, as `bigsound head-model load` does: seconds of work.
     LoadHeadModel(PathBuf),
     Profile(String),
+    /// Play an equalizer curve on the device in use (see
+    /// [`change::set_curve`]).
+    Curve(change::Curve),
     Automatic,
     SaveProfile(String),
     RenameProfile(String, String),
@@ -276,6 +279,9 @@ fn apply_one(sound: &mut Sound, command: Command) -> Result<(), Error> {
         }
         Command::Profile(name) => sound.change(|files, profiles, runtime| {
             change::apply_profile(files, profiles, runtime, &name)
+        }),
+        Command::Curve(curve) => sound.change(|files, profiles, runtime| {
+            change::set_curve(files, profiles, runtime, curve)
         }),
         Command::Automatic => sound.change(change::use_automatic),
         Command::SaveProfile(name) => sound.change(|files, profiles, runtime| {
@@ -769,12 +775,14 @@ impl Client {
         true
     }
 
-    /// Slider `name` moved to `value`: the device in use's entry in the
-    /// mirror takes it now, so the sound follows the drag, and the files
-    /// once the slider rests for [`SETTLE`].
-    fn drag(self: &Rc<Self>, name: &'static str, value: f64) {
-        set_last(&mut self.dragged.borrow_mut(), name, value);
-        set_last(&mut self.unwritten.borrow_mut(), name, value);
+    /// Sliders `values` moved, each name to its value: the device in use's
+    /// entry in the mirror takes them now, once, so the sound follows the
+    /// drag, and the files once the sliders rest for [`SETTLE`].
+    fn drag(self: &Rc<Self>, values: &[(&'static str, f64)]) {
+        for (name, value) in values {
+            set_last(&mut self.dragged.borrow_mut(), name, *value);
+            set_last(&mut self.unwritten.borrow_mut(), name, *value);
+        }
         self.publish_entry();
         self.settle_later();
     }
@@ -1312,8 +1320,14 @@ pub fn refresh(client: &Weak<Client>) {
 
 /// Slider `name` moved to `value` (see [`Client::drag`]).
 pub fn drag(client: &Weak<Client>, name: &'static str, value: f64) {
+    drag_all(client, &[(name, value)]);
+}
+
+/// Sliders `values` moved together, each name to its value (see
+/// [`Client::drag`]).
+pub fn drag_all(client: &Weak<Client>, values: &[(&'static str, f64)]) {
     if let Some(client) = client.upgrade() {
-        client.drag(name, value);
+        client.drag(values);
     }
 }
 

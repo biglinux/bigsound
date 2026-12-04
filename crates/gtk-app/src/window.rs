@@ -8,7 +8,7 @@ use crate::cards::Cards;
 use crate::client::{Client, Ui};
 use crate::controls::Controls;
 use crate::devices::Devices;
-use crate::equalizer::Equalizer;
+use crate::equalizer::listen::ListenEqualizer;
 use crate::hero::Hero;
 use crate::home::Home;
 use crate::presets::{self, Presets};
@@ -140,7 +140,7 @@ struct Pages {
     controls: Rc<Controls>,
     processing: Rc<Processing>,
     advanced: Rc<Advanced>,
-    equalizer: Rc<Equalizer>,
+    equalizer: Rc<ListenEqualizer>,
     audio: Rc<Audio>,
     /// Listen's first card.
     hero: Rc<Hero>,
@@ -178,7 +178,7 @@ impl Pages {
             processing: Processing::new(&controls, &presets, shown, client, updating),
             hero: Hero::new(&audio, client, &program_name),
             advanced: Rc::new(Advanced::new(&controls, &presets, client, updating)),
-            equalizer: Equalizer::new(client),
+            equalizer: ListenEqualizer::new(&audio, client),
             outputs: Devices::new(NodeKind::Sink, (&audio, &program_name), client),
             inputs: Devices::new(NodeKind::Source, (&audio, &program_name), client),
             speak: Speak::new(&audio, client),
@@ -246,6 +246,11 @@ impl Pages {
                 "speak",
                 tr("Speak"),
                 content_view(&self.speak.page, None, true),
+            ),
+            (
+                "voice-equalizer",
+                tr("Equalizer"),
+                content_view(&self.speak.voice_equalizer.page, None, true),
             ),
             (
                 "speak-more",
@@ -366,14 +371,12 @@ impl Pages {
             self.speak.clone(),
             sidebar.downgrade(),
         );
-        let equalizer = self.equalizer.clone();
         self.audio.connect_level(
             move |node, peak| match sidebar.upgrade().map(|s| s.selected()) {
                 Some(HOME_PAGE) => home.level(node, peak),
                 Some(LISTEN_PAGE) => {
                     hero.level(node, peak);
                     outputs.level(node, peak);
-                    equalizer.level(node, peak);
                 }
                 Some(SPEAK_PAGE) => {
                     speak.level(node, peak);
@@ -383,15 +386,10 @@ impl Pages {
                 _ => {}
             },
         );
-        let (hero, speak, equalizer) = (
-            self.hero.clone(),
-            self.speak.clone(),
-            self.equalizer.clone(),
-        );
+        let (hero, speak) = (self.hero.clone(), self.speak.clone());
         self.audio.connect_spectrum(move |node, bands| {
             hero.spectrum(node, &bands.coarse);
-            speak.spectrum(node, &bands.coarse);
-            equalizer.spectrum(node, &bands.fine);
+            speak.spectrum(node, &bands.coarse, &bands.fine);
         });
     }
 
@@ -1015,7 +1013,7 @@ struct Followers {
     inputs: Rc<Devices>,
     speak: Rc<Speak>,
     advanced: Rc<Advanced>,
-    equalizer: Rc<Equalizer>,
+    equalizer: Rc<ListenEqualizer>,
     programs: Rc<Programs>,
     home: Rc<Home>,
     home_item: adw::SidebarItem,
@@ -1069,7 +1067,7 @@ impl Followers {
         self.inputs.sync(state);
         self.speak.sync(state);
         show_speak_item(&self.speak_item, &self.speak);
-        self.advanced.sync(state, reference);
+        self.advanced.sync(state);
         self.equalizer.sync(state);
         self.programs.sync(state);
         self.hero.sync(state);

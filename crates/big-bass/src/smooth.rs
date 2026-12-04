@@ -31,8 +31,8 @@ impl Smoothed {
         Self::stepping(sample_rate, value, 1)
     }
 
-    /// Ramp advanced `step` samples per call.
-    fn stepping(sample_rate: f32, value: f32, step: u32) -> Self {
+    /// Ramp advanced `step` samples per call, settled at `value`.
+    pub fn stepping(sample_rate: f32, value: f32, step: u32) -> Self {
         Self {
             value,
             target: value,
@@ -48,9 +48,22 @@ impl Smoothed {
         self.value = self.target;
     }
 
+    /// The same ramp settled at `value`.
+    pub fn landed_at(self, value: f32) -> Self {
+        Self {
+            value,
+            target: value,
+            ..self
+        }
+    }
+
     /// The ramp has landed on its target.
     pub fn is_settled(&self) -> bool {
         self.value == self.target
+    }
+
+    pub fn value(&self) -> f32 {
+        self.value
     }
 
     /// Advances one step and returns the current value.

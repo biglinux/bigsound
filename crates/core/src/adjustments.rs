@@ -21,7 +21,9 @@ const OUTPUTS_LIMIT: usize = 32;
 /// whether they are headphones.
 /// Version 3: the speakers' angle is a control of its own; an entry that
 /// changed the HRTF voicing holds the angle that voicing played at.
-pub(crate) const VERSION: u32 = 3;
+/// Version 4: the equalizer has twelve points; a change of one of its six
+/// gains is a change of the point at its frequency and width.
+pub(crate) const VERSION: u32 = 4;
 
 /// What one device plays and what the person changed on it.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -44,6 +46,10 @@ pub struct Adjustment {
     /// What corrects the device's headphones, whatever profile it plays.
     #[serde(default, skip_serializing_if = "Corrections::is_empty")]
     pub corrections: Corrections,
+    /// The equalizer points the person last shaped on the device, by
+    /// control, kept while it plays another curve; empty until they do.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub custom_curve: BTreeMap<String, f64>,
 }
 
 /// An output's `node.name` as what was said of it is kept: 1 to 256
@@ -136,6 +142,9 @@ impl Adjustments {
     pub fn remember(&mut self, mut adjustment: Adjustment) -> bool {
         if let Some(entry) = self.get(&adjustment.device) {
             adjustment.corrections = entry.corrections.clone();
+            if adjustment.custom_curve.is_empty() {
+                adjustment.custom_curve = entry.custom_curve.clone();
+            }
         }
         if self.devices.first() == Some(&adjustment) {
             return false;
@@ -145,6 +154,14 @@ impl Adjustments {
         self.devices.insert(0, adjustment);
         self.devices.truncate(LIMIT);
         true
+    }
+
+    /// Keep `curve` as the equalizer points the person shaped on device
+    /// `device`, which is remembered; nothing for a device not remembered.
+    pub fn keep_curve(&mut self, device: &str, curve: BTreeMap<String, f64>) {
+        if let Some(entry) = self.devices.iter_mut().find(|entry| entry.device == device) {
+            entry.custom_curve = curve;
+        }
     }
 
     /// Set the corrections of device `device`, which is remembered. Returns
@@ -266,6 +283,15 @@ impl Adjustments {
                 }
             }
         }
+        if adjustments.version < 4 {
+            for entry in &mut adjustments.devices {
+                for (old, new) in crate::controls::LEGACY_EQUALIZER {
+                    if let Some(gain) = entry.changes.remove(old) {
+                        entry.changes.insert(new.to_string(), gain);
+                    }
+                }
+            }
+        }
         adjustments.version = VERSION;
         Ok(adjustments)
     }
@@ -292,6 +318,7 @@ mod tests {
             head_model: None,
             chosen: Some(false),
             corrections: Corrections::default(),
+            custom_curve: BTreeMap::new(),
         }
     }
 
@@ -352,7 +379,24 @@ mod tests {
         assert_eq!(parsed.get("sink0").unwrap().chosen, None);
         assert!(parsed.get("sink0").unwrap().changes.is_empty());
         let written = parsed.to_json();
-        assert!(written.contains("\"version\": 3") && !written.contains("chosen"));
+        assert!(written.contains("\"version\": 4") && !written.contains("chosen"));
+    }
+
+    /// A change of one of the equalizer's six gains, saved before it had
+    /// points, is a change of the point at that gain's frequency and width.
+    #[test]
+    fn version_three_gains_become_points() {
+        let old = br#"{"version": 3, "devices": [{"device": "sink0",
+            "profile": "Headphones", "changes": {"bigeq:low": -2.0,
+            "bigeq:6k": 1.5, "bigbass:mix": 0.2}}]}"#;
+        let parsed = Adjustments::parse(old).unwrap();
+        let changes = &parsed.get("sink0").unwrap().changes;
+        let wanted = BTreeMap::from([
+            ("bigbass:mix".to_string(), 0.2),
+            ("bigeq:3_gain".to_string(), -2.0),
+            ("bigeq:10_gain".to_string(), 1.5),
+        ]);
+        assert_eq!(*changes, wanted);
     }
 
     /// A device whose voicing the person changed before the angle was a

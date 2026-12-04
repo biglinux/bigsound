@@ -4,6 +4,8 @@
 use crate::correction::Channel;
 use crate::heads::VOICINGS;
 use big_bass::control::{Control, hrtf};
+use big_eq::parametric::Band;
+use big_eq::{LISTEN_GAIN_DB, LISTEN_POINTS, POINT_FREQ_HZ, POINT_Q, POINTS, PREAMP_DB};
 use std::collections::HashMap;
 
 /// Public alias → (internal LADSPA control IDs, range and default).
@@ -61,12 +63,44 @@ pub const PARAMS: &[(&str, &[&str], Control)] = &[
     // control (see `reconcile::device_entry`).
     (AZIMUTH, &[], hrtf::AZIMUTH),
     (ELEVATION, &[], hrtf::ELEVATION),
-    ("bigeq:low", &["bigeq:low"], big_eq::GAIN_DB),
-    ("bigeq:300", &["bigeq:300"], big_eq::GAIN_DB),
-    ("bigeq:1k", &["bigeq:1k"], big_eq::GAIN_DB),
-    ("bigeq:3k", &["bigeq:3k"], big_eq::GAIN_DB),
-    ("bigeq:6k", &["bigeq:6k"], big_eq::GAIN_DB),
-    ("bigeq:high", &["bigeq:high"], big_eq::GAIN_DB),
+    (POINT_CONTROLS[0][0], &[POINT_PORTS[0][0]], point_freq(0)),
+    (POINT_CONTROLS[0][1], &[POINT_PORTS[0][1]], point_q(0)),
+    (POINT_CONTROLS[0][2], &[POINT_PORTS[0][2]], LISTEN_GAIN_DB),
+    (POINT_CONTROLS[1][0], &[POINT_PORTS[1][0]], point_freq(1)),
+    (POINT_CONTROLS[1][1], &[POINT_PORTS[1][1]], point_q(1)),
+    (POINT_CONTROLS[1][2], &[POINT_PORTS[1][2]], LISTEN_GAIN_DB),
+    (POINT_CONTROLS[2][0], &[POINT_PORTS[2][0]], point_freq(2)),
+    (POINT_CONTROLS[2][1], &[POINT_PORTS[2][1]], point_q(2)),
+    (POINT_CONTROLS[2][2], &[POINT_PORTS[2][2]], LISTEN_GAIN_DB),
+    (POINT_CONTROLS[3][0], &[POINT_PORTS[3][0]], point_freq(3)),
+    (POINT_CONTROLS[3][1], &[POINT_PORTS[3][1]], point_q(3)),
+    (POINT_CONTROLS[3][2], &[POINT_PORTS[3][2]], LISTEN_GAIN_DB),
+    (POINT_CONTROLS[4][0], &[POINT_PORTS[4][0]], point_freq(4)),
+    (POINT_CONTROLS[4][1], &[POINT_PORTS[4][1]], point_q(4)),
+    (POINT_CONTROLS[4][2], &[POINT_PORTS[4][2]], LISTEN_GAIN_DB),
+    (POINT_CONTROLS[5][0], &[POINT_PORTS[5][0]], point_freq(5)),
+    (POINT_CONTROLS[5][1], &[POINT_PORTS[5][1]], point_q(5)),
+    (POINT_CONTROLS[5][2], &[POINT_PORTS[5][2]], LISTEN_GAIN_DB),
+    (POINT_CONTROLS[6][0], &[POINT_PORTS[6][0]], point_freq(6)),
+    (POINT_CONTROLS[6][1], &[POINT_PORTS[6][1]], point_q(6)),
+    (POINT_CONTROLS[6][2], &[POINT_PORTS[6][2]], LISTEN_GAIN_DB),
+    (POINT_CONTROLS[7][0], &[POINT_PORTS[7][0]], point_freq(7)),
+    (POINT_CONTROLS[7][1], &[POINT_PORTS[7][1]], point_q(7)),
+    (POINT_CONTROLS[7][2], &[POINT_PORTS[7][2]], LISTEN_GAIN_DB),
+    (POINT_CONTROLS[8][0], &[POINT_PORTS[8][0]], point_freq(8)),
+    (POINT_CONTROLS[8][1], &[POINT_PORTS[8][1]], point_q(8)),
+    (POINT_CONTROLS[8][2], &[POINT_PORTS[8][2]], LISTEN_GAIN_DB),
+    (POINT_CONTROLS[9][0], &[POINT_PORTS[9][0]], point_freq(9)),
+    (POINT_CONTROLS[9][1], &[POINT_PORTS[9][1]], point_q(9)),
+    (POINT_CONTROLS[9][2], &[POINT_PORTS[9][2]], LISTEN_GAIN_DB),
+    (POINT_CONTROLS[10][0], &[POINT_PORTS[10][0]], point_freq(10)),
+    (POINT_CONTROLS[10][1], &[POINT_PORTS[10][1]], point_q(10)),
+    (POINT_CONTROLS[10][2], &[POINT_PORTS[10][2]], LISTEN_GAIN_DB),
+    (POINT_CONTROLS[11][0], &[POINT_PORTS[11][0]], point_freq(11)),
+    (POINT_CONTROLS[11][1], &[POINT_PORTS[11][1]], point_q(11)),
+    (POINT_CONTROLS[11][2], &[POINT_PORTS[11][2]], LISTEN_GAIN_DB),
+    // The preamp follows the points (see `auto_preamp`).
+    (AUTO_VOLUME, &[PREAMP], AUTO),
     ("bigloud:amount", &["bigloud:amount"], big_loud::AMOUNT),
     (
         "bigloud:ceiling_db",
@@ -81,6 +115,93 @@ pub const PARAMS: &[(&str, &[&str], Control)] = &[
     ),
     (LIMITER, &[LIMITER], big_loud::LIMITER),
 ];
+
+/// The controls of an output's equalizer points, first to twelfth (see
+/// [`big_eq::LISTEN_POINTS`]): frequency, width (Q) and gain.
+pub const POINT_CONTROLS: [[&str; 3]; POINTS] = [
+    ["bigeq:1_freq", "bigeq:1_q", "bigeq:1_gain"],
+    ["bigeq:2_freq", "bigeq:2_q", "bigeq:2_gain"],
+    ["bigeq:3_freq", "bigeq:3_q", "bigeq:3_gain"],
+    ["bigeq:4_freq", "bigeq:4_q", "bigeq:4_gain"],
+    ["bigeq:5_freq", "bigeq:5_q", "bigeq:5_gain"],
+    ["bigeq:6_freq", "bigeq:6_q", "bigeq:6_gain"],
+    ["bigeq:7_freq", "bigeq:7_q", "bigeq:7_gain"],
+    ["bigeq:8_freq", "bigeq:8_q", "bigeq:8_gain"],
+    ["bigeq:9_freq", "bigeq:9_q", "bigeq:9_gain"],
+    ["bigeq:10_freq", "bigeq:10_q", "bigeq:10_gain"],
+    ["bigeq:11_freq", "bigeq:11_q", "bigeq:11_gain"],
+    ["bigeq:12_freq", "bigeq:12_q", "bigeq:12_gain"],
+];
+
+/// The graph controls of [`POINT_CONTROLS`], the plugin's ports.
+const POINT_PORTS: [[&str; 3]; POINTS] = [
+    ["bigeq:1 freq", "bigeq:1 q", "bigeq:1 gain"],
+    ["bigeq:2 freq", "bigeq:2 q", "bigeq:2 gain"],
+    ["bigeq:3 freq", "bigeq:3 q", "bigeq:3 gain"],
+    ["bigeq:4 freq", "bigeq:4 q", "bigeq:4 gain"],
+    ["bigeq:5 freq", "bigeq:5 q", "bigeq:5 gain"],
+    ["bigeq:6 freq", "bigeq:6 q", "bigeq:6 gain"],
+    ["bigeq:7 freq", "bigeq:7 q", "bigeq:7 gain"],
+    ["bigeq:8 freq", "bigeq:8 q", "bigeq:8 gain"],
+    ["bigeq:9 freq", "bigeq:9 q", "bigeq:9 gain"],
+    ["bigeq:10 freq", "bigeq:10 q", "bigeq:10 gain"],
+    ["bigeq:11 freq", "bigeq:11 q", "bigeq:11 gain"],
+    ["bigeq:12 freq", "bigeq:12 q", "bigeq:12 gain"],
+];
+
+/// The six gains BigEq had before it had points, and the point each is:
+/// the same frequency and width (see [`big_eq::LISTEN_POINTS`]).
+pub(crate) const LEGACY_EQUALIZER: [(&str, &str); 6] = [
+    ("bigeq:low", POINT_CONTROLS[2][2]),
+    ("bigeq:300", POINT_CONTROLS[4][2]),
+    ("bigeq:1k", POINT_CONTROLS[6][2]),
+    ("bigeq:3k", POINT_CONTROLS[8][2]),
+    ("bigeq:6k", POINT_CONTROLS[9][2]),
+    ("bigeq:high", POINT_CONTROLS[10][2]),
+];
+
+/// Whether the equalizer lowers its preamp by the loudness its points add
+/// (see [`auto_preamp`]): 1 on, 0 off.
+pub const AUTO_VOLUME: &str = "bigeq:auto_volume";
+const AUTO: Control = Control::new(0.0, 1.0, 0.0);
+/// The equalizer's preamp, which only [`AUTO_VOLUME`] sets.
+const PREAMP: &str = "bigeq:preamp";
+
+/// Point `index`'s frequency control, starting where
+/// [`big_eq::LISTEN_POINTS`] puts it.
+const fn point_freq(index: usize) -> Control {
+    let default = LISTEN_POINTS[index].freq_hz as f64;
+    Control::new(POINT_FREQ_HZ.min, POINT_FREQ_HZ.max, default)
+}
+
+/// Point `index`'s width control, starting at its width in
+/// [`big_eq::LISTEN_POINTS`], rounded to the thousandth it is written with.
+const fn point_q(index: usize) -> Control {
+    let default = (LISTEN_POINTS[index].q as f64 * 1000.0).round() / 1000.0;
+    Control::new(POINT_Q.min, POINT_Q.max, default)
+}
+
+/// The points `controls` (complete, see [`with_defaults`]) set.
+pub fn listen_points(controls: &HashMap<String, f64>) -> [Band; POINTS] {
+    std::array::from_fn(|index| {
+        let [freq, q, gain] = POINT_CONTROLS[index];
+        Band {
+            kind: LISTEN_POINTS[index].kind,
+            freq_hz: controls[freq] as f32,
+            q: controls[q] as f32,
+            gain_db: controls[gain] as f32,
+        }
+    })
+}
+
+/// The preamp that takes back the loudness `points` add, never more than
+/// they add: they then change the tone and not the volume, and BigLoud's
+/// limiter has less to catch. Loudness is read as BS.1770 does, over pink
+/// noise, so a bass boost costs less than a boost where the ear is keen.
+pub fn auto_preamp(points: &[Band; POINTS]) -> f64 {
+    let added = big_eq::loudness_added_db(points);
+    (-added.max(0.0)).max(PREAMP_DB.min)
+}
 
 /// The limiter release every graph played before it was a control: state
 /// saved before then keeps it.
@@ -141,7 +262,11 @@ pub(crate) fn internal_values(
     controls: &HashMap<String, f64>,
 ) -> Vec<(&'static str, f64)> {
     let internals = resolve_internal(public).unwrap_or_default();
-    if public == HRTF_MODE || public == HRTF_AMOUNT {
+    if public == AUTO_VOLUME {
+        let on = controls[AUTO_VOLUME] > 0.5;
+        let preamp = if on { auto_preamp(&listen_points(controls)) } else { 0.0 };
+        vec![(PREAMP, preamp)]
+    } else if public == HRTF_MODE || public == HRTF_AMOUNT {
         let gains = hrtf_gains(controls[HRTF_MODE], controls[HRTF_AMOUNT]);
         internals
             .iter()
@@ -247,8 +372,8 @@ pub fn control_value(name: &str, value: f64) -> Option<f64> {
     Some(match name {
         AZIMUTH => hrtf::snap(&hrtf::AZIMUTHS, value),
         ELEVATION => hrtf::snap(&hrtf::ELEVATIONS, value),
-        LIMITER | CUT_DRY_LOWS if value > 0.5 => 1.0,
-        LIMITER | CUT_DRY_LOWS => 0.0,
+        LIMITER | CUT_DRY_LOWS | AUTO_VOLUME if value > 0.5 => 1.0,
+        LIMITER | CUT_DRY_LOWS | AUTO_VOLUME => 0.0,
         _ => value,
     })
 }
@@ -419,7 +544,7 @@ mod tests {
     /// 0.5, where the plugin alone would read on above 0.
     #[test]
     fn switches_are_whole() {
-        for name in [LIMITER, CUT_DRY_LOWS] {
+        for name in [LIMITER, CUT_DRY_LOWS, AUTO_VOLUME] {
             for (value, played) in [(0.0, 0.0), (0.25, 0.0), (0.5, 0.0), (0.75, 1.0), (1.0, 1.0)] {
                 assert_eq!(control_value(name, value), Some(played), "{name} {value}");
             }
@@ -467,13 +592,13 @@ mod tests {
         for mode in [1.0, 2.0, 3.0] {
             assert_eq!(hrtf_gains(mode, 0.0), [1.0, 0.0, 0.0]);
         }
-        controls.insert("bigeq:low".into(), -12.0);
+        controls.insert("bigeq:3_gain".into(), -12.0);
         assert_eq!(
-            internal_values("bigeq:low", &controls),
-            [("bigeq:low", -12.0)]
+            internal_values("bigeq:3_gain", &controls),
+            [("bigeq:3 gain", -12.0)]
         );
         assert!(internal_values(AZIMUTH, &controls).is_empty());
-        assert_eq!(control_value("bigeq:6k", 12.5), None);
+        assert_eq!(control_value("bigeq:10_gain", 12.5), None);
     }
 
     /// The `<node>:<control>` values of the `control` blocks in section
@@ -557,6 +682,10 @@ mod tests {
         let dry_delay = (hrtf::DRY_DELAY as f64 + 0.5) / 48000.0;
         for node in ["hrtf_dry_l", "hrtf_dry_r"] {
             wanted.push((format!("{node}:Delay (s)"), dry_delay));
+        }
+        // The kind of each equalizer point, which no entry sets.
+        for (index, point) in LISTEN_POINTS.iter().enumerate() {
+            wanted.push((format!("bigeq:{} kind", index + 1), point.kind.control()));
         }
         // The correction starts flat, as a device without one renders it.
         wanted.extend(correction_values(None));

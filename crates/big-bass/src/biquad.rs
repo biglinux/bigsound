@@ -91,6 +91,70 @@ impl BiquadCoeffs {
 }
 
 impl BiquadCoeffs {
+    fn normalized(b: [f32; 3], a: [f32; 3]) -> Self {
+        Self {
+            b0: b[0] / a[0],
+            b1: b[1] / a[0],
+            b2: b[2] / a[0],
+            a1: a[1] / a[0],
+            a2: a[2] / a[0],
+        }
+    }
+
+    /// First-order sections, bilinear transform of `wc / (s + wc)` and
+    /// `s / (s + wc)`. The pair is complementary: lowpass1 + highpass1 = 1.
+    pub fn lowpass1(sample_rate: f32, freq: f32) -> Self {
+        let (k, a1) = Self::first_order(sample_rate, freq);
+        Self {
+            b0: k / (1.0 + k),
+            b1: k / (1.0 + k),
+            b2: 0.0,
+            a1,
+            a2: 0.0,
+        }
+    }
+
+    pub fn highpass1(sample_rate: f32, freq: f32) -> Self {
+        let (k, a1) = Self::first_order(sample_rate, freq);
+        Self {
+            b0: 1.0 / (1.0 + k),
+            b1: -1.0 / (1.0 + k),
+            b2: 0.0,
+            a1,
+            a2: 0.0,
+        }
+    }
+
+    fn first_order(sample_rate: f32, freq: f32) -> (f32, f32) {
+        let sample_rate = finite_clamp(sample_rate, 48000.0, LOWEST_RATE, f32::MAX);
+        let freq = finite_clamp(freq, 100.0, 1.0, sample_rate * 0.49);
+        let k = (PI * freq / sample_rate).tan();
+        (k, (k - 1.0) / (k + 1.0))
+    }
+}
+
+/// A section's coefficients in float64. The equalizer's points reach 20 Hz
+/// at 192 kHz, where the poles sit within 1e-3 of z = 1 and float32 loses a
+/// narrow peak's gain: their formulas and their filters run in float64,
+/// which costs a float32 section's time on x86-64.
+#[derive(Clone, Copy, Debug)]
+pub struct WideCoeffs {
+    pub b0: f64,
+    pub b1: f64,
+    pub b2: f64,
+    pub a1: f64,
+    pub a2: f64,
+}
+
+impl WideCoeffs {
+    pub const PASSTHROUGH: Self = Self {
+        b0: 1.0,
+        b1: 0.0,
+        b2: 0.0,
+        a1: 0.0,
+        a2: 0.0,
+    };
+
     /// Peaking EQ: `gain_db` at `freq`, bandwidth set by `q`.
     pub fn peaking(sample_rate: f32, freq: f32, q: f32, gain_db: f32) -> Self {
         let Some((a, cos_o, alpha)) = Self::eq_terms(sample_rate, freq, q, gain_db) else {
@@ -144,18 +208,19 @@ impl BiquadCoeffs {
 
     /// `A = 10^(dB/40)`, `cos ω0` and `α = sin ω0 / 2Q` of the cookbook's
     /// EQ filters; `None` for an unusable sample rate.
-    fn eq_terms(sample_rate: f32, freq: f32, q: f32, gain_db: f32) -> Option<(f32, f32, f32)> {
+    fn eq_terms(sample_rate: f32, freq: f32, q: f32, gain_db: f32) -> Option<(f64, f64, f64)> {
         if !sample_rate.is_finite() || sample_rate < LOWEST_RATE {
             return None;
         }
-        let freq = finite_clamp(freq, 1000.0, 1.0, sample_rate * 0.49);
-        let q = q_of(q);
-        let gain_db = finite_clamp(gain_db, 0.0, -48.0, 48.0);
-        let (sin_o, cos_o) = (2.0 * PI * freq / sample_rate).sin_cos();
-        Some((10.0_f32.powf(gain_db / 40.0), cos_o, sin_o / (2.0 * q)))
+        let freq = f64::from(finite_clamp(freq, 1000.0, 1.0, sample_rate * 0.49));
+        let q = f64::from(q_of(q));
+        let gain_db = f64::from(finite_clamp(gain_db, 0.0, -48.0, 48.0));
+        let w0 = std::f64::consts::TAU * freq / f64::from(sample_rate);
+        let (sin_o, cos_o) = w0.sin_cos();
+        Some((10.0_f64.powf(gain_db / 40.0), cos_o, sin_o / (2.0 * q)))
     }
 
-    fn normalized(b: [f32; 3], a: [f32; 3]) -> Self {
+    fn normalized(b: [f64; 3], a: [f64; 3]) -> Self {
         Self {
             b0: b[0] / a[0],
             b1: b[1] / a[0],
@@ -165,53 +230,88 @@ impl BiquadCoeffs {
         }
     }
 
-    /// First-order sections, bilinear transform of `wc / (s + wc)` and
-    /// `s / (s + wc)`. The pair is complementary: lowpass1 + highpass1 = 1.
-    pub fn lowpass1(sample_rate: f32, freq: f32) -> Self {
-        let (k, a1) = Self::first_order(sample_rate, freq);
-        Self {
-            b0: k / (1.0 + k),
-            b1: k / (1.0 + k),
-            b2: 0.0,
-            a1,
-            a2: 0.0,
-        }
+    /// The filter's power gain, |H|², at `angle`: a cascade's is the
+    /// product of its sections', so it takes one logarithm in all.
+    pub fn power(&self, angle: &Angle) -> f64 {
+        let squared = |k: [f64; 3]| {
+            let re = k[0] + k[1] * angle.cos1 + k[2] * angle.cos2;
+            let im = k[1] * angle.sin1 + k[2] * angle.sin2;
+            re * re + im * im
+        };
+        squared([self.b0, self.b1, self.b2]) / squared([1.0, self.a1, self.a2])
     }
 
-    pub fn highpass1(sample_rate: f32, freq: f32) -> Self {
-        let (k, a1) = Self::first_order(sample_rate, freq);
-        Self {
-            b0: 1.0 / (1.0 + k),
-            b1: -1.0 / (1.0 + k),
-            b2: 0.0,
-            a1,
-            a2: 0.0,
-        }
-    }
-
-    fn first_order(sample_rate: f32, freq: f32) -> (f32, f32) {
-        let sample_rate = finite_clamp(sample_rate, 48000.0, LOWEST_RATE, f32::MAX);
-        let freq = finite_clamp(freq, 100.0, 1.0, sample_rate * 0.49);
-        let k = (PI * freq / sample_rate).tan();
-        (k, (k - 1.0) / (k + 1.0))
+    /// The gain in dB of the filter at `freq` when it runs at `sample_rate`.
+    pub fn db_at(&self, sample_rate: f32, freq: f32) -> f64 {
+        10.0 * self.power(&Angle::of(sample_rate, freq)).log10()
     }
 }
 
-impl BiquadCoeffs {
-    /// The gain in dB of the filter at `freq` when it runs at
-    /// `sample_rate`, from its transfer function in float64.
-    pub fn db_at(&self, sample_rate: f32, freq: f32) -> f64 {
+/// The unit-circle terms of one frequency at one sample rate, which every
+/// section of a cascade evaluates its transfer function at.
+#[derive(Clone, Copy, Debug)]
+pub struct Angle {
+    cos1: f64,
+    sin1: f64,
+    cos2: f64,
+    sin2: f64,
+}
+
+impl Angle {
+    pub fn of(sample_rate: f32, freq: f32) -> Self {
         let w = std::f64::consts::TAU * f64::from(freq) / f64::from(sample_rate);
-        let (sin1, cos1) = (-w).sin_cos();
-        let (sin2, cos2) = (-2.0 * w).sin_cos();
-        let magnitude = |k: [f64; 3]| {
-            let re = k[0] + k[1] * cos1 + k[2] * cos2;
-            let im = k[1] * sin1 + k[2] * sin2;
-            re.hypot(im)
-        };
-        let b = [self.b0, self.b1, self.b2].map(f64::from);
-        let a = [1.0, f64::from(self.a1), f64::from(self.a2)];
-        20.0 * (magnitude(b) / magnitude(a)).log10()
+        let (sin1, cos1) = w.sin_cos();
+        let (sin2, cos2) = (2.0 * w).sin_cos();
+        Self {
+            cos1,
+            sin1,
+            cos2,
+            sin2,
+        }
+    }
+}
+
+/// [`Biquads`] in float64: the section of [`WideCoeffs`] on `N` channels.
+#[derive(Clone, Copy, Debug)]
+pub struct WideBiquads<const N: usize> {
+    coeffs: WideCoeffs,
+    z1: [f64; N],
+    z2: [f64; N],
+}
+
+impl<const N: usize> WideBiquads<N> {
+    pub fn new(coeffs: WideCoeffs) -> Self {
+        Self {
+            coeffs,
+            z1: [0.0; N],
+            z2: [0.0; N],
+        }
+    }
+
+    pub fn set_coeffs(&mut self, coeffs: WideCoeffs) {
+        self.coeffs = coeffs;
+    }
+
+    #[inline]
+    pub fn process(&mut self, x: [f64; N]) -> [f64; N] {
+        let c = &self.coeffs;
+        let mut y = [0.0; N];
+        for lane in 0..N {
+            let out = c.b0 * x[lane] + self.z1[lane];
+            self.z1[lane] = flush_wide(c.b1 * x[lane] - c.a1 * out + self.z2[lane]);
+            self.z2[lane] = flush_wide(c.b2 * x[lane] - c.a2 * out);
+            y[lane] = out;
+        }
+        y
+    }
+}
+
+#[inline]
+fn flush_wide(x: f64) -> f64 {
+    if x.abs() < f64::from(DENORMAL_FLOOR) {
+        0.0
+    } else {
+        x
     }
 }
 
@@ -439,11 +539,18 @@ mod tests {
         );
     }
 
+    fn assert_wide(actual: WideCoeffs, expected: [f64; 5]) {
+        let actual = [actual.b0, actual.b1, actual.b2, actual.a1, actual.a2];
+        for (a, e) in actual.iter().zip(expected) {
+            assert!((a - e).abs() < 1e-7, "{actual:?} vs {expected:?}");
+        }
+    }
+
     // The same cookbook, for the EQ filters.
     #[test]
     fn eq_filters_match_cookbook() {
-        assert_coeffs(
-            BiquadCoeffs::peaking(48000.0, 1000.0, 1.0, 6.0),
+        assert_wide(
+            WideCoeffs::peaking(48000.0, 1000.0, 1.0, 6.0),
             [
                 1.043953087,
                 -1.895320724,
@@ -452,8 +559,8 @@ mod tests {
                 0.911675372,
             ],
         );
-        assert_coeffs(
-            BiquadCoeffs::low_shelf(48000.0, 100.0, 0.707, -3.0),
+        assert_wide(
+            WideCoeffs::low_shelf(48000.0, 100.0, 0.707, -3.0),
             [
                 0.998400646,
                 -1.979845673,
@@ -462,8 +569,8 @@ mod tests {
                 0.980017841,
             ],
         );
-        assert_coeffs(
-            BiquadCoeffs::high_shelf(44100.0, 12000.0, 0.707, 4.0),
+        assert_wide(
+            WideCoeffs::high_shelf(44100.0, 12000.0, 0.707, 4.0),
             [
                 1.235578231,
                 0.035075104,
@@ -480,12 +587,10 @@ mod tests {
     #[test]
     fn tiny_rates_are_refused() {
         for rate in [2.0, 2.02, 3.9] {
-            for coeffs in [
-                BiquadCoeffs::peaking(rate, 1.0, 1.0, 6.0),
-                BiquadCoeffs::lowpass(rate, 1.0, 0.7),
-            ] {
-                assert_eq!((coeffs.b0, coeffs.a1), (1.0, 0.0), "{rate} Hz");
-            }
+            let coeffs = BiquadCoeffs::lowpass(rate, 1.0, 0.7);
+            assert_eq!((coeffs.b0, coeffs.a1), (1.0, 0.0), "{rate} Hz");
+            let coeffs = WideCoeffs::peaking(rate, 1.0, 1.0, 6.0);
+            assert_eq!((coeffs.b0, coeffs.a1), (1.0, 0.0), "{rate} Hz");
             assert!(BiquadCoeffs::lowpass1(rate, 1.0).b0.is_finite());
         }
     }
@@ -505,15 +610,14 @@ mod tests {
     #[test]
     fn flat_eq_filters_pass_through() {
         for coeffs in [
-            BiquadCoeffs::peaking(SR, 300.0, 1.0, 0.0),
-            BiquadCoeffs::low_shelf(SR, 100.0, 0.707, 0.0),
-            BiquadCoeffs::high_shelf(SR, 12000.0, 0.707, 0.0),
+            WideCoeffs::peaking(SR, 300.0, 1.0, 0.0),
+            WideCoeffs::low_shelf(SR, 100.0, 0.707, 0.0),
+            WideCoeffs::high_shelf(SR, 12000.0, 0.707, 0.0),
         ] {
-            let mut f = Biquad::new(coeffs);
-            let input = sine(1000.0, 512, SR);
-            let output = run(&mut f, &input);
-            for (x, y) in input.iter().zip(output) {
-                assert!((x - y).abs() < 1e-5);
+            let mut f = WideBiquads::<1>::new(coeffs);
+            for x in sine(1000.0, 512, SR) {
+                let [y] = f.process([f64::from(x)]);
+                assert!((f64::from(x) - y).abs() < 1e-12);
             }
         }
     }

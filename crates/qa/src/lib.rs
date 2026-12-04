@@ -4,17 +4,35 @@ use big_bass::control::Control;
 use big_bass::{BassEnhancer, BassEnhancerParams};
 use big_clarity::{ClarityParams, ClarityProcessor};
 use big_cross::{CrossfeedParams, CrossfeedProcessor};
-use big_eq::EqProcessor;
+use big_eq::parametric::{Band, Parametric};
+use big_eq::{LISTEN_POINTS, POINTS};
 use big_loud::{LoudnessParams, LoudnessProcessor};
 use big_space::{SpaceParams, SpaceProcessor};
 use std::collections::HashMap;
+
+/// The public controls of each equalizer point, as bigsound-core names
+/// them: frequency, width and gain.
+const POINT_CONTROLS: [[&str; 3]; POINTS] = [
+    ["bigeq:1_freq", "bigeq:1_q", "bigeq:1_gain"],
+    ["bigeq:2_freq", "bigeq:2_q", "bigeq:2_gain"],
+    ["bigeq:3_freq", "bigeq:3_q", "bigeq:3_gain"],
+    ["bigeq:4_freq", "bigeq:4_q", "bigeq:4_gain"],
+    ["bigeq:5_freq", "bigeq:5_q", "bigeq:5_gain"],
+    ["bigeq:6_freq", "bigeq:6_q", "bigeq:6_gain"],
+    ["bigeq:7_freq", "bigeq:7_q", "bigeq:7_gain"],
+    ["bigeq:8_freq", "bigeq:8_q", "bigeq:8_gain"],
+    ["bigeq:9_freq", "bigeq:9_q", "bigeq:9_gain"],
+    ["bigeq:10_freq", "bigeq:10_q", "bigeq:10_gain"],
+    ["bigeq:11_freq", "bigeq:11_q", "bigeq:11_gain"],
+    ["bigeq:12_freq", "bigeq:12_q", "bigeq:12_gain"],
+];
 
 pub struct Chain {
     bass: BassEnhancer<2>,
     clarity: ClarityProcessor<2>,
     space: SpaceProcessor,
     cross: CrossfeedProcessor,
-    eq: EqProcessor,
+    eq: Parametric<2, POINTS>,
     loud: LoudnessProcessor,
 }
 
@@ -25,7 +43,7 @@ impl Chain {
             clarity: ClarityProcessor::new(sample_rate, ClarityParams::default()),
             space: SpaceProcessor::new(sample_rate, SpaceParams::default()),
             cross: CrossfeedProcessor::new(sample_rate, CrossfeedParams::default()),
-            eq: EqProcessor::new(sample_rate, [0.0; big_eq::BANDS]),
+            eq: big_eq::equalizer(sample_rate),
             loud: LoudnessProcessor::new(sample_rate, LoudnessParams::default()),
         }
     }
@@ -61,17 +79,18 @@ impl Chain {
             delay_us: get("bigcross:delay_us", big_cross::DELAY_US),
             bypass: false,
         });
-        self.eq.set_gains(
-            [
-                "bigeq:low",
-                "bigeq:300",
-                "bigeq:1k",
-                "bigeq:3k",
-                "bigeq:6k",
-                "bigeq:high",
-            ]
-            .map(|key| get(key, big_eq::GAIN_DB)),
-        );
+        let points: [Band; POINTS] = std::array::from_fn(|index| {
+            let [freq, q, gain] = POINT_CONTROLS[index];
+            let start = LISTEN_POINTS[index];
+            Band {
+                freq_hz: p.get(freq).copied().unwrap_or(start.freq_hz),
+                q: p.get(q).copied().unwrap_or(start.q),
+                gain_db: p.get(gain).copied().unwrap_or(0.0),
+                ..start
+            }
+        });
+        // The automatic volume's preamp is bigsound-core's to set.
+        self.eq.set(0.0, &points);
         self.loud.set_params(LoudnessParams {
             amount: get("bigloud:amount", big_loud::AMOUNT),
             ceiling_db: get("bigloud:ceiling_db", big_loud::CEILING_DB),
@@ -104,7 +123,7 @@ impl Chain {
         self.clarity.process_frame(&mut clarity);
         let space: [f32; 2] = self.space.process_stereo(clarity[0], clarity[1]).into();
         let cross: [f32; 2] = self.cross.process_stereo(space[0], space[1]).into();
-        let eq: [f32; 2] = self.eq.process_stereo(cross[0], cross[1]).into();
+        let eq = self.eq.process(cross);
         let loud = self.loud.process_stereo(eq[0], eq[1]).into();
         [bass, clarity, space, cross, eq, loud]
     }

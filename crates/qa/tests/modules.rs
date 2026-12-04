@@ -4,7 +4,6 @@ use big_bass::biquad::INPUT_LIMIT;
 use big_bass::{BassEnhancer, BassEnhancerParams};
 use big_clarity::{ClarityParams, ClarityProcessor};
 use big_cross::{CrossfeedParams, CrossfeedProcessor};
-use big_eq::EqProcessor;
 use big_loud::{LoudnessParams, LoudnessProcessor};
 use big_space::{SpaceParams, SpaceProcessor};
 use bigsound_qa::{bundled_profiles, db, tone, tone_amplitude};
@@ -393,8 +392,13 @@ fn stereo_modules() -> [(&'static str, NewStereo); 6] {
             Box::new(move |l, r| cross.process_stereo(l, r))
         }),
         ("eq", || {
-            let mut eq = EqProcessor::new(SR as f32, [12.0, -12.0, 12.0, -12.0, 12.0, -12.0]);
-            Box::new(move |l, r| eq.process_stereo(l, r))
+            let mut points = big_eq::LISTEN_POINTS;
+            for (point, gain) in points.iter_mut().zip([12.0, -12.0].into_iter().cycle()) {
+                point.gain_db = gain;
+            }
+            let mut eq = big_eq::equalizer::<2>(SR as f32);
+            eq.set(0.0, &points);
+            Box::new(move |l, r| eq.process([l, r]).into())
         }),
         ("loud", || {
             let params = LoudnessParams {

@@ -1482,8 +1482,11 @@ msgstr "Alto demais"
 msgid "Too loud on {device}"
 msgstr "Alto demais em {device}"
 
-msgid "The sound is distorting; turn the volume down"
-msgstr "O som está distorcendo; abaixe o volume"
+msgid "Reached full scale"
+msgstr "Chegou ao máximo"
+
+msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
+msgstr "O som chegou ao máximo e distorceu. Abaixe o volume; clique para limpar este aviso."
 
 msgid "Filters of this microphone"
 msgstr "Filtros deste microfone"

@@ -279,9 +279,10 @@ fn takes_clip_mark(node: &Node, in_use: bool, state: &State) -> bool {
     node.kind == NodeKind::Source || plays_original(node, in_use, state)
 }
 
-/// "Too loud", hidden until the sound reaches full scale, and its word.
+/// "Reached full scale", hidden until the sound does, and its word: it
+/// stays until clicked, so it says what happened, not what plays now.
 fn clip_mark() -> (gtk::Button, gtk::Label) {
-    let word = gtk::Label::new(Some(&tr("Too loud")));
+    let word = gtk::Label::new(Some(&tr("Reached full scale")));
     let content = gtk::Box::builder().spacing(4).build();
     content.append(&gtk::Image::from_icon_name("dialog-warning-symbolic"));
     content.append(&word);
@@ -289,13 +290,15 @@ fn clip_mark() -> (gtk::Button, gtk::Label) {
         .child(&content)
         .valign(gtk::Align::Center)
         .visible(false)
-        .tooltip_text(tr("The sound is distorting; turn the volume down"))
+        .tooltip_text(tr(
+            "The sound reached full scale and distorted. Turn the volume down; click to clear this.",
+        ))
         .css_classes(["flat", "tool", "clip-mark"])
         .build();
     (button, word)
 }
 
-/// The tools of the strip of a device of `page`: "Too loud" before ⌄,
+/// The tools of the strip of a device of `page`: "Reached full scale" before ⌄,
 /// and on an output "Test the sound" after the volume, shown on the one in
 /// use, with its question and reply under the strip.
 fn mark_and_test(strip: &Strip, page: &Devices) -> (gtk::Button, Option<Rc<Hearing>>) {
@@ -489,8 +492,7 @@ impl Device {
                 more.update_state(&[gtk::accessible::State::Expanded(Some(open))]);
             }
         });
-        // A click clears "Too loud" until the sound reaches full scale
-        // again.
+        // A click clears the mark until the sound reaches full scale again.
         let (weak, page_weak) = (Rc::downgrade(self), Rc::downgrade(page));
         self.clip.connect_clicked(move |_| {
             let (Some(device), Some(page)) = (weak.upgrade(), page_weak.upgrade()) else {

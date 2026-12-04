@@ -625,16 +625,19 @@ def programs_page(gui, work):
     wait_for(lambda: (system_sounds() or {}).get('volumes') and all(
         abs(each - 0.064) < 0.01 for each in system_sounds()['volumes']), 'the alerts at 40%')
 
-    # Where a program plays: "Playing on" under its row opens where else it
-    # can, and names the device it plays on.
-    wait_for(lambda: accessible('Tocando em: Alto-falantes', 'label'), 'the card says where it plays')
+    # Where a program plays: the device under its row opens where else it
+    # can, and its tooltip, the button's description, says it plays there.
+    def plays_on(program):
+        return accessible(f'Trocar onde {program} toca', 'toggle button').get_description()
+
+    wait_for(lambda: plays_on('Jogo') == 'Tocando em: Alto-falantes', 'the card says where it plays')
     choose('Trocar onde Jogo toca', 'TV ou monitor')
     wait_for(lambda: target('Jogo') == serial_of(tv()) and linked_to('Jogo', tv()), 'game on the TV')
-    wait_for(lambda: accessible('Tocando em: TV ou monitor', 'label'), 'the card names the TV')
+    wait_for(lambda: plays_on('Jogo') == 'Tocando em: TV ou monitor', 'the card names the TV')
     captures.append(shot('programs-route'))
     choose('Trocar onde Jogo toca', 'Sempre o aparelho em uso (agora Alto-falantes)')
     wait_for(lambda: target('Jogo') == '-1' and linked_to('Jogo', SINK), 'game following the device in use')
-    wait_for(lambda: accessible('Tocando em: Alto-falantes', 'label'), 'the device in use named again')
+    wait_for(lambda: plays_on('Jogo') == 'Tocando em: Alto-falantes', 'the device in use named again')
 
     # Clearer voice on the same line; Turn on every time shows once it is on.
     clearer = 'Voz mais clara em Jogo'

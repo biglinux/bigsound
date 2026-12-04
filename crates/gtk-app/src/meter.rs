@@ -525,7 +525,11 @@ mod tests {
             (0.0, true, Zone::TooLoud),
         ];
         for (db, clipped, zone) in played {
-            assert_eq!(Zone::of_played(db, clipped), zone, "{db} dB, clipped {clipped}");
+            assert_eq!(
+                Zone::of_played(db, clipped),
+                zone,
+                "{db} dB, clipped {clipped}"
+            );
         }
     }
 

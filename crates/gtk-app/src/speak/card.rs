@@ -1,7 +1,6 @@
 //! Speak's first card: the microphone in use with its device menu, its level with
-//! the word at the right, "Details" with the analyzer, its volume with
+//! the word at the right and "Equalizer" at its end, its volume with
 //! mute, "Adjust volume for my voice" and "Hear my voice".
-use crate::analyzer::Details;
 use crate::audio::Audio;
 use crate::client::Client;
 use crate::device_head::DeviceHead;
@@ -10,7 +9,7 @@ use crate::meter::{Meter, Size};
 use crate::naming::naming;
 use crate::tr;
 use crate::volume_line::VolumeLine;
-use bigsound_audio::{GlobalId, Graph, NodeKind, SPECTRUM_BANDS};
+use bigsound_audio::{GlobalId, Graph, NodeKind};
 use bigsound_core::state::State;
 use gtk::prelude::*;
 use libadwaita as adw;
@@ -21,7 +20,6 @@ pub(super) struct MicrophoneCard {
     pub(super) root: gtk::Box,
     head: Rc<DeviceHead>,
     meter: Meter,
-    pub(super) details: Details,
     volume: Rc<VolumeLine>,
     adjust: gtk::Button,
     listen: Rc<ListenBack>,
@@ -49,7 +47,6 @@ impl MicrophoneCard {
     pub(super) fn new(audio: &Weak<Audio>, client: &Weak<Client>) -> Rc<Self> {
         let head = DeviceHead::new(NodeKind::Source, None, (audio, client));
         let meter = Meter::new(Size::Page, &tr("Microphone not in use now"));
-        let details = Details::new(&tr("Analyzer of the microphone's sound"));
         let volume = VolumeLine::new(false, audio);
         let adjust = adjust_button();
         let listen = ListenBack::button();
@@ -66,8 +63,7 @@ impl MicrophoneCard {
             .build();
         root.update_property(&[gtk::accessible::Property::Label(&tr("Microphone in use"))]);
         root.append(&head.root);
-        root.append(&details.beside(&meter));
-        root.append(&details.revealer);
+        root.append(&crate::equalizer::meter_line(&meter, "voice-equalizer"));
         root.append(&volume.root);
         root.append(&actions);
         if let Some((button, said)) = listen.button_parts() {
@@ -78,7 +74,6 @@ impl MicrophoneCard {
             root,
             head,
             meter,
-            details,
             volume,
             adjust,
             listen,
@@ -147,8 +142,7 @@ impl MicrophoneCard {
             .filter(|node| devices::recorded(graph, *node) && !self.volume.muted())
     }
 
-    /// The meter and the analyzer rest unless `node` is metered, saying
-    /// why.
+    /// The meter rests unless `node` is metered, saying why.
     pub(super) fn meter(&self, node: Option<GlobalId>) {
         self.metered.set(node);
         if node.is_some() {
@@ -164,7 +158,6 @@ impl MicrophoneCard {
             tr("Microphone not in use now")
         };
         self.meter.rest(&word);
-        self.details.analyzer.rest();
     }
 
     /// A reading of the sound arriving at `node`.
@@ -173,15 +166,5 @@ impl MicrophoneCard {
             return;
         }
         self.meter.take(peak);
-        if self.details.open() {
-            self.details.analyzer.take_level(peak);
-        }
-    }
-
-    /// A reading of the spectrum of `node`.
-    pub(super) fn spectrum(&self, node: GlobalId, bands: &[f32; SPECTRUM_BANDS]) {
-        if self.metered.get() == Some(node) && self.details.open() {
-            self.details.analyzer.take_bands(bands);
-        }
     }
 }

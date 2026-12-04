@@ -2691,15 +2691,6 @@ msgstr[0] "{count} yerde çal"
 msgid "Playing on:"
 msgstr "Çalınan yerler:"
 
-msgid "Details"
-msgstr "Ayrıntılar"
-
-msgid "Show the analyzer's details: dB, ruler and frequencies"
-msgstr "Çözümleyicinin ayrıntılarını göster: dB, cetvel ve frekanslar"
-
-msgid "Hide the analyzer's details"
-msgstr "Çözümleyicinin ayrıntılarını gizle"
-
 msgid "Too loud: it may distort."
 msgstr "Fazla yüksek: bozulabilir."
 
@@ -2718,12 +2709,6 @@ msgstr[0] "{count} yerde çalıyor"
 
 msgid "{places}, at the same time"
 msgstr "{places}, aynı anda"
-
-msgid "Now / Peak"
-msgstr "Şimdi / Tepe"
-
-msgid "Now {now} dB, peak {peak} dB"
-msgstr "Şimdi {now} dB, tepe {peak} dB"
 
 msgid "Show the volume"
 msgstr "Ses düzeyini göster"
@@ -2749,9 +2734,6 @@ msgstr[0] "{count} yer"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "Daha çok bas, net sesler ve dengeli ses düzeyi"
-
-msgid "Six points, from 100 Hz to 12 kHz"
-msgstr "100 Hz ile 12 kHz arasında altı nokta"
 
 msgid "Bass boost, clarity, stereo, depth and protection"
 msgstr "Bas güçlendirme, netlik, stereo, derinlik ve koruma"
@@ -2800,9 +2782,6 @@ msgstr ""
 "için “Dinle” sayfasındaki ses düzeyi %100'ün üstüne çıkar, ama en üstte "
 "bozulma pahasına."
 
-msgid "Analyzer of the sound that plays"
-msgstr "Çalınan sesin çözümleyicisi"
-
 # === Falar ===
 msgid "You speak through this microphone"
 msgstr "Bu mikrofonla konuşuyorsunuz"
@@ -2815,9 +2794,6 @@ msgstr "Her mikrofonu ayarla…"
 
 msgid "Microphone in use"
 msgstr "Kullanımdaki mikrofon"
-
-msgid "Analyzer of the microphone's sound"
-msgstr "Mikrofon sesinin çözümleyicisi"
 
 msgid "Adjust volume for my voice"
 msgstr "Ses düzeyini sesime göre ayarla"
@@ -3750,8 +3726,8 @@ msgstr "Fan, klavye ve diğer gürültüleri kaldırır"
 msgid "Choose at least two places"
 msgstr "En az iki yer seçin"
 
-msgid "Bass, clarity, equalizer and more options"
-msgstr "Bas, netlik, ekolayzır ve daha fazla seçenek"
+msgid "Bass, clarity and more options"
+msgstr "Bas, netlik ve daha fazla seçenek"
 
 msgid "Could not check this computer: {cause}."
 msgstr "Bu bilgisayar denetlenemedi: {cause}."
@@ -3852,17 +3828,11 @@ msgstr "Radyodaki gibi daha çok gövde ve varlık"
 msgid "Point {number}"
 msgstr "Nokta {number}"
 
-msgid "Raises or lowers what is already in the music, with twelve points"
-msgstr "Müzikte zaten olanı on iki noktayla yükseltir veya alçaltır"
-
 msgid "Removes the low hum of a desk, a fan or traffic under the voice"
 msgstr "Sesin altındaki masa, fan veya trafik kaynaklı alçak uğultuyu kaldırır"
 
 msgid "Shaped by you in the equalizer"
 msgstr "Ekolayzırda sizin biçimlendirdiğiniz"
-
-msgid "Shape the voice point by point, over what the microphone records"
-msgstr "Sesi, mikrofonun kaydettiği şeyin üzerinde nokta nokta biçimlendirin"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Ses, noktaların yükselttiği {frequency} civarında bozuluyor."

@@ -2482,15 +2482,6 @@ msgstr[0] "在 {count} 个位置播放"
 msgid "Playing on:"
 msgstr "正在以下位置播放："
 
-msgid "Details"
-msgstr "详细信息"
-
-msgid "Show the analyzer's details: dB, ruler and frequencies"
-msgstr "显示分析器的详细信息：dB、标尺和频率"
-
-msgid "Hide the analyzer's details"
-msgstr "隐藏分析器的详细信息"
-
 msgid "Too loud: it may distort."
 msgstr "音量过大：可能会失真。"
 
@@ -2509,12 +2500,6 @@ msgstr[0] "正在 {count} 个位置播放"
 
 msgid "{places}, at the same time"
 msgstr "{places}，同时播放"
-
-msgid "Now / Peak"
-msgstr "当前 / 峰值"
-
-msgid "Now {now} dB, peak {peak} dB"
-msgstr "当前 {now} dB，峰值 {peak} dB"
 
 msgid "Show the volume"
 msgstr "显示音量"
@@ -2540,9 +2525,6 @@ msgstr[0] "{count} 个位置"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "更多低音、清晰人声和平稳音量"
-
-msgid "Six points, from 100 Hz to 12 kHz"
-msgstr "六个点，从 100 Hz 到 12 kHz"
 
 msgid "Bass boost, clarity, stereo, depth and protection"
 msgstr "低音增强、清晰度、立体声、深度和保护"
@@ -2582,9 +2564,6 @@ msgid ""
 " goes past 100% for those, at the cost of distortion at the top."
 msgstr "有些录音本身就很安静，有些设备也是如此。对于这些情况，“聆听”页面中的音量可以超过 100%，代价是在最高处会失真。"
 
-msgid "Analyzer of the sound that plays"
-msgstr "正在播放的声音的分析器"
-
 # === Falar ===
 msgid "You speak through this microphone"
 msgstr "您通过此麦克风说话"
@@ -2597,9 +2576,6 @@ msgstr "调整每个麦克风…"
 
 msgid "Microphone in use"
 msgstr "正在使用的麦克风"
-
-msgid "Analyzer of the microphone's sound"
-msgstr "麦克风声音的分析器"
 
 msgid "Adjust volume for my voice"
 msgstr "根据我的声音调整音量"
@@ -3457,8 +3433,8 @@ msgstr "去除风扇、键盘及其他噪音"
 msgid "Choose at least two places"
 msgstr "请至少选择两个位置"
 
-msgid "Bass, clarity, equalizer and more options"
-msgstr "低音、清晰度、均衡器及更多选项"
+msgid "Bass, clarity and more options"
+msgstr "低音、清晰度及更多选项"
 
 msgid "Could not check this computer: {cause}."
 msgstr "无法检查此计算机：{cause}。"
@@ -3559,17 +3535,11 @@ msgstr "更丰满、更有临场感，就像广播里的声音"
 msgid "Point {number}"
 msgstr "节点 {number}"
 
-msgid "Raises or lowers what is already in the music, with twelve points"
-msgstr "用十二个节点提升或降低音乐中已有的内容"
-
 msgid "Removes the low hum of a desk, a fan or traffic under the voice"
 msgstr "去除人声下方由桌面、风扇或交通造成的低频嗡嗡声"
 
 msgid "Shaped by you in the equalizer"
 msgstr "由您在均衡器中调整"
-
-msgid "Shape the voice point by point, over what the microphone records"
-msgstr "在麦克风录到的声音之上，逐个节点调整人声"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "声音在 {frequency} 附近失真，节点在此处提升了声音。"

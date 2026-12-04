@@ -2771,15 +2771,6 @@ msgstr[1] "Αναπαραγωγή σε {count} σημεία"
 msgid "Playing on:"
 msgstr "Αναπαράγεται σε:"
 
-msgid "Details"
-msgstr "Λεπτομέρειες"
-
-msgid "Show the analyzer's details: dB, ruler and frequencies"
-msgstr "Εμφάνιση των λεπτομερειών του αναλυτή: dB, κλίμακα και συχνότητες"
-
-msgid "Hide the analyzer's details"
-msgstr "Απόκρυψη των λεπτομερειών του αναλυτή"
-
 msgid "Too loud: it may distort."
 msgstr "Πολύ δυνατά: μπορεί να παραμορφωθεί."
 
@@ -2799,12 +2790,6 @@ msgstr[1] "Αναπαράγεται σε {count} σημεία"
 
 msgid "{places}, at the same time"
 msgstr "{places}, ταυτόχρονα"
-
-msgid "Now / Peak"
-msgstr "Τώρα / Κορυφή"
-
-msgid "Now {now} dB, peak {peak} dB"
-msgstr "Τώρα {now} dB, κορυφή {peak} dB"
 
 msgid "Show the volume"
 msgstr "Εμφάνιση της έντασης"
@@ -2831,9 +2816,6 @@ msgstr[1] "{count} σημεία"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "Περισσότερα μπάσα, καθαρές φωνές και σταθερή ένταση"
-
-msgid "Six points, from 100 Hz to 12 kHz"
-msgstr "Έξι σημεία, από 100 Hz έως 12 kHz"
 
 msgid "Bass boost, clarity, stereo, depth and protection"
 msgstr "Ενίσχυση μπάσων, καθαρότητα, στερεοφωνία, βάθος και προστασία"
@@ -2883,9 +2865,6 @@ msgstr ""
 "ένταση στην «Ακρόαση» ξεπερνά το 100% γι’ αυτές, με κόστος παραμόρφωση στο "
 "ανώτατο σημείο."
 
-msgid "Analyzer of the sound that plays"
-msgstr "Αναλυτής του ήχου που παίζει"
-
 # === Falar ===
 msgid "You speak through this microphone"
 msgstr "Μιλάτε μέσω αυτού του μικροφώνου"
@@ -2898,9 +2877,6 @@ msgstr "Ρύθμιση κάθε μικροφώνου…"
 
 msgid "Microphone in use"
 msgstr "Μικρόφωνο σε χρήση"
-
-msgid "Analyzer of the microphone's sound"
-msgstr "Αναλυτής του ήχου του μικροφώνου"
 
 msgid "Adjust volume for my voice"
 msgstr "Ρύθμιση έντασης για τη φωνή μου"
@@ -3854,8 +3830,8 @@ msgstr "Αφαιρεί θορύβους ανεμιστήρα, πληκτρολο
 msgid "Choose at least two places"
 msgstr "Επιλέξτε τουλάχιστον δύο σημεία"
 
-msgid "Bass, clarity, equalizer and more options"
-msgstr "Μπάσα, καθαρότητα, ισοσταθμιστής και περισσότερες επιλογές"
+msgid "Bass, clarity and more options"
+msgstr "Μπάσα, καθαρότητα και περισσότερες επιλογές"
 
 msgid "Could not check this computer: {cause}."
 msgstr "Δεν ήταν δυνατός ο έλεγχος αυτού του υπολογιστή: {cause}."
@@ -3956,17 +3932,11 @@ msgstr "Περισσότερο σώμα και παρουσία, όπως στο
 msgid "Point {number}"
 msgstr "Σημείο {number}"
 
-msgid "Raises or lowers what is already in the music, with twelve points"
-msgstr "Ανεβάζει ή χαμηλώνει ό,τι υπάρχει ήδη στη μουσική, με δώδεκα σημεία"
-
 msgid "Removes the low hum of a desk, a fan or traffic under the voice"
 msgstr "Αφαιρεί το χαμηλό βουητό γραφείου, ανεμιστήρα ή κυκλοφορίας κάτω από τη φωνή"
 
 msgid "Shaped by you in the equalizer"
 msgstr "Διαμορφωμένο από εσάς στον ισοσταθμιστή"
-
-msgid "Shape the voice point by point, over what the microphone records"
-msgstr "Διαμορφώστε τη φωνή σημείο προς σημείο, πάνω σε ό,τι εγγράφει το μικρόφωνο"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Ο ήχος παραμορφώνεται κοντά στα {frequency}, όπου τα σημεία τον ανεβάζουν."

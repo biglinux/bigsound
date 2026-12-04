@@ -2700,15 +2700,6 @@ msgstr[1] "Esita {count} kohas"
 msgid "Playing on:"
 msgstr "Mängib:"
 
-msgid "Details"
-msgstr "Üksikasjad"
-
-msgid "Show the analyzer's details: dB, ruler and frequencies"
-msgstr "Näita analüsaatori üksikasju: dB, skaala ja sagedused"
-
-msgid "Hide the analyzer's details"
-msgstr "Peida analüsaatori üksikasjad"
-
 msgid "Too loud: it may distort."
 msgstr "Liiga vali: võib moonduda."
 
@@ -2728,12 +2719,6 @@ msgstr[1] "Mängib {count} kohas"
 
 msgid "{places}, at the same time"
 msgstr "{places} korraga"
-
-msgid "Now / Peak"
-msgstr "Praegu / Tipp"
-
-msgid "Now {now} dB, peak {peak} dB"
-msgstr "Praegu {now} dB, tipp {peak} dB"
 
 msgid "Show the volume"
 msgstr "Näita helitugevust"
@@ -2760,9 +2745,6 @@ msgstr[1] "{count} kohta"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "Rohkem bassi, selged hääled ja ühtlane helitugevus"
-
-msgid "Six points, from 100 Hz to 12 kHz"
-msgstr "Kuus punkti, 100 Hz kuni 12 kHz"
 
 msgid "Bass boost, clarity, stereo, depth and protection"
 msgstr "Bassivõimendus, selgus, stereo, sügavus ja kaitse"
@@ -2810,9 +2792,6 @@ msgstr ""
 "Mõned salvestised ongi lihtsalt vaiksed, nagu ka mõned seadmed. Nende jaoks "
 "läheb lehe Kuula helitugevus üle 100%, kuid tipus võib heli moonduda."
 
-msgid "Analyzer of the sound that plays"
-msgstr "Mängiva heli analüsaator"
-
 # === Falar ===
 msgid "You speak through this microphone"
 msgstr "Sa räägid selle mikrofoni kaudu"
@@ -2825,9 +2804,6 @@ msgstr "Reguleeri iga mikrofoni…"
 
 msgid "Microphone in use"
 msgstr "Kasutusel olev mikrofon"
-
-msgid "Analyzer of the microphone's sound"
-msgstr "Mikrofoni heli analüsaator"
 
 msgid "Adjust volume for my voice"
 msgstr "Reguleeri helitugevus minu häälele"
@@ -3770,8 +3746,8 @@ msgstr "Eemaldab ventilaatori, klaviatuuri ja muu müra"
 msgid "Choose at least two places"
 msgstr "Vali vähemalt kaks kohta"
 
-msgid "Bass, clarity, equalizer and more options"
-msgstr "Bass, selgus, ekvalaiser ja veel valikuid"
+msgid "Bass, clarity and more options"
+msgstr "Bass, selgus ja veel valikuid"
 
 msgid "Could not check this computer: {cause}."
 msgstr "Seda arvutit ei õnnestunud kontrollida: {cause}."
@@ -3872,17 +3848,11 @@ msgstr "Rohkem täidlust ja kohalolekut nagu raadios"
 msgid "Point {number}"
 msgstr "Punkt {number}"
 
-msgid "Raises or lowers what is already in the music, with twelve points"
-msgstr "Tõstab või alandab seda, mis muusikas juba on, kaheteistkümne punktiga"
-
 msgid "Removes the low hum of a desk, a fan or traffic under the voice"
 msgstr "Eemaldab hääle alt laua, ventilaatori või liikluse madala mürina"
 
 msgid "Shaped by you in the equalizer"
 msgstr "Sinu kujundatud ekvalaiseris"
-
-msgid "Shape the voice point by point, over what the microphone records"
-msgstr "Kujunda häält punkt-punktilt selle peal, mida mikrofon salvestab"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Heli moondub umbes {frequency} juures, kus punktid seda tõstavad."

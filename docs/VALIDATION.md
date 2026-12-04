@@ -510,7 +510,7 @@ installed one.
 
 It captures its GTK views per theme at 2× scale through the application's
 actions: Listen, Type of sound and Adjust to my taste, Listen playing a tone
-loud, with Details open and quieter, Listen with Original sound chosen, with
+loud, its Equalizer drawing what plays and quieter, Listen with Original sound chosen, with
 the speakers muted and asking whether a USB output records, Advanced
 settings, Equalizer, Type of sound after a profile is chosen, Advanced
 settings with Amount changed and with the angles moved, Sound outputs,
@@ -521,7 +521,7 @@ Sound outputs with the 5.1 channels and a test tone playing, with the
 internal card off and answering No to Test the sound, Listen's Change where
 the sound plays with the check boxes of several places and Listen playing on
 two, Microphones with the headphone microphone kept off, Microphones, Speak,
-its "?", its Change the microphone, with Details open, Voice sound in Custom
+its "?", its Change the microphone, Voice sound in Custom
 and More options, Programs with nothing playing, with two
 programs playing and one recording, with a program sent to the TV and its card open, and with the voice
 highlighted, the
@@ -533,8 +533,8 @@ A 1 kHz tone near full scale plays on the speakers: at 100 % the meters of
 Home and Listen say "Too loud" or "Almost too loud", at 30 % "Good
 level", and muted "Muted", so they read the sound after the output's
 volume. On Listen, the first card names the output in use as `pactl` has
-it, the meter rests with "Nothing playing", Details opens and closes the
-analyzer, and Tab from Change where the sound plays reaches Details, the
+it, the meter rests with "Nothing playing", Equalizer opens the
+equalizer, and Tab from Change where the sound plays reaches Equalizer, the
 volume and its number, Test the sound,
 Improve the sound, Type of sound, Enveloping sound and Adjust to my taste in
 that order. Original sound applied from the command line selects its tile,
@@ -558,14 +558,13 @@ On Speak, opened by `input-view` and by `bigsound-app --input` on a window
 already open and on a new one, the first card names the microphone in use
 as `pactl` has it, with "You speak through this microphone" and the model,
 the meter rests with "Microphone not in use now", and Tab from Change the
-microphone reaches Details, the mute, the volume and its number, Adjust
+microphone reaches Equalizer, the mute, the volume and its number, Adjust
 volume for my voice, Hear my voice, Remove background noise, Light or High
 quality, the "?", the intensity, Remove echo, Voice sound and More
 options in that order. A test
 source a recorder records, at 50 % (−18 dBFS), is offered by Change the
 microphone with Adjust each microphone…; choosing it makes it `pactl`'s
-default source, its meter says "Good level", Details opens and closes the
-analyzer, and Adjust each microphone… opens Microphones with both. The noise
+default source, its meter says "Good level", and Adjust each microphone… opens Microphones with both. The noise
 switch, Light and High quality, the intensity (by drag in the shared
 capture entry first) and Remove echo reach the microphone app's
 settings.json and its `show`, and Remove echo then reads what
@@ -747,7 +746,7 @@ Listen meters the output in use and analyzes its spectrum only while the
 page shows and something plays. Measured the same way over 30 s with a
 release build, a chord of 17 sines from 80 Hz to 8 kHz playing, at a load of
 15 to 40: Listen 2.8 % of one core (the main thread 2.5 %, the realtime
-thread that runs the FFT 0.23 %), with Details open 4.5 %, Home with its
+thread that runs the FFT 0.23 %), Home with its
 meter alone 1.8 % (0.10 % on the realtime thread), a page without a meter
 0.03 %; Listen with nothing playing 0 % and no wakeups.
 

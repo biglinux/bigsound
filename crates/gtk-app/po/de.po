@@ -2763,15 +2763,6 @@ msgstr[1] "An {count} Orten wiedergeben"
 msgid "Playing on:"
 msgstr "Wiedergabe auf:"
 
-msgid "Details"
-msgstr "Details"
-
-msgid "Show the analyzer's details: dB, ruler and frequencies"
-msgstr "Details des Analysators anzeigen: dB, Skala und Frequenzen"
-
-msgid "Hide the analyzer's details"
-msgstr "Details des Analysators ausblenden"
-
 msgid "Too loud: it may distort."
 msgstr "Zu laut: Es kann verzerren."
 
@@ -2793,12 +2784,6 @@ msgstr[1] "Wiedergabe an {count} Orten"
 
 msgid "{places}, at the same time"
 msgstr "{places}, gleichzeitig"
-
-msgid "Now / Peak"
-msgstr "Aktuell / Spitze"
-
-msgid "Now {now} dB, peak {peak} dB"
-msgstr "Aktuell {now} dB, Spitze {peak} dB"
 
 msgid "Show the volume"
 msgstr "Lautstärke anzeigen"
@@ -2825,9 +2810,6 @@ msgstr[1] "{count} Orte"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "Mehr Bass, klare Stimmen und gleichmäßige Lautstärke"
-
-msgid "Six points, from 100 Hz to 12 kHz"
-msgstr "Sechs Punkte, von 100 Hz bis 12 kHz"
 
 msgid "Bass boost, clarity, stereo, depth and protection"
 msgstr "Bassverstärkung, Klarheit, Stereo, Tiefe und Schutz"
@@ -2877,9 +2859,6 @@ msgstr ""
 "unter „Hören“ geht für diese über 100 % hinaus, auf Kosten von Verzerrungen "
 "ganz oben."
 
-msgid "Analyzer of the sound that plays"
-msgstr "Analysator des wiedergegebenen Tons"
-
 # === Falar ===
 msgid "You speak through this microphone"
 msgstr "Sie sprechen über dieses Mikrofon"
@@ -2892,9 +2871,6 @@ msgstr "Jedes Mikrofon anpassen …"
 
 msgid "Microphone in use"
 msgstr "Verwendetes Mikrofon"
-
-msgid "Analyzer of the microphone's sound"
-msgstr "Analysator des Mikrofontons"
 
 msgid "Adjust volume for my voice"
 msgstr "Lautstärke an meine Stimme anpassen"
@@ -3855,8 +3831,8 @@ msgstr "Entfernt Lüfter-, Tastatur- und andere Geräusche"
 msgid "Choose at least two places"
 msgstr "Mindestens zwei Orte auswählen"
 
-msgid "Bass, clarity, equalizer and more options"
-msgstr "Bass, Klarheit, Equalizer und weitere Optionen"
+msgid "Bass, clarity and more options"
+msgstr "Bass, Klarheit und weitere Optionen"
 
 msgid "Could not check this computer: {cause}."
 msgstr "Dieser Computer konnte nicht geprüft werden: {cause}."
@@ -3957,17 +3933,11 @@ msgstr "Mehr Fülle und Präsenz wie im Radio"
 msgid "Point {number}"
 msgstr "Punkt {number}"
 
-msgid "Raises or lowers what is already in the music, with twelve points"
-msgstr "Hebt oder senkt, was schon in der Musik steckt, mit zwölf Punkten"
-
 msgid "Removes the low hum of a desk, a fan or traffic under the voice"
 msgstr "Entfernt das tiefe Brummen von Tisch, Lüfter oder Verkehr unter der Stimme"
 
 msgid "Shaped by you in the equalizer"
 msgstr "Von Ihnen im Equalizer geformt"
-
-msgid "Shape the voice point by point, over what the microphone records"
-msgstr "Die Stimme Punkt für Punkt formen, über dem, was das Mikrofon aufnimmt"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Der Ton verzerrt bei etwa {frequency}, wo die Punkte ihn anheben."

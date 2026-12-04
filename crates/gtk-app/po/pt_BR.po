@@ -2368,15 +2368,6 @@ msgstr "Escolha pelo menos dois lugares"
 msgid "Playing on:"
 msgstr "Tocando em:"
 
-msgid "Details"
-msgstr "Detalhes"
-
-msgid "Show the analyzer's details: dB, ruler and frequencies"
-msgstr "Mostrar os detalhes do analisador: dB, régua e frequências"
-
-msgid "Hide the analyzer's details"
-msgstr "Ocultar os detalhes do analisador"
-
 msgid "Too loud: it may distort."
 msgstr "Alto demais: pode distorcer."
 
@@ -2396,12 +2387,6 @@ msgstr[1] "Tocando em {count} lugares"
 
 msgid "{places}, at the same time"
 msgstr "{places}, ao mesmo tempo"
-
-msgid "Now / Peak"
-msgstr "Agora / Pico"
-
-msgid "Now {now} dB, peak {peak} dB"
-msgstr "Agora {now} dB, pico {peak} dB"
 
 msgid "Show the volume"
 msgstr "Mostrar o volume"
@@ -2429,11 +2414,8 @@ msgstr[1] "{count} lugares"
 msgid "More bass, clear voices and steady volume"
 msgstr "Mais grave, vozes claras e volume firme"
 
-msgid "Bass, clarity, equalizer and more options"
-msgstr "Grave, clareza, equalizador e mais opções"
-
-msgid "Six points, from 100 Hz to 12 kHz"
-msgstr "Seis pontos, de 100 Hz a 12 kHz"
+msgid "Bass, clarity and more options"
+msgstr "Grave, clareza e mais opções"
 
 msgid "Bass boost, clarity, stereo, depth and protection"
 msgstr "Reforço de grave, clareza, estéreo, profundidade e proteção"
@@ -2465,9 +2447,6 @@ msgstr "Um programa lembra onde tocou por último, mesmo depois que aquele apare
 msgid "Some recordings are simply quiet, and some devices are. The volume in Listen goes past 100% for those, at the cost of distortion at the top."
 msgstr "Algumas gravações são simplesmente baixas, e alguns aparelhos também. O volume em Ouvir passa de 100% para esses casos, ao custo de distorção no topo."
 
-msgid "Analyzer of the sound that plays"
-msgstr "Analisador do som que toca"
-
 # === Falar ===
 msgid "You speak through this microphone"
 msgstr "Você fala por este microfone"
@@ -2480,9 +2459,6 @@ msgstr "Ajustar cada microfone…"
 
 msgid "Microphone in use"
 msgstr "Microfone em uso"
-
-msgid "Analyzer of the microphone's sound"
-msgstr "Analisador do som do microfone"
 
 msgid "Adjust volume for my voice"
 msgstr "Ajustar volume para minha voz"
@@ -3318,17 +3294,11 @@ msgstr "Mais corpo e presença, como no rádio"
 msgid "Point {number}"
 msgstr "Ponto {number}"
 
-msgid "Raises or lowers what is already in the music, with twelve points"
-msgstr "Aumenta ou diminui o que já está na música, com doze pontos"
-
 msgid "Removes the low hum of a desk, a fan or traffic under the voice"
 msgstr "Tira o ronco grave de mesa, ventilador ou trânsito por baixo da voz"
 
 msgid "Shaped by you in the equalizer"
 msgstr "Moldado por você no equalizador"
-
-msgid "Shape the voice point by point, over what the microphone records"
-msgstr "Molde a voz ponto a ponto, sobre o que o microfone grava"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "O som distorce perto de {frequency}, onde os pontos o elevam."

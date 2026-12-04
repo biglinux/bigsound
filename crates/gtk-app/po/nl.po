@@ -2732,15 +2732,6 @@ msgstr[1] "Op {count} plekken afspelen"
 msgid "Playing on:"
 msgstr "Speelt af op:"
 
-msgid "Details"
-msgstr "Details"
-
-msgid "Show the analyzer's details: dB, ruler and frequencies"
-msgstr "Details van de analyzer tonen: dB, schaalverdeling en frequenties"
-
-msgid "Hide the analyzer's details"
-msgstr "Details van de analyzer verbergen"
-
 msgid "Too loud: it may distort."
 msgstr "Te luid: het kan vervormen."
 
@@ -2760,12 +2751,6 @@ msgstr[1] "Speelt af op {count} plekken"
 
 msgid "{places}, at the same time"
 msgstr "{places}, tegelijk"
-
-msgid "Now / Peak"
-msgstr "Nu / Piek"
-
-msgid "Now {now} dB, peak {peak} dB"
-msgstr "Nu {now} dB, piek {peak} dB"
 
 msgid "Show the volume"
 msgstr "Het volume tonen"
@@ -2792,9 +2777,6 @@ msgstr[1] "{count} plekken"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "Meer bas, duidelijke stemmen en gelijkmatig volume"
-
-msgid "Six points, from 100 Hz to 12 kHz"
-msgstr "Zes punten, van 100 Hz tot 12 kHz"
 
 msgid "Bass boost, clarity, stereo, depth and protection"
 msgstr "Basversterking, helderheid, stereo, diepte en beveiliging"
@@ -2843,9 +2825,6 @@ msgstr ""
 "Sommige opnamen zijn gewoon zacht, en sommige apparaten ook. Het volume in "
 "‘Luisteren’ gaat daarvoor boven 100%, ten koste van vervorming bovenin."
 
-msgid "Analyzer of the sound that plays"
-msgstr "Analyzer van het geluid dat speelt"
-
 # === Falar ===
 msgid "You speak through this microphone"
 msgstr "U spreekt via deze microfoon"
@@ -2858,9 +2837,6 @@ msgstr "Elke microfoon aanpassen…"
 
 msgid "Microphone in use"
 msgstr "Gebruikte microfoon"
-
-msgid "Analyzer of the microphone's sound"
-msgstr "Analyzer van het microfoongeluid"
 
 msgid "Adjust volume for my voice"
 msgstr "Volume aanpassen aan mijn stem"
@@ -3806,8 +3782,8 @@ msgstr "Verwijdert geluiden van ventilator, toetsenbord en meer"
 msgid "Choose at least two places"
 msgstr "Kies ten minste twee plekken"
 
-msgid "Bass, clarity, equalizer and more options"
-msgstr "Bas, helderheid, equalizer en meer opties"
+msgid "Bass, clarity and more options"
+msgstr "Bas, helderheid en meer opties"
 
 msgid "Could not check this computer: {cause}."
 msgstr "Deze computer kon niet worden gecontroleerd: {cause}."
@@ -3908,17 +3884,11 @@ msgstr "Meer volheid en aanwezigheid, zoals op de radio"
 msgid "Point {number}"
 msgstr "Punt {number}"
 
-msgid "Raises or lowers what is already in the music, with twelve points"
-msgstr "Verhoogt of verlaagt wat al in de muziek zit, met twaalf punten"
-
 msgid "Removes the low hum of a desk, a fan or traffic under the voice"
 msgstr "Verwijdert het lage gebrom van een bureau, een ventilator of verkeer onder de stem"
 
 msgid "Shaped by you in the equalizer"
 msgstr "Door u gevormd in de equalizer"
-
-msgid "Shape the voice point by point, over what the microphone records"
-msgstr "Vorm de stem punt voor punt, boven op wat de microfoon opneemt"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Het geluid vervormt rond {frequency}, waar de punten het verhogen."

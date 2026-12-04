@@ -2699,15 +2699,6 @@ msgstr[1] "Spila á {count}"
 msgid "Playing on:"
 msgstr "Spilast á:"
 
-msgid "Details"
-msgstr "Nánar"
-
-msgid "Show the analyzer's details: dB, ruler and frequencies"
-msgstr "Sýna nánari upplýsingar greiningartækisins: dB, kvarða og tíðnir"
-
-msgid "Hide the analyzer's details"
-msgstr "Fela nánari upplýsingar greiningartækisins"
-
 msgid "Too loud: it may distort."
 msgstr "Of hátt: hljóðið getur bjagast."
 
@@ -2727,12 +2718,6 @@ msgstr[1] "Spilast á {count} stöðum"
 
 msgid "{places}, at the same time"
 msgstr "{places}, samtímis"
-
-msgid "Now / Peak"
-msgstr "Núna / Toppur"
-
-msgid "Now {now} dB, peak {peak} dB"
-msgstr "Núna {now} dB, toppur {peak} dB"
 
 msgid "Show the volume"
 msgstr "Sýna hljóðstyrkinn"
@@ -2759,9 +2744,6 @@ msgstr[1] "{count} staðir"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "Meiri bassi, skýrar raddir og stöðugur hljóðstyrkur"
-
-msgid "Six points, from 100 Hz to 12 kHz"
-msgstr "Sex punktar, frá 100 Hz upp í 12 kHz"
 
 msgid "Bass boost, clarity, stereo, depth and protection"
 msgstr "Bassaaukning, skýrleiki, steríó, dýpt og vörn"
@@ -2809,9 +2791,6 @@ msgstr ""
 "Sumar upptökur eru einfaldlega lágværar, og sum tæki líka. Hljóðstyrkurinn á"
 " síðunni Hlusta fer yfir 100% fyrir slík tilvik, á kostnað bjögunar efst."
 
-msgid "Analyzer of the sound that plays"
-msgstr "Greiningartæki fyrir hljóðið sem spilast"
-
 # === Falar ===
 msgid "You speak through this microphone"
 msgstr "Þú talar í gegnum þennan hljóðnema"
@@ -2824,9 +2803,6 @@ msgstr "Stilla hvern hljóðnema…"
 
 msgid "Microphone in use"
 msgstr "Hljóðnemi í notkun"
-
-msgid "Analyzer of the microphone's sound"
-msgstr "Greiningartæki fyrir hljóð hljóðnemans"
 
 msgid "Adjust volume for my voice"
 msgstr "Stilla hljóðstyrk fyrir röddina mína"
@@ -3766,8 +3742,8 @@ msgstr "Fjarlægir suð frá viftu, lyklaborði og fleiru"
 msgid "Choose at least two places"
 msgstr "Veldu að minnsta kosti tvo staði"
 
-msgid "Bass, clarity, equalizer and more options"
-msgstr "Bassi, skýrleiki, tónjafnari og fleiri valkostir"
+msgid "Bass, clarity and more options"
+msgstr "Bassi, skýrleiki og fleiri valkostir"
 
 msgid "Could not check this computer: {cause}."
 msgstr "Ekki tókst að athuga þessa tölvu: {cause}."
@@ -3868,17 +3844,11 @@ msgstr "Meiri fylling og nærvera, eins og í útvarpi"
 msgid "Point {number}"
 msgstr "Punktur {number}"
 
-msgid "Raises or lowers what is already in the music, with twelve points"
-msgstr "Hækkar eða lækkar það sem þegar er í tónlistinni, með tólf punktum"
-
 msgid "Removes the low hum of a desk, a fan or traffic under the voice"
 msgstr "Fjarlægir djúpa suðið frá borði, viftu eða umferð undir röddinni"
 
 msgid "Shaped by you in the equalizer"
 msgstr "Mótað af þér í tónjafnaranum"
-
-msgid "Shape the voice point by point, over what the microphone records"
-msgstr "Mótaðu röddina punkt fyrir punkt, ofan á það sem hljóðneminn tekur upp"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Hljóðið bjagast nálægt {frequency}, þar sem punktarnir hækka það."

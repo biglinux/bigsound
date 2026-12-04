@@ -2492,15 +2492,6 @@ msgstr[0] "{count}か所で再生"
 msgid "Playing on:"
 msgstr "再生先："
 
-msgid "Details"
-msgstr "詳細"
-
-msgid "Show the analyzer's details: dB, ruler and frequencies"
-msgstr "アナライザーの詳細を表示：dB、目盛り、周波数"
-
-msgid "Hide the analyzer's details"
-msgstr "アナライザーの詳細を隠す"
-
 msgid "Too loud: it may distort."
 msgstr "大きすぎます：歪むおそれがあります。"
 
@@ -2519,12 +2510,6 @@ msgstr[0] "{count}か所で再生中"
 
 msgid "{places}, at the same time"
 msgstr "{places}（同時）"
-
-msgid "Now / Peak"
-msgstr "現在／ピーク"
-
-msgid "Now {now} dB, peak {peak} dB"
-msgstr "現在{now} dB、ピーク{peak} dB"
 
 msgid "Show the volume"
 msgstr "音量を表示"
@@ -2550,9 +2535,6 @@ msgstr[0] "{count}か所"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "豊かな低音、クリアな声、安定した音量"
-
-msgid "Six points, from 100 Hz to 12 kHz"
-msgstr "100 Hz～12 kHzの6つのポイント"
 
 msgid "Bass boost, clarity, stereo, depth and protection"
 msgstr "低音ブースト、明瞭度、ステレオ、奥行き、保護"
@@ -2593,9 +2575,6 @@ msgid ""
 msgstr ""
 "録音そのものの音が小さいこともあれば、デバイスの音が小さいこともあります。そのような場合、「聴く」の音量は100%を超えて上げられますが、上のほうでは音が歪みます。"
 
-msgid "Analyzer of the sound that plays"
-msgstr "再生音のアナライザー"
-
 # === Falar ===
 msgid "You speak through this microphone"
 msgstr "このマイクで話しています"
@@ -2608,9 +2587,6 @@ msgstr "マイクごとに調整…"
 
 msgid "Microphone in use"
 msgstr "使用中のマイク"
-
-msgid "Analyzer of the microphone's sound"
-msgstr "マイクの音のアナライザー"
 
 msgid "Adjust volume for my voice"
 msgstr "声に合わせて音量を調整"
@@ -3466,8 +3442,8 @@ msgstr "ファン、キーボードなどの音を除去します"
 msgid "Choose at least two places"
 msgstr "2か所以上選択してください"
 
-msgid "Bass, clarity, equalizer and more options"
-msgstr "低音、明瞭度、イコライザー、その他のオプション"
+msgid "Bass, clarity and more options"
+msgstr "低音、明瞭度、その他のオプション"
 
 msgid "Could not check this computer: {cause}."
 msgstr "このコンピューターを確認できませんでした：{cause}。"
@@ -3568,17 +3544,11 @@ msgstr "ラジオのような、より厚みと存在感のある声"
 msgid "Point {number}"
 msgstr "ポイント{number}"
 
-msgid "Raises or lowers what is already in the music, with twelve points"
-msgstr "音楽に含まれているものを、12個のポイントで強めたり弱めたりします"
-
 msgid "Removes the low hum of a desk, a fan or traffic under the voice"
 msgstr "声の下にある、机や扇風機、交通による低いうなりを除去します"
 
 msgid "Shaped by you in the equalizer"
 msgstr "イコライザーで自分で調整した音色"
-
-msgid "Shape the voice point by point, over what the microphone records"
-msgstr "マイクが録音した音に対して、声をポイントごとに整えます"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "{frequency}付近で音が歪みます。ポイントがこの付近を上げているためです。"

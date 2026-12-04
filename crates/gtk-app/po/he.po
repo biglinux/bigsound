@@ -2661,15 +2661,6 @@ msgstr[3] "ניגון ב-{count} מקומות"
 msgid "Playing on:"
 msgstr "מקומות הניגון:"
 
-msgid "Details"
-msgstr "פרטים"
-
-msgid "Show the analyzer's details: dB, ruler and frequencies"
-msgstr "הצגת הפרטים של המנתח: dB, סרגל ותדרים"
-
-msgid "Hide the analyzer's details"
-msgstr "הסתרת הפרטים של המנתח"
-
 msgid "Too loud: it may distort."
 msgstr "חזק מדי: הצליל עלול להתעוות."
 
@@ -2691,12 +2682,6 @@ msgstr[3] "מתנגן ב-{count} מקומות"
 
 msgid "{places}, at the same time"
 msgstr "{places}, בו־זמנית"
-
-msgid "Now / Peak"
-msgstr "עכשיו / שיא"
-
-msgid "Now {now} dB, peak {peak} dB"
-msgstr "עכשיו {now} dB, שיא {peak} dB"
 
 msgid "Show the volume"
 msgstr "הצגת עוצמת השמע"
@@ -2725,9 +2710,6 @@ msgstr[3] "{count} מקומות"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "יותר בס, קולות ברורים ועוצמה יציבה"
-
-msgid "Six points, from 100 Hz to 12 kHz"
-msgstr "שש נקודות, מ-100 Hz עד 12 kHz"
 
 msgid "Bass boost, clarity, stereo, depth and protection"
 msgstr "הגברת בס, בהירות, סטריאו, עומק והגנה"
@@ -2775,9 +2757,6 @@ msgstr ""
 "חלק מההקלטות פשוט שקטות, וגם חלק מההתקנים. עוצמת השמע בעמוד \"האזנה\" עוברת "
 "את 100% עבורם, במחיר של עיוות בקצה העליון."
 
-msgid "Analyzer of the sound that plays"
-msgstr "מנתח הצליל שמתנגן"
-
 # === Falar ===
 msgid "You speak through this microphone"
 msgstr "אתם מדברים דרך המיקרופון הזה"
@@ -2790,9 +2769,6 @@ msgstr "כוונון כל מיקרופון…"
 
 msgid "Microphone in use"
 msgstr "המיקרופון שבשימוש"
-
-msgid "Analyzer of the microphone's sound"
-msgstr "מנתח הצליל של המיקרופון"
 
 msgid "Adjust volume for my voice"
 msgstr "כוונון עוצמת השמע לקול שלי"
@@ -3710,8 +3686,8 @@ msgstr "מסיר רעשי מאוורר, מקלדת ועוד"
 msgid "Choose at least two places"
 msgstr "בחרו לפחות שני מקומות"
 
-msgid "Bass, clarity, equalizer and more options"
-msgstr "בס, בהירות, אקולייזר ואפשרויות נוספות"
+msgid "Bass, clarity and more options"
+msgstr "בס, בהירות ואפשרויות נוספות"
 
 msgid "Could not check this computer: {cause}."
 msgstr "לא ניתן היה לבדוק את המחשב הזה: {cause}."
@@ -3812,17 +3788,11 @@ msgstr "יותר גוף ונוכחות, כמו ברדיו"
 msgid "Point {number}"
 msgstr "נקודה {number}"
 
-msgid "Raises or lowers what is already in the music, with twelve points"
-msgstr "מגביה או מנמיך את מה שכבר קיים במוזיקה, באמצעות שתים עשרה נקודות"
-
 msgid "Removes the low hum of a desk, a fan or traffic under the voice"
 msgstr "מסיר את זמזום הבס של שולחן, מאוורר או תנועה מתחת לקול"
 
 msgid "Shaped by you in the equalizer"
 msgstr "עוצב על ידכם באקולייזר"
-
-msgid "Shape the voice point by point, over what the microphone records"
-msgstr "עצבו את הקול נקודה אחר נקודה, מעל מה שהמיקרופון מקליט"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "הצליל מתעוות ליד {frequency}, שם הנקודות מגביהות אותו."

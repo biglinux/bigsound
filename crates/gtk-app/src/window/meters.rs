@@ -94,10 +94,6 @@ impl Meters {
         if !voice_equalized {
             self.speak.voice_equalizer.spectrum(None);
         }
-        audio.watch_spectrum(
-            listened
-                .filter(|_| self.hero.details_open())
-                .or(spoken.filter(|_| self.speak.details_open() || voice_equalized)),
-        );
+        audio.watch_spectrum(spoken.filter(|_| voice_equalized));
     }
 }

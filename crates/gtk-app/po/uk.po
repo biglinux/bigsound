@@ -2769,15 +2769,6 @@ msgstr[3] "Відтворювати в {count} місці"
 msgid "Playing on:"
 msgstr "Відтворюється через:"
 
-msgid "Details"
-msgstr "Подробиці"
-
-msgid "Show the analyzer's details: dB, ruler and frequencies"
-msgstr "Показати подробиці аналізатора: дБ, шкалу й частоти"
-
-msgid "Hide the analyzer's details"
-msgstr "Сховати подробиці аналізатора"
-
 msgid "Too loud: it may distort."
 msgstr "Надто гучно: можливі спотворення."
 
@@ -2799,12 +2790,6 @@ msgstr[3] "Відтворення в {count} місці"
 
 msgid "{places}, at the same time"
 msgstr "{places}, одночасно"
-
-msgid "Now / Peak"
-msgstr "Зараз / Пік"
-
-msgid "Now {now} dB, peak {peak} dB"
-msgstr "Зараз {now} дБ, пік {peak} дБ"
 
 msgid "Show the volume"
 msgstr "Показати гучність"
@@ -2833,9 +2818,6 @@ msgstr[3] "{count} місце"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "Більше басу, чіткі голоси й стабільна гучність"
-
-msgid "Six points, from 100 Hz to 12 kHz"
-msgstr "Шість точок, від 100 Гц до 12 кГц"
 
 msgid "Bass boost, clarity, stereo, depth and protection"
 msgstr "Підсилення басу, чіткість, стерео, глибина й захист"
@@ -2884,9 +2866,6 @@ msgstr ""
 "Деякі записи просто тихі, як і деякі пристрої. Для таких випадків гучність "
 "на сторінці «Слухати» піднімається понад 100%, ціною спотворень на піках."
 
-msgid "Analyzer of the sound that plays"
-msgstr "Аналізатор звуку, що відтворюється"
-
 # === Falar ===
 msgid "You speak through this microphone"
 msgstr "Ви говорите через цей мікрофон"
@@ -2899,9 +2878,6 @@ msgstr "Налаштувати кожен мікрофон…"
 
 msgid "Microphone in use"
 msgstr "Мікрофон, що використовується"
-
-msgid "Analyzer of the microphone's sound"
-msgstr "Аналізатор звуку мікрофона"
 
 msgid "Adjust volume for my voice"
 msgstr "Налаштувати гучність під мій голос"
@@ -3860,8 +3836,8 @@ msgstr "Прибирає шум вентилятора, клавіатури т�
 msgid "Choose at least two places"
 msgstr "Виберіть принаймні два місця"
 
-msgid "Bass, clarity, equalizer and more options"
-msgstr "Бас, чіткість, еквалайзер та інші параметри"
+msgid "Bass, clarity and more options"
+msgstr "Бас, чіткість та інші параметри"
 
 msgid "Could not check this computer: {cause}."
 msgstr "Не вдалося перевірити цей комп'ютер: {cause}."
@@ -3962,17 +3938,11 @@ msgstr "Більше щільності та присутності, як на �
 msgid "Point {number}"
 msgstr "Точка {number}"
 
-msgid "Raises or lowers what is already in the music, with twelve points"
-msgstr "Підіймає або знижує те, що вже є в музиці, за допомогою дванадцяти точок"
-
 msgid "Removes the low hum of a desk, a fan or traffic under the voice"
 msgstr "Прибирає низьке гудіння столу, вентилятора чи дороги під голосом"
 
 msgid "Shaped by you in the equalizer"
 msgstr "Налаштовано вами в еквалайзері"
-
-msgid "Shape the voice point by point, over what the microphone records"
-msgstr "Формуйте голос точка за точкою поверх того, що записує мікрофон"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Звук спотворюється поблизу {frequency}, де його підіймають точки."

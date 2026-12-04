@@ -2725,15 +2725,6 @@ msgstr[1] "Lejátszás {count} helyen"
 msgid "Playing on:"
 msgstr "Lejátszás itt:"
 
-msgid "Details"
-msgstr "Részletek"
-
-msgid "Show the analyzer's details: dB, ruler and frequencies"
-msgstr "Az analizátor részleteinek megjelenítése: dB, skála és frekvenciák"
-
-msgid "Hide the analyzer's details"
-msgstr "Az analizátor részleteinek elrejtése"
-
 msgid "Too loud: it may distort."
 msgstr "Túl hangos: torzulhat."
 
@@ -2753,12 +2744,6 @@ msgstr[1] "Lejátszás {count} helyen"
 
 msgid "{places}, at the same time"
 msgstr "{places}, egyszerre"
-
-msgid "Now / Peak"
-msgstr "Most / Csúcs"
-
-msgid "Now {now} dB, peak {peak} dB"
-msgstr "Most {now} dB, csúcs {peak} dB"
 
 msgid "Show the volume"
 msgstr "Hangerő megjelenítése"
@@ -2785,9 +2770,6 @@ msgstr[1] "{count} hely"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "Több basszus, tiszta beszéd és egyenletes hangerő"
-
-msgid "Six points, from 100 Hz to 12 kHz"
-msgstr "Hat pont, 100 Hz-től 12 kHz-ig"
 
 msgid "Bass boost, clarity, stereo, depth and protection"
 msgstr "Basszuskiemelés, tisztaság, sztereó, mélység és védelem"
@@ -2837,9 +2819,6 @@ msgstr ""
 "Hallgatás oldal hangereje 100% fölé is mehet, a csúcsokon jelentkező "
 "torzítás árán."
 
-msgid "Analyzer of the sound that plays"
-msgstr "A lejátszott hang analizátora"
-
 # === Falar ===
 msgid "You speak through this microphone"
 msgstr "Ezen a mikrofonon keresztül beszél"
@@ -2852,9 +2831,6 @@ msgstr "Mikrofonok egyenkénti beállítása…"
 
 msgid "Microphone in use"
 msgstr "Használt mikrofon"
-
-msgid "Analyzer of the microphone's sound"
-msgstr "A mikrofon hangjának analizátora"
 
 msgid "Adjust volume for my voice"
 msgstr "Hangerő beállítása a hangomhoz"
@@ -3803,8 +3779,8 @@ msgstr "Eltávolítja a ventilátor, a billentyűzet és más zajokat"
 msgid "Choose at least two places"
 msgstr "Válasszon legalább két helyet"
 
-msgid "Bass, clarity, equalizer and more options"
-msgstr "Basszus, tisztaság, hangszínszabályzó és további lehetőségek"
+msgid "Bass, clarity and more options"
+msgstr "Basszus, tisztaság és további lehetőségek"
 
 msgid "Could not check this computer: {cause}."
 msgstr "Nem sikerült ellenőrizni ezt a számítógépet: {cause}."
@@ -3905,17 +3881,11 @@ msgstr "Több testesség és jelenlét, akárcsak a rádióban"
 msgid "Point {number}"
 msgstr "{number}. pont"
 
-msgid "Raises or lowers what is already in the music, with twelve points"
-msgstr "Emeli vagy csökkenti a zenében már meglévőt, tizenkét ponttal"
-
 msgid "Removes the low hum of a desk, a fan or traffic under the voice"
 msgstr "Eltávolítja az asztal, a ventilátor vagy a forgalom mély zúgását a hang alól"
 
 msgid "Shaped by you in the equalizer"
 msgstr "Ön alakította ki a hangszínszabályzóban"
-
-msgid "Shape the voice point by point, over what the microphone records"
-msgstr "Alakítsa a hangot pontról pontra, a mikrofon által rögzítettek fölött"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "A hang torzul {frequency} körül, ahol a pontok emelik."

@@ -2721,15 +2721,6 @@ msgstr[2] "Přehrávat na {count} místech"
 msgid "Playing on:"
 msgstr "Přehrává se na:"
 
-msgid "Details"
-msgstr "Podrobnosti"
-
-msgid "Show the analyzer's details: dB, ruler and frequencies"
-msgstr "Zobrazit podrobnosti analyzátoru: dB, stupnici a frekvence"
-
-msgid "Hide the analyzer's details"
-msgstr "Skrýt podrobnosti analyzátoru"
-
 msgid "Too loud: it may distort."
 msgstr "Příliš hlasité: může se zkreslovat."
 
@@ -2750,12 +2741,6 @@ msgstr[2] "Hraje na {count} místech"
 
 msgid "{places}, at the same time"
 msgstr "{places}, současně"
-
-msgid "Now / Peak"
-msgstr "Nyní / Špička"
-
-msgid "Now {now} dB, peak {peak} dB"
-msgstr "Nyní {now} dB, špička {peak} dB"
 
 msgid "Show the volume"
 msgstr "Zobrazit hlasitost"
@@ -2783,9 +2768,6 @@ msgstr[2] "{count} míst"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "Více basů, zřetelné hlasy a stálá hlasitost"
-
-msgid "Six points, from 100 Hz to 12 kHz"
-msgstr "Šest bodů od 100 Hz do 12 kHz"
 
 msgid "Bass boost, clarity, stereo, depth and protection"
 msgstr "Zesílení basů, jasnost, stereo, hloubka a ochrana"
@@ -2834,9 +2816,6 @@ msgstr ""
 "Některé nahrávky jsou prostě tiché, stejně jako některá zařízení. Hlasitost "
 "na stránce Poslech jde pro ně nad 100 %, za cenu zkreslení na horní hranici."
 
-msgid "Analyzer of the sound that plays"
-msgstr "Analyzátor přehrávaného zvuku"
-
 # === Falar ===
 msgid "You speak through this microphone"
 msgstr "Mluvíte přes tento mikrofon"
@@ -2849,9 +2828,6 @@ msgstr "Upravit jednotlivé mikrofony…"
 
 msgid "Microphone in use"
 msgstr "Používaný mikrofon"
-
-msgid "Analyzer of the microphone's sound"
-msgstr "Analyzátor zvuku mikrofonu"
 
 msgid "Adjust volume for my voice"
 msgstr "Nastavit hlasitost pro můj hlas"
@@ -3796,8 +3772,8 @@ msgstr "Odstraňuje hluk ventilátoru, klávesnice a další"
 msgid "Choose at least two places"
 msgstr "Vyberte alespoň dvě místa"
 
-msgid "Bass, clarity, equalizer and more options"
-msgstr "Basy, jasnost, ekvalizér a další možnosti"
+msgid "Bass, clarity and more options"
+msgstr "Basy, jasnost a další možnosti"
 
 msgid "Could not check this computer: {cause}."
 msgstr "Tento počítač se nepodařilo zkontrolovat: {cause}."
@@ -3898,17 +3874,11 @@ msgstr "Více plnosti a přítomnosti jako v rádiu"
 msgid "Point {number}"
 msgstr "Bod {number}"
 
-msgid "Raises or lowers what is already in the music, with twelve points"
-msgstr "Zvyšuje nebo snižuje to, co už v hudbě je, pomocí dvanácti bodů"
-
 msgid "Removes the low hum of a desk, a fan or traffic under the voice"
 msgstr "Odstraňuje hluboké hučení stolu, ventilátoru nebo dopravy pod hlasem"
 
 msgid "Shaped by you in the equalizer"
 msgstr "Vytvarováno vámi v ekvalizéru"
-
-msgid "Shape the voice point by point, over what the microphone records"
-msgstr "Tvarujte hlas bod po bodu nad tím, co nahrává mikrofon"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Zvuk se zkresluje kolem {frequency}, kde ho body zesilují."

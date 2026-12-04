@@ -2703,15 +2703,6 @@ msgstr[1] "Spela på {count}"
 msgid "Playing on:"
 msgstr "Spelar på:"
 
-msgid "Details"
-msgstr "Detaljer"
-
-msgid "Show the analyzer's details: dB, ruler and frequencies"
-msgstr "Visa analysatorns detaljer: dB, linjal och frekvenser"
-
-msgid "Hide the analyzer's details"
-msgstr "Dölj analysatorns detaljer"
-
 msgid "Too loud: it may distort."
 msgstr "För högt: ljudet kan förvrängas."
 
@@ -2731,12 +2722,6 @@ msgstr[1] "Spelar på {count} ställen"
 
 msgid "{places}, at the same time"
 msgstr "{places}, samtidigt"
-
-msgid "Now / Peak"
-msgstr "Nu / Topp"
-
-msgid "Now {now} dB, peak {peak} dB"
-msgstr "Nu {now} dB, topp {peak} dB"
 
 msgid "Show the volume"
 msgstr "Visa volymen"
@@ -2763,9 +2748,6 @@ msgstr[1] "{count} ställen"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "Mer bas, tydliga röster och stadig volym"
-
-msgid "Six points, from 100 Hz to 12 kHz"
-msgstr "Sex punkter, från 100 Hz till 12 kHz"
 
 msgid "Bass boost, clarity, stereo, depth and protection"
 msgstr "Basförstärkning, klarhet, stereo, djup och skydd"
@@ -2813,9 +2795,6 @@ msgstr ""
 "Vissa inspelningar är helt enkelt tysta, och vissa enheter också. Volymen "
 "under Lyssna går över 100 % för dem, på bekostnad av distorsion i toppen."
 
-msgid "Analyzer of the sound that plays"
-msgstr "Analysator för ljudet som spelas"
-
 # === Falar ===
 msgid "You speak through this microphone"
 msgstr "Du talar genom den här mikrofonen"
@@ -2828,9 +2807,6 @@ msgstr "Justera varje mikrofon…"
 
 msgid "Microphone in use"
 msgstr "Mikrofon som används"
-
-msgid "Analyzer of the microphone's sound"
-msgstr "Analysator för mikrofonens ljud"
 
 msgid "Adjust volume for my voice"
 msgstr "Justera volymen för min röst"
@@ -3766,8 +3742,8 @@ msgstr "Tar bort brus från fläkt, tangentbord och annat"
 msgid "Choose at least two places"
 msgstr "Välj minst två ställen"
 
-msgid "Bass, clarity, equalizer and more options"
-msgstr "Bas, klarhet, equalizer och fler alternativ"
+msgid "Bass, clarity and more options"
+msgstr "Bas, klarhet och fler alternativ"
 
 msgid "Could not check this computer: {cause}."
 msgstr "Det gick inte att kontrollera den här datorn: {cause}."
@@ -3868,17 +3844,11 @@ msgstr "Mer kropp och närvaro, som i radio"
 msgid "Point {number}"
 msgstr "Punkt {number}"
 
-msgid "Raises or lowers what is already in the music, with twelve points"
-msgstr "Höjer eller sänker det som redan finns i musiken, med tolv punkter"
-
 msgid "Removes the low hum of a desk, a fan or traffic under the voice"
 msgstr "Tar bort det låga dånet från ett skrivbord, en fläkt eller trafik under rösten"
 
 msgid "Shaped by you in the equalizer"
 msgstr "Formad av dig i equalizern"
-
-msgid "Shape the voice point by point, over what the microphone records"
-msgstr "Forma rösten punkt för punkt, ovanpå det mikrofonen spelar in"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Ljudet förvrängs nära {frequency}, där punkterna höjer det."

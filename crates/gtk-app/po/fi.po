@@ -2707,15 +2707,6 @@ msgstr[1] "Toista {count} paikassa"
 msgid "Playing on:"
 msgstr "Toistetaan:"
 
-msgid "Details"
-msgstr "Tiedot"
-
-msgid "Show the analyzer's details: dB, ruler and frequencies"
-msgstr "Näytä analysaattorin tiedot: dB, asteikko ja taajuudet"
-
-msgid "Hide the analyzer's details"
-msgstr "Piilota analysaattorin tiedot"
-
 msgid "Too loud: it may distort."
 msgstr "Liian kova: voi säröytyä."
 
@@ -2737,12 +2728,6 @@ msgstr[1] "Soi {count} paikassa"
 
 msgid "{places}, at the same time"
 msgstr "{places} samanaikaisesti"
-
-msgid "Now / Peak"
-msgstr "Nyt / Huippu"
-
-msgid "Now {now} dB, peak {peak} dB"
-msgstr "Nyt {now} dB, huippu {peak} dB"
 
 msgid "Show the volume"
 msgstr "Näytä äänenvoimakkuus"
@@ -2769,9 +2754,6 @@ msgstr[1] "{count} paikkaa"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "Lisää bassoa, selkeä puhe ja tasainen äänenvoimakkuus"
-
-msgid "Six points, from 100 Hz to 12 kHz"
-msgstr "Kuusi pistettä, 100 Hz – 12 kHz"
 
 msgid "Bass boost, clarity, stereo, depth and protection"
 msgstr "Bassonkorostus, selkeys, stereo, syvyys ja suojaus"
@@ -2820,9 +2802,6 @@ msgstr ""
 "laitteetkin. Kuuntele-sivun äänenvoimakkuus menee niitä varten yli 100 %:n, "
 "mutta huipulla ääni voi säröytyä."
 
-msgid "Analyzer of the sound that plays"
-msgstr "Soivan äänen analysaattori"
-
 # === Falar ===
 msgid "You speak through this microphone"
 msgstr "Puhut tämän mikrofonin kautta"
@@ -2835,9 +2814,6 @@ msgstr "Säädä kutakin mikrofonia…"
 
 msgid "Microphone in use"
 msgstr "Käytössä oleva mikrofoni"
-
-msgid "Analyzer of the microphone's sound"
-msgstr "Mikrofonin äänen analysaattori"
 
 msgid "Adjust volume for my voice"
 msgstr "Säädä äänenvoimakkuus äänelleni"
@@ -3788,8 +3764,8 @@ msgstr "Poistaa tuulettimen, näppäimistön ja muita ääniä"
 msgid "Choose at least two places"
 msgstr "Valitse vähintään kaksi paikkaa"
 
-msgid "Bass, clarity, equalizer and more options"
-msgstr "Basso, selkeys, taajuuskorjain ja lisää vaihtoehtoja"
+msgid "Bass, clarity and more options"
+msgstr "Basso, selkeys ja lisää vaihtoehtoja"
 
 msgid "Could not check this computer: {cause}."
 msgstr "Tämän tietokoneen tarkistaminen ei onnistunut: {cause}."
@@ -3890,17 +3866,11 @@ msgstr "Lisää runkoa ja läsnäoloa, kuten radiossa"
 msgid "Point {number}"
 msgstr "Piste {number}"
 
-msgid "Raises or lowers what is already in the music, with twelve points"
-msgstr "Nostaa tai laskee sitä, mikä musiikissa jo on, kahdellatoista pisteellä"
-
 msgid "Removes the low hum of a desk, a fan or traffic under the voice"
 msgstr "Poistaa pöydän, tuulettimen tai liikenteen matalan hurinan äänen alta"
 
 msgid "Shaped by you in the equalizer"
 msgstr "Muotoilit itse taajuuskorjaimessa"
-
-msgid "Shape the voice point by point, over what the microphone records"
-msgstr "Muotoile ääntä piste pisteeltä sen päälle, mitä mikrofoni nauhoittaa"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Ääni säröytyy lähellä taajuutta {frequency}, jossa pisteet nostavat sitä."

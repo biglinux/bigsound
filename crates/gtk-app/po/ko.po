@@ -2511,15 +2511,6 @@ msgstr[0] "{count}곳에서 재생"
 msgid "Playing on:"
 msgstr "재생 장치:"
 
-msgid "Details"
-msgstr "자세히"
-
-msgid "Show the analyzer's details: dB, ruler and frequencies"
-msgstr "분석기 세부 정보 보기: dB, 눈금, 주파수"
-
-msgid "Hide the analyzer's details"
-msgstr "분석기 세부 정보 숨기기"
-
 msgid "Too loud: it may distort."
 msgstr "너무 큼: 왜곡될 수 있습니다."
 
@@ -2538,12 +2529,6 @@ msgstr[0] "{count}곳에서 재생 중"
 
 msgid "{places}, at the same time"
 msgstr "{places}, 동시에"
-
-msgid "Now / Peak"
-msgstr "현재 / 피크"
-
-msgid "Now {now} dB, peak {peak} dB"
-msgstr "현재 {now} dB, 피크 {peak} dB"
 
 msgid "Show the volume"
 msgstr "음량 보기"
@@ -2569,9 +2554,6 @@ msgstr[0] "{count}곳"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "더 풍성한 저음, 선명한 목소리, 일정한 음량"
-
-msgid "Six points, from 100 Hz to 12 kHz"
-msgstr "100 Hz부터 12 kHz까지 6개 지점"
 
 msgid "Bass boost, clarity, stereo, depth and protection"
 msgstr "저음 강화, 선명도, 스테레오, 깊이, 보호"
@@ -2614,9 +2596,6 @@ msgstr ""
 "어떤 녹음은 원래 소리가 작고, 어떤 장치도 그렇습니다. 그런 경우 ‘듣기’의 음량을 100% 넘게 올릴 수 있지만, 맨 위쪽에서는 "
 "소리가 왜곡됩니다."
 
-msgid "Analyzer of the sound that plays"
-msgstr "재생되는 소리 분석기"
-
 # === Falar ===
 msgid "You speak through this microphone"
 msgstr "이 마이크로 말하고 있습니다"
@@ -2629,9 +2608,6 @@ msgstr "마이크별 조정…"
 
 msgid "Microphone in use"
 msgstr "사용 중인 마이크"
-
-msgid "Analyzer of the microphone's sound"
-msgstr "마이크 소리 분석기"
 
 msgid "Adjust volume for my voice"
 msgstr "내 목소리에 맞게 음량 조정"
@@ -3492,8 +3468,8 @@ msgstr "팬, 키보드 및 기타 소음을 제거합니다"
 msgid "Choose at least two places"
 msgstr "두 곳 이상 선택하세요"
 
-msgid "Bass, clarity, equalizer and more options"
-msgstr "저음, 선명도, 이퀄라이저 및 추가 옵션"
+msgid "Bass, clarity and more options"
+msgstr "저음, 선명도 및 추가 옵션"
 
 msgid "Could not check this computer: {cause}."
 msgstr "이 컴퓨터를 확인하지 못했습니다: {cause}."
@@ -3594,17 +3570,11 @@ msgstr "라디오처럼 더 풍성하고 존재감 있는 소리"
 msgid "Point {number}"
 msgstr "포인트 {number}"
 
-msgid "Raises or lowers what is already in the music, with twelve points"
-msgstr "음악에 이미 있는 소리를 12개의 포인트로 높이거나 낮춥니다"
-
 msgid "Removes the low hum of a desk, a fan or traffic under the voice"
 msgstr "목소리 아래에 깔리는 책상, 팬, 교통 소음의 낮은 웅웅거림을 제거합니다"
 
 msgid "Shaped by you in the equalizer"
 msgstr "이퀄라이저에서 직접 조정함"
-
-msgid "Shape the voice point by point, over what the microphone records"
-msgstr "마이크가 녹음한 소리 위에서 목소리를 포인트별로 다듬습니다"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "{frequency} 근처에서 소리가 왜곡됩니다. 포인트가 이 대역을 높이고 있습니다."

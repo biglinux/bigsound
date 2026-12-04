@@ -9,12 +9,10 @@ pub(crate) mod voice;
 
 use crate::choices::choices_factory;
 use crate::controls::{Unit, decimal, text, with_unit};
-use crate::eq_graph::{
-    BOOST_CAUSE_DB, EqGraph, HOT_RANGE_DB, Limits, frequency_text, reach_text, spectrum_band_hz,
-};
+use crate::eq_graph::{BOOST_CAUSE_DB, EqGraph, HOT_RANGE_DB, Limits, frequency_text, reach_text};
 use crate::tr;
 use big_eq::parametric::{Band, Response};
-use bigsound_audio::SPECTRUM_FINE_BANDS;
+use bigsound_audio::{SPECTRUM_BANDS, spectrum_band_hz};
 use gtk::prelude::*;
 use libadwaita as adw;
 use libadwaita::prelude::*;
@@ -57,6 +55,31 @@ fn band_center(index: usize) -> f32 {
     (low * high).sqrt()
 }
 
+/// A card's `meter` with "Equalizer" at the end of its line, the way to
+/// `page`, the equalizer page of the card's navigation.
+pub(crate) fn meter_line(meter: &impl IsA<gtk::Widget>, page: &str) -> gtk::Box {
+    let content = gtk::Box::builder().spacing(6).build();
+    content.append(
+        &gtk::Image::builder()
+            .gicon(&crate::targets::equalizer_icon())
+            .accessible_role(gtk::AccessibleRole::Presentation)
+            .build(),
+    );
+    content.append(&gtk::Label::new(Some(&tr("Equalizer"))));
+    let door = gtk::Button::builder()
+        .child(&content)
+        .valign(gtk::Align::Center)
+        .css_classes(["meter-door"])
+        .action_name("navigation.push")
+        .action_target(&page.to_variant())
+        .build();
+    meter.set_hexpand(true);
+    let line = gtk::Box::builder().spacing(8).build();
+    line.append(meter);
+    line.append(&door);
+    line
+}
+
 /// `band`'s frequency, Q and gain at the precision the panel shows them,
 /// as they are kept: a drag's float noise is no change.
 pub(crate) fn kept(band: &Band) -> (f64, f64, f64) {
@@ -74,9 +97,9 @@ pub(crate) fn kept(band: &Band) -> (f64, f64, f64) {
 /// Where the points cause what is too loud: the loudest band of `held`,
 /// the spectrum of what comes out, among those within [`HOT_RANGE_DB`] of
 /// its loudest where `curve` boosts at least [`BOOST_CAUSE_DB`].
-fn loud_boost(curve: &Response, held: &[f32; SPECTRUM_FINE_BANDS]) -> Option<f32> {
+fn loud_boost(curve: &Response, held: &[f32; SPECTRUM_BANDS]) -> Option<f32> {
     let loudest = held.iter().copied().fold(f32::MIN, f32::max);
-    (0..SPECTRUM_FINE_BANDS)
+    (0..SPECTRUM_BANDS)
         .filter(|index| held[*index] >= loudest - HOT_RANGE_DB)
         .filter(|index| curve.db_at(band_center(*index)) >= BOOST_CAUSE_DB)
         .max_by(|a, b| held[*a].total_cmp(&held[*b]))
@@ -91,7 +114,7 @@ fn loud_boost(curve: &Response, held: &[f32; SPECTRUM_FINE_BANDS]) -> Option<f32
 pub(crate) fn lowered(
     points: &[Band],
     rate: f32,
-    held: &[f32; SPECTRUM_FINE_BANDS],
+    held: &[f32; SPECTRUM_BANDS],
     need: f64,
 ) -> Option<(Vec<Band>, f32)> {
     let freq = loud_boost(&Response::new(rate, 0.0, points), held)?;
@@ -494,7 +517,7 @@ impl EqPanel {
 
     /// Take a reading of the spectrum of what comes out; `None` while
     /// nothing is measured.
-    pub(crate) fn spectrum(&self, bands: Option<&[f32; SPECTRUM_FINE_BANDS]>) {
+    pub(crate) fn spectrum(&self, bands: Option<&[f32; SPECTRUM_BANDS]>) {
         self.graph.set_spectrum(bands);
         if bands.is_none() {
             self.loud.set(None);
@@ -633,7 +656,7 @@ mod tests {
     use big_eq::LISTEN_POINTS;
 
     /// A spectrum loudest at `hz`, quiet elsewhere.
-    fn loud_at(hz: f32) -> [f32; SPECTRUM_FINE_BANDS] {
+    fn loud_at(hz: f32) -> [f32; SPECTRUM_BANDS] {
         std::array::from_fn(|index| {
             let (low, high) = spectrum_band_hz(index);
             if (low..high).contains(&hz) {

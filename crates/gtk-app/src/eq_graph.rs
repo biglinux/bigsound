@@ -16,7 +16,7 @@
 use crate::controls::{Unit, decimal, with_unit};
 use crate::tr;
 use big_eq::parametric::{Band, Kind, Response};
-use bigsound_audio::{SPECTRUM_FINE_BANDS, SPECTRUM_FINE_HIGH_HZ, SPECTRUM_FINE_LOW_HZ};
+use bigsound_audio::{SPECTRUM_BANDS, SPECTRUM_HIGH_HZ, SPECTRUM_LOW_HZ, spectrum_band_hz};
 use gtk::gdk::RGBA;
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
@@ -123,14 +123,6 @@ fn point_text(index: usize, point: &Band) -> String {
         .replace("{width}", &decimal(f64::from(point.q), 2))
 }
 
-/// Where band `index` of the fine spectrum starts and ends, in Hz.
-pub fn spectrum_band_hz(index: usize) -> (f32, f32) {
-    let ratio =
-        (SPECTRUM_FINE_HIGH_HZ / SPECTRUM_FINE_LOW_HZ).powf(1.0 / SPECTRUM_FINE_BANDS as f32);
-    let start = SPECTRUM_FINE_LOW_HZ * ratio.powi(index as i32);
-    (start, start * ratio)
-}
-
 /// Where the plot sits in a layer: left, top, width, height.
 #[derive(Clone, Copy)]
 struct Plot {
@@ -177,8 +169,8 @@ impl Plot {
 /// The spectrum as shown: each band's reading, falling as a meter's bar
 /// falls, and its loudest held.
 struct Spectrum {
-    shown: [f32; SPECTRUM_FINE_BANDS],
-    held: [f32; SPECTRUM_FINE_BANDS],
+    shown: [f32; SPECTRUM_BANDS],
+    held: [f32; SPECTRUM_BANDS],
     at: Instant,
 }
 
@@ -537,10 +529,10 @@ impl EqGraph {
         }
     }
 
-    /// Take a reading of the spectrum of what comes out, [`SPECTRUM_FINE_BANDS`]
+    /// Take a reading of the spectrum of what comes out, [`SPECTRUM_BANDS`]
     /// bands in dBFS: each band rises at once and falls at
     /// [`RELEASE_DB_PER_SECOND`]; `None` while nothing is measured.
-    pub fn set_spectrum(&self, bands: Option<&[f32; SPECTRUM_FINE_BANDS]>) {
+    pub fn set_spectrum(&self, bands: Option<&[f32; SPECTRUM_BANDS]>) {
         let now = Instant::now();
         {
             let mut spectrum = self.imp().spectrum.borrow_mut();
@@ -592,7 +584,7 @@ impl EqGraph {
 
     /// Each band's loudest of the last seconds, in dBFS; `None` while
     /// nothing is measured.
-    pub fn held_spectrum(&self) -> Option<[f32; SPECTRUM_FINE_BANDS]> {
+    pub fn held_spectrum(&self) -> Option<[f32; SPECTRUM_BANDS]> {
         self.imp()
             .spectrum
             .borrow()
@@ -1134,13 +1126,13 @@ impl EqGraph {
         let bands = &spectrum.shown;
         let bottom = plot.y + plot.height;
         let builder = gsk::PathBuilder::new();
-        builder.move_to(plot.x_of(SPECTRUM_FINE_LOW_HZ), bottom);
+        builder.move_to(plot.x_of(SPECTRUM_LOW_HZ), bottom);
         for (index, db) in bands.iter().enumerate() {
             let (start, end) = spectrum_band_hz(index);
             let middle = (plot.x_of(start) + plot.x_of(end)) / 2.0;
             builder.line_to(middle, plot.spectrum_y(*db));
         }
-        builder.line_to(plot.x_of(SPECTRUM_FINE_HIGH_HZ), bottom);
+        builder.line_to(plot.x_of(SPECTRUM_HIGH_HZ), bottom);
         builder.close();
         let shape = builder.to_path();
         // The same shape in each zone's strip, as a meter's bar is.
@@ -1258,12 +1250,12 @@ mod tests {
     /// low end, each ends where the next starts, the last at its high end.
     #[test]
     fn spectrum_bands_tile_the_range() {
-        assert!((spectrum_band_hz(0).0 - SPECTRUM_FINE_LOW_HZ).abs() < 1e-3);
-        for index in 1..SPECTRUM_FINE_BANDS {
+        assert!((spectrum_band_hz(0).0 - SPECTRUM_LOW_HZ).abs() < 1e-3);
+        for index in 1..SPECTRUM_BANDS {
             let (previous, this) = (spectrum_band_hz(index - 1), spectrum_band_hz(index));
             assert!((previous.1 / this.0 - 1.0).abs() < 1e-4, "{index}");
         }
-        let last = spectrum_band_hz(SPECTRUM_FINE_BANDS - 1).1;
-        assert!((last / SPECTRUM_FINE_HIGH_HZ - 1.0).abs() < 1e-3, "{last}");
+        let last = spectrum_band_hz(SPECTRUM_BANDS - 1).1;
+        assert!((last / SPECTRUM_HIGH_HZ - 1.0).abs() < 1e-3, "{last}");
     }
 }

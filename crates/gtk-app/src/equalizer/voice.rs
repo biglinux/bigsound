@@ -8,7 +8,7 @@ use crate::eq_graph::Limits;
 use crate::tr;
 use big_eq::parametric::{Band, Kind};
 use big_eq::{POINT_FREQ_HZ, POINT_Q};
-use bigsound_audio::SPECTRUM_FINE_BANDS;
+use bigsound_audio::SPECTRUM_BANDS;
 use bigsound_core::microphone_chains::{
     CUT_RUMBLE, ChainView, EQUALIZER, EQUALIZER_AUTO_VOLUME, EQUALIZER_LIMIT_DB, EQUALIZER_POINTS,
     EQUALIZER_PRESET, EqPoint, points_text, voice_points,
@@ -244,7 +244,7 @@ impl VoiceEqualizer {
 
     /// Take a reading of the spectrum of what the microphone records;
     /// `None` while nothing is measured.
-    pub(crate) fn spectrum(&self, bands: Option<&[f32; SPECTRUM_FINE_BANDS]>) {
+    pub(crate) fn spectrum(&self, bands: Option<&[f32; SPECTRUM_BANDS]>) {
         self.panel.spectrum(bands);
     }
 

@@ -2759,15 +2759,6 @@ msgstr[2] "Redă în {count} de locuri"
 msgid "Playing on:"
 msgstr "Se redă pe:"
 
-msgid "Details"
-msgstr "Detalii"
-
-msgid "Show the analyzer's details: dB, ruler and frequencies"
-msgstr "Arată detaliile analizorului: dB, riglă și frecvențe"
-
-msgid "Hide the analyzer's details"
-msgstr "Ascunde detaliile analizorului"
-
 msgid "Too loud: it may distort."
 msgstr "Prea tare: se poate distorsiona."
 
@@ -2788,12 +2779,6 @@ msgstr[2] "Se redă în {count} de locuri"
 
 msgid "{places}, at the same time"
 msgstr "{places}, în același timp"
-
-msgid "Now / Peak"
-msgstr "Acum / Vârf"
-
-msgid "Now {now} dB, peak {peak} dB"
-msgstr "Acum {now} dB, vârf {peak} dB"
 
 msgid "Show the volume"
 msgstr "Arată volumul"
@@ -2821,9 +2806,6 @@ msgstr[2] "{count} de locuri"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "Mai mult bas, voci clare și volum constant"
-
-msgid "Six points, from 100 Hz to 12 kHz"
-msgstr "Șase puncte, de la 100 Hz la 12 kHz"
 
 msgid "Bass boost, clarity, stereo, depth and protection"
 msgstr "Amplificarea basului, claritate, stereo, profunzime și protecție"
@@ -2873,9 +2855,6 @@ msgstr ""
 "Volumul din Ascultare trece de 100% pentru acestea, cu prețul distorsiunii "
 "la maxim."
 
-msgid "Analyzer of the sound that plays"
-msgstr "Analizorul sunetului redat"
-
 # === Falar ===
 msgid "You speak through this microphone"
 msgstr "Vorbiți prin acest microfon"
@@ -2888,9 +2867,6 @@ msgstr "Ajustează fiecare microfon…"
 
 msgid "Microphone in use"
 msgstr "Microfonul folosit"
-
-msgid "Analyzer of the microphone's sound"
-msgstr "Analizorul sunetului microfonului"
 
 msgid "Adjust volume for my voice"
 msgstr "Ajustează volumul pentru vocea mea"
@@ -3839,8 +3815,8 @@ msgstr "Elimină zgomotul ventilatorului, al tastaturii și altele"
 msgid "Choose at least two places"
 msgstr "Alege cel puțin două locuri"
 
-msgid "Bass, clarity, equalizer and more options"
-msgstr "Bas, claritate, egalizator și mai multe opțiuni"
+msgid "Bass, clarity and more options"
+msgstr "Bas, claritate și mai multe opțiuni"
 
 msgid "Could not check this computer: {cause}."
 msgstr "Acest calculator nu a putut fi verificat: {cause}."
@@ -3941,17 +3917,11 @@ msgstr "Mai multă consistență și prezență, ca la radio"
 msgid "Point {number}"
 msgstr "Punctul {number}"
 
-msgid "Raises or lowers what is already in the music, with twelve points"
-msgstr "Ridică sau coboară ce este deja în muzică, cu douăsprezece puncte"
-
 msgid "Removes the low hum of a desk, a fan or traffic under the voice"
 msgstr "Elimină huruitul grav al unui birou, al unui ventilator sau al traficului de sub voce"
 
 msgid "Shaped by you in the equalizer"
 msgstr "Modelat de dumneavoastră în egalizator"
-
-msgid "Shape the voice point by point, over what the microphone records"
-msgstr "Modelează vocea punct cu punct, peste ceea ce înregistrează microfonul"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Sunetul se distorsionează în jurul valorii de {frequency}, unde punctele îl ridică."

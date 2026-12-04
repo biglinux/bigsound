@@ -81,16 +81,6 @@ fn curve_name(points: &[Band], standard: &[Band]) -> &'static str {
     }
 }
 
-/// The curve `state` plays, as its toggle names it.
-pub(crate) fn curve_title(state: &State) -> String {
-    let standard = points_of(&state.standard_curve).unwrap_or_else(|| LISTEN_POINTS.to_vec());
-    match curve_name(&points_in(&state.parameters), &standard) {
-        "standard" => tr("Standard"),
-        "flat" => tr("Flat"),
-        _ => tr("Custom"),
-    }
-}
-
 /// The output read after its graph: the ring, the spectrum it feeds, and
 /// the timer that reads them while the page shows.
 struct Tap {
@@ -103,6 +93,11 @@ struct Tap {
 
 pub struct ListenEqualizer {
     pub page: adw::PreferencesPage,
+    /// Why nothing here plays: the device plays Original sound, or
+    /// processing is off.
+    notes: (gtk::Box, gtk::Box),
+    /// The curve's choice and the points, unavailable in either case.
+    controls: gtk::Box,
     head: gtk::Label,
     curve: adw::ToggleGroup,
     panel: Rc<EqPanel>,
@@ -140,6 +135,14 @@ impl ListenEqualizer {
         );
         let equalizer = Rc::new(ListenEqualizer {
             page: adw::PreferencesPage::new(),
+            notes: (
+                crate::processing::original_note(),
+                crate::processing::off_line(),
+            ),
+            controls: gtk::Box::builder()
+                .orientation(gtk::Orientation::Vertical)
+                .spacing(10)
+                .build(),
             head: gtk::Label::builder()
                 .xalign(0.0)
                 .wrap(true)
@@ -167,13 +170,11 @@ impl ListenEqualizer {
 
     fn assemble(&self) {
         let top = adw::PreferencesGroup::new();
-        let head = gtk::Box::builder()
-            .orientation(gtk::Orientation::Vertical)
-            .spacing(10)
-            .build();
-        head.append(&self.head);
-        head.append(&self.curve);
-        top.add(&head);
+        top.add(&self.notes.0);
+        top.add(&self.notes.1);
+        self.controls.append(&self.head);
+        self.controls.append(&self.curve);
+        top.add(&self.controls);
         self.page.add(&top);
         for group in &self.panel.groups {
             self.page.add(group);
@@ -252,7 +253,13 @@ impl ListenEqualizer {
         self.panel.show(&points, auto_volume);
         self.show_curve(&self.panel.graph.points());
         let original = state.profile == targets::ORIGINAL;
-        self.page.set_sensitive(state.enabled && !original);
+        self.notes.0.set_visible(original);
+        self.notes.1.set_visible(!state.enabled && !original);
+        let playing = state.enabled && !original;
+        self.controls.set_sensitive(playing);
+        for group in &self.panel.groups {
+            group.set_sensitive(playing);
+        }
         self.head.set_text(
             &tr("Type of sound: {target}").replace("{target}", &targets::title(&state.profile)),
         );
@@ -354,7 +361,7 @@ impl ListenEqualizer {
         let bands = tap.spectrum.bands(reading.rate);
         drop(guard);
         self.panel.set_sample_rate(reading.rate as f32);
-        self.panel.spectrum(Some(&bands.fine));
+        self.panel.spectrum(Some(&bands));
         let protected = -20.0 * reading.gain.max(1e-6).log10();
         let loud = if reading.peak >= FULL_SCALE {
             Some(Loud::Distorting)

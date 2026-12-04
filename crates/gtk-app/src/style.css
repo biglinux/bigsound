@@ -161,7 +161,7 @@ list.home-trouble > row { border-radius: 14px; padding: 4px 6px; }
 .listen-hero .home-device { font-size: 1.5em; }
 .device-prefix { opacity: 0.55; }
 .listen-block toggle-group > toggle { padding-left: 6px; padding-right: 6px; }
-button.listen-details { font-size: 0.91em; font-weight: normal; padding: 2px 8px; min-height: 24px; opacity: 0.8; }
+button.meter-door { font-size: 0.91em; font-weight: normal; padding: 2px 10px; min-height: 24px; }
 .advice {
   padding: 8px 12px;
   border-radius: 8px;
@@ -186,15 +186,6 @@ button.listen-details { font-size: 0.91em; font-weight: normal; padding: 2px 8px
 button.listen-line { padding: 6px 2px; font-weight: normal; }
 list.listen-taste { border-radius: 14px; }
 list.listen-taste > row { border-radius: 14px; }
-analyzer {
-  margin: 4px 0;
-  border-radius: 12px;
-  background-color: alpha(currentColor, 0.05);
-}
-analyzer > .good { color: var(--success-bg-color); }
-analyzer > .mid { color: var(--warning-bg-color); }
-analyzer > .high { color: var(--error-bg-color); }
-analyzer > .peak { color: alpha(currentColor, 0.85); }
 
 /* Programs (programs.rs): a card per program, the same card as the other
    pages' in a row's height; the cover has the corners of an icon; a

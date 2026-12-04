@@ -2724,15 +2724,6 @@ msgstr[1] "Reproduzir em {count} locais"
 msgid "Playing on:"
 msgstr "A reproduzir em:"
 
-msgid "Details"
-msgstr "Detalhes"
-
-msgid "Show the analyzer's details: dB, ruler and frequencies"
-msgstr "Mostrar os detalhes do analisador: dB, régua e frequências"
-
-msgid "Hide the analyzer's details"
-msgstr "Ocultar os detalhes do analisador"
-
 msgid "Too loud: it may distort."
 msgstr "Demasiado alto: pode distorcer."
 
@@ -2752,12 +2743,6 @@ msgstr[1] "A reproduzir em {count} locais"
 
 msgid "{places}, at the same time"
 msgstr "{places}, ao mesmo tempo"
-
-msgid "Now / Peak"
-msgstr "Agora / Pico"
-
-msgid "Now {now} dB, peak {peak} dB"
-msgstr "Agora {now} dB, pico {peak} dB"
 
 msgid "Show the volume"
 msgstr "Mostrar o volume"
@@ -2784,9 +2769,6 @@ msgstr[1] "{count} locais"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "Mais graves, vozes claras e volume estável"
-
-msgid "Six points, from 100 Hz to 12 kHz"
-msgstr "Seis pontos, de 100 Hz a 12 kHz"
 
 msgid "Bass boost, clarity, stereo, depth and protection"
 msgstr "Reforço de graves, clareza, estéreo, profundidade e proteção"
@@ -2836,9 +2818,6 @@ msgstr ""
 "Para esses casos, o volume em Ouvir ultrapassa os 100%, à custa de distorção"
 " no topo."
 
-msgid "Analyzer of the sound that plays"
-msgstr "Analisador do som que é reproduzido"
-
 # === Falar ===
 msgid "You speak through this microphone"
 msgstr "O microfone pelo qual fala"
@@ -2851,9 +2830,6 @@ msgstr "Ajustar cada microfone…"
 
 msgid "Microphone in use"
 msgstr "Microfone em uso"
-
-msgid "Analyzer of the microphone's sound"
-msgstr "Analisador do som do microfone"
 
 msgid "Adjust volume for my voice"
 msgstr "Ajustar o volume para a minha voz"
@@ -3792,8 +3768,8 @@ msgstr "Remove ruídos da ventoinha, do teclado e outros"
 msgid "Choose at least two places"
 msgstr "Escolha pelo menos dois locais"
 
-msgid "Bass, clarity, equalizer and more options"
-msgstr "Graves, clareza, equalizador e mais opções"
+msgid "Bass, clarity and more options"
+msgstr "Graves, clareza e mais opções"
 
 msgid "Could not check this computer: {cause}."
 msgstr "Não foi possível verificar este computador: {cause}."
@@ -3894,17 +3870,11 @@ msgstr "Mais corpo e presença, como na rádio"
 msgid "Point {number}"
 msgstr "Ponto {number}"
 
-msgid "Raises or lowers what is already in the music, with twelve points"
-msgstr "Aumenta ou diminui o que já existe na música, com doze pontos"
-
 msgid "Removes the low hum of a desk, a fan or traffic under the voice"
 msgstr "Retira o ronco grave de uma secretária, de uma ventoinha ou do trânsito por baixo da voz"
 
 msgid "Shaped by you in the equalizer"
 msgstr "Moldado por si no equalizador"
-
-msgid "Shape the voice point by point, over what the microphone records"
-msgstr "Molde a voz ponto a ponto, sobre o que o microfone grava"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "O som distorce perto de {frequency}, onde os pontos o elevam."

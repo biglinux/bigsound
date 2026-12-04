@@ -2724,15 +2724,6 @@ msgstr[2] "Reproduciraj na {count} mjesta"
 msgid "Playing on:"
 msgstr "Reprodukcija na:"
 
-msgid "Details"
-msgstr "Pojedinosti"
-
-msgid "Show the analyzer's details: dB, ruler and frequencies"
-msgstr "Prikaži pojedinosti analizatora: dB, ravnalo i frekvencije"
-
-msgid "Hide the analyzer's details"
-msgstr "Sakrij pojedinosti analizatora"
-
 msgid "Too loud: it may distort."
 msgstr "Preglasno: može se izobličiti."
 
@@ -2753,12 +2744,6 @@ msgstr[2] "Reprodukcija na {count} mjesta"
 
 msgid "{places}, at the same time"
 msgstr "{places}, istodobno"
-
-msgid "Now / Peak"
-msgstr "Sada / Vrh"
-
-msgid "Now {now} dB, peak {peak} dB"
-msgstr "Sada {now} dB, vrh {peak} dB"
 
 msgid "Show the volume"
 msgstr "Prikaži glasnoću"
@@ -2786,9 +2771,6 @@ msgstr[2] "{count} mjesta"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "Više basa, jasni glasovi i ujednačena glasnoća"
-
-msgid "Six points, from 100 Hz to 12 kHz"
-msgstr "Šest točaka, od 100 Hz do 12 kHz"
 
 msgid "Bass boost, clarity, stereo, depth and protection"
 msgstr "Pojačanje basa, jasnoća, stereo, dubina i zaštita"
@@ -2836,9 +2818,6 @@ msgstr ""
 "Neke su snimke jednostavno tihe, a i neki uređaji. Za njih glasnoća na "
 "stranici „Slušaj“ ide iznad 100 %, uz cijenu izobličenja pri vrhu."
 
-msgid "Analyzer of the sound that plays"
-msgstr "Analizator zvuka koji svira"
-
 # === Falar ===
 msgid "You speak through this microphone"
 msgstr "Govorite kroz ovaj mikrofon"
@@ -2851,9 +2830,6 @@ msgstr "Prilagodi svaki mikrofon…"
 
 msgid "Microphone in use"
 msgstr "Mikrofon u upotrebi"
-
-msgid "Analyzer of the microphone's sound"
-msgstr "Analizator zvuka mikrofona"
 
 msgid "Adjust volume for my voice"
 msgstr "Prilagodi glasnoću mom glasu"
@@ -3796,8 +3772,8 @@ msgstr "Uklanja buku ventilatora, tipkovnice i ostalo"
 msgid "Choose at least two places"
 msgstr "Odaberi barem dva mjesta"
 
-msgid "Bass, clarity, equalizer and more options"
-msgstr "Bas, jasnoća, ekvilizator i više opcija"
+msgid "Bass, clarity and more options"
+msgstr "Bas, jasnoća i više opcija"
 
 msgid "Could not check this computer: {cause}."
 msgstr "Nije moguće provjeriti ovo računalo: {cause}."
@@ -3898,17 +3874,11 @@ msgstr "Više punoće i prisutnosti, kao na radiju"
 msgid "Point {number}"
 msgstr "Točka {number}"
 
-msgid "Raises or lowers what is already in the music, with twelve points"
-msgstr "Podiže ili spušta ono što je već u glazbi, pomoću dvanaest točaka"
-
 msgid "Removes the low hum of a desk, a fan or traffic under the voice"
 msgstr "Uklanja niski šum stola, ventilatora ili prometa ispod glasa"
 
 msgid "Shaped by you in the equalizer"
 msgstr "Oblikovano u ekvilizatoru prema vašim postavkama"
-
-msgid "Shape the voice point by point, over what the microphone records"
-msgstr "Oblikujte glas točku po točku, povrh onoga što mikrofon snima"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Zvuk se izobličuje blizu {frequency}, gdje ga točke podižu."

@@ -52,7 +52,7 @@ const SPEAK_ICON: &str = "audio-input-microphone-symbolic";
 const LISTEN: &[&str] = &["listen"];
 const KIND: &[&str] = &["listen", "kind"];
 const ADVANCED: &[&str] = &["listen", "taste", "advanced"];
-const EQUALIZER: &[&str] = &["listen", "taste", "advanced", "equalizer"];
+const EQUALIZER: &[&str] = &["listen", "equalizer"];
 const OUTPUTS: &[&str] = &["listen", "taste", "outputs"];
 /// Speak's subpages, by their navigation tags, from the page itself.
 const SPEAK: &[&str] = &["speak"];
@@ -387,11 +387,9 @@ impl Pages {
                 _ => {}
             },
         );
-        let (hero, speak) = (self.hero.clone(), self.speak.clone());
-        self.audio.connect_spectrum(move |node, bands| {
-            hero.spectrum(node, &bands.coarse);
-            speak.spectrum(node, &bands.coarse, &bands.fine);
-        });
+        let speak = self.speak.clone();
+        self.audio
+            .connect_spectrum(move |node, bands| speak.spectrum(node, bands));
     }
 
     /// Each reading of the graph reaches the mixer pages and the sidebar's
@@ -1125,11 +1123,6 @@ fn follow_pages(
         (&content, &content_page),
         &meters,
     );
-    // Each analyzer reads its spectrum only while its details show.
-    let details = meters.clone();
-    pages.speak.details().connect_toggled(move |_| details());
-    let details = meters.clone();
-    pages.hero.details().connect_toggled(move |_| details());
     pages.follow_levels(sidebar);
     pages.follow_graph((&cards, client), &items, shown, &meters);
     pages.narrow_breakpoint(window, &cards);

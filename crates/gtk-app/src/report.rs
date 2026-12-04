@@ -341,7 +341,8 @@ impl Front {
         copy.add_css_class("suggested-action");
         copy.update_property(&[gtk::accessible::Property::Label(&tr("Copy the report"))]);
         let header = big_gtk_kit::window_handle::header_bar(adw::HeaderBar::builder());
-        header.pack_start(&copy);
+        // The dialog's action at the end, beside its close button.
+        header.pack_end(&copy);
         let intro = gtk::Label::builder()
             .label(tr("Copy it and send it to whoever is helping you. Addresses, names and serial numbers leave before it is copied."))
             .xalign(0.0)

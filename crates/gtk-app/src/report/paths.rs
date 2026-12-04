@@ -17,18 +17,30 @@ use libadwaita as adw;
 use libadwaita::prelude::*;
 use std::rc::{Rc, Weak};
 
+/// `path` in words, joined by `arrow`: each node by its label, BigSound's
+/// microphone filters and echo removal by the window's names for them.
+fn path_in_words(graph: &Graph, path: &[GlobalId], arrow: &str) -> String {
+    let words: Vec<String> = path
+        .iter()
+        .filter_map(|id| graph.node(*id))
+        .map(|node| match node.name.as_str() {
+            "output-biglinux" | "output-biglinux-capture" => tr("Microphone filters"),
+            "echo-cancel-source" | "echo-cancel-capture" => tr("Echo removal"),
+            _ => node.label.clone(),
+        })
+        .filter(|label| !label.is_empty())
+        .collect();
+    words.join(arrow)
+}
+
 /// A device with each path through it in words.
 fn device_row(graph: &Graph, label: &str, paths: &[Vec<GlobalId>]) -> adw::ExpanderRow {
     let count = u32::try_from(paths.len()).unwrap_or(u32::MAX);
     let row = adw::ExpanderRow::builder()
         .title(label)
         .subtitle(
-            gettextrs::ngettext(
-                "{count} thing is connected to it",
-                "{count} things are connected to it",
-                count,
-            )
-            .replace("{count}", &count.to_string()),
+            gettextrs::ngettext("{count} path leads here", "{count} paths lead here", count)
+                .replace("{count}", &count.to_string()),
         )
         .expanded(true)
         .use_markup(false)
@@ -50,7 +62,7 @@ fn device_row(graph: &Graph, label: &str, paths: &[Vec<GlobalId>]) -> adw::Expan
             &adw::ActionRow::builder()
                 .title(format!(
                     "{mark}\u{2068}{}\u{2069}",
-                    graph.path_in_words(path, arrow)
+                    path_in_words(graph, path, arrow)
                 ))
                 .title_selectable(true)
                 .use_markup(false)

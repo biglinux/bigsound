@@ -3752,3 +3752,186 @@ msgstr "{value}%"
 msgctxt "hear yourself"
 msgid "Listen"
 msgstr "Meghallgatás"
+
+msgid "When a program asks for it. Music loses quality while it records."
+msgstr "Amikor egy program kéri. A zene minősége romlik a felvétel alatt."
+
+msgid "When a program asks for it, on every Bluetooth headset. Music loses quality while it records."
+msgstr "Amikor egy program kéri, minden Bluetooth-headsetnél. A zene minősége romlik a felvétel alatt."
+
+msgid "Choose another SOFA file of head measurements."
+msgstr "Másik SOFA-fájl választása fejmérési adatokkal."
+
+msgid "Recommended for this device"
+msgstr "Ajánlott ehhez az eszközhöz"
+
+msgid "You changed: {settings}"
+msgstr "Ön ezt módosította: {settings}"
+
+msgid "Keyboard Shortcuts"
+msgstr "Billentyűparancsok"
+
+msgid "A copy of BigSound's script {file} in {path} replaces the one the package installs."
+msgstr "A BigSound {file} szkriptjének a(z) {path} helyen lévő másolata felülírja a csomag által telepítettet."
+
+msgid "A copy of the script that highlights the voice in {path} replaces the one the package installs."
+msgstr "A hangot kiemelő szkript a(z) {path} helyen lévő másolata felülírja a csomag által telepítettet."
+
+msgid "A copy of BigSound's configuration in {path} replaces the one the package installs."
+msgstr "A BigSound beállításainak a(z) {path} helyen lévő másolata felülírja a csomag által telepítettet."
+
+msgid "none, nothing recording"
+msgstr "nincs, semmi sem rögzít"
+
+msgid "Reached full scale"
+msgstr "Elérte a maximumot"
+
+msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
+msgstr "A hang elérte a maximumot, és torzult. Csökkentse a hangerőt; kattintson az üzenet törléséhez."
+
+msgid "Values set on the command line replace the recommended ones for the Light noise filter."
+msgstr "A parancssorban megadott értékek felülírják a Könnyű zajszűrő ajánlott értékeit."
+
+msgid "{count} path leads here"
+msgid_plural "{count} paths lead here"
+msgstr[0] "{count} útvonal vezet ide"
+msgstr[1] "{count} útvonal vezet ide"
+
+msgid "Removes fan, keyboard and other noises"
+msgstr "Eltávolítja a ventilátor, a billentyűzet és más zajokat"
+
+msgid "Choose at least two places"
+msgstr "Válasszon legalább két helyet"
+
+msgid "Bass, clarity, equalizer and more options"
+msgstr "Basszus, tisztaság, hangszínszabályzó és további lehetőségek"
+
+msgid "Could not check this computer: {cause}."
+msgstr "Nem sikerült ellenőrizni ezt a számítógépet: {cause}."
+
+msgid "Could not measure this computer: {error}."
+msgstr "Nem sikerült megmérni ezt a számítógépet: {error}."
+
+msgid "Only my voice is unavailable. {reason}"
+msgstr "A „Csak a saját hangom” funkció nem érhető el. {reason}"
+
+msgid "It needs the voxlock-native package, which is not installed."
+msgstr "A voxlock-native csomag szükséges hozzá, amely nincs telepítve."
+
+msgid "This computer is too slow to use it without delaying the voice."
+msgstr "Ez a számítógép túl lassú ahhoz, hogy a hang késleltetése nélkül használhassa."
+
+msgid "Record your voice first."
+msgstr "Először rögzítse a saját hangját."
+
+msgid "Remove background noise (Light)"
+msgstr "Háttérzaj eltávolítása (Könnyű)"
+
+msgid "Remove background noise (High quality)"
+msgstr "Háttérzaj eltávolítása (Magas minőség)"
+
+msgid "Could not save this choice"
+msgstr "Nem sikerült menteni ezt a választást"
+
+msgid "BigSound could not write {file}."
+msgstr "A BigSound nem tudta megírni ezt: {file}."
+
+msgid "Standard"
+msgstr "Alap"
+
+msgid "Point"
+msgstr "Pont"
+
+msgid "Frequency"
+msgstr "Frekvencia"
+
+msgid "Gain"
+msgstr "Erősítés"
+
+msgid "Width"
+msgstr "Szélesség"
+
+msgid "Back to 0 dB"
+msgstr "Vissza 0 dB-re"
+
+msgid "{frequency} and everything below it"
+msgstr "{frequency} és minden alatta"
+
+msgid "{frequency} and everything above it"
+msgstr "{frequency} és minden fölötte"
+
+msgid "Together the points go from {low} to {high}."
+msgstr "A pontok együtt {low} és {high} között terjednek."
+
+msgid "Flat: the sound passes unchanged."
+msgstr "Lineáris: a hang változatlanul halad át."
+
+msgid "Type of sound: {target}"
+msgstr "Hangtípus: {target}"
+
+msgid "Equalizer curve"
+msgstr "Hangszínszabályzó-görbe"
+
+msgid "Point {number}: {frequency}, {gain}, width {width}"
+msgstr "{number}. pont: {frequency}, {gain}, szélesség: {width}"
+
+msgid "Automatic volume"
+msgstr "Automatikus hangerő"
+
+msgid "Curve"
+msgstr "Görbe"
+
+msgid "Cut excess bass"
+msgstr "Felesleges basszus levágása"
+
+msgid "Equalizer of {device}"
+msgstr "{device} hangszínszabályzója"
+
+msgid "Lowered points {points} by up to {amount}."
+msgstr "A(z) {points} pont legfeljebb {amount} értékkel lett csökkentve."
+
+msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Annyival halkítja a hangot, amennyivel a pontok emelik, így a kiemelés a hangszínt változtatja, nem a hangerőt"
+
+msgid "Lowers the volume as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Annyival csökkenti a hangerőt, amennyivel a pontok emelik, így a kiemelés a hangszínt változtatja, nem a hangerőt"
+
+msgid "Lower these points"
+msgstr "Ezen pontok csökkentése"
+
+msgid "More body and presence, as on the radio"
+msgstr "Több testesség és jelenlét, akárcsak a rádióban"
+
+msgid "Point {number}"
+msgstr "{number}. pont"
+
+msgid "Raises or lowers what is already in the music, with twelve points"
+msgstr "Emeli vagy csökkenti a zenében már meglévőt, tizenkét ponttal"
+
+msgid "Removes the low hum of a desk, a fan or traffic under the voice"
+msgstr "Eltávolítja az asztal, a ventilátor vagy a forgalom mély zúgását a hang alól"
+
+msgid "Shaped by you in the equalizer"
+msgstr "Ön alakította ki a hangszínszabályzóban"
+
+msgid "Shape the voice point by point, over what the microphone records"
+msgstr "Alakítsa a hangot pontról pontra, a mikrofon által rögzítettek fölött"
+
+msgid "The sound distorts near {frequency}, where the points raise it."
+msgstr "A hang torzul {frequency} körül, ahol a pontok emelik."
+
+msgid "Too loud near {frequency}: the protection holds it at its limit to keep it from distorting."
+msgstr "Túl hangos {frequency} körül: a védelem a határán tartja, hogy ne torzuljon."
+
+msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
+msgstr "Túl hangos {frequency} körül: a védelem {amount} értékkel csökkenti a hangerőt, hogy ne torzuljon."
+
+msgid "Twelve points, Cut excess bass and automatic volume"
+msgstr "Tizenkét pont, Felesleges basszus levágása és automatikus hangerő"
+
+msgid "Raises or lowers each part of the voice"
+msgstr "Emeli vagy csökkenti a hang minden részét"
+
+#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
+msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
+msgstr "Tizenkét pontos parametrikus hangszínszabályzó az élő spektrum fölött, fejhallgató-korrekció és kompresszor valódi csúcsértékű limiterrel"

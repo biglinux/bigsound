@@ -3728,3 +3728,186 @@ msgstr "{value} %"
 msgctxt "hear yourself"
 msgid "Listen"
 msgstr "Lyt"
+
+msgid "When a program asks for it. Music loses quality while it records."
+msgstr "Når et program beder om det. Musik mister kvalitet, mens der optages."
+
+msgid "When a program asks for it, on every Bluetooth headset. Music loses quality while it records."
+msgstr "Når et program beder om det, på alle Bluetooth-headset. Musik mister kvalitet, mens der optages."
+
+msgid "Choose another SOFA file of head measurements."
+msgstr "Vælg en anden SOFA-fil med hovedmålinger."
+
+msgid "Recommended for this device"
+msgstr "Anbefalet til denne enhed"
+
+msgid "You changed: {settings}"
+msgstr "Du ændrede: {settings}"
+
+msgid "Keyboard Shortcuts"
+msgstr "Tastaturgenveje"
+
+msgid "A copy of BigSound's script {file} in {path} replaces the one the package installs."
+msgstr "En kopi af BigSounds script {file} i {path} erstatter det, som pakken installerer."
+
+msgid "A copy of the script that highlights the voice in {path} replaces the one the package installs."
+msgstr "En kopi af scriptet, der fremhæver stemmen, i {path} erstatter det, som pakken installerer."
+
+msgid "A copy of BigSound's configuration in {path} replaces the one the package installs."
+msgstr "En kopi af BigSounds konfiguration i {path} erstatter den, som pakken installerer."
+
+msgid "none, nothing recording"
+msgstr "ingen, intet optager"
+
+msgid "Reached full scale"
+msgstr "Nåede maksimum"
+
+msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
+msgstr "Lyden nåede maksimum og blev forvrænget. Skru ned for lydstyrken; klik for at rydde dette."
+
+msgid "Values set on the command line replace the recommended ones for the Light noise filter."
+msgstr "Værdier angivet på kommandolinjen erstatter de anbefalede for støjfilteret Let."
+
+msgid "{count} path leads here"
+msgid_plural "{count} paths lead here"
+msgstr[0] "{count} sti fører hertil"
+msgstr[1] "{count} stier fører hertil"
+
+msgid "Removes fan, keyboard and other noises"
+msgstr "Fjerner støj fra blæser, tastatur og andet"
+
+msgid "Choose at least two places"
+msgstr "Vælg mindst to steder"
+
+msgid "Bass, clarity, equalizer and more options"
+msgstr "Bas, klarhed, equalizer og flere valgmuligheder"
+
+msgid "Could not check this computer: {cause}."
+msgstr "Kunne ikke kontrollere denne computer: {cause}."
+
+msgid "Could not measure this computer: {error}."
+msgstr "Kunne ikke måle denne computer: {error}."
+
+msgid "Only my voice is unavailable. {reason}"
+msgstr "Kun min stemme er utilgængelig. {reason}"
+
+msgid "It needs the voxlock-native package, which is not installed."
+msgstr "Den kræver pakken voxlock-native, som ikke er installeret."
+
+msgid "This computer is too slow to use it without delaying the voice."
+msgstr "Denne computer er for langsom til at bruge den uden at forsinke stemmen."
+
+msgid "Record your voice first."
+msgstr "Optag først din stemme."
+
+msgid "Remove background noise (Light)"
+msgstr "Fjern baggrundsstøj (Let)"
+
+msgid "Remove background noise (High quality)"
+msgstr "Fjern baggrundsstøj (Høj kvalitet)"
+
+msgid "Could not save this choice"
+msgstr "Kunne ikke gemme dette valg"
+
+msgid "BigSound could not write {file}."
+msgstr "BigSound kunne ikke skrive {file}."
+
+msgid "Standard"
+msgstr "Standard"
+
+msgid "Point"
+msgstr "Punkt"
+
+msgid "Frequency"
+msgstr "Frekvens"
+
+msgid "Gain"
+msgstr "Forstærkning"
+
+msgid "Width"
+msgstr "Bredde"
+
+msgid "Back to 0 dB"
+msgstr "Tilbage til 0 dB"
+
+msgid "{frequency} and everything below it"
+msgstr "{frequency} og alt under"
+
+msgid "{frequency} and everything above it"
+msgstr "{frequency} og alt over"
+
+msgid "Together the points go from {low} to {high}."
+msgstr "Tilsammen går punkterne fra {low} til {high}."
+
+msgid "Flat: the sound passes unchanged."
+msgstr "Flad: lyden passerer uændret."
+
+msgid "Type of sound: {target}"
+msgstr "Lydtype: {target}"
+
+msgid "Equalizer curve"
+msgstr "Equalizerkurve"
+
+msgid "Point {number}: {frequency}, {gain}, width {width}"
+msgstr "Punkt {number}: {frequency}, {gain}, bredde {width}"
+
+msgid "Automatic volume"
+msgstr "Automatisk lydstyrke"
+
+msgid "Curve"
+msgstr "Kurve"
+
+msgid "Cut excess bass"
+msgstr "Fjern overskydende bas"
+
+msgid "Equalizer of {device}"
+msgstr "Equalizer for {device}"
+
+msgid "Lowered points {points} by up to {amount}."
+msgstr "Punkterne {points} er sænket med op til {amount}."
+
+msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Sænker stemmen lige så meget, som punkterne hæver den, så en forstærkning ændrer klangen og ikke lydstyrken"
+
+msgid "Lowers the volume as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Sænker lydstyrken lige så meget, som punkterne hæver den, så en forstærkning ændrer klangen og ikke lydstyrken"
+
+msgid "Lower these points"
+msgstr "Sænk disse punkter"
+
+msgid "More body and presence, as on the radio"
+msgstr "Mere fylde og tilstedeværelse som i radioen"
+
+msgid "Point {number}"
+msgstr "Punkt {number}"
+
+msgid "Raises or lowers what is already in the music, with twelve points"
+msgstr "Hæver eller sænker det, der allerede er i musikken, med tolv punkter"
+
+msgid "Removes the low hum of a desk, a fan or traffic under the voice"
+msgstr "Fjerner den lave brummen fra et skrivebord, en blæser eller trafik under stemmen"
+
+msgid "Shaped by you in the equalizer"
+msgstr "Formet af dig i equalizeren"
+
+msgid "Shape the voice point by point, over what the microphone records"
+msgstr "Form stemmen punkt for punkt oven på det, mikrofonen optager"
+
+msgid "The sound distorts near {frequency}, where the points raise it."
+msgstr "Lyden forvrænges omkring {frequency}, hvor punkterne hæver den."
+
+msgid "Too loud near {frequency}: the protection holds it at its limit to keep it from distorting."
+msgstr "For høj lyd omkring {frequency}: beskyttelsen holder den på grænsen, så den ikke forvrænges."
+
+msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
+msgstr "For høj lyd omkring {frequency}: beskyttelsen sænker lydstyrken med {amount}, så den ikke forvrænges."
+
+msgid "Twelve points, Cut excess bass and automatic volume"
+msgstr "Tolv punkter, Fjern overskydende bas og automatisk lydstyrke"
+
+msgid "Raises or lowers each part of the voice"
+msgstr "Hæver eller sænker hver del af stemmen"
+
+#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
+msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
+msgstr "En parametrisk equalizer med tolv punkter over spektret i realtid, hovedtelefonkorrektion og en kompressor med true-peak-limiter"

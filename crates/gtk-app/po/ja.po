@@ -3416,3 +3416,185 @@ msgstr "{value}%"
 msgctxt "hear yourself"
 msgid "Listen"
 msgstr "聴く"
+
+msgid "When a program asks for it. Music loses quality while it records."
+msgstr "プログラムが要求したとき。録音中は音楽の音質が下がります。"
+
+msgid "When a program asks for it, on every Bluetooth headset. Music loses quality while it records."
+msgstr "プログラムが要求したとき、すべてのBluetoothヘッドセットで。録音中は音楽の音質が下がります。"
+
+msgid "Choose another SOFA file of head measurements."
+msgstr "頭部測定データの別のSOFAファイルを選択します。"
+
+msgid "Recommended for this device"
+msgstr "このデバイスにおすすめ"
+
+msgid "You changed: {settings}"
+msgstr "変更した項目：{settings}"
+
+msgid "Keyboard Shortcuts"
+msgstr "キーボードショートカット"
+
+msgid "A copy of BigSound's script {file} in {path} replaces the one the package installs."
+msgstr "{path}にあるBigSoundのスクリプト{file}のコピーが、パッケージがインストールしたものに置き換わります。"
+
+msgid "A copy of the script that highlights the voice in {path} replaces the one the package installs."
+msgstr "{path}にある声を際立たせるスクリプトのコピーが、パッケージがインストールしたものに置き換わります。"
+
+msgid "A copy of BigSound's configuration in {path} replaces the one the package installs."
+msgstr "{path}にあるBigSoundの設定のコピーが、パッケージがインストールしたものに置き換わります。"
+
+msgid "none, nothing recording"
+msgstr "なし（何も録音されていません）"
+
+msgid "Reached full scale"
+msgstr "最大レベルに到達"
+
+msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
+msgstr "音が最大レベルに達して歪みました。音量を下げてください。クリックするとこの表示を消します。"
+
+msgid "Values set on the command line replace the recommended ones for the Light noise filter."
+msgstr "コマンドラインで指定した値は、ノイズフィルター「軽量」の推奨値より優先されます。"
+
+msgid "{count} path leads here"
+msgid_plural "{count} paths lead here"
+msgstr[0] "{count}個の経路がここにつながっています"
+
+msgid "Removes fan, keyboard and other noises"
+msgstr "ファン、キーボードなどの音を除去します"
+
+msgid "Choose at least two places"
+msgstr "2か所以上選択してください"
+
+msgid "Bass, clarity, equalizer and more options"
+msgstr "低音、明瞭度、イコライザー、その他のオプション"
+
+msgid "Could not check this computer: {cause}."
+msgstr "このコンピューターを確認できませんでした：{cause}。"
+
+msgid "Could not measure this computer: {error}."
+msgstr "このコンピューターを測定できませんでした：{error}。"
+
+msgid "Only my voice is unavailable. {reason}"
+msgstr "「自分の声だけ」は利用できません。{reason}"
+
+msgid "It needs the voxlock-native package, which is not installed."
+msgstr "インストールされていないvoxlock-nativeパッケージが必要です。"
+
+msgid "This computer is too slow to use it without delaying the voice."
+msgstr "このコンピューターは処理が遅すぎて、声を遅らせずに使用できません。"
+
+msgid "Record your voice first."
+msgstr "先に自分の声を録音してください。"
+
+msgid "Remove background noise (Light)"
+msgstr "背景ノイズを除去（軽量）"
+
+msgid "Remove background noise (High quality)"
+msgstr "背景ノイズを除去（高品質）"
+
+msgid "Could not save this choice"
+msgstr "この選択を保存できませんでした"
+
+msgid "BigSound could not write {file}."
+msgstr "BigSoundは{file}を書き込めませんでした。"
+
+msgid "Standard"
+msgstr "標準"
+
+msgid "Point"
+msgstr "ポイント"
+
+msgid "Frequency"
+msgstr "周波数"
+
+msgid "Gain"
+msgstr "ゲイン"
+
+msgid "Width"
+msgstr "幅"
+
+msgid "Back to 0 dB"
+msgstr "0 dBに戻す"
+
+msgid "{frequency} and everything below it"
+msgstr "{frequency}とそれより下のすべて"
+
+msgid "{frequency} and everything above it"
+msgstr "{frequency}とそれより上のすべて"
+
+msgid "Together the points go from {low} to {high}."
+msgstr "ポイント全体で{low}から{high}まで及びます。"
+
+msgid "Flat: the sound passes unchanged."
+msgstr "フラット：音は変更されずに通過します。"
+
+msgid "Type of sound: {target}"
+msgstr "サウンドの種類：{target}"
+
+msgid "Equalizer curve"
+msgstr "イコライザーカーブ"
+
+msgid "Point {number}: {frequency}, {gain}, width {width}"
+msgstr "ポイント{number}：{frequency}、{gain}、幅{width}"
+
+msgid "Automatic volume"
+msgstr "自動音量"
+
+msgid "Curve"
+msgstr "カーブ"
+
+msgid "Cut excess bass"
+msgstr "余分な低音をカット"
+
+msgid "Equalizer of {device}"
+msgstr "{device}のイコライザー"
+
+msgid "Lowered points {points} by up to {amount}."
+msgstr "ポイント{points}を最大{amount}下げました。"
+
+msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "ポイントが上げた分だけ声を下げるため、強調しても音量ではなく音色だけが変わります"
+
+msgid "Lowers the volume as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "ポイントが上げた分だけ音量を下げるため、強調しても音量ではなく音色だけが変わります"
+
+msgid "Lower these points"
+msgstr "これらのポイントを下げる"
+
+msgid "More body and presence, as on the radio"
+msgstr "ラジオのような、より厚みと存在感のある声"
+
+msgid "Point {number}"
+msgstr "ポイント{number}"
+
+msgid "Raises or lowers what is already in the music, with twelve points"
+msgstr "音楽に含まれているものを、12個のポイントで強めたり弱めたりします"
+
+msgid "Removes the low hum of a desk, a fan or traffic under the voice"
+msgstr "声の下にある、机や扇風機、交通による低いうなりを除去します"
+
+msgid "Shaped by you in the equalizer"
+msgstr "イコライザーで自分で調整した音色"
+
+msgid "Shape the voice point by point, over what the microphone records"
+msgstr "マイクが録音した音に対して、声をポイントごとに整えます"
+
+msgid "The sound distorts near {frequency}, where the points raise it."
+msgstr "{frequency}付近で音が歪みます。ポイントがこの付近を上げているためです。"
+
+msgid "Too loud near {frequency}: the protection holds it at its limit to keep it from distorting."
+msgstr "{frequency}付近で音が大きすぎます。歪まないよう、保護が上限で抑えています。"
+
+msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
+msgstr "{frequency}付近で音が大きすぎます。歪まないよう、保護が音量を{amount}下げています。"
+
+msgid "Twelve points, Cut excess bass and automatic volume"
+msgstr "12個のポイント、余分な低音のカット、自動音量"
+
+msgid "Raises or lowers each part of the voice"
+msgstr "声の各部分を強めたり弱めたりします"
+
+#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
+msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
+msgstr "ライブスペクトラム上の12ポイントのパラメトリックイコライザー、ヘッドホン補正、トゥルーピークリミッター付きコンプレッサー"

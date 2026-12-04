@@ -3407,3 +3407,185 @@ msgstr "{value}%"
 msgctxt "hear yourself"
 msgid "Listen"
 msgstr "監聽"
+
+msgid "When a program asks for it. Music loses quality while it records."
+msgstr "當程式提出要求時。錄音期間音樂音質會下降。"
+
+msgid "When a program asks for it, on every Bluetooth headset. Music loses quality while it records."
+msgstr "當程式提出要求時，適用於所有藍牙耳機麥克風。錄音期間音樂音質會下降。"
+
+msgid "Choose another SOFA file of head measurements."
+msgstr "選擇另一個包含頭部量測資料的 SOFA 檔案。"
+
+msgid "Recommended for this device"
+msgstr "建議用於此裝置"
+
+msgid "You changed: {settings}"
+msgstr "您變更了：{settings}"
+
+msgid "Keyboard Shortcuts"
+msgstr "鍵盤快速鍵"
+
+msgid "A copy of BigSound's script {file} in {path} replaces the one the package installs."
+msgstr "{path} 中的 BigSound 指令碼 {file} 副本將取代套件安裝的指令碼。"
+
+msgid "A copy of the script that highlights the voice in {path} replaces the one the package installs."
+msgstr "{path} 中突顯人聲的指令碼副本將取代套件安裝的指令碼。"
+
+msgid "A copy of BigSound's configuration in {path} replaces the one the package installs."
+msgstr "{path} 中的 BigSound 設定副本將取代套件安裝的設定。"
+
+msgid "none, nothing recording"
+msgstr "無，沒有正在錄製的內容"
+
+msgid "Reached full scale"
+msgstr "已達到最大電平"
+
+msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
+msgstr "聲音已達到最大電平並出現失真。請調低音量；點擊以清除此提示。"
+
+msgid "Values set on the command line replace the recommended ones for the Light noise filter."
+msgstr "在命令列中設定的值將取代「輕量」降噪的建議值。"
+
+msgid "{count} path leads here"
+msgid_plural "{count} paths lead here"
+msgstr[0] "有 {count} 條路徑通往這裡"
+
+msgid "Removes fan, keyboard and other noises"
+msgstr "去除風扇、鍵盤及其他雜訊"
+
+msgid "Choose at least two places"
+msgstr "請至少選擇兩個位置"
+
+msgid "Bass, clarity, equalizer and more options"
+msgstr "低音、清晰度、等化器及更多選項"
+
+msgid "Could not check this computer: {cause}."
+msgstr "無法檢查此電腦：{cause}。"
+
+msgid "Could not measure this computer: {error}."
+msgstr "無法量測此電腦：{error}。"
+
+msgid "Only my voice is unavailable. {reason}"
+msgstr "「僅限我的聲音」無法使用。{reason}"
+
+msgid "It needs the voxlock-native package, which is not installed."
+msgstr "需要 voxlock-native 套件，但它尚未安裝。"
+
+msgid "This computer is too slow to use it without delaying the voice."
+msgstr "此電腦太慢，無法在不延遲人聲的情況下使用。"
+
+msgid "Record your voice first."
+msgstr "請先錄製您的聲音。"
+
+msgid "Remove background noise (Light)"
+msgstr "去除背景雜訊（輕量）"
+
+msgid "Remove background noise (High quality)"
+msgstr "去除背景雜訊（高品質）"
+
+msgid "Could not save this choice"
+msgstr "無法儲存此選擇"
+
+msgid "BigSound could not write {file}."
+msgstr "BigSound 無法寫入 {file}。"
+
+msgid "Standard"
+msgstr "標準"
+
+msgid "Point"
+msgstr "節點"
+
+msgid "Frequency"
+msgstr "頻率"
+
+msgid "Gain"
+msgstr "增益"
+
+msgid "Width"
+msgstr "寬度"
+
+msgid "Back to 0 dB"
+msgstr "還原為 0 dB"
+
+msgid "{frequency} and everything below it"
+msgstr "{frequency} 及以下的所有頻率"
+
+msgid "{frequency} and everything above it"
+msgstr "{frequency} 及以上的所有頻率"
+
+msgid "Together the points go from {low} to {high}."
+msgstr "這些節點合起來涵蓋 {low} 到 {high}。"
+
+msgid "Flat: the sound passes unchanged."
+msgstr "平坦：聲音原樣通過。"
+
+msgid "Type of sound: {target}"
+msgstr "聲音類型：{target}"
+
+msgid "Equalizer curve"
+msgstr "等化器曲線"
+
+msgid "Point {number}: {frequency}, {gain}, width {width}"
+msgstr "節點 {number}：{frequency}、{gain}、寬度 {width}"
+
+msgid "Automatic volume"
+msgstr "自動音量"
+
+msgid "Curve"
+msgstr "曲線"
+
+msgid "Cut excess bass"
+msgstr "削減過多低音"
+
+msgid "Equalizer of {device}"
+msgstr "{device} 的等化器"
+
+msgid "Lowered points {points} by up to {amount}."
+msgstr "節點 {points} 已降低，最多降低 {amount}。"
+
+msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "節點提升多少，就把人聲降低多少，因此增強只改變音色，不改變響度"
+
+msgid "Lowers the volume as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "節點提升多少，就把音量降低多少，因此增強只改變音色，不改變響度"
+
+msgid "Lower these points"
+msgstr "降低這些節點"
+
+msgid "More body and presence, as on the radio"
+msgstr "更豐滿、更有臨場感，就像廣播裡的聲音"
+
+msgid "Point {number}"
+msgstr "節點 {number}"
+
+msgid "Raises or lowers what is already in the music, with twelve points"
+msgstr "用十二個節點提升或降低音樂中已有的內容"
+
+msgid "Removes the low hum of a desk, a fan or traffic under the voice"
+msgstr "去除人聲下方由桌面、風扇或交通造成的低頻嗡嗡聲"
+
+msgid "Shaped by you in the equalizer"
+msgstr "由您在等化器中調整"
+
+msgid "Shape the voice point by point, over what the microphone records"
+msgstr "在麥克風錄到的聲音之上，逐個節點調整人聲"
+
+msgid "The sound distorts near {frequency}, where the points raise it."
+msgstr "聲音在 {frequency} 附近失真，節點在此處提升了聲音。"
+
+msgid "Too loud near {frequency}: the protection holds it at its limit to keep it from distorting."
+msgstr "{frequency} 附近音量過大：保護功能將其限制在上限，以免失真。"
+
+msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
+msgstr "{frequency} 附近音量過大：保護功能將音量降低 {amount}，以免失真。"
+
+msgid "Twelve points, Cut excess bass and automatic volume"
+msgstr "十二個節點、削減過多低音和自動音量"
+
+msgid "Raises or lowers each part of the voice"
+msgstr "提升或降低人聲的每個部分"
+
+#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
+msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
+msgstr "以即時頻譜為基礎的十二節點參數等化器、耳機校正，以及帶真峰值限制器的壓縮器"

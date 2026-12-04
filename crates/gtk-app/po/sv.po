@@ -3715,3 +3715,186 @@ msgstr "{value} %"
 msgctxt "hear yourself"
 msgid "Listen"
 msgstr "Lyssna"
+
+msgid "When a program asks for it. Music loses quality while it records."
+msgstr "När ett program ber om det. Musik förlorar kvalitet medan det spelas in."
+
+msgid "When a program asks for it, on every Bluetooth headset. Music loses quality while it records."
+msgstr "När ett program ber om det, på alla Bluetooth-headset. Musik förlorar kvalitet medan det spelas in."
+
+msgid "Choose another SOFA file of head measurements."
+msgstr "Välj en annan SOFA-fil med huvudmätningar."
+
+msgid "Recommended for this device"
+msgstr "Rekommenderas för den här enheten"
+
+msgid "You changed: {settings}"
+msgstr "Du ändrade: {settings}"
+
+msgid "Keyboard Shortcuts"
+msgstr "Kortkommandon"
+
+msgid "A copy of BigSound's script {file} in {path} replaces the one the package installs."
+msgstr "En kopia av BigSounds skript {file} i {path} ersätter det som paketet installerar."
+
+msgid "A copy of the script that highlights the voice in {path} replaces the one the package installs."
+msgstr "En kopia av skriptet som framhäver rösten i {path} ersätter det som paketet installerar."
+
+msgid "A copy of BigSound's configuration in {path} replaces the one the package installs."
+msgstr "En kopia av BigSounds konfiguration i {path} ersätter den som paketet installerar."
+
+msgid "none, nothing recording"
+msgstr "inget, inget spelas in"
+
+msgid "Reached full scale"
+msgstr "Nådde maxnivå"
+
+msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
+msgstr "Ljudet nådde maxnivå och förvrängdes. Sänk volymen; klicka för att rensa detta."
+
+msgid "Values set on the command line replace the recommended ones for the Light noise filter."
+msgstr "Värden som anges på kommandoraden ersätter de rekommenderade för brusfiltret Lätt."
+
+msgid "{count} path leads here"
+msgid_plural "{count} paths lead here"
+msgstr[0] "{count} väg leder hit"
+msgstr[1] "{count} vägar leder hit"
+
+msgid "Removes fan, keyboard and other noises"
+msgstr "Tar bort brus från fläkt, tangentbord och annat"
+
+msgid "Choose at least two places"
+msgstr "Välj minst två ställen"
+
+msgid "Bass, clarity, equalizer and more options"
+msgstr "Bas, klarhet, equalizer och fler alternativ"
+
+msgid "Could not check this computer: {cause}."
+msgstr "Det gick inte att kontrollera den här datorn: {cause}."
+
+msgid "Could not measure this computer: {error}."
+msgstr "Det gick inte att mäta den här datorn: {error}."
+
+msgid "Only my voice is unavailable. {reason}"
+msgstr "Bara min röst är otillgänglig. {reason}"
+
+msgid "It needs the voxlock-native package, which is not installed."
+msgstr "Det kräver paketet voxlock-native, som inte är installerat."
+
+msgid "This computer is too slow to use it without delaying the voice."
+msgstr "Den här datorn är för långsam för att använda det utan att fördröja rösten."
+
+msgid "Record your voice first."
+msgstr "Spela in din röst först."
+
+msgid "Remove background noise (Light)"
+msgstr "Ta bort bakgrundsbrus (Lätt)"
+
+msgid "Remove background noise (High quality)"
+msgstr "Ta bort bakgrundsbrus (Hög kvalitet)"
+
+msgid "Could not save this choice"
+msgstr "Det gick inte att spara det här valet"
+
+msgid "BigSound could not write {file}."
+msgstr "BigSound kunde inte skriva {file}."
+
+msgid "Standard"
+msgstr "Standard"
+
+msgid "Point"
+msgstr "Punkt"
+
+msgid "Frequency"
+msgstr "Frekvens"
+
+msgid "Gain"
+msgstr "Förstärkning"
+
+msgid "Width"
+msgstr "Bredd"
+
+msgid "Back to 0 dB"
+msgstr "Tillbaka till 0 dB"
+
+msgid "{frequency} and everything below it"
+msgstr "{frequency} och allt under"
+
+msgid "{frequency} and everything above it"
+msgstr "{frequency} och allt över"
+
+msgid "Together the points go from {low} to {high}."
+msgstr "Tillsammans sträcker sig punkterna från {low} till {high}."
+
+msgid "Flat: the sound passes unchanged."
+msgstr "Platt: ljudet passerar oförändrat."
+
+msgid "Type of sound: {target}"
+msgstr "Ljudtyp: {target}"
+
+msgid "Equalizer curve"
+msgstr "Equalizerkurva"
+
+msgid "Point {number}: {frequency}, {gain}, width {width}"
+msgstr "Punkt {number}: {frequency}, {gain}, bredd {width}"
+
+msgid "Automatic volume"
+msgstr "Automatisk volym"
+
+msgid "Curve"
+msgstr "Kurva"
+
+msgid "Cut excess bass"
+msgstr "Skär bort överflödig bas"
+
+msgid "Equalizer of {device}"
+msgstr "Equalizer för {device}"
+
+msgid "Lowered points {points} by up to {amount}."
+msgstr "Punkterna {points} sänkta med upp till {amount}."
+
+msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Sänker rösten lika mycket som punkterna höjer den, så att en förstärkning ändrar klangen och inte volymen"
+
+msgid "Lowers the volume as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Sänker volymen lika mycket som punkterna höjer den, så att en förstärkning ändrar klangen och inte volymen"
+
+msgid "Lower these points"
+msgstr "Sänk de här punkterna"
+
+msgid "More body and presence, as on the radio"
+msgstr "Mer kropp och närvaro, som i radio"
+
+msgid "Point {number}"
+msgstr "Punkt {number}"
+
+msgid "Raises or lowers what is already in the music, with twelve points"
+msgstr "Höjer eller sänker det som redan finns i musiken, med tolv punkter"
+
+msgid "Removes the low hum of a desk, a fan or traffic under the voice"
+msgstr "Tar bort det låga dånet från ett skrivbord, en fläkt eller trafik under rösten"
+
+msgid "Shaped by you in the equalizer"
+msgstr "Formad av dig i equalizern"
+
+msgid "Shape the voice point by point, over what the microphone records"
+msgstr "Forma rösten punkt för punkt, ovanpå det mikrofonen spelar in"
+
+msgid "The sound distorts near {frequency}, where the points raise it."
+msgstr "Ljudet förvrängs nära {frequency}, där punkterna höjer det."
+
+msgid "Too loud near {frequency}: the protection holds it at its limit to keep it from distorting."
+msgstr "För högt nära {frequency}: skyddet håller det vid gränsen så att det inte förvrängs."
+
+msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
+msgstr "För högt nära {frequency}: skyddet sänker volymen med {amount} så att det inte förvrängs."
+
+msgid "Twelve points, Cut excess bass and automatic volume"
+msgstr "Tolv punkter, Skär bort överflödig bas och automatisk volym"
+
+msgid "Raises or lowers each part of the voice"
+msgstr "Höjer eller sänker varje del av rösten"
+
+#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
+msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
+msgstr "En parametrisk equalizer med tolv punkter över spektrumet i realtid, hörlurskorrektion och en kompressor med true-peak-limiter"

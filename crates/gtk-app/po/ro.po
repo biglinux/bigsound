@@ -3787,3 +3787,187 @@ msgstr "{value}%"
 msgctxt "hear yourself"
 msgid "Listen"
 msgstr "Ascultă"
+
+msgid "When a program asks for it. Music loses quality while it records."
+msgstr "Când un program o cere. Muzica pierde din calitate cât timp înregistrează."
+
+msgid "When a program asks for it, on every Bluetooth headset. Music loses quality while it records."
+msgstr "Când un program o cere, pe toate căștile Bluetooth. Muzica pierde din calitate cât timp înregistrează."
+
+msgid "Choose another SOFA file of head measurements."
+msgstr "Alegeți un alt fișier SOFA cu măsurători ale capului."
+
+msgid "Recommended for this device"
+msgstr "Recomandat pentru acest dispozitiv"
+
+msgid "You changed: {settings}"
+msgstr "Ați modificat: {settings}"
+
+msgid "Keyboard Shortcuts"
+msgstr "Scurtături de tastatură"
+
+msgid "A copy of BigSound's script {file} in {path} replaces the one the package installs."
+msgstr "O copie a scriptului {file} al BigSound în {path} îl înlocuiește pe cel instalat de pachet."
+
+msgid "A copy of the script that highlights the voice in {path} replaces the one the package installs."
+msgstr "O copie a scriptului care pune în evidență vocea în {path} îl înlocuiește pe cel instalat de pachet."
+
+msgid "A copy of BigSound's configuration in {path} replaces the one the package installs."
+msgstr "O copie a configurației BigSound în {path} o înlocuiește pe cea instalată de pachet."
+
+msgid "none, nothing recording"
+msgstr "niciunul, nu se înregistrează nimic"
+
+msgid "Reached full scale"
+msgstr "S-a atins nivelul maxim"
+
+msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
+msgstr "Sunetul a atins nivelul maxim și s-a distorsionat. Reduceți volumul; faceți clic pentru a șterge acest avertisment."
+
+msgid "Values set on the command line replace the recommended ones for the Light noise filter."
+msgstr "Valorile stabilite în linia de comandă le înlocuiesc pe cele recomandate pentru filtrul de zgomot Ușor."
+
+msgid "{count} path leads here"
+msgid_plural "{count} paths lead here"
+msgstr[0] "{count} cale duce aici"
+msgstr[1] "{count} căi duc aici"
+msgstr[2] "{count} de căi duc aici"
+
+msgid "Removes fan, keyboard and other noises"
+msgstr "Elimină zgomotul ventilatorului, al tastaturii și altele"
+
+msgid "Choose at least two places"
+msgstr "Alege cel puțin două locuri"
+
+msgid "Bass, clarity, equalizer and more options"
+msgstr "Bas, claritate, egalizator și mai multe opțiuni"
+
+msgid "Could not check this computer: {cause}."
+msgstr "Acest calculator nu a putut fi verificat: {cause}."
+
+msgid "Could not measure this computer: {error}."
+msgstr "Acest calculator nu a putut fi măsurat: {error}."
+
+msgid "Only my voice is unavailable. {reason}"
+msgstr "„Doar vocea mea” nu este disponibilă. {reason}"
+
+msgid "It needs the voxlock-native package, which is not installed."
+msgstr "Necesită pachetul voxlock-native, care nu este instalat."
+
+msgid "This computer is too slow to use it without delaying the voice."
+msgstr "Acest calculator este prea lent pentru a o folosi fără a întârzia vocea."
+
+msgid "Record your voice first."
+msgstr "Înregistrați-vă mai întâi vocea."
+
+msgid "Remove background noise (Light)"
+msgstr "Elimină zgomotul de fundal (Ușor)"
+
+msgid "Remove background noise (High quality)"
+msgstr "Elimină zgomotul de fundal (Calitate înaltă)"
+
+msgid "Could not save this choice"
+msgstr "Această alegere nu a putut fi salvată"
+
+msgid "BigSound could not write {file}."
+msgstr "BigSound nu a putut scrie {file}."
+
+msgid "Standard"
+msgstr "Standard"
+
+msgid "Point"
+msgstr "Punct"
+
+msgid "Frequency"
+msgstr "Frecvență"
+
+msgid "Gain"
+msgstr "Câștig"
+
+msgid "Width"
+msgstr "Lățime"
+
+msgid "Back to 0 dB"
+msgstr "Înapoi la 0 dB"
+
+msgid "{frequency} and everything below it"
+msgstr "{frequency} și tot ce este sub ea"
+
+msgid "{frequency} and everything above it"
+msgstr "{frequency} și tot ce este peste ea"
+
+msgid "Together the points go from {low} to {high}."
+msgstr "Împreună, punctele merg de la {low} la {high}."
+
+msgid "Flat: the sound passes unchanged."
+msgstr "Plat: sunetul trece nemodificat."
+
+msgid "Type of sound: {target}"
+msgstr "Tipul de sunet: {target}"
+
+msgid "Equalizer curve"
+msgstr "Curba egalizatorului"
+
+msgid "Point {number}: {frequency}, {gain}, width {width}"
+msgstr "Punctul {number}: {frequency}, {gain}, lățime {width}"
+
+msgid "Automatic volume"
+msgstr "Volum automat"
+
+msgid "Curve"
+msgstr "Curbă"
+
+msgid "Cut excess bass"
+msgstr "Taie excesul de bas"
+
+msgid "Equalizer of {device}"
+msgstr "Egalizatorul pentru {device}"
+
+msgid "Lowered points {points} by up to {amount}."
+msgstr "Punctele {points} au fost coborâte cu până la {amount}."
+
+msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Reduce vocea cât o ridică punctele, astfel încât o accentuare să schimbe timbrul, nu volumul"
+
+msgid "Lowers the volume as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Reduce volumul cât îl ridică punctele, astfel încât o accentuare să schimbe timbrul, nu volumul"
+
+msgid "Lower these points"
+msgstr "Coboară aceste puncte"
+
+msgid "More body and presence, as on the radio"
+msgstr "Mai multă consistență și prezență, ca la radio"
+
+msgid "Point {number}"
+msgstr "Punctul {number}"
+
+msgid "Raises or lowers what is already in the music, with twelve points"
+msgstr "Ridică sau coboară ce este deja în muzică, cu douăsprezece puncte"
+
+msgid "Removes the low hum of a desk, a fan or traffic under the voice"
+msgstr "Elimină huruitul grav al unui birou, al unui ventilator sau al traficului de sub voce"
+
+msgid "Shaped by you in the equalizer"
+msgstr "Modelat de dumneavoastră în egalizator"
+
+msgid "Shape the voice point by point, over what the microphone records"
+msgstr "Modelează vocea punct cu punct, peste ceea ce înregistrează microfonul"
+
+msgid "The sound distorts near {frequency}, where the points raise it."
+msgstr "Sunetul se distorsionează în jurul valorii de {frequency}, unde punctele îl ridică."
+
+msgid "Too loud near {frequency}: the protection holds it at its limit to keep it from distorting."
+msgstr "Prea tare în jurul valorii de {frequency}: protecția îl ține la limită pentru a evita distorsiunea."
+
+msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
+msgstr "Prea tare în jurul valorii de {frequency}: protecția reduce volumul cu {amount} pentru a evita distorsiunea."
+
+msgid "Twelve points, Cut excess bass and automatic volume"
+msgstr "Douăsprezece puncte, Taie excesul de bas și volum automat"
+
+msgid "Raises or lowers each part of the voice"
+msgstr "Ridică sau coboară fiecare parte a vocii"
+
+#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
+msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
+msgstr "Un egalizator parametric cu douăsprezece puncte peste spectrul în timp real, corecția căștilor și un compresor cu limitator de vârf real"

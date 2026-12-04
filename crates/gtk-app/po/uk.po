@@ -3807,3 +3807,188 @@ msgstr "{value}%"
 msgctxt "hear yourself"
 msgid "Listen"
 msgstr "Слухати"
+
+msgid "When a program asks for it. Music loses quality while it records."
+msgstr "Коли цього просить програма. Під час запису музика втрачає якість."
+
+msgid "When a program asks for it, on every Bluetooth headset. Music loses quality while it records."
+msgstr "Коли цього просить програма, на всіх Bluetooth-гарнітурах. Під час запису музика втрачає якість."
+
+msgid "Choose another SOFA file of head measurements."
+msgstr "Виберіть інший файл SOFA з вимірюваннями голови."
+
+msgid "Recommended for this device"
+msgstr "Рекомендовано для цього пристрою"
+
+msgid "You changed: {settings}"
+msgstr "Ви змінили: {settings}"
+
+msgid "Keyboard Shortcuts"
+msgstr "Комбінації клавіш"
+
+msgid "A copy of BigSound's script {file} in {path} replaces the one the package installs."
+msgstr "Копія скрипту {file} BigSound у {path} замінює скрипт, який встановлює пакунок."
+
+msgid "A copy of the script that highlights the voice in {path} replaces the one the package installs."
+msgstr "Копія скрипту, що виділяє голос, у {path} замінює скрипт, який встановлює пакунок."
+
+msgid "A copy of BigSound's configuration in {path} replaces the one the package installs."
+msgstr "Копія конфігурації BigSound у {path} замінює конфігурацію, яку встановлює пакунок."
+
+msgid "none, nothing recording"
+msgstr "немає, нічого не записується"
+
+msgid "Reached full scale"
+msgstr "Досягнуто максимуму"
+
+msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
+msgstr "Звук досяг максимуму і спотворився. Зменште гучність; натисніть, щоб прибрати це сповіщення."
+
+msgid "Values set on the command line replace the recommended ones for the Light noise filter."
+msgstr "Значення, задані в командному рядку, замінюють рекомендовані для фільтра шуму «Легкий»."
+
+msgid "{count} path leads here"
+msgid_plural "{count} paths lead here"
+msgstr[0] "{count} шлях веде сюди"
+msgstr[1] "{count} шляхи ведуть сюди"
+msgstr[2] "{count} шляхів веде сюди"
+msgstr[3] "{count} шлях веде сюди"
+
+msgid "Removes fan, keyboard and other noises"
+msgstr "Прибирає шум вентилятора, клавіатури та інший"
+
+msgid "Choose at least two places"
+msgstr "Виберіть принаймні два місця"
+
+msgid "Bass, clarity, equalizer and more options"
+msgstr "Бас, чіткість, еквалайзер та інші параметри"
+
+msgid "Could not check this computer: {cause}."
+msgstr "Не вдалося перевірити цей комп'ютер: {cause}."
+
+msgid "Could not measure this computer: {error}."
+msgstr "Не вдалося виміряти цей комп'ютер: {error}."
+
+msgid "Only my voice is unavailable. {reason}"
+msgstr "Фільтр «Лише мій голос» недоступний. {reason}"
+
+msgid "It needs the voxlock-native package, which is not installed."
+msgstr "Потрібен пакунок voxlock-native, який не встановлено."
+
+msgid "This computer is too slow to use it without delaying the voice."
+msgstr "Цей комп'ютер надто повільний, щоб використовувати функцію без затримки голосу."
+
+msgid "Record your voice first."
+msgstr "Спершу запишіть свій голос."
+
+msgid "Remove background noise (Light)"
+msgstr "Прибирати фоновий шум (Легкий)"
+
+msgid "Remove background noise (High quality)"
+msgstr "Прибирати фоновий шум (Висока якість)"
+
+msgid "Could not save this choice"
+msgstr "Не вдалося зберегти цей вибір"
+
+msgid "BigSound could not write {file}."
+msgstr "BigSound не вдалося записати {file}."
+
+msgid "Standard"
+msgstr "Стандартний"
+
+msgid "Point"
+msgstr "Точка"
+
+msgid "Frequency"
+msgstr "Частота"
+
+msgid "Gain"
+msgstr "Підсилення"
+
+msgid "Width"
+msgstr "Ширина"
+
+msgid "Back to 0 dB"
+msgstr "Повернути до 0 дБ"
+
+msgid "{frequency} and everything below it"
+msgstr "{frequency} і все, що нижче"
+
+msgid "{frequency} and everything above it"
+msgstr "{frequency} і все, що вище"
+
+msgid "Together the points go from {low} to {high}."
+msgstr "Разом точки охоплюють діапазон від {low} до {high}."
+
+msgid "Flat: the sound passes unchanged."
+msgstr "Рівний: звук проходить без змін."
+
+msgid "Type of sound: {target}"
+msgstr "Тип звуку: {target}"
+
+msgid "Equalizer curve"
+msgstr "Крива еквалайзера"
+
+msgid "Point {number}: {frequency}, {gain}, width {width}"
+msgstr "Точка {number}: {frequency}, {gain}, ширина {width}"
+
+msgid "Automatic volume"
+msgstr "Автоматична гучність"
+
+msgid "Curve"
+msgstr "Крива"
+
+msgid "Cut excess bass"
+msgstr "Зрізати зайвий бас"
+
+msgid "Equalizer of {device}"
+msgstr "Еквалайзер: {device}"
+
+msgid "Lowered points {points} by up to {amount}."
+msgstr "Точки {points} знижено на величину до {amount}."
+
+msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Знижує голос настільки, наскільки його підіймають точки, тож підсилення змінює тембр, а не гучність"
+
+msgid "Lowers the volume as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Знижує гучність настільки, наскільки її підіймають точки, тож підсилення змінює тембр, а не гучність"
+
+msgid "Lower these points"
+msgstr "Знизити ці точки"
+
+msgid "More body and presence, as on the radio"
+msgstr "Більше щільності та присутності, як на радіо"
+
+msgid "Point {number}"
+msgstr "Точка {number}"
+
+msgid "Raises or lowers what is already in the music, with twelve points"
+msgstr "Підіймає або знижує те, що вже є в музиці, за допомогою дванадцяти точок"
+
+msgid "Removes the low hum of a desk, a fan or traffic under the voice"
+msgstr "Прибирає низьке гудіння столу, вентилятора чи дороги під голосом"
+
+msgid "Shaped by you in the equalizer"
+msgstr "Налаштовано вами в еквалайзері"
+
+msgid "Shape the voice point by point, over what the microphone records"
+msgstr "Формуйте голос точка за точкою поверх того, що записує мікрофон"
+
+msgid "The sound distorts near {frequency}, where the points raise it."
+msgstr "Звук спотворюється поблизу {frequency}, де його підіймають точки."
+
+msgid "Too loud near {frequency}: the protection holds it at its limit to keep it from distorting."
+msgstr "Надто гучно поблизу {frequency}: захист утримує звук на межі, щоб він не спотворювався."
+
+msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
+msgstr "Надто гучно поблизу {frequency}: захист знижує гучність на {amount}, щоб звук не спотворювався."
+
+msgid "Twelve points, Cut excess bass and automatic volume"
+msgstr "Дванадцять точок, зрізання зайвого басу та автоматична гучність"
+
+msgid "Raises or lowers each part of the voice"
+msgstr "Підіймає або знижує кожну частину голосу"
+
+#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
+msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
+msgstr "Дванадцятиточковий параметричний еквалайзер поверх живого спектра, корекція навушників і компресор із лімітером справжніх піків"

@@ -3737,3 +3737,186 @@ msgstr "{value} %"
 msgctxt "hear yourself"
 msgid "Listen"
 msgstr "Kuuntele"
+
+msgid "When a program asks for it. Music loses quality while it records."
+msgstr "Kun ohjelma sitä pyytää. Musiikin laatu heikkenee nauhoituksen ajan."
+
+msgid "When a program asks for it, on every Bluetooth headset. Music loses quality while it records."
+msgstr "Kun ohjelma sitä pyytää, kaikissa Bluetooth-kuulokkeissa. Musiikin laatu heikkenee nauhoituksen ajan."
+
+msgid "Choose another SOFA file of head measurements."
+msgstr "Valitse toinen SOFA-tiedosto pään mittauksista."
+
+msgid "Recommended for this device"
+msgstr "Suositeltu tälle laitteelle"
+
+msgid "You changed: {settings}"
+msgstr "Muutit: {settings}"
+
+msgid "Keyboard Shortcuts"
+msgstr "Pikanäppäimet"
+
+msgid "A copy of BigSound's script {file} in {path} replaces the one the package installs."
+msgstr "Kopio BigSoundin skriptistä {file} kansiossa {path} korvaa paketin asentaman skriptin."
+
+msgid "A copy of the script that highlights the voice in {path} replaces the one the package installs."
+msgstr "Kopio äänen selkeyttävästä skriptistä kansiossa {path} korvaa paketin asentaman skriptin."
+
+msgid "A copy of BigSound's configuration in {path} replaces the one the package installs."
+msgstr "Kopio BigSoundin asetuksista kansiossa {path} korvaa paketin asentamat asetukset."
+
+msgid "none, nothing recording"
+msgstr "ei mitään, mikään ei nauhoita"
+
+msgid "Reached full scale"
+msgstr "Täysi taso saavutettu"
+
+msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
+msgstr "Ääni saavutti täyden tason ja säröytyi. Laske äänenvoimakkuutta; tyhjennä tämä ilmoitus napsauttamalla."
+
+msgid "Values set on the command line replace the recommended ones for the Light noise filter."
+msgstr "Komentorivillä annetut arvot korvaavat Kevyt-kohinasuodattimen suositellut arvot."
+
+msgid "{count} path leads here"
+msgid_plural "{count} paths lead here"
+msgstr[0] "{count} reitti johtaa tänne"
+msgstr[1] "{count} reittiä johtaa tänne"
+
+msgid "Removes fan, keyboard and other noises"
+msgstr "Poistaa tuulettimen, näppäimistön ja muita ääniä"
+
+msgid "Choose at least two places"
+msgstr "Valitse vähintään kaksi paikkaa"
+
+msgid "Bass, clarity, equalizer and more options"
+msgstr "Basso, selkeys, taajuuskorjain ja lisää vaihtoehtoja"
+
+msgid "Could not check this computer: {cause}."
+msgstr "Tämän tietokoneen tarkistaminen ei onnistunut: {cause}."
+
+msgid "Could not measure this computer: {error}."
+msgstr "Tämän tietokoneen mittaaminen ei onnistunut: {error}."
+
+msgid "Only my voice is unavailable. {reason}"
+msgstr "Vain oma ääneni -toiminto ei ole käytettävissä. {reason}"
+
+msgid "It needs the voxlock-native package, which is not installed."
+msgstr "Se tarvitsee voxlock-native-paketin, jota ei ole asennettu."
+
+msgid "This computer is too slow to use it without delaying the voice."
+msgstr "Tämä tietokone on liian hidas, jotta sitä voisi käyttää viivyttämättä ääntä."
+
+msgid "Record your voice first."
+msgstr "Nauhoita ensin oma äänesi."
+
+msgid "Remove background noise (Light)"
+msgstr "Poista taustamelu (Kevyt)"
+
+msgid "Remove background noise (High quality)"
+msgstr "Poista taustamelu (Korkea laatu)"
+
+msgid "Could not save this choice"
+msgstr "Valinnan tallennus ei onnistunut"
+
+msgid "BigSound could not write {file}."
+msgstr "BigSound ei voinut kirjoittaa tiedostoa {file}."
+
+msgid "Standard"
+msgstr "Vakio"
+
+msgid "Point"
+msgstr "Piste"
+
+msgid "Frequency"
+msgstr "Taajuus"
+
+msgid "Gain"
+msgstr "Vahvistus"
+
+msgid "Width"
+msgstr "Leveys"
+
+msgid "Back to 0 dB"
+msgstr "Palauta 0 dB:iin"
+
+msgid "{frequency} and everything below it"
+msgstr "{frequency} ja kaikki sen alapuolella"
+
+msgid "{frequency} and everything above it"
+msgstr "{frequency} ja kaikki sen yläpuolella"
+
+msgid "Together the points go from {low} to {high}."
+msgstr "Pisteet kattavat yhdessä alueen {low}–{high}."
+
+msgid "Flat: the sound passes unchanged."
+msgstr "Tasainen: ääni kulkee muuttumattomana."
+
+msgid "Type of sound: {target}"
+msgstr "Äänen tyyppi: {target}"
+
+msgid "Equalizer curve"
+msgstr "Taajuuskorjaimen käyrä"
+
+msgid "Point {number}: {frequency}, {gain}, width {width}"
+msgstr "Piste {number}: {frequency}, {gain}, leveys {width}"
+
+msgid "Automatic volume"
+msgstr "Automaattinen äänenvoimakkuus"
+
+msgid "Curve"
+msgstr "Käyrä"
+
+msgid "Cut excess bass"
+msgstr "Leikkaa ylimääräinen basso"
+
+msgid "Equalizer of {device}"
+msgstr "Laitteen {device} taajuuskorjain"
+
+msgid "Lowered points {points} by up to {amount}."
+msgstr "Pisteitä {points} laskettiin enintään {amount} verran."
+
+msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Laskee ääntä yhtä paljon kuin pisteet nostavat sitä, jolloin korostus muuttaa sointia eikä voimakkuutta"
+
+msgid "Lowers the volume as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Laskee äänenvoimakkuutta yhtä paljon kuin pisteet nostavat sitä, jolloin korostus muuttaa sointia eikä voimakkuutta"
+
+msgid "Lower these points"
+msgstr "Laske näitä pisteitä"
+
+msgid "More body and presence, as on the radio"
+msgstr "Lisää runkoa ja läsnäoloa, kuten radiossa"
+
+msgid "Point {number}"
+msgstr "Piste {number}"
+
+msgid "Raises or lowers what is already in the music, with twelve points"
+msgstr "Nostaa tai laskee sitä, mikä musiikissa jo on, kahdellatoista pisteellä"
+
+msgid "Removes the low hum of a desk, a fan or traffic under the voice"
+msgstr "Poistaa pöydän, tuulettimen tai liikenteen matalan hurinan äänen alta"
+
+msgid "Shaped by you in the equalizer"
+msgstr "Muotoilit itse taajuuskorjaimessa"
+
+msgid "Shape the voice point by point, over what the microphone records"
+msgstr "Muotoile ääntä piste pisteeltä sen päälle, mitä mikrofoni nauhoittaa"
+
+msgid "The sound distorts near {frequency}, where the points raise it."
+msgstr "Ääni säröytyy lähellä taajuutta {frequency}, jossa pisteet nostavat sitä."
+
+msgid "Too loud near {frequency}: the protection holds it at its limit to keep it from distorting."
+msgstr "Liian kova lähellä taajuutta {frequency}: suojaus pitää äänen rajassaan, jotta se ei säröydy."
+
+msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
+msgstr "Liian kova lähellä taajuutta {frequency}: suojaus laskee äänenvoimakkuutta {amount} verran, jotta ääni ei säröydy."
+
+msgid "Twelve points, Cut excess bass and automatic volume"
+msgstr "Kaksitoista pistettä, Leikkaa ylimääräinen basso ja automaattinen äänenvoimakkuus"
+
+msgid "Raises or lowers each part of the voice"
+msgstr "Nostaa tai laskee äänen jokaista osaa"
+
+#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
+msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
+msgstr "Kahdentoista pisteen parametrinen taajuuskorjain reaaliaikaisen spektrin päällä, kuulokekorjaus sekä kompressori todellisten huippujen rajoittimella"

@@ -3758,3 +3758,187 @@ msgstr "{value} %"
 msgctxt "hear yourself"
 msgid "Listen"
 msgstr "Počúvať"
+
+msgid "When a program asks for it. Music loses quality while it records."
+msgstr "Keď o to program požiada. Hudba pri nahrávaní stráca kvalitu."
+
+msgid "When a program asks for it, on every Bluetooth headset. Music loses quality while it records."
+msgstr "Keď o to program požiada, pri všetkých headsetoch Bluetooth. Hudba pri nahrávaní stráca kvalitu."
+
+msgid "Choose another SOFA file of head measurements."
+msgstr "Vyberte iný súbor SOFA s meraniami hlavy."
+
+msgid "Recommended for this device"
+msgstr "Odporúča sa pre toto zariadenie"
+
+msgid "You changed: {settings}"
+msgstr "Zmenili ste: {settings}"
+
+msgid "Keyboard Shortcuts"
+msgstr "Klávesové skratky"
+
+msgid "A copy of BigSound's script {file} in {path} replaces the one the package installs."
+msgstr "Kópia skriptu {file} programu BigSound v {path} nahrádza skript inštalovaný balíkom."
+
+msgid "A copy of the script that highlights the voice in {path} replaces the one the package installs."
+msgstr "Kópia skriptu, ktorý zvýrazňuje hlas, v {path} nahrádza skript inštalovaný balíkom."
+
+msgid "A copy of BigSound's configuration in {path} replaces the one the package installs."
+msgstr "Kópia konfigurácie programu BigSound v {path} nahrádza konfiguráciu inštalovanú balíkom."
+
+msgid "none, nothing recording"
+msgstr "žiadny, nič nenahráva"
+
+msgid "Reached full scale"
+msgstr "Dosiahnutá maximálna úroveň"
+
+msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
+msgstr "Zvuk dosiahol maximálnu úroveň a skreslil sa. Znížte hlasitosť; kliknutím toto upozornenie zrušíte."
+
+msgid "Values set on the command line replace the recommended ones for the Light noise filter."
+msgstr "Hodnoty zadané v príkazovom riadku nahrádzajú odporúčané hodnoty filtra šumu „Úsporná“."
+
+msgid "{count} path leads here"
+msgid_plural "{count} paths lead here"
+msgstr[0] "{count} cesta sem vedie"
+msgstr[1] "{count} cesty sem vedú"
+msgstr[2] "{count} ciest sem vedie"
+
+msgid "Removes fan, keyboard and other noises"
+msgstr "Odstraňuje hluk ventilátora, klávesnice a ďalšie"
+
+msgid "Choose at least two places"
+msgstr "Vyberte aspoň dve miesta"
+
+msgid "Bass, clarity, equalizer and more options"
+msgstr "Basy, jasnosť, ekvalizér a ďalšie možnosti"
+
+msgid "Could not check this computer: {cause}."
+msgstr "Tento počítač sa nepodarilo skontrolovať: {cause}."
+
+msgid "Could not measure this computer: {error}."
+msgstr "Tento počítač sa nepodarilo zmerať: {error}."
+
+msgid "Only my voice is unavailable. {reason}"
+msgstr "Funkcia Iba môj hlas nie je dostupná. {reason}"
+
+msgid "It needs the voxlock-native package, which is not installed."
+msgstr "Vyžaduje balík voxlock-native, ktorý nie je nainštalovaný."
+
+msgid "This computer is too slow to use it without delaying the voice."
+msgstr "Tento počítač je príliš pomalý na to, aby sa funkcia dala používať bez oneskorenia hlasu."
+
+msgid "Record your voice first."
+msgstr "Najprv nahrajte svoj hlas."
+
+msgid "Remove background noise (Light)"
+msgstr "Odstrániť šum v pozadí (Úsporná)"
+
+msgid "Remove background noise (High quality)"
+msgstr "Odstrániť šum v pozadí (Vysoká kvalita)"
+
+msgid "Could not save this choice"
+msgstr "Túto voľbu sa nepodarilo uložiť"
+
+msgid "BigSound could not write {file}."
+msgstr "BigSound nemohol zapísať {file}."
+
+msgid "Standard"
+msgstr "Štandardný"
+
+msgid "Point"
+msgstr "Bod"
+
+msgid "Frequency"
+msgstr "Frekvencia"
+
+msgid "Gain"
+msgstr "Zosilnenie"
+
+msgid "Width"
+msgstr "Šírka"
+
+msgid "Back to 0 dB"
+msgstr "Späť na 0 dB"
+
+msgid "{frequency} and everything below it"
+msgstr "{frequency} a všetko pod tým"
+
+msgid "{frequency} and everything above it"
+msgstr "{frequency} a všetko nad tým"
+
+msgid "Together the points go from {low} to {high}."
+msgstr "Body spolu pokrývajú rozsah od {low} do {high}."
+
+msgid "Flat: the sound passes unchanged."
+msgstr "Plochý: zvuk prechádza bez zmeny."
+
+msgid "Type of sound: {target}"
+msgstr "Typ zvuku: {target}"
+
+msgid "Equalizer curve"
+msgstr "Krivka ekvalizéra"
+
+msgid "Point {number}: {frequency}, {gain}, width {width}"
+msgstr "Bod {number}: {frequency}, {gain}, šírka {width}"
+
+msgid "Automatic volume"
+msgstr "Automatická hlasitosť"
+
+msgid "Curve"
+msgstr "Krivka"
+
+msgid "Cut excess bass"
+msgstr "Potlačiť nadbytočné basy"
+
+msgid "Equalizer of {device}"
+msgstr "Ekvalizér zariadenia {device}"
+
+msgid "Lowered points {points} by up to {amount}."
+msgstr "Body {points} znížené až o {amount}."
+
+msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Znižuje hlas o toľko, o koľko ho body zosilňujú, takže zvýraznenie mení farbu zvuku, nie hlasitosť"
+
+msgid "Lowers the volume as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Znižuje hlasitosť o toľko, o koľko ju body zvyšujú, takže zvýraznenie mení farbu zvuku, nie hlasitosť"
+
+msgid "Lower these points"
+msgstr "Znížiť tieto body"
+
+msgid "More body and presence, as on the radio"
+msgstr "Viac plnosti a prítomnosti, podobne ako v rádiu"
+
+msgid "Point {number}"
+msgstr "Bod {number}"
+
+msgid "Raises or lowers what is already in the music, with twelve points"
+msgstr "Zvyšuje alebo znižuje to, čo už v hudbe je, pomocou dvanástich bodov"
+
+msgid "Removes the low hum of a desk, a fan or traffic under the voice"
+msgstr "Odstraňuje hlboké hučanie stola, ventilátora alebo dopravy pod hlasom"
+
+msgid "Shaped by you in the equalizer"
+msgstr "Vytvarované vami v ekvalizéri"
+
+msgid "Shape the voice point by point, over what the microphone records"
+msgstr "Tvarujte hlas bod po bode nad tým, čo nahráva mikrofón"
+
+msgid "The sound distorts near {frequency}, where the points raise it."
+msgstr "Zvuk sa skresľuje okolo {frequency}, kde ho body zosilňujú."
+
+msgid "Too loud near {frequency}: the protection holds it at its limit to keep it from distorting."
+msgstr "Príliš hlasné okolo {frequency}: ochrana to drží na limite, aby sa zvuk neskreslil."
+
+msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
+msgstr "Príliš hlasné okolo {frequency}: ochrana znižuje hlasitosť o {amount}, aby sa zvuk neskreslil."
+
+msgid "Twelve points, Cut excess bass and automatic volume"
+msgstr "Dvanásť bodov, potlačenie nadbytočných basov a automatická hlasitosť"
+
+msgid "Raises or lowers each part of the voice"
+msgstr "Zvyšuje alebo znižuje jednotlivé časti hlasu"
+
+#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
+msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
+msgstr "Dvanásťbodový parametrický ekvalizér nad živým spektrom, korekcia slúchadiel a kompresor s limiterom skutočných špičiek"

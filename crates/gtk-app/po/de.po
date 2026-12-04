@@ -3804,3 +3804,186 @@ msgstr "{value} %"
 msgctxt "hear yourself"
 msgid "Listen"
 msgstr "Zuhören"
+
+msgid "When a program asks for it. Music loses quality while it records."
+msgstr "Wenn ein Programm es anfordert. Musik verliert an Qualität, während aufgenommen wird."
+
+msgid "When a program asks for it, on every Bluetooth headset. Music loses quality while it records."
+msgstr "Wenn ein Programm es anfordert, bei jedem Bluetooth-Headset. Musik verliert an Qualität, während aufgenommen wird."
+
+msgid "Choose another SOFA file of head measurements."
+msgstr "Wählen Sie eine andere SOFA-Datei mit Kopfmessungen."
+
+msgid "Recommended for this device"
+msgstr "Empfohlen für dieses Gerät"
+
+msgid "You changed: {settings}"
+msgstr "Von Ihnen geändert: {settings}"
+
+msgid "Keyboard Shortcuts"
+msgstr "Tastenkürzel"
+
+msgid "A copy of BigSound's script {file} in {path} replaces the one the package installs."
+msgstr "Eine Kopie des BigSound-Skripts {file} in {path} ersetzt das vom Paket installierte."
+
+msgid "A copy of the script that highlights the voice in {path} replaces the one the package installs."
+msgstr "Eine Kopie des Skripts, das die Stimme hervorhebt, in {path} ersetzt das vom Paket installierte."
+
+msgid "A copy of BigSound's configuration in {path} replaces the one the package installs."
+msgstr "Eine Kopie der BigSound-Konfiguration in {path} ersetzt die vom Paket installierte."
+
+msgid "none, nothing recording"
+msgstr "keines, es wird nichts aufgenommen"
+
+msgid "Reached full scale"
+msgstr "Vollaussteuerung erreicht"
+
+msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
+msgstr "Der Ton hat die Vollaussteuerung erreicht und wurde verzerrt. Verringern Sie die Lautstärke; klicken Sie, um diese Meldung zu entfernen."
+
+msgid "Values set on the command line replace the recommended ones for the Light noise filter."
+msgstr "Auf der Befehlszeile gesetzte Werte ersetzen die empfohlenen für den Rauschfilter „Leicht“."
+
+msgid "{count} path leads here"
+msgid_plural "{count} paths lead here"
+msgstr[0] "{count} Pfad führt hierher"
+msgstr[1] "{count} Pfade führen hierher"
+
+msgid "Removes fan, keyboard and other noises"
+msgstr "Entfernt Lüfter-, Tastatur- und andere Geräusche"
+
+msgid "Choose at least two places"
+msgstr "Mindestens zwei Orte auswählen"
+
+msgid "Bass, clarity, equalizer and more options"
+msgstr "Bass, Klarheit, Equalizer und weitere Optionen"
+
+msgid "Could not check this computer: {cause}."
+msgstr "Dieser Computer konnte nicht geprüft werden: {cause}."
+
+msgid "Could not measure this computer: {error}."
+msgstr "Dieser Computer konnte nicht vermessen werden: {error}."
+
+msgid "Only my voice is unavailable. {reason}"
+msgstr "„Nur meine Stimme“ ist nicht verfügbar. {reason}"
+
+msgid "It needs the voxlock-native package, which is not installed."
+msgstr "Es benötigt das Paket voxlock-native, das nicht installiert ist."
+
+msgid "This computer is too slow to use it without delaying the voice."
+msgstr "Dieser Computer ist zu langsam, um es ohne Verzögerung der Stimme zu nutzen."
+
+msgid "Record your voice first."
+msgstr "Nehmen Sie zuerst Ihre Stimme auf."
+
+msgid "Remove background noise (Light)"
+msgstr "Hintergrundgeräusche entfernen (Leicht)"
+
+msgid "Remove background noise (High quality)"
+msgstr "Hintergrundgeräusche entfernen (Hohe Qualität)"
+
+msgid "Could not save this choice"
+msgstr "Diese Auswahl konnte nicht gespeichert werden"
+
+msgid "BigSound could not write {file}."
+msgstr "BigSound konnte {file} nicht schreiben."
+
+msgid "Standard"
+msgstr "Standard"
+
+msgid "Point"
+msgstr "Punkt"
+
+msgid "Frequency"
+msgstr "Frequenz"
+
+msgid "Gain"
+msgstr "Verstärkung"
+
+msgid "Width"
+msgstr "Breite"
+
+msgid "Back to 0 dB"
+msgstr "Zurück auf 0 dB"
+
+msgid "{frequency} and everything below it"
+msgstr "{frequency} und alles darunter"
+
+msgid "{frequency} and everything above it"
+msgstr "{frequency} und alles darüber"
+
+msgid "Together the points go from {low} to {high}."
+msgstr "Zusammen reichen die Punkte von {low} bis {high}."
+
+msgid "Flat: the sound passes unchanged."
+msgstr "Neutral: Der Ton bleibt unverändert."
+
+msgid "Type of sound: {target}"
+msgstr "Klangart: {target}"
+
+msgid "Equalizer curve"
+msgstr "Equalizer-Kurve"
+
+msgid "Point {number}: {frequency}, {gain}, width {width}"
+msgstr "Punkt {number}: {frequency}, {gain}, Breite {width}"
+
+msgid "Automatic volume"
+msgstr "Automatische Lautstärke"
+
+msgid "Curve"
+msgstr "Kurve"
+
+msgid "Cut excess bass"
+msgstr "Überschüssigen Bass abschneiden"
+
+msgid "Equalizer of {device}"
+msgstr "Equalizer von {device}"
+
+msgid "Lowered points {points} by up to {amount}."
+msgstr "Punkte {points} um bis zu {amount} abgesenkt."
+
+msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Senkt die Stimme so weit ab, wie die Punkte sie anheben, sodass eine Anhebung den Klang verändert und nicht die Lautstärke"
+
+msgid "Lowers the volume as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Senkt die Lautstärke so weit ab, wie die Punkte sie anheben, sodass eine Anhebung den Klang verändert und nicht die Lautstärke"
+
+msgid "Lower these points"
+msgstr "Diese Punkte absenken"
+
+msgid "More body and presence, as on the radio"
+msgstr "Mehr Fülle und Präsenz wie im Radio"
+
+msgid "Point {number}"
+msgstr "Punkt {number}"
+
+msgid "Raises or lowers what is already in the music, with twelve points"
+msgstr "Hebt oder senkt, was schon in der Musik steckt, mit zwölf Punkten"
+
+msgid "Removes the low hum of a desk, a fan or traffic under the voice"
+msgstr "Entfernt das tiefe Brummen von Tisch, Lüfter oder Verkehr unter der Stimme"
+
+msgid "Shaped by you in the equalizer"
+msgstr "Von Ihnen im Equalizer geformt"
+
+msgid "Shape the voice point by point, over what the microphone records"
+msgstr "Die Stimme Punkt für Punkt formen, über dem, was das Mikrofon aufnimmt"
+
+msgid "The sound distorts near {frequency}, where the points raise it."
+msgstr "Der Ton verzerrt bei etwa {frequency}, wo die Punkte ihn anheben."
+
+msgid "Too loud near {frequency}: the protection holds it at its limit to keep it from distorting."
+msgstr "Zu laut bei etwa {frequency}: Der Schutz hält ihn an der Grenze, damit er nicht verzerrt."
+
+msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
+msgstr "Zu laut bei etwa {frequency}: Der Schutz senkt die Lautstärke um {amount}, damit der Ton nicht verzerrt."
+
+msgid "Twelve points, Cut excess bass and automatic volume"
+msgstr "Zwölf Punkte, Überschüssigen Bass abschneiden und automatische Lautstärke"
+
+msgid "Raises or lowers each part of the voice"
+msgstr "Hebt oder senkt jeden Teil der Stimme"
+
+#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
+msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
+msgstr "Ein parametrischer Zwölf-Punkte-Equalizer über dem Live-Spektrum, Kopfhörerkorrektur und ein Kompressor mit True-Peak-Limiter"

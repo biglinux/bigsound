@@ -3657,3 +3657,188 @@ msgstr "{value}%"
 msgctxt "hear yourself"
 msgid "Listen"
 msgstr "האזנה"
+
+msgid "When a program asks for it. Music loses quality while it records."
+msgstr "כשתוכנה מבקשת זאת. איכות המוזיקה יורדת בזמן ההקלטה."
+
+msgid "When a program asks for it, on every Bluetooth headset. Music loses quality while it records."
+msgstr "כשתוכנה מבקשת זאת, בכל דיבורית Bluetooth. איכות המוזיקה יורדת בזמן ההקלטה."
+
+msgid "Choose another SOFA file of head measurements."
+msgstr "בחירת קובץ SOFA אחר של מדידות ראש."
+
+msgid "Recommended for this device"
+msgstr "מומלץ להתקן זה"
+
+msgid "You changed: {settings}"
+msgstr "שיניתם: {settings}"
+
+msgid "Keyboard Shortcuts"
+msgstr "קיצורי מקלדת"
+
+msgid "A copy of BigSound's script {file} in {path} replaces the one the package installs."
+msgstr "עותק של הסקריפט {file} של BigSound ב-{path} מחליף את זה שהחבילה מתקינה."
+
+msgid "A copy of the script that highlights the voice in {path} replaces the one the package installs."
+msgstr "עותק של הסקריפט שמבליט את הקול ב-{path} מחליף את זה שהחבילה מתקינה."
+
+msgid "A copy of BigSound's configuration in {path} replaces the one the package installs."
+msgstr "עותק של התצורה של BigSound ב-{path} מחליף את זו שהחבילה מתקינה."
+
+msgid "none, nothing recording"
+msgstr "אין, שום דבר לא מקליט"
+
+msgid "Reached full scale"
+msgstr "הגיע לעוצמה המרבית"
+
+msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
+msgstr "הצליל הגיע לעוצמה המרבית והתעוות. הנמיכו את עוצמת השמע; לחצו כדי לנקות הודעה זו."
+
+msgid "Values set on the command line replace the recommended ones for the Light noise filter."
+msgstr "ערכים שנקבעו בשורת הפקודה מחליפים את הערכים המומלצים של מסנן הרעשים הקל."
+
+msgid "{count} path leads here"
+msgid_plural "{count} paths lead here"
+msgstr[0] "{count} מסלול מוביל לכאן"
+msgstr[1] "{count} מסלולים מובילים לכאן"
+msgstr[2] "{count} מסלולים מובילים לכאן"
+msgstr[3] "{count} מסלולים מובילים לכאן"
+
+msgid "Removes fan, keyboard and other noises"
+msgstr "מסיר רעשי מאוורר, מקלדת ועוד"
+
+msgid "Choose at least two places"
+msgstr "בחרו לפחות שני מקומות"
+
+msgid "Bass, clarity, equalizer and more options"
+msgstr "בס, בהירות, אקולייזר ואפשרויות נוספות"
+
+msgid "Could not check this computer: {cause}."
+msgstr "לא ניתן היה לבדוק את המחשב הזה: {cause}."
+
+msgid "Could not measure this computer: {error}."
+msgstr "לא ניתן היה למדוד את המחשב הזה: {error}."
+
+msgid "Only my voice is unavailable. {reason}"
+msgstr "\"רק הקול שלי\" אינו זמין. {reason}"
+
+msgid "It needs the voxlock-native package, which is not installed."
+msgstr "נדרשת החבילה voxlock-native, שאינה מותקנת."
+
+msgid "This computer is too slow to use it without delaying the voice."
+msgstr "המחשב הזה איטי מדי לשימוש בה בלי להשהות את הקול."
+
+msgid "Record your voice first."
+msgstr "הקליטו קודם את הקול שלכם."
+
+msgid "Remove background noise (Light)"
+msgstr "הסרת רעשי רקע (קל)"
+
+msgid "Remove background noise (High quality)"
+msgstr "הסרת רעשי רקע (איכות גבוהה)"
+
+msgid "Could not save this choice"
+msgstr "לא ניתן היה לשמור בחירה זו"
+
+msgid "BigSound could not write {file}."
+msgstr "BigSound לא הצליח לכתוב את {file}."
+
+msgid "Standard"
+msgstr "רגיל"
+
+msgid "Point"
+msgstr "נקודה"
+
+msgid "Frequency"
+msgstr "תדר"
+
+msgid "Gain"
+msgstr "הגברה"
+
+msgid "Width"
+msgstr "רוחב"
+
+msgid "Back to 0 dB"
+msgstr "חזרה ל-0 dB"
+
+msgid "{frequency} and everything below it"
+msgstr "{frequency} וכל מה שמתחתיו"
+
+msgid "{frequency} and everything above it"
+msgstr "{frequency} וכל מה שמעליו"
+
+msgid "Together the points go from {low} to {high}."
+msgstr "יחד, הנקודות משתרעות מ-{low} עד {high}."
+
+msgid "Flat: the sound passes unchanged."
+msgstr "שטוח: הצליל עובר ללא שינוי."
+
+msgid "Type of sound: {target}"
+msgstr "סוג הצליל: {target}"
+
+msgid "Equalizer curve"
+msgstr "עקומת האקולייזר"
+
+msgid "Point {number}: {frequency}, {gain}, width {width}"
+msgstr "נקודה {number}: {frequency}, {gain}, רוחב {width}"
+
+msgid "Automatic volume"
+msgstr "עוצמת שמע אוטומטית"
+
+msgid "Curve"
+msgstr "עקומה"
+
+msgid "Cut excess bass"
+msgstr "חיתוך עודף בס"
+
+msgid "Equalizer of {device}"
+msgstr "האקולייזר של {device}"
+
+msgid "Lowered points {points} by up to {amount}."
+msgstr "הנקודות {points} הונמכו בעד {amount}."
+
+msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "מנמיך את הקול בכמה שהנקודות מגביהות אותו, כך שהגברה משנה את גוון הצליל ולא את העוצמה"
+
+msgid "Lowers the volume as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "מנמיך את עוצמת השמע בכמה שהנקודות מגביהות אותה, כך שהגברה משנה את גוון הצליל ולא את העוצמה"
+
+msgid "Lower these points"
+msgstr "הנמכת הנקודות האלה"
+
+msgid "More body and presence, as on the radio"
+msgstr "יותר גוף ונוכחות, כמו ברדיו"
+
+msgid "Point {number}"
+msgstr "נקודה {number}"
+
+msgid "Raises or lowers what is already in the music, with twelve points"
+msgstr "מגביה או מנמיך את מה שכבר קיים במוזיקה, באמצעות שתים עשרה נקודות"
+
+msgid "Removes the low hum of a desk, a fan or traffic under the voice"
+msgstr "מסיר את זמזום הבס של שולחן, מאוורר או תנועה מתחת לקול"
+
+msgid "Shaped by you in the equalizer"
+msgstr "עוצב על ידכם באקולייזר"
+
+msgid "Shape the voice point by point, over what the microphone records"
+msgstr "עצבו את הקול נקודה אחר נקודה, מעל מה שהמיקרופון מקליט"
+
+msgid "The sound distorts near {frequency}, where the points raise it."
+msgstr "הצליל מתעוות ליד {frequency}, שם הנקודות מגביהות אותו."
+
+msgid "Too loud near {frequency}: the protection holds it at its limit to keep it from distorting."
+msgstr "חזק מדי ליד {frequency}: ההגנה מחזיקה אותו בגבולו כדי שלא יתעוות."
+
+msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
+msgstr "חזק מדי ליד {frequency}: ההגנה מנמיכה את עוצמת השמע ב-{amount} כדי שלא יתעוות."
+
+msgid "Twelve points, Cut excess bass and automatic volume"
+msgstr "שתים עשרה נקודות, חיתוך עודף בס ועוצמת שמע אוטומטית"
+
+msgid "Raises or lowers each part of the voice"
+msgstr "מגביה או מנמיך כל חלק של הקול"
+
+#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
+msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
+msgstr "אקולייזר פרמטרי בן שתים עשרה נקודות מעל הספקטרום החי, תיקון לאוזניות ומדחס עם מגביל שיא אמיתי"

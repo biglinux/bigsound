@@ -3442,3 +3442,185 @@ msgstr "{value}%"
 msgctxt "hear yourself"
 msgid "Listen"
 msgstr "듣기"
+
+msgid "When a program asks for it. Music loses quality while it records."
+msgstr "프로그램이 요청할 때. 녹음하는 동안 음악 음질이 떨어집니다."
+
+msgid "When a program asks for it, on every Bluetooth headset. Music loses quality while it records."
+msgstr "프로그램이 요청할 때, 모든 Bluetooth 헤드셋에서. 녹음하는 동안 음악 음질이 떨어집니다."
+
+msgid "Choose another SOFA file of head measurements."
+msgstr "머리 측정 데이터가 담긴 다른 SOFA 파일을 선택합니다."
+
+msgid "Recommended for this device"
+msgstr "이 장치에 권장"
+
+msgid "You changed: {settings}"
+msgstr "변경한 항목: {settings}"
+
+msgid "Keyboard Shortcuts"
+msgstr "키보드 단축키"
+
+msgid "A copy of BigSound's script {file} in {path} replaces the one the package installs."
+msgstr "{path}에 있는 BigSound 스크립트 {file}의 사본이 패키지가 설치한 스크립트를 대체합니다."
+
+msgid "A copy of the script that highlights the voice in {path} replaces the one the package installs."
+msgstr "{path}에 있는 목소리를 또렷하게 하는 스크립트의 사본이 패키지가 설치한 스크립트를 대체합니다."
+
+msgid "A copy of BigSound's configuration in {path} replaces the one the package installs."
+msgstr "{path}에 있는 BigSound 설정의 사본이 패키지가 설치한 설정을 대체합니다."
+
+msgid "none, nothing recording"
+msgstr "없음, 녹음 중인 소리 없음"
+
+msgid "Reached full scale"
+msgstr "최대치에 도달함"
+
+msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
+msgstr "소리가 최대치에 도달해 왜곡되었습니다. 음량을 낮추세요. 이 알림을 지우려면 클릭하세요."
+
+msgid "Values set on the command line replace the recommended ones for the Light noise filter."
+msgstr "명령줄에서 지정한 값이 잡음 필터 '경량'의 권장 값을 대체합니다."
+
+msgid "{count} path leads here"
+msgid_plural "{count} paths lead here"
+msgstr[0] "이 항목으로 이어지는 경로 {count}개"
+
+msgid "Removes fan, keyboard and other noises"
+msgstr "팬, 키보드 및 기타 소음을 제거합니다"
+
+msgid "Choose at least two places"
+msgstr "두 곳 이상 선택하세요"
+
+msgid "Bass, clarity, equalizer and more options"
+msgstr "저음, 선명도, 이퀄라이저 및 추가 옵션"
+
+msgid "Could not check this computer: {cause}."
+msgstr "이 컴퓨터를 확인하지 못했습니다: {cause}."
+
+msgid "Could not measure this computer: {error}."
+msgstr "이 컴퓨터를 측정하지 못했습니다: {error}."
+
+msgid "Only my voice is unavailable. {reason}"
+msgstr "‘내 목소리만’ 기능을 사용할 수 없습니다. {reason}"
+
+msgid "It needs the voxlock-native package, which is not installed."
+msgstr "설치되지 않은 voxlock-native 패키지가 필요합니다."
+
+msgid "This computer is too slow to use it without delaying the voice."
+msgstr "이 컴퓨터는 너무 느려서 목소리 지연 없이 사용할 수 없습니다."
+
+msgid "Record your voice first."
+msgstr "먼저 내 목소리를 녹음하세요."
+
+msgid "Remove background noise (Light)"
+msgstr "배경 잡음 제거(경량)"
+
+msgid "Remove background noise (High quality)"
+msgstr "배경 잡음 제거(고품질)"
+
+msgid "Could not save this choice"
+msgstr "이 선택을 저장하지 못했습니다"
+
+msgid "BigSound could not write {file}."
+msgstr "BigSound에서 {file}을(를) 쓰지 못했습니다."
+
+msgid "Standard"
+msgstr "표준"
+
+msgid "Point"
+msgstr "포인트"
+
+msgid "Frequency"
+msgstr "주파수"
+
+msgid "Gain"
+msgstr "게인"
+
+msgid "Width"
+msgstr "폭"
+
+msgid "Back to 0 dB"
+msgstr "0 dB로 되돌리기"
+
+msgid "{frequency} and everything below it"
+msgstr "{frequency} 및 그 아래 전체"
+
+msgid "{frequency} and everything above it"
+msgstr "{frequency} 및 그 위 전체"
+
+msgid "Together the points go from {low} to {high}."
+msgstr "포인트 전체가 {low}부터 {high}까지 걸쳐 있습니다."
+
+msgid "Flat: the sound passes unchanged."
+msgstr "플랫: 소리가 변경 없이 그대로 통과합니다."
+
+msgid "Type of sound: {target}"
+msgstr "사운드 유형: {target}"
+
+msgid "Equalizer curve"
+msgstr "이퀄라이저 곡선"
+
+msgid "Point {number}: {frequency}, {gain}, width {width}"
+msgstr "포인트 {number}: {frequency}, {gain}, 폭 {width}"
+
+msgid "Automatic volume"
+msgstr "자동 음량"
+
+msgid "Curve"
+msgstr "곡선"
+
+msgid "Cut excess bass"
+msgstr "과도한 저음 차단"
+
+msgid "Equalizer of {device}"
+msgstr "{device}의 이퀄라이저"
+
+msgid "Lowered points {points} by up to {amount}."
+msgstr "포인트 {points}을(를) 최대 {amount} 낮췄습니다."
+
+msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "포인트가 올린 만큼 목소리를 낮추므로, 강조해도 음량이 아닌 음색만 달라집니다"
+
+msgid "Lowers the volume as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "포인트가 올린 만큼 음량을 낮추므로, 강조해도 음량이 아닌 음색만 달라집니다"
+
+msgid "Lower these points"
+msgstr "이 포인트 낮추기"
+
+msgid "More body and presence, as on the radio"
+msgstr "라디오처럼 더 풍성하고 존재감 있는 소리"
+
+msgid "Point {number}"
+msgstr "포인트 {number}"
+
+msgid "Raises or lowers what is already in the music, with twelve points"
+msgstr "음악에 이미 있는 소리를 12개의 포인트로 높이거나 낮춥니다"
+
+msgid "Removes the low hum of a desk, a fan or traffic under the voice"
+msgstr "목소리 아래에 깔리는 책상, 팬, 교통 소음의 낮은 웅웅거림을 제거합니다"
+
+msgid "Shaped by you in the equalizer"
+msgstr "이퀄라이저에서 직접 조정함"
+
+msgid "Shape the voice point by point, over what the microphone records"
+msgstr "마이크가 녹음한 소리 위에서 목소리를 포인트별로 다듬습니다"
+
+msgid "The sound distorts near {frequency}, where the points raise it."
+msgstr "{frequency} 근처에서 소리가 왜곡됩니다. 포인트가 이 대역을 높이고 있습니다."
+
+msgid "Too loud near {frequency}: the protection holds it at its limit to keep it from distorting."
+msgstr "{frequency} 근처에서 소리가 너무 큽니다. 왜곡되지 않도록 보호 기능이 한계에서 억제합니다."
+
+msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
+msgstr "{frequency} 근처에서 소리가 너무 큽니다. 왜곡되지 않도록 보호 기능이 음량을 {amount} 낮춥니다."
+
+msgid "Twelve points, Cut excess bass and automatic volume"
+msgstr "12개 포인트, 과도한 저음 차단, 자동 음량"
+
+msgid "Raises or lowers each part of the voice"
+msgstr "목소리의 각 부분을 높이거나 낮춥니다"
+
+#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
+msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
+msgstr "라이브 스펙트럼 위의 12포인트 파라메트릭 이퀄라이저, 헤드폰 보정, 트루 피크 리미터가 있는 컴프레서"

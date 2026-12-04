@@ -3719,3 +3719,186 @@ msgstr "{value}%"
 msgctxt "hear yourself"
 msgid "Listen"
 msgstr "Kuula"
+
+msgid "When a program asks for it. Music loses quality while it records."
+msgstr "Kui programm seda küsib. Muusika kvaliteet langeb salvestamise ajal."
+
+msgid "When a program asks for it, on every Bluetooth headset. Music loses quality while it records."
+msgstr "Kui programm seda küsib, kõigi Bluetooth-peakomplektide puhul. Muusika kvaliteet langeb salvestamise ajal."
+
+msgid "Choose another SOFA file of head measurements."
+msgstr "Vali teine SOFA-fail pea mõõtmisandmetega."
+
+msgid "Recommended for this device"
+msgstr "Soovitatud sellele seadmele"
+
+msgid "You changed: {settings}"
+msgstr "Sa muutsid: {settings}"
+
+msgid "Keyboard Shortcuts"
+msgstr "Kiirklahvid"
+
+msgid "A copy of BigSound's script {file} in {path} replaces the one the package installs."
+msgstr "BigSoundi skripti {file} koopia asukohas {path} asendab paketiga paigaldatud skripti."
+
+msgid "A copy of the script that highlights the voice in {path} replaces the one the package installs."
+msgstr "Hääle esiletõstmise skripti koopia asukohas {path} asendab paketiga paigaldatud skripti."
+
+msgid "A copy of BigSound's configuration in {path} replaces the one the package installs."
+msgstr "BigSoundi seadistuse koopia asukohas {path} asendab paketiga paigaldatud seadistuse."
+
+msgid "none, nothing recording"
+msgstr "puudub, ükski ei salvesta"
+
+msgid "Reached full scale"
+msgstr "Jõudis maksimumini"
+
+msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
+msgstr "Heli jõudis maksimumini ja moondus. Vähenda helitugevust; selle kustutamiseks klõpsa."
+
+msgid "Values set on the command line replace the recommended ones for the Light noise filter."
+msgstr "Käsurealt antud väärtused asendavad mürafiltri „Kerge“ soovitatud väärtused."
+
+msgid "{count} path leads here"
+msgid_plural "{count} paths lead here"
+msgstr[0] "{count} teekond viib siia"
+msgstr[1] "{count} teekonda viivad siia"
+
+msgid "Removes fan, keyboard and other noises"
+msgstr "Eemaldab ventilaatori, klaviatuuri ja muu müra"
+
+msgid "Choose at least two places"
+msgstr "Vali vähemalt kaks kohta"
+
+msgid "Bass, clarity, equalizer and more options"
+msgstr "Bass, selgus, ekvalaiser ja veel valikuid"
+
+msgid "Could not check this computer: {cause}."
+msgstr "Seda arvutit ei õnnestunud kontrollida: {cause}."
+
+msgid "Could not measure this computer: {error}."
+msgstr "Seda arvutit ei õnnestunud mõõta: {error}."
+
+msgid "Only my voice is unavailable. {reason}"
+msgstr "Funktsioon Ainult minu hääl pole saadaval. {reason}"
+
+msgid "It needs the voxlock-native package, which is not installed."
+msgstr "See vajab paketti voxlock-native, mis pole paigaldatud."
+
+msgid "This computer is too slow to use it without delaying the voice."
+msgstr "See arvuti on liiga aeglane, et seda kasutada ilma hääle viivituseta."
+
+msgid "Record your voice first."
+msgstr "Salvesta esmalt oma hääl."
+
+msgid "Remove background noise (Light)"
+msgstr "Eemalda taustamüra (Kerge)"
+
+msgid "Remove background noise (High quality)"
+msgstr "Eemalda taustamüra (Kõrge kvaliteet)"
+
+msgid "Could not save this choice"
+msgstr "Seda valikut ei õnnestunud salvestada"
+
+msgid "BigSound could not write {file}."
+msgstr "BigSound ei suutnud faili {file} kirjutada."
+
+msgid "Standard"
+msgstr "Standardne"
+
+msgid "Point"
+msgstr "Punkt"
+
+msgid "Frequency"
+msgstr "Sagedus"
+
+msgid "Gain"
+msgstr "Võimendus"
+
+msgid "Width"
+msgstr "Laius"
+
+msgid "Back to 0 dB"
+msgstr "Tagasi 0 dB peale"
+
+msgid "{frequency} and everything below it"
+msgstr "{frequency} ja kõik sellest madalam"
+
+msgid "{frequency} and everything above it"
+msgstr "{frequency} ja kõik sellest kõrgem"
+
+msgid "Together the points go from {low} to {high}."
+msgstr "Punktid hõlmavad koos vahemikku {low} kuni {high}."
+
+msgid "Flat: the sound passes unchanged."
+msgstr "Tasane: heli läbib muutmata."
+
+msgid "Type of sound: {target}"
+msgstr "Heli tüüp: {target}"
+
+msgid "Equalizer curve"
+msgstr "Ekvalaiseri kõver"
+
+msgid "Point {number}: {frequency}, {gain}, width {width}"
+msgstr "Punkt {number}: {frequency}, {gain}, laius {width}"
+
+msgid "Automatic volume"
+msgstr "Automaatne helitugevus"
+
+msgid "Curve"
+msgstr "Kõver"
+
+msgid "Cut excess bass"
+msgstr "Lõika liigne bass"
+
+msgid "Equalizer of {device}"
+msgstr "Seadme {device} ekvalaiser"
+
+msgid "Lowered points {points} by up to {amount}."
+msgstr "Punktid {points} on alandatud kuni {amount} võrra."
+
+msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Alandab häält sama palju, kui punktid seda tõstavad, nii et võimendus muudab tämbrit, mitte valjusust"
+
+msgid "Lowers the volume as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Alandab helitugevust sama palju, kui punktid seda tõstavad, nii et võimendus muudab tämbrit, mitte valjusust"
+
+msgid "Lower these points"
+msgstr "Alanda need punktid"
+
+msgid "More body and presence, as on the radio"
+msgstr "Rohkem täidlust ja kohalolekut nagu raadios"
+
+msgid "Point {number}"
+msgstr "Punkt {number}"
+
+msgid "Raises or lowers what is already in the music, with twelve points"
+msgstr "Tõstab või alandab seda, mis muusikas juba on, kaheteistkümne punktiga"
+
+msgid "Removes the low hum of a desk, a fan or traffic under the voice"
+msgstr "Eemaldab hääle alt laua, ventilaatori või liikluse madala mürina"
+
+msgid "Shaped by you in the equalizer"
+msgstr "Sinu kujundatud ekvalaiseris"
+
+msgid "Shape the voice point by point, over what the microphone records"
+msgstr "Kujunda häält punkt-punktilt selle peal, mida mikrofon salvestab"
+
+msgid "The sound distorts near {frequency}, where the points raise it."
+msgstr "Heli moondub umbes {frequency} juures, kus punktid seda tõstavad."
+
+msgid "Too loud near {frequency}: the protection holds it at its limit to keep it from distorting."
+msgstr "Liiga vali umbes {frequency} juures: kaitse hoiab selle piiril, et see ei moonduks."
+
+msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
+msgstr "Liiga vali umbes {frequency} juures: kaitse alandab helitugevust {amount} võrra, et heli ei moonduks."
+
+msgid "Twelve points, Cut excess bass and automatic volume"
+msgstr "Kaksteist punkti, liigse bassi lõikamine ja automaatne helitugevus"
+
+msgid "Raises or lowers each part of the voice"
+msgstr "Tõstab või alandab hääle iga osa"
+
+#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
+msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
+msgstr "Kaheteistkümne punktiga parameetriline ekvalaiser otse spektril, kõrvaklappide korrektsioon ja kompressor tõelise tipu piirajaga"

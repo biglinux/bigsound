@@ -554,13 +554,13 @@ msgid "More settings of {device}"
 msgstr "Mais configurações de {device}"
 
 msgid "{device} was recognized as a Bluetooth speaker."
-msgstr "{device} foi reconhecido como caixa Bluetooth."
+msgstr "O sistema reconheceu {device} como caixa Bluetooth."
 
 msgid "Optimize {device} for headphones"
 msgstr "Otimizar {device} para fones de ouvido"
 
 msgid "Dismiss: {device} is not headphones"
-msgstr "Dispensar: {device} não é um fone"
+msgstr "Dispensar: não há fone em {device}"
 
 msgid "Choose it as the input of a program in Programs"
 msgstr "Escolha como entrada de um programa em Programas"
@@ -608,7 +608,7 @@ msgid "No input"
 msgstr "Sem entrada"
 
 msgid "{device} · muted"
-msgstr "{device} · sem som"
+msgstr "{device} · no mudo"
 
 msgid "Programs"
 msgstr "Programas"
@@ -1390,7 +1390,7 @@ msgid "Use the original sound on {device}"
 msgstr "Usar som original em {device}"
 
 msgid "Dismiss: {device} is not for recording or streaming"
-msgstr "Dispensar: {device} não é para gravar nem transmitir"
+msgstr "Dispensar: não uso {device} para gravar nem transmitir"
 
 msgid "{device}: plays the original sound"
 msgstr "{device}: toca o som original"
@@ -1417,10 +1417,10 @@ msgid "No sound: the sound card {card} only records now"
 msgstr "Sem som: a placa de som {card} agora só grava"
 
 msgid "No sound: nothing is plugged in where {device} plays"
-msgstr "Sem som: nada está conectado onde {device} toca"
+msgstr "Sem som: nada está conectado à saída {device}"
 
 msgid "No sound: {device} is muted"
-msgstr "Sem som: {device} está no mudo"
+msgstr "Sem som: {device} no mudo"
 
 msgid "No sound: the volume is at 0%"
 msgstr "Sem som: o volume está em 0 %"
@@ -1777,7 +1777,7 @@ msgid "Unknown"
 msgstr "Desconhecida"
 
 msgid "{name} is taking longer than the time available"
-msgstr "{name} está levando mais tempo do que o disponível"
+msgstr "{name}: o processamento passa do tempo disponível"
 
 msgid "{name} did not finish {count} block of sound in time"
 msgid_plural "{name} did not finish {count} blocks of sound in time"
@@ -1798,7 +1798,7 @@ msgstr[0] "O som chegou atrasado {count} vez durante o teste. O Bluetooth divide
 msgstr[1] "O som chegou atrasado {count} vezes durante o teste. O Bluetooth divide a faixa com o Wi-Fi e com fornos de micro-ondas, então a distância e as paredes mudam muito isso."
 
 msgid "{name} is delivering some blocks late"
-msgstr "{name} está entregando alguns blocos atrasados"
+msgstr "{name}: alguns blocos chegam atrasados"
 
 msgid "The device missed its moment {count} time during the test. Giving it a larger head start costs a little delay and usually stops the clicks."
 msgid_plural "The device missed its moment {count} times during the test. Giving it a larger head start costs a little delay and usually stops the clicks."
@@ -1894,7 +1894,7 @@ msgid "Whether it plays from there is up to {name}. Where the sound goes shows t
 msgstr "Se ele toca a partir dali depende de {name}. Por onde o som passa mostra o caminho inteiro."
 
 msgid "{name} is playing and turned up"
-msgstr "{name} está tocando e com volume"
+msgstr "O som sai em {name}, com volume"
 
 msgid "The output is fine, so the silence is further in: the program's own volume, or its own choice of where to play. Programs has a row for each."
 msgstr "A saída está certa, então o silêncio está mais adiante: no volume do próprio programa ou na escolha dele de onde tocar. Programas tem uma linha para cada um."
@@ -1921,19 +1921,19 @@ msgid "Microphones exist, but none is chosen. Choose one in Speak."
 msgstr "Há microfones, mas nenhum está escolhido. Escolha um em Falar."
 
 msgid "{name} is muted"
-msgstr "{name} está no mudo"
+msgstr "{name}: no mudo"
 
 msgid "Programs are given this microphone and hear nothing from it. They are not told it is muted, so they show no error either."
 msgstr "Os programas recebem este microfone e não ouvem nada dele. Ninguém avisa que ele está no mudo, então eles também não mostram erro."
 
 msgid "The level of {name} is at 0%"
-msgstr "O nível de {name} está em 0 %"
+msgstr "O nível de {name} está em 0%"
 
 msgid "Not muted, but turned all the way down. Its slider is in Speak."
 msgstr "Não está no mudo, mas está todo abaixado. O controle dele fica em Falar."
 
 msgid "{name} is listening"
-msgstr "{name} está ouvindo"
+msgstr "{name}: captando som"
 
 msgid "If you meant {card}, it is in a mode with no microphone."
 msgstr "Se você queria {card}, essa placa está num modo sem microfone."
@@ -1957,13 +1957,13 @@ msgid "The microphone's own level is turned well down"
 msgstr "O nível do próprio microfone está bem abaixado"
 
 msgid "It is at {now}% where this card expects {base}%, so everything it picks up arrives faint, and the noise filter has less to work with."
-msgstr "Está em {now} % onde esta placa espera {base} %, então tudo o que ele capta chega fraco, e o filtro de ruído tem menos com que trabalhar."
+msgstr "Está em {now}% onde esta placa espera {base}%, então tudo o que ele capta chega fraco, e o filtro de ruído tem menos com que trabalhar."
 
 msgid "The microphone is amplified past what the card does cleanly"
 msgstr "O microfone está amplificado além do que a placa faz sem ruído"
 
 msgid "It is at {now}% where this card expects {base}%. Past that point the extra is added afterwards, and what it adds is hiss and crackle rather than voice."
-msgstr "Está em {now} % onde esta placa espera {base} %. Além desse ponto o excesso é somado depois, e o que ele soma é chiado e estalo em vez de voz."
+msgstr "Está em {now}% onde esta placa espera {base}%. Além desse ponto o excesso é somado depois, e o que ele soma é chiado e estalo em vez de voz."
 
 msgid "The microphone's level is where this card wants it"
 msgstr "O nível do microfone está onde esta placa quer"
@@ -1990,7 +1990,7 @@ msgid "My microphone is too quiet, or it distorts"
 msgstr "Meu microfone está baixo ou distorce"
 
 msgid "The volume is too low even at 100%"
-msgstr "O volume está baixo mesmo em 100 %"
+msgstr "O volume está baixo mesmo em 100%"
 
 msgid "The volume of the device in use"
 msgstr "O volume da saída em uso"
@@ -2274,7 +2274,7 @@ msgid "Unstable"
 msgstr "Instável"
 
 msgid "{device} · unstable"
-msgstr "{device} · Instável"
+msgstr "{device} · instável"
 
 msgid "The enhancements were not loaded"
 msgstr "As melhorias não foram carregadas"
@@ -2472,7 +2472,7 @@ msgid "A program remembers where it was last playing, even after that device is 
 msgstr "Um programa lembra onde tocou por último, mesmo depois que aquele aparelho saiu. Ouvir define o aparelho de sempre; Programas define a exceção."
 
 msgid "Some recordings are simply quiet, and some devices are. The volume in Listen goes past 100% for those, at the cost of distortion at the top."
-msgstr "Algumas gravações são simplesmente baixas, e alguns aparelhos também. O volume em Ouvir passa de 100 % para esses casos, ao custo de distorção no topo."
+msgstr "Algumas gravações são simplesmente baixas, e alguns aparelhos também. O volume em Ouvir passa de 100% para esses casos, ao custo de distorção no topo."
 
 msgid "Analyzer of the sound that plays"
 msgstr "Analisador do som que toca"
@@ -2701,7 +2701,7 @@ msgid "Delete your voice?"
 msgstr "Excluir sua voz?"
 
 msgid "Only my voice turns off. To use it again, record your voice once more."
-msgstr "Só a minha voz é desligado. Para usar de novo, grave sua voz outra vez."
+msgstr "Só a minha voz será desligada. Para usar de novo, grave sua voz outra vez."
 
 msgid "The deletion stopped unexpectedly"
 msgstr "A exclusão parou sem aviso"
@@ -2937,7 +2937,7 @@ msgid "Do not let the speaker switch itself off"
 msgstr "Não deixar a caixa desligar sozinha"
 
 msgid "Keeps {device} on between one sound and the next"
-msgstr "Mantém {device} ligado entre um som e outro"
+msgstr "Mantém a saída {device} ligada entre um som e outro"
 
 msgid "Support report"
 msgstr "Relatório para o suporte"

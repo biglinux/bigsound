@@ -816,16 +816,22 @@ def voice_on_program(gui, work):
 
 
 def voice_on_leaving(gui, work, app):
-    """The window closed normally removes its choices, and WirePlumber
+    """The window closed normally removes its choices and its equalizer's
+    tap, and WirePlumber
     unloads the filter; a window killed leaves its choice until the game's stream ends,
     when voice-cleanup.lua drops it. The new window starts with --input, as
     the microphone applet starts it, and opens on Speak."""
     run = gui.run
+    # The equalizer asks the output for what it plays; closed on that page,
+    # the window takes the request back.
+    gui.view('equalizer-view')
+    wait_for(lambda: 'tap' in gui.session.metadata('bigsound'), 'the equalizer asks for what plays')
     press('Fechar', 'button')
     app.wait(timeout=30)
     wait_for(lambda: gui.session.voice_entries('bigsound') == {} and not filter_loaded(gui.session)
              and not linked_to(run, 'Jogo', 'output-biglinux'), 'the window closed: its choice and the filter gone')
-    print('ok - the window closed removes its choice per stream and the filter unloads', flush=True)
+    assert 'tap' not in gui.session.metadata('bigsound'), 'the window closed on the equalizer left its tap'
+    print('ok - the window closed removes its choice per stream, its tap, and the filter unloads', flush=True)
 
     killed = gui.session.start([str(gui.session.target / 'bigsound-app'), '--input'], 'app-killed')
     wait_for(lambda: accessible('Remover eco', 'switch'), 'the new window on Speak')

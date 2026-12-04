@@ -1150,7 +1150,13 @@ pub fn build_window(app: &adw::Application, on_input: bool) {
     crate::other_effects::warn(&window, &pages.audio);
     // The window owns the PipeWire connection, BigSound's state and Voice.
     let owned = (pages.audio.clone(), client.clone(), voice);
+    let equalizer = Rc::downgrade(&pages.equalizer);
     window.connect_destroy(move |_| {
+        // The equalizer takes back its tap while the connection can still
+        // say so: the output would write for nobody until the next window.
+        if let Some(equalizer) = equalizer.upgrade() {
+            equalizer.analyzed(None);
+        }
         let _ = &owned;
     });
     let state = (&dispatch, &shown);

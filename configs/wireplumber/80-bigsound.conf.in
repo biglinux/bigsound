@@ -26,8 +26,10 @@
 #   sets align, so they blend)
 #
 # Modules:
-#   BigBass:    psychoacoustic bass enhancement (missing fundamental)
-#   BigClarity: treble exciter (the 2nd harmonic of the high-mid band)
+#   BigBass:    a bass shelf that gives way before the bass clips, and the
+#               missing fundamental where the speaker cannot play it
+#   BigClarity: presence and air with a sibilance guard, and a treble
+#               exciter (the 2nd harmonic of the high-mid band)
 #   BigSpace:   stereo widening (Mid/Side) with bass-keep-mono safety
 #   BigCross:   Bauer crossfeed (out-of-head soundstage on headphones)
 #   HRTF:       a speaker pair to both ears, from the SADIE II HRIRs of
@@ -35,15 +37,33 @@
 #               intense (headphone voicing) or separated (the headphone
 #               voicing in the center, the head's own crosstalk at the
 #               sides), blended with the dry sound
-#   BigEq:      low shelf, four peaks and high shelf, ahead of the limiter
+#   BigEq:      twelve points the curve passes through, ahead of the limiter
 #   Correction: the device's headphone correction, one instance per ear
 #               (big_correction, in BigEq's library): flat without one
-#   BigLoud:    stereo-linked compressor + limiter (FxSound-style loudness)
+#   BigLoud:    Even volume, a slow leveler toward a loudness target (EBU
+#               R128), then a lookahead true-peak limiter
 #
 # The PKGBUILD and install.sh substitute the absolute .so and HRIR paths.
 # PipeWire loads a LADSPA plugin a converter graph names only from its
 # LADSPA search path (LADSPA_PATH, else /usr/lib64/ladspa, /usr/lib/ladspa
 # and /usr/lib).
+
+# PipeWire dithers only an output of 16 bits or fewer and leaves the method
+# at none: such a device truncates the processed float, a correlated
+# distortion in fades and quiet passages. Triangular high-pass dither costs
+# nothing on a deeper format, where it never runs.
+monitor.alsa.rules = [
+    {
+        matches = [ { node.name = "~alsa_output.*" } ]
+        actions = { update-props = { dither.method = "triangular-hf" } }
+    }
+]
+monitor.bluez.rules = [
+    {
+        matches = [ { node.name = "~bluez_output.*" } ]
+        actions = { update-props = { dither.method = "triangular-hf" } }
+    }
+]
 
 wireplumber.components = [
     {

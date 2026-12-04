@@ -260,7 +260,17 @@ impl Cards {
         let mut found: Vec<&bigsound_audio::Device> = graph
             .map(|graph| graph.cards().collect())
             .unwrap_or_default();
-        found.sort_by_key(|card| card.id);
+        // In an order a restart keeps, unlike the ids: built-in cards
+        // first, then USB and Bluetooth, each by name.
+        found.sort_by_cached_key(|card| {
+            let bus = match card.bus.as_deref() {
+                Some("pci") => 0,
+                Some("usb") => 1,
+                Some("bluetooth") => 2,
+                _ => 3,
+            };
+            (bus, card.description.clone(), card.id)
+        });
         let ids: Vec<GlobalId> = found.iter().map(|card| card.id).collect();
         let shown: Vec<GlobalId> = self
             .cards

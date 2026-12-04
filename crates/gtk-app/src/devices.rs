@@ -50,14 +50,9 @@ pub fn devices(graph: &Graph, kind: NodeKind) -> Vec<&Node> {
                 && !node.is_ours(&crate::audio::BIGSOUND)
         })
         .collect();
-    found.sort_by_key(|node| {
-        (
-            node.device_id.unwrap_or(GlobalId::MAX),
-            node.card_profile_device.unwrap_or_default(),
-            node.serial.unwrap_or_default(),
-            node.id,
-        )
-    });
+    // By `node.name`, which a restart keeps, unlike the ids: a card's
+    // nodes stay together, the built-in ones before USB and Bluetooth.
+    found.sort_by(|a, b| a.name.cmp(&b.name).then(a.id.cmp(&b.id)));
     found
 }
 

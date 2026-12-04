@@ -838,8 +838,10 @@ mod tests {
         })
     }
 
-    /// A curve of the person's own kept from the six bands names some
-    /// points; played after Flat, the others play the profile's again.
+    /// A curve of the person's own kept from the six bands names the points'
+    /// gains (oracle: the six bands' RBJ curve at each point, computed
+    /// apart); played after Flat, their frequencies and widths play the
+    /// profile's again.
     #[test]
     fn migrated_custom_fills_from_standard() {
         let profiles = crate::profiles::bundled_profiles();
@@ -857,10 +859,11 @@ mod tests {
                 .params[point]
         };
         set_curve(&mut files, &profiles, Some(&runtime), Curve::Flat).unwrap();
-        assert_eq!(gain(&files, "bigeq:3_gain"), 0.0);
+        assert_eq!(gain(&files, "bigeq:10_gain"), 0.0);
         set_curve(&mut files, &profiles, Some(&runtime), Curve::Custom).unwrap();
-        assert_eq!(gain(&files, "bigeq:10_gain"), 1.5);
-        assert_eq!(gain(&files, "bigeq:3_gain"), -3.0);
+        assert_eq!(gain(&files, "bigeq:10_gain"), 2.0);
+        assert_eq!(gain(&files, "bigeq:3_gain"), -1.2);
+        assert_eq!(gain(&files, "bigeq:3_q"), 1.4);
     }
 
     /// Importing on the device in use remembers it with the correction and
@@ -876,7 +879,7 @@ mod tests {
             let now = in_use(files, &profiles, Some(&runtime)).unwrap();
             now.profile.params["bigeq:3_gain"]
         };
-        assert_eq!(low(&files), -3.0);
+        assert_eq!(low(&files), -1.2);
         assert_eq!(import(&mut files, None, Some(headphone())).unwrap(), KEY);
         let entry = files.adjustments.get(KEY).unwrap();
         assert_eq!(entry.corrections.headphone, Some(headphone()));
@@ -889,12 +892,12 @@ mod tests {
             })
         };
         switch(&mut files, false).unwrap();
-        assert_eq!(low(&files), -3.0);
+        assert_eq!(low(&files), -1.2);
         switch(&mut files, true).unwrap();
         assert_eq!(low(&files), 0.0);
         import(&mut files, Some(KEY), None).unwrap();
         assert!(files.adjustments.get(KEY).unwrap().corrections.is_empty());
-        assert_eq!(low(&files), -3.0);
+        assert_eq!(low(&files), -1.2);
         assert!(matches!(switch(&mut files, true), Err(Error::Refused(_))));
         // A device neither in use nor remembered has nothing to correct.
         let other = import(&mut files, Some("bluez_output.AA"), Some(headphone()));

@@ -11,6 +11,7 @@ use crate::choices::choices_factory;
 use crate::controls::{Unit, decimal, text, with_unit};
 use crate::eq_graph::{BOOST_CAUSE_DB, EqGraph, HOT_RANGE_DB, Limits, frequency_text, reach_text};
 use crate::tr;
+use big_eq::POINTS;
 use big_eq::parametric::{Band, Response};
 use bigsound_audio::{SPECTRUM_BANDS, spectrum_band_hz};
 use gtk::prelude::*;
@@ -107,33 +108,37 @@ fn loud_boost(curve: &Response, held: &[f32; SPECTRUM_BANDS]) -> Option<f32> {
 }
 
 /// The points that, lowered, take the curve down by `need` dB where the
-/// points cause what is too loud (see [`loud_boost`]), each by its share of
-/// the boost there, and that frequency; `None` when no point boosts there.
+/// points cause what is too loud (see [`loud_boost`]), and that frequency;
+/// `None` when no point boosts there. Each boost is lowered by its share of
+/// the level there: how much the curve there follows it, times its gain.
 /// Only boosts are lowered, never below 0 dB, and no frequency or width
 /// moves.
 pub(crate) fn lowered(
-    points: &[Band],
+    points: &[Band; POINTS],
     rate: f32,
     held: &[f32; SPECTRUM_BANDS],
     need: f64,
-) -> Option<(Vec<Band>, f32)> {
-    let curve = Response::new(rate, 0.0, points);
-    let freq = loud_boost(&curve, held)?;
-    let boost = curve.db_at(freq);
+) -> Option<([Band; POINTS], f32)> {
+    let freq = loud_boost(&big_eq::curve(rate, 0.0, points), held)?;
+    let level = |points: &[Band; POINTS]| big_eq::curve(rate, 0.0, points).db_at(freq);
+    let boost = level(points);
     let target = boost - need.max(LEAST_LOWERING_DB).min(boost);
-    let mut lowered = points.to_vec();
+    let mut lowered = *points;
     for _ in 0..3 {
-        let excess = Response::new(rate, 0.0, &lowered).db_at(freq) - target;
+        let now = level(&lowered);
+        let excess = now - target;
         if excess <= 0.05 {
             break;
         }
-        let shares: Vec<f64> = lowered
-            .iter()
-            .map(|point| {
-                if point.gain_db <= 0.0 {
+        let shares: Vec<f64> = (0..POINTS)
+            .map(|index| {
+                if lowered[index].gain_db <= 0.0 {
                     return 0.0;
                 }
-                Response::new(rate, 0.0, &[*point]).db_at(freq).max(0.0)
+                let mut raised = lowered;
+                raised[index].gain_db += 1.0;
+                let follows = (level(&raised) - now).max(0.0);
+                follows * f64::from(lowered[index].gain_db)
             })
             .collect();
         let total: f64 = shares.iter().sum();
@@ -147,7 +152,7 @@ pub(crate) fn lowered(
             }
         }
     }
-    (lowered != points).then_some((lowered, freq))
+    (lowered != *points).then_some((lowered, freq))
 }
 
 /// The panel's line under the graph: what the curve does, the sound too
@@ -607,7 +612,9 @@ impl EqPanel {
             Some((_, Loud::Protected(db), _)) => f64::from(db),
             _ => 3.0,
         };
-        let before = self.graph.points();
+        let Ok(before) = <[Band; POINTS]>::try_from(self.graph.points()) else {
+            return;
+        };
         let Some((after, _)) = lowered(&before, self.rate.get(), &held, need) else {
             return;
         };
@@ -630,7 +637,7 @@ impl EqPanel {
                 .replace("{points}", &changed.join(", "))
                 .replace("{amount}", &with_unit(&decimal(most, 1), Unit::Db)),
         );
-        self.undo.replace(Some((before, Instant::now())));
+        self.undo.replace(Some((before.to_vec(), Instant::now())));
         self.show_status();
     }
 
@@ -682,8 +689,8 @@ mod tests {
         let held = loud_at(1_000.0);
         let (after, freq) = lowered(&points, 48_000.0, &held, 3.0).unwrap();
         assert!((freq / 1_000.0 - 1.0).abs() < 0.05, "{freq}");
-        let before = Response::new(48_000.0, 0.0, &points).db_at(freq);
-        let now = Response::new(48_000.0, 0.0, &after).db_at(freq);
+        let before = big_eq::curve(48_000.0, 0.0, &points).db_at(freq);
+        let now = big_eq::curve(48_000.0, 0.0, &after).db_at(freq);
         assert!((before - now - 3.0).abs() < 0.2, "{before} -> {now}");
         assert!(after[6].gain_db < 6.0 && after[7].gain_db < 3.0);
         assert!(6.0 - after[6].gain_db > 3.0 - after[7].gain_db);

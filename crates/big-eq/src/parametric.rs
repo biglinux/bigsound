@@ -298,6 +298,11 @@ pub struct Parametric<const C: usize, const B: usize> {
     /// The preamp and every band are settled at 0 dB: audio passes
     /// untouched.
     flat: bool,
+    /// The bands set are points the curve passes through, each run by the
+    /// section [`crate::sections::solve`] finds (see [`Self::through_points`]).
+    points: bool,
+    /// The section gains last solved, where the next solve starts.
+    solved: [f32; B],
 }
 
 impl<const C: usize, const B: usize> Parametric<C, B> {
@@ -327,16 +332,32 @@ impl<const C: usize, const B: usize> Parametric<C, B> {
             pending: false,
             countdown: UPDATE_SAMPLES,
             flat: true,
+            points: false,
+            solved: [0.0; B],
         }
     }
 
+    /// The processor with each band set taken as a point its curve passes
+    /// through.
+    #[must_use]
+    pub fn through_points(mut self) -> Self {
+        self.points = true;
+        self
+    }
+
     /// The preamp and the bands, each value clamped to its range; they ramp
-    /// over ~20 ms.
+    /// over ~20 ms. Points out of the sections' reach keep the closest
+    /// curve the solve found.
     pub fn set(&mut self, preamp_db: f32, bands: &[Band; B]) {
         let preamp_db = self.ranges.preamp_db.sanitize(preamp_db);
         self.preamp.set(db_to_gain(preamp_db));
+        let mut bands = bands.map(|band| self.ranges.band(band));
+        if self.points {
+            bands = crate::sections::solve(self.sample_rate, &bands, &self.solved).bands;
+            self.solved = bands.map(|band| band.gain_db);
+        }
         for (state, band) in self.bands.iter_mut().zip(bands) {
-            state.target = self.ranges.band(*band);
+            state.target = band;
             state.aim(self.change);
         }
         self.pending = true;

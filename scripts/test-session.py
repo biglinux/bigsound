@@ -44,9 +44,10 @@ BLUETOOTH = 'bluez_output.qa-bluetooth'
 ORIGINAL = 'original'
 # What BigSound's programs tell processing.lua, kept by WirePlumber across its restarts.
 DEVICES = 'bigsound-devices'
-# The equalizer's points that play the six gains BigEq had before points,
-# at their frequencies and widths.
-BANDS = ('bigeq:3_gain', 'bigeq:5_gain', 'bigeq:7_gain', 'bigeq:9_gain', 'bigeq:10_gain', 'bigeq:11_gain')
+# The gains of the equalizer's twelve points, lowest first.
+POINT_GAINS = tuple(f'bigeq:{n}_gain' for n in range(1, 13))
+# Where they sit: a low shelf at 32 Hz, peaks, a high shelf at 16 kHz.
+POINT_HZ = (32, 64, 100, 200, 300, 600, 1000, 2000, 3000, 6000, 12000, 16000)
 # The sharpest bend, in full scale, a move of the amount may give the tone of
 # check_amount_crossfade: a step of processing.lua's crossfade bends it by
 # less than half of this, gains set at once by more than twice.
@@ -289,8 +290,8 @@ class Session(routing.AudioSession):
         for name, value in [('bigbass:mix', 0), ('bigbass:loudness_db', 0), ('bigclarity:mix', 0),
                             ('bigspace:width', 1), ('bigcross:amount', 0), ('bigloud:amount', 0)]:
             self.cli('set', name, str(value))
-        for band in BANDS:
-            self.cli('set', band, '0')
+        for gain in POINT_GAINS:
+            self.cli('set', gain, '0')
 
     def capture_impulses(self, name):
         mark = self.pipe.mark()
@@ -650,7 +651,7 @@ def check_changed_profile_synced(s, manager):
     headphones = next(p for p in s.profiles.glob('*.json') if json.loads(p.read_text())['name'] == 'Headphones')
     shipped = headphones.read_text()
     profile = json.loads(shipped)
-    assert profile['params']['bigeq:7_gain'] == 4, profile['params']
+    assert profile['params']['bigeq:7_gain'] == 4.4, profile['params']
     profile['params']['bigeq:7_gain'] = 5
     headphones.write_text(json.dumps(profile))
     first = manager.show('bigsound-sync.service', 'InvocationID')['InvocationID']
@@ -663,7 +664,7 @@ def check_changed_profile_synced(s, manager):
     wait_for(lambda: s.live_controls(NULL).get('bigeq:7 gain') == 5, 'the changed profile in the null device')
     headphones.write_text(shipped)
     s.cli('sync')
-    assert s.entry(NULL)['params']['bigeq:7 gain'] == 4
+    assert s.entry(NULL)['params']['bigeq:7 gain'] == 4.4
     print('Units: a WirePlumber restart runs bigsound-sync.service again, which publishes a bundled profile '
           'the package changed, its revision one up, and the graph plays it')
 
@@ -909,7 +910,7 @@ def check_bluetooth_caps(s):
     def held():
         live = s.live_controls(BLUETOOTH_HEADPHONE)
         # The Headphones profile's equalizer at 1 kHz.
-        return (live.get('bigeq:7 gain') == 4 and live.get('bigloud:ceiling_db') == -1.5
+        return (abs(live.get('bigeq:7 gain', 0) - 4.4) < 1e-3 and live.get('bigloud:ceiling_db') == -1.5
                 and live.get('bigloud:limiter') == 1)
     wait_for(held, 'Headphones on the Bluetooth headphone, its limiter on at -1.5 dB')
     player.terminate()
@@ -1432,24 +1433,28 @@ def check_sofa_kept(s, mine, sofa, model):
 
 
 def check_bigeq(s):
-    # BigEq with the Headphones gains on the six points of the bands BigEq
-    # had, HRTF off: the left impulse response has the cookbook magnitude of
-    # those bands (float64 evaluation outside BigSound) within 0.1 dB. The SOFA steps end on a
-    # deleted preset, whose device takes the BigSound profile back.
+    # BigEq with gains on four points, HRTF off: the left impulse response
+    # passes through every point at its gain, and between them follows the
+    # curve an independent float64 design (RBJ sections whose gains a Newton
+    # solve finds, outside BigSound) gives, within 0.1 dB. The SOFA steps end
+    # on a deleted preset, whose device takes the BigSound profile back.
     s.neutral_modules()
     s.cli('set', 'bighrtf:mode', '0')
-    for band, gain in zip(BANDS, (-3, 2, 4, 1.5, 0, -1.5)):
-        s.cli('set', band, str(gain))
+    gains = (0, 0, -3, 0, 2, 0, 4, 0, 1.5, 0, 0, 0)
+    for name, gain in zip(POINT_GAINS, gains):
+        s.cli('set', name, str(gain))
     left, _ = s.capture_impulses('eq')
     start_at = next(i for i, x in enumerate(left) if abs(x) > 1e-6)
     response = [x / .25 for x in left[start_at:start_at + 24000]]
-    for freq, want in zip((50, 100, 300, 1000, 3000, 6000, 12000, 16000), (-2.752, -1.209, 2.379, 4.377, 2.01, 0.489, -0.669, -1.323)):
+    between = ((45, .28), (150, -1.152), (450, .06), (1500, 1.052), (4500, .309), (9000, -.025))
+    for freq, want in tuple(zip(POINT_HZ, gains)) + between:
         w = 2 * math.pi * freq / 48000
         real = sum(x * math.cos(w * n) for n, x in enumerate(response))
         imag = sum(x * math.sin(w * n) for n, x in enumerate(response))
         got = 10 * math.log10(real * real + imag * imag)
         assert abs(got - want) < .1, (freq, got, want)
-    print('BigEq: live impulse response matches the cookbook bands within 0.1 dB from 50 Hz to 16 kHz')
+    print('BigEq: the live curve passes through every point and follows the independent design between them '
+          'within 0.1 dB')
 
 
 def check_tap(s):

@@ -15,6 +15,7 @@
 //! the curve's response is computed only when a point or the size changes.
 use crate::controls::{Unit, decimal, with_unit};
 use crate::tr;
+use big_eq::POINTS;
 use big_eq::parametric::{Band, Kind, Response};
 use bigsound_audio::{SPECTRUM_BANDS, SPECTRUM_HIGH_HZ, SPECTRUM_LOW_HZ, spectrum_band_hz};
 use gtk::gdk::RGBA;
@@ -52,6 +53,10 @@ type Drawn = (f32, f32, Vec<(f32, f32)>);
 type Changed = Box<dyn Fn(usize, Band)>;
 type Chosen = Box<dyn Fn(usize)>;
 type Released = Box<dyn Fn()>;
+
+/// The least ratio between a point's frequency and its neighbors': a
+/// twelfth of an octave, so no two points meet or cross.
+const NEIGHBOR_SPACING: f32 = 1.059_463_1;
 
 /// Frequencies the axis samples the summed curve at, a log step apart, to
 /// fit its range to it.
@@ -622,26 +627,46 @@ impl EqGraph {
         self.imp().on_released.replace(Some(Box::new(released)));
     }
 
-    /// Set point `index` to `point`, kept within the limits, and tell the
-    /// owner, as a move of the person's; whether the point moved.
+    /// Set point `index` to `point`, kept within the limits and between its
+    /// neighbors, and tell the owner, as a move of the person's; whether the
+    /// point moved. A move the curve cannot pass through every point after
+    /// (see [`big_eq::sections::solve`]) is refused: the point stays where
+    /// the curve still reaches it.
     pub fn change(&self, index: usize, point: Band) -> bool {
         let Some(limits) = self.imp().limits.get() else {
             return false;
         };
+        let Ok(mut points) = <[Band; POINTS]>::try_from(self.imp().points.borrow().as_slice())
+        else {
+            return false;
+        };
+        let Some(slot) = points.get(index).copied() else {
+            return false;
+        };
+        let lowest = index.checked_sub(1).map_or(limits.freq.0, |below| {
+            points[below].freq_hz * NEIGHBOR_SPACING
+        });
+        let highest = points
+            .get(index + 1)
+            .map_or(limits.freq.1, |above| above.freq_hz / NEIGHBOR_SPACING);
         let point = Band {
             kind: point.kind,
-            freq_hz: point.freq_hz.clamp(limits.freq.0, limits.freq.1),
+            freq_hz: point
+                .freq_hz
+                .clamp(limits.freq.0, limits.freq.1)
+                .clamp(lowest, highest.max(lowest)),
             gain_db: ((point.gain_db * 10.0).round() / 10.0).clamp(-limits.gain, limits.gain),
             q: point.q.clamp(limits.q.0, limits.q.1),
         };
-        {
-            let mut points = self.imp().points.borrow_mut();
-            let Some(slot) = points.get_mut(index) else {
-                return false;
-            };
-            if *slot == point {
-                return false;
-            }
+        if slot == point {
+            return false;
+        }
+        points[index] = point;
+        let rate = self.imp().sample_rate.get();
+        if !big_eq::sections::solve(rate, &points, &points.map(|point| point.gain_db)).reached {
+            return false;
+        }
+        if let Some(slot) = self.imp().points.borrow_mut().get_mut(index) {
             *slot = point;
         }
         self.curve_changed();
@@ -651,13 +676,14 @@ impl EqGraph {
         true
     }
 
-    /// The gain in dB of the points together at `freq`.
+    /// The curve the points make, through each of them.
     pub fn response(&self) -> Response {
-        Response::new(
-            self.imp().sample_rate.get(),
-            0.0,
-            &self.imp().points.borrow(),
-        )
+        let rate = self.imp().sample_rate.get();
+        match <[Band; POINTS]>::try_from(self.imp().points.borrow().as_slice()) {
+            Ok(points) => big_eq::curve(rate, 0.0, &points),
+            // No points yet: the flat line.
+            Err(_) => Response::new(rate, 0.0, &[]),
+        }
     }
 
     fn redraw_all(&self) {

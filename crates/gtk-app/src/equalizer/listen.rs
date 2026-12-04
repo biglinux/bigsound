@@ -8,7 +8,7 @@ use crate::client::{Client, Command, drag_all, send};
 use crate::eq_graph::Limits;
 use crate::{targets, tr};
 use big_eq::parametric::Band;
-use big_eq::{LISTEN_GAIN_DB, LISTEN_POINTS, POINT_FREQ_HZ, POINT_Q};
+use big_eq::{LISTEN_POINTS, POINT_FREQ_HZ, POINT_GAIN_DB, POINT_Q};
 use big_tap::TapReader;
 use bigsound_audio::{AudioCommand, GlobalId, Spectrum};
 use bigsound_core::change::Curve;
@@ -35,7 +35,7 @@ const PROTECTION_DB: f32 = 2.0;
 const FULL_SCALE: f32 = 0.999;
 
 const LIMITS: Limits = Limits {
-    gain: LISTEN_GAIN_DB.max as f32,
+    gain: POINT_GAIN_DB.max as f32,
     freq: (POINT_FREQ_HZ.min as f32, POINT_FREQ_HZ.max as f32),
     q: (POINT_Q.min as f32, POINT_Q.max as f32),
 };

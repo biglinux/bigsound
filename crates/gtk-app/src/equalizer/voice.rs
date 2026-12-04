@@ -6,12 +6,12 @@
 use super::{EqPanel, Loud, Shaped, kept};
 use crate::eq_graph::Limits;
 use crate::tr;
-use big_eq::parametric::{Band, Kind};
+use big_eq::parametric::Band;
 use big_eq::{POINT_FREQ_HZ, POINT_Q};
 use bigsound_audio::SPECTRUM_BANDS;
 use bigsound_core::microphone_chains::{
     CUT_RUMBLE, ChainView, EQUALIZER, EQUALIZER_AUTO_VOLUME, EQUALIZER_LIMIT_DB, EQUALIZER_POINTS,
-    EQUALIZER_PRESET, EqPoint, LIMIT_CEILING_DB, points_text, voice_points,
+    EQUALIZER_PRESET, EqPoint, LIMIT_CEILING_DB, points_text, voice_bands, voice_points,
 };
 use gtk::prelude::*;
 use libadwaita as adw;
@@ -68,15 +68,7 @@ pub(crate) fn sound_sets(name: &str) -> Vec<(&'static str, String)> {
 }
 
 fn bands_of(points: &[EqPoint]) -> Vec<Band> {
-    points
-        .iter()
-        .map(|point| Band {
-            kind: Kind::Peaking,
-            freq_hz: point.freq as f32,
-            q: point.q as f32,
-            gain_db: point.gain as f32,
-        })
-        .collect()
+    voice_bands(points).map_or_else(Vec::new, |bands| bands.to_vec())
 }
 
 /// `bands` as the microphone app keeps points: each value at the precision

@@ -426,10 +426,11 @@ mod tests {
         .unwrap();
 
         let s = AppSettings::load_from(&path);
-        // Ten gains of the equalizer before points, as they played: PipeWire
-        // held a boost at +20 dB.
+        // Ten gains of the equalizer before points, as they played (PipeWire
+        // held a boost at +20 dB), sampled at the points within ±20 dB.
+        // Oracle: the bands' RBJ curve, computed apart in float64.
         let gains: Vec<f64> = s.equalizer.points.iter().map(|point| point.gain).collect();
-        assert_eq!(gains[..2], [20.0, -40.0]);
+        assert_eq!(gains[..2], [6.5, -20.0]);
         assert_eq!(
             s.output_filter.equalizer.points,
             EqualizerConfig::default().points
@@ -471,13 +472,15 @@ mod tests {
         .unwrap();
         let s = AppSettings::load_from(&path);
         assert_eq!(s.equalizer.preset, CUSTOM_PRESET);
-        assert_eq!(s.equalizer.points[2].gain, 10.0);
+        // Oracle: the ten bands' RBJ curve at 125 Hz, computed apart.
+        assert_eq!(s.equalizer.points[2].gain, 12.1);
         assert_eq!(s.equalizer.custom, s.equalizer.points);
     }
 
-    /// The ten gains of a file from before points play on the points at
-    /// their frequencies, the ones at 3 and 6 kHz flat; a curve set by hand
-    /// is also the person's own, which Custom plays.
+    /// The ten gains of a file from before points play on the points: each
+    /// the level the ten bands' curve had at its frequency (oracle: their RBJ
+    /// curve, computed apart in float64); a curve set by hand is also the
+    /// person's own, which Custom plays.
     #[test]
     fn ten_band_file_keeps_its_curve() {
         let dir = tempdir().unwrap();
@@ -498,21 +501,27 @@ mod tests {
         assert_eq!(
             played,
             [
-                (31.0, 1.0),
-                (63.0, 2.0),
-                (125.0, 3.0),
-                (250.0, 4.0),
-                (500.0, 5.0),
-                (1000.0, 6.0),
-                (2000.0, 7.0),
-                (3000.0, 0.0),
-                (4000.0, 8.0),
-                (6000.0, 0.0),
-                (8000.0, 9.0),
-                (16000.0, 10.0),
+                (31.0, 1.5),
+                (63.0, 2.9),
+                (125.0, 4.4),
+                (250.0, 5.9),
+                (500.0, 7.4),
+                (1000.0, 8.8),
+                (2000.0, 10.2),
+                (3000.0, 8.8),
+                (4000.0, 11.2),
+                (6000.0, 8.8),
+                (8000.0, 11.3),
+                (16000.0, 10.8),
             ]
         );
-        assert!(s.equalizer.points.iter().all(|point| point.q == 1.41));
+        assert_eq!(s.equalizer.points, {
+            let mut points = bigsound_core::microphone_chains::voice_points();
+            for (point, played) in points.iter_mut().zip(&s.equalizer.points) {
+                point.gain = played.gain;
+            }
+            points
+        });
         assert_eq!(s.equalizer.custom, s.equalizer.points);
         let written = serde_json::to_value(&s.equalizer).unwrap();
         assert!(written.get("bands").is_none());

@@ -4,8 +4,8 @@
 use crate::correction::Channel;
 use crate::heads::VOICINGS;
 use big_bass::control::{Control, hrtf};
-use big_eq::parametric::Band;
-use big_eq::{LISTEN_GAIN_DB, LISTEN_POINTS, POINT_FREQ_HZ, POINT_Q, POINTS, PREAMP_DB};
+use big_eq::parametric::{Band, Kind};
+use big_eq::{LISTEN_POINTS, POINT_FREQ_HZ, POINT_GAIN_DB, POINT_Q, POINTS, PREAMP_DB};
 use std::collections::HashMap;
 
 /// Public alias → (internal LADSPA control IDs, range and default).
@@ -65,40 +65,40 @@ pub const PARAMS: &[(&str, &[&str], Control)] = &[
     (ELEVATION, &[], hrtf::ELEVATION),
     (POINT_CONTROLS[0][0], &[POINT_PORTS[0][0]], point_freq(0)),
     (POINT_CONTROLS[0][1], &[POINT_PORTS[0][1]], point_q(0)),
-    (POINT_CONTROLS[0][2], &[POINT_PORTS[0][2]], LISTEN_GAIN_DB),
+    (POINT_CONTROLS[0][2], &[POINT_PORTS[0][2]], POINT_GAIN_DB),
     (POINT_CONTROLS[1][0], &[POINT_PORTS[1][0]], point_freq(1)),
     (POINT_CONTROLS[1][1], &[POINT_PORTS[1][1]], point_q(1)),
-    (POINT_CONTROLS[1][2], &[POINT_PORTS[1][2]], LISTEN_GAIN_DB),
+    (POINT_CONTROLS[1][2], &[POINT_PORTS[1][2]], POINT_GAIN_DB),
     (POINT_CONTROLS[2][0], &[POINT_PORTS[2][0]], point_freq(2)),
     (POINT_CONTROLS[2][1], &[POINT_PORTS[2][1]], point_q(2)),
-    (POINT_CONTROLS[2][2], &[POINT_PORTS[2][2]], LISTEN_GAIN_DB),
+    (POINT_CONTROLS[2][2], &[POINT_PORTS[2][2]], POINT_GAIN_DB),
     (POINT_CONTROLS[3][0], &[POINT_PORTS[3][0]], point_freq(3)),
     (POINT_CONTROLS[3][1], &[POINT_PORTS[3][1]], point_q(3)),
-    (POINT_CONTROLS[3][2], &[POINT_PORTS[3][2]], LISTEN_GAIN_DB),
+    (POINT_CONTROLS[3][2], &[POINT_PORTS[3][2]], POINT_GAIN_DB),
     (POINT_CONTROLS[4][0], &[POINT_PORTS[4][0]], point_freq(4)),
     (POINT_CONTROLS[4][1], &[POINT_PORTS[4][1]], point_q(4)),
-    (POINT_CONTROLS[4][2], &[POINT_PORTS[4][2]], LISTEN_GAIN_DB),
+    (POINT_CONTROLS[4][2], &[POINT_PORTS[4][2]], POINT_GAIN_DB),
     (POINT_CONTROLS[5][0], &[POINT_PORTS[5][0]], point_freq(5)),
     (POINT_CONTROLS[5][1], &[POINT_PORTS[5][1]], point_q(5)),
-    (POINT_CONTROLS[5][2], &[POINT_PORTS[5][2]], LISTEN_GAIN_DB),
+    (POINT_CONTROLS[5][2], &[POINT_PORTS[5][2]], POINT_GAIN_DB),
     (POINT_CONTROLS[6][0], &[POINT_PORTS[6][0]], point_freq(6)),
     (POINT_CONTROLS[6][1], &[POINT_PORTS[6][1]], point_q(6)),
-    (POINT_CONTROLS[6][2], &[POINT_PORTS[6][2]], LISTEN_GAIN_DB),
+    (POINT_CONTROLS[6][2], &[POINT_PORTS[6][2]], POINT_GAIN_DB),
     (POINT_CONTROLS[7][0], &[POINT_PORTS[7][0]], point_freq(7)),
     (POINT_CONTROLS[7][1], &[POINT_PORTS[7][1]], point_q(7)),
-    (POINT_CONTROLS[7][2], &[POINT_PORTS[7][2]], LISTEN_GAIN_DB),
+    (POINT_CONTROLS[7][2], &[POINT_PORTS[7][2]], POINT_GAIN_DB),
     (POINT_CONTROLS[8][0], &[POINT_PORTS[8][0]], point_freq(8)),
     (POINT_CONTROLS[8][1], &[POINT_PORTS[8][1]], point_q(8)),
-    (POINT_CONTROLS[8][2], &[POINT_PORTS[8][2]], LISTEN_GAIN_DB),
+    (POINT_CONTROLS[8][2], &[POINT_PORTS[8][2]], POINT_GAIN_DB),
     (POINT_CONTROLS[9][0], &[POINT_PORTS[9][0]], point_freq(9)),
     (POINT_CONTROLS[9][1], &[POINT_PORTS[9][1]], point_q(9)),
-    (POINT_CONTROLS[9][2], &[POINT_PORTS[9][2]], LISTEN_GAIN_DB),
+    (POINT_CONTROLS[9][2], &[POINT_PORTS[9][2]], POINT_GAIN_DB),
     (POINT_CONTROLS[10][0], &[POINT_PORTS[10][0]], point_freq(10)),
     (POINT_CONTROLS[10][1], &[POINT_PORTS[10][1]], point_q(10)),
-    (POINT_CONTROLS[10][2], &[POINT_PORTS[10][2]], LISTEN_GAIN_DB),
+    (POINT_CONTROLS[10][2], &[POINT_PORTS[10][2]], POINT_GAIN_DB),
     (POINT_CONTROLS[11][0], &[POINT_PORTS[11][0]], point_freq(11)),
     (POINT_CONTROLS[11][1], &[POINT_PORTS[11][1]], point_q(11)),
-    (POINT_CONTROLS[11][2], &[POINT_PORTS[11][2]], LISTEN_GAIN_DB),
+    (POINT_CONTROLS[11][2], &[POINT_PORTS[11][2]], POINT_GAIN_DB),
     // The preamp follows the points (see `auto_preamp`).
     (AUTO_VOLUME, &[PREAMP], AUTO),
     ("bigloud:amount", &["bigloud:amount"], big_loud::AMOUNT),
@@ -134,16 +134,42 @@ const POINT_PORTS: [[&str; 3]; POINTS] = [
     ["bigeq:12 freq", "bigeq:12 q", "bigeq:12 gain"],
 ];
 
-/// The six gains BigEq had before it had points, and the point each is:
-/// the same frequency and width (see [`big_eq::LISTEN_POINTS`]).
-pub(crate) const LEGACY_EQUALIZER: [(&str, &str); 6] = [
-    ("bigeq:low", POINT_CONTROLS[2][2]),
-    ("bigeq:300", POINT_CONTROLS[4][2]),
-    ("bigeq:1k", POINT_CONTROLS[6][2]),
-    ("bigeq:3k", POINT_CONTROLS[8][2]),
-    ("bigeq:6k", POINT_CONTROLS[9][2]),
-    ("bigeq:high", POINT_CONTROLS[10][2]),
+/// The six bands BigEq had before it had points, by their controls: a low
+/// shelf at 100 Hz, peaks at 300 Hz, 1, 3 and 6 kHz and a high shelf at
+/// 12 kHz, each adding its gain to the others'.
+pub(crate) const LEGACY_EQUALIZER: [(&str, Band); 6] = [
+    ("bigeq:low", legacy_band(Kind::LowShelf, 100.0, 0.707)),
+    ("bigeq:300", legacy_band(Kind::Peaking, 300.0, 1.0)),
+    ("bigeq:1k", legacy_band(Kind::Peaking, 1000.0, 1.0)),
+    ("bigeq:3k", legacy_band(Kind::Peaking, 3000.0, 1.0)),
+    ("bigeq:6k", legacy_band(Kind::Peaking, 6000.0, 1.0)),
+    ("bigeq:high", legacy_band(Kind::HighShelf, 12000.0, 0.707)),
 ];
+
+const fn legacy_band(kind: Kind, freq_hz: f32, q: f32) -> Band {
+    Band {
+        kind,
+        freq_hz,
+        q,
+        gain_db: 0.0,
+    }
+}
+
+/// The point gains that play the six bands at `gain` (each by its control,
+/// 0 dB where it has none): every point the level of their summed curve at
+/// its frequency, within the points' range.
+pub(crate) fn legacy_points(gain: impl Fn(&str) -> Option<f64>) -> [(&'static str, f64); POINTS] {
+    let bands = LEGACY_EQUALIZER.map(|(name, band)| Band {
+        gain_db: gain(name).unwrap_or(0.0) as f32,
+        ..band
+    });
+    let old = big_eq::parametric::Response::new(48000.0, 0.0, &bands);
+    std::array::from_fn(|index| {
+        let level = old.db_at(LISTEN_POINTS[index].freq_hz);
+        let clamped = f64::from(POINT_GAIN_DB.sanitize(level as f32));
+        (POINT_CONTROLS[index][2], (clamped * 10.0).round() / 10.0)
+    })
+}
 
 /// Whether the equalizer lowers its preamp by the loudness its points add
 /// (see [`auto_preamp`]): 1 on, 0 off.
@@ -587,7 +613,7 @@ mod tests {
             [("bigeq:3 gain", -12.0)]
         );
         assert!(internal_values(AZIMUTH, &controls).is_empty());
-        assert_eq!(control_value("bigeq:10_gain", 12.5), None);
+        assert_eq!(control_value("bigeq:10_gain", 20.5), None);
     }
 
     /// The `<node>:<control>` values of the `control` blocks in section

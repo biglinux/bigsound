@@ -5,6 +5,7 @@
 //! both the JSON file and the UI; user-facing names are translated where
 //! they are shown.
 
+use big_eq::parametric::{Band, Kind, Response};
 use bigsound_core::microphone_chains::{EQUALIZER_LIMIT_DB, EqPoint, voice_points};
 use serde::{Deserialize, Serialize};
 
@@ -55,14 +56,29 @@ impl Default for EqualizerConfig {
     }
 }
 
-/// The voice points with the gains of the equalizer before points, at the
-/// same frequencies and width, as they played: no boost above +20 dB.
+/// The voice points that play the equalizer before points: ten peaks an
+/// octave apart from 31 Hz to 16 kHz, Q 1.41, each gain as PipeWire played it
+/// (no boost above +20 dB); every point the level of their summed curve at
+/// its frequency, within the points' range.
 fn from_bands(bands: &[f64]) -> Vec<EqPoint> {
+    const CENTERS: [f32; 10] = [
+        31.0, 63.0, 125.0, 250.0, 500.0, 1000.0, 2000.0, 4000.0, 8000.0, 16000.0,
+    ];
+    let old: Vec<Band> = CENTERS
+        .iter()
+        .zip(bands)
+        .map(|(&freq_hz, gain)| Band {
+            kind: Kind::Peaking,
+            freq_hz,
+            q: 1.41,
+            gain_db: gain.clamp(-40.0, LEGACY_BOOST_DB) as f32,
+        })
+        .collect();
+    let curve = Response::new(48000.0, 0.0, &old);
     let mut points = voice_points();
-    // The ten bands were at 31 Hz to 16 kHz an octave apart; the points at
-    // 3 and 6 kHz are new.
-    for (index, gain) in [0, 1, 2, 3, 4, 5, 6, 8, 10, 11].into_iter().zip(bands) {
-        points[index].gain = gain.clamp(-EQUALIZER_LIMIT_DB, LEGACY_BOOST_DB);
+    for point in &mut points {
+        let level = curve.db_at(point.freq as f32);
+        point.gain = (level.clamp(-EQUALIZER_LIMIT_DB, EQUALIZER_LIMIT_DB) * 10.0).round() / 10.0;
     }
     points
 }

@@ -52,6 +52,52 @@ pub struct Adjustment {
     pub custom_curve: BTreeMap<String, f64>,
 }
 
+/// The six bands of the Headphones profile before the equalizer had points,
+/// by their controls; every other bundled profile had them at 0 dB.
+const HEADPHONES_LEGACY: [(&str, f64); 4] = [
+    ("bigeq:low", -3.0),
+    ("bigeq:300", 2.0),
+    ("bigeq:1k", 4.0),
+    ("bigeq:3k", 1.5),
+];
+
+/// A device's changes of the six bands become the point gains that differ
+/// from its profile's, each the level of the curve the device played (its
+/// profile's bands with the person's changes over them) at its point; they
+/// are also the person's own curve, which Custom brings back once another
+/// curve played. A saved profile's own bands are not known here: they count
+/// as 0 dB.
+fn migrate_equalizer_changes(entry: &mut Adjustment) {
+    use crate::controls::{LEGACY_EQUALIZER, legacy_points};
+    let changed: Vec<(&str, f64)> = LEGACY_EQUALIZER
+        .iter()
+        .filter_map(|(old, _)| Some((*old, entry.changes.remove(*old)?)))
+        .collect();
+    if changed.is_empty() {
+        return;
+    }
+    let profile = |old: &str| {
+        (entry.profile == "Headphones")
+            .then(|| HEADPHONES_LEGACY.iter().find(|(name, _)| *name == old))
+            .flatten()
+            .map(|(_, gain)| *gain)
+    };
+    let played = |old: &str| {
+        changed
+            .iter()
+            .find(|(name, _)| *name == old)
+            .map(|(_, gain)| *gain)
+            .or_else(|| profile(old))
+    };
+    let (before, now) = (legacy_points(profile), legacy_points(played));
+    for ((name, gain), (_, standard)) in now.into_iter().zip(before) {
+        if gain != standard {
+            entry.changes.insert(name.to_string(), gain);
+        }
+        entry.custom_curve.insert(name.to_string(), gain);
+    }
+}
+
 /// An output's `node.name` as what was said of it is kept: 1 to 256
 /// bytes without control characters.
 pub fn valid_output_name(name: &str) -> bool {
@@ -285,14 +331,7 @@ impl Adjustments {
         }
         if adjustments.version < 4 {
             for entry in &mut adjustments.devices {
-                for (old, new) in crate::controls::LEGACY_EQUALIZER {
-                    if let Some(gain) = entry.changes.remove(old) {
-                        entry.changes.insert(new.to_string(), gain);
-                        // The gains the person set are their own curve, which
-                        // Custom brings back once another curve played.
-                        entry.custom_curve.insert(new.to_string(), gain);
-                    }
-                }
+                migrate_equalizer_changes(entry);
             }
         }
         adjustments.version = VERSION;
@@ -385,28 +424,33 @@ mod tests {
         assert!(written.contains("\"version\": 4") && !written.contains("chosen"));
     }
 
-    /// A change of one of the equalizer's six gains, saved before it had
-    /// points, is a change of the point at that gain's frequency and width,
-    /// and the person's own curve.
+    /// Oracle: the RBJ cookbook curve of the six bands, Headphones' with the
+    /// person's changes over them, at each point (computed apart, in
+    /// float64): the points that differ from the profile's are the changes,
+    /// all twelve the person's own curve.
     #[test]
     fn version_three_gains_become_points() {
         let old = br#"{"version": 3, "devices": [{"device": "sink0",
             "profile": "Headphones", "changes": {"bigeq:low": -2.0,
             "bigeq:6k": 1.5, "bigbass:mix": 0.2}}]}"#;
         let parsed = Adjustments::parse(old).unwrap();
-        let changes = &parsed.get("sink0").unwrap().changes;
-        let wanted = BTreeMap::from([
-            ("bigbass:mix".to_string(), 0.2),
-            ("bigeq:3_gain".to_string(), -2.0),
-            ("bigeq:10_gain".to_string(), 1.5),
-        ]);
-        assert_eq!(*changes, wanted);
-        let custom = &parsed.get("sink0").unwrap().custom_curve;
-        let kept = BTreeMap::from([
-            ("bigeq:3_gain".to_string(), -2.0),
-            ("bigeq:10_gain".to_string(), 1.5),
-        ]);
-        assert_eq!(*custom, kept);
+        let played = [
+            -2.0, -1.6, -0.7, 1.2, 2.4, 2.6, 4.4, 2.3, 2.4, 2.0, 0.4, 0.1,
+        ];
+        let standard = [
+            -2.9, -2.5, -1.2, 1.2, 2.4, 2.5, 4.4, 2.1, 2.0, 0.5, 0.1, 0.0,
+        ];
+        let gain = |index: usize| format!("bigeq:{}_gain", index + 1);
+        let mut wanted = BTreeMap::from([("bigbass:mix".to_string(), 0.2)]);
+        for (index, (now, before)) in played.iter().zip(standard).enumerate() {
+            if *now != before {
+                wanted.insert(gain(index), *now);
+            }
+        }
+        assert_eq!(parsed.get("sink0").unwrap().changes, wanted);
+        let custom: BTreeMap<String, f64> =
+            (0..12).map(|index| (gain(index), played[index])).collect();
+        assert_eq!(parsed.get("sink0").unwrap().custom_curve, custom);
     }
 
     /// A device whose voicing the person changed before the angle was a

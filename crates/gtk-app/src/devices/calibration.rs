@@ -6,7 +6,7 @@
 //! window that goes while it runs leaves the pass to end by itself, which
 //! saves what it heard or puts the volume back.
 use crate::client::{Client, refresh};
-use crate::home::{centered, text};
+use crate::home::centered;
 use crate::tr;
 use big_gtk_kit::dialog::{Dialog, WeakDialog};
 use gtk::prelude::*;
@@ -71,12 +71,12 @@ fn tip(title: &str) -> gtk::Label {
 /// Before the pass: what it does, the microphone, and Start.
 fn prepare_page(device: &str) -> (gtk::Box, gtk::Button) {
     let body = page(14);
-    let heading = text(&["title-1"]);
-    heading.set_label(&tr("Adjust the volume for your voice"));
-    body.append(&heading);
-    let about = text(&["dim-label"]);
-    about.set_label(&tr("Talk normally, and keep talking until the bar fills. The program will set the volume for this microphone."));
-    body.append(&about);
+    // Centered, as the pages after it.
+    body.append(&centered(
+        &tr("Adjust the volume for your voice"),
+        &["title-1"],
+    ));
+    body.append(&centered(&tr("Talk normally, and keep talking until the bar fills. The program will set the volume for this microphone."), &["dim-label"]));
     let microphone = adw::ActionRow::builder()
         .title(device)
         .use_markup(false)
@@ -237,7 +237,6 @@ pub(crate) fn open(
     let dialog = Dialog::builder(Some(parent))
         .title(tr("Adjust volume"))
         .content_width(520)
-        .content_height(520)
         .child(&content(&pages))
         .build();
     let calibration = Rc::new(Calibration {

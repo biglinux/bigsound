@@ -2,7 +2,7 @@
 //! sound's own; Flat; or Custom, the person's), and the panel of the twelve
 //! points over the spectrum of what the output in use plays after
 //! BigSound's graph, which BigLoud hands over through `big_tap`'s ring.
-use super::{EqPanel, Loud, Shaped};
+use super::{EqPanel, Loud, Shaped, kept};
 use crate::audio::Audio;
 use crate::client::{Client, Command, drag_all, send};
 use crate::eq_graph::Limits;
@@ -210,9 +210,10 @@ impl ListenEqualizer {
             Shaped::Moving(points) | Shaped::Settled(points) => {
                 let mut values = Vec::new();
                 for (point, [freq, q, gain]) in points.iter().zip(POINT_CONTROLS) {
-                    values.push((freq, f64::from(point.freq_hz)));
-                    values.push((q, f64::from(point.q)));
-                    values.push((gain, f64::from(point.gain_db)));
+                    let (freq_hz, width, gain_db) = kept(point);
+                    values.push((freq, freq_hz));
+                    values.push((q, width));
+                    values.push((gain, gain_db));
                 }
                 drag_all(&self.client, &values);
                 self.show_curve(&points);
@@ -342,6 +343,11 @@ impl ListenEqualizer {
             return;
         };
         if !reading.playing {
+            if self.panel.graph.spectrum_at_rest() {
+                drop(guard);
+                self.panel.loudness(None);
+                return;
+            }
             tap.samples.fill(0.0);
         }
         tap.spectrum.push_mono(&tap.samples);

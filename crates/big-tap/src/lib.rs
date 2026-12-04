@@ -48,8 +48,8 @@ pub fn path() -> Option<PathBuf> {
 struct Mapping(NonNull<TapRing>);
 
 impl Mapping {
-    /// Map the file at `path`, made for the owner alone and sized when it
-    /// is not there yet.
+    /// Map the file at `path`, made for the owner alone, with its pages
+    /// reserved.
     fn open(path: &Path) -> io::Result<Self> {
         if let Some(dir) = path.parent() {
             DirBuilder::new().recursive(true).mode(0o700).create(dir)?;
@@ -62,8 +62,14 @@ impl Mapping {
             .mode(0o600)
             .open(path)?;
         let len = size_of::<TapRing>();
-        if file.metadata()?.len() < len as u64 {
-            file.set_len(len as u64)?;
+        // Pages reserved here fail now, in the open: a write through the
+        // mapping into a hole a full runtime directory cannot fill is a
+        // SIGBUS in the audio thread.
+        let reserved = libc::off_t::try_from(len).map_err(io::Error::other)?;
+        // SAFETY: a plain call on the descriptor `file` owns, open for writing.
+        let error = unsafe { libc::posix_fallocate(file.as_raw_fd(), 0, reserved) };
+        if error != 0 {
+            return Err(io::Error::from_raw_os_error(error));
         }
         // SAFETY: a new shared mapping of `len` bytes of a file at least that
         // long, at an address the kernel chooses; `Drop` unmaps exactly it.

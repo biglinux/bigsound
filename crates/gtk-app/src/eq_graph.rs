@@ -53,6 +53,10 @@ type Changed = Box<dyn Fn(usize, Band)>;
 type Chosen = Box<dyn Fn(usize)>;
 type Released = Box<dyn Fn()>;
 
+/// Frequencies the axis samples the summed curve at, a log step apart, to
+/// fit its range to it.
+const RANGE_SAMPLES: u16 = 96;
+
 /// The ends of the frequency axis, in Hz.
 const AXIS_HZ: (f32, f32) = (20.0, 20_000.0);
 /// The spectrum's scale: its floor at the bottom, full scale at the top.
@@ -569,6 +573,23 @@ impl EqGraph {
         }
     }
 
+    /// Whether the spectrum shows silence, every band and every band's
+    /// loudest of the last seconds under the floor: more silence changes
+    /// nothing drawn.
+    pub fn spectrum_at_rest(&self) -> bool {
+        self.imp()
+            .spectrum
+            .borrow()
+            .as_ref()
+            .is_some_and(|spectrum| {
+                spectrum
+                    .shown
+                    .iter()
+                    .chain(&spectrum.held)
+                    .all(|db| *db <= SPECTRUM_FLOOR_DB)
+            })
+    }
+
     /// Each band's loudest of the last seconds, in dBFS; `None` while
     /// nothing is measured.
     pub fn held_spectrum(&self) -> Option<[f32; SPECTRUM_FINE_BANDS]> {
@@ -660,43 +681,49 @@ impl EqGraph {
     }
 
     /// The points moved: the curve again, the handles where they are, and
-    /// the axis when its range follows the points.
+    /// the axis, whose range follows the curve.
     fn curve_changed(&self) {
         let imp = self.imp();
         imp.curve.replace(None);
-        if let Some(layer) = imp.curve_layer.borrow().as_ref() {
-            layer.queue_draw();
-        }
-        if let Some(limits) = imp.limits.get()
-            && limits.gain > 15.0
-            && let Some(grid) = imp.grid.borrow().as_ref()
-        {
-            grid.queue_draw();
+        for layer in [&imp.curve_layer, &imp.grid] {
+            if let Some(layer) = layer.borrow().as_ref() {
+                layer.queue_draw();
+            }
         }
         self.show_handles();
         self.queue_allocate();
     }
 
     /// The gain the axis shows above and below 0 dB: the limits' when they
-    /// are small, else enough for the points, in steps of 12 dB.
+    /// are small, else 12 dB, widened in steps of 12 dB where the points or
+    /// their sum reach past it.
     fn range(&self) -> f32 {
         if let Some(held) = self.imp().dragging.get() {
             return held.range;
         }
-        let Some(limits) = self.imp().limits.get() else {
-            return 12.0;
+        let least = match self.imp().limits.get() {
+            Some(limits) if limits.gain <= 15.0 => limits.gain,
+            _ => 12.0,
         };
-        if limits.gain <= 15.0 {
-            return limits.gain;
-        }
+        let response = self.response();
+        let (low, high) = (AXIS_HZ.0.log2(), AXIS_HZ.1.log2());
+        let summed = (0..=RANGE_SAMPLES).map(|step| {
+            let hz = (low + (high - low) * f32::from(step) / f32::from(RANGE_SAMPLES)).exp2();
+            response.db_at(hz).abs() as f32
+        });
         let largest = self
             .imp()
             .points
             .borrow()
             .iter()
             .map(|point| point.gain_db.abs())
+            .chain(summed)
             .fold(0.0, f32::max);
-        ((largest / 12.0).ceil() * 12.0).clamp(12.0, limits.gain)
+        if largest <= least {
+            least
+        } else {
+            (largest / 12.0).ceil() * 12.0
+        }
     }
 
     fn plot(&self) -> Plot {
@@ -798,9 +825,13 @@ impl EqGraph {
             self,
             move |_, _, _| {
                 // A press that moved nothing changes nothing.
-                if let Some(held) = graph.imp().dragging.take()
-                    && graph.imp().points.borrow().get(held.index) != Some(&held.start)
-                {
+                let Some(held) = graph.imp().dragging.take() else {
+                    return;
+                };
+                if graph.range() != held.range {
+                    graph.curve_changed();
+                }
+                if graph.imp().points.borrow().get(held.index) != Some(&held.start) {
                     graph.released();
                 }
             }

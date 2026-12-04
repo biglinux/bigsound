@@ -241,6 +241,17 @@ pub fn curve_of(params: &HashMap<String, f64>) -> BTreeMap<String, f64> {
         .collect()
 }
 
+/// The person's curve `custom` over `standard`: a control a stored curve
+/// lacks, as one migrated from the six bands does, plays the standard's.
+pub fn custom_over(
+    standard: &BTreeMap<String, f64>,
+    custom: &BTreeMap<String, f64>,
+) -> BTreeMap<String, f64> {
+    let mut curve = standard.clone();
+    curve.extend(custom.iter().map(|(name, value)| (name.clone(), *value)));
+    curve
+}
+
 /// The device in use plays the equalizer curve `curve`; the person's own
 /// stays kept whichever plays.
 ///
@@ -255,27 +266,26 @@ pub fn set_curve(
     curve: Curve,
 ) -> Result<(), Error> {
     let mut now = in_use(files, profiles, runtime)?;
+    let base = profiles
+        .get(&now.profile.name)
+        .ok_or_else(|| Error::Failed(format!("profile '{}' is gone", now.profile.name)))?;
+    let adjusted = files.adjustments.get(&now.key);
+    let corrections = adjusted
+        .map(|entry| entry.corrections.clone())
+        .unwrap_or_default();
+    let standard = curve_of(&with_defaults(&corrected_base(base, &corrections).params));
     let points = match curve {
-        Curve::Standard => {
-            let base = profiles
-                .get(&now.profile.name)
-                .ok_or_else(|| Error::Failed(format!("profile '{}' is gone", now.profile.name)))?;
-            let corrections = files
-                .adjustments
-                .get(&now.key)
-                .map(|entry| entry.corrections.clone())
-                .unwrap_or_default();
-            curve_of(&with_defaults(&corrected_base(base, &corrections).params))
-        }
+        Curve::Standard => standard,
         Curve::Flat => curve_of(&with_defaults(&HashMap::new())),
-        Curve::Custom => files
-            .adjustments
-            .get(&now.key)
-            .map(|entry| entry.custom_curve.clone())
-            .filter(|points| !points.is_empty())
-            .ok_or_else(|| {
-                Error::Refused("the device in use has no curve of the person's own".into())
-            })?,
+        Curve::Custom => {
+            let custom = adjusted
+                .map(|entry| &entry.custom_curve)
+                .filter(|points| !points.is_empty())
+                .ok_or_else(|| {
+                    Error::Refused("the device in use has no curve of the person's own".into())
+                })?;
+            custom_over(&standard, custom)
+        }
     };
     for (name, value) in &points {
         now.profile = tuned(&now, name, *value)?;
@@ -826,6 +836,31 @@ mod tests {
             corrections.headphone = headphone;
             Ok(())
         })
+    }
+
+    /// A curve of the person's own kept from the six bands names some
+    /// points; played after Flat, the others play the profile's again.
+    #[test]
+    fn migrated_custom_fills_from_standard() {
+        let profiles = crate::profiles::bundled_profiles();
+        let runtime = runtime();
+        let old = format!(
+            r#"{{"version": 3, "devices": [{{"device": "{KEY}",
+            "profile": "Headphones", "changes": {{"bigeq:6k": 1.5}}}}]}}"#
+        );
+        let adjustments = Adjustments::parse(old.as_bytes()).unwrap();
+        let mut files = Files::changed_to((true, adjustments.clone()), (true, adjustments));
+        let gain = |files: &Files, point: &str| {
+            in_use(files, &profiles, Some(&runtime))
+                .unwrap()
+                .profile
+                .params[point]
+        };
+        set_curve(&mut files, &profiles, Some(&runtime), Curve::Flat).unwrap();
+        assert_eq!(gain(&files, "bigeq:3_gain"), 0.0);
+        set_curve(&mut files, &profiles, Some(&runtime), Curve::Custom).unwrap();
+        assert_eq!(gain(&files, "bigeq:10_gain"), 1.5);
+        assert_eq!(gain(&files, "bigeq:3_gain"), -3.0);
     }
 
     /// Importing on the device in use remembers it with the correction and

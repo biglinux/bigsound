@@ -938,10 +938,10 @@ mod tests {
     #[test]
     fn changes_named_by_group() {
         let changes = [
-            "bigeq:low",
+            "bigeq:3_gain",
             "bigspace:width",
             "bigbass:mix",
-            "bigeq:1k",
+            "bigeq:7_freq",
             HEAD_MODEL,
         ]
         .map(String::from);

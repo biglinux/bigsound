@@ -3,7 +3,7 @@
 //! twelve points over the spectrum of what the microphone records after
 //! its filters. Speak shows it for the microphone in use; a microphone's own
 //! chain shows it for that microphone.
-use super::{EqPanel, Loud, Shaped};
+use super::{EqPanel, Loud, Shaped, kept};
 use crate::eq_graph::Limits;
 use crate::tr;
 use big_eq::parametric::{Band, Kind};
@@ -83,16 +83,11 @@ fn bands_of(points: &[EqPoint]) -> Vec<Band> {
 /// `bands` as the microphone app keeps points: each value at the precision
 /// the panel shows it.
 fn points_of(bands: &[Band]) -> Vec<EqPoint> {
-    let round = |value: f32, digits: i32| {
-        let scale = 10f64.powi(digits);
-        (f64::from(value) * scale).round() / scale
-    };
     bands
         .iter()
-        .map(|band| EqPoint {
-            freq: round(band.freq_hz, 0),
-            q: round(band.q, 2),
-            gain: round(band.gain_db, 1),
+        .map(|band| {
+            let (freq, q, gain) = kept(band);
+            EqPoint { freq, q, gain }
         })
         .collect()
 }

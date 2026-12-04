@@ -57,6 +57,20 @@ fn band_center(index: usize) -> f32 {
     (low * high).sqrt()
 }
 
+/// `band`'s frequency, Q and gain at the precision the panel shows them,
+/// as they are kept: a drag's float noise is no change.
+pub(crate) fn kept(band: &Band) -> (f64, f64, f64) {
+    let round = |value: f32, digits: i32| {
+        let scale = 10f64.powi(digits);
+        (f64::from(value) * scale).round() / scale
+    };
+    (
+        round(band.freq_hz, 0),
+        round(band.q, 2),
+        round(band.gain_db, 1),
+    )
+}
+
 /// Where the points cause what is too loud: the loudest band of `held`,
 /// the spectrum of what comes out, among those within [`HOT_RANGE_DB`] of
 /// its loudest where `curve` boosts at least [`BOOST_CAUSE_DB`].
@@ -156,6 +170,7 @@ impl Status {
         stack.add_named(&legend, Some("quiet"));
         let lower = gtk::Button::with_label(&tr("Lower these points"));
         let (hot_line, hot) = status_line(Some("dialog-warning-symbolic"), &lower);
+        hot_line.add_css_class("advice");
         hot_line.add_css_class("caution");
         stack.add_named(&hot_line, Some("hot"));
         let undo = gtk::Button::with_label(&tr("Undo"));
@@ -171,6 +186,21 @@ impl Status {
             undo,
         }
     }
+
+    /// Show the line `name`; a screen reader hears a warning or what Lower
+    /// did once, when it appears.
+    fn show(&self, name: &str) {
+        if self.stack.visible_child_name().as_deref() == Some(name) {
+            return;
+        }
+        self.stack.set_visible_child_name(name);
+        let said = match name {
+            "hot" => self.hot.text(),
+            "fixed" => self.fixed.text(),
+            _ => return,
+        };
+        crate::announce(&self.stack, &said);
+    }
 }
 
 pub(crate) struct EqPanel {
@@ -185,8 +215,9 @@ pub(crate) struct EqPanel {
     gain: adw::SpinRow,
     width: adw::SpinRow,
     auto_volume: adw::SwitchRow,
-    /// When the sound was last too loud where a point boosts it, and how.
-    loud: Cell<Option<(Instant, Loud)>>,
+    /// When the sound was last too loud where a point boosts it, how, and
+    /// near which frequency in Hz.
+    loud: Cell<Option<(Instant, Loud, f32)>>,
     /// The points before Lower, while Undo can bring them back, and when.
     undo: RefCell<Option<(Vec<Band>, Instant)>>,
     /// The rate the filters run at.
@@ -475,14 +506,13 @@ impl EqPanel {
     /// points cause it, which stays [`HOT_HELD`] after it was last.
     pub(crate) fn loudness(&self, loud: Option<Loud>) {
         let now = Instant::now();
-        let caused = loud.filter(|_| self.cause().is_some());
-        match caused {
-            Some(loud) => self.loud.set(Some((now, loud))),
+        match loud.zip(self.cause()) {
+            Some((loud, freq)) => self.loud.set(Some((now, loud, freq))),
             None => {
                 if self
                     .loud
                     .get()
-                    .is_some_and(|(at, _)| now.duration_since(at) > HOT_HELD)
+                    .is_some_and(|(at, _, _)| now.duration_since(at) > HOT_HELD)
                 {
                     self.loud.set(None);
                 }
@@ -506,17 +536,17 @@ impl EqPanel {
             .as_ref()
             .is_some_and(|(_, at)| now.duration_since(*at) < FIXED_HELD);
         if fixed {
-            self.status.stack.set_visible_child_name("fixed");
+            self.status.show("fixed");
             self.graph.set_hot(false);
             return;
         }
         self.undo.replace(None);
-        let Some((_, loud)) = self.loud.get() else {
-            self.status.stack.set_visible_child_name("quiet");
+        let Some((_, loud, freq)) = self.loud.get() else {
+            self.status.show("quiet");
             self.graph.set_hot(false);
             return;
         };
-        let near = self.cause().map_or_else(String::new, frequency_text);
+        let near = frequency_text(freq);
         let said = match loud {
             Loud::Protected(db) => tr(
                 "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting.",
@@ -536,7 +566,7 @@ impl EqPanel {
             }
         };
         self.status.hot.set_text(&said);
-        self.status.stack.set_visible_child_name("hot");
+        self.status.show("hot");
         // Whole bands turn red only where the sound distorts: the protection
         // lowers the volume and cuts nothing.
         self.graph.set_hot(loud == Loud::Distorting);
@@ -549,7 +579,7 @@ impl EqPanel {
             return;
         };
         let need = match self.loud.get() {
-            Some((_, Loud::Protected(db))) => f64::from(db),
+            Some((_, Loud::Protected(db), _)) => f64::from(db),
             _ => 3.0,
         };
         let before = self.graph.points();

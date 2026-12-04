@@ -87,8 +87,15 @@ impl EqualizerConfig {
         // its points (the save preserves keys it does not know), which the
         // points then outrank.
         let bands = std::mem::take(&mut self.bands);
-        if self.points.is_empty() && bands.len() == 10 && bands.iter().all(|gain| gain.is_finite()) {
+        if self.points.is_empty() && bands.len() == 10 && bands.iter().all(|gain| gain.is_finite())
+        {
             self.points = from_bands(&bands);
+            // The bands played whatever the preset said: a sound that is not
+            // its preset's curve of today is the person's own.
+            let preset_today = eq_preset_points(&self.preset);
+            if self.enabled && preset_today.as_ref() != Some(&self.points) {
+                CUSTOM_PRESET.clone_into(&mut self.preset);
+            }
             if self.preset == CUSTOM_PRESET {
                 self.custom = self.points.clone();
             }

@@ -713,14 +713,14 @@ msgstr "사운드 서비스가 BigSound 구성을 불러오지 않아 목소리�
 
 msgid ""
 "System-wide audio processing for BigCommunity. A Rust DSP chain runs inside "
-"the output device in use: bass and treble harmonics, stereo width, depth for"
-" speakers and headphones, a six-band equalizer and a peak limiter, tuned for"
-" laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
+"the output device in use: bass and treble harmonics, stereo width, depth for "
+"speakers and headphones, a twelve-point equalizer and a peak limiter, tuned "
+"for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
 "cleans the voices of the programs you choose."
 msgstr ""
-"BigCommunity를 위한 시스템 전체 오디오 처리입니다. 사용 중인 출력 장치 안에서 Rust DSP 체인이 실행됩니다: 저음과 "
-"고음 배음, 스테레오 폭, 스피커와 헤드폰용 깊이, 6밴드 이퀄라이저와 피크 리미터를 갖추고 노트북 스피커, 헤드폰, Bluetooth,"
-" TV, 데스크톱 스피커에 맞게 조정되어 있습니다. 선택한 프로그램의 목소리도 깨끗하게 다듬습니다."
+"BigCommunity를 위한 시스템 전체 오디오 처리입니다. 사용 중인 출력 장치 안에서 Rust DSP 체인이 실행됩니다: 저음과 고음"
+" 배음, 스테레오 폭, 스피커와 헤드폰용 깊이, 12포인트 이퀄라이저와 피크 리미터를 갖추고 노트북 스피커, 헤드폰, Bluetooth, "
+"TV, 데스크톱 스피커에 맞게 조정되어 있습니다. 선택한 프로그램의 목소리도 깨끗하게 다듬습니다."
 
 # === About dialog credit section titles ===
 msgid "Sound processing techniques (DSP)"

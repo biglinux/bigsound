@@ -272,9 +272,11 @@ os microfones, ou os próprios dele, se ele tem. Neste caso, o cartão diz
 "Só para …, que tem filtros próprios".
 
 O cartão **Som da voz** escolhe entre **Natural** ("Sua voz como ela é",
-o equalizador desligado), **Podcast** ("Mais corpo e brilho, como no
-rádio") e **Personalizado**, que mostra embaixo as dez faixas do
-equalizador, de −40 a +40 dB.
+o equalizador desligado), **Podcast** ("Mais corpo e presença, como no
+rádio") e **Personalizado** ("Moldado por você no equalizador"). **Cortar
+excesso de graves** tira o ronco baixo de uma mesa, um ventilador ou do
+trânsito sob a voz, e **Equalizador** abre os doze pontos da voz, de −40 a
++40 dB, sobre o espectro do que o microfone grava.
 
 **Mais opções** reúne o resto:
 
@@ -331,15 +333,20 @@ uma faz ao som está em
 
 ## Equalizador
 
-![Equalizador: seis pontos de 100 Hz a 12 kHz em 0 dB, com Plano e Voltar ao padrão](../../../assets/screenshots/equalizer-light.png)
+Doze pontos, de 32 Hz a 16 kHz, sobre a curva da soma deles e o espectro
+ao vivo do som que sai, já equalizado. Arraste um ponto para mudar a
+frequência e o ganho, ou escolha-o e digite a frequência, o ganho e a
+largura. A curva é calculada com os mesmos filtros que tocam o som, e a
+legenda diz de quanto a quanto ela vai.
 
-Seis pontos, de 100 Hz a 12 kHz, sobre a curva da soma deles. A curva é
-calculada com os mesmos filtros que tocam o som, a 48 kHz, e a legenda diz
-de quanto a quanto ela vai.
+**Curva** toca a **Padrão**, a do perfil, a **Plano** ou a
+**Personalizado**, a última que você moldou, que fica guardada enquanto
+outra toca. **Volume automático** abaixa o som o quanto os pontos o
+levantam, para que um reforço mude o timbre e não o volume.
 
-**Plano** zera as faixas, e **Voltar ao padrão** volta ao equalizador da
-otimização. Em Configurações avançadas, a linha Equalizador diz "Da otimização",
-"Plano" ou "Personalizado".
+Quando o som fica alto demais numa frequência que os pontos levantam, uma
+linha avisa e **Abaixar esses pontos** os abaixa; **Desfazer** os traz de
+volta.
 
 ## Programas
 

@@ -457,6 +457,24 @@ mod tests {
         assert_eq!(scenario.points[5].gain, 7.0);
     }
 
+    /// Podcast saved with ten bands keeps the sound they played, as Custom:
+    /// the Podcast of today is another curve.
+    #[test]
+    fn ten_band_preset_keeps_its_sound() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("settings.json");
+        atomic_write_private(
+            &path,
+            br#"{"equalizer": {"enabled": true, "preset": "podcast",
+                "bands": [5, 5, 10, 5, 0, 5, 10, 5, 0, -5]}}"#,
+        )
+        .unwrap();
+        let s = AppSettings::load_from(&path);
+        assert_eq!(s.equalizer.preset, CUSTOM_PRESET);
+        assert_eq!(s.equalizer.points[2].gain, 10.0);
+        assert_eq!(s.equalizer.custom, s.equalizer.points);
+    }
+
     /// The ten gains of a file from before points play on the points at
     /// their frequencies, the ones at 3 and 6 kHz flat; a curve set by hand
     /// is also the person's own, which Custom plays.

@@ -708,13 +708,13 @@ msgstr "音訊服務尚未載入 BigSound 的組態，因此無法突顯人聲�
 
 msgid ""
 "System-wide audio processing for BigCommunity. A Rust DSP chain runs inside "
-"the output device in use: bass and treble harmonics, stereo width, depth for"
-" speakers and headphones, a six-band equalizer and a peak limiter, tuned for"
-" laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
+"the output device in use: bass and treble harmonics, stereo width, depth for "
+"speakers and headphones, a twelve-point equalizer and a peak limiter, tuned "
+"for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
 "cleans the voices of the programs you choose."
 msgstr ""
 "為 BigCommunity 打造的全系統音訊處理。一條 Rust DSP "
-"處理鏈在正在使用的輸出裝置內執行：低音與高音諧波、立體聲寬度、喇叭與耳機的深度、六段等化器以及峰值限幅器，並針對筆電喇叭、耳機、藍牙、電視與桌上型喇叭進行了調校。它還能淨化您所選程式中的人聲。"
+"處理鏈在正在使用的輸出裝置內執行：低音與高音諧波、立體聲寬度、喇叭與耳機的深度、十二節點等化器以及峰值限幅器，並針對筆電喇叭、耳機、藍牙、電視與桌上型喇叭進行了調校。它還能淨化您所選程式中的人聲。"
 
 # === About dialog credit section titles ===
 msgid "Sound processing techniques (DSP)"

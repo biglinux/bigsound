@@ -281,9 +281,11 @@ every microphone, or its own, if it has them. In that case, the card says
 "Only for …, which has filters of its own".
 
 The **Voice sound** card chooses between **Natural** ("Your voice as it
-is", the equalizer off), **Podcast** ("More body and brightness, as on the
-radio") and **Custom**, which shows the ten equalizer bands below, from −40
-to +40 dB.
+is", the equalizer off), **Podcast** ("More body and presence, as on the
+radio") and **Custom** ("Shaped by you in the equalizer"). **Cut excess
+bass** removes the low hum of a desk, a fan or traffic under the voice, and
+**Equalizer** opens the voice's twelve points, from −40 to +40 dB, over the
+spectrum of what the microphone records.
 
 **More options** gathers the rest:
 
@@ -340,15 +342,19 @@ or Intense. What each one does to the sound is in
 
 ## Equalizer
 
-![Equalizer: six points from 100 Hz to 12 kHz at 0 dB, with Flat and Back to default](../../../assets/screenshots/equalizer-light.png)
+Twelve points, from 32 Hz to 16 kHz, over the curve of their sum and the
+live spectrum of the sound that comes out, already equalized. Drag a point
+to move its frequency and gain, or choose it and type its frequency, gain
+and width. The curve is computed with the same filters that play the
+sound, and the caption says its range.
 
-Six points, from 100 Hz to 12 kHz, over the curve of their sum. The curve
-is computed with the same filters that play the sound, at 48 kHz, and the
-caption says its range.
+**Curve** plays **Standard**, the profile's, **Flat**, or **Custom**, the
+last one you shaped, which stays kept while another plays. **Automatic
+volume** lowers the sound as much as the points raise it, so a boost
+changes the tone and not the loudness.
 
-**Flat** sets the bands to zero, and **Back to default** returns to the
-optimization's equalizer. In Advanced settings, the Equalizer row says
-"From the optimization", "Flat" or "Custom".
+Where the sound gets too loud at a frequency the points raise, a line says
+so and **Lower these points** lowers them; **Undo** brings them back.
 
 ## Programs
 

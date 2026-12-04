@@ -443,7 +443,7 @@ impl Hero {
         .replace("{count}", &names.len().to_string());
         let detail = tr("{places}, at the same time").replace("{places}", &joined(&names));
         self.head
-            .show_title(Some((&title, &detail, &["view-app-grid-symbolic"])));
+            .show_title(Some((&title, &detail, &["audio-speakers-symbolic"])));
         let ids: Vec<GlobalId> = playing.iter().map(|node| node.id).collect();
         let mut places = self.places.borrow_mut();
         if places

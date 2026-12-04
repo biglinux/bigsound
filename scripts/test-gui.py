@@ -1462,7 +1462,7 @@ def only_my_voice(gui, work):
     # A dialog animates to the height of its new page.
     time.sleep(1)
     captures.append(shot('voice-recorded'))
-    press('Usar Só a minha voz', 'button')
+    press('Concluir', 'button')
     again = 'Gravar sua voz de novo'
     wait_for(lambda: on('Só a minha voz') and accessible(again, 'button'), 'Only my voice on')
     assert on('Tirar ruído de fundo'), 'Remove background noise stays on before it'

@@ -2678,11 +2678,7 @@ msgstr "Sua voz foi gravada"
 msgid "From now on, only your voice gets through. The recording stays on this computer only."
 msgstr "A partir de agora, só sua voz passa. A gravação fica só neste computador."
 
-msgid "Use"
-msgstr "Usar"
 
-msgid "Use Only my voice"
-msgstr "Usar Só a minha voz"
 
 msgid "Your voice was not recorded"
 msgstr "Sua voz não foi gravada"

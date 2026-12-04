@@ -178,7 +178,7 @@ fn listening_page() -> (gtk::Box, Meter, gtk::ProgressBar, gtk::Label, gtk::Butt
     (body, meter, progress, hearing, cancel)
 }
 
-/// Once the voice is saved: Use and Record again.
+/// Once the voice is saved: Done and Record again.
 fn saved_page() -> (gtk::Box, gtk::Button, gtk::Button) {
     let body = page();
     body.append(&calibration::big_icon("object-select-symbolic", "success"));
@@ -189,8 +189,8 @@ fn saved_page() -> (gtk::Box, gtk::Button, gtk::Button) {
         ),
         &["dim-label"],
     ));
-    let use_it = pill(&tr("Use"), &["suggested-action"]);
-    super::named(&use_it, &tr("Use Only my voice"));
+    // Saving switched Only my voice on, as the page says: Done closes.
+    let use_it = pill(&tr("Done"), &["suggested-action"]);
     let again = pill(&tr("Record again"), &[]);
     super::named(&again, &tr("Record your voice again"));
     let buttons = gtk::Box::builder()
@@ -222,7 +222,7 @@ fn failed_page() -> (gtk::Box, gtk::Label, gtk::Label, gtk::Button) {
 }
 
 /// Open "Record your voice" over `parent` and record `microphone`, its node
-/// and `node.name`. `saved` runs once a voice is saved; Use runs `use_it`.
+/// and `node.name`. `saved` runs once a voice is saved; Done runs `use_it`.
 pub(crate) fn open(
     parent: &impl IsA<gtk::Widget>,
     microphone: (GlobalId, String),
@@ -379,11 +379,13 @@ impl Recording {
         if self.quiet.replace(Some(too_quiet)) == Some(too_quiet) {
             return;
         }
+        // The warning in full color: dimmed, it falls under the contrast a
+        // hint needs.
+        crate::processing::set_class(&self.hearing, "voice-print-quiet", too_quiet);
+        crate::processing::set_class(&self.hearing, "dim-label", !too_quiet);
         let said = if too_quiet {
-            self.hearing.add_css_class("voice-print-quiet");
             tr("Speak a little louder")
         } else {
-            self.hearing.remove_css_class("voice-print-quiet");
             tr("Listening to your voice…")
         };
         self.hearing.set_text(&said);

@@ -117,7 +117,8 @@ fn formats_link() -> gtk::Button {
 /// "Wireless sound quality (codec)" with its choice, `codec`, at the end of the line.
 fn codec_line(codec: &gtk::DropDown) -> gtk::Box {
     codec.add_css_class("flat");
-    let name = text(&[]);
+    // A title as the microphone's feature line under it has.
+    let name = text(&["heading"]);
     name.set_text(&tr("Wireless sound quality (codec)"));
     name.set_hexpand(true);
     let line = gtk::Box::builder().spacing(10).build();
@@ -476,10 +477,10 @@ impl Card {
         }
         let note = if headsets > 1 {
             tr(
-                "When a program asks for it, on every Bluetooth headset. Music loses quality while it records",
+                "When a program asks for it, on every Bluetooth headset. Music loses quality while it records.",
             )
         } else {
-            tr("When a program asks for it. Music loses quality while it records")
+            tr("When a program asks for it. Music loses quality while it records.")
         };
         if self.microphone_note.text() != note {
             self.microphone_note.set_text(&note);

@@ -236,11 +236,11 @@ msgstr "Este modo não está disponível agora. Confira se o cabo está conectad
 msgid "Wireless sound quality (codec)"
 msgstr "Qualidade do som sem fio (codec)"
 
-msgid "When a program asks for it. Music loses quality while it records"
-msgstr "Quando um programa pedir. A música perde qualidade enquanto ele grava"
+msgid "When a program asks for it. Music loses quality while it records."
+msgstr "Quando um programa pedir. A música perde qualidade enquanto ele grava."
 
-msgid "When a program asks for it, on every Bluetooth headset. Music loses quality while it records"
-msgstr "Quando um programa pedir, em todos os fones Bluetooth. A música perde qualidade enquanto ele grava"
+msgid "When a program asks for it, on every Bluetooth headset. Music loses quality while it records."
+msgstr "Quando um programa pedir, em todos os fones Bluetooth. A música perde qualidade enquanto ele grava."
 
 msgid "Connect Bluetooth headphones…"
 msgstr "Conectar um fone Bluetooth…"
@@ -273,7 +273,7 @@ msgid "Both sides play the same sound; useful for whoever hears with one ear onl
 msgstr "Os dois lados tocam o mesmo som; útil para quem ouve de um ouvido só"
 
 msgid "Turn on the headset's microphone by itself"
-msgstr "Ligar o microfone do fone sozinho"
+msgstr "Ligar o microfone do fone automaticamente"
 
 msgid "The sound service is not answering. BigSound tries again on its own."
 msgstr "O serviço de som não está respondendo. O BigSound tenta de novo sozinho."

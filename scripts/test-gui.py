@@ -291,7 +291,7 @@ def settings_and_input(run, view, shot):
                     'Modo de Fone Bluetooth: Só para ouvir'):
         wait_for(lambda profile=profile: accessible(profile, 'combo box'), profile)
     for key, name in [('node.features.audio.mono', 'Todas as saídas em mono'),
-                      ('bluetooth.autoswitch-to-headset-profile', 'Ligar o microfone do fone sozinho')]:
+                      ('bluetooth.autoswitch-to-headset-profile', 'Ligar o microfone do fone automaticamente')]:
         before = setting(key)
         press(name, 'switch')
         wait_for(lambda key=key, before=before: setting(key) is (not before), name)
@@ -340,9 +340,9 @@ def devices_tab_order():
 
     assert [name for name in reached if name.startswith('Modo de ')] == reading, (reading, reached)
     assert (place('Modo de Fone Bluetooth') < place('Qualidade do som sem fio de Fone Bluetooth')
-            < place('Ligar o microfone do fone sozinho')), reached
+            < place('Ligar o microfone do fone automaticamente')), reached
     assert place('Modo de TV ou monitor') < place('Formatos do aparelho e teste das caixas'), reached
-    last = max(place('Modo de Áudio interno'), place('Ligar o microfone do fone sozinho'),
+    last = max(place('Modo de Áudio interno'), place('Ligar o microfone do fone automaticamente'),
                place('Formatos do aparelho e teste das caixas'))
     assert last < place('Conectar um fone Bluetooth…') < place('Todas as saídas em mono'), reached
 
@@ -394,7 +394,7 @@ def devices_page(gui):
     wait_for(lambda: profile(headphones) == 1 and accessible('Modo de Fone Bluetooth: Só para ouvir', 'combo box'),
              'Listening only chosen from the list')
     # One Bluetooth card: the switch's line names no other.
-    assert accessible('Quando um programa pedir. A música perde qualidade enquanto ele grava', 'label')
+    assert accessible('Quando um programa pedir. A música perde qualidade enquanto ele grava.', 'label')
     devices_tab_order()
 
     tv = 'TU116 High Definition Audio Controller'

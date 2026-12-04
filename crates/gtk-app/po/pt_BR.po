@@ -919,6 +919,9 @@ msgstr "Som mais cheio vindo da frente, cada lado no seu lugar"
 msgid "Automatic choice"
 msgstr "Escolha automática"
 
+msgid "Recommended for this device"
+msgstr "Recomendado para este aparelho"
+
 msgid "Reload"
 msgstr "Recarregar"
 

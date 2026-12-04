@@ -11,7 +11,7 @@ use libadwaita::prelude::*;
 pub(super) struct Tile {
     pub(super) profile: String,
     pub(super) child: gtk::FlowBoxChild,
-    /// "Automatic choice", on the tile Automatic picks.
+    /// "Recommended for this device", on the tile Automatic picks.
     pub(super) caption: gtk::Label,
     /// What the tile does, which for Original sound depends on the device.
     pub(super) subtitle: gtk::Label,
@@ -30,7 +30,7 @@ impl Tile {
 }
 
 /// The title and the subtitle of a tile, and its subtitle and its
-/// "Automatic choice" caption, hidden.
+/// "Recommended for this device" caption, hidden.
 fn tile_titles(title: &str, subtitle: &str) -> (gtk::Box, gtk::Label, gtk::Label) {
     let titles = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
@@ -54,7 +54,7 @@ fn tile_titles(title: &str, subtitle: &str) -> (gtk::Box, gtk::Label, gtk::Label
         .build();
     titles.append(&described);
     let caption = gtk::Label::builder()
-        .label(tr("Automatic choice"))
+        .label(tr("Recommended for this device"))
         .xalign(0.0)
         .css_classes(["caption-heading"])
         .visible(false)

@@ -2979,11 +2979,11 @@ msgid_plural "{count} rules"
 msgstr[0] "{count} regra"
 msgstr[1] "{count} regras"
 
-msgid "Remove noise, Light"
-msgstr "Tirar ruído, Leve"
+msgid "Remove background noise (Light)"
+msgstr "Tirar ruído de fundo (Leve)"
 
-msgid "Remove noise, High quality"
-msgstr "Tirar ruído, Alta qualidade"
+msgid "Remove background noise (High quality)"
+msgstr "Tirar ruído de fundo (Alta qualidade)"
 
 msgid "localai-org; GTCRN architecture by Xiaobin Rong and colleagues"
 msgstr "localai-org; arquitetura GTCRN de Xiaobin Rong e colegas"

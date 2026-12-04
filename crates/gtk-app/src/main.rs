@@ -350,13 +350,13 @@ fn voice_filter_credits() -> Vec<String> {
     vec![
         credit(
             "DeepFilterNet3",
-            &tr("Remove noise, Light"),
+            &tr("Remove background noise (Light)"),
             "Hendrik Schröter, Tobias Rosenkranz, Alberto N. Escalante-B., Andreas Maier",
             "https://github.com/Rikorose/DeepFilterNet",
         ),
         credit(
             "DPDFNet-2 48 kHz HR",
-            &tr("Remove noise, High quality"),
+            &tr("Remove background noise (High quality)"),
             "Daniel Rika, Nino Sapir, Ido Gus (Ceva)",
             "https://github.com/ceva-ip/DPDFNet",
         ),

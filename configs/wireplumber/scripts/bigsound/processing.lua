@@ -85,6 +85,15 @@
 -- The entry is absent while the default sink is no ALSA or Bluetooth
 -- output.
 --
+-- The window writes in the "bigsound" metadata which output it reads after
+-- its graph, while its equalizer shows:
+--
+--   tap = { "node": <node.name>, "token": <1 to 16777215> }
+--
+-- That output's graph has BigLoud write what it plays, for the token, into
+-- the ring the window maps (see crates/big-tap); every other graph's
+-- `bigloud:tap` is 0, which writes nothing.
+--
 -- The microphones have a switch of their own: while the `microphone`
 -- entry is "1", every ALSA microphone gets a graph of the
 -- "bigsound.capture-graphs" section in its converter, then the controls
@@ -224,6 +233,11 @@ local GRAPH_KEY = "audioconvert.filter-graph.7"
 -- PipeWire such a release ran with (see `legacy_graph`).
 local LEGACY_GRAPH_KEY = "audioconvert.filter-graph.100"
 local METADATA = "bigsound"
+-- The entry of METADATA naming the output the window reads (see the top).
+local TAP = "tap"
+-- The largest token BigLoud's `tap` takes: every integer to it is exact in
+-- a float.
+local TAP_TOKENS = 16777215
 local ENTRY = "device."
 local ANSWER = "output."
 -- The HRTF mixers' gains change in up to `steps` steps `interval` ms
@@ -926,6 +940,23 @@ local function hold (key, id, text, params)
   end
 end
 
+-- The token BigLoud writes what output `node` plays for, or 0: the "tap"
+-- entry names it, with a token BigLoud takes. A reference plays the same
+-- graph and writes nothing.
+local function tap_token (source, node)
+  local meta = node.output and metadata (source, METADATA)
+  local text = meta and meta:find (0, TAP)
+  local tap = text and Json.Raw (text):parse ()
+  if type (tap) ~= "table" or tap.node ~= node.name then
+    return 0
+  end
+  local token = tap.token
+  if math.type (token) ~= "integer" or token < 1 or token > TAP_TOKENS then
+    return 0
+  end
+  return token
+end
+
 -- Bring the converter of output or reference `key` in line with its entry
 -- while processing is `on`.
 local function apply (source, key, on)
@@ -949,7 +980,12 @@ local function apply (source, key, on)
     id = original and not original_fault and bounds.original or nil
   end
   refused [key] = fault
-  hold (key, id, id and graphs [id], held_within (params_of (entry), bounds))
+  local params = held_within (params_of (entry), bounds)
+  if id then
+    -- Every graph an output loads ends in BigLoud.
+    params ["bigloud:tap"] = tap_token (source, nodes [key])
+  end
+  hold (key, id, id and graphs [id], params)
 end
 
 -- The graph of the last rule of "bigsound.capture-rules" that matches
@@ -1459,6 +1495,15 @@ changed ("devices-changed", {
   EventInterest {
     Constraint { "event.type", "=", "metadata-changed" },
     Constraint { "metadata.name", "=", "bigsound-devices" },
+  },
+})
+
+-- The window starts or stops reading an output after its graph.
+changed ("tap-changed", {
+  EventInterest {
+    Constraint { "event.type", "=", "metadata-changed" },
+    Constraint { "metadata.name", "=", METADATA },
+    Constraint { "event.subject.key", "=", TAP },
   },
 })
 

@@ -3,7 +3,8 @@
 //! `latency` output port reports the limiter lookahead delay in samples;
 //! `volume_l`/`volume_r` take the sink volume ahead of the limiter;
 //! `release_ms` sets the limiter release; `limiter` off leaves the peaks
-//! as they are.
+//! as they are; `tap`, while it holds the window's token, has the output
+//! written to [`big_tap`]'s ring.
 
 use big_loud::{
     AMOUNT, CEILING_DB, LIMITER, LoudnessParams, LoudnessProcessor, MIX, RELEASE_MS, VOLUME,
@@ -24,7 +25,11 @@ const PORT_VOLUME_L: usize = 8;
 const PORT_VOLUME_R: usize = 9;
 const PORT_RELEASE_MS: usize = 10;
 const PORT_LIMITER: usize = 11;
-const PORT_COUNT: usize = 12;
+const PORT_TAP: usize = 12;
+const PORT_COUNT: usize = 13;
+
+/// The largest token `tap` takes: every integer to it is exact in `f32`.
+const TAP_TOKENS: f64 = 16_777_215.0;
 
 static PORTS: PortTable<PORT_COUNT> = PortTable::new([
     Port::control(c"amount", AMOUNT.min, AMOUNT.max, AMOUNT.default),
@@ -51,6 +56,8 @@ static PORTS: PortTable<PORT_COUNT> = PortTable::new([
         RELEASE_MS.default,
     ),
     Port::toggle(c"limiter", LIMITER.default),
+    // The window's token while it reads the output; 0 writes nothing.
+    Port::control(c"tap", 0.0, TAP_TOKENS, 0.0),
 ]);
 
 static DESCRIPTOR: Descriptor = ladspa_wrapper::descriptor::<Instance, PORT_COUNT>(
@@ -85,6 +92,8 @@ unsafe fn report_latency(ports: &Ports<PORT_COUNT>, samples: usize) {
 struct Instance {
     processor: LoudnessProcessor,
     last_params: LoudnessParams,
+    sample_rate: u32,
+    tap: big_tap::TapWriter,
 }
 
 impl Plugin<PORT_COUNT> for Instance {
@@ -93,6 +102,8 @@ impl Plugin<PORT_COUNT> for Instance {
         Self {
             processor: LoudnessProcessor::new(sample_rate, params),
             last_params: params,
+            sample_rate: sample_rate as u32,
+            tap: big_tap::TapWriter::open(),
         }
     }
 
@@ -128,15 +139,33 @@ impl Plugin<PORT_COUNT> for Instance {
         // SAFETY: the host keeps the audio ports live for `n` samples through `run`.
         unsafe { report_latency(ports, self.processor.latency()) };
 
+        // SAFETY: the host keeps the control ports live through `run`.
+        let token = unsafe { ports.control(PORT_TAP, 0.0) }.clamp(0.0, TAP_TOKENS as f32) as u32;
+        let (inputs, outputs) = (
+            [PORT_AUDIO_IN_L, PORT_AUDIO_IN_R],
+            [PORT_AUDIO_OUT_L, PORT_AUDIO_OUT_R],
+        );
+        if token == 0 {
+            // SAFETY: the host keeps the audio ports live for `n` samples through `run`.
+            unsafe {
+                ports.process(inputs, outputs, n, |[l, r]| {
+                    (*l, *r) = self.processor.process_stereo(*l, *r);
+                });
+            }
+            return;
+        }
+        let (processor, tap) = (&mut self.processor, &mut self.tap);
+        let mut gain = 1.0_f32;
+        tap.begin();
         // SAFETY: the host keeps the audio ports live for `n` samples through `run`.
         unsafe {
-            ports.process(
-                [PORT_AUDIO_IN_L, PORT_AUDIO_IN_R],
-                [PORT_AUDIO_OUT_L, PORT_AUDIO_OUT_R],
-                n,
-                |[l, r]| (*l, *r) = self.processor.process_stereo(*l, *r),
-            );
+            ports.process(inputs, outputs, n, |[l, r]| {
+                (*l, *r) = processor.process_stereo(*l, *r);
+                gain = gain.min(processor.limiter_gain());
+                tap.push([*l, *r]);
+            });
         }
+        tap.commit(token, self.sample_rate, gain);
     }
 
     /// Keeps the sink volume, which reaches the chain only through these

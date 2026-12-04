@@ -216,6 +216,11 @@ impl LookaheadLimiter {
         }
     }
 
+    /// The gain it plays now, linear.
+    pub(crate) fn gain(&self) -> f32 {
+        self.gain
+    }
+
     /// Delay of the audio path, in samples.
     pub(crate) fn latency(&self) -> usize {
         self.delay.len()

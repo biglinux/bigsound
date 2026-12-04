@@ -158,7 +158,7 @@ def validate(directory):
     cases = 0
     # Each library and the labels it holds, in descriptor order.
     labels = {'bass': ['big_bass'], 'clarity': ['big_clarity'], 'space': ['big_space'],
-              'cross': ['big_cross'], 'eq': ['big_eq', 'big_correction'], 'loud': ['big_loud'],
+              'cross': ['big_cross'], 'eq': ['big_eq', 'big_correction', 'big_eq_mono'], 'loud': ['big_loud'],
               'deesser': ['big_deesser']}
     for library, names in labels.items():
         lib = C.CDLL(str(directory / f'libbig_{library}.so'))

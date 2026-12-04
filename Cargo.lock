@@ -214,6 +214,7 @@ name = "big-loud-ladspa"
 version = "0.8.0"
 dependencies = [
  "big-loud",
+ "big-tap",
  "ladspa-wrapper",
 ]
 
@@ -245,6 +246,14 @@ version = "0.8.0"
 dependencies = [
  "big-space",
  "ladspa-wrapper",
+]
+
+[[package]]
+name = "big-tap"
+version = "0.8.0"
+dependencies = [
+ "libc",
+ "tempfile",
 ]
 
 [[package]]

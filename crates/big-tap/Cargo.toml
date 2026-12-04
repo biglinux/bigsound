@@ -1,0 +1,19 @@
+[package]
+name = "big-tap"
+description = "What an output plays after BigSound's graph, handed from BigLoud to the window through a shared ring"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+repository.workspace = true
+
+[dependencies]
+# mmap of the ring's file, which std has no call for.
+libc = "0.2"
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints]
+workspace = true

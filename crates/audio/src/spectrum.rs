@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! The spectrum of what a level tap hears, for the one tap a reader asks it
-//! of ([`crate::AudioCommand::WatchSpectrum`]): [`BANDS`] bands spaced evenly
-//! on a log scale from [`LOW_HZ`] to [`HIGH_HZ`], each the loudest bin in it,
-//! in dBFS.
+//! of ([`crate::AudioCommand::WatchSpectrum`]), or of what a reader feeds it
+//! ([`Spectrum::push_mono`]): [`BANDS`] bands spaced evenly on a log scale
+//! from [`LOW_HZ`] to [`HIGH_HZ`], each the loudest bin in it, and
+//! [`FINE_BANDS`] from [`FINE_LOW_HZ`] to [`FINE_HIGH_HZ`], each the power
+//! of its bins, in dBFS.
 //!
 //! It runs on the tap's realtime thread, so everything it needs is allocated
 //! when the tap opens: a ring of the last [`WINDOW`] samples mixed to one
@@ -47,8 +49,10 @@ pub fn band_hz(index: usize) -> (f32, f32) {
     edges(index, BANDS, (LOW_HZ, HIGH_HZ))
 }
 
-/// A reading of the spectrum, both ways: the analyzer's [`BANDS`] and the
-/// fine [`FINE_BANDS`], each band its loudest bin in dBFS.
+/// A reading of the spectrum, both ways: the analyzer's [`BANDS`], each its
+/// loudest bin, and the fine [`FINE_BANDS`], each the power of its bins, in
+/// dBFS. Summed power reads music and noise as loud as they are in each
+/// band, where the loudest bin of a wide band reads a fraction of it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Bands {
     /// From [`LOW_HZ`] to [`HIGH_HZ`] (see [`band_hz`]).
@@ -81,8 +85,13 @@ fn dbfs(magnitude: f32) -> f32 {
     (20.0 * magnitude.log10()).max(FLOOR_DB)
 }
 
+/// The noise bandwidth of the Hann window in bins: the power its bins sum to
+/// for a sine, which then reads 0 dBFS at full scale in a band that holds
+/// them. A band of one bin holds one of them and is read as it is.
+const HANN_BANDWIDTH: f32 = 1.5;
+
 /// What a tap keeps between quanta to tell its spectrum.
-pub(crate) struct Spectrum {
+pub struct Spectrum {
     fft: Arc<dyn Fft<f32>>,
     ring: Vec<f32>,
     /// Where the next sample goes in `ring`.
@@ -97,8 +106,14 @@ pub(crate) struct Spectrum {
     fine_bins: [(usize, usize); FINE_BANDS],
 }
 
+impl Default for Spectrum {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Spectrum {
-    pub(crate) fn new() -> Self {
+    pub fn new() -> Self {
         let fft = FftPlanner::<f32>::new().plan_fft_forward(WINDOW);
         let hann: Vec<f32> = (0..WINDOW)
             .map(|at| 0.5 - 0.5 * (std::f32::consts::TAU * at as f32 / (WINDOW - 1) as f32).cos())
@@ -131,8 +146,16 @@ impl Spectrum {
         }
     }
 
+    /// Take samples of one channel, oldest first.
+    pub fn push_mono(&mut self, samples: &[f32]) {
+        for sample in samples {
+            self.ring[self.next] = *sample;
+            self.next = (self.next + 1) % WINDOW;
+        }
+    }
+
     /// The bands of the last [`WINDOW`] samples, heard at `rate` Hz.
-    pub(crate) fn bands(&mut self, rate: u32) -> Bands {
+    pub fn bands(&mut self, rate: u32) -> Bands {
         if rate != self.rate && rate > 0 {
             self.rate = rate;
             self.bins = bins_of(rate, (LOW_HZ, HIGH_HZ));
@@ -151,16 +174,21 @@ impl Spectrum {
             .process_with_scratch(&mut self.buffer, &mut self.scratch);
         let normalization = self.normalization;
         let buffer = &self.buffer;
-        let band = |(first, end): (usize, usize)| {
+        let loudest = |(first, end): (usize, usize)| {
             let loudest = buffer[first..end]
                 .iter()
                 .map(|bin| bin.norm())
                 .fold(0.0_f32, f32::max);
             dbfs(loudest * normalization)
         };
+        let power = |(first, end): (usize, usize)| {
+            let power: f32 = buffer[first..end].iter().map(|bin| bin.norm_sqr()).sum();
+            let bandwidth = ((end - first) as f32).min(HANN_BANDWIDTH);
+            dbfs((power / bandwidth).sqrt() * normalization)
+        };
         Bands {
-            coarse: self.bins.map(band),
-            fine: self.fine_bins.map(band),
+            coarse: self.bins.map(loudest),
+            fine: self.fine_bins.map(power),
         }
     }
 }
@@ -189,6 +217,36 @@ mod tests {
                 (low..high).contains(&hz)
             })
             .expect("a frequency in range")
+    }
+
+    /// Oracle: two sines of one amplitude in one wide band carry twice the
+    /// power of one, 3 dB more, which the fine band reads.
+    #[test]
+    fn fine_bands_sum_power() {
+        let rate = 48_000;
+        let (one, two) = (10_000.0, 10_200.0);
+        let fine = |samples: &[u8]| {
+            let mut spectrum = Spectrum::new();
+            spectrum.push(samples, 2);
+            let bands = spectrum.bands(rate);
+            let index = (0..FINE_BANDS)
+                .find(|&index| {
+                    let (low, high) = edges(index, FINE_BANDS, (FINE_LOW_HZ, FINE_HIGH_HZ));
+                    (low..high).contains(&one) && (low..high).contains(&two)
+                })
+                .expect("one fine band holding both");
+            bands.fine[index]
+        };
+        let single = sine(one, 0.25, rate, 0.2);
+        let pair: Vec<u8> = single
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .zip(sine(two, 0.25, rate, 0.2).as_chunks::<4>().0)
+            .flat_map(|(a, b)| (f32::from_le_bytes(*a) + f32::from_le_bytes(*b)).to_le_bytes())
+            .collect();
+        let added = fine(&pair) - fine(&single);
+        assert!((added - 3.0).abs() < 0.5, "{added} dB");
     }
 
     /// Oracle: a sine of amplitude A reads 20·log10(A) dBFS in its bin

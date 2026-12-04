@@ -354,6 +354,11 @@ impl LoudnessProcessor {
         self.limiter.latency()
     }
 
+    /// The gain the limiter plays now, linear: 1 while it takes nothing.
+    pub fn limiter_gain(&self) -> f32 {
+        self.limiter.gain()
+    }
+
     #[inline]
     pub fn process_stereo(&mut self, l: f32, r: f32) -> (f32, f32) {
         // Sanitize NaN/Inf at the audio boundary. Without this, a single

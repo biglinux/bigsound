@@ -693,7 +693,7 @@ fn view_actions(
     // their pages held: Listen itself, and Sound outputs; "input-view" to
     // Speak, which holds what the input page held.
     for (name, page, tags, accelerator) in [
-        ("home-view", HOME_PAGE, &[][..], None),
+        ("home-view", HOME_PAGE, &[][..], Some("<Alt>Home")),
         ("listen-view", LISTEN_PAGE, LISTEN, Some("<Primary>1")),
         ("processing-view", LISTEN_PAGE, LISTEN, None),
         ("advanced-view", LISTEN_PAGE, ADVANCED, None),
@@ -721,7 +721,30 @@ fn view_actions(
         }
         actions.push(action);
     }
+    app.set_accels_for_action("win.shortcuts", &["<Primary>question"]);
     actions
+}
+
+/// The keyboard shortcuts: a page each, and this list.
+fn shortcuts_dialog() -> adw::ShortcutsDialog {
+    let section = adw::ShortcutsSection::new(None);
+    for (page, action) in [
+        (HOME_PAGE, "app.home-view"),
+        (LISTEN_PAGE, "app.listen-view"),
+        (SPEAK_PAGE, "app.input-view"),
+        (PROGRAMS_PAGE, "app.programs-view"),
+        (CARDS_PAGE, "app.cards-view"),
+    ] {
+        let (_, title, _) = PAGES[page as usize];
+        section.add(adw::ShortcutsItem::from_action(&tr(title), action));
+    }
+    section.add(adw::ShortcutsItem::from_action(
+        &tr("Keyboard Shortcuts"),
+        "win.shortcuts",
+    ));
+    let dialog = adw::ShortcutsDialog::new();
+    dialog.add(section);
+    dialog
 }
 
 /// "Clipping protection" under a volume past 100 %: Advanced settings,
@@ -853,8 +876,16 @@ fn menu_actions(
         }
     });
     window.add_action(&about);
+    let shortcuts = gio::SimpleAction::new("shortcuts", None);
+    let window_ref = window.downgrade();
+    shortcuts.connect_activate(move |_, _| {
+        if let Some(window) = window_ref.upgrade() {
+            shortcuts_dialog().present(Some(&window));
+        }
+    });
+    window.add_action(&shortcuts);
     // Open while the state cannot be read too, when a diagnosis matters
-    // most; "troubleshoot" is "What is happening?".
+    // most; "troubleshoot" is "Something wrong with the sound?".
     for (name, troubleshoot) in [("diagnostic-report", false), ("troubleshoot", true)] {
         let help = gio::SimpleAction::new(name, None);
         let (window_ref, client, shown) = (window.downgrade(), client.clone(), shown.clone());

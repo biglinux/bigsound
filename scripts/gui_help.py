@@ -164,8 +164,8 @@ def main_menu(gui):
     """The menu offers the profiles, the two ways to get help and About, and
     calls nothing a diagnosis."""
     press('Menu principal', 'toggle button')
-    items = ['Salvar como perfil…', 'Importar perfil…', 'Exportar perfil…', 'O que está acontecendo?…',
-             'Relatório para o suporte…', 'Sobre o BigSound']
+    items = ['Salvar como perfil…', 'Importar perfil…', 'Exportar perfil…', 'Algo errado com o som?',
+             'Relatório para o suporte…', 'Atalhos de teclado', 'Sobre o BigSound']
     found = [wait_for(lambda item=item: accessible(item, 'button'), item) for item in items]
     assert [box(node).y for node in found] == sorted(box(node).y for node in found), 'the menu in order'
     assert accessible('Relatório de diagnóstico…', 'button') is None, 'the old name of the report'
@@ -285,7 +285,7 @@ def trouble_leads_out(gui):
         ('Meu microfone não funciona', 'Ver o microfone em Falar', 'Remover eco'),
         ('Ouço de um lado só', 'Tocar o mesmo som nos dois lados', 'Todas as saídas em mono'),
     ]:
-        open_from_menu('O que está acontecendo?…', TROUBLE_INTRO)
+        open_from_menu('Algo errado com o som?', TROUBLE_INTRO)
         open_row(symptom)
         open_row(way)
         wait_for(lambda: accessible(TROUBLE_INTRO, 'label') is None, 'the dialog closed')
@@ -334,7 +334,7 @@ def what_is_happening(gui, app):
     then the two kept; a symptom's fix; the measurement and its rule; the
     ways out; and the text for an AI with the symptom that is open. Returns
     the captures and the rule file left in force."""
-    open_from_menu('O que está acontecendo?…', TROUBLE_INTRO)
+    open_from_menu('Algo errado com o som?', TROUBLE_INTRO)
     rows = [wait_for(lambda says=says: accessible(says, 'list item'), says) for says in SYMPTOMS + KEPT_SYMPTOMS]
     assert [box(row).y for row in rows] == sorted(box(row).y for row in rows), 'the symptoms in order'
     assert accessible('Nada disso resolveu?', 'label'), 'the footer'
@@ -345,7 +345,7 @@ def what_is_happening(gui, app):
     captures += measured
     watch_stops_on_close(gui, app)
     trouble_leads_out(gui)
-    open_from_menu('O que está acontecendo?…', TROUBLE_INTRO)
+    open_from_menu('Algo errado com o som?', TROUBLE_INTRO)
     open_row(SYMPTOMS[-1])
     # Pressing as a screen reader does leaves the focus on the symptom.
     before = wait_for(focused, 'the focus on the symptom')

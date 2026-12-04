@@ -889,7 +889,10 @@ mod tests {
             assert_eq!(format_text(Some(&format), NodeKind::Sink), expected);
         }
         assert_eq!(format_text(None, NodeKind::Sink), "none, nothing playing");
-        assert_eq!(format_text(None, NodeKind::Source), "none, nothing recording");
+        assert_eq!(
+            format_text(None, NodeKind::Source),
+            "none, nothing recording"
+        );
     }
 
     /// Which strips take "Too loud". Oracle: plan v2, inputs and Original

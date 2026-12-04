@@ -1160,8 +1160,8 @@ msgstr "Está no modo de conversa, então o som fica mais simples."
 msgid "Nothing is plugged in where it plays now."
 msgstr "Nada está conectado onde ela toca agora."
 
-msgid "What is happening?…"
-msgstr "O que está acontecendo?…"
+msgid "Keyboard Shortcuts"
+msgstr "Atalhos de teclado"
 
 msgid "Support report…"
 msgstr "Relatório para o suporte…"

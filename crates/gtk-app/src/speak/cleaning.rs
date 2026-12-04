@@ -251,7 +251,7 @@ impl Cleaning {
         let (noise_line, noise, _) = tiled_line(
             "microphone-sensitivity-high-symbolic",
             &tr("Remove background noise"),
-            &tr("Removes fan, keyboard and other noises."),
+            &tr("Removes fan, keyboard and other noises"),
         );
         let quality = crate::programs::quality_group(&tr("Noise filter quality"));
         // The "?" moves under the choice where the window is too narrow for both.

@@ -296,7 +296,7 @@ impl Home {
             NodeKind::Source,
             (
                 &tr("Remove background noise"),
-                &tr("Removes fan, keyboard and other noises."),
+                &tr("Removes fan, keyboard and other noises"),
             ),
             (&weak_audio, client),
         );

@@ -2349,8 +2349,8 @@ msgstr "Automático: som original"
 msgid "Remove background noise"
 msgstr "Tirar ruído de fundo"
 
-msgid "Removes fan, keyboard and other noises."
-msgstr "Remove barulhos do ventilador, teclado e outros."
+msgid "Removes fan, keyboard and other noises"
+msgstr "Remove barulhos do ventilador, teclado e outros"
 
 msgid "Hear my voice"
 msgstr "Ouvir minha voz"
@@ -2528,7 +2528,7 @@ msgid "Only for {device}, which has filters of its own"
 msgstr "Só para {device}, que tem filtros próprios"
 
 msgid "When to remove the echo, silence when I'm not speaking, even out loud and quiet speech, and each microphone"
-msgstr "Quando remover o eco, silenciar quando não falo, igualar voz alta e baixa, e cada microfone"
+msgstr "Quando remover o eco, silenciar quando não falo, igualar voz alta e baixa e cada microfone"
 
 msgid "Your voice as it is"
 msgstr "Sua voz como ela é"

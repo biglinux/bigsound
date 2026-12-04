@@ -655,6 +655,17 @@ The monitor of an output sits before the chain, so the mark only tells
 something about an input or an output in Original sound. The numbers are
 in [VALIDATION.md](VALIDATION.md#cost-at-rest).
 
+The equalizer of an output draws what the output plays after the chain,
+which no stream can hear. While its page shows, the window writes the
+`tap` entry of the `bigsound` metadata, the output's `node.name` and a
+token of its own; `processing.lua` sets that output's `bigloud:tap` to the
+token and every other graph's to 0. BigLoud, the last node, then writes
+each frame it plays and the deepest gain its limiter took into a ring in
+`$XDG_RUNTIME_DIR/bigsound/tap` (`big-tap`), two stores a frame and no
+system call; the window maps the ring, reads it every 40 ms and takes its
+spectrum. Leaving the page removes the entry. A microphone's equalizer reads
+the microphone's own tap, which hears it after its graph.
+
 ## Plugin faults
 
 A plugin catches its own internal errors: the instance that fails passes

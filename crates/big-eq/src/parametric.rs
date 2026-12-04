@@ -286,10 +286,13 @@ pub struct Parametric<const C: usize, const B: usize> {
     /// step the whole signal.
     preamp: Smoothed,
     bands: [BandState<C>; B],
-    /// Which bands filter, as of the last step of the ramps.
-    active: [bool; B],
-    /// Any of them does.
-    filtering: bool,
+    /// The bands that filter, as of the last step of the ramps: the first
+    /// `active` of `order`, lowest first.
+    order: [usize; B],
+    active: usize,
+    /// The bands were set since the last step of the ramps, which says
+    /// which filter.
+    pending: bool,
     /// Samples until the ramps take their next step.
     countdown: u32,
     /// The preamp and every band are settled at 0 dB: audio passes
@@ -319,8 +322,9 @@ impl<const C: usize, const B: usize> Parametric<C, B> {
             change,
             preamp: Smoothed::new(sample_rate, 1.0),
             bands: [BandState::new(sample_rate, off); B],
-            active: [false; B],
-            filtering: false,
+            order: [0; B],
+            active: 0,
+            pending: false,
             countdown: UPDATE_SAMPLES,
             flat: true,
         }
@@ -335,21 +339,31 @@ impl<const C: usize, const B: usize> Parametric<C, B> {
             state.target = self.ranges.band(*band);
             state.aim(self.change);
         }
-        // Until the ramps' next step says which bands filter.
-        self.filtering = true;
+        self.pending = true;
         self.flat = false;
     }
 
     /// Clears the audio state and lands every ramp on its target.
     pub fn reset(&mut self) {
         self.preamp.snap();
-        for (state, active) in self.bands.iter_mut().zip(&mut self.active) {
+        for state in &mut self.bands {
             *state = BandState::new(self.sample_rate, state.target);
-            *active = !state.is_silent();
         }
-        self.filtering = self.active.contains(&true);
-        self.flat = !self.filtering && self.preamp.value() == 1.0;
+        self.list_active(|state| !state.is_silent());
+        self.pending = false;
+        self.flat = self.active == 0 && self.preamp.value() == 1.0;
         self.countdown = UPDATE_SAMPLES;
+    }
+
+    /// The bands `filters` says filter, in [`Self::order`].
+    fn list_active(&mut self, mut filters: impl FnMut(&mut BandState<C>) -> bool) {
+        self.active = 0;
+        for (index, state) in self.bands.iter_mut().enumerate() {
+            if filters(state) {
+                self.order[self.active] = index;
+                self.active += 1;
+            }
+        }
     }
 
     #[inline]
@@ -361,21 +375,18 @@ impl<const C: usize, const B: usize> Parametric<C, B> {
         self.countdown -= 1;
         if self.countdown == 0 {
             self.countdown = UPDATE_SAMPLES;
-            for (state, active) in self.bands.iter_mut().zip(&mut self.active) {
-                *active = state.tick(self.sample_rate, self.change);
-            }
-            self.filtering = self.active.contains(&true);
+            let (rate, change) = (self.sample_rate, self.change);
+            self.list_active(|state| state.tick(rate, change));
+            self.pending = false;
         }
         let preamp = self.preamp.tick();
-        if !self.filtering && self.preamp.is_settled() && preamp == 1.0 {
+        if self.active == 0 && !self.pending && self.preamp.is_settled() && preamp == 1.0 {
             self.flat = true;
             return frame;
         }
         let mut wide = frame.map(|x| f64::from(x * preamp));
-        for (state, active) in self.bands.iter_mut().zip(self.active) {
-            if active {
-                wide = state.filter.process(wide);
-            }
+        for &index in &self.order[..self.active] {
+            wide = self.bands[index].filter.process(wide);
         }
         wide.map(|x| x as f32)
     }

@@ -20,6 +20,7 @@ import importlib.util
 import json
 import math
 import os
+import struct
 from pathlib import Path
 import re
 import shutil
@@ -1450,6 +1451,24 @@ def check_bigeq(s):
     print('BigEq: live impulse response matches the cookbook bands within 0.1 dB from 50 Hz to 16 kHz')
 
 
+def check_tap(s):
+    """The window's tap: while the "tap" entry of the bigsound metadata
+    names the pipe device and a token, its BigLoud writes what it plays into
+    the ring at $XDG_RUNTIME_DIR/bigsound/tap, marked with the token and the
+    rate (crates/big-tap); without the entry its `tap` control is 0."""
+    token = 4242
+    s.run('pw-metadata', '-n', 'bigsound', '0', 'tap', json.dumps({'node': PIPE, 'token': token}),
+          'Spa:String:JSON')
+    wait_for(lambda: s.live_controls(PIPE).get('bigloud:tap') == token, 'the tap on the pipe device')
+    s.capture_impulses('tap')
+    ring = s.runtime / 'bigsound/tap'
+    written_token, rate, written = struct.unpack('<IIQ', ring.read_bytes()[:16])
+    assert (written_token, rate) == (token, 48000) and written > 0, (written_token, rate, written)
+    s.run('pw-metadata', '-n', 'bigsound', '-d', '0', 'tap')
+    wait_for(lambda: s.live_controls(PIPE).get('bigloud:tap') == 0, 'the tap off')
+    print('Tap: the pipe device\'s BigLoud writes what it plays for the window\'s token, and stops without it')
+
+
 def response_db(samples, freq):
     """The gain in dB at `freq` of an impulse response at 48 kHz, its
     impulse at 0.25."""
@@ -1702,6 +1721,7 @@ def scenario(s):
     else:
         print('SOFA head model skipped: BIGSOUND_SADIE_DIR names no folder with D2_48K_24bit_256tap_FIR_SOFA.sofa')
     check_bigeq(s)
+    check_tap(s)
     check_headphone_correction(s)
     check_original(s)
     # Last: WirePlumber starts again with another output chosen, and the

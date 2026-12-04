@@ -17,12 +17,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-msgid "Also changes everything below 100 Hz"
-msgstr "Muda também tudo abaixo de 100 Hz"
-
-msgid "Also changes everything above 12 kHz"
-msgstr "Muda também tudo acima de 12 kHz"
-
 msgid "Bass frequency"
 msgstr "Frequência do grave"
 
@@ -67,9 +61,6 @@ msgstr "Menor soa mais denso e alto, maior soa mais limpo"
 
 msgid "Flat"
 msgstr "Plano"
-
-msgid "From the optimization"
-msgstr "Da otimização"
 
 msgid "Custom"
 msgstr "Personalizado"
@@ -149,9 +140,6 @@ msgstr "Não foi possível mover as caixas virtuais"
 msgid "Equalizer"
 msgstr "Equalizador"
 
-msgid "Raises or lowers what is already in the music, in six bands"
-msgstr "Aumenta ou reduz o que já existe na música, em seis faixas"
-
 msgid "Volume and protection"
 msgstr "Volume e proteção"
 
@@ -167,23 +155,11 @@ msgstr "Valem para {device}. Os grupos seguem a ordem em que o som passa por ele
 msgid "Ceiling and release apply with the protection on"
 msgstr "Teto e recuperação valem com a proteção ligada"
 
-msgid "Equalizer, {band}"
-msgstr "Equalizador, {band}"
-
 msgid "Adjust equalizer"
 msgstr "Ajustar o equalizador"
 
 msgid "Back to default"
 msgstr "Voltar ao padrão"
-
-msgid "The line shows how the sound comes out with the six bands together: as it is."
-msgstr "A linha mostra como o som fica com as seis faixas juntas: como está."
-
-msgid "The line shows how the sound comes out with the six bands together: from {low} to {high}."
-msgstr "A linha mostra como o som fica com as seis faixas juntas: de {low} a {high}."
-
-msgid "Back to the equalizer of {target}"
-msgstr "Volta ao equalizador de {target}"
 
 msgid "Bluetooth headphones"
 msgstr "Fone Bluetooth"
@@ -1548,9 +1524,6 @@ msgstr "De-esser"
 msgid "How much to soften (de-esser)"
 msgstr "Quanto suavizar (de-esser)"
 
-msgid "Raises or lowers each band of the voice"
-msgstr "Aumenta ou reduz cada faixa da voz"
-
 msgid "Microphones without filters of their own follow these"
 msgstr "Os microfones sem filtros próprios seguem estes"
 
@@ -2536,12 +2509,6 @@ msgstr "Quando remover o eco, silenciar quando não falo, igualar voz alta e bai
 msgid "Your voice as it is"
 msgstr "Sua voz como ela é"
 
-msgid "More body and brightness, as on the radio"
-msgstr "Mais corpo e brilho, como no rádio"
-
-msgid "Adjusted by you in the bands below"
-msgstr "Ajustado por você nas faixas abaixo"
-
 msgid "Even out loud and quiet speech"
 msgstr "Igualar voz alta e baixa"
 
@@ -3172,10 +3139,6 @@ msgid "Psychoacoustic bass, a treble exciter, stereo widening, headphone crossfe
 msgstr "Grave psicoacústico, realce de agudos, alargamento do estéreo, crossfeed para fones e espacialização HRTF"
 
 #. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "A six-band equalizer, headphone correction and a compressor with a true-peak limiter"
-msgstr "Um equalizador de seis faixas, correção de fones e um compressor com limitador de pico real"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
 msgid "An automatic profile for laptop speakers, headphones, Bluetooth, TV and desktop speakers, or one you choose per device, and presets of your own"
 msgstr "Um perfil automático para alto-falantes de notebook, fones, Bluetooth, TV e caixas de som, ou um que você escolhe para cada aparelho, e perfis próprios"
 
@@ -3314,9 +3277,6 @@ msgstr "Curva do equalizador"
 msgid "Point {number}: {frequency}, {gain}, width {width}"
 msgstr "Ponto {number}: {frequency}, {gain}, largura {width}"
 
-msgid "The sound is reaching full scale near {frequency}. Lower the points above 0 dB there, or the volume."
-msgstr "O som está chegando ao máximo perto de {frequency}. Abaixe os pontos acima de 0 dB nessa região, ou o volume."
-
 msgid "Automatic volume"
 msgstr "Volume automático"
 
@@ -3373,3 +3333,7 @@ msgstr "Doze pontos, Cortar ronco e volume automático"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Aumenta ou diminui cada parte da voz"
+
+#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
+msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
+msgstr "Um equalizador paramétrico de doze pontos sobre o espectro ao vivo, correção de fones e um compressor com limitador de pico real"

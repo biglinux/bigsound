@@ -3139,6 +3139,12 @@ msgstr "O {program} também altera o som do sistema, então os efeitos dele se s
 msgid "Don't warn again"
 msgstr "Não avisar mais"
 
+msgid "Could not save this choice"
+msgstr "Não foi possível salvar esta escolha"
+
+msgid "BigSound could not write {file}."
+msgstr "O BigSound não conseguiu gravar {file}."
+
 msgid "Remove {program}"
 msgstr "Remover {program}"
 

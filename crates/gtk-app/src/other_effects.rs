@@ -144,10 +144,16 @@ fn warn_each(window: &adw::ApplicationWindow, mut others: Vec<Other>) {
         };
         match response.as_str() {
             "quiet" => {
-                if let Err(error) =
-                    big_os_kit::storage::atomic_write_private(&other.quiet_file(), b"")
-                {
-                    show_error(&window, &tr("Don't warn again"), &error.to_string());
+                let file = other.quiet_file();
+                if let Err(error) = big_os_kit::storage::atomic_write_private(&file, b"") {
+                    // The system's words for the error are English: the log's.
+                    eprintln!("bigsound-app: {}: {error}", file.display());
+                    show_error(
+                        &window,
+                        &tr("Could not save this choice"),
+                        &tr("BigSound could not write {file}.")
+                            .replace("{file}", &file.display().to_string()),
+                    );
                 }
             }
             "remove" => remove_jamesdsp(&window),

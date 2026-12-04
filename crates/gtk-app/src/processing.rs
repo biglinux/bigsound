@@ -729,12 +729,11 @@ impl Processing {
     }
 
     /// The banner: what keeps processing from running, else a failed
-    /// plugin that keeps BigSound's graph out of the device in use or a
-    /// microphone, else the modules that failed, and the action that fixes
-    /// it.
+    /// plugin that keeps BigSound's graph out of the device in use, else
+    /// the modules that failed, and the action that fixes it.
     fn show_banner(&self, state: &State) {
         let away = crate::client::away(&self.client);
-        let problem = Fault::of(state, away).map(|fault| (fault.sentence(), fault.fix()));
+        let problem = Fault::of_output(state, away).map(|fault| (fault.sentence(), fault.fix()));
         self.banner.set_revealed(problem.is_some());
         self.banner_fix.set(problem.as_ref().map(|(_, fix)| *fix));
         if let Some((title, fix)) = problem {

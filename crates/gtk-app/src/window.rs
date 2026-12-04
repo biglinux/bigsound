@@ -35,7 +35,7 @@ use std::rc::{Rc, Weak};
 const PAGES: [(&str, &str, &str); 5] = [
     ("home", n("Home"), HOME_ICON),
     ("listen", n("Listen"), LISTEN_ICON),
-    ("speak", n("Speak"), "audio-input-microphone-symbolic"),
+    ("speak", n("Speak"), SPEAK_ICON),
     ("programs", n("Programs"), "view-app-grid-symbolic"),
     ("cards", n("Devices"), "audio-card-symbolic"),
 ];
@@ -46,6 +46,7 @@ const PROGRAMS_PAGE: u32 = 3;
 const CARDS_PAGE: u32 = 4;
 const HOME_ICON: &str = "go-home-symbolic";
 const LISTEN_ICON: &str = "audio-speakers-symbolic";
+const SPEAK_ICON: &str = "audio-input-microphone-symbolic";
 /// Listen's subpages, by their navigation tags, from the page itself.
 const LISTEN: &[&str] = &["listen"];
 const KIND: &[&str] = &["listen", "kind"];
@@ -442,6 +443,7 @@ impl Pages {
             advanced.show_device(&processing.device_name(&shown.borrow()));
             home.show_graph(graph);
             show_home_item(&home_item, &home);
+            show_speak_item(&input_item, &speak);
             let microphone = graph
                 .filter(|_| home.unstable())
                 .and_then(|graph| Some(naming::naming(graph, graph.default_source()?).short));
@@ -582,7 +584,7 @@ fn show_listen_item(
     };
     item.set_subtitle(Some(&subtitle));
     // Without PipeWire there is no runtime to read, which is Home's to say.
-    let fault = graph.is_some() && Fault::of(state, false).is_some();
+    let fault = graph.is_some() && Fault::of_output(state, false).is_some();
     item.set_icon_name(Some(if fault { FAULT_ICON } else { LISTEN_ICON }));
 }
 
@@ -592,6 +594,16 @@ fn show_home_item(item: &adw::SidebarItem, home: &Home) {
     let (summary, fault) = home.summary();
     item.set_subtitle(Some(&summary));
     item.set_icon_name(Some(if fault { FAULT_ICON } else { HOME_ICON }));
+}
+
+/// Speak's sidebar item: an error icon while its banner says a
+/// microphone's filters failed.
+fn show_speak_item(item: &adw::SidebarItem, speak: &Speak) {
+    item.set_icon_name(Some(if speak.faulted() {
+        FAULT_ICON
+    } else {
+        SPEAK_ICON
+    }));
 }
 
 /// The rows of `widget` and its descendants, in the order they are drawn.
@@ -968,15 +980,16 @@ struct Followers {
     home: Rc<Home>,
     home_item: adw::SidebarItem,
     listen_item: adw::SidebarItem,
+    speak_item: adw::SidebarItem,
     shown: Rc<RefCell<State>>,
 }
 
 impl Followers {
-    /// What the state reaches: the `pages`, the sidebar's items of Home
-    /// and of Listen, and `shown`, the state the dialogs read.
+    /// What the state reaches: the `pages`, the sidebar's items of Home,
+    /// Listen and Speak, and `shown`, the state the dialogs read.
     fn new(
         pages: Pages,
-        [home_item, listen_item]: [adw::SidebarItem; 2],
+        [home_item, listen_item, speak_item]: [adw::SidebarItem; 3],
         (shown, updating): (Rc<RefCell<State>>, Rc<Cell<bool>>),
     ) -> Self {
         Followers {
@@ -994,6 +1007,7 @@ impl Followers {
             home: pages.home,
             home_item,
             listen_item,
+            speak_item,
             shown,
         }
     }
@@ -1014,6 +1028,7 @@ impl Followers {
         self.outputs.sync(state);
         self.inputs.sync(state);
         self.speak.sync(state);
+        show_speak_item(&self.speak_item, &self.speak);
         self.advanced.sync(state, reference);
         self.equalizer.sync(state);
         self.programs.sync(state);
@@ -1115,8 +1130,12 @@ pub fn build_window(app: &adw::Application, on_input: bool) {
     if on_input {
         sidebar.set_selected(SPEAK_PAGE);
     }
-    let [home_item, listen_item, ..] = items;
-    let followers = Followers::new(pages, [home_item, listen_item], (shown, updating));
+    let [home_item, listen_item, speak_item, ..] = items;
+    let followers = Followers::new(
+        pages,
+        [home_item, listen_item, speak_item],
+        (shown, updating),
+    );
     client.attach(Ui {
         window: window.clone(),
         pages: stack,

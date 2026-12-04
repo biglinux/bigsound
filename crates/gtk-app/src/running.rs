@@ -86,6 +86,15 @@ impl Fault {
     /// The first of these that holds in `state`, PipeWire being `away`
     /// (see [`Running::of`]).
     pub fn of(state: &State, away: bool) -> Option<Self> {
+        Self::scoped(state, away, true)
+    }
+
+    /// [`Fault::of`] without the microphones' faults, which Speak shows.
+    pub fn of_output(state: &State, away: bool) -> Option<Self> {
+        Self::scoped(state, away, false)
+    }
+
+    fn scoped(state: &State, away: bool, microphones: bool) -> Option<Self> {
         match Running::of(state, away) {
             Running::Stopped => return Some(Fault::Stopped),
             Running::NotLoaded => return Some(Fault::NotLoaded),
@@ -98,7 +107,8 @@ impl Fault {
             .microphones
             .values()
             .find_map(|microphone| microphone.fault.clone())
-            .or_else(|| state.canceler.as_ref()?.fault.clone());
+            .or_else(|| state.canceler.as_ref()?.fault.clone())
+            .filter(|_| microphones);
         if let Some(label) = microphone {
             return Some(Fault::Microphone(label));
         }
@@ -354,6 +364,9 @@ mod tests {
         let marked = Fault::of(&canceler("fault", Some("spa_aec_gtcrn")), false);
         assert_eq!(marked, Some(Fault::Microphone("spa_aec_gtcrn".into())));
         assert_eq!(marked.map(|fault| fault.fix()), Some(Fix::TryAgain));
+        // Listen leaves it to Speak.
+        let output = Fault::of_output(&canceler("fault", Some("spa_aec_gtcrn")), false);
+        assert_eq!(output, None);
         assert_eq!(
             microphone_fault("spa_aec_gtcrn"),
             "Echo removal stopped working, so the microphone records with its echo \

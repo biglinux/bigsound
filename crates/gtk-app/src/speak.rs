@@ -337,6 +337,11 @@ impl Speak {
         self.writer.updating.set(false);
     }
 
+    /// Whether the banner says a microphone's filters failed.
+    pub fn faulted(&self) -> bool {
+        self.banner.is_revealed()
+    }
+
     /// The banner while the plugin `fault` keeps the filters out of the
     /// microphone in use, or the echo canceler out; it takes no room
     /// otherwise.

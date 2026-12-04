@@ -148,10 +148,21 @@ pub const DEESSER: &str = "deesser";
 pub const DEESSER_INTENSITY: &str = "deesser-intensity";
 /// The equalizer, on or off.
 pub const EQUALIZER: &str = "mic-equalizer";
-/// The equalizer's preset, by a name of the engine's `eq_preset_ids`.
+/// The equalizer's preset, by a name of the engine's `eq_preset_ids`;
+/// `custom` plays the points the person shaped (see [`EQUALIZER_CUSTOM`]).
 pub const EQUALIZER_PRESET: &str = "mic-eq-preset";
-/// The equalizer's ten gains in dB, separated by commas.
-pub const EQUALIZER_BANDS: &str = "mic-eq-bands";
+/// The equalizer's twelve points as [`points_text`] writes them; setting
+/// them makes them the person's own curve.
+pub const EQUALIZER_POINTS: &str = "mic-eq-points";
+/// The points the person last shaped, kept while a preset plays; shown,
+/// never set.
+pub const EQUALIZER_CUSTOM: &str = "mic-eq-custom";
+/// Whether the equalizer's preamp takes back the loudness its points add
+/// (see [`big_eq::loudness_added_db`]), on or off.
+pub const EQUALIZER_AUTO_VOLUME: &str = "mic-eq-auto-volume";
+/// The high-pass at [`RUMBLE_HZ`] that cuts the rumble of a desk, a fan or
+/// traffic under a voice, on or off.
+pub const CUT_RUMBLE: &str = "cut-rumble";
 
 /// The microphone app's master switch, on or off: off, no microphone
 /// plays a filter, its own chain's included, and echo cancellation stops.
@@ -182,11 +193,92 @@ pub const DFN3_RECOMMENDED: [(&str, &str); 3] = [
     (DFN3_STARTUP_MUTE, "1000"),
 ];
 
-/// The center of each band of the equalizer, in Hz.
-pub const EQUALIZER_BANDS_HZ: [u32; 10] = [31, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
+/// The most a point boosts or cuts, in dB.
+pub const EQUALIZER_LIMIT_DB: f64 = 40.0;
 
-/// The most a band boosts or cuts, in dB.
-pub const EQUALIZER_LIMIT_DB: f32 = 40.0;
+/// Where [`CUT_RUMBLE`] cuts: below a voice's lowest fundamental.
+pub const RUMBLE_HZ: f32 = 80.0;
+
+/// One point of the voice equalizer, a peak.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EqPoint {
+    /// Its center in Hz.
+    pub freq: f64,
+    /// Its width, as the cookbook's Q.
+    pub q: f64,
+    /// Its gain in dB.
+    pub gain: f64,
+}
+
+impl EqPoint {
+    /// `self` within the ranges a point takes; `None` for a value not
+    /// finite.
+    #[must_use]
+    pub fn valid(self) -> Option<Self> {
+        let finite = [self.freq, self.q, self.gain].iter().all(|v| v.is_finite());
+        let (freq, q) = (big_eq::POINT_FREQ_HZ, big_eq::POINT_Q);
+        finite.then(|| Self {
+            freq: self.freq.clamp(freq.min, freq.max),
+            q: self.q.clamp(q.min, q.max),
+            gain: self.gain.clamp(-EQUALIZER_LIMIT_DB, EQUALIZER_LIMIT_DB),
+        })
+    }
+}
+
+/// The voice equalizer's points as they start, each at 0 dB (see
+/// [`big_eq::VOICE_POINTS`]), with the frequencies and widths as written
+/// there rather than their nearest `f32`.
+#[must_use]
+pub fn voice_points() -> Vec<EqPoint> {
+    let written = |value: f32| (f64::from(value) * 1000.0).round() / 1000.0;
+    big_eq::VOICE_POINTS
+        .iter()
+        .map(|point| EqPoint {
+            freq: written(point.freq_hz),
+            q: written(point.q),
+            gain: 0.0,
+        })
+        .collect()
+}
+
+/// `points` as [`EQUALIZER_POINTS`] takes them: `freq/q/gain` for each,
+/// separated by commas.
+#[must_use]
+pub fn points_text(points: &[EqPoint]) -> String {
+    points
+        .iter()
+        .map(|point| format!("{}/{}/{}", point.freq, point.q, point.gain))
+        .collect::<Vec<_>>()
+        .join(",")
+}
+
+/// The points [`points_text`] wrote, each within its ranges.
+///
+/// # Errors
+///
+/// For a text that is not twelve points of three numbers.
+pub fn parse_points(text: &str) -> Result<Vec<EqPoint>, String> {
+    let points: Vec<EqPoint> = text
+        .split(',')
+        .map(|point| {
+            let numbers: Vec<f64> = point
+                .split('/')
+                .map(|number| number.trim().parse::<f64>())
+                .collect::<Result<_, _>>()
+                .map_err(|_| format!("`{point}` is not three numbers"))?;
+            let [freq, q, gain] = numbers[..] else {
+                return Err(format!("`{point}` is not frequency/width/gain"));
+            };
+            EqPoint { freq, q, gain }
+                .valid()
+                .ok_or_else(|| format!("`{point}` is not finite"))
+        })
+        .collect::<Result<_, _>>()?;
+    if points.len() != big_eq::POINTS {
+        return Err(format!("expected {} points", big_eq::POINTS));
+    }
+    Ok(points)
+}
 
 /// One microphone's chain as the microphone app shows it, each field
 /// named by the word of its `set` and holding the value it takes.
@@ -213,10 +305,16 @@ pub struct ChainView {
     pub deesser_intensity: u8,
     /// [`EQUALIZER`].
     pub mic_equalizer: bool,
-    /// [`EQUALIZER_PRESET`]; `custom` for bands set one by one.
+    /// [`EQUALIZER_PRESET`]; `custom` for points the person shaped.
     pub mic_eq_preset: String,
-    /// [`EQUALIZER_BANDS`], from the lowest band.
-    pub mic_eq_bands: Vec<f32>,
+    /// [`EQUALIZER_POINTS`], from the lowest.
+    pub mic_eq_points: Vec<EqPoint>,
+    /// [`EQUALIZER_CUSTOM`]; empty until the person shapes a curve.
+    pub mic_eq_custom: Vec<EqPoint>,
+    /// [`EQUALIZER_AUTO_VOLUME`].
+    pub mic_eq_auto_volume: bool,
+    /// [`CUT_RUMBLE`].
+    pub cut_rumble: bool,
 }
 
 /// The microphone app's settings every microphone without a chain of its
@@ -534,10 +632,41 @@ mod tests {
             DEESSER_INTENSITY,
             EQUALIZER,
             EQUALIZER_PRESET,
-            EQUALIZER_BANDS,
+            EQUALIZER_POINTS,
+            EQUALIZER_CUSTOM,
+            EQUALIZER_AUTO_VOLUME,
+            CUT_RUMBLE,
         ] {
             assert!(view.get(word).is_some(), "{word}");
         }
+    }
+
+    /// Points written by [`points_text`] read back as they were; a text of
+    /// another count, shape or a value not finite is refused, and a value
+    /// out of range is held within it.
+    #[test]
+    fn points_round_trip_and_refuse() {
+        let mut points = voice_points();
+        points[3].gain = -12.5;
+        points[7] = EqPoint {
+            freq: 3150.0,
+            q: 2.5,
+            gain: 6.0,
+        };
+        assert_eq!(parse_points(&points_text(&points)), Ok(points.clone()));
+        let text = points_text(&points);
+        for bad in [
+            "",
+            "1/2/3",
+            &text.replacen("/-12.5", "/x", 1),
+            &text.replacen("/-12.5", "", 1),
+            &text.replacen("/-12.5", "/NaN", 1),
+            &format!("{text},100/1/0"),
+        ] {
+            assert!(parse_points(bad).is_err(), "{bad}");
+        }
+        let loud = text.replacen("/-12.5", "/90", 1);
+        assert_eq!(parse_points(&loud).unwrap()[3].gain, EQUALIZER_LIMIT_DB);
     }
 
     /// A chain that would make the file larger than its reader takes is

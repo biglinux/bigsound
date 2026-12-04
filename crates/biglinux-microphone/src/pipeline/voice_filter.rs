@@ -76,18 +76,20 @@ mod tests {
         assert_eq!(params["hpf:Freq"], 5.0);
         assert_eq!(params["bigloud:amount"], 0.0);
 
+        let mut boosted = bigsound_core::microphone_chains::voice_points();
+        boosted[5].gain = 4.0;
         let chosen = rendered(json!({ "output_filter": {
             "channel_mode": "stereo",
             "noise_reduction": { "enabled": true, "model": 13, "strength": 0.4 },
             "hpf": { "enabled": true, "frequency": 120 },
-            "equalizer": { "enabled": true, "bands": [0, 0, 0, 0, 0, 4, 0, 0, 0, 0] },
+            "equalizer": { "enabled": true, "points": boosted },
         }}));
         assert_eq!(chosen["model"], "dpdfnet");
         assert_eq!(chosen["channels"], "stereo");
         assert_eq!(chosen["intensity"], 40);
         assert_eq!(chosen["params"]["voice:Attenuation Limit (dB)"], 7.0);
         assert_eq!(chosen["params"]["hpf:Freq"], 120.0);
-        assert_eq!(chosen["params"]["eq6:Gain"], 4.0);
+        assert_eq!(chosen["params"]["voiceeq:6 gain"], 4.0);
         assert_eq!(chosen["params"]["voice:Voice gate depth (dB)"], 0.0);
     }
 

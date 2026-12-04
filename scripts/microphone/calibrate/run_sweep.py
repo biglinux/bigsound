@@ -41,12 +41,11 @@ def _eq_preset(name: str) -> tuple[float, ...]:
     """Mirror of the production preset table — kept here so the
     calibration runner doesn't need a Rust build."""
     presets = {
-        "flat": (0.0,) * 10,
-        # Updated presence preset after the voice-clarity retune.
-        "presence": (0.0, 0.0, 0.0, -3.0, -2.0, 2.0, 8.0, 10.0, 5.0, 0.0),
-        "default_voice": (0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 2.0, 3.0, 1.0, 0.0),
-        "podcast": (5.0, 5.0, 10.0, 5.0, 0.0, 5.0, 10.0, 5.0, 0.0, -5.0),
-        "de_esser": (0.0, 0.0, 0.0, 0.0, 0.0, -5.0, -15.0, -25.0, -20.0, -10.0),
+        "flat": (0.0,) * 12,
+        "presence": (0.0, 0.0, 0.0, -3.0, -2.0, 2.0, 8.0, 0.0, 10.0, 0.0, 5.0, 0.0),
+        "default_voice": (0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 2.0, 0.0, 3.0, 0.0, 1.0, 0.0),
+        "podcast": (0.0, 0.0, 3.0, 1.0, -1.0, 0.0, 2.0, 3.0, 2.0, 0.0, 0.0, -2.0),
+        "de_esser": (0.0, 0.0, 0.0, 0.0, 0.0, -5.0, -15.0, 0.0, -25.0, 0.0, -20.0, -10.0),
     }
     if name not in presets:
         raise SystemExit(f"unknown preset: {name}")

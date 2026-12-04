@@ -1,211 +1,217 @@
-//! 10-band parametric equalizer configuration + curated voice presets.
+//! The voice equalizer's settings: twelve points and curated voice presets.
 //!
-//! `bands` is index-aligned with [`super::paths::EQ_BANDS_HZ`]. The preset
-//! names are stable identifiers (`"default_voice"`, `"flat"`, …) used in both
-//! the JSON file and the UI. User-facing display names are translated via
-//! gettext at render time so this module stays i18n-agnostic.
+//! `points` follow [`bigsound_core::microphone_chains::voice_points`]. The
+//! preset names are stable identifiers (`"flat"`, `"podcast"`, …) used in
+//! both the JSON file and the UI; user-facing names are translated where
+//! they are shown.
 
+use bigsound_core::microphone_chains::{EQUALIZER_LIMIT_DB, EqPoint, voice_points};
 use serde::{Deserialize, Serialize};
 
-pub const EQ_BAND_COUNT: usize = 10;
-pub const EQ_BAND_DEFAULT: f32 = 0.0;
-pub const EQ_BAND_MIN: f32 = -bigsound_core::microphone_chains::EQUALIZER_LIMIT_DB;
-pub const EQ_BAND_MAX: f32 = bigsound_core::microphone_chains::EQUALIZER_LIMIT_DB;
-
 /// Identifier of the preset last applied by the user (or `"custom"` when the
-/// bands have been edited manually).
+/// points have been shaped by hand).
 pub const EQ_PRESET_DEFAULT: &str = "flat";
+
+/// The preset that plays the points the person shaped.
+pub const CUSTOM_PRESET: &str = "custom";
+
+/// The most a band of the equalizer before points boosted: PipeWire's
+/// builtin peaking filter holds its gain at +20 dB, whatever was set.
+const LEGACY_BOOST_DB: f64 = 20.0;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct EqualizerConfig {
     pub enabled: bool,
-    pub bands: Vec<f32>,
+    pub points: Vec<EqPoint>,
     pub preset: String,
+    /// The points the person last shaped, kept while a preset plays; empty
+    /// until they shape one.
+    pub custom: Vec<EqPoint>,
+    /// The preamp takes back the loudness the points add.
+    pub auto_volume: bool,
+    /// The high-pass cuts the rumble under the voice.
+    pub cut_rumble: bool,
+    /// The ten gains of the equalizer before it had points, read once (see
+    /// [`Self::normalize`]) and never written.
+    #[serde(skip_serializing)]
+    bands: Vec<f64>,
 }
 
 impl Default for EqualizerConfig {
     fn default() -> Self {
         Self {
             enabled: false,
-            bands: vec![EQ_BAND_DEFAULT; EQ_BAND_COUNT],
+            points: voice_points(),
             preset: EQ_PRESET_DEFAULT.to_owned(),
+            custom: Vec::new(),
+            auto_volume: false,
+            cut_rumble: false,
+            bands: Vec::new(),
         }
     }
 }
 
+/// The voice points with the gains of the equalizer before points, at the
+/// same frequencies and width, as they played: no boost above +20 dB.
+fn from_bands(bands: &[f64]) -> Vec<EqPoint> {
+    let mut points = voice_points();
+    // The ten bands were at 31 Hz to 16 kHz an octave apart; the points at
+    // 3 and 6 kHz are new.
+    for (index, gain) in [0, 1, 2, 3, 4, 5, 6, 8, 10, 11].into_iter().zip(bands) {
+        points[index].gain = gain.clamp(-EQUALIZER_LIMIT_DB, LEGACY_BOOST_DB);
+    }
+    points
+}
+
+/// `points` within their ranges, or `None` when they are not twelve finite
+/// points.
+fn valid(points: &[EqPoint]) -> Option<Vec<EqPoint>> {
+    let points: Vec<EqPoint> = points.iter().map(|point| point.valid()).collect::<Option<_>>()?;
+    (points.len() == big_eq::POINTS).then_some(points)
+}
+
 impl EqualizerConfig {
-    /// Ensure `bands.len() == EQ_BAND_COUNT`. Called after deserialisation to
-    /// protect the rest of the code from malformed settings files.
+    /// Bring the settings read from a file to twelve points within their
+    /// ranges: the ten gains of an older file become the points at their
+    /// frequencies, and points that are not twelve finite ones are the
+    /// preset's.
     pub fn normalize(&mut self) {
-        if self.bands.len() != EQ_BAND_COUNT {
-            self.bands = vec![EQ_BAND_DEFAULT; EQ_BAND_COUNT];
+        let bands = std::mem::take(&mut self.bands);
+        if bands.len() == 10 && bands.iter().all(|gain| gain.is_finite()) {
+            self.points = from_bands(&bands);
+            if self.preset == CUSTOM_PRESET {
+                self.custom = self.points.clone();
+            }
         }
-        for b in &mut self.bands {
-            *b = b.clamp(EQ_BAND_MIN, EQ_BAND_MAX);
-        }
+        self.points = valid(&self.points).unwrap_or_else(|| {
+            eq_preset_points(&self.preset).unwrap_or_else(voice_points)
+        });
+        self.custom = valid(&self.custom).unwrap_or_default();
     }
 
-    /// The gains this equalizer actually applies.
-    ///
-    /// A `bands` array of the wrong length is not trusted, and the named preset
-    /// is what the user last chose, so that is what gets rendered. Both the
-    /// graph and [`Self::shapes_anything`] have to agree on this: deciding the
-    /// node is pointless from `bands` while the node renders from the preset
-    /// would drop somebody's equalizer.
+    /// The points this equalizer applies: its own while on, every one at
+    /// 0 dB while off.
     #[must_use]
-    pub fn effective_bands(&self) -> Vec<f32> {
-        if self.bands.len() == EQ_BAND_COUNT {
-            self.bands.clone()
+    pub fn effective_points(&self) -> Vec<EqPoint> {
+        if self.enabled {
+            self.points.clone()
         } else {
-            eq_preset_bands(&self.preset).map_or_else(
-                || vec![EQ_BAND_DEFAULT; EQ_BAND_COUNT],
-                |bands| bands.to_vec(),
-            )
+            voice_points()
         }
     }
 
     /// Whether this equalizer changes the sound at all.
     ///
-    /// `enabled` with every band at 0 dB is a real state (`"flat"` is one of
-    /// the offered presets), and it is ten biquads computing the identity. It
-    /// must not be a reason to build the filter chain: somebody who switches
-    /// the noise filter off is then left with a filter device in their audio
-    /// settings and a loader process, with nothing on screen explaining why.
+    /// `enabled` with every point at 0 dB is a real state (`"flat"` is one
+    /// of the offered presets), and it is twelve filters computing the
+    /// identity. It must not be a reason to build the filter chain: somebody
+    /// who switches the noise filter off is then left with a filter device
+    /// in their audio settings and a loader process, with nothing on screen
+    /// explaining why.
     #[must_use]
     pub fn shapes_anything(&self) -> bool {
-        self.enabled && self.effective_bands().iter().any(|gain| *gain != 0.0)
+        self.enabled && self.points.iter().any(|point| point.gain != 0.0)
+    }
+
+    /// Play preset `id`, or for [`CUSTOM_PRESET`] the points the person
+    /// shaped; `false`, changing nothing, for a name no preset has and for
+    /// Custom before they shaped any.
+    pub fn choose(&mut self, id: &str) -> bool {
+        let points = if id == CUSTOM_PRESET {
+            Some(self.custom.clone()).filter(|custom| !custom.is_empty())
+        } else {
+            eq_preset_points(id)
+        };
+        let Some(points) = points else {
+            return false;
+        };
+        self.points = points;
+        id.clone_into(&mut self.preset);
+        true
+    }
+
+    /// Play `points`, which the person shaped and which stay theirs.
+    pub fn shape(&mut self, points: Vec<EqPoint>) {
+        self.custom.clone_from(&points);
+        self.points = points;
+        CUSTOM_PRESET.clone_into(&mut self.preset);
     }
 }
 
-// Presets
-
-/// Preset definition: raw band gains indexed with `EQ_BANDS_HZ`.
+/// A preset: the gain of each voice point, from the lowest.
 struct Preset {
     id: &'static str,
-    bands: [f32; EQ_BAND_COUNT],
+    gains: [f64; big_eq::POINTS],
 }
 
+// The points: 31, 63, 125, 250, 500 Hz, 1, 2, 3, 4, 6, 8 and 16 kHz.
 const PRESETS: &[Preset] = &[
     Preset {
         id: "default_voice",
-        bands: [0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 2.0, 3.0, 1.0, 0.0],
+        gains: [0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 2.0, 0.0, 3.0, 0.0, 1.0, 0.0],
     },
     Preset {
         id: "flat",
-        bands: [0.0; EQ_BAND_COUNT],
+        gains: [0.0; big_eq::POINTS],
     },
     Preset {
         id: "voice_boost",
-        bands: [-10.0, -5.0, 0.0, 5.0, 15.0, 20.0, 15.0, 10.0, 5.0, 0.0],
+        gains: [-10.0, -5.0, 0.0, 5.0, 15.0, 20.0, 15.0, 0.0, 10.0, 0.0, 5.0, 0.0],
     },
+    // Body under the voice, the boxy 500 Hz a little down and the presence
+    // where consonants live a little up, with an air of top cut. Gentle
+    // enough to leave a voice its own; the rumble under it is the switch's.
     Preset {
         id: "podcast",
-        bands: [5.0, 5.0, 10.0, 5.0, 0.0, 5.0, 10.0, 5.0, 0.0, -5.0],
+        gains: [0.0, 0.0, 3.0, 1.0, -1.0, 0.0, 2.0, 3.0, 2.0, 0.0, 0.0, -2.0],
     },
     Preset {
         id: "warm",
-        bands: [10.0, 15.0, 10.0, 5.0, 0.0, -5.0, -10.0, -15.0, -15.0, -20.0],
+        gains: [10.0, 15.0, 10.0, 5.0, 0.0, -5.0, -10.0, 0.0, -15.0, 0.0, -15.0, -20.0],
     },
     Preset {
         id: "bright",
-        bands: [-10.0, -5.0, 0.0, 5.0, 10.0, 15.0, 20.0, 25.0, 20.0, 15.0],
+        gains: [-10.0, -5.0, 0.0, 5.0, 10.0, 15.0, 20.0, 0.0, 20.0, 0.0, 20.0, 15.0],
     },
     Preset {
         id: "de_esser",
-        bands: [0.0, 0.0, 0.0, 0.0, 0.0, -5.0, -15.0, -25.0, -20.0, -10.0],
+        gains: [0.0, 0.0, 0.0, 0.0, 0.0, -5.0, -15.0, 0.0, -25.0, 0.0, -20.0, -10.0],
     },
     Preset {
         id: "bass_cut",
-        bands: [-40.0, -35.0, -25.0, -15.0, -5.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+        gains: [-40.0, -35.0, -25.0, -15.0, -5.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
     },
-    // Broadcast-style presence boost: keeps the voice fundamental
-    // intact (0 dB at 125 Hz), trims the "boxy" 250-500 Hz region
-    // that muddies laptop-mic capture, then pushes the consonant
-    // clarity band (2-4 kHz, indices 6-7) where intelligibility
-    // actually lives. A small lift at 8 kHz adds "air" without
+    // Broadcast-style presence boost: keeps the voice fundamental intact
+    // (0 dB at 125 Hz), trims the "boxy" 250-500 Hz region that muddies
+    // laptop-mic capture, then pushes the consonant clarity band (2-4 kHz)
+    // where intelligibility lives. A small lift at 8 kHz adds "air" without
     // amplifying the hiss floor at 16 kHz.
     Preset {
         id: "presence",
-        bands: [0.0, 0.0, 0.0, -3.0, -2.0, 2.0, 8.0, 10.0, 5.0, 0.0],
-    },
-    Preset {
-        id: "custom",
-        bands: [0.0; EQ_BAND_COUNT],
+        gains: [0.0, 0.0, 0.0, -3.0, -2.0, 2.0, 8.0, 0.0, 10.0, 0.0, 5.0, 0.0],
     },
 ];
 
-/// Ordered list of preset ids, useful for populating a dropdown.
+/// Ordered list of preset ids, useful for populating a dropdown; Custom
+/// last.
 #[must_use]
 pub fn eq_preset_ids() -> Vec<&'static str> {
-    PRESETS.iter().map(|p| p.id).collect()
+    PRESETS
+        .iter()
+        .map(|p| p.id)
+        .chain([CUSTOM_PRESET])
+        .collect()
 }
 
-/// Look up a preset's bands by id. `Some(slice)` on match; `None` otherwise.
+/// The points of preset `id`; `None` for a name no preset has, Custom's
+/// among them, whose points are the person's.
 #[must_use]
-pub fn eq_preset_bands(id: &str) -> Option<&'static [f32; EQ_BAND_COUNT]> {
-    PRESETS.iter().find(|p| p.id == id).map(|p| &p.bands)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn normalize_fixes_wrong_length() {
-        let mut c = EqualizerConfig {
-            bands: vec![1.0, 2.0, 3.0],
-            ..EqualizerConfig::default()
-        };
-        c.normalize();
-        assert_eq!(c.bands.len(), EQ_BAND_COUNT);
-        assert!(
-            c.bands
-                .iter()
-                .all(|b| (*b - EQ_BAND_DEFAULT).abs() < f32::EPSILON)
-        );
+pub fn eq_preset_points(id: &str) -> Option<Vec<EqPoint>> {
+    let preset = PRESETS.iter().find(|p| p.id == id)?;
+    let mut points = voice_points();
+    for (point, gain) in points.iter_mut().zip(preset.gains) {
+        point.gain = gain;
     }
-
-    #[test]
-    fn normalize_clamps_out_of_range_values() {
-        let mut c = EqualizerConfig {
-            bands: vec![100.0, -100.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
-            ..EqualizerConfig::default()
-        };
-        c.normalize();
-        assert!((c.bands[0] - EQ_BAND_MAX).abs() < f32::EPSILON);
-        assert!((c.bands[1] - EQ_BAND_MIN).abs() < f32::EPSILON);
-    }
-
-    #[test]
-    fn eq_preset_bands_lookup() {
-        let flat = eq_preset_bands("flat").expect("flat preset exists");
-        assert!(flat.iter().all(|b| (*b - 0.0).abs() < f32::EPSILON));
-
-        assert!(eq_preset_bands("nonexistent").is_none());
-    }
-
-    #[test]
-    fn presence_preset_emphasizes_consonant_clarity_band() {
-        // Presence is the broadcast intelligibility curve: the gain
-        // peak must land on 2 kHz / 4 kHz (indices 6 and 7): that's
-        // where the consonants the user actually wants live. A peak
-        // anywhere else means the preset is mislabeled.
-        let bands = eq_preset_bands("presence").expect("presence preset exists");
-        let peak_idx = bands
-            .iter()
-            .enumerate()
-            .max_by(|a, b| a.1.partial_cmp(b.1).unwrap())
-            .map(|(i, _)| i)
-            .unwrap();
-        assert!(
-            peak_idx == 6 || peak_idx == 7,
-            "presence peak must sit on 2 kHz or 4 kHz, got index {peak_idx}",
-        );
-        // Voice fundamental must be untouched: boosting 125 Hz turns
-        // a presence preset into a generic warmth preset.
-        assert!(bands[2].abs() < f32::EPSILON, "125 Hz must stay flat");
-        // 16 kHz hiss must not be amplified.
-        assert!(bands[9] <= 0.0, "16 kHz must not boost hiss");
-    }
+    Some(points)
 }

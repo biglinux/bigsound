@@ -319,7 +319,7 @@ fn removed_filter_keys_refused() {
 fn eq_writes_leave_equalizer_off() {
     // The equalizer is off until somebody asks for it. Sending the sliders'
     // current position, which the window does whenever a preset is rendered,
-    // must stay a write to `bands`, not a decision to shape the microphone.
+    // must stay a write to `points`, not a decision to shape the microphone.
     // The value is persisted before the graph is reconciled, and reconciling
     // needs a PipeWire this harness does not have, so read the file rather
     // than the exit status.
@@ -330,7 +330,7 @@ fn eq_writes_leave_equalizer_off() {
         serde_json::from_str(&raw).expect("valid json")
     };
     for (key, value) in [
-        ("mic-eq-bands", "3,0,0,0,0,0,0,0,0,0"),
+        ("mic-eq-points", "31/1.41/3,63/1.41/0,125/1.41/0,250/1.41/0,500/1.41/0,1000/1.41/0,2000/1.41/0,3000/1.41/0,4000/1.41/0,6000/1.41/0,8000/1.41/0,16000/1.41/0"),
         ("mic-eq-preset", "voice_boost"),
     ] {
         run(&["set", key, value], dir.path());
@@ -348,8 +348,8 @@ fn eq_writes_leave_equalizer_off() {
 fn eq_refuses_non_finite_gains() {
     for invalid in ["NaN", "inf", "-inf"] {
         let dir = tempdir().unwrap();
-        let value = format!("{invalid},0,0,0,0,0,0,0,0,0");
-        let out = run(&["set", "mic-eq-bands", &value], dir.path());
+        let value = format!("31/1.41/{invalid}{}", ",1000/1/0".repeat(11));
+        let out = run(&["set", "mic-eq-points", &value], dir.path());
         assert!(!out.status.success());
         assert!(String::from_utf8_lossy(&out.stderr).contains("finite"));
         assert!(

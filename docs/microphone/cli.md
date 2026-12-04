@@ -83,14 +83,16 @@ field of `settings.json`; `microphone set` takes the chain keys only (marked
 | `deesser` *chain* | `deesser.enabled` | switch |
 | `deesser-intensity` *chain* | `deesser.intensity` | percentage |
 | `mic-equalizer` *chain* | `equalizer.enabled`; on also clears `mic_bypass` | switch |
-| `mic-eq-preset` *chain* | `equalizer.preset` and its bands | a preset's name |
-| `mic-eq-bands` *chain* | `equalizer.bands` | 10 finite dB values separated by commas |
+| `mic-eq-preset` *chain* | `equalizer.preset` and its points; `custom` plays `equalizer.custom` | a preset's name, or `custom` |
+| `mic-eq-points` *chain* | `equalizer.points` and `equalizer.custom`, preset `custom` | twelve points separated by commas, each `frequency/width/gain` (Hz, Q, dB) |
+| `mic-eq-auto-volume` *chain* | `equalizer.auto_volume`: the preamp takes back the loudness the points add | switch |
+| `cut-rumble` *chain* | `equalizer.cut_rumble`: an 80 Hz high-pass; on also clears `mic_bypass` | switch |
 | `output-voices` | `output_filter.noise_reduction.enabled`: the voice filter of the sound you hear | switch |
 | `output-model` | `output_filter.noise_reduction.model` | `dfn3`, `dpdfnet` |
 | `output-intensity` | `output_filter.noise_reduction.strength` | percentage |
 | `output-channels` | `output_filter.channel_mode` | `stereo`, `mono` |
 | `equalizer` | `output_filter.equalizer.enabled` | switch |
-| `eq-preset` | `output_filter.equalizer.preset` and its bands; turns it on | a preset's name |
+| `eq-preset` | `output_filter.equalizer.preset` and its points; turns it on | a preset's name |
 | `output-filter-notice` | `ui.output_filter_notice`, whether the window explained the voice filter | switch |
 
 Written by other commands: `mic_calibration.devices.<node.name>` by

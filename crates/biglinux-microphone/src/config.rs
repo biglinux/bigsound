@@ -43,12 +43,10 @@ pub use audio::{
     VOICE_TILT_MARGIN_DB, VoiceEvidence, VoiceProfile,
 };
 pub use echo_cancel::{EchoCancelConfig, EchoMode};
-pub use equalizer::{
-    EQ_BAND_COUNT, EQ_BAND_MAX, EQ_BAND_MIN, EqualizerConfig, eq_preset_bands, eq_preset_ids,
-};
+pub use equalizer::{CUSTOM_PRESET, EqualizerConfig, eq_preset_ids, eq_preset_points};
 pub use output_filter::{OutputChannelMode, OutputFilterSettings};
 pub use paths::{
-    APP_ID, EQ_BANDS_HZ, GETTEXT_PACKAGE, app_id, app_version, config_dir, gettext_package,
+    APP_ID, GETTEXT_PACKAGE, app_id, app_version, config_dir, gettext_package,
     settings_file,
 };
 pub use processing::{CompressorConfig, DeEsserConfig};
@@ -426,11 +424,56 @@ mod tests {
         .unwrap();
 
         let s = AppSettings::load_from(&path);
-        assert_eq!(s.equalizer.bands[0], EQ_BAND_MAX);
-        assert_eq!(s.equalizer.bands[1], EQ_BAND_MIN);
+        // Ten gains of the equalizer before points, as they played: PipeWire
+        // held a boost at +20 dB.
+        let gains: Vec<f64> = s.equalizer.points.iter().map(|point| point.gain).collect();
+        assert_eq!(gains[..2], [20.0, -40.0]);
         assert_eq!(
-            s.output_filter.equalizer.bands,
-            EqualizerConfig::default().bands
+            s.output_filter.equalizer.points,
+            EqualizerConfig::default().points
         );
+    }
+
+    /// The ten gains of a file from before points play on the points at
+    /// their frequencies, the ones at 3 and 6 kHz flat; a curve set by hand
+    /// is also the person's own, which Custom plays.
+    #[test]
+    fn ten_band_file_keeps_its_curve() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("settings.json");
+        atomic_write_private(
+            &path,
+            br#"{"equalizer": {"enabled": true, "preset": "custom",
+                "bands": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}}"#,
+        )
+        .unwrap();
+        let s = AppSettings::load_from(&path);
+        let played: Vec<(f64, f64)> = s
+            .equalizer
+            .points
+            .iter()
+            .map(|point| (point.freq, point.gain))
+            .collect();
+        assert_eq!(
+            played,
+            [
+                (31.0, 1.0),
+                (63.0, 2.0),
+                (125.0, 3.0),
+                (250.0, 4.0),
+                (500.0, 5.0),
+                (1000.0, 6.0),
+                (2000.0, 7.0),
+                (3000.0, 0.0),
+                (4000.0, 8.0),
+                (6000.0, 0.0),
+                (8000.0, 9.0),
+                (16000.0, 10.0),
+            ]
+        );
+        assert!(s.equalizer.points.iter().all(|point| point.q == 1.41));
+        assert_eq!(s.equalizer.custom, s.equalizer.points);
+        let written = serde_json::to_value(&s.equalizer).unwrap();
+        assert!(written.get("bands").is_none());
     }
 }

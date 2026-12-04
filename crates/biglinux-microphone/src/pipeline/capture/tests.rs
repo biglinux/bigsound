@@ -69,7 +69,8 @@ fn rows() -> [Row; 11] {
                 ("voice:Voice gate depth (dB)", 40.0),
                 ("gate:Open Threshold", 0.0),
                 ("hpf:Freq", 5.0),
-                ("eq6:Gain", 0.0),
+                ("voiceeq:6 gain", 0.0),
+                ("voiceeq:preamp", 0.0),
                 ("deesser:threshold_db", -30.0),
                 ("deesser:ratio", 1.0),
                 ("bigloud:amount", 0.0),
@@ -124,9 +125,10 @@ fn rows() -> [Row; 11] {
             &[
                 ("bigloud:amount", 0.6),
                 ("bigloud:limiter", 0.0),
-                ("eq6:Gain", 3.0),
-                ("eq10:Gain", -2.0),
-                ("eq10:Freq", 16000.0),
+                ("voiceeq:6 gain", 3.0),
+                ("voiceeq:12 gain", -2.0),
+                ("voiceeq:12 freq", 16000.0),
+                ("voiceeq:12 q", 1.41),
             ],
             Some("dfn3"),
         ),
@@ -536,7 +538,7 @@ fn master_switch_and_each_effect() {
         ("noise_reduction", |s| s.noise_reduction.enabled = true),
         ("equalizer", |s| {
             s.equalizer.enabled = true;
-            s.equalizer.bands[6] = 3.0;
+            s.equalizer.points[6].gain = 3.0;
         }),
         ("compressor", |s| s.compressor.enabled = true),
         ("deesser", |s| s.deesser.enabled = true),
@@ -548,8 +550,12 @@ fn master_switch_and_each_effect() {
     }
     let mut flat = settings.clone();
     flat.equalizer.enabled = true;
-    flat.equalizer.bands = vec![0.0; crate::config::EQ_BAND_COUNT];
     assert!(!filter_wanted(&flat), "a flat equalizer shapes nothing");
+    let mut rumble = settings.clone();
+    rumble.equalizer.cut_rumble = true;
+    assert!(filter_wanted(&rumble), "cutting rumble alone asks for the graph");
+    assert_eq!(params(&rumble)["hpf:Freq"], 80.0);
+    assert_eq!(params(&rumble)["hpf_pre:Freq"], 80.0);
 }
 
 /// VoxLock's `name: value` controls in `entry`.
@@ -673,27 +679,30 @@ fn only_my_voice_falls_back_to_the_noise_filter() {
     );
 }
 
-/// Explicit bands win over the preset's name; without ten bands the named
-/// preset's (voice_boost holds +20 and -10 dB) are played.
+/// A preset plays its points; Custom plays the points shaped by hand,
+/// which stay while a preset plays; the automatic volume takes back what a
+/// boost adds and never lifts a cut.
 #[test]
-fn equalizer_bands_then_preset() {
+fn equalizer_presets_custom_and_auto_volume() {
     let mut settings = AppSettings::default();
     settings.equalizer.enabled = true;
-    settings.equalizer.preset = "voice_boost".into();
-    settings.equalizer.bands = vec![0.0; crate::config::EQ_BAND_COUNT];
-    settings.equalizer.bands[2] = 7.0;
     let gains = |s: &AppSettings| -> Vec<f64> {
-        (1..=10)
-            .map(|band| params(s)[&format!("eq{band}:Gain")])
-            .collect()
+        let params = params(s);
+        (1..=12).map(|point| params[&format!("voiceeq:{point} gain")]).collect()
     };
-    let explicit = gains(&settings);
-    assert_eq!(explicit[2], 7.0);
-    assert!(!explicit.contains(&20.0));
-    settings.equalizer.bands.clear();
+    assert!(settings.equalizer.choose("voice_boost"));
     let preset = gains(&settings);
-    assert!(
-        preset.contains(&20.0) && preset.contains(&-10.0),
-        "{preset:?}"
-    );
+    assert!(preset.contains(&20.0) && preset.contains(&-10.0), "{preset:?}");
+    assert!(!settings.equalizer.choose(crate::config::CUSTOM_PRESET));
+    let mut shaped = settings.equalizer.points.clone();
+    shaped[2].gain = 7.0;
+    settings.equalizer.shape(shaped.clone());
+    assert!(settings.equalizer.choose("podcast"));
+    assert!(settings.equalizer.choose(crate::config::CUSTOM_PRESET));
+    assert_eq!(settings.equalizer.points, shaped);
+    assert_eq!(params(&settings)["voiceeq:preamp"], 0.0);
+    settings.equalizer.auto_volume = true;
+    assert!(params(&settings)["voiceeq:preamp"] < 0.0);
+    settings.equalizer.choose("bass_cut");
+    assert_eq!(params(&settings)["voiceeq:preamp"], 0.0);
 }

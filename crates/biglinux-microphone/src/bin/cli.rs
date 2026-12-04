@@ -262,8 +262,8 @@ COMMANDS:
                     settings when it has none, and apply. Settings: denoiser,
                     model, mic-intensity, only-my-voice, compressor,
                     compressor-intensity, deesser, deesser-intensity,
-                    mic-equalizer, mic-eq-preset, mic-eq-bands, as set
-                    takes them
+                    mic-equalizer, mic-eq-preset, mic-eq-points,
+                    mic-eq-auto-volume, cut-rumble, as set takes them
     microphone reset <key>
                     The microphone follows these settings again
     voice-print show
@@ -306,12 +306,16 @@ COMMANDS:
                     or off. DFN3's tuning: dfn-post-filter 0 to 1,
                     dfn-snr-gate -40 to 0 dB or auto, dfn-startup-mute
                     0 to 1000 ms. On/off keys: compressor, deesser,
-                    mic-equalizer, the echo canceler's experimental
+                    mic-equalizer, mic-eq-auto-volume, cut-rumble (an
+                    80 Hz high-pass), the echo canceler's experimental
                     echo-async-delay, echo-track-delay, echo-hb-guard and
                     echo-reference-bypass, and output-filter-notice.
                     mic-eq-preset (mic) and eq-preset (output) take a
-                    preset's name; another word is refused with the names.
-                    mic-eq-bands takes 10 dB values separated by commas.
+                    preset's name, or custom for the curve shaped last;
+                    another word is refused with the names. mic-eq-points
+                    takes twelve points separated by commas, each
+                    frequency/width/gain (Hz, Q, dB), and keeps them as the
+                    curve custom plays.
                     BigSound's voice filter keeps its own output-model,
                     output-intensity (0 to 100) and output-channels
                     (stereo or mono); they apply without disconnecting

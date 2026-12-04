@@ -79,7 +79,10 @@ impl MicrophoneChain {
             deesser_intensity: percent(self.deesser.intensity),
             mic_equalizer: self.equalizer.enabled,
             mic_eq_preset: self.equalizer.preset.clone(),
-            mic_eq_bands: self.equalizer.effective_bands(),
+            mic_eq_points: self.equalizer.points.clone(),
+            mic_eq_custom: self.equalizer.custom.clone(),
+            mic_eq_auto_volume: self.equalizer.auto_volume,
+            cut_rumble: self.equalizer.cut_rumble,
         }
     }
 }
@@ -104,13 +107,14 @@ pub fn shared_view(settings: &AppSettings) -> SharedView {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bigsound_core::microphone_chains::voice_points;
     use serde_json::json;
 
     #[test]
     fn chain_round_trips_over_settings() {
         let mut settings = AppSettings::default();
         settings.compressor.enabled = true;
-        settings.equalizer.bands[3] = 4.0;
+        settings.equalizer.points[3].gain = 4.0;
         settings.noise_reduction.strength = 0.4;
         let chain = MicrophoneChain::of(&settings);
         let kept = chain.to_chain();
@@ -125,7 +129,7 @@ mod tests {
         let over = chain.over(&global);
         assert!(over.compressor.enabled && over.mic_bypass);
         assert_eq!(over.echo_cancel.mode, crate::config::EchoMode::Always);
-        assert_eq!(over.equalizer.bands[3], 4.0);
+        assert_eq!(over.equalizer.points[3].gain, 4.0);
     }
 
     #[test]
@@ -138,9 +142,11 @@ mod tests {
             MicrophoneChain::parse(&chain(json!({ "compressor": { "enabled": true } }))).unwrap();
         assert!(partial.compressor.enabled);
         assert_eq!(partial.noise_reduction, NoiseReductionConfig::default());
-        let short =
-            MicrophoneChain::parse(&chain(json!({ "equalizer": { "bands": [1] } }))).unwrap();
-        assert_eq!(short.equalizer.bands.len(), crate::config::EQ_BAND_COUNT);
+        let short = MicrophoneChain::parse(&chain(json!({ "equalizer": {
+            "points": [{ "freq": 100.0, "q": 1.0, "gain": 3.0 }]
+        } })))
+        .unwrap();
+        assert_eq!(short.equalizer.points, voice_points());
     }
 
     /// A chain saved while the microphone had a high-pass and a volume gate
@@ -183,7 +189,7 @@ mod tests {
             (25, 40, "dpdfnet")
         );
         assert_eq!((view.deesser, view.deesser_intensity), (false, 20));
-        assert_eq!(view.mic_eq_bands.len(), crate::config::EQ_BAND_COUNT);
+        assert_eq!(view.mic_eq_points, voice_points());
     }
 
     /// Oracle: `set mic off` sets `mic_bypass`, and each echo word `set`

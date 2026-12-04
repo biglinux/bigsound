@@ -57,6 +57,8 @@ big-os-kit.workspace = true
 # BigSound's files, and what WirePlumber tells of each microphone. Core never
 # depends back: `bigsound sync` reaches the renderer through this crate.
 bigsound-core = { path = "../core" }
+# The equalizer's points and loudness, which BigEq's plugin plays.
+big-eq = { path = "../big-eq" }
 bigsound-audio = { path = "../audio" }
 
 [dev-dependencies]

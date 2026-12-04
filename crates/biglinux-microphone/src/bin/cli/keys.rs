@@ -44,7 +44,9 @@ pub(super) enum Key {
     DeEsserIntensity,
     MicEqualizer,
     MicEqPreset,
-    MicEqBands,
+    MicEqPoints,
+    MicEqAutoVolume,
+    CutRumble,
     EqualizerPreset,
 }
 
@@ -81,7 +83,9 @@ impl Key {
             chain::DEESSER_INTENSITY => Self::DeEsserIntensity,
             chain::EQUALIZER => Self::MicEqualizer,
             chain::EQUALIZER_PRESET => Self::MicEqPreset,
-            chain::EQUALIZER_BANDS => Self::MicEqBands,
+            chain::EQUALIZER_POINTS => Self::MicEqPoints,
+            chain::EQUALIZER_AUTO_VOLUME => Self::MicEqAutoVolume,
+            chain::CUT_RUMBLE => Self::CutRumble,
             "eq-preset" => Self::EqualizerPreset,
             _ => return None,
         })
@@ -103,13 +107,15 @@ impl Key {
                 | Self::DeEsserIntensity
                 | Self::MicEqualizer
                 | Self::MicEqPreset
-                | Self::MicEqBands
+                | Self::MicEqPoints
+                | Self::MicEqAutoVolume
+                | Self::CutRumble
         )
     }
 
     pub(super) const NAMES: &'static str = "mic, denoiser, silence-gate, silence-curve, dfn-post-filter, dfn-snr-gate, dfn-startup-mute, mic-intensity, only-my-voice, voice-gate, voice-gate-depth, voice-sensitivity, echo, echo-async-delay, echo-track-delay, echo-hb-guard, echo-reference-bypass, output-model, output-intensity, output-channels, output-filter-notice, output-voices, \
                                  equalizer, model, compressor, compressor-intensity, deesser, deesser-intensity, mic-equalizer, \
-                                 mic-eq-preset, mic-eq-bands, eq-preset";
+                                 mic-eq-preset, mic-eq-points, mic-eq-auto-volume, cut-rumble, eq-preset";
 }
 
 /// What one group of `set` keys did with the value it was handed.
@@ -465,19 +471,12 @@ fn set_output_filter(key: Key, name: &str, value: &str, settings: &mut AppSettin
             Some(on) => settings.output_filter.equalizer.enabled = on,
             None => return Set::Rejected(not_a_switch(name, value)),
         },
-        // The bands are the preset's, and the preset's name is kept beside them so
-        // a screen can say which one is in force. The two are written together because
-        // bands without a name read as "custom" and a name without its bands is a label
-        // over somebody else's curve.
+        // The points are the preset's, and the preset's name is kept beside them
+        // so a screen can say which one is in force.
         Key::EqualizerPreset => {
-            let Some(bands) = biglinux_microphone::config::eq_preset_bands(value) else {
-                return Set::Rejected(exit_with_error(&format!(
-                    "set {name}: `{value}` is not one of {}",
-                    biglinux_microphone::config::eq_preset_ids().join(", ")
-                )));
-            };
-            settings.output_filter.equalizer.bands = bands.to_vec();
-            value.clone_into(&mut settings.output_filter.equalizer.preset);
+            if !settings.output_filter.equalizer.choose(value) {
+                return Set::Rejected(not_a_preset(name, value));
+            }
             // Choosing a curve is asking to hear it (the screen puts the preset under
             // the switch), and a preset that changed nothing audible would read as
             // a control that does not work.
@@ -529,54 +528,50 @@ fn set_mic_equalizer(key: Key, name: &str, value: &str, settings: &mut AppSettin
             None => return Set::Rejected(not_a_switch(name, value)),
         },
         Key::MicEqPreset => {
-            let Some(bands) = biglinux_microphone::config::eq_preset_bands(value) else {
-                return Set::Rejected(exit_with_error(&format!(
-                    "set {name}: `{value}` is not one of {}",
-                    biglinux_microphone::config::eq_preset_ids().join(", ")
-                )));
-            };
-            settings.equalizer.bands = bands.to_vec();
-            value.clone_into(&mut settings.equalizer.preset);
-        }
-        // Ten comma-separated band gains from the graphic EQ's vertical sliders.
-        // A hand-drawn curve is a custom preset by definition.
-        Key::MicEqBands => match parse_eq_bands(name, value) {
-            Ok(bands) => {
-                settings.equalizer.bands = bands;
-                "custom".clone_into(&mut settings.equalizer.preset);
+            if !settings.equalizer.choose(value) {
+                return Set::Rejected(not_a_preset(name, value));
             }
-            Err(code) => return Set::Rejected(code),
+        }
+        // Points shaped by hand are the person's own curve, which Custom plays.
+        Key::MicEqPoints => match chain::parse_points(value) {
+            Ok(points) => settings.equalizer.shape(points),
+            Err(why) => {
+                return Set::Rejected(exit_with_error(&format!("set {name}: {why}")));
+            }
+        },
+        Key::MicEqAutoVolume => match on_or_off(value) {
+            Some(on) => settings.equalizer.auto_volume = on,
+            None => return Set::Rejected(not_a_switch(name, value)),
+        },
+        // Like the switch above, the only key that turns the high-pass on, and
+        // it lifts a master bypass.
+        Key::CutRumble => match on_or_off(value) {
+            Some(on) => {
+                settings.equalizer.cut_rumble = on;
+                if on {
+                    settings.mic_bypass = false;
+                }
+            }
+            None => return Set::Rejected(not_a_switch(name, value)),
         },
         _ => return Set::Other,
     }
     Set::Applied
 }
 
-fn parse_eq_bands(name: &str, value: &str) -> Result<Vec<f32>, ExitCode> {
-    use biglinux_microphone::config::{EQ_BAND_COUNT, EQ_BAND_MAX, EQ_BAND_MIN};
-    let parsed: Result<Vec<f32>, _> = value
-        .split(',')
-        .map(|part| part.trim().parse::<f32>())
-        .collect();
-    let Ok(bands) = parsed else {
-        return Err(exit_with_error(&format!(
-            "set {name}: `{value}` is not numbers"
-        )));
+/// A preset that `name` does not take: none by that name, or Custom before
+/// a curve was shaped.
+fn not_a_preset(name: &str, value: &str) -> ExitCode {
+    let custom = biglinux_microphone::config::CUSTOM_PRESET;
+    let why = if value == custom {
+        "no curve was shaped yet".to_owned()
+    } else {
+        format!(
+            "`{value}` is not one of {}",
+            biglinux_microphone::config::eq_preset_ids().join(", ")
+        )
     };
-    if bands.len() != EQ_BAND_COUNT {
-        return Err(exit_with_error(&format!(
-            "set {name}: expected {EQ_BAND_COUNT} comma-separated gains"
-        )));
-    }
-    if bands.iter().any(|band| !band.is_finite()) {
-        return Err(exit_with_error(&format!(
-            "set {name}: gains must be finite"
-        )));
-    }
-    Ok(bands
-        .iter()
-        .map(|b| b.clamp(EQ_BAND_MIN, EQ_BAND_MAX))
-        .collect())
+    exit_with_error(&format!("set {name}: {why}"))
 }
 
 fn on_or_off(value: &str) -> Option<bool> {

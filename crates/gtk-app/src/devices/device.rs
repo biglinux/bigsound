@@ -65,10 +65,15 @@ pub(super) fn send(audio: &Weak<Audio>, command: AudioCommand) {
 
 /// The format a device runs at, as ⌄ shows it: "2 canais, 48 kHz, S32LE",
 /// the rate left out when the node leaves it to the graph. A device
-/// suspended while nothing uses it has no format: "none, nothing playing".
-fn format_text(format: Option<&AudioFormat>) -> String {
+/// suspended while nothing uses it has no format: "none, nothing playing",
+/// or on an input "none, nothing recording".
+fn format_text(format: Option<&AudioFormat>, kind: NodeKind) -> String {
     let Some(format) = format else {
-        return tr("none, nothing playing");
+        return if kind == NodeKind::Source {
+            tr("none, nothing recording")
+        } else {
+            tr("none, nothing playing")
+        };
     };
     let mut parts = vec![
         gettextrs::ngettext("{count} channel", "{count} channels", format.channels)
@@ -816,7 +821,7 @@ impl Device {
 
     /// The format `node`, named `name`, runs at, in ⌄.
     fn show_format(&self, node: &Node, name: &str) {
-        let format = format_text(node.format.as_ref());
+        let format = format_text(node.format.as_ref(), node.kind);
         self.sound_format.set_text(&format);
         self.sound_format
             .update_property(&[gtk::accessible::Property::Label(
@@ -881,9 +886,10 @@ mod tests {
             (format(6, None, "F32P"), "6 channels, F32P"),
         ];
         for (format, expected) in cases {
-            assert_eq!(format_text(Some(&format)), expected);
+            assert_eq!(format_text(Some(&format), NodeKind::Sink), expected);
         }
-        assert_eq!(format_text(None), "none, nothing playing");
+        assert_eq!(format_text(None, NodeKind::Sink), "none, nothing playing");
+        assert_eq!(format_text(None, NodeKind::Source), "none, nothing recording");
     }
 
     /// Which strips take "Too loud". Oracle: plan v2, inputs and Original

@@ -1281,6 +1281,9 @@ msgstr "Deixa falas baixas e cenas barulhentas num volume parecido"
 msgid "none, nothing playing"
 msgstr "nenhum, nada tocando"
 
+msgid "none, nothing recording"
+msgstr "nenhum, nada gravando"
+
 msgid "One volume for each side"
 msgstr "Um volume para cada lado"
 

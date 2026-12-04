@@ -2377,6 +2377,9 @@ msgid_plural "Play on {count}"
 msgstr[0] "Tocar em {count} lugar"
 msgstr[1] "Tocar nos {count}"
 
+msgid "Choose at least two places"
+msgstr "Escolha pelo menos dois lugares"
+
 msgid "Playing on:"
 msgstr "Tocando em:"
 

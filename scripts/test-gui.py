@@ -1818,7 +1818,7 @@ def play_together(gui, work):
     press('Tocar em mais de um lugar ao mesmo tempo…', 'button')
     wait_for(lambda: checked('Alto-falantes') and not checked('TV ou monitor') and not checked('Fone Bluetooth')
              and accessible('Escolha 2 ou mais lugares', 'label'), 'check boxes, the speakers checked')
-    assert not sensitive('Tocar em 1 lugar', 'button'), 'one place is not several'
+    assert not sensitive('Escolha pelo menos dois lugares', 'button'), 'one place is not several'
     assert not kept().get('outputs'), 'opening the check boxes changes nothing yet'
     captures = [gui.shot('listen-several-choose')]
     name = wait_for(lambda: next((node.get_name() for node in accessibles(None, 'check box')

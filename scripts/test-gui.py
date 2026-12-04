@@ -1755,7 +1755,7 @@ def hearing_test(gui, work):
     with (work / 'config/bigsound/.lock').open('a', encoding='utf-8') as held:
         fcntl.flock(held, fcntl.LOCK_EX)
         press('Estou ouvindo', 'button')
-        said = 'Outro programa está alterando as configurações do BigSound há 5 segundos, então nada mudou. Tente de novo.'
+        said = 'Outro programa passou 5 segundos alterando as configurações do BigSound, então nada mudou. Tente de novo.'
         wait_for(lambda: accessible(said, 'label'), 'the refused write said')
     wait_for(lambda: entry()['params']['hrtf_l:Gain 1'] == played, 'the chain as the files hold it after a refusal')
     assert kept() is None, kept()
@@ -2975,7 +2975,7 @@ def refusal(gui, work):
     with lock.open('a', encoding='utf-8') as held:
         fcntl.flock(held, fcntl.LOCK_EX)
         press('Melhorar o som', 'switch')
-        said = 'Outro programa está alterando as configurações do BigSound há 5 segundos, então nada mudou. Tente de novo.'
+        said = 'Outro programa passou 5 segundos alterando as configurações do BigSound, então nada mudou. Tente de novo.'
         wait_for(lambda: accessible(said, 'label'), 'the refusal said')
         captures = [gui.shot('refusal-locked')]
         assert (files(work), mirror(gui)[0]) == before, 'nothing changed under another program\'s lock'
@@ -3008,7 +3008,7 @@ def chain_refusal(gui, work):
     with lock.open('a', encoding='utf-8') as held:
         fcntl.flock(held, fcntl.LOCK_EX)
         press('Filtro de ruído', 'switch')
-        said = 'Outro programa está alterando as configurações do BigSound há 5 segundos, então nada mudou. Tente de novo.'
+        said = 'Outro programa passou 5 segundos alterando as configurações do BigSound, então nada mudou. Tente de novo.'
         wait_for(lambda: accessible(said, 'label'), 'the refusal in BigSound\'s words')
         captures = [gui.shot('microphone-chain-locked')]
     press('Fechar', 'button')

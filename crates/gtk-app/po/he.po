@@ -10,12 +10,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=4; plural=(n==1 ? 0 : n==2 ? 1 : n>10 && n%10==0 ? 2 : 3);\n"
 
-msgid "Also changes everything below 100 Hz"
-msgstr "משנה גם את כל מה שמתחת ל-100 Hz"
-
-msgid "Also changes everything above 12 kHz"
-msgstr "משנה גם את כל מה שמעל 12 kHz"
-
 msgid "Bass frequency"
 msgstr "תדר הבס"
 
@@ -62,9 +56,6 @@ msgstr "קצר יותר נשמע דחוס ורם יותר, ארוך יותר נ�
 
 msgid "Flat"
 msgstr "שטוח"
-
-msgid "From the optimization"
-msgstr "מהמיטוב"
 
 msgid "Custom"
 msgstr "מותאם אישית"
@@ -157,9 +148,6 @@ msgstr "לא ניתן היה להזיז את הרמקולים הווירטואל
 msgid "Equalizer"
 msgstr "אקולייזר"
 
-msgid "Raises or lowers what is already in the music, in six bands"
-msgstr "מגביר או מחליש את מה שכבר נמצא במוזיקה, בשש רצועות"
-
 msgid "Volume and protection"
 msgstr "עוצמת שמע והגנה"
 
@@ -178,27 +166,11 @@ msgstr ""
 msgid "Ceiling and release apply with the protection on"
 msgstr "התקרה וזמן השחרור חלים כשההגנה פעילה"
 
-msgid "Equalizer, {band}"
-msgstr "אקולייזר, {band}"
-
 msgid "Adjust equalizer"
 msgstr "כוונון האקולייזר"
 
 msgid "Back to default"
 msgstr "חזרה לברירת המחדל"
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: as it "
-"is."
-msgstr "הקו מראה איך הצליל יוצא עם שש הרצועות יחד: כפי שהוא."
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: from "
-"{low} to {high}."
-msgstr "הקו מראה איך הצליל יוצא עם שש הרצועות יחד: מ-{low} עד {high}."
-
-msgid "Back to the equalizer of {target}"
-msgstr "חזרה לאקולייזר של {target}"
 
 msgid "Bluetooth headphones"
 msgstr "אוזניות Bluetooth"
@@ -258,16 +230,6 @@ msgstr "המצב הזה אינו זמין כרגע. ודאו שהכבל מחוב
 
 msgid "Wireless sound quality (codec)"
 msgstr "איכות הצליל האלחוטי (codec)"
-
-msgid "When a program asks for it. Music loses quality while it records"
-msgstr "כשתוכנית מבקשת זאת. המוזיקה מאבדת מאיכותה בזמן ההקלטה"
-
-msgid ""
-"When a program asks for it, on every Bluetooth headset. Music loses quality "
-"while it records"
-msgstr ""
-"כשתוכנית מבקשת זאת, בכל אוזניות Bluetooth עם מיקרופון. המוזיקה מאבדת מאיכותה"
-" בזמן ההקלטה"
 
 msgid "Connect Bluetooth headphones…"
 msgstr "חיבור אוזניות Bluetooth…"
@@ -1028,9 +990,6 @@ msgstr "בחירה אוטומטית"
 msgid "Reload"
 msgstr "טעינה מחדש"
 
-msgid "You changed these settings."
-msgstr "שיניתם את ההגדרות האלה."
-
 msgid ""
 "Bluetooth: the maximum volume is limited and the sound arrives a little "
 "late. To play or record live, use a cable."
@@ -1283,9 +1242,6 @@ msgstr "הוא מוגדר לשיחות, ולכן הצליל פשוט יותר."
 msgid "Nothing is plugged in where it plays now."
 msgstr "שום דבר לא מחובר במקום שבו הוא מנגן כעת."
 
-msgid "What is happening?…"
-msgstr "מה קורה?…"
-
 msgid "Support report…"
 msgstr "דוח תמיכה…"
 
@@ -1325,18 +1281,8 @@ msgstr "התצורה של BigSound אינה מותקנת."
 msgid "BigSound's script {file} is not installed."
 msgstr "הסקריפט {file} של BigSound אינו מותקן."
 
-msgid "An old copy of BigSound's script {file} hides the current one."
-msgstr "עותק ישן של הסקריפט {file} של BigSound מסתיר את העותק הנוכחי."
-
 msgid "The script that highlights the voice is not installed."
 msgstr "הסקריפט שמבליט את הקול אינו מותקן."
-
-msgid ""
-"An old copy of the script that highlights the voice hides the current one."
-msgstr "עותק ישן של הסקריפט שמבליט את הקול מסתיר את העותק הנוכחי."
-
-msgid "An old copy of BigSound's configuration hides the current one."
-msgstr "עותק ישן של התצורה של BigSound מסתיר את העותק הנוכחי."
 
 msgid "The sound service did not answer."
 msgstr "שירות השמע לא הגיב."
@@ -1621,9 +1567,6 @@ msgstr "חזק מדי"
 msgid "Too loud on {device}"
 msgstr "חזק מדי ב-{device}"
 
-msgid "The sound is distorting; turn the volume down"
-msgstr "הצליל מתעוות; הנמיכו את עוצמת השמע"
-
 msgid "Filters of this microphone"
 msgstr "המסננים של המיקרופון הזה"
 
@@ -1678,9 +1621,6 @@ msgstr "מנטרל שריקות (De-esser)"
 msgid "How much to soften (de-esser)"
 msgstr "מידת הריכוך (De-esser)"
 
-msgid "Raises or lowers each band of the voice"
-msgstr "מגביר או מחליש כל רצועה של הקול"
-
 msgid "Microphones without filters of their own follow these"
 msgstr "מיקרופונים בלי מסננים משלהם משתמשים באלה"
 
@@ -1703,9 +1643,6 @@ msgstr[3] "ל-{count} מיקרופונים יש מסננים משלהם."
 
 msgid "Voice sound"
 msgstr "צליל הקול"
-
-msgid "Values set on the command line replace the recommended ones for DFN3."
-msgstr "ערכים שהוגדרו בשורת הפקודה מחליפים את הערכים המומלצים ל-DFN3."
 
 msgid "Mutes leftover noise while you are not talking."
 msgstr "משתיק את שארית הרעש כשאתם לא מדברים."
@@ -1826,12 +1763,6 @@ msgstr "המיקרופון שלכם מכוונן"
 msgid "The volume was set for your voice and this microphone."
 msgstr "עוצמת השמע הוגדרה לקול שלכם ולמיקרופון הזה."
 
-msgid "Ready to use"
-msgstr "מוכן לשימוש"
-
-msgid "You can test your voice or finish now."
-msgstr "אפשר לבדוק את הקול שלכם או לסיים עכשיו."
-
 msgid "Done"
 msgstr "סיום"
 
@@ -1866,9 +1797,6 @@ msgstr "יישום המיקרופון דחה את השינוי."
 
 msgid "the microphone app did not answer"
 msgstr "יישום המיקרופון לא הגיב"
-
-msgid "No voice is recorded"
-msgstr "אין קול מוקלט"
 
 msgid ""
 "{file} cannot be read, so nothing changed: fix the file or move it away."
@@ -2121,13 +2049,6 @@ msgstr "שירות השמע לא הגיב"
 
 msgid "There is nothing to draw until it does."
 msgstr "אין מה לשרטט עד שהוא יגיב."
-
-msgid "{count} thing is connected to it"
-msgid_plural "{count} things are connected to it"
-msgstr[0] "{count} דבר מחובר אליו"
-msgstr[1] "{count} דברים מחוברים אליו"
-msgstr[2] "{count} דברים מחוברים אליו"
-msgstr[3] "{count} דברים מחוברים אליו"
 
 msgid "Nothing is listening"
 msgstr "שום דבר לא מאזין"
@@ -2712,9 +2633,6 @@ msgstr "אוטומטי: צליל מקורי"
 msgid "Remove background noise"
 msgstr "הסרת רעשי רקע"
 
-msgid "Removes fan, keyboard and other noises."
-msgstr "מסיר רעש של מאוורר, מקלדת ורעשים אחרים."
-
 msgid "Hear my voice"
 msgstr "שמיעת הקול שלי"
 
@@ -2807,9 +2725,6 @@ msgstr[3] "{count} מקומות"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "יותר בס, קולות ברורים ועוצמה יציבה"
-
-msgid "Bass, clarity, equalizer, profiles and more options"
-msgstr "בס, בהירות, אקולייזר, פרופילים ואפשרויות נוספות"
 
 msgid "Six points, from 100 Hz to 12 kHz"
 msgstr "שש נקודות, מ-100 Hz עד 12 kHz"
@@ -2917,12 +2832,6 @@ msgstr ""
 
 msgid "Your voice as it is"
 msgstr "הקול שלכם כפי שהוא"
-
-msgid "More body and brightness, as on the radio"
-msgstr "יותר גוף וברק, כמו ברדיו"
-
-msgid "Adjusted by you in the bands below"
-msgstr "מכוונן על ידיכם ברצועות שלמטה"
 
 msgid "Even out loud and quiet speech"
 msgstr "איזון בין דיבור חזק לשקט"
@@ -3032,21 +2941,6 @@ msgstr "מחיקת ההקלטה של הקול שלכם"
 msgid "The check stopped unexpectedly"
 msgstr "הבדיקה נעצרה באופן בלתי צפוי"
 
-msgid "Could not check this computer: {cause}"
-msgstr "לא ניתן היה לבדוק את המחשב הזה: {cause}"
-
-msgid "Not installed"
-msgstr "לא מותקן"
-
-msgid "Could not measure this computer: {error}"
-msgstr "לא ניתן היה למדוד את המחשב הזה: {error}"
-
-msgid "This computer cannot use this without delaying the sound"
-msgstr "המחשב הזה לא יכול להשתמש בזה בלי לעכב את הצליל"
-
-msgid "Only my voice: {reason}."
-msgstr "רק הקול שלי: {reason}."
-
 msgid "Could not use Only my voice"
 msgstr "לא ניתן היה להשתמש ב\"רק הקול שלי\""
 
@@ -3086,12 +2980,6 @@ msgid ""
 "From now on, only your voice gets through. The recording stays on this "
 "computer only."
 msgstr "מעכשיו, רק הקול שלכם עובר. ההקלטה נשארת במחשב הזה בלבד."
-
-msgid "Use"
-msgstr "שימוש"
-
-msgid "Use Only my voice"
-msgstr "שימוש ב\"רק הקול שלי\""
 
 msgid "Your voice was not recorded"
 msgstr "הקול שלכם לא הוקלט"
@@ -3420,12 +3308,6 @@ msgstr[1] "{count} כללים"
 msgstr[2] "{count} כללים"
 msgstr[3] "{count} כללים"
 
-msgid "Remove noise, Light"
-msgstr "הסרת רעשים, קל"
-
-msgid "Remove noise, High quality"
-msgstr "הסרת רעשים, איכות גבוהה"
-
 msgid "localai-org; GTCRN architecture by Xiaobin Rong and colleagues"
 msgstr "localai-org; ארכיטקטורת GTCRN מאת Xiaobin Rong ועמיתיו"
 
@@ -3642,14 +3524,6 @@ msgid ""
 msgstr ""
 "בס פסיכואקוסטי, מעשיר צלילים גבוהים (Exciter), הרחבת סטריאו, הזנה צולבת "
 "לאוזניות ומרחביות HRTF"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A six-band equalizer, headphone correction and a compressor with a true-peak"
-" limiter"
-msgstr ""
-"אקולייזר בן שש רצועות, תיקון אוזניות ומדחס עם מגביל שיאים אמיתיים (true-"
-"peak)"
 
 #. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
 msgid ""

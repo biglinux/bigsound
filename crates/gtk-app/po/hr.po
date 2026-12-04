@@ -10,12 +10,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
 
-msgid "Also changes everything below 100 Hz"
-msgstr "Mijenja i sve ispod 100 Hz"
-
-msgid "Also changes everything above 12 kHz"
-msgstr "Mijenja i sve iznad 12 kHz"
-
 msgid "Bass frequency"
 msgstr "Frekvencija basa"
 
@@ -64,9 +58,6 @@ msgstr "Kraće zvuči gušće i glasnije, duže čišće"
 
 msgid "Flat"
 msgstr "Ravno"
-
-msgid "From the optimization"
-msgstr "Iz optimizacije"
 
 msgid "Custom"
 msgstr "Prilagođeno"
@@ -165,9 +156,6 @@ msgstr "Nije moguće pomaknuti virtualne zvučnike"
 msgid "Equalizer"
 msgstr "Ekvilizator"
 
-msgid "Raises or lowers what is already in the music, in six bands"
-msgstr "Pojačava ili smanjuje ono što već postoji u glazbi, u šest pojaseva"
-
 msgid "Volume and protection"
 msgstr "Glasnoća i zaštita"
 
@@ -187,31 +175,11 @@ msgstr ""
 msgid "Ceiling and release apply with the protection on"
 msgstr "Gornja granica i otpuštanje primjenjuju se kad je zaštita uključena"
 
-msgid "Equalizer, {band}"
-msgstr "Ekvilizator, {band}"
-
 msgid "Adjust equalizer"
 msgstr "Prilagodi ekvilizator"
 
 msgid "Back to default"
 msgstr "Vrati zadano"
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: as it "
-"is."
-msgstr ""
-"Linija pokazuje kako zvuk izlazi sa svih šest pojaseva zajedno: bez "
-"promjene."
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: from "
-"{low} to {high}."
-msgstr ""
-"Linija pokazuje kako zvuk izlazi sa svih šest pojaseva zajedno: od {low} do "
-"{high}."
-
-msgid "Back to the equalizer of {target}"
-msgstr "Vrati ekvilizator: {target}"
 
 msgid "Bluetooth headphones"
 msgstr "Bluetooth slušalice"
@@ -275,16 +243,6 @@ msgstr ""
 
 msgid "Wireless sound quality (codec)"
 msgstr "Kvaliteta bežičnog zvuka (kodek)"
-
-msgid "When a program asks for it. Music loses quality while it records"
-msgstr "Kad to program zatraži. Glazba gubi kvalitetu dok se snima"
-
-msgid ""
-"When a program asks for it, on every Bluetooth headset. Music loses quality "
-"while it records"
-msgstr ""
-"Kad to program zatraži, na svim Bluetooth slušalicama s mikrofonom. Glazba "
-"gubi kvalitetu dok se snima"
 
 msgid "Connect Bluetooth headphones…"
 msgstr "Poveži Bluetooth slušalice…"
@@ -1080,9 +1038,6 @@ msgstr "Automatski odabir"
 msgid "Reload"
 msgstr "Ponovno učitaj"
 
-msgid "You changed these settings."
-msgstr "Promijenili ste ove postavke."
-
 msgid ""
 "Bluetooth: the maximum volume is limited and the sound arrives a little "
 "late. To play or record live, use a cable."
@@ -1338,9 +1293,6 @@ msgstr "Postavljena je za razgovore, pa je zvuk jednostavniji."
 msgid "Nothing is plugged in where it plays now."
 msgstr "Ništa nije priključeno tamo gdje sada reproducira."
 
-msgid "What is happening?…"
-msgstr "Što se događa?…"
-
 msgid "Support report…"
 msgstr "Izvješće za podršku…"
 
@@ -1381,18 +1333,8 @@ msgstr "Konfiguracija BigSounda nije instalirana."
 msgid "BigSound's script {file} is not installed."
 msgstr "Skripta BigSounda {file} nije instalirana."
 
-msgid "An old copy of BigSound's script {file} hides the current one."
-msgstr "Stara kopija skripte BigSounda {file} skriva trenutačnu."
-
 msgid "The script that highlights the voice is not installed."
 msgstr "Skripta koja ističe glas nije instalirana."
-
-msgid ""
-"An old copy of the script that highlights the voice hides the current one."
-msgstr "Stara kopija skripte koja ističe glas skriva trenutačnu."
-
-msgid "An old copy of BigSound's configuration hides the current one."
-msgstr "Stara kopija konfiguracije BigSounda skriva trenutačnu."
 
 msgid "The sound service did not answer."
 msgstr "Usluga zvuka nije odgovorila."
@@ -1677,9 +1619,6 @@ msgstr "Preglasno"
 msgid "Too loud on {device}"
 msgstr "Preglasno na uređaju {device}"
 
-msgid "The sound is distorting; turn the volume down"
-msgstr "Zvuk se izobličuje; smanjite glasnoću"
-
 msgid "Filters of this microphone"
 msgstr "Filtri ovog mikrofona"
 
@@ -1734,9 +1673,6 @@ msgstr "De-esser"
 msgid "How much to soften (de-esser)"
 msgstr "Koliko ublažiti (de-esser)"
 
-msgid "Raises or lowers each band of the voice"
-msgstr "Pojačava ili smanjuje svaki pojas glasa"
-
 msgid "Microphones without filters of their own follow these"
 msgstr "Mikrofoni bez vlastitih filtara slijede ove"
 
@@ -1757,11 +1693,6 @@ msgstr[2] "{count} mikrofona ima vlastite filtre."
 
 msgid "Voice sound"
 msgstr "Zvuk glasa"
-
-msgid "Values set on the command line replace the recommended ones for DFN3."
-msgstr ""
-"Vrijednosti postavljene u naredbenom retku zamjenjuju preporučene "
-"vrijednosti za DFN3."
 
 msgid "Mutes leftover noise while you are not talking."
 msgstr "Utišava preostalu buku kad ne govorite."
@@ -1885,12 +1816,6 @@ msgstr "Vaš mikrofon je prilagođen"
 msgid "The volume was set for your voice and this microphone."
 msgstr "Glasnoća je postavljena za vaš glas i ovaj mikrofon."
 
-msgid "Ready to use"
-msgstr "Spremno za upotrebu"
-
-msgid "You can test your voice or finish now."
-msgstr "Sada možete testirati svoj glas ili završiti."
-
 msgid "Done"
 msgstr "Gotovo"
 
@@ -1927,9 +1852,6 @@ msgstr "Aplikacija mikrofona odbila je promjenu."
 
 msgid "the microphone app did not answer"
 msgstr "aplikacija mikrofona nije odgovorila"
-
-msgid "No voice is recorded"
-msgstr "Nijedan glas nije snimljen"
 
 msgid ""
 "{file} cannot be read, so nothing changed: fix the file or move it away."
@@ -2169,12 +2091,6 @@ msgstr "Usluga zvuka nije odgovorila"
 
 msgid "There is nothing to draw until it does."
 msgstr "Dok ne odgovori, nema se što nacrtati."
-
-msgid "{count} thing is connected to it"
-msgid_plural "{count} things are connected to it"
-msgstr[0] "Spojeni elementi: {count}"
-msgstr[1] "Spojeni elementi: {count}"
-msgstr[2] "Spojeni elementi: {count}"
 
 msgid "Nothing is listening"
 msgstr "Ništa ne sluša"
@@ -2781,9 +2697,6 @@ msgstr "Automatski: izvorni zvuk"
 msgid "Remove background noise"
 msgstr "Uklanjanje pozadinske buke"
 
-msgid "Removes fan, keyboard and other noises."
-msgstr "Uklanja buku ventilatora, tipkovnice i ostale zvukove."
-
 msgid "Hear my voice"
 msgstr "Poslušaj moj glas"
 
@@ -2873,9 +2786,6 @@ msgstr[2] "{count} mjesta"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "Više basa, jasni glasovi i ujednačena glasnoća"
-
-msgid "Bass, clarity, equalizer, profiles and more options"
-msgstr "Bas, jasnoća, ekvilizator, profili i više mogućnosti"
 
 msgid "Six points, from 100 Hz to 12 kHz"
 msgstr "Šest točaka, od 100 Hz do 12 kHz"
@@ -2984,12 +2894,6 @@ msgstr ""
 
 msgid "Your voice as it is"
 msgstr "Vaš glas kakav jest"
-
-msgid "More body and brightness, as on the radio"
-msgstr "Više punoće i svjetline, kao na radiju"
-
-msgid "Adjusted by you in the bands below"
-msgstr "Prilagodili ste u pojasevima ispod"
 
 msgid "Even out loud and quiet speech"
 msgstr "Ujednačavanje glasnog i tihog govora"
@@ -3103,21 +3007,6 @@ msgstr "Izbriši snimku svog glasa"
 msgid "The check stopped unexpectedly"
 msgstr "Provjera se neočekivano zaustavila"
 
-msgid "Could not check this computer: {cause}"
-msgstr "Nije moguće provjeriti ovo računalo: {cause}"
-
-msgid "Not installed"
-msgstr "Nije instalirano"
-
-msgid "Could not measure this computer: {error}"
-msgstr "Nije moguće izmjeriti ovo računalo: {error}"
-
-msgid "This computer cannot use this without delaying the sound"
-msgstr "Ovo računalo to ne može koristiti bez kašnjenja zvuka"
-
-msgid "Only my voice: {reason}."
-msgstr "„Samo moj glas“: {reason}."
-
 msgid "Could not use Only my voice"
 msgstr "Nije moguće koristiti „Samo moj glas“"
 
@@ -3157,12 +3046,6 @@ msgid ""
 "From now on, only your voice gets through. The recording stays on this "
 "computer only."
 msgstr "Od sada prolazi samo vaš glas. Snimka ostaje samo na ovom računalu."
-
-msgid "Use"
-msgstr "Koristi"
-
-msgid "Use Only my voice"
-msgstr "Koristi „Samo moj glas“"
 
 msgid "Your voice was not recorded"
 msgstr "Vaš glas nije snimljen"
@@ -3495,12 +3378,6 @@ msgstr[0] "{count} pravilo"
 msgstr[1] "{count} pravila"
 msgstr[2] "{count} pravila"
 
-msgid "Remove noise, Light"
-msgstr "Uklanjanje buke, „Lagani“"
-
-msgid "Remove noise, High quality"
-msgstr "Uklanjanje buke, „Visoka kvaliteta“"
-
 msgid "localai-org; GTCRN architecture by Xiaobin Rong and colleagues"
 msgstr "localai-org; arhitektura GTCRN, autori Xiaobin Rong i suradnici"
 
@@ -3720,14 +3597,6 @@ msgid ""
 msgstr ""
 "Psihoakustični bas, eksciter visokih tonova, širenje stereo slike, crossfeed"
 " za slušalice i HRTF prostorni zvuk"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A six-band equalizer, headphone correction and a compressor with a true-peak"
-" limiter"
-msgstr ""
-"Ekvilizator sa šest pojaseva, korekcija slušalica i kompresor s true-peak "
-"limiterom"
 
 #. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
 msgid ""

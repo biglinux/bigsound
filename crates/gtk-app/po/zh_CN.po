@@ -10,12 +10,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-msgid "Also changes everything below 100 Hz"
-msgstr "同时改变 100 Hz 以下的所有声音"
-
-msgid "Also changes everything above 12 kHz"
-msgstr "同时改变 12 kHz 以上的所有声音"
-
 msgid "Bass frequency"
 msgstr "低音频率"
 
@@ -62,9 +56,6 @@ msgstr "较短时声音更密实、更响亮，较长时声音更干净"
 
 msgid "Flat"
 msgstr "平直"
-
-msgid "From the optimization"
-msgstr "来自优化结果"
 
 msgid "Custom"
 msgstr "自定义"
@@ -153,9 +144,6 @@ msgstr "无法移动虚拟扬声器"
 msgid "Equalizer"
 msgstr "均衡器"
 
-msgid "Raises or lowers what is already in the music, in six bands"
-msgstr "在六个频段中提升或降低音乐中已有的声音"
-
 msgid "Volume and protection"
 msgstr "音量与保护"
 
@@ -173,27 +161,11 @@ msgstr "这些设置应用于 {device}。各组按声音经过的顺序排列。
 msgid "Ceiling and release apply with the protection on"
 msgstr "上限和释放时间仅在开启保护时生效"
 
-msgid "Equalizer, {band}"
-msgstr "均衡器，{band}"
-
 msgid "Adjust equalizer"
 msgstr "调整均衡器"
 
 msgid "Back to default"
 msgstr "恢复默认"
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: as it "
-"is."
-msgstr "曲线显示六个频段共同作用后的声音：保持原样。"
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: from "
-"{low} to {high}."
-msgstr "曲线显示六个频段共同作用后的声音：从 {low} 到 {high}。"
-
-msgid "Back to the equalizer of {target}"
-msgstr "恢复为 {target} 的均衡器"
 
 msgid "Bluetooth headphones"
 msgstr "蓝牙耳机"
@@ -251,14 +223,6 @@ msgstr "此模式目前不可用。请检查线缆是否已插好，或选择其
 
 msgid "Wireless sound quality (codec)"
 msgstr "无线音质（编解码器）"
-
-msgid "When a program asks for it. Music loses quality while it records"
-msgstr "在程序请求时开启。录音期间音乐音质会下降"
-
-msgid ""
-"When a program asks for it, on every Bluetooth headset. Music loses quality "
-"while it records"
-msgstr "在程序请求时开启，适用于所有蓝牙耳麦。录音期间音乐音质会下降"
 
 msgid "Connect Bluetooth headphones…"
 msgstr "连接蓝牙耳机…"
@@ -989,9 +953,6 @@ msgstr "自动选择"
 msgid "Reload"
 msgstr "重新载入"
 
-msgid "You changed these settings."
-msgstr "您更改过这些设置。"
-
 msgid ""
 "Bluetooth: the maximum volume is limited and the sound arrives a little "
 "late. To play or record live, use a cable."
@@ -1236,9 +1197,6 @@ msgstr "它设置为通话模式，因此声音较为简单。"
 msgid "Nothing is plugged in where it plays now."
 msgstr "它当前播放的接口上没有插入任何设备。"
 
-msgid "What is happening?…"
-msgstr "发生了什么？…"
-
 msgid "Support report…"
 msgstr "技术支持报告…"
 
@@ -1275,18 +1233,8 @@ msgstr "未安装 BigSound 的配置。"
 msgid "BigSound's script {file} is not installed."
 msgstr "未安装 BigSound 的脚本 {file}。"
 
-msgid "An old copy of BigSound's script {file} hides the current one."
-msgstr "BigSound 脚本 {file} 的旧副本覆盖了当前版本。"
-
 msgid "The script that highlights the voice is not installed."
 msgstr "未安装突出人声的脚本。"
-
-msgid ""
-"An old copy of the script that highlights the voice hides the current one."
-msgstr "突出人声脚本的旧副本覆盖了当前版本。"
-
-msgid "An old copy of BigSound's configuration hides the current one."
-msgstr "BigSound 配置的旧副本覆盖了当前版本。"
 
 msgid "The sound service did not answer."
 msgstr "音频服务没有响应。"
@@ -1564,9 +1512,6 @@ msgstr "音量过大"
 msgid "Too loud on {device}"
 msgstr "{device} 上音量过大"
 
-msgid "The sound is distorting; turn the volume down"
-msgstr "声音正在失真；请调低音量"
-
 msgid "Filters of this microphone"
 msgstr "此麦克风的滤镜"
 
@@ -1621,9 +1566,6 @@ msgstr "齿音消除器"
 msgid "How much to soften (de-esser)"
 msgstr "柔化程度（齿音消除器）"
 
-msgid "Raises or lowers each band of the voice"
-msgstr "提升或降低人声的各个频段"
-
 msgid "Microphones without filters of their own follow these"
 msgstr "没有独立滤镜的麦克风会跟随这些设置"
 
@@ -1640,9 +1582,6 @@ msgstr[0] "有 {count} 个麦克风使用独立滤镜。"
 
 msgid "Voice sound"
 msgstr "人声音色"
-
-msgid "Values set on the command line replace the recommended ones for DFN3."
-msgstr "在命令行中设置的值会取代 DFN3 的推荐值。"
 
 msgid "Mutes leftover noise while you are not talking."
 msgstr "在您不说话时，将残留的噪音静音。"
@@ -1758,12 +1697,6 @@ msgstr "您的麦克风已调整好"
 msgid "The volume was set for your voice and this microphone."
 msgstr "已根据您的声音和此麦克风设置好音量。"
 
-msgid "Ready to use"
-msgstr "可以使用了"
-
-msgid "You can test your voice or finish now."
-msgstr "您可以测试您的声音，或者现在完成。"
-
 msgid "Done"
 msgstr "完成"
 
@@ -1798,9 +1731,6 @@ msgstr "麦克风程序拒绝了此更改。"
 
 msgid "the microphone app did not answer"
 msgstr "麦克风程序没有响应"
-
-msgid "No voice is recorded"
-msgstr "没有录到人声"
 
 msgid ""
 "{file} cannot be read, so nothing changed: fix the file or move it away."
@@ -1991,10 +1921,6 @@ msgstr "音频服务没有响应"
 
 msgid "There is nothing to draw until it does."
 msgstr "在它响应之前，没有可绘制的内容。"
-
-msgid "{count} thing is connected to it"
-msgid_plural "{count} things are connected to it"
-msgstr[0] "有 {count} 项连接到它"
 
 msgid "Nothing is listening"
 msgstr "没有任何程序在收听"
@@ -2531,9 +2457,6 @@ msgstr "自动：原始声音"
 msgid "Remove background noise"
 msgstr "去除背景噪音"
 
-msgid "Removes fan, keyboard and other noises."
-msgstr "去除风扇、键盘及其他噪音。"
-
 msgid "Hear my voice"
 msgstr "监听我的声音"
 
@@ -2617,9 +2540,6 @@ msgstr[0] "{count} 个位置"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "更多低音、清晰人声和平稳音量"
-
-msgid "Bass, clarity, equalizer, profiles and more options"
-msgstr "低音、清晰度、均衡器、配置方案及更多选项"
 
 msgid "Six points, from 100 Hz to 12 kHz"
 msgstr "六个点，从 100 Hz 到 12 kHz"
@@ -2718,12 +2638,6 @@ msgstr "何时消除回声、不说话时静音、平衡大声和小声的说话
 
 msgid "Your voice as it is"
 msgstr "保持您的原声"
-
-msgid "More body and brightness, as on the radio"
-msgstr "更饱满、更明亮，如同电台广播"
-
-msgid "Adjusted by you in the bands below"
-msgstr "由您在下方各频段中调整"
 
 msgid "Even out loud and quiet speech"
 msgstr "平衡大声和小声的说话"
@@ -2826,21 +2740,6 @@ msgstr "删除您的声音录音"
 msgid "The check stopped unexpectedly"
 msgstr "检查意外停止"
 
-msgid "Could not check this computer: {cause}"
-msgstr "无法检查这台电脑：{cause}"
-
-msgid "Not installed"
-msgstr "未安装"
-
-msgid "Could not measure this computer: {error}"
-msgstr "无法测量这台电脑：{error}"
-
-msgid "This computer cannot use this without delaying the sound"
-msgstr "这台电脑无法在不延迟声音的情况下使用此功能"
-
-msgid "Only my voice: {reason}."
-msgstr "“仅限我的声音”：{reason}。"
-
 msgid "Could not use Only my voice"
 msgstr "无法使用“仅限我的声音”"
 
@@ -2876,12 +2775,6 @@ msgid ""
 "From now on, only your voice gets through. The recording stays on this "
 "computer only."
 msgstr "从现在起，只有您的声音能通过。录音只保存在这台电脑上。"
-
-msgid "Use"
-msgstr "使用"
-
-msgid "Use Only my voice"
-msgstr "使用“仅限我的声音”"
 
 msgid "Your voice was not recorded"
 msgstr "未录制到您的声音"
@@ -3186,12 +3079,6 @@ msgid "{count} rule"
 msgid_plural "{count} rules"
 msgstr[0] "{count} 条规则"
 
-msgid "Remove noise, Light"
-msgstr "降噪，“轻量”"
-
-msgid "Remove noise, High quality"
-msgstr "降噪，“高质量”"
-
 msgid "localai-org; GTCRN architecture by Xiaobin Rong and colleagues"
 msgstr "localai-org；GTCRN 架构由 Xiaobin Rong 等人设计"
 
@@ -3397,12 +3284,6 @@ msgid ""
 "Psychoacoustic bass, a treble exciter, stereo widening, headphone crossfeed "
 "and HRTF spatialization"
 msgstr "心理声学低音、高音激励器、立体声展宽、耳机交叉馈送和 HRTF 空间化"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A six-band equalizer, headphone correction and a compressor with a true-peak"
-" limiter"
-msgstr "六段均衡器、耳机校正，以及带真峰值限幅器的压缩器"
 
 #. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
 msgid ""

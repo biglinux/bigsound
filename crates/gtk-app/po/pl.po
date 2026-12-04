@@ -10,12 +10,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-msgid "Also changes everything below 100 Hz"
-msgstr "Zmienia też wszystko poniżej 100 Hz"
-
-msgid "Also changes everything above 12 kHz"
-msgstr "Zmienia też wszystko powyżej 12 kHz"
-
 msgid "Bass frequency"
 msgstr "Częstotliwość basu"
 
@@ -64,9 +58,6 @@ msgstr "Krótsze brzmi gęściej i głośniej, dłuższe czyściej"
 
 msgid "Flat"
 msgstr "Płaskie"
-
-msgid "From the optimization"
-msgstr "Z optymalizacji"
 
 msgid "Custom"
 msgstr "Własne"
@@ -167,9 +158,6 @@ msgstr "Nie udało się przesunąć wirtualnych głośników"
 msgid "Equalizer"
 msgstr "Korektor"
 
-msgid "Raises or lowers what is already in the music, in six bands"
-msgstr "Podbija lub obniża to, co już jest w muzyce, w sześciu pasmach"
-
 msgid "Volume and protection"
 msgstr "Głośność i ochrona"
 
@@ -189,31 +177,11 @@ msgstr ""
 msgid "Ceiling and release apply with the protection on"
 msgstr "Pułap i zwolnienie działają przy włączonej ochronie"
 
-msgid "Equalizer, {band}"
-msgstr "Korektor, {band}"
-
 msgid "Adjust equalizer"
 msgstr "Dostosuj korektor"
 
 msgid "Back to default"
 msgstr "Przywróć domyślne"
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: as it "
-"is."
-msgstr ""
-"Linia pokazuje, jak brzmi dźwięk przy wszystkich sześciu pasmach razem: bez "
-"zmian."
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: from "
-"{low} to {high}."
-msgstr ""
-"Linia pokazuje, jak brzmi dźwięk przy wszystkich sześciu pasmach razem: od "
-"{low} do {high}."
-
-msgid "Back to the equalizer of {target}"
-msgstr "Przywróć korektor: {target}"
 
 msgid "Bluetooth headphones"
 msgstr "Słuchawki Bluetooth"
@@ -277,16 +245,6 @@ msgstr ""
 
 msgid "Wireless sound quality (codec)"
 msgstr "Jakość dźwięku bezprzewodowego (kodek)"
-
-msgid "When a program asks for it. Music loses quality while it records"
-msgstr "Gdy program o to poprosi. Podczas nagrywania muzyka traci na jakości"
-
-msgid ""
-"When a program asks for it, on every Bluetooth headset. Music loses quality "
-"while it records"
-msgstr ""
-"Gdy program o to poprosi, w każdym zestawie słuchawkowym Bluetooth. Podczas "
-"nagrywania muzyka traci na jakości"
 
 msgid "Connect Bluetooth headphones…"
 msgstr "Podłącz słuchawki Bluetooth…"
@@ -1089,9 +1047,6 @@ msgstr "Wybór automatyczny"
 msgid "Reload"
 msgstr "Wczytaj ponownie"
 
-msgid "You changed these settings."
-msgstr "Te ustawienia zostały przez ciebie zmienione."
-
 msgid ""
 "Bluetooth: the maximum volume is limited and the sound arrives a little "
 "late. To play or record live, use a cable."
@@ -1353,9 +1308,6 @@ msgstr "Jest ustawiona na rozmowy, więc dźwięk jest prostszy."
 msgid "Nothing is plugged in where it plays now."
 msgstr "Do złącza, na które teraz odtwarza, nic nie jest podłączone."
 
-msgid "What is happening?…"
-msgstr "Co się dzieje?…"
-
 msgid "Support report…"
 msgstr "Raport dla pomocy technicznej…"
 
@@ -1396,18 +1348,8 @@ msgstr "Konfiguracja BigSound nie jest zainstalowana."
 msgid "BigSound's script {file} is not installed."
 msgstr "Skrypt BigSound {file} nie jest zainstalowany."
 
-msgid "An old copy of BigSound's script {file} hides the current one."
-msgstr "Stara kopia skryptu BigSound {file} przesłania bieżącą."
-
 msgid "The script that highlights the voice is not installed."
 msgstr "Skrypt wyróżniający głos nie jest zainstalowany."
-
-msgid ""
-"An old copy of the script that highlights the voice hides the current one."
-msgstr "Stara kopia skryptu wyróżniającego głos przesłania bieżącą."
-
-msgid "An old copy of BigSound's configuration hides the current one."
-msgstr "Stara kopia konfiguracji BigSound przesłania bieżącą."
 
 msgid "The sound service did not answer."
 msgstr "Usługa dźwięku nie odpowiedziała."
@@ -1700,9 +1642,6 @@ msgstr "Za głośno"
 msgid "Too loud on {device}"
 msgstr "Za głośno na urządzeniu {device}"
 
-msgid "The sound is distorting; turn the volume down"
-msgstr "Dźwięk jest zniekształcony; zmniejsz głośność"
-
 msgid "Filters of this microphone"
 msgstr "Filtry tego mikrofonu"
 
@@ -1757,9 +1696,6 @@ msgstr "De-esser"
 msgid "How much to soften (de-esser)"
 msgstr "Siła łagodzenia (de-esser)"
 
-msgid "Raises or lowers each band of the voice"
-msgstr "Podbija lub obniża każde pasmo głosu"
-
 msgid "Microphones without filters of their own follow these"
 msgstr "Mikrofony bez własnych filtrów używają tych"
 
@@ -1780,10 +1716,6 @@ msgstr[2] "{count} mikrofonów ma własne filtry."
 
 msgid "Voice sound"
 msgstr "Brzmienie głosu"
-
-msgid "Values set on the command line replace the recommended ones for DFN3."
-msgstr ""
-"Wartości ustawione w wierszu poleceń zastępują wartości zalecane dla DFN3."
 
 msgid "Mutes leftover noise while you are not talking."
 msgstr "Wycisza pozostałe szumy, gdy nie mówisz."
@@ -1908,12 +1840,6 @@ msgstr "Twój mikrofon jest dostosowany"
 msgid "The volume was set for your voice and this microphone."
 msgstr "Głośność została ustawiona dla twojego głosu i tego mikrofonu."
 
-msgid "Ready to use"
-msgstr "Gotowe do użycia"
-
-msgid "You can test your voice or finish now."
-msgstr "Możesz teraz przetestować głos albo zakończyć."
-
 msgid "Done"
 msgstr "Gotowe"
 
@@ -1950,9 +1876,6 @@ msgstr "Aplikacja mikrofonu odrzuciła zmianę."
 
 msgid "the microphone app did not answer"
 msgstr "aplikacja mikrofonu nie odpowiedziała"
-
-msgid "No voice is recorded"
-msgstr "Nie nagrano żadnego głosu"
 
 msgid ""
 "{file} cannot be read, so nothing changed: fix the file or move it away."
@@ -2198,12 +2121,6 @@ msgstr "Usługa dźwięku nie odpowiedziała"
 
 msgid "There is nothing to draw until it does."
 msgstr "Dopóki nie odpowie, nie ma czego narysować."
-
-msgid "{count} thing is connected to it"
-msgid_plural "{count} things are connected to it"
-msgstr[0] "Podłączone elementy: {count}"
-msgstr[1] "Podłączone elementy: {count}"
-msgstr[2] "Podłączone elementy: {count}"
 
 msgid "Nothing is listening"
 msgstr "Nic nie nasłuchuje"
@@ -2811,9 +2728,6 @@ msgstr "Automatycznie: oryginalny dźwięk"
 msgid "Remove background noise"
 msgstr "Usuwanie szumów tła"
 
-msgid "Removes fan, keyboard and other noises."
-msgstr "Usuwa szum wentylatora, stukanie klawiatury i inne hałasy."
-
 msgid "Hear my voice"
 msgstr "Odsłuchaj mój głos"
 
@@ -2904,9 +2818,6 @@ msgstr[2] "{count} miejsc"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "Więcej basu, wyraźne głosy i stała głośność"
-
-msgid "Bass, clarity, equalizer, profiles and more options"
-msgstr "Bas, klarowność, korektor, profile i więcej opcji"
 
 msgid "Six points, from 100 Hz to 12 kHz"
 msgstr "Sześć punktów, od 100 Hz do 12 kHz"
@@ -3016,12 +2927,6 @@ msgstr ""
 
 msgid "Your voice as it is"
 msgstr "Twój głos taki, jaki jest"
-
-msgid "More body and brightness, as on the radio"
-msgstr "Więcej pełni i jasności, jak w radiu"
-
-msgid "Adjusted by you in the bands below"
-msgstr "Dostosowane przez ciebie w pasmach poniżej"
 
 msgid "Even out loud and quiet speech"
 msgstr "Wyrównywanie głośnej i cichej mowy"
@@ -3134,21 +3039,6 @@ msgstr "Usuń nagranie swojego głosu"
 msgid "The check stopped unexpectedly"
 msgstr "Sprawdzanie nieoczekiwanie się zatrzymało"
 
-msgid "Could not check this computer: {cause}"
-msgstr "Nie udało się sprawdzić tego komputera: {cause}"
-
-msgid "Not installed"
-msgstr "Nie zainstalowano"
-
-msgid "Could not measure this computer: {error}"
-msgstr "Nie udało się zmierzyć wydajności tego komputera: {error}"
-
-msgid "This computer cannot use this without delaying the sound"
-msgstr "Ten komputer nie może tego używać bez opóźniania dźwięku"
-
-msgid "Only my voice: {reason}."
-msgstr "„Tylko mój głos”: {reason}."
-
 msgid "Could not use Only my voice"
 msgstr "Nie udało się użyć funkcji „Tylko mój głos”"
 
@@ -3190,12 +3080,6 @@ msgid ""
 msgstr ""
 "Od teraz przechodzi tylko twój głos. Nagranie pozostaje wyłącznie na tym "
 "komputerze."
-
-msgid "Use"
-msgstr "Użyj"
-
-msgid "Use Only my voice"
-msgstr "Użyj funkcji „Tylko mój głos”"
 
 msgid "Your voice was not recorded"
 msgstr "Twój głos nie został nagrany"
@@ -3533,12 +3417,6 @@ msgstr[0] "{count} reguła"
 msgstr[1] "{count} reguły"
 msgstr[2] "{count} reguł"
 
-msgid "Remove noise, Light"
-msgstr "Usuwanie szumów, „Lekki”"
-
-msgid "Remove noise, High quality"
-msgstr "Usuwanie szumów, „Wysoka jakość”"
-
 msgid "localai-org; GTCRN architecture by Xiaobin Rong and colleagues"
 msgstr ""
 "localai-org; architektura GTCRN autorstwa Xiaobina Ronga i współpracowników"
@@ -3759,14 +3637,6 @@ msgid ""
 msgstr ""
 "Psychoakustyczny bas, ekscyter sopranów, poszerzanie stereo, crossfeed dla "
 "słuchawek i przestrzenność HRTF"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A six-band equalizer, headphone correction and a compressor with a true-peak"
-" limiter"
-msgstr ""
-"Sześciopasmowy korektor, korekcja słuchawek i kompresor z ogranicznikiem "
-"true-peak"
 
 #. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
 msgid ""

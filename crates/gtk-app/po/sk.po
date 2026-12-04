@@ -10,12 +10,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
 
-msgid "Also changes everything below 100 Hz"
-msgstr "Mení aj všetko pod 100 Hz"
-
-msgid "Also changes everything above 12 kHz"
-msgstr "Mení aj všetko nad 12 kHz"
-
 msgid "Bass frequency"
 msgstr "Frekvencia basov"
 
@@ -64,9 +58,6 @@ msgstr "Kratšie znie hutnejšie a hlasnejšie, dlhšie čistejšie"
 
 msgid "Flat"
 msgstr "Plochý"
-
-msgid "From the optimization"
-msgstr "Podľa optimalizácie"
 
 msgid "Custom"
 msgstr "Vlastný"
@@ -166,9 +157,6 @@ msgstr "Nepodarilo sa presunúť virtuálne reproduktory"
 msgid "Equalizer"
 msgstr "Ekvalizér"
 
-msgid "Raises or lowers what is already in the music, in six bands"
-msgstr "Zosilňuje alebo zoslabuje to, čo už v hudbe je, v šiestich pásmach"
-
 msgid "Volume and protection"
 msgstr "Hlasitosť a ochrana"
 
@@ -188,31 +176,11 @@ msgstr ""
 msgid "Ceiling and release apply with the protection on"
 msgstr "Strop a uvoľnenie platia, keď je ochrana zapnutá"
 
-msgid "Equalizer, {band}"
-msgstr "Ekvalizér, {band}"
-
 msgid "Adjust equalizer"
 msgstr "Upraviť ekvalizér"
 
 msgid "Back to default"
 msgstr "Obnoviť predvolené"
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: as it "
-"is."
-msgstr ""
-"Čiara ukazuje, ako zvuk vychádza so všetkými šiestimi pásmami spolu: bez "
-"zmeny."
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: from "
-"{low} to {high}."
-msgstr ""
-"Čiara ukazuje, ako zvuk vychádza so všetkými šiestimi pásmami spolu: od "
-"{low} do {high}."
-
-msgid "Back to the equalizer of {target}"
-msgstr "Späť na ekvalizér pre {target}"
 
 msgid "Bluetooth headphones"
 msgstr "Slúchadlá Bluetooth"
@@ -276,16 +244,6 @@ msgstr ""
 
 msgid "Wireless sound quality (codec)"
 msgstr "Kvalita bezdrôtového zvuku (kodek)"
-
-msgid "When a program asks for it. Music loses quality while it records"
-msgstr "Keď o to program požiada. Počas nahrávania hudba stráca kvalitu"
-
-msgid ""
-"When a program asks for it, on every Bluetooth headset. Music loses quality "
-"while it records"
-msgstr ""
-"Keď o to program požiada, na všetkých náhlavných súpravách Bluetooth. Počas "
-"nahrávania hudba stráca kvalitu"
 
 msgid "Connect Bluetooth headphones…"
 msgstr "Pripojiť slúchadlá Bluetooth…"
@@ -1086,9 +1044,6 @@ msgstr "Automatický výber"
 msgid "Reload"
 msgstr "Znova načítať"
 
-msgid "You changed these settings."
-msgstr "Tieto nastavenia ste zmenili."
-
 msgid ""
 "Bluetooth: the maximum volume is limited and the sound arrives a little "
 "late. To play or record live, use a cable."
@@ -1346,9 +1301,6 @@ msgstr "Je nastavený na hovory, takže zvuk je jednoduchší."
 msgid "Nothing is plugged in where it plays now."
 msgstr "Do konektora, kam teraz hrá, nie je nič zapojené."
 
-msgid "What is happening?…"
-msgstr "Čo sa deje?…"
-
 msgid "Support report…"
 msgstr "Správa pre podporu…"
 
@@ -1389,18 +1341,8 @@ msgstr "Konfigurácia BigSound nie je nainštalovaná."
 msgid "BigSound's script {file} is not installed."
 msgstr "Skript BigSound {file} nie je nainštalovaný."
 
-msgid "An old copy of BigSound's script {file} hides the current one."
-msgstr "Stará kópia skriptu BigSound {file} zakrýva aktuálnu verziu."
-
 msgid "The script that highlights the voice is not installed."
 msgstr "Skript, ktorý zvýrazňuje hlas, nie je nainštalovaný."
-
-msgid ""
-"An old copy of the script that highlights the voice hides the current one."
-msgstr "Stará kópia skriptu, ktorý zvýrazňuje hlas, zakrýva aktuálnu verziu."
-
-msgid "An old copy of BigSound's configuration hides the current one."
-msgstr "Stará kópia konfigurácie BigSound zakrýva aktuálnu verziu."
 
 msgid "The sound service did not answer."
 msgstr "Zvuková služba neodpovedala."
@@ -1685,9 +1627,6 @@ msgstr "Príliš hlasné"
 msgid "Too loud on {device}"
 msgstr "Príliš hlasné na zariadení {device}"
 
-msgid "The sound is distorting; turn the volume down"
-msgstr "Zvuk sa skresľuje; znížte hlasitosť"
-
 msgid "Filters of this microphone"
 msgstr "Filtre tohto mikrofónu"
 
@@ -1742,9 +1681,6 @@ msgstr "De-esser"
 msgid "How much to soften (de-esser)"
 msgstr "Miera zjemnenia (de-esser)"
 
-msgid "Raises or lowers each band of the voice"
-msgstr "Zosilňuje alebo zoslabuje jednotlivé pásma hlasu"
-
 msgid "Microphones without filters of their own follow these"
 msgstr "Mikrofóny bez vlastných filtrov sa riadia týmito"
 
@@ -1765,10 +1701,6 @@ msgstr[2] "{count} mikrofónov má vlastné filtre."
 
 msgid "Voice sound"
 msgstr "Zvuk hlasu"
-
-msgid "Values set on the command line replace the recommended ones for DFN3."
-msgstr ""
-"Hodnoty zadané v príkazovom riadku nahrádzajú odporúčané hodnoty pre DFN3."
 
 msgid "Mutes leftover noise while you are not talking."
 msgstr "Stlmí zvyšný šum, keď nehovoríte."
@@ -1892,12 +1824,6 @@ msgstr "Váš mikrofón je nastavený"
 msgid "The volume was set for your voice and this microphone."
 msgstr "Hlasitosť bola nastavená pre váš hlas a tento mikrofón."
 
-msgid "Ready to use"
-msgstr "Pripravené na použitie"
-
-msgid "You can test your voice or finish now."
-msgstr "Teraz môžete vyskúšať svoj hlas alebo skončiť."
-
 msgid "Done"
 msgstr "Hotovo"
 
@@ -1934,9 +1860,6 @@ msgstr "Aplikácia mikrofónu zmenu odmietla."
 
 msgid "the microphone app did not answer"
 msgstr "aplikácia mikrofónu neodpovedala"
-
-msgid "No voice is recorded"
-msgstr "Nie je nahraný žiadny hlas"
 
 msgid ""
 "{file} cannot be read, so nothing changed: fix the file or move it away."
@@ -2177,12 +2100,6 @@ msgstr "Zvuková služba neodpovedala"
 
 msgid "There is nothing to draw until it does."
 msgstr "Kým neodpovie, nie je čo vykresliť."
-
-msgid "{count} thing is connected to it"
-msgid_plural "{count} things are connected to it"
-msgstr[0] "{count} pripojená položka"
-msgstr[1] "{count} pripojené položky"
-msgstr[2] "{count} pripojených položiek"
 
 msgid "Nothing is listening"
 msgstr "Nič nepočúva"
@@ -2787,9 +2704,6 @@ msgstr "Automaticky: pôvodný zvuk"
 msgid "Remove background noise"
 msgstr "Odstrániť šum v pozadí"
 
-msgid "Removes fan, keyboard and other noises."
-msgstr "Odstráni hluk ventilátora, klávesnice a ďalšie ruchy."
-
 msgid "Hear my voice"
 msgstr "Počuť môj hlas"
 
@@ -2880,9 +2794,6 @@ msgstr[2] "{count} miest"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "Viac basov, zreteľné hlasy a stála hlasitosť"
-
-msgid "Bass, clarity, equalizer, profiles and more options"
-msgstr "Basy, jasnosť, ekvalizér, profily a ďalšie možnosti"
 
 msgid "Six points, from 100 Hz to 12 kHz"
 msgstr "Šesť bodov od 100 Hz do 12 kHz"
@@ -2993,12 +2904,6 @@ msgstr ""
 
 msgid "Your voice as it is"
 msgstr "Váš hlas taký, aký je"
-
-msgid "More body and brightness, as on the radio"
-msgstr "Viac plnosti a jasu, ako v rádiu"
-
-msgid "Adjusted by you in the bands below"
-msgstr "Upravené vami v pásmach nižšie"
 
 msgid "Even out loud and quiet speech"
 msgstr "Vyrovnať hlasnú a tichú reč"
@@ -3112,21 +3017,6 @@ msgstr "Odstrániť nahrávku vášho hlasu"
 msgid "The check stopped unexpectedly"
 msgstr "Kontrola sa neočakávane zastavila"
 
-msgid "Could not check this computer: {cause}"
-msgstr "Tento počítač sa nepodarilo skontrolovať: {cause}"
-
-msgid "Not installed"
-msgstr "Nie je nainštalované"
-
-msgid "Could not measure this computer: {error}"
-msgstr "Tento počítač sa nepodarilo zmerať: {error}"
-
-msgid "This computer cannot use this without delaying the sound"
-msgstr "Tento počítač to nedokáže používať bez oneskorenia zvuku"
-
-msgid "Only my voice: {reason}."
-msgstr "Iba môj hlas: {reason}."
-
 msgid "Could not use Only my voice"
 msgstr "Funkciu Iba môj hlas sa nepodarilo použiť"
 
@@ -3167,12 +3057,6 @@ msgid ""
 "computer only."
 msgstr ""
 "Od tejto chvíle prejde len váš hlas. Nahrávka zostane iba v tomto počítači."
-
-msgid "Use"
-msgstr "Použiť"
-
-msgid "Use Only my voice"
-msgstr "Použiť funkciu Iba môj hlas"
 
 msgid "Your voice was not recorded"
 msgstr "Váš hlas nebol nahraný"
@@ -3507,12 +3391,6 @@ msgstr[0] "{count} pravidlo"
 msgstr[1] "{count} pravidlá"
 msgstr[2] "{count} pravidiel"
 
-msgid "Remove noise, Light"
-msgstr "Odstránenie šumu, Úsporná"
-
-msgid "Remove noise, High quality"
-msgstr "Odstránenie šumu, Vysoká kvalita"
-
 msgid "localai-org; GTCRN architecture by Xiaobin Rong and colleagues"
 msgstr "localai-org; architektúra GTCRN – Xiaobin Rong a kolegovia"
 
@@ -3731,14 +3609,6 @@ msgid ""
 msgstr ""
 "Psychoakustické basy, excitér výšok, rozšírenie sterea, prelínanie kanálov v"
 " slúchadlách a priestorový zvuk HRTF"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A six-band equalizer, headphone correction and a compressor with a true-peak"
-" limiter"
-msgstr ""
-"Šesťpásmový ekvalizér, korekcia slúchadiel a kompresor s obmedzovačom "
-"skutočných špičiek (true peak)"
 
 #. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
 msgid ""

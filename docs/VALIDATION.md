@@ -188,13 +188,17 @@ Natural over 20 s, read from `/proc/<pid>/stat`, and `pw-top` showed each
 2.0 ms. A capture of that output is bit-identical to one of the graph that
 ran BigBass and BigClarity per channel and every voicing's convolvers.
 
-The correction label (`big_correction`, one instance per channel), timed
-through its LADSPA entry points on 1024-sample blocks at 48 kHz on the same
-i5-13400, two rounds: 0.6 ns per sample flat (no correction: the audio is
-copied, no filter runs), 30 to 34 ns with 10 bands, as an AutoEq file sets,
-and 48 to 50 ns with all 16 bands, per channel. BigEq with its six bands
-active takes 22 to 32 ns per stereo frame in the same run. Ten bands on two
-channels at 48 kHz are about 3 ms of CPU per second of audio.
+The equalizer and correction labels, timed through their LADSPA entry
+points on 1024-sample blocks of noise at 48 kHz on the same i5-13400 while
+the machine was busy (load average 7 to 9), the median of seven rounds,
+with the six-band BigEq of the release before points timed in the same run
+as the yardstick: BigEq with six points active takes 32 ns per stereo
+frame against the six bands' 30 ns, with all twelve 52 ns, and 1.6 ns flat
+(the audio is copied, no filter runs). The correction (`big_correction`,
+one instance per channel) with 10 bands, as an AutoEq file sets, takes
+38 ns per sample against the previous release's 58 ns in that run. Twelve
+points on two channels at 48 kHz are about 2.5 ms of CPU per second of
+audio.
 
 Turning processing on or off swaps the graph at once, which clicks: with a
 200 Hz tone at -23 dBFS, the peak second difference of the output reached

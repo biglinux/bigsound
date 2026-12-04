@@ -10,12 +10,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "Also changes everything below 100 Hz"
-msgstr "Muuttaa myös kaikkea alle 100 Hz:n"
-
-msgid "Also changes everything above 12 kHz"
-msgstr "Muuttaa myös kaikkea yli 12 kHz:n"
-
 msgid "Bass frequency"
 msgstr "Bassotaajuus"
 
@@ -64,9 +58,6 @@ msgstr "Lyhyempi kuulostaa tiiviimmältä ja kovemmalta, pidempi puhtaammalta"
 
 msgid "Flat"
 msgstr "Tasainen"
-
-msgid "From the optimization"
-msgstr "Optimoinnin mukainen"
 
 msgid "Custom"
 msgstr "Mukautettu"
@@ -167,9 +158,6 @@ msgstr "Virtuaalikaiuttimia ei voitu siirtää"
 msgid "Equalizer"
 msgstr "Taajuuskorjain"
 
-msgid "Raises or lowers what is already in the music, in six bands"
-msgstr "Nostaa tai laskee sitä, mitä musiikissa jo on, kuudella kaistalla"
-
 msgid "Volume and protection"
 msgstr "Äänenvoimakkuus ja suojaus"
 
@@ -189,31 +177,11 @@ msgstr ""
 msgid "Ceiling and release apply with the protection on"
 msgstr "Yläraja ja palautuminen ovat käytössä, kun suojaus on päällä"
 
-msgid "Equalizer, {band}"
-msgstr "Taajuuskorjain, {band}"
-
 msgid "Adjust equalizer"
 msgstr "Säädä taajuuskorjainta"
 
 msgid "Back to default"
 msgstr "Palauta oletus"
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: as it "
-"is."
-msgstr ""
-"Viiva näyttää, millaisena ääni lähtee kuuden kaistan yhteisvaikutuksella: "
-"ennallaan."
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: from "
-"{low} to {high}."
-msgstr ""
-"Viiva näyttää, millaisena ääni lähtee kuuden kaistan yhteisvaikutuksella: "
-"{low}…{high}."
-
-msgid "Back to the equalizer of {target}"
-msgstr "Palauta taajuuskorjain: {target}"
 
 msgid "Bluetooth headphones"
 msgstr "Bluetooth-kuulokkeet"
@@ -277,16 +245,6 @@ msgstr ""
 
 msgid "Wireless sound quality (codec)"
 msgstr "Langattoman äänen laatu (koodekki)"
-
-msgid "When a program asks for it. Music loses quality while it records"
-msgstr "Kun ohjelma sitä pyytää. Musiikin laatu heikkenee nauhoituksen ajaksi"
-
-msgid ""
-"When a program asks for it, on every Bluetooth headset. Music loses quality "
-"while it records"
-msgstr ""
-"Kun ohjelma sitä pyytää, kaikissa Bluetooth-kuulokemikrofoneissa. Musiikin "
-"laatu heikkenee nauhoituksen ajaksi"
 
 msgid "Connect Bluetooth headphones…"
 msgstr "Yhdistä Bluetooth-kuulokkeet…"
@@ -1083,9 +1041,6 @@ msgstr "Automaattinen valinta"
 msgid "Reload"
 msgstr "Lataa uudelleen"
 
-msgid "You changed these settings."
-msgstr "Muutit näitä asetuksia."
-
 msgid ""
 "Bluetooth: the maximum volume is limited and the sound arrives a little "
 "late. To play or record live, use a cable."
@@ -1343,9 +1298,6 @@ msgstr "Se on asetettu puheluita varten, joten ääni on yksinkertaisempi."
 msgid "Nothing is plugged in where it plays now."
 msgstr "Siihen liitäntään, josta ääni nyt soi, ei ole kytketty mitään."
 
-msgid "What is happening?…"
-msgstr "Mitä tapahtuu?…"
-
 msgid "Support report…"
 msgstr "Tukiraportti…"
 
@@ -1385,18 +1337,8 @@ msgstr "BigSoundin määrityksiä ei ole asennettu."
 msgid "BigSound's script {file} is not installed."
 msgstr "BigSoundin skriptiä {file} ei ole asennettu."
 
-msgid "An old copy of BigSound's script {file} hides the current one."
-msgstr "BigSoundin skriptin {file} vanha kopio peittää nykyisen."
-
 msgid "The script that highlights the voice is not installed."
 msgstr "Puhetta korostavaa skriptiä ei ole asennettu."
-
-msgid ""
-"An old copy of the script that highlights the voice hides the current one."
-msgstr "Puhetta korostavan skriptin vanha kopio peittää nykyisen."
-
-msgid "An old copy of BigSound's configuration hides the current one."
-msgstr "BigSoundin määritysten vanha kopio peittää nykyiset."
 
 msgid "The sound service did not answer."
 msgstr "Äänipalvelu ei vastannut."
@@ -1681,9 +1623,6 @@ msgstr "Liian kova"
 msgid "Too loud on {device}"
 msgstr "Liian kova laitteella {device}"
 
-msgid "The sound is distorting; turn the volume down"
-msgstr "Ääni säröytyy; vähennä äänenvoimakkuutta"
-
 msgid "Filters of this microphone"
 msgstr "Tämän mikrofonin suodattimet"
 
@@ -1738,9 +1677,6 @@ msgstr "De-esser"
 msgid "How much to soften (de-esser)"
 msgstr "Pehmennyksen määrä (de-esser)"
 
-msgid "Raises or lowers each band of the voice"
-msgstr "Nostaa tai laskee puheen kutakin kaistaa"
-
 msgid "Microphones without filters of their own follow these"
 msgstr "Mikrofonit, joilla ei ole omia suodattimia, noudattavat näitä"
 
@@ -1759,9 +1695,6 @@ msgstr[1] "{count} mikrofonilla on omat suodattimet."
 
 msgid "Voice sound"
 msgstr "Puheen sointi"
-
-msgid "Values set on the command line replace the recommended ones for DFN3."
-msgstr "Komentorivillä asetetut arvot korvaavat DFN3:n suositusarvot."
 
 msgid "Mutes leftover noise while you are not talking."
 msgstr "Vaimentaa jäljelle jääneen kohinan, kun et puhu."
@@ -1885,12 +1818,6 @@ msgstr "Mikrofonisi on säädetty"
 msgid "The volume was set for your voice and this microphone."
 msgstr "Äänenvoimakkuus asetettiin äänellesi ja tälle mikrofonille."
 
-msgid "Ready to use"
-msgstr "Valmis käyttöön"
-
-msgid "You can test your voice or finish now."
-msgstr "Voit testata ääntäsi tai lopettaa nyt."
-
 msgid "Done"
 msgstr "Valmis"
 
@@ -1927,9 +1854,6 @@ msgstr "Mikrofonisovellus hylkäsi muutoksen."
 
 msgid "the microphone app did not answer"
 msgstr "mikrofonisovellus ei vastannut"
-
-msgid "No voice is recorded"
-msgstr "Ääntä ei ole nauhoitettu"
 
 msgid ""
 "{file} cannot be read, so nothing changed: fix the file or move it away."
@@ -2157,11 +2081,6 @@ msgstr "Äänipalvelu ei vastannut"
 
 msgid "There is nothing to draw until it does."
 msgstr "Piirrettävää ei ole ennen kuin se vastaa."
-
-msgid "{count} thing is connected to it"
-msgid_plural "{count} things are connected to it"
-msgstr[0] "Siihen on yhdistetty {count} kohde"
-msgstr[1] "Siihen on yhdistetty {count} kohdetta"
 
 msgid "Nothing is listening"
 msgstr "Mikään ei kuuntele"
@@ -2762,9 +2681,6 @@ msgstr "Automaattinen: alkuperäinen ääni"
 msgid "Remove background noise"
 msgstr "Poista taustamelu"
 
-msgid "Removes fan, keyboard and other noises."
-msgstr "Poistaa tuulettimen, näppäimistön ja muut äänet."
-
 msgid "Hear my voice"
 msgstr "Kuuntele ääntäni"
 
@@ -2853,9 +2769,6 @@ msgstr[1] "{count} paikkaa"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "Lisää bassoa, selkeä puhe ja tasainen äänenvoimakkuus"
-
-msgid "Bass, clarity, equalizer, profiles and more options"
-msgstr "Basso, selkeys, taajuuskorjain, profiilit ja lisää vaihtoehtoja"
 
 msgid "Six points, from 100 Hz to 12 kHz"
 msgstr "Kuusi pistettä, 100 Hz – 12 kHz"
@@ -2965,12 +2878,6 @@ msgstr ""
 
 msgid "Your voice as it is"
 msgstr "Äänesi sellaisenaan"
-
-msgid "More body and brightness, as on the radio"
-msgstr "Enemmän täyteläisyyttä ja kirkkautta, kuin radiossa"
-
-msgid "Adjusted by you in the bands below"
-msgstr "Itse säätämäsi alla olevilla kaistoilla"
 
 msgid "Even out loud and quiet speech"
 msgstr "Tasoita kova ja hiljainen puhe"
@@ -3085,21 +2992,6 @@ msgstr "Poista äänesi nauhoitus"
 msgid "The check stopped unexpectedly"
 msgstr "Tarkistus pysähtyi odottamatta"
 
-msgid "Could not check this computer: {cause}"
-msgstr "Tätä tietokonetta ei voitu tarkistaa: {cause}"
-
-msgid "Not installed"
-msgstr "Ei asennettu"
-
-msgid "Could not measure this computer: {error}"
-msgstr "Tätä tietokonetta ei voitu mitata: {error}"
-
-msgid "This computer cannot use this without delaying the sound"
-msgstr "Tämä tietokone ei pysty käyttämään tätä viivästämättä ääntä"
-
-msgid "Only my voice: {reason}."
-msgstr "Vain oma ääneni: {reason}."
-
 msgid "Could not use Only my voice"
 msgstr "Vain oma ääneni -toimintoa ei voitu käyttää"
 
@@ -3141,12 +3033,6 @@ msgid ""
 msgstr ""
 "Tästä lähtien vain äänesi pääsee läpi. Nauhoitus säilyy vain tällä "
 "tietokoneella."
-
-msgid "Use"
-msgstr "Käytä"
-
-msgid "Use Only my voice"
-msgstr "Käytä Vain oma ääneni -toimintoa"
 
 msgid "Your voice was not recorded"
 msgstr "Ääntäsi ei nauhoitettu"
@@ -3481,12 +3367,6 @@ msgid_plural "{count} rules"
 msgstr[0] "{count} sääntö"
 msgstr[1] "{count} sääntöä"
 
-msgid "Remove noise, Light"
-msgstr "Kohinanpoisto, Kevyt"
-
-msgid "Remove noise, High quality"
-msgstr "Kohinanpoisto, Korkea laatu"
-
 msgid "localai-org; GTCRN architecture by Xiaobin Rong and colleagues"
 msgstr "localai-org; GTCRN-arkkitehtuuri: Xiaobin Rong ja kollegat"
 
@@ -3708,14 +3588,6 @@ msgid ""
 msgstr ""
 "Psykoakustinen basso, diskantin exciter, stereon levennys, kuulokkeiden "
 "ristisyöttö ja HRTF-pohjainen tilaääni"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A six-band equalizer, headphone correction and a compressor with a true-peak"
-" limiter"
-msgstr ""
-"Kuusikaistainen taajuuskorjain, kuulokekorjaus ja kompressori true peak "
-"-rajoittimella"
 
 #. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
 msgid ""

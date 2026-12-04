@@ -10,12 +10,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "Also changes everything below 100 Hz"
-msgstr "Muudab ka kõike alla 100 Hz"
-
-msgid "Also changes everything above 12 kHz"
-msgstr "Muudab ka kõike üle 12 kHz"
-
 msgid "Bass frequency"
 msgstr "Bassi sagedus"
 
@@ -64,9 +58,6 @@ msgstr "Lühem kõlab tihedamalt ja valjemalt, pikem puhtamalt"
 
 msgid "Flat"
 msgstr "Tasane"
-
-msgid "From the optimization"
-msgstr "Optimeerimise järgi"
 
 msgid "Custom"
 msgstr "Kohandatud"
@@ -165,10 +156,6 @@ msgstr "Virtuaalseid kõlareid ei õnnestunud liigutada"
 msgid "Equalizer"
 msgstr "Ekvalaiser"
 
-msgid "Raises or lowers what is already in the music, in six bands"
-msgstr ""
-"Tõstab või langetab kuues sagedusribas seda, mis muusikas juba olemas on"
-
 msgid "Volume and protection"
 msgstr "Helitugevus ja kaitse"
 
@@ -188,30 +175,11 @@ msgstr ""
 msgid "Ceiling and release apply with the protection on"
 msgstr "Lagi ja vabastus kehtivad, kui kaitse on sees"
 
-msgid "Equalizer, {band}"
-msgstr "Ekvalaiser, {band}"
-
 msgid "Adjust equalizer"
 msgstr "Reguleeri ekvalaiserit"
 
 msgid "Back to default"
 msgstr "Taasta vaikeväärtus"
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: as it "
-"is."
-msgstr ""
-"Joon näitab, milline heli kuue sagedusriba koosmõjul välja tuleb: muutmata."
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: from "
-"{low} to {high}."
-msgstr ""
-"Joon näitab, milline heli kuue sagedusriba koosmõjul välja tuleb: {low} kuni"
-" {high}."
-
-msgid "Back to the equalizer of {target}"
-msgstr "Taasta ekvalaiser: {target}"
 
 msgid "Bluetooth headphones"
 msgstr "Bluetooth-kõrvaklapid"
@@ -275,16 +243,6 @@ msgstr ""
 
 msgid "Wireless sound quality (codec)"
 msgstr "Juhtmevaba heli kvaliteet (koodek)"
-
-msgid "When a program asks for it. Music loses quality while it records"
-msgstr "Kui programm seda küsib. Salvestamise ajal muusika kvaliteet langeb"
-
-msgid ""
-"When a program asks for it, on every Bluetooth headset. Music loses quality "
-"while it records"
-msgstr ""
-"Kui programm seda küsib, igal Bluetooth-peakomplektil. Salvestamise ajal "
-"muusika kvaliteet langeb"
 
 msgid "Connect Bluetooth headphones…"
 msgstr "Ühenda Bluetooth-kõrvaklapid…"
@@ -1078,9 +1036,6 @@ msgstr "Automaatne valik"
 msgid "Reload"
 msgstr "Laadi uuesti"
 
-msgid "You changed these settings."
-msgstr "Sa muutsid neid seadeid."
-
 msgid ""
 "Bluetooth: the maximum volume is limited and the sound arrives a little "
 "late. To play or record live, use a cable."
@@ -1337,9 +1292,6 @@ msgstr "See on seatud kõnede jaoks, seega on heli lihtsam."
 msgid "Nothing is plugged in where it plays now."
 msgstr "Kohta, kus see praegu mängib, pole midagi ühendatud."
 
-msgid "What is happening?…"
-msgstr "Mis toimub?…"
-
 msgid "Support report…"
 msgstr "Tugiaruanne…"
 
@@ -1379,18 +1331,8 @@ msgstr "BigSoundi seadistus pole paigaldatud."
 msgid "BigSound's script {file} is not installed."
 msgstr "BigSoundi skript {file} pole paigaldatud."
 
-msgid "An old copy of BigSound's script {file} hides the current one."
-msgstr "BigSoundi skripti {file} vana koopia varjab praegust."
-
 msgid "The script that highlights the voice is not installed."
 msgstr "Häält esiletõstev skript pole paigaldatud."
-
-msgid ""
-"An old copy of the script that highlights the voice hides the current one."
-msgstr "Häält esiletõstva skripti vana koopia varjab praegust."
-
-msgid "An old copy of BigSound's configuration hides the current one."
-msgstr "BigSoundi seadistuse vana koopia varjab praegust."
 
 msgid "The sound service did not answer."
 msgstr "Heliteenus ei vastanud."
@@ -1674,9 +1616,6 @@ msgstr "Liiga vali"
 msgid "Too loud on {device}"
 msgstr "Liiga vali seadmes {device}"
 
-msgid "The sound is distorting; turn the volume down"
-msgstr "Heli moondub; keera helitugevust vähemaks"
-
 msgid "Filters of this microphone"
 msgstr "Selle mikrofoni filtrid"
 
@@ -1731,9 +1670,6 @@ msgstr "De-esser"
 msgid "How much to soften (de-esser)"
 msgstr "Kui palju pehmendada (de-esser)"
 
-msgid "Raises or lowers each band of the voice"
-msgstr "Tõstab või langetab hääle iga sagedusriba"
-
 msgid "Microphones without filters of their own follow these"
 msgstr "Mikrofonid, millel pole oma filtreid, järgivad neid"
 
@@ -1752,9 +1688,6 @@ msgstr[1] "{count} mikrofonil on oma filtrid."
 
 msgid "Voice sound"
 msgstr "Hääle kõla"
-
-msgid "Values set on the command line replace the recommended ones for DFN3."
-msgstr "Käsureal määratud väärtused asendavad DFN3 soovitatud väärtused."
 
 msgid "Mutes leftover noise while you are not talking."
 msgstr "Vaigistab järelejäänud müra, kui sa ei räägi."
@@ -1878,12 +1811,6 @@ msgstr "Sinu mikrofon on reguleeritud"
 msgid "The volume was set for your voice and this microphone."
 msgstr "Helitugevus seati sinu häälele ja sellele mikrofonile."
 
-msgid "Ready to use"
-msgstr "Kasutamiseks valmis"
-
-msgid "You can test your voice or finish now."
-msgstr "Võid oma häält testida või nüüd lõpetada."
-
 msgid "Done"
 msgstr "Valmis"
 
@@ -1920,9 +1847,6 @@ msgstr "Mikrofonirakendus keeldus muudatusest."
 
 msgid "the microphone app did not answer"
 msgstr "mikrofonirakendus ei vastanud"
-
-msgid "No voice is recorded"
-msgstr "Häält pole salvestatud"
 
 msgid ""
 "{file} cannot be read, so nothing changed: fix the file or move it away."
@@ -2147,11 +2071,6 @@ msgstr "Heliteenus ei vastanud"
 
 msgid "There is nothing to draw until it does."
 msgstr "Kuni see ei vasta, pole midagi joonistada."
-
-msgid "{count} thing is connected to it"
-msgid_plural "{count} things are connected to it"
-msgstr[0] "Sellega on ühendatud {count} asi"
-msgstr[1] "Sellega on ühendatud {count} asja"
 
 msgid "Nothing is listening"
 msgstr "Miski ei kuula"
@@ -2754,9 +2673,6 @@ msgstr "Automaatne: algne heli"
 msgid "Remove background noise"
 msgstr "Eemalda taustamüra"
 
-msgid "Removes fan, keyboard and other noises."
-msgstr "Eemaldab ventilaatori, klaviatuuri ja muud mürad."
-
 msgid "Hear my voice"
 msgstr "Kuula minu häält"
 
@@ -2844,9 +2760,6 @@ msgstr[1] "{count} kohta"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "Rohkem bassi, selged hääled ja ühtlane helitugevus"
-
-msgid "Bass, clarity, equalizer, profiles and more options"
-msgstr "Bass, selgus, ekvalaiser, profiilid ja muud valikud"
 
 msgid "Six points, from 100 Hz to 12 kHz"
 msgstr "Kuus punkti, 100 Hz kuni 12 kHz"
@@ -2955,12 +2868,6 @@ msgstr ""
 
 msgid "Your voice as it is"
 msgstr "Sinu hääl sellisena, nagu see on"
-
-msgid "More body and brightness, as on the radio"
-msgstr "Rohkem kehakust ja heledust, nagu raadios"
-
-msgid "Adjusted by you in the bands below"
-msgstr "Sinu reguleeritud allolevates sagedusribades"
 
 msgid "Even out loud and quiet speech"
 msgstr "Ühtlusta valju ja vaikset kõnet"
@@ -3073,21 +2980,6 @@ msgstr "Kustuta oma hääle salvestus"
 msgid "The check stopped unexpectedly"
 msgstr "Kontroll peatus ootamatult"
 
-msgid "Could not check this computer: {cause}"
-msgstr "Seda arvutit ei õnnestunud kontrollida: {cause}"
-
-msgid "Not installed"
-msgstr "Pole paigaldatud"
-
-msgid "Could not measure this computer: {error}"
-msgstr "Seda arvutit ei õnnestunud mõõta: {error}"
-
-msgid "This computer cannot use this without delaying the sound"
-msgstr "See arvuti ei saa seda kasutada ilma heli viivitamata"
-
-msgid "Only my voice: {reason}."
-msgstr "Ainult minu hääl: {reason}."
-
 msgid "Could not use Only my voice"
 msgstr "Funktsiooni Ainult minu hääl ei õnnestunud kasutada"
 
@@ -3129,12 +3021,6 @@ msgid ""
 msgstr ""
 "Nüüdsest pääseb läbi ainult sinu hääl. Salvestus jääb ainult sellesse "
 "arvutisse."
-
-msgid "Use"
-msgstr "Kasuta"
-
-msgid "Use Only my voice"
-msgstr "Kasuta funktsiooni Ainult minu hääl"
 
 msgid "Your voice was not recorded"
 msgstr "Sinu häält ei salvestatud"
@@ -3463,12 +3349,6 @@ msgid_plural "{count} rules"
 msgstr[0] "{count} reegel"
 msgstr[1] "{count} reeglit"
 
-msgid "Remove noise, Light"
-msgstr "Müraeemaldus, Kerge"
-
-msgid "Remove noise, High quality"
-msgstr "Müraeemaldus, Kõrge kvaliteet"
-
 msgid "localai-org; GTCRN architecture by Xiaobin Rong and colleagues"
 msgstr "localai-org; GTCRN-i arhitektuur: Xiaobin Rong ja kolleegid"
 
@@ -3689,14 +3569,6 @@ msgid ""
 msgstr ""
 "Psühhoakustiline bass, kõrgete helide exciter, stereo laiendamine, "
 "kõrvaklappide ristsöötmine ja HRTF-ruumheli"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A six-band equalizer, headphone correction and a compressor with a true-peak"
-" limiter"
-msgstr ""
-"Kuueribaline ekvalaiser, kõrvaklappide korrektsioon ja kompressor tõelise "
-"tipu piirajaga"
 
 #. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
 msgid ""

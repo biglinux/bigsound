@@ -10,12 +10,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-msgid "Also changes everything below 100 Hz"
-msgstr "100 Hz 미만의 모든 소리도 바뀝니다"
-
-msgid "Also changes everything above 12 kHz"
-msgstr "12 kHz를 넘는 모든 소리도 바뀝니다"
-
 msgid "Bass frequency"
 msgstr "저음 주파수"
 
@@ -62,9 +56,6 @@ msgstr "짧을수록 더 촘촘하고 크게, 길수록 더 깨끗하게 들립�
 
 msgid "Flat"
 msgstr "플랫"
-
-msgid "From the optimization"
-msgstr "최적화에 따름"
 
 msgid "Custom"
 msgstr "사용자 지정"
@@ -154,9 +145,6 @@ msgstr "가상 스피커를 옮길 수 없습니다"
 msgid "Equalizer"
 msgstr "이퀄라이저"
 
-msgid "Raises or lowers what is already in the music, in six bands"
-msgstr "음악에 이미 있는 소리를 6개 대역으로 올리거나 내립니다"
-
 msgid "Volume and protection"
 msgstr "음량 및 보호"
 
@@ -174,27 +162,11 @@ msgstr "{device}에 적용됩니다. 그룹은 소리가 지나가는 순서대�
 msgid "Ceiling and release apply with the protection on"
 msgstr "상한과 릴리스는 보호가 켜져 있을 때 적용됩니다"
 
-msgid "Equalizer, {band}"
-msgstr "이퀄라이저, {band}"
-
 msgid "Adjust equalizer"
 msgstr "이퀄라이저 조정"
 
 msgid "Back to default"
 msgstr "기본값으로 되돌리기"
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: as it "
-"is."
-msgstr "선은 6개 대역을 합쳤을 때 소리가 어떻게 나오는지 보여 줍니다: 원래 그대로."
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: from "
-"{low} to {high}."
-msgstr "선은 6개 대역을 합쳤을 때 소리가 어떻게 나오는지 보여 줍니다: {low}에서 {high}까지."
-
-msgid "Back to the equalizer of {target}"
-msgstr "{target}의 이퀄라이저로 되돌리기"
 
 msgid "Bluetooth headphones"
 msgstr "Bluetooth 헤드폰"
@@ -252,14 +224,6 @@ msgstr "지금은 이 모드를 사용할 수 없습니다. 케이블이 꽂혀 
 
 msgid "Wireless sound quality (codec)"
 msgstr "무선 음질(코덱)"
-
-msgid "When a program asks for it. Music loses quality while it records"
-msgstr "프로그램이 요청할 때 켜집니다. 녹음하는 동안 음악 음질이 떨어집니다"
-
-msgid ""
-"When a program asks for it, on every Bluetooth headset. Music loses quality "
-"while it records"
-msgstr "프로그램이 요청할 때 모든 Bluetooth 헤드셋에서 켜집니다. 녹음하는 동안 음악 음질이 떨어집니다"
 
 msgid "Connect Bluetooth headphones…"
 msgstr "Bluetooth 헤드폰 연결…"
@@ -995,9 +959,6 @@ msgstr "자동 선택"
 msgid "Reload"
 msgstr "다시 불러오기"
 
-msgid "You changed these settings."
-msgstr "이 설정은 직접 변경한 것입니다."
-
 msgid ""
 "Bluetooth: the maximum volume is limited and the sound arrives a little "
 "late. To play or record live, use a cable."
@@ -1242,9 +1203,6 @@ msgstr "통화용으로 설정되어 있어 소리가 단순합니다."
 msgid "Nothing is plugged in where it plays now."
 msgstr "지금 재생하는 곳에 아무것도 꽂혀 있지 않습니다."
 
-msgid "What is happening?…"
-msgstr "무슨 일이 일어나고 있나요?…"
-
 msgid "Support report…"
 msgstr "지원 보고서…"
 
@@ -1281,18 +1239,8 @@ msgstr "BigSound 구성이 설치되어 있지 않습니다."
 msgid "BigSound's script {file} is not installed."
 msgstr "BigSound 스크립트 {file}이(가) 설치되어 있지 않습니다."
 
-msgid "An old copy of BigSound's script {file} hides the current one."
-msgstr "BigSound 스크립트 {file}의 오래된 사본이 현재 스크립트를 가리고 있습니다."
-
 msgid "The script that highlights the voice is not installed."
 msgstr "목소리를 강조하는 스크립트가 설치되어 있지 않습니다."
-
-msgid ""
-"An old copy of the script that highlights the voice hides the current one."
-msgstr "목소리를 강조하는 스크립트의 오래된 사본이 현재 스크립트를 가리고 있습니다."
-
-msgid "An old copy of BigSound's configuration hides the current one."
-msgstr "BigSound 구성의 오래된 사본이 현재 구성을 가리고 있습니다."
 
 msgid "The sound service did not answer."
 msgstr "사운드 서비스가 응답하지 않았습니다."
@@ -1572,9 +1520,6 @@ msgstr "너무 큼"
 msgid "Too loud on {device}"
 msgstr "{device}의 소리가 너무 큽니다"
 
-msgid "The sound is distorting; turn the volume down"
-msgstr "소리가 왜곡되고 있습니다. 음량을 낮추세요"
-
 msgid "Filters of this microphone"
 msgstr "이 마이크의 필터"
 
@@ -1629,9 +1574,6 @@ msgstr "디에서"
 msgid "How much to soften (de-esser)"
 msgstr "완화 정도(디에서)"
 
-msgid "Raises or lowers each band of the voice"
-msgstr "목소리의 각 대역을 올리거나 내립니다"
-
 msgid "Microphones without filters of their own follow these"
 msgstr "전용 필터가 없는 마이크는 이 필터를 따릅니다"
 
@@ -1648,9 +1590,6 @@ msgstr[0] "마이크 {count}개에 전용 필터가 있습니다."
 
 msgid "Voice sound"
 msgstr "목소리 음색"
-
-msgid "Values set on the command line replace the recommended ones for DFN3."
-msgstr "명령줄에서 설정한 값이 DFN3 권장값을 대신합니다."
 
 msgid "Mutes leftover noise while you are not talking."
 msgstr "말하지 않는 동안 남은 잡음을 음소거합니다."
@@ -1767,12 +1706,6 @@ msgstr "마이크가 조정되었습니다"
 msgid "The volume was set for your voice and this microphone."
 msgstr "목소리와 이 마이크에 맞게 음량을 설정했습니다."
 
-msgid "Ready to use"
-msgstr "사용할 준비가 되었습니다"
-
-msgid "You can test your voice or finish now."
-msgstr "목소리를 테스트하거나 지금 마칠 수 있습니다."
-
 msgid "Done"
 msgstr "완료"
 
@@ -1807,9 +1740,6 @@ msgstr "마이크 앱이 변경을 거부했습니다."
 
 msgid "the microphone app did not answer"
 msgstr "마이크 앱이 응답하지 않음"
-
-msgid "No voice is recorded"
-msgstr "녹음된 목소리가 없습니다"
 
 msgid ""
 "{file} cannot be read, so nothing changed: fix the file or move it away."
@@ -2004,10 +1934,6 @@ msgstr "사운드 서비스가 응답하지 않았습니다"
 
 msgid "There is nothing to draw until it does."
 msgstr "응답할 때까지 그릴 것이 없습니다."
-
-msgid "{count} thing is connected to it"
-msgid_plural "{count} things are connected to it"
-msgstr[0] "{count}개가 연결되어 있습니다"
 
 msgid "Nothing is listening"
 msgstr "듣고 있는 것이 없습니다"
@@ -2560,9 +2486,6 @@ msgstr "자동: 원음"
 msgid "Remove background noise"
 msgstr "배경 잡음 제거"
 
-msgid "Removes fan, keyboard and other noises."
-msgstr "팬, 키보드 등의 잡음을 없앱니다."
-
 msgid "Hear my voice"
 msgstr "내 목소리 듣기"
 
@@ -2646,9 +2569,6 @@ msgstr[0] "{count}곳"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "더 풍성한 저음, 선명한 목소리, 일정한 음량"
-
-msgid "Bass, clarity, equalizer, profiles and more options"
-msgstr "저음, 선명도, 이퀄라이저, 프로필 및 기타 옵션"
 
 msgid "Six points, from 100 Hz to 12 kHz"
 msgstr "100 Hz부터 12 kHz까지 6개 지점"
@@ -2751,12 +2671,6 @@ msgstr "에코 제거 시점, 말하지 않을 때 무음, 크고 작은 말소�
 msgid "Your voice as it is"
 msgstr "있는 그대로의 목소리"
 
-msgid "More body and brightness, as on the radio"
-msgstr "라디오처럼 더 두툼하고 밝은 소리"
-
-msgid "Adjusted by you in the bands below"
-msgstr "아래 대역에서 직접 조정"
-
 msgid "Even out loud and quiet speech"
 msgstr "크고 작은 말소리 평준화"
 
@@ -2858,21 +2772,6 @@ msgstr "목소리 녹음 삭제"
 msgid "The check stopped unexpectedly"
 msgstr "확인이 예기치 않게 중지되었습니다"
 
-msgid "Could not check this computer: {cause}"
-msgstr "이 컴퓨터를 확인할 수 없습니다: {cause}"
-
-msgid "Not installed"
-msgstr "설치되지 않음"
-
-msgid "Could not measure this computer: {error}"
-msgstr "이 컴퓨터를 측정할 수 없습니다: {error}"
-
-msgid "This computer cannot use this without delaying the sound"
-msgstr "이 컴퓨터에서는 소리를 지연시키지 않고 이 기능을 쓸 수 없습니다"
-
-msgid "Only my voice: {reason}."
-msgstr "‘내 목소리만’: {reason}."
-
 msgid "Could not use Only my voice"
 msgstr "‘내 목소리만’을 사용할 수 없습니다"
 
@@ -2908,12 +2807,6 @@ msgid ""
 "From now on, only your voice gets through. The recording stays on this "
 "computer only."
 msgstr "이제부터 내 목소리만 통과합니다. 녹음은 이 컴퓨터에만 저장됩니다."
-
-msgid "Use"
-msgstr "사용"
-
-msgid "Use Only my voice"
-msgstr "‘내 목소리만’ 사용"
 
 msgid "Your voice was not recorded"
 msgstr "목소리가 녹음되지 않았습니다"
@@ -3219,12 +3112,6 @@ msgid "{count} rule"
 msgid_plural "{count} rules"
 msgstr[0] "규칙 {count}개"
 
-msgid "Remove noise, Light"
-msgstr "잡음 제거, 경량"
-
-msgid "Remove noise, High quality"
-msgstr "잡음 제거, 고품질"
-
 msgid "localai-org; GTCRN architecture by Xiaobin Rong and colleagues"
 msgstr "localai-org, GTCRN 아키텍처: Xiaobin Rong 외"
 
@@ -3431,12 +3318,6 @@ msgid ""
 "Psychoacoustic bass, a treble exciter, stereo widening, headphone crossfeed "
 "and HRTF spatialization"
 msgstr "심리음향 저음, 고음 익사이터, 스테레오 확장, 헤드폰 크로스피드, HRTF 공간화"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A six-band equalizer, headphone correction and a compressor with a true-peak"
-" limiter"
-msgstr "6밴드 이퀄라이저, 헤드폰 보정, 트루 피크 리미터가 있는 컴프레서"
 
 #. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
 msgid ""

@@ -10,12 +10,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100 > 0 && n%100 < 20)) ? 1 : 2);\n"
 
-msgid "Also changes everything below 100 Hz"
-msgstr "Modifică și tot ce este sub 100 Hz"
-
-msgid "Also changes everything above 12 kHz"
-msgstr "Modifică și tot ce este peste 12 kHz"
-
 msgid "Bass frequency"
 msgstr "Frecvența basului"
 
@@ -64,9 +58,6 @@ msgstr "Mai scurtă sună mai dens și mai tare, mai lungă sună mai curat"
 
 msgid "Flat"
 msgstr "Plat"
-
-msgid "From the optimization"
-msgstr "Din optimizare"
 
 msgid "Custom"
 msgstr "Personalizat"
@@ -167,9 +158,6 @@ msgstr "Difuzoarele virtuale nu au putut fi mutate"
 msgid "Equalizer"
 msgstr "Egalizator"
 
-msgid "Raises or lowers what is already in the music, in six bands"
-msgstr "Ridică sau coboară ce există deja în muzică, în șase benzi"
-
 msgid "Volume and protection"
 msgstr "Volum și protecție"
 
@@ -189,30 +177,11 @@ msgstr ""
 msgid "Ceiling and release apply with the protection on"
 msgstr "Plafonul și revenirea se aplică doar cu protecția activată"
 
-msgid "Equalizer, {band}"
-msgstr "Egalizator, {band}"
-
 msgid "Adjust equalizer"
 msgstr "Ajustează egalizatorul"
 
 msgid "Back to default"
 msgstr "Restabilește valorile implicite"
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: as it "
-"is."
-msgstr ""
-"Linia arată cum iese sunetul cu toate cele șase benzi împreună: neschimbat."
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: from "
-"{low} to {high}."
-msgstr ""
-"Linia arată cum iese sunetul cu toate cele șase benzi împreună: de la {low} "
-"la {high}."
-
-msgid "Back to the equalizer of {target}"
-msgstr "Restabilește egalizatorul pentru {target}"
 
 msgid "Bluetooth headphones"
 msgstr "Căști Bluetooth"
@@ -276,17 +245,6 @@ msgstr ""
 
 msgid "Wireless sound quality (codec)"
 msgstr "Calitatea sunetului fără fir (codec)"
-
-msgid "When a program asks for it. Music loses quality while it records"
-msgstr ""
-"Când îl cere un program. Muzica pierde din calitate cât timp înregistrează"
-
-msgid ""
-"When a program asks for it, on every Bluetooth headset. Music loses quality "
-"while it records"
-msgstr ""
-"Când îl cere un program, la orice căști Bluetooth cu microfon. Muzica pierde"
-" din calitate cât timp înregistrează"
 
 msgid "Connect Bluetooth headphones…"
 msgstr "Conectează căști Bluetooth…"
@@ -1092,9 +1050,6 @@ msgstr "Alegere automată"
 msgid "Reload"
 msgstr "Reîncarcă"
 
-msgid "You changed these settings."
-msgstr "Ați modificat aceste setări."
-
 msgid ""
 "Bluetooth: the maximum volume is limited and the sound arrives a little "
 "late. To play or record live, use a cable."
@@ -1354,9 +1309,6 @@ msgstr "Este setată pentru convorbiri, deci sunetul este mai simplu."
 msgid "Nothing is plugged in where it plays now."
 msgstr "Nu este nimic conectat acolo unde redă acum."
 
-msgid "What is happening?…"
-msgstr "Ce se întâmplă?…"
-
 msgid "Support report…"
 msgstr "Raport pentru asistență…"
 
@@ -1397,19 +1349,8 @@ msgstr "Configurația BigSound nu este instalată."
 msgid "BigSound's script {file} is not installed."
 msgstr "Scriptul BigSound {file} nu este instalat."
 
-msgid "An old copy of BigSound's script {file} hides the current one."
-msgstr "O copie veche a scriptului BigSound {file} o ascunde pe cea actuală."
-
 msgid "The script that highlights the voice is not installed."
 msgstr "Scriptul care evidențiază vocea nu este instalat."
-
-msgid ""
-"An old copy of the script that highlights the voice hides the current one."
-msgstr ""
-"O copie veche a scriptului care evidențiază vocea o ascunde pe cea actuală."
-
-msgid "An old copy of BigSound's configuration hides the current one."
-msgstr "O copie veche a configurației BigSound o ascunde pe cea actuală."
 
 msgid "The sound service did not answer."
 msgstr "Serviciul de sunet nu a răspuns."
@@ -1695,9 +1636,6 @@ msgstr "Prea tare"
 msgid "Too loud on {device}"
 msgstr "Prea tare pe {device}"
 
-msgid "The sound is distorting; turn the volume down"
-msgstr "Sunetul se distorsionează; dați volumul mai încet"
-
 msgid "Filters of this microphone"
 msgstr "Filtrele acestui microfon"
 
@@ -1752,9 +1690,6 @@ msgstr "De-esser"
 msgid "How much to soften (de-esser)"
 msgstr "Cât de mult se atenuează (de-esser)"
 
-msgid "Raises or lowers each band of the voice"
-msgstr "Ridică sau coboară fiecare bandă a vocii"
-
 msgid "Microphones without filters of their own follow these"
 msgstr "Microfoanele fără filtre proprii le urmează pe acestea"
 
@@ -1775,11 +1710,6 @@ msgstr[2] "{count} de microfoane au filtre proprii."
 
 msgid "Voice sound"
 msgstr "Sunetul vocii"
-
-msgid "Values set on the command line replace the recommended ones for DFN3."
-msgstr ""
-"Valorile setate în linia de comandă le înlocuiesc pe cele recomandate pentru"
-" DFN3."
 
 msgid "Mutes leftover noise while you are not talking."
 msgstr "Reduce la tăcere zgomotul rămas cât timp nu vorbiți."
@@ -1904,12 +1834,6 @@ msgstr "Microfonul dumneavoastră este ajustat"
 msgid "The volume was set for your voice and this microphone."
 msgstr "Volumul a fost setat pentru vocea dumneavoastră și acest microfon."
 
-msgid "Ready to use"
-msgstr "Gata de folosire"
-
-msgid "You can test your voice or finish now."
-msgstr "Puteți să vă testați vocea sau să terminați acum."
-
 msgid "Done"
 msgstr "Gata"
 
@@ -1946,9 +1870,6 @@ msgstr "Aplicația microfonului a refuzat modificarea."
 
 msgid "the microphone app did not answer"
 msgstr "aplicația microfonului nu a răspuns"
-
-msgid "No voice is recorded"
-msgstr "Nicio voce înregistrată"
 
 msgid ""
 "{file} cannot be read, so nothing changed: fix the file or move it away."
@@ -2198,12 +2119,6 @@ msgstr "Serviciul de sunet nu a răspuns"
 
 msgid "There is nothing to draw until it does."
 msgstr "Nu este nimic de desenat până nu răspunde."
-
-msgid "{count} thing is connected to it"
-msgid_plural "{count} things are connected to it"
-msgstr[0] "{count} element este conectat la el"
-msgstr[1] "{count} elemente sunt conectate la el"
-msgstr[2] "{count} de elemente sunt conectate la el"
 
 msgid "Nothing is listening"
 msgstr "Nimic nu ascultă"
@@ -2817,9 +2732,6 @@ msgstr "Automat: sunet original"
 msgid "Remove background noise"
 msgstr "Elimină zgomotul de fundal"
 
-msgid "Removes fan, keyboard and other noises."
-msgstr "Elimină zgomotul ventilatorului, al tastaturii și alte zgomote."
-
 msgid "Hear my voice"
 msgstr "Ascultă-mi vocea"
 
@@ -2909,9 +2821,6 @@ msgstr[2] "{count} de locuri"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "Mai mult bas, voci clare și volum constant"
-
-msgid "Bass, clarity, equalizer, profiles and more options"
-msgstr "Bas, claritate, egalizator, profiluri și mai multe opțiuni"
 
 msgid "Six points, from 100 Hz to 12 kHz"
 msgstr "Șase puncte, de la 100 Hz la 12 kHz"
@@ -3023,12 +2932,6 @@ msgstr ""
 msgid "Your voice as it is"
 msgstr "Vocea dumneavoastră așa cum este"
 
-msgid "More body and brightness, as on the radio"
-msgstr "Mai mult corp și strălucire, ca la radio"
-
-msgid "Adjusted by you in the bands below"
-msgstr "Ajustat de dumneavoastră în benzile de mai jos"
-
 msgid "Even out loud and quiet speech"
 msgstr "Uniformizează vorbirea tare și încetă"
 
@@ -3139,22 +3042,6 @@ msgstr "Șterge înregistrarea vocii dumneavoastră"
 msgid "The check stopped unexpectedly"
 msgstr "Verificarea s-a oprit neașteptat"
 
-msgid "Could not check this computer: {cause}"
-msgstr "Acest calculator nu a putut fi verificat: {cause}"
-
-msgid "Not installed"
-msgstr "Neinstalat"
-
-msgid "Could not measure this computer: {error}"
-msgstr "Acest calculator nu a putut fi măsurat: {error}"
-
-msgid "This computer cannot use this without delaying the sound"
-msgstr ""
-"Acest calculator nu poate folosi această funcție fără să întârzie sunetul"
-
-msgid "Only my voice: {reason}."
-msgstr "Doar vocea mea: {reason}."
-
 msgid "Could not use Only my voice"
 msgstr "„Doar vocea mea” nu a putut fi folosit"
 
@@ -3196,12 +3083,6 @@ msgid ""
 msgstr ""
 "De acum, doar vocea dumneavoastră trece. Înregistrarea rămâne doar pe acest "
 "calculator."
-
-msgid "Use"
-msgstr "Folosește"
-
-msgid "Use Only my voice"
-msgstr "Folosește „Doar vocea mea”"
 
 msgid "Your voice was not recorded"
 msgstr "Vocea dumneavoastră nu a fost înregistrată"
@@ -3536,12 +3417,6 @@ msgstr[0] "{count} regulă"
 msgstr[1] "{count} reguli"
 msgstr[2] "{count} de reguli"
 
-msgid "Remove noise, Light"
-msgstr "Eliminarea zgomotului, Ușor"
-
-msgid "Remove noise, High quality"
-msgstr "Eliminarea zgomotului, Calitate înaltă"
-
 msgid "localai-org; GTCRN architecture by Xiaobin Rong and colleagues"
 msgstr "localai-org; arhitectura GTCRN de Xiaobin Rong și colaboratorii"
 
@@ -3762,14 +3637,6 @@ msgid ""
 msgstr ""
 "Bas psihoacustic, exciter pentru înalte, lărgire stereo, crossfeed pentru "
 "căști și spațializare HRTF"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A six-band equalizer, headphone correction and a compressor with a true-peak"
-" limiter"
-msgstr ""
-"Un egalizator cu șase benzi, corecție pentru căști și un compresor cu "
-"limitator true-peak"
 
 #. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
 msgid ""

@@ -10,12 +10,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n%10!=1 || n%100==11);\n"
 
-msgid "Also changes everything below 100 Hz"
-msgstr "Breytir líka öllu undir 100 Hz"
-
-msgid "Also changes everything above 12 kHz"
-msgstr "Breytir líka öllu yfir 12 kHz"
-
 msgid "Bass frequency"
 msgstr "Bassatíðni"
 
@@ -64,9 +58,6 @@ msgstr "Styttri hljómar þéttara og hærra, lengri hljómar hreinna"
 
 msgid "Flat"
 msgstr "Flatt"
-
-msgid "From the optimization"
-msgstr "Úr bestuninni"
 
 msgid "Custom"
 msgstr "Sérsniðið"
@@ -166,9 +157,6 @@ msgstr "Ekki tókst að færa sýndarhátalarana"
 msgid "Equalizer"
 msgstr "Tónjafnari"
 
-msgid "Raises or lowers what is already in the music, in six bands"
-msgstr "Hækkar eða lækkar það sem þegar er í tónlistinni, á sex tíðnisviðum"
-
 msgid "Volume and protection"
 msgstr "Hljóðstyrkur og vörn"
 
@@ -188,31 +176,11 @@ msgstr ""
 msgid "Ceiling and release apply with the protection on"
 msgstr "Hámark og sleppitími gilda þegar vörnin er virk"
 
-msgid "Equalizer, {band}"
-msgstr "Tónjafnari, {band}"
-
 msgid "Adjust equalizer"
 msgstr "Stilla tónjafnara"
 
 msgid "Back to default"
 msgstr "Aftur í sjálfgefið"
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: as it "
-"is."
-msgstr ""
-"Línan sýnir hvernig hljóðið kemur út með öllum sex tíðnisviðunum saman: "
-"óbreytt."
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: from "
-"{low} to {high}."
-msgstr ""
-"Línan sýnir hvernig hljóðið kemur út með öllum sex tíðnisviðunum saman: frá "
-"{low} til {high}."
-
-msgid "Back to the equalizer of {target}"
-msgstr "Aftur í tónjafnarann fyrir {target}"
 
 msgid "Bluetooth headphones"
 msgstr "Bluetooth-heyrnartól"
@@ -276,17 +244,6 @@ msgstr ""
 
 msgid "Wireless sound quality (codec)"
 msgstr "Gæði þráðlauss hljóðs (kóðunarlykill)"
-
-msgid "When a program asks for it. Music loses quality while it records"
-msgstr ""
-"Þegar forrit biður um það. Tónlistin tapar gæðum á meðan það tekur upp"
-
-msgid ""
-"When a program asks for it, on every Bluetooth headset. Music loses quality "
-"while it records"
-msgstr ""
-"Þegar forrit biður um það, á öllum Bluetooth-höfuðtólum. Tónlistin tapar "
-"gæðum á meðan það tekur upp"
 
 msgid "Connect Bluetooth headphones…"
 msgstr "Tengja Bluetooth-heyrnartól…"
@@ -1071,9 +1028,6 @@ msgstr "Sjálfvirkt val"
 msgid "Reload"
 msgstr "Endurhlaða"
 
-msgid "You changed these settings."
-msgstr "Þú breyttir þessum stillingum."
-
 msgid ""
 "Bluetooth: the maximum volume is limited and the sound arrives a little "
 "late. To play or record live, use a cable."
@@ -1328,9 +1282,6 @@ msgstr "Það er stillt fyrir samtöl, svo hljóðið er einfaldara."
 msgid "Nothing is plugged in where it plays now."
 msgstr "Ekkert er tengt þar sem það spilar núna."
 
-msgid "What is happening?…"
-msgstr "Hvað er að gerast?…"
-
 msgid "Support report…"
 msgstr "Stuðningsskýrsla…"
 
@@ -1370,20 +1321,8 @@ msgstr "Uppsetningarskrár BigSound eru ekki uppsettar."
 msgid "BigSound's script {file} is not installed."
 msgstr "Skrifta BigSound {file} er ekki uppsett."
 
-msgid "An old copy of BigSound's script {file} hides the current one."
-msgstr "Gamalt afrit af skriftu BigSound {file} skyggir á núverandi útgáfu."
-
 msgid "The script that highlights the voice is not installed."
 msgstr "Skriftan sem dregur röddina fram er ekki uppsett."
-
-msgid ""
-"An old copy of the script that highlights the voice hides the current one."
-msgstr ""
-"Gamalt afrit af skriftunni sem dregur röddina fram skyggir á núverandi "
-"útgáfu."
-
-msgid "An old copy of BigSound's configuration hides the current one."
-msgstr "Gamalt afrit af uppsetningu BigSound skyggir á núverandi útgáfu."
 
 msgid "The sound service did not answer."
 msgstr "Hljóðþjónustan svaraði ekki."
@@ -1668,9 +1607,6 @@ msgstr "Of hátt"
 msgid "Too loud on {device}"
 msgstr "Of hátt á {device}"
 
-msgid "The sound is distorting; turn the volume down"
-msgstr "Hljóðið er að bjagast; lækkaðu hljóðstyrkinn"
-
 msgid "Filters of this microphone"
 msgstr "Síur þessa hljóðnema"
 
@@ -1725,9 +1661,6 @@ msgstr "S-deyfir"
 msgid "How much to soften (de-esser)"
 msgstr "Hve mikið á að mýkja (S-deyfir)"
 
-msgid "Raises or lowers each band of the voice"
-msgstr "Hækkar eða lækkar hvert tíðnisvið raddarinnar"
-
 msgid "Microphones without filters of their own follow these"
 msgstr "Hljóðnemar án eigin sía fylgja þessum"
 
@@ -1746,11 +1679,6 @@ msgstr[1] "{count} hljóðnemar eru með eigin síur."
 
 msgid "Voice sound"
 msgstr "Raddhljómur"
-
-msgid "Values set on the command line replace the recommended ones for DFN3."
-msgstr ""
-"Gildi sem eru stillt á skipanalínunni koma í stað þeirra sem mælt er með "
-"fyrir DFN3."
 
 msgid "Mutes leftover noise while you are not talking."
 msgstr "Þaggar suð sem eftir er á meðan þú talar ekki."
@@ -1875,12 +1803,6 @@ msgstr "Hljóðneminn þinn er stilltur"
 msgid "The volume was set for your voice and this microphone."
 msgstr "Hljóðstyrkurinn var stilltur fyrir röddina þína og þennan hljóðnema."
 
-msgid "Ready to use"
-msgstr "Tilbúið til notkunar"
-
-msgid "You can test your voice or finish now."
-msgstr "Þú getur prófað röddina þína eða lokið núna."
-
 msgid "Done"
 msgstr "Lokið"
 
@@ -1917,9 +1839,6 @@ msgstr "Hljóðnemaforritið hafnaði breytingunni."
 
 msgid "the microphone app did not answer"
 msgstr "hljóðnemaforritið svaraði ekki"
-
-msgid "No voice is recorded"
-msgstr "Engin rödd hefur verið tekin upp"
 
 msgid ""
 "{file} cannot be read, so nothing changed: fix the file or move it away."
@@ -2147,11 +2066,6 @@ msgstr "Hljóðþjónustan svaraði ekki"
 
 msgid "There is nothing to draw until it does."
 msgstr "Það er ekkert að teikna fyrr en hún gerir það."
-
-msgid "{count} thing is connected to it"
-msgid_plural "{count} things are connected to it"
-msgstr[0] "{count} hlutur er tengdur við það"
-msgstr[1] "{count} hlutir eru tengdir við það"
 
 msgid "Nothing is listening"
 msgstr "Ekkert hlustar"
@@ -2759,9 +2673,6 @@ msgstr "Sjálfvirkt: upprunalegt hljóð"
 msgid "Remove background noise"
 msgstr "Fjarlægja bakgrunnssuð"
 
-msgid "Removes fan, keyboard and other noises."
-msgstr "Fjarlægir hljóð frá viftum, lyklaborði og annað suð."
-
 msgid "Hear my voice"
 msgstr "Heyra röddina mína"
 
@@ -2848,9 +2759,6 @@ msgstr[1] "{count} staðir"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "Meiri bassi, skýrar raddir og stöðugur hljóðstyrkur"
-
-msgid "Bass, clarity, equalizer, profiles and more options"
-msgstr "Bassi, skýrleiki, tónjafnari, prófílar og fleiri valkostir"
 
 msgid "Six points, from 100 Hz to 12 kHz"
 msgstr "Sex punktar, frá 100 Hz upp í 12 kHz"
@@ -2959,12 +2867,6 @@ msgstr ""
 
 msgid "Your voice as it is"
 msgstr "Röddin þín eins og hún er"
-
-msgid "More body and brightness, as on the radio"
-msgstr "Meiri fylling og birta, eins og í útvarpi"
-
-msgid "Adjusted by you in the bands below"
-msgstr "Stillt af þér á tíðnisviðunum hér fyrir neðan"
 
 msgid "Even out loud and quiet speech"
 msgstr "Jafna hávært og lágt tal"
@@ -3078,21 +2980,6 @@ msgstr "Eyða upptökunni af röddinni þinni"
 msgid "The check stopped unexpectedly"
 msgstr "Athugunin stöðvaðist óvænt"
 
-msgid "Could not check this computer: {cause}"
-msgstr "Ekki tókst að athuga þessa tölvu: {cause}"
-
-msgid "Not installed"
-msgstr "Ekki uppsett"
-
-msgid "Could not measure this computer: {error}"
-msgstr "Ekki tókst að mæla þessa tölvu: {error}"
-
-msgid "This computer cannot use this without delaying the sound"
-msgstr "Þessi tölva getur ekki notað þetta án þess að seinka hljóðinu"
-
-msgid "Only my voice: {reason}."
-msgstr "Aðeins mín rödd: {reason}."
-
 msgid "Could not use Only my voice"
 msgstr "Ekki tókst að nota Aðeins mín rödd"
 
@@ -3134,12 +3021,6 @@ msgid ""
 msgstr ""
 "Héðan í frá kemst aðeins röddin þín í gegn. Upptakan er aðeins geymd á "
 "þessari tölvu."
-
-msgid "Use"
-msgstr "Nota"
-
-msgid "Use Only my voice"
-msgstr "Nota Aðeins mín rödd"
 
 msgid "Your voice was not recorded"
 msgstr "Röddin þín var ekki tekin upp"
@@ -3468,12 +3349,6 @@ msgid_plural "{count} rules"
 msgstr[0] "{count} regla"
 msgstr[1] "{count} reglur"
 
-msgid "Remove noise, Light"
-msgstr "Fjarlægja suð, Létt"
-
-msgid "Remove noise, High quality"
-msgstr "Fjarlægja suð, Mikil gæði"
-
 msgid "localai-org; GTCRN architecture by Xiaobin Rong and colleagues"
 msgstr "localai-org; GTCRN-högun eftir Xiaobin Rong og samstarfsfólk"
 
@@ -3693,14 +3568,6 @@ msgid ""
 msgstr ""
 "Sálhljóðfræðilegur bassi, diskantörvun, steríóbreikkun, krossblöndun fyrir "
 "heyrnartól og HRTF-rýmishljóð"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A six-band equalizer, headphone correction and a compressor with a true-peak"
-" limiter"
-msgstr ""
-"Tónjafnari með sex tíðnisviðum, heyrnartólaleiðrétting og þjappa með true-"
-"peak takmarkara"
 
 #. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
 msgid ""

@@ -30,7 +30,7 @@ const READ_EVERY: Duration = Duration::from_millis(40);
 const WINDOW: usize = 4096;
 /// The protection lowering the volume less than this, in dB, is a peak it
 /// rounds off, nothing to warn of.
-const PROTECTION_DB: f32 = 1.0;
+const PROTECTION_DB: f32 = 2.0;
 /// A sample this loud reached full scale.
 const FULL_SCALE: f32 = 0.999;
 

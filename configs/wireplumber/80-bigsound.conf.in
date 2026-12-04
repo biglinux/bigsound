@@ -302,7 +302,6 @@ bigsound.filter-graph = {
                 "12 gain" = 0.0
             }
         }
-        }
         {
             type    = ladspa
             name    = correction_l

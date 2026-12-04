@@ -3316,3 +3316,60 @@ msgstr "Ponto {number}: {frequency}, {gain}, largura {width}"
 
 msgid "The sound is reaching full scale near {frequency}. Lower the points above 0 dB there, or the volume."
 msgstr "O som está chegando ao máximo perto de {frequency}. Abaixe os pontos acima de 0 dB nessa região, ou o volume."
+
+msgid "Automatic volume"
+msgstr "Volume automático"
+
+msgid "Curve"
+msgstr "Curva"
+
+msgid "Cut rumble"
+msgstr "Cortar ronco"
+
+msgid "Equalizer of {device}"
+msgstr "Equalizador de {device}"
+
+msgid "Lowered points {points} by up to {amount}."
+msgstr "Pontos {points} abaixados em até {amount}."
+
+msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Abaixa a voz o quanto os pontos a elevam, para que um reforço mude o timbre e não o volume"
+
+msgid "Lowers the volume as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Abaixa o volume o quanto os pontos o elevam, para que um reforço mude o timbre e não o volume"
+
+msgid "Lower the points there"
+msgstr "Abaixar os pontos ali"
+
+msgid "More body and presence, as on the radio"
+msgstr "Mais corpo e presença, como no rádio"
+
+msgid "Point {number}"
+msgstr "Ponto {number}"
+
+msgid "Raises or lowers what is already in the music, with twelve points"
+msgstr "Aumenta ou diminui o que já está na música, com doze pontos"
+
+msgid "Removes the low hum of a desk, a fan or traffic under the voice"
+msgstr "Tira o ronco grave de mesa, ventilador ou trânsito por baixo da voz"
+
+msgid "Shaped by you in the equalizer"
+msgstr "Moldado por você no equalizador"
+
+msgid "Shape the voice point by point, over what the microphone records"
+msgstr "Molde a voz ponto a ponto, sobre o que o microfone grava"
+
+msgid "The sound distorts near {frequency}, where the points raise it."
+msgstr "O som distorce perto de {frequency}, onde os pontos o elevam."
+
+msgid "Too loud near {frequency}: the protection holds it at its limit to keep it from distorting."
+msgstr "Alto demais perto de {frequency}: a proteção o segura no limite para não distorcer."
+
+msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
+msgstr "Alto demais perto de {frequency}: a proteção abaixa o volume em {amount} para não distorcer."
+
+msgid "Twelve points, Cut rumble and automatic volume"
+msgstr "Doze pontos, Cortar ronco e volume automático"
+
+msgid "Raises or lowers each part of the voice"
+msgstr "Aumenta ou diminui cada parte da voz"

@@ -4,7 +4,7 @@
 //! ([`Spectrum::push_mono`]): [`BANDS`] bands spaced evenly on a log scale
 //! from [`LOW_HZ`] to [`HIGH_HZ`], each the loudest bin in it, and
 //! [`FINE_BANDS`] from [`FINE_LOW_HZ`] to [`FINE_HIGH_HZ`], each the power
-//! of its bins, in dBFS.
+//! of the spectrum across it, in dBFS.
 //!
 //! It runs on the tap's realtime thread, so everything it needs is allocated
 //! when the tap opens: a ring of the last [`WINDOW`] samples mixed to one
@@ -50,9 +50,10 @@ pub fn band_hz(index: usize) -> (f32, f32) {
 }
 
 /// A reading of the spectrum, both ways: the analyzer's [`BANDS`], each its
-/// loudest bin, and the fine [`FINE_BANDS`], each the power of its bins, in
-/// dBFS. Summed power reads music and noise as loud as they are in each
-/// band, where the loudest bin of a wide band reads a fraction of it.
+/// loudest bin, and the fine [`FINE_BANDS`], each the power of the spectrum
+/// across it, in dBFS. Band power reads music and noise as loud as they
+/// are in each band, where the loudest bin of a wide band reads a fraction
+/// of it and a bin wider than a low band reads more.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Bands {
     /// From [`LOW_HZ`] to [`HIGH_HZ`] (see [`band_hz`]).
@@ -85,10 +86,19 @@ fn dbfs(magnitude: f32) -> f32 {
     (20.0 * magnitude.log10()).max(FLOOR_DB)
 }
 
-/// The noise bandwidth of the Hann window in bins: the power its bins sum to
-/// for a sine, which then reads 0 dBFS at full scale in a band that holds
-/// them. A band of one bin holds one of them and is read as it is.
+/// The noise bandwidth of the Hann window in bins: what its bins sum a
+/// noise's power to, and a sine's, which then reads 0 dBFS at full scale.
 const HANN_BANDWIDTH: f32 = 1.5;
+
+/// Where each fine band starts and ends at `rate`, in bins.
+fn spans(rate: u32) -> [(f32, f32); FINE_BANDS] {
+    let bin_hz = rate as f32 / WINDOW as f32;
+    let last = (WINDOW / 2) as f32;
+    std::array::from_fn(|index| {
+        let (low, high) = edges(index, FINE_BANDS, (FINE_LOW_HZ, FINE_HIGH_HZ));
+        ((low / bin_hz).min(last), (high / bin_hz).min(last))
+    })
+}
 
 /// What a tap keeps between quanta to tell its spectrum.
 pub struct Spectrum {
@@ -103,7 +113,8 @@ pub struct Spectrum {
     normalization: f32,
     rate: u32,
     bins: [(usize, usize); BANDS],
-    fine_bins: [(usize, usize); FINE_BANDS],
+    /// Where each fine band starts and ends, in bins.
+    fine_spans: [(f32, f32); FINE_BANDS],
 }
 
 impl Default for Spectrum {
@@ -131,7 +142,7 @@ impl Spectrum {
             normalization,
             rate: 0,
             bins: [(0, 0); BANDS],
-            fine_bins: [(0, 0); FINE_BANDS],
+            fine_spans: [(0.0, 0.0); FINE_BANDS],
         }
     }
 
@@ -160,7 +171,7 @@ impl Spectrum {
         if rate != self.rate && rate > 0 {
             self.rate = rate;
             self.bins = bins_of(rate, (LOW_HZ, HIGH_HZ));
-            self.fine_bins = bins_of(rate, (FINE_LOW_HZ, FINE_HIGH_HZ));
+            self.fine_spans = spans(rate);
         }
         let (newer, older) = self.ring.split_at(self.next);
         for ((slot, sample), weight) in self
@@ -182,14 +193,23 @@ impl Spectrum {
                 .fold(0.0_f32, f32::max);
             dbfs(loudest * normalization)
         };
-        let power = |(first, end): (usize, usize)| {
-            let power: f32 = buffer[first..end].iter().map(|bin| bin.norm_sqr()).sum();
-            let bandwidth = ((end - first) as f32).min(HANN_BANDWIDTH);
-            dbfs((power / bandwidth).sqrt() * normalization)
+        // Each bin holds the power from half a bin under its frequency to
+        // half a bin over it: a band takes the share of each it spans.
+        let power = |(low, high): (f32, f32)| {
+            let first = (low + 0.5).floor() as usize;
+            let end = ((high + 0.5).ceil() as usize).min(buffer.len());
+            let power: f32 = (first..end)
+                .map(|bin| {
+                    let center = bin as f32;
+                    let share = (high.min(center + 0.5) - low.max(center - 0.5)).max(0.0);
+                    share * buffer[bin].norm_sqr()
+                })
+                .sum();
+            dbfs((power / HANN_BANDWIDTH).sqrt() * normalization)
         };
         Bands {
             coarse: self.bins.map(loudest),
-            fine: self.fine_bins.map(power),
+            fine: self.fine_spans.map(power),
         }
     }
 }
@@ -218,6 +238,33 @@ mod tests {
                 (low..high).contains(&hz)
             })
             .expect("a frequency in range")
+    }
+
+    /// Oracle: white noise has the same power in every hertz, so a fine
+    /// band holds power in proportion to its width, the narrowest, under a
+    /// bin wide, included.
+    #[test]
+    fn noise_power_follows_band_width() {
+        let rate = 48_000;
+        let mut noise = crate::xorshift::Xorshift(7);
+        let mut spectrum = Spectrum::new();
+        let mut summed = [0.0_f64; FINE_BANDS];
+        for _ in 0..64 {
+            let samples: Vec<f32> = (0..WINDOW).map(|_| noise.between(-0.1, 0.1) as f32).collect();
+            spectrum.push_mono(&samples);
+            let bands = spectrum.bands(rate);
+            for (sum, db) in summed.iter_mut().zip(bands.fine) {
+                *sum += 10f64.powf(f64::from(db) / 10.0);
+            }
+        }
+        let width = |index: usize| {
+            let (low, high) = edges(index, FINE_BANDS, (FINE_LOW_HZ, FINE_HIGH_HZ));
+            f64::from(high - low)
+        };
+        let (narrow, wide) = (fine_band_of(40.0), fine_band_of(4_000.0));
+        let measured = 10.0 * (summed[wide] / summed[narrow]).log10();
+        let wanted = 10.0 * (width(wide) / width(narrow)).log10();
+        assert!((measured - wanted).abs() < 2.0, "{measured} dB vs {wanted} dB");
     }
 
     /// Oracle: two sines of one amplitude in one wide band carry twice the
@@ -250,26 +297,31 @@ mod tests {
         assert!((added - 3.0).abs() < 0.5, "{added} dB");
     }
 
+    /// The fine band that holds `hz`.
+    fn fine_band_of(hz: f32) -> usize {
+        (0..FINE_BANDS)
+            .find(|&index| {
+                let (low, high) = edges(index, FINE_BANDS, (FINE_LOW_HZ, FINE_HIGH_HZ));
+                (low..high).contains(&hz)
+            })
+            .expect("a frequency in the fine range")
+    }
+
     /// Oracle: a sine of amplitude A reads 20·log10(A) dBFS in its bin
     /// under a Hann window normalized by its sum, and the bands an octave
-    /// or more away read some 40 dB under it.
+    /// or more away read some 40 dB under it; a fine band wider than the
+    /// window's lobe holds all its power.
     #[test]
     fn sine_lands_in_its_band() {
         for (rate, hz) in [(48_000, 1_000.0), (44_100, 100.0), (48_000, 6_000.0)] {
             let mut spectrum = Spectrum::new();
             spectrum.push(&sine(hz, 0.5, rate, 0.2), 2);
             let both = spectrum.bands(rate);
-            let fine = (0..FINE_BANDS)
-                .find(|&index| {
-                    let (low, high) = edges(index, FINE_BANDS, (FINE_LOW_HZ, FINE_HIGH_HZ));
-                    (low..high).contains(&hz)
-                })
-                .expect("a frequency in the fine range");
-            assert!(
-                (both.fine[fine] - dbfs(0.5)).abs() < 1.5,
-                "{hz} Hz at {rate}, fine: {:?}",
-                both.fine
-            );
+            let (low, high) = edges(fine_band_of(hz), FINE_BANDS, (FINE_LOW_HZ, FINE_HIGH_HZ));
+            if (high - low) * WINDOW as f32 / rate as f32 >= 4.0 {
+                let fine = both.fine[fine_band_of(hz)];
+                assert!((fine - dbfs(0.5)).abs() < 1.5, "{hz} Hz at {rate}, fine: {fine}");
+            }
             let bands = both.coarse;
             let at = band_of(hz);
             assert!(
@@ -299,9 +351,11 @@ mod tests {
     fn every_band_has_a_bin() {
         for rate in [44_100, 48_000, 96_000] {
             let coarse: [(usize, usize); BANDS] = bins_of(rate, (LOW_HZ, HIGH_HZ));
-            let fine: [(usize, usize); FINE_BANDS] = bins_of(rate, (FINE_LOW_HZ, FINE_HIGH_HZ));
-            for (index, (first, end)) in coarse.iter().chain(&fine).enumerate() {
+            for (index, (first, end)) in coarse.iter().enumerate() {
                 assert!(end > first, "band {index} at {rate}: {first}..{end}");
+            }
+            for (index, (low, high)) in spans(rate).iter().enumerate() {
+                assert!(high > low, "fine band {index} at {rate}: {low}..{high}");
             }
         }
         assert_eq!(band_hz(0).0, LOW_HZ);

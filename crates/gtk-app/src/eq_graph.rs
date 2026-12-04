@@ -56,9 +56,13 @@ const SPECTRUM_ZONES_DB: (f32, f32) = (-30.0, -18.0);
 const RELEASE_DB_PER_SECOND: f32 = 20.0;
 /// How fast the held loudest of each band falls, in dB a second.
 const HOLD_RELEASE_DB_PER_SECOND: f32 = 4.0;
-/// While the sound is too loud, the bands this close to the loudest are
-/// marked red: a spread spectrum overloads with each band low.
-const HOT_RANGE_DB: f32 = 6.0;
+/// While the sound is too loud, the bands this close to the loudest where
+/// the points boost at least [`BOOST_CAUSE_DB`] are marked red: there the
+/// points cause it.
+pub const HOT_RANGE_DB: f32 = 6.0;
+/// The least the curve boosts a band for the points to be a cause of what
+/// is too loud there, in dB.
+pub const BOOST_CAUSE_DB: f64 = 1.0;
 /// The zones' colors, soft so the curve stays in front: green, yellow, red.
 const ZONE_COLORS: [RGBA; 3] = [
     RGBA::new(0.20, 0.69, 0.35, 0.45),
@@ -553,8 +557,8 @@ impl EqGraph {
         self.imp().dragging.get().is_some() || self.imp().pinched.get().is_some()
     }
 
-    /// Whether the sound is too loud, which marks in red the bands within
-    /// [`HOT_RANGE_DB`] of the loudest.
+    /// Whether the sound is too loud, which marks in red where the points
+    /// cause it (see [`HOT_RANGE_DB`]).
     pub fn set_hot(&self, hot: bool) {
         if self.imp().hot.replace(hot) != hot
             && let Some(layer) = self.imp().spectrum_layer.borrow().as_ref()
@@ -579,10 +583,10 @@ impl EqGraph {
     }
 
     /// Set point `index` to `point`, kept within the limits, and tell the
-    /// owner, as a move of the person's.
-    pub fn change(&self, index: usize, point: Band) {
+    /// owner, as a move of the person's; whether the point moved.
+    pub fn change(&self, index: usize, point: Band) -> bool {
         let Some(limits) = self.imp().limits.get() else {
-            return;
+            return false;
         };
         let point = Band {
             kind: point.kind,
@@ -593,10 +597,10 @@ impl EqGraph {
         {
             let mut points = self.imp().points.borrow_mut();
             let Some(slot) = points.get_mut(index) else {
-                return;
+                return false;
             };
             if *slot == point {
-                return;
+                return false;
             }
             *slot = point;
         }
@@ -604,6 +608,7 @@ impl EqGraph {
         if let Some(changed) = self.imp().on_changed.borrow().as_ref() {
             changed(index, point);
         }
+        true
     }
 
     /// The gain in dB of the points together at `freq`.
@@ -732,9 +737,11 @@ impl EqGraph {
             #[weak(rename_to = graph)]
             self,
             move |_, _, _| {
-                graph.imp().dragging.set(None);
-                if let Some(released) = graph.imp().on_released.borrow().as_ref() {
-                    released();
+                // A press that moved nothing changes nothing.
+                if let Some((index, start)) = graph.imp().dragging.take()
+                    && graph.imp().points.borrow().get(index) != Some(&start)
+                {
+                    graph.released();
                 }
             }
         ));
@@ -747,7 +754,9 @@ impl EqGraph {
             move |_, presses, _, _| {
                 if presses == 2 {
                     let point = graph.imp().points.borrow()[index];
-                    graph.change(index, Band { gain_db: 0.0, ..point });
+                    if graph.change(index, Band { gain_db: 0.0, ..point }) {
+                        graph.released();
+                    }
                 }
             }
         ));
@@ -783,7 +792,9 @@ impl EqGraph {
                 graph.choose(index);
                 let point = graph.imp().points.borrow()[index];
                 let q = point.q * 1.1f32.powf(-dy as f32);
-                graph.change(index, Band { q, ..point });
+                if graph.change(index, Band { q, ..point }) {
+                    graph.released();
+                }
                 glib::Propagation::Stop
             }
         ));
@@ -831,9 +842,10 @@ impl EqGraph {
             #[weak(rename_to = graph)]
             self,
             move |_, _| {
-                graph.imp().pinched.set(None);
-                if let Some(released) = graph.imp().on_released.borrow().as_ref() {
-                    released();
+                let start = graph.imp().pinched.take();
+                let now = graph.imp().points.borrow().get(graph.chosen()).map(|p| p.q);
+                if start.is_some() && now != start {
+                    graph.released();
                 }
             }
         ));
@@ -898,11 +910,17 @@ impl EqGraph {
             },
             _ => return glib::Propagation::Proceed,
         };
-        self.change(index, moved);
+        if self.change(index, moved) {
+            self.released();
+        }
+        glib::Propagation::Stop
+    }
+
+    /// The person let go of a point they moved.
+    fn released(&self) {
         if let Some(released) = self.imp().on_released.borrow().as_ref() {
             released();
         }
-        glib::Propagation::Stop
     }
 
     /// The point next to `index` in frequency, above it when `up`.
@@ -1036,12 +1054,14 @@ impl EqGraph {
         // The shape itself in red over each run of those bands, so its
         // outline stays and no seam shows between neighbors.
         let loudest = bands.iter().copied().fold(SPECTRUM_FLOOR_DB, f32::max);
+        let response = self.response();
         let mut runs: Vec<(f32, f32)> = Vec::new();
         for (index, db) in bands.iter().enumerate() {
-            if *db < loudest - HOT_RANGE_DB {
+            let (start, end) = spectrum_band_hz(index);
+            let boost = response.db_at((start * end).sqrt());
+            if *db < loudest - HOT_RANGE_DB || boost < BOOST_CAUSE_DB {
                 continue;
             }
-            let (start, end) = spectrum_band_hz(index);
             let (x1, x2) = (plot.x_of(start), plot.x_of(end));
             match runs.last_mut() {
                 Some(run) if (run.1 - x1).abs() < 0.5 => run.1 = x2,

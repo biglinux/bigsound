@@ -468,7 +468,7 @@ def check_default_user(s):
     assert result.returncode == 0, result.stderr
     entry = every_entry(s)
     assert entry['graph'] == 'voice' and entry['model'] == 'dfn3', entry
-    chain = ('hpf:Freq', 'gate:Open Threshold', 'eq10:Gain', 'bigloud:limiter')
+    chain = ('hpf:Freq', 'gate:Open Threshold', 'voiceeq:10 gain', 'bigloud:limiter')
     wait_for(lambda: s.controls(MONO_MIC).get(ATTENUATION) == 30 and all(c in s.controls(MONO_MIC) for c in chain),
              'the DFN3 graph with the whole chain in the mono microphone')
     assert not any(o['info']['props'].get('node.name') == RETIRED_SOURCE for o in s.node_objects())

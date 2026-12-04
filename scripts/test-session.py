@@ -43,7 +43,9 @@ BLUETOOTH = 'bluez_output.qa-bluetooth'
 ORIGINAL = 'original'
 # What BigSound's programs tell processing.lua, kept by WirePlumber across its restarts.
 DEVICES = 'bigsound-devices'
-BANDS = ('low', '300', '1k', '3k', '6k', 'high')
+# The equalizer's points that play the six gains BigEq had before points,
+# at their frequencies and widths.
+BANDS = ('bigeq:3_gain', 'bigeq:5_gain', 'bigeq:7_gain', 'bigeq:9_gain', 'bigeq:10_gain', 'bigeq:11_gain')
 # The sharpest bend, in full scale, a move of the amount may give the tone of
 # check_amount_crossfade: a step of processing.lua's crossfade bends it by
 # less than half of this, gains set at once by more than twice.
@@ -287,7 +289,7 @@ class Session(routing.AudioSession):
                             ('bigspace:width', 1), ('bigcross:amount', 0), ('bigloud:amount', 0)]:
             self.cli('set', name, str(value))
         for band in BANDS:
-            self.cli('set', 'bigeq:' + band, '0')
+            self.cli('set', band, '0')
 
     def capture_impulses(self, name):
         mark = self.pipe.mark()
@@ -647,20 +649,20 @@ def check_changed_profile_synced(s, manager):
     headphones = next(p for p in s.profiles.glob('*.json') if json.loads(p.read_text())['name'] == 'Headphones')
     shipped = headphones.read_text()
     profile = json.loads(shipped)
-    assert profile['params']['bigeq:1k'] == 4, profile['params']
-    profile['params']['bigeq:1k'] = 5
+    assert profile['params']['bigeq:7_gain'] == 4, profile['params']
+    profile['params']['bigeq:7_gain'] = 5
     headphones.write_text(json.dumps(profile))
     first = manager.show('bigsound-sync.service', 'InvocationID')['InvocationID']
     revision = int(s.metadata(DEVICES)['revision'])
     manager.run('restart', 'wireplumber.service')
     wait_for(lambda: manager.ran('bigsound-sync.service', after=first), 'bigsound-sync.service run again')
     entry = s.entry(NULL)
-    assert entry['params']['bigeq:1k'] == 5, entry
+    assert entry['params']['bigeq:7 gain'] == 5, entry
     assert int(s.metadata(DEVICES)['revision']) == revision + 1, (revision, s.metadata(DEVICES))
-    wait_for(lambda: s.live_controls(NULL).get('bigeq:1k') == 5, 'the changed profile in the null device')
+    wait_for(lambda: s.live_controls(NULL).get('bigeq:7 gain') == 5, 'the changed profile in the null device')
     headphones.write_text(shipped)
     s.cli('sync')
-    assert s.entry(NULL)['params']['bigeq:1k'] == 4
+    assert s.entry(NULL)['params']['bigeq:7 gain'] == 4
     print('Units: a WirePlumber restart runs bigsound-sync.service again, which publishes a bundled profile '
           'the package changed, its revision one up, and the graph plays it')
 
@@ -905,7 +907,7 @@ def check_bluetooth_caps(s):
     def held():
         live = s.live_controls(BLUETOOTH_HEADPHONE)
         # The Headphones profile's equalizer at 1 kHz.
-        return (live.get('bigeq:1k') == 4 and live.get('bigloud:ceiling_db') == -1.5
+        return (live.get('bigeq:7 gain') == 4 and live.get('bigloud:ceiling_db') == -1.5
                 and live.get('bigloud:limiter') == 1)
     wait_for(held, 'Headphones on the Bluetooth headphone, its limiter on at -1.5 dB')
     player.terminate()
@@ -1428,14 +1430,14 @@ def check_sofa_kept(s, mine, sofa, model):
 
 
 def check_bigeq(s):
-    # BigEq with the Headphones gains, HRTF off: the left impulse
-    # response has the cookbook magnitude of the six bands (float64
-    # evaluation outside BigSound) within 0.1 dB. The SOFA steps end on a
+    # BigEq with the Headphones gains on the six points of the bands BigEq
+    # had, HRTF off: the left impulse response has the cookbook magnitude of
+    # those bands (float64 evaluation outside BigSound) within 0.1 dB. The SOFA steps end on a
     # deleted preset, whose device takes the BigSound profile back.
     s.neutral_modules()
     s.cli('set', 'bighrtf:mode', '0')
     for band, gain in zip(BANDS, (-3, 2, 4, 1.5, 0, -1.5)):
-        s.cli('set', 'bigeq:' + band, str(gain))
+        s.cli('set', band, str(gain))
     left, _ = s.capture_impulses('eq')
     start_at = next(i for i, x in enumerate(left) if abs(x) > 1e-6)
     response = [x / .25 for x in left[start_at:start_at + 24000]]

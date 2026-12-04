@@ -8,8 +8,10 @@ pub(crate) mod listen;
 pub(crate) mod voice;
 
 use crate::choices::choices_factory;
-use crate::controls::{Unit, text};
-use crate::eq_graph::{EqGraph, Limits, frequency_text, reach_text, spectrum_band_hz};
+use crate::controls::{Unit, decimal, text, with_unit};
+use crate::eq_graph::{
+    BOOST_CAUSE_DB, EqGraph, HOT_RANGE_DB, Limits, frequency_text, reach_text, spectrum_band_hz,
+};
 use crate::tr;
 use big_eq::parametric::{Band, Response};
 use bigsound_audio::SPECTRUM_FINE_BANDS;
@@ -24,15 +26,9 @@ use std::time::{Duration, Instant};
 const HOT_HELD: Duration = Duration::from_secs(3);
 /// How long the line that says what Lower did stays, with Undo.
 const FIXED_HELD: Duration = Duration::from_secs(12);
-/// The least the curve boosts where the sound is too loud for the points to
-/// be the cause, in dB.
-const BOOST_CAUSE_DB: f64 = 1.0;
 /// How far Lower takes the curve down where the sound is too loud: what the
 /// protection took, at least this much.
 const LEAST_LOWERING_DB: f64 = 1.0;
-/// How far below the loudest band a band can be and still be where the
-/// sound is too loud, in dB.
-const LOUD_RANGE_DB: f32 = 6.0;
 
 /// Why the sound is too loud now.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -62,12 +58,12 @@ fn band_center(index: usize) -> f32 {
 }
 
 /// Where the points cause what is too loud: the loudest band of `held`,
-/// the spectrum of what comes out, among those within [`LOUD_RANGE_DB`] of
+/// the spectrum of what comes out, among those within [`HOT_RANGE_DB`] of
 /// its loudest where `curve` boosts at least [`BOOST_CAUSE_DB`].
 fn loud_boost(curve: &Response, held: &[f32; SPECTRUM_FINE_BANDS]) -> Option<f32> {
     let loudest = held.iter().copied().fold(f32::MIN, f32::max);
     (0..SPECTRUM_FINE_BANDS)
-        .filter(|index| held[*index] >= loudest - LOUD_RANGE_DB)
+        .filter(|index| held[*index] >= loudest - HOT_RANGE_DB)
         .filter(|index| curve.db_at(band_center(*index)) >= BOOST_CAUSE_DB)
         .max_by(|a, b| held[*a].total_cmp(&held[*b]))
         .map(band_center)
@@ -339,8 +335,9 @@ impl EqPanel {
         self.reset.connect_clicked(move |_| {
             if let Some(panel) = weak.upgrade() {
                 let index = panel.graph.chosen();
-                if let Some(point) = panel.graph.points().get(index).copied() {
-                    panel.graph.change(index, Band { gain_db: 0.0, ..point });
+                if let Some(point) = panel.graph.points().get(index).copied()
+                    && panel.graph.change(index, Band { gain_db: 0.0, ..point })
+                {
                     panel.tell(Shaped::Settled(panel.graph.points()));
                 }
             }
@@ -382,16 +379,15 @@ impl EqPanel {
         let Some(point) = self.graph.points().get(index).copied() else {
             return;
         };
-        self.graph.change(
-            index,
-            Band {
-                freq_hz: self.frequency.value() as f32,
-                gain_db: self.gain.value() as f32,
-                q: self.width.value() as f32,
-                ..point
-            },
-        );
-        self.tell(Shaped::Settled(self.graph.points()));
+        let typed = Band {
+            freq_hz: self.frequency.value() as f32,
+            gain_db: self.gain.value() as f32,
+            q: self.width.value() as f32,
+            ..point
+        };
+        if self.graph.change(index, typed) {
+            self.tell(Shaped::Settled(self.graph.points()));
+        }
     }
 
     /// The chosen point's name and numbers.
@@ -515,7 +511,10 @@ impl EqPanel {
                 "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting.",
             )
             .replace("{frequency}", &near)
-            .replace("{amount}", &text(f64::from(db).round().max(1.0), Unit::Db)),
+            .replace(
+                "{amount}",
+                &with_unit(&decimal(f64::from(db).round().max(1.0), 0), Unit::Db),
+            ),
             Loud::Limited => tr(
                 "Too loud near {frequency}: the protection holds it at its limit to keep it from distorting.",
             )
@@ -561,7 +560,7 @@ impl EqPanel {
         self.status.fixed.set_text(
             &tr("Lowered points {points} by up to {amount}.")
                 .replace("{points}", &changed.join(", "))
-                .replace("{amount}", &text((most * 10.0).round() / 10.0, Unit::Db)),
+                .replace("{amount}", &with_unit(&decimal(most, 1), Unit::Db)),
         );
         self.undo.replace(Some((before, Instant::now())));
         self.show_status();

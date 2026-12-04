@@ -205,6 +205,14 @@ def internal_controls(params):
                     controls[f'hrtf_{side}:Gain {i + 1}'] = gain
         elif key in ('bighrtf:amount', 'bighrtf:azimuth', 'bighrtf:elevation'):
             continue
+        elif key == 'bigeq:auto_volume':
+            # The preamp follows the points' loudness while it is on, which
+            # bigsound-core computes; off, it is 0 dB.
+            if value == 0:
+                controls['bigeq:preamp'] = 0.0
+        elif key.startswith('bigeq:'):
+            # The point's control, `bigeq:3_gain`, is the plugin's port, `3 gain`.
+            controls[key.replace('_', ' ', 1)] = value
         else:
             controls[key] = value
     return controls
@@ -1099,14 +1107,14 @@ def check_filter_finite_controls(m):
     written = m.metadata('bigsound-devices')[VOICE_FILTER_ENTRY]
     entry = json.loads(written) if isinstance(written, str) else written
     before = m.graph_controls(FILTER_CAPTURE)
-    assert before and before.get('eq4:Gain') != 1.5, before
-    params = dict(entry.get('params', {}), **{'eq4:Gain': 1.5, 'eq3:Gain': 'infinite'})
+    assert before and before.get('voiceeq:4 gain') != 1.5, before
+    params = dict(entry.get('params', {}), **{'voiceeq:4 gain': 1.5, 'voiceeq:3 gain': 'infinite'})
     # JSON has no infinity; SPA JSON reads a number past the double's range as one.
     text = json.dumps(dict(entry, params=params)).replace('"infinite"', '1e999')
     m.run('pw-metadata', '-n', 'bigsound-devices', '0', VOICE_FILTER_ENTRY, text, 'Spa:String:JSON')
-    wait_for(lambda: (m.graph_controls(FILTER_CAPTURE) or {}).get('eq4:Gain') == 1.5, 'the finite control applied')
+    wait_for(lambda: (m.graph_controls(FILTER_CAPTURE) or {}).get('voiceeq:4 gain') == 1.5, 'the finite control applied')
     controls = m.graph_controls(FILTER_CAPTURE)
-    assert controls.get('eq3:Gain') == 0.0, controls
+    assert controls.get('voiceeq:3 gain') == 0.0, controls
     # bigsound writes its entry again: pw-dump rounds the numbers it shows.
     m.cli('sync')
     wait_for(lambda: m.graph_controls(FILTER_CAPTURE) == before, 'the chain back on its entry')

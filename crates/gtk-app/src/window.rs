@@ -57,6 +57,7 @@ const OUTPUTS: &[&str] = &["listen", "taste", "outputs"];
 /// Speak's subpages, by their navigation tags, from the page itself.
 const SPEAK: &[&str] = &["speak"];
 const MICROPHONES: &[&str] = &["speak", "speak-more", "microphones"];
+const VOICE_EQUALIZER: &[&str] = &["speak", "voice-equalizer"];
 /// The icon of a sidebar item whose page shows a fault.
 const FAULT_ICON: &str = "dialog-error-symbolic";
 /// The subtitle of a page with nothing to say while PipeWire is away.
@@ -708,6 +709,7 @@ fn view_actions(
         ("output-view", LISTEN_PAGE, OUTPUTS, None),
         ("input-view", SPEAK_PAGE, SPEAK, Some("<Primary>2")),
         ("microphones-view", SPEAK_PAGE, MICROPHONES, None),
+        ("voice-equalizer-view", SPEAK_PAGE, VOICE_EQUALIZER, None),
         ("programs-view", PROGRAMS_PAGE, &[][..], Some("<Primary>3")),
         ("cards-view", CARDS_PAGE, &[][..], Some("<Primary>4")),
     ] {

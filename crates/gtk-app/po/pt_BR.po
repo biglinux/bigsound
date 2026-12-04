@@ -3273,3 +3273,43 @@ msgstr "{value}%"
 msgctxt "hear yourself"
 msgid "Listen"
 msgstr "Ouvir"
+
+msgid "Standard"
+msgstr "Padrão"
+
+
+msgid "Point"
+msgstr "Ponto"
+
+msgid "Frequency"
+msgstr "Frequência"
+
+msgid "Gain"
+msgstr "Ganho"
+
+msgid "Width"
+msgstr "Largura"
+
+msgid "Back to 0 dB"
+msgstr "Voltar a 0 dB"
+
+msgid "{frequency} and everything below it"
+msgstr "{frequency} e tudo abaixo"
+
+msgid "{frequency} and everything above it"
+msgstr "{frequency} e tudo acima"
+
+msgid "Together the points go from {low} to {high}."
+msgstr "Juntos, os pontos vão de {low} a {high}."
+
+msgid "Flat: the sound passes unchanged."
+msgstr "Plano: o som passa sem mudança."
+
+msgid "Type of sound: {target}"
+msgstr "Tipo de som: {target}"
+
+msgid "Equalizer curve"
+msgstr "Curva do equalizador"
+
+msgid "Point {number}: {frequency}, {gain}, width {width}"
+msgstr "Ponto {number}: {frequency}, {gain}, largura {width}"

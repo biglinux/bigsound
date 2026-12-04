@@ -65,8 +65,8 @@ pub enum AudioEvent {
         node: GlobalId,
         /// Each band's loudest bin in dBFS, from the lowest band up (see
         /// [`crate::spectrum_band_hz`]), never under
-        /// [`crate::SPECTRUM_FLOOR_DB`].
-        bands: [f32; crate::SPECTRUM_BANDS],
+        /// [`crate::SPECTRUM_FLOOR_DB`], and the same of the fine bands.
+        bands: crate::SpectrumBands,
     },
     /// The roundtrip a [`AudioCommand::Roundtrip`] asked for is over: the
     /// last [`AudioEvent::Graph`] sent holds everything the server had said

@@ -3,6 +3,7 @@
 use super::{HOME_PAGE, LISTEN_PAGE, PROGRAMS_PAGE, SPEAK_PAGE};
 use crate::audio::Audio;
 use crate::devices::Devices;
+use crate::equalizer::Equalizer;
 use crate::hero::Hero;
 use crate::home::Home;
 use crate::programs::Programs;
@@ -36,6 +37,7 @@ pub(super) struct Meters {
     pub(super) programs: Rc<Programs>,
     pub(super) home: Rc<Home>,
     pub(super) speak: Rc<Speak>,
+    pub(super) equalizer: Rc<Equalizer>,
 }
 
 impl Meters {
@@ -46,6 +48,11 @@ impl Meters {
         let listened = graph
             .as_ref()
             .filter(|_| view.listen_shows("listen"))
+            .and_then(|graph| self.hero.metered(graph));
+        // The equalizer draws the spectrum of the output in use.
+        let equalized = graph
+            .as_ref()
+            .filter(|_| view.listen_shows("equalizer"))
             .and_then(|graph| self.hero.metered(graph));
         let spoken = graph
             .as_ref()
@@ -61,6 +68,7 @@ impl Meters {
                 self.outputs.metered(graph)
             }
             _ => listened
+                .or(equalized)
                 .map(|node| (node, true))
                 .into_iter()
                 .chain(spoken.map(|node| (node, false)))
@@ -79,10 +87,12 @@ impl Meters {
         self.home.silence_except(only(view.page == Some(HOME_PAGE)));
         self.programs.follow_players(programs_shown);
         audio.watch(nodes);
+        self.equalizer.analyzed(equalized);
         audio.watch_spectrum(
             listened
                 .filter(|_| self.hero.details_open())
-                .or(spoken.filter(|_| self.speak.details_open())),
+                .or(spoken.filter(|_| self.speak.details_open()))
+                .or(equalized),
         );
     }
 }

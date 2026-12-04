@@ -248,3 +248,6 @@ checkbutton.picker-check:hover { background-color: alpha(currentColor, 0.05); }
 .assistant-text { border-radius: 12px; background-color: alpha(currentColor, 0.06); }
 .assistant-text textview { background: none; font-size: 0.9em; }
 .assistant-text textview > text { background: none; }
+
+/* The equalizer's graph (eq_graph.rs) in its card. */
+.eq-graph-card { padding: 12px 8px 6px; }

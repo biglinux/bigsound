@@ -86,8 +86,10 @@ pub use route::{Availability, Iec958Codec, Route, Volume, channel_abbreviation};
 pub use runtime::{AudioCommand, AudioEvent, Connected, GraphExtension};
 #[cfg(feature = "spectrum")]
 pub use spectrum::{
-    BANDS as SPECTRUM_BANDS, FLOOR_DB as SPECTRUM_FLOOR_DB, HIGH_HZ as SPECTRUM_HIGH_HZ,
-    LOW_HZ as SPECTRUM_LOW_HZ, band_hz as spectrum_band_hz,
+    BANDS as SPECTRUM_BANDS, Bands as SpectrumBands, FINE_BANDS as SPECTRUM_FINE_BANDS,
+    FINE_HIGH_HZ as SPECTRUM_FINE_HIGH_HZ, FINE_LOW_HZ as SPECTRUM_FINE_LOW_HZ,
+    FLOOR_DB as SPECTRUM_FLOOR_DB, HIGH_HZ as SPECTRUM_HIGH_HZ, LOW_HZ as SPECTRUM_LOW_HZ,
+    band_hz as spectrum_band_hz,
 };
 pub use tone::TEST_TONE_NODE;
 

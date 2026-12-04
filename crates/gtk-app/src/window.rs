@@ -2,12 +2,13 @@
 //! beside the page chosen, and a status page in place of both until
 //! BigSound's state is read. It opens at once; that state and PipeWire's
 //! graph reach the pages as they come.
-use crate::advanced::{Advanced, Equalizer};
+use crate::advanced::Advanced;
 use crate::audio::Audio;
 use crate::cards::Cards;
 use crate::client::{Client, Ui};
 use crate::controls::Controls;
 use crate::devices::Devices;
+use crate::equalizer::Equalizer;
 use crate::hero::Hero;
 use crate::home::Home;
 use crate::presets::{self, Presets};
@@ -177,7 +178,7 @@ impl Pages {
             processing: Processing::new(&controls, &presets, shown, client, updating),
             hero: Hero::new(&audio, client, &program_name),
             advanced: Rc::new(Advanced::new(&controls, &presets, client, updating)),
-            equalizer: Equalizer::new(&controls, client),
+            equalizer: Equalizer::new(client),
             outputs: Devices::new(NodeKind::Sink, (&audio, &program_name), client),
             inputs: Devices::new(NodeKind::Source, (&audio, &program_name), client),
             speak: Speak::new(&audio, client),
@@ -331,6 +332,7 @@ impl Pages {
             programs: self.programs.clone(),
             home: self.home.clone(),
             speak: self.speak.clone(),
+            equalizer: self.equalizer.clone(),
         };
         Rc::new(move || {
             let (Some(window), Some(sidebar), Some(listen), Some(speak_navigation), Some(audio)) = (
@@ -379,10 +381,15 @@ impl Pages {
                 _ => {}
             },
         );
-        let (hero, speak) = (self.hero.clone(), self.speak.clone());
+        let (hero, speak, equalizer) = (
+            self.hero.clone(),
+            self.speak.clone(),
+            self.equalizer.clone(),
+        );
         self.audio.connect_spectrum(move |node, bands| {
-            hero.spectrum(node, bands);
-            speak.spectrum(node, bands);
+            hero.spectrum(node, &bands.coarse);
+            speak.spectrum(node, &bands.coarse);
+            equalizer.spectrum(node, &bands.fine);
         });
     }
 

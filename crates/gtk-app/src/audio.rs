@@ -7,7 +7,7 @@
 
 use bigsound_audio::{
     AudioCommand, AudioConnection, AudioEvent, GlobalId, Graph, Identity, SPECTRUM_BANDS,
-    SPECTRUM_FLOOR_DB, Volume,
+    SPECTRUM_FLOOR_DB, SpectrumBands, Volume,
 };
 use gtk::glib;
 use std::cell::{Cell, Ref, RefCell};
@@ -27,7 +27,7 @@ type GraphListener = Box<dyn Fn(Option<&Graph>)>;
 /// A listener a page holds while it is shown; dropping it stops it.
 pub type GraphFollower = dyn Fn(Option<&Graph>);
 type LevelListener = Box<dyn Fn(GlobalId, f32)>;
-type SpectrumListener = Box<dyn Fn(GlobalId, &[f32; SPECTRUM_BANDS])>;
+type SpectrumListener = Box<dyn Fn(GlobalId, &SpectrumBands)>;
 
 /// How far back [`Departures::recent`] counts.
 pub const DEPARTURES_WINDOW: Duration = Duration::from_secs(60);
@@ -202,9 +202,13 @@ impl Audio {
 
     /// The `bands` of `node` as it plays them out: shifted by its volume as
     /// its level is ([`Audio::played`]), at the floor while it is muted.
-    fn played_bands(&self, node: GlobalId, bands: [f32; SPECTRUM_BANDS]) -> [f32; SPECTRUM_BANDS] {
-        let gain = self.played(node, 1.0);
-        bands.map(|db| (db + 20.0 * gain.log10()).max(SPECTRUM_FLOOR_DB))
+    fn played_bands(&self, node: GlobalId, bands: SpectrumBands) -> SpectrumBands {
+        let gain = 20.0 * self.played(node, 1.0).log10();
+        let played = |db: f32| (db + gain).max(SPECTRUM_FLOOR_DB);
+        SpectrumBands {
+            coarse: bands.coarse.map(played),
+            fine: bands.fine.map(played),
+        }
     }
 
     pub fn graph(&self) -> Ref<'_, Option<Graph>> {
@@ -264,7 +268,7 @@ impl Audio {
     }
 
     /// Where the spectrum of the node [`Audio::watch_spectrum`] names goes.
-    pub fn connect_spectrum(&self, listener: impl Fn(GlobalId, &[f32; SPECTRUM_BANDS]) + 'static) {
+    pub fn connect_spectrum(&self, listener: impl Fn(GlobalId, &SpectrumBands) + 'static) {
         self.on_spectrum.replace(Some(Box::new(listener)));
     }
 

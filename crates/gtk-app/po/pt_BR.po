@@ -1677,11 +1677,7 @@ msgstr "Seu microfone está ajustado"
 msgid "The volume was set for your voice and this microphone."
 msgstr "O volume foi ajustado para sua voz neste microfone."
 
-msgid "Ready to use"
-msgstr "Pronto para usar"
 
-msgid "You can test your voice or finish now."
-msgstr "Você pode testar sua voz ou terminar agora."
 
 msgid "Done"
 msgstr "Pronto"

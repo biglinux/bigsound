@@ -133,15 +133,6 @@ fn adjusted_page() -> (gtk::Box, gtk::Button, gtk::Button) {
         &tr("The volume was set for your voice and this microphone."),
         &["dim-label"],
     ));
-    let ready = adw::ActionRow::builder()
-        .title(tr("Ready to use"))
-        .subtitle(tr("You can test your voice or finish now."))
-        .activatable(false)
-        .build();
-    ready.add_prefix(&gtk::Image::from_icon_name("audio-volume-high-symbolic"));
-    let group = adw::PreferencesGroup::new();
-    group.add(&ready);
-    body.append(&group);
     let done = gtk::Button::builder()
         .label(tr("Done"))
         .css_classes(["pill", "suggested-action"])

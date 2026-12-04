@@ -74,6 +74,9 @@ impl VoiceGate {
             &detection,
             None,
         );
+        // A word, not a number to type: the accent is the typed numbers'.
+        level.remove_css_class("control-value");
+        level.add_css_class("heading");
         VoiceGate {
             switch,
             row,

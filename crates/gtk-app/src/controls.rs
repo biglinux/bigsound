@@ -308,6 +308,7 @@ pub(crate) fn titled_slider(title: &str, slider: &Slider) -> gtk::Box {
         .build();
     let header = gtk::Box::builder().spacing(12).build();
     header.append(&name);
+    slider.value.add_css_class("control-value");
     header.append(&slider.value);
     let line = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)

@@ -942,19 +942,28 @@ fn menu_actions(
     });
     window.add_action(&shortcuts);
     // Open while the state cannot be read too, when a diagnosis matters
-    // most; "troubleshoot" is "Something wrong with the sound?".
-    for (name, troubleshoot) in [("diagnostic-report", false), ("troubleshoot", true)] {
-        let help = gio::SimpleAction::new(name, None);
-        let (window_ref, client, shown) = (window.downgrade(), client.clone(), shown.clone());
+    // most.
+    let report = gio::SimpleAction::new("diagnostic-report", None);
+    let (window_ref, client_ref, shown) = (window.downgrade(), client.clone(), shown.clone());
+    let audio = Rc::downgrade(&pages.audio);
+    report.connect_activate(move |_, _| {
+        if let Some(window) = window_ref.upgrade() {
+            crate::report::open_report(&window, (&client_ref, &shown), &audio);
+        }
+    });
+    window.add_action(&report);
+    // "Something wrong with the sound?", and with a symptom of Home's open.
+    for (name, symptom) in [
+        ("troubleshoot", None),
+        ("troubleshoot-symptom", Some(glib::VariantTy::STRING)),
+    ] {
+        let help = gio::SimpleAction::new(name, symptom);
+        let (window_ref, client) = (window.downgrade(), client.clone());
         let (audio, program_name) = (Rc::downgrade(&pages.audio), pages.program_name.clone());
-        help.connect_activate(move |_, _| {
-            let Some(window) = window_ref.upgrade() else {
-                return;
-            };
-            if troubleshoot {
-                crate::report::open_trouble(&window, &client, &audio, &program_name);
-            } else {
-                crate::report::open_report(&window, (&client, &shown), &audio);
+        help.connect_activate(move |_, symptom| {
+            if let Some(window) = window_ref.upgrade() {
+                let symptom = symptom.and_then(glib::Variant::str);
+                crate::report::open_trouble(&window, &client, (&audio, &program_name), symptom);
             }
         });
         window.add_action(&help);

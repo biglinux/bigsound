@@ -146,9 +146,6 @@ menubutton.device-select > button { padding: 6px 12px; }
 .home-model { font-size: 0.91em; }
 .home-card .dimmed { opacity: 0.55; }
 .home-choice { padding: 6px 10px; }
-list.home-trouble { border-radius: 14px; }
-list.home-trouble > row { border-radius: 14px; padding: 4px 6px; }
-.home-trouble row label.title { font-weight: 700; }
 
 /* Listen: the first card leads with where the sound plays; the cards under it
    are the same card. */

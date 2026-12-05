@@ -866,16 +866,14 @@ fn output_focus_action(
             silence::FOCUS_SETTINGS => OUTPUT_SETTINGS,
             _ => LISTEN,
         });
-        // The page of the output in use, named after it.
-        if focus == silence::FOCUS_SETTINGS
-            && let Some(outputs) = outputs.upgrade()
-        {
-            outputs.open_in_use();
-            if let (Some(page), Some(name)) =
-                (navigation.find_page("outputs"), outputs.single_name())
-            {
-                page.set_title(&name);
+        // The page of the output in use, named after it, or every output.
+        if let (Some(outputs), Some(page)) = (outputs.upgrade(), navigation.find_page("outputs")) {
+            if focus == silence::FOCUS_SETTINGS {
+                outputs.open_in_use();
+            } else {
+                outputs.show_one(None);
             }
+            page.set_title(&outputs.single_name().unwrap_or_else(|| tr("Sound outputs")));
         }
         // Once the page is laid out, so the focus scrolls it into view.
         let (hero, outputs) = (hero.clone(), outputs.clone());

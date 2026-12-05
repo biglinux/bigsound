@@ -255,7 +255,7 @@ impl Pages {
             ),
             (
                 "speak-more",
-                tr("More options"),
+                tr("Adjust to my taste"),
                 content_view(&self.speak.more_page, None, true),
             ),
             (

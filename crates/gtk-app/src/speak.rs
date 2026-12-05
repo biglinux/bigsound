@@ -1,9 +1,9 @@
 //! Speak, the page of the microphone in use: its card (the microphone with
-//! the device menu, its level and "Equalizer", its volume with mute, "Adjust volume
-//! for my voice" and "Hear my voice"), the card that cleans the
-//! voice (the noise filter, Light or High quality, its intensity, Only my
-//! voice and echo removal), the card of Voice sound, and the way to More
-//! options, which leads on to Microphones.
+//! the device menu, its level, its volume with mute, "Adjust volume for my
+//! voice" and "Hear my voice"), the noise filter's card with Light or High
+//! quality, its intensity, Only my voice and echo removal, Voice sound, and
+//! the way to Adjust to my taste, which holds the voice's equalizer and
+//! leads on to Microphones.
 //!
 //! The controls change the chain the microphone in use plays: its own when
 //! it has one, else every microphone's (see [`MicrophoneChain`]). Echo
@@ -280,11 +280,9 @@ impl Speak {
         let more = More::new(&writer);
         let more_row = way_row(
             "speak-more",
-            None,
-            &tr("More options"),
-            &tr(
-                "When to remove the echo, silence when I'm not speaking, even out loud and quiet speech, and each microphone",
-            ),
+            Some(&gtk::gio::ThemedIcon::new("emblem-system-symbolic")),
+            &tr("Adjust to my taste"),
+            &tr("Voice equalizer, compressor and more"),
         );
         let banner = crate::processing::fault_banner();
         banner.set_button_label(Some(&Fix::TryAgain.label()));
@@ -293,7 +291,9 @@ impl Speak {
             &[
                 banner.upcast_ref(),
                 card.root.upcast_ref(),
-                cleaning.root.upcast_ref(),
+                cleaning.card.upcast_ref(),
+                cleaning.list.upcast_ref(),
+                cleaning.scope.upcast_ref(),
                 voice.root.upcast_ref(),
                 way_list(&[&more_row]).upcast_ref(),
             ],

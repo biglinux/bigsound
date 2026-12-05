@@ -1,6 +1,6 @@
 //! Speak's first card: the microphone in use with its device menu, its level with
-//! the word at the right and "Equalizer" at its end, its volume with
-//! mute, "Adjust volume for my voice" and "Hear my voice".
+//! the word at the right, its volume with mute, "Adjust volume for my
+//! voice" and "Hear my voice".
 use crate::audio::Audio;
 use crate::client::Client;
 use crate::device_head::DeviceHead;
@@ -63,7 +63,8 @@ impl MicrophoneCard {
             .build();
         root.update_property(&[gtk::accessible::Property::Label(&tr("Microphone in use"))]);
         root.append(&head.root);
-        root.append(&crate::equalizer::meter_line(&meter, "voice-equalizer"));
+        meter.set_hexpand(true);
+        root.append(&meter);
         root.append(&volume.root);
         root.append(&actions);
         if let Some((button, said)) = listen.button_parts() {

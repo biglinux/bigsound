@@ -154,7 +154,6 @@ list.home-trouble > row { border-radius: 14px; padding: 4px 6px; }
    are the same card. */
 .listen-hero { padding: 24px; }
 .listen-feature { border-radius: 18px; padding: 16px; }
-button.meter-door { font-size: 0.91em; font-weight: normal; padding: 2px 10px; min-height: 24px; }
 .advice {
   padding: 8px 12px;
   border-radius: 8px;

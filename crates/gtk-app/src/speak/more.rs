@@ -1,5 +1,6 @@
-//! Speak's More options: the filters after the noise filter on the chain the
-//! microphone in use plays (Even out loud and quiet speech, the de-esser), what
+//! Speak's Adjust to my taste: the way to the voice's equalizer, the filters
+//! after the noise filter on the chain the microphone in use plays (Even out
+//! loud and quiet speech, the de-esser), what
 //! every microphone shares (when to remove the echo, "Silence when I'm not
 //! speaking" with its voice detection, the DFN3 tunings set on the command
 //! line, the filters' master switch), and the way to Microphones.
@@ -236,6 +237,12 @@ impl More {
     pub(super) fn new(writer: &Rc<Writer>) -> Rc<Self> {
         let weak = Rc::downgrade(writer);
         let voice = adw::PreferencesGroup::builder().title(tr("Voice")).build();
+        voice.add(&way_row(
+            "voice-equalizer",
+            Some(&crate::targets::equalizer_icon()),
+            &tr("Voice equalizer"),
+            &tr("Shape your voice, point by point"),
+        ));
         let compressor = Filter::new(
             (
                 COMPRESSOR,

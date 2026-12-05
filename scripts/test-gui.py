@@ -1351,7 +1351,7 @@ def speak_page(gui, work):
     wait_for(lambda: every()['params']['bigloud:amount'] > 0, 'the compressor in the shared entry')
     press('Igualar voz alta e baixa', 'switch')
     wait_for(lambda: saved('compressor', 'enabled') is False, 'the compressor off again')
-    assert accessible('Quando remover o eco', 'combo box'), 'when to remove the echo'
+    assert accessible('Quando reduzir o eco', 'combo box'), 'when to reduce the echo'
     captures.append(shot('speak-more'))
     scroll_to(wait_for(lambda: accessible('Filtros dos microfones', 'switch', showing=False), 'the master switch'))
     press('Filtros dos microfones', 'switch')

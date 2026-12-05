@@ -173,7 +173,8 @@ def wheel_over_slider():
     def volume_in_view():
         for node in accessibles(None, 'slider'):
             box = node.get_extents(Atspi.CoordType.WINDOW)
-            if box.y > 80 and box.y + box.height < frame.height - 20:
+            if node.get_name().endswith(': TV ou monitor') and box.y > 80 \
+                    and box.y + box.height < frame.height - 20:
                 return node
         return None
 
@@ -190,8 +191,8 @@ def wheel_over_slider():
             box = node.get_extents(Atspi.CoordType.WINDOW)
             return left + box.x + box.width // 2, top + box.y + box.height // 2
 
-        # A volume near the top: the TV's channels can fill the view.
-        scroll_to(next(accessibles(None, 'slider')))
+        # A channel's volume near the top: the channels can fill the view.
+        scroll_to(next(node for node in accessibles(None, 'slider') if node.get_name().endswith(': TV ou monitor')))
         name = wait_for(volume_in_view, 'a volume in view').get_name()
         volume, scrolled = value(name), page.get_current_value()
         keys.move(*center(accessible(name, 'slider')))

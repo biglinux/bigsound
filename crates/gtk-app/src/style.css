@@ -44,7 +44,6 @@ banner.error { --banner-color: var(--error-bg-color); }
 }
 .tiles > flowboxchild:selected .tile-mark { opacity: 1; }
 .tiles .tile.with-menu { padding-right: 40px; }
-.presets-head { margin: 6px 2px 0; }
 
 /* A menu of buttons, laid out as a menu model's. */
 popover.menu .menu-item { font-weight: normal; padding: 0 12px; min-height: 32px; }
@@ -65,7 +64,6 @@ scale.reference > marks indicator { min-width: 2px; min-height: 22px; border-rad
 /* 100 % on a volume: a quieter tick than an optimization's value. */
 scale.volume > marks indicator { min-width: 1px; min-height: 14px; margin-bottom: 4px; color: alpha(currentColor, 0.3); }
 
-.quick-row { padding: 9px 12px; }
 .slider-row { padding: 10px 12px 4px; }
 .control-value { font-variant-numeric: tabular-nums; font-weight: 600; color: @accent_color; }
 
@@ -77,9 +75,6 @@ editablelabel.numeric > stack > label {
 }
 editablelabel.numeric:hover > stack > label { background-color: alpha(currentColor, 0.08); }
 
-.eq-card { padding: 16px 8px 12px; }
-.eq-curve { color: @accent_bg_color; }
-.eq-legend { margin: 0 2px; }
 
 /* The mixer strip: the lead (radio, icon) beside its lines, the name and
    the tools on the first, then mute, volume and number. */
@@ -159,7 +154,6 @@ list.home-trouble > row { border-radius: 14px; padding: 4px 6px; }
    are the same card. */
 .listen-hero { padding: 24px; }
 .listen-feature { border-radius: 18px; padding: 16px; }
-.listen-block toggle-group > toggle { padding-left: 6px; padding-right: 6px; }
 button.meter-door { font-size: 0.91em; font-weight: normal; padding: 2px 10px; min-height: 24px; }
 .advice {
   padding: 8px 12px;
@@ -184,7 +178,6 @@ button.meter-door { font-size: 0.91em; font-weight: normal; padding: 2px 10px; m
 .voice-print-off image { opacity: 0.7; }
 .voice-print-quiet { color: var(--warning-color); font-weight: 700; }
 .voice-print-read { padding: 12px 14px; border-radius: 12px; background-color: alpha(currentColor, 0.05); }
-button.listen-line { padding: 6px 2px; font-weight: normal; }
 list.listen-taste { border-radius: 14px; }
 list.listen-taste > row { border-radius: 14px; }
 

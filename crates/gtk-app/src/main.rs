@@ -73,7 +73,6 @@ use std::cell::Cell;
 use std::ops::ControlFlow;
 use std::rc::Rc;
 
-mod advanced;
 mod angle;
 mod assistant;
 mod audio;
@@ -104,6 +103,7 @@ mod running;
 mod silence;
 mod speak;
 mod targets;
+mod taste;
 mod voice;
 mod volume_line;
 mod window;

@@ -2,7 +2,6 @@
 //! beside the page chosen, and a status page in place of both until
 //! BigSound's state is read. It opens at once; that state and PipeWire's
 //! graph reach the pages as they come.
-use crate::advanced::Advanced;
 use crate::audio::Audio;
 use crate::cards::Cards;
 use crate::client::{Client, Ui};
@@ -17,6 +16,7 @@ use crate::programs::Programs;
 use crate::running::Fault;
 use crate::silence::{self, ProgramName};
 use crate::speak::Speak;
+use crate::taste::Taste;
 use crate::voice::VoiceLink;
 mod meters;
 use crate::{APP_ID, about_dialog, n, naming, tr};
@@ -50,8 +50,8 @@ const LISTEN_ICON: &str = "audio-speakers-symbolic";
 const SPEAK_ICON: &str = "audio-input-microphone-symbolic";
 /// Listen's subpages, by their navigation tags, from the page itself.
 const LISTEN: &[&str] = &["listen"];
-const KIND: &[&str] = &["listen", "kind"];
-const ADVANCED: &[&str] = &["listen", "taste", "advanced"];
+const TASTE: &[&str] = &["listen", "taste"];
+const PROFILES: &[&str] = &["listen", "taste", "profiles"];
 const EQUALIZER: &[&str] = &["listen", "equalizer"];
 const OUTPUTS: &[&str] = &["listen", "taste", "outputs"];
 const OUTPUT_SETTINGS: &[&str] = &["listen", "outputs"];
@@ -141,7 +141,7 @@ struct Pages {
     presets: Rc<Presets>,
     controls: Rc<Controls>,
     processing: Rc<Processing>,
-    advanced: Rc<Advanced>,
+    taste: Rc<Taste>,
     equalizer: Rc<ListenEqualizer>,
     audio: Rc<Audio>,
     /// Listen's first card.
@@ -182,7 +182,7 @@ impl Pages {
         Pages {
             processing,
             hero: Hero::new(&audio, client, &program_name),
-            advanced: Rc::new(Advanced::new(&controls, &presets, client, updating)),
+            taste: Taste::new(&controls, &presets, client, updating),
             equalizer: ListenEqualizer::new(&audio, client),
             outputs,
             inputs: Devices::new(NodeKind::Source, (&audio, &program_name), client),
@@ -222,19 +222,14 @@ impl Pages {
                 content_view(&self.listen_page(), banner, true),
             ),
             (
-                "kind",
-                tr("Type of sound"),
-                content_view(&self.processing.kind_page, None, true),
-            ),
-            (
                 "taste",
                 tr("Adjust to my taste"),
-                content_view(&self.processing.taste_page, None, true),
+                content_view(&self.taste.page, None, true),
             ),
             (
-                "advanced",
-                tr("Advanced settings"),
-                content_view(&self.advanced.page, None, true),
+                "profiles",
+                tr("Saved profiles"),
+                content_view(&self.processing.profiles_page, None, true),
             ),
             (
                 "equalizer",
@@ -412,13 +407,13 @@ impl Pages {
         meters: &Rc<dyn Fn()>,
     ) {
         let (client, hero) = (client.clone(), self.hero.clone());
-        let (outputs, inputs, programs, cards, processing, advanced, shown, meters) = (
+        let (outputs, inputs, programs, cards, processing, taste, shown, meters) = (
             self.outputs.clone(),
             self.inputs.clone(),
             self.programs.clone(),
             cards.clone(),
             self.processing.clone(),
-            self.advanced.clone(),
+            self.taste.clone(),
             shown.clone(),
             meters.clone(),
         );
@@ -456,7 +451,7 @@ impl Pages {
                 }
             }
             show_listen_item(&listen_item, (&hero, &outputs), graph, &shown.borrow());
-            advanced.show_device(&processing.device_name(&shown.borrow()));
+            taste.show_device(&processing.device_name(&shown.borrow()));
             home.show_graph(graph);
             show_home_item(&home_item, &home);
             show_speak_item(&input_item, &speak);
@@ -731,7 +726,7 @@ fn view_actions(
         ("home-view", HOME_PAGE, &[][..], Some("<Alt>Home")),
         ("listen-view", LISTEN_PAGE, LISTEN, Some("<Primary>1")),
         ("processing-view", LISTEN_PAGE, LISTEN, None),
-        ("advanced-view", LISTEN_PAGE, ADVANCED, None),
+        ("taste-view", LISTEN_PAGE, TASTE, None),
         ("equalizer-view", LISTEN_PAGE, EQUALIZER, None),
         ("output-view", LISTEN_PAGE, OUTPUTS, None),
         ("input-view", SPEAK_PAGE, SPEAK, Some("<Primary>2")),
@@ -783,17 +778,17 @@ fn shortcuts_dialog() -> adw::ShortcutsDialog {
     dialog
 }
 
-/// "Clipping protection" under a volume past 100 %: Advanced settings,
+/// "Clipping protection" under a volume past 100 %: Adjust to my taste,
 /// scrolled to the protection, with the focus on its switch.
 fn protection_action(
     app: &adw::Application,
     sidebar: &adw::Sidebar,
     navigation: &adw::NavigationView,
-    advanced: &Advanced,
+    taste: &Taste,
 ) -> gio::SimpleAction {
     let action = gio::SimpleAction::new("protection-view", None);
     let (sidebar, navigation) = (sidebar.downgrade(), navigation.downgrade());
-    let limiter = advanced.limiter.downgrade();
+    let limiter = taste.limiter.downgrade();
     action.connect_activate(move |_, _| {
         let (Some(sidebar), Some(navigation), Some(limiter)) =
             (sidebar.upgrade(), navigation.upgrade(), limiter.upgrade())
@@ -801,7 +796,7 @@ fn protection_action(
             return;
         };
         sidebar.set_selected(LISTEN_PAGE);
-        navigation.replace_with_tags(ADVANCED);
+        navigation.replace_with_tags(TASTE);
         // Once the page is laid out, so the focus scrolls it into view.
         let limiter = limiter.downgrade();
         glib::idle_add_local_once(move || {
@@ -995,7 +990,7 @@ fn show_preset_action(
             return;
         };
         sidebar.set_selected(LISTEN_PAGE);
-        navigation.replace_with_tags(KIND);
+        navigation.replace_with_tags(PROFILES);
         processing.reveal_preset(name);
     });
     window.add_action(&action);
@@ -1067,7 +1062,7 @@ struct Followers {
     outputs: Rc<Devices>,
     inputs: Rc<Devices>,
     speak: Rc<Speak>,
-    advanced: Rc<Advanced>,
+    taste: Rc<Taste>,
     equalizer: Rc<ListenEqualizer>,
     programs: Rc<Programs>,
     home: Rc<Home>,
@@ -1094,7 +1089,7 @@ impl Followers {
             outputs: pages.outputs,
             inputs: pages.inputs,
             speak: pages.speak,
-            advanced: pages.advanced,
+            taste: pages.taste,
             equalizer: pages.equalizer,
             programs: pages.programs,
             home: pages.home,
@@ -1116,13 +1111,12 @@ impl Followers {
         let graph = graph.as_ref().and_then(|graph| graph.as_ref());
         let device_line = graph.and_then(|graph| naming::described(graph, &state.device));
         self.processing.sync(state, device_line);
-        self.advanced
-            .show_device(&self.processing.device_name(state));
+        self.taste.show_device(&self.processing.device_name(state));
         self.outputs.sync(state);
         self.inputs.sync(state);
         self.speak.sync(state);
         show_speak_item(&self.speak_item, &self.speak);
-        self.advanced.sync(state);
+        self.taste.sync(state);
         self.equalizer.sync(state);
         self.programs.sync(state);
         self.hero.sync(state);
@@ -1146,7 +1140,7 @@ fn actions(
 ) -> Vec<gio::SimpleAction> {
     let mut actions = view_actions(app, sidebar, navigations);
     let navigation = &navigations.listen;
-    actions.push(protection_action(app, sidebar, navigation, &pages.advanced));
+    actions.push(protection_action(app, sidebar, navigation, &pages.taste));
     actions.push(output_focus_action(
         app,
         (sidebar, navigation),

@@ -1,7 +1,7 @@
 //! "Type of device", first on the page of the output in use: Automatic,
-//! named after what it picked, each type BigSound tunes for, and the saved
-//! profile that plays, while one does.
-use crate::choices::{choices_factory, replace_strings};
+//! named after what it picked, each type BigSound tunes for with what it
+//! does in the list, and the saved profile that plays, while one does.
+use crate::choices::{Choice, choices_factory, replace_strings};
 use crate::client::{Client, Command, send};
 use crate::targets;
 use crate::tr;
@@ -16,6 +16,8 @@ pub struct DeviceKind {
     pub group: adw::PreferencesGroup,
     row: adw::ComboRow,
     names: gtk::StringList,
+    /// What the list says under each name.
+    choices: Rc<RefCell<Vec<Choice>>>,
     /// The profile of each choice; `None` for Automatic.
     profiles: RefCell<Vec<Option<String>>>,
     updating: Rc<Cell<bool>>,
@@ -27,7 +29,7 @@ impl DeviceKind {
         let names = gtk::StringList::new(&[]);
         // Every type can be chosen; the factory names each item for a
         // screen reader, as every choice row's does (clippy.toml).
-        let choices = Rc::default();
+        let choices: Rc<RefCell<Vec<Choice>>> = Rc::default();
         let row = adw::ComboRow::builder()
             .title(tr("Type of device"))
             .subtitle(tr("Chosen by itself; change it if it is wrong"))
@@ -41,6 +43,7 @@ impl DeviceKind {
             group,
             row,
             names,
+            choices,
             profiles: RefCell::default(),
             updating: updating.clone(),
             client: client.clone(),
@@ -65,23 +68,41 @@ impl DeviceKind {
     pub fn sync(&self, state: &State) {
         let automatic = targets::of_profile(&state.auto_profile)
             .map_or_else(|| tr("Automatic"), targets::Target::automatic);
-        let mut choices = vec![(automatic, None)];
-        choices.extend(
-            targets::TARGETS
-                .iter()
-                .map(|target| (target.title(), Some(target.profile.to_owned()))),
-        );
+        let mut choices = vec![(automatic, String::new(), None)];
+        choices.extend(targets::TARGETS.iter().map(|target| {
+            (
+                target.title(),
+                target.subtitle(state.device_bluetooth),
+                Some(target.profile.to_owned()),
+            )
+        }));
         if state.chosen && targets::of_profile(&state.profile).is_none() {
-            choices.push((state.profile.clone(), Some(state.profile.clone())));
+            choices.push((
+                state.profile.clone(),
+                tr("Profile saved by you"),
+                Some(state.profile.clone()),
+            ));
         }
         let selected = choices
             .iter()
-            .position(|(_, profile)| state.chosen && profile.as_deref() == Some(&state.profile))
+            .position(|(_, _, profile)| state.chosen && profile.as_deref() == Some(&state.profile))
             .unwrap_or(0);
-        let names: Vec<String> = choices.iter().map(|(name, _)| name.clone()).collect();
+        let details: Vec<Choice> = choices
+            .iter()
+            .map(|(_, detail, _)| Choice {
+                available: true,
+                detail: detail.clone(),
+            })
+            .collect();
+        let names: Vec<String> = choices.iter().map(|(name, _, _)| name.clone()).collect();
+        // New words under the same names bind the list again too.
+        if *self.choices.borrow() != details {
+            self.choices.replace(details);
+            self.names.splice(0, self.names.n_items(), &[]);
+        }
         replace_strings(&self.names, &names);
         self.profiles
-            .replace(choices.into_iter().map(|(_, profile)| profile).collect());
+            .replace(choices.into_iter().map(|(_, _, profile)| profile).collect());
         let selected = u32::try_from(selected).unwrap_or(0);
         if self.row.selected() != selected {
             self.row.set_selected(selected);

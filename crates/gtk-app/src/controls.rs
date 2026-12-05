@@ -559,73 +559,6 @@ pub(crate) fn titled_row(title: &str, child: &impl IsA<gtk::Widget>) -> adw::Pre
     row
 }
 
-/// A row of a quick adjustment: the title on the left, then "Less", the
-/// slider, "More" and the number.
-pub fn quick_row(slider: &Slider, tooltip: Option<&str>) -> adw::PreferencesRow {
-    let end = |text: &str| {
-        gtk::Label::builder()
-            .label(text)
-            .css_classes(["caption"])
-            .accessible_role(gtk::AccessibleRole::Presentation)
-            .build()
-    };
-    // The slider keeps the width it has in the narrowest window; the title
-    // takes the rest.
-    slider.scale.set_width_request(158);
-    slider.scale.set_valign(gtk::Align::Center);
-    slider.value.add_css_class("control-value");
-    slider.value.set_valign(gtk::Align::Center);
-    // Its entry would pass its expansion up to the line.
-    slider.value.set_hexpand(false);
-    let line = gtk::Box::builder()
-        .spacing(8)
-        .valign(gtk::Align::Center)
-        .build();
-    line.append(&end(&tr("Less")));
-    line.append(&slider.scale);
-    line.append(&end(&tr("More")));
-    line.append(&slider.value);
-    let grid = gtk::Grid::builder()
-        .column_spacing(16)
-        .css_classes(["quick-row"])
-        .build();
-    grid.attach(&quick_titles(&slider.spec), 0, 0, 1, 1);
-    grid.attach(&line, 1, 0, 1, 1);
-    slider.hint.set_halign(gtk::Align::End);
-    grid.attach(&slider.hint, 1, 1, 1, 1);
-    let row = titled_row(&slider.spec.title, &grid);
-    row.set_tooltip_text(tooltip);
-    row
-}
-
-/// The title of a quick adjustment, and its subtitle when it has one.
-fn quick_titles(spec: &Spec) -> gtk::Box {
-    let titles = gtk::Box::builder()
-        .orientation(gtk::Orientation::Vertical)
-        .spacing(2)
-        .valign(gtk::Align::Center)
-        .hexpand(true)
-        .build();
-    titles.append(
-        &gtk::Label::builder()
-            .label(&spec.title)
-            .xalign(0.0)
-            .wrap(true)
-            .build(),
-    );
-    if !spec.subtitle.is_empty() {
-        titles.append(
-            &gtk::Label::builder()
-                .label(&spec.subtitle)
-                .xalign(0.0)
-                .wrap(true)
-                .css_classes(["caption", "dim-label"])
-                .build(),
-        );
-    }
-    titles
-}
-
 /// What an amount of 0 to 100 does, in words: off, then three steps.
 fn amount_word(value: f64) -> String {
     if value < 0.5 {
@@ -640,7 +573,8 @@ fn amount_word(value: f64) -> String {
 }
 
 /// A row of an amount that says its value in words: the title with the
-/// word at the right, over the slider, ticked where the word changes.
+/// word at the right and the subtitle under them, over the slider, ticked
+/// where the word changes.
 /// `slider` is unmarked: a mark would say the value as a number.
 pub fn worded_row(slider: &Slider, tooltip: Option<&str>) -> adw::PreferencesRow {
     let word = gtk::Label::new(Some(&amount_word(slider.scale.value())));
@@ -659,7 +593,13 @@ pub fn worded_row(slider: &Slider, tooltip: Option<&str>) -> adw::PreferencesRow
     slider
         .scale
         .update_property(&[gtk::accessible::Property::ValueText(&word.text())]);
-    let row = slider_row(&slider.spec.title, "", &word, &slider.scale, None);
+    let row = slider_row(
+        &slider.spec.title,
+        &slider.spec.subtitle,
+        &word,
+        &slider.scale,
+        None,
+    );
     // A word is read, not typed: it takes no number's style.
     word.remove_css_class("control-value");
     row.set_tooltip_text(tooltip);

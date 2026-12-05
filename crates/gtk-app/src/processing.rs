@@ -1,21 +1,20 @@
 //! What Listen changes of BigSound's processing: "Improve the sound" and
 //! "Night mode", clearer voices and even volume with what the person
 //! changed, the questions about the device in use, the banner of what keeps
-//! processing from running, and "Adjust to my taste" with bass, Enveloping
-//! sound, the type of sound and the ways to the equalizer, the advanced
-//! settings and each output.
+//! processing from running, the way to "Adjust to my taste", the type of
+//! the output in use, and the profiles the person saved.
 mod card;
 mod device_kind;
 mod kind_prompt;
-mod target_tiles;
+mod profile_tiles;
 
 use card::{EnhanceCard, feature_card};
 use device_kind::DeviceKind;
 use kind_prompt::KindPrompt;
-use target_tiles::{Targets, Tile, tile};
+use profile_tiles::{Tile, tile, tile_box};
 
 use crate::client::{Client, Command, send};
-use crate::controls::{Controls, Slider, Spec, quick_row, worded_row};
+use crate::controls::{Controls, Slider, Spec, worded_row};
 use crate::mixer;
 use crate::presets::Presets;
 use crate::report::Fix;
@@ -29,39 +28,6 @@ use libadwaita as adw;
 use libadwaita::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
-
-/// The names and descriptions of the depth values 0 to 3.
-fn depths() -> [(String, String); 4] {
-    [
-        (
-            gettextrs::pgettext("depth", "Off"),
-            tr("Sound as it was recorded"),
-        ),
-        (tr("Soft"), tr("Like two speakers in front of you")),
-        (
-            tr("Natural"),
-            tr("Fuller sound from the front, each side in its place"),
-        ),
-        (
-            tr("Intense"),
-            tr("The sound seems to come from the front, more open"),
-        ),
-    ]
-}
-
-/// The icon of the device in use: the kind Automatic takes it for. Sound
-/// original says nothing of the kind.
-fn device_icon(state: &State) -> gio::ThemedIcon {
-    match targets::of_profile(&state.auto_profile)
-        .filter(|target| target.profile != targets::ORIGINAL)
-    {
-        Some(target) => target.icon(),
-        None if state.device_bluetooth => {
-            gio::ThemedIcon::from_names(&["bluetooth-symbolic", "bluetooth-active-symbolic"])
-        }
-        None => gio::ThemedIcon::new("audio-speakers-symbolic"),
-    }
-}
 
 /// What "Improve the sound" says under its title while processing is
 /// `running`.
@@ -104,49 +70,29 @@ pub struct Processing {
     pub sound: adw::PreferencesGroup,
     /// What the person changed, or that nothing is.
     status: adw::ActionRow,
-    /// Enveloping sound's card, in Adjust to my taste.
-    surround: gtk::Box,
-    depth: adw::ToggleGroup,
-    depth_hint: gtk::Label,
     /// "Looks like headphones?" and "Do you record or stream with this
     /// device?", which Listen shows under its first card.
     pub prompts: gtk::Box,
     questions: [KindPrompt; 2],
-    /// Type of sound: the targets and the saved presets.
-    pub kind_page: adw::PreferencesPage,
     /// Type of device, on the page of the output in use.
     pub device_kind: Rc<DeviceKind>,
-    /// Adjust to my taste.
-    pub taste_page: adw::PreferencesPage,
     /// The row of Listen that opens Adjust to my taste.
     pub taste_row: gtk::ListBox,
-    /// The row into Type of sound, which says what it plays.
-    kind: adw::ActionRow,
-    /// The notes that the settings wait for processing to be on, and that
-    /// the device in use plays Original sound, on each subpage.
-    off_notes: [adw::PreferencesGroup; 2],
-    original_notes: [gtk::Box; 2],
-    /// What the person changed, with Save as preset.
-    adjusted: adw::PreferencesGroup,
+    /// Saved profiles: their tiles, what the page says without any, and
+    /// Import.
+    pub profiles_page: adw::PreferencesPage,
+    profiles_box: gtk::FlowBox,
+    profiles_empty: gtk::Label,
+    import: gtk::Button,
     /// Back to normal, in the status row.
     restore: gtk::Button,
-    save: gtk::Button,
-    targets: Targets,
     presets: RefCell<Vec<Tile>>,
-    quick: adw::PreferencesGroup,
     /// The sliders of the page: what the person changed waits for their
     /// handle to be let go.
     scales: Vec<Rc<Slider>>,
-    /// The row into Advanced settings, unavailable while Original sound
-    /// plays.
-    advanced: adw::ActionRow,
-    /// Whether the settings differ from the optimization's.
-    modified: Cell<bool>,
-    /// Which of them, in the adjusted group.
-    adjusted_note: gtk::Label,
-    /// The person picked Choose and has not chosen a tile yet: the
-    /// device still plays Automatic's pick.
-    choosing: Cell<bool>,
+    /// What the person changed, as the status row says it; empty when
+    /// nothing is.
+    changed: RefCell<String>,
     /// A preset just imported, whose tile takes the focus once it shows.
     revealing: RefCell<Option<String>>,
     /// The device in use as the graph names it, with its product; the
@@ -190,75 +136,12 @@ pub fn off_line() -> gtk::Box {
     note
 }
 
-/// [`off_line`] in a group of its own, hidden.
-fn off_note() -> adw::PreferencesGroup {
-    let note = off_line();
-    note.set_visible(true);
-    // A hidden group keeps no room between its neighbors.
-    let group = adw::PreferencesGroup::builder().visible(false).build();
-    group.add(&note);
-    group
-}
-
 /// Why the settings of a device playing Original sound are unavailable: the
 /// state refuses to change them.
 pub fn original_note() -> gtk::Box {
     let note = info_note(&tr("This device plays the original sound."));
     note.set_visible(false);
     note
-}
-
-/// Enveloping sound: its card, the four values and the line that describes
-/// the one chosen. Amount is in Advanced settings, with the angles.
-fn surround_card() -> (gtk::Box, adw::ToggleGroup, gtk::Label) {
-    let title = tr("Enveloping sound");
-    let depth = adw::ToggleGroup::new();
-    for (index, (name, about)) in depths().iter().enumerate() {
-        depth.add(
-            adw::Toggle::builder()
-                .name(index.to_string())
-                .label(name)
-                .tooltip(about)
-                .build(),
-        );
-    }
-    depth
-        .upcast_ref::<gtk::Widget>()
-        .update_property(&[gtk::accessible::Property::Label(&title)]);
-    let hint = crate::home::centered("", &["caption", "dim-label"]);
-    let heading = crate::home::text(&["heading"]);
-    heading.set_text(&title);
-    let card = gtk::Box::builder()
-        .orientation(gtk::Orientation::Vertical)
-        .spacing(10)
-        .hexpand(true)
-        .css_classes(["card", "listen-block"])
-        .build();
-    card.append(&heading);
-    card.append(&depth);
-    card.append(&hint);
-    // The toggles are read with the line that describes the value chosen.
-    let described = depth.downgrade();
-    hint.connect_label_notify(move |hint| {
-        if let Some(depth) = described.upgrade() {
-            depth
-                .upcast_ref::<gtk::Widget>()
-                .update_property(&[gtk::accessible::Property::Description(&hint.label())]);
-        }
-    });
-    (card, depth, hint)
-}
-
-/// Bass, its group and its slider.
-fn quick_group(controls: &Controls) -> (adw::PreferencesGroup, Rc<Slider>) {
-    let quick = adw::PreferencesGroup::new();
-    let slider = controls.slider(
-        Spec::amount("bigbass:mix", n("Bass"), n("Fuller bass on small speakers")),
-        gtk::Orientation::Horizontal,
-        true,
-    );
-    quick.add(&quick_row(&slider, None));
-    (quick, slider)
 }
 
 /// The status row: what the person changed, or that nothing is, with Back
@@ -361,6 +244,45 @@ pub(crate) fn way_list(rows: &[&adw::ActionRow]) -> gtk::ListBox {
     list
 }
 
+/// What brings the settings of the output in use back to its profile's.
+pub(crate) fn back_to_normal(state: &State) -> Command {
+    if state.chosen {
+        Command::Profile(state.profile.clone())
+    } else {
+        Command::Automatic
+    }
+}
+
+/// Saved profiles: the profiles the person saved as tiles, what the page
+/// says without any, and Import; the page, the tiles' box, that line and
+/// the button.
+fn profiles_page() -> (adw::PreferencesPage, gtk::FlowBox, gtk::Label, gtk::Button) {
+    let tiles = tile_box();
+    tiles.update_property(&[gtk::accessible::Property::Label(&tr("My profiles"))]);
+    let empty = crate::home::text(&["dim-label"]);
+    empty.set_text(&tr(
+        "No profile saved yet. Save one in Adjust to my taste once the sound is as you like it.",
+    ));
+    let import = gtk::Button::builder()
+        .child(
+            &adw::ButtonContent::builder()
+                .icon_name("document-open-symbolic")
+                .label(tr("Import…"))
+                .build(),
+        )
+        .valign(gtk::Align::Center)
+        .build();
+    let group = adw::PreferencesGroup::builder()
+        .title(tr("My profiles"))
+        .header_suffix(&import)
+        .build();
+    group.add(&empty);
+    group.add(&tiles);
+    let page = adw::PreferencesPage::new();
+    page.add(&group);
+    (page, tiles, empty, import)
+}
+
 /// The row of Listen into Adjust to my taste.
 fn taste_row() -> gtk::ListBox {
     way_list(&[&way_row(
@@ -371,37 +293,9 @@ fn taste_row() -> gtk::ListBox {
     )])
 }
 
-/// What the person changed from the optimization, with Save as preset.
-fn adjusted_group() -> (adw::PreferencesGroup, gtk::Label, gtk::Button) {
-    let save = gtk::Button::builder()
-        .child(
-            &adw::ButtonContent::builder()
-                .icon_name("document-save-symbolic")
-                .label(tr("Save as profile…"))
-                .build(),
-        )
-        .build();
-    let line = adw::WrapBox::builder()
-        .child_spacing(8)
-        .line_spacing(6)
-        .build();
-    let note = info_note("");
-    note.set_valign(gtk::Align::Center);
-    let said = note
-        .last_child()
-        .and_downcast::<gtk::Label>()
-        .expect("an info note ends with its label");
-    line.append(&note);
-    save.set_valign(gtk::Align::Center);
-    line.append(&save);
-    let group = adw::PreferencesGroup::builder().visible(false).build();
-    group.add(&line);
-    (group, said, save)
-}
-
 /// The groups of settings `changes` falls in, in the order the pages show
 /// them, as a sentence goes on: "clearer voices, equalizer".
-fn changed_groups(changes: &[String]) -> String {
+pub(crate) fn changed_groups(changes: &[String]) -> String {
     let group = |name: &str| match name {
         "bigclarity:mix" => 0,
         "bigloud:level" => 1,
@@ -434,47 +328,6 @@ fn changed_groups(changes: &[String]) -> String {
     said.join(", ")
 }
 
-/// The rows of Adjust to my taste into the equalizer, Type of sound,
-/// Advanced settings and each output: the group, Type of sound and Advanced
-/// settings.
-fn more_group() -> (adw::PreferencesGroup, adw::ActionRow, adw::ActionRow) {
-    let equalizer = way_row(
-        "equalizer",
-        Some(&crate::targets::equalizer_icon()),
-        &tr("Equalizer"),
-        &tr("Draw the sound's curve, point by point"),
-    );
-    let kind = way_row(
-        "kind",
-        Some(&gio::ThemedIcon::new("audio-speakers-symbolic")),
-        &tr("Type of sound"),
-        "",
-    );
-    kind.set_tooltip_text(Some(&tr("Choose the type: speakers, headphones, TV…")));
-    let advanced = way_row(
-        "advanced",
-        Some(&gio::ThemedIcon::new("emblem-system-symbolic")),
-        &tr("Advanced settings"),
-        &tr("Bass boost, clarity, stereo, depth and protection"),
-    );
-    let outputs = way_row(
-        "outputs",
-        Some(&gio::ThemedIcon::new("audio-speakers-symbolic")),
-        &tr("Sound outputs"),
-        &tr(
-            "Each side's volume, connector, sync with the picture, formats, and the corrections of headphones and hearing",
-        ),
-    );
-    let more = adw::PreferencesGroup::builder()
-        .title(tr("More options"))
-        .build();
-    more.add(&equalizer);
-    more.add(&kind);
-    more.add(&advanced);
-    more.add(&outputs);
-    (more, kind, advanced)
-}
-
 impl Processing {
     pub fn new(
         controls: &Controls,
@@ -491,41 +344,17 @@ impl Processing {
             &tr("Explosions and jump scares quieter, voices up front"),
             &night,
         );
-        let (surround, depth, depth_hint) = surround_card();
         let cards = gtk::Box::builder().spacing(12).homogeneous(true).build();
         cards.append(&enhance.root);
         cards.append(&night_card);
-        let (sound, mut scales, status, restore) = sound_group(controls);
+        let (sound, scales, status, restore) = sound_group(controls);
         let prompts = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .spacing(12)
             .build();
         // An answer gives the focus to the switch, as the question goes.
         let questions = KindPrompt::both(&prompts, client, state, enhance.switch.upcast_ref());
-        let kind_page = adw::PreferencesPage::new();
-        let off_notes = [off_note(), off_note()];
-        let original_notes = [original_note(), original_note()];
-        kind_page.add(&off_notes[0]);
-        let targets = Targets::new();
-        let original_group = adw::PreferencesGroup::new();
-        original_group.add(&original_notes[0]);
-        kind_page.add(&original_group);
-        kind_page.add(&targets.group);
-        let taste_page = adw::PreferencesPage::new();
-        let (adjusted, adjusted_note, save) = adjusted_group();
-        taste_page.add(&adjusted);
-        taste_page.add(&off_notes[1]);
-        let original_group = adw::PreferencesGroup::new();
-        original_group.add(&original_notes[1]);
-        taste_page.add(&original_group);
-        let (quick, bass) = quick_group(controls);
-        scales.push(bass);
-        taste_page.add(&quick);
-        let surround_group = adw::PreferencesGroup::new();
-        surround_group.add(&surround);
-        taste_page.add(&surround_group);
-        let (more, kind, advanced) = more_group();
-        taste_page.add(&more);
+        let (profiles_page, profiles_box, profiles_empty, import) = profiles_page();
         let banner = fault_banner();
         let fix_action = gio::SimpleAction::new("fix", None);
         let banner_actions = gio::SimpleActionGroup::new();
@@ -541,29 +370,18 @@ impl Processing {
             night,
             sound,
             status,
-            surround,
-            depth,
-            depth_hint,
             prompts,
             questions,
-            kind_page,
             device_kind: DeviceKind::new(client, updating),
-            taste_page,
             taste_row: taste_row(),
-            kind,
-            off_notes,
-            original_notes,
-            adjusted,
-            adjusted_note,
+            profiles_page,
+            profiles_box,
+            profiles_empty,
+            import,
             restore,
-            save,
-            targets,
             presets: RefCell::new(Vec::new()),
-            quick,
             scales,
-            advanced,
-            modified: Cell::new(false),
-            choosing: Cell::new(false),
+            changed: RefCell::default(),
             revealing: RefCell::default(),
             device_line: RefCell::default(),
             state: state.clone(),
@@ -589,7 +407,7 @@ impl Processing {
         self.connect_choices();
     }
 
-    /// The switch, Back to default and Save as preset.
+    /// The switch, Back to normal and Import.
     fn connect_enhance(self: &Rc<Self>) {
         let weak = Rc::downgrade(self);
         self.enhance.switch.connect_active_notify(move |switch| {
@@ -602,13 +420,7 @@ impl Processing {
         let weak = Rc::downgrade(self);
         self.restore.connect_clicked(move |button| {
             if let Some(page) = weak.upgrade() {
-                let state = page.state.borrow();
-                let command = if !state.chosen {
-                    Command::Automatic
-                } else {
-                    Command::Profile(state.profile.clone())
-                };
-                drop(state);
+                let command = back_to_normal(&page.state.borrow());
                 send(&page.client, button, command);
                 if let Some(first) = page.scales.first() {
                     first.scale.grab_focus();
@@ -616,9 +428,9 @@ impl Processing {
             }
         });
         let weak = Rc::downgrade(self);
-        self.save.connect_clicked(move |button| {
+        self.import.connect_clicked(move |button| {
             if let Some(page) = weak.upgrade() {
-                page.presets_dialogs.save(button.upcast_ref());
+                page.presets_dialogs.import(button.upcast_ref());
             }
         });
     }
@@ -650,62 +462,21 @@ impl Processing {
         });
     }
 
-    /// Automatic or Choose, the depth, and the tiles.
+    /// A click, Enter or Space on a profile's tile applies it; the arrows
+    /// only move the focus.
     fn connect_choices(self: &Rc<Self>) {
         let weak = Rc::downgrade(self);
-        self.targets.mode.connect_active_name_notify(move |mode| {
-            let Some(page) = weak.upgrade() else {
-                return;
-            };
-            if page.updating.get() {
-                return;
-            }
-            let choose = mode.active_name().as_deref() == Some("escolher");
-            page.choosing.set(choose);
-            page.targets
-                .stack
-                .set_visible_child_name(if choose { "escolher" } else { "auto" });
-            if !choose && page.state.borrow().chosen {
-                send(&page.client, mode, Command::Automatic);
+        self.profiles_box.connect_child_activated(move |_, child| {
+            if let Some(page) = weak.upgrade() {
+                page.choose(child);
             }
         });
-
-        let weak = Rc::downgrade(self);
-        self.depth.connect_active_name_notify(move |depth| {
-            let Some(page) = weak.upgrade() else {
-                return;
-            };
-            let index = depth.active() as usize;
-            if let Some((_, about)) = depths().get(index) {
-                page.depth_hint.set_text(about);
-            }
-            if !page.updating.get() && index < depths().len() {
-                send(&page.client, depth, Command::Set("depth", index as f64));
-            }
-        });
-
-        // A click, Enter or Space chooses; the arrows only move the focus.
-        for list in [&self.targets.list, &self.targets.presets_box] {
-            let weak = Rc::downgrade(self);
-            list.connect_child_activated(move |_, child| {
-                if let Some(page) = weak.upgrade() {
-                    page.choose(child);
-                }
-            });
-        }
     }
 
-    /// Apply the profile of tile `child`, also the profile in use, which
-    /// Automatic was playing, as the person's choice.
+    /// Apply the profile of tile `child`, unless it plays already.
     fn choose(&self, child: &gtk::FlowBoxChild) {
         let tiles = self.presets.borrow();
-        let Some(tile) = self
-            .targets
-            .tiles
-            .iter()
-            .chain(tiles.iter())
-            .find(|tile| &tile.child == child)
-        else {
+        let Some(tile) = tiles.iter().find(|tile| &tile.child == child) else {
             return;
         };
         let state = self.state.borrow();
@@ -722,9 +493,9 @@ impl Processing {
         if presets.iter().map(|tile| &tile.profile).eq(names.iter()) {
             return false;
         }
-        let focused = self.targets.presets_box.focus_child().is_some();
+        let focused = self.profiles_box.focus_child().is_some();
         for tile in presets.drain(..) {
-            self.targets.presets_box.remove(&tile.child);
+            self.profiles_box.remove(&tile.child);
         }
         for name in names {
             let options = tr("Options of {preset}").replace("{preset}", name);
@@ -734,13 +505,7 @@ impl Processing {
                 .css_classes(["flat", "circular"])
                 .build();
             big_gtk_kit::tooltip::name_control(&menu, &options);
-            let tile = tile(
-                name,
-                &gio::ThemedIcon::new(targets::PRESET_ICON),
-                name,
-                &tr("Profile saved by you"),
-                Some(menu.upcast_ref()),
-            );
+            let tile = tile(name, &menu);
             tile.child.insert_action_group(
                 "tile",
                 Some(&self.presets_dialogs.tile_actions(name, &menu)),
@@ -754,26 +519,25 @@ impl Processing {
                 }
             });
             tile.child.add_controller(click);
-            self.targets.presets_box.append(&tile.child);
+            self.profiles_box.append(&tile.child);
             presets.push(tile);
         }
         focused
     }
 
     /// What the person changed, while the settings differ from the
-    /// optimization's. The line is above the sliders: it changes once their
-    /// handle is let go, so a dragged slider stays under the pointer.
+    /// optimization's. It waits for a slider's handle to be let go, so the
+    /// row does not change under a drag.
     fn show_adjusted(&self) {
         if self.scales.iter().any(|slider| mixer::held(&slider.scale)) {
             return;
         }
-        let modified = self.modified.get();
-        self.adjusted.set_visible(modified);
-        self.restore.set_visible(modified);
-        let title = if modified {
-            self.adjusted_note.text().to_string()
-        } else {
+        let changed = self.changed.borrow();
+        self.restore.set_visible(!changed.is_empty());
+        let title = if changed.is_empty() {
             tr("Everything at normal")
+        } else {
+            tr("You changed: {settings}").replace("{settings}", &changed)
         };
         if self.status.title() != title {
             self.status.set_title(&title);
@@ -809,33 +573,17 @@ impl Processing {
         // An empty box would still take the column's spacing twice.
         self.prompts
             .set_visible(self.questions.iter().any(KindPrompt::shown));
-        for note in &self.off_notes {
-            note.set_visible(!state.enabled);
-        }
         let settings = state.enabled && device_known;
-        self.kind.set_sensitive(settings);
-        self.targets.group.set_sensitive(settings);
-        self.quick.set_visible(state.enabled);
         self.sound.set_visible(state.enabled);
-        // BigSound refuses every write but the choice of optimization
-        // while the device plays Original sound.
+        self.profiles_box.set_sensitive(settings);
+        // BigSound refuses every write but the choice of profile while the
+        // device plays Original sound.
         let original = state.profile == targets::ORIGINAL;
-        for note in &self.original_notes {
-            note.set_visible(original && settings);
-        }
-        // A screen reader hears the toggles disabled only when they are.
-        self.depth.set_sensitive(settings && !original);
-        self.surround.set_sensitive(settings && !original);
         self.night.set_sensitive(settings && !original);
         for slider in &self.scales {
             slider.offer(!original);
         }
-        self.advanced.set_sensitive(!original);
-        self.show_targets(state);
-        self.show_tiles(state);
-        let depth = state.parameters.get("depth").copied().unwrap_or_default();
-        self.depth
-            .set_active_name(Some(&(depth.round().clamp(0.0, 3.0) as u32).to_string()));
+        self.show_profiles(state);
     }
 
     /// The banner: what keeps processing from running, else a failed
@@ -864,8 +612,8 @@ impl Processing {
     }
 
     /// Improve the sound: the switch, what processing does now, the command
-    /// that brings it back, what Type of sound plays, and whether the
-    /// settings are the optimization's.
+    /// that brings it back, and whether the settings are the
+    /// optimization's.
     fn show_enhance(&self, state: &State) {
         let running = Running::of(state, crate::client::away(&self.client));
         self.show_banner(state);
@@ -875,64 +623,22 @@ impl Processing {
         let detail = (running == Running::NotLoaded).then_some(crate::client::RESTART_WIREPLUMBER);
         self.enhance.detail.set_visible(detail.is_some());
         self.enhance.detail.set_text(detail.unwrap_or_default());
-        self.kind
-            .set_subtitle(&glib::markup_escape_text(&kind_note(state)));
-        let changed = changed_groups(&state.profile_changes);
-        self.modified.set(!changed.is_empty());
-        let said = tr("You changed: {settings}").replace("{settings}", &changed);
-        self.adjusted_note.set_text(&said);
+        self.changed.replace(changed_groups(&state.profile_changes));
         self.show_adjusted();
     }
 
-    /// Automatic or a chosen optimization, and what Automatic picks.
-    fn show_targets(&self, state: &State) {
-        if self.state.borrow().device != state.device {
-            self.choosing.set(false);
-        }
-        let choose = state.chosen || self.choosing.get();
-        self.targets
-            .mode
-            .set_active_name(Some(if choose { "escolher" } else { "auto" }));
-        self.targets
-            .stack
-            .set_visible_child_name(if choose { "escolher" } else { "auto" });
-        match targets::of_profile(&state.auto_profile) {
-            Some(automatic) => {
-                self.targets.auto_icon.set_from_gicon(&automatic.icon());
-                self.targets.auto_row.set_title(&automatic.title());
-                self.targets
-                    .auto_row
-                    .set_tooltip_text(Some(&automatic.subtitle(state.device_bluetooth)));
-            }
-            None => {
-                self.targets.auto_icon.set_from_gicon(&device_icon(state));
-                // A preset's name as it is: a row's title is markup.
-                self.targets
-                    .auto_row
-                    .set_title(&glib::markup_escape_text(&targets::title(&state.profile)));
-                self.targets.auto_row.set_tooltip_text(None);
-            }
-        }
-    }
-
-    /// The tiles of the optimizations and presets, the one playing chosen.
-    fn show_tiles(&self, state: &State) {
+    /// The tiles of the saved profiles, the one playing marked, or that
+    /// there are none.
+    fn show_profiles(&self, state: &State) {
         let focus_lost = self.sync_presets(&state.user_profiles);
-        self.targets
-            .presets_head
-            .set_visible(!state.user_profiles.is_empty());
-        self.targets
-            .presets_box
-            .set_visible(!state.user_profiles.is_empty());
-        for (tile, target) in self.targets.tiles.iter().zip(&targets::TARGETS) {
-            tile.describe(&target.subtitle(state.device_bluetooth));
-        }
+        let none = state.user_profiles.is_empty();
+        self.profiles_box.set_visible(!none);
+        self.profiles_empty.set_visible(none);
         let presets = self.presets.borrow();
-        for tile in self.targets.tiles.iter().chain(presets.iter()) {
-            tile.caption.set_visible(tile.profile == state.auto_profile);
-            // The boxes select nothing themselves, since their arrows would
-            // choose each tile they pass: the profile in use is marked here.
-            let chosen = tile.profile == state.profile;
+        for tile in presets.iter() {
+            // The box selects nothing itself, since its arrows would choose
+            // each tile they pass: the profile in use is marked here.
+            let chosen = state.chosen && tile.profile == state.profile;
             if chosen {
                 tile.child.set_state_flags(gtk::StateFlags::SELECTED, false);
             } else {
@@ -941,30 +647,17 @@ impl Processing {
             tile.child
                 .update_state(&[gtk::accessible::State::Selected(Some(chosen))]);
         }
-        // A tile that held the focus went: the chosen tile takes it.
-        if focus_lost {
-            let chosen = self
-                .targets
-                .tiles
-                .iter()
-                .chain(presets.iter())
-                .find(|tile| tile.child.state_flags().contains(gtk::StateFlags::SELECTED));
-            if let Some(tile) = chosen.or(self.targets.tiles.first()) {
-                tile.child.grab_focus();
-            }
+        // A tile that held the focus went: the first takes it.
+        if focus_lost && let Some(tile) = presets.first() {
+            tile.child.grab_focus();
         }
         drop(presets);
         self.focus_revealed();
     }
 
-    /// Show Choose with the tile of preset `name`, just imported, focused
-    /// once the state lists it.
+    /// Focus the tile of preset `name`, just imported, once the state
+    /// lists it.
     pub fn reveal_preset(&self, name: &str) {
-        self.choosing.set(true);
-        let updating = self.updating.replace(true);
-        self.targets.mode.set_active_name(Some("escolher"));
-        self.updating.set(updating);
-        self.targets.stack.set_visible_child_name("escolher");
         self.revealing.replace(Some(name.to_string()));
         self.focus_revealed();
     }

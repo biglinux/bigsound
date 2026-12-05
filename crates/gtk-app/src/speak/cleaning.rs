@@ -170,7 +170,9 @@ fn noise_card() -> (gtk::Box, gtk::Switch, adw::ToggleGroup) {
 }
 
 /// A row of the list holding `parts`, one under the other, that a screen
-/// reader reads as `title`.
+/// reader reads as `title`. The row takes the focus itself: GtkListBox
+/// moves Tab to the next row only, so a row with nothing to focus, as Only
+/// my voice unavailable, would end the list there.
 fn filter_row(title: &str, parts: &[&gtk::Widget]) -> gtk::ListBoxRow {
     let column = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
@@ -182,7 +184,6 @@ fn filter_row(title: &str, parts: &[&gtk::Widget]) -> gtk::ListBoxRow {
     }
     let row = gtk::ListBoxRow::builder()
         .activatable(false)
-        .focusable(false)
         .child(&column)
         .build();
     row.update_property(&[gtk::accessible::Property::Label(title)]);

@@ -187,8 +187,8 @@ fn head_group() -> (
 }
 
 /// Bass in words, and under it its fine settings: the frequency and Filter
-/// original bass.
-fn bass_group(controls: &Controls) -> adw::PreferencesGroup {
+/// original bass; the group and the slider of Bass.
+fn bass_group(controls: &Controls) -> (adw::PreferencesGroup, Rc<Slider>) {
     let bass = controls.slider(
         Spec::amount(
             "bigbass:mix",
@@ -211,7 +211,7 @@ fn bass_group(controls: &Controls) -> adw::PreferencesGroup {
     let group = adw::PreferencesGroup::new();
     group.add(&worded_row(&bass, None));
     group.add(&fine);
-    group
+    (group, bass)
 }
 
 /// Amount: how much of the HRTF plays against the direct sound, its
@@ -409,6 +409,9 @@ pub struct Taste {
     groups: Vec<adw::PreferencesGroup>,
     /// Save as profile, unavailable in either case too.
     save: adw::ActionRow,
+    /// Bass, which a screen reader hears unavailable only when the slider
+    /// itself is.
+    bass: Rc<Slider>,
     /// Ceiling and release, which apply with the protection on: each row
     /// and its slider.
     limited: [(adw::PreferencesRow, gtk::Scale); 2],
@@ -429,7 +432,7 @@ impl Taste {
         let page = adw::PreferencesPage::new();
         let (top, head, restore, original_note, off_note) = head_group();
         page.add(&top);
-        let bass = bass_group(controls);
+        let (bass, bass_slider) = bass_group(controls);
         page.add(&bass);
         let surround = Surround::new(controls, client, updating);
         page.add(&surround.group);
@@ -454,6 +457,7 @@ impl Taste {
             off_note,
             groups: vec![bass, surround.group.clone(), equalizer, protection.clone()],
             save,
+            bass: bass_slider,
             limited,
             protection,
             surround,
@@ -519,6 +523,7 @@ impl Taste {
         for group in &self.groups {
             group.set_sensitive(settings);
         }
+        self.bass.offer(settings);
         let limiter = state
             .parameters
             .get("bigloud:limiter")

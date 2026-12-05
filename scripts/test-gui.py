@@ -2366,17 +2366,16 @@ def open_row(name):
 
 def listen_card(gui):
     """Listen's first card: the output in use (oracle: pactl's default)
-    with its model and the meter at rest, and Equalizer, the way to the
-    equalizer."""
+    with its model and the meter at rest, Configure, and under it Improve
+    the sound and Night mode."""
     assert gui.run(['pactl', 'get-default-sink']) == SINK
-    for name in ('Tocando em:', 'Alto-falantes', 'Realtek ALC257'):
+    for name in ('Tocando em', 'Alto-falantes', 'Realtek ALC257'):
         assert accessible(name, 'label'), name
     meter = accessible('Nível do som de Alto-falantes', 'level bar')
     assert meter.get_description() == 'Nada tocando', meter.get_description()
-    press('Equalizador', 'button')
-    wait_for(lambda: accessible('Ponto 1', 'slider'), 'Equalizer opens the equalizer')
-    gui.view('listen-view')
-    assert accessible('Melhorar o som', 'switch') and accessible('Tipo de som', 'button')
+    assert accessible('Configurar', 'button')
+    assert accessible('Equalizador', 'button') is None, 'the equalizer is in Adjust to my taste'
+    assert accessible('Melhorar o som', 'switch') and accessible('Modo noite', 'switch')
 
 
 def listen_tab_order():
@@ -2387,19 +2386,20 @@ def listen_tab_order():
         wait_for(lambda: accessible('Tocar em', 'label'), 'the list of outputs')
         keys.press('Escape')
         wait_for(lambda: accessible('Tocar em', 'label') is None, 'the list closed')
-        reached = [name for _, name in focused_controls(keys, 11)]
+        reached = [name for _, name in focused_controls(keys, 12)]
     print(f'ok - Tab reached on Listen: {reached}', flush=True)
-    order = ['Equalizador', 'Mudo de Alto-falantes',
-             'Volume de Alto-falantes', 'Volume de Alto-falantes, em porcentagem', 'Testar o som', 'Melhorar o som', 'Tipo de som', 'Natural',
+    order = ['Configurar', 'Mudo de Alto-falantes',
+             'Volume de Alto-falantes', 'Volume de Alto-falantes, em porcentagem', 'Testar o som', 'Melhorar o som',
+             'Modo noite', 'Deixar as vozes mais claras', 'Deixar o volume parecido', 'Tudo no normal',
              'Ajustar ao meu gosto']
     assert [name for name in reached if name in order] == order, reached
 
 
 def listen_pages(gui):
     """Listen, which holds what Sound quality and Output held: the
-    sidebar's rows, the first card, Type of sound, Adjust to my taste with
-    its way to each output, Advanced settings with its head models,
-    Equalizer and a chosen profile; returns the captures."""
+    sidebar's rows, the first card, the page of the output in use with its
+    type, Adjust to my taste with what Advanced settings held and its head
+    models, Equalizer and a chosen profile; returns the captures."""
     cli, view, shot = gui.cli, gui.view, gui.shot
     view('listen-view')
     # Each sidebar row is named after its page, with the page's state as
@@ -2413,30 +2413,29 @@ def listen_pages(gui):
              'the Listen row names the output in use')
     listen_card(gui)
     listen_tab_order()
-    # Enveloping sound is read with the line that describes the value chosen.
-    wait_for(lambda: accessible('Som envolvente', 'grouping').get_description()
-             == 'Som mais cheio vindo da frente, cada lado no seu lugar', 'Enveloping sound described')
+    # The two amounts people ask for say their value in words: the
+    # BigSound profile's clarity 0.2 and level 0.4.
+    assert accessible('Pouco', 'label') and accessible('Médio', 'label')
+    wait_for(lambda: accessible('Tudo no normal', 'label'), 'nothing changed')
     captures = [shot('listen')]
-    press('Tipo de som', 'button')
-    wait_for(lambda: accessible('Otimizado para', 'label'), 'Type of sound opens the types')
-    captures.append(shot('listen-kind'))
+    press('Configurar', 'button')
+    wait_for(lambda: accessible('Tipo de aparelho', 'combo box'), 'Configure opens the page of the output in use')
+    assert accessible('Usar esta saída', 'button') is None, 'the output in use plays already'
+    captures.append(shot('listen-output'))
     view('listen-view')
     open_row('Ajustar ao meu gosto')
-    wait_for(lambda: accessible('Configurações rápidas', 'label'), 'Adjust to my taste')
-    # Even volume says what it does; "compressor" only in its tooltip.
-    assert accessible('Deixa falas baixas e cenas barulhentas num volume parecido', 'label', showing=False)
-    assert accessible('Configurações avançadas', 'list item')
-    assert accessible('Equalizador', 'list item') is None, 'one way to the equalizer, from the card'
-    captures.append(shot('listen-taste'))
-    open_row('Saídas de som')
-    wait_for(lambda: accessible('Usar Alto-falantes', 'radio button'), 'Sound outputs lists the outputs')
-    view('advanced-view')
     # One name for the device: Listen's, not the card's profile.
-    wait_for(lambda: accessible('Valem para Alto-falantes · Realtek ALC257. Os grupos seguem a ordem em que o som '
-                                'passa por eles.', 'label'), 'the device named as Listen names it')
-    captures.append(shot('advanced'))
+    wait_for(lambda: accessible('Alto-falantes · Realtek ALC257', 'label'), 'the device named as Listen names it')
+    # Enveloping sound is read with the line that describes the value chosen.
+    described = 'Som mais cheio vindo da frente, cada lado no seu lugar'
+    wait_for(lambda: any(node.get_description() == described for node in accessibles('Som envolvente', 'grouping')),
+             'Enveloping sound described')
+    assert accessible('Equalizador', 'list item'), 'the way to the equalizer'
+    assert accessible('Configurações avançadas', 'list item') is None, 'Advanced settings is gone'
+    captures.append(shot('listen-taste'))
     # Depth simulation shows the model the device plays.
-    assert accessible('Simulação de profundidade (HRTF)', 'combo box')
+    open_row('Ajustes finos do som envolvente')
+    wait_for(lambda: accessible('Simulação de profundidade (HRTF)', 'combo box'), 'the fine settings open')
     cli('head-model', 'KEMAR')
     wait_for(lambda: accessible('KEMAR', 'label'), 'KEMAR shown')
     cli('head-model', 'Neumann KU100')
@@ -2465,14 +2464,15 @@ def listen_pages(gui):
     cli('set', 'bigeq:7_gain', '0')
     cli('set', 'bigeq:7_freq', '1000')
     view('listen-view')
-    press('Tipo de som', 'button')
     cli('profile', 'apply', 'Laptop Speaker')
     time.sleep(3)
     captures.append(shot('profile'))
-    # Names are text, not Pango markup.
+    # Names are text, not Pango markup: Home's card names the profile.
     cli('profile', 'save', 'Rock & Roll')
     cli('profile', 'apply', 'Rock & Roll')
+    view('home-view')
     wait_for(lambda: any(accessibles('Rock & Roll', 'label')), 'a preset name with an ampersand')
+    view('listen-view')
     cli('profile', 'apply', 'BigSound')
     cli('profile', 'delete', 'Rock & Roll')
     time.sleep(1)
@@ -2550,39 +2550,35 @@ def sofa_in_window(gui, work):
 
 
 def original_sound(gui):
-    """Original sound chosen for the speakers: Improve the sound, Type of sound
-    with its tile, and the Sound outputs tag say it, and Enveloping sound, the
-    quick sliders and the advanced settings wait; then back to BigSound."""
+    """Original sound chosen for the speakers: Improve the sound, the type
+    of the output in use and the Sound outputs tag say it, and Night mode,
+    the amounts and Adjust to my taste wait; then back to BigSound."""
     cli, view, shot = gui.cli, gui.view, gui.shot
     view('listen-view')
     cli('profile', 'apply', 'original')
     original = 'Sem melhorias neste aparelho, por sua escolha.'
     wait_for(lambda: accessible(original, 'label')
              and accessible('Melhorar o som', 'switch').get_description() == original, 'Improve the sound says it')
-    assert not sensitive('Som envolvente', 'grouping'), 'Enveloping sound waits'
-    press('Tipo de som', 'button')
-    waits = 'Este aparelho toca o som original.'
-    wait_for(lambda: accessible(waits, 'label'), 'why the settings wait')
-    # The tile is chosen, with the words of a device that is not Bluetooth.
-    tile = next(node for role in ('list item', 'grid cell', 'table cell')
-                for node in accessibles('Som original (sem melhorias)', role, showing=False))
-    assert tile.get_description() == 'O BigSound não mexe no som deste aparelho; sem atraso', tile.get_description()
-    assert tile.get_state_set().contains(Atspi.StateType.SELECTED), 'the tile chosen'
+    for name, role in (('Modo noite', 'switch'), ('Deixar as vozes mais claras', 'slider'),
+                       ('Deixar o volume parecido', 'slider')):
+        assert not sensitive(name, role), name
+    press('Configurar', 'button')
+    wait_for(lambda: accessible('Som original (sem melhorias)', 'label'), 'the type says Original sound')
     captures = [shot('listen-original')]
     view('listen-view')
     open_row('Ajustar ao meu gosto')
-    wait_for(lambda: accessible(waits, 'label'), 'why the sliders wait')
-    for name in ('Grave', 'Clareza', 'Volume uniforme'):
-        assert not sensitive(name, 'slider'), name
-    assert not sensitive('Configurações avançadas', 'list item'), 'Advanced settings'
+    waits = 'Este aparelho toca o som original.'
+    wait_for(lambda: accessible(waits, 'label'), 'why the settings wait')
+    assert not sensitive('Grave', 'slider'), 'Bass waits'
+    assert not sensitive('Som envolvente', 'grouping'), 'Enveloping sound waits'
     # A preset keeps the adjustments, and Original sound has none.
     assert not menu_offers('Salvar como perfil…'), 'Save as profile… under Original sound'
     view('output-view')
     wait_for(lambda: accessible('Em uso · Som original', 'label'), 'the Sound outputs tag')
     view('listen-view')
     cli('profile', 'apply', 'BigSound')
-    wait_for(lambda: sensitive('Som envolvente', 'grouping') and accessible(original, 'label') is None,
-             'Enveloping sound back with BigSound')
+    wait_for(lambda: sensitive('Modo noite', 'switch') and accessible(original, 'label') is None,
+             'Night mode back with BigSound')
     open_row('Ajustar ao meu gosto')
     wait_for(lambda: sensitive('Grave', 'slider') and accessible(waits, 'label') is None,
              'the sliders back with BigSound')
@@ -2724,11 +2720,20 @@ def scroll_to(node):
     time.sleep(.5)
 
 
+def open_fine(name, shown, role):
+    """Open the fine settings `name` unless the control `shown` with `role`
+    shows already: a click on an open expander closes it."""
+    if accessible(shown, role) is None:
+        open_row(name)
+    return wait_for(lambda: accessible(shown, role), shown)
+
+
 def depth_controls(gui):
-    """Enveloping sound on the first page; Amount, Speaker angle and Speaker
-    height in Advanced settings: each writes its control, an angle reloads
-    the device's graph at that angle, the three wait for a voicing,
-    and Back to default brings all three back; returns the captures."""
+    """Enveloping sound in Adjust to my taste, with Amount, Speaker angle
+    and Speaker height in its fine settings: each writes its control, an
+    angle reloads the device's graph at that angle, the three wait for a
+    voicing, and Back to normal brings all three back; returns the
+    captures."""
     cli, view, shot = gui.cli, gui.view, gui.shot
 
     def control(name):
@@ -2747,30 +2752,25 @@ def depth_controls(gui):
     def sensitive(name):
         return slider(name).get_state_set().contains(Atspi.StateType.SENSITIVE)
 
-    view('listen-view')
-    # The BigSound profile plays Natural at half the amount; Listen keeps the
-    # four buttons and the line about the one chosen.
-    wait_for(lambda: accessible('Som envolvente', 'grouping').get_description()
-             == 'Som mais cheio vindo da frente, cada lado no seu lugar', 'the depth row described')
-    assert accessible('Quantidade de profundidade', 'slider') is None, 'Amount on the first page'
-    view('advanced-view')
+    def described(words):
+        return any(node.get_description() == words for node in accessibles('Som envolvente', 'grouping'))
+
+    view('taste-view')
+    # The BigSound profile plays Natural at half the amount; the four
+    # buttons are read with the line about the one chosen.
+    wait_for(lambda: described('Som mais cheio vindo da frente, cada lado no seu lugar'), 'the depth described')
+    open_fine('Ajustes finos do som envolvente', 'Quantidade de profundidade', 'slider')
     slider('Quantidade de profundidade').get_value_iface().set_current_value(75)
     wait_for(lambda: control('bighrtf:amount') == .75, 'Amount written')
+    # Amount is part of the enveloping sound.
+    wait_for(lambda: accessible('Você mudou: som envolvente', 'label'), 'what changed')
     scroll_to(accessible('Simulação de profundidade (HRTF)', 'combo box'))
     captures = [shot('depth-amount')]
-    view('listen-view')
-    open_row('Ajustar ao meu gosto')
-    # Amount is part of the enveloping sound.
-    wait_for(lambda: accessible('Você mudou: Som envolvente', 'label'), 'what changed')
-    view('listen-view')
     # Off plays no HRTF: Amount and the angles wait for a voicing.
     cli('set', 'depth', '0')
-    # The depth row is read with the line that describes Off.
-    wait_for(lambda: accessible('Som envolvente', 'grouping').get_description()
-             == 'Som como foi gravado', 'the depth row described')
+    wait_for(lambda: described('Som como foi gravado'), 'the depth described as Off')
     # Its graph loads no impulse responses: no voicing in its name.
     wait_for(lambda: loaded_graph(gui) == 'Neumann KU100@47,0', 'the graph without a set')
-    view('advanced-view')
     why = 'Quantidade, abertura e altura valem com a profundidade Suave, Natural ou Intensa'
     wait_for(lambda: accessible(why, 'label'), 'why the angles wait')
     for name in ('Quantidade de profundidade', 'Abertura', 'Altura'):
@@ -2785,15 +2785,10 @@ def depth_controls(gui):
     wait_for(lambda: control('bighrtf:elevation') == -15 and loaded_graph(gui) == 'Neumann KU100@60,-15/separated',
              'the graph at 60° and −15°')
     scroll_to(accessible('Simulação de profundidade (HRTF)', 'combo box'))
-    captures.append(shot('advanced-angles'))
-    view('listen-view')
-    open_row('Ajustar ao meu gosto')
-    restore = wait_for(lambda: next((node for node in accessibles(None, 'button')
-                                     if node.get_name().startswith('Voltar ao padrão de ')), None),
-                       'Back to default named after the optimization')
-    assert restore.get_action_iface().do_action(0), 'Back to default'
+    captures.append(shot('taste-angles'))
+    press('Voltar ao normal', 'button')
     wait_for(lambda: [control(name) for name in ('bighrtf:amount', 'bighrtf:azimuth', 'bighrtf:elevation')]
-             == [.5, 47, 0] and loaded_graph(gui) == 'Neumann KU100@47,0/separated', 'Back to default')
+             == [.5, 47, 0] and loaded_graph(gui) == 'Neumann KU100@47,0/separated', 'Back to normal')
     wait_for(lambda: not any(node.get_name().startswith('Você mudou: ') for node in accessibles(None, 'label')),
              'the profile as it is')
     return captures

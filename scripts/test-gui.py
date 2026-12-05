@@ -1170,7 +1170,7 @@ def speak_tab_order():
         wait_for(lambda: accessible('Falar por', 'label'), 'the list of microphones')
         keys.press('Escape')
         wait_for(lambda: accessible('Falar por', 'label') is None, 'the list closed')
-        reached = [name for _, name in focused_controls(keys, 22)]
+        reached = [name for _, name in focused_controls(keys, 14)]
     print(f'ok - Tab reached on Speak: {reached}', flush=True)
     order = ['Mudo de Microfone interno',
              'Volume de Microfone interno', 'Volume de Microfone interno, em porcentagem',

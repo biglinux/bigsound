@@ -169,8 +169,9 @@ def wheel_over_slider(view):
     page."""
     view('output-view')
     press('Mais configurações de TV ou monitor', 'toggle button')
-    page = next(node for node in accessibles('', 'scroll bar')
-                if node.get_value_iface().get_maximum_value() > 0).get_value_iface()
+    page = wait_for(lambda: next((node for node in accessibles('', 'scroll bar')
+                                  if node.get_value_iface().get_maximum_value() > 0), None),
+                    'the page taller than the window').get_value_iface()
     frame = next(accessibles(None, 'frame')).get_extents(Atspi.CoordType.WINDOW)
 
     def volume_in_view():

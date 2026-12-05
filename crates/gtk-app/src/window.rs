@@ -1166,7 +1166,10 @@ pub fn build_window(app: &adw::Application, on_input: bool) {
         app,
         &dispatch,
         &Rc::downgrade(&voice),
-        (&Rc::downgrade(&pages.equalizer), &Rc::downgrade(&pages.audio)),
+        (
+            &Rc::downgrade(&pages.equalizer),
+            &Rc::downgrade(&pages.audio),
+        ),
     );
     let sidebar = adw::Sidebar::new();
     let (navigations, items, content_page) =

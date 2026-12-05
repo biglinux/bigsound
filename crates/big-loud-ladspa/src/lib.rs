@@ -7,7 +7,7 @@
 //! written to [`big_tap`]'s ring.
 
 use big_loud::{
-    AMOUNT, CEILING_DB, LEVEL, LIMITER, LoudnessParams, LoudnessProcessor, MIX, RELEASE_MS,
+    AMOUNT, CEILING_DB, LEVEL, LIMITER, LoudnessParams, LoudnessProcessor, MIX, NIGHT, RELEASE_MS,
     TARGET_LUFS, VOLUME,
 };
 use ladspa_wrapper::{Descriptor, Plugin, Port, PortTable, Ports, c_ulong, c_void};
@@ -29,7 +29,8 @@ const PORT_LIMITER: usize = 11;
 const PORT_TAP: usize = 12;
 const PORT_LEVEL: usize = 13;
 const PORT_TARGET_LUFS: usize = 14;
-const PORT_COUNT: usize = 15;
+const PORT_NIGHT: usize = 15;
+const PORT_COUNT: usize = 16;
 
 /// The largest token `tap` takes: every integer to it is exact in `f32`.
 const TAP_TOKENS: f64 = 16_777_215.0;
@@ -68,6 +69,7 @@ static PORTS: PortTable<PORT_COUNT> = PortTable::new([
         TARGET_LUFS.max,
         TARGET_LUFS.default,
     ),
+    Port::toggle(c"night", NIGHT.default),
 ]);
 
 static DESCRIPTOR: Descriptor = ladspa_wrapper::descriptor::<Instance, PORT_COUNT>(
@@ -130,6 +132,7 @@ impl Plugin<PORT_COUNT> for Instance {
                 amount: ports.control(PORT_AMOUNT, AMOUNT.default as f32),
                 level: ports.control(PORT_LEVEL, LEVEL.default as f32),
                 target_lufs: ports.control(PORT_TARGET_LUFS, TARGET_LUFS.default as f32),
+                night: ports.switch(PORT_NIGHT, NIGHT.default > 0.5),
                 ceiling_db: ports.control(PORT_CEILING_DB, CEILING_DB.default as f32),
                 mix: ports.control(PORT_MIX, MIX.default as f32),
                 release_ms: ports.control(PORT_RELEASE_MS, RELEASE_MS.default as f32),

@@ -258,6 +258,7 @@ fn loud_compresses_bass_cleanly() {
         LoudnessParams {
             level: 0.0,
             target_lufs: -16.0,
+            night: false,
             amount: 0.4,
             ceiling_db: -1.0,
             mix: 1.0,
@@ -287,6 +288,7 @@ fn loud_holds_true_peak_ceiling() {
                 LoudnessParams {
                     level: 0.0,
                     target_lufs: -16.0,
+                    night: false,
                     amount: 0.0,
                     ceiling_db: ceiling_db as f32,
                     mix: 1.0,

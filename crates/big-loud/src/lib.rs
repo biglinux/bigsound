@@ -28,6 +28,14 @@ pub const VOLUME: Control = Control::new(0.0, 4.0, 1.0);
 pub const LEVEL: Control = Control::new(0.0, 1.0, 0.0);
 /// [`LoudnessParams::target_lufs`]: the loudness of streamed music.
 pub const TARGET_LUFS: Control = Control::new(-30.0, -10.0, -16.0);
+/// [`LoudnessParams::night`]: on above 0.5.
+pub const NIGHT: Control = Control::new(0.0, 1.0, 0.0);
+/// Night mode takes peaks over this, at this ratio, with no makeup: an
+/// explosion comes down while dialogue, under it, stays.
+const NIGHT_THRESHOLD_DB: f32 = -12.0;
+const NIGHT_RATIO: f32 = 4.0;
+/// Night mode keeps Even volume at least this close to its target.
+const NIGHT_LEVEL: f32 = 0.8;
 
 mod leveler;
 mod limiter;
@@ -122,6 +130,9 @@ pub struct LoudnessParams {
     pub level: f32,
     /// The loudness Even volume aims for, in LUFS.
     pub target_lufs: f32,
+    /// Night mode: loud peaks come down fast and Even volume holds near its
+    /// target, so explosions stay low and dialogue in front.
+    pub night: bool,
     /// Output ceiling in dBFS: the limiter holds the true peak under this.
     pub ceiling_db: f32,
     /// Dry/wet mix. 1.0 = fully processed. 0.0 = pass through.
@@ -157,6 +168,7 @@ impl Default for LoudnessParams {
             amount: AMOUNT.default as f32,
             level: LEVEL.default as f32,
             target_lufs: TARGET_LUFS.default as f32,
+            night: NIGHT.default > 0.5,
             ceiling_db: CEILING_DB.default as f32,
             mix: MIX.default as f32,
             release_ms: RELEASE_MS.default as f32,
@@ -221,6 +233,14 @@ impl Compressor {
     /// loudness instead of raising it. Calibrating to the ceiling extracts
     /// the maximum perceivable loudness for any chosen compression amount
     /// (the FxSound trick).
+    /// A compressor at `threshold_db` and `ratio`, with no makeup.
+    fn set_fixed(&mut self, threshold_db: f32, ratio: f32) {
+        self.threshold_db = threshold_db;
+        self.knee_start = knee_start(threshold_db);
+        self.ratio = ratio;
+        self.makeup_db.set(0.0);
+    }
+
     fn set_amount(&mut self, amount: f32, target_ceiling_db: f32) {
         let (threshold_db, ratio, makeup_db) = curve(amount, target_ceiling_db);
         self.threshold_db = threshold_db;
@@ -304,6 +324,9 @@ impl Compressor {
 #[derive(Debug)]
 pub struct LoudnessProcessor {
     leveler: Leveler,
+    /// Night mode's peak stage, run while `night` holds.
+    night: Compressor,
+    night_on: bool,
     compressor: Compressor,
     limiter: LookaheadLimiter,
     bypass: bool,
@@ -323,6 +346,8 @@ impl LoudnessProcessor {
         );
         let mut s = Self {
             leveler: Leveler::new(sample_rate),
+            night: Compressor::new(sample_rate),
+            night_on: false,
             compressor: Compressor::new(sample_rate),
             limiter: LookaheadLimiter::new(sample_rate, -1.0, 50.0),
             bypass: false,
@@ -343,8 +368,15 @@ impl LoudnessProcessor {
         self.bypass = p.bypass;
         self.mix.set(MIX.sanitize(p.mix));
         self.compressor.set_amount(amount, ceiling_db);
-        self.leveler
-            .set(LEVEL.sanitize(p.level), TARGET_LUFS.sanitize(p.target_lufs));
+        let level = LEVEL.sanitize(p.level);
+        let level = if p.night {
+            level.max(NIGHT_LEVEL)
+        } else {
+            level
+        };
+        self.leveler.set(level, TARGET_LUFS.sanitize(p.target_lufs));
+        self.night.set_fixed(NIGHT_THRESHOLD_DB, NIGHT_RATIO);
+        self.night_on = p.night;
         self.limiter.set_ceiling_db(ceiling_db);
         self.limiter.set_enabled(p.limiter);
         self.limiter
@@ -362,6 +394,7 @@ impl LoudnessProcessor {
     /// Clears the audio state and lands every control on its target.
     pub fn reset(&mut self) {
         self.leveler.reset();
+        self.night.reset();
         self.compressor.reset();
         self.limiter.reset();
         self.mix.snap();
@@ -396,7 +429,13 @@ impl LoudnessProcessor {
 
         let reduction_db = -20.0 * self.limiter.gain().max(1e-6).log10();
         let level = db_to_gain(self.leveler.process(l, r, reduction_db));
-        let (cl, cr) = self.compressor.process_stereo(l * level, r * level);
+        let (l, r) = (l * level, r * level);
+        let (l, r) = if self.night_on {
+            self.night.process_stereo(l, r)
+        } else {
+            (l, r)
+        };
+        let (cl, cr) = self.compressor.process_stereo(l, r);
 
         // Linear dry/wet crossfade, useful for A/B and for a "subtle" preset.
         let m = self.mix.tick();
@@ -454,6 +493,7 @@ mod tests {
             LoudnessParams {
                 level: 0.0,
                 target_lufs: TARGET_LUFS.default as f32,
+                night: false,
                 bypass: true,
                 ..Default::default()
             },
@@ -471,6 +511,7 @@ mod tests {
                 LoudnessParams {
                     level: 0.0,
                     target_lufs: TARGET_LUFS.default as f32,
+                    night: false,
                     amount: 0.0,
                     mix: 0.0,
                     ceiling_db: 0.0,
@@ -501,6 +542,7 @@ mod tests {
                 LoudnessParams {
                     level: 0.0,
                     target_lufs: TARGET_LUFS.default as f32,
+                    night: false,
                     amount: 0.8,
                     ceiling_db: -1.0,
                     mix: 1.0,
@@ -538,6 +580,7 @@ mod tests {
             let params = LoudnessParams {
                 level: 0.0,
                 target_lufs: TARGET_LUFS.default as f32,
+                night: false,
                 amount: 0.9,
                 ceiling_db: -3.0,
                 mix: 0.7,
@@ -570,6 +613,7 @@ mod tests {
                 LoudnessParams {
                     level: 0.0,
                     target_lufs: TARGET_LUFS.default as f32,
+                    night: false,
                     amount: 0.0,
                     ceiling_db: 0.0,
                     mix: 1.0,
@@ -598,6 +642,7 @@ mod tests {
         let slow = LoudnessParams {
             level: 0.0,
             target_lufs: TARGET_LUFS.default as f32,
+            night: false,
             amount: 0.0,
             ceiling_db: 0.0,
             mix: 1.0,
@@ -614,6 +659,7 @@ mod tests {
                 p.set_params(LoudnessParams {
                     level: 0.0,
                     target_lufs: TARGET_LUFS.default as f32,
+                    night: false,
                     release_ms: 5.0,
                     ..slow
                 });
@@ -667,6 +713,7 @@ mod tests {
         let params = LoudnessParams {
             level: 0.0,
             target_lufs: TARGET_LUFS.default as f32,
+            night: false,
             amount: 0.3,
             ceiling_db: -1.0,
             mix: 1.0,
@@ -695,6 +742,7 @@ mod tests {
         let params = LoudnessParams {
             level: 0.0,
             target_lufs: TARGET_LUFS.default as f32,
+            night: false,
             amount: 1.0,
             ceiling_db: 0.0,
             mix: 1.0,
@@ -720,6 +768,7 @@ mod tests {
             LoudnessParams {
                 level: 0.0,
                 target_lufs: TARGET_LUFS.default as f32,
+                night: false,
                 amount: 1.0,
                 ..LoudnessParams::default()
             },
@@ -759,6 +808,7 @@ mod tests {
             LoudnessParams {
                 level: 0.0,
                 target_lufs: TARGET_LUFS.default as f32,
+                night: false,
                 amount: 1.0,
                 ..LoudnessParams::default()
             },
@@ -796,6 +846,7 @@ mod tests {
         let on = LoudnessParams {
             level: 0.0,
             target_lufs: TARGET_LUFS.default as f32,
+            night: false,
             amount: 0.0,
             ceiling_db: 0.0,
             mix: 1.0,
@@ -816,6 +867,7 @@ mod tests {
         p.set_params(LoudnessParams {
             level: 0.0,
             target_lufs: TARGET_LUFS.default as f32,
+            night: false,
             limiter: false,
             ..on
         });
@@ -846,6 +898,7 @@ mod tests {
             LoudnessParams {
                 level: 0.0,
                 target_lufs: TARGET_LUFS.default as f32,
+                night: false,
                 amount: 0.0,
                 ceiling_db: 0.0,
                 mix: 1.0,
@@ -899,5 +952,42 @@ mod tests {
                 "{release_ms} ms: {worst} > {ceiling}"
             );
         }
+    }
+
+    /// Night mode: a burst 20 dB over steady dialogue, peaking at -6 dBFS,
+    /// comes down by what a 4:1 stage over -12 dBFS takes (the detector reads
+    /// the peak 1.5 dB low: 3.4 dB), and the dialogue keeps its level.
+    #[test]
+    fn night_lowers_bursts_not_dialogue() {
+        let run = |night: bool| {
+            let mut p = LoudnessProcessor::new(
+                SR,
+                LoudnessParams {
+                    amount: 0.0,
+                    level: 0.0,
+                    night,
+                    ..LoudnessParams::default()
+                },
+            );
+            p.leveler.set(0.0, -16.0);
+            let dialogue = sine_pair(1000.0, SR as usize * 2, SR, 0.05);
+            let burst = sine_pair(1000.0, SR as usize / 2, SR, 0.5);
+            let quiet = process(&mut p, &dialogue);
+            let loud = process(&mut p, &burst);
+            let peak = |x: &[(f32, f32)]| {
+                x[x.len() / 2..]
+                    .iter()
+                    .fold(0.0_f32, |m, (l, _)| m.max(l.abs()))
+            };
+            (peak(&quiet), peak(&loud))
+        };
+        let (day_quiet, day_loud) = run(false);
+        let (night_quiet, night_loud) = run(true);
+        assert!(
+            (night_quiet / day_quiet - 1.0).abs() < 0.05,
+            "{night_quiet} {day_quiet}"
+        );
+        let lowered = 20.0 * (day_loud / night_loud).log10();
+        assert!((lowered - 3.4).abs() < 0.5, "{lowered} dB");
     }
 }

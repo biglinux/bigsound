@@ -109,6 +109,7 @@ pub const PARAMS: &[(&str, &[&str], Control)] = &[
     (LEGACY_LEVEL, &[LEGACY_LEVEL], COMPRESSOR),
     (LEVEL, &[LEVEL], EVEN_VOLUME),
     (TARGET_LUFS.0, &[TARGET_LUFS.0], big_loud::TARGET_LUFS),
+    (NIGHT, &[NIGHT], big_loud::NIGHT),
     (
         "bigloud:ceiling_db",
         &["bigloud:ceiling_db"],
@@ -178,6 +179,8 @@ pub(crate) fn legacy_points(gain: impl Fn(&str) -> Option<f64>) -> [(&'static st
     })
 }
 
+/// Night mode: loud bursts come down while dialogue stays in front; 1 is on.
+pub const NIGHT: &str = "bigloud:night";
 /// Even volume: how close BigLoud brings what plays to its loudness target.
 pub const LEVEL: &str = "bigloud:level";
 /// What Even volume was before it was [`LEVEL`]: BigLoud's compressor with

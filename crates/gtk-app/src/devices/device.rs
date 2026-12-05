@@ -109,7 +109,7 @@ pub(super) struct Device {
     more_icon: gtk::Image,
     pub(super) node: Rc<Cell<GlobalId>>,
     /// The node's name, which BigSound's question names.
-    node_name: RefCell<String>,
+    pub(super) node_name: RefCell<String>,
     /// The card and the socket in use, for the writes of ⌄.
     socket: Cell<Option<(GlobalId, i32)>>,
     port: adw::ComboRow,
@@ -664,6 +664,11 @@ impl Device {
     /// Put the focus on the radio that puts this device in use.
     pub(super) fn focus(&self) {
         self.radio.grab_focus();
+    }
+
+    /// Put this device in use, as its radio does.
+    pub(super) fn use_it(&self) {
+        self.radio.set_active(true);
     }
 
     /// Whether this is the device in use, as its radio shows.

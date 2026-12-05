@@ -169,6 +169,8 @@ button.meter-door { font-size: 0.91em; font-weight: normal; padding: 2px 10px; m
 .advice image { color: var(--error-color); }
 .advice.caution { background-color: alpha(var(--warning-bg-color), 0.12); }
 .advice.caution image { color: var(--warning-color); }
+.advice.note { background-color: alpha(var(--accent-bg-color), 0.10); }
+.advice.note image { color: var(--accent-color); }
 .listen-block { border-radius: 18px; padding: 16px 18px; }
 /* Speak: Only my voice, its tag in the accent, and the recording's warning
    in bold. */
@@ -231,7 +233,6 @@ popover.device-picker .warning { color: var(--warning-color); }
 checkbutton.picker-check { padding: 4px 8px; border-radius: 8px; }
 checkbutton.picker-check:hover { background-color: alpha(currentColor, 0.05); }
 .picker-note { margin: 8px 8px 4px; }
-.picker-actions { margin: 6px 8px 4px; }
 
 /* The text for an AI assistant (assistant.rs): an inset the person reads
    before copying. */

@@ -176,12 +176,15 @@ impl Pages {
                     .unwrap_or_default()
             })
         };
+        let processing = Processing::new(&controls, &presets, shown, client, updating);
+        let outputs = Devices::new(NodeKind::Sink, (&audio, &program_name), client);
+        outputs.set_in_use_group(&processing.device_kind.group);
         Pages {
-            processing: Processing::new(&controls, &presets, shown, client, updating),
+            processing,
             hero: Hero::new(&audio, client, &program_name),
             advanced: Rc::new(Advanced::new(&controls, &presets, client, updating)),
             equalizer: ListenEqualizer::new(&audio, client),
-            outputs: Devices::new(NodeKind::Sink, (&audio, &program_name), client),
+            outputs,
             inputs: Devices::new(NodeKind::Source, (&audio, &program_name), client),
             speak: Speak::new(&audio, client),
             home: Home::new(&audio, (client, shown), &program_name),
@@ -269,8 +272,8 @@ impl Pages {
         Navigations { listen, speak }
     }
 
-    /// Devices, whose link to a screen's formats opens the card's
-    /// output in Sound outputs.
+    /// Devices, whose link to a screen's formats opens the page of the
+    /// card's output.
     fn cards(&self, sidebar: &adw::Sidebar, navigation: &adw::NavigationView) -> Rc<Cards> {
         let (sidebar, navigation, outputs, audio) = (
             sidebar.downgrade(),
@@ -288,10 +291,15 @@ impl Pages {
                 return;
             };
             sidebar.set_selected(LISTEN_PAGE);
-            navigation.replace_with_tags(OUTPUTS);
+            navigation.replace_with_tags(OUTPUT_SETTINGS);
             let graph = audio.graph();
             if let Some(graph) = graph.as_ref() {
                 outputs.open(card, graph);
+            }
+            if let (Some(page), Some(name)) =
+                (navigation.find_page("outputs"), outputs.single_name())
+            {
+                page.set_title(&name);
             }
         })
     }
@@ -837,6 +845,16 @@ fn output_focus_action(
     (hero, outputs): (&Rc<Hero>, &Rc<Devices>),
 ) -> gio::SimpleAction {
     let action = gio::SimpleAction::new("output-focus", Some(glib::VariantTy::STRING));
+    // An output's page lists every output again once it goes out of view.
+    if let Some(page) = navigation.find_page("outputs") {
+        let outputs = Rc::downgrade(outputs);
+        page.connect_hidden(move |page| {
+            if let Some(outputs) = outputs.upgrade() {
+                outputs.show_one(None);
+                page.set_title(&tr("Sound outputs"));
+            }
+        });
+    }
     let (sidebar, navigation) = (sidebar.downgrade(), navigation.downgrade());
     let (hero, outputs) = (Rc::downgrade(hero), Rc::downgrade(outputs));
     action.connect_activate(move |_, focus| {
@@ -853,6 +871,17 @@ fn output_focus_action(
             silence::FOCUS_SETTINGS => OUTPUT_SETTINGS,
             _ => LISTEN,
         });
+        // The page of the output in use, named after it.
+        if focus == silence::FOCUS_SETTINGS
+            && let Some(outputs) = outputs.upgrade()
+        {
+            outputs.open_in_use();
+            if let (Some(page), Some(name)) =
+                (navigation.find_page("outputs"), outputs.single_name())
+            {
+                page.set_title(&name);
+            }
+        }
         // Once the page is laid out, so the focus scrolls it into view.
         let (hero, outputs) = (hero.clone(), outputs.clone());
         glib::idle_add_local_once(move || {
@@ -861,7 +890,7 @@ fn output_focus_action(
             };
             match focus.as_str() {
                 silence::FOCUS_CARDS => outputs.focus(&focus),
-                silence::FOCUS_SETTINGS => outputs.open_in_use(),
+                silence::FOCUS_SETTINGS => outputs.focus(silence::FOCUS_VOLUME),
                 silence::FOCUS_DEVICES => hero.open_picker(),
                 _ => hero.focus_volume(),
             }

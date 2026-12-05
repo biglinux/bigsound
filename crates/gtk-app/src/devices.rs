@@ -1,5 +1,6 @@
 //! The Sound outputs and Microphones pages, under Listen and Speak: every
-//! output or input of the machine as a mixer strip, in the system's order.
+//! output or input of the machine as a mixer strip, in the system's order;
+//! Sound outputs also shows one output alone, as that output's page.
 //! The radio puts one in use; ⌄ opens the volume of each channel, the
 //! socket, on an input its volume for the voice and its own filters, the
 //! extra delay and, on HDMI, the formats the receiver decodes. Above them,
@@ -170,6 +171,24 @@ fn device_list(output: bool) -> (gtk::ListBox, gtk::Label) {
     (list, placeholder)
 }
 
+/// The group of an output's page while the output is not in use: that it
+/// does not play, and "Use this output".
+fn unused_group() -> (adw::PreferencesGroup, gtk::Button) {
+    let button = gtk::Button::builder()
+        .label(tr("Use this output"))
+        .valign(gtk::Align::Center)
+        .css_classes(["suggested-action"])
+        .build();
+    let row = adw::ActionRow::builder()
+        .title(tr("This output is not playing now"))
+        .subtitle(tr("Use it to hear what its settings change"))
+        .build();
+    row.add_suffix(&button);
+    let group = row_group(&row);
+    group.set_visible(false);
+    (group, button)
+}
+
 /// A group holding `row` alone, in a list of its own.
 fn row_group(row: &impl IsA<gtk::Widget>) -> adw::PreferencesGroup {
     let holder = gtk::ListBox::builder()
@@ -186,7 +205,17 @@ fn row_group(row: &impl IsA<gtk::Widget>) -> adw::PreferencesGroup {
 pub struct Devices {
     pub page: adw::PreferencesPage,
     kind: NodeKind,
+    /// "Play on" or "Record from", over the list.
+    group: adw::PreferencesGroup,
     list: gtk::ListBox,
+    /// The output shown alone, by `node.name`, as its own page.
+    single: RefCell<Option<String>>,
+    /// On the page of an output not in use: that it does not play, and
+    /// "Use this output".
+    unused: Option<(adw::PreferencesGroup, gtk::Button)>,
+    /// What the page of the output in use shows first, which its owner
+    /// gives.
+    in_use_group: RefCell<Option<adw::PreferencesGroup>>,
     placeholder: gtk::Label,
     devices: RefCell<Vec<Rc<Device>>>,
     /// The cards that need another profile in this direction.
@@ -231,6 +260,10 @@ impl Devices {
             .build();
         let (list, placeholder) = device_list(output);
         group.add(&list);
+        let unused = output.then(unused_group);
+        if let Some((unused, _)) = &unused {
+            page.add(unused);
+        }
         // Above the devices, where a person missing one looks first.
         let notices = Notices::new(kind, &Rc::downgrade(audio));
         page.add(&notices.group);
@@ -250,7 +283,11 @@ impl Devices {
         let devices = Rc::new(Devices {
             page,
             kind,
+            group,
             list,
+            single: RefCell::default(),
+            unused,
+            in_use_group: RefCell::default(),
             placeholder,
             devices: RefCell::default(),
             notices,
@@ -265,8 +302,91 @@ impl Devices {
             marks: RefCell::default(),
             words: Cell::new(true),
         });
+        devices.connect_unused();
         devices.show(audio.graph().as_ref());
         devices
+    }
+
+    /// "Use this output" puts the output shown alone in use.
+    fn connect_unused(self: &Rc<Self>) {
+        let Some((_, button)) = &self.unused else {
+            return;
+        };
+        let weak = Rc::downgrade(self);
+        button.connect_clicked(move |_| {
+            let Some(page) = weak.upgrade() else {
+                return;
+            };
+            let single = page.single.borrow().clone();
+            let devices = page.devices.borrow();
+            if let Some(device) = devices
+                .iter()
+                .find(|device| Some(&*device.node_name.borrow()) == single.as_ref())
+            {
+                device.use_it();
+            }
+        });
+    }
+
+    /// Show `group` first on the page of the output in use.
+    pub fn set_in_use_group(&self, group: &adw::PreferencesGroup) {
+        group.set_visible(false);
+        self.page.insert(group, 1);
+        self.in_use_group.replace(Some(group.clone()));
+    }
+
+    /// Show only the output whose `node.name` is `name`, with its settings
+    /// open, as that output's page; `None` lists every output again.
+    pub fn show_one(&self, name: Option<&str>) {
+        let was = self.single.replace(name.map(str::to_owned));
+        if was.is_some() && name.is_none() {
+            for device in self.devices.borrow().iter() {
+                device.more.set_active(false);
+            }
+        }
+        self.show_single();
+    }
+
+    /// The name of the output shown alone, as the person calls it.
+    pub fn single_name(&self) -> Option<String> {
+        let single = self.single.borrow();
+        let name = single.as_deref()?;
+        let audio = self.audio.upgrade()?;
+        let graph = audio.graph();
+        let graph = graph.as_ref()?;
+        graph
+            .nodes()
+            .find(|node| node.name == name)
+            .map(|node| naming(graph, node).name)
+    }
+
+    /// The outputs as a list, or the one shown alone with its settings open
+    /// and, before them, whether it is in use.
+    fn show_single(&self) {
+        let single = self.single.borrow();
+        let mut alone_in_use = None;
+        for device in self.devices.borrow().iter() {
+            let alone = single.as_deref() == Some(device.node_name.borrow().as_str());
+            device.strip.row.set_visible(single.is_none() || alone);
+            device.more.set_visible(single.is_none());
+            if alone {
+                device.more.set_active(true);
+                alone_in_use = Some(device.in_use());
+            }
+        }
+        self.group.set_title(&if single.is_some() {
+            String::new()
+        } else if self.kind == NodeKind::Sink {
+            tr("Play on")
+        } else {
+            tr("Record from")
+        });
+        if let Some((unused, _)) = &self.unused {
+            unused.set_visible(alone_in_use == Some(false));
+        }
+        if let Some(group) = self.in_use_group.borrow().as_ref() {
+            group.set_visible(alone_in_use == Some(true));
+        }
     }
 
     /// Show a reading of the graph, or that there is none.
@@ -316,6 +436,7 @@ impl Devices {
             device.show_clip(marks.is_marked(node.id));
         }
         drop((state, marks));
+        self.show_single();
         self.show_notices(graph);
         self.show_monitors(graph);
     }
@@ -503,35 +624,37 @@ impl Devices {
         }
     }
 
-    /// Open the further settings of the output on `card`, with its channels
-    /// when it has more than two, and put the focus on ⌄.
+    /// Show the output on `card` alone, as its page, with its channels
+    /// when it has more than two, and put the focus on its volume.
     pub fn open(&self, card: GlobalId, graph: &Graph) {
-        for device in self.devices.borrow().iter() {
-            let Some(node) = graph.node(device.node.get()) else {
-                continue;
-            };
-            if node.device_id != Some(card) {
-                continue;
-            }
-            device.more.set_active(true);
+        let name = self.devices.borrow().iter().find_map(|device| {
+            let node = graph
+                .node(device.node.get())
+                .filter(|node| node.device_id == Some(card))?;
             if graph
                 .volume_of(node.id)
                 .is_some_and(|volume| volume.channels.len() > 2)
             {
                 device.strip.split.set_active(true);
             }
-            device.more.grab_focus();
-            return;
+            device.strip.focus_volume();
+            Some(node.name.clone())
+        });
+        if let Some(name) = name {
+            self.show_one(Some(&name));
         }
     }
 
-    /// Open the further settings of the output in use, and put the focus
-    /// on ⌄.
+    /// Show the output in use alone, as its page.
     pub fn open_in_use(&self) {
-        let devices = self.devices.borrow();
-        if let Some(device) = devices.iter().find(|device| device.in_use()) {
-            device.more.set_active(true);
-            device.more.grab_focus();
+        let name = self
+            .devices
+            .borrow()
+            .iter()
+            .find(|device| device.in_use())
+            .map(|device| device.node_name.borrow().clone());
+        if let Some(name) = name {
+            self.show_one(Some(&name));
         }
     }
 

@@ -15,7 +15,7 @@ use crate::running::Running;
 use crate::silence::{self, FOCUS_SETTINGS, ProgramName, Said};
 use crate::tr;
 use crate::volume_line::VolumeLine;
-use bigsound_audio::{GlobalId, Graph, NodeKind};
+use bigsound_audio::{AudioCommand, GlobalId, Graph, NodeKind};
 use bigsound_core::adjustments::SYNC_MS;
 use bigsound_core::state::State;
 use gtk::glib;
@@ -146,28 +146,145 @@ fn joined(places: &[String]) -> String {
     }
 }
 
-/// The volume of each place and "Fix the sync", hidden until the
-/// sound plays on several: the part, the box of the places, the sync's
-/// slider and its value.
-fn several_places() -> (gtk::Box, gtk::Box, gtk::Scale, gtk::EditableLabel) {
+/// A tinted notice inside a card, of `kind` (`note` or `caution`): its
+/// icon, `title` over `detail`, and `action` at the end.
+pub(crate) fn notice(
+    kind: &str,
+    icon: &str,
+    (title, detail): (&gtk::Label, &gtk::Label),
+    action: &impl IsA<gtk::Widget>,
+) -> gtk::Box {
+    let line = gtk::Box::builder()
+        .spacing(12)
+        .accessible_role(gtk::AccessibleRole::Group)
+        .css_classes(["advice", kind])
+        .build();
+    line.append(
+        &gtk::Image::builder()
+            .icon_name(icon)
+            .valign(gtk::Align::Center)
+            .accessible_role(gtk::AccessibleRole::Presentation)
+            .build(),
+    );
+    line.update_property(&[gtk::accessible::Property::Label(&title.text())]);
+    line.append(&crate::home::titled(title, detail));
+    action.set_valign(gtk::Align::Center);
+    line.append(action);
+    line
+}
+
+/// A Bluetooth headset in use whose microphone a program records from: the
+/// card is in its call mode, which plays music muffled.
+#[derive(Clone, Debug, PartialEq)]
+struct Call {
+    card: GlobalId,
+    /// The programs recording from the headset's microphone.
+    streams: Vec<GlobalId>,
+    /// The microphone to use instead, with its name.
+    other: GlobalId,
+    other_name: String,
+    /// The headset's best mode without a microphone, for music.
+    music: Option<i32>,
+}
+
+/// The call the headset in use is in, when another microphone can take it.
+fn call_on_headset(graph: &Graph) -> Option<Call> {
+    let sink = graph.default_sink()?;
+    if !crate::naming::on_bluetooth(graph, sink) {
+        return None;
+    }
+    let card = sink.device_id?;
+    let on_card = |node: Option<GlobalId>| {
+        node.and_then(|node| graph.node(node))
+            .is_some_and(|node| node.kind == NodeKind::Source && node.device_id == Some(card))
+    };
+    let streams: Vec<GlobalId> = graph
+        .recordings(&crate::audio::BIGSOUND)
+        .into_iter()
+        .filter(|recording| on_card(recording.from))
+        .map(|recording| recording.id)
+        .collect();
+    if streams.is_empty() {
+        return None;
+    }
+    let other = devices::devices(graph, NodeKind::Source)
+        .into_iter()
+        .find(|node| node.device_id != Some(card) && !crate::naming::on_bluetooth(graph, node))?;
+    let music = graph.active_profile(card).and_then(|active| {
+        crate::devices::silent::best_profile(graph, card, active, NodeKind::Sink)
+            .filter(|profile| profile.sources == 0)
+            .map(|profile| profile.index)
+    });
+    Some(Call {
+        card,
+        streams,
+        other: other.id,
+        other_name: naming(graph, other).name,
+        music,
+    })
+}
+
+/// "The headset's microphone is in a call", hidden, with the button that
+/// moves the call to another microphone.
+fn call_notice() -> (gtk::Box, gtk::Button) {
+    let title = text(&["heading"]);
+    title.set_text(&tr("The headset's microphone is in a call"));
+    let detail = text(&["caption"]);
+    detail.set_text(&tr("Meanwhile, music on the headset sounds muffled"));
+    let button = gtk::Button::new();
+    let line = notice(
+        "caution",
+        "dialog-warning-symbolic",
+        (&title, &detail),
+        &button,
+    );
+    line.set_visible(false);
+    (line, button)
+}
+
+/// The volume of each place, that they may play out of sync with "Adjust
+/// the sync", and its slider, hidden until the sound plays on several: the
+/// part, the box of the places, the sync's slider, its value and what
+/// reveals it.
+fn several_places() -> (
+    gtk::Box,
+    gtk::Box,
+    gtk::Scale,
+    gtk::EditableLabel,
+    gtk::ToggleButton,
+) {
     let places = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .spacing(6)
         .build();
     let (sync, scale, value) = sync_line();
-    let caption = text(&["dim-label", "caption"]);
-    caption.set_text(&tr(
-        "The sound may be a little out of sync between them; adjust it in Fix the sync",
-    ));
+    let adjust = gtk::ToggleButton::builder()
+        .label(tr("Adjust the sync"))
+        .build();
+    let title = text(&["heading"]);
+    title.set_text(&tr("The places may play a little out of sync"));
+    let detail = text(&["caption"]);
+    detail.set_text(&tr("Adjust it if one of them sounds ahead of the other"));
+    let warned = notice(
+        "note",
+        "dialog-information-symbolic",
+        (&title, &detail),
+        &adjust,
+    );
+    let revealer = gtk::Revealer::builder().child(&sync).build();
+    adjust
+        .bind_property("active", &revealer, "reveal-child")
+        .sync_create()
+        .build();
     let several = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .spacing(10)
         .visible(false)
         .build();
     several.append(&places);
-    several.append(&caption);
-    several.append(&sync);
-    (several, places, scale, value)
+    several.append(&warned);
+    several.append(&revealer);
+    (several, places, scale, value, adjust)
 }
 
 /// The card holding `parts`, one under the other.
@@ -236,8 +353,14 @@ pub struct Hero {
     places: RefCell<Vec<Place>>,
     sync_scale: gtk::Scale,
     sync_value: gtk::EditableLabel,
+    /// Reveals the sync's slider.
+    adjust_sync: gtk::ToggleButton,
     /// What Bluetooth does to the sound.
     held: gtk::Label,
+    /// The headset's microphone in a call, and the way out of it.
+    call_line: gtk::Box,
+    call_use: gtk::Button,
+    call: RefCell<Option<Call>>,
     said: RefCell<Option<Said>>,
     /// The output metered now; `None` while nothing plays into it.
     metered: Cell<Option<GlobalId>>,
@@ -269,11 +392,12 @@ impl Hero {
         let single = gtk::Box::builder().spacing(12).build();
         single.append(&volume.root);
         single.append(&hearing.test);
-        let (several, places_box, sync_scale, sync_value) = several_places();
+        let (several, places_box, sync_scale, sync_value, adjust_sync) = several_places();
         let held = text(&["dim-label", "caption"]);
         held.set_text(&tr("Bluetooth: the maximum volume is limited and the sound arrives a little late. To play or record live, use a cable."));
         held.set_visible(false);
         let advice = advice();
+        let (call_line, call_use) = call_notice();
         let root = card(&[
             head.root.upcast_ref::<gtk::Widget>(),
             meter_line.upcast_ref(),
@@ -283,6 +407,7 @@ impl Hero {
             hearing.answer.upcast_ref(),
             several.upcast_ref(),
             held.upcast_ref(),
+            call_line.upcast_ref(),
         ]);
         let hero = Rc::new(Hero {
             root,
@@ -303,7 +428,11 @@ impl Hero {
             places: RefCell::default(),
             sync_scale,
             sync_value,
+            adjust_sync,
             held,
+            call_line,
+            call_use,
+            call: RefCell::default(),
             said: RefCell::default(),
             metered: Cell::new(None),
             together: RefCell::default(),
@@ -333,6 +462,12 @@ impl Hero {
             }
         });
         let weak = Rc::downgrade(self);
+        self.call_use.connect_clicked(move |_| {
+            if let Some(hero) = weak.upgrade() {
+                hero.end_call();
+            }
+        });
+        let weak = Rc::downgrade(self);
         self.sync_scale.connect_value_changed(move |scale| {
             let Some(hero) = weak.upgrade() else {
                 return;
@@ -356,6 +491,29 @@ impl Hero {
         });
     }
 
+    /// Record the call from the other microphone: it becomes the one in
+    /// use, the programs recording the headset follow it, and the headset
+    /// goes back to its mode for music.
+    fn end_call(&self) {
+        let (Some(call), Some(audio)) = (self.call.borrow().clone(), self.audio.upgrade()) else {
+            return;
+        };
+        self.volume.scale.grab_focus();
+        audio.send(AudioCommand::SetDefaultSource { node: call.other });
+        for stream in call.streams {
+            audio.send(AudioCommand::RecordFrom {
+                stream,
+                device: None,
+            });
+        }
+        if let Some(profile) = call.music {
+            audio.send(AudioCommand::ChooseProfile {
+                card: call.card,
+                profile,
+            });
+        }
+    }
+
     /// The sync shown as `ms`, unless the person types it.
     fn show_sync(&self, ms: i32) {
         let shown = sync_text(ms);
@@ -372,6 +530,10 @@ impl Hero {
         self.head.sync(state);
         self.together.replace(state.multi_output.outputs.clone());
         let ms = state.multi_output.sync_ms;
+        // A sync already set shows its slider.
+        if ms != 0 {
+            self.adjust_sync.set_active(true);
+        }
         self.updating.set(true);
         if (self.sync_scale.value() - f64::from(ms)).abs() >= 0.5 {
             self.sync_scale.set_value(f64::from(ms));
@@ -400,6 +562,7 @@ impl Hero {
             self.volume.show(None, None);
             self.hearing.reset();
             self.playing.replace(None);
+            self.show_call(None);
             self.said.replace(None);
             self.show_problem();
             return;
@@ -426,6 +589,7 @@ impl Hero {
         self.hearing.show(graph, in_use);
         self.playing
             .replace(sink.and_then(|sink| self.program_into(graph, sink.id)));
+        self.show_call(call_on_headset(graph));
         self.show_source();
         self.show_places(graph);
         let said = silence::described(graph)
@@ -434,6 +598,16 @@ impl Hero {
             .map(|silence| silence.say(graph, &*self.program_name));
         self.said.replace(said);
         self.show_problem();
+    }
+
+    /// The headset's microphone in a call, or nothing.
+    fn show_call(&self, call: Option<Call>) {
+        self.call_line.set_visible(call.is_some());
+        if let Some(call) = &call {
+            self.call_use
+                .set_label(&tr("Use {microphone}").replace("{microphone}", &call.other_name));
+        }
+        self.call.replace(call);
     }
 
     /// Why there is no sound, with its fix.
@@ -471,13 +645,9 @@ impl Hero {
             .map(|node| naming(graph, node).name)
             .collect();
         let count = u32::try_from(names.len()).unwrap_or(u32::MAX);
-        let title = gettextrs::ngettext(
-            "Playing on {count} place",
-            "Playing on {count} places",
-            count,
-        )
-        .replace("{count}", &names.len().to_string());
-        let detail = tr("{places}, at the same time").replace("{places}", &joined(&names));
+        let title = gettextrs::ngettext("{count} place", "{count} places", count)
+            .replace("{count}", &names.len().to_string());
+        let detail = joined(&names);
         self.head
             .show_title(Some((&title, &detail, &["audio-speakers-symbolic"])));
         let ids: Vec<GlobalId> = playing.iter().map(|node| node.id).collect();

@@ -1,8 +1,8 @@
 //! The head of a device card: its tile, the device in use with its
 //! product, and the device menu with the list it opens. The list of outputs ends in
-//! "Play on more than one place at once…", which turns it into check
-//! boxes and plays on every output checked once there are two; the list of
-//! microphones in "Adjust each microphone…", which opens Microphones.
+//! "Play on several places…", which turns it into check boxes, each
+//! applied as it is checked; the list of microphones in "Adjust each
+//! microphone…", which opens Microphones.
 //! Home's cards, Listen and Speak hold one.
 use crate::audio::Audio;
 use crate::client::{self, Client, Command};
@@ -102,14 +102,11 @@ fn consequence(listed: &Listed) -> String {
     }
 }
 
-/// "Choose 2 places or more": the check boxes, the note, "Back to one
-/// place only" and "Play on N".
+/// "Play on several places": the check boxes and the note.
 struct Several {
     page: gtk::Box,
     list: gtk::Box,
     checks: RefCell<Vec<(Listed, gtk::CheckButton)>>,
-    single: gtk::Button,
-    play: gtk::Button,
 }
 
 impl Several {
@@ -131,33 +128,16 @@ impl Several {
         let said = text(&["caption"]);
         said.set_text(&tr("The sound may be a little out of sync between them."));
         note.append(&said);
-        let single = gtk::Button::builder()
-            .label(tr("Back to one place only"))
-            .css_classes(["flat"])
-            .build();
-        let play = gtk::Button::builder()
-            .css_classes(["suggested-action"])
-            .build();
-        let actions = gtk::Box::builder()
-            .spacing(6)
-            .halign(gtk::Align::End)
-            .css_classes(["picker-actions"])
-            .build();
-        actions.append(&single);
-        actions.append(&play);
         let page = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .build();
-        page.append(&heading(&tr("Choose 2 places or more")));
+        page.append(&heading(&tr("Play on several places")));
         page.append(&list);
         page.append(&note);
-        page.append(&actions);
         Several {
             page,
             list,
             checks: RefCell::default(),
-            single,
-            play,
         }
     }
 
@@ -169,20 +149,6 @@ impl Several {
             .filter(|(_, check)| check.is_active())
             .map(|(listed, _)| (listed.node, listed.node_name.clone()))
             .collect()
-    }
-
-    /// "Play on N", which plays on two places or more.
-    fn count(&self) {
-        let checked = self.checked().len();
-        let count = u32::try_from(checked).unwrap_or(u32::MAX);
-        let label = if checked >= 2 {
-            gettextrs::ngettext("Play on {count}", "Play on {count}", count)
-                .replace("{count}", &checked.to_string())
-        } else {
-            tr("Choose at least two places")
-        };
-        self.play.set_label(&label);
-        self.play.set_sensitive(checked >= 2);
     }
 }
 
@@ -309,6 +275,8 @@ pub struct DeviceHead {
     /// Whether the head shows the device in use; Listen shows several places
     /// in its stead while the sound plays on them.
     own_title: Cell<bool>,
+    /// The check boxes are being set to what plays, not by the person.
+    checking: Cell<bool>,
     audio: Weak<Audio>,
     client: Weak<Client>,
 }
@@ -359,6 +327,7 @@ impl DeviceHead {
             together: RefCell::default(),
             kind,
             own_title: Cell::new(true),
+            checking: Cell::new(false),
             audio: audio.clone(),
             client: client.clone(),
         });
@@ -376,47 +345,34 @@ impl DeviceHead {
                 head.open_page(if several { SEVERAL } else { ONE });
             }
         });
-        let Some(several) = &self.several else {
-            return;
-        };
-        let weak = Rc::downgrade(self);
-        several.single.connect_clicked(move |button| {
-            let Some(head) = weak.upgrade() else {
-                return;
-            };
-            head.popover.popdown();
-            if !head.together.borrow().is_empty() {
-                client::send(&head.client, button, Command::PlayTogether(Vec::new()));
-            }
-        });
-        let weak = Rc::downgrade(self);
-        several.play.connect_clicked(move |button| {
-            if let Some(head) = weak.upgrade() {
-                head.popover.popdown();
-                head.play_together(button);
-            }
-        });
     }
 
     /// Show `page` of the list, the check boxes as the sound plays now.
     fn open_page(&self, page: &str) {
         if let Some(several) = self.several.as_ref().filter(|_| page == SEVERAL) {
             let together = self.together.borrow();
+            let applying = self.checking.replace(true);
             for (listed, check) in several.checks.borrow().iter() {
                 check.set_active(listed.in_use || together.contains(&listed.node_name));
             }
-            several.count();
+            self.checking.set(applying);
         }
         self.pages.set_visible_child_name(page);
     }
 
     /// Play on every output checked, the first of them in use when the one
-    /// in use is not.
-    fn play_together(&self, button: &gtk::Button) {
+    /// in use is not, as soon as `check` changes; the last one checked stays.
+    fn play_checked(&self, check: &gtk::CheckButton) {
         let Some(several) = &self.several else {
             return;
         };
         let checked = several.checked();
+        if checked.is_empty() {
+            self.checking.set(true);
+            check.set_active(true);
+            self.checking.set(false);
+            return;
+        }
         let in_use = self
             .listed
             .borrow()
@@ -430,8 +386,12 @@ impl DeviceHead {
         {
             audio.send(AudioCommand::SetDefaultSink { node: *first });
         }
-        let names = checked.into_iter().map(|(_, name)| name).collect();
-        client::send(&self.client, button, Command::PlayTogether(names));
+        let names = if checked.len() >= 2 {
+            checked.into_iter().map(|(_, name)| name).collect()
+        } else {
+            Vec::new()
+        };
+        client::send(&self.client, check, Command::PlayTogether(names));
     }
 
     /// The outputs BigSound's `state` plays on together.
@@ -577,7 +537,7 @@ impl DeviceHead {
     /// microphone…", which opens Microphones.
     fn several_entry(self: &Rc<Self>) -> gtk::Button {
         let label = if self.kind == NodeKind::Sink {
-            tr("Play on more than one place at once…")
+            tr("Play on several places…")
         } else {
             tr("Adjust each microphone…")
         };
@@ -637,6 +597,13 @@ impl DeviceHead {
             .filter(|(_, check)| check.is_active())
             .map(|(listed, _)| listed.node_name.clone())
             .collect();
+        // The check with the focus keeps it as the list comes anew.
+        let focused = several
+            .checks
+            .borrow()
+            .iter()
+            .find(|(_, check)| check.has_focus())
+            .map(|(listed, _)| listed.node_name.clone());
         while let Some(child) = several.list.first_child() {
             several.list.remove(&child);
         }
@@ -657,19 +624,17 @@ impl DeviceHead {
                 gtk::accessible::Property::Description(&each.detail),
             ]);
             let weak = Rc::downgrade(self);
-            check.connect_toggled(move |_| {
-                if let Some(several) = weak
-                    .upgrade()
-                    .as_ref()
-                    .and_then(|head| head.several.as_ref())
-                {
-                    several.count();
+            check.connect_toggled(move |check| {
+                if let Some(head) = weak.upgrade().filter(|head| !head.checking.get()) {
+                    head.play_checked(check);
                 }
             });
             several.list.append(&check);
+            if focused.as_ref() == Some(&each.node_name) {
+                check.grab_focus();
+            }
             checks.push((each.clone(), check));
         }
         several.checks.replace(checks);
-        several.count();
     }
 }

@@ -5,10 +5,12 @@
 //! sound, the type of sound and the ways to the equalizer, the advanced
 //! settings and each output.
 mod card;
+mod device_kind;
 mod kind_prompt;
 mod target_tiles;
 
 use card::{EnhanceCard, feature_card};
+use device_kind::DeviceKind;
 use kind_prompt::KindPrompt;
 use target_tiles::{Targets, Tile, tile};
 
@@ -112,6 +114,8 @@ pub struct Processing {
     questions: [KindPrompt; 2],
     /// Type of sound: the targets and the saved presets.
     pub kind_page: adw::PreferencesPage,
+    /// Type of device, on the page of the output in use.
+    pub device_kind: Rc<DeviceKind>,
     /// Adjust to my taste.
     pub taste_page: adw::PreferencesPage,
     /// The row of Listen that opens Adjust to my taste.
@@ -543,6 +547,7 @@ impl Processing {
             prompts,
             questions,
             kind_page,
+            device_kind: DeviceKind::new(client, updating),
             taste_page,
             taste_row: taste_row(),
             kind,
@@ -797,6 +802,7 @@ impl Processing {
         let device_known = !state.device.is_empty();
         self.device_line.replace(device_line);
         self.show_enhance(state);
+        self.device_kind.sync(state);
         for question in &self.questions {
             question.show(state);
         }

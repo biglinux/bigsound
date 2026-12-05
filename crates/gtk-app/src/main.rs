@@ -361,7 +361,7 @@ fn voice_filter_credits() -> Vec<String> {
         ),
         credit(
             "GTCRN-AEC (LocalVQE)",
-            &tr("Remove echo"),
+            &tr("Reduce the echo"),
             &tr("localai-org; GTCRN architecture by Xiaobin Rong and colleagues"),
             "https://github.com/localai-org/LocalVQE",
         ),

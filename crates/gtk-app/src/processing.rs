@@ -45,7 +45,7 @@ fn enhance_note(running: Running) -> String {
     }
 }
 
-/// What "Type of sound" plays: the type chosen, or what Automatic picks.
+/// What the output in use plays: the type chosen, or what Automatic picks.
 pub(crate) fn kind_note(state: &State) -> String {
     if state.chosen {
         return targets::title(&state.profile);

@@ -68,9 +68,6 @@ msgstr "Personalizado"
 msgid "Save as profile…"
 msgstr "Salvar como perfil…"
 
-msgid "Bass boost"
-msgstr "Reforço de grave"
-
 msgid "Filter original bass"
 msgstr "Filtrar grave original"
 
@@ -140,17 +137,11 @@ msgstr "Não foi possível mover as caixas virtuais"
 msgid "Equalizer"
 msgstr "Equalizador"
 
-msgid "Volume and protection"
-msgstr "Volume e proteção"
-
 msgid "Clipping protection"
 msgstr "Proteção contra estouro"
 
 msgid "Holds peaks before they distort"
 msgstr "Segura os picos antes que distorçam"
-
-msgid "They apply to {device}. The groups follow the order the sound passes through them."
-msgstr "Valem para {device}. Os grupos seguem a ordem em que o som passa por eles."
 
 msgid "Ceiling and release apply with the protection on"
 msgstr "Teto e recuperação valem com a proteção ligada"
@@ -408,12 +399,6 @@ msgstr "De {min} a {max}"
 
 msgid "Click to type"
 msgstr "Clique para digitar"
-
-msgid "Less"
-msgstr "Menos"
-
-msgid "More"
-msgstr "Mais"
 
 msgid "Bluetooth headphone microphone"
 msgstr "Microfone do fone Bluetooth"
@@ -686,9 +671,6 @@ msgstr "Tradução"
 msgid "Main menu"
 msgstr "Menu principal"
 
-msgid "Advanced settings"
-msgstr "Configurações avançadas"
-
 msgctxt "processing"
 msgid "Off"
 msgstr "Desligado"
@@ -903,12 +885,6 @@ msgstr "O som parece vir da frente, mais aberto"
 msgid "Fuller sound from the front, each side in its place"
 msgstr "Som mais cheio vindo da frente, cada lado no seu lugar"
 
-msgid "Automatic choice"
-msgstr "Escolha automática"
-
-msgid "Recommended for this device"
-msgstr "Recomendado para este aparelho"
-
 msgid "Reload"
 msgstr "Recarregar"
 
@@ -927,18 +903,6 @@ msgstr "Ligue Melhorar o som para escolher a otimização e as outras configura�
 msgid "Automatic"
 msgstr "Automático"
 
-msgid "Choose"
-msgstr "Escolher"
-
-msgid "How to choose the optimization"
-msgstr "Como escolher a otimização"
-
-msgid "Remembered for each device"
-msgstr "Lembrado para cada aparelho"
-
-msgid "Optimized for"
-msgstr "Otimizado para"
-
 msgid "My profiles"
 msgstr "Meus perfis"
 
@@ -954,21 +918,9 @@ msgstr "Quanto o som sai da cabeça: o som direto misturado às caixas virtuais"
 msgid "Amount of depth"
 msgstr "Quantidade de profundidade"
 
-msgid "Quick adjustments"
-msgstr "Configurações rápidas"
-
 # === Slider titles ===
 msgid "Bass"
 msgstr "Grave"
-
-msgid "Fuller bass on small speakers"
-msgstr "Grave mais cheio em caixas pequenas"
-
-msgid "Clearer voices and details"
-msgstr "Vozes e detalhes mais nítidos"
-
-msgid "Even volume"
-msgstr "Volume uniforme"
 
 msgid ""
 "A leveler of perceived loudness (EBU R128): raises quiet passages and lowers "
@@ -1268,9 +1220,6 @@ msgstr "O que toca em {device} (sem as melhorias do BigSound)"
 
 msgid "without BigSound's enhancements"
 msgstr "sem as melhorias do BigSound"
-
-msgid "Brings quiet speech and loud scenes to a similar volume"
-msgstr "Deixa falas baixas e cenas barulhentas num volume parecido"
 
 msgid "none, nothing playing"
 msgstr "nenhum, nada tocando"
@@ -1978,9 +1927,6 @@ msgstr "Um programa está sem som"
 msgid "My microphone does not work"
 msgstr "Meu microfone não funciona"
 
-msgid "My microphone is too quiet, or it distorts"
-msgstr "Meu microfone está baixo ou distorce"
-
 msgid "The volume is too low even at 100%"
 msgstr "O volume está baixo mesmo em 100%"
 
@@ -2184,15 +2130,6 @@ msgstr "Acertar a sincronia"
 msgid "Positive plays the other places later; negative plays the output in use later"
 msgstr "Positivo atrasa os outros lugares; negativo atrasa a saída em uso"
 
-msgid "Back to one place only"
-msgstr "Voltar a um lugar só"
-
-msgid "The sound may be a little out of sync between them; adjust it in Fix the sync"
-msgstr "O som pode ficar um pouco fora de sincronia entre eles; ajuste em Acertar a sincronia"
-
-msgid "Choose 2 places or more"
-msgstr "Escolha 2 ou mais lugares"
-
 
 msgid "Low"
 msgstr "Baixo"
@@ -2352,22 +2289,11 @@ msgstr "Parar de ouvir"
 msgid "Something wrong with the sound?"
 msgstr "Algo errado com o som?"
 
-msgid "Say what happens and see what to do"
-msgstr "Diga o que acontece e veja o que fazer"
-
 msgid "The sound arrives a little late, and the maximum volume is limited"
 msgstr "O som chega um pouco atrasado, e o volume máximo é limitado"
 
 msgid "The sound may be a little out of sync between them."
 msgstr "O som pode ficar um pouco fora de sincronia entre eles."
-
-msgid "Play on {count}"
-msgid_plural "Play on {count}"
-msgstr[0] "Tocar em {count} lugar"
-msgstr[1] "Tocar nos {count}"
-
-msgid "Choose at least two places"
-msgstr "Escolha pelo menos dois lugares"
 
 msgid "Playing on:"
 msgstr "Tocando em:"
@@ -2384,14 +2310,6 @@ msgstr "{list} e {last}"
 msgid "Where the sound plays"
 msgstr "Onde o som toca"
 
-msgid "Playing on {count} place"
-msgid_plural "Playing on {count} places"
-msgstr[0] "Tocando em {count} lugar"
-msgstr[1] "Tocando em {count} lugares"
-
-msgid "{places}, at the same time"
-msgstr "{places}, ao mesmo tempo"
-
 msgid "Show the volume"
 msgstr "Mostrar o volume"
 
@@ -2400,9 +2318,6 @@ msgstr "Conferir a placa de som"
 
 msgid "Receiver formats and speaker test, in Sound outputs"
 msgstr "Formatos do aparelho e teste das caixas, em Saídas de som"
-
-msgid "Type of sound"
-msgstr "Tipo de som"
 
 msgid "Adjust to my taste"
 msgstr "Ajustar ao meu gosto"
@@ -2415,29 +2330,11 @@ msgid_plural "{count} places"
 msgstr[0] "{count} lugar"
 msgstr[1] "{count} lugares"
 
-msgid "More bass, clear voices and steady volume"
-msgstr "Mais grave, vozes claras e volume firme"
-
-msgid "Bass, clarity and more options"
-msgstr "Grave, clareza e mais opções"
-
-msgid "Bass boost, clarity, stereo, depth and protection"
-msgstr "Reforço de grave, clareza, estéreo, profundidade e proteção"
-
-msgid "Each side's volume, connector, sync with the picture, formats, and the corrections of headphones and hearing"
-msgstr "Volume de cada lado, conector, sincronia com a imagem, formatos e as correções do fone e da audição"
-
-msgid "More options"
-msgstr "Mais opções"
-
 msgid "Echo removal could not start."
 msgstr "Não foi possível iniciar a remoção de eco."
 
 msgid "Stopped working: use Try again above"
 msgstr "Parou de funcionar: use Tentar de novo acima"
-
-msgid "Choose the type: speakers, headphones, TV…"
-msgstr "Escolher o tipo: caixas de som, fones, TV…"
 
 msgid "Devices exist, but none is chosen, so a program asking for the speakers is given nothing. Choose one in Listen."
 msgstr "Há aparelhos, mas nenhum está escolhido, então um programa que pede as caixas de som não recebe nada. Escolha um em Ouvir."
@@ -2451,13 +2348,6 @@ msgstr "Um programa lembra onde tocou por último, mesmo depois que aquele apare
 msgid "Some recordings are simply quiet, and some devices are. The volume in Listen goes past 100% for those, at the cost of distortion at the top."
 msgstr "Algumas gravações são simplesmente baixas, e alguns aparelhos também. O volume em Ouvir passa de 100% para esses casos, ao custo de distorção no topo."
 
-# === Falar ===
-msgid "You speak through this microphone"
-msgstr "Você fala por este microfone"
-
-msgid "You speak through this microphone · {model}"
-msgstr "Você fala por este microfone · {model}"
-
 msgid "Adjust each microphone…"
 msgstr "Ajustar cada microfone…"
 
@@ -2466,9 +2356,6 @@ msgstr "Microfone em uso"
 
 msgid "Adjust volume for my voice"
 msgstr "Ajustar volume para minha voz"
-
-msgid "Voice cleaning"
-msgstr "Limpeza da voz"
 
 msgid "Noise filter quality"
 msgstr "Qualidade do filtro de ruído"
@@ -2488,14 +2375,8 @@ msgstr "tira mais, usa mais o computador."
 msgid "Technical details"
 msgstr "Detalhes técnicos"
 
-msgid "Remove echo"
-msgstr "Remover eco"
-
 msgid "Only for {device}, which has filters of its own"
 msgstr "Só para {device}, que tem filtros próprios"
-
-msgid "When to remove the echo, silence when I'm not speaking, even out loud and quiet speech, and each microphone"
-msgstr "Quando remover o eco, silenciar quando não falo, igualar voz alta e baixa e cada microfone"
 
 msgid "Your voice as it is"
 msgstr "Sua voz como ela é"
@@ -2505,9 +2386,6 @@ msgstr "Igualar voz alta e baixa"
 
 msgid "Silence when I'm not speaking"
 msgstr "Silenciar quando não falo"
-
-msgid "When to remove the echo"
-msgstr "Quando remover o eco"
 
 msgid "Automatic removes it when the microphone can hear the speakers, not with headphones"
 msgstr "Automático remove quando o microfone pode ouvir as caixas de som, e não com fones"
@@ -2803,9 +2681,6 @@ msgstr "O som picota ou demora a começar"
 
 msgid "I hear from one side only"
 msgstr "Ouço de um lado só"
-
-msgid "The Bluetooth headphones sound bad"
-msgstr "O fone Bluetooth soa mal"
 
 msgid "The TV or the monitor (HDMI) does not appear"
 msgstr "A TV ou o monitor (HDMI) não aparece"
@@ -3322,3 +3197,220 @@ msgstr "Aumenta ou diminui cada parte da voz"
 #. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
 msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
 msgstr "Um equalizador paramétrico de doze pontos sobre o espectro ao vivo, correção de fones e um compressor com limitador de pico real"
+
+msgctxt "amount"
+msgid "Off"
+msgstr "Desligado"
+
+msgid "A little"
+msgstr "Pouco"
+
+msgid "Medium"
+msgstr "Médio"
+
+msgid "A lot"
+msgstr "Bastante"
+
+msgid "Play on several places"
+msgstr "Tocar em vários lugares"
+
+msgid "Change output"
+msgstr "Trocar saída"
+
+msgid "Change microphone"
+msgstr "Trocar microfone"
+
+msgid "Playing on"
+msgstr "Tocando em"
+
+msgid "You speak through"
+msgstr "Você fala por"
+
+msgid "Play on several places…"
+msgstr "Tocar em vários lugares…"
+
+msgid "Use this output"
+msgstr "Usar esta saída"
+
+msgid "This output is not playing now"
+msgstr "Esta saída não está tocando agora"
+
+msgid "Use it to hear what its settings change"
+msgstr "Use-a para ouvir o que os ajustes mudam"
+
+msgid "The headset's microphone is in a call"
+msgstr "O microfone do fone está numa chamada"
+
+msgid "Meanwhile, music on the headset sounds muffled"
+msgstr "Enquanto isso, a música no fone soa abafada"
+
+msgid "Adjust the sync"
+msgstr "Ajustar a sincronia"
+
+msgid "The places may play a little out of sync"
+msgstr "Os lugares podem tocar um pouco fora de sincronia"
+
+msgid "Adjust it if one of them sounds ahead of the other"
+msgstr "Ajuste se um deles soar adiantado em relação ao outro"
+
+msgid "Configure"
+msgstr "Configurar"
+
+msgid "Type of device, each side's volume, sync with the picture and more"
+msgstr "Tipo de aparelho, volume de cada lado, sincronia com a imagem e mais"
+
+msgid "Use {microphone}"
+msgstr "Usar {microphone}"
+
+msgid "Choose what happens and BigSound takes you to the right setting"
+msgstr "Escolha o que acontece e o BigSound leva você ao ajuste certo"
+
+msgid "Something else…"
+msgstr "Outra coisa…"
+
+msgid "Type of device"
+msgstr "Tipo de aparelho"
+
+msgid "Chosen by itself; change it if it is wrong"
+msgstr "Escolhido sozinho; mude se estiver errado"
+
+msgid "Clear voices and a similar volume from one video to the next"
+msgstr "Vozes claras e volume parecido entre os vídeos"
+
+msgid "Back to normal"
+msgstr "Voltar ao normal"
+
+msgid "Everything at normal"
+msgstr "Tudo no normal"
+
+msgid "Make voices clearer"
+msgstr "Deixar as vozes mais claras"
+
+msgid "Make the volume even"
+msgstr "Deixar o volume parecido"
+
+msgid "No profile saved yet. Save one in Adjust to my taste once the sound is as you like it."
+msgstr "Nenhum perfil salvo ainda. Salve um em Ajustar ao meu gosto quando o som estiver do seu jeito."
+
+msgid "Bass, enveloping sound and equalizer"
+msgstr "Grave, som envolvente e equalizador"
+
+msgid "clearer voices"
+msgstr "vozes mais claras"
+
+msgid "even volume"
+msgstr "volume parecido"
+
+msgid "night mode"
+msgstr "modo noite"
+
+msgid "bass"
+msgstr "grave"
+
+msgid "equalizer"
+msgstr "equalizador"
+
+msgid "enveloping sound"
+msgstr "som envolvente"
+
+msgid "other settings"
+msgstr "outros ajustes"
+
+msgid "Night mode"
+msgstr "Modo noite"
+
+msgid "Explosions and jump scares quieter, voices up front"
+msgstr "Explosões e sustos mais baixos, vozes em destaque"
+
+msgid "My voice is too low on a call, or it distorts"
+msgstr "Minha voz está baixa numa chamada, ou distorce"
+
+msgid "The other person hears an echo"
+msgstr "A outra pessoa ouve eco"
+
+msgid "Reduce the echo, in Speak"
+msgstr "Reduzir o eco, em Falar"
+
+msgid "Turn it on if the person you talk to hears their own voice back"
+msgstr "Ligue se quem fala com você ouve a própria voz de volta"
+
+msgid "The volume changes a lot from one video to the next"
+msgstr "O volume muda muito de um vídeo para outro"
+
+msgid "Make the volume even, in Listen"
+msgstr "Deixar o volume parecido, em Ouvir"
+
+msgid "Quiet speech and loud scenes come to a similar volume"
+msgstr "Falas baixas e cenas altas ficam com volume parecido"
+
+msgid "I cannot make out what people say"
+msgstr "Não entendo bem as falas"
+
+msgid "Make voices clearer, in Listen"
+msgstr "Deixar as vozes mais claras, em Ouvir"
+
+msgid "Voices stand out from music and effects"
+msgstr "As vozes se destacam da música e dos efeitos"
+
+msgid "The voices do not match the lips"
+msgstr "As falas não acompanham a boca"
+
+msgid "Opens the settings of the output in use, where the sound can wait for the picture"
+msgstr "Abre os ajustes da saída em uso, onde o som pode esperar pela imagem"
+
+msgid "The Bluetooth headphones sound muffled"
+msgstr "O fone Bluetooth ficou com som abafado"
+
+msgid "Fan, keyboard, dog and street go away; your voice stays"
+msgstr "Ventilador, teclado, cachorro e rua somem; sua voz fica"
+
+msgid "Also removes other voices near you and the TV"
+msgstr "Também tira outras vozes perto de você e a TV"
+
+msgid "Reduce the echo"
+msgstr "Reduzir o eco"
+
+msgid "Voice equalizer"
+msgstr "Equalizador da voz"
+
+msgid "Shape your voice, point by point"
+msgstr "Molde sua voz, ponto a ponto"
+
+msgid "Voice equalizer, compressor and more"
+msgstr "Equalizador da voz, compressor e mais"
+
+msgid "Strengthens the bass the speaker plays and recreates what it cannot"
+msgstr "Reforça o grave que a caixa toca e recria o que ela não toca"
+
+msgid "Fine bass settings"
+msgstr "Ajustes finos do grave"
+
+msgid "Where the speaker stops playing bass"
+msgstr "Onde a caixa para de tocar grave"
+
+msgid "Fine enveloping sound settings"
+msgstr "Ajustes finos do som envolvente"
+
+msgid "Head model, angle and height of the speakers"
+msgstr "Modelo de cabeça, ângulo e altura das caixas"
+
+msgid "Stereo and protection"
+msgstr "Estéreo e proteção"
+
+msgid "Fine settings"
+msgstr "Ajustes finos"
+
+msgid "Clarity, bass center, ceiling and recovery"
+msgstr "Clareza, centro do grave, teto e recuperação"
+
+msgid "Saved profiles"
+msgstr "Perfis salvos"
+
+msgid "Use, rename, import or export"
+msgstr "Usar, renomear, importar ou exportar"
+
+msgid "Draw the sound's curve, point by point"
+msgstr "Desenhe a curva do som, ponto a ponto"
+
+msgid "When to reduce the echo"
+msgstr "Quando reduzir o eco"

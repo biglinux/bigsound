@@ -1,7 +1,7 @@
 //! Speak's Adjust to my taste: the way to the voice's equalizer, the filters
 //! after the noise filter on the chain the microphone in use plays (Even out
 //! loud and quiet speech, the de-esser), what
-//! every microphone shares (when to remove the echo, "Silence when I'm not
+//! every microphone shares (when to reduce the echo, "Silence when I'm not
 //! speaking" with its voice detection, the DFN3 tunings set on the command
 //! line, the filters' master switch), and the way to Microphones.
 use super::{MicrophoneChain, Writer, echo_off, switch_word};
@@ -175,7 +175,7 @@ impl Filter {
     }
 }
 
-/// When to remove the echo: Automatic, Always or Off.
+/// When to reduce the echo: Automatic, Always or Off.
 fn echo_row() -> adw::ComboRow {
     let modes = gtk::StringList::new(&[]);
     for mode in ECHO_MODES {
@@ -188,7 +188,7 @@ fn echo_row() -> adw::ComboRow {
     // Every mode can be chosen; the factory names each item.
     let choices = Rc::default();
     adw::ComboRow::builder()
-        .title(tr("When to remove the echo"))
+        .title(tr("When to reduce the echo"))
         .subtitle(tr(
             "Automatic removes it when the microphone can hear the speakers, not with headphones",
         ))

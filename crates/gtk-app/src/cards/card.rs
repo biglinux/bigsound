@@ -1,7 +1,7 @@
 //! A card of Devices: a sound card's icon, name and model, its mode
 //! (the profile that decides which outputs and inputs it offers) with what
 //! the mode costs, the warning of a mode that cannot be used now, the way
-//! to a screen's formats in Sound outputs, and under a separator a
+//! to a screen's formats on its output's page, and under a separator a
 //! Bluetooth card's codec and the switch of its microphone.
 use super::{BLUETOOTH_MICROPHONE, Cards};
 use crate::choices::{Choice, dropdown, name_dropdown, replace_strings};
@@ -39,7 +39,7 @@ pub(super) struct Card {
     no_microphone: gtk::Box,
     use_microphone: gtk::Button,
     microphone_mode: Cell<Option<i32>>,
-    /// The way to a screen's formats and speaker test in Sound outputs.
+    /// The way to a screen's formats and speaker test on its output's page.
     link: gtk::Button,
     /// What only a Bluetooth card shows.
     bluetooth: gtk::Box,
@@ -98,11 +98,11 @@ fn column(role: gtk::AccessibleRole, parts: &[&gtk::Widget]) -> gtk::Box {
     column
 }
 
-/// The way to a screen's formats and speaker test in Sound outputs, its
-/// words on as many lines as the card needs.
+/// The way to a screen's formats and speaker test on its output's page,
+/// its words on as many lines as the card needs.
 fn formats_link() -> gtk::Button {
     let link = gtk::Button::builder()
-        .label(tr("Receiver formats and speaker test, in Sound outputs"))
+        .label(tr("Receiver formats and speaker test"))
         .halign(gtk::Align::Start)
         .css_classes(["link", "card-link"])
         .build();

@@ -23,10 +23,11 @@ from gui_atspi import (
 )
 
 SINK = 'alsa_output.fake_internal.analog-stereo'
-SYMPTOMS = ['Não ouço som nenhum', 'Meu microfone não funciona', 'Meu microfone está baixo ou distorce',
+SYMPTOMS = ['Não ouço som nenhum', 'Minha voz está baixa numa chamada, ou distorce', 'A outra pessoa ouve eco',
+            'O volume muda muito de um vídeo para outro', 'Não entendo bem as falas', 'As falas não acompanham a boca',
+            'O fone Bluetooth ficou com som abafado', 'Meu microfone não funciona',
             'O som picota ou demora a começar', 'Ouço de um lado só', 'Um programa está sem som',
-            'O fone Bluetooth soa mal', 'A TV ou o monitor (HDMI) não aparece',
-            'O som parou depois de suspender o computador']
+            'A TV ou o monitor (HDMI) não aparece', 'O som parou depois de suspender o computador']
 KEPT_SYMPTOMS = ['O som sai no lugar errado', 'O volume está baixo mesmo em 100%']
 TROUBLE_TITLE = 'O que está acontecendo?'
 TROUBLE_INTRO = 'Escolha o que você percebe. O que o BigSound detecta sozinho já aparece no Início.'
@@ -282,7 +283,7 @@ def watch_stops_on_close(gui, app):
 def trouble_leads_out(gui):
     """A way out of a symptom opens the window's page and closes the dialog."""
     for symptom, way, there in [
-        ('Meu microfone não funciona', 'Ver o microfone em Falar', 'Remover eco'),
+        ('Meu microfone não funciona', 'Ver o microfone em Falar', 'Reduzir o eco'),
         ('Ouço de um lado só', 'Tocar o mesmo som nos dois lados', 'Todas as saídas em mono'),
     ]:
         open_from_menu('Algo errado com o som?', TROUBLE_INTRO)
@@ -330,8 +331,8 @@ def assistant_text(gui, app, name, symptom=None):
 
 
 def what_is_happening(gui, app):
-    """"What is happening?" from the menu: the nine symptoms in order,
-    then the two kept; a symptom's fix; the measurement and its rule; the
+    """"What is happening?" from the menu: the symptoms in order, Home's
+    seven first, then the two kept; a symptom's fix; the measurement and its rule; the
     ways out; and the text for an AI with the symptom that is open. Returns
     the captures and the rule file left in force."""
     open_from_menu('Algo errado com o som?', TROUBLE_INTRO)

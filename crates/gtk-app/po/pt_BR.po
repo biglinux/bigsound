@@ -2316,9 +2316,6 @@ msgstr "Mostrar o volume"
 msgid "Check the sound card"
 msgstr "Conferir a placa de som"
 
-msgid "Receiver formats and speaker test, in Sound outputs"
-msgstr "Formatos do aparelho e teste das caixas, em Saídas de som"
-
 msgid "Adjust to my taste"
 msgstr "Ajustar ao meu gosto"
 
@@ -3414,3 +3411,6 @@ msgstr "Desenhe a curva do som, ponto a ponto"
 
 msgid "When to reduce the echo"
 msgstr "Quando reduzir o eco"
+
+msgid "Receiver formats and speaker test"
+msgstr "Formatos do aparelho e teste das caixas"

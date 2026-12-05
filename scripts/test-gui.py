@@ -2513,7 +2513,8 @@ def open_sofa_dialog():
 
 
 def sofa_in_window(gui, work):
-    """A SOFA file chosen in Depth simulation: a damaged one is refused in an alert that offers another, whose
+    """A SOFA file chosen in Depth simulation, in Enveloping sound's fine
+    settings: a damaged one is refused in an alert that offers another, whose
     choice the row says it is building while the window keeps answering;
     then the model is in use, listed and stored whole, by the confined
     builder beside the app. SADIE II D2 when BIGSOUND_SADIE_DIR holds it
@@ -2530,7 +2531,8 @@ def sofa_in_window(gui, work):
     sha = hashlib.sha256(mine.read_bytes()).hexdigest()
     (work / 'Downloads/danificado.sofa').write_bytes(bytes(range(256)) * 64)
     store = work / 'data/bigsound/hrtf'
-    view('advanced-view')
+    view('taste-view')
+    open_fine('Ajustes finos do som envolvente', 'Simulação de profundidade (HRTF)', 'combo box')
     open_sofa_dialog()
     choose_in_dialog('Carregar medições da sua cabeça (SOFA)', 'danificado.sofa')
     wait_for(lambda: accessible('“danificado.sofa” não é um arquivo de medições da cabeça (SOFA) que o BigSound '

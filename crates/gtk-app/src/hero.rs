@@ -12,7 +12,7 @@ use crate::home::text;
 use crate::meter::{Meter, Size};
 use crate::naming::{naming, show_icon};
 use crate::running::Running;
-use crate::silence::{self, ProgramName, Said};
+use crate::silence::{self, FOCUS_SETTINGS, ProgramName, Said};
 use crate::tr;
 use crate::volume_line::VolumeLine;
 use bigsound_audio::{GlobalId, Graph, NodeKind};
@@ -187,10 +187,41 @@ fn card(parts: &[&gtk::Widget]) -> gtk::Box {
     root
 }
 
+/// "Configure", which opens the settings of the output in use.
+fn configure_button() -> gtk::Button {
+    gtk::Button::builder()
+        .label(tr("Configure"))
+        .valign(gtk::Align::Center)
+        .action_name("app.output-focus")
+        .action_target(&FOCUS_SETTINGS.to_variant())
+        .tooltip_text(tr(
+            "Type of device, each side's volume, sync with the picture and more",
+        ))
+        .build()
+}
+
+/// The meter and, while it reads, the program that plays.
+fn meter_line(meter: &Meter) -> (gtk::Box, gtk::Label) {
+    meter.set_hexpand(true);
+    let source = text(&["dim-label"]);
+    source.set_hexpand(false);
+    source.set_visible(false);
+    let line = gtk::Box::builder().spacing(8).build();
+    line.append(meter);
+    line.append(&source);
+    (line, source)
+}
+
 pub struct Hero {
     pub root: gtk::Box,
     head: Rc<DeviceHead>,
+    /// "Configure", hidden while the sound plays on several places.
+    configure: gtk::Button,
     meter: Meter,
+    /// The program that plays into the output in use, beside the meter.
+    source: gtk::Label,
+    /// Its name, as the last reading of the graph has it.
+    playing: RefCell<Option<String>>,
     advice: gtk::Box,
     problem: adw::WrapBox,
     problem_text: gtk::Label,
@@ -228,6 +259,9 @@ impl Hero {
         let weak_audio = Rc::downgrade(audio);
         let head = DeviceHead::new(NodeKind::Sink, None, (&weak_audio, client));
         let meter = Meter::of_played(Size::Page, &tr("Nothing playing"));
+        let (meter_line, source) = meter_line(&meter);
+        let configure = configure_button();
+        head.root.append(&configure);
         let (problem, problem_text, fix) = problem_line();
         let volume = VolumeLine::new(true, &weak_audio);
         let hearing = Hearing::new(&weak_audio, program_name);
@@ -242,7 +276,7 @@ impl Hero {
         let advice = advice();
         let root = card(&[
             head.root.upcast_ref::<gtk::Widget>(),
-            crate::equalizer::meter_line(&meter, "equalizer").upcast_ref(),
+            meter_line.upcast_ref(),
             problem.upcast_ref(),
             advice.upcast_ref(),
             single.upcast_ref(),
@@ -253,7 +287,10 @@ impl Hero {
         let hero = Rc::new(Hero {
             root,
             head,
+            configure,
             meter,
+            source,
+            playing: RefCell::default(),
             advice,
             problem,
             problem_text,
@@ -362,6 +399,7 @@ impl Hero {
             self.volume.name(None);
             self.volume.show(None, None);
             self.hearing.reset();
+            self.playing.replace(None);
             self.said.replace(None);
             self.show_problem();
             return;
@@ -386,6 +424,9 @@ impl Hero {
             sink.and_then(|node| graph.volume_of(node.id)),
         );
         self.hearing.show(graph, in_use);
+        self.playing
+            .replace(sink.and_then(|sink| self.program_into(graph, sink.id)));
+        self.show_source();
         self.show_places(graph);
         let said = silence::described(graph)
             .then(|| silence::silence(graph))
@@ -418,6 +459,7 @@ impl Hero {
         drop(together);
         self.places_count
             .set(if several { playing.len() } else { 1 });
+        self.configure.set_visible(!several);
         self.single.set_visible(!several);
         self.several.set_visible(several);
         if !several {
@@ -462,6 +504,16 @@ impl Hero {
             place.volume.name(Some(&named.name));
             place.volume.show(Some(node.id), graph.volume_of(node.id));
         }
+    }
+
+    /// The program, oldest first, whose sound reaches `sink`.
+    fn program_into(&self, graph: &Graph, sink: GlobalId) -> Option<String> {
+        let upstream = graph.upstream(sink);
+        crate::programs::playing(graph)
+            .into_iter()
+            .find(|node| upstream.contains(&node.id))
+            .map(|node| (self.program_name)(node))
+            .filter(|name| !name.is_empty())
     }
 
     /// The line of one of several places.
@@ -519,6 +571,7 @@ impl Hero {
     /// The meter rests unless `node` is metered, saying why.
     pub fn meter(&self, node: Option<GlobalId>) {
         self.metered.set(node);
+        self.show_source();
         if node.is_some() {
             return;
         }
@@ -531,6 +584,16 @@ impl Hero {
         };
         self.meter.rest(&word);
         self.advice.set_visible(false);
+    }
+
+    /// The program that plays beside the meter, while the meter reads.
+    fn show_source(&self) {
+        let playing = self.playing.borrow();
+        let source = playing.as_ref().filter(|_| self.metered.get().is_some());
+        self.source.set_visible(source.is_some());
+        if let Some(source) = source {
+            self.source.set_text(&format!("· {source}"));
+        }
     }
 
     /// A reading of the sound arriving at `node`.

@@ -54,6 +54,7 @@ const KIND: &[&str] = &["listen", "kind"];
 const ADVANCED: &[&str] = &["listen", "taste", "advanced"];
 const EQUALIZER: &[&str] = &["listen", "equalizer"];
 const OUTPUTS: &[&str] = &["listen", "taste", "outputs"];
+const OUTPUT_SETTINGS: &[&str] = &["listen", "outputs"];
 /// Speak's subpages, by their navigation tags, from the page itself.
 const SPEAK: &[&str] = &["speak"];
 const MICROPHONES: &[&str] = &["speak", "speak-more", "microphones"];
@@ -193,8 +194,8 @@ impl Pages {
     }
 
     /// Listen: its first card, the questions about the device in use,
-    /// Improve the sound and Enveloping sound, and the way to Adjust to my
-    /// taste.
+    /// Improve the sound and Night mode, clearer voices and even volume,
+    /// and the way to Adjust to my taste.
     fn listen_page(&self) -> gtk::ScrolledWindow {
         crate::home::scrolled_column(
             crate::home::PAGE_TOP,
@@ -202,6 +203,7 @@ impl Pages {
                 self.hero.root.upcast_ref(),
                 self.processing.prompts.upcast_ref(),
                 self.processing.cards.upcast_ref(),
+                self.processing.sound.upcast_ref(),
                 self.processing.taste_row.upcast_ref(),
             ],
         )
@@ -827,7 +829,8 @@ fn mono_action(window: &adw::ApplicationWindow, sidebar: &adw::Sidebar, cards: &
 
 /// Listen with the focus where an action that opens it leads: the parameter
 /// is one of the `silence::FOCUS_*` places. The volume of the output in use
-/// and the device menu are on Listen itself, the cards to check in Sound outputs.
+/// and the device menu are on Listen itself, the cards to check and the
+/// settings of the output in use in Sound outputs.
 fn output_focus_action(
     app: &adw::Application,
     (sidebar, navigation): (&adw::Sidebar, &adw::NavigationView),
@@ -845,8 +848,11 @@ fn output_focus_action(
             return;
         };
         sidebar.set_selected(LISTEN_PAGE);
-        let cards = focus == silence::FOCUS_CARDS;
-        navigation.replace_with_tags(if cards { OUTPUTS } else { LISTEN });
+        navigation.replace_with_tags(match focus.as_str() {
+            silence::FOCUS_CARDS => OUTPUTS,
+            silence::FOCUS_SETTINGS => OUTPUT_SETTINGS,
+            _ => LISTEN,
+        });
         // Once the page is laid out, so the focus scrolls it into view.
         let (hero, outputs) = (hero.clone(), outputs.clone());
         glib::idle_add_local_once(move || {
@@ -855,6 +861,7 @@ fn output_focus_action(
             };
             match focus.as_str() {
                 silence::FOCUS_CARDS => outputs.focus(&focus),
+                silence::FOCUS_SETTINGS => outputs.open_in_use(),
                 silence::FOCUS_DEVICES => hero.open_picker(),
                 _ => hero.focus_volume(),
             }

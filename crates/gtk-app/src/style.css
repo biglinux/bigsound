@@ -157,9 +157,8 @@ list.home-trouble > row { border-radius: 14px; padding: 4px 6px; }
 
 /* Listen: the first card leads with where the sound plays; the cards under it
    are the same card. */
-.listen-hero { padding: 20px 22px 22px; }
-.listen-hero .home-device { font-size: 1.5em; }
-.device-prefix { opacity: 0.55; }
+.listen-hero { padding: 24px; }
+.listen-feature { border-radius: 18px; padding: 16px; }
 .listen-block toggle-group > toggle { padding-left: 6px; padding-right: 6px; }
 button.meter-door { font-size: 0.91em; font-weight: normal; padding: 2px 10px; min-height: 24px; }
 .advice {

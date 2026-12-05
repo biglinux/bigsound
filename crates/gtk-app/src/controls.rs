@@ -626,6 +626,46 @@ fn quick_titles(spec: &Spec) -> gtk::Box {
     titles
 }
 
+/// What an amount of 0 to 100 does, in words: off, then three steps.
+fn amount_word(value: f64) -> String {
+    if value < 0.5 {
+        gettextrs::pgettext("amount", "Off")
+    } else if value < 100.0 / 3.0 {
+        tr("A little")
+    } else if value < 200.0 / 3.0 {
+        tr("Medium")
+    } else {
+        tr("A lot")
+    }
+}
+
+/// A row of an amount that says its value in words: the title with the
+/// word at the right, over the slider, ticked where the word changes.
+/// `slider` is unmarked: a mark would say the value as a number.
+pub fn worded_row(slider: &Slider, tooltip: Option<&str>) -> adw::PreferencesRow {
+    let word = gtk::Label::new(Some(&amount_word(slider.scale.value())));
+    for tick in [0.0, 100.0 / 3.0, 200.0 / 3.0, 100.0] {
+        slider.scale.add_mark(tick, gtk::PositionType::Bottom, None);
+    }
+    // After the slider's own handler, whose value text this replaces.
+    let said = word.downgrade();
+    slider.scale.connect_value_changed(move |scale| {
+        let shown = amount_word(scale.value());
+        scale.update_property(&[gtk::accessible::Property::ValueText(&shown)]);
+        if let Some(word) = said.upgrade() {
+            word.set_text(&shown);
+        }
+    });
+    slider
+        .scale
+        .update_property(&[gtk::accessible::Property::ValueText(&word.text())]);
+    let row = slider_row(&slider.spec.title, "", &word, &slider.scale, None);
+    // A word is read, not typed: it takes no number's style.
+    word.remove_css_class("control-value");
+    row.set_tooltip_text(tooltip);
+    row
+}
+
 /// A row with a switch for an on/off control.
 pub fn switch_row(switch: &gtk::Switch, title: &str, subtitle: &str) -> adw::ActionRow {
     let row = adw::ActionRow::builder()

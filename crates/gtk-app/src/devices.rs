@@ -525,6 +525,16 @@ impl Devices {
         }
     }
 
+    /// Open the further settings of the output in use, and put the focus
+    /// on ⌄.
+    pub fn open_in_use(&self) {
+        let devices = self.devices.borrow();
+        if let Some(device) = devices.iter().find(|device| device.in_use()) {
+            device.more.set_active(true);
+            device.more.grab_focus();
+        }
+    }
+
     /// Put the focus where an action that opened the page leads: `focus` is
     /// one of the `silence::FOCUS_*` places. The volume of the device in
     /// use; another device than the one in use, to try it; or the first

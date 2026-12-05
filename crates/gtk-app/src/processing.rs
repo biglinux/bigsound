@@ -1,18 +1,19 @@
-//! What Listen changes of BigSound's processing: "Improve the sound" and the
-//! type of sound it plays, Enveloping sound, the questions about the device in
-//! use, the banner of what keeps processing from running, and "Adjust to
-//! my taste" with the quick adjustments, the settings changed and the way
-//! to the advanced settings and each output.
+//! What Listen changes of BigSound's processing: "Improve the sound" and
+//! "Night mode", clearer voices and even volume with what the person
+//! changed, the questions about the device in use, the banner of what keeps
+//! processing from running, and "Adjust to my taste" with bass, Enveloping
+//! sound, the type of sound and the ways to the equalizer, the advanced
+//! settings and each output.
 mod card;
 mod kind_prompt;
 mod target_tiles;
 
-use card::EnhanceCard;
+use card::{EnhanceCard, feature_card};
 use kind_prompt::KindPrompt;
 use target_tiles::{Targets, Tile, tile};
 
 use crate::client::{Client, Command, send};
-use crate::controls::{Controls, Slider, Spec, quick_row};
+use crate::controls::{Controls, Slider, Spec, quick_row, worded_row};
 use crate::mixer;
 use crate::presets::Presets;
 use crate::report::Fix;
@@ -65,7 +66,9 @@ fn device_icon(state: &State) -> gio::ThemedIcon {
 fn enhance_note(running: Running) -> String {
     match running {
         Running::Off => gettextrs::pgettext("processing", "Off"),
-        Running::Live | Running::Waiting => tr("More bass, clear voices and steady volume"),
+        Running::Live | Running::Waiting => {
+            tr("Clear voices and a similar volume from one video to the next")
+        }
         Running::NoDevice => tr(
             "The system output is not a sound card or Bluetooth device. Choose one in the system sound menu.",
         ),
@@ -91,10 +94,15 @@ pub struct Processing {
     banner_fix: Cell<Option<Fix>>,
     /// The banner's button, which waits while its fix runs.
     fix_action: gio::SimpleAction,
-    /// Improve the sound and Enveloping sound, side by side.
+    /// Improve the sound and Night mode, side by side.
     pub cards: gtk::Box,
     enhance: EnhanceCard,
-    /// Enveloping sound's card.
+    night: gtk::Switch,
+    /// Clearer voices, even volume, and what the person changed.
+    pub sound: adw::PreferencesGroup,
+    /// What the person changed, or that nothing is.
+    status: adw::ActionRow,
+    /// Enveloping sound's card, in Adjust to my taste.
     surround: gtk::Box,
     depth: adw::ToggleGroup,
     depth_hint: gtk::Label,
@@ -108,12 +116,15 @@ pub struct Processing {
     pub taste_page: adw::PreferencesPage,
     /// The row of Listen that opens Adjust to my taste.
     pub taste_row: gtk::ListBox,
+    /// The row into Type of sound, which says what it plays.
+    kind: adw::ActionRow,
     /// The notes that the settings wait for processing to be on, and that
     /// the device in use plays Original sound, on each subpage.
     off_notes: [adw::PreferencesGroup; 2],
     original_notes: [gtk::Box; 2],
-    /// What the person changed, with Back to default and Save as preset.
+    /// What the person changed, with Save as preset.
     adjusted: adw::PreferencesGroup,
+    /// Back to normal, in the status row.
     restore: gtk::Button,
     save: gtk::Button,
     targets: Targets,
@@ -234,42 +245,71 @@ fn surround_card() -> (gtk::Box, adw::ToggleGroup, gtk::Label) {
     (card, depth, hint)
 }
 
-/// Quick adjustments: Bass, Clarity and Even volume, and their sliders.
-fn quick_group(controls: &Controls) -> (adw::PreferencesGroup, Vec<Rc<Slider>>) {
-    let quick = adw::PreferencesGroup::builder()
-        .title(tr("Quick adjustments"))
+/// Bass, its group and its slider.
+fn quick_group(controls: &Controls) -> (adw::PreferencesGroup, Rc<Slider>) {
+    let quick = adw::PreferencesGroup::new();
+    let slider = controls.slider(
+        Spec::amount("bigbass:mix", n("Bass"), n("Fuller bass on small speakers")),
+        gtk::Orientation::Horizontal,
+        true,
+    );
+    quick.add(&quick_row(&slider, None));
+    (quick, slider)
+}
+
+/// The status row: what the person changed, or that nothing is, with Back
+/// to normal while something is.
+fn status_row() -> (adw::ActionRow, gtk::Button) {
+    let restore = gtk::Button::builder()
+        .child(
+            &adw::ButtonContent::builder()
+                .icon_name("edit-undo-symbolic")
+                .label(tr("Back to normal"))
+                .build(),
+        )
+        .valign(gtk::Align::Center)
+        .visible(false)
         .build();
+    let row = adw::ActionRow::builder()
+        .title(tr("Everything at normal"))
+        .use_markup(false)
+        .build();
+    row.add_suffix(&restore);
+    (row, restore)
+}
+
+/// Clearer voices and even volume, in words, and the status row: the
+/// group, its sliders, the row and Back to normal.
+fn sound_group(
+    controls: &Controls,
+) -> (
+    adw::PreferencesGroup,
+    Vec<Rc<Slider>>,
+    adw::ActionRow,
+    gtk::Button,
+) {
+    let group = adw::PreferencesGroup::new();
     let mut scales = Vec::new();
     for (spec, tooltip) in [
         (
-            Spec::amount("bigbass:mix", n("Bass"), n("Fuller bass on small speakers")),
-            None,
-        ),
-        (
-            Spec::amount(
-                "bigclarity:mix",
-                n("Clarity"),
-                n("Clearer voices and details"),
-            ),
+            Spec::amount("bigclarity:mix", n("Make voices clearer"), ""),
             None,
         ),
         // The technical words only in the tooltip, for whoever knows them.
         (
-            Spec::amount(
-                "bigloud:level",
-                n("Even volume"),
-                n("Brings quiet speech and loud scenes to a similar volume"),
-            ),
+            Spec::amount("bigloud:level", n("Make the volume even"), ""),
             Some(tr(
                 "A leveler of perceived loudness (EBU R128): raises quiet passages and lowers loud ones over a few seconds",
             )),
         ),
     ] {
-        let slider = controls.slider(spec, gtk::Orientation::Horizontal, true);
-        quick.add(&quick_row(&slider, tooltip.as_deref()));
+        let slider = controls.slider(spec, gtk::Orientation::Horizontal, false);
+        group.add(&worded_row(&slider, tooltip.as_deref()));
         scales.push(slider);
     }
-    (quick, scales)
+    let (status, restore) = status_row();
+    group.add(&status);
+    (group, scales, status, restore)
 }
 
 /// The banner of what keeps processing from running, with its fix.
@@ -321,27 +361,22 @@ pub(crate) fn way_list(rows: &[&adw::ActionRow]) -> gtk::ListBox {
 fn taste_row() -> gtk::ListBox {
     way_list(&[&way_row(
         "taste",
-        None,
+        Some(&gio::ThemedIcon::new("emblem-system-symbolic")),
         &tr("Adjust to my taste"),
-        &tr("Bass, clarity and more options"),
+        &tr("Bass, enveloping sound and equalizer"),
     )])
 }
 
-/// What the person changed from the optimization, with Back to default
-/// and Save as preset.
-fn adjusted_group() -> (adw::PreferencesGroup, gtk::Label, gtk::Button, gtk::Button) {
-    let action = |icon: &str, label: &str| {
-        gtk::Button::builder()
-            .child(
-                &adw::ButtonContent::builder()
-                    .icon_name(icon)
-                    .label(label)
-                    .build(),
-            )
-            .build()
-    };
-    let restore = action("edit-undo-symbolic", &tr("Back to default"));
-    let save = action("document-save-symbolic", &tr("Save as profile…"));
+/// What the person changed from the optimization, with Save as preset.
+fn adjusted_group() -> (adw::PreferencesGroup, gtk::Label, gtk::Button) {
+    let save = gtk::Button::builder()
+        .child(
+            &adw::ButtonContent::builder()
+                .icon_name("document-save-symbolic")
+                .label(tr("Save as profile…"))
+                .build(),
+        )
+        .build();
     let line = adw::WrapBox::builder()
         .child_spacing(8)
         .line_spacing(6)
@@ -353,39 +388,36 @@ fn adjusted_group() -> (adw::PreferencesGroup, gtk::Label, gtk::Button, gtk::But
         .and_downcast::<gtk::Label>()
         .expect("an info note ends with its label");
     line.append(&note);
-    let linked = gtk::Box::builder()
-        .css_classes(["linked"])
-        .valign(gtk::Align::Center)
-        .build();
-    linked.append(&restore);
-    linked.append(&save);
-    line.append(&linked);
+    save.set_valign(gtk::Align::Center);
+    line.append(&save);
     let group = adw::PreferencesGroup::builder().visible(false).build();
     group.add(&line);
-    (group, said, restore, save)
+    (group, said, save)
 }
 
-/// The groups of settings `changes` falls in, as the pages name them, in
-/// the order they appear: "Bass, Equalizer".
+/// The groups of settings `changes` falls in, in the order the pages show
+/// them, as a sentence goes on: "clearer voices, equalizer".
 fn changed_groups(changes: &[String]) -> String {
     let group = |name: &str| match name {
-        "bigbass:mix" => 0,
-        "bigclarity:mix" => 1,
-        "bigloud:level" => 2,
-        HEAD_MODEL => 4,
-        name if name.starts_with("bigeq:") => 3,
-        name if name.starts_with("bighrtf:") || name.starts_with("bigcross:") => 4,
-        _ => 5,
+        "bigclarity:mix" => 0,
+        "bigloud:level" => 1,
+        bigsound_core::controls::NIGHT => 2,
+        "bigbass:mix" => 3,
+        HEAD_MODEL => 5,
+        name if name.starts_with("bigeq:") => 4,
+        name if name.starts_with("bighrtf:") || name.starts_with("bigcross:") => 5,
+        _ => 6,
     };
     let names = [
-        n("Bass"),
-        n("Clarity"),
-        n("Even volume"),
-        n("Equalizer"),
-        n("Enveloping sound"),
-        n("Advanced settings"),
+        n("clearer voices"),
+        n("even volume"),
+        n("night mode"),
+        n("bass"),
+        n("equalizer"),
+        n("enveloping sound"),
+        n("other settings"),
     ];
-    let mut changed = [false; 6];
+    let mut changed = [false; 7];
     for name in changes {
         changed[group(name)] = true;
     }
@@ -398,8 +430,23 @@ fn changed_groups(changes: &[String]) -> String {
     said.join(", ")
 }
 
-/// The rows of Adjust to my taste into Advanced settings and each output.
-fn more_group() -> (adw::PreferencesGroup, adw::ActionRow) {
+/// The rows of Adjust to my taste into the equalizer, Type of sound,
+/// Advanced settings and each output: the group, Type of sound and Advanced
+/// settings.
+fn more_group() -> (adw::PreferencesGroup, adw::ActionRow, adw::ActionRow) {
+    let equalizer = way_row(
+        "equalizer",
+        Some(&crate::targets::equalizer_icon()),
+        &tr("Equalizer"),
+        &tr("Draw the sound's curve, point by point"),
+    );
+    let kind = way_row(
+        "kind",
+        Some(&gio::ThemedIcon::new("audio-speakers-symbolic")),
+        &tr("Type of sound"),
+        "",
+    );
+    kind.set_tooltip_text(Some(&tr("Choose the type: speakers, headphones, TV…")));
     let advanced = way_row(
         "advanced",
         Some(&gio::ThemedIcon::new("emblem-system-symbolic")),
@@ -417,9 +464,11 @@ fn more_group() -> (adw::PreferencesGroup, adw::ActionRow) {
     let more = adw::PreferencesGroup::builder()
         .title(tr("More options"))
         .build();
+    more.add(&equalizer);
+    more.add(&kind);
     more.add(&advanced);
     more.add(&outputs);
-    (more, advanced)
+    (more, kind, advanced)
 }
 
 impl Processing {
@@ -431,10 +480,18 @@ impl Processing {
         updating: &Rc<Cell<bool>>,
     ) -> Rc<Self> {
         let enhance = EnhanceCard::new();
+        let night = controls.switch(bigsound_core::controls::NIGHT);
+        let (night_card, _) = feature_card(
+            "weather-clear-night-symbolic",
+            &tr("Night mode"),
+            &tr("Explosions and jump scares quieter, voices up front"),
+            &night,
+        );
         let (surround, depth, depth_hint) = surround_card();
         let cards = gtk::Box::builder().spacing(12).homogeneous(true).build();
         cards.append(&enhance.root);
-        cards.append(&surround);
+        cards.append(&night_card);
+        let (sound, mut scales, status, restore) = sound_group(controls);
         let prompts = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .spacing(12)
@@ -451,15 +508,19 @@ impl Processing {
         kind_page.add(&original_group);
         kind_page.add(&targets.group);
         let taste_page = adw::PreferencesPage::new();
-        let (adjusted, adjusted_note, restore, save) = adjusted_group();
+        let (adjusted, adjusted_note, save) = adjusted_group();
         taste_page.add(&adjusted);
         taste_page.add(&off_notes[1]);
         let original_group = adw::PreferencesGroup::new();
         original_group.add(&original_notes[1]);
         taste_page.add(&original_group);
-        let (quick, scales) = quick_group(controls);
+        let (quick, bass) = quick_group(controls);
+        scales.push(bass);
         taste_page.add(&quick);
-        let (more, advanced) = more_group();
+        let surround_group = adw::PreferencesGroup::new();
+        surround_group.add(&surround);
+        taste_page.add(&surround_group);
+        let (more, kind, advanced) = more_group();
         taste_page.add(&more);
         let banner = fault_banner();
         let fix_action = gio::SimpleAction::new("fix", None);
@@ -473,6 +534,9 @@ impl Processing {
             fix_action,
             cards,
             enhance,
+            night,
+            sound,
+            status,
             surround,
             depth,
             depth_hint,
@@ -481,6 +545,7 @@ impl Processing {
             kind_page,
             taste_page,
             taste_row: taste_row(),
+            kind,
             off_notes,
             original_notes,
             adjusted,
@@ -694,8 +759,19 @@ impl Processing {
     /// optimization's. The line is above the sliders: it changes once their
     /// handle is let go, so a dragged slider stays under the pointer.
     fn show_adjusted(&self) {
-        if !self.scales.iter().any(|slider| mixer::held(&slider.scale)) {
-            self.adjusted.set_visible(self.modified.get());
+        if self.scales.iter().any(|slider| mixer::held(&slider.scale)) {
+            return;
+        }
+        let modified = self.modified.get();
+        self.adjusted.set_visible(modified);
+        self.restore.set_visible(modified);
+        let title = if modified {
+            self.adjusted_note.text().to_string()
+        } else {
+            tr("Everything at normal")
+        };
+        if self.status.title() != title {
+            self.status.set_title(&title);
         }
     }
 
@@ -731,9 +807,10 @@ impl Processing {
             note.set_visible(!state.enabled);
         }
         let settings = state.enabled && device_known;
-        self.enhance.kind.set_sensitive(settings);
+        self.kind.set_sensitive(settings);
         self.targets.group.set_sensitive(settings);
         self.quick.set_visible(state.enabled);
+        self.sound.set_visible(state.enabled);
         // BigSound refuses every write but the choice of optimization
         // while the device plays Original sound.
         let original = state.profile == targets::ORIGINAL;
@@ -743,6 +820,7 @@ impl Processing {
         // A screen reader hears the toggles disabled only when they are.
         self.depth.set_sensitive(settings && !original);
         self.surround.set_sensitive(settings && !original);
+        self.night.set_sensitive(settings && !original);
         for slider in &self.scales {
             slider.offer(!original);
         }
@@ -791,25 +869,13 @@ impl Processing {
         let detail = (running == Running::NotLoaded).then_some(crate::client::RESTART_WIREPLUMBER);
         self.enhance.detail.set_visible(detail.is_some());
         self.enhance.detail.set_text(detail.unwrap_or_default());
-        let kind = kind_note(state);
-        self.enhance.kind_note.set_text(&kind);
-        self.enhance
-            .kind
-            .update_property(&[gtk::accessible::Property::Description(&kind)]);
+        self.kind
+            .set_subtitle(&glib::markup_escape_text(&kind_note(state)));
         let changed = changed_groups(&state.profile_changes);
         self.modified.set(!changed.is_empty());
-        self.adjusted_note
-            .set_text(&tr("You changed: {settings}").replace("{settings}", &changed));
+        let said = tr("You changed: {settings}").replace("{settings}", &changed);
+        self.adjusted_note.set_text(&said);
         self.show_adjusted();
-        // AdwButtonContent names the button after its label by a relation,
-        // which outranks a label, so that goes first.
-        self.restore
-            .reset_relation(gtk::AccessibleRelation::LabelledBy);
-        self.restore
-            .update_property(&[gtk::accessible::Property::Label(
-                &tr("Back to the default of {target}")
-                    .replace("{target}", &targets::title(&state.profile)),
-            )]);
     }
 
     /// Automatic or a chosen optimization, and what Automatic picks.
@@ -933,13 +999,14 @@ mod tests {
             "bigeq:3_gain",
             "bigspace:width",
             "bigbass:mix",
+            "bigloud:night",
             "bigeq:7_freq",
             HEAD_MODEL,
         ]
         .map(String::from);
         assert_eq!(
             changed_groups(&changes),
-            "Bass, Equalizer, Enveloping sound, Advanced settings"
+            "night mode, bass, equalizer, enveloping sound, other settings"
         );
         assert_eq!(changed_groups(&[]), "");
     }

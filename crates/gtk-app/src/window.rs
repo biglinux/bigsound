@@ -517,6 +517,7 @@ fn new_window(
     app: &adw::Application,
     client: &Weak<Client>,
     voice: &Weak<VoiceLink>,
+    (equalizer, audio): (&Weak<ListenEqualizer>, &Weak<Audio>),
 ) -> adw::ApplicationWindow {
     let window = adw::ApplicationWindow::builder()
         .application(app)
@@ -529,19 +530,37 @@ fn new_window(
         .height_request(400)
         .build();
     let (client, voice, app) = (client.clone(), voice.clone(), app.downgrade());
+    let (equalizer, audio) = (equalizer.clone(), audio.clone());
     window.connect_close_request(move |window| match client.upgrade() {
         Some(client) if client.writes_pending() => {
             client.close_when_written();
             glib::Propagation::Stop
         }
         _ => {
-            if let (Some(voice), Some(app)) = (voice.upgrade(), app.upgrade()) {
-                voice.leave(app.upcast_ref(), window);
+            if let Some(app) = app.upgrade() {
+                if let (Some(equalizer), Some(audio)) = (equalizer.upgrade(), audio.upgrade()) {
+                    take_back_tap(&app, &equalizer, &audio);
+                }
+                if let Some(voice) = voice.upgrade() {
+                    voice.leave(app.upcast_ref(), window);
+                }
             }
             glib::Propagation::Proceed
         }
     });
     window
+}
+
+/// The equalizer takes back its tap, and the program stays until the server
+/// has it, a second at most: else the output writes for nobody until the
+/// next window.
+fn take_back_tap(app: &adw::Application, equalizer: &Rc<ListenEqualizer>, audio: &Audio) {
+    const WAIT: std::time::Duration = std::time::Duration::from_secs(1);
+    equalizer.analyzed(None);
+    let hold = Rc::new(RefCell::new(Some(app.hold())));
+    let answered = hold.clone();
+    audio.after_roundtrip(move || drop(answered.take()));
+    glib::timeout_add_local_once(WAIT, move || drop(hold.take()));
 }
 
 /// The sidebar's items, in the order of [`PAGES`]. A sidebar item takes an
@@ -1137,12 +1156,17 @@ pub fn build_window(app: &adw::Application, on_input: bool) {
     let client = Client::new(&audio);
     let voice = VoiceLink::new();
     let dispatch = Rc::downgrade(&client);
-    let window = new_window(app, &dispatch, &Rc::downgrade(&voice));
     let shown = Rc::new(RefCell::new(State::default()));
     let pages = Pages::new(
         (audio, &dispatch, &Rc::downgrade(&voice)),
         &updating,
         &shown,
+    );
+    let window = new_window(
+        app,
+        &dispatch,
+        &Rc::downgrade(&voice),
+        (&Rc::downgrade(&pages.equalizer), &Rc::downgrade(&pages.audio)),
     );
     let sidebar = adw::Sidebar::new();
     let (navigations, items, content_page) =
@@ -1150,13 +1174,7 @@ pub fn build_window(app: &adw::Application, on_input: bool) {
     crate::other_effects::warn(&window, &pages.audio);
     // The window owns the PipeWire connection, BigSound's state and Voice.
     let owned = (pages.audio.clone(), client.clone(), voice);
-    let equalizer = Rc::downgrade(&pages.equalizer);
     window.connect_destroy(move |_| {
-        // The equalizer takes back its tap while the connection can still
-        // say so: the output would write for nobody until the next window.
-        if let Some(equalizer) = equalizer.upgrade() {
-            equalizer.analyzed(None);
-        }
         let _ = &owned;
     });
     let state = (&dispatch, &shown);

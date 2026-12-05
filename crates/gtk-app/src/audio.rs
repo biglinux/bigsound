@@ -103,6 +103,8 @@ pub struct Audio {
     watching: RefCell<Vec<(GlobalId, bool)>>,
     /// The node analyzed, as last asked.
     spectrum: Cell<Option<GlobalId>>,
+    /// What runs once the server answered a roundtrip, oldest first.
+    roundtrips: RefCell<VecDeque<Box<dyn FnOnce()>>>,
 }
 
 impl Audio {
@@ -118,6 +120,7 @@ impl Audio {
             on_spectrum: RefCell::default(),
             watching: RefCell::default(),
             spectrum: Cell::new(None),
+            roundtrips: RefCell::default(),
         });
         let events = audio.connection.events.clone();
         let weak = Rc::downgrade(&audio);
@@ -157,12 +160,26 @@ impl Audio {
                             spectrum(node, &bands);
                         }
                     }
+                    AudioEvent::RoundtripDone => {
+                        let done = audio.roundtrips.borrow_mut().pop_front();
+                        if let Some(done) = done {
+                            done();
+                        }
+                    }
                     // A kind of event this window does not follow.
                     _ => {}
                 }
             }
         });
         audio
+    }
+
+    /// Run `done` once the server has handled every command sent before:
+    /// what is written reaches it before the window lets the program end.
+    /// No server, no answer: `done` waits for the next one.
+    pub fn after_roundtrip(&self, done: impl FnOnce() + 'static) {
+        self.roundtrips.borrow_mut().push_back(Box::new(done));
+        self.connection.send(AudioCommand::Roundtrip);
     }
 
     fn announce(&self) {

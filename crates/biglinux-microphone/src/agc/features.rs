@@ -26,9 +26,10 @@ pub(crate) struct FeatureExtractor {
     /// Peak-follower envelope of the speaking level, in the baseline's dB frame.
     speech_env: Option<f64>,
     /// The daemon's settled speaking level: the envelope as it holds for
-    /// seconds, which follows a quieter voice down only over a minute. `None`
-    /// in a pass, which reports the envelope itself.
-    settled_env: Option<Option<f64>>,
+    /// seconds, which follows a quieter voice down only over a minute.
+    settled_env: Option<f64>,
+    /// Whether the settled level is reported: the daemon's, not a pass's.
+    settles: bool,
     /// Seconds of "still speaking" left, bridging the gaps between words.
     hold_s: f64,
     /// A level that has not changed, and for how long. A voice never holds one
@@ -169,7 +170,8 @@ impl FeatureExtractor {
             noise_floor: None,
             audibility_floor: Self::SILENCE_DBFS,
             speech_env: None,
-            settled_env: Some(None),
+            settled_env: None,
+            settles: true,
             hold_s: 0.0,
             noise_is_bound: false,
             flat_level: None,
@@ -186,7 +188,7 @@ impl FeatureExtractor {
     pub(super) fn for_calibration() -> Self {
         Self {
             audibility_floor: -120.0,
-            settled_env: None,
+            settles: false,
             ..Self::new()
         }
     }
@@ -284,10 +286,10 @@ impl FeatureExtractor {
     /// the settled level, which follows the envelope while somebody speaks.
     /// A pass reports the envelope.
     fn advance_settled(&mut self, env: f64, dt: f64, active: bool) -> f64 {
-        let Some(settled) = &mut self.settled_env else {
+        if !self.settles {
             return env;
-        };
-        let level = settled.get_or_insert(env);
+        }
+        let level = self.settled_env.get_or_insert(env);
         if active {
             let tau = if env > *level {
                 Self::SETTLED_ATTACK_TAU_S
@@ -349,16 +351,12 @@ impl FeatureExtractor {
         if !delta_db.is_finite() {
             self.interrupt();
             self.speech_env = None;
-            if let Some(settled) = &mut self.settled_env {
-                *settled = None;
-            }
+            self.settled_env = None;
             return;
         }
         self.noise_floor = self.noise_floor.map(|v| v + delta_db);
         self.speech_env = self.speech_env.map(|v| v + delta_db);
-        if let Some(settled) = &mut self.settled_env {
-            *settled = settled.map(|v| v + delta_db);
-        }
+        self.settled_env = self.settled_env.map(|v| v + delta_db);
         self.flat_level = self.flat_level.map(|v| v + delta_db);
         self.band_fast = self.band_fast.map(|v| v + delta_db);
         self.band_slow = self.band_slow.map(|v| v + delta_db);

@@ -25,6 +25,10 @@ pub(crate) struct FeatureExtractor {
     noise_is_bound: bool,
     /// Peak-follower envelope of the speaking level, in the baseline's dB frame.
     speech_env: Option<f64>,
+    /// The daemon's settled speaking level: the envelope as it holds for
+    /// seconds, which follows a quieter voice down only over a minute. `None`
+    /// in a pass, which reports the envelope itself.
+    settled_env: Option<Option<f64>>,
     /// Seconds of "still speaking" left, bridging the gaps between words.
     hold_s: f64,
     /// A level that has not changed, and for how long. A voice never holds one
@@ -73,6 +77,16 @@ impl FeatureExtractor {
     /// away, while an actual voice reaches its level inside a second.
     const ATTACK_TAU_S: f64 = 0.3;
     const RELEASE_TAU_S: f64 = 5.0;
+    /// The settled level rises with a voice that stays louder for seconds, so
+    /// a slammed door barely moves it, and falls with one that stays quieter
+    /// for a minute. Quieter speech for seconds is mostly somebody else: a
+    /// conversation behind the person or a television, which the syllable
+    /// test cannot tell from them and which, followed at the envelope's pace,
+    /// raised the capture to the top of its window in seconds. The daemon
+    /// reports the louder of the two levels, so a raised voice still lowers
+    /// the volume at the envelope's pace.
+    const SETTLED_ATTACK_TAU_S: f64 = 2.0;
+    const SETTLED_RELEASE_TAU_S: f64 = 60.0;
     const HOLD_S: f64 = 0.5;
     /// What the converter has to actually deliver before anything is a voice.
     ///
@@ -155,6 +169,7 @@ impl FeatureExtractor {
             noise_floor: None,
             audibility_floor: Self::SILENCE_DBFS,
             speech_env: None,
+            settled_env: Some(None),
             hold_s: 0.0,
             noise_is_bound: false,
             flat_level: None,
@@ -171,6 +186,7 @@ impl FeatureExtractor {
     pub(super) fn for_calibration() -> Self {
         Self {
             audibility_floor: -120.0,
+            settled_env: None,
             ..Self::new()
         }
     }
@@ -264,6 +280,25 @@ impl FeatureExtractor {
         env
     }
 
+    /// The speaking level the daemon reports: the louder of the envelope and
+    /// the settled level, which follows the envelope while somebody speaks.
+    /// A pass reports the envelope.
+    fn advance_settled(&mut self, env: f64, dt: f64, active: bool) -> f64 {
+        let Some(settled) = &mut self.settled_env else {
+            return env;
+        };
+        let level = settled.get_or_insert(env);
+        if active {
+            let tau = if env > *level {
+                Self::SETTLED_ATTACK_TAU_S
+            } else {
+                Self::SETTLED_RELEASE_TAU_S
+            };
+            *level += (env - *level) * (1.0 - (-dt / tau).exp());
+        }
+        env.max(*level)
+    }
+
     /// The floor follows the quietest level down quickly, and climbs only
     /// toward something that has held still. "Not speech" is not permission to
     /// climb: a voice the margin happened to miss would be absorbed, and then
@@ -314,10 +349,16 @@ impl FeatureExtractor {
         if !delta_db.is_finite() {
             self.interrupt();
             self.speech_env = None;
+            if let Some(settled) = &mut self.settled_env {
+                *settled = None;
+            }
             return;
         }
         self.noise_floor = self.noise_floor.map(|v| v + delta_db);
         self.speech_env = self.speech_env.map(|v| v + delta_db);
+        if let Some(settled) = &mut self.settled_env {
+            *settled = settled.map(|v| v + delta_db);
+        }
         self.flat_level = self.flat_level.map(|v| v + delta_db);
         self.band_fast = self.band_fast.map(|v| v + delta_db);
         self.band_slow = self.band_slow.map(|v| v + delta_db);
@@ -391,13 +432,14 @@ impl FeatureExtractor {
 
         let env = self.advance_envelope(env, peak, dt, active);
         let floor = self.advance_floor(floor, peak, dt);
+        let level = self.advance_settled(env, dt, active);
 
         Features {
-            speech_dbfs: env,
+            speech_dbfs: level,
             noise_dbfs: floor,
             // Authorization, not a calibrated P(speech).
             speech_probability: if active { 1.0 } else { 0.0 },
-            snr_db: if active { env - floor } else { peak - floor },
+            snr_db: if active { level - floor } else { peak - floor },
             muted: false,
             far_end_only: false,
             unreliable_double_talk: false,

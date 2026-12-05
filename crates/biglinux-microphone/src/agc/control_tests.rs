@@ -494,3 +494,37 @@ fn external_low_change_stays_valid() {
         assert!(step.requested_volume.is_none());
     }
 }
+
+/// Settle on a voice at -30 dBFS at unity, inside a window that leaves room
+/// to climb, then play `quieter` for `seconds`; the gain it added and the
+/// gain in the end.
+fn drift_under(quieter: f64, seconds: usize) -> (f64, f64) {
+    let mut c = SourceController::new(1.0, -12.0, Some(-50.0)).unwrap();
+    c.set_window(0.6, 2.5);
+    background(&mut c, -80.0);
+    for i in 0..1200 {
+        tick(&mut c, peak(i, -30.0));
+    }
+    let before = c.applied_db();
+    for i in 0..seconds * 20 {
+        tick(&mut c, peak(i, quieter));
+    }
+    (c.applied_db() - before, c.applied_db())
+}
+
+/// Guards: regression: talk 12 dB under the person's voice, a conversation
+/// behind them, raised the capture to the top of its window in seconds.
+#[test]
+fn background_talk_barely_moves() {
+    let (soon, later) = (drift_under(-42.0, 5).0, drift_under(-42.0, 20).0);
+    assert!(soon < 2.0, "{soon} dB in 5 s");
+    assert!(later < 5.0, "{later} dB in 20 s");
+}
+
+/// The person's own voice 6 dB quieter for two minutes, as from farther
+/// away, is followed back into the comfort zone around the target.
+#[test]
+fn farther_voice_followed_in_minutes() {
+    let output = -36.0 + drift_under(-36.0, 120).1;
+    assert!((-16.6..=-7.4).contains(&output), "{output}");
+}

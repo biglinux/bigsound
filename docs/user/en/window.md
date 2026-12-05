@@ -24,8 +24,9 @@ error icon in place of its own.
 The main menu (☰, or `F10`) has **Save as profile…**, **Import
 profile…** and **Export profile…**; then **What is happening?…** and
 **Support report…**; and **About BigSound**. The first dialog lists
-symptoms and what to do about each one, and it is what the **Something
-wrong with the sound?** line on Home opens; it is described in
+symptoms and what to do about each one; **Something wrong with the
+sound?**, on Home, lists the seven most common, each opening the dialog on
+its answer, and **Something else…** opens it whole; it is described in
 [Troubleshooting](troubleshooting.md#what-is-happening). The report checks
 the installation with `bigsound doctor` for whoever helps you; it is
 described in [Report a problem](troubleshooting.md#report-a-problem). About
@@ -59,41 +60,51 @@ the controls go back to what the settings keep.
 ![Listen page: playing on Speakers, the meter at Good level, the volume with Test the sound, Improve the sound, Enveloping sound and Adjust to my taste](../../../assets/screenshots/main-light.png)
 
 Listen brings together where the sound plays and how it sounds. The first
-card says **Playing on:** and the name of the output in use, with the model
-below it.
+card says **Playing on** over the name of the output in use, with the model
+below it, then **Change output** and **Configure**.
 
-**Change where the sound plays** (the button with the output's name) opens
-the list of outputs, each with its icon, name and model; the one in use has
-the check mark. On a Bluetooth device the list warns: "The sound arrives a
-little late, and the maximum volume is limited". Choosing an output moves
-the sound to it. With two outputs or more, the list ends in **Play on more
-than one place at once…**, which replaces the list with check boxes, with
-the output in use already checked: "Choose 2 places or more", the note "The
-sound may be a little out of sync between them.", **Back to one place
-only** and **Play on N**, which works with two or more checked. If the
-output in use is not among them, the first checked one becomes the output
-in use.
+**Change output** opens the list of outputs, each with its icon, name and
+model; the one in use has the check mark. On a Bluetooth device the list
+warns: "The sound arrives a little late, and the maximum volume is
+limited". Choosing an output moves the sound to it. With two outputs or
+more, the list ends in **Play on several places…**, which replaces the list
+with check boxes, the output in use already checked. Each box applies as
+soon as you check or uncheck it: with two or more checked, the sound plays
+on all of them; with one, on that one alone. The last box checked cannot be
+unchecked. If the output in use is unchecked, the first checked one becomes
+the output in use.
 
-With the sound in several places, the card says **Playing on 2 places** (or
-however many there are), "Speakers and TV, at the same time", and shows a
-volume for each place, each with its own processing. **Fix the sync** goes
+With the sound in several places, the card says **Playing on** over "2
+places" (or however many there are) and their names, and shows a volume for
+each place, each with its own processing. A note says the places may play a
+little out of sync, with **Adjust the sync**, which shows **Fix the sync**,
 from −200 to +200 ms: positive delays the other places, negative delays the
-output in use. **Back to one place only**, in the output list, returns the
-sound to the output in use only; the sync setting stays saved for next
-time. A program you sent to an output in Programs stays on that output
-only. The
+output in use. A sync already set shows at once. The sync stays saved for
+the next time. A program you sent to an output in Programs stays on that
+output only. The
 [command line](command-line.md#play-on-more-than-one-place-at-once) says
 how the delay between the outputs is measured.
 
+**Configure** opens the page of the output in use, named after it: first
+**Type of device**, which is **Automatic** (named after the type it chose)
+or one of Laptop speakers, Headphones, Bluetooth speaker, TV or monitor,
+Speakers and **Original sound (no enhancements)**, each with what it does in
+the list, and the profile of yours that plays, while one does; then its
+volume, **Volume of each side**, the connector, **Sync with the picture**,
+the formats on HDMI and the corrections, described in
+[Sound outputs](#sound-outputs-and-microphones). The link of a TV in
+Devices opens the same page for its output; while that output is not in
+use, the page starts with "This output is not playing now" and **Use this
+output**.
+
 Below the name is the level meter, with the word on the right: "Good
-level", "Low", "Almost too loud" or "Too loud". The meter reads the sound
-after the output volume. When stopped, it says "Nothing playing", "Muted"
-or "No sound service". It only measures while the page is in view and
-something plays; a hidden or minimized window measures nothing.
-**Equalizer**, at the end of the meter's line, opens the
-[Equalizer](#equalizer). With the sound near the maximum, the card warns:
-"**Too loud: it may distort.** Turn it down here and up on the receiver or
-the speaker."
+level", "Low", "Almost too loud" or "Too loud", and the program that plays
+after it ("Good level · Firefox"). The meter reads the sound after the
+output volume. When stopped, it says "Nothing playing", "Muted" or "No
+sound service". It only measures while the page is in view and something
+plays; a hidden or minimized window measures nothing. With the sound near
+the maximum, the card warns: "**Too loud: it may distort.** Turn it down
+here and up on the receiver or the speaker."
 
 Then come the volume of the output in use, with the mute button, and **Test
 the sound**, which "Plays a short sound, at a moderate volume" and asks
@@ -126,70 +137,93 @@ nor a speaker asks **Do you record or stream with this device?**, with
 **Use the original sound** and a button to dismiss the question; both
 answers stay remembered for the device.
 
-**Improve the sound** turns BigSound's enhancements on and off on every
-device. Below it, a line says what it does now:
+While a Bluetooth headset is the output in use and a program records its
+microphone, the headset is in its call mode, which plays music muffled. The
+card then says "The headset's microphone is in a call" with **Use …**, named
+after another microphone: it becomes the microphone in use, the programs
+recording the headset move to it, and the headset goes back to its mode for
+music.
 
-- **More bass, clear voices and steady volume**: the device in use plays
-  through BigSound, or starts to with the first sound.
+Under the card, side by side, are **Improve the sound** and **Night mode**.
+**Improve the sound** turns BigSound's enhancements on and off on every
+device. Below its title, a line says what it does now:
+
+- **Clear voices and a similar volume from one video to the next**: the
+  device in use plays through BigSound, or starts to with the first sound.
 - **No enhancements on this device, by your choice.**: you chose Original
   sound for the device in use.
 - **Off**: the sound plays without processing.
 - **Stopped**: WirePlumber is without BigSound's configuration, and the
-  line shows the command that restarts it, or a plugin failed. A banner at
+  card shows the command that restarts it, or a plugin failed. A banner at
   the top of the page says which module and offers **Try again**, which
   clears the mark and loads the processing again; if the plugin fails once
   more, the mark and the banner come back. The same banner appears when a
   marked plugin leaves a microphone without its filters.
 
-**Type of sound** says what the sound is optimized for and opens its page:
-**Optimized for** is on **Automatic**, the choice for the recognized device
-type, or on **Choose**. **Choose** shows six tiles (Laptop speakers,
-Headphones, Bluetooth speaker, TV or monitor, Speakers and **Original sound
-(no enhancements)**) and your **My profiles**. Automatic can also choose
-Original sound, as on an audio interface; its line then says "Original
-sound (no enhancements)". Each profile of yours has a ⋮ menu, also opened
-with a right click, with Rename…, Export… and Delete. Delete asks first,
-because the profile's settings are lost and there is no way to undo it.
+**Night mode** lowers explosions and other sudden bursts while dialogue
+stays in front: a peak stage at 4:1 above −12 dBFS, without makeup gain;
+while it is on, the volume is evened as if **Make the volume even** were at
+A lot or more.
+
+Then come **Make voices clearer** and **Make the volume even**, which say
+their amount in words: **Off**, **A little**, **Medium** or **A lot**.
+Clearer voices raises the presence and air of voices; even volume brings
+quiet speech and loud scenes to a similar volume over a few seconds (a
+loudness leveler, EBU R128). Under them, a line says **Everything at
+normal**, or **You changed:** and what ("clearer voices, night mode"), with
+**Back to normal**, which brings the settings back to the profile of the
+device in use. The line changes once you let go of a slider.
 
 On **Original sound (no enhancements)**, "BigSound leaves the sound of this
-device alone; no delay". On a Bluetooth device the tile says "No
-enhancements; only Bluetooth's protection against distortion stays". While
-the device in use plays the original sound, Sound outputs marks its row with
-**In use · Original sound**, and Enveloping sound, Quick adjustments,
-Advanced settings and the Equalizer are unavailable with the note "This
-device plays the original sound.": BigSound refuses to change them. Choose
-another tile to adjust the sound again. What Original sound does is in
+device alone; no delay". On a Bluetooth device it says "No enhancements;
+only Bluetooth's protection against distortion stays". While the device in
+use plays the original sound, Sound outputs marks its row with **In use ·
+Original sound**, and Night mode, the two amounts, Adjust to my taste and
+the Equalizer are unavailable with the note "This device plays the original
+sound.": BigSound refuses to change them. Choose another type of device to
+adjust the sound again. What Original sound does is in
 [Profiles](profiles.md#original-sound).
 
-**Enveloping sound** chooses Off, Soft, Natural or Intense, and the line
-below the buttons says what the choice does. The **Amount** of each choice
-is in Advanced settings.
-
-**Adjust to my taste** opens the page of fine adjustments:
-
-- **You changed these settings.** appears when a control differs from the
-  optimization, with **Back to default** and **Save as profile…**.
-- The **Quick adjustments** are Bass, Clarity and **Even volume**, which
-  brings quiet speech and loud scenes to a similar volume (it is a
-  compressor). The number of each one goes from 0 to 100 and says how much
-  of the effect comes in; it is not a percentage of the volume. Each slider
-  marks the value of the optimization in use, and the number next to it
-  accepts typing.
-- **More options** leads to **Advanced settings** and to **Sound outputs**.
-
-With processing off, Type of sound and Enveloping sound are unavailable and
-the quick adjustments disappear. What each choice does is in
+With processing off, the two amounts disappear. **Adjust to my taste**, the
+last row, opens the page described below. What each type does is in
 [Profiles](profiles.md).
+
+## Adjust to my taste
+
+![Adjust to my taste: the output in use, Bass, Enveloping sound with its fine settings, Equalizer, Stereo and protection, and My profiles](../../../assets/screenshots/advanced-light.png)
+
+The page is for the output in use, named at the top over **Everything at
+normal** or what you changed, with **Back to normal**. Each sound appears
+once, its amount first and its finer settings, closed, under it:
+
+1. **Bass**, in words, which strengthens the bass the speaker plays and
+   recreates what it cannot; **Fine bass settings** hold **Bass frequency**
+   and **Filter original bass**.
+2. **Enveloping sound**: Off, Soft, Natural or Intense, with the line that
+   says what the choice does; **Fine enveloping sound settings** hold the
+   head model, **Amount**, **Speaker angle** and **Speaker height**.
+3. **Equalizer**, which opens the [Equalizer](#equalizer).
+4. **Stereo and protection**: **Stereo width** and **Clipping protection**;
+   **Fine settings** hold **Clarity frequency**, **Bass center**, **Output
+   ceiling**, **Protection release** and **Input gain**.
+5. **My profiles**: **Save as profile…** and **Saved profiles**, the page
+   of the profiles you saved. A click on one plays it; each has a ⋮ menu,
+   also opened with a right click, with Rename…, Export… and Delete. Delete
+   asks first, because the profile's settings are lost and there is no way
+   to undo it. **Import…** is at the top of that page.
+
+The sliders with continuous values mark the value of the optimization in
+use, and their number accepts typing.
 
 ## Speak
 
-![Speak page: Internal microphone with the button to change it, the meter, Equalizer, the volume, Adjust volume for my voice and Hear my voice; Remove background noise with Light and High quality and the intensity, Only my voice and Remove echo; Voice sound and More options](../../../assets/screenshots/speak-light.png)
+![Speak page: Internal microphone with Change microphone, the meter, the volume, Adjust volume for my voice and Hear my voice; the card of Remove background noise with Light and High quality; the intensity, Only my voice and Reduce the echo; Voice sound and Adjust to my taste](../../../assets/screenshots/speak-light.png)
 
-Speak is the page of the microphone in use. The first card gives its name,
-such as "Internal microphone", and below it "You speak through this
-microphone" with the model.
+Speak is the page of the microphone in use. The first card says **You
+speak through** over its name, such as "Internal microphone", with the
+model below it.
 
-**Change the microphone** (the button with the microphone's name) opens the
+**Change microphone** opens the
 list of microphones, **Speak through**, each with its icon, name and model;
 the one in use has the check mark. Choosing one starts recording from it.
 With two microphones or more, the list ends in **Adjust each
@@ -200,40 +234,39 @@ The same button is on the Speak card on Home.
 Below the name is the meter, with the word on the right: "Good level",
 "Low", "Almost too loud" or "Too loud". It only measures while a program
 records the microphone; when stopped, it says "Microphone not in use now",
-"Muted" or "No sound service". **Equalizer**, at the end of the meter's
-line, opens the voice's twelve points, from −40 to +40 dB, over the
-spectrum of what the microphone records. Then come the microphone volume, with
+"Muted" or "No sound service". Then come the microphone volume, with
 the mute button, **Adjust volume for my voice**, which opens
 [Adjust volume](#adjust-volume), and **Hear my voice**, which plays the
 microphone 2 s later on the output in use and turns into **Stop
 listening**. Use headphones: through speakers, the sound goes back into the
 microphone.
 
-The second card cleans the voice, with a switch for each filter:
-
-- **Remove background noise** "Removes fan, keyboard and other noises."
-  Turning it on also turns on the microphone filters, if they were off.
+The second card is **Remove background noise**: "Fan, keyboard, dog and
+street go away; your voice stays". Its switch turns the noise filter on,
+and the microphone filters with it, if they were off. Below the card, a list
+holds the filter's intensity, while it runs, and the other filters, each
+with its switch:
 - **Light** and **High quality** choose the filter. The **?** explains:
   Light is fast and removes common noise; High quality removes more and
   uses more of the computer. Under **Technical details**, Light is
   DeepFilterNet3 (about 40 ms of delay) and High quality is the 48 kHz
   DPDFNet-2 (about 60 ms; about 5 times more processor).
-- **Intensity**, from 0 to 100%, says how much of the noise goes; less
-  keeps the voice more natural. The filter choice and the intensity apply
-  only with the filter on.
-- **Only my voice** (experimental) "Keeps only your voice: other voices
-  near you and the TV are removed." It uses VoxLock (it learns from 3 s of
+- **Noise filter intensity**, in words from Off to A lot, says how much of
+  the noise goes; less keeps the voice more natural.
+- **Only my voice** (experimental) "Also removes other voices near you and
+  the TV". It uses VoxLock (it learns from 3 s of
   your voice; about 36 ms of delay, one whole processor core), which removes
   the other voices but not the noise. The two switches are independent:
   with Remove background noise on, the noise filter cleans the sound first
   and VoxLock lets only your voice through; with it off, VoxLock runs
   alone.
-- **Remove echo** turns echo cancellation on in Automatic mode, or turns it
+- **Reduce the echo**: "Turn it on if the person you talk to hears their
+  own voice back". It turns echo cancellation on in Automatic mode, or
   off. Below it, a line says what it does now: when on, "People on the call
   do not hear their own voice back"; or "Off with headphones".
 
 With no settings of yours, Remove background noise starts on, with Light at
-full intensity, and Remove echo on Automatic.
+full intensity, and Reduce the echo on Automatic.
 
 ### Only my voice
 
@@ -278,19 +311,21 @@ These controls change the filters the microphone in use plays: those of
 every microphone, or its own, if it has them. In that case, the card says
 "Only for …, which has filters of its own".
 
-The **Voice sound** card chooses between **Natural** ("Your voice as it
+**Voice sound** chooses between **Natural** ("Your voice as it
 is", the equalizer off), **Podcast** ("More body and presence, as on the
 radio") and **Custom** ("Shaped by you in the equalizer"). **Cut excess
 bass** removes the low hum of a desk, a fan or traffic under the voice.
 
-**More options** gathers the rest:
+**Adjust to my taste**, the last row, gathers the rest:
 
-- **Voice**: **Even out loud and quiet speech** (a compressor) and **Soften
+- **Voice**: **Voice equalizer**, the voice's twelve points, from −20 to
+  +20 dB, over the spectrum of what the microphone records, with the same
+  rules as the [Equalizer](#equalizer); **Even out loud and quiet speech** (a compressor) and **Soften
   harsh S sounds** (a de-esser), each with its intensity. The group's
   description says whose filters these are: how many microphones follow
   those of every microphone, or that they apply only to the microphone in
   use.
-- **Every microphone**: **When to remove the echo** (**Automatic**, which
+- **Every microphone**: **When to reduce the echo** (**Automatic**, which
   removes it when the microphone can hear the speakers and not with
   headphones, **Always** or **Off**); **Silence when I'm not speaking**,
   which silences the noise left over while you do not speak, with **Voice
@@ -306,24 +341,9 @@ bass** removes the low hum of a desk, a fan or traffic under the voice.
   cancellation.
 - **Microphones** opens the list of microphones, described below.
 
-## Advanced settings
+### Enveloping sound's fine settings
 
-![Advanced settings: Bass boost, Clarity and Stereo with their controls](../../../assets/screenshots/advanced-light.png)
-
-The controls appear in the order the sound passes through them:
-
-1. Bass boost: **Bass frequency** and **Filter original bass**.
-2. Clarity.
-3. Stereo: **Stereo width** and **Bass center**.
-4. Depth: head model, **Amount**, **Speaker angle** and **Speaker height**.
-5. Equalizer, which opens the Equalizer page.
-6. Volume and protection: **Input gain**, **Clipping protection**,
-   **Output ceiling** and **Protection release**.
-
-The sliders with continuous values mark the value of the optimization in
-use, and their number accepts typing.
-
-The **Depth** group has **Depth simulation (HRTF)**, **Amount**, from 0 to
+They hold **Depth simulation (HRTF)**, **Amount**, from 0 to
 100% (50% by default), which says how far the sound comes out of the head
 by mixing the direct sound with that of the virtual speakers, and the
 **Speaker angle** and **Speaker height** of the virtual speakers. Speaker
@@ -338,10 +358,13 @@ or Intense. What each one does to the sound is in
 
 ## Equalizer
 
-**Equalizer**, on Listen's first card, opens this page. Twelve points, from 32 Hz to 16 kHz, over the curve of their sum and the
-live spectrum of the sound that comes out, already equalized. Drag a point
-to move its frequency and gain, or choose it and type its frequency, gain
-and width. The curve is computed with the same filters that play the
+**Equalizer**, in Adjust to my taste, opens this page. Twelve points, from
+32 Hz to 16 kHz, each from −20 to +20 dB, over the curve they make and the
+live spectrum of the sound that comes out, already equalized. The curve
+passes through each point: neighbors do not add up, and the lowest and the
+highest points are shelves. Drag a point to move its frequency and gain, or
+choose it and type its frequency, gain and width; a move the curve cannot
+reach is refused. The curve is computed with the same filters that play the
 sound, and the caption says its range.
 
 **Curve** plays **Standard**, the profile's, **Flat**, or **Custom**, the
@@ -443,8 +466,8 @@ up to −42 dBFS, "Good level" up to −9 dBFS, "Almost too loud" up to
 each peak, so the word does not change between one syllable and the next.
 When muted, or when no one records anymore, the line goes away.
 
-**Sound outputs**, in Listen › Adjust to my taste, lists the outputs in the
-system's order:
+**Sound outputs** lists the outputs in the system's order; Configure shows
+one of them alone, as its page:
 
 - The radio button, or the name, puts an output in use without moving it.
 - **Test the sound**, on the row of the output in use, "Plays a short
@@ -471,8 +494,7 @@ system's order:
 - On the output in use, **More settings** also has **Correct my
   headphones** and **Adjust to my hearing**, described below.
 - A Bluetooth device recognized as a speaker asks "Looks like headphones?".
-- Play on more than one place at once is in the output list, in
-  [Listen](#listen).
+- Play on several places is in the output list, in [Listen](#listen).
 
 **Correct my headphones** plays on the output in use the correction for your
 headphone model. On [autoeq.app](https://autoeq.app), choose the model and
@@ -516,7 +538,7 @@ measure your hearing.
 
 No correction plays on Original sound or with processing off.
 
-**Microphones**, in Speak › More options, lists the inputs with the same
+**Microphones**, in Speak › Adjust to my taste, lists the inputs with the same
 controls:
 
 - Bluetooth headphones that play music have their microphone off so the

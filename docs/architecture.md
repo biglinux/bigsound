@@ -493,7 +493,7 @@ with `dfn-snr-gate`, `dfn-post-filter` or `dfn-startup-mute` off their
 defaults, and `limiter` whether the limiter at the end of each chain holds
 the peaks at −1 dBFS, which hand-edited settings can leave off. `render` prints the `capture` entry a setting would produce,
 without writing anything. The **Every microphone** section of Speak's
-**More options** uses them, as the ⌄ of each microphone uses its own.
+Speak's **Adjust to my taste** uses them, as the ⌄ of each microphone uses its own.
 
 The volume of each microphone also belongs to the app, which stores it by
 `node.name`. `biglinux-microphone-cli calibrate [quick|position]

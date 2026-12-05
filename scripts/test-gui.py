@@ -2883,7 +2883,8 @@ def preset_journey(gui, work):
     assert 'profile: Meu teste' in cli('status')
     gui.view('taste-view')
     open_row('Perfis salvos')
-    wait_for(lambda: accessible('Meu teste', 'list item'), 'the preset among the saved profiles')
+    wait_for(lambda: any(accessible('Meu teste', role) for role in ('list item', 'grid cell', 'table cell')),
+             'the preset among the saved profiles')
     capture = gui.shot('listen-preset')
     press('Opções de Meu teste', 'toggle button')
     press('Renomear…', 'button')

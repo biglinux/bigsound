@@ -163,9 +163,9 @@ def mixer_pages(run, view, shot):
 
 
 def wheel_over_slider():
-    """The mouse wheel over a volume in Sound outputs, tall with the TV's channels
-    open: it scrolls the page and leaves the volume, until a click gives the
-    slider the focus; then it moves the volume and not the page."""
+    """The mouse wheel over a volume on the TV's page, tall with its
+    channels open: it scrolls the page and leaves the volume, until a click
+    gives the slider the focus; then it moves the volume and not the page."""
     page = next(node for node in accessibles('', 'scroll bar')
                 if node.get_value_iface().get_maximum_value() > 0).get_value_iface()
     frame = next(accessibles(None, 'frame')).get_extents(Atspi.CoordType.WINDOW)
@@ -173,7 +173,7 @@ def wheel_over_slider():
     def volume_in_view():
         for node in accessibles(None, 'slider'):
             box = node.get_extents(Atspi.CoordType.WINDOW)
-            if node.get_name().startswith('Volume de') and box.y > 80 and box.y + box.height < frame.height - 20:
+            if box.y > 80 and box.y + box.height < frame.height - 20:
                 return node
         return None
 
@@ -190,8 +190,8 @@ def wheel_over_slider():
             box = node.get_extents(Atspi.CoordType.WINDOW)
             return left + box.x + box.width // 2, top + box.y + box.height // 2
 
-        # A device's volume near the top: the TV's channels can fill the view.
-        scroll_to(next(node for node in accessibles(None, 'slider') if node.get_name().startswith('Volume de')))
+        # A volume near the top: the TV's channels can fill the view.
+        scroll_to(next(accessibles(None, 'slider')))
         name = wait_for(volume_in_view, 'a volume in view').get_name()
         volume, scrolled = value(name), page.get_current_value()
         keys.move(*center(accessible(name, 'slider')))

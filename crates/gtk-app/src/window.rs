@@ -840,15 +840,22 @@ fn output_focus_action(
     (hero, outputs): (&Rc<Hero>, &Rc<Devices>),
 ) -> gio::SimpleAction {
     let action = gio::SimpleAction::new("output-focus", Some(glib::VariantTy::STRING));
-    // An output's page lists every output again once it goes out of view.
+    // An output's page lists every output again once it goes out of view,
+    // and whenever the pages are replaced: an opener that shows one output
+    // alone does so after replacing them.
     if let Some(page) = navigation.find_page("outputs") {
-        let outputs = Rc::downgrade(outputs);
-        page.connect_hidden(move |page| {
-            if let Some(outputs) = outputs.upgrade() {
-                outputs.show_one(None);
-                page.set_title(&tr("Sound outputs"));
-            }
-        });
+        let list = {
+            let (outputs, page) = (Rc::downgrade(outputs), page.downgrade());
+            Rc::new(move || {
+                if let (Some(outputs), Some(page)) = (outputs.upgrade(), page.upgrade()) {
+                    outputs.show_one(None);
+                    page.set_title(&tr("Sound outputs"));
+                }
+            })
+        };
+        let hidden = list.clone();
+        page.connect_hidden(move |_| hidden());
+        navigation.connect_replaced(move |_| list());
     }
     let (sidebar, navigation) = (sidebar.downgrade(), navigation.downgrade());
     let (hero, outputs) = (Rc::downgrade(hero), Rc::downgrade(outputs));
@@ -866,14 +873,15 @@ fn output_focus_action(
             silence::FOCUS_SETTINGS => OUTPUT_SETTINGS,
             _ => LISTEN,
         });
-        // The page of the output in use, named after it, or every output.
-        if let (Some(outputs), Some(page)) = (outputs.upgrade(), navigation.find_page("outputs")) {
-            if focus == silence::FOCUS_SETTINGS {
-                outputs.open_in_use();
-            } else {
-                outputs.show_one(None);
+        // The page of the output in use, named after it.
+        if focus == silence::FOCUS_SETTINGS
+            && let (Some(outputs), Some(page)) =
+                (outputs.upgrade(), navigation.find_page("outputs"))
+        {
+            outputs.open_in_use();
+            if let Some(name) = outputs.single_name() {
+                page.set_title(&name);
             }
-            page.set_title(&outputs.single_name().unwrap_or_else(|| tr("Sound outputs")));
         }
         // Once the page is laid out, so the focus scrolls it into view.
         let (hero, outputs) = (hero.clone(), outputs.clone());

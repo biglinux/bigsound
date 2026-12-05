@@ -1870,7 +1870,8 @@ def play_together(gui, work):
     wait_for(lambda: kept().get('sync_ms') == 40 and Atspi.Text.get_text(sync, 0, -1) == '+40 ms', 'the sync kept')
     press('Trocar onde o som toca', 'toggle button')
     wait_for(lambda: checked(name), 'the list opens on the places checked')
-    press(name, 'check box')
+    # A check box offers a screen reader no action: the pointer unchecks it.
+    click(accessible(name, 'check box'))
     wait_for(lambda: not kept().get('outputs'), 'one place again as soon as it is unchecked')
     with eis_input().Keyboard() as keys:
         keys.press('Escape')

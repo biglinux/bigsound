@@ -163,10 +163,12 @@ def mixer_pages(run, view, shot):
 
 
 def wheel_over_slider(view):
-    """The mouse wheel over the volume of Speak, a page taller than the
-    window: it scrolls the page and leaves the volume, until a click gives
-    the slider the focus; then it moves the volume and not the page."""
-    view('input-view')
+    """The mouse wheel over a volume in Sound outputs, tall with the TV's
+    channels open: it scrolls the page and leaves the volume, until a click
+    gives the slider the focus; then it moves the volume and not the
+    page."""
+    view('output-view')
+    press('Mais configurações de TV ou monitor', 'toggle button')
     page = next(node for node in accessibles('', 'scroll bar')
                 if node.get_value_iface().get_maximum_value() > 0).get_value_iface()
     frame = next(accessibles(None, 'frame')).get_extents(Atspi.CoordType.WINDOW)
@@ -191,6 +193,7 @@ def wheel_over_slider(view):
             box = node.get_extents(Atspi.CoordType.WINDOW)
             return left + box.x + box.width // 2, top + box.y + box.height // 2
 
+        # A device's volume near the top: the TV's channels can fill the view.
         scroll_to(next(node for node in accessibles(None, 'slider') if node.get_name().startswith('Volume de')))
         name = wait_for(volume_in_view, 'a volume in view').get_name()
         volume, scrolled = value(name), page.get_current_value()
@@ -207,7 +210,9 @@ def wheel_over_slider(view):
             return page.get_current_value() == before
         wait_for(settled, 'the page at rest')
 
-        # Back where the volume was in view.
+        # Back where the first volume was in view. GTK 4.24 reports a
+        # channel's slider in More settings about 100 px left of where it is
+        # drawn, so the pointer goes to a device's volume.
         page.set_current_value(scrolled)
         wait_for(settled, 'the page at rest')
         name = wait_for(volume_in_view, 'a volume in view').get_name()

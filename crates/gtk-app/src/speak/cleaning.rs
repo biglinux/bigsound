@@ -19,6 +19,7 @@ use bigsound_core::state::State;
 use gtk::glib;
 use gtk::prelude::*;
 use libadwaita as adw;
+use libadwaita::prelude::*;
 use std::cell::RefCell;
 use std::rc::{Rc, Weak};
 
@@ -26,7 +27,7 @@ pub(super) struct Cleaning {
     /// The noise filter's card.
     pub(super) card: gtk::Box,
     /// Intensity, Only my voice and Reduce the echo.
-    pub(super) list: gtk::ListBox,
+    pub(super) list: adw::PreferencesGroup,
     noise: gtk::Switch,
     /// Light or High quality.
     quality: adw::ToggleGroup,
@@ -320,12 +321,10 @@ impl Cleaning {
         let echo_note = text(&["dim-label", "caption"]);
         let scope = text(&["dim-label", "caption"]);
         scope.set_visible(false);
-        let list = gtk::ListBox::builder()
-            .selection_mode(gtk::SelectionMode::None)
-            .css_classes(["boxed-list"])
-            .build();
-        list.append(&intensity_row);
-        list.append(&filter_row(
+
+        let list = adw::PreferencesGroup::new();
+        list.add(&intensity_row);
+        list.add(&filter_row(
             &tr("Only my voice"),
             &[
                 voice_line.upcast_ref(),
@@ -334,7 +333,7 @@ impl Cleaning {
                 fallback.upcast_ref(),
             ],
         ));
-        list.append(&filter_row(
+        list.add(&filter_row(
             &tr("Reduce the echo"),
             &[echo_line.upcast_ref(), echo_note.upcast_ref()],
         ));

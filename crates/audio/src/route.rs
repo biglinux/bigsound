@@ -299,7 +299,7 @@ pub struct Route {
     /// The profile-device numbers this socket serves, in any profile. Not
     /// paired with [`Route::profiles`] by position: the card lists each
     /// device once, however many profiles share it, so the device a profile
-    /// uses is the one its own list shares with this ([`Route::device_in`]).
+    /// uses is the one its own list shares with this.
     pub devices: Vec<i32>,
     /// The linear level at which the card's own gain neither cuts nor boosts:
     /// above it an input is being amplified. 1.0 when the card does not say.

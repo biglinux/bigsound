@@ -533,7 +533,7 @@ impl DeviceHead {
         button
     }
 
-    /// "Play on more than one place at once…", or "Adjust each
+    /// "Play on several places…", or "Adjust each
     /// microphone…", which opens Microphones.
     fn several_entry(self: &Rc<Self>) -> gtk::Button {
         let label = if self.kind == NodeKind::Sink {

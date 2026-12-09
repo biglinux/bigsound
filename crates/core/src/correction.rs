@@ -334,7 +334,8 @@ impl Hearing {
     }
 
     /// Whether every threshold lies within [`THRESHOLD_DB`] and every hand
-    /// change within [`HEARING_GAIN_LIMIT`].
+    /// change within twice [`HEARING_GAIN_LIMIT`], so a change can take a
+    /// band from the test's largest boost to the largest cut.
     pub fn valid(&self) -> bool {
         self.results.iter().flatten().all(|answer| answer.valid())
             && self

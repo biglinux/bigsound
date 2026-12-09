@@ -167,7 +167,7 @@ pub fn setting(name: &str, value: &str) -> Result<[String; 2], Error> {
 ///
 /// # Errors
 ///
-/// Those of [`setting`] and [`tool::beside`]; [`Error::Failed`] when the
+/// Those of [`setting`] and [`crate::tool::beside`]; [`Error::Failed`] when the
 /// command line fails.
 pub fn set_setting(name: &str, value: &str) -> Result<(), Error> {
     let [key, value] = setting(name, value)?;

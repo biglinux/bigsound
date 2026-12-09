@@ -333,7 +333,7 @@ pub fn resolve_internal(name: &str) -> Option<&'static [&'static str]> {
 
 /// Public alias over the HRTF mode: 0 Off, 1 Soft, 2 Natural, 3 Intense,
 /// which play the natural, separated and intense voicings (see
-/// [`DEPTH_MODES`]). Profiles hold the controls it sets, never the alias.
+/// `DEPTH_MODES`). Profiles hold the controls it sets, never the alias.
 pub const DEPTH: &str = "depth";
 
 /// The [`HRTF_MODE`] of each depth. The window names the separated voicing

@@ -457,6 +457,9 @@ impl Chain {
             }
         });
         dialog.present();
+        // The sound comes first: a digit typed must not land in a point's
+        // frequency.
+        equalizer.focus_sound();
         self.equalizer.replace(Some((dialog, equalizer)));
     }
 
@@ -543,6 +546,9 @@ impl Chain {
             row.set_sensitive(view.is_some());
         }
         self.offer();
+        if let Some((_, equalizer)) = self.equalizer.borrow().as_ref() {
+            equalizer.show(view);
+        }
         let Some(view) = view else {
             return;
         };
@@ -575,9 +581,6 @@ impl Chain {
         ];
         for (amount, value) in self.amounts.iter().zip(amounts) {
             amount.scale.set_value(f64::from(value));
-        }
-        if let Some((_, equalizer)) = self.equalizer.borrow().as_ref() {
-            equalizer.show(Some(view));
         }
         self.quality.set_active_name(Some(&view.model));
         self.updating.set(false);

@@ -563,6 +563,13 @@ impl EqGraph {
         self.imp().chosen.get()
     }
 
+    /// Give the keyboard focus to the chosen point's handle.
+    pub fn focus_chosen(&self) {
+        if let Some(handle) = self.imp().handles.borrow().get(self.chosen()) {
+            handle.grab_focus();
+        }
+    }
+
     /// Choose point `index`, whose numbers the owner shows.
     pub fn choose(&self, index: usize) {
         if index >= self.imp().points.borrow().len() || index == self.chosen() {

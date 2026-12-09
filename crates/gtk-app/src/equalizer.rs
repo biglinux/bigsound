@@ -375,6 +375,9 @@ impl EqPanel {
         let weak = Rc::downgrade(self);
         self.reset.connect_clicked(move |_| {
             if let Some(panel) = weak.upgrade() {
+                // The button turns insensitive under the focus: the point
+                // shaped takes it.
+                panel.graph.focus_chosen();
                 let index = panel.graph.chosen();
                 if let Some(point) = panel.graph.points().get(index).copied()
                     && panel.graph.change(
@@ -406,6 +409,8 @@ impl EqPanel {
         let weak = Rc::downgrade(self);
         self.status.undo.connect_clicked(move |_| {
             if let Some(panel) = weak.upgrade() {
+                // Undo hides itself under the focus: the point shaped takes it.
+                panel.graph.focus_chosen();
                 panel.take_back();
             }
         });

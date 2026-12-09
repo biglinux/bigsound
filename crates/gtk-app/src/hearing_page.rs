@@ -324,9 +324,9 @@ impl HearingPage {
                 return;
             };
             let without = compare.active_name().as_deref() == Some("without");
-            for ear in &page.ears {
-                ear.graph.set_dimmed(without);
-            }
+            // The graphs dim for the comparison and for an adjustment off,
+            // which show_marks weighs together.
+            page.show_marks();
             page.show_editor();
             if !page.updating.get()
                 && let Some(client) = page.client.upgrade()

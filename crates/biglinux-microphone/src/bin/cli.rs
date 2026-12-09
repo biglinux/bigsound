@@ -310,9 +310,7 @@ COMMANDS:
                     dfn-snr-gate -40 to 0 dB or auto, dfn-startup-mute
                     0 to 1000 ms. On/off keys: compressor, deesser,
                     mic-equalizer, mic-eq-auto-volume, cut-rumble (an
-                    80 Hz high-pass), the echo canceler's experimental
-                    echo-async-delay, echo-track-delay, echo-hb-guard and
-                    echo-reference-bypass, and output-filter-notice.
+                    80 Hz high-pass) and output-filter-notice.
                     mic-eq-preset (mic) takes a preset's name, or custom
                     for the curve shaped last, and eq-preset (output) a
                     preset's name; another word is refused with the names.

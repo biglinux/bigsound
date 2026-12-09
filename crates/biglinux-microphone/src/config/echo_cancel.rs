@@ -5,9 +5,6 @@
 //! `echo-cancel` entry `pipeline::capture` renders of these settings. Residual
 //! echo may still reach the downstream denoiser.
 //!
-//! The mode is user-facing; the experimental GTCRN controls are explicit CLI
-//! options.
-//!
 //! The choice is contextual rather than a switch: cancellation is
 //! worth its cost when the microphone can hear the speakers, and worth nothing when
 //! the sound is going to headphones. So the mode, automatic by default, is a rule
@@ -61,15 +58,6 @@ pub struct EchoCancelConfig {
     /// What was asked for. Defaulted, so a settings file written before this
     /// existed loads as automatic rather than failing and taking the rest with it.
     pub mode: EchoMode,
-    /// Experimental worker; disabled until callback/corpus acceptance.
-    pub gtcrn_async_delay: bool,
-    /// Experimental continuous tracking; implies the worker.
-    pub gtcrn_track_delay: bool,
-    /// Experimental aligned high-band adaptation controller.
-    pub gtcrn_hb_guard: bool,
-    /// Experimental, verified-reference routes only. Preserve delayed near-end
-    /// audio after two seconds of exact render silence. This is not double-talk logic.
-    pub gtcrn_reference_bypass: bool,
 }
 
 #[cfg(test)]
@@ -84,12 +72,17 @@ mod tests {
 }
 
 #[cfg(test)]
-mod experimental_defaults {
+mod old_settings {
     use super::*;
+
+    /// Guards: persisted format: a file holding the experimental switches
+    /// releases before this one wrote still loads, with its mode.
     #[test]
-    fn old_settings_keep_experiments_off() {
-        let config: EchoCancelConfig =
-            serde_json::from_str(r#"{"enabled":true,"backend":"gtcrn"}"#).unwrap();
-        assert!(!config.gtcrn_async_delay && !config.gtcrn_track_delay && !config.gtcrn_hb_guard);
+    fn retired_switches_are_ignored() {
+        let config: EchoCancelConfig = serde_json::from_str(
+            r#"{"mode":"on","gtcrn_track_delay":true,"gtcrn_async_delay":true}"#,
+        )
+        .unwrap();
+        assert_eq!(config.mode, EchoMode::Always);
     }
 }

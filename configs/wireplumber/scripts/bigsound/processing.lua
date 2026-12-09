@@ -133,9 +133,7 @@
 -- loaded inside WirePlumber with the "bigsound.echo-cancel" section's
 -- arguments, as the `echo-cancel` entry asks:
 --
---   echo-cancel = { "mode": "auto" | "on" | "off", "async_delay": <bool>,
---                   "track_delay": <bool>, "hb_guard": <bool>,
---                   "reference_bypass": <bool> }
+--   echo-cancel = { "mode": "auto" | "on" | "off" }
 --
 -- "on" loads it, "auto" while the output in use can be heard: not while
 -- its form factor or Route names headphones or a headset. The output is
@@ -1250,20 +1248,10 @@ local function canceler_plan (source)
   end
   local args = canceler_section:parse ()
   args ["source.props"] ["filter.smart.target"] = { ["node.name"] = microphone.name }
-  local gtcrn = args ["aec.args"]
-  gtcrn ["gtcrn.track-delay"] = request.track_delay == true
-  -- Tracking runs on the worker.
-  gtcrn ["gtcrn.async-delay"] = request.async_delay == true or request.track_delay == true
-  gtcrn ["gtcrn.hb-adaptation-guard"] = request.hb_guard == true
-  gtcrn ["gtcrn.reference-silence-bypass"] = request.reference_bypass == true
   local reason = mode == "on" and "on" or "speakers"
   -- The reference path is part of what it is loaded for: another output
   -- or Route reloads it, to estimate the delay of the new path again.
   local identity = { reason, microphone.name, output and output.key or "" }
-  for _, switch in ipairs { "gtcrn.track-delay", "gtcrn.async-delay", "gtcrn.hb-adaptation-guard",
-      "gtcrn.reference-silence-bypass" } do
-    table.insert (identity, tostring (gtcrn [switch]))
-  end
   return { reason = reason, args = json_of (args):to_string (), identity = table.concat (identity, "\n") }
 end
 

@@ -516,13 +516,9 @@ fn echo_request_follows_mode_and_switch() {
         settings.mic_bypass = bypass;
         assert_eq!(echo_request(&settings)["mode"], word, "{mode:?} {bypass}");
     }
-    let mut settings = AppSettings::default();
-    settings.echo_cancel.gtcrn_track_delay = true;
-    settings.echo_cancel.gtcrn_reference_bypass = true;
     assert_eq!(
-        echo_request(&settings),
-        json!({ "mode": "auto", "async_delay": false, "track_delay": true,
-                "hb_guard": false, "reference_bypass": true })
+        echo_request(&AppSettings::default()),
+        json!({ "mode": "auto" })
     );
 }
 

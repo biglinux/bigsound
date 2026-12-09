@@ -27,10 +27,6 @@ pub(super) enum Key {
     VoiceGateDepth,
     VoiceSensitivity,
     Echo,
-    EchoAsyncDelay,
-    EchoTrackDelay,
-    EchoHbGuard,
-    EchoReferenceBypass,
     OutputModel,
     OutputIntensity,
     OutputChannels,
@@ -66,10 +62,6 @@ impl Key {
             "voice-gate-depth" => Self::VoiceGateDepth,
             chain::VOICE_SENSITIVITY => Self::VoiceSensitivity,
             chain::ECHO => Self::Echo,
-            "echo-async-delay" => Self::EchoAsyncDelay,
-            "echo-track-delay" => Self::EchoTrackDelay,
-            "echo-hb-guard" => Self::EchoHbGuard,
-            "echo-reference-bypass" => Self::EchoReferenceBypass,
             "output-model" => Self::OutputModel,
             "output-intensity" => Self::OutputIntensity,
             "output-channels" => Self::OutputChannels,
@@ -113,7 +105,7 @@ impl Key {
         )
     }
 
-    pub(super) const NAMES: &'static str = "mic, denoiser, silence-gate, silence-curve, dfn-post-filter, dfn-snr-gate, dfn-startup-mute, mic-intensity, only-my-voice, voice-gate, voice-gate-depth, voice-sensitivity, echo, echo-async-delay, echo-track-delay, echo-hb-guard, echo-reference-bypass, output-model, output-intensity, output-channels, output-filter-notice, output-voices, \
+    pub(super) const NAMES: &'static str = "mic, denoiser, silence-gate, silence-curve, dfn-post-filter, dfn-snr-gate, dfn-startup-mute, mic-intensity, only-my-voice, voice-gate, voice-gate-depth, voice-sensitivity, echo, output-model, output-intensity, output-channels, output-filter-notice, output-voices, \
                                  equalizer, model, compressor, compressor-intensity, deesser, deesser-intensity, mic-equalizer, \
                                  mic-eq-preset, mic-eq-points, mic-eq-auto-volume, cut-rumble, eq-preset";
 }
@@ -411,17 +403,6 @@ fn set_echo(key: Key, name: &str, value: &str, settings: &mut AppSettings) -> Se
                 )));
             }
         },
-        Key::EchoAsyncDelay | Key::EchoTrackDelay | Key::EchoHbGuard | Key::EchoReferenceBypass => {
-            let Some(on) = on_or_off(value) else {
-                return Set::Rejected(not_a_switch(name, value));
-            };
-            match key {
-                Key::EchoAsyncDelay => settings.echo_cancel.gtcrn_async_delay = on,
-                Key::EchoTrackDelay => settings.echo_cancel.gtcrn_track_delay = on,
-                Key::EchoHbGuard => settings.echo_cancel.gtcrn_hb_guard = on,
-                _ => settings.echo_cancel.gtcrn_reference_bypass = on,
-            }
-        }
         _ => return Set::Other,
     }
     Set::Applied

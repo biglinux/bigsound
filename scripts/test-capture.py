@@ -698,23 +698,14 @@ def check_canceler_reprime(s):
 
 def check_canceler_refuses_text(s):
     """The mirror is text from a file: a mode that is no word of the three
-    loads nothing, an entry that is no object neither, and a switch that is
-    not `true` is off (oracle: a canceler of the same switches is not
-    reloaded, one of other switches is)."""
+    loads nothing, and an entry that is no object neither."""
     request = as_json(s.metadata(DEVICES).get(ECHO_CANCEL))
     for hostile in ({'mode': 'on" } library.name = "aec/libspa-aec-null'}, 'on', [1]):
         s.set_entry(ECHO_CANCEL, hostile)
         told_canceler(s, False, 'off', f'no canceler for {hostile!r}')
     s.set_entry(ECHO_CANCEL, request)
     told_canceler(s, True, 'speakers', 'the canceler for the saved request')
-    serial = canceler_serial(s)
-    s.set_entry(ECHO_CANCEL, dict(request, track_delay='true } library.name = x'))
-    time.sleep(2)
-    assert canceler_serial(s) == serial, 'a switch that is text reloaded the canceler'
-    s.set_entry(ECHO_CANCEL, dict(request, track_delay=True))
-    wait_for(lambda: canceler_serial(s) not in (None, serial), 'reloaded for a switch on')
-    s.set_entry(ECHO_CANCEL, request)
-    print('Refused text: no canceler for a mode or entry it does not know, a switch only for true')
+    print('Refused text: no canceler for a mode or entry it does not know')
 
 
 def check_canceler_fault(s):

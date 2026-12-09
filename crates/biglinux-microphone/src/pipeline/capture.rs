@@ -258,7 +258,7 @@ pub fn every_microphone(settings: &AppSettings, missing: Option<Missing>) -> Val
 }
 
 /// What the echo canceler is asked: its mode, `off` while the
-/// microphone's master switch is off, and the experimental GTCRN switches.
+/// microphone's master switch is off.
 #[must_use]
 pub fn echo_request(settings: &AppSettings) -> Value {
     let echo = &settings.echo_cancel;
@@ -269,10 +269,6 @@ pub fn echo_request(settings: &AppSettings) -> Value {
     };
     json!({
         "mode": mode,
-        "async_delay": echo.gtcrn_async_delay,
-        "track_delay": echo.gtcrn_track_delay,
-        "hb_guard": echo.gtcrn_hb_guard,
-        "reference_bypass": echo.gtcrn_reference_bypass,
     })
 }
 

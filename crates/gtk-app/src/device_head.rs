@@ -352,14 +352,19 @@ impl DeviceHead {
     /// Show `page` of the list, the check boxes as the sound plays now.
     fn open_page(&self, page: &str) {
         if let Some(several) = self.several.as_ref().filter(|_| page == SEVERAL) {
-            let together = self.together.borrow();
-            let applying = self.checking.replace(true);
-            for (listed, check) in several.checks.borrow().iter() {
-                check.set_active(listed.in_use || together.contains(&listed.node_name));
-            }
-            self.checking.set(applying);
+            self.show_playing(several);
         }
         self.pages.set_visible_child_name(page);
+    }
+
+    /// Check the outputs the sound plays on, and only those.
+    fn show_playing(&self, several: &Several) {
+        let together = self.together.borrow();
+        let applying = self.checking.replace(true);
+        for (listed, check) in several.checks.borrow().iter() {
+            check.set_active(listed.in_use || together.contains(&listed.node_name));
+        }
+        self.checking.set(applying);
     }
 
     /// Play on every output checked, the first of them in use when the one
@@ -388,17 +393,26 @@ impl DeviceHead {
         {
             audio.send(AudioCommand::SetDefaultSink { node: *first });
         }
-        let names = if checked.len() >= 2 {
+        let names: Vec<String> = if checked.len() >= 2 {
             checked.into_iter().map(|(_, name)| name).collect()
         } else {
             Vec::new()
         };
+        // Boxes built again before the state comes back keep this choice.
+        self.together.replace(names.clone());
         client::send(&self.client, check, Command::PlayTogether(names));
     }
 
-    /// The outputs BigSound's `state` plays on together.
+    /// The outputs BigSound's `state` plays on together, checked on the
+    /// boxes while they are shown.
     pub fn sync(&self, state: &State) {
         self.together.replace(state.multi_output.outputs.clone());
+        if let Some(several) = &self.several
+            && self.popover.is_visible()
+            && self.pages.visible_child_name().as_deref() == Some(SEVERAL)
+        {
+            self.show_playing(several);
+        }
     }
 
     /// Show the device in use in `graph`, and the devices to change to,
@@ -588,17 +602,10 @@ impl DeviceHead {
         button
     }
 
-    /// The check boxes of the outputs. The list comes anew as outputs come,
-    /// go or change places, the page open or not: an output checked before
-    /// stays checked, as do the one in use and those playing together.
+    /// The check boxes of the outputs, the one in use and those playing
+    /// together checked. The list comes anew as outputs come, go or change
+    /// places, the page open or not.
     fn list_several(self: &Rc<Self>, several: &Several, listed: &[Listed]) {
-        let kept: Vec<String> = several
-            .checks
-            .borrow()
-            .iter()
-            .filter(|(_, check)| check.is_active())
-            .map(|(listed, _)| listed.node_name.clone())
-            .collect();
         // The check with the focus keeps it as the list comes anew.
         let focused = several
             .checks
@@ -615,11 +622,7 @@ impl DeviceHead {
             let check = gtk::CheckButton::builder()
                 .child(&choice_content(each, None))
                 .css_classes(["picker-check"])
-                .active(
-                    each.in_use
-                        || kept.contains(&each.node_name)
-                        || together.contains(&each.node_name),
-                )
+                .active(each.in_use || together.contains(&each.node_name))
                 .build();
             check.update_property(&[
                 gtk::accessible::Property::Label(&each.name),

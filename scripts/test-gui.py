@@ -1932,16 +1932,25 @@ def play_together(gui, work):
     wait_for(lambda: linked_to(gui.run, 'radio', SINK) and not linked_to(gui.run, 'radio', other),
              'the radio on the speakers alone')
     assert kept().get('sync_ms') == 40, 'the sync kept for the next time'
-    # The output in use changing outside the window, as a headset that
-    # connects does, keeps the boxes checked and checks the new one, and
-    # plays nowhere new by itself.
+    # The boxes say where the sound plays: the output in use changing
+    # outside the window, as a headset that connects does, moves the check
+    # and plays nowhere new; playing together from the command line checks
+    # both; unchecking the output in use plays on the other alone.
     press('Trocar saída', 'toggle button')
     press('Tocar em vários lugares…', 'button')
     wait_for(lambda: checked('Alto-falantes'), 'the speakers checked')
     gui.run(['pactl', 'set-default-sink', other])
-    wait_for(lambda: checked('Alto-falantes') and checked(name), 'the speakers still checked beside the new output in use')
+    wait_for(lambda: checked(name) and not checked('Alto-falantes'), 'the check moved to the new output in use')
     assert not kept().get('outputs'), 'a reading plays nowhere new'
     gui.run(['pactl', 'set-default-sink', SINK])
+    wait_for(lambda: checked('Alto-falantes') and not checked(name), 'the check back on the speakers')
+    gui.cli('outputs', SINK, other)
+    wait_for(lambda: checked('Alto-falantes') and checked(name), 'both checked as both play')
+    click(accessible('Alto-falantes', 'check box'))
+    wait_for(lambda: gui.run(['pactl', 'get-default-sink']) == other and not kept().get('outputs')
+             and checked(name) and not checked('Alto-falantes'), 'the other output alone, checked')
+    gui.run(['pactl', 'set-default-sink', SINK])
+    wait_for(lambda: checked('Alto-falantes') and not checked(name), 'the speakers alone again')
     with eis_input().Keyboard() as keys:
         keys.press('Escape')
     wait_for(lambda: accessible('Tocar em vários lugares', 'label') is None, 'the list closed')

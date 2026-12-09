@@ -348,6 +348,9 @@ impl Devices {
                 .iter()
                 .find(|device| Some(&*device.node_name.borrow()) == single.as_ref())
             {
+                // The button's group hides once the output is in use: its
+                // volume takes the focus, as on opening the page.
+                device.strip.focus_volume();
                 device.use_it();
             }
         });
@@ -462,7 +465,9 @@ impl Devices {
         }
         drop((state, marks));
         if self.in_use_only.get() {
-            let in_use = graph.default_sink();
+            // A virtual output in use is none of the outputs listed: no
+            // settings show for it.
+            let in_use = graph.default_sink().filter(|node| ids.contains(&node.id));
             self.single.replace(in_use.map(|node| node.name.clone()));
             self.show_single();
             self.group

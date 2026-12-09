@@ -690,7 +690,9 @@ impl HearingTest {
                         test.pause(&run, &tr("Your answers are kept. Go on when you like."));
                     }
                     Stage::Paused => {}
-                    _ => test.stop(&run, None),
+                    // A page between tones, or the end: answers would go.
+                    Stage::Waiting => test.ask_stop(&run),
+                    Stage::Prepare | Stage::Volume => test.stop(&run, None),
                 }
             }
         });
@@ -1227,7 +1229,9 @@ impl HearingTest {
                     percent: locked,
                 });
             }
-            if run.stage.get() != Stage::Paused {
+            // No beep plays on a paused or waiting page: the volume goes back
+            // and the page stays, as a pause would leave it.
+            if !matches!(run.stage.get(), Stage::Paused | Stage::Waiting) {
                 let why = tr("The volume changed. It is back to the test's volume ({volume}).")
                     .replace("{volume}", &format!("{locked:.0}%"));
                 self.pause(&run, &why);

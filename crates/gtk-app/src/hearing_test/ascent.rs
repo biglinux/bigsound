@@ -275,8 +275,9 @@ impl Session {
     }
 
     /// The answers, left ear then right, once every tone is found: the
-    /// first ear's 1 kHz is the mean of its answers within 5 dB, else the
-    /// median of three, else unconfirmed.
+    /// first ear's 1 kHz is the midpoint of its two answers when they lie
+    /// under [`RECHECK_DB`] apart, else the median of three, else
+    /// unconfirmed.
     pub(super) fn results(&self) -> Option<[[Answer; 6]; 2]> {
         let mut results = [[Answer::Unconfirmed; 6]; 2];
         for (ear, answers) in self.results.iter().enumerate() {

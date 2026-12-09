@@ -244,12 +244,16 @@ fn picker(
             })]);
         }
         None => {
-            change.set_label(&if output {
+            let words = if output {
                 tr("Change output")
             } else {
                 tr("Change microphone")
-            });
+            };
+            change.set_label(&words);
             change.set_always_show_arrow(true);
+            // Named by its words alone: without a label of its own, an open
+            // list's contents would name it.
+            change.update_property(&[gtk::accessible::Property::Label(&words)]);
         }
     }
     (change, popover, pages, choices, several)

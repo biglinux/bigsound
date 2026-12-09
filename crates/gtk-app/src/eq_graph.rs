@@ -255,6 +255,8 @@ mod handle {
         const NAME: &'static str = "BigSoundEqHandle";
         type Type = super::Handle;
         type ParentType = gtk::Widget;
+        // GTK exposes a value to AT-SPI only from an accessible range.
+        type Interfaces = (gtk::AccessibleRange,);
 
         fn class_init(class: &mut Self::Class) {
             class.set_css_name("eqhandle");
@@ -312,12 +314,38 @@ mod handle {
             );
         }
     }
+
+    impl AccessibleImpl for Handle {}
+
+    impl AccessibleRangeImpl for Handle {
+        /// Assistive technology sets the point's gain, as the arrows do.
+        fn set_current_value(&self, value: f64) -> bool {
+            let Some(graph) = self.obj().parent().and_downcast::<super::EqGraph>() else {
+                return false;
+            };
+            let index = self.index.get();
+            let Some(point) = graph.imp().points.borrow().get(index).copied() else {
+                return false;
+            };
+            let moved = graph.change(
+                index,
+                Band {
+                    gain_db: value as f32,
+                    ..point
+                },
+            );
+            if moved {
+                graph.released();
+            }
+            moved
+        }
+    }
 }
 
 glib::wrapper! {
     pub(crate) struct Handle(ObjectSubclass<handle::Handle>)
         @extends gtk::Widget,
-        @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget;
+        @implements gtk::Accessible, gtk::AccessibleRange, gtk::Buildable, gtk::ConstraintTarget;
 }
 
 /// Where a text stands against the point it is written at.
@@ -393,8 +421,9 @@ mod imp {
         pub(super) on_changed: RefCell<Option<Changed>>,
         pub(super) on_chosen: RefCell<Option<Chosen>>,
         pub(super) on_released: RefCell<Option<Released>>,
-        /// The style manager's handler that redraws on a change of theme.
-        pub(super) theme: RefCell<Option<glib::SignalHandlerId>>,
+        /// The style manager's handlers that redraw on a change of theme or
+        /// accent.
+        pub(super) theme: RefCell<Vec<glib::SignalHandlerId>>,
     }
 
     #[glib::object_subclass]
@@ -411,7 +440,7 @@ mod imp {
 
     impl ObjectImpl for EqGraph {
         fn dispose(&self) {
-            if let Some(theme) = self.theme.take() {
+            for theme in self.theme.take() {
                 adw::StyleManager::default().disconnect(theme);
             }
             for layer in [&self.grid, &self.spectrum_layer, &self.curve_layer] {
@@ -491,14 +520,21 @@ impl EqGraph {
         imp.handles.replace(handles);
         graph.connect_pinch();
         graph.show_handles();
-        // The theme's colors change the grid's ink and the accent.
-        let weak = graph.downgrade();
-        let theme = adw::StyleManager::default().connect_dark_notify(move |_| {
-            if let Some(graph) = weak.upgrade() {
-                graph.redraw_all();
+        // The theme's colors change the grid's ink, the accent the curve and
+        // the handles.
+        let styles = adw::StyleManager::default();
+        let redraw = |graph: &Self| {
+            let weak = graph.downgrade();
+            move |_: &adw::StyleManager| {
+                if let Some(graph) = weak.upgrade() {
+                    graph.redraw_all();
+                }
             }
-        });
-        imp.theme.replace(Some(theme));
+        };
+        imp.theme.replace(vec![
+            styles.connect_dark_notify(redraw(&graph)),
+            styles.connect_accent_color_rgba_notify(redraw(&graph)),
+        ]);
         graph
     }
 
@@ -868,9 +904,10 @@ impl EqGraph {
                 }
             }
         ));
-        handle.add_controller(drag);
+        handle.add_controller(drag.clone());
 
         let click = gtk::GestureClick::new();
+
         click.connect_pressed(glib::clone!(
             #[weak(rename_to = graph)]
             self,
@@ -889,7 +926,10 @@ impl EqGraph {
                 }
             }
         ));
-        handle.add_controller(click);
+        handle.add_controller(click.clone());
+        // One group, so the drag's claim of a press leaves the click
+        // counting a double one.
+        click.group_with(&drag);
 
         let motion = gtk::EventControllerMotion::new();
         motion.connect_enter(glib::clone!(

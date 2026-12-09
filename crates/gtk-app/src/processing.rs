@@ -650,9 +650,13 @@ impl Processing {
             tile.child
                 .update_state(&[gtk::accessible::State::Selected(Some(chosen))]);
         }
-        // A tile that held the focus went: the first takes it.
-        if focus_lost && let Some(tile) = presets.first() {
-            tile.child.grab_focus();
+        // A tile that held the focus went: the first takes it, or Import
+        // when none is left.
+        if focus_lost {
+            match presets.first() {
+                Some(tile) => tile.child.grab_focus(),
+                None => self.import.grab_focus(),
+            };
         }
         drop(presets);
         self.focus_revealed();

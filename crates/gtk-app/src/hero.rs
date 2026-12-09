@@ -340,6 +340,8 @@ pub struct Hero {
     sync_value: gtk::EditableLabel,
     /// Reveals the sync's slider.
     adjust_sync: gtk::ToggleButton,
+    /// The sync of the last state reading, in ms; `None` before the first.
+    sync_ms: Cell<Option<i32>>,
     /// What Bluetooth does to the sound.
     held: gtk::Label,
     /// The headset's microphone in a call, and the way out of it.
@@ -411,6 +413,7 @@ impl Hero {
             sync_scale,
             sync_value,
             adjust_sync,
+            sync_ms: Cell::new(None),
             held,
             call_line,
             call_use,
@@ -512,8 +515,10 @@ impl Hero {
         self.head.sync(state);
         self.together.replace(state.multi_output.outputs.clone());
         let ms = state.multi_output.sync_ms;
-        // A sync already set shows its slider.
-        if ms != 0 {
+        // A sync set, when first read or as it moves from 0, shows its
+        // slider; one the person hid stays hidden through other changes.
+        let before = self.sync_ms.replace(Some(ms));
+        if ms != 0 && before.is_none_or(|before| before == 0) {
             self.adjust_sync.set_active(true);
         }
         self.updating.set(true);

@@ -8,7 +8,7 @@
  * reaches any hardware. SIGUSR1 makes the card's last profile unavailable, as
  * a receiver turned off does, and a second one brings it back.
  *
- *   fake-card internal|hdmi|bluetooth|ports [portless|recording]
+ *   fake-card internal|hdmi|bluetooth|ports|ucm [portless|recording]
  *
  * With "recording" the sources are audiotestsrc nodes a client can record,
  * which needs PipeWire's context.spa-libs to map audiotestsrc; a
@@ -34,6 +34,8 @@
 #include <spa/utils/result.h>
 
 #define MAX_CHANNELS 8
+/* Profile devices: the sink is 0, the sources follow it. */
+#define DEVICES 3
 
 struct socket {
 	const char *name, *description;
@@ -67,7 +69,7 @@ static const struct kind KINDS[] = {
 	    { "output:analog-stereo", "Saída estéreo analógica", 1, 0, 2, "analog-stereo", {0}, 0 } },
 	  3, 1,
 	  { { "analog-output-speaker", "Alto-falantes", SPA_DIRECTION_OUTPUT, 0, {1, 2}, 2, true, false },
-	    { "analog-output-headphones", "Fones de ouvido", SPA_DIRECTION_OUTPUT, 0, {1, 2}, 2, false, false },
+	    { "analog-output-headphones", "Fones de ouvido", SPA_DIRECTION_OUTPUT, 0, {1, 2}, 2, true, false },
 	    { "analog-input-internal-mic", "Microfone interno", SPA_DIRECTION_INPUT, 1, {1}, 1, true, false },
 	    { "analog-input-mic", "Microfone", SPA_DIRECTION_INPUT, 1, {1}, 1, true, false } },
 	  4 },
@@ -97,6 +99,16 @@ static const struct kind KINDS[] = {
 	  { { "analog-output-headphones", "Fones de ouvido", SPA_DIRECTION_OUTPUT, 0, {1}, 1, true, false },
 	    { "[Out] Headphones", "Fones de ouvido (UCM)", SPA_DIRECTION_OUTPUT, 0, {1}, 1, true, false } },
 	  2 },
+	/* A UCM card with a source per microphone, as a recent laptop's: the
+	 * built-in one, and the headset socket's with nothing plugged in. */
+	{ "ucm", "Áudio HiFi", "alsa", "pci", "internal", NULL, NULL,
+	  { { "off", "Desligado", 0, 0, 0, NULL, {0}, 0 },
+	    { "HiFi", "HiFi", 1, 2, 2, "HiFi", {0}, 0 } },
+	  2, 1,
+	  { { "[Out] Speaker", "Alto-falante", SPA_DIRECTION_OUTPUT, 0, {1}, 1, true, false },
+	    { "[In] Mic1", "Microfone digital", SPA_DIRECTION_INPUT, 1, {1}, 1, true, false },
+	    { "[In] Mic2", "Microfone do fone", SPA_DIRECTION_INPUT, 2, {1}, 1, false, false } },
+	  3 },
 };
 
 static const char *codec_name(uint32_t codec)
@@ -132,10 +144,10 @@ struct card {
 	const struct kind *kind;
 	uint32_t global;
 	int profile;
-	int active[2];            /* socket in use per profile device */
+	int active[DEVICES];      /* socket in use per profile device */
 	struct level levels[4];
 	uint32_t codec;
-	struct pw_proxy *nodes[2];
+	struct pw_proxy *nodes[DEVICES];
 	bool last_unavailable;    /* the last profile cannot be used now */
 	bool portless;            /* the nodes made next have no ports */
 	bool recording;           /* the sources are audiotestsrc nodes */
@@ -291,10 +303,10 @@ static int card_enum_params(void *object, int seq, uint32_t id, uint32_t start, 
 		case SPA_PARAM_Route: {
 			/* The socket in use on each profile device the profile has. */
 			const struct profile *p = &k->profiles[card->profile];
-			int devices = (p->sinks > 0) + (p->sources > 0);
+			int devices = (p->sinks > 0) + p->sources;
 			if (index >= (uint32_t)devices)
 				return 0;
-			int device = p->sinks > 0 ? (int)index : 1;
+			int device = p->sinks > 0 ? (int)index : (int)index + 1;
 			param = build_route(&b, card, id, card->active[device]);
 			break;
 		}
@@ -345,13 +357,13 @@ static void make_nodes(struct card *card)
 {
 	const struct kind *k = card->kind;
 	const struct profile *p = &k->profiles[card->profile];
-	for (int device = 0; device < 2; device++) {
+	for (int device = 0; device < DEVICES; device++) {
 		if (card->nodes[device]) {
 			pw_proxy_destroy(card->nodes[device]);
 			card->nodes[device] = NULL;
 		}
 		bool sink = device == 0;
-		if ((sink ? p->sinks : p->sources) == 0)
+		if (sink ? p->sinks == 0 : device > p->sources)
 			continue;
 		char name[128], description[128], position[64] = "", global[16], profile_device[8];
 		uint32_t map[MAX_CHANNELS];
@@ -361,9 +373,12 @@ static void make_nodes(struct card *card)
 			strcat(position, i ? "," : "");
 			strcat(position, spa_type_audio_channel_to_short_name(map[i]));
 		}
-		snprintf(name, sizeof(name), "%s_%s.fake_%s.%s", strcmp(k->api, "bluez5") ? "alsa" : "bluez",
-			sink ? "output" : "input", k->name, p->suffix);
-		snprintf(description, sizeof(description), "%s %s", k->description, p->description);
+		/* A second source is named and described after its socket. */
+		const char *socket = k->sockets[card->active[device]].description;
+		snprintf(name, sizeof(name), "%s_%s.fake_%s.%s%s", strcmp(k->api, "bluez5") ? "alsa" : "bluez",
+			sink ? "output" : "input", k->name, p->suffix, device == 2 ? ".2" : "");
+		snprintf(description, sizeof(description), "%s %s", k->description,
+			!sink && p->sources > 1 ? socket : p->description);
 		snprintf(global, sizeof(global), "%u", card->global);
 		snprintf(profile_device, sizeof(profile_device), "%d", device);
 		struct pw_properties *props = pw_properties_new(
@@ -397,15 +412,17 @@ static void make_nodes(struct card *card)
 	}
 }
 
-/* Where the sockets start on a profile: the first plugged one of each device. */
+/* Where the sockets start on a profile: the first plugged one of each
+ * device, else its first. */
 static void choose_sockets(struct card *card)
 {
-	for (int device = 0; device < 2; device++)
-		for (int i = card->kind->n_sockets - 1; i >= 0; i--) {
-			const struct socket *s = &card->kind->sockets[i];
-			if (s->device == device && in_profile(s, card->profile) && s->plugged)
-				card->active[device] = i;
-		}
+	for (int device = 0; device < DEVICES; device++)
+		for (int plugged = 0; plugged < 2; plugged++)
+			for (int i = card->kind->n_sockets - 1; i >= 0; i--) {
+				const struct socket *s = &card->kind->sockets[i];
+				if (s->device == device && in_profile(s, card->profile) && (s->plugged || !plugged))
+					card->active[device] = i;
+			}
 }
 
 static void read_level(struct card *card, int index, const struct spa_pod *props)
@@ -464,7 +481,7 @@ static int card_set_param(void *object, uint32_t id, uint32_t flags SPA_UNUSED, 
 				SPA_PARAM_ROUTE_device, SPA_POD_Int(&device),
 				SPA_PARAM_ROUTE_props, SPA_POD_OPT_Pod(&props),
 				SPA_PARAM_ROUTE_save, SPA_POD_OPT_Bool(&save)) < 0
-				|| index < 0 || index >= card->kind->n_sockets || device < 0 || device > 1)
+				|| index < 0 || index >= card->kind->n_sockets || device < 0 || device >= DEVICES)
 			return -EINVAL;
 		card->active[device] = index;
 		card->levels[index].save = save;
@@ -548,7 +565,7 @@ int main(int argc, char *argv[])
 	card.portless = argc == 3 && strcmp(argv[2], "portless") == 0;
 	card.recording = argc == 3 && strcmp(argv[2], "recording") == 0;
 	if (!card.kind || (argc == 3 && !card.portless && !card.recording)) {
-		fprintf(stderr, "usage: fake-card internal|hdmi|bluetooth|ports [portless|recording]\n");
+		fprintf(stderr, "usage: fake-card internal|hdmi|bluetooth|ports|ucm [portless|recording]\n");
 		return 2;
 	}
 	pw_init(&argc, &argv);

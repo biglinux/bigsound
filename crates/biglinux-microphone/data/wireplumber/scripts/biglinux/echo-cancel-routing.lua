@@ -204,28 +204,23 @@ local function is_physical_sink (si)
   return true
 end
 
--- Pick the physical ALSA sink that actually drives the speakers.
+-- Pick the physical sink that actually drives the speakers.
 -- Preference order:
---   1. The configured/default audio sink, when it points at an
---      `alsa_output.*` node (i.e. the user has not selected a virtual
---      sink as default).
---   2. The highest-priority `alsa_output.*` SiLinkable in the graph.
+--   1. The default audio sink, then the configured one, when it is a
+--      physical output (i.e. not a virtual sink). WirePlumber passes over a
+--      configured output with nothing plugged in, so the default comes first.
+--   2. The highest-priority physical sink in the graph.
 -- Returning the physical sink (instead of `jamesdsp_sink`) means the
 -- AEC reference is captured from the post-effect monitor that matches
 -- the digital signal after upstream virtual processors. It cannot observe
 -- analog gain, post-DAC hardware DSP, acoustic distortion or device clock drift.
 local function lookup_physical_sink (source, om)
   local metadata = metadata_object (source, "default")
-  local configured = json_name (metadata, "default.configured.audio.sink")
-  local candidate = lookup_sink_by_name (om, configured)
-  if candidate and is_physical_sink (candidate) then
-    return candidate
-  end
-
-  local default_name = json_name (metadata, "default.audio.sink")
-  candidate = lookup_sink_by_name (om, default_name)
-  if candidate and is_physical_sink (candidate) then
-    return candidate
+  for _, key in ipairs { "default.audio.sink", "default.configured.audio.sink" } do
+    local candidate = lookup_sink_by_name (om, json_name (metadata, key))
+    if candidate and is_physical_sink (candidate) then
+      return candidate
+    end
   end
 
   local best = nil
@@ -310,19 +305,14 @@ local function selected_real_source (source, om)
 
   local metadata = metadata_object (source, "default")
 
-  -- `wpctl set-default` writes default.configured.audio.source; prefer
-  -- that so the selected physical mic wins even if another virtual
-  -- source has a higher session priority.
-  local configured_name = json_name (metadata, "default.configured.audio.source")
-  target = lookup_real_source_by_name (om, configured_name)
-  if target then
-    return target
-  end
-
-  local default_name = json_name (metadata, "default.audio.source")
-  target = lookup_real_source_by_name (om, default_name)
-  if target then
-    return target
+  -- The default first: WirePlumber passes over a configured microphone with
+  -- nothing plugged in, and recorders get the default. The configured one
+  -- (`wpctl set-default`) stands in while the default is a virtual source.
+  for _, key in ipairs { "default.audio.source", "default.configured.audio.source" } do
+    target = lookup_real_source_by_name (om, json_name (metadata, key))
+    if target then
+      return target
+    end
   end
 
   return best_real_source (om)

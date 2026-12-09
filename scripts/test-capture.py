@@ -72,6 +72,9 @@ RETIRED_SOURCE = 'mic-biglinux'
 CANCELER = 'echo-cancel-source'
 CANCELER_CAPTURE, CANCELER_REFERENCE = 'echo-cancel-capture', 'echo-cancel-sink'
 CARD_SINK = 'alsa_output.fake_internal.analog-stereo'
+# fake-card's UCM card: a source per microphone, the headset socket's empty.
+UCM_SPEAKER = 'alsa_output.fake_ucm.HiFi'
+UCM_MIC, UCM_HEADSET_MIC = 'alsa_input.fake_ucm.HiFi', 'alsa_input.fake_ucm.HiFi.2'
 ECHO_CANCEL = 'echo-cancel'
 GTCRN_LABEL = 'spa_aec_gtcrn'
 GTCRN_MARK = f'fault.{GTCRN_LABEL}'
@@ -591,6 +594,36 @@ def check_reference_physical(s):
         assert reference in ({CARD_SINK}, {OUTPUT}), reference
         s.run('pw-cli', 'destroy', str(s.props_of(name)['object.id']))
     s.run('pactl', 'set-default-sink', CARD_SINK)
+
+
+def check_canceler_follows_default(s):
+    """A configured microphone with nothing plugged in, a laptop's headset
+    socket on a UCM card: WirePlumber records from another one (oracle:
+    default.audio.source), and so does the canceler, which the recorders
+    of that microphone then go through."""
+    card = s.start([str(s.tmp / 'fake-card'), 'ucm', 'recording'], 'ucm-card')
+    wait_for(lambda: s.props_of(UCM_SPEAKER) and s.props_of(UCM_MIC) and s.props_of(UCM_HEADSET_MIC), 'the UCM card')
+    s.assert_no_alsa_path()
+    s.run('pactl', 'set-default-sink', UCM_SPEAKER)
+    s.run('pw-metadata', '-n', 'default', '0', 'default.configured.audio.source',
+          json.dumps({'name': UCM_HEADSET_MIC}), 'Spa:String:JSON')
+
+    def chosen():
+        return (s.metadata('default').get('default.audio.source') or {}).get('name')
+
+    wait_for(lambda: configured_source(s) == UCM_HEADSET_MIC and chosen() not in (None, UCM_HEADSET_MIC),
+             'WirePlumber on a plugged microphone')
+    microphone = chosen()
+    assert microphone_cli(s, 'set', 'echo', 'on').returncode == 0
+    told_canceler(s, True, 'on', 'the canceler loaded')
+    wait_for(lambda: json.loads(s.props_of(CANCELER)['filter.smart.target']) == {'node.name': microphone},
+             f'the canceler made the filter of {microphone}')
+    wait_for(lambda: links_into(s, CANCELER_CAPTURE) == {microphone}, f'the canceler recording {microphone}')
+    print(f'Canceler: records {microphone}, as WirePlumber does, not the configured one with nothing plugged in')
+    card.terminate()
+    card.wait(timeout=5)
+    s.run('pactl', 'set-default-source', MONO_MIC)
+    wait_for(lambda: not s.props_of(UCM_MIC), 'the UCM card gone')
 
 
 def check_canceler_auto(s):
@@ -1522,6 +1555,7 @@ def scenario(s):
     check_deesser_fault(s)
     check_canceler(s)
     check_reference_physical(s)
+    check_canceler_follows_default(s)
     check_canceler_auto(s)
     check_canceler_reprime(s)
     check_canceler_refuses_text(s)

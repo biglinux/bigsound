@@ -139,12 +139,13 @@
 --
 -- "on" loads it, "auto" while the output in use can be heard: not while
 -- its form factor or Route names headphones or a headset. The output is
--- the configured default sink, else the default sink, else the one of the
--- highest priority, as echo-cancel-routing.lua picks the reference; the
--- microphone it captures is the configured default source, else the
--- default source. Another output, Route or microphone reloads it, so it
--- estimates the echo's delay on the new path. It loads, unloads or reloads
--- once what it should be has held still SETTLE_MS. While it is
+-- the default sink, else the configured one, else the one of the highest
+-- priority, as echo-cancel-routing.lua picks the reference; the
+-- microphone it captures is the default source, else the configured one:
+-- WirePlumber passes over a configured device with nothing plugged in, and
+-- recorders get the default. Another output, Route or microphone reloads
+-- it, so it estimates the echo's delay on the new path. It loads, unloads
+-- or reloads once what it should be has held still SETTLE_MS. While it is
 -- loaded its `echo-cancel-source` is the smart filter of that microphone
 -- (filter.smart.target names it): every recorder of the microphone
 -- records from the canceler, linked once one records
@@ -1184,11 +1185,11 @@ end
 
 -- The output that plays to the speakers or headphones, as
 -- echo-cancel-routing.lua takes the canceler's reference from it: the
--- configured default sink, else the default sink, else the output of the
--- highest priority; nil while there is no output.
+-- default sink, else the configured one, else the output of the highest
+-- priority; nil while there is no output.
 local function physical_output (source)
-  local output = default_node (source, "default.configured.audio.sink", "output")
-      or default_node (source, "default.audio.sink", "output")
+  local output = default_node (source, "default.audio.sink", "output")
+      or default_node (source, "default.configured.audio.sink", "output")
   if output then
     return output
   end
@@ -1242,8 +1243,8 @@ local function canceler_plan (source)
   if devices:get (FAULT .. GTCRN) ~= nil then
     return { reason = "fault", fault = GTCRN }
   end
-  local microphone = default_node (source, "default.configured.audio.source", "microphone")
-      or default_node (source, "default.audio.source", "microphone")
+  local microphone = default_node (source, "default.audio.source", "microphone")
+      or default_node (source, "default.configured.audio.source", "microphone")
   if microphone == nil or canceler_section == nil then
     return { reason = "no-microphone" }
   end

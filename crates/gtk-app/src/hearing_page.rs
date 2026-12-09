@@ -88,6 +88,8 @@ pub struct HearingPage {
     pub page: gtk::Stack,
     test: Rc<HearingTest>,
     start: gtk::Button,
+    /// Under Start: how long the test takes, or why it cannot start.
+    start_note: gtk::Label,
     switch: adw::SwitchRow,
     compare: adw::ToggleGroup,
     compare_row: adw::ActionRow,
@@ -135,12 +137,11 @@ impl HearingPage {
             .halign(gtk::Align::Center)
             .build();
         first.append(&start);
-        first.append(
-            &gtk::Label::builder()
-                .label(tr("It takes about 4 minutes. It is not a medical exam."))
-                .css_classes(["caption", "dim-label"])
-                .build(),
+        let start_note = crate::home::centered(
+            &tr("It takes about 4 minutes. It is not a medical exam."),
+            &["caption", "dim-label"],
         );
+        first.append(&start_note);
         let status = adw::StatusPage::builder()
             .icon_name("audio-headphones-symbolic")
             .title(tr("Adjust the sound to your hearing"))
@@ -265,6 +266,7 @@ impl HearingPage {
             page,
             test: test.clone(),
             start,
+            start_note,
             switch,
             compare,
             compare_row,
@@ -519,6 +521,11 @@ impl HearingPage {
                     tr("Nothing gets louder than these headphones already played; the sound may seem a little quieter.")
                 });
                 self.compare_row.set_sensitive(!hearing.off && !original);
+                self.compare_row.set_subtitle(&if original {
+                    tr("Original sound plays no correction; choose another optimization to use one")
+                } else {
+                    tr("Leave something playing and switch")
+                });
                 self.taken
                     .set_title(&taken_title(hearing, &self.device.borrow()));
                 self.taken
@@ -528,6 +535,11 @@ impl HearingPage {
             }
         }
         self.start.set_sensitive(!original);
+        self.start_note.set_label(&if original {
+            tr("Original sound plays no correction; choose another optimization to use one")
+        } else {
+            tr("It takes about 4 minutes. It is not a medical exam.")
+        });
         self.show_editor();
         self.updating.set(false);
     }

@@ -36,7 +36,7 @@ use route::route_sections;
 use sides::Sides;
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
-use titles::{attributed, numbered, program_name, titles};
+use titles::{attributed, numbered, program_icons, program_name, titles};
 use voice_card::VoiceCard;
 
 /// Whether the voice can be highlighted at all: not without BigSound's
@@ -128,15 +128,15 @@ pub(crate) fn playing(graph: &Graph) -> Vec<&Node> {
     found
 }
 
-/// The programs recording, oldest first.
-fn recording(graph: &Graph) -> Vec<&Node> {
+/// The programs recording, each with its recordings, oldest first.
+fn recording(graph: &Graph) -> Vec<Vec<&Node>> {
     let mut found: Vec<&Node> = graph
         .recordings(&crate::audio::BIGSOUND)
         .iter()
         .filter_map(|recording| graph.node(recording.id))
         .collect();
     found.sort_by_key(|node| (node.serial.unwrap_or(u64::MAX), node.id));
-    found
+    recorder::by_process(&found)
 }
 
 /// The page's width, in logical pixels, under which a card's volume takes
@@ -467,7 +467,8 @@ impl Programs {
         rebuild(&self.programs, &self.playing, &playing, || {
             Program::new(self)
         });
-        rebuild(&self.recorders, &self.recording, &recording, || {
+        let oldest: Vec<&Node> = recording.iter().map(|streams| streams[0]).collect();
+        rebuild(&self.recorders, &self.recording, &oldest, || {
             Recorder::new(self)
         });
         self.show_sections(graph.is_some(), playing.is_empty(), recording.is_empty());
@@ -536,31 +537,52 @@ impl Programs {
                 &sections,
             );
         }
-        self.show_recorders(graph, &state, &recording);
+        self.show_recorders(graph, &state, &recording, &playing);
         self.show_system(graph.system_sounds().as_ref());
     }
 
     /// The cards of the programs `recording`, each named after its program:
-    /// a recording's own title is often the file it writes.
-    fn show_recorders(self: &Rc<Self>, graph: &Graph, state: &State, recording: &[&Node]) {
-        let players: Vec<_> = recording.iter().map(|node| self.player_of(node)).collect();
+    /// a recording's own title is often the file it writes. A program that
+    /// also plays is called what its card in `playing` calls it: Chrome
+    /// records as "Google Chrome input" and plays as "Google Chrome".
+    fn show_recorders(
+        self: &Rc<Self>,
+        graph: &Graph,
+        state: &State,
+        recording: &[Vec<&Node>],
+        playing: &[&Node],
+    ) {
+        let named_by: Vec<&Node> = recording
+            .iter()
+            .map(|streams| {
+                let process = streams[0].process_id;
+                playing
+                    .iter()
+                    .copied()
+                    .find(|node| process.is_some() && node.process_id == process)
+                    .unwrap_or(streams[0])
+            })
+            .collect();
+        let players: Vec<_> = named_by.iter().map(|node| self.player_of(node)).collect();
         let named = numbered(
-            recording
+            named_by
                 .iter()
                 .zip(&players)
                 .map(|(node, player)| (program_name(node, player.as_ref()), String::new()))
                 .collect(),
         );
         let sections = route_sections(graph, state, true);
-        for (((recorder, node), player), (name, _)) in self
+        for ((((recorder, streams), node), player), (name, _)) in self
             .recorders
             .borrow()
             .iter()
             .zip(recording)
+            .zip(&named_by)
             .zip(&players)
             .zip(&named)
         {
-            recorder.show(graph, node, (name, player.as_ref()), &sections);
+            let icons = program_icons(node, player.as_ref());
+            recorder.show(graph, streams, (name, &icons), &sections);
         }
     }
 
@@ -681,10 +703,12 @@ impl Programs {
             .map(|node| (node, false))
             .collect();
         self.alerts.replace(alerts);
-        for recorder in self.recorders.borrow().iter() {
-            let Some(source) = recorder.source.get() else {
-                continue;
-            };
+        for source in self
+            .recorders
+            .borrow()
+            .iter()
+            .flat_map(|recorder| recorder.sources())
+        {
             let sink = graph
                 .node(source)
                 .is_some_and(|node| node.kind == NodeKind::Sink);
@@ -706,9 +730,7 @@ impl Programs {
             show_level(&self.system.meter, &self.system.volume, Some(peak));
         }
         for recorder in self.recorders.borrow().iter() {
-            if recorder.source.get() == Some(node) {
-                show_level(&recorder.meter, &recorder.volume, Some(peak));
-            }
+            recorder.level(node, peak);
         }
     }
 
@@ -724,9 +746,7 @@ impl Programs {
             show_level(&self.system.meter, &self.system.volume, None);
         }
         for recorder in self.recorders.borrow().iter() {
-            if !recorder.source.get().is_some_and(is_metered) {
-                show_level(&recorder.meter, &recorder.volume, None);
-            }
+            recorder.rest_unmetered(is_metered);
         }
     }
 

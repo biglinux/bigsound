@@ -1367,6 +1367,12 @@ msgstr "Escuchando {microphone}"
 msgid "Recording what plays on {device}"
 msgstr "Grabando lo que se reproduce en {device}"
 
+msgid "Recording from more than one input: {inputs}"
+msgstr ""
+
+msgid "More than one input"
+msgstr ""
+
 msgid "What plays on {device} (without BigSound's enhancements)"
 msgstr "Lo que se reproduce en {device} (sin las mejoras de BigSound)"
 

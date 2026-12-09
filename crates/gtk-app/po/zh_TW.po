@@ -1253,6 +1253,12 @@ msgstr "正在收聽 {microphone}"
 msgid "Recording what plays on {device}"
 msgstr "正在錄製 {device} 上播放的內容"
 
+msgid "Recording from more than one input: {inputs}"
+msgstr ""
+
+msgid "More than one input"
+msgstr ""
+
 msgid "What plays on {device} (without BigSound's enhancements)"
 msgstr "{device} 上播放的內容（不含 BigSound 增強）"
 

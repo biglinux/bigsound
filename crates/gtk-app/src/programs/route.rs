@@ -223,14 +223,14 @@ impl RouteMenu {
     }
 
     /// Show `sections`, rebuilt only when they change, with the choice of
-    /// the node named `chosen` ticked.
-    pub(super) fn show(self: &Rc<Self>, sections: &[Section], chosen: &str) {
+    /// the node named `chosen` ticked, or none.
+    pub(super) fn show(self: &Rc<Self>, sections: &[Section], chosen: Option<&str>) {
         if *self.sections.borrow() != sections {
             self.list(sections);
             self.sections.replace(sections.to_vec());
         }
         for (node, button, tick) in self.choices.borrow().iter() {
-            let on = node == chosen;
+            let on = chosen == Some(node.as_str());
             tick.set_opacity(if on { 1.0 } else { 0.0 });
             button.update_state(&[gtk::accessible::State::Checked(if on {
                 gtk::AccessibleTristate::True

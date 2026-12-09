@@ -1345,6 +1345,12 @@ msgstr "Lytter til {microphone}"
 msgid "Recording what plays on {device}"
 msgstr "Tar opp det som spilles på {device}"
 
+msgid "Recording from more than one input: {inputs}"
+msgstr ""
+
+msgid "More than one input"
+msgstr ""
+
 msgid "What plays on {device} (without BigSound's enhancements)"
 msgstr "Det som spilles på {device} (uten BigSounds forbedringer)"
 

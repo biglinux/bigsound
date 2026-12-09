@@ -672,9 +672,58 @@ def programs_page(gui, work):
     accessible('Volume de gravação do Gravador', 'slider').get_value_iface().set_current_value(50)
     wait_for(lambda: all(abs(each - 0.125) < 0.01 for each in levels('Gravador')), 'the recording at 50%')
     assert subtitle() == '2 tocando · 1 gravando', subtitle()
+    captures.append(one_card_per_recorder(gui, objects, choose, subtitle, zero))
 
     media_player_controls(calls)
     return captures
+
+
+def one_card_per_recorder(gui, objects, choose, subtitle, zero):
+    """A call in a browser plays and records twice from one process, as
+    Chrome names it ("Google Chrome input"): one card, named as the call
+    plays, that says both inputs and moves both recordings. Returns the
+    capture."""
+    start = gui.session.start
+    call = 'application.name = "Chamada" application.process.id = 424242'
+    heard = '{ application.name = "Chamada input" application.process.id = 424242 %s}'
+    started = [start(['pw-cat', '--playback', '-P', '{ ' + call + ' }', *zero], 'call'),
+               start(['pw-cat', '--record', '--raw', '--target', SOURCE, '-P', heard % '', '/dev/null'],
+                     'call-microphone'),
+               start(['pw-cat', '--record', '--raw', '--target', SINK, '-P', heard % 'stream.capture.sink = true ',
+                      '/dev/null'], 'call-speakers')]
+
+    def recordings():
+        """The call's recordings, by node id, with their levels and where
+        they record from (oracle: pw-dump)."""
+        found = objects()
+        names = {o['id']: o['info']['props'] for o in found if o['type'].endswith('Node')}
+        sources = {o['info']['input-node-id']: names.get(o['info']['output-node-id'], {}).get('node.name')
+                   for o in found if o['type'].endswith('Link')}
+        return {o['id']: (o['info']['params']['Props'][0]['channelVolumes'], sources.get(o['id']))
+                for o in found if o['type'].endswith('Node')
+                and o['info']['props'].get('application.name') == 'Chamada input'}
+
+    wait_for(lambda: len(recordings()) == 2 and all(source for _, source in recordings().values()),
+             'the call recording the microphone and the speakers')
+    both = 'Gravando de mais de uma entrada: Microfone interno, O que toca em Alto-falantes'
+    wait_for(lambda: accessible(both, 'label'), 'the call\'s card says both inputs')
+    assert len(list(accessibles('Volume de gravação do Chamada', 'slider'))) == 1, 'one card for the call'
+    assert accessible('Volume de gravação do Chamada input', 'slider') is None, 'the card named as the call plays'
+    wait_for(lambda: subtitle() == '3 tocando · 2 gravando', 'the programs row counts the call once')
+    scroll_to(accessible('gravação do Chamada', 'grouping'))
+    capture = gui.shot('programs-one-call')
+    accessible('Volume de gravação do Chamada', 'slider').get_value_iface().set_current_value(50)
+    wait_for(lambda: all(abs(each - 0.125) < 0.01 for levels, _ in recordings().values() for each in levels),
+             'both recordings at 50%')
+    choose('Gravar de: Mais de uma entrada', 'Microfone interno')
+    wait_for(lambda: all(source == SOURCE for _, source in recordings().values()), 'both on the microphone')
+    wait_for(lambda: accessible('Ouvindo o Microfone interno', 'label')
+             and accessible('Gravar de: Microfone interno', 'toggle button'), 'the card names the one input')
+    for process in started:
+        process.terminate()
+        process.wait(timeout=5)
+    wait_for(lambda: subtitle() == '2 tocando · 1 gravando', 'the call\'s card gone with it')
+    return capture
 
 
 def programs_tab_order(radio_levels):

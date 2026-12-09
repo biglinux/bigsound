@@ -2,26 +2,85 @@
 //! it listens to ("Listening to USB microphone", "Recording what plays on
 //! Speakers"), the red dot with "Recording", the level of what it
 //! reads, "Record from" with the menu of where else it can record from, and
-//! the volume of the recording with mute.
-use super::card::{LEAD_SIZE, card_box, level_meter};
+//! the volume of the recording with mute. A program recording more than
+//! once is one card, which changes all its recordings together.
+use super::card::{LEAD_SIZE, card_box, level_meter, show_level};
 use super::route::{self, RouteMenu, Section};
 use super::sides::Sides;
-use super::titles::program_icons;
-use super::{Programs, send_audio};
+use super::Programs;
 use crate::home::{card_head, text};
 use crate::meter::Meter;
-use crate::mpris::Player;
 use crate::naming::{naming, show_icon};
 use crate::tr;
-use crate::volume_line::VolumeLine;
-use bigsound_audio::{AudioCommand, GlobalId, Graph, Node, NodeKind};
+use crate::volume_line::{Change, VolumeLine};
+use bigsound_audio::{AudioCommand, GlobalId, Graph, Node, NodeKind, Volume};
 use gtk::prelude::*;
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
+
+/// The recordings of each program, oldest first. One process recording more
+/// than once is one program: a call opens the microphone again to measure
+/// it, or a second microphone to offer it. A recording that names no process
+/// stands alone.
+pub(super) fn by_process<'a>(recording: &[&'a Node]) -> Vec<Vec<&'a Node>> {
+    let mut programs: Vec<Vec<&Node>> = Vec::new();
+    for node in recording {
+        let same = node.process_id.and_then(|process| {
+            programs
+                .iter()
+                .position(|program| program[0].process_id == Some(process))
+        });
+        match same {
+            Some(index) => programs[index].push(node),
+            None => programs.push(vec![node]),
+        }
+    }
+    programs
+}
+
+/// Each recording's volume when the card's lands on `target`, from their
+/// volumes now: the loudest on it, the others in proportion, so one set
+/// quieter stays quieter.
+fn levels_for(volumes: &[(GlobalId, f64)], target: f64) -> Vec<(GlobalId, f64)> {
+    let loudest = volumes
+        .iter()
+        .map(|(_, percent)| *percent)
+        .fold(0.0, f64::max);
+    volumes
+        .iter()
+        .map(|(node, percent)| {
+            let level = if loudest <= 0.0 {
+                target
+            } else {
+                percent * target / loudest
+            };
+            (*node, level)
+        })
+        .collect()
+}
+
+/// The volume a card shows for `streams`: the loudest one's, muted only
+/// while every one is, since one still hearing is not silence.
+fn card_volume(graph: &Graph, streams: &[GlobalId]) -> Option<Volume> {
+    let volumes: Vec<&Volume> = streams
+        .iter()
+        .filter_map(|stream| graph.volume_of(*stream))
+        .collect();
+    let mut shown = volumes
+        .iter()
+        .copied()
+        .max_by(|left, right| left.percent().total_cmp(&right.percent()))?
+        .clone();
+    shown.muted = volumes.iter().all(|volume| volume.muted);
+    Some(shown)
+}
 
 pub(super) struct Recorder {
     pub(super) root: gtk::Box,
+    /// The oldest recording, which the card is known by.
     pub(super) node: Rc<Cell<GlobalId>>,
+    /// Every recording of the program, oldest first.
+    streams: Rc<RefCell<Vec<GlobalId>>>,
     icon: gtk::Image,
     name: gtk::Label,
     /// What it listens to, under its name.
@@ -35,8 +94,10 @@ pub(super) struct Recorder {
     about: gtk::Label,
     pub(super) volume: Rc<VolumeLine>,
     sides: Rc<Sides>,
-    /// The device it reads, for its level.
-    pub(super) source: Cell<Option<GlobalId>>,
+    /// The devices its recordings read, for its level.
+    sources: RefCell<Vec<GlobalId>>,
+    /// The last level read from each of them: the meter shows the loudest.
+    peaks: RefCell<Vec<(GlobalId, f32)>>,
 }
 
 /// The red dot and "Recording", at the end of the card's head.
@@ -111,25 +172,48 @@ fn head() -> (gtk::Box, gtk::Image, gtk::Label, gtk::Label) {
 impl Recorder {
     pub(super) fn new(page: &Rc<Programs>) -> Rc<Self> {
         let node = Rc::new(Cell::new(0));
+        let streams: Rc<RefCell<Vec<GlobalId>>> = Rc::default();
         let (head, icon, name, listening) = head();
         let (button, from_word) = from_button();
-        let (audio, stream) = (page.audio.clone(), node.clone());
+        let (audio, chosen) = (page.audio.clone(), streams.clone());
         let from = RouteMenu::new(button, move |device| {
-            route::send(&audio, stream.get(), device, true);
+            for stream in chosen.borrow().iter() {
+                route::send(&audio, *stream, device, true);
+            }
         });
         let from_caption = text(&["caption", "dim-label"]);
         from_caption.set_text(&tr("Record from"));
         let about = text(&["caption", "dim-label"]);
-        let volume = VolumeLine::new(true, &page.audio);
+        let volume = volume_line(page, &streams);
         let volume_column = captioned(&about, &volume.root);
         volume_column.set_hexpand(true);
         let choices = gtk::Box::builder().spacing(18).build();
         choices.append(&captioned(&from_caption, &from.button));
         choices.append(&volume_column);
-        let (audio, stream) = (page.audio.clone(), node.clone());
+        let (audio, balanced) = (page.audio.clone(), streams.clone());
         let sides = Sides::new(move |channels| {
-            let node = stream.get();
-            send_audio(&audio, AudioCommand::SetChannels { node, channels });
+            let Some(owner) = audio.upgrade() else {
+                return;
+            };
+            // Only those with as many channels: the balance is per channel.
+            let alike: Vec<GlobalId> = {
+                let graph = owner.graph();
+                balanced
+                    .borrow()
+                    .iter()
+                    .copied()
+                    .filter(|stream| {
+                        graph
+                            .as_ref()
+                            .and_then(|graph| graph.volume_of(*stream))
+                            .is_some_and(|volume| volume.channels.len() == channels.len())
+                    })
+                    .collect()
+            };
+            for node in alike {
+                let channels = channels.clone();
+                owner.send(AudioCommand::SetChannels { node, channels });
+            }
         });
 
         let meter = level_meter();
@@ -142,6 +226,7 @@ impl Recorder {
         let recorder = Rc::new(Recorder {
             root,
             node,
+            streams,
             icon,
             name,
             listening,
@@ -152,62 +237,112 @@ impl Recorder {
             about,
             volume,
             sides,
-            source: Cell::new(None),
+            sources: RefCell::default(),
+            peaks: RefCell::default(),
         });
         recorder.set_narrow(page.narrow.get());
         recorder
     }
 
-    /// Show the recording stream `node` of `graph`, of the program `name`
-    /// whose media player is `player`, and the `sections` of where it can
-    /// record from.
+    /// Show the recordings `streams` of `graph`, oldest first, of the
+    /// program `name` with the `icons` it may have, and the `sections` of
+    /// where it can record from.
     pub(super) fn show(
         self: &Rc<Self>,
         graph: &Graph,
-        node: &Node,
-        (name, player): (&str, Option<&Player>),
+        streams: &[&Node],
+        (name, icons): (&str, &[&str]),
         sections: &[Section],
     ) {
-        self.node.set(node.id);
+        let ids: Vec<GlobalId> = streams.iter().map(|stream| stream.id).collect();
+        self.node.set(ids[0]);
         let label = tr("recording of {program}").replace("{program}", name);
         self.root
             .update_property(&[gtk::accessible::Property::Label(&label)]);
         if self.name.text() != name {
             self.name.set_text(name);
         }
-        show_icon(&self.icon, &program_icons(node, player));
-        let volume = graph.volume_of(node.id);
+        show_icon(&self.icon, icons);
+        let volume = card_volume(graph, &ids);
         self.volume.name(Some(&label));
-        self.volume.show(Some(node.id), volume);
-        self.sides.show(volume, &label);
+        self.volume.show(Some(ids[0]), volume.as_ref());
+        // One balance for recordings with as many channels, or none.
+        let balanced = volume.as_ref().filter(|volume| {
+            ids.iter().all(|stream| {
+                graph
+                    .volume_of(*stream)
+                    .is_some_and(|each| each.channels.len() == volume.channels.len())
+            })
+        });
+        self.sides.show(balanced, &label);
         self.meter
             .update_property(&[gtk::accessible::Property::Label(
                 &tr("Sound level of {device}").replace("{device}", &label),
             )]);
-        self.show_source(graph, node, name, sections);
+        self.streams.replace(ids);
+        self.show_source(graph, streams, name, sections);
     }
 
-    /// What the recording of the program `name` reads, said under the name
+    /// What the recordings of the program `name` read, said under the name
     /// and on "Record from", and what its volume is for.
-    fn show_source(self: &Rc<Self>, graph: &Graph, node: &Node, name: &str, sections: &[Section]) {
-        let (place, chosen) = route::place(graph, node, true, false);
-        self.source.set(place.as_ref().map(|place| place.device));
-        let source = place.as_ref().and_then(|place| graph.node(place.device));
-        let monitor = source.is_some_and(|source| source.kind == NodeKind::Sink);
-        let listening = source.map_or_else(String::new, |source| {
-            let device = naming(graph, source).name;
-            if monitor {
-                tr("Recording what plays on {device}").replace("{device}", &device)
-            } else {
-                tr("Listening to {microphone}").replace("{microphone}", &device)
+    fn show_source(
+        self: &Rc<Self>,
+        graph: &Graph,
+        streams: &[&Node],
+        name: &str,
+        sections: &[Section],
+    ) {
+        let mut sources: Vec<route::Place> = Vec::new();
+        let mut chosen: Vec<String> = Vec::new();
+        for stream in streams {
+            let (place, pinned) = route::place(graph, stream, true, false);
+            if !chosen.contains(&pinned) {
+                chosen.push(pinned);
             }
-        });
+            if let Some(place) = place
+                && !sources.iter().any(|each| each.device == place.device)
+            {
+                sources.push(place);
+            }
+        }
+        let devices: Vec<GlobalId> = sources.iter().map(|place| place.device).collect();
+        self.peaks
+            .borrow_mut()
+            .retain(|(device, _)| devices.contains(device));
+        self.sources.replace(devices);
+        let monitor = |place: &route::Place| {
+            graph
+                .node(place.device)
+                .is_some_and(|source| source.kind == NodeKind::Sink)
+        };
+        let listening = match sources.as_slice() {
+            [] => String::new(),
+            [one] => {
+                let device = graph.node(one.device).map_or_else(
+                    || one.naming.name.clone(),
+                    |source| naming(graph, source).name,
+                );
+                if monitor(one) {
+                    tr("Recording what plays on {device}").replace("{device}", &device)
+                } else {
+                    tr("Listening to {microphone}").replace("{microphone}", &device)
+                }
+            }
+            several => {
+                let inputs: Vec<&str> = several
+                    .iter()
+                    .map(|place| place.naming.name.as_str())
+                    .collect();
+                tr("Recording from more than one input: {inputs}")
+                    .replace("{inputs}", &inputs.join(", "))
+            }
+        };
         if self.listening.text() != listening {
             self.listening.set_text(&listening);
         }
         self.root
             .update_property(&[gtk::accessible::Property::Description(&listening)]);
-        let about = if monitor {
+        let about = if !sources.is_empty() && sources.iter().all(monitor) {
             tr("Volume of this recording · How much {program} hears of what plays")
         } else {
             tr("Volume of this recording · How much {program} hears of you")
@@ -219,17 +354,57 @@ impl Recorder {
                 .scale
                 .update_property(&[gtk::accessible::Property::Description(&about)]);
         }
-        let from = place
-            .as_ref()
-            .map_or_else(|| tr("None"), |place| place.naming.name.clone());
+        let from = match sources.as_slice() {
+            [] => tr("None"),
+            [one] => one.naming.name.clone(),
+            _ => tr("More than one input"),
+        };
         if self.from_word.text() != from {
             self.from_word.set_text(&from);
         }
         let button = &self.from.button;
-        self.from.set_usable(place.is_some());
+        self.from.set_usable(!sources.is_empty());
         let said = tr("Record from: {device}").replace("{device}", &from);
         big_gtk_kit::tooltip::name_control(button, &said);
-        self.from.show(sections, &chosen);
+        // Recordings sent to different places tick no choice.
+        let ticked = match chosen.as_slice() {
+            [one] => Some(one.as_str()),
+            _ => None,
+        };
+        self.from.show(sections, ticked);
+    }
+
+    /// The devices its recordings read.
+    pub(super) fn sources(&self) -> Vec<GlobalId> {
+        self.sources.borrow().clone()
+    }
+
+    /// A reading of `peak` arriving at the device `node`: the meter shows
+    /// the loudest device the program reads.
+    pub(super) fn level(&self, node: GlobalId, peak: f32) {
+        if !self.sources.borrow().contains(&node) {
+            return;
+        }
+        let loudest = {
+            let mut peaks = self.peaks.borrow_mut();
+            match peaks.iter_mut().find(|(device, _)| *device == node) {
+                Some(each) => each.1 = peak,
+                None => peaks.push((node, peak)),
+            }
+            peaks.iter().map(|(_, peak)| *peak).fold(0.0, f32::max)
+        };
+        show_level(&self.meter, &self.volume, Some(loudest));
+    }
+
+    /// Forget the devices not `metered`, and rest the meter when none of
+    /// those it reads is.
+    pub(super) fn rest_unmetered(&self, metered: impl Fn(GlobalId) -> bool) {
+        self.peaks
+            .borrow_mut()
+            .retain(|(device, _)| metered(*device));
+        if !self.sources.borrow().iter().any(|device| metered(*device)) {
+            show_level(&self.meter, &self.volume, None);
+        }
     }
 
     /// In a `narrow` page the volume goes under "Record from".
@@ -239,5 +414,91 @@ impl Recorder {
         } else {
             gtk::Orientation::Horizontal
         });
+    }
+}
+
+/// The volume of the card's recordings: each moves with it, in proportion,
+/// and mute silences them all.
+fn volume_line(page: &Rc<Programs>, streams: &Rc<RefCell<Vec<GlobalId>>>) -> Rc<VolumeLine> {
+    let (audio, streams) = (page.audio.clone(), streams.clone());
+    VolumeLine::writing(true, move |change| {
+        let Some(owner) = audio.upgrade() else {
+            return;
+        };
+        let commands: Vec<AudioCommand> = match change {
+            Change::Muted(muted) => streams
+                .borrow()
+                .iter()
+                .map(|node| AudioCommand::SetMuted { node: *node, muted })
+                .collect(),
+            Change::Volume(target) => {
+                let graph = owner.graph();
+                let Some(graph) = graph.as_ref() else {
+                    return;
+                };
+                let volumes: Vec<(GlobalId, f64)> = streams
+                    .borrow()
+                    .iter()
+                    .filter_map(|node| {
+                        graph
+                            .volume_of(*node)
+                            .map(|volume| (*node, volume.percent()))
+                    })
+                    .collect();
+                levels_for(&volumes, target)
+                    .into_iter()
+                    .map(|(node, percent)| AudioCommand::SetVolume { node, percent })
+                    .collect()
+            }
+        };
+        for command in commands {
+            owner.send(command);
+        }
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn recording(id: GlobalId, process: Option<u32>) -> Node {
+        Node {
+            id,
+            process_id: process,
+            ..Node::default()
+        }
+    }
+
+    /// A call that opens two microphones and another program that records:
+    /// two programs, each in the order it started.
+    #[test]
+    fn recordings_join_by_process() {
+        let nodes = [
+            recording(1, Some(70)),
+            recording(2, Some(80)),
+            recording(3, Some(70)),
+            recording(4, None),
+            recording(5, None),
+        ];
+        let refs: Vec<&Node> = nodes.iter().collect();
+        let ids: Vec<Vec<GlobalId>> = by_process(&refs)
+            .iter()
+            .map(|program| program.iter().map(|node| node.id).collect())
+            .collect();
+        assert_eq!(ids, [vec![1, 3], vec![2], vec![4], vec![5]]);
+    }
+
+    /// Oracle: the loudest takes the target, the others keep their share of
+    /// it; recordings all at zero all take it.
+    #[test]
+    fn card_volume_keeps_proportions() {
+        assert_eq!(
+            levels_for(&[(1, 80.0), (2, 40.0)], 50.0),
+            [(1, 50.0), (2, 25.0)]
+        );
+        assert_eq!(
+            levels_for(&[(1, 0.0), (2, 0.0)], 30.0),
+            [(1, 30.0), (2, 30.0)]
+        );
     }
 }

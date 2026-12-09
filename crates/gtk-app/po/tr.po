@@ -1356,6 +1356,12 @@ msgstr "Dinlenen: {microphone}"
 msgid "Recording what plays on {device}"
 msgstr "{device} üzerinde çalınan kaydediliyor"
 
+msgid "Recording from more than one input: {inputs}"
+msgstr ""
+
+msgid "More than one input"
+msgstr ""
+
 msgid "What plays on {device} (without BigSound's enhancements)"
 msgstr "{device} üzerinde çalınan (BigSound iyileştirmeleri olmadan)"
 

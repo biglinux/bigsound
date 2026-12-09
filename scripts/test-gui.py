@@ -705,8 +705,10 @@ def one_card_per_recorder(gui, objects, choose, subtitle, zero):
 
     wait_for(lambda: len(recordings()) == 2 and all(source for _, source in recordings().values()),
              'the call recording the microphone and the speakers')
-    both = 'Gravando de mais de uma entrada: Microfone interno, O que toca em Alto-falantes'
-    wait_for(lambda: accessible(both, 'label'), 'the call\'s card says both inputs')
+    # The inputs in the order their recordings started, which the session decides.
+    both = [f'Gravando de mais de uma entrada: {first}, {second}' for first, second in
+            (('Microfone interno', 'O que toca em Alto-falantes'), ('O que toca em Alto-falantes', 'Microfone interno'))]
+    wait_for(lambda: any(accessible(text, 'label') for text in both), 'the call\'s card says both inputs')
     assert len(list(accessibles('Volume de gravação do Chamada', 'slider'))) == 1, 'one card for the call'
     assert accessible('Volume de gravação do Chamada input', 'slider') is None, 'the card named as the call plays'
     wait_for(lambda: subtitle() == '3 tocando · 2 gravando', 'the programs row counts the call once')
@@ -716,7 +718,10 @@ def one_card_per_recorder(gui, objects, choose, subtitle, zero):
     wait_for(lambda: all(abs(each - 0.125) < 0.01 for levels, _ in recordings().values() for each in levels),
              'both recordings at 50%')
     choose('Gravar de: Mais de uma entrada', 'Microfone interno')
-    wait_for(lambda: all(source == SOURCE for _, source in recordings().values()), 'both on the microphone')
+    # While the echo canceler holds the microphone, its recorders record
+    # the canceler's source.
+    heard = (SOURCE, 'echo-cancel-source')
+    wait_for(lambda: all(source in heard for _, source in recordings().values()), 'both on the microphone')
     wait_for(lambda: accessible('Ouvindo o Microfone interno', 'label')
              and accessible('Gravar de: Microfone interno', 'toggle button'), 'the card names the one input')
     for process in started:

@@ -462,19 +462,20 @@ mod tests {
     /// the Podcast of today is another curve.
     #[test]
     fn ten_band_preset_keeps_its_sound() {
-        let dir = tempdir().unwrap();
-        let path = dir.path().join("settings.json");
-        atomic_write_private(
-            &path,
-            br#"{"equalizer": {"enabled": true, "preset": "podcast",
-                "bands": [5, 5, 10, 5, 0, 5, 10, 5, 0, -5]}}"#,
-        )
-        .unwrap();
-        let s = AppSettings::load_from(&path);
-        assert_eq!(s.equalizer.preset, CUSTOM_PRESET);
-        // Oracle: the ten bands' RBJ curve at 125 Hz, computed apart.
-        assert_eq!(s.equalizer.points[2].gain, 12.1);
-        assert_eq!(s.equalizer.custom, s.equalizer.points);
+        for enabled in [true, false] {
+            let dir = tempdir().unwrap();
+            let path = dir.path().join("settings.json");
+            let file = format!(
+                r#"{{"equalizer": {{"enabled": {enabled}, "preset": "podcast",
+                    "bands": [5, 5, 10, 5, 0, 5, 10, 5, 0, -5]}}}}"#
+            );
+            atomic_write_private(&path, file.as_bytes()).unwrap();
+            let s = AppSettings::load_from(&path);
+            assert_eq!(s.equalizer.preset, CUSTOM_PRESET, "enabled {enabled}");
+            // Oracle: the ten bands' RBJ curve at 125 Hz, computed apart.
+            assert_eq!(s.equalizer.points[2].gain, 12.1);
+            assert_eq!(s.equalizer.custom, s.equalizer.points);
+        }
     }
 
     /// The ten gains of a file from before points play on the points: each

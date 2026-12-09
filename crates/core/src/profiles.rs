@@ -3,8 +3,8 @@
 
 use crate::adjustments;
 use crate::controls::{
-    AZIMUTH, ELEVATION, FIXED_RELEASE, HRTF_AMOUNT, HRTF_MODE, LEGACY_EQUALIZER, LEGACY_LEVEL,
-    LEVEL, LIMITER, PARAMS, TARGET_LUFS, control_value, legacy_points,
+    AZIMUTH, BASS_BOOST, ELEVATION, FIXED_RELEASE, HRTF_AMOUNT, HRTF_MODE, LEGACY_EQUALIZER,
+    LEGACY_LEVEL, LEVEL, LIMITER, NIGHT, PARAMS, TARGET_LUFS, control_value, legacy_points,
 };
 use crate::correction::Corrections;
 use crate::head_model::{Bundled, HeadModel, Hrtf};
@@ -243,6 +243,10 @@ pub(crate) fn migrate_saved_profile(profile: &mut Profile) {
         }
         let (target, lufs) = TARGET_LUFS;
         profile.params.entry(target.to_string()).or_insert(lufs);
+        // Neither the bass shelf nor night mode played then.
+        for name in [BASS_BOOST, NIGHT] {
+            profile.params.entry(name.to_string()).or_insert(0.0);
+        }
     }
     profile.version = PROFILE_VERSION;
 }

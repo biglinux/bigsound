@@ -22,11 +22,7 @@ pub const PARAMS: &[(&str, &[&str], Control)] = &[
     ),
     ("bigbass:drive", &["bigbass:drive"], big_bass::DRIVE),
     ("bigbass:mix", &["bigbass:mix"], big_bass::MIX),
-    (
-        "bigbass:boost_db",
-        &["bigbass:boost_db"],
-        big_bass::BOOST_DB,
-    ),
+    (BASS_BOOST, &[BASS_BOOST], big_bass::BOOST_DB),
     (CUT_DRY_LOWS, &[CUT_DRY_LOWS], big_bass::CUT_DRY_LOWS),
     (
         "bigbass:loudness_db",
@@ -179,6 +175,8 @@ pub(crate) fn legacy_points(gain: impl Fn(&str) -> Option<f64>) -> [(&'static st
     })
 }
 
+/// BigBass's bass shelf, which a profile from before it plays at 0 dB.
+pub(crate) const BASS_BOOST: &str = "bigbass:boost_db";
 /// Night mode: loud bursts come down while dialogue stays in front; 1 is on.
 pub const NIGHT: &str = "bigloud:night";
 /// Even volume: how close BigLoud brings what plays to its loudness target.

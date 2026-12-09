@@ -408,6 +408,34 @@ mod tests {
         );
     }
 
+    /// Guards: persisted format: a preset a version 8 build exported holds
+    /// every control of its day and none since, and imports playing as it
+    /// did, the bass shelf and night mode off.
+    #[test]
+    fn version_eight_export_imports() {
+        let mut value: serde_json::Value =
+            serde_json::from_str(&preset_json("Old", 8, Some("fones"))).unwrap();
+        let params = value["params"].as_object_mut().unwrap();
+        params.retain(|name, _| {
+            !name.starts_with("bigeq:")
+                && ![
+                    "bigbass:boost_db",
+                    "bigloud:night",
+                    "bigloud:level",
+                    "bigloud:target_lufs",
+                ]
+                .contains(&name.as_str())
+        });
+        for band in ["low", "300", "1k", "3k", "6k", "high"] {
+            params.insert(format!("bigeq:{band}"), 0.0.into());
+        }
+        params.insert("bigloud:amount".into(), 0.4.into());
+        let preset = parse_preset(&value.to_string()).unwrap().0;
+        assert_eq!(preset.params["bigbass:boost_db"], 0.0);
+        assert_eq!(preset.params["bigloud:night"], 0.0);
+        assert_eq!(preset.params["bigloud:level"], 0.4);
+    }
+
     #[test]
     fn head_model_travels_by_name() {
         let old = parse_preset(&preset_json("Old", 5, Some("fones")))

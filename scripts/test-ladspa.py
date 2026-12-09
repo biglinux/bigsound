@@ -151,6 +151,10 @@ def check_blocks(d, handle, connect, activate, run, name):
                 assert all(abs(channel[j] - buffers[inp][j]) < 1e-6 for j in range(block)), name
                 connect(handle, out, buffers[out])
             cases += 1
+    # The buffers go with this function: the handle, which the next check
+    # reuses, must not keep their addresses (LADSPA's host contract).
+    for port in range(d.count):
+        connect(handle, port, None)
     return cases
 
 

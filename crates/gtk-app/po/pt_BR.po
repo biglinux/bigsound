@@ -3053,8 +3053,10 @@ msgstr "Cortar excesso de graves"
 msgid "Equalizer of {device}"
 msgstr "Equalizador de {device}"
 
-msgid "Lowered points {points} by up to {amount}."
-msgstr "Pontos {points} abaixados em até {amount}."
+msgid "Lowered point {points} by up to {amount}."
+msgid_plural "Lowered points {points} by up to {amount}."
+msgstr[0] "Ponto {points} abaixado em até {amount}."
+msgstr[1] "Pontos {points} abaixados em até {amount}."
 
 msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
 msgstr "Abaixa a voz o quanto os pontos a elevam, para que um reforço mude o timbre e não o volume"

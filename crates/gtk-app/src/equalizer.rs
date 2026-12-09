@@ -613,9 +613,13 @@ impl EqPanel {
         self.set_points(&after);
         self.loud.set(None);
         self.status.fixed.set_text(
-            &tr("Lowered points {points} by up to {amount}.")
-                .replace("{points}", &changed.join(", "))
-                .replace("{amount}", &with_unit(&decimal(most, 1), Unit::Db)),
+            &gettextrs::ngettext(
+                "Lowered point {points} by up to {amount}.",
+                "Lowered points {points} by up to {amount}.",
+                u32::try_from(changed.len()).unwrap_or(u32::MAX),
+            )
+            .replace("{points}", &changed.join(", "))
+            .replace("{amount}", &with_unit(&decimal(most, 1), Unit::Db)),
         );
         self.undo.replace(Some((before.to_vec(), Instant::now())));
         self.show_status();

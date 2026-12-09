@@ -95,16 +95,29 @@ def eis_input():
     return module
 
 
-def click(node):
-    """Click the middle of `node` with the real pointer, for a control
-    that offers a screen reader no action. The compositor centers the
-    window."""
+def center(node, keys):
+    """The middle of `node` on the screen `keys` drives: the compositor
+    centers the window."""
     frame = next(accessibles(None, 'frame')).get_extents(Atspi.CoordType.WINDOW)
     box = node.get_extents(Atspi.CoordType.WINDOW)
+    width, height = keys.screen()
+    return ((width - frame.width) // 2 + box.x + box.width // 2,
+            (height - frame.height) // 2 + box.y + box.height // 2)
+
+
+def click(node):
+    """Click the middle of `node` with the real pointer, for a control
+    that offers a screen reader no action."""
     with eis_input().Keyboard() as keys:
-        width, height = keys.screen()
-        keys.click((width - frame.width) // 2 + box.x + box.width // 2,
-                   (height - frame.height) // 2 + box.y + box.height // 2)
+        keys.click(*center(node, keys))
+
+
+def drag(node, dx, dy):
+    """Drag from the middle of `node` by `dx`, `dy` pixels with the real
+    pointer."""
+    with eis_input().Keyboard() as keys:
+        x, y = center(node, keys)
+        keys.drag(x, y, x + dx, y + dy)
 
 
 def sensitive(name, role):

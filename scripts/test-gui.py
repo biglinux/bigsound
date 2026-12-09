@@ -32,7 +32,9 @@ from gi.repository import Atspi
 from gui_atspi import (
     accessible,
     accessibles,
+    center as on_screen,
     click,
+    drag,
     eis_input,
     press,
     pressed,
@@ -1857,6 +1859,13 @@ def hearing_test(gui, work):
     wait_for(lambda: kept().get('off') is True
              and all(entry()['params'].get(f'correction_l:{band} gain', 0) == 0 for band in range(1, 17)),
              'turned off, kept, and out of the graph')
+    # The graph of an adjustment turned off is dimmed: a drag moves nothing.
+    offsets = kept()['offset_db']
+    point = accessible('Ouvido esquerdo, Graves (250 Hz)', 'slider')
+    scroll_to(point)
+    drag(point, 0, -40)
+    time.sleep(1)
+    assert kept()['offset_db'] == offsets, f'a drag on the dimmed graph kept {kept()["offset_db"]}'
     # A button row offers a screen reader no action: the pointer presses it.
     remove = accessible('Remover o ajuste', 'button')
     scroll_to(remove)
@@ -2503,7 +2512,16 @@ def listen_pages(gui):
     moved = accessible('Ponto 7', 'slider').get_extents(Atspi.CoordType.WINDOW)
     center = (left + moved.x + moved.width // 2, top + moved.y + moved.height // 2)
     assert abs(center[0] - (x + 30)) <= 6 and abs(center[1] - (y - 50)) <= 6, (center, x + 30, y - 50)
-    cli('set', 'bigeq:7_gain', '0')
+    # A screen reader reads and sets the point's gain as a slider's value.
+    value = accessible('Ponto 7', 'slider').get_value_iface()
+    saved = float(cli('get', 'bigeq:7_gain'))
+    wait_for(lambda: abs(value.get_current_value() - saved) < 0.05, 'the gain read as the value')
+    value.set_current_value(3.0)
+    wait_for(lambda: float(cli('get', 'bigeq:7_gain')) == 3.0, 'the value set saved as the gain')
+    # A double click puts the gain back to 0 dB.
+    with eis_input().Keyboard() as keys:
+        keys.click(*on_screen(accessible('Ponto 7', 'slider'), keys), times=2)
+    wait_for(lambda: float(cli('get', 'bigeq:7_gain')) == 0.0, 'a double click back to 0 dB')
     cli('set', 'bigeq:7_freq', '1000')
     view('listen-view')
     cli('profile', 'apply', 'Laptop Speaker')

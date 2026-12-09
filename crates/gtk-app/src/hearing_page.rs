@@ -144,7 +144,7 @@ impl HearingPage {
         let status = adw::StatusPage::builder()
             .icon_name("audio-headphones-symbolic")
             .title(tr("Adjust the sound to your hearing"))
-            .description(tr("You hear some beeps through the headphones and press a button when you hear them. In the end, BigSound makes the sounds each ear hears less stronger. This changes only the sound of these headphones, and you can turn it off whenever you like."))
+            .description(tr("You hear some beeps through the headphones and press a button when you hear them. In the end, BigSound strengthens the sounds each ear hears less. This changes only the sound of these headphones, and you can turn it off whenever you like."))
             .child(&first)
             .build();
         let switch = adw::SwitchRow::builder()

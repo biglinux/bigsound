@@ -3370,7 +3370,7 @@ msgstr "Leva uns 4 minutos. Não é um exame médico."
 msgid "Adjust the sound to your hearing"
 msgstr "Ajuste o som à sua audição"
 
-msgid "You hear some beeps through the headphones and press a button when you hear them. In the end, BigSound makes the sounds each ear hears less stronger. This changes only the sound of these headphones, and you can turn it off whenever you like."
+msgid "You hear some beeps through the headphones and press a button when you hear them. In the end, BigSound strengthens the sounds each ear hears less. This changes only the sound of these headphones, and you can turn it off whenever you like."
 msgstr "Você ouve alguns bipes com os fones e aperta um botão quando escutar. No fim, o BigSound deixa mais fortes os sons que cada ouvido ouve menos. Isto muda só o som destes fones, e você pode desligar quando quiser."
 
 msgid "Use the adjustment to my hearing"

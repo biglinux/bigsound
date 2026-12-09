@@ -367,6 +367,42 @@ mod tests {
         );
     }
 
+    /// Guards: security refusal: the seccomp filter alone refuses
+    /// `truncate`, which a Landlock ABI from 3 also refuses and so hides.
+    #[test]
+    fn filter_refuses_truncate() {
+        let dir = tempfile::tempdir().unwrap();
+        let outside = dir.path().join("kept");
+        std::fs::write(&outside, b"private").unwrap();
+        let path = std::ffi::CString::new(outside.as_os_str().as_encoded_bytes()).unwrap();
+        // SAFETY: the child calls only prctl, seccomp, truncate, the errno
+        // location and _exit, which take no lock and allocate nothing.
+        let child = unsafe { libc::fork() };
+        assert!(child >= 0, "fork: {}", io::Error::last_os_error());
+        if child == 0 {
+            // SAFETY: integer arguments and a NUL-terminated path made
+            // before the fork; the filter outlives the calls.
+            unsafe {
+                if libc::prctl(libc::PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) != 0
+                    || deny_sockets().is_err()
+                {
+                    libc::_exit(2);
+                }
+                let refused = libc::truncate(path.as_ptr(), 0) == -1
+                    && *libc::__errno_location() == libc::EPERM;
+                libc::_exit(if refused { 0 } else { 1 });
+            }
+        }
+        let mut status = 0;
+        // SAFETY: `status` is a live integer the call writes.
+        assert_eq!(unsafe { libc::waitpid(child, &mut status, 0) }, child);
+        assert!(
+            libc::WIFEXITED(status) && libc::WEXITSTATUS(status) == 0,
+            "the child ended with wait status {status:#x}"
+        );
+        assert_eq!(std::fs::read(&outside).unwrap(), b"private");
+    }
+
     /// Restricting a thread of its own leaves the test process as it was.
     #[test]
     fn confined_thread_writes_only_its_directory() {

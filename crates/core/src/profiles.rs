@@ -124,7 +124,8 @@ pub struct Profile {
 /// Version 7: the head model may be a SOFA file, `hrtf.sofa`.
 /// Version 8: profiles hold the HRTF amount and the speakers' angle.
 /// Version 9: the equalizer has twelve points; the six gains it had are
-/// the gains of six of them.
+/// the gains of six of them. Profiles hold Even volume as a leveler, the
+/// bass shelf and night mode.
 pub const PROFILE_VERSION: u32 = 9;
 
 /// The azimuth HRTF `mode` played at before the angle was a control:
@@ -343,7 +344,12 @@ pub fn load_profiles() -> HashMap<String, Profile> {
                 migrate_saved_profile(&mut p);
                 p.preset = Some(path.clone());
             } else {
-                // A copy made by hand may still name the six gains.
+                // A copy made by hand of a profile older than the bass
+                // shelf takes the steps a saved one of its day does.
+                if !p.params.contains_key(BASS_BOOST) {
+                    p.version = 8;
+                    migrate_saved_profile(&mut p);
+                }
                 migrate_equalizer_points(&mut p);
                 p.version = PROFILE_VERSION;
             }

@@ -475,7 +475,7 @@ fn set_output_filter(key: Key, name: &str, value: &str, settings: &mut AppSettin
         // so a screen can say which one is in force.
         Key::EqualizerPreset => {
             if !settings.output_filter.equalizer.choose(value) {
-                return Set::Rejected(not_a_preset(name, value));
+                return Set::Rejected(not_a_preset(name, value, false));
             }
             // Choosing a curve is asking to hear it (the screen puts the preset under
             // the switch), and a preset that changed nothing audible would read as
@@ -529,7 +529,7 @@ fn set_mic_equalizer(key: Key, name: &str, value: &str, settings: &mut AppSettin
         },
         Key::MicEqPreset => {
             if !settings.equalizer.choose(value) {
-                return Set::Rejected(not_a_preset(name, value));
+                return Set::Rejected(not_a_preset(name, value, true));
             }
         }
         // Points shaped by hand are the person's own curve, which Custom plays.
@@ -560,16 +560,18 @@ fn set_mic_equalizer(key: Key, name: &str, value: &str, settings: &mut AppSettin
 }
 
 /// A preset that `name` does not take: none by that name, or Custom before
-/// a curve was shaped.
-fn not_a_preset(name: &str, value: &str) -> ExitCode {
+/// a curve was shaped; the names listed include Custom where `shaped`, the
+/// equalizer a person shapes.
+fn not_a_preset(name: &str, value: &str, shaped: bool) -> ExitCode {
     let custom = biglinux_microphone::config::CUSTOM_PRESET;
     let why = if value == custom {
         "no curve was shaped yet".to_owned()
     } else {
-        format!(
-            "`{value}` is not one of {}",
-            biglinux_microphone::config::eq_preset_ids().join(", ")
-        )
+        let names: Vec<&str> = biglinux_microphone::config::eq_preset_ids()
+            .into_iter()
+            .filter(|id| shaped || *id != custom)
+            .collect();
+        format!("`{value}` is not one of {}", names.join(", "))
     };
     exit_with_error(&format!("set {name}: {why}"))
 }

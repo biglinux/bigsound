@@ -182,7 +182,7 @@ program filter, above, does not have it.
 | Command | What it does |
 |---|---|
 | `biglinux-microphone-cli voice-print show` | Says, in JSON, whether it can be turned on: `installed` (the package), `realtime` with `cpu_seconds_per_minute` (CPU seconds per minute of sound, measured once per package version; the first call takes a few seconds) and `realtime_limit`, `voice` (a voice is recorded) and `error` (why the measurement did not run). |
-| `biglinux-microphone-cli voice-print record <microphone>` | Records the voice from the microphone with that `node.name`, without its filters, until it has 6 s of voice or 20 s pass. Prints one JSON line per step: `preparing`, `listening` (`voice_seconds`, `wanted_seconds`, `elapsed_seconds`, `limit_seconds`, `too_quiet`), and at the end `saved` or `failed` with `cause`. A SIGTERM or a closed standard input cancels. |
+| `biglinux-microphone-cli voice-print record <microphone>` | Records the voice from the microphone with that `node.name`, without its filters, until it has 6 s of voice or 20 s pass. Prints one JSON line per step: `preparing`, `listening` (`voice_seconds`, `wanted_seconds`, `elapsed_seconds`, `limit_seconds`, `too_quiet`), and at the end `saved` or `failed` with `cause`. A SIGTERM, Ctrl+C (SIGINT) or a closed standard input cancels. |
 | `biglinux-microphone-cli voice-print delete` | Deletes the recorded voice; first, Only my voice turns off on every microphone. |
 | `biglinux-microphone-cli set only-my-voice on` | Turns it on for every microphone without settings of its own; `microphone set <key> only-my-voice on` for one only. |
 

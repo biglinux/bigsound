@@ -215,7 +215,8 @@ COMMANDS:
                     starts a round and sets the everyday volume; position
                     measures another place the same person speaks from and
                     widens the window the level daemon works inside. SIGTERM
-                    while it listens cancels it and puts the volume back
+                    or Ctrl+C (SIGINT) while it listens cancels it and puts
+                    the volume back
     level-range <low%> <high%>|off [<microphone>]
                     Draw by hand the range the level daemon may move the capture
                     volume inside, for the default microphone or the one whose
@@ -225,7 +226,8 @@ COMMANDS:
     listen-back <microphone>
                     Play the microphone whose node.name is <microphone>
                     through the output in use two seconds late, until
-                    standard input closes or SIGTERM arrives. On speakers
+                    standard input closes or SIGTERM or Ctrl+C (SIGINT)
+                    arrives. On speakers
                     the microphone hears itself: use headphones
     profile list|save <name>|apply <name>|delete <name>
                     Scenarios: a whole set of preferences under a name. A
@@ -283,7 +285,8 @@ COMMANDS:
                     elapsed_seconds of limit_seconds, too_quiet) twice a
                     second, then saved or failed with its cause. Under 3 s
                     of voice fails as voice-too-short (exit code 13);
-                    SIGTERM or standard input closing cancels (14). Either
+                    SIGTERM, Ctrl+C (SIGINT) or standard input closing
+                    cancels (14). Either
                     way the voice is as it was
     voice-print delete
                     Remove the recorded voice; the chains with only-my-voice
@@ -310,9 +313,10 @@ COMMANDS:
                     80 Hz high-pass), the echo canceler's experimental
                     echo-async-delay, echo-track-delay, echo-hb-guard and
                     echo-reference-bypass, and output-filter-notice.
-                    mic-eq-preset (mic) and eq-preset (output) take a
-                    preset's name, or custom for the curve shaped last;
-                    another word is refused with the names. mic-eq-points
+                    mic-eq-preset (mic) takes a preset's name, or custom
+                    for the curve shaped last, and eq-preset (output) a
+                    preset's name; another word is refused with the names.
+                    mic-eq-points
                     takes twelve points separated by commas, each
                     frequency/width/gain (Hz, Q, dB), and keeps them as the
                     curve custom plays.
@@ -702,7 +706,7 @@ fn level_range(args: &[String]) -> ExitCode {
 }
 
 /// Play `microphone` back through the output in use until standard input
-/// closes or SIGTERM arrives (see [`listen_back::play_back`]).
+/// closes or SIGTERM or SIGINT arrives (see [`listen_back::play_back`]).
 fn listen_back(microphone: Option<String>) -> ExitCode {
     let Some(microphone) = microphone else {
         return exit_with_error("listen-back: name the microphone by its node.name");

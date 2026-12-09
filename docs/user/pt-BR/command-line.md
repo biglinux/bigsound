@@ -183,7 +183,7 @@ programas, acima, não tem essa opção.
 | Comando | O que faz |
 |---|---|
 | `biglinux-microphone-cli voice-print show` | Diz, em JSON, se ele pode ser ligado: `installed` (o pacote), `realtime` com `cpu_seconds_per_minute` (segundos de CPU por minuto de som, medidos uma vez por versão do pacote; a primeira chamada leva alguns segundos) e `realtime_limit`, `voice` (há voz gravada) e `error` (por que a medida não rodou). |
-| `biglinux-microphone-cli voice-print record <microfone>` | Grava a voz do microfone com aquele `node.name`, sem os filtros dele, até ter 6 s de voz ou passarem 20 s. Imprime uma linha JSON por passo: `preparing`, `listening` (`voice_seconds`, `wanted_seconds`, `elapsed_seconds`, `limit_seconds`, `too_quiet`), e no fim `saved` ou `failed` com `cause`. Um SIGTERM ou a entrada padrão fechada cancela. |
+| `biglinux-microphone-cli voice-print record <microfone>` | Grava a voz do microfone com aquele `node.name`, sem os filtros dele, até ter 6 s de voz ou passarem 20 s. Imprime uma linha JSON por passo: `preparing`, `listening` (`voice_seconds`, `wanted_seconds`, `elapsed_seconds`, `limit_seconds`, `too_quiet`), e no fim `saved` ou `failed` com `cause`. Um SIGTERM, Ctrl+C (SIGINT) ou a entrada padrão fechada cancela. |
 | `biglinux-microphone-cli voice-print delete` | Apaga a voz gravada; antes, Só a minha voz desliga em todos os microfones. |
 | `biglinux-microphone-cli set only-my-voice on` | Liga para todo microfone sem ajustes próprios; `microphone set <chave> only-my-voice on`, para um só. |
 

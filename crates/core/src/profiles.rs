@@ -344,10 +344,13 @@ pub fn load_profiles() -> HashMap<String, Profile> {
                 migrate_saved_profile(&mut p);
                 p.preset = Some(path.clone());
             } else {
-                // A copy made by hand of a profile older than the bass
-                // shelf takes the steps a saved one of its day does.
-                if !p.params.contains_key(BASS_BOOST) {
+                // A copy made by hand takes the steps a saved profile of its
+                // version does; one with no version is a bundled profile's,
+                // of version 8 while it lacks the bass shelf.
+                if p.version == 0 && !p.params.contains_key(BASS_BOOST) {
                     p.version = 8;
+                }
+                if p.version != 0 {
                     migrate_saved_profile(&mut p);
                 }
                 migrate_equalizer_points(&mut p);

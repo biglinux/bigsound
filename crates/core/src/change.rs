@@ -414,6 +414,16 @@ pub fn correct(
         .map(|entry| entry.corrections.clone())
         .unwrap_or_default();
     change(&mut corrections)?;
+    // Never stored where the reader would drop it, test included.
+    if corrections
+        .hearing
+        .as_ref()
+        .is_some_and(|hearing| !hearing.valid())
+    {
+        return Err(Error::Refused(
+            "the hearing adjustment is out of its range".into(),
+        ));
+    }
     if let Some(now) = &now {
         if corrections.channels().is_some() {
             check_tunable(now, "no correction")?;

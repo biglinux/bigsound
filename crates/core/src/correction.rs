@@ -350,7 +350,9 @@ impl Hearing {
     /// headphone correction's level there, split into the shape both ears
     /// share and each ear's difference from their mean, at NAL-R's slopes.
     /// A symmetric listener whose thresholds follow a normal ear gets 0; a
-    /// tone either ear did not confirm gets 0 in both.
+    /// tone either ear did not confirm gets 0 in both. Each lies within
+    /// [`HEARING_GAIN_LIMIT`], so a hand change across the whole range is one
+    /// [`Hearing::valid`] keeps.
     pub fn test_gains(&self, headphone: Option<&Headphone>) -> [[f64; 6]; 2] {
         let played = headphone.map(|headphone| (headphone.preamp_db, headphone.bands()));
         let relative: [[Option<f64>; 6]; 2] = self.results.map(|ear| {
@@ -398,9 +400,10 @@ impl Hearing {
                     return 0.0;
                 };
                 let shared = (left + right) / 2.0 - median;
-                SHAPE_SLOPE * shrink(shared, SHARED_DEAD_ZONE)
+                (SHAPE_SLOPE * shrink(shared, SHARED_DEAD_ZONE)
                     + SHAPE_SLOPE * shrink(difference, EAR_DEAD_ZONE)
-                    + AVERAGE_SLOPE * shrink(overall, EAR_DEAD_ZONE)
+                    + AVERAGE_SLOPE * shrink(overall, EAR_DEAD_ZONE))
+                .clamp(-HEARING_GAIN_LIMIT, HEARING_GAIN_LIMIT)
             })
         })
     }
@@ -692,6 +695,44 @@ mod tests {
         // The differences pass 40 dB, so each ear's is 20: 0.46 × 17.5.
         assert!((gains[0][2] - 8.05).abs() < 1e-9, "{gains:?}");
         assert!((gains[1][2] + 8.05).abs() < 1e-9, "{gains:?}");
+    }
+
+    /// Guards: persisted data: a test gain past the limit (oracle: the
+    /// reviewer's case, 21.8 dB at 4 kHz unclamped) is held within it, so
+    /// the hand change that takes the band to the other end stays valid.
+    #[test]
+    fn tested_gain_held_in_limit() {
+        let floor = Answer::AtOrBelowFloor;
+        let deaf = Answer::AboveCeiling;
+        let mut hearing = Hearing::tested(
+            [
+                [floor, floor, floor, deaf, deaf, floor],
+                [floor, floor, floor, floor, deaf, floor],
+            ],
+            Taken::default(),
+        );
+        let headphone = Headphone {
+            name: "dip".into(),
+            preamp_db: -6.0,
+            filters: vec![Filter {
+                kind: FilterKind::Peaking,
+                freq_hz: 4000.0,
+                q: 2.0,
+                gain_db: -8.0,
+            }],
+            off: false,
+        };
+        let test = hearing.test_gains(Some(&headphone));
+        assert!(
+            test.iter()
+                .flatten()
+                .all(|gain| gain.abs() <= HEARING_GAIN_LIMIT),
+            "{test:?}"
+        );
+        assert_eq!(test[0][4], HEARING_GAIN_LIMIT);
+        hearing.offset_db[0][4] = -HEARING_GAIN_LIMIT - test[0][4];
+        assert!(hearing.valid());
+        assert_eq!(hearing.gains(Some(&headphone))[0][4], -HEARING_GAIN_LIMIT);
     }
 
     /// The person's change adds to the test's, within ±20 dB.

@@ -1171,7 +1171,7 @@ def speak_tab_order():
     """From Change, Tab reaches every control of Speak in the order they
     show, Adjust to my taste last."""
     with eis_input().Keyboard() as keys:
-        press('Trocar o microfone', 'toggle button')
+        press('Trocar microfone', 'toggle button')
         wait_for(lambda: accessible('Falar por', 'label'), 'the list of microphones')
         keys.press('Escape')
         wait_for(lambda: accessible('Falar por', 'label') is None, 'the list closed')
@@ -1254,7 +1254,7 @@ def speak_page(gui, work):
     # Change: the microphones, the way to Microphones, and a change pactl sees.
     recorder = start_test_microphone(gui)
     run(['pactl', 'set-source-volume', TONE, '50%'])
-    press('Trocar o microfone', 'toggle button')
+    press('Trocar microfone', 'toggle button')
     wait_for(lambda: accessible('Microfone de teste', 'radio menu item'), 'the test microphone offered')
     assert accessible('Ajustar cada microfone…', 'button'), 'the way to each microphone'
     captures.append(shot('speak-change'))
@@ -1262,12 +1262,12 @@ def speak_page(gui, work):
     wait_for(lambda: run(['pactl', 'get-default-source']) == TONE, 'Change made the test microphone the one in use')
     wait_for(lambda: accessible('Nível do som de Microfone de teste', 'level bar').get_description() == 'Bom nível',
              'the recorded tone metered')
-    press('Trocar o microfone', 'toggle button')
+    press('Trocar microfone', 'toggle button')
     press('Ajustar cada microfone…', 'button')
     wait_for(lambda: accessible('Usar Microfone de teste', 'radio button')
              and accessible('Usar Microfone interno', 'radio button'), 'Microphones with every microphone')
     view('input-view')
-    press('Trocar o microfone', 'toggle button')
+    press('Trocar microfone', 'toggle button')
     press('Microfone interno', 'radio menu item')
     wait_for(lambda: run(['pactl', 'get-default-source']) == SOURCE, 'the internal microphone again')
     stop_test_microphone(gui, recorder)
@@ -1883,7 +1883,7 @@ def play_together(gui, work):
         return found is not None and found.get_state_set().contains(Atspi.StateType.CHECKED)
 
     gui.view('listen-view')
-    press('Trocar onde o som toca', 'toggle button')
+    press('Trocar saída', 'toggle button')
     press('Tocar em vários lugares…', 'button')
     wait_for(lambda: checked('Alto-falantes') and not checked('TV ou monitor') and not checked('Fone Bluetooth')
              and accessible('Tocar em vários lugares', 'label'), 'check boxes, the speakers checked')
@@ -1912,7 +1912,7 @@ def play_together(gui, work):
     accessible('Acertar a sincronia', 'slider').get_value_iface().set_current_value(40)
     sync = accessible('Acertar a sincronia, em milissegundos', 'text')
     wait_for(lambda: kept().get('sync_ms') == 40 and Atspi.Text.get_text(sync, 0, -1) == '+40 ms', 'the sync kept')
-    press('Trocar onde o som toca', 'toggle button')
+    press('Trocar saída', 'toggle button')
     wait_for(lambda: checked(name), 'the list opens on the places checked')
     # A check box offers a screen reader no action: the pointer unchecks it.
     click(accessible(name, 'check box'))
@@ -1926,7 +1926,7 @@ def play_together(gui, work):
     # The output in use changing outside the window, as a headset that
     # connects does, keeps the boxes checked and checks the new one, and
     # plays nowhere new by itself.
-    press('Trocar onde o som toca', 'toggle button')
+    press('Trocar saída', 'toggle button')
     press('Tocar em vários lugares…', 'button')
     wait_for(lambda: checked('Alto-falantes'), 'the speakers checked')
     gui.run(['pactl', 'set-default-sink', other])
@@ -2427,7 +2427,7 @@ def listen_tab_order():
     show: the type of device, Improve the sound and Night mode under the
     first card, the settings of the output in use, Adjust to my taste last."""
     with eis_input().Keyboard() as keys:
-        press('Trocar onde o som toca', 'toggle button')
+        press('Trocar saída', 'toggle button')
         wait_for(lambda: accessible('Tocar em', 'label'), 'the list of outputs')
         keys.press('Escape')
         wait_for(lambda: accessible('Tocar em', 'label') is None, 'the list closed')
@@ -2704,7 +2704,7 @@ def sound_test(gui):
     captures = [shot('output-test-sound')]
     press('Tentar outro aparelho', 'button')
     wait_for(lambda: accessible('TV ou monitor', 'radio menu item'), 'Change open on Listen, to try another output')
-    press('Trocar onde o som toca', 'toggle button')
+    press('Trocar saída', 'toggle button')
     wait_for(lambda: accessible('TV ou monitor', 'radio menu item') is None, 'Change closed')
     return captures
 

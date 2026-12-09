@@ -475,7 +475,7 @@ uma delas sozinha, como a página dela:
   Ouvir); se ela não vê nenhum, diz que o computador está tocando naquela
   saída e em que volume, e pede para conferir se a TV, a caixa ou o fone
   está ligado e com o volume aberto, com **Tentar outro aparelho**,
-  que abre Trocar em Ouvir.
+  que abre **Trocar saída** em Ouvir.
 - **Mais configurações** abre, primeiro, **Volume de cada lado** (num aparelho
   de dois canais) ou **Volume de cada caixa** (num de mais canais, como um
   5.1); um aparelho de um canal só não tem essa parte. Ligada, ela dá um

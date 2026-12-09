@@ -551,7 +551,7 @@ unmutes them in PipeWire; at 0 % its Show the volume gives the focus
 to their volume. In Sound outputs, Test the sound links a `bigsound.test-tone`
 stream to the speakers, then asks "Did you hear the sound?": Yes puts it at
 rest, No says what the computer plays and at what volume, and Try another
-device opens Change where the sound plays on Listen. A null sink with
+device opens Change output on Listen. A null sink with
 `device.bus = usb` made the default asks whether it records, and Use the
 original sound plays Original sound on it. The "Too loud" mark of Sound
 outputs is not driven here:
@@ -585,7 +585,7 @@ Silence when I'm not speaking and Voice detection wait while Remove
 background noise is off, a DFN3 tuning set on the command line shows its
 note until Back to default, and Microphones opens the list of microphones.
 
-On Listen, Change where the sound plays ends in Play on several places…,
+On Listen, Change output ends in Play on several places…,
 which shows check boxes, the speakers checked, writes nothing yet and puts
 the focus on an output not in use; Space checks it, which at once writes
 both outputs to `device-controls.json` and links the player that follows

@@ -478,7 +478,7 @@ one of them alone, as its page:
   card of Listen); if it sees none, it says the computer is playing on that
   output and at what volume, and asks you to check that the TV, the speaker
   or the headphones are on with their volume up, with **Try another
-  device**, which opens Change where the sound plays in Listen.
+  device**, which opens **Change output** in Listen.
 - **More settings** opens, first, **Volume of each side** (on a two-channel
   device) or **Volume of each speaker** (on one with more channels, such as
   5.1); a one-channel device has no such part. When on, it gives a volume

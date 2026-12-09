@@ -35,7 +35,7 @@ const DETAILED: [Detail; 4] = [
     (
         "bigspace:width",
         n("Stereo width"),
-        n("Opens the sides; 1.0 leaves it as it is. Too wide sounds hollow and can distort."),
+        n("Opens the sides; 1.0 leaves it as it is."),
         big_space::WIDTH,
         0.01,
         1.0,

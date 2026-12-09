@@ -3364,8 +3364,8 @@ msgstr "Quando reduzir o eco"
 msgid "Receiver formats and speaker test"
 msgstr "Formatos do aparelho e teste das caixas"
 
-msgid "Opens the sides; 1.0 leaves it as it is. Too wide sounds hollow and can distort."
-msgstr "Abre os lados; 1,0 deixa como está. Aberto demais soa oco e pode distorcer."
+msgid "Opens the sides; 1.0 leaves it as it is."
+msgstr "Abre os lados; 1,0 deixa como está."
 
 msgid "KEMAR (default)"
 msgstr "KEMAR (padrão)"

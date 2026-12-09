@@ -462,6 +462,21 @@ mod tests {
         assert_eq!(parsed.get("sink0").unwrap().custom_curve, custom);
     }
 
+    /// Guards: persisted data: a stored hearing correction out of its ranges
+    /// is dropped on reading, never played; the headphone one stays.
+    #[test]
+    fn invalid_hearing_dropped() {
+        let old = br#"{"version": 4, "devices": [{"device": "sink0", "profile": "Headphones",
+            "corrections": {"headphone": {"name": "HD 600", "preamp_db": -3.0, "filters": []},
+            "hearing": {"results": [
+                [{"heard": -10.0}, {"heard": -60.0}, {"heard": -60.0}, {"heard": -60.0}, {"heard": -60.0}, {"heard": -60.0}],
+                [{"heard": -60.0}, {"heard": -60.0}, {"heard": -60.0}, {"heard": -60.0}, {"heard": -60.0}, {"heard": -60.0}]]}}}]}"#;
+        let parsed = Adjustments::parse(old).unwrap();
+        let corrections = &parsed.get("sink0").unwrap().corrections;
+        assert!(corrections.hearing.is_none());
+        assert!(corrections.headphone.is_some());
+    }
+
     /// Guards: persisted format: while its headphone correction played, a
     /// Headphones device played the person's bands over 0 dB, as a flat
     /// profile's device does, so both migrate alike.

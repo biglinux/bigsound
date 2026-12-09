@@ -7,7 +7,7 @@ use crate::controls::{
     LEVEL, LIMITER, PARAMS, TARGET_LUFS, control_value, legacy_points,
 };
 use crate::correction::Corrections;
-use crate::head_model::Hrtf;
+use crate::head_model::{Bundled, HeadModel, Hrtf};
 use crate::redact::warn;
 use crate::state_files::{load_state, user_profiles_dir};
 use big_bass::control::hrtf;
@@ -101,7 +101,7 @@ pub struct Profile {
     pub base: Option<Target>,
     /// The value of each public control, by name.
     pub params: HashMap<String, f64>,
-    /// Absent in profiles that predate it: the KU100.
+    /// Absent in bundled profiles: the default model.
     #[serde(default)]
     pub hrtf: Hrtf,
     /// The format a preset was saved in; read as [`PROFILE_VERSION`] for
@@ -223,6 +223,10 @@ pub(crate) fn migrate_saved_profile(profile: &mut Profile) {
     // The target in use was not recorded: the general one.
     if profile.version < 5 {
         profile.base = profile.base.or(Some(Target::Speakers));
+    }
+    // The KU100 was the only head model then.
+    if profile.version < 6 {
+        profile.hrtf.model = HeadModel::Bundled(Bundled::Ku100);
     }
     if profile.version < 8 {
         migrate_hrtf_angle(profile);
@@ -490,7 +494,7 @@ pub(crate) fn bundled_profiles() -> HashMap<String, Profile> {
 mod tests {
     use super::*;
     use crate::controls::depth;
-    use crate::head_model::KEMAR;
+    use crate::head_model::KU100;
 
     /// The first files of a directory by name, up to the limit; the rest
     /// are left out.
@@ -696,7 +700,7 @@ mod tests {
             device: "bluez_output.AA_BB.1".into(),
             profile: profile.into(),
             changes: [("bigbass:mix".to_string(), 0.05)].into(),
-            head_model: Some(KEMAR),
+            head_model: Some(KU100),
             chosen,
             ..Default::default()
         };
@@ -704,7 +708,7 @@ mod tests {
         let restored = |entry: Option<adjustments::Adjustment>| {
             let (profile, chosen) = restore(&profiles, entry.as_ref(), automatic);
             let mix = profile.params["bigbass:mix"];
-            assert_eq!(profile.hrtf.model == KEMAR, mix == 0.05);
+            assert_eq!(profile.hrtf.model == KU100, mix == 0.05);
             (profile.name, mix, chosen)
         };
         let plain = automatic.params["bigbass:mix"];

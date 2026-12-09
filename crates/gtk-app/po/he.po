@@ -10,31 +10,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=4; plural=(n==1 ? 0 : n==2 ? 1 : n>10 && n%10==0 ? 2 : 3);\n"
 
-msgid "Bass frequency"
-msgstr "תדר הבס"
-
-msgid ""
-"Where the speaker stops playing bass; below it the bass is recreated from "
-"harmonics"
-msgstr "הנקודה שבה הרמקול מפסיק לנגן בס; מתחתיה הבס נוצר מחדש מהרמוניות"
-
-msgid "Clarity frequency"
-msgstr "תדר הבהירות"
-
-msgid "From here up, treble harmonics add brightness"
-msgstr "מכאן ומעלה, הרמוניות גבוהות מוסיפות ברק"
-
 msgid "Stereo width"
 msgstr "רוחב סטריאו"
-
-msgid "Opens the sides; 1.0 leaves it as it is. Raise it with care."
-msgstr "פותח את הצדדים; 1.0 משאיר את הצליל כפי שהוא. יש להגביר בזהירות."
-
-msgid "Bass center"
-msgstr "מרכז הבס"
-
-msgid "Below this frequency the bass stays in the center, without widening"
-msgstr "מתחת לתדר הזה הבס נשאר במרכז, בלי הרחבה"
 
 msgid "Input gain"
 msgstr "הגבר כניסה"
@@ -65,12 +42,6 @@ msgstr "שמירה כפרופיל…"
 
 msgid "Bass boost"
 msgstr "הגברת בס"
-
-msgid "Filter original bass"
-msgstr "סינון הבס המקורי"
-
-msgid "Removes the bass the speaker cannot play, after recreating it"
-msgstr "מסיר את הבס שהרמקול לא מסוגל לנגן, אחרי שהוא נוצר מחדש"
 
 msgid "Clarity"
 msgstr "בהירות"
@@ -112,9 +83,6 @@ msgid ""
 " for a moment."
 msgstr "המדידות שמשמשות ב\"עדין\", \"טבעי\" ו\"עוצמתי\". שינוי שלהן משהה את הצליל לרגע."
 
-msgid "Neumann KU100 (default)"
-msgstr "Neumann KU100 (ברירת מחדל)"
-
 msgid "Speaker angle"
 msgstr "זווית הרמקולים"
 
@@ -124,20 +92,6 @@ msgid ""
 msgstr ""
 "עד כמה הרמקולים הווירטואליים פרושים לכל צד מהחזית: רחב יותר פותח את הבמה. "
 "שינוי משהה את הצליל לרגע."
-
-msgid "Speaker height"
-msgstr "גובה הרמקולים"
-
-msgid ""
-"How far above or below your ears the virtual speakers stand. Changing it "
-"pauses the sound for a moment."
-msgstr ""
-"עד כמה הרמקולים הווירטואליים נמצאים מעל האוזניים שלכם או מתחתן. שינוי משהה "
-"את הצליל לרגע."
-
-msgid ""
-"Amount, speaker angle and height apply with Soft, Natural or Intense depth"
-msgstr "מידת האפקט, זווית הרמקולים וגובהם חלים בעומק \"עדין\", \"טבעי\" או \"עוצמתי\""
 
 msgid "Loading the sound at the new angle"
 msgstr "הצליל נטען בזווית החדשה"

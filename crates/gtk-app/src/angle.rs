@@ -1,5 +1,5 @@
-//! Speaker angle and Speaker height, the angle of the virtual speakers: sliders that
-//! stop only at the angles of the grid BigSound plays. An angle chooses
+//! Speaker angle, the angle of the virtual speakers: a slider that stops
+//! only at the angles of the grid BigSound plays. An angle chooses
 //! the impulse responses the device's graph loads, so a change reloads the
 //! graph and the sound pauses for about a second. The slider applies its
 //! angle once let go, or once keys or a screen reader stop moving it, and

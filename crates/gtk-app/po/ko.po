@@ -10,31 +10,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-msgid "Bass frequency"
-msgstr "저음 주파수"
-
-msgid ""
-"Where the speaker stops playing bass; below it the bass is recreated from "
-"harmonics"
-msgstr "스피커가 저음을 더 이상 재생하지 못하는 지점입니다. 그 아래의 저음은 배음으로 재현됩니다"
-
-msgid "Clarity frequency"
-msgstr "선명도 주파수"
-
-msgid "From here up, treble harmonics add brightness"
-msgstr "여기부터 위쪽은 고음 배음이 밝기를 더합니다"
-
 msgid "Stereo width"
 msgstr "스테레오 폭"
-
-msgid "Opens the sides; 1.0 leaves it as it is. Raise it with care."
-msgstr "좌우를 넓힙니다. 1.0이면 원래 그대로입니다. 올릴 때는 주의하세요."
-
-msgid "Bass center"
-msgstr "저음 중앙"
-
-msgid "Below this frequency the bass stays in the center, without widening"
-msgstr "이 주파수 아래의 저음은 넓히지 않고 중앙에 유지합니다"
 
 msgid "Input gain"
 msgstr "입력 게인"
@@ -65,12 +42,6 @@ msgstr "프로필로 저장…"
 
 msgid "Bass boost"
 msgstr "저음 강화"
-
-msgid "Filter original bass"
-msgstr "원래 저음 걸러내기"
-
-msgid "Removes the bass the speaker cannot play, after recreating it"
-msgstr "스피커가 재생할 수 없는 저음을 재현한 뒤 제거합니다"
 
 msgid "Clarity"
 msgstr "선명도"
@@ -113,9 +84,6 @@ msgid ""
 " for a moment."
 msgstr "‘부드러움’, ‘자연스러움’, ‘강렬함’에서 쓰는 측정 데이터입니다. 바꾸면 소리가 잠시 멈춥니다."
 
-msgid "Neumann KU100 (default)"
-msgstr "Neumann KU100(기본값)"
-
 msgid "Speaker angle"
 msgstr "스피커 각도"
 
@@ -123,18 +91,6 @@ msgid ""
 "How far to each side of the front the virtual speakers stand: wider opens "
 "the stage. Changing it pauses the sound for a moment."
 msgstr "가상 스피커가 정면에서 양옆으로 얼마나 떨어져 있는지입니다. 넓힐수록 음장이 열립니다. 바꾸면 소리가 잠시 멈춥니다."
-
-msgid "Speaker height"
-msgstr "스피커 높이"
-
-msgid ""
-"How far above or below your ears the virtual speakers stand. Changing it "
-"pauses the sound for a moment."
-msgstr "가상 스피커가 귀보다 얼마나 위나 아래에 있는지입니다. 바꾸면 소리가 잠시 멈춥니다."
-
-msgid ""
-"Amount, speaker angle and height apply with Soft, Natural or Intense depth"
-msgstr "효과량, 스피커 각도와 높이는 깊이가 ‘부드러움’, ‘자연스러움’, ‘강렬함’일 때 적용됩니다"
 
 msgid "Loading the sound at the new angle"
 msgstr "새 각도의 소리를 불러오는 중"

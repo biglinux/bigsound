@@ -121,7 +121,7 @@ pub const PARAMS: &[(&str, &[&str], Control)] = &[
         &["bigloud:release_ms"],
         big_loud::RELEASE_MS,
     ),
-    (LIMITER, &[LIMITER], big_loud::LIMITER),
+    (LIMITER, &[LIMITER], OUTPUT_LIMITER),
 ];
 
 pub use big_eq::POINT_CONTROLS;
@@ -255,6 +255,9 @@ pub(crate) const AZIMUTH: &str = "bighrtf:azimuth";
 pub(crate) const ELEVATION: &str = "bighrtf:elevation";
 /// Whether BigLoud's limiter is on: 1 on, 0 off.
 pub const LIMITER: &str = "bigloud:limiter";
+/// BigLoud's limiter on an output: off unless set by hand, so the sound
+/// keeps its peaks; a Bluetooth output holds it on (see `bigsound.device-caps`).
+const OUTPUT_LIMITER: Control = Control::new(big_loud::LIMITER.min, big_loud::LIMITER.max, 0.0);
 /// Whether BigBass cuts the lows of the dry signal: 1 on, 0 off.
 pub(crate) const CUT_DRY_LOWS: &str = "bigbass:cut_dry_lows";
 pub(crate) const HRTF_GAINS: [&str; 6] = [
@@ -754,11 +757,11 @@ mod tests {
         // Its four convolvers hold the set of the default mode's voicing.
         let (voicing, _) = hrtf_voicing(HRTF.default).unwrap();
         let template = format!(
-            "sadie-d1-az{}-el{}-{voicing}.wav",
+            "sadie-d2-az{}-el{}-{voicing}.wav",
             hrtf::AZIMUTH.default,
             hrtf::ELEVATION.default
         );
         assert_eq!(config.matches(&template).count(), 4);
-        assert_eq!(config.matches("sadie-d1-az").count(), 4);
+        assert_eq!(config.matches("sadie-d2-az").count(), 4);
     }
 }

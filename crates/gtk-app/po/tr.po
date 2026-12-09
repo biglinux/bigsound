@@ -10,33 +10,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-msgid "Bass frequency"
-msgstr "Bas frekansı"
-
-msgid ""
-"Where the speaker stops playing bass; below it the bass is recreated from "
-"harmonics"
-msgstr ""
-"Hoparlörün bas çalmayı bıraktığı nokta; bunun altındaki bas, harmoniklerden "
-"yeniden oluşturulur"
-
-msgid "Clarity frequency"
-msgstr "Netlik frekansı"
-
-msgid "From here up, treble harmonics add brightness"
-msgstr "Buradan yukarısında tiz harmonikler parlaklık katar"
-
 msgid "Stereo width"
 msgstr "Stereo genişliği"
-
-msgid "Opens the sides; 1.0 leaves it as it is. Raise it with care."
-msgstr "Yanları açar; 1,0 olduğu gibi bırakır. Dikkatli artırın."
-
-msgid "Bass center"
-msgstr "Bas merkezi"
-
-msgid "Below this frequency the bass stays in the center, without widening"
-msgstr "Bu frekansın altında bas, genişletilmeden merkezde kalır"
 
 msgid "Input gain"
 msgstr "Giriş kazancı"
@@ -67,12 +42,6 @@ msgstr "Profil olarak kaydet…"
 
 msgid "Bass boost"
 msgstr "Bas güçlendirme"
-
-msgid "Filter original bass"
-msgstr "Özgün bası filtrele"
-
-msgid "Removes the bass the speaker cannot play, after recreating it"
-msgstr "Hoparlörün çalamadığı bası, yeniden oluşturduktan sonra kaldırır"
 
 msgid "Clarity"
 msgstr "Netlik"
@@ -118,9 +87,6 @@ msgstr ""
 "“Yumuşak”, “Doğal” ve “Yoğun” seçeneklerinde kullanılan ölçümler. "
 "Değiştirmek sesi bir anlığına duraklatır."
 
-msgid "Neumann KU100 (default)"
-msgstr "Neumann KU100 (varsayılan)"
-
 msgid "Speaker angle"
 msgstr "Hoparlör açısı"
 
@@ -130,22 +96,6 @@ msgid ""
 msgstr ""
 "Sanal hoparlörlerin önden iki yana ne kadar açıldığı: daha geniş açı sahneyi"
 " açar. Değiştirmek sesi bir anlığına duraklatır."
-
-msgid "Speaker height"
-msgstr "Hoparlör yüksekliği"
-
-msgid ""
-"How far above or below your ears the virtual speakers stand. Changing it "
-"pauses the sound for a moment."
-msgstr ""
-"Sanal hoparlörlerin kulaklarınızın ne kadar üstünde ya da altında durduğu. "
-"Değiştirmek sesi bir anlığına duraklatır."
-
-msgid ""
-"Amount, speaker angle and height apply with Soft, Natural or Intense depth"
-msgstr ""
-"Etki miktarı, hoparlör açısı ve yüksekliği “Yumuşak”, “Doğal” ya da “Yoğun” "
-"derinlikte uygulanır"
 
 msgid "Loading the sound at the new angle"
 msgstr "Ses yeni açıyla yükleniyor"

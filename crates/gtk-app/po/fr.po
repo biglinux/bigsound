@@ -10,35 +10,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-msgid "Bass frequency"
-msgstr "Fréquence des graves"
-
-msgid ""
-"Where the speaker stops playing bass; below it the bass is recreated from "
-"harmonics"
-msgstr ""
-"Là où le haut-parleur cesse de reproduire les graves ; en dessous, les "
-"graves sont recréés à partir d'harmoniques"
-
-msgid "Clarity frequency"
-msgstr "Fréquence de clarté"
-
-msgid "From here up, treble harmonics add brightness"
-msgstr "À partir d'ici, des harmoniques aiguës ajoutent de la brillance"
-
 msgid "Stereo width"
 msgstr "Largeur stéréo"
-
-msgid "Opens the sides; 1.0 leaves it as it is. Raise it with care."
-msgstr "Élargit les côtés ; 1,0 ne change rien. Augmentez avec prudence."
-
-msgid "Bass center"
-msgstr "Graves au centre"
-
-msgid "Below this frequency the bass stays in the center, without widening"
-msgstr ""
-"En dessous de cette fréquence, les graves restent au centre, sans "
-"élargissement"
 
 msgid "Input gain"
 msgstr "Gain d'entrée"
@@ -70,14 +43,6 @@ msgstr "Enregistrer comme profil…"
 
 msgid "Bass boost"
 msgstr "Renforcement des graves"
-
-msgid "Filter original bass"
-msgstr "Filtrer les graves d'origine"
-
-msgid "Removes the bass the speaker cannot play, after recreating it"
-msgstr ""
-"Supprime les graves que le haut-parleur ne peut pas reproduire, après les "
-"avoir recréés"
 
 msgid "Clarity"
 msgstr "Clarté"
@@ -123,9 +88,6 @@ msgstr ""
 "Mesures utilisées par « Doux », « Naturel » et « Intense ». Les changer "
 "interrompt le son un instant."
 
-msgid "Neumann KU100 (default)"
-msgstr "Neumann KU100 (par défaut)"
-
 msgid "Speaker angle"
 msgstr "Angle des haut-parleurs"
 
@@ -135,22 +97,6 @@ msgid ""
 msgstr ""
 "Écart des haut-parleurs virtuels de part et d'autre de l'avant : plus il est"
 " large, plus la scène s'ouvre. Le changer interrompt le son un instant."
-
-msgid "Speaker height"
-msgstr "Hauteur des haut-parleurs"
-
-msgid ""
-"How far above or below your ears the virtual speakers stand. Changing it "
-"pauses the sound for a moment."
-msgstr ""
-"Hauteur des haut-parleurs virtuels au-dessus ou en dessous de vos oreilles. "
-"La changer interrompt le son un instant."
-
-msgid ""
-"Amount, speaker angle and height apply with Soft, Natural or Intense depth"
-msgstr ""
-"La quantité d'effet, l'angle et la hauteur des haut-parleurs s'appliquent "
-"avec la profondeur « Doux », « Naturel » ou « Intense »"
 
 msgid "Loading the sound at the new angle"
 msgstr "Chargement du son au nouvel angle"

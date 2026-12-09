@@ -122,6 +122,8 @@ pub enum Correction {
     Remove,
     /// Keep what the hearing test found, or forget it with `None`.
     Hearing(Option<Hearing>),
+    /// Play the hearing adjustment kept, or keep it without playing it.
+    PlayHearing(bool),
 }
 
 /// The slider name of [`Command::Sync`], apart from every control's.
@@ -348,6 +350,9 @@ fn apply_one(sound: &mut Sound, command: Command) -> Result<(), Error> {
                             Correction::Play(on) => change::headphone_of(corrections)?.off = !on,
                             Correction::Remove => corrections.headphone = None,
                             Correction::Hearing(hearing) => corrections.hearing = hearing,
+                            Correction::PlayHearing(on) => {
+                                change::hearing_of(corrections)?.off = !on
+                            }
                         }
                         Ok(())
                     })

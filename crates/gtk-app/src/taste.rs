@@ -31,42 +31,15 @@ type Detail = (
     f64,
     Unit,
 );
-const DETAILED: [Detail; 7] = [
-    (
-        "bigbass:target_freq",
-        n("Bass frequency"),
-        n("Where the speaker stops playing bass; below it the bass is recreated from harmonics"),
-        big_bass::TARGET_FREQ,
-        1.0,
-        1.0,
-        Unit::Hz,
-    ),
-    (
-        "bigclarity:target_freq",
-        n("Clarity frequency"),
-        n("From here up, treble harmonics add brightness"),
-        big_clarity::TARGET_FREQ,
-        0.1,
-        0.001,
-        Unit::KHz,
-    ),
+const DETAILED: [Detail; 4] = [
     (
         "bigspace:width",
         n("Stereo width"),
-        n("Opens the sides; 1.0 leaves it as it is. Raise it with care."),
+        n("Opens the sides; 1.0 leaves it as it is. Too wide sounds hollow and can distort."),
         big_space::WIDTH,
         0.01,
         1.0,
         Unit::Times,
-    ),
-    (
-        "bigspace:bass_keep_hz",
-        n("Bass center"),
-        n("Below this frequency the bass stays in the center, without widening"),
-        big_space::BASS_KEEP_HZ,
-        1.0,
-        1.0,
-        Unit::Hz,
     ),
     (
         "bigbass:loudness_db",
@@ -186,8 +159,7 @@ fn head_group() -> (
     (group, head, restore, original, off)
 }
 
-/// Bass in words, and under it its fine settings: the frequency and Filter
-/// original bass; the group and the slider of Bass.
+/// Bass in words: the group and its slider.
 fn bass_group(controls: &Controls) -> (adw::PreferencesGroup, Rc<Slider>) {
     let bass = controls.slider(
         Spec::amount(
@@ -198,19 +170,8 @@ fn bass_group(controls: &Controls) -> (adw::PreferencesGroup, Rc<Slider>) {
         gtk::Orientation::Horizontal,
         false,
     );
-    let fine = fine_settings(
-        &tr("Fine bass settings"),
-        &tr("Where the speaker stops playing bass"),
-    );
-    fine.add_row(&detail_row(controls, "bigbass:target_freq"));
-    fine.add_row(&switch_row(
-        &controls.switch("bigbass:cut_dry_lows"),
-        &tr("Filter original bass"),
-        &tr("Removes the bass the speaker cannot play, after recreating it"),
-    ));
     let group = adw::PreferencesGroup::new();
     group.add(&worded_row(&bass, None));
-    group.add(&fine);
     (group, bass)
 }
 
@@ -239,14 +200,14 @@ fn amount_row(controls: &Controls) -> (adw::PreferencesRow, gtk::Scale) {
 
 /// Enveloping sound's parts: its group, the four values with the line that
 /// describes the one chosen, and its fine settings: the head model,
-/// Amount, Speaker angle and Speaker height.
+/// Amount and Speaker angle.
 struct Surround {
     group: adw::PreferencesGroup,
     depth: adw::ToggleGroup,
     hint: gtk::Label,
     head_models: Rc<HeadModels>,
     amount: (adw::PreferencesRow, gtk::Scale),
-    angles: [Rc<Angle>; 2],
+    angle: Rc<Angle>,
 }
 
 impl Surround {
@@ -275,39 +236,26 @@ impl Surround {
         values.append(&hint);
         let head_models = HeadModels::new(client, updating);
         let amount = amount_row(controls);
-        let angles = [
-            Angle::new(
-                (
-                    "bighrtf:azimuth",
-                    &hrtf::AZIMUTHS,
-                    &[15.0, hrtf::NATURAL_AZIMUTH, hrtf::INTENSE_AZIMUTH, 90.0],
-                ),
-                &tr("Speaker angle"),
-                &tr(
-                    "How far to each side of the front the virtual speakers stand: wider opens the stage. Changing it pauses the sound for a moment.",
-                ),
-                client,
-                updating,
+        let angle = Angle::new(
+            (
+                "bighrtf:azimuth",
+                &hrtf::AZIMUTHS,
+                &[15.0, hrtf::NATURAL_AZIMUTH, hrtf::INTENSE_AZIMUTH, 90.0],
             ),
-            Angle::new(
-                ("bighrtf:elevation", &hrtf::ELEVATIONS, &hrtf::ELEVATIONS),
-                &tr("Speaker height"),
-                &tr(
-                    "How far above or below your ears the virtual speakers stand. Changing it pauses the sound for a moment.",
-                ),
-                client,
-                updating,
+            &tr("Speaker angle"),
+            &tr(
+                "How far to each side of the front the virtual speakers stand: wider opens the stage. Changing it pauses the sound for a moment.",
             ),
-        ];
+            client,
+            updating,
+        );
         let fine = fine_settings(
             &tr("Fine enveloping sound settings"),
-            &tr("Head model, angle and height of the speakers"),
+            &tr("Head model, amount and speaker angle"),
         );
         fine.add_row(&head_models.row);
         fine.add_row(&amount.0);
-        for angle in &angles {
-            fine.add_row(&angle.row);
-        }
+        fine.add_row(&angle.row);
         let group = adw::PreferencesGroup::builder().title(&title).build();
         group.add(&titled_row(&title, &values));
         group.add(&fine);
@@ -326,7 +274,7 @@ impl Surround {
             hint,
             head_models,
             amount,
-            angles,
+            angle,
         }
     }
 }
@@ -354,10 +302,8 @@ fn protection_group(
     ));
     let fine = fine_settings(
         &tr("Fine settings"),
-        &tr("Clarity, bass center, ceiling and recovery"),
+        &tr("Ceiling, recovery and input gain"),
     );
-    fine.add_row(&detail_row(controls, "bigclarity:target_freq"));
-    fine.add_row(&detail_row(controls, "bigspace:bass_keep_hz"));
     let limited = ["bigloud:ceiling_db", "bigloud:release_ms"].map(|param| {
         let slider = controls.slider(detail(param), gtk::Orientation::Horizontal, true);
         let row = value_row(&slider);
@@ -550,9 +496,7 @@ impl Taste {
             .parameters
             .get("bighrtf:mode")
             .is_some_and(|mode| *mode > 0.5);
-        for angle in &surround.angles {
-            angle.sync(state, voiced);
-        }
+        surround.angle.sync(state, voiced);
         let (row, scale) = &surround.amount;
         row.set_sensitive(voiced);
         // A screen reader hears a slider disabled only when the slider
@@ -560,9 +504,7 @@ impl Taste {
         scale.set_sensitive(voiced);
         surround.group.set_description(
             (!voiced)
-                .then(|| {
-                    tr("Amount, speaker angle and height apply with Soft, Natural or Intense depth")
-                })
+                .then(|| tr("Amount and speaker angle apply with Soft, Natural or Intense depth"))
                 .as_deref(),
         );
     }

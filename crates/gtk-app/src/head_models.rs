@@ -78,7 +78,7 @@ impl HeadModels {
                 .head_models
                 .iter()
                 .map(|(id, name)| match id.as_str() {
-                    "Neumann KU100" => tr("Neumann KU100 (default)"),
+                    "KEMAR" => tr("KEMAR (default)"),
                     _ if id.starts_with("sofa:") => tr("Own file: {name}").replace("{name}", name),
                     _ => name.clone(),
                 })

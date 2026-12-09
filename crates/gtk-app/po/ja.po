@@ -10,31 +10,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-msgid "Bass frequency"
-msgstr "低音の周波数"
-
-msgid ""
-"Where the speaker stops playing bass; below it the bass is recreated from "
-"harmonics"
-msgstr "スピーカーが低音を再生できなくなる周波数です。これより下の低音は倍音から再現されます"
-
-msgid "Clarity frequency"
-msgstr "明瞭度の周波数"
-
-msgid "From here up, treble harmonics add brightness"
-msgstr "ここから上は高音の倍音が明るさを加えます"
-
 msgid "Stereo width"
 msgstr "ステレオ幅"
-
-msgid "Opens the sides; 1.0 leaves it as it is. Raise it with care."
-msgstr "左右を広げます。1.0で元のままです。上げるときは慎重に。"
-
-msgid "Bass center"
-msgstr "低音のセンター"
-
-msgid "Below this frequency the bass stays in the center, without widening"
-msgstr "この周波数より下の低音は広げずに中央に保ちます"
 
 msgid "Input gain"
 msgstr "入力ゲイン"
@@ -65,12 +42,6 @@ msgstr "プロファイルとして保存…"
 
 msgid "Bass boost"
 msgstr "低音ブースト"
-
-msgid "Filter original bass"
-msgstr "元の低音をカット"
-
-msgid "Removes the bass the speaker cannot play, after recreating it"
-msgstr "スピーカーで再生できない低音を、再現した後に取り除きます"
 
 msgid "Clarity"
 msgstr "明瞭度"
@@ -113,9 +84,6 @@ msgid ""
 " for a moment."
 msgstr "「控えめ」「自然」「強め」で使われる測定データです。変更すると音が一瞬止まります。"
 
-msgid "Neumann KU100 (default)"
-msgstr "Neumann KU100（デフォルト）"
-
 msgid "Speaker angle"
 msgstr "スピーカーの角度"
 
@@ -123,18 +91,6 @@ msgid ""
 "How far to each side of the front the virtual speakers stand: wider opens "
 "the stage. Changing it pauses the sound for a moment."
 msgstr "仮想スピーカーを正面から左右にどれだけ離して置くかです。広くするほど音場が広がります。変更すると音が一瞬止まります。"
-
-msgid "Speaker height"
-msgstr "スピーカーの高さ"
-
-msgid ""
-"How far above or below your ears the virtual speakers stand. Changing it "
-"pauses the sound for a moment."
-msgstr "仮想スピーカーを耳よりどれだけ上または下に置くかです。変更すると音が一瞬止まります。"
-
-msgid ""
-"Amount, speaker angle and height apply with Soft, Natural or Intense depth"
-msgstr "効果量、スピーカーの角度と高さは、奥行きが「控えめ」「自然」「強め」のときに適用されます"
 
 msgid "Loading the sound at the new angle"
 msgstr "新しい角度の音を読み込んでいます"

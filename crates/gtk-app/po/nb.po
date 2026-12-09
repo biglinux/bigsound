@@ -10,33 +10,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "Bass frequency"
-msgstr "Bassfrekvens"
-
-msgid ""
-"Where the speaker stops playing bass; below it the bass is recreated from "
-"harmonics"
-msgstr ""
-"Der høyttaleren slutter å spille bass; under dette gjenskapes bassen fra "
-"overtoner"
-
-msgid "Clarity frequency"
-msgstr "Klarhetsfrekvens"
-
-msgid "From here up, treble harmonics add brightness"
-msgstr "Herfra og opp gir diskantovertoner mer glans"
-
 msgid "Stereo width"
 msgstr "Stereobredde"
-
-msgid "Opens the sides; 1.0 leaves it as it is. Raise it with care."
-msgstr "Åpner sidene; 1,0 lar lyden være som den er. Øk den med forsiktighet."
-
-msgid "Bass center"
-msgstr "Bass i midten"
-
-msgid "Below this frequency the bass stays in the center, without widening"
-msgstr "Under denne frekvensen blir bassen i midten, uten å bli bredere"
 
 msgid "Input gain"
 msgstr "Inngangsforsterkning"
@@ -67,12 +42,6 @@ msgstr "Lagre som profil…"
 
 msgid "Bass boost"
 msgstr "Bassforsterkning"
-
-msgid "Filter original bass"
-msgstr "Filtrer den opprinnelige bassen"
-
-msgid "Removes the bass the speaker cannot play, after recreating it"
-msgstr "Fjerner bassen høyttaleren ikke kan spille, etter at den er gjenskapt"
 
 msgid "Clarity"
 msgstr "Klarhet"
@@ -118,9 +87,6 @@ msgstr ""
 "Målinger som brukes i Myk, Naturlig og Intens. En endring setter lyden på "
 "pause et øyeblikk."
 
-msgid "Neumann KU100 (default)"
-msgstr "Neumann KU100 (standard)"
-
 msgid "Speaker angle"
 msgstr "Høyttalervinkel"
 
@@ -130,22 +96,6 @@ msgid ""
 msgstr ""
 "Hvor langt ut til hver side foran deg de virtuelle høyttalerne står: bredere"
 " gir et mer åpent lydbilde. En endring setter lyden på pause et øyeblikk."
-
-msgid "Speaker height"
-msgstr "Høyttalerhøyde"
-
-msgid ""
-"How far above or below your ears the virtual speakers stand. Changing it "
-"pauses the sound for a moment."
-msgstr ""
-"Hvor langt over eller under ørene dine de virtuelle høyttalerne står. En "
-"endring setter lyden på pause et øyeblikk."
-
-msgid ""
-"Amount, speaker angle and height apply with Soft, Natural or Intense depth"
-msgstr ""
-"Mengde, høyttalervinkel og -høyde gjelder med dybden Myk, Naturlig eller "
-"Intens"
 
 msgid "Loading the sound at the new angle"
 msgstr "Laster inn lyden i den nye vinkelen"

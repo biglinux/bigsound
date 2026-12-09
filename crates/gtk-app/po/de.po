@@ -10,37 +10,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "Bass frequency"
-msgstr "Bassfrequenz"
-
-msgid ""
-"Where the speaker stops playing bass; below it the bass is recreated from "
-"harmonics"
-msgstr ""
-"Ab hier gibt der Lautsprecher keinen Bass mehr wieder; darunter wird der "
-"Bass aus Obertönen nachgebildet"
-
-msgid "Clarity frequency"
-msgstr "Klarheitsfrequenz"
-
-msgid "From here up, treble harmonics add brightness"
-msgstr "Ab hier sorgen Obertöne in den Höhen für Brillanz"
-
 msgid "Stereo width"
 msgstr "Stereobreite"
-
-msgid "Opens the sides; 1.0 leaves it as it is. Raise it with care."
-msgstr ""
-"Öffnet die Seiten; 1,0 lässt den Klang unverändert. Nur mit Vorsicht "
-"erhöhen."
-
-msgid "Bass center"
-msgstr "Bass-Zentrierung"
-
-msgid "Below this frequency the bass stays in the center, without widening"
-msgstr ""
-"Unterhalb dieser Frequenz bleibt der Bass in der Mitte und wird nicht "
-"verbreitert"
 
 msgid "Input gain"
 msgstr "Eingangsverstärkung"
@@ -71,14 +42,6 @@ msgstr "Als Profil speichern …"
 
 msgid "Bass boost"
 msgstr "Bassverstärkung"
-
-msgid "Filter original bass"
-msgstr "Originalbass filtern"
-
-msgid "Removes the bass the speaker cannot play, after recreating it"
-msgstr ""
-"Entfernt den Bass, den der Lautsprecher nicht wiedergeben kann, nachdem er "
-"nachgebildet wurde"
 
 msgid "Clarity"
 msgstr "Klarheit"
@@ -124,9 +87,6 @@ msgstr ""
 "Messdaten für „Sanft“, „Natürlich“ und „Intensiv“. Eine Änderung unterbricht"
 " den Ton kurz."
 
-msgid "Neumann KU100 (default)"
-msgstr "Neumann KU100 (Standard)"
-
 msgid "Speaker angle"
 msgstr "Lautsprecherwinkel"
 
@@ -136,22 +96,6 @@ msgid ""
 msgstr ""
 "Wie weit die virtuellen Lautsprecher seitlich von der Mitte stehen: weiter "
 "öffnet die Bühne. Eine Änderung unterbricht den Ton kurz."
-
-msgid "Speaker height"
-msgstr "Lautsprecherhöhe"
-
-msgid ""
-"How far above or below your ears the virtual speakers stand. Changing it "
-"pauses the sound for a moment."
-msgstr ""
-"Wie weit über oder unter Ihren Ohren die virtuellen Lautsprecher stehen. "
-"Eine Änderung unterbricht den Ton kurz."
-
-msgid ""
-"Amount, speaker angle and height apply with Soft, Natural or Intense depth"
-msgstr ""
-"Stärke, Lautsprecherwinkel und -höhe gelten bei der Tiefe „Sanft“, "
-"„Natürlich“ oder „Intensiv“"
 
 msgid "Loading the sound at the new angle"
 msgstr "Ton wird im neuen Winkel geladen"

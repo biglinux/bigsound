@@ -625,8 +625,8 @@ mod tests {
         for (name, graph, limiter, voicing) in [
             (ORIGINAL, "original", None, None),
             ("Studio Reference", "chain", Some((0.0, 0.0)), None),
-            ("BigSound", "chain", Some((1.0, -1.0)), Some("separated")),
-            ("Headphones", "chain", Some((1.0, 0.0)), Some("separated")),
+            ("BigSound", "chain", Some((0.0, -1.0)), Some("separated")),
+            ("Headphones", "chain", Some((0.0, 0.0)), Some("separated")),
         ] {
             let profile = &profiles[name];
             let controls = with_defaults(&profile.params);
@@ -653,7 +653,7 @@ mod tests {
                 assert_eq!(
                     (&entry["model"], &entry["azimuth"], &entry["elevation"]),
                     (
-                        &serde_json::json!("Neumann KU100"),
+                        &serde_json::json!("KEMAR"),
                         &serde_json::json!(47.0),
                         &serde_json::json!(0.0)
                     ),

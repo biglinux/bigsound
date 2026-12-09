@@ -2450,10 +2450,10 @@ def listen_pages(gui):
     # Depth simulation shows the model the device plays.
     open_row('Ajustes finos do som envolvente')
     wait_for(lambda: accessible('Simulação de profundidade (HRTF)', 'combo box'), 'the fine settings open')
-    cli('head-model', 'KEMAR')
-    wait_for(lambda: accessible('KEMAR', 'label'), 'KEMAR shown')
     cli('head-model', 'Neumann KU100')
-    wait_for(lambda: accessible('Neumann KU100 (padrão)', 'label'), 'KU100 shown')
+    wait_for(lambda: accessible('Neumann KU100', 'label'), 'KU100 shown')
+    cli('head-model', 'KEMAR')
+    wait_for(lambda: accessible('KEMAR (padrão)', 'label'), 'KEMAR shown')
     view('equalizer-view')
     assert accessible('Padrão', 'radio button'), 'Standard on the equalizer'
     named = [node.get_name() for node in accessibles(None, 'slider') if node.get_name().startswith('Ponto ')]
@@ -2559,8 +2559,8 @@ def sofa_in_window(gui, work):
     assert '(adjusted)' in cli('status')
     assert [p.name for p in store.iterdir()] == [sha]
     assert len(list((store / sha).iterdir())) == 2 + 17 * 4 * 3, 'the file, its name and every set of the grid'
-    cli('head-model', 'Neumann KU100')
-    wait_for(lambda: accessible('Neumann KU100 (padrão)', 'label'), 'KU100 shown again')
+    cli('head-model', 'KEMAR')
+    wait_for(lambda: accessible('KEMAR (padrão)', 'label'), 'KEMAR shown again')
     print(f'SOFA in the window: {source.name} built and in use; a damaged file refused', flush=True)
     return captures
 
@@ -2713,7 +2713,6 @@ def recording_question(gui):
 
 
 AZIMUTHS = [15, 20, 25, 30, 35, 40, 45, 47, 50, 55, 60, 65, 70, 75, 80, 85, 90]
-ELEVATIONS = [-15, 0, 15, 30]
 
 
 def loaded_graph(gui):
@@ -2745,11 +2744,11 @@ def open_fine(name, shown, role):
 
 
 def depth_controls(gui):
-    """Enveloping sound in Adjust to my taste, with Amount, Speaker angle
-    and Speaker height in its fine settings: each writes its control, an
-    angle reloads the device's graph at that angle, the three wait for a
-    voicing, and Back to normal brings all three back; returns the
-    captures."""
+    """Enveloping sound in Adjust to my taste, with Amount and Speaker
+    angle in its fine settings: each writes its control, the angle reloads
+    the device's graph at that angle, both wait for a voicing, and Back to
+    normal brings them back with an elevation set by the command; returns
+    the captures."""
     cli, view, shot = gui.cli, gui.view, gui.shot
 
     def control(name):
@@ -2786,25 +2785,26 @@ def depth_controls(gui):
     cli('set', 'depth', '0')
     wait_for(lambda: described('Som como foi gravado'), 'the depth described as Off')
     # Its graph loads no impulse responses: no voicing in its name.
-    wait_for(lambda: loaded_graph(gui) == 'Neumann KU100@47,0', 'the graph without a set')
-    why = 'Quantidade, abertura e altura valem com a profundidade Suave, Natural ou Intensa'
-    wait_for(lambda: accessible(why, 'label'), 'why the angles wait')
-    for name in ('Quantidade de profundidade', 'Abertura', 'Altura'):
+    wait_for(lambda: loaded_graph(gui) == 'KEMAR@47,0', 'the graph without a set')
+    why = 'Quantidade e abertura valem com a profundidade Suave, Natural ou Intensa'
+    wait_for(lambda: accessible(why, 'label'), 'why the angle waits')
+    for name in ('Quantidade de profundidade', 'Abertura'):
         assert not sensitive(name), name
+    assert accessible('Altura', 'slider') is None, 'Speaker height is gone'
     cli('set', 'depth', '2')
     wait_for(lambda: sensitive('Abertura') and sensitive('Quantidade de profundidade'), 'the depth with Natural')
     assert accessible(why, 'label') is None
     stop('Abertura', AZIMUTHS, 60)
-    wait_for(lambda: control('bighrtf:azimuth') == 60 and loaded_graph(gui) == 'Neumann KU100@60,0/separated',
+    wait_for(lambda: control('bighrtf:azimuth') == 60 and loaded_graph(gui) == 'KEMAR@60,0/separated',
              'the graph at 60°')
-    stop('Altura', ELEVATIONS, -15)
-    wait_for(lambda: control('bighrtf:elevation') == -15 and loaded_graph(gui) == 'Neumann KU100@60,-15/separated',
+    cli('set', 'bighrtf:elevation', '-15')
+    wait_for(lambda: control('bighrtf:elevation') == -15 and loaded_graph(gui) == 'KEMAR@60,-15/separated',
              'the graph at 60° and −15°')
     scroll_to(accessible('Simulação de profundidade (HRTF)', 'combo box'))
     captures.append(shot('taste-angles'))
     press('Voltar ao normal', 'button')
     wait_for(lambda: [control(name) for name in ('bighrtf:amount', 'bighrtf:azimuth', 'bighrtf:elevation')]
-             == [.5, 47, 0] and loaded_graph(gui) == 'Neumann KU100@47,0/separated', 'Back to normal')
+             == [.5, 47, 0] and loaded_graph(gui) == 'KEMAR@47,0/separated', 'Back to normal')
     wait_for(lambda: not any(node.get_name().startswith('Você mudou: ') for node in accessibles(None, 'label')),
              'the profile as it is')
     return captures

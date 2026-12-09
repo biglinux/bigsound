@@ -10,33 +10,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100 > 0 && n%100 < 20)) ? 1 : 2);\n"
 
-msgid "Bass frequency"
-msgstr "Frecvența basului"
-
-msgid ""
-"Where the speaker stops playing bass; below it the bass is recreated from "
-"harmonics"
-msgstr ""
-"Frecvența sub care difuzorul nu mai redă bas; sub ea, basul este recreat din"
-" armonici"
-
-msgid "Clarity frequency"
-msgstr "Frecvența clarității"
-
-msgid "From here up, treble harmonics add brightness"
-msgstr "De aici în sus, armonicile înalte adaugă strălucire"
-
 msgid "Stereo width"
 msgstr "Lățime stereo"
-
-msgid "Opens the sides; 1.0 leaves it as it is. Raise it with care."
-msgstr "Deschide lateralele; 1,0 lasă sunetul neschimbat. Măriți cu grijă."
-
-msgid "Bass center"
-msgstr "Centrarea basului"
-
-msgid "Below this frequency the bass stays in the center, without widening"
-msgstr "Sub această frecvență, basul rămâne în centru, fără lărgire"
 
 msgid "Input gain"
 msgstr "Câștig de intrare"
@@ -67,13 +42,6 @@ msgstr "Salvează ca profil…"
 
 msgid "Bass boost"
 msgstr "Amplificarea basului"
-
-msgid "Filter original bass"
-msgstr "Filtrează basul original"
-
-msgid "Removes the bass the speaker cannot play, after recreating it"
-msgstr ""
-"Elimină basul pe care difuzorul nu îl poate reda, după ce îl recreează"
 
 msgid "Clarity"
 msgstr "Claritate"
@@ -119,9 +87,6 @@ msgstr ""
 "Măsurătorile folosite de „Discret”, „Natural” și „Intens”. Schimbarea lor "
 "oprește sunetul pentru o clipă."
 
-msgid "Neumann KU100 (default)"
-msgstr "Neumann KU100 (implicit)"
-
 msgid "Speaker angle"
 msgstr "Unghiul difuzoarelor"
 
@@ -132,22 +97,6 @@ msgstr ""
 "Cât de departe, de o parte și de alta a direcției din față, stau difuzoarele"
 " virtuale: un unghi mai mare deschide scena. Schimbarea lui oprește sunetul "
 "pentru o clipă."
-
-msgid "Speaker height"
-msgstr "Înălțimea difuzoarelor"
-
-msgid ""
-"How far above or below your ears the virtual speakers stand. Changing it "
-"pauses the sound for a moment."
-msgstr ""
-"Cât de sus sau de jos față de urechi stau difuzoarele virtuale. Schimbarea "
-"ei oprește sunetul pentru o clipă."
-
-msgid ""
-"Amount, speaker angle and height apply with Soft, Natural or Intense depth"
-msgstr ""
-"Nivelul efectului, unghiul și înălțimea difuzoarelor se aplică la "
-"profunzimea „Discret”, „Natural” sau „Intens”"
 
 msgid "Loading the sound at the new angle"
 msgstr "Se încarcă sunetul la noul unghi"

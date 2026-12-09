@@ -48,7 +48,7 @@
 //!   chain, the optimizations offered, and saving, importing and exporting
 //!   presets;
 //! - `head_models`, `angle`: in the advanced settings' depth group, the
-//!   head model row with loading a SOFA file, and Speaker angle and Speaker height, the
+//!   head model row with loading a SOFA file, and Speaker angle, the
 //!   angle of the virtual speakers;
 //! - `audio`, `mixer`, `naming`, `choices`: the PipeWire graph on the main
 //!   loop, the mixer strip every volume is drawn with, how devices read,

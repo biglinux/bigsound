@@ -17,29 +17,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-msgid "Bass frequency"
-msgstr "Frequência do grave"
-
-msgid "Where the speaker stops playing bass; below it the bass is recreated from harmonics"
-msgstr "Onde a caixa para de tocar grave; abaixo disso o grave é recriado por harmônicos"
-
-msgid "Clarity frequency"
-msgstr "Frequência da clareza"
-
-msgid "From here up, treble harmonics add brightness"
-msgstr "A partir daqui são criados harmônicos agudos que dão brilho"
-
 msgid "Stereo width"
 msgstr "Largura do estéreo"
-
-msgid "Opens the sides; 1.0 leaves it as it is. Raise it with care."
-msgstr "Abre os lados; 1,0 deixa como está. Aumente com cuidado."
-
-msgid "Bass center"
-msgstr "Centro do grave"
-
-msgid "Below this frequency the bass stays in the center, without widening"
-msgstr "Abaixo desta frequência o grave fica no centro, sem abrir"
 
 msgid "Input gain"
 msgstr "Ganho de entrada"
@@ -67,12 +46,6 @@ msgstr "Personalizado"
 
 msgid "Save as profile…"
 msgstr "Salvar como perfil…"
-
-msgid "Filter original bass"
-msgstr "Filtrar grave original"
-
-msgid "Removes the bass the speaker cannot play, after recreating it"
-msgstr "Tira o grave que a caixa não reproduz, depois de recriá-lo"
 
 msgid "Clarity"
 msgstr "Clareza"
@@ -110,23 +83,11 @@ msgstr "Medições da sua cabeça “{file}” em uso"
 msgid "Measurements used in Soft, Natural and Intense. Changing it pauses the sound for a moment."
 msgstr "Medições usadas em Suave, Natural e Intensa. Ao trocar, o som pausa por um instante."
 
-msgid "Neumann KU100 (default)"
-msgstr "Neumann KU100 (padrão)"
-
 msgid "Speaker angle"
 msgstr "Abertura"
 
 msgid "How far to each side of the front the virtual speakers stand: wider opens the stage. Changing it pauses the sound for a moment."
 msgstr "Quanto as caixas virtuais se abrem para cada lado da frente: mais abertas, o palco fica mais largo. Ao mudar, o som pausa por um instante."
-
-msgid "Speaker height"
-msgstr "Altura"
-
-msgid "How far above or below your ears the virtual speakers stand. Changing it pauses the sound for a moment."
-msgstr "Quanto acima ou abaixo dos seus ouvidos ficam as caixas virtuais. Ao mudar, o som pausa por um instante."
-
-msgid "Amount, speaker angle and height apply with Soft, Natural or Intense depth"
-msgstr "Quantidade, abertura e altura valem com a profundidade Suave, Natural ou Intensa"
 
 msgid "Loading the sound at the new angle"
 msgstr "Carregando o som no novo ângulo"
@@ -3379,26 +3340,14 @@ msgstr "Equalizador da voz, compressor e mais"
 msgid "Strengthens the bass the speaker plays and recreates what it cannot"
 msgstr "Reforça o grave que a caixa toca e recria o que ela não toca"
 
-msgid "Fine bass settings"
-msgstr "Ajustes finos do grave"
-
-msgid "Where the speaker stops playing bass"
-msgstr "Onde a caixa para de tocar grave"
-
 msgid "Fine enveloping sound settings"
 msgstr "Ajustes finos do som envolvente"
-
-msgid "Head model, angle and height of the speakers"
-msgstr "Modelo de cabeça, ângulo e altura das caixas"
 
 msgid "Stereo and protection"
 msgstr "Estéreo e proteção"
 
 msgid "Fine settings"
 msgstr "Ajustes finos"
-
-msgid "Clarity, bass center, ceiling and recovery"
-msgstr "Clareza, centro do grave, teto e recuperação"
 
 msgid "Saved profiles"
 msgstr "Perfis salvos"
@@ -3414,3 +3363,24 @@ msgstr "Quando reduzir o eco"
 
 msgid "Receiver formats and speaker test"
 msgstr "Formatos do aparelho e teste das caixas"
+
+msgid "Opens the sides; 1.0 leaves it as it is. Too wide sounds hollow and can distort."
+msgstr "Abre os lados; 1,0 deixa como está. Aberto demais soa oco e pode distorcer."
+
+msgid "KEMAR (default)"
+msgstr "KEMAR (padrão)"
+
+msgid "Head model, amount and speaker angle"
+msgstr "Modelo de cabeça, quantidade e abertura"
+
+msgid "Amount and speaker angle apply with Soft, Natural or Intense depth"
+msgstr "Quantidade e abertura valem com a profundidade Suave, Natural ou Intensa"
+
+msgid "Ceiling, recovery and input gain"
+msgstr "Teto, recuperação e ganho de entrada"
+
+msgid "Hearing adjustment kept, turned off"
+msgstr "Ajuste à audição guardado, desligado"
+
+msgid "Play the hearing adjustment on {device}"
+msgstr "Tocar o ajuste à audição em {device}"

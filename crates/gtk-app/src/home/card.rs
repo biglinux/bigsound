@@ -115,11 +115,13 @@ impl Card {
         let node = self.in_use(graph);
         self.head.show(graph);
         let device = node.map(|node| naming(graph, node).name);
+        let meter_name = match (&device, self.kind) {
+            (Some(device), _) => tr("Sound level of {device}").replace("{device}", device),
+            (None, NodeKind::Sink) => tr("No sound output"),
+            (None, _) => tr("No sound input"),
+        };
         self.meter
-            .update_property(&[gtk::accessible::Property::Label(
-                &tr("Sound level of {device}")
-                    .replace("{device}", device.as_deref().unwrap_or_default()),
-            )]);
+            .update_property(&[gtk::accessible::Property::Label(&meter_name)]);
         self.volume.name(device.as_deref());
         self.volume.show(
             node.map(|node| node.id),

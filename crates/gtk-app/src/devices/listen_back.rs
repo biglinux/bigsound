@@ -167,9 +167,17 @@ impl ListenBack {
         }
     }
 
-    /// Show the microphone `name`, called `device`; another microphone
-    /// than the one playing back stops it.
-    pub(crate) fn show(&self, name: &str, device: &str) {
+    /// Show `microphone`, its node name and what the person calls it;
+    /// another microphone than the one playing back stops it, and none
+    /// leaves the control unusable under the last one's name.
+    pub(crate) fn show(&self, microphone: Option<(&str, &str)>) {
+        let control = self.control();
+        control.set_sensitive(microphone.is_some());
+        let Some((name, device)) = microphone else {
+            self.stop();
+            self.set_active(false);
+            return;
+        };
         if *self.microphone.borrow() != name {
             self.stop();
             self.set_active(false);
@@ -177,7 +185,6 @@ impl ListenBack {
         }
         // A row, or a button's content, names the control by a relation
         // that outranks its own name.
-        let control = self.control();
         control.reset_relation(gtk::AccessibleRelation::LabelledBy);
         control.update_property(&[gtk::accessible::Property::Label(
             &tr("Listen to {device}").replace("{device}", device),

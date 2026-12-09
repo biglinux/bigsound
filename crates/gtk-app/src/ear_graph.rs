@@ -76,7 +76,10 @@ mod point {
             let Some(graph) = self.obj().parent().and_downcast::<super::EarGraph>() else {
                 return false;
             };
-            graph.change(self.index.get(), value.round())
+            graph.change(self.index.get(), value.round());
+            // A refusal is answered as done, the value left as it was: GTK's
+            // bridge sends no reply for false, which aborts a client.
+            true
         }
     }
 }

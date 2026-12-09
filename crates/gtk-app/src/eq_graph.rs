@@ -327,17 +327,18 @@ mod handle {
             let Some(point) = graph.imp().points.borrow().get(index).copied() else {
                 return false;
             };
-            let moved = graph.change(
+            if graph.change(
                 index,
                 Band {
                     gain_db: value as f32,
                     ..point
                 },
-            );
-            if moved {
+            ) {
                 graph.released();
             }
-            moved
+            // A refusal is answered as done, the value left as it was: GTK's
+            // bridge sends no reply for false, which aborts a client.
+            true
         }
     }
 }
@@ -686,9 +687,10 @@ impl EqGraph {
 
     /// Set point `index` to `point`, kept within the limits and between its
     /// neighbors, and tell the owner, as a move of the person's; whether the
-    /// point moved. A move the curve cannot pass through every point after
-    /// (see [`big_eq::sections::solve`]) is refused: the point stays where
-    /// the curve still reaches it.
+    /// point moved. A value that is not a number is refused, and so is a
+    /// move the curve cannot pass through every point after (see
+    /// [`big_eq::sections::solve`]): the point stays where the curve still
+    /// reaches it.
     pub fn change(&self, index: usize, point: Band) -> bool {
         let Some(limits) = self.imp().limits.get() else {
             return false;
@@ -715,7 +717,10 @@ impl EqGraph {
             gain_db: ((point.gain_db * 10.0).round() / 10.0).clamp(-limits.gain, limits.gain),
             q: point.q.clamp(limits.q.0, limits.q.1),
         };
-        if slot == point {
+        let finite = [point.freq_hz, point.gain_db, point.q]
+            .iter()
+            .all(|value| value.is_finite());
+        if !finite || slot == point {
             return false;
         }
         points[index] = point;

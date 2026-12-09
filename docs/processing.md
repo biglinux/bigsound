@@ -149,12 +149,26 @@ the corrector lets the sound through untouched, sample for sample, and runs
 no filter. With 10 bands it costs about 30 ns per sample on each channel
 ([measurement](VALIDATION.md#cost-of-processing-in-the-device)).
 
-The hearing adjustment raises each band of each ear by half the distance
-between the threshold of that tone and the best threshold of the same ear,
-up to 6 dB. Neighboring bells add up, so the highest point of the curve can
-exceed the largest gain. The preamp of both ears goes down by as much as
-the curve of the more corrected ear rises at its highest point, measured
-from 20 Hz to 20 kHz, and the balance between the ears stays as it was.
+The hearing adjustment compares each tone the test found with a normal
+ear's threshold at that frequency (ISO 389-7's free field, 500 Hz as
+earphones measure it) and with the headphone correction's level there, since
+the test plays without it. The mean of the two ears, less its median across
+the tones, is the shape both ears share, and each ear's half of their
+difference is its own; each follows NAL-R's 0.31 dB per dB past a dead zone
+(10 dB for the shared shape, which also holds the headphones' own response,
+2.5 dB for an ear's difference), and each ear's mean difference at 500 Hz,
+1 kHz and 2 kHz adds 0.15 dB per dB past the same 2.5 dB. A tone either ear
+did not confirm gets 0 dB in both, and a difference between the ears counts
+up to 40 dB. The person's change by hand adds to each band, and each band
+stays within ±20 dB. The six bells' own gains are solved so the summed curve
+passes through those gains at the tones.
+
+Both preamps drop by the same trim, so the highest point of either ear's
+cascade, measured from 20 Hz to 20 kHz, stays where the headphone correction
+alone had it, or at 0 dB without one. While any band boosts, BigLoud's
+limiter plays with its ceiling at −1 dB or lower. The comparison on the
+hearing page plays no hearing band, with the level the bands add over pink
+noise, less the trim, on the preamps instead.
 
 While the headphone correction plays, the profile plays without its own
 equalizer curve on that output. The hearing adjustment does not change

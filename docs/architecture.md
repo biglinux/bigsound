@@ -166,7 +166,7 @@ correction lives in `corrections`, in the device's entry in
 During the hearing test, the window writes into the metadata, without
 touching the files, the entry of the output in use with every module
 neutral. It keeps the same head model and angle (the graph does not
-reload), the headphone correction, and no hearing adjustment. The tones
+reload) and plays no correction, headphone or hearing. The tones
 (`AudioCommand::HearingTone`, from −80 to −20 dBFS, on one channel only)
 reach one ear only that way. At the end, or on cancel, the window writes
 the entry from the files again. If the window crashes during the test, the

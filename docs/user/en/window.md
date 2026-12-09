@@ -519,22 +519,41 @@ in general, and the file already corrects this pair. The bands you changed
 on this output still apply. When the correction is off or removed, the
 curve comes back.
 
-**Adjust to my hearing** tunes the sound for each ear. With the headphones
-on, the test plays six tones (250 Hz, 500 Hz, 1 kHz, 2 kHz, 4 kHz and
-8 kHz) in one ear and then in the other. Each tone starts low; **Louder**
-and **Quieter** change it in steps of 2 dB, from −80 to −20 dBFS, and **I
-hear it** keeps the level at which you can barely hear it. At the end, each
-band of each ear rises half the distance to the tone that ear heard best,
-up to 6 dB, and the volume of both ears goes down by as much as the bands
-together rise at the highest point, so nothing clips.
+**Adjust to my hearing** opens a page that tunes the sound of the output in
+use for each ear. Before a test it says what the test does, and **Start the
+test** opens it. With the headphones on, you first change the volume until a
+beep in both ears is quiet but easy to hear, and then leave the volume alone.
+Beeps of three short pulses then rise in one ear, then in the other, at six
+pitches (1, 2, 4 and 8 kHz, then 500 and 250 Hz); press **Heard**, or the
+space bar, as soon as you hear one. Each pitch is found twice: the beep rises
+in 5 dB steps until you press, drops 10 dB and rises again in 2 dB steps, and
+when the two answers differ a third one decides. The first ear takes 1 kHz
+once more to check. The beeps play from −80 to −20 dBFS, and nothing is kept
+until **Use this adjustment**.
 
-During the test the output plays without BigSound's effects (only the
-headphone correction, if any), so each tone reaches one ear only. Changing
-the volume, the output in use or the connector stops the test, because the
-levels no longer compare; closing the test window does too. The result
-stays saved for that output and connector. This is not a medical exam: the
-test balances what each ear hears with these headphones and does not
-measure your hearing.
+Each ear's six bands then follow how each pitch compares with what a normal
+ear hears there and with the other ear, at the slopes of NAL-R, a rule hearing
+aids are fitted with: an ear that hears a pitch less gets more of it, and two
+ears that both hear like a normal ear get nothing. A pitch an ear did not
+hear, or whose answers differed, is named, and you can test only that pitch
+again. Both ears go down together so that nothing plays louder than the
+headphones played before, and while the adjustment raises any band, the
+limiter holds the peaks 1 dB under full scale.
+
+The page then has a switch that plays the adjustment or keeps it without
+playing it; **Compare**, which switches between the sound with and without
+it at the same loudness; and one graph per ear, where touching a point
+raises or lowers it 1 dB per press, within ±20 dB, and **Back to the test's
+value** undoes that. **Test this sound again**, **Take the whole test again**
+and **Remove the adjustment** come last.
+
+During the test the output plays without BigSound's effects and without the
+headphone correction, so each beep reaches one ear as the headphones play
+it. Changing the volume pauses the test and puts the test's volume back;
+changing the output in use or the connector stops it, because the levels no
+longer compare. The result stays saved for that output and connector. This
+is not a medical exam: the test balances what each ear hears with these
+headphones and does not measure your hearing.
 
 No correction plays on Original sound or with processing off.
 

@@ -108,10 +108,13 @@ impl MicrophoneCard {
         let (name, device) = in_use
             .map(|(graph, node)| (node.name.clone(), naming(graph, node).name))
             .unwrap_or_default();
+        let meter_name = if in_use.is_some() {
+            tr("Sound level of {device}").replace("{device}", &device)
+        } else {
+            tr("No sound input")
+        };
         self.meter
-            .update_property(&[gtk::accessible::Property::Label(
-                &tr("Sound level of {device}").replace("{device}", &device),
-            )]);
+            .update_property(&[gtk::accessible::Property::Label(&meter_name)]);
         self.volume
             .name(in_use.is_some().then_some(device.as_str()));
         self.volume.show(
@@ -120,6 +123,10 @@ impl MicrophoneCard {
         );
         if in_use.is_some() {
             self.listen.show(&name, &device);
+        }
+        // No microphone to hear: the button keeps the last one's name, unused.
+        if let Some((listen, _)) = self.listen.button_parts() {
+            listen.set_sensitive(in_use.is_some());
         }
         self.adjust
             .set_sensitive(in_use.is_some() && !self.volume.muted());

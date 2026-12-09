@@ -74,8 +74,10 @@ pub struct Processing {
     /// device?", which Listen shows under its first card.
     pub prompts: gtk::Box,
     questions: [KindPrompt; 2],
-    /// Type of device, on the page of the output in use.
+    /// Type of device, on the page of the output in use and in Listen's
+    /// settings of it.
     pub device_kind: Rc<DeviceKind>,
+    pub listen_kind: Rc<DeviceKind>,
     /// The row of Listen that opens Adjust to my taste.
     pub taste_row: gtk::ListBox,
     /// Saved profiles: their tiles, what the page says without any, and
@@ -373,6 +375,7 @@ impl Processing {
             prompts,
             questions,
             device_kind: DeviceKind::new(client, updating),
+            listen_kind: DeviceKind::new(client, updating),
             taste_row: taste_row(),
             profiles_page,
             profiles_box,
@@ -567,6 +570,7 @@ impl Processing {
         self.device_line.replace(device_line);
         self.show_enhance(state);
         self.device_kind.sync(state);
+        self.listen_kind.sync(state);
         for question in &self.questions {
             question.show(state);
         }

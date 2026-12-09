@@ -3154,12 +3154,6 @@ msgstr "Os lugares podem tocar um pouco fora de sincronia"
 msgid "Adjust it if one of them sounds ahead of the other"
 msgstr "Ajuste se um deles soar adiantado em relação ao outro"
 
-msgid "Configure"
-msgstr "Configurar"
-
-msgid "Type of device, each side's volume, sync with the picture and more"
-msgstr "Tipo de aparelho, volume de cada lado, sincronia com a imagem e mais"
-
 msgid "Use {microphone}"
 msgstr "Usar {microphone}"
 

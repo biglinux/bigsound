@@ -766,9 +766,9 @@ def check_fault_notification(s, manager, server, faults):
 
 def check_controls_and_depth(s):
     cli = s.cli
-    # 23 controls, the equalizer's 12 points of three each and its
+    # 27 controls, the equalizer's 12 points of three each and its
     # automatic volume, and the depth alias.
-    assert len(cli('list').splitlines()) == 61
+    assert len(cli('list').splitlines()) == 65
     # Profiles installed on the host (/usr/share/bigsound/profiles)
     # are listed too.
     bundle = {json.loads(p.read_text())['name'] for p in (s.root / 'crates/core/data/profiles').glob('*.json')}
@@ -1211,13 +1211,22 @@ def check_processed_audio(s):
         time.sleep(.3)
     s.cli('profile', 'apply', 'BigSound')
     time.sleep(1)
-    source.terminate()
-    source.wait(timeout=5)
     output = s.pipe.since(mark)
     assert len(output) > 48000 and all(math.isfinite(x) for x in output)
-    peak = max(abs(x) for x in output)
-    assert .01 < peak <= 1.000002, peak
-    print(f'Device graph audio: {len(output)//2} stereo frames captured, finite samples, peak {peak:.7f} <= 0 dBFS across changing profiles')
+    assert max(abs(x) for x in output) > .01
+    # The limiter is off by default, so peaks pass 0 dBFS until it is on.
+    s.cli('set', 'bigloud:limiter', '1')
+    time.sleep(1)
+    mark = s.pipe.mark()
+    time.sleep(2)
+    source.terminate()
+    source.wait(timeout=5)
+    held = s.pipe.since(mark)
+    s.cli('set', 'bigloud:limiter', '0')
+    peak = max(abs(x) for x in held)
+    assert len(held) > 48000 and .01 < peak <= 1.000002, peak
+    print(f'Device graph audio: {len(output)//2} stereo frames captured, finite samples across changing profiles, '
+          f'peak {peak:.7f} <= 0 dBFS with the limiter on')
 
 
 def check_amount_crossfade(s):
@@ -1526,7 +1535,10 @@ def check_headphone_correction(s):
     after, _ = s.capture_impulses('off')
     start = next(i for i, x in enumerate(flat) if abs(x) > 1e-6)
     again = next(i for i, x in enumerate(after) if abs(x) > 1e-6)
-    assert flat[start:start + 4800] == after[again:again + 4800], 'the graph is not flat again'
+    # Filters an earlier check ran may hold a residue far under any sample's
+    # resolution.
+    residue = max(abs(x - y) for x, y in zip(flat[start:start + 4800], after[again:again + 4800]))
+    assert residue < 1e-9, ('the graph is not flat again', residue)
     print('Headphone correction: live response matches the cookbook within 0.1 dB on both channels; '
           'a Channel line is refused; off, the graph passes the flat impulse response again')
 

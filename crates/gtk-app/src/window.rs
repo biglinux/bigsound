@@ -184,7 +184,11 @@ impl Pages {
         };
         let processing = Processing::new(&controls, &presets, shown, client, updating);
         let outputs = Devices::new(NodeKind::Sink, (&audio, &program_name), client);
-        outputs.set_in_use_group(&processing.device_kind.group);
+        let kind = adw::PreferencesGroup::new();
+        kind.add(&processing.device_kind.row);
+        outputs.set_in_use_group(&kind);
+        let in_use_settings = Devices::in_use_settings((&audio, &program_name), client);
+        in_use_settings.group().add(&processing.listen_kind.row);
         Pages {
             processing,
             hero: Hero::new(&audio, client, &program_name),
@@ -192,7 +196,7 @@ impl Pages {
             equalizer: ListenEqualizer::new(&audio, client),
             hearing: HearingPage::new(client, &HearingTest::new(client, &Rc::downgrade(&audio))),
             outputs,
-            in_use_settings: Devices::in_use_settings((&audio, &program_name), client),
+            in_use_settings,
             inputs: Devices::new(NodeKind::Source, (&audio, &program_name), client),
             speak: Speak::new(&audio, client),
             home: Home::new(&audio, (client, shown), &program_name),

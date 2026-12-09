@@ -231,6 +231,18 @@ fn carry_out(doing: &Doing, audio: &Weak<Audio>, widget: &gtk::Widget) {
             .ancestor(adw::Dialog::static_type())
             .and_downcast::<adw::Dialog>()
     {
+        // The focus goes back to the button that opened the report, which a
+        // page opened since may hide: the page's first control takes it then.
+        if let Some(window) = widget.root().and_downcast::<gtk::Window>() {
+            dialog.connect_closed(move |_| {
+                let window = window.clone();
+                glib::idle_add_local_once(move || {
+                    if GtkWindowExt::focus(&window).is_none_or(|focus| !focus.is_drawable()) {
+                        window.child_focus(gtk::DirectionType::TabForward);
+                    }
+                });
+            });
+        }
         dialog.close();
     }
 }

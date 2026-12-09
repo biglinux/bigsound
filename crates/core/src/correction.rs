@@ -798,6 +798,16 @@ mod tests {
             tested.results[1][2] = Answer::Heard(threshold);
             assert_eq!(tested.valid(), kept, "{threshold}");
         }
+        for (offset, kept) in [
+            (40.0, true),
+            (-40.0, true),
+            (40.5, false),
+            (f64::NAN, false),
+        ] {
+            let mut changed = heard(-60.0, [0.0; 6], [0.0; 6]);
+            changed.offset_db[0][3] = offset;
+            assert_eq!(changed.valid(), kept, "offset {offset}");
+        }
     }
 
     /// The headphone correction plays first on both ears, the hearing

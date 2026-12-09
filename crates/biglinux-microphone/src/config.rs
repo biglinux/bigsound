@@ -458,6 +458,26 @@ mod tests {
         assert_eq!(scenario.points[5].gain, 7.0);
     }
 
+    /// The points the ten bands lacked, 3 and 6 kHz, carry a preset's curve
+    /// on: each between its neighbors, never a dip to 0 dB beside them.
+    /// Podcast, shaped on twelve points, peaks at 3 kHz by design.
+    #[test]
+    fn presets_fill_the_new_points() {
+        for id in eq_preset_ids() {
+            let Some(points) = eq_preset_points(id).filter(|_| id != "podcast") else {
+                continue;
+            };
+            for new in [7, 9] {
+                let (below, above) = (points[new - 1].gain, points[new + 1].gain);
+                let gain = points[new].gain;
+                assert!(
+                    below.min(above) <= gain && gain <= below.max(above),
+                    "{id} point {new}: {gain} between {below} and {above}"
+                );
+            }
+        }
+    }
+
     /// Podcast saved with ten bands keeps the sound they played, as Custom:
     /// the Podcast of today is another curve.
     #[test]

@@ -180,7 +180,7 @@ struct Preset {
 const PRESETS: &[Preset] = &[
     Preset {
         id: "default_voice",
-        gains: [0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 2.0, 0.0, 3.0, 0.0, 1.0, 0.0],
+        gains: [0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 2.0, 2.5, 3.0, 2.0, 1.0, 0.0],
     },
     Preset {
         id: "flat",
@@ -189,7 +189,7 @@ const PRESETS: &[Preset] = &[
     Preset {
         id: "voice_boost",
         gains: [
-            -10.0, -5.0, 0.0, 5.0, 15.0, 20.0, 15.0, 0.0, 10.0, 0.0, 5.0, 0.0,
+            -10.0, -5.0, 0.0, 5.0, 15.0, 20.0, 15.0, 12.5, 10.0, 7.5, 5.0, 0.0,
         ],
     },
     // Body under the voice, the boxy 500 Hz a little down and the presence
@@ -202,25 +202,25 @@ const PRESETS: &[Preset] = &[
     Preset {
         id: "warm",
         gains: [
-            10.0, 15.0, 10.0, 5.0, 0.0, -5.0, -10.0, 0.0, -15.0, 0.0, -15.0, -20.0,
+            10.0, 15.0, 10.0, 5.0, 0.0, -5.0, -10.0, -12.5, -15.0, -15.0, -15.0, -20.0,
         ],
     },
     Preset {
         id: "bright",
         gains: [
-            -10.0, -5.0, 0.0, 5.0, 10.0, 15.0, 20.0, 0.0, 20.0, 0.0, 20.0, 15.0,
+            -10.0, -5.0, 0.0, 5.0, 10.0, 15.0, 20.0, 20.0, 20.0, 20.0, 20.0, 15.0,
         ],
     },
     Preset {
         id: "de_esser",
         gains: [
-            0.0, 0.0, 0.0, 0.0, 0.0, -5.0, -15.0, 0.0, -25.0, 0.0, -20.0, -10.0,
+            0.0, 0.0, 0.0, 0.0, 0.0, -5.0, -15.0, -17.5, -20.0, -20.0, -20.0, -10.0,
         ],
     },
     Preset {
         id: "bass_cut",
         gains: [
-            -40.0, -35.0, -25.0, -15.0, -5.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+            -20.0, -20.0, -20.0, -15.0, -5.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
         ],
     },
     // Broadcast-style presence boost: keeps the voice fundamental intact
@@ -231,10 +231,25 @@ const PRESETS: &[Preset] = &[
     Preset {
         id: "presence",
         gains: [
-            0.0, 0.0, 0.0, -3.0, -2.0, 2.0, 8.0, 0.0, 10.0, 0.0, 5.0, 0.0,
+            0.0, 0.0, 0.0, -3.0, -2.0, 2.0, 8.0, 9.0, 10.0, 7.5, 5.0, 0.0,
         ],
     },
 ];
+
+// A preset gain past the points' range would play until the next load
+// clamps it.
+const _: () = {
+    let mut preset = 0;
+    while preset < PRESETS.len() {
+        let mut point = 0;
+        while point < big_eq::POINTS {
+            let gain = PRESETS[preset].gains[point];
+            assert!(-EQUALIZER_LIMIT_DB <= gain && gain <= EQUALIZER_LIMIT_DB);
+            point += 1;
+        }
+        preset += 1;
+    }
+};
 
 /// Ordered list of preset ids, useful for populating a dropdown; Custom
 /// last.

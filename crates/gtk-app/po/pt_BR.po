@@ -1777,6 +1777,11 @@ msgid_plural "{count} paths lead here"
 msgstr[0] "{count} caminho chega aqui"
 msgstr[1] "{count} caminhos chegam aqui"
 
+msgid "{count} path starts here"
+msgid_plural "{count} paths start here"
+msgstr[0] "{count} caminho sai daqui"
+msgstr[1] "{count} caminhos saem daqui"
+
 msgid "Nothing is listening"
 msgstr "Nada está ouvindo"
 

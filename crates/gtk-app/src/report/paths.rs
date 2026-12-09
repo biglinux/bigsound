@@ -10,15 +10,17 @@
 
 use super::{Verdict, fact, verdict_row};
 use crate::audio::Audio;
+use crate::naming::naming;
 use crate::tr;
-use bigsound_audio::{GlobalId, Graph};
+use bigsound_audio::{GlobalId, Graph, NodeKind};
 use gtk::prelude::*;
 use libadwaita as adw;
 use libadwaita::prelude::*;
 use std::rc::{Rc, Weak};
 
-/// `path` in words, joined by `arrow`: each node by its label, BigSound's
-/// microphone filters and echo removal by the window's names for them.
+/// `path` in words, joined by `arrow`: each device by the name every page
+/// gives it, any other node by its label, BigSound's microphone filters and
+/// echo removal by the window's names for them.
 fn path_in_words(graph: &Graph, path: &[GlobalId], arrow: &str) -> String {
     let words: Vec<String> = path
         .iter()
@@ -26,6 +28,7 @@ fn path_in_words(graph: &Graph, path: &[GlobalId], arrow: &str) -> String {
         .map(|node| match node.name.as_str() {
             "output-biglinux" | "output-biglinux-capture" => tr("Microphone filters"),
             "echo-cancel-source" | "echo-cancel-capture" => tr("Echo removal"),
+            _ if matches!(node.kind, NodeKind::Sink | NodeKind::Source) => naming(graph, node).name,
             _ => node.label.clone(),
         })
         .filter(|label| !label.is_empty())
@@ -33,15 +36,27 @@ fn path_in_words(graph: &Graph, path: &[GlobalId], arrow: &str) -> String {
     words.join(arrow)
 }
 
-/// A device with each path through it in words.
-fn device_row(graph: &Graph, label: &str, paths: &[Vec<GlobalId>]) -> adw::ExpanderRow {
+/// A device with each path through it in words: into it for an output,
+/// out of it while `capturing`.
+fn device_row(
+    graph: &Graph,
+    label: &str,
+    paths: &[Vec<GlobalId>],
+    capturing: bool,
+) -> adw::ExpanderRow {
     let count = u32::try_from(paths.len()).unwrap_or(u32::MAX);
+    let subtitle = if capturing {
+        gettextrs::ngettext(
+            "{count} path starts here",
+            "{count} paths start here",
+            count,
+        )
+    } else {
+        gettextrs::ngettext("{count} path leads here", "{count} paths lead here", count)
+    };
     let row = adw::ExpanderRow::builder()
         .title(label)
-        .subtitle(
-            gettextrs::ngettext("{count} path leads here", "{count} paths lead here", count)
-                .replace("{count}", &count.to_string()),
-        )
+        .subtitle(subtitle.replace("{count}", &count.to_string()))
         .expanded(true)
         .use_markup(false)
         .build();
@@ -152,7 +167,8 @@ impl Paths {
                     continue;
                 };
                 drawn = true;
-                group.add(&device_row(graph, &node.label, &paths));
+                let name = naming(graph, node).name;
+                group.add(&device_row(graph, &name, &paths, capturing));
             }
             if !drawn {
                 let found = if capturing {

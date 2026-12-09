@@ -101,6 +101,8 @@ pub struct HearingPage {
     again: gtk::Button,
     missed: adw::PreferencesGroup,
     missed_rows: RefCell<Vec<adw::ActionRow>>,
+    /// The output plays Original sound, which takes no test.
+    original: Cell<bool>,
     taken: adw::ActionRow,
     redo_all: adw::ButtonRow,
     remove: adw::ButtonRow,
@@ -278,6 +280,7 @@ impl HearingPage {
             again,
             missed,
             missed_rows: RefCell::default(),
+            original: Cell::new(false),
             taken,
             redo_all,
             remove,
@@ -510,6 +513,8 @@ impl HearingPage {
         self.headphone.replace(headphone.clone());
         self.hearing.replace(state.hearing.clone());
         let original = state.profile == crate::targets::ORIGINAL;
+        self.original.set(original);
+        self.redo_all.set_sensitive(!original);
         match state.hearing.as_ref() {
             None => self.page.set_visible_child_name("first"),
             Some(hearing) => {
@@ -612,6 +617,7 @@ impl HearingPage {
             button.set_visible(true);
             button.set_sensitive(editable);
         }
+        self.again.set_sensitive(editable && !self.original.get());
         self.weaker
             .update_property(&[gtk::accessible::Property::Label(
                 &tr("Weaker: {sound}").replace("{sound}", &band_name(band)),
@@ -649,6 +655,7 @@ impl HearingPage {
                 let button = gtk::Button::builder()
                     .label(tr("Test again"))
                     .valign(gtk::Align::Center)
+                    .sensitive(!self.original.get())
                     .build();
                 let weak = self.this.clone();
                 button.connect_clicked(move |button| {

@@ -2365,13 +2365,6 @@ msgstr "Prilagodi mom sluhu"
 msgid "Start the test"
 msgstr "Započni test"
 
-msgid ""
-"This is not a medical exam: it evens out what each ear hears through these "
-"headphones, and does not measure your hearing."
-msgstr ""
-"Ovo nije liječnički pregled: ujednačuje ono što svako uho čuje kroz ove "
-"slušalice i ne mjeri vaš sluh."
-
 msgid "Adjusted to your hearing"
 msgstr "Prilagođeno vašem sluhu"
 

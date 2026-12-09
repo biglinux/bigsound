@@ -2184,11 +2184,6 @@ msgstr "내 청력에 맞게 조정"
 msgid "Start the test"
 msgstr "테스트 시작"
 
-msgid ""
-"This is not a medical exam: it evens out what each ear hears through these "
-"headphones, and does not measure your hearing."
-msgstr "이것은 의학적 검사가 아닙니다. 이 헤드폰으로 각 귀에 들리는 소리를 고르게 맞추는 것이며, 청력을 측정하지 않습니다."
-
 msgid "Adjusted to your hearing"
 msgstr "청력에 맞게 조정됨"
 

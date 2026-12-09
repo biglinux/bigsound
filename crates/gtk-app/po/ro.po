@@ -2395,13 +2395,6 @@ msgstr "Ajustare după auzul meu"
 msgid "Start the test"
 msgstr "Începe testul"
 
-msgid ""
-"This is not a medical exam: it evens out what each ear hears through these "
-"headphones, and does not measure your hearing."
-msgstr ""
-"Acesta nu este un examen medical: egalizează ce aude fiecare ureche prin "
-"aceste căști și nu vă măsoară auzul."
-
 msgid "Adjusted to your hearing"
 msgstr "Ajustat după auzul dumneavoastră"
 

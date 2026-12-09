@@ -74,8 +74,7 @@ pub struct Processing {
     /// device?", which Listen shows under its first card.
     pub prompts: gtk::Box,
     questions: [KindPrompt; 2],
-    /// Type of device, on the page of the output in use and in Listen's
-    /// settings of it.
+    /// Type of device, on the page of the output in use and on Listen.
     pub device_kind: Rc<DeviceKind>,
     pub listen_kind: Rc<DeviceKind>,
     /// The row of Listen that opens Adjust to my taste.

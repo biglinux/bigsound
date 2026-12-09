@@ -5,7 +5,7 @@
 //! Right choosing its neighbor. A point the person changed is filled, with
 //! a dash at the test's value; one the test got no sure answer for has a
 //! dashed ring. Each point is a slider to assistive technology.
-use crate::eq_graph::{Align, line, write};
+use crate::eq_graph::{Align, caption, line, write};
 use crate::hearing_test::band_name;
 use crate::tr;
 use big_eq::parametric::Response;
@@ -18,13 +18,14 @@ use libadwaita as adw;
 use std::cell::{Cell, RefCell};
 
 /// Room around the plot: the tones under it, the numbers above the highest
-/// point, "same" after the middle line; "stronger" and "weaker" stand
-/// inside it, over the top and bottom lines' start.
+/// point; the axis words take a column of their own on the right.
 const LEFT: f32 = 8.0;
-const RIGHT: f32 = 44.0;
 const TOP: f32 = 22.0;
 const BOTTOM: f32 = 44.0;
-const POINT: f32 = 10.0;
+/// Between the plot and the axis words.
+const GUTTER: f32 = 8.0;
+/// A point's radius, the equalizer's handle.
+const POINT: f32 = 9.0;
 /// How far the pointer moves, in pixels, before a press on a point drags it.
 const DRAG_START: f64 = 3.0;
 const RANGE: f32 = HEARING_GAIN_LIMIT as f32;
@@ -114,7 +115,7 @@ mod imp {
         fn measure(&self, orientation: gtk::Orientation, _for_size: i32) -> (i32, i32, i32, i32) {
             match orientation {
                 gtk::Orientation::Horizontal => (260, 320, -1, -1),
-                _ => (200, 200, -1, -1),
+                _ => (150, 150, -1, -1),
             }
         }
 
@@ -124,7 +125,7 @@ mod imp {
 
         fn snapshot(&self, snapshot: &gtk::Snapshot) {
             let graph = self.obj();
-            graph.draw(snapshot, graph.width() as f32, graph.height() as f32);
+            graph.draw(snapshot);
             for point in self.points.borrow().iter() {
                 graph.snapshot_child(point, snapshot);
             }
@@ -149,11 +150,12 @@ struct Plot {
 }
 
 impl Plot {
-    fn of(width: f32, height: f32) -> Self {
+    /// The plot in a graph `width` by `height`, `words` wide on its right.
+    fn of(width: f32, height: f32, words: f32) -> Self {
         Plot {
             x: LEFT,
             y: TOP,
-            width: (width - LEFT - RIGHT).max(1.0),
+            width: (width - LEFT - GUTTER - words).max(1.0),
             height: (height - TOP - BOTTOM).max(1.0),
         }
     }
@@ -174,10 +176,16 @@ impl Plot {
     }
 }
 
-/// A gain as said: "+4 dB".
-fn gain_text(db: f64) -> String {
-    let rounded = (db * 10.0).round() / 10.0;
-    crate::controls::text(rounded, crate::controls::Unit::Db)
+/// A gain in whole decibels, as the graph's numbers and the hand's steps
+/// go: "+4 dB".
+pub(crate) fn gain_text(db: f64) -> String {
+    let whole = crate::controls::decimal(db.round(), 0);
+    let signed = if db.round() > 0.0 {
+        format!("+{whole}")
+    } else {
+        whole
+    };
+    crate::controls::with_unit(&signed, crate::controls::Unit::Db)
 }
 
 /// A gain in words first, the number after: "Mais forte (+4 dB)".
@@ -270,7 +278,7 @@ impl EarGraph {
             let Some(graph) = weak.upgrade() else {
                 return;
             };
-            let plot = Plot::of(graph.width() as f32, graph.height() as f32);
+            let plot = graph.plot();
             let gains = *graph.imp().gains.borrow();
             let near = (0..6).min_by(|a, b| {
                 let distance = |band: usize| {
@@ -297,7 +305,7 @@ impl EarGraph {
             if let Some((band, from)) = graph.imp().dragging.get()
                 && dy.abs() >= DRAG_START
             {
-                let plot = Plot::of(graph.width() as f32, graph.height() as f32);
+                let plot = graph.plot();
                 let moved = -f64::from(dy as f32 / plot.height * 2.0 * RANGE);
                 graph.change(band, from + moved.round());
             }
@@ -387,8 +395,31 @@ impl EarGraph {
         }
     }
 
+    /// The axis words, top to bottom, at the values they stand for.
+    fn axis_words() -> [(f32, String); 3] {
+        [
+            (RANGE, tr("stronger")),
+            (0.0, tr("same")),
+            (-RANGE, tr("weaker")),
+        ]
+    }
+
+    /// The plot in `width` by `height`, beside the column of its axis words.
+    fn plot_in(&self, width: f32, height: f32) -> Plot {
+        let words = Self::axis_words()
+            .iter()
+            .map(|(_, word)| caption(self, word).pixel_size().0)
+            .max()
+            .unwrap_or(0);
+        Plot::of(width, height, words as f32)
+    }
+
+    fn plot(&self) -> Plot {
+        self.plot_in(self.width() as f32, self.height() as f32)
+    }
+
     fn place_points(&self, width: f32, height: f32) {
-        let plot = Plot::of(width, height);
+        let plot = self.plot_in(width, height);
         let gains = *self.imp().gains.borrow();
         let size = (2.0 * POINT + 4.0) as i32;
         for (band, point) in self.imp().points.borrow().iter().enumerate() {
@@ -399,8 +430,8 @@ impl EarGraph {
         }
     }
 
-    fn draw(&self, snapshot: &gtk::Snapshot, width: f32, height: f32) {
-        let plot = Plot::of(width, height);
+    fn draw(&self, snapshot: &gtk::Snapshot) {
+        let plot = self.plot();
         let dimmed = self.imp().dimmed.get();
         let ink = self.color();
         let ink = if dimmed {
@@ -412,19 +443,11 @@ impl EarGraph {
         let curve_ink = if dimmed { ink } else { accent };
         let faint = ink.with_alpha(ink.alpha() * 0.12);
         let label = ink.with_alpha(ink.alpha() * 0.65);
-        for (db, word) in [
-            (RANGE, tr("stronger")),
-            (0.0, tr("same")),
-            (-RANGE, tr("weaker")),
-        ] {
+        let words_x = plot.x + plot.width + GUTTER;
+        for (db, word) in Self::axis_words() {
             let y = plot.y_of(db);
             line(snapshot, (plot.x, y), (plot.x + plot.width, y), &faint);
-            let at = if db == 0.0 {
-                (plot.x + plot.width + 4.0, y)
-            } else {
-                (plot.x, y - 10.0)
-            };
-            write(self, snapshot, at, &word, &label, Align::Start);
+            write(self, snapshot, (words_x, y), &word, &label, Align::Start);
         }
         let under = plot.y + plot.height + 12.0;
         for (band, text) in SHORT.iter().enumerate() {
@@ -488,23 +511,26 @@ impl EarGraph {
             let circle = gsk::PathBuilder::new();
             circle.add_circle(&center, POINT);
             let circle = circle.to_path();
+            // As the equalizer draws its handles: a flat point faint, a
+            // changed one edged in the accent, the chosen one filled with it.
+            // A hand change fills in the text color, apart from the choice.
+            let flat = gains[band].abs() < 0.5;
             let hand = marks[band].test_db.is_some();
-            let fill = if hand {
-                ink.with_alpha(ink.alpha() * 0.6)
+            let (fill, edge) = if chosen == Some(band) && !dimmed {
+                (accent, accent)
+            } else if hand {
+                (ink.with_alpha(ink.alpha() * 0.6), ink)
+            } else if flat || dimmed {
+                (surface, ink.with_alpha(ink.alpha() * 0.4))
             } else {
-                surface
+                (surface, accent)
             };
             snapshot.append_fill(&circle, gsk::FillRule::Winding, &fill);
             let stroke = gsk::Stroke::new(1.5);
             if marks[band].unsure {
                 stroke.set_dash(&[3.0, 3.0]);
             }
-            snapshot.append_stroke(&circle, &stroke, &ink);
-            if chosen == Some(band) && !dimmed {
-                let ring = gsk::PathBuilder::new();
-                ring.add_circle(&center, POINT + 3.0);
-                snapshot.append_stroke(&ring.to_path(), &gsk::Stroke::new(3.0), &accent);
-            }
+            snapshot.append_stroke(&circle, &stroke, &edge);
             if gains[band].abs() >= 0.5 {
                 let top = test_db_top(gains[band], marks[band].test_db);
                 let number = format!("{:+.0}", gains[band]).replace('-', "\u{2212}");

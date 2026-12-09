@@ -319,8 +319,7 @@ impl Devices {
         let devices = Self::new(NodeKind::Sink, (audio, program_name), client);
         devices.page.remove(&devices.group);
         devices.in_use_only.set(true);
-        // Apart from the list of rows the window puts above it.
-        devices.list.set_margin_top(12);
+        devices.list.add_css_class("in-use");
         for device in devices.devices.borrow().iter() {
             device.strip.details_only();
         }

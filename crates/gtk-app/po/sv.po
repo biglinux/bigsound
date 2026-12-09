@@ -2345,13 +2345,6 @@ msgstr "Anpassa till min hörsel"
 msgid "Start the test"
 msgstr "Starta testet"
 
-msgid ""
-"This is not a medical exam: it evens out what each ear hears through these "
-"headphones, and does not measure your hearing."
-msgstr ""
-"Det här är ingen medicinsk undersökning: testet jämnar ut det varje öra hör "
-"genom de här hörlurarna och mäter inte din hörsel."
-
 msgid "Adjusted to your hearing"
 msgstr "Anpassad till din hörsel"
 

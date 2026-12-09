@@ -2310,13 +2310,6 @@ msgstr "התאמה לשמיעה שלי"
 msgid "Start the test"
 msgstr "התחלת הבדיקה"
 
-msgid ""
-"This is not a medical exam: it evens out what each ear hears through these "
-"headphones, and does not measure your hearing."
-msgstr ""
-"זו אינה בדיקה רפואית: היא מאזנת את מה שכל אוזן שומעת דרך האוזניות האלה, "
-"ואינה מודדת את השמיעה שלכם."
-
 msgid "Adjusted to your hearing"
 msgstr "מותאם לשמיעה שלכם"
 

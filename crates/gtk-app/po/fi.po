@@ -2349,13 +2349,6 @@ msgstr "Mukauta kuulooni"
 msgid "Start the test"
 msgstr "Aloita testi"
 
-msgid ""
-"This is not a medical exam: it evens out what each ear hears through these "
-"headphones, and does not measure your hearing."
-msgstr ""
-"Tämä ei ole lääketieteellinen tutkimus: se tasoittaa sitä, mitä kumpikin "
-"korva kuulee näiden kuulokkeiden kautta, eikä mittaa kuuloasi."
-
 msgid "Adjusted to your hearing"
 msgstr "Mukautettu kuuloosi"
 

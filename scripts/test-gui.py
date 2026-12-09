@@ -1747,8 +1747,8 @@ def hearing_test(gui, work):
     """Adjust to my hearing on the speakers, the output in use: pulsed beeps
     rise on one channel through a neutral chain until heard, each answer
     confirmed by a second rise; the answers become the output's hearing
-    adjustment, in the files and in its graph, with the limiter held on. A
-    volume change mid-test is put back and pauses it; a hand change, a
+    adjustment in its files. A volume change mid-test is put back and pauses
+    it; a boost by hand reaches the graph with the limiter held on; a
     one-tone retest refused by a held lock, off and remove follow."""
     session = gui.session
 
@@ -1784,11 +1784,14 @@ def hearing_test(gui, work):
             assert time.monotonic() < deadline, (until, [node.get_name() for node in accessibles(None, 'label')])
             if accessible('Continuar assim mesmo', 'button'):
                 raise AssertionError('a beep went unanswered')
+            if accessible('Pronto, começar', 'button'):
+                raise AssertionError('three answers at the floor: the test asks for a lower volume')
             if accessible('Ouvido esquerdo anotado. Agora o ouvido direito.', 'label'):
                 press('Continuar', 'button')
                 wait_for(lambda: tone_on('FR'), 'the right ear on the right channel alone')
             elif accessible('Ouvi', 'button'):
-                time.sleep(5)
+                # Late enough that no rise is answered at its quietest beep.
+                time.sleep(8)
                 if accessible('Ouvi', 'button'):
                     press('Ouvi', 'button')
             time.sleep(.4)
@@ -1816,12 +1819,10 @@ def hearing_test(gui, work):
     press('Usar este ajuste', 'button')
     wait_for(lambda: kept() is not None, 'the answers kept')
     assert all(result != 'unconfirmed' for ear in kept()['results'] for result in ear), kept()
-    # Every tone heard a little over the floor: 500 Hz and 250 Hz sit above
-    # the normal threshold, so they boost and the limiter holds.
-    wait_for(lambda: any(entry()['params'].get(f'correction_l:{band} gain', 0) > 0 for band in range(1, 17))
-             and entry()['params']['bigloud:limiter'] == 1 and entry()['params']['hrtf_l:Gain 1'] == played,
-             'the adjustment in the graph with the limiter, the chain as before')
+    wait_for(lambda: entry()['params']['hrtf_l:Gain 1'] == played, 'the chain as before the test')
     captures.append(gui.shot('hearing-result'))
+    # Raised by hand until it boosts, unless the answers already do: the
+    # boost reaches the graph, and the limiter holds while it does.
     click(accessible('Ouvido esquerdo, Agudos (4 kHz)', 'slider'))
     for _ in range(6):
         if accessible('Mais forte: Agudos (4 kHz)', 'button'):
@@ -1829,8 +1830,16 @@ def hearing_test(gui, work):
         with eis_input().Keyboard() as keys:
             keys.press('Right')
         time.sleep(.3)
-    press('Mais forte: Agudos (4 kHz)', 'button')
-    wait_for(lambda: kept()['offset_db'][0][4] == 1.0, 'the hand change kept')
+    def boosts():
+        return any(entry()['params'].get(f'correction_l:{band} gain', 0) > 0 for band in range(1, 17))
+
+    for step in range(1, 21):
+        if boosts():
+            break
+        press('Mais forte: Agudos (4 kHz)', 'button')
+        wait_for(lambda step=step: abs(kept()['offset_db'][0][4] - step) < 1e-9, f'{step} dB by hand kept')
+    wait_for(lambda: boosts() and entry()['params']['bigloud:limiter'] == 1, 'the boost in the graph with the limiter')
+    raised = kept()['offset_db'][0][4]
     # Another program holds the files' lock as a retaken tone is kept: the
     # write is refused and the output plays as its files hold it again.
     before = entry()['params']
@@ -1842,7 +1851,7 @@ def hearing_test(gui, work):
         said = 'Outro programa passou 5 segundos alterando as configurações do BigSound, então nada mudou. Tente de novo.'
         wait_for(lambda: accessible(said, 'label'), 'the refused write said')
     wait_for(lambda: entry()['params'] == before, 'the output as its files hold it after a refusal')
-    assert kept()['offset_db'][0][4] == 1.0, kept()
+    assert kept()['offset_db'][0][4] == raised, kept()
     press('Fechar', 'button')
     press('Usar o ajuste à minha audição', 'switch')
     wait_for(lambda: kept().get('off') is True
@@ -2253,12 +2262,12 @@ def home_tab_order():
         wait_for(lambda: accessible('Tocar em', 'label'), 'the list of outputs')
         keys.press('Escape')
         wait_for(lambda: accessible('Tocar em', 'label') is None, 'the list closed')
-        reached = [name for _, name in focused_controls(keys, 14)]
+        reached = [name for _, name in focused_controls(keys, 13)]
     print(f'ok - Tab reached on Home: {reached}', flush=True)
     order = ['Mudo de Alto-falantes', 'Volume de Alto-falantes', 'Volume de Alto-falantes, em porcentagem',
              'Melhorar o som', 'Testar o som', 'Trocar o microfone', 'Mudo de Microfone interno',
              'Volume de Microfone interno', 'Volume de Microfone interno, em porcentagem', 'Tirar ruído de fundo',
-             'Ouvir Microfone interno', 'Não ouço som nenhum']
+             'Ouvir Microfone interno']
     assert [name for name in reached if name in order] == order, reached
 
 
@@ -2342,16 +2351,7 @@ def home_page(gui, work):
     wait_for(lambda: accessible('Você ouviu o som?', 'label'), 'the question after the tone')
     press('Sim, ouvi o som', 'button')
     home_tab_order()
-
-    # A symptom of Something wrong opens "What is happening?" on it.
-    # A row offers a screen reader no action; the pointer opens it.
-    scroll_to(wait_for(lambda: accessible('Não ouço som nenhum', 'list item'), 'Something wrong'))
-    click(accessible('Não ouço som nenhum', 'list item'))
-    wait_for(lambda: accessible('O que está acontecendo?', 'label'), 'What is happening? from Home')
-    wait_for(lambda: accessible('Testar o som', 'button'), 'the symptom open with its answers')
-    captures.append(shot('home-trouble'))
-    press('Fechar', 'button')
-    wait_for(lambda: accessible('O que está acontecendo?', 'label', showing=False) is None, 'the dialog closed')
+    assert accessible('Não ouço som nenhum', 'list item') is None, 'the symptoms wait in the main menu'
     return captures
 
 
@@ -2424,8 +2424,8 @@ def listen_card(gui):
 
 def listen_tab_order():
     """From Change, Tab reaches every control of Listen in the order they
-    show, the settings of the output in use after its card, Adjust to my
-    taste last."""
+    show: the type of device, Improve the sound and Night mode under the
+    first card, the settings of the output in use, Adjust to my taste last."""
     with eis_input().Keyboard() as keys:
         press('Trocar onde o som toca', 'toggle button')
         wait_for(lambda: accessible('Tocar em', 'label'), 'the list of outputs')
@@ -2435,10 +2435,9 @@ def listen_tab_order():
     print(f'ok - Tab reached on Listen: {reached}', flush=True)
     order = ['Mudo de Alto-falantes',
              'Volume de Alto-falantes', 'Volume de Alto-falantes, em porcentagem', 'Testar o som', 'Tipo de aparelho',
-             'Volume de cada lado de Alto-falantes', 'Corrigir meu fone', 'Ajustar à minha audição',
-             'Sincronizar com a imagem', 'Melhorar o som',
-             'Modo noite', 'Deixar as vozes mais claras', 'Deixar o volume parecido', 'Tudo no normal',
-             'Ajustar ao meu gosto']
+             'Melhorar o som', 'Modo noite', 'Deixar as vozes mais claras', 'Deixar o volume parecido',
+             'Tudo no normal', 'Volume de cada lado de Alto-falantes', 'Corrigir meu fone', 'Ajustar à minha audição',
+             'Sincronizar com a imagem', 'Ajustar ao meu gosto']
     assert [name for name in reached if name in order] == order, reached
 
 

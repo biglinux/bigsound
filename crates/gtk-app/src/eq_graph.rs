@@ -328,6 +328,15 @@ pub(crate) enum Align {
     End,
 }
 
+/// `text` laid out at a caption's size, as the graphs write it.
+pub(crate) fn caption(widget: &impl IsA<gtk::Widget>, text: &str) -> gtk::pango::Layout {
+    let layout = widget.create_pango_layout(Some(text));
+    let mut font = layout.context().font_description().unwrap_or_default();
+    font.set_size(font.size() * 4 / 5);
+    layout.set_font_description(Some(&font));
+    layout
+}
+
 /// `text` at `at` in `color`, a caption's size, placed by `align` across
 /// and centered up and down.
 pub(crate) fn write(
@@ -338,10 +347,7 @@ pub(crate) fn write(
     color: &RGBA,
     align: Align,
 ) {
-    let layout = widget.create_pango_layout(Some(text));
-    let mut font = layout.context().font_description().unwrap_or_default();
-    font.set_size(font.size() * 4 / 5);
-    layout.set_font_description(Some(&font));
+    let layout = caption(widget, text);
     let (width, height) = layout.pixel_size();
     let x = match align {
         Align::Start => at.0,

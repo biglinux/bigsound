@@ -2361,13 +2361,6 @@ msgstr "Настройване според слуха ми"
 msgid "Start the test"
 msgstr "Започване на теста"
 
-msgid ""
-"This is not a medical exam: it evens out what each ear hears through these "
-"headphones, and does not measure your hearing."
-msgstr ""
-"Това не е медицински преглед: тестът изравнява това, което всяко ухо чува "
-"през тези слушалки, и не измерва слуха ви."
-
 msgid "Adjusted to your hearing"
 msgstr "Настроено според слуха ви"
 

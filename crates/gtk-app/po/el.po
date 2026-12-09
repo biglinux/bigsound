@@ -2409,13 +2409,6 @@ msgstr "Προσαρμογή στην ακοή μου"
 msgid "Start the test"
 msgstr "Έναρξη της δοκιμής"
 
-msgid ""
-"This is not a medical exam: it evens out what each ear hears through these "
-"headphones, and does not measure your hearing."
-msgstr ""
-"Δεν πρόκειται για ιατρική εξέταση: εξισορροπεί ό,τι ακούει κάθε αυτί μέσα "
-"από αυτά τα ακουστικά και δεν μετρά την ακοή σας."
-
 msgid "Adjusted to your hearing"
 msgstr "Προσαρμοσμένο στην ακοή σας"
 

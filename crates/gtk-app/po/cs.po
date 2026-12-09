@@ -2363,13 +2363,6 @@ msgstr "Přizpůsobit mému sluchu"
 msgid "Start the test"
 msgstr "Spustit test"
 
-msgid ""
-"This is not a medical exam: it evens out what each ear hears through these "
-"headphones, and does not measure your hearing."
-msgstr ""
-"Nejde o lékařské vyšetření: vyrovnává to, co každé ucho slyší v těchto "
-"sluchátkách, a neměří váš sluch."
-
 msgid "Adjusted to your hearing"
 msgstr "Přizpůsobeno vašemu sluchu"
 

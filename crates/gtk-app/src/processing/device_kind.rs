@@ -1,4 +1,5 @@
-//! "Type of device", first in the settings of the output in use: Automatic,
+//! "Type of device", first on the page of the output in use and under
+//! Listen's first card: Automatic,
 //! named after what it picked, each type BigSound tunes for with what it
 //! does in the list, and the saved profile that plays, while one does.
 use crate::choices::{Choice, choices_factory, replace_strings};
@@ -13,7 +14,8 @@ use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 
 pub struct DeviceKind {
-    pub row: adw::ComboRow,
+    pub group: adw::PreferencesGroup,
+    row: adw::ComboRow,
     names: gtk::StringList,
     /// What the list says under each name.
     choices: Rc<RefCell<Vec<Choice>>>,
@@ -36,7 +38,10 @@ impl DeviceKind {
             .factory(&choices_factory(&choices))
             .list_factory(&choices_factory(&choices))
             .build();
+        let group = adw::PreferencesGroup::new();
+        group.add(&row);
         let kind = Rc::new(DeviceKind {
+            group,
             row,
             names,
             choices,

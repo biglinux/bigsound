@@ -101,6 +101,9 @@ list.strip-details .formats, list.strip-details .channels-section { padding: 10p
  * line up with. */
 list.strip-details.in-use { background: none; border-top: none; }
 list.strip-details.in-use > row { padding-left: 0; }
+list.strip-details.in-use > row:last-child { border-bottom: none; }
+/* One output shows; the hidden rows after it would leave its separator. */
+list.mixer.in-use > row { border-bottom: none; }
 list.mixer > label.placeholder { padding: 14px 12px; }
 /* Cards to check: the card, why it gives no sound, and Use under it. */
 .notice-row { padding: 12px; }

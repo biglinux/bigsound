@@ -2363,13 +2363,6 @@ msgstr "Hallásomhoz igazítás"
 msgid "Start the test"
 msgstr "Teszt indítása"
 
-msgid ""
-"This is not a medical exam: it evens out what each ear hears through these "
-"headphones, and does not measure your hearing."
-msgstr ""
-"Ez nem orvosi vizsgálat: kiegyenlíti, amit az egyes fülei ezen a "
-"fejhallgatón keresztül hallanak, és nem méri a hallását."
-
 msgid "Adjusted to your hearing"
 msgstr "Az Ön hallásához igazítva"
 

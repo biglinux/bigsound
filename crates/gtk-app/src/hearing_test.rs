@@ -268,11 +268,12 @@ fn column(parts: &[&gtk::Widget]) -> gtk::Box {
     page
 }
 
-/// Buttons at the end of a page.
+/// Buttons under a page's text, centered as the text is.
 fn actions(buttons: &[&gtk::Button]) -> gtk::Box {
     let row = gtk::Box::builder()
         .spacing(12)
-        .halign(gtk::Align::End)
+        .homogeneous(true)
+        .halign(gtk::Align::Center)
         .margin_top(12)
         .build();
     for button in buttons {
@@ -289,8 +290,7 @@ fn button(label: &str, suggested: bool) -> gtk::Button {
     button
 }
 
-/// The dialog's widgets and its content: the header, the pages, and the
-/// line that says what the test is not.
+/// The dialog's widgets and its content: the header and the pages.
 fn pages() -> (Pages, adw::ToolbarView) {
     let ear_drawn = Rc::new(Cell::new(0));
     let volume = big_gtk_kit::slider::with_range(gtk::Orientation::Horizontal, 0.0, 100.0, 1.0);
@@ -433,25 +433,13 @@ fn pages() -> (Pages, adw::ToolbarView) {
     );
     header.pack_start(&pages.cancel);
     header.pack_end(&pages.pause);
-    let note = centered(
-        &tr(
-            "This is not a medical exam: it evens out what each ear hears through these headphones, and does not measure your hearing.",
-        ),
-        &["caption", "dim-label"],
-    );
-    let content = gtk::Box::builder()
-        .orientation(gtk::Orientation::Vertical)
-        .spacing(18)
-        .margin_top(12)
-        .margin_bottom(24)
-        .margin_start(24)
-        .margin_end(24)
-        .build();
-    content.append(&pages.stack);
-    content.append(&note);
+    pages.stack.set_margin_top(12);
+    pages.stack.set_margin_bottom(24);
+    pages.stack.set_margin_start(24);
+    pages.stack.set_margin_end(24);
     let view = adw::ToolbarView::new();
     view.add_top_bar(&header);
-    view.set_content(Some(&content));
+    view.set_content(Some(&pages.stack));
     (pages, view)
 }
 
@@ -1033,9 +1021,7 @@ impl HearingTest {
         };
         let headphone = self.headphone.borrow().clone();
         let headphone = headphone.as_ref();
-        let db = |gain: f64| {
-            crate::controls::text((gain * 10.0).round() / 10.0, crate::controls::Unit::Db)
-        };
+        let db = crate::ear_graph::gain_text;
         let before = kept.test_gains(headphone)[*ear][*band];
         let changed = kept.gains(headphone)[*ear][*band];
         let now = found.test_gains(headphone)[*ear][*band];

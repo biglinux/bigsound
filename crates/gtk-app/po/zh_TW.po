@@ -2158,11 +2158,6 @@ msgstr "依照我的聽力調整"
 msgid "Start the test"
 msgstr "開始測試"
 
-msgid ""
-"This is not a medical exam: it evens out what each ear hears through these "
-"headphones, and does not measure your hearing."
-msgstr "這不是醫學檢查：它會平衡每隻耳朵透過這副耳機聽到的聲音，但不會測量您的聽力。"
-
 msgid "Adjusted to your hearing"
 msgstr "已依照您的聽力調整"
 

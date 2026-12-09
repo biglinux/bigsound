@@ -2340,13 +2340,6 @@ msgstr "Laga að heyrn minni"
 msgid "Start the test"
 msgstr "Byrja prófið"
 
-msgid ""
-"This is not a medical exam: it evens out what each ear hears through these "
-"headphones, and does not measure your hearing."
-msgstr ""
-"Þetta er ekki læknisfræðileg rannsókn: prófið jafnar út það sem hvort eyra "
-"heyrir í gegnum þessi heyrnartól og mælir ekki heyrn þína."
-
 msgid "Adjusted to your hearing"
 msgstr "Lagað að heyrn þinni"
 

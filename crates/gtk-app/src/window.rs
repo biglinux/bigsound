@@ -184,11 +184,8 @@ impl Pages {
         };
         let processing = Processing::new(&controls, &presets, shown, client, updating);
         let outputs = Devices::new(NodeKind::Sink, (&audio, &program_name), client);
-        let kind = adw::PreferencesGroup::new();
-        kind.add(&processing.device_kind.row);
-        outputs.set_in_use_group(&kind);
+        outputs.set_in_use_group(&processing.device_kind.group);
         let in_use_settings = Devices::in_use_settings((&audio, &program_name), client);
-        in_use_settings.group().add(&processing.listen_kind.row);
         Pages {
             processing,
             hero: Hero::new(&audio, client, &program_name),
@@ -216,10 +213,11 @@ impl Pages {
             crate::home::PAGE_TOP,
             &[
                 self.hero.root.upcast_ref(),
-                self.in_use_settings.group().upcast_ref(),
                 self.processing.prompts.upcast_ref(),
+                self.processing.listen_kind.group.upcast_ref(),
                 self.processing.cards.upcast_ref(),
                 self.processing.sound.upcast_ref(),
+                self.in_use_settings.group().upcast_ref(),
                 self.processing.taste_row.upcast_ref(),
             ],
         )
@@ -982,22 +980,16 @@ fn menu_actions(
         }
     });
     window.add_action(&report);
-    // "Something wrong with the sound?", and with a symptom of Home's open.
-    for (name, symptom) in [
-        ("troubleshoot", None),
-        ("troubleshoot-symptom", Some(glib::VariantTy::STRING)),
-    ] {
-        let help = gio::SimpleAction::new(name, symptom);
-        let (window_ref, client) = (window.downgrade(), client.clone());
-        let (audio, program_name) = (Rc::downgrade(&pages.audio), pages.program_name.clone());
-        help.connect_activate(move |_, symptom| {
-            if let Some(window) = window_ref.upgrade() {
-                let symptom = symptom.and_then(glib::Variant::str);
-                crate::report::open_trouble(&window, &client, (&audio, &program_name), symptom);
-            }
-        });
-        window.add_action(&help);
-    }
+    // "Something wrong with the sound?"
+    let help = gio::SimpleAction::new("troubleshoot", None);
+    let (window_ref, client) = (window.downgrade(), client.clone());
+    let (audio, program_name) = (Rc::downgrade(&pages.audio), pages.program_name.clone());
+    help.connect_activate(move |_, _| {
+        if let Some(window) = window_ref.upgrade() {
+            crate::report::open_trouble(&window, &client, (&audio, &program_name));
+        }
+    });
+    window.add_action(&help);
     let assistant = gio::SimpleAction::new("ask-assistant", None);
     let (window_ref, audio) = (window.downgrade(), Rc::downgrade(&pages.audio));
     assistant.connect_activate(move |_, _| {

@@ -2396,13 +2396,6 @@ msgstr "Подстроить под мой слух"
 msgid "Start the test"
 msgstr "Начать тест"
 
-msgid ""
-"This is not a medical exam: it evens out what each ear hears through these "
-"headphones, and does not measure your hearing."
-msgstr ""
-"Это не медицинское обследование: тест выравнивает то, что каждое ухо слышит "
-"в этих наушниках, и не измеряет ваш слух."
-
 msgid "Adjusted to your hearing"
 msgstr "Подстроено под ваш слух"
 

@@ -29,7 +29,6 @@ use gtk::glib;
 use gtk::prelude::*;
 use header::Header;
 use libadwaita as adw;
-use libadwaita::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 use std::time::{Duration, Instant};
@@ -311,14 +310,7 @@ impl Home {
         cards.append(&input.root);
         let header = Header::new();
         let home = Rc::new(Home {
-            page: scrolled_column(
-                PAGE_TOP,
-                &[
-                    header.root.upcast_ref(),
-                    cards.upcast_ref(),
-                    &trouble_group(),
-                ],
-            ),
+            page: scrolled_column(PAGE_TOP, &[header.root.upcast_ref(), cards.upcast_ref()]),
             cards,
             header,
             output,
@@ -800,40 +792,6 @@ pub(crate) fn scrolled_column(top: i32, parts: &[&gtk::Widget]) -> gtk::Scrolled
                 .build(),
         )
         .build()
-}
-
-/// "Something wrong with the sound?": the symptoms a person most often has,
-/// each opening its answer, and the way to the others.
-fn trouble_group() -> gtk::Widget {
-    let row = |title: &str, action: &str, target: Option<&str>| {
-        let row = adw::ActionRow::builder()
-            .title(title)
-            .use_markup(false)
-            .activatable(true)
-            .action_name(action)
-            .build();
-        if let Some(target) = target {
-            row.set_action_target_value(Some(&target.to_variant()));
-        }
-        row.add_suffix(
-            &gtk::Image::builder()
-                .icon_name("go-next-symbolic")
-                .accessible_role(gtk::AccessibleRole::Presentation)
-                .build(),
-        );
-        row
-    };
-    let group = adw::PreferencesGroup::builder()
-        .title(tr("Something wrong with the sound?"))
-        .description(tr(
-            "Choose what happens and BigSound takes you to the right setting",
-        ))
-        .build();
-    for symptom in crate::report::common_symptoms() {
-        group.add(&row(&symptom, "win.troubleshoot-symptom", Some(&symptom)));
-    }
-    group.add(&row(&tr("Something else…"), "win.troubleshoot", None));
-    group.upcast()
 }
 
 #[cfg(test)]

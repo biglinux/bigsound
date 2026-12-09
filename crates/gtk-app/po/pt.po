@@ -2367,13 +2367,6 @@ msgstr "Ajustar à minha audição"
 msgid "Start the test"
 msgstr "Começar o teste"
 
-msgid ""
-"This is not a medical exam: it evens out what each ear hears through these "
-"headphones, and does not measure your hearing."
-msgstr ""
-"Isto não é um exame médico: equilibra o que cada ouvido ouve com estes "
-"auscultadores e não mede a sua audição."
-
 msgid "Adjusted to your hearing"
 msgstr "Ajustado à sua audição"
 

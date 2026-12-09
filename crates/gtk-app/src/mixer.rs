@@ -880,8 +880,9 @@ impl Strip {
             lines.set_visible(false);
         }
         self.details.set_reveal_child(true);
-        if let Some(list) = self.details.child() {
+        if let Some(list) = self.details.child().and_downcast::<gtk::ListBox>() {
             list.add_css_class("in-use");
+            list.set_show_separators(true);
         }
     }
 

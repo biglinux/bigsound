@@ -81,10 +81,7 @@ fn summary(gains: &[f64; 6]) -> String {
         2 | 3 => tr("Voice stronger · up to {gain}"),
         _ => tr("Treble stronger · up to {gain}"),
     };
-    words.replace(
-        "{gain}",
-        &crate::controls::text(most.round(), crate::controls::Unit::Db),
-    )
+    words.replace("{gain}", &crate::ear_graph::gain_text(most))
 }
 
 pub struct HearingPage {
@@ -172,15 +169,21 @@ impl HearingPage {
         compare
             .upcast_ref::<gtk::Widget>()
             .update_property(&[gtk::accessible::Property::Label(&tr("Compare"))]);
-        let compare_row = adw::ActionRow::builder().title(tr("Compare")).build();
-        compare_row.add_suffix(&compare);
-        let top = adw::PreferencesGroup::builder()
-            .description(tr("To compare, leave something playing in any program and switch. Improve the sound and Night mode stay on."))
+        let compare_row = adw::ActionRow::builder()
+            .title(tr("Compare"))
+            .subtitle(tr("Leave something playing and switch"))
             .build();
+        compare_row.add_suffix(&compare);
+        let top = adw::PreferencesGroup::new();
         top.add(&switch);
         top.add(&compare_row);
         let ears = [ear_card(0), ear_card(1)];
-        let graphs = gtk::Box::builder().spacing(12).homogeneous(true).build();
+        // One above the other: side by side, each plot is too narrow to
+        // read its tones.
+        let graphs = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .spacing(12)
+            .build();
         for ear in &ears {
             graphs.append(&ear.card);
         }
@@ -226,8 +229,8 @@ impl HearingPage {
             .build();
         let remove = adw::ButtonRow::builder()
             .title(tr("Remove the adjustment"))
-            .css_classes(["destructive-action"])
             .build();
+        remove.add_css_class("destructive-action");
         let about = adw::PreferencesGroup::builder()
             .title(tr("About this adjustment"))
             .build();

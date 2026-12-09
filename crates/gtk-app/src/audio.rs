@@ -250,17 +250,20 @@ impl Audio {
 
     /// Send `command`; one naming objects goes with the generation of the
     /// reading it was made from, so a server that came back since drops it
-    /// instead of applying it to whatever now holds those ids.
+    /// instead of applying it to whatever now holds those ids, and without a
+    /// reading it is not sent at all.
     pub fn send(&self, command: AudioCommand) {
+        if !command.names_objects() {
+            self.connection.send(command);
+            return;
+        }
         let generation = self.graph.borrow().as_ref().map(Graph::generation);
         match generation {
-            Some(generation) if command.names_objects() => {
-                self.connection.send(AudioCommand::Within {
-                    generation,
-                    command: Box::new(command),
-                });
-            }
-            _ => self.connection.send(command),
+            Some(generation) => self.connection.send(AudioCommand::Within {
+                generation,
+                command: Box::new(command),
+            }),
+            None => eprintln!("bigsound-app: dropping {command:?}: PipeWire is away"),
         }
     }
 

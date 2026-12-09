@@ -622,8 +622,14 @@ def check_canceler_follows_default(s):
     print(f'Canceler: records {microphone}, as WirePlumber does, not the configured one with nothing plugged in')
     card.terminate()
     card.wait(timeout=5)
-    s.run('pactl', 'set-default-source', MONO_MIC)
     wait_for(lambda: not s.props_of(UCM_MIC), 'the UCM card gone')
+    # The pipe microphone says it is virtual: the canceler made its filter
+    # still records it, never another microphone in its place.
+    s.run('pactl', 'set-default-source', PIPE_MIC)
+    wait_for(lambda: json.loads(s.props_of(CANCELER)['filter.smart.target']) == {'node.name': PIPE_MIC},
+             'the canceler made the filter of the pipe microphone')
+    wait_for(lambda: links_into(s, CANCELER_CAPTURE) == {PIPE_MIC}, 'the canceler recording the pipe microphone')
+    s.run('pactl', 'set-default-source', MONO_MIC)
 
 
 def check_canceler_auto(s):

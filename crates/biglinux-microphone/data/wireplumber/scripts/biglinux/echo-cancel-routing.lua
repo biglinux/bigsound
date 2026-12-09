@@ -279,8 +279,9 @@ local function best_real_source (om)
   return best
 end
 
--- The physical microphone `echo-cancel-source` is the smart filter of; nil
--- while it names none.
+-- The microphone `echo-cancel-source` is the smart filter of; nil while it
+-- names none. Whatever processing.lua chose, short of one of the canceler's
+-- own nodes: its recorders hear the canceler, which must record that one.
 local function smart_target_source (om)
   local canceler = lookup_node_by_name (om, EC_SOURCE_NAME)
   local text = canceler and canceler.properties ["filter.smart.target"]
@@ -290,8 +291,12 @@ local function smart_target_source (om)
   local ok, target = pcall (function ()
     return Json.Raw (text):parse ()
   end)
-  if ok and type (target) == "table" then
-    return lookup_real_source_by_name (om, target ["node.name"])
+  if not ok or type (target) ~= "table" or is_virtual_source_name (target ["node.name"]) then
+    return nil
+  end
+  local si = lookup_node_by_name (om, target ["node.name"])
+  if si and si.properties ["media.class"] == "Audio/Source" then
+    return si
   end
   return nil
 end

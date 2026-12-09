@@ -248,6 +248,9 @@ mod handle {
         /// The point is at 0 dB, drawn hollow.
         pub(super) flat: Cell<bool>,
         pub(super) hovered: Cell<bool>,
+        /// The circle's radius while neither chosen nor hovered: smaller
+        /// where a neighbor sits closer than two full circles.
+        pub(super) radius: Cell<f32>,
     }
 
     #[glib::object_subclass]
@@ -267,14 +270,32 @@ mod handle {
     impl ObjectImpl for Handle {}
 
     impl WidgetImpl for Handle {
+        /// A spot within reach of several handles belongs to the nearest.
+        fn contains(&self, x: f64, y: f64) -> bool {
+            let Some(graph) = self.obj().parent().and_downcast::<super::EqGraph>() else {
+                return false;
+            };
+            let graph = graph.imp();
+            let centers = graph.centers.borrow();
+            let index = self.index.get();
+            let Some(&(center_x, center_y)) = centers.get(index) else {
+                return false;
+            };
+            let half = HANDLE_TARGET as f32 / 2.0;
+            let at = (center_x - half + x as f32, center_y - half + y as f32);
+            nearest(&centers, at, graph.chosen.get()) == Some(index)
+        }
+
         fn snapshot(&self, snapshot: &gtk::Snapshot) {
             let handle = self.obj();
             let (width, height) = (handle.width() as f32, handle.height() as f32);
             let center = graphene::Point::new(width / 2.0, height / 2.0);
             let radius = if self.hovered.get() {
                 HANDLE + 2.0
-            } else {
+            } else if self.chosen.get() {
                 HANDLE
+            } else {
+                self.radius.get()
             };
             let ink = handle.color();
             let accent = adw::StyleManager::default().accent_color_rgba();
@@ -304,14 +325,17 @@ mod handle {
                 ring.add_circle(&center, radius + 3.0);
                 snapshot.append_stroke(&ring.to_path(), &gsk::Stroke::new(2.0), &accent);
             }
-            write(
-                &*handle,
-                snapshot,
-                (center.x(), center.y()),
-                &(self.index.get() + 1).to_string(),
-                &number,
-                Align::Center,
-            );
+            // A smaller circle has no room for its number.
+            if radius >= HANDLE {
+                write(
+                    &*handle,
+                    snapshot,
+                    (center.x(), center.y()),
+                    &(self.index.get() + 1).to_string(),
+                    &number,
+                    Align::Center,
+                );
+            }
         }
     }
 
@@ -347,6 +371,24 @@ glib::wrapper! {
     pub(crate) struct Handle(ObjectSubclass<handle::Handle>)
         @extends gtk::Widget,
         @implements gtk::Accessible, gtk::AccessibleRange, gtk::Buildable, gtk::ConstraintTarget;
+}
+
+/// The point whose center at `centers` is nearest `at` within a handle's
+/// reach, the chosen one on a tie; `None` past every handle's reach.
+fn nearest(centers: &[(f32, f32)], at: (f32, f32), chosen: usize) -> Option<usize> {
+    let reach = HANDLE_TARGET as f32 / 2.0;
+    let mut best: Option<(usize, f32)> = None;
+    for (index, &(x, y)) in centers.iter().enumerate() {
+        let distance = (x - at.0).hypot(y - at.1);
+        let closer = match best {
+            None => distance <= reach,
+            Some((_, least)) => distance < least || (distance == least && index == chosen),
+        };
+        if closer {
+            best = Some((index, distance));
+        }
+    }
+    best.map(|(index, _)| index)
 }
 
 /// Where a text stands against the point it is written at.
@@ -419,6 +461,8 @@ mod imp {
         pub(super) spectrum_layer: RefCell<Option<super::Layer>>,
         pub(super) curve_layer: RefCell<Option<super::Layer>>,
         pub(super) handles: RefCell<Vec<super::Handle>>,
+        /// Each handle's center as placed, in the graph's coordinates.
+        pub(super) centers: RefCell<Vec<(f32, f32)>>,
         pub(super) on_changed: RefCell<Option<Changed>>,
         pub(super) on_chosen: RefCell<Option<Chosen>>,
         pub(super) on_released: RefCell<Option<Released>>,
@@ -1150,22 +1194,37 @@ impl EqGraph {
         }
     }
 
-    /// Each handle over its point.
+    /// Each handle over its point, its circle as large as its nearest
+    /// neighbor leaves room for.
     fn place_handles(&self) {
         let imp = self.imp();
         let (plot, range) = (self.plot(), self.range());
-        let points = imp.points.borrow();
-        let handles = imp.handles.borrow();
-        for (index, handle) in handles.iter().enumerate() {
-            let Some(point) = points.get(index) else {
-                continue;
-            };
-            let x = plot.x_of(point.freq_hz);
-            let y = plot.y_of(point.gain_db.clamp(-range, range), range);
-            let half = HANDLE_TARGET as f32 / 2.0;
+        let centers: Vec<(f32, f32)> = imp
+            .points
+            .borrow()
+            .iter()
+            .map(|point| {
+                let y = plot.y_of(point.gain_db.clamp(-range, range), range);
+                (plot.x_of(point.freq_hz), y)
+            })
+            .collect();
+        let half = HANDLE_TARGET as f32 / 2.0;
+        for (index, (handle, &(x, y))) in imp.handles.borrow().iter().zip(&centers).enumerate() {
+            let spacing = centers
+                .iter()
+                .enumerate()
+                .filter(|&(other, _)| other != index)
+                .map(|(_, &(other_x, other_y))| (other_x - x).hypot(other_y - y))
+                .fold(f32::INFINITY, f32::min);
+            // Two circles a stroke apart.
+            let radius = ((spacing - 2.0) / 2.0).clamp(HANDLE / 2.0, HANDLE);
+            if handle.imp().radius.replace(radius) != radius {
+                handle.queue_draw();
+            }
             let at = gsk::Transform::new().translate(&graphene::Point::new(x - half, y - half));
             handle.allocate(HANDLE_TARGET, HANDLE_TARGET, -1, Some(at));
         }
+        imp.centers.replace(centers);
     }
 
     /// The lines every 6 dB (12 on a wider axis) with their numbers at the
@@ -1336,6 +1395,19 @@ pub fn reach_text(point: &Band) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A press goes to the nearest center within reach, the chosen point on
+    /// a tie. Oracle: distances by hand, centers 20 px apart, reach 18 px.
+    #[test]
+    fn press_takes_nearest_point() {
+        let centers = [(100.0, 50.0), (120.0, 50.0), (200.0, 50.0)];
+        assert_eq!(nearest(&centers, (108.0, 50.0), 2), Some(0));
+        assert_eq!(nearest(&centers, (112.0, 50.0), 2), Some(1));
+        assert_eq!(nearest(&centers, (110.0, 50.0), 1), Some(1));
+        assert_eq!(nearest(&centers, (110.0, 50.0), 2), Some(0));
+        assert_eq!(nearest(&centers, (120.0, 67.0), 0), Some(1));
+        assert_eq!(nearest(&centers, (160.0, 50.0), 0), None);
+    }
 
     #[test]
     fn frequencies_written_as_the_axis() {

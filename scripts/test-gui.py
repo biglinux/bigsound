@@ -2531,6 +2531,22 @@ def listen_pages(gui):
     with eis_input().Keyboard() as keys:
         keys.click(*on_screen(accessible('Ponto 7', 'slider'), keys), times=2)
     wait_for(lambda: float(cli('get', 'bigeq:7_gain')) == 0.0, 'a double click back to 0 dB')
+    # Points closer than their handles: a press beside point 11 takes it,
+    # though point 12 is drawn over it. AT-SPI places the points up and to
+    # the left of where they are drawn, by the card's padding, which only
+    # moves this press further from point 12.
+    cli('set', 'bigeq:11_freq', '14500')
+    with eis_input().Keyboard() as keys:
+        def across():
+            return on_screen(accessible('Ponto 12', 'slider'), keys)[0] - on_screen(accessible('Ponto 11', 'slider'), keys)[0]
+
+        wait_for(lambda: 0 < across() < 18, 'points 11 and 12 overlap')
+        x, y = on_screen(accessible('Ponto 11', 'slider'), keys)
+        keys.click(x + across() // 3, y)
+        wait_for(lambda: accessible('Ponto 11', 'slider').get_state_set().contains(Atspi.StateType.FOCUSED),
+                 'a press nearer point 11 takes it')
+    captures.append(shot('equalizer-close-points'))
+    cli('set', 'bigeq:11_freq', '12000')
     cli('set', 'bigeq:7_freq', '1000')
     view('listen-view')
     cli('profile', 'apply', 'Laptop Speaker')

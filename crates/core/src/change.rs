@@ -389,8 +389,9 @@ pub fn use_automatic(
 ///
 /// Those of [`in_use`] without `device`, and of `change`;
 /// [`Error::Refused`] for a device that is neither in use nor remembered,
-/// and for a correction left playing on a device in Original sound, which
-/// plays none.
+/// for a correction left playing on a device in Original sound, which
+/// plays none, and for a hearing adjustment out of its ranges (see
+/// [`Hearing::valid`]); then nothing changes.
 pub fn correct(
     files: &mut Files,
     profiles: &Profiles,
@@ -924,9 +925,40 @@ mod tests {
         assert!(matches!(original, Err(Error::Refused(_))));
     }
 
+    /// Guards: persisted data: a hearing adjustment out of its ranges, which
+    /// the reader would drop, is never stored; removing one is.
+    #[test]
+    fn hearing_out_of_range_refused() {
+        let profiles = crate::profiles::bundled_profiles();
+        let runtime = runtime();
+        let empty = (true, Adjustments::default());
+        let mut files = Files::changed_to(empty.clone(), empty);
+        let mut hearing = crate::correction::Hearing::tested(
+            [[-60.0; 6]; 2].map(|ear| ear.map(crate::correction::Answer::Heard)),
+            crate::correction::Taken::default(),
+        );
+        correct(&mut files, &profiles, Some(&runtime), None, |corrections| {
+            corrections.hearing = Some(hearing.clone());
+            Ok(())
+        })
+        .unwrap();
+        hearing.offset_db[0][2] = 40.5;
+        let refused = correct(&mut files, &profiles, Some(&runtime), None, |corrections| {
+            corrections.hearing = Some(hearing.clone());
+            Ok(())
+        });
+        assert!(matches!(refused, Err(Error::Refused(_))), "{refused:?}");
+        let kept = &files.adjustments.get(KEY).unwrap().corrections;
+        assert_eq!(kept.hearing.as_ref().unwrap().offset_db[0][2], 0.0);
+        correct(&mut files, &profiles, Some(&runtime), None, |corrections| {
+            corrections.hearing = None;
+            Ok(())
+        })
+        .unwrap();
+    }
+
     /// The tones of the hearing test play through a neutral chain at the
-    /// device's angle, with its headphone correction and without its
-    /// hearing correction.
+    /// device's angle, with no correction.
     #[test]
     fn hearing_test_plays_neutral_chain() {
         let profiles = crate::profiles::bundled_profiles();

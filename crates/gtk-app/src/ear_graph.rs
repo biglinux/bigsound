@@ -57,6 +57,8 @@ mod point {
         const NAME: &'static str = "BigSoundEarPoint";
         type Type = super::Point;
         type ParentType = gtk::Widget;
+        // GTK exposes a value to AT-SPI only from an accessible range.
+        type Interfaces = (gtk::AccessibleRange,);
 
         fn class_init(class: &mut Self::Class) {
             class.set_css_name("earpoint");
@@ -66,12 +68,23 @@ mod point {
 
     impl ObjectImpl for Point {}
     impl WidgetImpl for Point {}
+    impl AccessibleImpl for Point {}
+
+    impl AccessibleRangeImpl for Point {
+        /// Assistive technology moves the point as the arrows do.
+        fn set_current_value(&self, value: f64) -> bool {
+            let Some(graph) = self.obj().parent().and_downcast::<super::EarGraph>() else {
+                return false;
+            };
+            graph.change(self.index.get(), value.round())
+        }
+    }
 }
 
 glib::wrapper! {
     pub struct Point(ObjectSubclass<point::Point>)
         @extends gtk::Widget,
-        @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget;
+        @implements gtk::Accessible, gtk::AccessibleRange, gtk::Buildable, gtk::ConstraintTarget;
 }
 
 mod imp {
@@ -245,8 +258,12 @@ impl EarGraph {
             };
             let gain = graph.imp().gains.borrow()[index];
             match key {
-                gtk::gdk::Key::Up => graph.change(index, gain + 1.0),
-                gtk::gdk::Key::Down => graph.change(index, gain - 1.0),
+                gtk::gdk::Key::Up => {
+                    graph.change(index, gain + 1.0);
+                }
+                gtk::gdk::Key::Down => {
+                    graph.change(index, gain - 1.0);
+                }
                 gtk::gdk::Key::Left if index > 0 => graph.focus_point(index - 1),
                 gtk::gdk::Key::Right if index < 5 => graph.focus_point(index + 1),
                 _ => return glib::Propagation::Proceed,
@@ -278,6 +295,9 @@ impl EarGraph {
             let Some(graph) = weak.upgrade() else {
                 return;
             };
+            if graph.imp().dimmed.get() {
+                return;
+            }
             let plot = graph.plot();
             let gains = *graph.imp().gains.borrow();
             let near = (0..6).min_by(|a, b| {
@@ -354,11 +374,12 @@ impl EarGraph {
         }
     }
 
-    /// Move point `index` to `db`, within the limit, as the person's move.
-    pub fn change(&self, index: usize, db: f64) {
+    /// Move point `index` to `db`, within the limit, as the person's move;
+    /// whether it moved. Nothing moves while the graph is dimmed.
+    pub fn change(&self, index: usize, db: f64) -> bool {
         let db = db.clamp(-HEARING_GAIN_LIMIT, HEARING_GAIN_LIMIT);
-        if self.imp().gains.borrow()[index] == db {
-            return;
+        if self.imp().dimmed.get() || !db.is_finite() || self.imp().gains.borrow()[index] == db {
+            return false;
         }
         self.imp().gains.borrow_mut()[index] = db;
         self.show_points();
@@ -367,6 +388,7 @@ impl EarGraph {
         if let Some(changed) = self.imp().on_changed.borrow().as_ref() {
             changed(index, db);
         }
+        true
     }
 
     /// Run `changed` with each point the person moves.

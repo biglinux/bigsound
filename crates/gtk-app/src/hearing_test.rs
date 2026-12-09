@@ -41,6 +41,8 @@ const SILENCE_MS: (i32, i32) = (200, 1500);
 const REFERENCE_EVERY: Duration = Duration::from_millis(1600);
 /// About how long a tone takes, to say how long is left.
 const TONE_SECONDS: usize = 14;
+/// The output volumes the test plays at, in percent: its volume page's range.
+const VOLUME_PERCENT: (f64, f64) = (0.0, 100.0);
 
 /// The plain name of each band of the test, the number for those who look
 /// for it.
@@ -293,7 +295,12 @@ fn button(label: &str, suggested: bool) -> gtk::Button {
 /// The dialog's widgets and its content: the header and the pages.
 fn pages() -> (Pages, adw::ToolbarView) {
     let ear_drawn = Rc::new(Cell::new(0));
-    let volume = big_gtk_kit::slider::with_range(gtk::Orientation::Horizontal, 0.0, 100.0, 1.0);
+    let volume = big_gtk_kit::slider::with_range(
+        gtk::Orientation::Horizontal,
+        VOLUME_PERCENT.0,
+        VOLUME_PERCENT.1,
+        1.0,
+    );
     volume.set_hexpand(true);
     volume.update_property(&[gtk::accessible::Property::Label(&tr("Headphone volume"))]);
     let pages = Pages {
@@ -824,7 +831,7 @@ impl HearingTest {
             let detail = crate::cause(&crate::client::Failure::from(error));
             return self.stop(run, Some(&detail));
         }
-        let locked = kept.taken.volume.unwrap_or(percent);
+        let locked = retake_volume(kept.taken.volume, percent);
         run.before.set(Some(percent));
         run.locked.set(Some(locked));
         audio.send(AudioCommand::SetVolume {
@@ -1237,4 +1244,34 @@ fn put_back_refused(widget: &impl IsA<gtk::Widget>, error: bigsound_core::Error)
         &tr("Could not put the output back after the hearing test"),
         &crate::cause(&error.into()),
     );
+}
+
+/// The volume a retaken tone plays at, in percent: the one its test was
+/// taken at, else the output's now, within the test's range either way.
+fn retake_volume(taken: Option<f64>, now: f64) -> f64 {
+    taken
+        .filter(|percent| percent.is_finite())
+        .unwrap_or(now)
+        .clamp(VOLUME_PERCENT.0, VOLUME_PERCENT.1)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Guards: safety: a retaken tone never plays louder than the test's
+    /// volume page allows, whatever the file or the output says.
+    #[test]
+    fn retake_volume_within_range() {
+        for (taken, now, played) in [
+            (Some(40.0), 90.0, 40.0),
+            (None, 70.0, 70.0),
+            (Some(150.0), 30.0, 100.0),
+            (None, 150.0, 100.0),
+            (Some(f64::NAN), 50.0, 50.0),
+            (Some(-5.0), 50.0, 0.0),
+        ] {
+            assert_eq!(retake_volume(taken, now), played, "{taken:?} {now}");
+        }
+    }
 }

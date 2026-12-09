@@ -18,8 +18,9 @@
 //! below it mean.
 
 use crate::Error;
+use crate::correction::HEADPHONE_PREAMP_DB;
 use crate::correction::{FILTERS_LIMIT, Filter, FilterKind, Headphone, NAME_LIMIT, within};
-use big_eq::correction::{FREQ_HZ, GAIN_DB, PREAMP_DB, Q};
+use big_eq::correction::{FREQ_HZ, GAIN_DB, Q};
 use std::path::Path;
 
 /// The largest file read: a file of ten filters is about 400 bytes.
@@ -190,7 +191,7 @@ fn read_preamp(rest: &str) -> Result<f64, String> {
         Some(unit) if unit.eq_ignore_ascii_case("db") && words.next().is_none() => {}
         Some(_) => return Err("Preamp is a gain in dB".into()),
     }
-    in_range(value, PREAMP_DB, "Preamp", "dB")
+    in_range(value, HEADPHONE_PREAMP_DB, "Preamp", "dB")
 }
 
 /// `ON <kind> Fc <f> Hz Gain <g> dB Q <q>` after `Filter:`; `None` for a

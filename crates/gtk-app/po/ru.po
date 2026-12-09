@@ -2393,66 +2393,8 @@ msgstr ""
 msgid "Adjust to my hearing"
 msgstr "Подстроить под мой слух"
 
-msgid "Remove the hearing adjustment"
-msgstr "Удалить подстройку под слух"
-
-msgid "Start…"
-msgstr "Начать…"
-
-msgid ""
-"The volume, the output or its socket changed, so the levels found no longer "
-"compare. Start again with them as they are."
-msgstr ""
-"Громкость, выход или его разъём изменились, поэтому найденные уровни больше "
-"нельзя сравнивать. Начните заново с текущими параметрами."
-
-msgid "The test needs an output with a left and a right channel"
-msgstr "Для теста нужен выход с левым и правым каналами"
-
-msgid ""
-"With headphones, find the quietest tone each ear hears; BigSound evens out "
-"the rest"
-msgstr ""
-"В наушниках найдите самый тихий тон, который слышит каждое ухо; BigSound "
-"выровняет остальное"
-
-msgid "Test again…"
-msgstr "Пройти тест снова…"
-
-msgid "Test my hearing with {device}"
-msgstr "Проверить мой слух на {device}"
-
-msgid "Remove the hearing adjustment of {device}"
-msgstr "Удалить подстройку под слух для {device}"
-
-msgid ""
-"Put on the headphones and pause other sound. Keep the volume, the output and"
-" its socket as they are: changing them stops the test. Each tone starts "
-"quiet; raise it until you just hear it."
-msgstr ""
-"Наденьте наушники и приостановите другие звуки. Не меняйте громкость, выход "
-"и его разъём: их изменение прерывает тест. Каждый тон начинается тихо; "
-"прибавляйте, пока он не станет едва слышен."
-
 msgid "Start the test"
 msgstr "Начать тест"
-
-msgid ""
-"This is the loudest the test plays. If you do not hear it, cancel the test."
-msgstr ""
-"Это максимальная громкость теста. Если вы её не слышите, отмените тест."
-
-msgid "Quieter"
-msgstr "Тише"
-
-msgid "Louder"
-msgstr "Громче"
-
-msgid "Play again"
-msgstr "Воспроизвести снова"
-
-msgid "I hear it"
-msgstr "Я слышу"
 
 msgid ""
 "This is not a medical exam: it evens out what each ear hears through these "
@@ -2461,27 +2403,11 @@ msgstr ""
 "Это не медицинское обследование: тест выравнивает то, что каждое ухо слышит "
 "в этих наушниках, и не измеряет ваш слух."
 
-msgid "Left ear · {frequency}"
-msgstr "Левое ухо · {frequency}"
-
-msgid "Right ear · {frequency}"
-msgstr "Правое ухо · {frequency}"
-
-msgid "Tone {number} of {count}"
-msgstr "Тон {number} из {count}"
-
-msgid "Tone level: {level}"
-msgstr "Уровень тона: {level}"
-
 msgid "Adjusted to your hearing"
 msgstr "Подстроено под ваш слух"
 
 msgid "The hearing test stopped"
 msgstr "Тест слуха остановлен"
-
-msgid ""
-"Adjusted to your hearing · up to {left} on the left, {right} on the right"
-msgstr "Подстроено под ваш слух · до {left} слева, {right} справа"
 
 msgid "Play on more than one place at once…"
 msgstr "Воспроизводить в нескольких местах одновременно…"

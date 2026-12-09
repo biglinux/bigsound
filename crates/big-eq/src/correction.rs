@@ -14,8 +14,9 @@ pub const FREQ_HZ: Control = Control::new(10.0, 20000.0, 1000.0);
 /// A peak's bandwidth or a shelf's slope, as the cookbook's Q.
 pub const Q: Control = Control::new(0.1, 10.0, 0.707);
 pub const GAIN_DB: Control = Control::new(-20.0, 20.0, 0.0);
-/// The gain ahead of the bands, which keeps their boosts from clipping.
-pub const PREAMP_DB: Control = Control::new(-30.0, 12.0, 0.0);
+/// The gain ahead of the bands, which keeps their boosts from clipping: a
+/// headphone correction's own cut and a hearing correction's 20 dB together.
+pub const PREAMP_DB: Control = Control::new(-50.0, 12.0, 0.0);
 
 pub const RANGES: Ranges = Ranges {
     freq_hz: FREQ_HZ,

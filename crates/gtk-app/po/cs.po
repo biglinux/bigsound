@@ -2360,65 +2360,8 @@ msgstr "„{file}“ není korekce Equalizer APO, kterou BigSound dokáže použ
 msgid "Adjust to my hearing"
 msgstr "Přizpůsobit mému sluchu"
 
-msgid "Remove the hearing adjustment"
-msgstr "Odstranit přizpůsobení sluchu"
-
-msgid "Start…"
-msgstr "Začít…"
-
-msgid ""
-"The volume, the output or its socket changed, so the levels found no longer "
-"compare. Start again with them as they are."
-msgstr ""
-"Hlasitost, výstup nebo jeho konektor se změnily, takže zjištěné úrovně už "
-"nelze porovnat. Začněte znovu s aktuálním nastavením."
-
-msgid "The test needs an output with a left and a right channel"
-msgstr "Test vyžaduje výstup s levým a pravým kanálem"
-
-msgid ""
-"With headphones, find the quietest tone each ear hears; BigSound evens out "
-"the rest"
-msgstr ""
-"Se sluchátky najděte nejtišší tón, který každé ucho slyší; BigSound vyrovná "
-"zbytek"
-
-msgid "Test again…"
-msgstr "Otestovat znovu…"
-
-msgid "Test my hearing with {device}"
-msgstr "Otestovat můj sluch se zařízením {device}"
-
-msgid "Remove the hearing adjustment of {device}"
-msgstr "Odstranit přizpůsobení sluchu zařízení {device}"
-
-msgid ""
-"Put on the headphones and pause other sound. Keep the volume, the output and"
-" its socket as they are: changing them stops the test. Each tone starts "
-"quiet; raise it until you just hear it."
-msgstr ""
-"Nasaďte si sluchátka a pozastavte ostatní zvuky. Neměňte hlasitost, výstup "
-"ani jeho konektor: jejich změna test zastaví. Každý tón začíná potichu; "
-"zesilujte ho, dokud ho právě neuslyšíte."
-
 msgid "Start the test"
 msgstr "Spustit test"
-
-msgid ""
-"This is the loudest the test plays. If you do not hear it, cancel the test."
-msgstr "Hlasitěji test nehraje. Pokud tón neslyšíte, test zrušte."
-
-msgid "Quieter"
-msgstr "Tišeji"
-
-msgid "Louder"
-msgstr "Hlasitěji"
-
-msgid "Play again"
-msgstr "Přehrát znovu"
-
-msgid "I hear it"
-msgstr "Slyším ho"
 
 msgid ""
 "This is not a medical exam: it evens out what each ear hears through these "
@@ -2427,27 +2370,11 @@ msgstr ""
 "Nejde o lékařské vyšetření: vyrovnává to, co každé ucho slyší v těchto "
 "sluchátkách, a neměří váš sluch."
 
-msgid "Left ear · {frequency}"
-msgstr "Levé ucho · {frequency}"
-
-msgid "Right ear · {frequency}"
-msgstr "Pravé ucho · {frequency}"
-
-msgid "Tone {number} of {count}"
-msgstr "Tón {number} z {count}"
-
-msgid "Tone level: {level}"
-msgstr "Úroveň tónu: {level}"
-
 msgid "Adjusted to your hearing"
 msgstr "Přizpůsobeno vašemu sluchu"
 
 msgid "The hearing test stopped"
 msgstr "Test sluchu se zastavil"
-
-msgid ""
-"Adjusted to your hearing · up to {left} on the left, {right} on the right"
-msgstr "Přizpůsobeno vašemu sluchu · až {left} vlevo, {right} vpravo"
 
 msgid "Play on more than one place at once…"
 msgstr "Přehrávat na více místech najednou…"

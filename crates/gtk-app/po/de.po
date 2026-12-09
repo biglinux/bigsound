@@ -2394,68 +2394,8 @@ msgstr ""
 msgid "Adjust to my hearing"
 msgstr "An mein Gehör anpassen"
 
-msgid "Remove the hearing adjustment"
-msgstr "Höranpassung entfernen"
-
-msgid "Start…"
-msgstr "Starten …"
-
-msgid ""
-"The volume, the output or its socket changed, so the levels found no longer "
-"compare. Start again with them as they are."
-msgstr ""
-"Lautstärke, Ausgabe oder deren Buchse haben sich geändert, daher sind die "
-"gefundenen Pegel nicht mehr vergleichbar. Beginnen Sie mit dem aktuellen "
-"Stand erneut."
-
-msgid "The test needs an output with a left and a right channel"
-msgstr "Der Test benötigt eine Ausgabe mit linkem und rechtem Kanal"
-
-msgid ""
-"With headphones, find the quietest tone each ear hears; BigSound evens out "
-"the rest"
-msgstr ""
-"Ermitteln Sie mit Kopfhörern den leisesten Ton, den jedes Ohr hört; BigSound"
-" gleicht den Rest aus"
-
-msgid "Test again…"
-msgstr "Erneut testen …"
-
-msgid "Test my hearing with {device}"
-msgstr "Mein Gehör mit {device} testen"
-
-msgid "Remove the hearing adjustment of {device}"
-msgstr "Höranpassung von {device} entfernen"
-
-msgid ""
-"Put on the headphones and pause other sound. Keep the volume, the output and"
-" its socket as they are: changing them stops the test. Each tone starts "
-"quiet; raise it until you just hear it."
-msgstr ""
-"Setzen Sie den Kopfhörer auf und pausieren Sie andere Tonquellen. Lassen Sie"
-" Lautstärke, Ausgabe und deren Buchse unverändert: Eine Änderung beendet den"
-" Test. Jeder Ton beginnt leise; erhöhen Sie ihn, bis Sie ihn gerade hören."
-
 msgid "Start the test"
 msgstr "Test starten"
-
-msgid ""
-"This is the loudest the test plays. If you do not hear it, cancel the test."
-msgstr ""
-"Lauter spielt der Test nicht. Wenn Sie diesen Ton nicht hören, brechen Sie "
-"den Test ab."
-
-msgid "Quieter"
-msgstr "Leiser"
-
-msgid "Louder"
-msgstr "Lauter"
-
-msgid "Play again"
-msgstr "Erneut abspielen"
-
-msgid "I hear it"
-msgstr "Ich höre ihn"
 
 msgid ""
 "This is not a medical exam: it evens out what each ear hears through these "
@@ -2464,27 +2404,11 @@ msgstr ""
 "Dies ist keine medizinische Untersuchung: Der Test gleicht aus, was jedes "
 "Ohr über diesen Kopfhörer hört, und misst nicht Ihr Gehör."
 
-msgid "Left ear · {frequency}"
-msgstr "Linkes Ohr · {frequency}"
-
-msgid "Right ear · {frequency}"
-msgstr "Rechtes Ohr · {frequency}"
-
-msgid "Tone {number} of {count}"
-msgstr "Ton {number} von {count}"
-
-msgid "Tone level: {level}"
-msgstr "Tonpegel: {level}"
-
 msgid "Adjusted to your hearing"
 msgstr "An Ihr Gehör angepasst"
 
 msgid "The hearing test stopped"
 msgstr "Der Hörtest wurde abgebrochen"
-
-msgid ""
-"Adjusted to your hearing · up to {left} on the left, {right} on the right"
-msgstr "An Ihr Gehör angepasst · bis zu {left} links, {right} rechts"
 
 msgid "Play on more than one place at once…"
 msgstr "An mehreren Orten gleichzeitig wiedergeben …"

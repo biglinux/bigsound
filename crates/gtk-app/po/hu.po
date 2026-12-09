@@ -2360,67 +2360,8 @@ msgstr ""
 msgid "Adjust to my hearing"
 msgstr "Hallásomhoz igazítás"
 
-msgid "Remove the hearing adjustment"
-msgstr "Hallás szerinti igazítás eltávolítása"
-
-msgid "Start…"
-msgstr "Kezdés…"
-
-msgid ""
-"The volume, the output or its socket changed, so the levels found no longer "
-"compare. Start again with them as they are."
-msgstr ""
-"Megváltozott a hangerő, a kimenet vagy annak csatlakozója, így a talált "
-"szintek már nem összehasonlíthatók. Kezdje újra a jelenlegi beállításokkal."
-
-msgid "The test needs an output with a left and a right channel"
-msgstr "A teszthez bal és jobb csatornával rendelkező kimenet kell"
-
-msgid ""
-"With headphones, find the quietest tone each ear hears; BigSound evens out "
-"the rest"
-msgstr ""
-"Fejhallgatóval keresse meg fülenként a leghalkabb hangot, amelyet még hall; "
-"a többit a BigSound egyenlíti ki"
-
-msgid "Test again…"
-msgstr "Újbóli teszt…"
-
-msgid "Test my hearing with {device}"
-msgstr "Hallásteszt ezzel: {device}"
-
-msgid "Remove the hearing adjustment of {device}"
-msgstr "Hallás szerinti igazítás eltávolítása innen: {device}"
-
-msgid ""
-"Put on the headphones and pause other sound. Keep the volume, the output and"
-" its socket as they are: changing them stops the test. Each tone starts "
-"quiet; raise it until you just hear it."
-msgstr ""
-"Tegye fel a fejhallgatót, és állítson le minden más hangot. A hangerőt, a "
-"kimenetet és annak csatlakozóját hagyja változatlanul: ezek módosítása "
-"leállítja a tesztet. Minden hang halkan indul; hangosítsa addig, amíg épp "
-"meg nem hallja."
-
 msgid "Start the test"
 msgstr "Teszt indítása"
-
-msgid ""
-"This is the loudest the test plays. If you do not hear it, cancel the test."
-msgstr ""
-"Ennél hangosabban a teszt nem szól. Ha nem hallja, szakítsa meg a tesztet."
-
-msgid "Quieter"
-msgstr "Halkabban"
-
-msgid "Louder"
-msgstr "Hangosabban"
-
-msgid "Play again"
-msgstr "Újrajátszás"
-
-msgid "I hear it"
-msgstr "Hallom"
 
 msgid ""
 "This is not a medical exam: it evens out what each ear hears through these "
@@ -2429,29 +2370,11 @@ msgstr ""
 "Ez nem orvosi vizsgálat: kiegyenlíti, amit az egyes fülei ezen a "
 "fejhallgatón keresztül hallanak, és nem méri a hallását."
 
-msgid "Left ear · {frequency}"
-msgstr "Bal fül · {frequency}"
-
-msgid "Right ear · {frequency}"
-msgstr "Jobb fül · {frequency}"
-
-msgid "Tone {number} of {count}"
-msgstr "Hang: {number} / {count}"
-
-msgid "Tone level: {level}"
-msgstr "Hangszint: {level}"
-
 msgid "Adjusted to your hearing"
 msgstr "Az Ön hallásához igazítva"
 
 msgid "The hearing test stopped"
 msgstr "A hallásteszt leállt"
-
-msgid ""
-"Adjusted to your hearing · up to {left} on the left, {right} on the right"
-msgstr ""
-"Az Ön hallásához igazítva · bal oldalon legfeljebb {left}, jobb oldalon "
-"{right}"
 
 msgid "Play on more than one place at once…"
 msgstr "Lejátszás egyszerre több helyen…"

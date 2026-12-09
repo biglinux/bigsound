@@ -2336,66 +2336,8 @@ msgstr ""
 msgid "Adjust to my hearing"
 msgstr "İşitmeme göre ayarla"
 
-msgid "Remove the hearing adjustment"
-msgstr "İşitme ayarını kaldır"
-
-msgid "Start…"
-msgstr "Başla…"
-
-msgid ""
-"The volume, the output or its socket changed, so the levels found no longer "
-"compare. Start again with them as they are."
-msgstr ""
-"Ses düzeyi, çıkış ya da çıkışın soketi değişti, bu yüzden bulunan seviyeler "
-"artık karşılaştırılamaz. Bunları şimdiki halleriyle yeniden başlayın."
-
-msgid "The test needs an output with a left and a right channel"
-msgstr "Testin sol ve sağ kanalı olan bir çıkışa ihtiyacı var"
-
-msgid ""
-"With headphones, find the quietest tone each ear hears; BigSound evens out "
-"the rest"
-msgstr ""
-"Kulaklıkla, her kulağın duyduğu en sessiz tonu bulun; gerisini BigSound "
-"dengeler"
-
-msgid "Test again…"
-msgstr "Yeniden sına…"
-
-msgid "Test my hearing with {device}"
-msgstr "İşitmemi {device} ile sına"
-
-msgid "Remove the hearing adjustment of {device}"
-msgstr "{device} işitme ayarını kaldır"
-
-msgid ""
-"Put on the headphones and pause other sound. Keep the volume, the output and"
-" its socket as they are: changing them stops the test. Each tone starts "
-"quiet; raise it until you just hear it."
-msgstr ""
-"Kulaklığı takın ve diğer sesleri duraklatın. Ses düzeyini, çıkışı ve "
-"soketini olduğu gibi bırakın: bunları değiştirmek testi durdurur. Her ton "
-"sessiz başlar; ancak duyabildiğiniz noktaya kadar yükseltin."
-
 msgid "Start the test"
 msgstr "Testi başlat"
-
-msgid ""
-"This is the loudest the test plays. If you do not hear it, cancel the test."
-msgstr ""
-"Testin çaldığı en yüksek ses budur. Bunu duymuyorsanız testi iptal edin."
-
-msgid "Quieter"
-msgstr "Daha sessiz"
-
-msgid "Louder"
-msgstr "Daha yüksek"
-
-msgid "Play again"
-msgstr "Yeniden çal"
-
-msgid "I hear it"
-msgstr "Duyuyorum"
 
 msgid ""
 "This is not a medical exam: it evens out what each ear hears through these "
@@ -2404,27 +2346,11 @@ msgstr ""
 "Bu tıbbi bir muayene değildir: her kulağın bu kulaklıktan duyduğunu "
 "dengeler, işitmenizi ölçmez."
 
-msgid "Left ear · {frequency}"
-msgstr "Sol kulak · {frequency}"
-
-msgid "Right ear · {frequency}"
-msgstr "Sağ kulak · {frequency}"
-
-msgid "Tone {number} of {count}"
-msgstr "Ton {number} / {count}"
-
-msgid "Tone level: {level}"
-msgstr "Ton seviyesi: {level}"
-
 msgid "Adjusted to your hearing"
 msgstr "İşitmenize göre ayarlandı"
 
 msgid "The hearing test stopped"
 msgstr "İşitme testi durdu"
-
-msgid ""
-"Adjusted to your hearing · up to {left} on the left, {right} on the right"
-msgstr "İşitmenize göre ayarlandı · solda en çok {left}, sağda en çok {right}"
 
 msgid "Play on more than one place at once…"
 msgstr "Aynı anda birden çok yerde çal…"

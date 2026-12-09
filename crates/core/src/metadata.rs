@@ -77,6 +77,11 @@ pub const CHAIN_GRAPH: &str = "chain";
 /// kind of device.
 pub const ORIGINAL_GRAPH: &str = "original";
 
+/// BigLoud's ceiling, and the highest it takes while a hearing correction
+/// boosts: the limiter then holds true peaks 1 dB under full scale.
+const CEILING: &str = "bigloud:ceiling_db";
+const HELD_CEILING_DB: f64 = -1.0;
+
 /// The entry `processing.lua` applies to the converter of a device (see
 /// [`entry_key`]) that plays `profile` with `controls` (complete, see
 /// [`crate::controls::with_defaults`]), head model `model` and
@@ -84,8 +89,9 @@ pub const ORIGINAL_GRAPH: &str = "original";
 /// every other profile [`CHAIN_GRAPH`], the head model, angle and voicing
 /// whose impulse responses it loads (no voicing: none), and the values of
 /// its internal controls,
-/// the corrections' among them. The script holds them within the bounds of
-/// the device's kind (see [`Caps`]).
+/// the corrections' among them, BigLoud's limiter on while a hearing
+/// correction boosts. The script holds them within the bounds of the
+/// device's kind (see [`Caps`]).
 ///
 /// # Panics
 ///
@@ -105,6 +111,11 @@ pub fn device_entry(
         .map(|(name, value)| (name.to_string(), value))
         .collect();
     params.extend(correction_values(corrections.channels().as_ref()));
+    if corrections.holds_peaks() {
+        params.insert(crate::controls::LIMITER.to_string(), 1.0);
+        let ceiling = params.entry(CEILING.to_string()).or_insert(HELD_CEILING_DB);
+        *ceiling = ceiling.min(HELD_CEILING_DB);
+    }
     let mut entry = serde_json::json!({
         "graph": CHAIN_GRAPH,
         "model": model.id(),
@@ -561,9 +572,8 @@ impl Caps {
     ///
     /// When `controls` lacks the limiter or its ceiling.
     pub fn limiter(&self, controls: &HashMap<String, f64>) -> (bool, f64) {
-        let ceiling = "bigloud:ceiling_db";
         let on = self.hold(crate::controls::LIMITER, controls[crate::controls::LIMITER]);
-        (on > 0.5, self.hold(ceiling, controls[ceiling]))
+        (on > 0.5, self.hold(CEILING, controls[CEILING]))
     }
 }
 
@@ -845,6 +855,35 @@ mod tests {
         ]
         .map(|(key, value)| (key.to_string(), value));
         assert_eq!(writes, wanted);
+    }
+
+    /// A hearing correction that boosts turns BigLoud's limiter on with its
+    /// ceiling at most −1 dB; one cut everywhere by hand leaves both as the
+    /// profile has them.
+    #[test]
+    fn hearing_boost_holds_peaks() {
+        use crate::correction::{Answer, Hearing, Taken};
+        let profile = &crate::profiles::bundled_profiles()["BigSound"];
+        let mut controls = with_defaults(&profile.params);
+        controls.insert("bigloud:ceiling_db".into(), 0.0);
+        let render = |left: f64, offset: f64| {
+            let mut hearing = Hearing::tested(
+                [[left; 6], [-70.0; 6]].map(|ear| ear.map(Answer::Heard)),
+                Taken::default(),
+            );
+            hearing.offset_db = [[offset; 6]; 2];
+            let corrections = Corrections {
+                headphone: None,
+                hearing: Some(hearing),
+            };
+            device_entry("BigSound", &profile.hrtf.model, &controls, &corrections)
+        };
+        let boosted = render(-40.0, 0.0);
+        assert_eq!(boosted["params"]["bigloud:limiter"], 1.0);
+        assert_eq!(boosted["params"]["bigloud:ceiling_db"], -1.0);
+        let flat = render(-70.0, -3.0);
+        assert_eq!(flat["params"]["bigloud:limiter"], 0.0);
+        assert_eq!(flat["params"]["bigloud:ceiling_db"], 0.0);
     }
 
     /// A device's correction renders into both correction nodes: every

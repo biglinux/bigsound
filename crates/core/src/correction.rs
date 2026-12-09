@@ -8,7 +8,8 @@
 //! its own equalizer curve (see [`crate::profiles::restore`]): the Headphones
 //! profile's curve is a generic headphone voicing, and the file already
 //! corrects these headphones.
-use big_eq::correction::{Band, FREQ_HZ, GAIN_DB, Kind, PREAMP_DB, Q, response_db};
+use big_eq::correction::{Band, FREQ_HZ, GAIN_DB, Kind, Q, response_db};
+use big_eq::parametric::Response;
 use serde::{Deserialize, Serialize};
 
 /// The most filters a headphone correction holds: as many as every
@@ -17,6 +18,11 @@ pub const FILTERS_LIMIT: usize = 10;
 
 /// The longest name kept for a correction, in bytes.
 pub const NAME_LIMIT: usize = 128;
+
+/// The preamp a headphone correction file may set, in dB; the label goes
+/// lower, for a hearing correction's trim on top.
+pub const HEADPHONE_PREAMP_DB: big_bass::control::Control =
+    big_bass::control::Control::new(-30.0, 12.0, 0.0);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -105,7 +111,7 @@ impl Headphone {
         !self.name.is_empty()
             && self.name.len() <= NAME_LIMIT
             && !self.name.chars().any(char::is_control)
-            && within(PREAMP_DB, self.preamp_db)
+            && within(HEADPHONE_PREAMP_DB, self.preamp_db)
             && self.filters.len() <= FILTERS_LIMIT
             && self.filters.iter().all(Filter::valid)
     }
@@ -123,92 +129,320 @@ pub struct Channel {
 /// The tones of the hearing test, one octave apart.
 pub const HEARING_HZ: [f64; 6] = [250.0, 500.0, 1000.0, 2000.0, 4000.0, 8000.0];
 
-/// The levels a hearing threshold is taken at, in dBFS of the tone: below,
-/// a tone is lost in any room's noise; above, it is loud on any volume.
+/// The levels a hearing tone plays at, in dBFS: the test's floor and its
+/// ceiling.
 pub const THRESHOLD_DB: big_bass::control::Control =
     big_bass::control::Control::new(-80.0, -20.0, -80.0);
 
-/// The width of each band of a hearing correction: one octave, so that
-/// neighboring bands meet at their half gain.
+/// A normal ear's threshold at each of [`HEARING_HZ`] relative to 1 kHz, in
+/// dB: ISO 389-7:2019's frontal free field, except 500 Hz, where every
+/// earphone's reference threshold (ISO 389-1, -2, -8) sits 4 to 6.5 dB over
+/// 1 kHz, an occluded ear's own noise.
+const NORMAL_DB: [f64; 6] = [9.0, 5.0, 0.0, -3.7, -7.8, 10.2];
+
+/// The largest boost or cut of one band of a hearing correction, test and
+/// hand together, in dB: the correction label's range.
+pub const HEARING_GAIN_LIMIT: f64 = 20.0;
+
+/// NAL-R's slopes (Byrne and Dillon 1986): the gain across frequency follows
+/// the threshold at 0.31 dB per dB, and the overall gain at 0.15 dB per dB of
+/// the 500 Hz, 1 kHz and 2 kHz average.
+const SHAPE_SLOPE: f64 = 0.31;
+const AVERAGE_SLOPE: f64 = 0.15;
+/// Differences the gain ignores, in dB: the shape both ears share holds an
+/// unknown headphone's response too; an ear's difference, the test's
+/// repeatability.
+const SHARED_DEAD_ZONE: f64 = 10.0;
+const EAR_DEAD_ZONE: f64 = 2.5;
+/// The largest difference between the ears that counts, in dB: past it the
+/// other ear may answer for the deaf one.
+const EAR_DIFFERENCE_LIMIT: f64 = 40.0;
+/// The bands' width: one octave, so neighbors meet at half gain.
 const HEARING_Q: f64 = std::f64::consts::SQRT_2;
+/// The rate the bands are solved and their headroom measured at; they sit
+/// far below its Nyquist frequency.
+const HEARING_RATE: f32 = 48000.0;
 
-/// The most a hearing correction boosts one band, in dB.
-pub const HEARING_BOOST_LIMIT: f64 = 6.0;
+/// What the test found for one tone in one ear.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Answer {
+    /// The quietest level heard, in dBFS, confirmed by a second ascent.
+    Heard(f64),
+    /// Heard at the quietest level the test plays.
+    AtOrBelowFloor,
+    /// Not heard at the loudest level the test plays.
+    AboveCeiling,
+    /// The ascents disagreed.
+    Unconfirmed,
+}
 
-/// The rate the headroom of a hearing correction is worked out at; the
-/// bands sit far below its Nyquist frequency.
-const HEADROOM_RATE: f32 = 48000.0;
+impl Answer {
+    /// The threshold it stands for, in dBFS: the floor or the ceiling for an
+    /// answer at either end, a bound that keeps the gain from erring high;
+    /// `None` when unconfirmed.
+    fn threshold(self) -> Option<f64> {
+        match self {
+            Answer::Heard(db) => Some(db),
+            Answer::AtOrBelowFloor => Some(THRESHOLD_DB.min),
+            Answer::AboveCeiling => Some(THRESHOLD_DB.max),
+            Answer::Unconfirmed => None,
+        }
+    }
 
-/// What the hearing test found: the quietest level, in dBFS, at which the
-/// person heard each tone of [`HEARING_HZ`] in each ear, with headphones.
+    fn valid(self) -> bool {
+        match self {
+            Answer::Heard(db) => within(THRESHOLD_DB, db),
+            Answer::AtOrBelowFloor | Answer::AboveCeiling | Answer::Unconfirmed => true,
+        }
+    }
+}
+
+/// How a hearing test was taken, to say so and to retake one tone alike.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Taken {
+    /// The headphone correction kept then, by name; none without one.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub correction: Option<String>,
+    /// The output's volume, in percent, which a retaken tone plays at.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub volume: Option<f64>,
+    /// The day, as YYYY-MM-DD.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub date: Option<String>,
+}
+
+/// What the hearing test found in each ear, with headphones, and what the
+/// person changed by hand on top of it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(from = "HearingFile")]
 pub struct Hearing {
-    /// The left ear's thresholds.
-    pub left_db: [f64; 6],
-    /// The right ear's thresholds.
-    pub right_db: [f64; 6],
+    /// Each tone of [`HEARING_HZ`] in the left ear, then the right, heard
+    /// without the headphone correction.
+    pub results: [[Answer; 6]; 2],
+    /// The person's change of each band, in dB, on top of the test's.
+    #[serde(default)]
+    pub offset_db: [[f64; 6]; 2],
+    /// How the test was taken.
+    #[serde(default)]
+    pub taken: Taken,
     /// Kept but not played: the person turned it off.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub off: bool,
+    /// Played level-matched without its bands, for a comparison: never
+    /// stored.
+    #[serde(skip)]
+    pub comparing: bool,
+}
+
+/// A stored hearing correction: the current form, or the thresholds alone
+/// an older BigSound kept, measured through the headphone correction.
+#[derive(Deserialize)]
+#[serde(untagged)]
+#[expect(
+    clippy::large_enum_variant,
+    reason = "a shape read once from the file, then turned into a Hearing"
+)]
+enum HearingFile {
+    Current {
+        results: [[Answer; 6]; 2],
+        #[serde(default)]
+        offset_db: [[f64; 6]; 2],
+        #[serde(default)]
+        taken: Taken,
+        #[serde(default)]
+        off: bool,
+    },
+    Thresholds {
+        left_db: [f64; 6],
+        right_db: [f64; 6],
+        #[serde(default)]
+        off: bool,
+    },
+}
+
+impl From<HearingFile> for Hearing {
+    fn from(file: HearingFile) -> Self {
+        match file {
+            HearingFile::Current {
+                results,
+                offset_db,
+                taken,
+                off,
+            } => Hearing {
+                results,
+                offset_db,
+                taken,
+                off,
+                comparing: false,
+            },
+            HearingFile::Thresholds {
+                left_db,
+                right_db,
+                off,
+            } => Hearing {
+                results: [left_db, right_db].map(|ear| ear.map(Answer::Heard)),
+                offset_db: [[0.0; 6]; 2],
+                taken: Taken::default(),
+                off,
+                comparing: false,
+            },
+        }
+    }
+}
+
+/// The bells that play an ear's `gains` at [`HEARING_HZ`]: one octave wide,
+/// their own gains solved so the summed curve passes through each.
+pub fn hearing_bands(gains: &[f64; 6]) -> [Band; 6] {
+    let points: [Band; 6] = std::array::from_fn(|band| Band {
+        kind: Kind::Peaking,
+        freq_hz: HEARING_HZ[band] as f32,
+        q: HEARING_Q as f32,
+        gain_db: gains[band] as f32,
+    });
+    let start = points.map(|point| point.gain_db);
+    big_eq::sections::solve(HEARING_RATE, &points, &start).bands
+}
+
+/// `x` moved toward 0 by `zone`, and 0 within it.
+fn shrink(x: f64, zone: f64) -> f64 {
+    x.signum() * (x.abs() - zone).max(0.0)
+}
+
+/// The gain of `bands` after `preamp_db` at `freq`, in dB, as the
+/// correction label plays it.
+fn response(preamp_db: f64, bands: &[Band], freq: f64) -> f64 {
+    response_db(HEARING_RATE, preamp_db as f32, bands, freq as f32)
+}
+
+/// 1/48 octave from 20 Hz to 20 kHz.
+fn grid() -> impl Iterator<Item = f64> {
+    (0..=480).map(|step| 20.0 * 2.0_f64.powf(f64::from(step) / 48.0))
 }
 
 impl Hearing {
-    /// Whether every threshold lies within [`THRESHOLD_DB`].
-    pub fn valid(&self) -> bool {
-        self.left_db
-            .iter()
-            .chain(&self.right_db)
-            .all(|&threshold| within(THRESHOLD_DB, threshold))
+    /// A new test's results, none changed by hand.
+    pub fn tested(results: [[Answer; 6]; 2], taken: Taken) -> Self {
+        Hearing {
+            results,
+            offset_db: [[0.0; 6]; 2],
+            taken,
+            off: false,
+            comparing: false,
+        }
     }
 
-    /// The boost of each band, left ear then right: half the distance from
-    /// the band's threshold to the ear's lowest, at most
-    /// [`HEARING_BOOST_LIMIT`]. An ear hears its best tone unchanged and
-    /// the others nearer to it.
-    pub fn boosts(&self) -> [[f64; 6]; 2] {
-        [&self.left_db, &self.right_db].map(|thresholds| {
-            let best = thresholds.iter().copied().fold(f64::INFINITY, f64::min);
-            thresholds.map(|threshold| (0.5 * (threshold - best)).min(HEARING_BOOST_LIMIT))
+    /// Whether every threshold lies within [`THRESHOLD_DB`] and every hand
+    /// change within [`HEARING_GAIN_LIMIT`].
+    pub fn valid(&self) -> bool {
+        self.results.iter().flatten().all(|answer| answer.valid())
+            && self
+                .offset_db
+                .iter()
+                .flatten()
+                .all(|&offset| offset.is_finite() && offset.abs() <= 2.0 * HEARING_GAIN_LIMIT)
+    }
+
+    /// The gain of each band the test gives, left ear then right, when
+    /// `headphone` plays: each tone against a normal ear's threshold and the
+    /// headphone correction's level there, split into the shape both ears
+    /// share and each ear's difference from their mean, at NAL-R's slopes.
+    /// A symmetric listener whose thresholds follow a normal ear gets 0; a
+    /// tone either ear did not confirm gets 0 in both.
+    pub fn test_gains(&self, headphone: Option<&Headphone>) -> [[f64; 6]; 2] {
+        let played = headphone.map(|headphone| (headphone.preamp_db, headphone.bands()));
+        let relative: [[Option<f64>; 6]; 2] = self.results.map(|ear| {
+            std::array::from_fn(|band| {
+                let corrected = played.as_ref().map_or(0.0, |(preamp, bands)| {
+                    response(*preamp, bands, HEARING_HZ[band])
+                });
+                ear[band]
+                    .threshold()
+                    .map(|threshold| threshold - NORMAL_DB[band] - corrected)
+            })
+        });
+        let pairs: [Option<(f64, f64)>; 6] =
+            std::array::from_fn(|band| relative[0][band].zip(relative[1][band]));
+        let mut means: Vec<f64> = pairs.iter().flatten().map(|(l, r)| (l + r) / 2.0).collect();
+        if means.is_empty() {
+            return [[0.0; 6]; 2];
+        }
+        means.sort_by(f64::total_cmp);
+        let middle = means.len() / 2;
+        let median = if means.len().is_multiple_of(2) {
+            (means[middle - 1] + means[middle]) / 2.0
+        } else {
+            means[middle]
+        };
+        let half_limit = EAR_DIFFERENCE_LIMIT / 2.0;
+        let differences: [[Option<f64>; 6]; 2] = std::array::from_fn(|ear| {
+            pairs.map(|pair| {
+                pair.map(|(left, right)| {
+                    let difference = [left - right, right - left][ear] / 2.0;
+                    difference.clamp(-half_limit, half_limit)
+                })
+            })
+        });
+        std::array::from_fn(|ear| {
+            let speech: Vec<f64> = differences[ear][1..=3].iter().flatten().copied().collect();
+            let overall = if speech.is_empty() {
+                0.0
+            } else {
+                speech.iter().sum::<f64>() / speech.len() as f64
+            };
+            std::array::from_fn(|band| {
+                let (Some((left, right)), Some(difference)) = (pairs[band], differences[ear][band])
+                else {
+                    return 0.0;
+                };
+                let shared = (left + right) / 2.0 - median;
+                SHAPE_SLOPE * shrink(shared, SHARED_DEAD_ZONE)
+                    + SHAPE_SLOPE * shrink(difference, EAR_DEAD_ZONE)
+                    + AVERAGE_SLOPE * shrink(overall, EAR_DEAD_ZONE)
+            })
         })
     }
 
-    /// The filters of each ear: a one-octave bell at each tone, boosted as
-    /// [`Hearing::boosts`] says.
-    pub fn filters(&self) -> [Vec<Filter>; 2] {
-        self.boosts().map(|boosts| {
-            HEARING_HZ
+    /// The gain each band plays, left ear then right: the test's, plus the
+    /// person's change, within [`HEARING_GAIN_LIMIT`].
+    pub fn gains(&self, headphone: Option<&Headphone>) -> [[f64; 6]; 2] {
+        let test = self.test_gains(headphone);
+        std::array::from_fn(|ear| {
+            std::array::from_fn(|band| {
+                (test[ear][band] + self.offset_db[ear][band])
+                    .clamp(-HEARING_GAIN_LIMIT, HEARING_GAIN_LIMIT)
+            })
+        })
+    }
+
+    /// The filters of each ear: a one-octave bell at each tone, their gains
+    /// solved so the summed curve passes through [`Hearing::gains`].
+    pub fn filters(&self, headphone: Option<&Headphone>) -> [Vec<Filter>; 2] {
+        self.gains(headphone).map(|gains| {
+            hearing_bands(&gains)
                 .iter()
-                .zip(boosts)
-                .map(|(&freq_hz, gain_db)| Filter {
+                .map(|band| Filter {
                     kind: FilterKind::Peaking,
-                    freq_hz,
-                    q: HEARING_Q,
-                    gain_db,
+                    freq_hz: f64::from(band.freq_hz),
+                    q: f64::from(band.q),
+                    gain_db: f64::from(GAIN_DB.sanitize(band.gain_db)),
                 })
                 .collect()
         })
     }
 
-    /// How far the preamp of both ears drops so that nothing clips: the
-    /// highest gain either ear's bands reach at any frequency. Neighboring
-    /// bells add up, so it can pass the largest boost; one cut for both
-    /// ears keeps their balance.
-    pub fn headroom_db(&self) -> f64 {
-        let mut highest = 0.0_f64;
-        for filters in self.filters() {
-            let bands: Vec<Band> = filters.iter().map(Filter::band).collect();
-            // 1/48 octave from 20 Hz to 20 kHz.
-            for step in 0..=480 {
-                let freq = 20.0 * 2.0_f32.powf(step as f32 / 48.0);
-                highest = highest.max(response_db(HEADROOM_RATE, 0.0, &bands, freq));
-            }
-        }
-        highest
+    /// Whether any band boosts: BigLoud's limiter then holds the peaks.
+    fn boosts(&self, headphone: Option<&Headphone>) -> bool {
+        self.gains(headphone)
+            .iter()
+            .flatten()
+            .any(|&gain| gain > 0.0)
     }
 }
 
 /// The corrections of one device.
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize)]
 pub struct Corrections {
     /// The headphones' equalizer, imported from a file.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -216,6 +450,52 @@ pub struct Corrections {
     /// What the hearing test found, which corrects each ear.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hearing: Option<Hearing>,
+}
+
+/// Stored corrections: an older hearing correction's thresholds were heard
+/// through the headphone correction, so its level at each tone joins them.
+impl<'de> Deserialize<'de> for Corrections {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        #[derive(Deserialize)]
+        struct Stored {
+            #[serde(default)]
+            headphone: Option<Headphone>,
+            #[serde(default)]
+            hearing: Option<serde_json::Value>,
+        }
+        let stored = Stored::deserialize(deserializer)?;
+        let hearing = stored
+            .hearing
+            .map(|value| {
+                let legacy = value.get("left_db").is_some();
+                let mut hearing: Hearing =
+                    serde_json::from_value(value).map_err(serde::de::Error::custom)?;
+                if legacy && let Some(headphone) = stored.headphone.as_ref().filter(|h| !h.off) {
+                    let bands = headphone.bands();
+                    for ear in &mut hearing.results {
+                        for (band, answer) in ear.iter_mut().enumerate() {
+                            if let Answer::Heard(db) = answer {
+                                *db += response(headphone.preamp_db, &bands, HEARING_HZ[band]);
+                                *db = db.clamp(THRESHOLD_DB.min, THRESHOLD_DB.max);
+                            }
+                        }
+                    }
+                }
+                Ok(hearing)
+            })
+            .transpose()?;
+        Ok(Corrections {
+            headphone: stored.headphone,
+            hearing,
+        })
+    }
+}
+
+impl Headphone {
+    /// Its filters as the correction label's bands.
+    fn bands(&self) -> Vec<Band> {
+        self.filters.iter().map(Filter::band).collect()
+    }
 }
 
 impl Corrections {
@@ -242,8 +522,20 @@ impl Corrections {
         }
     }
 
+    /// Whether BigLoud's limiter must hold the peaks: a hearing correction
+    /// plays a boost, or its level-matched comparison.
+    pub fn holds_peaks(&self) -> bool {
+        self.hearing_playing()
+            .is_some_and(|hearing| hearing.comparing || hearing.boosts(self.headphone_playing()))
+    }
+
     /// What the left and right channels play: the headphone correction on
-    /// both, then each ear's hearing correction; `None` while flat.
+    /// both, then each ear's hearing correction; `None` while flat. Both
+    /// preamps drop by the same trim, so the cascade's highest point stays
+    /// where the headphone correction alone had it, or at 0 dB: nothing gets
+    /// louder than the headphones played. Comparing, the hearing bands are
+    /// left out and the level they add over pink noise, less the trim, takes
+    /// their place.
     pub fn channels(&self) -> Option<[Channel; 2]> {
         let headphone = self.headphone_playing();
         let hearing = self.hearing_playing();
@@ -257,10 +549,37 @@ impl Corrections {
                 channel.filters.clone_from(&headphone.filters);
             }
         }
-        if let Some(hearing) = hearing {
-            let headroom = hearing.headroom_db();
-            for (channel, filters) in channels.iter_mut().zip(hearing.filters()) {
-                channel.preamp_db -= headroom;
+        let Some(hearing) = hearing else {
+            return Some(channels);
+        };
+        let ears = hearing.filters(headphone);
+        let alone = headphone.map_or(0.0, |headphone| {
+            let bands = headphone.bands();
+            grid()
+                .map(|freq| response(headphone.preamp_db, &bands, freq))
+                .fold(f64::NEG_INFINITY, f64::max)
+        });
+        let mut highest = f64::NEG_INFINITY;
+        let mut added = 0.0;
+        for (channel, filters) in channels.iter().zip(&ears) {
+            let bands: Vec<Band> = channel
+                .filters
+                .iter()
+                .chain(filters)
+                .map(Filter::band)
+                .collect();
+            for freq in grid() {
+                highest = highest.max(response(channel.preamp_db, &bands, freq));
+            }
+            let own: Vec<Band> = filters.iter().map(Filter::band).collect();
+            added += big_eq::loudness_db(&Response::new(HEARING_RATE, 0.0, &own)) / 2.0;
+        }
+        let trim = (highest - alone.max(0.0)).max(0.0);
+        for (channel, filters) in channels.iter_mut().zip(ears) {
+            if hearing.comparing {
+                channel.preamp_db += added - trim;
+            } else {
+                channel.preamp_db -= trim;
                 channel.filters.extend(filters);
             }
         }
@@ -312,51 +631,155 @@ mod tests {
         }
     }
 
-    fn hearing() -> Hearing {
-        Hearing {
-            left_db: [-60.0, -60.0, -60.0, -50.0, -40.0, -60.0],
-            right_db: [-70.0, -64.0, -66.0, -70.0, -70.0, -30.0],
-            off: false,
+    /// Both ears at `level` plus a normal ear's shape, each tone moved by
+    /// `left` and `right`.
+    fn heard(level: f64, left: [f64; 6], right: [f64; 6]) -> Hearing {
+        let ear = |moved: [f64; 6]| {
+            std::array::from_fn(|band| Answer::Heard(level + NORMAL_DB[band] + moved[band]))
+        };
+        Hearing::tested([ear(left), ear(right)], Taken::default())
+    }
+
+    fn close(found: [[f64; 6]; 2], wanted: [[f64; 6]; 2]) {
+        for (found, wanted) in found.iter().flatten().zip(wanted.iter().flatten()) {
+            assert!((found - wanted).abs() < 1e-9, "{found:?} vs {wanted:?}");
         }
     }
 
-    /// Half the distance to each ear's best threshold, capped at 6 dB: the
-    /// right ear's -30 dB at 8 kHz is 40 dB from its best and takes 6.
+    /// A symmetric listener whose thresholds follow a normal ear, at any
+    /// volume, gets nothing.
     #[test]
-    fn hearing_boosts_each_ear_alone() {
-        assert_eq!(
-            hearing().boosts(),
-            [
-                [0.0, 0.0, 0.0, 5.0, 6.0, 0.0],
-                [0.0, 3.0, 2.0, 0.0, 0.0, 6.0]
-            ]
-        );
-        let flat = Hearing {
-            left_db: [-50.0; 6],
-            right_db: [-20.0; 6],
-            off: false,
-        };
-        assert_eq!(flat.boosts(), [[0.0; 6]; 2]);
-        assert_eq!(flat.headroom_db(), 0.0);
+    fn normal_ears_get_no_gain() {
+        for level in [-70.0, -55.0] {
+            close(heard(level, [0.0; 6], [0.0; 6]).gains(None), [[0.0; 6]; 2]);
+        }
     }
 
-    /// Both ears drop by the highest gain either reaches: the left ear's
-    /// bells at 2 and 4 kHz add up to 6.922 dB (the cookbook in float64,
-    /// outside this code), past its largest boost.
+    /// An ear 20 dB worse at every tone: each ear moves by half the
+    /// difference less 2.5 dB, at 0.31 + 0.15 dB per dB, the other ear the
+    /// opposite way (±3.45 dB, worked out by hand from the consensus).
     #[test]
-    fn hearing_headroom_prevents_clipping() {
-        let headroom = hearing().headroom_db();
-        assert!((headroom - 6.922).abs() < 0.02, "{headroom}");
-        let corrections = Corrections {
-            headphone: None,
-            hearing: Some(hearing()),
+    fn a_weaker_ear_is_balanced() {
+        let gains = heard(-70.0, [20.0; 6], [0.0; 6]).gains(None);
+        close(gains, [[3.45; 6], [-3.45; 6]]);
+    }
+
+    /// A loss both ears share, 20 and 30 dB at 4 and 8 kHz: 0.31 dB per dB
+    /// past the 10 dB the shared shape ignores.
+    #[test]
+    fn a_shared_slope_follows_nal_r() {
+        let loss = [0.0, 0.0, 0.0, 0.0, 20.0, 30.0];
+        let gains = heard(-70.0, loss, loss).gains(None);
+        let wanted = [0.0, 0.0, 0.0, 0.0, 3.1, 6.2];
+        close(gains, [wanted, wanted]);
+    }
+
+    /// An unconfirmed tone gets nothing in either ear and stays out of the
+    /// median; no answer at the ceiling counts as the ceiling, the ear
+    /// difference within 40 dB.
+    #[test]
+    fn answers_at_the_ends() {
+        let mut unsure = heard(-70.0, [0.0, 0.0, 0.0, 0.0, 20.0, 30.0], [0.0; 6]);
+        unsure.results[0][5] = Answer::Unconfirmed;
+        let gains = unsure.gains(None);
+        assert_eq!((gains[0][5], gains[1][5]), (0.0, 0.0));
+        let deaf = Hearing::tested(
+            [[Answer::AboveCeiling; 6], [-75.0; 6].map(Answer::Heard)],
+            Taken::default(),
+        );
+        let gains = deaf.gains(None);
+        // The differences pass 40 dB, so each ear's is 20: 0.46 × 17.5.
+        assert!((gains[0][2] - 8.05).abs() < 1e-9, "{gains:?}");
+        assert!((gains[1][2] + 8.05).abs() < 1e-9, "{gains:?}");
+    }
+
+    /// The person's change adds to the test's, within ±20 dB.
+    #[test]
+    fn hand_changes_add_within_the_limit() {
+        let mut hearing = heard(-70.0, [0.0; 6], [0.0; 6]);
+        hearing.offset_db[0][4] = 6.0;
+        hearing.offset_db[1][0] = -30.0;
+        let gains = hearing.gains(None);
+        assert_eq!((gains[0][4], gains[1][0]), (6.0, -20.0));
+    }
+
+    /// The headphone correction's level at a tone counts as heard there: a
+    /// file that lifts 8 kHz by 6 dB in both ears makes an ear that needed
+    /// that lift sound normal.
+    #[test]
+    fn the_headphone_correction_counts() {
+        let lift = Headphone {
+            name: "lift".into(),
+            preamp_db: 0.0,
+            filters: vec![Filter {
+                kind: FilterKind::HighShelf,
+                freq_hz: 6000.0,
+                q: 0.707,
+                gain_db: 16.0,
+            }],
+            off: false,
         };
-        let [left, right] = corrections.channels().unwrap();
-        assert_eq!(left.preamp_db, -headroom);
-        assert_eq!(right.preamp_db, -headroom);
-        assert_eq!(left.filters[3].gain_db, 5.0);
-        assert_eq!(right.filters[5].gain_db, 6.0);
-        assert_ne!(left.filters, right.filters);
+        let at_8k = response(0.0, &lift.bands(), 8000.0);
+        let loss = [0.0, 0.0, 0.0, 0.0, 0.0, at_8k];
+        let hearing = heard(-70.0, loss, loss);
+        assert!(hearing.gains(None)[0][5] > 0.0);
+        close(hearing.gains(Some(&lift)), [[0.0; 6]; 2]);
+    }
+
+    /// The bands pass through the gains, and the trim keeps the loudest
+    /// point of the cascade at 0 dB; comparing, no band plays and the level
+    /// the bands add over pink noise, less the trim, takes their place.
+    #[test]
+    fn channels_trim_and_compare() {
+        let loss = [0.0, 0.0, 0.0, 0.0, 30.0, 40.0];
+        let mut corrections = Corrections {
+            headphone: None,
+            hearing: Some(heard(-70.0, loss, loss)),
+        };
+        let gains = corrections.hearing.as_ref().unwrap().gains(None);
+        let [left, _] = corrections.channels().unwrap();
+        let bands: Vec<Band> = left.filters.iter().map(Filter::band).collect();
+        for (band, freq) in HEARING_HZ.iter().enumerate() {
+            let level = response(0.0, &bands, *freq);
+            assert!((level - gains[0][band]).abs() < 0.11, "{freq} Hz: {level}");
+        }
+        let loudest = grid()
+            .map(|freq| response(left.preamp_db, &bands, freq))
+            .fold(f64::NEG_INFINITY, f64::max);
+        assert!(loudest.abs() < 1e-6 && left.preamp_db < 0.0, "{loudest}");
+        assert!(corrections.holds_peaks());
+        let trim = -left.preamp_db;
+        corrections.hearing.as_mut().unwrap().comparing = true;
+        let [compared, _] = corrections.channels().unwrap();
+        assert!(compared.filters.is_empty());
+        let added = big_eq::loudness_db(&Response::new(HEARING_RATE, 0.0, &bands));
+        assert!((compared.preamp_db - (added - trim)).abs() < 1e-9);
+        assert!(corrections.holds_peaks());
+    }
+
+    /// An older BigSound's thresholds read as heard, through the headphone
+    /// correction it kept: its level at each tone joins them.
+    #[test]
+    fn stored_thresholds_migrate() {
+        let stored = serde_json::json!({
+            "headphone": {"name": "HD 600", "preamp_db": -6.0, "filters": [
+                {"kind": "peaking", "freq_hz": 1000.0, "q": 1.4, "gain_db": -3.0}
+            ]},
+            "hearing": {"left_db": [-60.0, -60.0, -60.0, -60.0, -60.0, -60.0],
+                        "right_db": [-62.0, -62.0, -62.0, -62.0, -62.0, -62.0], "off": true}
+        });
+        let corrections: Corrections = serde_json::from_value(stored).unwrap();
+        let hearing = corrections.hearing.as_ref().unwrap();
+        assert!(hearing.off);
+        let lifted = response(-6.0, &headphone(1).bands(), 1000.0);
+        assert_eq!(hearing.results[0][2], Answer::Heard(-60.0 + lifted));
+        assert_eq!(
+            hearing.results[1][0],
+            Answer::Heard(-62.0 + response(-6.0, &headphone(1).bands(), 250.0))
+        );
+        let written = serde_json::to_value(&corrections).unwrap();
+        let again: Corrections = serde_json::from_value(written).unwrap();
+        assert_eq!(again, corrections);
     }
 
     #[test]
@@ -370,25 +793,25 @@ mod tests {
             (f64::NEG_INFINITY, false),
         ];
         for (threshold, kept) in table {
-            let mut tested = hearing();
-            tested.right_db[2] = threshold;
+            let mut tested = heard(-60.0, [0.0; 6], [0.0; 6]);
+            tested.results[1][2] = Answer::Heard(threshold);
             assert_eq!(tested.valid(), kept, "{threshold}");
         }
     }
 
     /// The headphone correction plays first on both ears, the hearing
-    /// bands after it, and the preamps add up; each turned off leaves the
-    /// other playing, and both off play nothing while kept.
+    /// bands after it; each turned off leaves the other playing, and both
+    /// off play nothing while kept.
     #[test]
     fn headphone_and_hearing_play_together() {
+        let loss = [0.0, 0.0, 0.0, 0.0, 20.0, 30.0];
         let mut corrections = Corrections {
             headphone: Some(headphone(FILTERS_LIMIT)),
-            hearing: Some(hearing()),
+            hearing: Some(heard(-70.0, loss, loss)),
         };
         let [left, _] = corrections.channels().unwrap();
         assert_eq!(left.filters.len(), FILTERS_LIMIT + HEARING_HZ.len());
         assert!(left.filters.len() <= big_eq::correction::BANDS);
-        assert!((left.preamp_db - (-6.0 - 6.922)).abs() < 0.02);
         corrections.hearing.as_mut().unwrap().off = true;
         let [left, _] = corrections.channels().unwrap();
         assert_eq!((left.preamp_db, left.filters.len()), (-6.0, FILTERS_LIMIT));

@@ -7,8 +7,8 @@
 //! of the output and not spread over the others. For the whole output it is
 //! mono, which the server spreads over every channel, at the output's volume
 //! and through what the output runs, BigSound's graph included. It plays one
-//! second and drains; the thread drops it when the server says it has drained
-//! or that it could not play at all.
+//! second, or a hearing test's three pulses, and drains; the thread drops it
+//! when the server says it has drained or that it could not play at all.
 
 use pipewire as pw;
 use pw::spa;
@@ -21,6 +21,13 @@ const RATE: u32 = 48_000;
 const LENGTH: u32 = RATE;
 /// 20 ms ramps at both ends: a sine that starts or stops at full level clicks.
 const FADE: u32 = RATE / 50;
+/// A hearing tone's pulses: three of 225 ms with 25 ms raised-cosine ramps,
+/// 225 ms apart, easier to tell from tinnitus than a steady tone (Burk and
+/// Wiley 2004).
+const PULSE: u32 = RATE * 225 / 1000;
+const PULSE_FADE: u32 = RATE / 40;
+const PULSES: u32 = 3;
+const PULSED_LENGTH: u32 = PULSE * (2 * PULSES - 1);
 /// −12 dBFS: clearly audible, and well away from clipping a filter downstream.
 const AMPLITUDE: f32 = 0.25;
 /// −20 dBFS for the whole output: moderate at any volume the person set,
@@ -54,6 +61,14 @@ pub const HEARING_LOUDEST_DB: f32 = -20.0;
 pub const HEARING_QUIETEST_DB: f32 = -80.0;
 
 impl Reach {
+    /// How many frames the tone plays.
+    fn length(self) -> u32 {
+        match self {
+            Reach::Hearing { .. } => PULSED_LENGTH,
+            Reach::Channel(_) | Reach::Device => LENGTH,
+        }
+    }
+
     /// The position of the tone's one channel, its pitch and its peak.
     fn sound(self) -> (u32, f32, f32) {
         match self {
@@ -87,6 +102,8 @@ impl Reach {
 struct Playing {
     pitch: f32,
     amplitude: f32,
+    /// [`LENGTH`], or [`PULSED_LENGTH`] for pulses.
+    length: u32,
     frame: u32,
     flushed: bool,
     /// Which tone this is, so a late report of an older one is ignored.
@@ -122,6 +139,7 @@ impl Tone {
             .add_local_listener_with_user_data(Playing {
                 pitch,
                 amplitude,
+                length: reach.length(),
                 frame: 0,
                 flushed: false,
                 tone,
@@ -164,7 +182,7 @@ impl Playing {
     /// One quantum, on the realtime thread: the next samples of the tone, and a
     /// flush once all of it is written.
     fn fill(&mut self, stream: &pw::stream::Stream) {
-        if self.frame >= LENGTH {
+        if self.frame >= self.length {
             if !self.flushed {
                 self.flushed = true;
                 let _ = stream.flush(true);
@@ -187,10 +205,11 @@ impl Playing {
                 room
             };
             for sample in bytes.as_chunks_mut::<4>().0.iter_mut().take(room) {
-                if self.frame >= LENGTH {
+                if self.frame >= self.length {
                     break;
                 }
-                *sample = level(self.frame, self.pitch, self.amplitude).to_le_bytes();
+                let value = level(self.frame, self.length, self.pitch, self.amplitude);
+                *sample = value.to_le_bytes();
                 self.frame += 1;
                 written += 1;
             }
@@ -255,12 +274,21 @@ fn mono_format(position: u32) -> Result<Vec<u8>, pw::Error> {
     Ok(bytes)
 }
 
-/// The tone's sample at `frame`: a sine of peak `amplitude` with a
-/// raised-cosine ramp at each end.
-fn level(frame: u32, pitch: f32, amplitude: f32) -> f32 {
-    let edge = frame.min(LENGTH.saturating_sub(frame + 1));
-    let ramp = if edge < FADE {
-        0.5 - 0.5 * (std::f32::consts::PI * edge as f32 / FADE as f32).cos()
+/// The tone's sample at `frame` of `length`: a sine of peak `amplitude`
+/// with a raised-cosine ramp at each end, or of each pulse for
+/// [`PULSED_LENGTH`].
+fn level(frame: u32, length: u32, pitch: f32, amplitude: f32) -> f32 {
+    let (edge, fade) = if length == PULSED_LENGTH {
+        let at = frame % (2 * PULSE);
+        if at >= PULSE {
+            return 0.0;
+        }
+        (at.min(PULSE - 1 - at), PULSE_FADE)
+    } else {
+        (frame.min(length.saturating_sub(frame + 1)), FADE)
+    };
+    let ramp = if edge < fade {
+        0.5 - 0.5 * (std::f32::consts::PI * edge as f32 / fade as f32).cos()
     } else {
         1.0
     };
@@ -286,15 +314,49 @@ mod tests {
         ] {
             let (_, played, amplitude) = reach.sound();
             assert_eq!(played, pitch, "{reach:?}");
-            assert!(level(0, pitch, amplitude).abs() < 1e-6);
-            assert!(level(LENGTH - 1, pitch, amplitude).abs() < 1e-6);
+            assert!(level(0, LENGTH, pitch, amplitude).abs() < 1e-6);
+            assert!(level(LENGTH - 1, LENGTH, pitch, amplitude).abs() < 1e-6);
             let loudest = (0..LENGTH)
-                .map(|frame| level(frame, pitch, amplitude).abs())
+                .map(|frame| level(frame, LENGTH, pitch, amplitude).abs())
                 .fold(0.0_f32, f32::max);
             let loudest_db = 20.0 * loudest.log10();
             assert!((loudest_db - dbfs).abs() < 0.01, "{reach:?}: {loudest_db}");
         }
         assert_eq!(Reach::Device.sound().0, spa::sys::SPA_AUDIO_CHANNEL_MONO);
+    }
+
+    /// A hearing tone is three pulses of 225 ms, silent at each pulse's
+    /// edges and between them, 1125 ms in all.
+    #[test]
+    fn hearing_tone_pulses() {
+        let reach = Reach::Hearing {
+            position: spa::sys::SPA_AUDIO_CHANNEL_FL,
+            pitch: 1000.0,
+            level_db: -20.0,
+        };
+        let length = reach.length();
+        assert_eq!(length, RATE * 1125 / 1000);
+        let (_, pitch, amplitude) = reach.sound();
+        let at = |ms: u32| level(RATE * ms / 1000, length, pitch, amplitude).abs();
+        let loudest = |from: u32, to: u32| {
+            (RATE * from / 1000..RATE * to / 1000)
+                .map(|frame| level(frame, length, pitch, amplitude).abs())
+                .fold(0.0_f32, f32::max)
+        };
+        for (from, to, sounding) in [
+            (25, 200, true),
+            (226, 449, false),
+            (475, 650, true),
+            (676, 899, false),
+            (925, 1100, true),
+        ] {
+            assert_eq!(
+                loudest(from, to) > amplitude * 0.99,
+                sounding,
+                "{from}..{to} ms"
+            );
+        }
+        assert!(at(0) < 1e-6 && at(450) < 1e-6);
     }
 
     /// A hearing tone plays at the level asked for, never above −20 dBFS

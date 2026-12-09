@@ -2337,67 +2337,8 @@ msgstr "„{file}“ er ekki Equalizer APO-leiðrétting sem BigSound getur spil
 msgid "Adjust to my hearing"
 msgstr "Laga að heyrn minni"
 
-msgid "Remove the hearing adjustment"
-msgstr "Fjarlægja heyrnaraðlögunina"
-
-msgid "Start…"
-msgstr "Byrja…"
-
-msgid ""
-"The volume, the output or its socket changed, so the levels found no longer "
-"compare. Start again with them as they are."
-msgstr ""
-"Hljóðstyrkurinn, úttakið eða tengi þess breyttist, svo stigin sem fundust "
-"eru ekki lengur sambærileg. Byrjaðu aftur með þau eins og þau eru núna."
-
-msgid "The test needs an output with a left and a right channel"
-msgstr "Prófið þarf úttak með vinstri og hægri rás"
-
-msgid ""
-"With headphones, find the quietest tone each ear hears; BigSound evens out "
-"the rest"
-msgstr ""
-"Finndu með heyrnartólum veikasta tóninn sem hvort eyra heyrir; BigSound "
-"jafnar út restina"
-
-msgid "Test again…"
-msgstr "Prófa aftur…"
-
-msgid "Test my hearing with {device}"
-msgstr "Prófa heyrn mína með {device}"
-
-msgid "Remove the hearing adjustment of {device}"
-msgstr "Fjarlægja heyrnaraðlögunina fyrir {device}"
-
-msgid ""
-"Put on the headphones and pause other sound. Keep the volume, the output and"
-" its socket as they are: changing them stops the test. Each tone starts "
-"quiet; raise it until you just hear it."
-msgstr ""
-"Settu á þig heyrnartólin og gerðu hlé á öðru hljóði. Haltu hljóðstyrknum, "
-"úttakinu og tengi þess óbreyttum: ef þeim er breytt stöðvast prófið. Hver "
-"tónn byrjar veikt; hækkaðu hann þar til þú rétt heyrir hann."
-
 msgid "Start the test"
 msgstr "Byrja prófið"
-
-msgid ""
-"This is the loudest the test plays. If you do not hear it, cancel the test."
-msgstr ""
-"Þetta er það hæsta sem prófið spilar. Ef þú heyrir það ekki skaltu hætta við"
-" prófið."
-
-msgid "Quieter"
-msgstr "Lægra"
-
-msgid "Louder"
-msgstr "Hærra"
-
-msgid "Play again"
-msgstr "Spila aftur"
-
-msgid "I hear it"
-msgstr "Ég heyri tóninn"
 
 msgid ""
 "This is not a medical exam: it evens out what each ear hears through these "
@@ -2406,28 +2347,11 @@ msgstr ""
 "Þetta er ekki læknisfræðileg rannsókn: prófið jafnar út það sem hvort eyra "
 "heyrir í gegnum þessi heyrnartól og mælir ekki heyrn þína."
 
-msgid "Left ear · {frequency}"
-msgstr "Vinstra eyra · {frequency}"
-
-msgid "Right ear · {frequency}"
-msgstr "Hægra eyra · {frequency}"
-
-msgid "Tone {number} of {count}"
-msgstr "Tónn {number} af {count}"
-
-msgid "Tone level: {level}"
-msgstr "Styrkur tóns: {level}"
-
 msgid "Adjusted to your hearing"
 msgstr "Lagað að heyrn þinni"
 
 msgid "The hearing test stopped"
 msgstr "Heyrnarprófið stöðvaðist"
-
-msgid ""
-"Adjusted to your hearing · up to {left} on the left, {right} on the right"
-msgstr ""
-"Lagað að heyrn þinni · allt að {left} vinstra megin, {right} hægra megin"
 
 msgid "Play on more than one place at once…"
 msgstr "Spila á fleiri en einum stað í einu…"

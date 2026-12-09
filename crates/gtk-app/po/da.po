@@ -2346,67 +2346,8 @@ msgstr ""
 msgid "Adjust to my hearing"
 msgstr "Tilpas til min hørelse"
 
-msgid "Remove the hearing adjustment"
-msgstr "Fjern høretilpasningen"
-
-msgid "Start…"
-msgstr "Start…"
-
-msgid ""
-"The volume, the output or its socket changed, so the levels found no longer "
-"compare. Start again with them as they are."
-msgstr ""
-"Lydstyrken, udgangen eller dens stik er ændret, så de fundne niveauer kan "
-"ikke længere sammenlignes. Start forfra med dem, som de er nu."
-
-msgid "The test needs an output with a left and a right channel"
-msgstr "Testen kræver en udgang med en venstre og en højre kanal"
-
-msgid ""
-"With headphones, find the quietest tone each ear hears; BigSound evens out "
-"the rest"
-msgstr ""
-"Find med hovedtelefoner den svageste tone, hvert øre kan høre; BigSound "
-"udligner resten"
-
-msgid "Test again…"
-msgstr "Test igen…"
-
-msgid "Test my hearing with {device}"
-msgstr "Test min hørelse med {device}"
-
-msgid "Remove the hearing adjustment of {device}"
-msgstr "Fjern høretilpasningen for {device}"
-
-msgid ""
-"Put on the headphones and pause other sound. Keep the volume, the output and"
-" its socket as they are: changing them stops the test. Each tone starts "
-"quiet; raise it until you just hear it."
-msgstr ""
-"Tag hovedtelefonerne på, og sæt anden lyd på pause. Lad lydstyrken, udgangen"
-" og dens stik være, som de er: hvis du ændrer dem, stopper testen. Hver tone"
-" starter svagt; skru op, indtil du lige netop kan høre den."
-
 msgid "Start the test"
 msgstr "Start testen"
-
-msgid ""
-"This is the loudest the test plays. If you do not hear it, cancel the test."
-msgstr ""
-"Dette er det kraftigste, testen afspiller. Hvis du ikke kan høre det, så "
-"annullér testen."
-
-msgid "Quieter"
-msgstr "Svagere"
-
-msgid "Louder"
-msgstr "Kraftigere"
-
-msgid "Play again"
-msgstr "Afspil igen"
-
-msgid "I hear it"
-msgstr "Jeg kan høre den"
 
 msgid ""
 "This is not a medical exam: it evens out what each ear hears through these "
@@ -2415,28 +2356,11 @@ msgstr ""
 "Dette er ikke en lægeundersøgelse: testen udligner det, hvert øre hører "
 "gennem disse hovedtelefoner, og måler ikke din hørelse."
 
-msgid "Left ear · {frequency}"
-msgstr "Venstre øre · {frequency}"
-
-msgid "Right ear · {frequency}"
-msgstr "Højre øre · {frequency}"
-
-msgid "Tone {number} of {count}"
-msgstr "Tone {number} af {count}"
-
-msgid "Tone level: {level}"
-msgstr "Toneniveau: {level}"
-
 msgid "Adjusted to your hearing"
 msgstr "Tilpasset til din hørelse"
 
 msgid "The hearing test stopped"
 msgstr "Høretesten stoppede"
-
-msgid ""
-"Adjusted to your hearing · up to {left} on the left, {right} on the right"
-msgstr ""
-"Tilpasset til din hørelse · op til {left} til venstre, {right} til højre"
 
 msgid "Play on more than one place at once…"
 msgstr "Afspil flere steder på én gang…"

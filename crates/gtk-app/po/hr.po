@@ -2362,65 +2362,8 @@ msgstr "„{file}“ nije korekcija Equalizer APO koju BigSound može primijenit
 msgid "Adjust to my hearing"
 msgstr "Prilagodi mom sluhu"
 
-msgid "Remove the hearing adjustment"
-msgstr "Ukloni prilagodbu sluhu"
-
-msgid "Start…"
-msgstr "Započni…"
-
-msgid ""
-"The volume, the output or its socket changed, so the levels found no longer "
-"compare. Start again with them as they are."
-msgstr ""
-"Glasnoća, izlaz ili njegov priključak su se promijenili, pa se pronađene "
-"razine više ne mogu usporediti. Počnite ponovno s trenutačnim postavkama."
-
-msgid "The test needs an output with a left and a right channel"
-msgstr "Test zahtijeva izlaz s lijevim i desnim kanalom"
-
-msgid ""
-"With headphones, find the quietest tone each ear hears; BigSound evens out "
-"the rest"
-msgstr ""
-"Sa slušalicama pronađite najtiši ton koji svako uho čuje; BigSound "
-"ujednačuje ostalo"
-
-msgid "Test again…"
-msgstr "Testiraj ponovno…"
-
-msgid "Test my hearing with {device}"
-msgstr "Testiraj moj sluh uređajem {device}"
-
-msgid "Remove the hearing adjustment of {device}"
-msgstr "Ukloni prilagodbu sluhu za uređaj {device}"
-
-msgid ""
-"Put on the headphones and pause other sound. Keep the volume, the output and"
-" its socket as they are: changing them stops the test. Each tone starts "
-"quiet; raise it until you just hear it."
-msgstr ""
-"Stavite slušalice i pauzirajte ostale zvukove. Ne mijenjajte glasnoću, izlaz"
-" ni njegov priključak: njihova promjena zaustavlja test. Svaki ton počinje "
-"tiho; pojačavajte ga dok ga tek ne počnete čuti."
-
 msgid "Start the test"
 msgstr "Započni test"
-
-msgid ""
-"This is the loudest the test plays. If you do not hear it, cancel the test."
-msgstr "Ovo je najglasnije što test svira. Ako ga ne čujete, otkažite test."
-
-msgid "Quieter"
-msgstr "Tiše"
-
-msgid "Louder"
-msgstr "Glasnije"
-
-msgid "Play again"
-msgstr "Reproduciraj ponovno"
-
-msgid "I hear it"
-msgstr "Čujem"
 
 msgid ""
 "This is not a medical exam: it evens out what each ear hears through these "
@@ -2429,27 +2372,11 @@ msgstr ""
 "Ovo nije liječnički pregled: ujednačuje ono što svako uho čuje kroz ove "
 "slušalice i ne mjeri vaš sluh."
 
-msgid "Left ear · {frequency}"
-msgstr "Lijevo uho · {frequency}"
-
-msgid "Right ear · {frequency}"
-msgstr "Desno uho · {frequency}"
-
-msgid "Tone {number} of {count}"
-msgstr "Ton {number} od {count}"
-
-msgid "Tone level: {level}"
-msgstr "Razina tona: {level}"
-
 msgid "Adjusted to your hearing"
 msgstr "Prilagođeno vašem sluhu"
 
 msgid "The hearing test stopped"
 msgstr "Test sluha je zaustavljen"
-
-msgid ""
-"Adjusted to your hearing · up to {left} on the left, {right} on the right"
-msgstr "Prilagođeno vašem sluhu · do {left} lijevo, {right} desno"
 
 msgid "Play on more than one place at once…"
 msgstr "Reproduciraj na više mjesta odjednom…"

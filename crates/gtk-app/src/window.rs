@@ -8,6 +8,8 @@ use crate::client::{Client, Ui};
 use crate::controls::Controls;
 use crate::devices::Devices;
 use crate::equalizer::listen::ListenEqualizer;
+use crate::hearing_page::HearingPage;
+use crate::hearing_test::HearingTest;
 use crate::hero::Hero;
 use crate::home::Home;
 use crate::presets::{self, Presets};
@@ -53,6 +55,7 @@ const LISTEN: &[&str] = &["listen"];
 const TASTE: &[&str] = &["listen", "taste"];
 const PROFILES: &[&str] = &["listen", "taste", "profiles"];
 const EQUALIZER: &[&str] = &["listen", "equalizer"];
+const HEARING: &[&str] = &["listen", "hearing"];
 const OUTPUTS: &[&str] = &["listen", "taste", "outputs"];
 const OUTPUT_SETTINGS: &[&str] = &["listen", "outputs"];
 /// Speak's subpages, by their navigation tags, from the page itself.
@@ -143,10 +146,13 @@ struct Pages {
     processing: Rc<Processing>,
     taste: Rc<Taste>,
     equalizer: Rc<ListenEqualizer>,
+    hearing: Rc<HearingPage>,
     audio: Rc<Audio>,
     /// Listen's first card.
     hero: Rc<Hero>,
     outputs: Rc<Devices>,
+    /// The settings of the output in use, on Listen.
+    in_use_settings: Rc<Devices>,
     /// Microphones, under Speak.
     inputs: Rc<Devices>,
     speak: Rc<Speak>,
@@ -184,7 +190,9 @@ impl Pages {
             hero: Hero::new(&audio, client, &program_name),
             taste: Taste::new(&controls, &presets, client, updating),
             equalizer: ListenEqualizer::new(&audio, client),
+            hearing: HearingPage::new(client, &HearingTest::new(client, &Rc::downgrade(&audio))),
             outputs,
+            in_use_settings: Devices::in_use_settings((&audio, &program_name), client),
             inputs: Devices::new(NodeKind::Source, (&audio, &program_name), client),
             speak: Speak::new(&audio, client),
             home: Home::new(&audio, (client, shown), &program_name),
@@ -204,6 +212,7 @@ impl Pages {
             crate::home::PAGE_TOP,
             &[
                 self.hero.root.upcast_ref(),
+                self.in_use_settings.group().upcast_ref(),
                 self.processing.prompts.upcast_ref(),
                 self.processing.cards.upcast_ref(),
                 self.processing.sound.upcast_ref(),
@@ -240,6 +249,11 @@ impl Pages {
                 "outputs",
                 tr("Sound outputs"),
                 content_view(&self.outputs.page, None, true),
+            ),
+            (
+                "hearing",
+                tr("Adjust to my hearing"),
+                content_view(&self.hearing.page, None, true),
             ),
         ]);
         let speak = navigation(vec![
@@ -406,7 +420,11 @@ impl Pages {
         shown: &Rc<RefCell<State>>,
         meters: &Rc<dyn Fn()>,
     ) {
-        let (client, hero) = (client.clone(), self.hero.clone());
+        let (client, hero, settings) = (
+            client.clone(),
+            self.hero.clone(),
+            self.in_use_settings.clone(),
+        );
         let (outputs, inputs, programs, cards, processing, taste, shown, meters) = (
             self.outputs.clone(),
             self.inputs.clone(),
@@ -431,6 +449,7 @@ impl Pages {
                 client.follow(graph);
             }
             outputs.show(graph);
+            settings.show(graph);
             hero.show(graph);
             inputs.show(graph);
             speak.show(graph);
@@ -728,6 +747,7 @@ fn view_actions(
         ("processing-view", LISTEN_PAGE, LISTEN, None),
         ("taste-view", LISTEN_PAGE, TASTE, None),
         ("equalizer-view", LISTEN_PAGE, EQUALIZER, None),
+        ("hearing-view", LISTEN_PAGE, HEARING, None),
         ("output-view", LISTEN_PAGE, OUTPUTS, None),
         ("input-view", SPEAK_PAGE, SPEAK, Some("<Primary>2")),
         ("microphones-view", SPEAK_PAGE, MICROPHONES, None),
@@ -1075,10 +1095,12 @@ struct Followers {
     processing: Rc<Processing>,
     hero: Rc<Hero>,
     outputs: Rc<Devices>,
+    in_use_settings: Rc<Devices>,
     inputs: Rc<Devices>,
     speak: Rc<Speak>,
     taste: Rc<Taste>,
     equalizer: Rc<ListenEqualizer>,
+    hearing: Rc<HearingPage>,
     programs: Rc<Programs>,
     home: Rc<Home>,
     home_item: adw::SidebarItem,
@@ -1102,10 +1124,12 @@ impl Followers {
             processing: pages.processing,
             hero: pages.hero,
             outputs: pages.outputs,
+            in_use_settings: pages.in_use_settings,
             inputs: pages.inputs,
             speak: pages.speak,
             taste: pages.taste,
             equalizer: pages.equalizer,
+            hearing: pages.hearing,
             programs: pages.programs,
             home: pages.home,
             home_item,
@@ -1127,12 +1151,16 @@ impl Followers {
         let device_line = graph.and_then(|graph| naming::described(graph, &state.device));
         self.processing.sync(state, device_line);
         self.taste.show_device(&self.processing.device_name(state));
+        self.hearing
+            .show_device(&self.processing.device_name(state));
         self.outputs.sync(state);
+        self.in_use_settings.sync(state);
         self.inputs.sync(state);
         self.speak.sync(state);
         show_speak_item(&self.speak_item, &self.speak);
         self.taste.sync(state);
         self.equalizer.sync(state);
+        self.hearing.sync(state);
         self.programs.sync(state);
         self.hero.sync(state);
         show_listen_item(&self.listen_item, (&self.hero, &self.outputs), graph, state);

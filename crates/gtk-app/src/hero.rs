@@ -12,7 +12,7 @@ use crate::home::text;
 use crate::meter::{Meter, Size};
 use crate::naming::{naming, show_icon};
 use crate::running::Running;
-use crate::silence::{self, FOCUS_SETTINGS, ProgramName, Said};
+use crate::silence::{self, ProgramName, Said};
 use crate::tr;
 use crate::volume_line::VolumeLine;
 use bigsound_audio::{AudioCommand, GlobalId, Graph, NodeKind};
@@ -304,19 +304,6 @@ fn card(parts: &[&gtk::Widget]) -> gtk::Box {
     root
 }
 
-/// "Configure", which opens the settings of the output in use.
-fn configure_button() -> gtk::Button {
-    gtk::Button::builder()
-        .label(tr("Configure"))
-        .valign(gtk::Align::Center)
-        .action_name("app.output-focus")
-        .action_target(&FOCUS_SETTINGS.to_variant())
-        .tooltip_text(tr(
-            "Type of device, each side's volume, sync with the picture and more",
-        ))
-        .build()
-}
-
 /// The meter and, while it reads, the program that plays.
 fn meter_line(meter: &Meter) -> (gtk::Box, gtk::Label) {
     meter.set_hexpand(true);
@@ -332,8 +319,6 @@ fn meter_line(meter: &Meter) -> (gtk::Box, gtk::Label) {
 pub struct Hero {
     pub root: gtk::Box,
     head: Rc<DeviceHead>,
-    /// "Configure", hidden while the sound plays on several places.
-    configure: gtk::Button,
     meter: Meter,
     /// The program that plays into the output in use, beside the meter.
     source: gtk::Label,
@@ -383,8 +368,6 @@ impl Hero {
         let head = DeviceHead::new(NodeKind::Sink, None, (&weak_audio, client));
         let meter = Meter::of_played(Size::Page, &tr("Nothing playing"));
         let (meter_line, source) = meter_line(&meter);
-        let configure = configure_button();
-        head.root.append(&configure);
         let (problem, problem_text, fix) = problem_line();
         let volume = VolumeLine::new(true, &weak_audio);
         let hearing = Hearing::new(&weak_audio, program_name);
@@ -412,7 +395,6 @@ impl Hero {
         let hero = Rc::new(Hero {
             root,
             head,
-            configure,
             meter,
             source,
             playing: RefCell::default(),
@@ -633,7 +615,6 @@ impl Hero {
         drop(together);
         self.places_count
             .set(if several { playing.len() } else { 1 });
-        self.configure.set_visible(!several);
         self.single.set_visible(!several);
         self.several.set_visible(several);
         if !several {

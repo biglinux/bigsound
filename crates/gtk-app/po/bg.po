@@ -2358,67 +2358,8 @@ msgstr ""
 msgid "Adjust to my hearing"
 msgstr "Настройване според слуха ми"
 
-msgid "Remove the hearing adjustment"
-msgstr "Премахване на настройката според слуха"
-
-msgid "Start…"
-msgstr "Започване…"
-
-msgid ""
-"The volume, the output or its socket changed, so the levels found no longer "
-"compare. Start again with them as they are."
-msgstr ""
-"Силата на звука, изходът или неговото гнездо се промениха, затова откритите "
-"нива вече не са сравними. Започнете отново с тях в сегашния им вид."
-
-msgid "The test needs an output with a left and a right channel"
-msgstr "Тестът изисква изход с ляв и десен канал"
-
-msgid ""
-"With headphones, find the quietest tone each ear hears; BigSound evens out "
-"the rest"
-msgstr ""
-"Със слушалки намерете най-тихия тон, който чува всяко ухо; BigSound "
-"изравнява останалото"
-
-msgid "Test again…"
-msgstr "Нов тест…"
-
-msgid "Test my hearing with {device}"
-msgstr "Тест на слуха ми с {device}"
-
-msgid "Remove the hearing adjustment of {device}"
-msgstr "Премахване на настройката според слуха за {device}"
-
-msgid ""
-"Put on the headphones and pause other sound. Keep the volume, the output and"
-" its socket as they are: changing them stops the test. Each tone starts "
-"quiet; raise it until you just hear it."
-msgstr ""
-"Сложете слушалките и спрете на пауза другите звуци. Запазете силата на "
-"звука, изхода и неговото гнездо такива, каквито са: промяната им спира "
-"теста. Всеки тон започва тихо; усилвайте го, докато едва го чуете."
-
 msgid "Start the test"
 msgstr "Започване на теста"
-
-msgid ""
-"This is the loudest the test plays. If you do not hear it, cancel the test."
-msgstr ""
-"Това е най-силното, което тестът възпроизвежда. Ако не го чувате, откажете "
-"теста."
-
-msgid "Quieter"
-msgstr "По-тихо"
-
-msgid "Louder"
-msgstr "По-силно"
-
-msgid "Play again"
-msgstr "Ново възпроизвеждане"
-
-msgid "I hear it"
-msgstr "Чувам го"
 
 msgid ""
 "This is not a medical exam: it evens out what each ear hears through these "
@@ -2427,27 +2368,11 @@ msgstr ""
 "Това не е медицински преглед: тестът изравнява това, което всяко ухо чува "
 "през тези слушалки, и не измерва слуха ви."
 
-msgid "Left ear · {frequency}"
-msgstr "Ляво ухо · {frequency}"
-
-msgid "Right ear · {frequency}"
-msgstr "Дясно ухо · {frequency}"
-
-msgid "Tone {number} of {count}"
-msgstr "Тон {number} от {count}"
-
-msgid "Tone level: {level}"
-msgstr "Ниво на тона: {level}"
-
 msgid "Adjusted to your hearing"
 msgstr "Настроено според слуха ви"
 
 msgid "The hearing test stopped"
 msgstr "Тестът на слуха спря"
-
-msgid ""
-"Adjusted to your hearing · up to {left} on the left, {right} on the right"
-msgstr "Настроено според слуха ви · до {left} отляво, {right} отдясно"
 
 msgid "Play on more than one place at once…"
 msgstr "Възпроизвеждане на повече от едно място едновременно…"

@@ -2307,65 +2307,8 @@ msgstr "\"{file}\" אינו תיקון Equalizer APO ש-BigSound יכול לנג
 msgid "Adjust to my hearing"
 msgstr "התאמה לשמיעה שלי"
 
-msgid "Remove the hearing adjustment"
-msgstr "הסרת ההתאמה לשמיעה"
-
-msgid "Start…"
-msgstr "התחלה…"
-
-msgid ""
-"The volume, the output or its socket changed, so the levels found no longer "
-"compare. Start again with them as they are."
-msgstr ""
-"עוצמת השמע, הפלט או השקע שלו השתנו, ולכן הרמות שנמצאו כבר לא ברות השוואה. "
-"התחילו מחדש כשהם כפי שהם עכשיו."
-
-msgid "The test needs an output with a left and a right channel"
-msgstr "הבדיקה צריכה פלט עם ערוץ שמאלי וערוץ ימני"
-
-msgid ""
-"With headphones, find the quietest tone each ear hears; BigSound evens out "
-"the rest"
-msgstr ""
-"עם אוזניות, מצאו את הצליל השקט ביותר שכל אוזן שומעת; BigSound מאזן את השאר"
-
-msgid "Test again…"
-msgstr "בדיקה חוזרת…"
-
-msgid "Test my hearing with {device}"
-msgstr "בדיקת השמיעה שלי עם {device}"
-
-msgid "Remove the hearing adjustment of {device}"
-msgstr "הסרת ההתאמה לשמיעה של {device}"
-
-msgid ""
-"Put on the headphones and pause other sound. Keep the volume, the output and"
-" its socket as they are: changing them stops the test. Each tone starts "
-"quiet; raise it until you just hear it."
-msgstr ""
-"הרכיבו את האוזניות והשהו צלילים אחרים. השאירו את עוצמת השמע, הפלט והשקע שלו "
-"כפי שהם: שינוי שלהם עוצר את הבדיקה. כל צליל מתחיל שקט; הגבירו אותו עד שתשמעו"
-" אותו בקושי."
-
 msgid "Start the test"
 msgstr "התחלת הבדיקה"
-
-msgid ""
-"This is the loudest the test plays. If you do not hear it, cancel the test."
-msgstr ""
-"זה הצליל החזק ביותר שהבדיקה מנגנת. אם אינכם שומעים אותו, בטלו את הבדיקה."
-
-msgid "Quieter"
-msgstr "שקט יותר"
-
-msgid "Louder"
-msgstr "חזק יותר"
-
-msgid "Play again"
-msgstr "ניגון חוזר"
-
-msgid "I hear it"
-msgstr "שמעתי"
 
 msgid ""
 "This is not a medical exam: it evens out what each ear hears through these "
@@ -2374,27 +2317,11 @@ msgstr ""
 "זו אינה בדיקה רפואית: היא מאזנת את מה שכל אוזן שומעת דרך האוזניות האלה, "
 "ואינה מודדת את השמיעה שלכם."
 
-msgid "Left ear · {frequency}"
-msgstr "אוזן שמאל · {frequency}"
-
-msgid "Right ear · {frequency}"
-msgstr "אוזן ימין · {frequency}"
-
-msgid "Tone {number} of {count}"
-msgstr "צליל {number} מתוך {count}"
-
-msgid "Tone level: {level}"
-msgstr "רמת הצליל: {level}"
-
 msgid "Adjusted to your hearing"
 msgstr "מותאם לשמיעה שלכם"
 
 msgid "The hearing test stopped"
 msgstr "בדיקת השמיעה נעצרה"
-
-msgid ""
-"Adjusted to your hearing · up to {left} on the left, {right} on the right"
-msgstr "מותאם לשמיעה שלכם · עד {left} בשמאל, {right} בימין"
 
 msgid "Play on more than one place at once…"
 msgstr "ניגון ביותר ממקום אחד בו־זמנית…"

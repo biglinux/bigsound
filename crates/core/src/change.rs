@@ -437,8 +437,8 @@ pub fn correct(
 /// The key of the device in use and the entry it plays while the hearing
 /// test plays its tones: every module neutral, as in Original sound, at the
 /// angle and with the head model `model` it plays, so its graph stays
-/// loaded; its headphone correction as it plays and no hearing correction,
-/// so each tone reaches one ear as the headphones play it.
+/// loaded; no correction, so each tone reaches one ear as the headphones
+/// play it, whatever correction file they keep or change to later.
 ///
 /// # Errors
 ///
@@ -457,18 +457,12 @@ pub fn hearing_test_entry(
         controls.insert(name.to_string(), now.profile.params[name]);
     }
     let model = model.unwrap_or_else(|| now.profile.hrtf.model.clone());
-    let mut corrections = files
-        .adjustments
-        .get(&now.key)
-        .map(|entry| entry.corrections.clone())
-        .unwrap_or_default();
-    corrections.hearing = None;
     let entry = choice_entry(
         &now.profile.name,
         now.chosen,
         &model,
         &controls,
-        &corrections,
+        &Corrections::default(),
     );
     Ok((entry_key(&now.key), entry))
 }
@@ -932,11 +926,11 @@ mod tests {
         set_controls(&mut files, &profiles, Some(&runtime), &[(AZIMUTH, 60.0)]).unwrap();
         correct(&mut files, &profiles, Some(&runtime), None, |corrections| {
             corrections.headphone = Some(headphone());
-            corrections.hearing = Some(crate::correction::Hearing {
-                left_db: [-60.0; 6],
-                right_db: [-40.0, -60.0, -60.0, -60.0, -60.0, -60.0],
-                off: false,
-            });
+            corrections.hearing = Some(crate::correction::Hearing::tested(
+                [[-60.0; 6], [-40.0, -60.0, -60.0, -60.0, -60.0, -60.0]]
+                    .map(|ear| ear.map(crate::correction::Answer::Heard)),
+                crate::correction::Taken::default(),
+            ));
             Ok(())
         })
         .unwrap();
@@ -952,12 +946,12 @@ mod tests {
             ("bigbass:mix", 0.0),
             ("bigeq:3 gain", 0.0),
             ("bigloud:amount", 0.0),
-            ("correction_l:preamp", -6.2),
-            ("correction_r:1 kind", 2.0),
-            ("correction_r:2 kind", 0.0),
+            ("correction_l:preamp", 0.0),
+            ("correction_r:1 gain", 0.0),
         ] {
             assert_eq!(params[name], neutral, "{name}");
         }
+        assert!(params.get("correction_r:1 kind").is_none());
         apply_profile(&mut files, &profiles, Some(&runtime), ORIGINAL).unwrap();
         let original = hearing_test_entry(&files, &profiles, Some(&runtime), None);
         assert!(matches!(original, Err(Error::Refused(_))));

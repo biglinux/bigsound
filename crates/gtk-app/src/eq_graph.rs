@@ -308,7 +308,7 @@ mod handle {
                 (center.x(), center.y()),
                 &(self.index.get() + 1).to_string(),
                 &number,
-                true,
+                Align::Center,
             );
         }
     }
@@ -320,25 +320,33 @@ glib::wrapper! {
         @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget;
 }
 
-/// `text` at `at` in `color`, a caption's size; centered on `at.0` when
-/// `centered`, else ending at it.
-fn write(
+/// Where a text stands against the point it is written at.
+#[derive(Clone, Copy)]
+pub(crate) enum Align {
+    Start,
+    Center,
+    End,
+}
+
+/// `text` at `at` in `color`, a caption's size, placed by `align` across
+/// and centered up and down.
+pub(crate) fn write(
     widget: &impl IsA<gtk::Widget>,
     snapshot: &gtk::Snapshot,
     at: (f32, f32),
     text: &str,
     color: &RGBA,
-    centered: bool,
+    align: Align,
 ) {
     let layout = widget.create_pango_layout(Some(text));
     let mut font = layout.context().font_description().unwrap_or_default();
     font.set_size(font.size() * 4 / 5);
     layout.set_font_description(Some(&font));
     let (width, height) = layout.pixel_size();
-    let x = if centered {
-        at.0 - width as f32 / 2.0
-    } else {
-        at.0 - width as f32
+    let x = match align {
+        Align::Start => at.0,
+        Align::Center => at.0 - width as f32 / 2.0,
+        Align::End => at.0 - width as f32,
     };
     snapshot.save();
     snapshot.translate(&graphene::Point::new(x, at.1 - height as f32 / 2.0));
@@ -346,7 +354,7 @@ fn write(
     snapshot.restore();
 }
 
-fn line(snapshot: &gtk::Snapshot, from: (f32, f32), to: (f32, f32), color: &RGBA) {
+pub(crate) fn line(snapshot: &gtk::Snapshot, from: (f32, f32), to: (f32, f32), color: &RGBA) {
     let builder = gsk::PathBuilder::new();
     builder.move_to(from.0, from.1);
     builder.line_to(to.0, to.1);
@@ -1121,7 +1129,14 @@ impl EqGraph {
             } else {
                 decimal(f64::from(db), 0)
             };
-            write(self, snapshot, (plot.x - 6.0, y), &number, &label, false);
+            write(
+                self,
+                snapshot,
+                (plot.x - 6.0, y),
+                &number,
+                &label,
+                Align::End,
+            );
             db += step;
         }
         for hz in GRID_HZ {
@@ -1135,7 +1150,7 @@ impl EqGraph {
                     (x, bottom),
                     &frequency_text(hz),
                     &label,
-                    true,
+                    Align::Center,
                 );
             }
         }

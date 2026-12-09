@@ -2155,85 +2155,19 @@ msgstr "「{file}」不是 BigSound 可以使用的 Equalizer APO 校正。"
 msgid "Adjust to my hearing"
 msgstr "依照我的聽力調整"
 
-msgid "Remove the hearing adjustment"
-msgstr "移除聽力調整"
-
-msgid "Start…"
-msgstr "開始…"
-
-msgid ""
-"The volume, the output or its socket changed, so the levels found no longer "
-"compare. Start again with them as they are."
-msgstr "音量、輸出或其接頭發生了變化，因此已找到的準位無法再進行比較。請在目前狀態下重新開始。"
-
-msgid "The test needs an output with a left and a right channel"
-msgstr "此測試需要具有左右聲道的輸出"
-
-msgid ""
-"With headphones, find the quietest tone each ear hears; BigSound evens out "
-"the rest"
-msgstr "戴上耳機，找出每隻耳朵能聽到的最輕的音；BigSound 會平衡其餘部分"
-
-msgid "Test again…"
-msgstr "重新測試…"
-
-msgid "Test my hearing with {device}"
-msgstr "使用 {device} 測試我的聽力"
-
-msgid "Remove the hearing adjustment of {device}"
-msgstr "移除 {device} 的聽力調整"
-
-msgid ""
-"Put on the headphones and pause other sound. Keep the volume, the output and"
-" its socket as they are: changing them stops the test. Each tone starts "
-"quiet; raise it until you just hear it."
-msgstr "請戴上耳機並暫停其他聲音。保持音量、輸出及其接頭不變：變更它們會停止測試。每個音一開始都很輕；請將其調高，直到剛好能聽到為止。"
-
 msgid "Start the test"
 msgstr "開始測試"
-
-msgid ""
-"This is the loudest the test plays. If you do not hear it, cancel the test."
-msgstr "這是測試播放的最大音量。如果您聽不到，請取消測試。"
-
-msgid "Quieter"
-msgstr "更小聲"
-
-msgid "Louder"
-msgstr "更大聲"
-
-msgid "Play again"
-msgstr "再次播放"
-
-msgid "I hear it"
-msgstr "我聽到了"
 
 msgid ""
 "This is not a medical exam: it evens out what each ear hears through these "
 "headphones, and does not measure your hearing."
 msgstr "這不是醫學檢查：它會平衡每隻耳朵透過這副耳機聽到的聲音，但不會測量您的聽力。"
 
-msgid "Left ear · {frequency}"
-msgstr "左耳 · {frequency}"
-
-msgid "Right ear · {frequency}"
-msgstr "右耳 · {frequency}"
-
-msgid "Tone {number} of {count}"
-msgstr "第 {number} 個音，共 {count} 個"
-
-msgid "Tone level: {level}"
-msgstr "音量：{level}"
-
 msgid "Adjusted to your hearing"
 msgstr "已依照您的聽力調整"
 
 msgid "The hearing test stopped"
 msgstr "聽力測試已停止"
-
-msgid ""
-"Adjusted to your hearing · up to {left} on the left, {right} on the right"
-msgstr "已依照您的聽力調整 · 左側最多 {left}，右側最多 {right}"
 
 msgid "Play on more than one place at once…"
 msgstr "同時在多個位置播放…"

@@ -31,8 +31,7 @@ pub struct BluetoothCodec {
 /// `bluez5-device.c` notes.
 #[must_use]
 pub(crate) fn bluetooth_codecs_from_pod(pod: &Pod) -> Option<Vec<BluetoothCodec>> {
-    let (_, value) =
-        spa::pod::deserialize::PodDeserializer::deserialize_any_from(pod.as_bytes()).ok()?;
+    let value = crate::pod::pod_value(pod.as_bytes())?;
     let Value::Object(object) = value else {
         return None;
     };
@@ -64,8 +63,7 @@ pub(crate) fn bluetooth_codecs_from_pod(pod: &Pod) -> Option<Vec<BluetoothCodec>
 /// The codec a card's `Props` says it is using.
 #[must_use]
 pub(crate) fn bluetooth_codec_from_pod(pod: &Pod) -> Option<u32> {
-    let (_, value) =
-        spa::pod::deserialize::PodDeserializer::deserialize_any_from(pod.as_bytes()).ok()?;
+    let value = crate::pod::pod_value(pod.as_bytes())?;
     let Value::Object(object) = value else {
         return None;
     };

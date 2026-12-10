@@ -391,8 +391,7 @@ impl Route {
 /// the singular dropped every socket the card was merely offering.
 #[must_use]
 pub(crate) fn route_from_pod(pod: &Pod) -> Option<Route> {
-    let (_, value) =
-        spa::pod::deserialize::PodDeserializer::deserialize_any_from(pod.as_bytes()).ok()?;
+    let value = crate::pod::pod_value(pod.as_bytes())?;
     let Value::Object(object) = value else {
         return None;
     };
@@ -527,8 +526,7 @@ pub(crate) fn volume_from_props(props: &Object) -> Volume {
 /// node has none or its levels are not gains.
 #[must_use]
 pub(crate) fn monitor_volume_from_pod(pod: &Pod) -> Option<Volume> {
-    let (_, value) =
-        spa::pod::deserialize::PodDeserializer::deserialize_any_from(pod.as_bytes()).ok()?;
+    let value = crate::pod::pod_value(pod.as_bytes())?;
     let Value::Object(props) = value else {
         return None;
     };
@@ -566,8 +564,7 @@ pub(crate) fn monitor_props_pod(volume: &Volume, carried: Carried) -> Result<Vec
 /// sends one without them, which is no level of zero.
 #[must_use]
 pub(crate) fn volume_from_pod(pod: &Pod) -> Option<Volume> {
-    let (_, value) =
-        spa::pod::deserialize::PodDeserializer::deserialize_any_from(pod.as_bytes()).ok()?;
+    let value = crate::pod::pod_value(pod.as_bytes())?;
     let Value::Object(object) = value else {
         return None;
     };

@@ -8,7 +8,7 @@ use crate::pipeline::EC_SOURCE_NAME;
 use pipewire as pw;
 use pw::spa::{
     param::ParamType,
-    pod::{Pod, Value, ValueArray, deserialize::PodDeserializer},
+    pod::{Pod, Value, ValueArray},
 };
 use std::{
     cell::RefCell,
@@ -432,8 +432,7 @@ fn follow_volume(
 
 /// `wpctl get-volume` reports the cube root of the first channel volume.
 fn volume_and_mute(pod: &Pod) -> Option<(f32, bool)> {
-    let (_, Value::Object(object)) = PodDeserializer::deserialize_any_from(pod.as_bytes()).ok()?
-    else {
+    let Value::Object(object) = bigsound_audio::pod_value(pod.as_bytes())? else {
         return None;
     };
     let mut volume = None;

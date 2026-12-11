@@ -3772,3 +3772,6 @@ msgid ""
 msgstr ""
 "1 mantém vozes baixas e deixa passar mais ruído; 5 silencia mais ruído e pode "
 "cortar palavras ditas em voz baixa."
+
+msgid "Back"
+msgstr "Voltar"

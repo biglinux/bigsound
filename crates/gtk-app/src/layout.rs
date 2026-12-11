@@ -1,6 +1,6 @@
 //! What every page builds itself from: its scrolled column, the labels of
 //! its cards, a card's head and its line of an enhancement, a block of
-//! advice and the card of an empty page.
+//! advice, the card of an empty page and the way back of a subpage.
 use gtk::prelude::*;
 use libadwaita as adw;
 
@@ -173,4 +173,20 @@ pub(crate) fn tile_content(icon: &impl IsA<gtk::gio::Icon>, label: &str) -> (gtk
     );
     content.append(&words);
     (content, words)
+}
+
+/// Give a subpage's `header` the way back as the arrow and "Back", in place
+/// of the header's own arrow alone: a word is read where an arrow is missed.
+pub(crate) fn back_with_word(header: &adw::HeaderBar) {
+    header.set_show_back_button(false);
+    let back = gtk::Button::builder()
+        .child(
+            &adw::ButtonContent::builder()
+                .icon_name("go-previous-symbolic")
+                .label(crate::tr("Back"))
+                .build(),
+        )
+        .action_name("navigation.pop")
+        .build();
+    header.pack_start(&back);
 }

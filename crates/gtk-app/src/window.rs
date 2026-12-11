@@ -99,7 +99,13 @@ fn back_button(widget: &gtk::Widget) -> Option<gtk::Widget> {
 /// and title; entering a subpage puts the focus on the way back.
 fn navigation(pages: Vec<(&str, String, adw::ToolbarView)>) -> adw::NavigationView {
     let navigation = adw::NavigationView::new();
-    for (tag, title, view) in pages {
+    for (index, (tag, title, view)) in pages.into_iter().enumerate() {
+        // The first page is the item's own: nothing to go back to.
+        let header = big_gtk_kit::widget_tree::subtree(&view)
+            .find_map(|each| each.downcast::<adw::HeaderBar>().ok());
+        if let Some(header) = header.filter(|_| index > 0) {
+            crate::layout::back_with_word(&header);
+        }
         navigation.add(&adw::NavigationPage::with_tag(&view, &title, tag));
     }
     navigation.connect_pushed(|navigation| {

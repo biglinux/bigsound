@@ -199,9 +199,9 @@ fn leading_row(title: &str, subtitle: &str) -> adw::ActionRow {
 /// A page of the report under its own header, with the way back.
 fn subpage(title: &str, content: &gtk::Box) -> adw::NavigationPage {
     let toolbar = adw::ToolbarView::new();
-    toolbar.add_top_bar(&big_gtk_kit::window_handle::header_bar(
-        adw::HeaderBar::builder(),
-    ));
+    let header = big_gtk_kit::window_handle::header_bar(adw::HeaderBar::builder());
+    crate::layout::back_with_word(&header);
+    toolbar.add_top_bar(&header);
     toolbar.set_content(Some(
         &gtk::ScrolledWindow::builder()
             .hscrollbar_policy(gtk::PolicyType::Never)
@@ -265,6 +265,7 @@ impl Details {
             .sensitive(false)
             .build();
         let header = big_gtk_kit::window_handle::header_bar(adw::HeaderBar::builder());
+        crate::layout::back_with_word(&header);
         header.pack_end(&again);
         // A focused label selects all its text: the pointer selects in it.
         let summary = gtk::Label::builder()

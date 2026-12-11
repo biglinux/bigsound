@@ -218,7 +218,7 @@ use, and their number accepts typing.
 
 ## Speak
 
-![Speak page: Internal microphone with Change microphone over the accent, Ready and the level in blocks, Volume, Even out, the tiles Hear my voice, Adjust volume and Equalizer; then Reduce background noise with its intensity, Reduce room echo, Only my voice and Silence when I'm not speaking](../../../assets/screenshots/speak-light.png)
+![Speak page: Internal microphone with Change microphone over the accent, Ready and the level in blocks, Volume, Even out, the tiles Hear my voice, Adjust volume and Equalizer; then Reduce background noise with its intensity and voice detection, Reduce room echo and Only my voice](../../../assets/screenshots/speak-light.png)
 
 Speak is the page of the microphone in use; its title is **Input device**.
 The first card shows the microphone's name, such as "Internal microphone",
@@ -248,14 +248,16 @@ service". Beside it the level lights up in blocks over a scale from −30 to
 Under the card, one card per filter:
 - **Reduce background noise**: "Removes fan, keyboard, traffic and room
   noise". Its menu holds **Off**, **Economical (DFN3)**, DeepFilterNet3,
-  light on the processor, about 40 ms of delay, and **High quality
-  (DPDFNet)**, the 48 kHz DPDFNet-2, which removes more, about 60 ms and
-  some 5 times the processor. Choosing a filter turns the microphone
+  light on the processor, and **High quality (DPDFNet)**, the 48 kHz
+  DPDFNet-2, which removes more for some 5 times the processor. Either
+  also silences the microphone while you do not speak, about 66 ms of
+  delay in all; with Off the microphone goes through untouched, for music
+  or sound you want to record. Choosing a filter turns the microphone
   filters on, if they were off. **Intensity**, while a filter runs, says
   how much of the noise goes; less keeps the voice more natural. **Voice
-  detection**, while a filter runs with Silence when I'm not speaking on,
-  goes from 1, which keeps quiet voices and lets more noise through, to 5,
-  which silences more noise and can cut words said quietly. With
+  detection**, while a filter runs, goes from 1, which keeps quiet voices
+  and lets more noise through, to 5, which silences more noise and can cut
+  words said quietly. With
   Economical and one of its settings made on the command line
   (`dfn-snr-gate`, `dfn-post-filter` or `dfn-startup-mute`), a line says
   "Values set on the command line replace the recommended ones for the
@@ -272,9 +274,6 @@ Under the card, one card per filter:
   noise. It is independent of the noise filter: with a filter chosen, the
   filter cleans the sound first and VoxLock lets only your voice through;
   with Off, VoxLock runs alone.
-- **Silence when I'm not speaking** silences the microphone while you do
-  not speak, with a noise filter or without, and applies to every
-  microphone, its own filters or not.
 
 With no settings of yours, Even out starts at 30%, Reduce background noise
 on Economical at 90% intensity, and Reduce room echo on Automatic.

@@ -29,13 +29,9 @@ pub struct NoiseReductionConfig {
     pub model: NoiseModel,
     /// How much noise to remove, 0..=1; mapped to the plugin's attenuation limit.
     pub strength: f32,
-    /// Silence the DeepFilterNet3 output while the Silero detector hears no
-    /// speech. Adds latency (66 ms in total for either model), so it is a choice.
-    pub voice_gate: bool,
-    /// The same gate on DPDFNet, off by default: that model keeps the background
-    /// quiet itself, and the gate adds a detector and 6 ms.
-    pub dpdfnet_voice_gate: bool,
-    /// Attenuation of that gate, in dB. Only the command line sets it.
+    /// Attenuation of the voice gate, which silences the denoiser's output
+    /// while its Silero detector hears no speech, in dB. Only the command line
+    /// sets it.
     pub voice_gate_depth_db: u8,
     /// How readily the gate's detector hears a voice, 1..=5 (3 = normal).
     pub voice_sensitivity: u8,
@@ -339,14 +335,15 @@ impl NoiseReductionConfig {
     /// When a per-frequency floor curve is set it is the only silence control, so
     /// the expander runs at full depth (the curve decides *where* to mute, the
     /// depth only needs to be non-zero for the mute to reach silence). The voice
-    /// gate, when it runs, mutes the pauses itself and keeps word onsets, which
-    /// the expander takes 40-50 ms to reopen for, so the expander is off then.
+    /// gate, while it runs (`gate`), mutes the pauses itself and keeps word
+    /// onsets, which the expander takes 40-50 ms to reopen for, so the
+    /// expander is off then.
     #[must_use]
-    pub fn silence_expander_depth_db(&self) -> f64 {
+    pub fn silence_expander_depth_db(&self, gate: bool) -> f64 {
         if self.silence_curve_db.is_some() {
             return f64::from(SILENCE_DEPTH_MAX);
         }
-        if self.voice_gate_for(self.model) {
+        if gate {
             return 0.0;
         }
         f64::from(self.silence_depth.min(SILENCE_DEPTH_MAX))
@@ -355,13 +352,13 @@ impl NoiseReductionConfig {
     /// The `Min SNR gate (dB)` control value. Derived from the same "quiet pauses"
     /// depth so the single UI slider drives both the post-model level expander
     /// (steady floor) and the model's own gate (intermittent bursts) together;
-    /// at its lowest while the voice gate handles the pauses.
+    /// at its lowest while the voice gate handles the pauses (`gate`).
     #[must_use]
-    pub fn min_snr_gate_db(&self) -> f64 {
+    pub fn min_snr_gate_db(&self, gate: bool) -> f64 {
         if let Some(value) = self.min_snr_override_db.filter(|v| v.is_finite()) {
             return f64::from(value.clamp(-40.0, 0.0));
         }
-        if self.voice_gate_for(self.model) && self.silence_curve_db.is_none() {
+        if gate && self.silence_curve_db.is_none() {
             return MIN_SNR_GATE_AT_ZERO_DB;
         }
         let f = f64::from(self.silence_depth.min(SILENCE_DEPTH_MAX)) / f64::from(SILENCE_DEPTH_MAX);
@@ -373,20 +370,21 @@ impl NoiseReductionConfig {
     /// Controls of an attenuation-only denoiser, for the static graph and the
     /// live update alike. The native DPDFNet plugin has only the attenuation
     /// cap; the DFN3 gate, expander and extension ports do not exist on it.
+    /// The voice gate runs while `gate`.
     #[must_use]
     pub fn attenuation_controls(
         &self,
         attenuation_db: f64,
-        min_snr_gate_db: f64,
+        gate: bool,
     ) -> Vec<(&'static str, f64)> {
         let mut controls = vec![("Attenuation Limit (dB)", attenuation_db)];
         if self.model.is_dfn3() {
-            controls.push(("Min SNR gate (dB)", min_snr_gate_db));
+            controls.push(("Min SNR gate (dB)", self.min_snr_gate_db(gate)));
             controls.push((
                 "Silence expander depth (dB)",
-                self.silence_expander_depth_db(),
+                self.silence_expander_depth_db(gate),
             ));
-            controls.extend(self.dfn_extension_controls());
+            controls.extend(self.dfn_extension_controls(gate));
         }
         controls
     }
@@ -394,7 +392,7 @@ impl NoiseReductionConfig {
     /// Extension ports of the DeepFilterNet3 plugins only. Both renderer and live
     /// control use this list; DPDFNet has none of these ports.
     #[must_use]
-    pub fn dfn_extension_controls(&self) -> Vec<(&'static str, f64)> {
+    pub fn dfn_extension_controls(&self, gate: bool) -> Vec<(&'static str, f64)> {
         if !self.model.is_dfn3() {
             return Vec::new();
         }
@@ -424,7 +422,7 @@ impl NoiseReductionConfig {
         }
         // 0 switches the gate off. The plugin decides on or off when it starts
         // running, so changing this one way or the other needs a reload.
-        controls.push(("Voice gate depth (dB)", self.voice_gate_depth()));
+        controls.push(("Voice gate depth (dB)", self.gate_depth(gate)));
         controls
     }
 
@@ -434,10 +432,10 @@ impl NoiseReductionConfig {
     /// without the ports ignores them there with a warning, where the live push
     /// would refuse the whole request.
     #[must_use]
-    pub fn voice_gate_controls(&self) -> Vec<(&'static str, f64)> {
+    pub fn voice_gate_controls(&self, gate: bool) -> Vec<(&'static str, f64)> {
         let mut controls = Vec::new();
         if !self.model.is_dfn3() {
-            controls.push(("Voice gate depth (dB)", self.voice_gate_depth()));
+            controls.push(("Voice gate depth (dB)", self.gate_depth(gate)));
         }
         controls.push((
             "Voice sensitivity (1 sensitive, 3 normal, 5 strict)",
@@ -453,21 +451,6 @@ impl NoiseReductionConfig {
         self.min_snr_override_db != recommended.min_snr_override_db
             || self.post_filter_beta.to_bits() != recommended.post_filter_beta.to_bits()
             || self.startup_mute_ms != recommended.startup_mute_ms
-    }
-
-    /// Whether `model` runs the voice gate.
-    #[must_use]
-    pub fn voice_gate_for(&self, model: NoiseModel) -> bool {
-        match model {
-            NoiseModel::Dfn3 => self.voice_gate,
-            NoiseModel::Dpdfnet => self.dpdfnet_voice_gate,
-        }
-    }
-
-    /// The `Voice gate depth (dB)` control value: 0 when the gate is off.
-    #[must_use]
-    pub fn voice_gate_depth(&self) -> f64 {
-        self.gate_depth(self.voice_gate_for(self.model))
     }
 
     /// The `Voice gate depth (dB)` of a gate that runs when `on`.
@@ -487,8 +470,6 @@ impl Default for NoiseReductionConfig {
             enabled: true,
             model: NoiseModel::default(),
             strength: STRENGTH_DEFAULT,
-            voice_gate: true,
-            dpdfnet_voice_gate: false,
             voice_gate_depth_db: VOICE_GATE_DEPTH_DEFAULT,
             voice_sensitivity: VOICE_SENSITIVITY_DEFAULT,
             silence_depth: SILENCE_DEPTH_DEFAULT,
@@ -620,7 +601,7 @@ mod tests {
     #[test]
     fn dfn_controls_are_bounded() {
         let mut nr = NoiseReductionConfig::default();
-        let ctrls = nr.dfn_extension_controls();
+        let ctrls = nr.dfn_extension_controls(true);
         assert_eq!(ctrls[0], ("Post filter beta", 0.0));
         assert_eq!(ctrls[1], ("Startup mute (ms)", 1000.0));
         // No curve by default → all 10 anchor ports carry the sentinel (off).
@@ -632,34 +613,36 @@ mod tests {
         );
         nr.post_filter_beta = f32::NAN;
         nr.startup_mute_ms = u16::MAX;
-        assert_eq!(nr.dfn_extension_controls()[0].1, 0.0);
-        assert_eq!(nr.dfn_extension_controls()[1].1, 1000.0);
+        assert_eq!(nr.dfn_extension_controls(true)[0].1, 0.0);
+        assert_eq!(nr.dfn_extension_controls(true)[1].1, 1000.0);
         assert_eq!(
             ctrls.last(),
             Some(&("Voice gate depth (dB)", f64::from(VOICE_GATE_DEPTH_DEFAULT)))
         );
-        nr.voice_gate = false;
-        assert_eq!(nr.dfn_extension_controls().last().unwrap().1, 0.0);
-        nr.voice_gate = true;
+        assert_eq!(nr.dfn_extension_controls(false).last().unwrap().1, 0.0);
         nr.voice_gate_depth_db = 0;
-        assert_eq!(nr.dfn_extension_controls().last().unwrap().1, 1.0);
+        assert_eq!(nr.dfn_extension_controls(true).last().unwrap().1, 1.0);
         nr.voice_gate_depth_db = u8::MAX;
-        assert_eq!(nr.dfn_extension_controls().last().unwrap().1, 60.0);
-        assert_eq!(nr.voice_gate_controls(), [(SENSITIVITY, 3.0)]);
+        assert_eq!(nr.dfn_extension_controls(true).last().unwrap().1, 60.0);
+        assert_eq!(nr.voice_gate_controls(true), [(SENSITIVITY, 3.0)]);
         nr.voice_sensitivity = 0;
-        assert_eq!(nr.voice_gate_controls(), [(SENSITIVITY, 1.0)]);
+        assert_eq!(nr.voice_gate_controls(true), [(SENSITIVITY, 1.0)]);
         nr.voice_sensitivity = u8::MAX;
-        assert_eq!(nr.voice_gate_controls(), [(SENSITIVITY, 5.0)]);
+        assert_eq!(nr.voice_gate_controls(true), [(SENSITIVITY, 5.0)]);
         nr.model = NoiseModel::Dpdfnet;
-        // Its own switch, off by default.
-        assert_eq!(nr.voice_gate_controls()[0], ("Voice gate depth (dB)", 0.0));
-        nr.dpdfnet_voice_gate = true;
-        assert_eq!(nr.voice_gate_controls()[0], ("Voice gate depth (dB)", 60.0));
-        assert_eq!(nr.dfn_extension_controls(), []);
-        assert_eq!(nr.attenuation_controls(100.0, -10.0).len(), 1);
+        assert_eq!(
+            nr.voice_gate_controls(false)[0],
+            ("Voice gate depth (dB)", 0.0)
+        );
+        assert_eq!(
+            nr.voice_gate_controls(true)[0],
+            ("Voice gate depth (dB)", 60.0)
+        );
+        assert_eq!(nr.dfn_extension_controls(true), []);
+        assert_eq!(nr.attenuation_controls(100.0, true).len(), 1);
         nr.min_snr_override_db = Some(-15.0);
         nr.silence_depth = 40;
-        assert_eq!(nr.min_snr_gate_db(), -15.0);
+        assert_eq!(nr.min_snr_gate_db(true), -15.0);
     }
 
     #[test]
@@ -667,10 +650,9 @@ mod tests {
         let gate = |d: u8| {
             NoiseReductionConfig {
                 silence_depth: d,
-                voice_gate: false,
                 ..Default::default()
             }
-            .min_snr_gate_db()
+            .min_snr_gate_db(false)
         };
         // Default depth (30 = 75%) lands at -5.5 dB. These are legacy
         // calibration values, not a validated speech-probability threshold.
@@ -684,15 +666,10 @@ mod tests {
     #[test]
     fn voice_gate_turns_expander_off() {
         let nr = NoiseReductionConfig::default();
-        assert!(nr.voice_gate);
-        assert_eq!(nr.silence_expander_depth_db(), 0.0);
-        assert!((nr.min_snr_gate_db() - MIN_SNR_GATE_AT_ZERO_DB).abs() < 1e-9);
-        let off = NoiseReductionConfig {
-            voice_gate: false,
-            ..Default::default()
-        };
+        assert_eq!(nr.silence_expander_depth_db(true), 0.0);
+        assert!((nr.min_snr_gate_db(true) - MIN_SNR_GATE_AT_ZERO_DB).abs() < 1e-9);
         assert_eq!(
-            off.silence_expander_depth_db(),
+            nr.silence_expander_depth_db(false),
             f64::from(SILENCE_DEPTH_DEFAULT)
         );
     }

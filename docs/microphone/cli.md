@@ -70,7 +70,6 @@ field of `settings.json`; `microphone set` takes the chain keys only (marked
 | `mic-intensity` *chain* | `noise_reduction.strength` | percentage |
 | `silence-gate` | `noise_reduction.silence_depth`, 0 to 40 dB | percentage |
 | `silence-curve` | `noise_reduction.silence_curve_db` | 10 dB values separated by commas, or `off` |
-| `voice-gate` | `noise_reduction.voice_gate`, or `dpdfnet_voice_gate` while DPDFNet is chosen | switch |
 | `voice-gate-depth` | `noise_reduction.voice_gate_depth_db` | 1 to 60 dB |
 | `voice-sensitivity` *chain* | `noise_reduction.voice_sensitivity` | 1 (keeps quiet voices) to 5 |
 | `dfn-post-filter` | `noise_reduction.post_filter_beta` | 0 to 1 |

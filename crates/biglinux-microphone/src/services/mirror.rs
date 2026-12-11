@@ -136,7 +136,7 @@ pub fn publish_for_calibration(calibrated: &str) -> Result<(), Error> {
 }
 
 /// What a microphone that plays `played` plays while it is calibrated: its
-/// noise filter at full strength with the voice gate, whatever the
+/// noise filter, which runs the voice gate, at full strength, whatever the
 /// settings ask.
 fn measured(mut played: AppSettings) -> AppSettings {
     let noise = &mut played.noise_reduction;
@@ -144,8 +144,6 @@ fn measured(mut played: AppSettings) -> AppSettings {
     // VoxLock keeps one voice, which a first calibration may not have.
     noise.only_my_voice = false;
     noise.strength = 1.0;
-    noise.voice_gate = true;
-    noise.dpdfnet_voice_gate = true;
     played
 }
 
@@ -320,12 +318,11 @@ mod tests {
         }
     }
 
-    /// A calibration runs the voice gate even where the settings switched
-    /// it off, which a chain of the microphone's own does not bring back.
+    /// A calibration runs the noise filter, and with it the voice gate, even
+    /// where the microphone's own chain switched the filter off.
     #[test]
     fn calibration_runs_the_voice_gate() {
         let mut settings = AppSettings::default();
-        settings.noise_reduction.voice_gate = false;
         settings.noise_reduction.enabled = false;
         let own = MicrophoneChain::of(&settings).over(&settings);
         let entry = capture::every_microphone(&measured(own), None);
@@ -340,7 +337,6 @@ mod tests {
         let mut settings = AppSettings::default();
         settings.noise_reduction.only_my_voice = true;
         settings.compressor.enabled = true;
-        assert!(settings.noise_reduction.voice_gate);
         let recorded = capture::every_microphone(&unfiltered(&settings), Some(Missing::Voice));
         assert_eq!(
             recorded,

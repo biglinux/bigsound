@@ -386,7 +386,7 @@ fn voice_filter_credits() -> Vec<String> {
         ),
         credit(
             "Silero VAD 6.2.3",
-            &tr("Silence when I'm not speaking"),
+            &tr("Voice detection"),
             "Silero Team",
             "https://github.com/snakers4/silero-vad",
         ),

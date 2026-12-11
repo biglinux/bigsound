@@ -2,13 +2,12 @@
 //! the device menu, whether it is ready and its level, its volume with mute,
 //! Even out, and the tiles "Hear my voice", "Adjust volume" and
 //! "Equalizer", which opens the voice's equalizer), then the cards of the
-//! noise filter, echo removal, Only my voice and the silence while not
-//! speaking. The device menu leads on to Microphones.
+//! noise filter, echo removal and Only my voice. The device menu leads on
+//! to Microphones.
 //!
 //! The controls change the chain the microphone in use plays: its own when
 //! it has one, else every microphone's (see [`MicrophoneChain`]). Echo
-//! removal, the voice gate and the filters' master switch are every
-//! microphone's.
+//! removal and the filters' master switch are every microphone's.
 mod card;
 mod cleaning;
 pub(crate) mod voice_print;
@@ -272,7 +271,6 @@ impl Speak {
                 cleaning.noise_card.upcast_ref(),
                 cleaning.echo_card.upcast_ref(),
                 cleaning.voice_card.upcast_ref(),
-                cleaning.silence_card.upcast_ref(),
             ],
         );
         let try_again = client.clone();

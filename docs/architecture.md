@@ -463,8 +463,8 @@ BigSound's lock, so whoever publishes last has read the newest file.
 in return; `bigsound-cli` reaches the renderer through it.
 
 A microphone can have its own chain: noise filter, model, intensity,
-equalizer and compressor. Echo cancellation, the voice gate and the main
-switch still belong to the app. `microphone-chains.json` in `~/.config/bigsound`
+equalizer, compressor and voice detection. Echo cancellation, the voice
+gate's depth and the main switch still belong to the app. `microphone-chains.json` in `~/.config/bigsound`
 holds, by microphone key, the whole chain of each microphone that has one,
 in the sections of `settings.json` (`noise_reduction`, `compressor` and
 `equalizer`). A microphone without one follows the app, and the `gate`,
@@ -486,8 +486,8 @@ The app's settings, which every microphone without its own chain follows,
 change through `biglinux-microphone-cli set <setting> <value>...`, which
 accepts several pairs and writes all of them or none. `show` states them in
 the words of `set`: the main switch `mic`, the echo cancellation mode
-`echo`, the voice gate `voice-gate` of the chosen model and the chain,
-which holds the gate's `voice-sensitivity`. `dfn3-tuned` says whether DFN3 is chosen
+`echo` and the chain, which holds the voice gate's `voice-sensitivity`.
+`dfn3-tuned` says whether DFN3 is chosen
 with `dfn-snr-gate`, `dfn-post-filter` or `dfn-startup-mute` off their
 defaults, and `limiter` whether the limiter at the end of each chain holds
 the peaks at −1 dBFS, which hand-edited settings can leave off. `render` prints the `capture` entry a setting would produce,

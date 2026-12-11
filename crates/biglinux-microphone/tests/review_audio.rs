@@ -13,7 +13,7 @@ fn standalone_compressor_keeps_denoiser_off() {
                 settings.noise_reduction.enabled = denoise;
                 settings.compressor.enabled = compressor;
                 assert_eq!(ai_node_in_mic_chain(&settings), denoise);
-                let controls = params(&settings);
+                let controls = params(&settings, ai_node_in_mic_chain(&settings));
                 assert_eq!(
                     controls["voice:Attenuation Limit (dB)"] > 0.0,
                     denoise,

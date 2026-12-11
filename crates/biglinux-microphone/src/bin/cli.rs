@@ -241,11 +241,10 @@ COMMANDS:
                     runs while a microphone has a range
     show            Print, as one JSON object, the settings every microphone
                     without its own chain follows, in the words set takes:
-                    mic, echo, voice-gate of the model chosen and the
-                    chain as microphone show prints it; dfn3-tuned says
-                    whether DFN3 is chosen with dfn-snr-gate,
-                    dfn-post-filter or dfn-startup-mute off its default,
-                    limiter whether the chains' limiter runs
+                    mic, echo and the chain as microphone show prints
+                    it; dfn3-tuned says whether DFN3 is chosen with
+                    dfn-snr-gate, dfn-post-filter or dfn-startup-mute off
+                    its default, limiter whether the chains' limiter runs
     render [<setting> <value>]...
                     Print the capture entry every microphone without its
                     own chain would play with the settings changed,
@@ -302,9 +301,10 @@ COMMANDS:
                     filter or alone while it is off; refused with exit code 10
                     without the voxlock-native package, 11 on a computer that
                     does not run it in real time, 12 before a voice is
-                    recorded, see voice-print. voice-gate is on/off for the chosen model and
-                    voice-gate-depth takes 1 to 60 dB, voice-sensitivity
-                    1 (keeps quiet voices) to 5 (mutes more noise).
+                    recorded, see voice-print. The voice gate runs with
+                    the noise filter: voice-gate-depth takes 1 to 60 dB,
+                    voice-sensitivity 1 (keeps quiet voices) to 5 (mutes
+                    more noise).
                     silence-curve takes 10 dB values separated by commas,
                     or off. DFN3's tuning: dfn-post-filter 0 to 1,
                     dfn-snr-gate -40 to 0 dB or auto, dfn-startup-mute

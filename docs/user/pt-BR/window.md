@@ -218,7 +218,7 @@ delas aceita digitação.
 
 ## Falar
 
-![Página Falar: Microfone interno com Trocar microfone sobre a cor de destaque, Pronto e o nível em blocos, Volume, Nivelar, os botões Ouvir minha voz, Ajustar volume e Equalizador; depois Reduzir ruído de fundo com a intensidade, Reduzir eco do ambiente, Só a minha voz e Silenciar quando não falo](../../../assets/screenshots/speak-light.png)
+![Página Falar: Microfone interno com Trocar microfone sobre a cor de destaque, Pronto e o nível em blocos, Volume, Nivelar, os botões Ouvir minha voz, Ajustar volume e Equalizador; depois Reduzir ruído de fundo com a intensidade e a detecção de voz, Reduzir eco do ambiente e Só a minha voz](../../../assets/screenshots/speak-light.png)
 
 Falar é a página do microfone em uso; o título dela é **Dispositivo de
 entrada**. O primeiro cartão mostra o nome do microfone, como "Microfone
@@ -248,14 +248,16 @@ uma escala de −30 a 0 dB. Depois vêm:
 Embaixo do cartão, um cartão por filtro:
 - **Reduzir ruído de fundo**: "Elimina ventilador, teclado, trânsito e
   ruídos do ambiente". O menu tem **Desligado**, **Econômico (DFN3)**, o
-  DeepFilterNet3, leve para o processador, cerca de 40 ms de atraso, e
-  **Alta qualidade (DPDFNet)**, o DPDFNet-2 de 48 kHz, que tira mais, cerca
-  de 60 ms e umas 5 vezes o processador. Escolher um filtro liga os filtros
-  do microfone, se estavam desligados. A **Intensidade**, enquanto um
-  filtro roda, diz quanto do ruído sai; menos deixa a voz mais natural. A
-  **Detecção de voz**, enquanto um filtro roda com Silenciar quando não
-  falo ligado, vai de 1, que mantém vozes baixas e deixa passar mais ruído,
-  a 5, que silencia mais ruído e pode cortar palavras ditas em voz baixa.
+  DeepFilterNet3, leve para o processador, e **Alta qualidade (DPDFNet)**,
+  o DPDFNet-2 de 48 kHz, que tira mais por umas 5 vezes o processador.
+  Os dois também silenciam o microfone enquanto você não fala, com cerca
+  de 66 ms de atraso no total; com Desligado o microfone passa sem
+  mudança, para música ou som que você quer gravar. Escolher um filtro
+  liga os filtros do microfone, se estavam desligados. A **Intensidade**,
+  enquanto um filtro roda, diz quanto do ruído sai; menos deixa a voz mais
+  natural. A **Detecção de voz**, enquanto um filtro roda, vai de 1, que
+  mantém vozes baixas e deixa passar mais ruído, a 5, que silencia mais
+  ruído e pode cortar palavras ditas em voz baixa.
   Com o Econômico e um ajuste dele feito pela linha de comando
   (`dfn-snr-gate`, `dfn-post-filter` ou `dfn-startup-mute`), uma linha diz
   "Valores definidos pela linha de comando substituem os recomendados do
@@ -272,9 +274,6 @@ Embaixo do cartão, um cartão por filtro:
   ruído. É independente do filtro de ruído: com um filtro escolhido, o
   filtro limpa o som primeiro e o VoxLock deixa passar só a sua voz; com
   Desligado, o VoxLock roda sozinho.
-- **Silenciar quando não falo** silencia o microfone enquanto você não
-  fala, com ou sem filtro de ruído, e vale para todos os microfones, com
-  filtros próprios ou não.
 
 Sem nenhuma configuração sua, Nivelar começa em 30%, Reduzir ruído de
 fundo no Econômico com a intensidade em 90%, e Reduzir eco do ambiente no

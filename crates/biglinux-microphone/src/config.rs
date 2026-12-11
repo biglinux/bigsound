@@ -99,10 +99,6 @@ impl AppSettings {
         if self.mic_bypass {
             crate::pipeline::cascade_mic_off(&mut effective);
         }
-        // The playback chain carries notifications and music as well as voices; a
-        // gate that mutes everything but speech does not belong there.
-        effective.output_filter.noise_reduction.voice_gate = false;
-        effective.output_filter.noise_reduction.dpdfnet_voice_gate = false;
         effective
     }
 
@@ -394,7 +390,7 @@ mod tests {
         assert_eq!(saved, load("without.json", file("")));
         assert!(saved.compressor.enabled);
         assert!(saved.profiles.profiles.contains_key("live"));
-        let params = crate::pipeline::capture::params(&saved);
+        let params = crate::pipeline::capture::params(&saved, true);
         assert_eq!(params["hpf:Freq"], 5.0);
         assert_eq!(params["gate:Open Threshold"], 0.0);
     }

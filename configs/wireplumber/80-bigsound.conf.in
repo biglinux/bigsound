@@ -675,7 +675,7 @@ bigsound.capture-graphs = {
                         label   = dpdfnet_native_48hr_deferred
                         control = {
                             "Attenuation Limit (dB)" = 29.2
-                            "Voice gate depth (dB)" = 0.0
+                            "Voice gate depth (dB)" = 40.0
                             "Voice sensitivity (1 sensitive, 3 normal, 5 strict)" = 3.0
                         }
                     }
@@ -726,7 +726,7 @@ bigsound.capture-graphs = {
                         label   = dpdfnet_native_48hr_deferred
                         control = {
                             "Attenuation Limit (dB)" = 29.2
-                            "Voice gate depth (dB)" = 0.0
+                            "Voice gate depth (dB)" = 40.0
                             "Voice sensitivity (1 sensitive, 3 normal, 5 strict)" = 3.0
                         }
                     }
@@ -1059,7 +1059,7 @@ bigsound.capture-graphs = {
                         label   = voxlock_native_raw_deferred
                         control = {
                             "Raw lead (samples)" = 2880.0
-                            "Voice gate depth (dB)" = 0.0
+                            "Voice gate depth (dB)" = 40.0
                             "Voice sensitivity (1 sensitive, 3 normal, 5 strict)" = 3.0
                         }
                     }
@@ -1124,7 +1124,7 @@ bigsound.capture-graphs = {
                         label   = voxlock_native_raw_deferred
                         control = {
                             "Raw lead (samples)" = 2880.0
-                            "Voice gate depth (dB)" = 0.0
+                            "Voice gate depth (dB)" = 40.0
                             "Voice sensitivity (1 sensitive, 3 normal, 5 strict)" = 3.0
                         }
                     }

@@ -97,7 +97,7 @@ fn rows() -> [Row; 11] {
             Some(br#"{"noise_reduction":{"model":13}}"#),
             &[
                 ("voice:Attenuation Limit (dB)", 29.2),
-                ("voice:Voice gate depth (dB)", 0.0),
+                ("voice:Voice gate depth (dB)", 40.0),
             ],
             Some("dpdfnet"),
         ),
@@ -136,7 +136,7 @@ fn rows() -> [Row; 11] {
         (
             "a de-esser saved before it was retired asks for nothing",
             Some(
-                br#"{"noise_reduction":{"enabled":false,"voice_gate":false},
+                br#"{"noise_reduction":{"enabled":false},
                      "compressor":{"enabled":false},"deesser":{"enabled":true}}"#,
             ),
             &[],
@@ -155,18 +155,18 @@ fn rows() -> [Row; 11] {
             Some("dfn3"),
         ),
         (
-            "the voice gate alone mutes the pauses and removes no noise",
+            "noise reduction off under the compressor: no noise removed, no gate",
             Some(br#"{"noise_reduction":{"enabled":false}}"#),
             &[
                 ("voice:Attenuation Limit (dB)", 0.0),
-                ("voice:Voice gate depth (dB)", 40.0),
+                ("voice:Voice gate depth (dB)", 0.0),
             ],
             Some("dfn3"),
         ),
         (
-            "noise reduction and the voice gate off, nothing else on",
+            "noise reduction off and nothing else on",
             Some(
-                br#"{"noise_reduction":{"enabled":false,"voice_gate":false},
+                br#"{"noise_reduction":{"enabled":false},
                      "compressor":{"enabled":false}}"#,
             ),
             &[],
@@ -198,7 +198,7 @@ fn graph_gate_high_pass_controls() {
             },
             ..AppSettings::default()
         };
-        let params = params(&settings);
+        let params = params(&settings, false);
         let wanted = [
             ("gate:Open Threshold", 0.031_622_776_601_683_79),
             ("gate:Close Threshold", 0.031_622_776_601_683_79),
@@ -344,16 +344,10 @@ fn own_chain_renders_as_global() {
     ];
     for (case, chain, global) in rows {
         let through_global = load(Some(global)).unwrap();
-        // The voice gate is every microphone's: the app runs the one the
-        // global settings do.
-        let mut app = AppSettings {
+        let app = AppSettings {
             gain_safety: through_global.gain_safety,
             ..AppSettings::default()
         };
-        let gate = &through_global.noise_reduction;
-        app.noise_reduction.model = gate.model;
-        app.noise_reduction.voice_gate = gate.voice_gate;
-        app.noise_reduction.dpdfnet_voice_gate = gate.dpdfnet_voice_gate;
         let own = every_microphone(&kept(chain).over(&app), None);
         assert_eq!(own, every_microphone(&through_global, None), "{case}");
     }
@@ -491,16 +485,16 @@ fn controls(text: &str) -> BTreeMap<String, f64> {
 }
 
 /// After the canceler the denoiser's gate holds at most -20 dB, gentler,
-/// so it stops over-suppressing double-talk; alone it keeps the quiet-pauses
-/// value, -10 dB with the voice gate on and -4 dB at the deepest silence.
+/// so it stops over-suppressing double-talk; alone it holds -10 dB, its
+/// lowest, at any quiet-pauses depth, since the voice gate that runs with
+/// the noise filter mutes the pauses.
 #[test]
 fn canceler_softens_snr_gate() {
-    for (voice_gate, depth, alone) in [(true, 0, -10.0), (false, 100, -4.0)] {
+    for depth in [0, 100] {
         let mut settings = AppSettings::default();
-        settings.noise_reduction.voice_gate = voice_gate;
         settings.noise_reduction.silence_depth = depth;
         let entry = every_microphone(&settings, None);
-        assert_eq!(param(&entry, MIN_SNR_GATE), alone, "{depth}");
+        assert_eq!(param(&entry, MIN_SNR_GATE), -10.0, "{depth}");
         assert_eq!(
             entry["canceller"],
             json!({ MIN_SNR_GATE: -20.0 }),
@@ -542,15 +536,9 @@ fn master_switch_and_each_effect() {
     assert!(mic_chain_wanted(&settings));
     cascade_mic_off(&mut settings);
     assert!(!mic_chain_wanted(&settings) && !filter_wanted(&settings));
-    assert!(
-        !settings
-            .noise_reduction
-            .voice_gate_for(settings.noise_reduction.model)
-    );
     assert_eq!(settings.echo_cancel.mode, EchoMode::Never);
-    let setters: [(&str, fn(&mut AppSettings)); 4] = [
+    let setters: [(&str, fn(&mut AppSettings)); 3] = [
         ("noise_reduction", |s| s.noise_reduction.enabled = true),
-        ("voice gate", |s| s.noise_reduction.voice_gate = true),
         ("equalizer", |s| {
             s.equalizer.enabled = true;
             s.equalizer.points[6].gain = 3.0;
@@ -571,8 +559,8 @@ fn master_switch_and_each_effect() {
         filter_wanted(&rumble),
         "cutting rumble alone asks for the graph"
     );
-    assert_eq!(params(&rumble)["hpf:Freq"], 80.0);
-    assert_eq!(params(&rumble)["hpf_pre:Freq"], 80.0);
+    assert_eq!(params(&rumble, false)["hpf:Freq"], 80.0);
+    assert_eq!(params(&rumble, false)["hpf_pre:Freq"], 80.0);
 }
 
 /// VoxLock's `name: value` controls in `entry`.
@@ -613,7 +601,6 @@ fn only_my_voice_follows_the_noise_filter() {
     assert!(param(&weaker, "voice:Attenuation Limit (dB)") < 30.0);
 
     settings.noise_reduction.model = NoiseModel::Dpdfnet;
-    settings.noise_reduction.dpdfnet_voice_gate = true;
     let dpdfnet = every_microphone(&settings, None);
     assert_eq!(dpdfnet["model"], "dpdfnet-voxlock");
     assert_eq!(param(&dpdfnet, "voice:Voice gate depth (dB)"), 0.0);
@@ -622,11 +609,10 @@ fn only_my_voice_follows_the_noise_filter() {
 
     settings.noise_reduction.model = NoiseModel::Dfn3;
     settings.noise_reduction.enabled = false;
-    settings.noise_reduction.voice_gate = false;
     let alone = every_microphone(&settings, None);
     assert_eq!(alone["model"], "voxlock");
     assert_eq!(param(&alone, "voxlock:Raw lead (samples)"), 0.0);
-    assert_eq!(param(&alone, "voxlock:Voice gate depth (dB)"), 0.0);
+    assert_eq!(param(&alone, "voxlock:Voice gate depth (dB)"), 40.0);
     let denoiser = alone["params"]
         .as_object()
         .unwrap()
@@ -704,7 +690,7 @@ fn equalizer_presets_custom_and_auto_volume() {
     let mut settings = AppSettings::default();
     settings.equalizer.enabled = true;
     let gains = |s: &AppSettings| -> Vec<f64> {
-        let params = params(s);
+        let params = params(s, false);
         (1..=12)
             .map(|point| params[&format!("voiceeq:{point} gain")])
             .collect()
@@ -722,9 +708,9 @@ fn equalizer_presets_custom_and_auto_volume() {
     assert!(settings.equalizer.choose("podcast"));
     assert!(settings.equalizer.choose(crate::config::CUSTOM_PRESET));
     assert_eq!(settings.equalizer.points, shaped);
-    assert_eq!(params(&settings)["voiceeq:preamp"], 0.0);
+    assert_eq!(params(&settings, false)["voiceeq:preamp"], 0.0);
     settings.equalizer.auto_volume = true;
-    assert!(params(&settings)["voiceeq:preamp"] < 0.0);
+    assert!(params(&settings, false)["voiceeq:preamp"] < 0.0);
     settings.equalizer.choose("bass_cut");
-    assert_eq!(params(&settings)["voiceeq:preamp"], 0.0);
+    assert_eq!(params(&settings, false)["voiceeq:preamp"], 0.0);
 }

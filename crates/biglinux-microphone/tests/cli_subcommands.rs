@@ -70,25 +70,22 @@ fn help_names_every_set_key() {
     }
 }
 
-/// voice-gate sets the gate of the model the change chooses, whichever
-/// order the pairs come in.
+/// The voice gate runs with the noise filter, on either model, and has no
+/// switch of its own.
 #[test]
-fn voice_gate_follows_model_in_any_order() {
+fn voice_gate_follows_noise_filter() {
     let dir = tempdir().unwrap();
-    let render = |args: &[&str]| {
-        let out = run(&[&["render"], args].concat(), dir.path());
+    let render = |args: &[&str]| run(&[&["render"], args].concat(), dir.path());
+    let depth = |args: &[&str]| {
+        let out = render(args);
         assert!(out.status.success(), "{args:?}");
-        String::from_utf8_lossy(&out.stdout).into_owned()
+        let entry: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+        entry["params"]["voice:Voice gate depth (dB)"].as_f64()
     };
-    let model_first = render(&["model", "dpdfnet", "voice-gate", "on"]);
-    assert!(
-        model_first.contains("\"voice:Voice gate depth (dB)\":40"),
-        "{model_first}"
-    );
-    assert_eq!(
-        render(&["voice-gate", "on", "model", "dpdfnet"]),
-        model_first
-    );
+    assert_eq!(depth(&["model", "dpdfnet"]), Some(40.0));
+    assert_eq!(depth(&["model", "dfn3"]), Some(40.0));
+    assert_eq!(depth(&["denoiser", "off", "compressor", "on"]), Some(0.0));
+    assert!(!render(&["voice-gate", "on"]).status.success());
 }
 
 /// Voice detection is a microphone's own, like its intensity: `microphone

@@ -586,9 +586,10 @@ voice links the listen-back nodes in `pw-dump` until pressed again.
 Equalizer opens the voice's equalizer, where Podcast writes the podcast
 curve to the settings and the shared entry, Cut excess bass the 80 Hz
 high-pass, Natural turns the equalizer off, and a point moved from the
-keyboard is the person's curve. Silence when I'm not speaking and Voice
-detection, said as its number, reach the settings and the shared entry and
-wait while the noise filter is off, and a DFN3 tuning set on the command
+keyboard is the person's curve. The voice gate runs with the noise filter
+and has no switch; Voice detection, said as its number, reaches the
+settings and the shared entry and goes while the noise filter is off, and
+a DFN3 tuning set on the command
 line shows its note in the noise filter's card until Back to default.
 
 On Listen, Change output ends in Play on several places…,

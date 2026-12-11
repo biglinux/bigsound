@@ -16,9 +16,10 @@
 //!
 //! Each setting maps onto a control of the graph:
 //!
-//! - the noise model and its strength, voice gate, quiet pauses and
-//!   silence floor onto `voice:`, as the old chain's denoiser took them,
-//!   except its startup mute, which the graph's text holds at 0;
+//! - the noise model and its strength, quiet pauses and silence floor onto
+//!   `voice:`, as the old chain's denoiser took them, except its startup
+//!   mute, which the graph's text holds at 0, and its voice gate, which
+//!   mutes the pauses whenever the noise filter runs;
 //! - Only my voice onto VoxLock in `voxlock:`, after the noise filter or in
 //!   its place while it is off, which runs the voice gate on its `Raw` input
 //!   (see `voxlock_controls`);
@@ -105,15 +106,13 @@ const HPF_Q: f64 = 0.707;
 /// microphone records.
 const HPF_OFF_HZ: f64 = 5.0;
 
-/// Whether `settings` ask the microphone's graph for anything at all; the
-/// voice gate alone runs in the denoiser at 0 dB.
+/// Whether `settings` ask the microphone's graph for anything at all.
 #[must_use]
 pub fn filter_wanted(settings: &AppSettings) -> bool {
     let nr = &settings.noise_reduction;
     !settings.mic_bypass
         && (nr.enabled
             || nr.only_my_voice
-            || nr.voice_gate_for(nr.model)
             || settings.equalizer.shapes_anything()
             || settings.equalizer.cut_rumble
             || settings.compressor.enabled)
@@ -136,8 +135,6 @@ pub fn cascade_mic_off(settings: &mut AppSettings) {
     settings.equalizer.enabled = false;
     settings.equalizer.cut_rumble = false;
     settings.compressor.enabled = false;
-    settings.noise_reduction.voice_gate = false;
-    settings.noise_reduction.dpdfnet_voice_gate = false;
 }
 
 /// True when the denoiser attenuates. The node itself is in every graph.
@@ -169,20 +166,18 @@ const MIN_SNR_GATE_AFTER_CANCELER_DB: f64 = -20.0;
 /// The denoiser's control of its voice gate's depth.
 const DENOISER_GATE_DEPTH: &str = "voice:Voice gate depth (dB)";
 
-/// The selected denoiser's controls; off, it attenuates by 0 dB, which
-/// passes the input through, and its voice gate, while on, still mutes the
-/// pauses.
-fn denoiser_controls(settings: &AppSettings) -> Vec<(&'static str, f64)> {
+/// The selected denoiser's controls, its voice gate muting the pauses while
+/// `gate`; off, it attenuates by 0 dB, which passes the input through.
+fn denoiser_controls(settings: &AppSettings, gate: bool) -> Vec<(&'static str, f64)> {
     let nr = &settings.noise_reduction;
-    let on = ai_node_in_mic_chain(settings);
-    let atten_db = if on {
+    let atten_db = if ai_node_in_mic_chain(settings) {
         nr.model.attenuation_db(nr.strength)
     } else {
         0.0
     };
-    nr.attenuation_controls(atten_db, nr.min_snr_gate_db())
+    nr.attenuation_controls(atten_db, gate)
         .into_iter()
-        .chain(nr.voice_gate_controls())
+        .chain(nr.voice_gate_controls(gate))
         .collect()
 }
 
@@ -190,10 +185,10 @@ fn denoiser_controls(settings: &AppSettings) -> Vec<(&'static str, f64)> {
 /// it arrives, which leads its input by `lead` samples, the delay of a
 /// denoiser before it. In a chain it runs the gate in the denoiser's place,
 /// whose look-ahead would add to the delay.
-fn voxlock_controls(nr: &NoiseReductionConfig, gate: bool, lead: u32) -> [(&'static str, f64); 3] {
+fn voxlock_controls(nr: &NoiseReductionConfig, lead: u32) -> [(&'static str, f64); 3] {
     [
         ("Raw lead (samples)", f64::from(lead)),
-        ("Voice gate depth (dB)", nr.gate_depth(gate)),
+        ("Voice gate depth (dB)", nr.gate_depth(true)),
         (
             "Voice sensitivity (1 sensitive, 3 normal, 5 strict)",
             f64::from(nr.voice_sensitivity.clamp(1, VOICE_SENSITIVITY_MAX)),
@@ -217,20 +212,20 @@ pub fn every_microphone(settings: &AppSettings, missing: Option<Missing>) -> Val
     let nr = &settings.noise_reduction;
     let voice = !settings.mic_bypass && nr.only_my_voice;
     let fallback = missing.filter(|_| voice);
-    let mut params = params(settings);
-    let mut voxlock = |gate, lead| {
-        for (control, value) in voxlock_controls(nr, gate, lead) {
+    let mut params = params(settings, ai_node_in_mic_chain(settings));
+    let mut voxlock = |lead| {
+        for (control, value) in voxlock_controls(nr, lead) {
             params.insert(format!("voxlock:{control}"), value);
         }
     };
     let model = if !voice || fallback.is_some() {
         nr.model.word()
     } else if ai_node_in_mic_chain(settings) {
-        voxlock(nr.voice_gate_for(nr.model), nr.model.delay_samples());
+        voxlock(nr.model.delay_samples());
         params.insert(DENOISER_GATE_DEPTH.to_owned(), 0.0);
         chained_graph(nr.model)
     } else {
-        voxlock(nr.voice_gate_for(nr.model), 0);
+        voxlock(0);
         params.retain(|key, _| !key.starts_with("voice:"));
         VOXLOCK_GRAPH
     };
@@ -313,9 +308,10 @@ pub fn capture_writes(
 }
 
 /// Every control of the voice graph for `settings`, keyed
-/// `<node>:<control>` as the graph names them.
+/// `<node>:<control>` as the graph names them, the denoiser's voice gate
+/// muting the pauses while `voice_gate`.
 #[must_use]
-pub fn params(settings: &AppSettings) -> BTreeMap<String, f64> {
+pub fn params(settings: &AppSettings, voice_gate: bool) -> BTreeMap<String, f64> {
     let mut params = BTreeMap::new();
     let mut put = |node: &str, controls: &[(&str, f64)]| {
         for (control, value) in controls {
@@ -332,7 +328,7 @@ pub fn params(settings: &AppSettings) -> BTreeMap<String, f64> {
     for node in ["hpf_pre", "hpf"] {
         put(node, &[("Freq", hpf), ("Q", HPF_Q)]);
     }
-    put("voice", &denoiser_controls(settings));
+    put("voice", &denoiser_controls(settings, voice_gate));
     put("gate", &gate_controls(settings.gate));
     put(
         "bigloud",

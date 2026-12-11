@@ -58,7 +58,7 @@ fn denoising(played: &AppSettings, converters: [Option<&Value>; 2]) -> Option<bo
     // reports another attenuation has not taken the saved choice. The graph
     // is in the microphone's converter, or the canceler's while it captures
     // the microphone.
-    let wanted = capture::params(played).get(ATTENUATION).copied();
+    let wanted = capture::params(played, false).get(ATTENUATION).copied();
     let running = converters
         .into_iter()
         .flatten()
@@ -368,7 +368,6 @@ mod tests {
         assert_eq!(enabled(&echo_only), true, "echo removal runs");
         let mut nothing = echo_only.clone();
         nothing.echo_cancel.mode = EchoMode::Never;
-        nothing.noise_reduction.voice_gate = false;
         nothing.compressor.enabled = false;
         assert_eq!(enabled(&nothing), false);
         for settings in [echo_only, nothing] {

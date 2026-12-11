@@ -20,7 +20,7 @@ fn save_then_load_restores_every_field() {
     s.noise_reduction.enabled = true;
     s.noise_reduction.strength = 0.42;
     s.noise_reduction.model = biglinux_microphone::config::NoiseModel::Dpdfnet;
-    s.noise_reduction.voice_gate = false;
+    s.noise_reduction.voice_sensitivity = 4;
     s.compressor = CompressorConfig {
         enabled: true,
         intensity: 0.55,
@@ -34,7 +34,7 @@ fn save_then_load_restores_every_field() {
     s.save_to(&path).unwrap();
     let saved: serde_json::Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
     assert_eq!(saved["noise_reduction"]["model"], 13);
-    assert_eq!(saved["noise_reduction"]["voice_gate"], false);
+    assert_eq!(saved["noise_reduction"]["voice_sensitivity"], 4);
     assert_eq!(AppSettings::load_from(&path), s);
 }
 
@@ -54,7 +54,7 @@ fn legacy_dfn3_ll_loads_as_dfn3() {
     let s = AppSettings::load_from_strict(&path).unwrap();
     assert_eq!(s.noise_reduction.model, NoiseModel::Dfn3);
     assert_eq!(s.output_filter.noise_reduction.model, NoiseModel::Dfn3);
-    assert!(s.noise_reduction.enabled && !s.noise_reduction.voice_gate);
+    assert!(s.noise_reduction.enabled);
     assert_eq!(s.noise_reduction.strength, 0.42);
     assert_eq!(s.gate, GateConfig::default());
     assert_eq!(std::fs::read(&path).unwrap(), raw);

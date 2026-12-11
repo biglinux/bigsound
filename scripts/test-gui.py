@@ -1252,7 +1252,7 @@ def speak_tab_order():
     order = ['Volume de Microfone interno', 'Volume de Microfone interno, em porcentagem',
              'O que o Nivelar faz', 'Nivelar', 'Ouvir Microfone interno', 'Ajustar volume', 'Equalizador',
              'Reduzir ruído de fundo', 'Intensidade', 'Detecção de voz', 'Reduzir eco do ambiente',
-             'Só a minha voz', 'Silenciar quando não falo']
+             'Só a minha voz']
     assert [name for name in reached if name in order] == order, reached
 
 
@@ -1621,16 +1621,16 @@ def only_my_voice(gui, work):
 
 
 def voice_gate(gui, work):
-    """Silence when I'm not speaking, a card of Speak: the switch reaches
-    the model's voice gate in the settings, and Voice detection, a row of
-    the noise filter's card shown only while the gate is on and said as its
-    number, its sensitivity, by drag in the shared capture entry first
-    (oracle: the file and the entry); with the noise filter off the switch
-    stays offered, Voice detection goes, and the entry keeps the voice
-    graph at 0 dB with the gate at its depth. Returns the captures."""
+    """The noise filter's voice gate, which mutes the pauses while a filter
+    runs and has no switch: Voice detection, a row of the noise filter's
+    card said as its number, reaches the shared capture entry by drag first
+    and the settings once it rests (oracle: the file and the entry); with
+    the noise filter off it goes, and the entry plays the denoiser at 0 dB
+    without the gate. Returns the captures."""
     session = gui.session
     settings = work / 'config/biglinux-microphone/settings.json'
     sensitivity = 'voice:Voice sensitivity (1 sensitive, 3 normal, 5 strict)'
+    depth = 'voice:Voice gate depth (dB)'
 
     def saved(key):
         nr = json.loads(settings.read_text()).get('noise_reduction', {}) if settings.exists() else {}
@@ -1642,13 +1642,8 @@ def voice_gate(gui, work):
 
     session.run('pw-metadata', '-n', 'bigsound-devices', '0', 'microphone', '1')
     speak_view(gui)
-    scroll_to(wait_for(lambda: accessible('Silenciar quando não falo', 'switch', showing=False), 'the voice gate'))
-    press('Silenciar quando não falo', 'switch')
-    wait_for(lambda: saved('voice_gate') is False, 'the voice gate off in the settings')
-    wait_for(lambda: accessible('Detecção de voz', 'slider', showing=False) is None,
-             'voice detection waits for the gate')
-    press('Silenciar quando não falo', 'switch')
-    wait_for(lambda: saved('voice_gate') is True, 'the voice gate on again')
+    assert accessible('Silenciar quando não falo', 'switch', showing=False) is None, 'no switch for the gate'
+    wait_for(lambda: every()['params'][depth] == 40, 'the gate with the noise filter')
     slider = wait_for(lambda: accessible('Detecção de voz', 'slider', showing=False), 'voice detection offered')
     scroll_to(slider)
     for level in (4, 5):
@@ -1663,18 +1658,13 @@ def voice_gate(gui, work):
     wait_for(lambda: saved('enabled') is False, 'the noise filter off in the settings')
     wait_for(lambda: accessible('Detecção de voz', 'slider', showing=False) is None,
              'voice detection goes with the noise filter')
-    wait_for(lambda: every()['params']['voice:Attenuation Limit (dB)'] == 0, 'no noise removed')
-    entry = every()
-    assert entry['graph'] == 'voice' and entry['params']['voice:Voice gate depth (dB)'] == 40, entry
-    assert sensitive('Silenciar quando não falo', 'switch'), 'the gate offered without a noise filter'
-    press('Silenciar quando não falo', 'switch')
-    wait_for(lambda: every().get('graph') == 'original', 'nothing left to play without the gate')
-    press('Silenciar quando não falo', 'switch')
-    wait_for(lambda: every().get('graph') == 'voice', 'the gate alone loads the voice graph')
+    wait_for(lambda: every().get('graph') == 'original' or every()['params'][depth] == 0,
+             'no gate without the noise filter')
     choose('Reduzir ruído de fundo', 'Econômico (DFN3)')
-    wait_for(lambda: saved('enabled') is True, 'the noise filter on again')
+    wait_for(lambda: saved('enabled') is True and every()['params'][depth] == 40, 'the gate back with the filter')
     session.run('pw-metadata', '-n', 'bigsound-devices', '-d', '0', 'microphone')
-    print('ok - Silence when I\'m not speaking and Voice detection reach the settings and the shared entry', flush=True)
+    print('ok - the voice gate runs with the noise filter and Voice detection reaches the settings and the '
+          'shared entry', flush=True)
     return captures
 
 
@@ -3089,36 +3079,36 @@ def chain_refusal(gui, work):
 
 
 def unpublished_retry(gui, work):
-    """Silence when I'm not speaking switched off while another program holds
-    BigSound's lock: the microphone app saves it but cannot publish it, the
-    alert says so and offers Try again, which publishes it once the lock
-    is free (oracle: the settings file and the shared capture entry). Returns
-    the capture of the alert."""
+    """High quality chosen while another program holds BigSound's lock: the
+    microphone app saves it but cannot publish it, the alert says so and
+    offers Try again, which publishes it once the lock is free (oracle: the
+    settings file and the shared capture entry). Returns the capture of the
+    alert."""
     session = gui.session
     lock = work / 'config/bigsound/.lock'
     settings = work / 'config/biglinux-microphone/settings.json'
 
-    def gate():
-        return json.loads(settings.read_text(encoding='utf-8')).get('noise_reduction', {}).get('voice_gate')
+    def model():
+        return json.loads(settings.read_text(encoding='utf-8')).get('noise_reduction', {}).get('model')
 
     def every():
-        return session.metadata('bigsound-devices').get('capture')
+        value = session.metadata('bigsound-devices').get('capture')
+        return json.loads(value) if isinstance(value, str) else value
 
     session.run('pw-metadata', '-n', 'bigsound-devices', '0', 'microphone', '1')
     speak_view(gui)
-    scroll_to(wait_for(lambda: accessible('Silenciar quando não falo', 'switch', showing=False), 'the voice gate'))
     published = wait_for(every, 'the shared capture entry')
     with lock.open('a', encoding='utf-8') as held:
         fcntl.flock(held, fcntl.LOCK_EX)
-        press('Silenciar quando não falo', 'switch')
+        choose('Reduzir ruído de fundo', 'Alta qualidade (DPDFNet)')
         said = 'A alteração foi salva, mas os microfones ainda não a seguem.'
         wait_for(lambda: accessible(said, 'label'), 'saved but not followed yet')
-        assert gate() is False and every() == published, (gate(), every())
+        assert model() == 13 and every() == published, (model(), every())
         captures = [gui.shot('microphone-unpublished')]
     press('Tentar de novo', 'button')
-    wait_for(lambda: every() != published, 'Try again published the gate off')
-    press('Silenciar quando não falo', 'switch')
-    wait_for(lambda: gate() is True and every() == published, 'the gate on again')
+    wait_for(lambda: every()['model'] == 'dpdfnet', 'Try again published High quality')
+    choose('Reduzir ruído de fundo', 'Econômico (DFN3)')
+    wait_for(lambda: model() == 11 and every() == published, 'Economical again')
     session.run('pw-metadata', '-n', 'bigsound-devices', '-d', '0', 'microphone')
     print('ok - a microphone change saved but not published is said and published again', flush=True)
     return captures

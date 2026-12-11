@@ -19,8 +19,8 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 use crate::config::{
-    CompressorConfig, DeEsserConfig, EchoCancelConfig, EqualizerConfig, GainSafety,
-    NoiseReductionConfig, StereoConfig,
+    CompressorConfig, EchoCancelConfig, EqualizerConfig, GainSafety, NoiseReductionConfig,
+    StereoConfig,
 };
 
 /// The audio preferences a scenario remembers.
@@ -30,7 +30,6 @@ pub struct ProfileAudio {
     pub mic_bypass: bool,
     pub noise_reduction: NoiseReductionConfig,
     pub compressor: CompressorConfig,
-    pub deesser: DeEsserConfig,
     pub stereo: StereoConfig,
     pub equalizer: EqualizerConfig,
     pub echo_cancel: EchoCancelConfig,

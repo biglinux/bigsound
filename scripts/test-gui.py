@@ -977,20 +977,6 @@ def microphone_chain(gui, work):
     wait_for(lambda: accessible('Configurações próprias deste microfone', 'label'), 'its own settings')
     assert kept() == {key}, kept()
     wait_for(lambda: entry()['params']['bigloud:amount'] > 0, 'the compressor in its entry')
-    # The de-esser's 50 % is -30 dBFS at 5.5:1 and its 100 % -40 dBFS at
-    # 8:1 (biglinux-microphone's pipeline::capture).
-    scroll_to(wait_for(lambda: topmost('Suavizar o chiado do S', 'switch', showing=False), 'the de-esser'))
-    press('Suavizar o chiado do S', 'switch')
-    wait_for(lambda: entry()['params']['deesser:ratio'] == 5.5, 'the de-esser in its entry')
-    deesser = wait_for(lambda: topmost('Quanto suavizar (de-esser)', 'slider'), 'the de-esser intensity')
-    for percent in (70, 100):
-        deesser.get_value_iface().set_current_value(percent)
-    wait_for(lambda: (entry()['params']['deesser:threshold_db'], entry()['params']['deesser:ratio']) == (-40, 8),
-             'the de-esser drag in its entry')
-    wait_for(lambda: json.loads(chains.read_text())['microphones'][key]['deesser'] == {'enabled': True,
-                                                                                       'intensity': 1.0},
-             'the de-esser in the file once it rests')
-    captures.append(shot('microphone-chain-deesser'))
     scroll_to(wait_for(lambda: topmost('Intensidade', 'slider', showing=False), 'the noise filter intensity'))
     slider = wait_for(lambda: topmost('Intensidade', 'slider'), 'the noise filter intensity')
     for percent in (80, 60, 40):
@@ -1005,13 +991,12 @@ def microphone_chain(gui, work):
         press('Voltar ao padrão de Microfone interno', 'button')
         wait_for(lambda: accessible('Segue os filtros de todos os microfones', 'label'), 'following the app again')
         assert kept() == set() and entry() is None, (kept(), entry())
-        # The default chain has the compressor and the de-esser off: their amounts rest, as on Speak.
-        wait_for(lambda: not sensitive('Quanto igualar (compressor)', 'slider')
-                 and not sensitive('Quanto suavizar (de-esser)', 'slider'), 'the amounts resting with their filters')
+        # The default chain has the compressor off: its amount rests, as on Speak.
+        wait_for(lambda: not sensitive('Quanto igualar (compressor)', 'slider'), 'the amount resting with its filter')
         reached = focused_controls(keys, 44)
     print(f'ok - Tab reached {len(reached)} controls in the microphone\'s filters: {reached}', flush=True)
     for control in [('switch', 'Filtro de ruído'), ('slider', 'Intensidade'), ('switch', 'Igualar voz alta e baixa'),
-                    ('switch', 'Suavizar o chiado do S'), ('switch', 'Equalizador')]:
+                    ('switch', 'Equalizador')]:
         assert control in reached, (control, reached)
     assert any(name in ('Leve', 'Alta qualidade') for _, name in reached), reached
     # The noise filter off rests its quality and intensity.

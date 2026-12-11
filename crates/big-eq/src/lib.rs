@@ -1,5 +1,5 @@
 //! BigEq: the equalizer of twelve points, ahead of BigLoud's limiter on an
-//! output and ahead of the de-esser on a microphone.
+//! output and ahead of the compressor on a microphone.
 //!
 //! Each point's gain is the level of the curve at its frequency, and its
 //! frequency and width shape the curve around it; [`sections`] finds the

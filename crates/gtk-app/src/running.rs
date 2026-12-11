@@ -176,11 +176,6 @@ pub fn modules_failure(modules: &[String]) -> String {
         Some(Part::EchoCanceler) => {
             return tr("Echo removal stopped working: the microphone records with its echo.");
         }
-        Some(Part::DeEsser) => {
-            return tr(
-                "Softening harsh S sounds stopped working: the microphone records without it.",
-            );
-        }
         None => {}
     }
     match module.as_str() {
@@ -238,7 +233,6 @@ fn module_name(label: &str) -> String {
         Some(Part::OnlyMyVoice) => return tr("Only my voice"),
         Some(Part::MicrophoneLimiter) => return tr("Microphone's clipping protection"),
         Some(Part::EchoCanceler) => return tr("Echo removal"),
-        Some(Part::DeEsser) => return tr("Soften harsh S sounds"),
         None => {}
     }
     match faults::module(label).as_str() {

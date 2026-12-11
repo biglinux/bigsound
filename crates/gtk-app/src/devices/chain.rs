@@ -1,6 +1,6 @@
 //! The filters of one microphone's chain, in its ⌄ on Microphones: the
 //! noise filter with its quality and intensity, Only my voice, and the
-//! compressor, de-esser and equalizer in a group of their own, under a
+//! compressor and equalizer in a group of their own, under a
 //! heading that says whether it follows the microphone app's settings or
 //! has its own, and what its graph does now; any change gives it its own,
 //! starting from the app's. Speak shows the chain of the microphone in use
@@ -15,8 +15,8 @@ use big_gtk_kit::dialog::Dialog;
 use bigsound_audio::GlobalId;
 use bigsound_core::metadata::{Capturing, ORIGINAL_GRAPH};
 use bigsound_core::microphone_chains::{
-    COMPRESSOR, COMPRESSOR_INTENSITY, ChainView, DEESSER, DEESSER_INTENSITY, DENOISER, EQUALIZER,
-    INTENSITY, MODEL, ONLY_MY_VOICE, Owner,
+    COMPRESSOR, COMPRESSOR_INTENSITY, ChainView, DENOISER, EQUALIZER, INTENSITY, MODEL,
+    ONLY_MY_VOICE, Owner,
 };
 use bigsound_core::state::State;
 use gtk::glib;
@@ -55,13 +55,13 @@ pub(super) struct Chain {
     /// Whether this computer can use Only my voice, once asked.
     asked: Rc<voice_print::Asked>,
     /// The rows that rest while their filter, by its index in `toggles`, is
-    /// off: the noise filter's quality and intensity, the compressor's and
-    /// the de-esser's amounts. A whole row rests, as GtkListBox moves the
+    /// off: the noise filter's quality and intensity and the compressor's
+    /// amount. A whole row rests, as GtkListBox moves the
     /// focus only into a sensitive one.
     resting: Vec<(gtk::Widget, usize)>,
     /// Whether the chain is known, so its controls can be used.
     known: Cell<bool>,
-    /// The noise filter's, the compressor's and the de-esser's intensity.
+    /// The noise filter's and the compressor's intensity.
     amounts: Vec<Rc<Slider>>,
     /// The row that opens the equalizer of this microphone.
     equalizer_row: adw::ActionRow,
@@ -158,8 +158,8 @@ impl Heading {
     }
 }
 
-/// The intensities of the noise filter, the compressor and the de-esser,
-/// each dragging the chain `chain`.
+/// The intensities of the noise filter and the compressor, each dragging
+/// the chain `chain`.
 fn sliders(chain: &Weak<Chain>) -> Vec<Rc<Slider>> {
     let slider = |word: &'static str, title: &str| {
         let chain = chain.clone();
@@ -177,7 +177,6 @@ fn sliders(chain: &Weak<Chain>) -> Vec<Rc<Slider>> {
     vec![
         slider(INTENSITY, "Intensity"),
         slider(COMPRESSOR_INTENSITY, "How much to even out (compressor)"),
-        slider(DEESSER_INTENSITY, "How much to soften (de-esser)"),
     ]
 }
 
@@ -192,16 +191,16 @@ pub(crate) fn amount_row(slider: &Rc<Slider>) -> adw::PreferencesRow {
     )
 }
 
-/// More filters: the compressor, the de-esser and the equalizer, with the
-/// row that opens it, behind one row.
+/// More filters: the compressor and the equalizer, with the row that opens
+/// it, behind one row.
 fn more_filters(
     toggles: &[Toggle],
-    [compressor, deesser]: [&adw::PreferencesRow; 2],
+    compressor: &adw::PreferencesRow,
     equalizer: &adw::ActionRow,
 ) -> adw::ExpanderRow {
     let more = adw::ExpanderRow::builder()
         .title(tr("More filters"))
-        .subtitle(tr("Even out speech, soften harsh S sounds and equalizer"))
+        .subtitle(tr("Even out speech and equalizer"))
         .build();
     named(&more);
     let switch = |toggle: &Toggle, title: &str, subtitle: &str| {
@@ -213,10 +212,8 @@ fn more_filters(
         "Compressor",
     ));
     more.add_row(compressor);
-    more.add_row(&switch(&toggles[2], "Soften harsh S sounds", "De-esser"));
-    more.add_row(deesser);
     more.add_row(&switch(
-        &toggles[3],
+        &toggles[2],
         "Equalizer",
         "Raises or lowers each part of the voice",
     ));
@@ -245,7 +242,7 @@ impl Chain {
     pub(super) fn of_microphone(client: &Weak<Client>) -> Rc<Self> {
         let heading = Heading::new();
         Rc::new_cyclic(|chain: &Weak<Chain>| {
-            let toggles: Vec<Toggle> = [DENOISER, COMPRESSOR, DEESSER, EQUALIZER, ONLY_MY_VOICE]
+            let toggles: Vec<Toggle> = [DENOISER, COMPRESSOR, EQUALIZER, ONLY_MY_VOICE]
                 .into_iter()
                 .map(|word| Toggle {
                     word,
@@ -262,15 +259,13 @@ impl Chain {
             );
             // Without the experimental tag: the ⌄'s indent leaves no room
             // for it in a narrow window.
-            let voice_row = switch_row(&toggles[4].switch, &tr("Only my voice"), &voice_about());
-            let [intensity, compressor, deesser] =
-                [0, 1, 2].map(|amount| amount_row(&amounts[amount]));
-            let more = more_filters(&toggles, [&compressor, &deesser], &equalizer_row);
+            let voice_row = switch_row(&toggles[3].switch, &tr("Only my voice"), &voice_about());
+            let [intensity, compressor] = [0, 1].map(|amount| amount_row(&amounts[amount]));
+            let more = more_filters(&toggles, &compressor, &equalizer_row);
             let resting = vec![
                 (quality_row.clone().upcast(), 0),
                 (intensity.clone().upcast(), 0),
                 (compressor.upcast(), 1),
-                (deesser.upcast(), 2),
             ];
             let controls: Vec<gtk::Widget> = vec![
                 filter.upcast(),
@@ -377,10 +372,10 @@ impl Chain {
         }
         // AT-SPI tells a control's own sensitivity, not its row's.
         self.quality.set_sensitive(on(0));
-        for (amount, filter) in self.amounts.iter().zip([0, 1, 2]) {
+        for (amount, filter) in self.amounts.iter().zip([0, 1]) {
             amount.offer(on(filter));
         }
-        let voice = &self.toggles[4].switch;
+        let voice = &self.toggles[3].switch;
         let standing = self.asked.standing.borrow();
         voice.set_sensitive(voice_print::offered(standing.as_ref(), voice.is_active()));
         let reason = standing.as_ref().and_then(voice_print::unavailable);
@@ -555,7 +550,6 @@ impl Chain {
         let on = [
             view.denoiser,
             view.compressor,
-            view.deesser,
             view.mic_equalizer,
             view.only_my_voice,
         ];
@@ -574,11 +568,7 @@ impl Chain {
         for (toggle, on) in self.toggles.iter().zip(on) {
             big_gtk_kit::switch::set_active(&toggle.switch, on);
         }
-        let amounts = [
-            view.mic_intensity,
-            view.compressor_intensity,
-            view.deesser_intensity,
-        ];
+        let amounts = [view.mic_intensity, view.compressor_intensity];
         for (amount, value) in self.amounts.iter().zip(amounts) {
             amount.scale.set_value(f64::from(value));
         }

@@ -79,8 +79,6 @@ field of `settings.json`; `microphone set` takes the chain keys only (marked
 | `echo` | `echo_cancel.mode`; other than `off` clears `mic_bypass` | `auto`, `on`, `off` |
 | `compressor` *chain* | `compressor.enabled` | switch |
 | `compressor-intensity` *chain* | `compressor.intensity` | percentage |
-| `deesser` *chain* | `deesser.enabled` | switch |
-| `deesser-intensity` *chain* | `deesser.intensity` | percentage |
 | `mic-equalizer` *chain* | `equalizer.enabled`; on also clears `mic_bypass` | switch |
 | `mic-eq-preset` *chain* | `equalizer.preset` and its points; `custom` plays `equalizer.custom` | a preset's name, or `custom` |
 | `mic-eq-points` *chain* | `equalizer.points` and `equalizer.custom`, preset `custom` | twelve points separated by commas, each `frequency/width/gain` (Hz, Q, dB) |

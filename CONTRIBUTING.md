@@ -43,7 +43,7 @@ The script runs, in this order:
    `cargo clippy` with `-D warnings`;
 2. the tests of the whole workspace;
 3. the release build;
-4. `scripts/test-ladspa.py`, which loads the seven plugins through the
+4. `scripts/test-ladspa.py`, which loads the six plugins through the
    LADSPA ABI;
 5. `bigsound-qa`, the whole chain under load for 30 s of simulated audio
    (`BIGSOUND_STRESS_SECONDS` changes the duration);
@@ -194,7 +194,6 @@ word there before it reaches the screen. The terms specific to BigSound:
 | `big-cross` | `crates/big-cross` | BigCross, the crossfeed for headphones |
 | `big-eq` | `crates/big-eq` | BigEq, the twelve-point parametric equalizer of the outputs and the microphones, and the per-channel correction |
 | `big-loud` | `crates/big-loud` | BigLoud, the compressor and the true-peak limiter |
-| `big-deesser` | `crates/big-deesser` | BigDeEsser, the microphone de-esser: it compresses only the 5 to 9 kHz band, that of the S hiss |
 | `big-tap` | `crates/big-tap` | The ring through which BigLoud hands what an output plays, after the graph, to the window's equalizer |
 | `ladspa-wrapper` | `crates/ladspa-wrapper` | The LADSPA ABI shared by the plugins: descriptor, ports and entry points that catch failures |
 | `big-*-ladspa` | `crates/big-*-ladspa` | One LADSPA plugin per module (`libbig_*.so`), which the device or microphone graph loads |

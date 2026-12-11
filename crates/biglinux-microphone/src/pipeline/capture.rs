@@ -28,7 +28,6 @@
 //!   in `gate:` (see `gate_controls`), which only the Voice filter sets;
 //! - the equalizer onto BigEq's twelve points in `voiceeq:` (see
 //!   `equalizer_controls`);
-//! - the de-esser onto BigDeEsser in `deesser:` (see `deesser_controls`);
 //! - the compressor and gain safety onto BigLoud in `bigloud:` (see
 //!   `loudness_controls`).
 
@@ -41,8 +40,8 @@ use bigsound_core::metadata::{
 use serde_json::{Value, json};
 
 use crate::config::{
-    AppSettings, CompressorConfig, DeEsserConfig, EchoMode, EqualizerConfig, GainSafety,
-    GateConfig, MicrophoneChain, NoiseModel, NoiseReductionConfig, VOICE_SENSITIVITY_MAX,
+    AppSettings, CompressorConfig, EchoMode, EqualizerConfig, GainSafety, GateConfig,
+    MicrophoneChain, NoiseModel, NoiseReductionConfig, VOICE_SENSITIVITY_MAX,
 };
 use big_eq::parametric::{BAND_PORTS, PREAMP_PORT};
 use bigsound_core::microphone_chains::{RUMBLE_HZ, voice_bands};
@@ -114,8 +113,7 @@ pub fn filter_wanted(settings: &AppSettings) -> bool {
             || settings.noise_reduction.only_my_voice
             || settings.equalizer.shapes_anything()
             || settings.equalizer.cut_rumble
-            || settings.compressor.enabled
-            || settings.deesser.enabled)
+            || settings.compressor.enabled)
 }
 
 /// Whether `settings` ask for any microphone processing: a filter of the
@@ -135,7 +133,6 @@ pub fn cascade_mic_off(settings: &mut AppSettings) {
     settings.equalizer.enabled = false;
     settings.equalizer.cut_rumble = false;
     settings.compressor.enabled = false;
-    settings.deesser.enabled = false;
 }
 
 /// True when the denoiser attenuates. The node itself is in every graph.
@@ -342,7 +339,6 @@ pub fn params(settings: &AppSettings) -> BTreeMap<String, f64> {
     }
     put("voice", &denoiser_controls(settings));
     put("gate", &gate_controls(settings.gate));
-    put("deesser", &deesser_controls(settings.deesser));
     put(
         "bigloud",
         &loudness_controls(settings.compressor, settings.gain_safety),
@@ -391,23 +387,6 @@ fn gate_controls(gate: GateConfig) -> [(&'static str, f64); 5] {
         ("Hold (s)", derived.hold_ms / 1000.0),
         ("Release (s)", derived.release_ms / 1000.0),
     ]
-}
-
-/// The de-esser's slider as BigDeEsser: 0 to 1 as threshold -20 to
-/// -40 dBFS and ratio 3 to 8 over the band; off, ratio 1 passes it
-/// through.
-fn deesser_controls(deesser: DeEsserConfig) -> [(&'static str, f64); 2] {
-    let intensity = if deesser.intensity.is_nan() {
-        0.0
-    } else {
-        f64::from(deesser.intensity.clamp(0.0, 1.0))
-    };
-    let ratio = if deesser.enabled {
-        3.0 + 5.0 * intensity
-    } else {
-        1.0
-    };
-    [("threshold_db", -20.0 - 20.0 * intensity), ("ratio", ratio)]
 }
 
 /// The compressor and gain safety as BigLoud: the slider's 0 to 1 as amount

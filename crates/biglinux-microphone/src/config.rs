@@ -48,7 +48,7 @@ pub use output_filter::{OutputChannelMode, OutputFilterSettings};
 pub use paths::{
     APP_ID, GETTEXT_PACKAGE, app_id, app_version, config_dir, gettext_package, settings_file,
 };
-pub use processing::{CompressorConfig, DeEsserConfig};
+pub use processing::CompressorConfig;
 pub use profiles::{Profile, ProfileAudio, ProfilesConfig};
 pub use ui::UiConfig;
 
@@ -66,7 +66,6 @@ pub struct AppSettings {
     #[serde(skip)]
     pub gate: GateConfig,
     pub compressor: CompressorConfig,
-    pub deesser: DeEsserConfig,
     /// The graph's high-pass, as [`Self::gate`]: the microphone's stays off.
     #[serde(skip)]
     pub hpf: HpfConfig,

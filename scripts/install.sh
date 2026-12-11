@@ -73,7 +73,7 @@ fi
 
 # 3. Plugins, HRTF responses and the WirePlumber script
 install -d -m 755 "$LADSPA_DIR" "$HRIR_DIR" "$WP_CONF_DIR" "$WP_SCRIPT_DIR" "$ENVIRONMENT_DIR"
-for name in bass clarity space cross eq loud deesser; do
+for name in bass clarity space cross eq loud; do
     install -m 755 "$TARGET_DIR/release/libbig_$name.so" "$LADSPA_DIR/big_$name.so"
 done
 install -m 644 "$BIGSOUND_DIR"/data/hrir/*.wav "$BIGSOUND_DIR/data/hrir/NOTICE" \
@@ -84,7 +84,6 @@ sed -e "s|__BIG_BASS_SO_PATH__|$LADSPA_DIR/big_bass.so|g" \
     -e "s|__BIG_CROSS_SO_PATH__|$LADSPA_DIR/big_cross.so|g" \
     -e "s|__BIG_EQ_SO_PATH__|$LADSPA_DIR/big_eq.so|g" \
     -e "s|__BIG_LOUD_SO_PATH__|$LADSPA_DIR/big_loud.so|g" \
-    -e "s|__BIG_DEESSER_SO_PATH__|$LADSPA_DIR/big_deesser.so|g" \
     -e "s|__BIGSOUND_HRIR_DIR__|$HRIR_DIR|g" \
     "$BIGSOUND_DIR/configs/wireplumber/80-bigsound.conf.in" > "$WP_CONF_DIR/80-bigsound.conf"
 install -m 644 "$BIGSOUND_DIR/configs/wireplumber/scripts/bigsound/processing.lua" \
@@ -212,7 +211,7 @@ echo -e "  ${C_DIM}rm \"$WP_CONF_DIR\"/60-biglinux-{echo-cancel-routing,output-f
 echo -e "  ${C_DIM}rm -r \"$WP_MIC_SCRIPT_DIR\"${C_RST}"
 echo -e "  ${C_DIM}rm \"$PW_CONF_DIR/pipewire.conf.d/60-bigsound-capture-loop.conf\"${C_RST}"
 echo -e "  ${C_DIM}rm -r \"$WP_SCRIPT_DIR\"${C_RST}"
-echo -e "  ${C_DIM}rm \"$LADSPA_DIR\"/big_{bass,clarity,space,cross,eq,loud,deesser}.so${C_RST}"
+echo -e "  ${C_DIM}rm \"$LADSPA_DIR\"/big_{bass,clarity,space,cross,eq,loud}.so${C_RST}"
 echo -e "  ${C_DIM}rm -r \"$HRIR_DIR\"${C_RST}"
 echo -e "  ${C_DIM}rm \"$BIN_DIR\"/{bigsound,bigsound-app,biglinux-microphone-cli,biglinux-microphone-probe}${C_RST}"
 echo -e "  ${C_DIM}rm \"$SYSTEMD_DIR\"/{bigsound-sync.service,bigsound-faults.path,bigsound-faults.service}${C_RST}"

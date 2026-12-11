@@ -1,6 +1,6 @@
 //! Speak's Adjust to my taste: the way to the voice's equalizer, the filters
 //! after the noise filter on the chain the microphone in use plays (Even out
-//! loud and quiet speech, the de-esser), what
+//! loud and quiet speech), what
 //! every microphone shares (when to reduce the echo, "Silence when I'm not
 //! speaking" with its voice detection, the DFN3 tunings set on the command
 //! line, the filters' master switch), and the way to Microphones.
@@ -11,8 +11,8 @@ use crate::devices::chain::amount_row;
 use crate::processing::way_row;
 use crate::{n, tr};
 use bigsound_core::microphone_chains::{
-    COMPRESSOR, COMPRESSOR_INTENSITY, DEESSER, DEESSER_INTENSITY, DFN3_RECOMMENDED, ECHO,
-    ECHO_MODES, SWITCH, SharedView, VOICE_GATE, VOICE_SENSITIVITY, VOICE_SENSITIVITY_MAX,
+    COMPRESSOR, COMPRESSOR_INTENSITY, DFN3_RECOMMENDED, ECHO, ECHO_MODES, SWITCH, SharedView,
+    VOICE_GATE, VOICE_SENSITIVITY, VOICE_SENSITIVITY_MAX,
 };
 use bigsound_core::state::State;
 use gtk::prelude::*;
@@ -219,10 +219,9 @@ fn tuned_row() -> (adw::ActionRow, gtk::Button) {
 
 pub(super) struct More {
     pub(super) page: adw::PreferencesPage,
-    /// Even out loud and quiet speech and the de-esser, under whose they are.
+    /// Even out loud and quiet speech, under whose it is.
     voice: adw::PreferencesGroup,
     compressor: Filter,
-    deesser: Filter,
     echo: adw::ComboRow,
     voice_gate: VoiceGate,
     tuned: adw::ActionRow,
@@ -253,12 +252,6 @@ impl More {
                 COMPRESSOR_INTENSITY,
                 tr("How much to even out (compressor)"),
             ),
-            &weak,
-            &voice,
-        );
-        let deesser = Filter::new(
-            (DEESSER, tr("Soften harsh S sounds"), tr("De-esser")),
-            (DEESSER_INTENSITY, tr("How much to soften (de-esser)")),
             &weak,
             &voice,
         );
@@ -299,7 +292,6 @@ impl More {
             page,
             voice,
             compressor,
-            deesser,
             echo,
             voice_gate,
             tuned,
@@ -313,14 +305,12 @@ impl More {
     }
 
     fn connect(self: &Rc<Self>) {
-        for filter in [&self.compressor, &self.deesser] {
-            let (weak, word) = (Rc::downgrade(&self.writer), filter.word);
-            filter.switch.connect_active_notify(move |switch| {
-                if let Some(writer) = weak.upgrade() {
-                    writer.chain(switch, vec![(word, switch_word(switch.is_active()))]);
-                }
-            });
-        }
+        let (weak, word) = (Rc::downgrade(&self.writer), self.compressor.word);
+        self.compressor.switch.connect_active_notify(move |switch| {
+            if let Some(writer) = weak.upgrade() {
+                writer.chain(switch, vec![(word, switch_word(switch.is_active()))]);
+            }
+        });
         let weak = Rc::downgrade(&self.writer);
         self.echo.connect_selected_notify(move |row| {
             let mode = ECHO_MODES.get(row.selected() as usize);
@@ -378,8 +368,6 @@ impl More {
             let view = &chain.view;
             self.compressor
                 .show(view.compressor, (view.compressor_intensity, fresh));
-            self.deesser
-                .show(view.deesser, (view.deesser_intensity, fresh));
         }
         let shared = state.shared.as_ref();
         for row in &self.shared_rows {

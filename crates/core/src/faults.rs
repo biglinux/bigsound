@@ -152,8 +152,6 @@ pub enum Part {
     MicrophoneLimiter,
     /// GTCRN, which module-echo-cancel loads.
     EchoCanceler,
-    /// BigDeEsser, which only the microphone's chain holds.
-    DeEsser,
 }
 
 impl Part {
@@ -165,7 +163,6 @@ impl Part {
             "voxlocknativeraw" => Some(Self::OnlyMyVoice),
             "biglinuxlookaheadlimitermono" => Some(Self::MicrophoneLimiter),
             "spaaecgtcrn" => Some(Self::EchoCanceler),
-            "bigdeesser" => Some(Self::DeEsser),
             _ => None,
         }
     }
@@ -177,7 +174,6 @@ impl Part {
             Self::OnlyMyVoice => "only my voice",
             Self::MicrophoneLimiter => "the microphone limiter",
             Self::EchoCanceler => "the echo canceler",
-            Self::DeEsser => "the de-esser",
         }
     }
 }
@@ -285,7 +281,6 @@ mod tests {
             Part::of("biglinux_lookahead_limiter_mono"),
             Some(Part::MicrophoneLimiter)
         );
-        assert_eq!(Part::of("big_deesser"), Some(Part::DeEsser));
         assert!(describe("big_loud").starts_with("fault: big_loud failed"));
         assert_eq!(Part::of("big_loud"), None);
     }

@@ -7,7 +7,7 @@
 use bigsound_core::microphone_chains::{Chain, ChainView, SharedView};
 use serde::{Deserialize, Serialize};
 
-use super::{AppSettings, CompressorConfig, DeEsserConfig, EqualizerConfig, NoiseReductionConfig};
+use super::{AppSettings, CompressorConfig, EqualizerConfig, NoiseReductionConfig};
 
 /// The chain's sections, as the settings name them.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -15,7 +15,6 @@ use super::{AppSettings, CompressorConfig, DeEsserConfig, EqualizerConfig, Noise
 pub struct MicrophoneChain {
     pub noise_reduction: NoiseReductionConfig,
     pub compressor: CompressorConfig,
-    pub deesser: DeEsserConfig,
     pub equalizer: EqualizerConfig,
 }
 
@@ -26,7 +25,6 @@ impl MicrophoneChain {
         Self {
             noise_reduction: settings.noise_reduction.clone(),
             compressor: settings.compressor,
-            deesser: settings.deesser,
             equalizer: settings.equalizer.clone(),
         }
     }
@@ -47,7 +45,6 @@ impl MicrophoneChain {
                 ..self.noise_reduction.clone()
             },
             compressor: self.compressor,
-            deesser: self.deesser,
             equalizer: self.equalizer.clone(),
             ..settings.clone()
         }
@@ -85,8 +82,6 @@ impl MicrophoneChain {
             only_my_voice: self.noise_reduction.only_my_voice,
             compressor: self.compressor.enabled,
             compressor_intensity: percent(self.compressor.intensity),
-            deesser: self.deesser.enabled,
-            deesser_intensity: percent(self.deesser.intensity),
             mic_equalizer: self.equalizer.enabled,
             mic_eq_preset: self.equalizer.preset.clone(),
             mic_eq_points: self.equalizer.points.clone(),
@@ -186,8 +181,8 @@ mod tests {
         assert_eq!(short.equalizer.points, voice_points());
     }
 
-    /// A chain saved while the microphone had a high-pass and a volume gate
-    /// reads as the same chain without them.
+    /// A chain saved while the microphone had a high-pass, a volume gate and
+    /// a de-esser reads as the same chain without them.
     #[test]
     fn parse_drops_retired_sections() {
         let compressor = json!({ "enabled": true, "intensity": 0.5 });
@@ -196,6 +191,7 @@ mod tests {
             "gate": { "enabled": true, "intensity": 40 },
             "compressor": compressor,
             "hpf": { "enabled": true, "frequency": 120.0 },
+            "deesser": { "enabled": true, "intensity": 0.5 },
         });
         let without = json!({ "noise_reduction": { "strength": 0.4 }, "compressor": compressor });
         let parse =
@@ -203,16 +199,19 @@ mod tests {
         let chain = parse(saved);
         assert_eq!(chain, parse(without));
         let kept = chain.to_chain();
-        assert!(!kept.contains_key("gate") && !kept.contains_key("hpf"));
+        assert!(
+            ["gate", "hpf", "deesser"]
+                .iter()
+                .all(|section| !kept.contains_key(*section))
+        );
     }
 
     /// The view's percentages are what `set` took: compressor 0.25 reads
-    /// 25, strength 0.4 reads 40, the de-esser's 0.2 reads 20.
+    /// 25, strength 0.4 reads 40.
     #[test]
     fn view_reads_in_set_words() {
         let mut chain = MicrophoneChain::default();
         chain.compressor.intensity = 0.25;
-        chain.deesser.intensity = 0.2;
         chain.noise_reduction.strength = 0.4;
         chain.noise_reduction.model = crate::config::NoiseModel::Dpdfnet;
         let view = chain.view(true);
@@ -225,7 +224,6 @@ mod tests {
             ),
             (25, 40, "dpdfnet")
         );
-        assert_eq!((view.deesser, view.deesser_intensity), (false, 20));
         assert_eq!(view.mic_eq_points, voice_points());
     }
 

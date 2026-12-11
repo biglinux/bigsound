@@ -320,8 +320,8 @@ bass** removes the low hum of a desk, a fan or traffic under the voice.
 
 - **Voice**: **Voice equalizer**, the voice's twelve points, from −20 to
   +20 dB, over the spectrum of what the microphone records, with the same
-  rules as the [Equalizer](#equalizer); **Even out loud and quiet speech** (a compressor) and **Soften
-  harsh S sounds** (a de-esser), each with its intensity. The group's
+  rules as the [Equalizer](#equalizer); **Even out loud and quiet
+  speech** (a compressor), with its intensity. The group's
   description says whose filters these are: how many microphones follow
   those of every microphone, or that they apply only to the microphone in
   use.
@@ -687,8 +687,7 @@ After the connector, the ⌄ of a microphone has:
 - **Filters of this microphone**: **Noise filter**, **Quality** (Light or
   High quality), **Intensity**, **Only my voice**, which asks for and
   records the voice as in [Speak](#only-my-voice), and **More filters**, with **Even
-  out loud and quiet speech**, **Soften harsh S sounds** and the
-  **Equalizer** with **Adjust equalizer**. The microphone follows the
+  out loud and quiet speech** and the **Equalizer** with **Adjust equalizer**. The microphone follows the
   filters of every microphone until you change a filter here: the change
   gives it filters of its own, which start from those of every microphone,
   and Speak then changes its own. The line says which applies ("Follows the

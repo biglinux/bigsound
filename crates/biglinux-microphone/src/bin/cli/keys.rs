@@ -36,8 +36,6 @@ pub(super) enum Key {
     Model,
     Compressor,
     CompressorIntensity,
-    DeEsser,
-    DeEsserIntensity,
     MicEqualizer,
     MicEqPreset,
     MicEqPoints,
@@ -71,8 +69,6 @@ impl Key {
             chain::MODEL => Self::Model,
             chain::COMPRESSOR => Self::Compressor,
             chain::COMPRESSOR_INTENSITY => Self::CompressorIntensity,
-            chain::DEESSER => Self::DeEsser,
-            chain::DEESSER_INTENSITY => Self::DeEsserIntensity,
             chain::EQUALIZER => Self::MicEqualizer,
             chain::EQUALIZER_PRESET => Self::MicEqPreset,
             chain::EQUALIZER_POINTS => Self::MicEqPoints,
@@ -95,8 +91,6 @@ impl Key {
                 | Self::OnlyMyVoice
                 | Self::Compressor
                 | Self::CompressorIntensity
-                | Self::DeEsser
-                | Self::DeEsserIntensity
                 | Self::MicEqualizer
                 | Self::MicEqPreset
                 | Self::MicEqPoints
@@ -106,7 +100,7 @@ impl Key {
     }
 
     pub(super) const NAMES: &'static str = "mic, denoiser, silence-gate, silence-curve, dfn-post-filter, dfn-snr-gate, dfn-startup-mute, mic-intensity, only-my-voice, voice-gate, voice-gate-depth, voice-sensitivity, echo, output-model, output-intensity, output-channels, output-filter-notice, output-voices, \
-                                 equalizer, model, compressor, compressor-intensity, deesser, deesser-intensity, mic-equalizer, \
+                                 equalizer, model, compressor, compressor-intensity, mic-equalizer, \
                                  mic-eq-preset, mic-eq-points, mic-eq-auto-volume, cut-rumble, eq-preset";
 }
 
@@ -478,14 +472,6 @@ fn set_mic_effects(key: Key, name: &str, value: &str, settings: &mut AppSettings
         },
         Key::CompressorIntensity => match fraction(value) {
             Some(part) => settings.compressor.intensity = part,
-            None => return Set::Rejected(not_a_percentage(name, value)),
-        },
-        Key::DeEsser => match on_or_off(value) {
-            Some(on) => settings.deesser.enabled = on,
-            None => return Set::Rejected(not_a_switch(name, value)),
-        },
-        Key::DeEsserIntensity => match fraction(value) {
-            Some(part) => settings.deesser.intensity = part,
             None => return Set::Rejected(not_a_percentage(name, value)),
         },
         _ => return Set::Other,

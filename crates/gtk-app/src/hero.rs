@@ -376,6 +376,7 @@ impl Hero {
         let (meter_line, source) = meter_line(&meter);
         let (problem, problem_text, fix) = problem_line();
         let volume = VolumeLine::new(true, &weak_audio);
+        volume.click_through(&weak_audio);
         let hearing = Hearing::new(&weak_audio, program_name);
         hearing.on_card();
         let single = gtk::Box::builder().spacing(12).build();
@@ -701,6 +702,7 @@ impl Hero {
         names.append(&name);
         names.append(&in_use);
         let volume = VolumeLine::new(true, &self.audio);
+        volume.click_through(&self.audio);
         let root = gtk::Box::builder().spacing(10).build();
         root.append(&tile);
         root.append(&names);

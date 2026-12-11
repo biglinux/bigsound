@@ -41,7 +41,10 @@ does.
 Every number next to a slider accepts typing: click it, or reach it with
 `Tab` and press `Enter`, type the value and confirm with `Enter`; `Esc`
 gives up. The accepted range shows below ("From 0% to 153%"). A muted
-volume says **Muted** in place of the percentage, in the warning color.
+volume says **Muted** in place of the percentage, in the warning color;
+changing it takes the mute off. Changing an output's volume plays a short
+click through it, so you hear how loud it is now; on BigDesktop the click
+follows its own sound setting.
 
 The mouse wheel over a slider scrolls the page, so that scrolling down a
 page of volumes does not change what passes under the pointer. A slider
@@ -240,8 +243,9 @@ service". Beside it the level lights up in blocks over a scale from −30 to
 - **Even out** (ⓘ): brings loud and quiet speech closer together, as a
   compressor does; at 0% it is off.
 - **Hear my voice**, which plays the microphone 2 s later on the output in
-  use and turns into **Stop listening**. Use headphones: through speakers,
-  the sound goes back into the microphone.
+  use and turns into **Stop listening**. It stays on until you turn it off
+  or close BigSound. Use headphones: through speakers, the sound goes back
+  into the microphone.
 - **Adjust volume**, which opens [Adjust volume](#adjust-volume).
 - **Equalizer**, which opens the [voice's equalizer](#voice-equalizer).
 

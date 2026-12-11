@@ -201,13 +201,17 @@ impl Node {
     ///
     /// **The name is the fallback for a node whose properties have not arrived**,
     /// and it has to be a name the program actually publishes: every tap is
-    /// named [`crate::Identity::meter_name`], and the tone
-    /// [`crate::TEST_TONE_NODE`].
+    /// named [`crate::Identity::meter_name`], the tone
+    /// [`crate::TEST_TONE_NODE`] and the click [`crate::VOLUME_CLICK_NODE`].
     #[must_use]
     pub fn is_ours(&self, ours: &crate::Identity) -> bool {
         match self.app_id.as_deref() {
             Some(app_id) => app_id == ours.app_id,
-            None => self.name.starts_with(ours.meter_name) || self.name == crate::TEST_TONE_NODE,
+            None => {
+                self.name.starts_with(ours.meter_name)
+                    || self.name == crate::TEST_TONE_NODE
+                    || self.name == crate::VOLUME_CLICK_NODE
+            }
         }
     }
 }

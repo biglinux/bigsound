@@ -1156,6 +1156,60 @@ def listen_back(gui):
     return captures
 
 
+def hear_my_voice_stays(gui):
+    """Hear my voice on Speak stays on until the person turns it off: the
+    microphone going away pauses it and its coming back starts it again
+    (oracle: the listen-back nodes pw-dump shows), with no line under the
+    tile while it plays."""
+    session = gui.session
+    every = {'biglinux-mic-monitor-capture', 'biglinux-mic-monitor'}
+
+    def playing():
+        dump = json.loads(gui.run(['pw-dump']))
+        names = {o['info']['props'].get('node.name') for o in dump
+                 if o.get('type') == 'PipeWire:Interface:Node' and o.get('info')}
+        return names & every == every
+
+    gui.view('input-view')
+    press('Ouvir Microfone interno', 'toggle button')
+    wait_for(playing, 'Hear my voice playing')
+    assert accessible('Toca 2 s depois na saída em uso. Use fones de ouvido: nas caixas, o som volta para o microfone.',
+                      'label') is None, 'no line under the tile while it plays'
+    card = next(child for child in session.children if child.args[1:] == ['internal'] and child.poll() is None)
+    card.terminate()
+    card.wait(timeout=5)
+    wait_for(lambda: not playing(), 'Hear my voice paused with the microphone gone')
+    session.start([card.args[0], 'internal'], 'card-internal')
+    wait_for(lambda: gui.run(['pactl', 'set-default-source', SOURCE]) == '', 'the microphone back')
+    wait_for(playing, 'Hear my voice playing again with the microphone back', seconds=30)
+    assert pressed('Ouvir Microfone interno', 'toggle button'), 'the tile still on'
+    press('Ouvir Microfone interno', 'toggle button')
+    wait_for(lambda: not playing(), 'Hear my voice off when turned off')
+
+
+def volume_unmutes_and_clicks(gui):
+    """The speakers muted, a change of their volume on Listen takes the mute
+    off and plays the click through them (oracle: the peak of what their
+    monitor records, silent before)."""
+    run, session = gui.run, gui.session
+    gui.view('listen-view')
+    run(['pactl', 'set-sink-mute', SINK, '1'])
+    wait_for(lambda: accessible('Sem som: Alto-falantes no mudo', 'label'), 'the speakers muted, said')
+    heard = session.tmp / 'volume-click.raw'
+    recorder = subprocess.Popen(['pw-cat', '--record', '--raw', '--rate=48000', '--channels=1', '--format=f32',
+                                 '-P', '{ stream.capture.sink=true }', '--target', SINK, str(heard)],
+                                env=session.env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(1)
+    accessible('Volume de Alto-falantes', 'slider').get_value_iface().set_current_value(60)
+    wait_for(lambda: run(['pactl', 'get-sink-mute', SINK]).endswith('no'), 'the volume change unmuted the speakers')
+    time.sleep(1)
+    recorder.terminate()
+    recorder.wait(timeout=5)
+    samples = heard.read_bytes()
+    peak = max((abs(value) for (value,) in struct.iter_unpack('<f', samples[:len(samples) // 4 * 4])), default=0.0)
+    assert peak > 0.01, f'the click reached the speakers: peak {peak}'
+
+
 def open_on_input(gui):
     """`bigsound-app --input`, which the microphone applet's "Open
     settings…" runs, turns the window already open to Speak; `--page`
@@ -3366,6 +3420,7 @@ def every_journey(gui, app, work):
     wheel_over_slider(gui.view)
     captures += no_sound_fix(gui.run, gui.view, gui.shot)
     captures += sound_test(gui)
+    volume_unmutes_and_clicks(gui)
     captures += recording_question(gui)
     captures += settings_and_input(gui.run, gui.view, gui.shot)
     captures += devices_page(gui)
@@ -3374,6 +3429,7 @@ def every_journey(gui, app, work):
     captures += microphone_calibration(gui, work)
     captures += follow_my_voice(gui, work)
     captures += listen_back(gui)
+    hear_my_voice_stays(gui)
     captures += speak_page(gui, work)
     captures += only_my_voice(gui, work)
     captures += voice_gate(gui, work)

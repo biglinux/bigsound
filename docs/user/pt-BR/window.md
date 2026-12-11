@@ -41,7 +41,10 @@ faz.
 Todo número ao lado de uma barra aceita digitação: clique nele, ou chegue
 a ele com `Tab` e aperte `Enter`, digite o valor e confirme com `Enter`;
 `Esc` desiste. Embaixo aparece a faixa aceita ("De 0% a 153%"). Um volume
-no mudo diz **Mudo** no lugar da porcentagem, na cor de aviso.
+no mudo diz **Mudo** no lugar da porcentagem, na cor de aviso; mudar o
+volume tira do mudo. Mudar o volume de uma saída toca um clique curto por
+ela, para você ouvir quão alto está; no BigDesktop o clique segue a
+configuração de som dele.
 
 A roda do mouse sobre uma barra rola a página, para que descer por uma
 página de volumes não mude o que passa embaixo do ponteiro. A barra só
@@ -240,8 +243,8 @@ uma escala de −30 a 0 dB. Depois vêm:
 - **Nivelar** (ⓘ): aproxima a fala alta da fala baixa, como um compressor;
   em 0 % fica desligado.
 - **Ouvir minha voz**, que toca o microfone 2 s depois na saída em uso e
-  vira **Parar de ouvir**. Use fones: pelas caixas, o som volta para o
-  microfone.
+  vira **Parar de ouvir**. Fica ligado até você desligar ou fechar o
+  BigSound. Use fones: pelas caixas, o som volta para o microfone.
 - **Ajustar volume**, que abre o [Ajustar volume](#ajustar-volume).
 - **Equalizador**, que abre o [equalizador da voz](#equalizador-da-voz).
 

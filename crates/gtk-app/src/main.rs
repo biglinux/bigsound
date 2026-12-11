@@ -114,6 +114,7 @@ mod status;
 mod targets;
 mod taste;
 mod voice;
+mod volume_click;
 mod volume_line;
 mod window;
 

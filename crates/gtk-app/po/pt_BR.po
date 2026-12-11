@@ -2668,8 +2668,8 @@ msgid_plural "BigSound saw WirePlumber go down {count} times in the last minute.
 msgstr[0] "O BigSound viu o WirePlumber cair {count} vez no último minuto."
 msgstr[1] "O BigSound viu o WirePlumber cair {count} vezes no último minuto."
 
-msgid "Pick what you notice. What BigSound detects by itself already shows on Home."
-msgstr "Escolha o que você percebe. O que o BigSound detecta sozinho já aparece no Início."
+msgid "Pick what you notice. What BigSound detects by itself already shows at the top of the page."
+msgstr "Escolha o que você percebe. O que o BigSound detecta sozinho já aparece no topo da página."
 
 msgid "Leave what usually fails playing. BigSound measures for 5 seconds."
 msgstr "Deixe tocar o que costuma falhar. O BigSound mede por 5 segundos."
@@ -3686,3 +3686,89 @@ msgid "About {count} minute left"
 msgid_plural "About {count} minutes left"
 msgstr[0] "Falta cerca de {count} minuto"
 msgstr[1] "Faltam cerca de {count} minutos"
+
+msgid "Open on a page: listen, speak, programs or devices"
+msgstr "Abrir em uma página: listen, speak, programs ou devices"
+
+msgid "The sound service went down {count} time in the last minute"
+msgid_plural "The sound service went down {count} times in the last minute"
+msgstr[0] "O serviço de som caiu {count} vez no último minuto"
+msgstr[1] "O serviço de som caiu {count} vezes no último minuto"
+
+msgid "The sound service keeps going down after restarting"
+msgstr "O serviço de som continua caindo depois de reiniciar"
+
+msgid "Input device"
+msgstr "Dispositivo de entrada"
+
+msgid "Even out speech and equalizer"
+msgstr "Igualar a voz e equalizador"
+
+msgid ""
+"Brings loud and quiet speech closer together, as a compressor does. At 0 % "
+"it is off."
+msgstr ""
+"Aproxima a fala alta da fala baixa, como um compressor. Em 0 % fica "
+"desligado."
+
+msgid "What Even out does"
+msgstr "O que o Nivelar faz"
+
+msgid "Even out"
+msgstr "Nivelar"
+
+msgctxt "voice"
+msgid "Equalizer"
+msgstr "Equalizador"
+
+msgid "Not in use now"
+msgstr "Não está em uso"
+
+msgid "Ready"
+msgstr "Pronto"
+
+msgid "Removes the voices of other people"
+msgstr "Remove a voz de outras pessoas"
+
+msgid ""
+"Values set on the command line replace the recommended ones for the "
+"Economical noise filter."
+msgstr ""
+"Valores definidos pela linha de comando substituem os recomendados do "
+"filtro de ruído Econômico."
+
+msgid "Reduce background noise"
+msgstr "Reduzir ruído de fundo"
+
+msgctxt "noise filter"
+msgid "Off"
+msgstr "Desligado"
+
+msgid "Economical (DFN3)"
+msgstr "Econômico (DFN3)"
+
+msgid "High quality (DPDFNet)"
+msgstr "Alta qualidade (DPDFNet)"
+
+msgid "Removes fan, keyboard, traffic and room noise"
+msgstr "Elimina ventilador, teclado, trânsito e ruídos do ambiente"
+
+msgid "Reduce room echo"
+msgstr "Reduzir eco do ambiente"
+
+msgid ""
+"Removes from the recording the sound you hear on speakers connected to the "
+"computer"
+msgstr ""
+"Remove da captura de áudio os sons que você estiver ouvindo em caixas de "
+"som ligadas no computador"
+
+msgid "Mutes leftover noise while you are not talking"
+msgstr "Silencia o ruído que sobra enquanto você não fala"
+
+msgid ""
+"1 keeps quiet voices and lets more noise through; 5 mutes more noise and may "
+"cut faint words."
+msgstr ""
+"1 mantém vozes baixas e deixa passar mais ruído; 5 silencia mais ruído e pode "
+"cortar palavras ditas em voz baixa."

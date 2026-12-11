@@ -28,16 +28,24 @@ const TICK_WIDTH: f32 = 2.0;
 const GAP: i32 = 12;
 const GAP_UNDER: i32 = 6;
 const MIN_TRACK: i32 = 40;
+/// The blocks of a segmented meter, the room between them, and the levels
+/// its scale names under them.
+const SEGMENTS: usize = 16;
+const SEGMENT_GAP: f32 = 5.0;
+const SEGMENT_WIDTH: i32 = 16;
+const SCALE_DB: [i32; 4] = [-30, -20, -10, 0];
 
-/// Where the meter sits: a program's row, a card of Home, or a page of
-/// its own. Each has its own thickness and puts the word beside the track,
-/// or under it on a card.
+/// Where the meter sits: a program's row, a card, or a page of its own.
+/// Each has its own thickness and puts the word beside the track, or under
+/// it on a card; `Segments` draws lit blocks over a scale in dB and leaves
+/// the word to its owner (see [`Meter::word`]).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Size {
     Row,
     #[default]
     Card,
     Page,
+    Segments,
 }
 
 impl Size {
@@ -46,6 +54,7 @@ impl Size {
             Size::Row => 4,
             Size::Card => 6,
             Size::Page => 10,
+            Size::Segments => 16,
         }
     }
 
@@ -54,6 +63,7 @@ impl Size {
             Size::Row => "size-row",
             Size::Card => "size-card",
             Size::Page => "size-page",
+            Size::Segments => "size-segments",
         }
     }
 }
@@ -204,6 +214,8 @@ mod imp {
         pub(super) rest: RefCell<String>,
         /// It meters sound that plays, not a microphone.
         pub(super) played: Cell<bool>,
+        /// The scale under a segmented meter, at [`SCALE_DB`].
+        pub(super) marks: RefCell<Vec<gtk::Label>>,
     }
 
     #[glib::object_subclass]
@@ -258,6 +270,9 @@ mod imp {
             {
                 child.unparent();
             }
+            for mark in self.marks.take() {
+                mark.unparent();
+            }
         }
     }
 
@@ -275,7 +290,10 @@ mod imp {
         fn measure(&self, orientation: gtk::Orientation, _for_size: i32) -> (i32, i32, i32, i32) {
             let band = self.size.get().thickness() + 2 * OVERHANG;
             let (word_width, word_height) = self.word_size();
+            let marks_height = self.marks_height();
             let size = match (self.size.get(), orientation) {
+                (Size::Segments, gtk::Orientation::Horizontal) => SEGMENTS as i32 * SEGMENT_WIDTH,
+                (Size::Segments, _) => self.size.get().thickness() + GAP_UNDER + marks_height,
                 (Size::Card, gtk::Orientation::Horizontal) => MIN_TRACK.max(word_width),
                 (Size::Card, _) => band + GAP_UNDER + word_height,
                 (_, gtk::Orientation::Horizontal) => MIN_TRACK + GAP + word_width,
@@ -287,7 +305,15 @@ mod imp {
         fn size_allocate(&self, width: i32, height: i32, _baseline: i32) {
             let (word_width, word_height) = self.word_size();
             let band = self.size.get().thickness() + 2 * OVERHANG;
-            if let Some(word) = self.word.borrow().as_ref() {
+            if self.size.get() == Size::Segments {
+                self.place_marks(width);
+            }
+            if let Some(word) = self
+                .word
+                .borrow()
+                .as_ref()
+                .filter(|_| self.size.get() != Size::Segments)
+            {
                 let place = match self.size.get() {
                     Size::Card => gtk::Allocation::new(0, band + GAP_UNDER, width, word_height),
                     _ => gtk::Allocation::new(
@@ -307,6 +333,10 @@ mod imp {
         }
 
         fn snapshot(&self, snapshot: &gtk::Snapshot) {
+            if self.size.get() == Size::Segments {
+                self.snapshot_segments(snapshot);
+                return;
+            }
             let meter = self.obj();
             let track = self.track();
             let radius = track.height() / 2.0;
@@ -352,6 +382,77 @@ mod imp {
     }
 
     impl Meter {
+        /// The blocks, lit up to the level, the one at the held peak half
+        /// lit, and the scale under them.
+        fn snapshot_segments(&self, snapshot: &gtk::Snapshot) {
+            let meter = self.obj();
+            let foreground = meter.color();
+            let groove = foreground.with_alpha(foreground.alpha() * 0.12);
+            let fill = self
+                .fill
+                .borrow()
+                .as_ref()
+                .map_or(foreground, WidgetExt::color);
+            let clip = self
+                .clip
+                .borrow()
+                .as_ref()
+                .map_or(foreground, WidgetExt::color);
+            let height = self.size.get().thickness() as f32;
+            let count = SEGMENTS as f32;
+            let width = ((meter.width() as f32 - SEGMENT_GAP * (count - 1.0)) / count).max(1.0);
+            let shown = self.shown.get();
+            // A block is lit once the level passes its start.
+            let reached = |db: f64| (fraction(db) * count).ceil() as usize;
+            let lit = shown.map_or(0, |shown| reached(shown.level_db));
+            let held = shown.map_or(0, |shown| reached(shown.held_db));
+            for index in 0..SEGMENTS {
+                let x = index as f32 * (width + SEGMENT_GAP);
+                let block = gtk::graphene::Rect::new(x, 0.0, width, height);
+                let color = if index < lit {
+                    fill
+                } else if index + 1 == held {
+                    let peak = if shown.is_some_and(|shown| shown.clipped) {
+                        clip
+                    } else {
+                        fill
+                    };
+                    peak.with_alpha(peak.alpha() * 0.55)
+                } else {
+                    groove
+                };
+                snapshot.push_rounded_clip(&gsk::RoundedRect::from_rect(block, 2.0));
+                snapshot.append_color(&color, &block);
+                snapshot.pop();
+            }
+            for mark in self.marks.borrow().iter() {
+                meter.snapshot_child(mark, snapshot);
+            }
+        }
+
+        /// The scale's height, nothing without one.
+        fn marks_height(&self) -> i32 {
+            self.marks
+                .borrow()
+                .iter()
+                .map(|mark| mark.measure(gtk::Orientation::Vertical, -1).1)
+                .max()
+                .unwrap_or(0)
+        }
+
+        /// Each level of the scale under where its block ends, the last one
+        /// against the right edge.
+        fn place_marks(&self, width: i32) {
+            let top = self.size.get().thickness() + GAP_UNDER;
+            let height = self.marks_height();
+            for (mark, db) in self.marks.borrow().iter().zip(SCALE_DB) {
+                let (_, natural, _, _) = mark.measure(gtk::Orientation::Horizontal, -1);
+                let end = (width as f32 * fraction(f64::from(db))) as i32;
+                let x = (end - natural).clamp(0, (width - natural).max(0));
+                mark.size_allocate(&gtk::Allocation::new(x, top, natural, height), -1);
+            }
+        }
+
         /// The word's room: as wide as the widest word it can say, so the
         /// track keeps its length as the word changes.
         fn word_size(&self) -> (i32, i32) {
@@ -398,6 +499,21 @@ impl Meter {
         let meter: Meter = glib::Object::new();
         meter.imp().size.set(size);
         meter.add_css_class(size.class());
+        if size == Size::Segments {
+            let marks = SCALE_DB.map(|db| {
+                let mark = gtk::Label::builder()
+                    .label(format!("{db} dB"))
+                    .css_classes(["meter-scale"])
+                    .accessible_role(gtk::AccessibleRole::Presentation)
+                    .build();
+                mark.set_parent(&meter);
+                mark
+            });
+            meter.imp().marks.replace(marks.to_vec());
+            if let Some(word) = meter.imp().word.borrow().as_ref() {
+                word.set_visible(false);
+            }
+        }
         if let Some(word) = meter.imp().word.borrow().as_ref() {
             word.set_xalign(if size == Size::Card { 0.0 } else { 1.0 });
         }
@@ -460,6 +576,17 @@ impl Meter {
             self.say(&shown.zone.word(), shown.held_db.round());
         }
         self.queue_draw();
+    }
+
+    /// What the level means now, or why it rests: the word a segmented
+    /// meter leaves to its owner to show.
+    pub fn word(&self) -> String {
+        self.imp()
+            .word
+            .borrow()
+            .as_ref()
+            .map(|word| word.label().to_string())
+            .unwrap_or_default()
     }
 
     /// Whether the peak held says "Too loud".

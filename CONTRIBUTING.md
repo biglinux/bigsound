@@ -168,9 +168,9 @@ word there before it reaches the screen. The terms specific to BigSound:
 | Depth of the virtual speakers | Enveloping sound | Som envolvente | |
 | Head model of the virtual speakers | Depth simulation (HRTF) | Simulação de profundidade (HRTF) | |
 | SOFA file | Your head measurements (SOFA) | Medições da sua cabeça (SOFA) | |
-| Microphone noise filter | Remove background noise | Tirar ruído de fundo | Light / High quality |
+| Microphone noise filter | Reduce background noise | Reduzir ruído de fundo | Off / Economical / High quality |
 | VoxLock | Only my voice | Só a minha voz | Removes other voices, not the noise; runs after Remove background noise when both are on |
-| Echo cancellation | Reduce the echo | Reduzir o eco | |
+| Echo cancellation | Reduce room echo | Reduzir eco do ambiente | Automatic / Always / Off |
 | Microphone voice gate | Silence when I'm not speaking | Silenciar quando não falo | "Silenciar" only here; the volume uses "Mudo" |
 
 ## Documentation language

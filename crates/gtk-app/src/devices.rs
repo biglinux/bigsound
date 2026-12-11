@@ -728,24 +728,26 @@ impl Devices {
     }
 
     /// The device in use as the sidebar says it: "Notebook · 72%".
-    pub fn summary(&self, graph: &Graph) -> String {
+    pub fn summary(&self, graph: &Graph) -> (String, String) {
         let node = if self.kind == NodeKind::Sink {
             graph.default_sink()
         } else {
             graph.default_source()
         };
         let Some(node) = node else {
-            return if self.kind == NodeKind::Sink {
+            let missing = if self.kind == NodeKind::Sink {
                 tr("No output")
             } else {
                 tr("No input")
             };
+            return (missing, String::new());
         };
-        let short = naming(graph, node).short;
-        match graph.volume_of(node.id) {
-            Some(volume) if volume.muted => tr("{device} · muted").replace("{device}", &short),
-            Some(volume) => format!("{short} · {}", mixer::percent_text(volume.percent())),
-            None => short,
-        }
+        let name = naming(graph, node).name;
+        let volume = match graph.volume_of(node.id) {
+            Some(volume) if volume.muted => tr("Muted"),
+            Some(volume) => mixer::percent_text(volume.percent()),
+            None => String::new(),
+        };
+        (name, volume)
     }
 }

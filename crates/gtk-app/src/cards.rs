@@ -7,7 +7,7 @@ mod card;
 
 use crate::audio::Audio;
 use crate::desktop_app;
-use crate::home::{centered, empty_card, scrolled_column};
+use crate::layout::{centered, empty_card, scrolled_column};
 use crate::tr;
 use bigsound_audio::{AudioCommand, GlobalId, Graph};
 use card::{Card, has_microphone};
@@ -45,7 +45,7 @@ fn open_bluetooth(button: &gtk::Button, entry: &'static str) {
 /// "Connect Bluetooth headphones…", the last card of the grid.
 fn connect_card(entry: &'static str) -> gtk::Button {
     let title = centered(&tr("Connect Bluetooth headphones…"), &["heading"]);
-    let about = crate::home::centered(
+    let about = crate::layout::centered(
         &tr("Opens the system's Bluetooth"),
         &["caption", "dim-label"],
     );
@@ -149,7 +149,7 @@ impl Cards {
         }
         let (mono_list, mono) = mono_row();
         let page = scrolled_column(
-            crate::home::PAGE_TOP,
+            crate::layout::PAGE_TOP,
             &[
                 grid.upcast_ref(),
                 empty.upcast_ref(),

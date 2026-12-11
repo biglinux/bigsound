@@ -4,11 +4,11 @@
 //! reads, "Record from" with the menu of where else it can record from, and
 //! the volume of the recording with mute. A program recording more than
 //! once is one card, which changes all its recordings together.
+use super::Programs;
 use super::card::{LEAD_SIZE, card_box, level_meter, show_level};
 use super::route::{self, RouteMenu, Section};
 use super::sides::Sides;
-use super::Programs;
-use crate::home::{card_head, text};
+use crate::layout::{card_head, text};
 use crate::meter::Meter;
 use crate::naming::{naming, show_icon};
 use crate::tr;

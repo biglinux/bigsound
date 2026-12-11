@@ -24,7 +24,7 @@ fn tile_titles(title: &str, subtitle: &str) -> gtk::Box {
         (title, &["heading"][..]),
         (subtitle, &["caption", "dim-label"]),
     ] {
-        let label = crate::home::text(classes);
+        let label = crate::layout::text(classes);
         label.set_label(words);
         titles.append(&label);
     }

@@ -6,7 +6,7 @@
 //! window that goes while it runs leaves the pass to end by itself, which
 //! saves what it heard or puts the volume back.
 use crate::client::{Client, refresh};
-use crate::home::centered;
+use crate::layout::centered;
 use crate::tr;
 use big_gtk_kit::dialog::{Dialog, WeakDialog};
 use gtk::prelude::*;

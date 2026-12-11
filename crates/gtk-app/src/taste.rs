@@ -226,7 +226,7 @@ impl Surround {
         depth
             .upcast_ref::<gtk::Widget>()
             .update_property(&[gtk::accessible::Property::Label(&title)]);
-        let hint = crate::home::text(&["caption", "dim-label"]);
+        let hint = crate::layout::text(&["caption", "dim-label"]);
         let values = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .spacing(8)

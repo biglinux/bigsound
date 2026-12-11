@@ -139,7 +139,7 @@ impl HearingPage {
             .halign(gtk::Align::Center)
             .build();
         first.append(&start);
-        let start_note = crate::home::centered(
+        let start_note = crate::layout::centered(
             &tr("It takes about 4 minutes. It is not a medical exam."),
             &["caption", "dim-label"],
         );

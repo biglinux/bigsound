@@ -20,7 +20,7 @@ pub struct VolumeLine {
     pub root: gtk::Box,
     pub mute: gtk::ToggleButton,
     pub scale: gtk::Scale,
-    percent: gtk::EditableLabel,
+    pub percent: gtk::EditableLabel,
     /// The node shown; `None` without one.
     node: Rc<Cell<Option<GlobalId>>>,
     output: bool,

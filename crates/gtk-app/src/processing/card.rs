@@ -2,7 +2,7 @@
 //! that turns processing on and off with what it does now under its title
 //! and the command that brings it back when WirePlumber did not load it,
 //! and "Night mode".
-use crate::home::{text, titled};
+use crate::layout::{text, titled};
 use crate::tr;
 use gtk::prelude::*;
 

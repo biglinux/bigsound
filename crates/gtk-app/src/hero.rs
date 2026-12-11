@@ -8,7 +8,7 @@ use crate::controls::{Unit, number_label, typed_number};
 use crate::device_head::DeviceHead;
 use crate::devices;
 use crate::hearing::Hearing;
-use crate::home::text;
+use crate::layout::text;
 use crate::meter::{Meter, Size};
 use crate::naming::{naming, show_icon};
 use crate::running::Running;
@@ -38,7 +38,7 @@ struct Place {
 
 /// "Too loud: it may distort.", with what to do about it.
 fn advice() -> gtk::Box {
-    let (line, said) = crate::home::advice();
+    let (line, said) = crate::layout::advice();
     said.set_markup(&format!(
         "<b>{}</b> {}",
         glib::markup_escape_text(&tr("Too loud: it may distort.")),
@@ -167,7 +167,7 @@ pub(crate) fn notice(
             .build(),
     );
     line.update_property(&[gtk::accessible::Property::Label(&title.text())]);
-    line.append(&crate::home::titled(title, detail));
+    line.append(&crate::layout::titled(title, detail));
     action.set_valign(gtk::Align::Center);
     line.append(action);
     line
@@ -293,7 +293,7 @@ fn card(parts: &[&gtk::Widget]) -> gtk::Box {
         .orientation(gtk::Orientation::Vertical)
         .spacing(12)
         .accessible_role(gtk::AccessibleRole::Group)
-        .css_classes(["card", "home-card", "listen-hero"])
+        .css_classes(["card", "device-card", "listen-hero"])
         .build();
     root.update_property(&[gtk::accessible::Property::Label(&tr(
         "Where the sound plays",
@@ -367,7 +367,11 @@ pub struct Hero {
 impl Hero {
     pub fn new(audio: &Rc<Audio>, client: &Weak<Client>, program_name: &ProgramName) -> Rc<Self> {
         let weak_audio = Rc::downgrade(audio);
-        let head = DeviceHead::new(NodeKind::Sink, None, (&weak_audio, client));
+        let head = DeviceHead::new(
+            NodeKind::Sink,
+            Some(&tr("Playing on")),
+            (&weak_audio, client),
+        );
         let meter = Meter::of_played(Size::Page, &tr("Nothing playing"));
         let (meter_line, source) = meter_line(&meter);
         let (problem, problem_text, fix) = problem_line();

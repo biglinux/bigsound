@@ -2,8 +2,9 @@
 //!
 //! A sidebar of pages, each with its state as the subtitle, beside the page
 //! chosen; a status page until BigSound's state is read. The window opens at
-//! once; `--input` opens it on Speak, or turns the window already open to
-//! it, for the Plasma microphone applet's "Open settings…".
+//! once on Listen; `--page` opens it on another page, or turns the window
+//! already open to it, and `--input` on Speak, for the Plasma microphone
+//! applet's "Open settings…".
 //!
 //! It reads and changes BigSound as the `bigsound` command does, through
 //! `bigsound-core` (the files under `~/.config/bigsound`, changed under
@@ -32,11 +33,13 @@
 //!   while it runs, read as they arrive;
 //! - `voice`: Voice's writes, run in order off the main loop, and the
 //!   choices per stream the window removes when it closes;
-//! - `home`: Home, the page the window opens on: how the sound is, with
-//!   its fix, and the cards of the output and the microphone in use;
+//! - `status`: the banner over every page while the sound service stopped
+//!   or restarts in a loop, with its fix;
+//! - `layout`: the scrolled column, labels and card parts the pages build
+//!   themselves from;
 //! - `meter`: the level meter every page draws a sound's level with;
 //! - `device_head`, `volume_line`: the device in use with its device menu, and its
-//!   volume, on the cards of Home, Listen and Speak;
+//!   volume, on the cards of Listen and Speak;
 //! - `hero`: Listen's first card, where and how loud the sound plays;
 //! - `speak`: Speak, the microphone in use, the card that cleans the voice,
 //!   Voice sound and More options;
@@ -94,7 +97,7 @@ mod hearing;
 mod hearing_page;
 mod hearing_test;
 mod hero;
-mod home;
+mod layout;
 mod meter;
 mod mixer;
 mod mpris;
@@ -107,6 +110,7 @@ mod report;
 mod running;
 mod silence;
 mod speak;
+mod status;
 mod targets;
 mod taste;
 mod voice;
@@ -116,6 +120,16 @@ mod window;
 const APP_ID: &str = "com.bigcommunity.BigSound";
 /// The command-line option that opens the window on Speak.
 const INPUT_OPTION: &str = "input";
+/// The command-line option that opens the window on a page by its name.
+const PAGE_OPTION: &str = "page";
+/// The pages `--page` takes, with the action that shows each in a window
+/// already open and the sidebar's page a new window opens on.
+const PAGE_VIEWS: [(&str, &str, u32); 4] = [
+    ("listen", "listen-view", window::LISTEN_PAGE),
+    ("speak", "input-view", window::SPEAK_PAGE),
+    ("programs", "programs-view", window::PROGRAMS_PAGE),
+    ("devices", "cards-view", window::CARDS_PAGE),
+];
 const TEXT_DOMAIN: &str = "bigsound";
 
 /// Set up gettext so every `gettext("...")` lookup resolves against the
@@ -247,7 +261,7 @@ fn error_alert(
     detail: &str,
 ) -> big_gtk_kit::alert::Alert {
     let alert = big_gtk_kit::alert::Alert::new(Some(widget), Some(title), body);
-    let label = home::centered(detail, &[]);
+    let label = layout::centered(detail, &[]);
     label.set_selectable(true);
     // A focused label selects all its text, and the dialog passes the focus
     // through it on the way to its responses: the text stays selected only
@@ -523,19 +537,44 @@ fn main() -> glib::ExitCode {
         &tr("Open on the Speak page"),
         None,
     );
-    let on_input = Rc::new(Cell::new(false));
-    let opening = on_input.clone();
+    app.add_main_option(
+        PAGE_OPTION,
+        glib::Char::from(0),
+        glib::OptionFlags::NONE,
+        glib::OptionArg::String,
+        &tr("Open on a page: listen, speak, programs or devices"),
+        Some("PAGE"),
+    );
+    let opening = Rc::new(Cell::new(window::LISTEN_PAGE));
+    let asked = opening.clone();
     app.connect_handle_local_options(move |app, options| {
-        if !options.contains(INPUT_OPTION) {
-            return ControlFlow::Continue(());
-        }
+        let page = match options.lookup::<String>(PAGE_OPTION) {
+            Ok(page) => page,
+            Err(error) => {
+                eprintln!("bigsound-app: --{PAGE_OPTION}: {error}");
+                return ControlFlow::Break(glib::ExitCode::from(2));
+            }
+        };
+        let (view, page) = match page {
+            Some(page) => match PAGE_VIEWS.iter().find(|(name, _, _)| *name == page) {
+                Some(&(_, view, page)) => (view, page),
+                None => {
+                    eprintln!(
+                        "bigsound-app: --{PAGE_OPTION} takes listen, speak, programs or devices, not {page:?}"
+                    );
+                    return ControlFlow::Break(glib::ExitCode::from(2));
+                }
+            },
+            None if options.contains(INPUT_OPTION) => ("input-view", window::SPEAK_PAGE),
+            None => return ControlFlow::Continue(()),
+        };
         // A registration that fails here fails again in `run`, which says why.
         if app.register(gio::Cancellable::NONE).is_ok() && app.is_remote() {
             app.activate();
-            app.activate_action("input-view", None);
+            app.activate_action(view, None);
             return ControlFlow::Break(glib::ExitCode::SUCCESS);
         }
-        opening.set(true);
+        asked.set(page);
         ControlFlow::Continue(())
     });
     app.connect_startup(|_| {
@@ -549,7 +588,7 @@ fn main() -> glib::ExitCode {
         if let Some(window) = app.active_window() {
             window.present();
         } else {
-            window::build_window(app, on_input.take());
+            window::build_window(app, opening.get());
         }
     });
     app.run()

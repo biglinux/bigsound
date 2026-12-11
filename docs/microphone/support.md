@@ -26,7 +26,7 @@ Do not attach private recordings unless they are necessary and intentionally pre
 
 If the microphone cuts out, sounds robotic or causes XRUNs:
 
-1. switch noise reduction to **Light**;
+1. switch noise reduction to **Economical**;
 2. disable optional processing temporarily;
 3. check the diagnostic report;
 4. reproduce with one application recording the microphone;

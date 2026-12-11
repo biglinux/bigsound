@@ -11,7 +11,7 @@ use super::route::{self, RouteMenu, Section};
 use super::sides::Sides;
 use super::titles::program_icons;
 use super::{Programs, StreamVoice, send_audio};
-use crate::home::{feature_line, text};
+use crate::layout::{feature_line, text};
 use crate::mpris::{Control, Player};
 use crate::naming::show_icon;
 use crate::tr;

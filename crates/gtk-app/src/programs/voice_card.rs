@@ -5,7 +5,7 @@
 use super::card::card_box;
 use super::{MODELS, quality_group};
 use crate::controls::{Slider, Spec, Unit, titled_slider};
-use crate::home::{card_head, feature_line, text};
+use crate::layout::{card_head, feature_line, text};
 use crate::naming::icon;
 use crate::tr;
 use crate::voice::{VoiceCommand, VoiceLink, send};

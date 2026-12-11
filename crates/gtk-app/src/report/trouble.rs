@@ -558,7 +558,7 @@ fn footer(audio: &Weak<Audio>, open: &Rc<RefCell<Option<String>>>) -> gtk::Box {
 fn content(symptoms: &adw::PreferencesGroup, footer: &gtk::Box) -> adw::ToolbarView {
     let intro = gtk::Label::builder()
         .label(tr(
-            "Pick what you notice. What BigSound detects by itself already shows on Home.",
+            "Pick what you notice. What BigSound detects by itself already shows at the top of the page.",
         ))
         .xalign(0.0)
         .wrap(true)

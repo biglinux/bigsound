@@ -11,13 +11,13 @@ use crate::equalizer::listen::ListenEqualizer;
 use crate::hearing_page::HearingPage;
 use crate::hearing_test::HearingTest;
 use crate::hero::Hero;
-use crate::home::Home;
 use crate::presets::{self, Presets};
 use crate::processing::Processing;
 use crate::programs::Programs;
 use crate::running::Fault;
 use crate::silence::{self, ProgramName};
 use crate::speak::Speak;
+use crate::status::Status;
 use crate::taste::Taste;
 use crate::voice::VoiceLink;
 mod meters;
@@ -35,19 +35,16 @@ use std::rc::{Rc, Weak};
 
 /// The sidebar's pages, in order: the content stack's name, the title and the
 /// icon.
-const PAGES: [(&str, &str, &str); 5] = [
-    ("home", n("Home"), HOME_ICON),
+const PAGES: [(&str, &str, &str); 4] = [
     ("listen", n("Listen"), LISTEN_ICON),
     ("speak", n("Speak"), SPEAK_ICON),
     ("programs", n("Programs"), "view-app-grid-symbolic"),
     ("cards", n("Devices"), "audio-card-symbolic"),
 ];
-const HOME_PAGE: u32 = 0;
-const LISTEN_PAGE: u32 = 1;
-const SPEAK_PAGE: u32 = 2;
-const PROGRAMS_PAGE: u32 = 3;
-const CARDS_PAGE: u32 = 4;
-const HOME_ICON: &str = "go-home-symbolic";
+pub const LISTEN_PAGE: u32 = 0;
+pub const SPEAK_PAGE: u32 = 1;
+pub const PROGRAMS_PAGE: u32 = 2;
+pub const CARDS_PAGE: u32 = 3;
 const LISTEN_ICON: &str = "audio-speakers-symbolic";
 const SPEAK_ICON: &str = "audio-input-microphone-symbolic";
 /// Listen's subpages, by their navigation tags, from the page itself.
@@ -60,20 +57,16 @@ const OUTPUTS: &[&str] = &["listen", "taste", "outputs"];
 const OUTPUT_SETTINGS: &[&str] = &["listen", "outputs"];
 /// Speak's subpages, by their navigation tags, from the page itself.
 const SPEAK: &[&str] = &["speak"];
-const MICROPHONES: &[&str] = &["speak", "speak-more", "microphones"];
+const MICROPHONES: &[&str] = &["speak", "microphones"];
 const VOICE_EQUALIZER: &[&str] = &["speak", "voice-equalizer"];
 /// The icon of a sidebar item whose page shows a fault.
 const FAULT_ICON: &str = "dialog-error-symbolic";
 /// The subtitle of a page with nothing to say while PipeWire is away.
 const NO_SERVICE: &str = "—";
 
-/// A page of the content side: its header bar with the primary menu, and
-/// `top` under the header; the page's title in the header when `titled`.
-fn content_view(
-    content: &impl IsA<gtk::Widget>,
-    top: Option<&adw::Banner>,
-    titled: bool,
-) -> adw::ToolbarView {
+/// A page of the content side: its header bar with the page's title and
+/// the primary menu, and `banners` under the header.
+fn content_view(content: &impl IsA<gtk::Widget>, banners: &[&adw::Banner]) -> adw::ToolbarView {
     let menu = gtk::MenuButton::builder()
         .icon_name("open-menu-symbolic")
         .popover(&presets::main_menu())
@@ -82,13 +75,12 @@ fn content_view(
         .build();
     // Else the button is named after the items of its popover.
     menu.update_property(&[gtk::accessible::Property::Label(&tr("Main menu"))]);
-    let header =
-        big_gtk_kit::window_handle::header_bar(adw::HeaderBar::builder().show_title(titled));
+    let header = big_gtk_kit::window_handle::header_bar(adw::HeaderBar::builder());
     header.pack_end(&menu);
     let view = adw::ToolbarView::new();
     view.add_top_bar(&header);
-    if let Some(top) = top {
-        view.add_top_bar(top);
+    for banner in banners {
+        view.add_top_bar(*banner);
     }
     view.set_content(Some(content));
     view
@@ -157,7 +149,8 @@ struct Pages {
     inputs: Rc<Devices>,
     speak: Rc<Speak>,
     programs: Rc<Programs>,
-    home: Rc<Home>,
+    /// The banner over every page while the sound service fails.
+    status: Rc<Status>,
     /// A program in a sentence of the other pages reads as its strip.
     program_name: ProgramName,
 }
@@ -196,7 +189,7 @@ impl Pages {
             in_use_settings,
             inputs: Devices::new(NodeKind::Source, (&audio, &program_name), client),
             speak: Speak::new(&audio, client),
-            home: Home::new(&audio, (client, shown), &program_name),
+            status: Status::new(&audio, client),
             programs,
             presets,
             controls,
@@ -209,8 +202,8 @@ impl Pages {
     /// Improve the sound and Night mode, clearer voices and even volume,
     /// and the way to Adjust to my taste.
     fn listen_page(&self) -> gtk::ScrolledWindow {
-        crate::home::scrolled_column(
-            crate::home::PAGE_TOP,
+        crate::layout::scrolled_column(
+            crate::layout::PAGE_TOP,
             &[
                 self.hero.root.upcast_ref(),
                 self.processing.prompts.upcast_ref(),
@@ -223,6 +216,15 @@ impl Pages {
         )
     }
 
+    /// A page of the content side: the sound service's banner over every
+    /// page, then the page's own `top`.
+    fn view(&self, content: &impl IsA<gtk::Widget>, top: Option<&adw::Banner>) -> adw::ToolbarView {
+        let status = self.status.banner();
+        let mut banners = vec![&status];
+        banners.extend(top);
+        content_view(content, &banners)
+    }
+
     /// Listen and its subpages, and Speak and its.
     fn navigations(&self) -> Navigations {
         let banner = Some(&self.processing.banner);
@@ -230,54 +232,49 @@ impl Pages {
             (
                 "listen",
                 tr("Listen"),
-                content_view(&self.listen_page(), banner, true),
+                self.view(&self.listen_page(), banner),
             ),
             (
                 "taste",
                 tr("Adjust to my taste"),
-                content_view(&self.taste.page, None, true),
+                self.view(&self.taste.page, None),
             ),
             (
                 "profiles",
                 tr("Saved profiles"),
-                content_view(&self.processing.profiles_page, None, true),
+                self.view(&self.processing.profiles_page, None),
             ),
             (
                 "equalizer",
                 tr("Equalizer"),
-                content_view(&self.equalizer.page, None, true),
+                self.view(&self.equalizer.page, None),
             ),
             (
                 "outputs",
                 tr("Sound outputs"),
-                content_view(&self.outputs.page, None, true),
+                self.view(&self.outputs.page, None),
             ),
             (
                 "hearing",
                 tr("Adjust to my hearing"),
-                content_view(&self.hearing.page, None, true),
+                self.view(&self.hearing.page, None),
             ),
         ]);
         let speak = navigation(vec![
             (
                 "speak",
-                tr("Speak"),
-                content_view(&self.speak.page, None, true),
+                tr("Input device"),
+                self.view(&self.speak.page, None),
             ),
             (
                 "voice-equalizer",
                 tr("Equalizer"),
-                content_view(&self.speak.voice_equalizer.page, None, true),
-            ),
-            (
-                "speak-more",
-                tr("Adjust to my taste"),
-                content_view(&self.speak.more_page, None, true),
+                self.view(&self.speak.voice_equalizer.page, None),
             ),
             (
                 "microphones",
                 tr("Microphones"),
-                content_view(&self.inputs.page, None, true),
+                self.view(&self.inputs.page, None),
             ),
         ]);
         Navigations { listen, speak }
@@ -319,21 +316,13 @@ impl Pages {
     fn content(&self, navigations: &Navigations, cards: &Cards) -> gtk::Stack {
         let content = gtk::Stack::new();
         let stack_name = |page: u32| Some(PAGES[page as usize].0);
-        // Its own state sentence heads Home, in place of a title.
-        content.add_named(
-            &content_view(&self.home.page, None, false),
-            stack_name(HOME_PAGE),
-        );
         content.add_named(&navigations.listen, stack_name(LISTEN_PAGE));
         content.add_named(
-            &content_view(&self.programs.page, Some(&self.programs.banner), true),
+            &self.view(&self.programs.page, Some(&self.programs.banner)),
             stack_name(PROGRAMS_PAGE),
         );
         content.add_named(&navigations.speak, stack_name(SPEAK_PAGE));
-        content.add_named(
-            &content_view(&cards.page, None, true),
-            stack_name(CARDS_PAGE),
-        );
+        content.add_named(&self.view(&cards.page, None), stack_name(CARDS_PAGE));
         content
     }
 
@@ -357,7 +346,6 @@ impl Pages {
             outputs: self.outputs.clone(),
             inputs: self.inputs.clone(),
             programs: self.programs.clone(),
-            home: self.home.clone(),
             speak: self.speak.clone(),
             equalizer: self.equalizer.clone(),
         };
@@ -384,18 +372,16 @@ impl Pages {
     /// The sound arriving at a node, and the spectrum of Listen's output or
     /// of Speak's microphone, reach the page in view.
     fn follow_levels(&self, sidebar: &adw::Sidebar) {
-        let (hero, outputs, inputs, programs, home, speak, sidebar) = (
+        let (hero, outputs, inputs, programs, speak, sidebar) = (
             self.hero.clone(),
             self.outputs.clone(),
             self.inputs.clone(),
             self.programs.clone(),
-            self.home.clone(),
             self.speak.clone(),
             sidebar.downgrade(),
         );
         self.audio.connect_level(
             move |node, peak| match sidebar.upgrade().map(|s| s.selected()) {
-                Some(HOME_PAGE) => home.level(node, peak),
                 Some(LISTEN_PAGE) => {
                     hero.level(node, peak);
                     outputs.level(node, peak);
@@ -418,7 +404,7 @@ impl Pages {
     fn follow_graph(
         &self,
         (cards, client): (&Rc<Cards>, &Weak<Client>),
-        items: &[adw::SidebarItem; 5],
+        items: &[adw::SidebarItem; 4],
         shown: &Rc<RefCell<State>>,
         meters: &Rc<dyn Fn()>,
     ) {
@@ -437,14 +423,8 @@ impl Pages {
             shown.clone(),
             meters.clone(),
         );
-        let (home, speak) = (self.home.clone(), self.speak.clone());
-        let [
-            home_item,
-            listen_item,
-            input_item,
-            programs_item,
-            cards_item,
-        ] = items.clone();
+        let (status, speak) = (self.status.clone(), self.speak.clone());
+        let [listen_item, input_item, programs_item, cards_item] = items.clone();
         self.audio.connect_graph(move |graph| {
             // BigSound's state first: the pages below read it.
             if let Some(client) = client.upgrade() {
@@ -460,46 +440,38 @@ impl Pages {
             match graph {
                 Some(graph) => {
                     programs_item.set_subtitle(Some(&Programs::summary(graph)));
-                    input_item.set_subtitle(Some(&inputs.summary(graph)));
+                    show_item(&input_item, &inputs.summary(graph));
                     cards_item.set_subtitle(Some(&Cards::summary(graph)));
                     processing.set_device_line(naming::described(graph, &shown.borrow().device));
                 }
                 None => {
                     for item in [&programs_item, &input_item, &cards_item] {
-                        item.set_subtitle(Some(NO_SERVICE));
+                        show_item(item, &(NO_SERVICE.to_owned(), String::new()));
                     }
                     processing.set_device_line(None);
                 }
             }
             show_listen_item(&listen_item, (&hero, &outputs), graph, &shown.borrow());
             taste.show_device(&processing.device_name(&shown.borrow()));
-            home.show_graph(graph);
-            show_home_item(&home_item, &home);
+            status.show(graph);
             show_speak_item(&input_item, &speak);
             let microphone = graph
-                .filter(|_| home.unstable())
-                .and_then(|graph| Some(naming::naming(graph, graph.default_source()?).short));
+                .filter(|_| status.unstable())
+                .and_then(|graph| Some(naming::naming(graph, graph.default_source()?).name));
             if let Some(microphone) = microphone {
-                input_item.set_subtitle(Some(
-                    &tr("{device} · unstable").replace("{device}", &microphone),
-                ));
+                show_item(&input_item, &(microphone, tr("Unstable")));
             }
             meters();
         });
     }
 
     /// Below 840 px the tools of the strips keep their icons and lose their
-    /// words, the names take the room, the cards of Home and Listen stack,
-    /// and those of Devices take one column.
+    /// words, the names take the room, the cards of Listen stack, and those
+    /// of Devices take one column.
     fn narrow_breakpoint(&self, window: &adw::ApplicationWindow, cards: &Rc<Cards>) {
         let breakpoint = adw::Breakpoint::new(
             adw::BreakpointCondition::parse("max-width: 839px")
                 .expect("a literal condition parses"),
-        );
-        breakpoint.add_setter(
-            &self.home.cards,
-            "orientation",
-            Some(&gtk::Orientation::Vertical.to_value()),
         );
         breakpoint.add_setter(
             &self.processing.cards,
@@ -591,26 +563,24 @@ fn take_back_tap(app: &adw::Application, equalizer: &Rc<ListenEqualizer>, audio:
 
 /// The sidebar's items, in the order of [`PAGES`]. A sidebar item takes an
 /// icon by name only. A fault shows in place of the icon: a suffix would
-/// take the room of the title. Home has a section of its own above the
-/// pages of the sound, and Devices one under them.
-fn sidebar_items(sidebar: &adw::Sidebar) -> [adw::SidebarItem; 5] {
-    let sections = [(); 3].map(|()| adw::SidebarSection::new());
-    let items = PAGES.map(|(name, title, icon)| {
+/// take the room of the title.
+fn sidebar_items(sidebar: &adw::Sidebar) -> [adw::SidebarItem; 4] {
+    let section = adw::SidebarSection::new();
+    let items = PAGES.map(|(_, title, icon)| {
+        // The volume of the device in use, at the end of the row.
+        let volume = gtk::Label::builder()
+            .valign(gtk::Align::Center)
+            .css_classes(["dim-label", "numeric"])
+            .build();
         let item = adw::SidebarItem::builder()
             .title(tr(title))
             .icon_name(icon)
+            .suffix(&volume)
             .build();
-        let section = match name {
-            "home" => &sections[0],
-            "cards" => &sections[2],
-            _ => &sections[1],
-        };
         section.append(item.clone());
         item
     });
-    for section in sections {
-        sidebar.append(section);
-    }
+    sidebar.append(section);
     name_sidebar_rows(sidebar, &items);
     items
 }
@@ -624,27 +594,28 @@ fn show_listen_item(
     graph: Option<&Graph>,
     state: &State,
 ) {
-    let subtitle = match graph {
-        None => NO_SERVICE.to_owned(),
+    let shown = match graph {
+        None => (NO_SERVICE.to_owned(), String::new()),
         Some(_) if hero.places() >= 2 => {
             let count = u32::try_from(hero.places()).unwrap_or(u32::MAX);
-            gettextrs::ngettext("{count} place", "{count} places", count)
-                .replace("{count}", &hero.places().to_string())
+            let places = gettextrs::ngettext("{count} place", "{count} places", count)
+                .replace("{count}", &hero.places().to_string());
+            (places, String::new())
         }
         Some(graph) => outputs.summary(graph),
     };
-    item.set_subtitle(Some(&subtitle));
-    // Without PipeWire there is no runtime to read, which is Home's to say.
+    show_item(item, &shown);
+    // Without PipeWire there is no runtime to read, which the banner says.
     let fault = graph.is_some() && Fault::of_output(state, false).is_some();
     item.set_icon_name(Some(if fault { FAULT_ICON } else { LISTEN_ICON }));
 }
 
-/// Home's sidebar item: how the sound is, and an error icon while
-/// something fails.
-fn show_home_item(item: &adw::SidebarItem, home: &Home) {
-    let (summary, fault) = home.summary();
-    item.set_subtitle(Some(&summary));
-    item.set_icon_name(Some(if fault { FAULT_ICON } else { HOME_ICON }));
+/// A sidebar item's `subtitle`, and the `volume` at its end.
+fn show_item(item: &adw::SidebarItem, (subtitle, volume): &(String, String)) {
+    if let Some(label) = item.suffix().and_downcast::<gtk::Label>() {
+        label.set_text(volume);
+    }
+    item.set_subtitle(Some(subtitle));
 }
 
 /// Speak's sidebar item: an error icon while its banner says a
@@ -671,7 +642,7 @@ fn list_rows(widget: &gtk::Widget, rows: &mut Vec<gtk::ListBoxRow>) {
 /// so Tab into the sidebar reaches a list item a screen reader reads as
 /// nothing. Each row takes its item's title as its name and its subtitle,
 /// the page's state, as its description, and follows the subtitle.
-fn name_sidebar_rows(sidebar: &adw::Sidebar, items: &[adw::SidebarItem; 5]) {
+fn name_sidebar_rows(sidebar: &adw::Sidebar, items: &[adw::SidebarItem; 4]) {
     let mut rows = Vec::new();
     list_rows(sidebar.upcast_ref(), &mut rows);
     for (row, item) in rows.iter().zip(items) {
@@ -679,19 +650,32 @@ fn name_sidebar_rows(sidebar: &adw::Sidebar, items: &[adw::SidebarItem; 5]) {
             &item.title().unwrap_or_default(),
         )]);
         // Weak: the row holds its item.
-        let row = row.downgrade();
-        item.connect_subtitle_notify(move |item| {
-            let Some(row) = row.upgrade() else {
+        let (row, described) = (row.downgrade(), item.downgrade());
+        let describe = Rc::new(move || {
+            let (Some(row), Some(item)) = (row.upgrade(), described.upgrade()) else {
                 return;
             };
             let subtitle = item.subtitle().unwrap_or_default();
-            let said = if subtitle == NO_SERVICE {
+            let mut said = if subtitle == NO_SERVICE {
                 tr("No sound service")
             } else {
                 subtitle.to_string()
             };
+            let volume = item
+                .suffix()
+                .and_downcast::<gtk::Label>()
+                .map(|label| label.text())
+                .unwrap_or_default();
+            if !volume.is_empty() {
+                said = format!("{said}, {volume}");
+            }
             row.update_property(&[gtk::accessible::Property::Description(&said)]);
         });
+        let subtitle = describe.clone();
+        item.connect_subtitle_notify(move |_| subtitle());
+        if let Some(label) = item.suffix().and_downcast::<gtk::Label>() {
+            label.connect_label_notify(move |_| describe());
+        }
     }
 }
 
@@ -744,7 +728,6 @@ fn view_actions(
     // their pages held: Listen itself, and Sound outputs; "input-view" to
     // Speak, which holds what the input page held.
     for (name, page, tags, accelerator) in [
-        ("home-view", HOME_PAGE, &[][..], Some("<Alt>Home")),
         ("listen-view", LISTEN_PAGE, LISTEN, Some("<Primary>1")),
         ("processing-view", LISTEN_PAGE, LISTEN, None),
         ("taste-view", LISTEN_PAGE, TASTE, None),
@@ -782,7 +765,6 @@ fn view_actions(
 fn shortcuts_dialog() -> adw::ShortcutsDialog {
     let section = adw::ShortcutsSection::new(None);
     for (page, action) in [
-        (HOME_PAGE, "app.home-view"),
         (LISTEN_PAGE, "app.listen-view"),
         (SPEAK_PAGE, "app.input-view"),
         (PROGRAMS_PAGE, "app.programs-view"),
@@ -1044,7 +1026,7 @@ fn status_page() -> (
     spinner.set_size_request(32, 32);
     column.append(&spinner);
     // Selectable, so the error can be copied into a report.
-    let detail = crate::home::centered("", &[]);
+    let detail = crate::layout::centered("", &[]);
     detail.set_selectable(true);
     column.append(&detail);
     let start = gtk::Button::builder()
@@ -1067,9 +1049,12 @@ fn split_view(
     sidebar: &adw::Sidebar,
     content_page: &adw::NavigationPage,
 ) -> adw::NavigationSplitView {
-    let sidebar_view = adw::ToolbarView::new();
+    // No title: the pages start at the top, beside the content's header.
+    let sidebar_view = adw::ToolbarView::builder()
+        .extend_content_to_top_edge(true)
+        .build();
     sidebar_view.add_top_bar(&big_gtk_kit::window_handle::header_bar(
-        adw::HeaderBar::builder(),
+        adw::HeaderBar::builder().show_title(false),
     ));
     sidebar_view.set_content(Some(sidebar));
     let sidebar_page = adw::NavigationPage::new(&sidebar_view, "BigSound");
@@ -1081,8 +1066,8 @@ fn split_view(
         .build()
 }
 
-/// What a state read reaches: the pages, the sidebar's items of Home and
-/// Listen, and the values of the profile in use, which the sliders mark and
+/// What a state read reaches: the pages, the sidebar's items of Listen and
+/// Speak, and the values of the profile in use, which the sliders mark and
 /// Back to default returns to.
 struct Followers {
     updating: Rc<Cell<bool>>,
@@ -1098,19 +1083,18 @@ struct Followers {
     equalizer: Rc<ListenEqualizer>,
     hearing: Rc<HearingPage>,
     programs: Rc<Programs>,
-    home: Rc<Home>,
-    home_item: adw::SidebarItem,
+    status: Rc<Status>,
     listen_item: adw::SidebarItem,
     speak_item: adw::SidebarItem,
     shown: Rc<RefCell<State>>,
 }
 
 impl Followers {
-    /// What the state reaches: the `pages`, the sidebar's items of Home,
-    /// Listen and Speak, and `shown`, the state the dialogs read.
+    /// What the state reaches: the `pages`, the sidebar's items of Listen
+    /// and Speak, and `shown`, the state the dialogs read.
     fn new(
         pages: Pages,
-        [home_item, listen_item, speak_item]: [adw::SidebarItem; 3],
+        [listen_item, speak_item]: [adw::SidebarItem; 2],
         (shown, updating): (Rc<RefCell<State>>, Rc<Cell<bool>>),
     ) -> Self {
         Followers {
@@ -1127,8 +1111,7 @@ impl Followers {
             equalizer: pages.equalizer,
             hearing: pages.hearing,
             programs: pages.programs,
-            home: pages.home,
-            home_item,
+            status: pages.status,
             listen_item,
             speak_item,
             shown,
@@ -1161,8 +1144,7 @@ impl Followers {
         self.hero.sync(state);
         show_listen_item(&self.listen_item, (&self.hero, &self.outputs), graph, state);
         *self.shown.borrow_mut() = state.clone();
-        self.home.sync();
-        show_home_item(&self.home_item, &self.home);
+        self.status.show(graph);
         self.updating.set(false);
     }
 }
@@ -1198,11 +1180,11 @@ fn follow_pages(
     sidebar: &adw::Sidebar,
     pages: &Pages,
     (client, shown): (&Weak<Client>, &Rc<RefCell<State>>),
-) -> (Navigations, [adw::SidebarItem; 5], adw::NavigationPage) {
+) -> (Navigations, [adw::SidebarItem; 4], adw::NavigationPage) {
     let navigations = pages.navigations();
     let cards = pages.cards(sidebar, &navigations.listen);
     let content = pages.content(&navigations, &cards);
-    let content_page = adw::NavigationPage::new(&content, &tr(PAGES[HOME_PAGE as usize].1));
+    let content_page = adw::NavigationPage::new(&content, &tr(PAGES[LISTEN_PAGE as usize].1));
     let items = sidebar_items(sidebar);
     let meters = pages.meters(window, (sidebar, &navigations));
     follow_view(
@@ -1218,8 +1200,8 @@ fn follow_pages(
     (navigations, items, content_page)
 }
 
-/// The window, on Speak when `on_input`, else on Home.
-pub fn build_window(app: &adw::Application, on_input: bool) {
+/// The window, on the sidebar's `page`.
+pub fn build_window(app: &adw::Application, page: u32) {
     let updating = Rc::new(Cell::new(false));
     let audio = Audio::new();
     let client = Client::new(&audio);
@@ -1256,15 +1238,9 @@ pub fn build_window(app: &adw::Application, on_input: bool) {
     stack.add_named(&split_view(&sidebar, &content_page), Some("controls"));
     stack.add_named(&status_view, Some("status"));
     window.set_content(Some(&stack));
-    if on_input {
-        sidebar.set_selected(SPEAK_PAGE);
-    }
-    let [home_item, listen_item, speak_item, ..] = items;
-    let followers = Followers::new(
-        pages,
-        [home_item, listen_item, speak_item],
-        (shown, updating),
-    );
+    sidebar.set_selected(page);
+    let [listen_item, speak_item, ..] = items;
+    let followers = Followers::new(pages, [listen_item, speak_item], (shown, updating));
     client.attach(Ui {
         window: window.clone(),
         pages: stack,

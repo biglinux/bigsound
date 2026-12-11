@@ -6,39 +6,36 @@ controls, these steps tell you where the problem is.
 ## The sound service stopped
 
 If PipeWire, which carries the sound from programs to the speakers and
-headphones, is not running, Home says **The sound service stopped**, the
-cards are grayed out with "No sound service", the other pages show only a
-dash in the list and Listen says the same in its banner. **Restart the sound
-service** restarts PipeWire,
-pipewire-pulse and WirePlumber through your user's systemd, as
-`systemctl --user restart pipewire.service pipewire-pulse.service
-wireplumber.service` does; meanwhile the button says **Restarting the sound
-service…**, and a failure shows with systemd's own words. When PipeWire
+headphones, is not running, a banner at the top of every page says **The
+sound service stopped**, and the pages show only a dash in the list.
+**Restart the sound service** restarts PipeWire, pipewire-pulse and
+WirePlumber through your user's systemd, as `systemctl --user restart
+pipewire.service pipewire-pulse.service wireplumber.service` does;
+meanwhile the banner says **Restarting the sound service…**, and a failure
+shows with systemd's own words. When PipeWire
 comes back, through the button or by itself, the window comes back with it,
 without being opened again.
 
 ## The sound service keeps restarting
 
 When WirePlumber, which chooses where the sound plays, crashes 3 times or
-more in one minute, Home says **The sound service keeps restarting**, with
-how many times it crashed in the last minute. The cards say "Unstable" in
-place of the level, the volume, the enhancement and the test wait, and the
-list says "Sound service unstable" on Home and "Unstable" next to the
-microphone in Speak. The window sees WirePlumber leave and return through
-PipeWire itself, without polling anything. **Restart the sound service**
-restarts the three services. If WirePlumber keeps crashing after that, Home
-says **Restarting did not help**, with **Restart again** and **Ask an AI for
-help**, which opens the text for an AI assistant (see
+more in one minute, the banner says how many times it went down in the last
+minute, and the list says "Unstable" next to the microphone in Speak. The
+window sees WirePlumber leave and return through PipeWire itself, without
+polling anything. **Restart the sound service** restarts the three
+services. If WirePlumber keeps crashing after that, the banner says it
+keeps going down after restarting, with **Ask an AI for help**, which
+opens the text for an AI assistant (see
 [Report a problem](#report-a-problem)). The warning goes away when
 WirePlumber runs one full minute without crashing.
 
 ## The enhancements were not loaded
 
-If WirePlumber runs without BigSound's configuration, Home says **The
-enhancements were not loaded**: the sound plays without enhancements and
-the voice cannot be highlighted. It is the same point `bigsound doctor`
-shows in `wireplumber.configuration`. **Restart the sound service**
-restarts the three services, and WirePlumber reads the configuration again.
+If WirePlumber runs without BigSound's configuration, Listen's banner says
+the sound service has not loaded BigSound's configuration: the sound plays
+without enhancements and the voice cannot be highlighted. It is the same
+point `bigsound doctor` shows in `wireplumber.configuration`. **Restart the
+sound service** restarts WirePlumber, which reads the configuration again.
 
 ## The window cannot read the settings
 
@@ -219,11 +216,9 @@ statuses.
 
 ## What is happening?
 
-**What is happening?…**, in the main menu, and the rows of **Something
-wrong with the sound?** on Home open a dialog for what only you notice; a
-row of Home opens it on that symptom, and **Something else…** opens it
-whole; what
-BigSound detects by itself already shows on Home. It lists symptoms in the
+**What is happening?…**, in the main menu, opens a dialog for what only
+you notice; what BigSound detects by itself already shows at the top of
+the page. It lists symptoms in the
 words of the person who has them, one open at a time:
 
 | Symptom | What it opens |
@@ -321,8 +316,8 @@ end stops the check.
 
 ### Ask an AI for help
 
-**Ask an AI for help**, at the end of "What is happening?" and on Home when
-restarting did not help, and the **No one to help right now?** line of the
+**Ask an AI for help**, at the end of "What is happening?" and in the banner
+when restarting did not help, and the **No one to help right now?** line of the
 report open **Copy for an AI assistant**. The dialog puts together a text
 to paste into an AI site and shows all of it before copying: the request,
 what you notice (the symptom open in "What is happening?", when you came

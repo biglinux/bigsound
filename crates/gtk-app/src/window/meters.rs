@@ -1,11 +1,10 @@
 //! Which nodes the window taps: what the page in view shows playing or
 //! recorded, and nothing for the pages out of sight.
-use super::{HOME_PAGE, LISTEN_PAGE, PROGRAMS_PAGE, SPEAK_PAGE};
+use super::{LISTEN_PAGE, PROGRAMS_PAGE, SPEAK_PAGE};
 use crate::audio::Audio;
 use crate::devices::Devices;
 use crate::equalizer::listen::ListenEqualizer;
 use crate::hero::Hero;
-use crate::home::Home;
 use crate::programs::Programs;
 use crate::speak::Speak;
 use gtk::glib;
@@ -35,7 +34,6 @@ pub(super) struct Meters {
     pub(super) outputs: Rc<Devices>,
     pub(super) inputs: Rc<Devices>,
     pub(super) programs: Rc<Programs>,
-    pub(super) home: Rc<Home>,
     pub(super) speak: Rc<Speak>,
     pub(super) equalizer: Rc<ListenEqualizer>,
 }
@@ -67,7 +65,6 @@ impl Meters {
                 self.inputs.metered(graph)
             }
             (Some(PROGRAMS_PAGE), Some(graph)) => self.programs.metered(graph),
-            (Some(HOME_PAGE), Some(graph)) => self.home.metered(graph),
             (Some(LISTEN_PAGE), Some(graph)) if view.listen_shows("outputs") => {
                 self.outputs.metered(graph)
             }
@@ -87,7 +84,6 @@ impl Meters {
         self.inputs
             .silence_except(only(view.speak_shows("microphones")));
         self.programs.silence_except(only(programs_shown));
-        self.home.silence_except(only(view.page == Some(HOME_PAGE)));
         self.programs.follow_players(programs_shown);
         audio.watch(nodes);
         self.equalizer.analyzed(equalized);

@@ -1,5 +1,5 @@
 //! Listen to the microphone, in a microphone's ⌄ on Microphones, and "Hear my
-//! voice" on Home and Speak: while it is on, the microphone app's `listen-back`
+//! voice" on Speak: while it is on, the microphone app's `listen-back`
 //! plays the microphone through the output in use two seconds late. Turning it off, the microphone going (its strip
 //! goes with it) and the window closing close the command's input, on
 //! which it stops; the window's exit closes that input too, a crash
@@ -55,15 +55,23 @@ impl ListenBack {
         listen
     }
 
-    /// "Hear my voice", "Stop listening" while on, with the line
-    /// that says why it stopped.
-    pub(crate) fn button() -> Rc<Self> {
-        Self::button_saying(tr("Hear my voice"))
-    }
-
     /// The same button as "Listen", for a row that says the rest.
     pub(crate) fn short_button() -> Rc<Self> {
         Self::button_saying(gettextrs::pgettext("hear yourself", "Listen"))
+    }
+
+    /// The same button as a tile, its icon over "Hear my voice".
+    pub(crate) fn tile() -> Rc<Self> {
+        let off = tr("Hear my voice");
+        let (content, _) = crate::layout::tile_content(
+            &gtk::gio::ThemedIcon::new("audio-headphones-symbolic"),
+            &off,
+        );
+        let button = gtk::ToggleButton::builder()
+            .child(&content)
+            .css_classes(["tile-button"])
+            .build();
+        Self::with_button(button, off)
     }
 
     fn button_saying(off: String) -> Rc<Self> {
@@ -75,8 +83,13 @@ impl ListenBack {
                     .build(),
             )
             .halign(gtk::Align::Start)
-            .tooltip_text(warning())
             .build();
+        Self::with_button(button, off)
+    }
+
+    /// `button`, saying `off` while it does not play the microphone back.
+    fn with_button(button: gtk::ToggleButton, off: String) -> Rc<Self> {
+        button.set_tooltip_text(Some(&warning()));
         let said = gtk::Label::builder()
             .xalign(0.0)
             .wrap(true)
@@ -116,16 +129,24 @@ impl ListenBack {
     }
 
     fn label_button(&self, button: &gtk::ToggleButton) {
-        let (Control::Button(_, _, off), Some(content)) = (
-            &self.control,
-            button.child().and_downcast::<adw::ButtonContent>(),
-        ) else {
+        let Control::Button(_, _, off) = &self.control else {
             return;
         };
-        if button.is_active() {
-            content.set_label(&tr("Stop listening"));
+        let label = if button.is_active() {
+            tr("Stop listening")
         } else {
-            content.set_label(off);
+            off.clone()
+        };
+        let Some(child) = button.child() else {
+            return;
+        };
+        if let Some(content) = child.downcast_ref::<adw::ButtonContent>() {
+            content.set_label(&label);
+        } else if let Some(words) = big_gtk_kit::widget_tree::subtree(&child)
+            .find_map(|each| each.downcast::<gtk::Label>().ok())
+        {
+            // A tile: its label under the icon.
+            words.set_label(&label);
         }
     }
 

@@ -3,11 +3,11 @@
 //! "Play on several places…", which turns it into check boxes, each
 //! applied as it is checked; the list of microphones in "Adjust each
 //! microphone…", which opens Microphones.
-//! Home's cards, Listen and Speak hold one.
+//! Listen and Speak hold one.
 use crate::audio::Audio;
 use crate::client::{self, Client, Command};
 use crate::devices;
-use crate::home::text;
+use crate::layout::text;
 use crate::naming::{Naming, naming, on_bluetooth, show_icon};
 use crate::tr;
 use bigsound_audio::{AudioCommand, GlobalId, Graph, NodeKind};
@@ -151,59 +151,34 @@ impl Several {
     }
 }
 
-/// The words of the head: `overline` over the device and its product
-/// under it, a page's title in a `hero`; the box, the name and the product.
-fn names(overline: &str, hero: bool) -> (gtk::Box, gtk::Label, gtk::Label) {
-    let (overline_classes, name_classes, model_classes): (&[&str], &[&str], &[&str]) = if hero {
-        (&["caption", "dim-label"], &["title-2"], &["dim-label"])
-    } else {
-        (
-            &["home-overline"],
-            &["home-device"],
-            &["dim-label", "home-model"],
-        )
-    };
-    let label = text(overline_classes);
-    label.set_text(overline);
-    let name = text(name_classes);
+/// The device's names: `overline` over its name over its product.
+fn names(overline: Option<&str>) -> (gtk::Box, gtk::Label, gtk::Label) {
+    let name = text(&["title-2"]);
     // A name breaks between words only, so its column is never narrower
     // than its longest word.
     name.set_wrap_mode(gtk::pango::WrapMode::Word);
-    let model = text(model_classes);
+    let model = text(&["dim-label"]);
     let names = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .hexpand(true)
         .valign(gtk::Align::Center)
         .build();
-    names.append(&label);
+    if let Some(overline) = overline {
+        let label = text(&["caption", "dim-label"]);
+        label.set_text(overline);
+        names.append(&label);
+    }
     names.append(&name);
     names.append(&model);
     (names, name, model)
 }
 
-/// What Home's button that changes the device shows: the device's `names`
-/// and an arrow as one large dropdown. In a hero the button is a menu
-/// button's own label beside the names (see [`picker`]).
-fn picker_face(names: &gtk::Box) -> gtk::Widget {
-    let face = gtk::Box::builder().spacing(8).build();
-    face.append(names);
-    face.append(
-        &gtk::Image::builder()
-            .icon_name("pan-down-symbolic")
-            .valign(gtk::Align::Center)
-            .accessible_role(gtk::AccessibleRole::Presentation)
-            .build(),
-    );
-    face.upcast()
-}
-
-/// The button that changes the device, showing Home's dropdown `face`, or
-/// in a hero "Change output" or "Change microphone" with its arrow after
-/// it, the words it is named by; and the list it opens: its pages, the page
-/// of one place and, for outputs, the check boxes of several.
+/// The button that changes the device, "Change output" or "Change
+/// microphone" with its arrow after it, the words it is named by; and the
+/// list it opens: its pages, the page of one place and, for outputs, the
+/// check boxes of several.
 fn picker(
     output: bool,
-    face: Option<&gtk::Widget>,
 ) -> (
     gtk::MenuButton,
     gtk::Popover,
@@ -232,36 +207,22 @@ fn picker(
         .popover(&popover)
         .valign(gtk::Align::Center)
         .build();
-    match face {
-        Some(face) => {
-            change.set_child(Some(face));
-            change.set_hexpand(true);
-            change.add_css_class("device-select");
-            change.update_property(&[gtk::accessible::Property::Label(&if output {
-                tr("Change where the sound plays")
-            } else {
-                tr("Change the microphone")
-            })]);
-        }
-        None => {
-            let words = if output {
-                tr("Change output")
-            } else {
-                tr("Change microphone")
-            };
-            change.set_label(&words);
-            change.set_always_show_arrow(true);
-            // Named by its words alone: without a label of its own, an open
-            // list's contents would name it.
-            change.update_property(&[gtk::accessible::Property::Label(&words)]);
-        }
-    }
+    let words = if output {
+        tr("Change output")
+    } else {
+        tr("Change microphone")
+    };
+    change.set_label(&words);
+    change.set_always_show_arrow(true);
+    // Named by its words alone: without a label of its own, an open list's
+    // contents would name it.
+    change.update_property(&[gtk::accessible::Property::Label(&words)]);
     (change, popover, pages, choices, several)
 }
 
 pub struct DeviceHead {
     pub root: gtk::Box,
-    tile: gtk::Image,
+    pub tile: gtk::Image,
     name: gtk::Label,
     model: gtk::Label,
     pub change: gtk::MenuButton,
@@ -285,9 +246,8 @@ pub struct DeviceHead {
 
 impl DeviceHead {
     /// The head of the output in use for `NodeKind::Sink`, else of the
-    /// microphone in use; `overline` names Home's card above the device,
-    /// else the head leads a page with "Playing on" or "You speak through"
-    /// over a large name. Writes go to `audio` and `client`.
+    /// microphone in use, with `overline` over its large name. Writes go to
+    /// `audio` and `client`.
     pub fn new(
         kind: NodeKind,
         overline: Option<&str>,
@@ -300,20 +260,11 @@ impl DeviceHead {
             .css_classes(["icon-tile", "accent-tile"])
             .accessible_role(gtk::AccessibleRole::Presentation)
             .build();
-        let hero = overline.is_none();
-        let own = if output {
-            tr("Playing on")
-        } else {
-            tr("You speak through")
-        };
-        let (names, name, model) = names(overline.unwrap_or(&own), hero);
-        let face = (!hero).then(|| picker_face(&names));
-        let (change, popover, pages, choices, several) = picker(output, face.as_ref());
+        let (names, name, model) = names(overline);
+        let (change, popover, pages, choices, several) = picker(output);
         let root = gtk::Box::builder().spacing(12).build();
         root.append(&tile);
-        if hero {
-            root.append(&names);
-        }
+        root.append(&names);
         root.append(&change);
         let head = Rc::new(DeviceHead {
             root,
@@ -516,7 +467,7 @@ impl DeviceHead {
         let button = gtk::Button::builder()
             .accessible_role(gtk::AccessibleRole::MenuItemRadio)
             .child(&choice_content(listed, Some(listed.in_use)))
-            .css_classes(["flat", "menu-item", "home-choice"])
+            .css_classes(["flat", "menu-item", "device-choice"])
             .build();
         let description = [listed.detail.clone(), consequence(listed)]
             .into_iter()
@@ -575,7 +526,7 @@ impl DeviceHead {
         );
         let button = gtk::Button::builder()
             .child(&content)
-            .css_classes(["flat", "menu-item", "home-choice"])
+            .css_classes(["flat", "menu-item", "device-choice"])
             .build();
         button.update_property(&[gtk::accessible::Property::Label(&label)]);
         let weak = Rc::downgrade(self);

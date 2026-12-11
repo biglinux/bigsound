@@ -4,38 +4,39 @@ This guide goes through the window page by page: what each control shows
 and what changes when you use it.
 
 The window has two columns, always in view; its minimum width is 770 px. On
-the left is the list of pages, each with its state below its name:
+the left is the list of pages, each with its state below its name and, for
+Listen and Speak, the volume at the end of the row:
 
 | Page | The state shows | Example |
 |---|---|---|
-| Listen | where the sound plays and the volume, or in how many places | Laptop · 72%, 2 places |
-| Speak | the microphone in use and the volume | Internal mic. · 100% |
+| Listen | where the sound plays, or in how many places | Laptop 72%, 2 places |
+| Speak | the microphone in use | Internal microphone 100% |
 | Programs | how many programs play, use the microphone and record sound | 2 playing · 1 recording |
 | Devices | how many sound cards and Bluetooth headphones are connected | 3 connected |
 
-Above them is **Home**, with one card for where the sound plays and another
-for the microphone in use. When something is wrong, such as the sound
-service stopped, a plugin that failed or the output muted, a sentence at the
-top says what, with the button that fixes it; when all is well, the
-sentence does not appear and the sidebar says "All good". While a plugin
-has failed, on the output or on a microphone, the Listen item shows an
-error icon in place of its own.
+The window opens on **Listen**. When the sound service stops, or
+WirePlumber restarts again and again, a banner at the top of every page
+says so, with **Restart the sound service**; once restarting did not help,
+**Ask an AI for help**. A plugin that failed is said in the banner of
+Listen or Speak, with **Try again**, and the item of that page shows an
+error icon in place of its own; a silence, such as the output muted, is
+said on Listen's first card with the button that fixes it.
 
 The main menu (☰, or `F10`) has **Save as profile…**, **Import
 profile…** and **Export profile…**; then **What is happening?…** and
 **Support report…**; and **About BigSound**. The first dialog lists
-symptoms and what to do about each one; **Something wrong with the
-sound?**, on Home, lists the seven most common, each opening the dialog on
-its answer, and **Something else…** opens it whole; it is described in
+symptoms and what to do about each one; it is described in
 [Troubleshooting](troubleshooting.md#what-is-happening). The report checks
 the installation with `bigsound doctor` for whoever helps you; it is
 described in [Report a problem](troubleshooting.md#report-a-problem). About
 lists, under Credits, the projects that created the models of the voice
 filters. The keyboard shortcuts are in the [README](../../../README.md#use).
 
-`bigsound-app --input` opens the window on the **Speak** page, or brings the
-window that is already open to it. This is what **Open settings…**, in the
-microphone filter's applet in the Plasma system tray, does.
+`bigsound-app --page listen`, `speak`, `programs` or `devices` opens the
+window on that page, or brings the window that is already open to it.
+`bigsound-app --input` does the same for **Speak**: this is what **Open
+settings…**, in the microphone filter's applet in the Plasma system tray,
+does.
 
 Every number next to a slider accepts typing: click it, or reach it with
 `Tab` and press `Enter`, type the value and confirm with `Enter`; `Esc`
@@ -217,11 +218,11 @@ use, and their number accepts typing.
 
 ## Speak
 
-![Speak page: Internal microphone with Change microphone, the meter, the volume, Adjust volume for my voice and Hear my voice; the card of Remove background noise with Light and High quality; the intensity, Only my voice and Reduce the echo; Voice sound and Adjust to my taste](../../../assets/screenshots/speak-light.png)
+![Speak page: Internal microphone with Change microphone over the accent, Ready and the level in blocks, Volume, Even out, the tiles Hear my voice, Adjust volume and Equalizer; then Reduce background noise with its intensity, Reduce room echo, Only my voice and Silence when I'm not speaking](../../../assets/screenshots/speak-light.png)
 
-Speak is the page of the microphone in use. The first card says **You
-speak through** over its name, such as "Internal microphone", with the
-model below it.
+Speak is the page of the microphone in use; its title is **Input device**.
+The first card shows the microphone's name, such as "Internal microphone",
+with the model below it, over the accent color.
 
 **Change microphone** opens the
 list of microphones, **Speak through**, each with its icon, name and model;
@@ -229,44 +230,53 @@ the one in use has the check mark. Choosing one starts recording from it.
 With two microphones or more, the list ends in **Adjust each
 microphone…**, which opens **Microphones**, where each one has its own
 volume and settings (see [Microphones](#sound-outputs-and-microphones)).
-The same button is on the Speak card on Home.
 
-Below the name is the meter, with the word on the right: "Good level",
-"Low", "Almost too loud" or "Too loud". It only measures while a program
-records the microphone; when stopped, it says "Microphone not in use now",
-"Muted" or "No sound service". Then come the microphone volume, with
-the mute button, **Adjust volume for my voice**, which opens
-[Adjust volume](#adjust-volume), and **Hear my voice**, which plays the
-microphone 2 s later on the output in use and turns into **Stop
-listening**. Use headphones: through speakers, the sound goes back into the
-microphone.
+Below the name, a pill says **Ready** with what the level means: "Good
+level", "Low", "Almost too loud" or "Too loud" while a program records the
+microphone, else "Not in use now"; or "Muted", "No input" or "No sound
+service". Beside it the level lights up in blocks over a scale from −30 to
+0 dB. Then come:
+- **Volume**, the microphone's volume.
+- **Even out** (ⓘ): brings loud and quiet speech closer together, as a
+  compressor does; at 0% it is off.
+- **Hear my voice**, which plays the microphone 2 s later on the output in
+  use and turns into **Stop listening**. Use headphones: through speakers,
+  the sound goes back into the microphone.
+- **Adjust volume**, which opens [Adjust volume](#adjust-volume).
+- **Equalizer**, which opens the [voice's equalizer](#voice-equalizer).
 
-The second card is **Remove background noise**: "Fan, keyboard, dog and
-street go away; your voice stays". Its switch turns the noise filter on,
-and the microphone filters with it, if they were off. Below the card, a list
-holds the filter's intensity, while it runs, and the other filters, each
-with its switch:
-- **Light** and **High quality** choose the filter. The **?** explains:
-  Light is fast and removes common noise; High quality removes more and
-  uses more of the computer. Under **Technical details**, Light is
-  DeepFilterNet3 (about 40 ms of delay) and High quality is the 48 kHz
-  DPDFNet-2 (about 60 ms; about 5 times more processor).
-- **Noise filter intensity**, in words from Off to A lot, says how much of
-  the noise goes; less keeps the voice more natural.
-- **Only my voice** (experimental) "Also removes other voices near you and
-  the TV". It uses VoxLock (it learns from 3 s of
-  your voice; about 36 ms of delay, one whole processor core), which removes
-  the other voices but not the noise. The two switches are independent:
-  with Remove background noise on, the noise filter cleans the sound first
-  and VoxLock lets only your voice through; with it off, VoxLock runs
-  alone.
-- **Reduce the echo**: "Turn it on if the person you talk to hears their
-  own voice back". It turns echo cancellation on in Automatic mode, or
-  off. Below it, a line says what it does now: when on, "People on the call
-  do not hear their own voice back"; or "Off with headphones".
+Under the card, one card per filter:
+- **Reduce background noise**: "Removes fan, keyboard, traffic and room
+  noise". Its menu holds **Off**, **Economical (DFN3)**, DeepFilterNet3,
+  light on the processor, about 40 ms of delay, and **High quality
+  (DPDFNet)**, the 48 kHz DPDFNet-2, which removes more, about 60 ms and
+  some 5 times the processor. Choosing a filter turns the microphone
+  filters on, if they were off. **Intensity**, while a filter runs, says
+  how much of the noise goes; less keeps the voice more natural. With
+  Economical and one of its settings made on the command line
+  (`dfn-snr-gate`, `dfn-post-filter` or `dfn-startup-mute`), a line says
+  "Values set on the command line replace the recommended ones for the
+  Economical noise filter.", with **Back to default**.
+- **Reduce room echo**: "Removes from the recording the sound you hear on
+  speakers connected to the computer". Its menu holds **Automatic**, which
+  removes it when the microphone can hear the speakers and not with
+  headphones, **Always** and **Off**; a tag beside the title says what it
+  does now: "People on the call do not hear their own voice back", "Off
+  with headphones" or "Stopped".
+- **Only my voice** (experimental), "Removes the voices of other people".
+  It uses VoxLock (it learns from 3 s of your voice; about 36 ms of delay,
+  one whole processor core), which removes the other voices but not the
+  noise. It is independent of the noise filter: with a filter chosen, the
+  filter cleans the sound first and VoxLock lets only your voice through;
+  with Off, VoxLock runs alone.
+- **Silence when I'm not speaking** silences the noise left over while you
+  do not speak, with **Voice detection** from 1, which keeps quiet voices
+  and lets more noise through, to 5, which silences more noise and can cut
+  words said quietly. It applies only while a noise filter runs, and to
+  every microphone, its own filters or not.
 
-With no settings of yours, Remove background noise starts on, with Light at
-full intensity, and Reduce the echo on Automatic.
+With no settings of yours, Reduce background noise starts on Economical at
+full intensity, and Reduce room echo on Automatic.
 
 ### Only my voice
 
@@ -308,38 +318,18 @@ banner at the top of Speak says which one, as in Listen, with **Try
 again**.
 
 These controls change the filters the microphone in use plays: those of
-every microphone, or its own, if it has them. In that case, the card says
-"Only for …, which has filters of its own".
+every microphone, or its own, if it has them. In that case, the page says
+"Only for …, which has filters of its own". Reduce room echo and Silence
+when I'm not speaking are every microphone's.
 
-**Voice sound** chooses between **Natural** ("Your voice as it
+### Voice equalizer
+
+**Equalizer**, on Speak, opens the voice's: **Natural** ("Your voice as it
 is", the equalizer off), **Podcast** ("More body and presence, as on the
-radio") and **Custom** ("Shaped by you in the equalizer"). **Cut excess
-bass** removes the low hum of a desk, a fan or traffic under the voice.
-
-**Adjust to my taste**, the last row, gathers the rest:
-
-- **Voice**: **Voice equalizer**, the voice's twelve points, from −20 to
-  +20 dB, over the spectrum of what the microphone records, with the same
-  rules as the [Equalizer](#equalizer); **Even out loud and quiet
-  speech** (a compressor), with its intensity. The group's
-  description says whose filters these are: how many microphones follow
-  those of every microphone, or that they apply only to the microphone in
-  use.
-- **Every microphone**: **When to reduce the echo** (**Automatic**, which
-  removes it when the microphone can hear the speakers and not with
-  headphones, **Always** or **Off**); **Silence when I'm not speaking**,
-  which silences the noise left over while you do not speak, with **Voice
-  detection**, from **Very sensitive**, which keeps quiet voices and lets
-  more noise through, to **Very strict**, which silences more noise and can
-  cut words said quietly. Both apply only with the noise filter on, and
-  each filter keeps its own choice: on **High quality** it starts off. With
-  Light (DFN3) and one of its settings made on the command line
-  (`dfn-snr-gate`, `dfn-post-filter` or `dfn-startup-mute`), a line says
-  "Values set on the command line replace the recommended ones for DFN3.",
-  with **Back to default**. **Microphone filters** turns the filters of
-  every microphone on or off, also each one's own filters and echo
-  cancellation.
-- **Microphones** opens the list of microphones, described below.
+radio") or **Custom** ("Shaped by you in the equalizer"), **Cut excess
+bass**, which removes the low hum of a desk, a fan or traffic under the
+voice, and twelve points from −20 to +20 dB over the spectrum of what the
+microphone records, with the same rules as the [Equalizer](#equalizer).
 
 ### Enveloping sound's fine settings
 
@@ -557,7 +547,7 @@ headphones and does not measure your hearing.
 
 No correction plays on Original sound or with processing off.
 
-**Microphones**, in Speak › Adjust to my taste, lists the inputs with the same
+**Microphones**, from **Adjust each microphone…** in Speak's Change microphone, lists the inputs with the same
 controls:
 
 - Bluetooth headphones that play music have their microphone off so the

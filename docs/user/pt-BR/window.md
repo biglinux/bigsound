@@ -4,38 +4,39 @@ Este guia percorre a janela página por página: o que cada controle mostra e o
 que muda quando você mexe nele.
 
 A janela tem duas colunas, sempre à vista; a largura mínima é 770 px. À
-esquerda fica a lista de páginas, cada uma com o seu estado embaixo do nome:
+esquerda fica a lista de páginas, cada uma com o seu estado embaixo do nome
+e, em Ouvir e Falar, o volume no fim da linha:
 
 | Página | O estado mostra | Exemplo |
 |---|---|---|
-| Ouvir | onde o som toca e o volume, ou em quantos lugares | Notebook · 72%, 2 lugares |
-| Falar | o microfone em uso e o volume | Mic. interno · 100% |
+| Ouvir | onde o som toca, ou em quantos lugares | Notebook 72%, 2 lugares |
+| Falar | o microfone em uso | Microfone interno 100% |
 | Programas | quantos programas tocam, usam o microfone e gravam o som | 2 tocando · 1 usando o microfone |
 | Dispositivos | quantas placas de som e fones Bluetooth estão conectados | 3 conectados |
 
-Acima delas fica **Início**, com um cartão para onde o som toca e outro
-para o microfone em uso. Quando algo está errado, como o serviço de som
-parado, um plugin que falhou ou a saída no mudo, uma frase no alto diz o
-quê, com o botão que resolve; com tudo certo, a frase não aparece e a
-barra lateral diz "Tudo certo". Enquanto um plugin
-falhou, na saída ou num microfone, o item de Ouvir mostra um ícone de erro
-no lugar do seu.
+A janela abre em **Ouvir**. Quando o serviço de som para, ou o
+WirePlumber reinicia sem parar, uma faixa no alto de todas as páginas diz
+isso, com **Reiniciar o serviço de som**; quando reiniciar não resolveu,
+**Pedir ajuda a uma IA**. Um plugin que falhou aparece na faixa de Ouvir
+ou de Falar, com **Tentar de novo**, e o item dessa página mostra um ícone
+de erro no lugar do seu; um silêncio, como a saída no mudo, aparece no
+primeiro cartão de Ouvir com o botão que resolve.
 
 O menu principal (☰, ou `F10`) tem **Salvar como perfil…**, **Importar
 perfil…** e **Exportar perfil…**; depois **O que está acontecendo?…** e
 **Relatório para o suporte…**; e **Sobre o BigSound**. O primeiro diálogo
-lista sintomas e o que fazer com cada um; **Algo errado com o som?**, no
-Início, lista os sete mais comuns, cada um abrindo o diálogo na resposta
-dele, e **Outra coisa…** o abre inteiro; está em
+lista sintomas e o que fazer com cada um; está em
 [Diagnóstico](troubleshooting.md#o-que-está-acontecendo). O relatório confere a
 instalação com `bigsound doctor` para quem ajuda você; está em
 [Relatar um problema](troubleshooting.md#relatar-um-problema). Sobre traz, em
 Créditos, os projetos que criaram os modelos dos filtros de voz. Os
 atalhos de teclado estão no [README](../../../README.md#use).
 
-`bigsound-app --input` abre a janela na página **Falar**, ou leva a ela a
-janela que já está aberta. É o que **Abrir configurações…**, no applet do
-filtro de microfone na bandeja do Plasma, faz.
+`bigsound-app --page listen`, `speak`, `programs` ou `devices` abre a
+janela nessa página, ou leva a ela a janela que já está aberta.
+`bigsound-app --input` faz o mesmo com **Falar**: é o que **Abrir
+configurações…**, no applet do filtro de microfone na bandeja do Plasma,
+faz.
 
 Todo número ao lado de uma barra aceita digitação: clique nele, ou chegue
 a ele com `Tab` e aperte `Enter`, digite o valor e confirme com `Enter`;
@@ -217,53 +218,65 @@ delas aceita digitação.
 
 ## Falar
 
-![Página Falar: Microfone interno com Trocar microfone, o medidor, o volume, Ajustar volume para minha voz e Ouvir minha voz; o cartão de Tirar ruído de fundo com Leve e Alta qualidade; a intensidade, Só a minha voz e Reduzir o eco; Som da voz e Ajustar ao meu gosto](../../../assets/screenshots/speak-light.png)
+![Página Falar: Microfone interno com Trocar microfone sobre a cor de destaque, Pronto e o nível em blocos, Volume, Nivelar, os botões Ouvir minha voz, Ajustar volume e Equalizador; depois Reduzir ruído de fundo com a intensidade, Reduzir eco do ambiente, Só a minha voz e Silenciar quando não falo](../../../assets/screenshots/speak-light.png)
 
-Falar é a página do microfone em uso. O primeiro cartão diz **Você fala
-por** sobre o nome dele, como "Microfone interno", com o modelo embaixo.
+Falar é a página do microfone em uso; o título dela é **Dispositivo de
+entrada**. O primeiro cartão mostra o nome do microfone, como "Microfone
+interno", com o modelo embaixo, sobre a cor de destaque.
 
-**Trocar microfone** abre a lista dos microfones, **Falar por**, cada um com o ícone,
-o nome e o modelo; o em uso tem a marca. Escolher um passa a gravar dele.
-Com dois microfones ou mais, a lista termina em **Ajustar cada
-microfone…**, que abre **Microfones**, onde cada um tem o seu volume e os
-seus ajustes (veja [Microfones](#saídas-de-som-e-microfones)).
-O mesmo botão fica no cartão Falar do Início.
+**Trocar microfone** abre a
+lista dos microfones, **Falar por**, cada um com ícone, nome e modelo; o
+que está em uso tem a marca. Escolher um passa a gravar por ele. Com dois
+microfones ou mais, a lista termina em **Ajustar cada microfone…**, que abre
+**Microfones**, onde cada um tem o seu volume e os seus ajustes (veja
+[Microfones](#saídas-de-som-e-microfones)).
 
-Embaixo do nome fica o medidor, com a palavra à direita: "Bom nível",
-"Baixo", "Quase alto demais" ou "Alto demais". Ele só mede enquanto algum
-programa grava o microfone; parado, diz "Microfone sem uso agora", "No
-mudo" ou "Sem serviço de som". Depois vêm o volume do microfone, com o
-botão de mudo, **Ajustar volume para minha voz**, que abre
-[Ajustar volume](#ajustar-volume), e **Ouvir minha voz**, que toca
-o microfone 2 s depois na saída em uso e vira **Parar de ouvir**. Use fones
-de ouvido: nas caixas, o som volta para o microfone.
+Embaixo do nome, uma pílula diz **Pronto** com o que o nível quer dizer:
+"Bom nível", "Baixo", "Quase alto demais" ou "Alto demais" enquanto um
+programa grava o microfone, senão "Não está em uso"; ou "Mudo", "Sem
+entrada" ou "Sem serviço de som". Ao lado, o nível acende em blocos sobre
+uma escala de −30 a 0 dB. Depois vêm:
+- **Volume**, o volume do microfone.
+- **Nivelar** (ⓘ): aproxima a fala alta da fala baixa, como um compressor;
+  em 0 % fica desligado.
+- **Ouvir minha voz**, que toca o microfone 2 s depois na saída em uso e
+  vira **Parar de ouvir**. Use fones: pelas caixas, o som volta para o
+  microfone.
+- **Ajustar volume**, que abre o [Ajustar volume](#ajustar-volume).
+- **Equalizador**, que abre o [equalizador da voz](#equalizador-da-voz).
 
-O segundo cartão é **Tirar ruído de fundo**: "Ventilador, teclado,
-cachorro e rua somem; sua voz fica". O interruptor dele liga o filtro de
-ruído, e com ele os filtros dos microfones, se estavam desligados. Embaixo
-do cartão, uma lista tem a intensidade do filtro, enquanto ele roda, e os
-outros filtros, cada um com o seu interruptor:
-- **Leve** e **Alta qualidade** escolhem o filtro. O **?** explica: Leve é
-  rápido e tira o barulho comum; Alta qualidade tira mais e usa mais o
-  computador. Em **Detalhes técnicos**, Leve é o DeepFilterNet3 (cerca de
-  40 ms de atraso) e Alta qualidade o DPDFNet-2 de 48 kHz (cerca de 60 ms;
-  uns 5 vezes mais processador).
-- **Intensidade do filtro de ruído**, em palavras de Desligado a
-  Bastante, diz quanto do ruído sai; menos deixa a voz mais natural.
-- **Só a minha voz** (experimental) "Também tira outras vozes perto de
-  você e a TV". Ele usa o VoxLock (aprende com 3 s da sua
-  voz; cerca de 36 ms de atraso, um núcleo inteiro do processador), que
-  tira as outras vozes mas não o ruído. Os dois interruptores são
-  independentes: com Tirar ruído de fundo ligado, o filtro de ruído limpa
-  o som primeiro e o VoxLock deixa passar só a sua voz; desligado, o
-  VoxLock roda sozinho.
-- **Reduzir o eco**: "Ligue se quem fala com você ouve a própria voz de
-  volta". Ele liga o cancelamento de eco no modo Automático, ou o
-  desliga. Embaixo, uma linha diz o que ele faz agora: ligado, "Quem está
-  na chamada não ouve a própria voz de volta"; ou "Desligado com fones".
+Embaixo do cartão, um cartão por filtro:
+- **Reduzir ruído de fundo**: "Elimina ventilador, teclado, trânsito e
+  ruídos do ambiente". O menu tem **Desligado**, **Econômico (DFN3)**, o
+  DeepFilterNet3, leve para o processador, cerca de 40 ms de atraso, e
+  **Alta qualidade (DPDFNet)**, o DPDFNet-2 de 48 kHz, que tira mais, cerca
+  de 60 ms e umas 5 vezes o processador. Escolher um filtro liga os filtros
+  do microfone, se estavam desligados. A **Intensidade**, enquanto um
+  filtro roda, diz quanto do ruído sai; menos deixa a voz mais natural. Com
+  o Econômico e um ajuste dele feito pela linha de comando
+  (`dfn-snr-gate`, `dfn-post-filter` ou `dfn-startup-mute`), uma linha diz
+  "Valores definidos pela linha de comando substituem os recomendados do
+  filtro de ruído Econômico.", com **Voltar ao padrão**.
+- **Reduzir eco do ambiente**: "Remove da captura de áudio os sons que você
+  estiver ouvindo em caixas de som ligadas no computador". O menu tem
+  **Automático**, que o reduz quando o microfone pode ouvir as caixas de
+  som e não com fones, **Sempre** e **Desligado**; uma etiqueta ao lado do
+  título diz o que ele faz agora: "Quem está na chamada não ouve a própria
+  voz de volta", "Desligado com fones" ou "Parado".
+- **Só a minha voz** (experimental), "Remove a voz de outras pessoas". Usa
+  o VoxLock (aprende com 3 s da sua voz; cerca de 36 ms de atraso, um
+  núcleo inteiro do processador), que tira as outras vozes, mas não o
+  ruído. É independente do filtro de ruído: com um filtro escolhido, o
+  filtro limpa o som primeiro e o VoxLock deixa passar só a sua voz; com
+  Desligado, o VoxLock roda sozinho.
+- **Silenciar quando não falo** silencia o ruído que sobra enquanto você
+  não fala, com a **Detecção de voz** de 1, que mantém vozes baixas e deixa
+  passar mais ruído, a 5, que silencia mais ruído e pode cortar palavras
+  ditas em voz baixa. Só vale com um filtro de ruído rodando, e para todos
+  os microfones, com filtros próprios ou não.
 
-Sem nenhuma configuração sua, Tirar ruído de fundo começa ligado, com Leve
-na intensidade máxima, e Reduzir o eco em Automático.
+Sem nenhuma configuração sua, Reduzir ruído de fundo começa no Econômico
+com a intensidade toda, e Reduzir eco do ambiente no Automático.
 
 ### Só a minha voz
 
@@ -303,38 +316,18 @@ Quando um plugin falha e tira os filtros do microfone em uso, uma faixa no
 alto de Falar diz qual, como em Ouvir, com **Tentar de novo**.
 
 Estes controles mudam os filtros que o microfone em uso toca: os de todos
-os microfones, ou os próprios dele, se ele tem. Neste caso, o cartão diz
-"Só para …, que tem filtros próprios".
+os microfones, ou os próprios dele, se ele tem. Neste caso, a página diz
+"Só para …, que tem filtros próprios". Reduzir eco do ambiente e Silenciar
+quando não falo são de todos os microfones.
 
-**Som da voz** escolhe entre **Natural** ("Sua voz como ela é",
-o equalizador desligado), **Podcast** ("Mais corpo e presença, como no
-rádio") e **Personalizado** ("Moldado por você no equalizador"). **Cortar
-excesso de graves** tira o ronco baixo de uma mesa, um ventilador ou do
-trânsito sob a voz.
+### Equalizador da voz
 
-**Ajustar ao meu gosto**, a última linha, reúne o resto:
-
-- **Voz**: **Equalizador da voz**, os doze pontos da voz, de −20 a +20 dB,
-  sobre o espectro do que o microfone grava, com as mesmas regras do
-  [Equalizador](#equalizador); **Igualar voz alta e baixa** (um
-  compressor), com a sua intensidade. A descrição
-  do grupo diz de quem são os filtros: quantos microfones seguem os de
-  todos, ou que só valem para o microfone em uso.
-- **Todos os microfones**: **Quando reduzir o eco** (**Automático**, que o
-  reduz quando o microfone pode ouvir as caixas de som e não com fones,
-  **Sempre** ou **Desligado**); **Silenciar quando não falo**, que silencia
-  o ruído que sobra enquanto você não fala, com a **Detecção de voz**, de
-  **Muito sensível**, que mantém vozes baixas e deixa passar mais ruído, a
-  **Muito rigorosa**, que silencia mais ruído e pode cortar palavras ditas
-  em voz baixa; os dois só valem com o filtro de ruído ligado, e cada
-  filtro guarda a sua escolha: no **Alta qualidade** ele começa desligado.
-  Com o Leve (o DFN3) e um ajuste dele feito pela linha de comando
-  (`dfn-snr-gate`, `dfn-post-filter` ou `dfn-startup-mute`), uma linha diz
-  "Valores definidos pela linha de comando substituem os recomendados para
-  o DFN3.", com **Voltar ao padrão**. **Filtros dos microfones** liga ou
-  desliga os filtros de todos os microfones, também os próprios de cada um
-  e o cancelamento de eco.
-- **Microfones** abre a lista dos microfones, descrita abaixo.
+O **Equalizador**, em Falar, abre o da voz: **Natural** ("Sua voz como ela
+é", o equalizador desligado), **Podcast** ("Mais corpo e presença, como no
+rádio") ou **Personalizado** ("Moldado por você no equalizador"), **Cortar
+excesso de graves**, que tira o ronco baixo de uma mesa, um ventilador ou
+do trânsito sob a voz, e doze pontos de −20 a +20 dB sobre o espectro do
+que o microfone grava, com as mesmas regras do [Equalizador](#equalizador).
 
 ### Os ajustes finos do som envolvente
 
@@ -551,7 +544,7 @@ equilibra o que cada ouvido escuta com este fone e não mede a audição.
 
 Nenhuma correção toca no Som original nem com o processamento desligado.
 
-**Microfones**, em Falar › Ajustar ao meu gosto, lista as entradas com os mesmos
+**Microfones**, em **Ajustar cada microfone…** no Trocar microfone de Falar, lista as entradas com os mesmos
 controles:
 
 - Um fone Bluetooth que toca música tem o microfone desligado para a música

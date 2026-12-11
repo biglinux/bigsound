@@ -45,17 +45,6 @@ fn enhance_note(running: Running) -> String {
     }
 }
 
-/// What the output in use plays: the type chosen, or what Automatic picks.
-pub(crate) fn kind_note(state: &State) -> String {
-    if state.chosen {
-        return targets::title(&state.profile);
-    }
-    targets::of_profile(&state.auto_profile).map_or_else(
-        || targets::title(&state.profile),
-        targets::Target::automatic,
-    )
-}
-
 pub struct Processing {
     pub banner: adw::Banner,
     /// What the banner's button does, for the problem it shows.
@@ -260,7 +249,7 @@ pub(crate) fn back_to_normal(state: &State) -> Command {
 fn profiles_page() -> (adw::PreferencesPage, gtk::FlowBox, gtk::Label, gtk::Button) {
     let tiles = tile_box();
     tiles.update_property(&[gtk::accessible::Property::Label(&tr("My profiles"))]);
-    let empty = crate::home::text(&["dim-label"]);
+    let empty = crate::layout::text(&["dim-label"]);
     empty.set_text(&tr(
         "No profile saved yet. Save one in Adjust to my taste once the sound is as you like it.",
     ));
@@ -591,10 +580,13 @@ impl Processing {
 
     /// The banner: what keeps processing from running, else a failed
     /// plugin that keeps BigSound's graph out of the device in use, else
-    /// the modules that failed, and the action that fixes it.
+    /// the modules that failed, and the action that fixes it. The sound
+    /// service stopped is the banner over every page.
     fn show_banner(&self, state: &State) {
         let away = crate::client::away(&self.client);
-        let problem = Fault::of_output(state, away).map(|fault| (fault.sentence(), fault.fix()));
+        let problem = Fault::of_output(state, away)
+            .filter(|fault| *fault != Fault::Stopped)
+            .map(|fault| (fault.sentence(), fault.fix()));
         self.banner.set_revealed(problem.is_some());
         self.banner_fix.set(problem.as_ref().map(|(_, fix)| *fix));
         if let Some((title, fix)) = problem {

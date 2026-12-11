@@ -3,7 +3,8 @@
 //! What listeners hear as clarity is mostly level where the ear is keen:
 //! the mix raises a bell at 3 kHz (presence) up to [`PRESENCE_DB`] and the
 //! treble from 10 kHz (air) up to [`AIR_DB`], both as parallel bands added
-//! to the signal. A stereo-linked sibilance detector takes them back while
+//! to the signal, and already [`MIX_FLOOR`] of both at the smallest mix
+//! above 0. A stereo-linked sibilance detector takes them back while
 //! the 5 to 9 kHz band leads the sound, an "s", so the boost never sharpens
 //! one; it only undoes what it added.
 //!
@@ -73,10 +74,13 @@ impl Default for ClarityParams {
 }
 
 /// The most the presence bell and the air shelf raise, at full mix, in dB.
-pub const PRESENCE_DB: f32 = 4.0;
-pub const AIR_DB: f32 = 6.0;
+pub const PRESENCE_DB: f32 = 6.0;
+pub const AIR_DB: f32 = 8.0;
+/// The share of the full raise the smallest mix above 0 already gives, so
+/// the first step a person picks is heard; the mix spans the rest.
+pub const MIX_FLOOR: f32 = 0.4;
 const PRESENCE_HZ: f32 = 3000.0;
-const PRESENCE_Q: f32 = 0.8;
+const PRESENCE_Q: f32 = 1.0;
 const AIR_HZ: f32 = 10000.0;
 /// The sibilance band and the share of the whole sound's power past which
 /// it leads: a held "s".
@@ -251,9 +255,14 @@ impl<const N: usize> ClarityProcessor<N> {
         let p = params.sanitized();
         self.bypass = p.bypass;
         self.target_freq.set(p.target_freq);
-        self.gain.set(p.mix * p.drive);
+        let amount = if p.mix > 0.0 {
+            MIX_FLOOR + (1.0 - MIX_FLOOR) * p.mix
+        } else {
+            0.0
+        };
+        self.gain.set(amount * p.drive);
         // The bandpass peaks at its Q: the bell's gain over it.
-        let raise = |db: f32| 10.0_f32.powf(p.mix * db / 20.0) - 1.0;
+        let raise = |db: f32| 10.0_f32.powf(amount * db / 20.0) - 1.0;
         self.presence.set(raise(PRESENCE_DB) / PRESENCE_Q);
         self.air.set(raise(AIR_DB));
     }
@@ -408,15 +417,23 @@ mod tests {
         (20.0 * (at(&output[tail.clone()]) / at(&input[tail])).log10()) as f32
     }
 
-    /// Oracle: the specification, presence up to +4 dB at 3 kHz and air up
-    /// to +6 dB high in the treble at full mix, nothing at 500 Hz, and
-    /// nothing at all with the mix at 0.
+    /// Oracle: the specification, presence up to +6 dB at 3 kHz and air up
+    /// to +8 dB high in the treble at full mix, nothing at 500 Hz, and
+    /// nothing at all with the mix at 0. The air band's skirt, opposite in
+    /// phase at 3 kHz, takes about 0.4 dB of the presence back.
     #[test]
     fn presence_and_air_raise_their_bands() {
-        assert!((tone_gain(1.0, 3000.0) - PRESENCE_DB).abs() < 0.4);
+        assert!((tone_gain(1.0, 3000.0) - PRESENCE_DB).abs() < 0.6);
         assert!((tone_gain(1.0, 16000.0) - AIR_DB).abs() < 0.8);
         assert!(tone_gain(1.0, 500.0).abs() < 0.4);
         assert_eq!(tone_gain(0.0, 3000.0), 0.0);
+    }
+
+    /// Oracle: the specification, the smallest mix a person can pick
+    /// already raises the presence by [`MIX_FLOOR`] of [`PRESENCE_DB`].
+    #[test]
+    fn smallest_mix_is_heard() {
+        assert!((tone_gain(0.01, 3000.0) - MIX_FLOOR * PRESENCE_DB).abs() < 0.4);
     }
 
     /// An "s" alone, the sibilance band leading, gets back almost nothing

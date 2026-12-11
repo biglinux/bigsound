@@ -261,3 +261,7 @@ checkbutton.picker-check:hover { background-color: alpha(currentColor, 0.05); }
 
 /* An ear's card on Adjust to my hearing: room inside, as a card's content. */
 .ear-card { padding: 12px 16px; }
+
+/* The sidebar's header (window.rs, split_view): no title, so no more than
+   a strip to drag the window by while it shows no window buttons. */
+headerbar.sidebar-header { min-height: 12px; }

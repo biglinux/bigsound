@@ -1049,12 +1049,14 @@ fn split_view(
     sidebar: &adw::Sidebar,
     content_page: &adw::NavigationPage,
 ) -> adw::NavigationSplitView {
-    // No title: the pages start at the top, beside the content's header.
-    let sidebar_view = adw::ToolbarView::builder()
-        .extend_content_to_top_edge(true)
-        .build();
+    // No title: a thin strip to drag the window by, as tall as the window's
+    // buttons once the sidebar shows them alone, and the pages under it,
+    // where a header over them would take their presses.
+    let sidebar_view = adw::ToolbarView::new();
     sidebar_view.add_top_bar(&big_gtk_kit::window_handle::header_bar(
-        adw::HeaderBar::builder().show_title(false),
+        adw::HeaderBar::builder()
+            .show_title(false)
+            .css_classes(["sidebar-header"]),
     ));
     sidebar_view.set_content(Some(sidebar));
     let sidebar_page = adw::NavigationPage::new(&sidebar_view, "BigSound");

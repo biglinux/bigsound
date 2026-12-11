@@ -761,9 +761,10 @@ def check_lock_order(s):
     with open(lock, 'a+') as held:
         fcntl.flock(held, fcntl.LOCK_EX)
         start = time.monotonic()
-        writer = subprocess.Popen([str(s.target / 'biglinux-microphone-cli'), 'set', 'compressor', 'on'],
+        # The compressor is on by default: switching it off is a change to publish.
+        writer = subprocess.Popen([str(s.target / 'biglinux-microphone-cli'), 'set', 'compressor', 'off'],
                                   env=s.env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-        wait_for(lambda: json.loads(settings.read_text()).get('compressor', {}).get('enabled') is True,
+        wait_for(lambda: json.loads(settings.read_text()).get('compressor', {}).get('enabled') is False,
                  'the compressor saved', transient=(FileNotFoundError, ValueError))
         wait_for(lambda: try_lock(settings.with_suffix('.lock')), 'the settings lock released while waiting')
         assert writer.poll() is None, 'the writer no longer waits for BigSound\'s lock'
@@ -773,9 +774,9 @@ def check_lock_order(s):
     assert writer.returncode != 0 and 'is locked' in err and 'settings are saved' in err, err
     assert elapsed < 15, elapsed
     assert every_entry(s) == before, every_entry(s)
-    microphone_cli(s, 'set', 'compressor', 'on')
-    wait_for(lambda: every_entry(s)['params']['bigloud:amount'] > 0, 'the compressor published by the next write')
     microphone_cli(s, 'set', 'compressor', 'off')
+    wait_for(lambda: every_entry(s)['params']['bigloud:amount'] == 0, 'the compressor off published by the next write')
+    microphone_cli(s, 'set', 'compressor', 'on')
     microphone_cli(s, 'set', 'mic-intensity', '100')
 
 
@@ -1154,6 +1155,7 @@ def check_own_chains(s):
     app (oracle: each converter's Props); the entries in the mirror are the
     file's, the app's changes leave them alone, and reset brings the app's
     back."""
+    microphone_cli(s, 'set', 'mic-intensity', '100')
     wait_for(lambda: s.controls(MONO_MIC).get(ATTENUATION) == 30, 'the app at full strength')
     chain_cli(s, 'set', MONO_MIC, 'model', 'dpdfnet')
     # DPDFNet at full strength attenuates 48 dB, DFN3 30 dB.

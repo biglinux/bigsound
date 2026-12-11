@@ -252,8 +252,11 @@ Embaixo do cartão, um cartão por filtro:
   **Alta qualidade (DPDFNet)**, o DPDFNet-2 de 48 kHz, que tira mais, cerca
   de 60 ms e umas 5 vezes o processador. Escolher um filtro liga os filtros
   do microfone, se estavam desligados. A **Intensidade**, enquanto um
-  filtro roda, diz quanto do ruído sai; menos deixa a voz mais natural. Com
-  o Econômico e um ajuste dele feito pela linha de comando
+  filtro roda, diz quanto do ruído sai; menos deixa a voz mais natural. A
+  **Detecção de voz**, enquanto um filtro roda com Silenciar quando não
+  falo ligado, vai de 1, que mantém vozes baixas e deixa passar mais ruído,
+  a 5, que silencia mais ruído e pode cortar palavras ditas em voz baixa.
+  Com o Econômico e um ajuste dele feito pela linha de comando
   (`dfn-snr-gate`, `dfn-post-filter` ou `dfn-startup-mute`), uma linha diz
   "Valores definidos pela linha de comando substituem os recomendados do
   filtro de ruído Econômico.", com **Voltar ao padrão**.
@@ -270,13 +273,12 @@ Embaixo do cartão, um cartão por filtro:
   filtro limpa o som primeiro e o VoxLock deixa passar só a sua voz; com
   Desligado, o VoxLock roda sozinho.
 - **Silenciar quando não falo** silencia o microfone enquanto você não
-  fala, com ou sem filtro de ruído, com a **Detecção de voz** de 1, que
-  mantém vozes baixas e deixa passar mais ruído, a 5, que silencia mais
-  ruído e pode cortar palavras ditas em voz baixa. Vale para todos os
-  microfones, com filtros próprios ou não.
+  fala, com ou sem filtro de ruído, e vale para todos os microfones, com
+  filtros próprios ou não.
 
-Sem nenhuma configuração sua, Reduzir ruído de fundo começa no Econômico
-com a intensidade toda, e Reduzir eco do ambiente no Automático.
+Sem nenhuma configuração sua, Nivelar começa em 30%, Reduzir ruído de
+fundo no Econômico com a intensidade em 90%, e Reduzir eco do ambiente no
+Automático.
 
 ### Só a minha voz
 

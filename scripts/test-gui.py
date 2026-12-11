@@ -973,10 +973,11 @@ def microphone_chain(gui, work):
     wait_for(lambda: accessible('Igualar voz alta e baixa', 'switch'), 'the compressor in the further filters')
     captures = [shot('microphone-chain-follows')]
 
+    # The compressor is on by default: switched off, the microphone keeps its own chain.
     press('Igualar voz alta e baixa', 'switch')
     wait_for(lambda: accessible('Configurações próprias deste microfone', 'label'), 'its own settings')
     assert kept() == {key}, kept()
-    wait_for(lambda: entry()['params']['bigloud:amount'] > 0, 'the compressor in its entry')
+    wait_for(lambda: entry()['params']['bigloud:amount'] == 0, 'the compressor off in its entry')
     scroll_to(wait_for(lambda: topmost('Intensidade', 'slider', showing=False), 'the noise filter intensity'))
     slider = wait_for(lambda: topmost('Intensidade', 'slider'), 'the noise filter intensity')
     for percent in (80, 60, 40):
@@ -991,8 +992,8 @@ def microphone_chain(gui, work):
         press('Voltar ao padrão de Microfone interno', 'button')
         wait_for(lambda: accessible('Segue os filtros de todos os microfones', 'label'), 'following the app again')
         assert kept() == set() and entry() is None, (kept(), entry())
-        # The default chain has the compressor off: its amount rests, as on Speak.
-        wait_for(lambda: not sensitive('Quanto igualar (compressor)', 'slider'), 'the amount resting with its filter')
+        # The default chain has the compressor on: its amount is offered.
+        wait_for(lambda: sensitive('Quanto igualar (compressor)', 'slider'), 'the amount offered with its filter')
         reached = focused_controls(keys, 44)
     print(f'ok - Tab reached {len(reached)} controls in the microphone\'s filters: {reached}', flush=True)
     for control in [('switch', 'Filtro de ruído'), ('slider', 'Intensidade'), ('switch', 'Igualar voz alta e baixa'),
@@ -1250,8 +1251,8 @@ def speak_tab_order():
     reached = [name for index, name in enumerate(reached) if index == 0 or reached[index - 1] != name]
     order = ['Volume de Microfone interno', 'Volume de Microfone interno, em porcentagem',
              'O que o Nivelar faz', 'Nivelar', 'Ouvir Microfone interno', 'Ajustar volume', 'Equalizador',
-             'Reduzir ruído de fundo', 'Intensidade', 'Reduzir eco do ambiente', 'Só a minha voz',
-             'Silenciar quando não falo']
+             'Reduzir ruído de fundo', 'Intensidade', 'Detecção de voz', 'Reduzir eco do ambiente',
+             'Só a minha voz', 'Silenciar quando não falo']
     assert [name for name in reached if name in order] == order, reached
 
 
@@ -1259,8 +1260,8 @@ def speak_page(gui, work):
     """Speak. Its first card names the microphone in use (oracle: pactl's
     default source) and says it is ready; Change changes it and leads to
     Microphones; the meter reads a recorded tone at 50 % (PipeWire's cubic
-    volume, -18 dBFS: Good level), which the pill says. Even out turns the
-    compressor on off 0 and off at 0; the noise filter's Off, Economical and
+    volume, -18 dBFS: Good level), which the pill says. Even out starts at
+    30 % and turns the compressor off at 0; the noise filter's Off, Economical and
     High quality, its intensity and when to reduce the echo reach the
     microphone app (oracle: its settings.json, its `show` and the shared
     capture entry of bigsound-devices, read as in microphone_chain). Adjust
@@ -1331,8 +1332,9 @@ def speak_page(gui, work):
     wait_for(lambda: run(['pactl', 'get-default-source']) == SOURCE, 'the internal microphone again')
     stop_test_microphone(gui, recorder)
 
-    # Even out: the compressor from 0, off at 0.
+    # Even out: the compressor from its default 30 %, off at 0.
     even = wait_for(lambda: accessible('Nivelar', 'slider'), 'Even out')
+    assert even.get_value_iface().get_current_value() == 30, 'Even out at its default'
     even.get_value_iface().set_current_value(40)
     wait_for(lambda: saved('compressor', 'enabled') is True, 'the compressor on in the settings')
     wait_for(lambda: abs(saved('compressor', 'intensity') - .4) < 1e-6, 'its intensity in the settings')
@@ -1340,7 +1342,9 @@ def speak_page(gui, work):
     even.get_value_iface().set_current_value(0)
     wait_for(lambda: saved('compressor', 'enabled') is False, 'the compressor off at 0')
 
-    # The noise filter's card.
+    # The noise filter's card, its intensity at the default 90 %.
+    intensity = wait_for(lambda: accessible('Intensidade', 'slider', showing=False), 'the intensity')
+    assert intensity.get_value_iface().get_current_value() == 90, 'the intensity at its default'
     choose('Reduzir ruído de fundo', 'Desligado')
     wait_for(lambda: saved('noise_reduction', 'enabled') is False, 'the noise filter off in the settings')
     wait_for(lambda: accessible('Intensidade', 'slider', showing=False) is None, 'the intensity waits for the filter')
@@ -1618,12 +1622,12 @@ def only_my_voice(gui, work):
 
 def voice_gate(gui, work):
     """Silence when I'm not speaking, a card of Speak: the switch reaches
-    the model's voice gate in the settings and Voice detection, shown only
-    while the gate is on and said as its number, its sensitivity, by drag
-    in the shared capture entry first (oracle: the file and the entry);
-    with the noise filter off the switch stays offered and the entry keeps
-    the voice graph at 0 dB with the gate at its depth. Returns the
-    captures."""
+    the model's voice gate in the settings, and Voice detection, a row of
+    the noise filter's card shown only while the gate is on and said as its
+    number, its sensitivity, by drag in the shared capture entry first
+    (oracle: the file and the entry); with the noise filter off the switch
+    stays offered, Voice detection goes, and the entry keeps the voice
+    graph at 0 dB with the gate at its depth. Returns the captures."""
     session = gui.session
     settings = work / 'config/biglinux-microphone/settings.json'
     sensitivity = 'voice:Voice sensitivity (1 sensitive, 3 normal, 5 strict)'
@@ -1657,6 +1661,8 @@ def voice_gate(gui, work):
     wait_for(lambda: saved('voice_sensitivity') == 3, 'normal again')
     choose('Reduzir ruído de fundo', 'Desligado')
     wait_for(lambda: saved('enabled') is False, 'the noise filter off in the settings')
+    wait_for(lambda: accessible('Detecção de voz', 'slider', showing=False) is None,
+             'voice detection goes with the noise filter')
     wait_for(lambda: every()['params']['voice:Attenuation Limit (dB)'] == 0, 'no noise removed')
     entry = every()
     assert entry['graph'] == 'voice' and entry['params']['voice:Voice gate depth (dB)'] == 40, entry

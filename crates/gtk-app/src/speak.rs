@@ -207,13 +207,6 @@ impl Writer {
             send(&self.client, widget, Command::Chain(Owner::Every, sets));
         }
     }
-
-    /// A slider of every microphone's settings moved to `value`.
-    fn drag_every(&self, word: &'static str, value: String) {
-        if !self.updating.get() {
-            drag_chain(&self.client, &Owner::Every, word, value);
-        }
-    }
 }
 
 /// The voice equalizer's writes, through `writer`.

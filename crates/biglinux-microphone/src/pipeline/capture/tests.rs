@@ -45,8 +45,9 @@ fn renderer_maps_settings_through_loader() {
                 assert_eq!(entry["model"], model, "{case}");
                 for (key, value) in wanted {
                     let got = param(&entry, key);
+                    // f32 settings widen to f64 past the rows' digits.
                     assert!(
-                        (got - value).abs() < 1e-9,
+                        (got - value).abs() < 1e-6,
                         "{case}: {key} = {got}, not {value}"
                     );
                 }
@@ -56,22 +57,23 @@ fn renderer_maps_settings_through_loader() {
     }
 }
 
-/// DFN3 caps at 30 dB and DPDFNet at 48 dB at full strength, and half
-/// strength keeps 0.5625 of the noise's loudness (8.3 dB); BigLoud's ratio
-/// 1 + 5 × amount is the old compressor's 2 + 4 × intensity.
+/// DFN3 caps at 30 dB and DPDFNet at 48 dB at full strength, the default
+/// 90 % keeps 1 - 0.9 (1 - 2^(-cap/10)) of the noise's loudness (22.3 and
+/// 29.2 dB) and half strength 0.5625 (8.3 dB); BigLoud's ratio 1 + 5 ×
+/// amount is the old compressor's 2 + 4 × intensity, 0.44 at the default 30 %.
 fn rows() -> [Row; 11] {
     [
         (
             "no file: the defaults",
             None,
             &[
-                ("voice:Attenuation Limit (dB)", 30.0),
+                ("voice:Attenuation Limit (dB)", 22.3),
                 ("voice:Voice gate depth (dB)", 40.0),
                 ("gate:Open Threshold", 0.0),
                 ("hpf:Freq", 5.0),
                 ("voiceeq:6 gain", 0.0),
                 ("voiceeq:preamp", 0.0),
-                ("bigloud:amount", 0.0),
+                ("bigloud:amount", 0.44),
                 ("bigloud:limiter", 1.0),
                 ("bigloud:ceiling_db", -1.0),
                 ("bigloud:release_ms", 100.0),
@@ -81,7 +83,7 @@ fn rows() -> [Row; 11] {
         (
             "an empty object: the defaults",
             Some(b"{}"),
-            &[("voice:Attenuation Limit (dB)", 30.0)],
+            &[("voice:Attenuation Limit (dB)", 22.3)],
             Some("dfn3"),
         ),
         (
@@ -94,7 +96,7 @@ fn rows() -> [Row; 11] {
             "DPDFNet",
             Some(br#"{"noise_reduction":{"model":13}}"#),
             &[
-                ("voice:Attenuation Limit (dB)", 48.0),
+                ("voice:Attenuation Limit (dB)", 29.2),
                 ("voice:Voice gate depth (dB)", 0.0),
             ],
             Some("dpdfnet"),
@@ -135,7 +137,7 @@ fn rows() -> [Row; 11] {
             "a de-esser saved before it was retired asks for nothing",
             Some(
                 br#"{"noise_reduction":{"enabled":false,"voice_gate":false},
-                     "deesser":{"enabled":true}}"#,
+                     "compressor":{"enabled":false},"deesser":{"enabled":true}}"#,
             ),
             &[],
             None,
@@ -163,7 +165,10 @@ fn rows() -> [Row; 11] {
         ),
         (
             "noise reduction and the voice gate off, nothing else on",
-            Some(br#"{"noise_reduction":{"enabled":false,"voice_gate":false}}"#),
+            Some(
+                br#"{"noise_reduction":{"enabled":false,"voice_gate":false},
+                     "compressor":{"enabled":false}}"#,
+            ),
             &[],
             None,
         ),
@@ -447,9 +452,11 @@ fn assert_close(got: &BTreeMap<String, f64>, wanted: &BTreeMap<String, f64>, mod
         wanted.keys().collect::<Vec<_>>(),
         "{model}"
     );
+    // The settings hold f32 values, which widen to f64 with digits past the
+    // text's (0.3 renders BigLoud's amount as 0.4400000095367432).
     for (key, value) in wanted {
         assert!(
-            (got[key] - value).abs() < 1e-12,
+            (got[key] - value).abs() < 1e-6,
             "{model} {key}: {} in the text, {value} rendered",
             got[key]
         );
@@ -591,7 +598,7 @@ fn only_my_voice_follows_the_noise_filter() {
     assert_eq!(entry["model"], "dfn3-voxlock");
     assert_eq!(entry.get(FALLBACK), None);
     assert_eq!(param(&entry, "voice:Voice gate depth (dB)"), 0.0);
-    assert_eq!(param(&entry, "voice:Attenuation Limit (dB)"), 30.0);
+    assert_eq!(param(&entry, "voice:Attenuation Limit (dB)"), 22.3);
     assert_eq!(
         voxlock_params(&entry),
         [

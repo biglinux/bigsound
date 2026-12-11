@@ -252,7 +252,10 @@ Under the card, one card per filter:
   (DPDFNet)**, the 48 kHz DPDFNet-2, which removes more, about 60 ms and
   some 5 times the processor. Choosing a filter turns the microphone
   filters on, if they were off. **Intensity**, while a filter runs, says
-  how much of the noise goes; less keeps the voice more natural. With
+  how much of the noise goes; less keeps the voice more natural. **Voice
+  detection**, while a filter runs with Silence when I'm not speaking on,
+  goes from 1, which keeps quiet voices and lets more noise through, to 5,
+  which silences more noise and can cut words said quietly. With
   Economical and one of its settings made on the command line
   (`dfn-snr-gate`, `dfn-post-filter` or `dfn-startup-mute`), a line says
   "Values set on the command line replace the recommended ones for the
@@ -270,13 +273,11 @@ Under the card, one card per filter:
   filter cleans the sound first and VoxLock lets only your voice through;
   with Off, VoxLock runs alone.
 - **Silence when I'm not speaking** silences the microphone while you do
-  not speak, with a noise filter or without, with **Voice detection** from
-  1, which keeps quiet voices and lets more noise through, to 5, which
-  silences more noise and can cut words said quietly. It applies to every
+  not speak, with a noise filter or without, and applies to every
   microphone, its own filters or not.
 
-With no settings of yours, Reduce background noise starts on Economical at
-full intensity, and Reduce room echo on Automatic.
+With no settings of yours, Even out starts at 30%, Reduce background noise
+on Economical at 90% intensity, and Reduce room echo on Automatic.
 
 ### Only my voice
 

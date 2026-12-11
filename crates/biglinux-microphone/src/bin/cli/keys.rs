@@ -89,6 +89,7 @@ impl Key {
                 | Self::Model
                 | Self::MicIntensity
                 | Self::OnlyMyVoice
+                | Self::VoiceSensitivity
                 | Self::Compressor
                 | Self::CompressorIntensity
                 | Self::MicEqualizer

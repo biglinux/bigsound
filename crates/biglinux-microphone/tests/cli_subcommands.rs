@@ -91,6 +91,27 @@ fn voice_gate_follows_model_in_any_order() {
     );
 }
 
+/// Voice detection is a microphone's own, like its intensity: `microphone
+/// render` takes it and renders it into that microphone's entry.
+#[test]
+fn microphone_takes_voice_sensitivity() {
+    let dir = tempdir().unwrap();
+    let out = run(
+        &["microphone", "render", "mic0", "voice-sensitivity", "5"],
+        dir.path(),
+    );
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(
+        stdout.contains("\"voice:Voice sensitivity (1 sensitive, 3 normal, 5 strict)\":5"),
+        "{stdout}"
+    );
+}
+
 /// Without PipeWire several checks fail; the doctor exits 1, as the
 /// command's other failures do, never with their count, which could read as
 /// one of the statuses 10 to 16.

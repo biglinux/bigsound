@@ -1,12 +1,14 @@
 //! What cleans the voice on Speak, a card each: "Reduce background noise"
-//! with Off, Economical or High quality and its intensity; "Reduce room
-//! echo" with Automatic, Always or Off and what echo removal does now;
-//! "Only my voice" with Record again and Delete my voice while it plays;
-//! and "Silence when I'm not speaking" with how readily it hears a voice.
+//! with Off, Economical or High quality, its intensity and how readily its
+//! voice detector hears a voice; "Reduce room echo" with Automatic, Always
+//! or Off and what echo removal does now; "Only my voice" with Record
+//! again and Delete my voice while it plays; and "Silence when I'm not
+//! speaking".
 //!
 //! Only my voice runs VoxLock after the noise filter, or alone while the
 //! filter is off: each choice turns its own on or off. Echo removal and
-//! the silence are every microphone's.
+//! the silence are every microphone's; the voice detection, like the
+//! intensity, is the microphone's chain's.
 use super::voice_print::{self, Choice, Standing};
 use super::{MicrophoneChain, Writer, canceler_note, echo_off, switch_word};
 use crate::controls::{Slider, Spec, Unit, inline_slider_row, slider_row};
@@ -215,16 +217,17 @@ fn tuned() -> (gtk::Box, gtk::Button) {
     (line, restore)
 }
 
-/// "Silence when I'm not speaking": the noise model's voice gate, with
-/// how readily it hears a voice.
+/// "Silence when I'm not speaking": the noise model's voice gate, and how
+/// readily its detector hears a voice, a row of the noise filter's card.
 struct VoiceGate {
     switch: gtk::Switch,
     detection: gtk::Scale,
     detection_row: adw::PreferencesRow,
     level: gtk::Label,
-    /// The gate and sensitivity shown last: the slider moves only when
-    /// they change, so a reading during a drag leaves it where it is.
-    shown: Cell<Option<(bool, u8)>>,
+    /// The gate shown last: the switch moves only when it changes.
+    shown: Cell<Option<bool>>,
+    /// Whether a noise filter runs, which the detection is shown with.
+    filtering: Cell<bool>,
 }
 
 impl VoiceGate {
@@ -263,6 +266,7 @@ impl VoiceGate {
             detection_row,
             level,
             shown: Cell::new(None),
+            filtering: Cell::new(false),
         }
     }
 
@@ -271,27 +275,26 @@ impl VoiceGate {
         (self.detection.value().round() as u8).clamp(1, VOICE_SENSITIVITY_MAX)
     }
 
-    /// Show the sensitivity the slider holds, and the slider only while the
-    /// gate is on.
+    /// Show the sensitivity the slider holds, and the slider only while a
+    /// noise filter runs with the gate on.
     fn show_level(&self) {
         let level = self.sensitivity().to_string();
         self.level.set_text(&level);
         self.detection
             .update_property(&[gtk::accessible::Property::ValueText(&level)]);
-        self.detection_row
-            .set_visible(self.switch.is_sensitive() && self.switch.is_active());
+        self.detection_row.set_visible(
+            self.filtering.get() && self.switch.is_sensitive() && self.switch.is_active(),
+        );
     }
 
     /// Show the gate of every microphone's `shared` settings, offered once
     /// they are read.
     fn show(&self, shared: Option<&bigsound_core::microphone_chains::SharedView>) {
         self.switch.set_sensitive(shared.is_some());
-        if let Some(shared) = shared {
-            let read = (shared.voice_gate, shared.voice_sensitivity);
-            if self.shown.replace(Some(read)) != Some(read) {
-                big_gtk_kit::switch::set_active(&self.switch, read.0);
-                self.detection.set_value(f64::from(read.1));
-            }
+        if let Some(shared) = shared
+            && self.shown.replace(Some(shared.voice_gate)) != Some(shared.voice_gate)
+        {
+            big_gtk_kit::switch::set_active(&self.switch, shared.voice_gate);
         }
         self.show_level();
     }
@@ -365,9 +368,11 @@ impl Cleaning {
         let (tuned_line, restore) = tuned();
         let tuned = card_row(&noise_title, &[tuned_line.upcast_ref()]);
         tuned.set_visible(false);
+        let gate = VoiceGate::new();
         let noise_card = card(&[
             card_row(&noise_title, &[noise_head.upcast_ref()]).upcast_ref(),
             intensity_row.upcast_ref(),
+            gate.detection_row.upcast_ref(),
             tuned.upcast_ref(),
         ]);
 
@@ -428,7 +433,6 @@ impl Cleaning {
         )
         .upcast_ref()]);
 
-        let gate = VoiceGate::new();
         let silence_title = tr("Silence when I'm not speaking");
         let silence_about = tr("Mutes leftover noise while you are not talking");
         gate.switch.update_property(&[
@@ -440,10 +444,8 @@ impl Cleaning {
             (title(&silence_title).upcast_ref(), &silence_about),
             &gate.switch,
         );
-        let silence_card = card(&[
-            card_row(&silence_title, &[silence_head.upcast_ref()]).upcast_ref(),
-            gate.detection_row.upcast_ref(),
-        ]);
+        let silence_card =
+            card(&[card_row(&silence_title, &[silence_head.upcast_ref()]).upcast_ref()]);
 
         let scope = text(&["dim-label", "caption"]);
         scope.set_visible(false);
@@ -548,7 +550,7 @@ impl Cleaning {
             if let Some(cleaning) = weak.upgrade() {
                 cleaning.gate.show_level();
                 let level = cleaning.gate.sensitivity().to_string();
-                cleaning.writer.drag_every(VOICE_SENSITIVITY, level);
+                cleaning.writer.drag(VOICE_SENSITIVITY, level);
             }
         });
         let weak = Rc::downgrade(&self.writer);
@@ -667,10 +669,12 @@ impl Cleaning {
             .update_property(&[gtk::accessible::Property::Description(&about)]);
     }
 
-    /// The intensity shown while the noise filter is `on`, from the
-    /// choice on: it waits for no write.
+    /// The intensity and the voice detection shown while the noise filter
+    /// is `on`, from the choice on: they wait for no write.
     fn offer_noise_controls(&self, on: bool) {
         self.intensity_row.set_visible(on);
+        self.gate.filtering.set(on);
+        self.gate.show_level();
     }
 
     /// Show the noise filter and Only my voice of `chain`, the one the
@@ -699,6 +703,10 @@ impl Cleaning {
             let scale = &self.intensity.scale;
             if fresh && !crate::mixer::held(scale) {
                 scale.set_value(f64::from(chain.view.mic_intensity));
+            }
+            let detection = &self.gate.detection;
+            if fresh && !crate::mixer::held(detection) {
+                detection.set_value(f64::from(chain.view.voice_sensitivity));
             }
         }
         big_gtk_kit::switch::set_active(&self.voice, voxlock);

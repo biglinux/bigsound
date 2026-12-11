@@ -170,8 +170,8 @@ pub const ECHO_MODES: [&str; 3] = ["auto", "on", "off"];
 /// The noise model's voice gate, on or off: it mutes what is left of the
 /// noise while nobody speaks. Each model keeps its own.
 pub const VOICE_GATE: &str = "voice-gate";
-/// How readily the voice gate hears a voice, from 1, which keeps quiet
-/// voices, to [`VOICE_SENSITIVITY_MAX`], which mutes more noise.
+/// How readily the voice gate of a chain hears a voice, from 1, which keeps
+/// quiet voices, to [`VOICE_SENSITIVITY_MAX`], which mutes more noise.
 pub const VOICE_SENSITIVITY: &str = "voice-sensitivity";
 /// The strictest [`VOICE_SENSITIVITY`].
 pub const VOICE_SENSITIVITY_MAX: u8 = 5;
@@ -310,6 +310,8 @@ pub struct ChainView {
     pub mic_intensity: u8,
     /// [`ONLY_MY_VOICE`].
     pub only_my_voice: bool,
+    /// [`VOICE_SENSITIVITY`].
+    pub voice_sensitivity: u8,
     /// [`COMPRESSOR`].
     pub compressor: bool,
     /// [`COMPRESSOR_INTENSITY`].
@@ -342,8 +344,6 @@ pub struct SharedView {
     /// The limiter holds every chain's peaks at [`LIMIT_CEILING_DB`]; off
     /// when the settings leave the gain unrestricted.
     pub limiter: bool,
-    /// [`VOICE_SENSITIVITY`].
-    pub voice_sensitivity: u8,
     /// DFN3 is the model chosen and a tuning of [`DFN3_RECOMMENDED`] holds
     /// another value.
     pub dfn3_tuned: bool,

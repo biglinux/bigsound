@@ -241,11 +241,11 @@ COMMANDS:
                     runs while a microphone has a range
     show            Print, as one JSON object, the settings every microphone
                     without its own chain follows, in the words set takes:
-                    mic, echo, voice-gate of the model chosen,
-                    voice-sensitivity and the chain as microphone show
-                    prints it; dfn3-tuned says whether DFN3 is chosen with
-                    dfn-snr-gate, dfn-post-filter or dfn-startup-mute off
-                    its default, limiter whether the chains' limiter runs
+                    mic, echo, voice-gate of the model chosen and the
+                    chain as microphone show prints it; dfn3-tuned says
+                    whether DFN3 is chosen with dfn-snr-gate,
+                    dfn-post-filter or dfn-startup-mute off its default,
+                    limiter whether the chains' limiter runs
     render [<setting> <value>]...
                     Print the capture entry every microphone without its
                     own chain would play with the settings changed,
@@ -262,10 +262,10 @@ COMMANDS:
     microphone set <key> <setting> <value> [<setting> <value>]...
                     Change the microphone's own chain, starting from these
                     settings when it has none, and apply. Settings: denoiser,
-                    model, mic-intensity, only-my-voice, compressor,
-                    compressor-intensity, mic-equalizer, mic-eq-preset,
-                    mic-eq-points, mic-eq-auto-volume, cut-rumble, as set
-                    takes them
+                    model, mic-intensity, only-my-voice,
+                    voice-sensitivity, compressor, compressor-intensity,
+                    mic-equalizer, mic-eq-preset, mic-eq-points,
+                    mic-eq-auto-volume, cut-rumble, as set takes them
     microphone reset <key>
                     The microphone follows these settings again
     voice-print show

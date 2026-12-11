@@ -7,7 +7,7 @@
 /// A gentle starting point: enough makeup gain and ratio to even out a
 /// voice track but far from the aggressive curves used for broadcast-style
 /// presets.
-pub const COMPRESSOR_INTENSITY_DEFAULT: f32 = 0.25;
+pub const COMPRESSOR_INTENSITY_DEFAULT: f32 = 0.3;
 
 /// Resolved noise-gate parameters derived from a single intensity value.
 ///

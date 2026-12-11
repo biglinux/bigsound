@@ -31,7 +31,7 @@ impl MicrophoneChain {
 
     /// `settings` with this chain in place of theirs. The voice gate stays
     /// every microphone's: on for this chain's model while `settings` run it
-    /// for theirs, at their depth and sensitivity.
+    /// for theirs, at their depth, and as sensitive as this chain sets it.
     #[must_use]
     pub fn over(&self, settings: &AppSettings) -> AppSettings {
         let shared = &settings.noise_reduction;
@@ -41,7 +41,6 @@ impl MicrophoneChain {
                 voice_gate: gate,
                 dpdfnet_voice_gate: gate,
                 voice_gate_depth_db: shared.voice_gate_depth_db,
-                voice_sensitivity: shared.voice_sensitivity,
                 ..self.noise_reduction.clone()
             },
             compressor: self.compressor,
@@ -80,6 +79,7 @@ impl MicrophoneChain {
             model: self.noise_reduction.model.word().to_owned(),
             mic_intensity: percent(self.noise_reduction.strength),
             only_my_voice: self.noise_reduction.only_my_voice,
+            voice_sensitivity: self.noise_reduction.voice_sensitivity,
             compressor: self.compressor.enabled,
             compressor_intensity: percent(self.compressor.intensity),
             mic_equalizer: self.equalizer.enabled,
@@ -102,7 +102,6 @@ pub fn shared_view(settings: &AppSettings) -> SharedView {
         voice_gate: settings
             .noise_reduction
             .voice_gate_for(settings.noise_reduction.model),
-        voice_sensitivity: settings.noise_reduction.voice_sensitivity,
         limiter: settings.gain_safety == super::GainSafety::Automatic,
         dfn3_tuned: settings.noise_reduction.model.is_dfn3()
             && settings.noise_reduction.dfn3_tuned(),
@@ -154,7 +153,7 @@ mod tests {
         let over = chain.over(&every).noise_reduction;
         assert_eq!(over.model, crate::config::NoiseModel::Dfn3);
         assert!(over.voice_gate_for(over.model));
-        assert_eq!(over.voice_sensitivity, 5);
+        assert_eq!(over.voice_sensitivity, 3, "the chain's own");
         every.noise_reduction.dpdfnet_voice_gate = false;
         assert!(
             !chain
@@ -252,10 +251,8 @@ mod tests {
         let mut settings = AppSettings::default();
         settings.noise_reduction.voice_gate = true;
         settings.noise_reduction.dpdfnet_voice_gate = false;
-        settings.noise_reduction.voice_sensitivity = 4;
         settings.noise_reduction.model = crate::config::NoiseModel::Dfn3;
-        let view = shared_view(&settings);
-        assert_eq!((view.voice_gate, view.voice_sensitivity), (true, 4));
+        assert!(shared_view(&settings).voice_gate);
         settings.noise_reduction.model = crate::config::NoiseModel::Dpdfnet;
         assert!(!shared_view(&settings).voice_gate);
     }

@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 
 // Noise reduction
 
-pub const STRENGTH_DEFAULT: f32 = 1.0;
+pub const STRENGTH_DEFAULT: f32 = 0.9;
 /// Attenuation of the DeepFilterNet3 voice gate while nobody speaks, in dB.
 pub const VOICE_GATE_DEPTH_DEFAULT: u8 = 40;
 /// 60 dB and more mutes completely; the plugin accepts more, which changes nothing.

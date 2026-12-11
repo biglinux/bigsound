@@ -11,8 +11,8 @@
 //!
 //! The microphone app is the only writer of these keys, `capture.<key>`
 //! included: [`capture_writes`] writes one for each microphone with its
-//! own chain in BigSound's files (see [`MicrophoneChain::over`]) and
-//! removes every other.
+//! own chain in BigSound's files (see
+//! [`crate::config::MicrophoneChain::over`]) and removes every other.
 //!
 //! Each setting maps onto a control of the graph:
 //!

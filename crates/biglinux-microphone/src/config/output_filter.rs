@@ -40,6 +40,9 @@ impl Default for OutputFilterSettings {
             channel_mode: OutputChannelMode::Mono,
             noise_reduction: NoiseReductionConfig {
                 enabled: true,
+                // The microphone's default leaves some noise for a more natural
+                // voice; the Voice filter cleans what others send at full strength.
+                strength: 1.0,
                 ..NoiseReductionConfig::default()
             },
             hpf: HpfConfig {

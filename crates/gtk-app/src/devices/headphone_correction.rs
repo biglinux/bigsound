@@ -1,4 +1,5 @@
-//! "Correct my headphones", in the ⌄ of the output in use on Sound outputs: the person
+//! "Correct my headphones", on Listen's Equalizer page while the output in use
+//! may have headphones on it: the person
 //! imports the ParametricEQ.txt autoeq.app makes for their headphone model
 //! (Equalizer APO format), which BigSound plays on that output; the row
 //! says what it applies, turns it off and on, and removes it.
@@ -35,8 +36,8 @@ fn summary(headphone: &Headphone) -> String {
     .replace("{count}", &count.to_string())
 }
 
-pub(super) struct HeadphoneCorrection {
-    pub(super) row: adw::ActionRow,
+pub(crate) struct HeadphoneCorrection {
+    pub(crate) row: adw::ActionRow,
     import: gtk::Button,
     switch: gtk::Switch,
     remove: gtk::Button,
@@ -47,7 +48,7 @@ pub(super) struct HeadphoneCorrection {
 }
 
 impl HeadphoneCorrection {
-    pub(super) fn new(client: &Weak<Client>) -> Rc<Self> {
+    pub(crate) fn new(client: &Weak<Client>) -> Rc<Self> {
         let row = adw::ActionRow::builder()
             .title(tr("Correct my headphones"))
             .subtitle(invitation())
@@ -112,7 +113,7 @@ impl HeadphoneCorrection {
 
     /// Show the correction of the output named `device`, shown only while
     /// it is in use: the state tells only of that one.
-    pub(super) fn show(&self, in_use: bool, device: &str, state: &State) {
+    pub(crate) fn show(&self, in_use: bool, device: &str, state: &State) {
         self.updating.set(true);
         self.row.set_visible(in_use);
         device.clone_into(&mut self.device.borrow_mut());

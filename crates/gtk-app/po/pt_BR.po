@@ -3775,3 +3775,87 @@ msgstr ""
 
 msgid "Back"
 msgstr "Voltar"
+
+msgid "Choose another output"
+msgstr "Escolher outra saída de som"
+
+msgid "Choose another microphone"
+msgstr "Escolher outro microfone"
+
+msgid "Audio output"
+msgstr "Saída de áudio"
+
+msgid "Audio input"
+msgstr "Entrada de áudio"
+
+msgid "Voices and volume"
+msgstr "Vozes e volume"
+
+msgid "Steady volume"
+msgstr "Volume estável"
+
+msgid "One video does not come out much louder than another"
+msgstr "Um vídeo não sai muito mais alto que outro"
+
+msgid "steady volume"
+msgstr "volume estável"
+
+msgid "Voices, volume, bass, enveloping sound and equalizer"
+msgstr "Vozes, volume, grave, som envolvente e equalizador"
+
+msgid "Settings of each output"
+msgstr "Ajustes de cada saída"
+
+msgid "Volume of each side and sound delay"
+msgstr "Volume de cada lado e atraso do som"
+
+msgid "Enhancements are off"
+msgstr "As melhorias estão desligadas"
+
+msgid "Every device plays the original sound"
+msgstr "Todos os aparelhos tocam o som original"
+
+msgid "Turn on enhancements"
+msgstr "Ligar melhorias"
+
+msgid "Turn on the enhancements on Listen to hear these settings."
+msgstr "Ligue as melhorias em Ouvir para ouvir estes ajustes."
+
+msgid "No enhancements: night mode, equalizer and adjustments are off"
+msgstr "Sem melhorias: modo noite, equalizador e ajustes ficam desligados"
+
+msgid "Steady volume, in Adjust to my taste"
+msgstr "Volume estável, em Ajustar ao meu gosto"
+
+msgid "Make voices clearer, in Adjust to my taste"
+msgstr "Deixar as vozes mais claras, em Ajustar ao meu gosto"
+
+msgid "Mode of this device"
+msgstr "Modo deste aparelho"
+
+msgid "Better sound; the headphones' microphone stays off"
+msgstr "Som melhor; o microfone do fone fica desligado"
+
+msgid "Looking for a microphone?"
+msgstr "Procurando um microfone?"
+
+msgid "On Bluetooth headphones, choose “{talk}”. The music keeps playing, a little worse; to go back, choose “{listen}”."
+msgstr "No fone Bluetooth, escolha “{talk}”. A música continua, com som um pouco pior; para voltar, escolha “{listen}”."
+
+msgid "Looking for where the sound plays?"
+msgstr "Procurando onde o som sai?"
+
+msgid "Turn on the TV or the monitor and check its cable. Then choose a mode in its card, such as “{mode}”."
+msgstr "Ligue a TV ou o monitor e confira o cabo. Depois escolha um modo no cartão dele, como “{mode}”."
+
+msgid "Didn't find your device?"
+msgstr "Não achou seu aparelho?"
+
+msgid "See all of them in Devices"
+msgstr "Ver todos em Dispositivos"
+
+msgid "Draw the sound's curve or correct your headphones' sound"
+msgstr "Desenhe a curva do som ou corrija o som do seu fone"
+
+msgid "Close this note"
+msgstr "Fechar este aviso"

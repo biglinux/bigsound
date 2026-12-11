@@ -61,13 +61,13 @@ the controls go back to what the settings keep.
 
 ## Listen
 
-![Listen page: playing on Speakers, the meter at Good level, the volume with Test the sound, Improve the sound, Enveloping sound and Adjust to my taste](../../../assets/screenshots/main-light.png)
+![Listen page: Speakers over the accent with Choose another, the pill and the level in blocks, the volume, Adjust to my hearing and Equalizer, Type of device and Night mode, Adjust to my taste and Settings of each output](../../../assets/screenshots/main-light.png)
 
 Listen brings together where the sound plays and how it sounds. The first
-card says **Playing on** over the name of the output in use, with the model
-below it, then **Change output** and **Configure**.
+card takes the form of Speak's: over the accent, the name of the output in
+use with the model below it, and **Choose another**.
 
-**Change output** opens the list of outputs, each with its icon, name and
+**Choose another** opens the list of outputs, each with its icon, name and
 model; the one in use has the check mark. On a Bluetooth device the list
 warns: "The sound arrives a little late, and the maximum volume is
 limited". Choosing an output moves the sound to it. With two outputs or
@@ -78,7 +78,7 @@ on all of them; with one, on that one alone. The last box checked cannot be
 unchecked. If the output in use is unchecked, the first checked one becomes
 the output in use.
 
-With the sound in several places, the card says **Playing on** over "2
+With the sound in several places, the card says "2
 places" (or however many there are) and their names, and shows a volume for
 each place, each with its own processing. A note says the places may play a
 little out of sync, with **Adjust the sync**, which shows **Fix the sync**,
@@ -89,31 +89,24 @@ output only. The
 [command line](command-line.md#play-on-more-than-one-place-at-once) says
 how the delay between the outputs is measured.
 
-**Configure** opens the page of the output in use, named after it: first
-**Type of device**, which is **Automatic** (named after the type it chose)
-or one of Laptop speakers, Headphones, Bluetooth speaker, TV or monitor,
-Speakers and **Original sound (no enhancements)**, each with what it does in
-the list, and the profile of yours that plays, while one does; then its
-volume, **Volume of each side**, the connector, **Sync with the picture**,
-the formats on HDMI and the corrections, described in
-[Sound outputs](#sound-outputs-and-microphones). The link of a TV in
-Devices opens the same page for its output; while that output is not in
-use, the page starts with "This output is not playing now" and **Use this
-output**.
+**Settings of each output**, at the end of the page, opens
+[Sound outputs](#sound-outputs-and-microphones), with each output's volume
+of each side, connector, **Sync with the picture**, formats on HDMI and
+corrections. The link of a TV in Devices opens the same page.
 
-Below the name is the level meter, with the word on the right: "Good
-level", "Low", "Almost too loud" or "Too loud", and the program that plays
-after it ("Good level · Firefox"). The meter reads the sound after the
-output volume. When stopped, it says "Nothing playing", "Muted" or "No
-sound service". It only measures while the page is in view and something
-plays; a hidden or minimized window measures nothing. With the sound near
-the maximum, the card warns: "**Too loud: it may distort.** Turn it down
-here and up on the receiver or the speaker."
+Below the name, a pill says whether the output plays: **Playing** with the
+program that plays ("Playing • Firefox"), **Ready • Nothing playing**,
+**Muted** or **No sound service**; beside it is the level in blocks, with
+its scale in dB. The level reads the sound after the output volume and only
+measures while the page is in view and something plays; a hidden or
+minimized window measures nothing. With the sound near the maximum, the
+card warns: "**Too loud: it may distort.** Turn it down here and up on the
+receiver or the speaker."
 
-Then come the volume of the output in use, with the mute button, and **Test
-the sound**, which "Plays a short sound, at a moderate volume" and asks
-**Did you hear the sound?** (see
-[Sound outputs](#sound-outputs-and-microphones)). On a Bluetooth device, a
+Then comes the **Volume** of the output in use, with the mute button, and
+under it **Adjust to my hearing** and **Equalizer**, which open their pages.
+The sound test, which asks **Did you hear the sound?**, is in
+[Sound outputs](#sound-outputs-and-microphones). On a Bluetooth device, a
 line says: "Bluetooth: the maximum volume is limited and the sound arrives
 a little late. To play or record live, use a cable."
 
@@ -148,49 +141,39 @@ after another microphone: it becomes the microphone in use, the programs
 recording the headset move to it, and the headset goes back to its mode for
 music.
 
-Under the card, side by side, are **Improve the sound** and **Night mode**.
-**Improve the sound** turns BigSound's enhancements on and off on every
-device. Below its title, a line says what it does now:
-
-- **Clear voices and a similar volume from one video to the next**: the
-  device in use plays through BigSound, or starts to with the first sound.
-- **No enhancements on this device, by your choice.**: you chose Original
-  sound for the device in use.
-- **Off**: the sound plays without processing.
-- **Stopped**: WirePlumber is without BigSound's configuration, and the
-  card shows the command that restarts it, or a plugin failed. A banner at
-  the top of the page says which module and offers **Try again**, which
-  clears the mark and loads the processing again; if the plugin fails once
-  more, the mark and the banner come back. The same banner appears when a
-  marked plugin leaves a microphone without its filters.
+Under the card are **Type of device** and **Night mode**. **Type of device**
+is **Automatic** (named after the type it chose) or one of Laptop speakers,
+Headphones, Bluetooth speaker, TV or monitor, Speakers and **Original sound
+(no enhancements)**, each with what it does in the list, and the profile of
+yours that plays, while one does. What each type does is in
+[Profiles](profiles.md).
 
 **Night mode** lowers explosions and other sudden bursts while dialogue
 stays in front: a peak stage at 4:1 above −12 dBFS, without makeup gain;
-while it is on, the volume is evened as if **Make the volume even** were at
-A lot or more.
+while it is on, the volume holds steady as if **Steady volume** were at A
+lot or more.
 
-Then come **Make voices clearer** and **Make the volume even**, which say
-their amount in words: **Off**, **A little**, **Medium** or **A lot**.
-Clearer voices raises the presence and air of voices; even volume brings
-quiet speech and loud scenes to a similar volume over a few seconds (a
-loudness leveler, EBU R128). Under them, a line says **Everything at
-normal**, or **You changed:** and what ("clearer voices, night mode"), with
-**Back to normal**, which brings the settings back to the profile of the
-device in use. The line changes once you let go of a slider.
+**Original sound (no enhancements)** is how a device's enhancements are
+turned off: "BigSound leaves the sound of this device alone; no delay". On
+a Bluetooth device it says "No enhancements; only Bluetooth's protection
+against distortion stays". Chosen, the type's line says "No enhancements:
+night mode, equalizer and adjustments are off", Sound outputs marks its row
+with **In use · Original sound**, and Night mode, **Adjust to my hearing**,
+the **Equalizer** and Adjust to my taste are unavailable: BigSound refuses
+to change them. Choose another type of device to adjust the sound again.
+What Original sound does is in [Profiles](profiles.md#original-sound).
 
-On **Original sound (no enhancements)**, "BigSound leaves the sound of this
-device alone; no delay". On a Bluetooth device it says "No enhancements;
-only Bluetooth's protection against distortion stays". While the device in
-use plays the original sound, Sound outputs marks its row with **In use ·
-Original sound**, and Night mode, the two amounts, Adjust to my taste and
-the Equalizer are unavailable with the note "This device plays the original
-sound.": BigSound refuses to change them. Choose another type of device to
-adjust the sound again. What Original sound does is in
-[Profiles](profiles.md#original-sound).
+With the enhancements off for every device, from the command line
+(`bigsound disable`) or an earlier version of BigSound, Listen says
+**Enhancements are off** ("Every device plays the original sound"), with
+**Turn on enhancements**. A banner at the top of the page says when
+WirePlumber is without BigSound's configuration or a plugin failed, with
+the button that fixes it; **Try again** clears a plugin's mark and loads
+the processing again. The same banner appears when a marked plugin leaves
+a microphone without its filters.
 
-With processing off, the two amounts disappear. **Adjust to my taste**, the
-last row, opens the page described below. What each type does is in
-[Profiles](profiles.md).
+Last come **Adjust to my taste**, which opens the page described below, and
+**Settings of each output**.
 
 ## Adjust to my taste
 
@@ -200,17 +183,22 @@ The page is for the output in use, named at the top over **Everything at
 normal** or what you changed, with **Back to normal**. Each sound appears
 once, its amount first and its finer settings, closed, under it:
 
-1. **Bass**, in words, which strengthens the bass the speaker plays and
+1. **Voices and volume**: **Make voices clearer** and **Steady volume**,
+   which say their amount in words: **Off**, **A little**, **Medium** or
+   **A lot**. Clearer voices raises the presence and air of voices, heard
+   from A little on; steady volume brings one video or scene close to the
+   volume of the next over a few seconds (a loudness leveler, EBU R128).
+2. **Bass**, in words, which strengthens the bass the speaker plays and
    recreates what it cannot; **Fine bass settings** hold **Bass frequency**
    and **Filter original bass**.
-2. **Enveloping sound**: Off, Soft, Natural or Intense, with the line that
+3. **Enveloping sound**: Off, Soft, Natural or Intense, with the line that
    says what the choice does; **Fine enveloping sound settings** hold the
    head model, **Amount**, **Speaker angle** and **Speaker height**.
-3. **Equalizer**, which opens the [Equalizer](#equalizer).
-4. **Stereo and protection**: **Stereo width** and **Clipping protection**;
+4. **Equalizer**, which opens the [Equalizer](#equalizer).
+5. **Stereo and protection**: **Stereo width** and **Clipping protection**;
    **Fine settings** hold **Clarity frequency**, **Bass center**, **Output
    ceiling**, **Protection release** and **Input gain**.
-5. **My profiles**: **Save as profile…** and **Saved profiles**, the page
+6. **My profiles**: **Save as profile…** and **Saved profiles**, the page
    of the profiles you saved. A click on one plays it; each has a ⋮ menu,
    also opened with a right click, with Rename…, Export… and Delete. Delete
    asks first, because the profile's settings are lost and there is no way
@@ -221,13 +209,13 @@ use, and their number accepts typing.
 
 ## Speak
 
-![Speak page: Internal microphone with Change microphone over the accent, Ready and the level in blocks, Volume, Even out, the tiles Hear my voice, Adjust volume and Equalizer; then Reduce background noise with its intensity and voice detection, Reduce room echo and Only my voice](../../../assets/screenshots/speak-light.png)
+![Speak page: Internal microphone with Choose another over the accent, Ready and the level in blocks, Volume, Even out, the tiles Hear my voice, Adjust volume and Equalizer; then Reduce background noise with its intensity and voice detection, Reduce room echo and Only my voice](../../../assets/screenshots/speak-light.png)
 
-Speak is the page of the microphone in use; its title is **Input device**.
+Speak is the page of the microphone in use; its title is **Audio input**.
 The first card shows the microphone's name, such as "Internal microphone",
 with the model below it, over the accent color.
 
-**Change microphone** opens the
+**Choose another** opens the
 list of microphones, **Speak through**, each with its icon, name and model;
 the one in use has the check mark. Choosing one starts recording from it.
 With two microphones or more, the list ends in **Adjust each
@@ -369,6 +357,30 @@ changes the tone and not the loudness.
 Where the sound gets too loud at a frequency the points raise, a line says
 so and **Lower these points** lowers them; **Undo** brings them back.
 
+**Correct my headphones**, at the end of the Equalizer while the output in
+use may have headphones on it (not a laptop's speakers or a screen), plays
+on it the correction for your headphone model. On [autoeq.app](https://autoeq.app), choose the model and
+the **Equalizer APO (ParametricEQ)** format, and download the
+`ParametricEQ.txt`; then use **Import…** and choose the file. The line says
+what applies, such as "Correction for Sennheiser HD 600 applied · 10
+filters". The switch turns the correction off without forgetting it,
+**Replace…** imports another and the trash can removes it. BigSound neither
+downloads nor ships corrections: the file is the one you chose.
+
+BigSound reads from the file the `Preamp` line and up to 10 `PK`, `LSC`
+and `HSC` filters (`LS` and `HS` with Q), each with `Fc` from 10 Hz to
+20 kHz, `Gain` from −20 to 20 dB and `Q` from 0.1 to 10, and the preamp
+from −30 to 12 dB; comment lines and `OFF` filters do not count. A file
+with anything else (another filter type, `Channel`, `Include`, a value out
+of range, more than 10 filters, more than 64 KiB) is refused whole, with
+the line and the reason.
+
+While the correction plays, the profile stops playing its own equalizer
+curve on this output: the curve of the Headphones profile is for headphones
+in general, and the file already corrects this pair. The bands you changed
+on this output still apply. When the correction is off or removed, the
+curve comes back.
+
 ## Programs
 
 ![Programs page: the cards of a game, of a radio with the cover art and the track that plays, and of Computer alerts, and that of a recorder](../../../assets/screenshots/programs-light.png)
@@ -472,7 +484,7 @@ one of them alone, as its page:
   card of Listen); if it sees none, it says the computer is playing on that
   output and at what volume, and asks you to check that the TV, the speaker
   or the headphones are on with their volume up, with **Try another
-  device**, which opens **Change output** in Listen.
+  device**, which opens **Choose another** in Listen.
 - **More settings** opens, first, **Volume of each side** (on a two-channel
   device) or **Volume of each speaker** (on one with more channels, such as
   5.1); a one-channel device has no such part. When on, it gives a volume
@@ -485,33 +497,10 @@ one of them alone, as its page:
   **Format in use**, in which PipeWire opened the device, such as "2
   channels, 48 kHz, S32LE"; a device no one uses stays suspended and shows
   "none, nothing playing". Microphones has the same line.
-- On the output in use, **More settings** also has **Correct my
-  headphones** and **Adjust to my hearing**, described below.
+- On the output in use, **More settings** also has **Adjust to my
+  hearing**, described below.
 - A Bluetooth device recognized as a speaker asks "Looks like headphones?".
 - Play on several places is in the output list, in [Listen](#listen).
-
-**Correct my headphones** plays on the output in use the correction for your
-headphone model. On [autoeq.app](https://autoeq.app), choose the model and
-the **Equalizer APO (ParametricEQ)** format, and download the
-`ParametricEQ.txt`; then use **Import…** and choose the file. The line says
-what applies, such as "Correction for Sennheiser HD 600 applied · 10
-filters". The switch turns the correction off without forgetting it,
-**Replace…** imports another and the trash can removes it. BigSound neither
-downloads nor ships corrections: the file is the one you chose.
-
-BigSound reads from the file the `Preamp` line and up to 10 `PK`, `LSC`
-and `HSC` filters (`LS` and `HS` with Q), each with `Fc` from 10 Hz to
-20 kHz, `Gain` from −20 to 20 dB and `Q` from 0.1 to 10, and the preamp
-from −30 to 12 dB; comment lines and `OFF` filters do not count. A file
-with anything else (another filter type, `Channel`, `Include`, a value out
-of range, more than 10 filters, more than 64 KiB) is refused whole, with
-the line and the reason.
-
-While the correction plays, the profile stops playing its own equalizer
-curve on this output: the curve of the Headphones profile is for headphones
-in general, and the file already corrects this pair. The bands you changed
-on this output still apply. When the correction is off or removed, the
-curve comes back.
 
 **Adjust to my hearing** opens a page that tunes the sound of the output in
 use for each ear. Before a test it says what the test does, and **Start the
@@ -551,7 +540,7 @@ headphones and does not measure your hearing.
 
 No correction plays on Original sound or with processing off.
 
-**Microphones**, from **Adjust each microphone…** in Speak's Change microphone, lists the inputs with the same
+**Microphones**, from **Adjust each microphone…** in Speak's Choose another, lists the inputs with the same
 controls:
 
 - Bluetooth headphones that play music have their microphone off so the
@@ -584,6 +573,13 @@ or minimized, or on another page, nothing is measured.
 
 ![Devices page: the cards of Bluetooth headphones with the codec and the microphone switch, internal audio, TV or monitor and Connect Bluetooth headphones, and All outputs in mono](../../../assets/screenshots/devices-light.png)
 
+Whoever arrives from **Didn't find your device?**, at the end of the list
+of **Choose another** on Listen or Speak, sees at the top what to look for,
+with the focus on the mode of the device most likely to hold it: from Speak,
+**Looking for a microphone?** ("On Bluetooth headphones, choose “Listening
+and speaking”…"); from Listen, **Looking for where the sound plays?** ("Turn
+on the TV or the monitor and check its cable…"). The note closes on its ✕.
+
 Devices shows one card for each sound card and each Bluetooth headphone or
 speaker, in two columns, or in one with the window below 840 px. The
 sidebar item counts the cards: "3 connected", "1 connected" or "None
@@ -592,7 +588,7 @@ connected".
 Each card has the icon, the name and, below it, the model: the chip of an
 internal card ("Realtek ALC257"), the name of a Bluetooth device
 ("WH-1000XM4") or, on a video output, the screen and the connector
-("AVR-X1700H · HDMI / DisplayPort"). **Sound card mode** decides which
+("AVR-X1700H · HDMI / DisplayPort"). **Mode of this device** decides which
 outputs and inputs the card offers. The modes are named by their use, with
 the technical name below in the list: first **Off**, then the modes with a
 microphone, then the ones that only play and, last, **Separate channels

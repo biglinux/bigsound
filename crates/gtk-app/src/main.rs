@@ -87,6 +87,7 @@ mod client;
 mod command_lines;
 mod controls;
 mod desktop_app;
+mod device_card;
 mod device_head;
 mod devices;
 mod ear_graph;

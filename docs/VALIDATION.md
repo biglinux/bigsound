@@ -521,7 +521,7 @@ Sound outputs with the 5.1 channels and a test tone playing, with the
 internal card off and answering No to Test the sound, Listen's Change where
 the sound plays with the check boxes of several places and Listen playing on
 two, Microphones with the headphone microphone kept off, Microphones, Speak,
-its Change microphone, the voice's equalizer shaped by the person,
+its Choose another, the voice's equalizer shaped by the person,
 Programs with nothing playing, with two
 programs playing and one recording, with a program sent to the TV and its card open, and with the voice
 highlighted, the
@@ -539,24 +539,26 @@ A 1 kHz tone near full scale plays on the speakers: at 100 % the meter of
 Listen says "Too loud" or "Almost too loud", at 30 % "Good
 level", and muted "Muted", so they read the sound after the output's
 volume. On Listen, the first card names the output in use as `pactl` has
-it, the meter rests with "Nothing playing", the two amounts say "A
-little" and "Medium" for the BigSound profile, Configure opens the page of
-the output in use with Type of device, and Tab from Change where the sound
-plays reaches Configure, the volume and its number, Test the sound, Improve
-the sound, Night mode, Make voices clearer, Make the volume even, the
-status row and Adjust to my taste in that order. Adjust to my taste names
-the output as Listen does and holds Enveloping sound, read with the line
-of the value chosen, and the way to the equalizer. Original sound applied
-from the command line names itself in Type of device, says itself under
-Improve the sound and in the Sound outputs tag, and leaves Night mode, the
-two amounts, Bass and Enveloping sound insensitive, until BigSound is
-applied again. The speakers muted
-with `pactl` make the card say why, with Test the sound, and its Unmute
+it, its pill says "Ready, Nothing playing", the meter rests with "Nothing
+playing", it holds Adjust to my hearing and Equalizer but no sound test,
+and no switch turns the enhancements off; Tab from Choose another reaches
+the mute, the volume and its number, Adjust to my hearing, Equalizer, Type
+of device, Night mode, Adjust to my taste and Settings of each output in
+that order. Adjust to my taste names the output as Listen does, opens with
+Make voices clearer and Steady volume saying "A little" and "Medium" for
+the BigSound profile, and holds Enveloping sound, read with the line of the
+value chosen, and the way to the equalizer. Original sound applied from the
+command line names itself in Type of device, whose line says what it turns
+off, and in the Sound outputs tag, and leaves Night mode, the card's tiles,
+Make voices clearer, Bass and Enveloping sound insensitive, until BigSound
+is applied again. `bigsound disable` makes Listen say the enhancements are
+off, and its Turn on enhancements turns processing on. The speakers muted
+with `pactl` make the card say why, with the pill saying "Muted", and its Unmute
 unmutes them in PipeWire; at 0 % its Show the volume gives the focus
 to their volume. In Sound outputs, Test the sound links a `bigsound.test-tone`
 stream to the speakers, then asks "Did you hear the sound?": Yes puts it at
 rest, No says what the computer plays and at what volume, and Try another
-device opens Change output on Listen. A null sink with
+device opens Choose another on Listen. A null sink with
 `device.bus = usb` made the default asks whether it records, and Use the
 original sound plays Original sound on it. The "Too loud" mark of Sound
 outputs is not driven here:
@@ -568,10 +570,10 @@ On Speak, opened by `input-view`, by `bigsound-app --input` on a window
 already open and on a new one, and by `--page speak`, the first card names
 the microphone in use as `pactl` has it, over the model, its pill says
 "Ready, Not in use now", the meter rests with "Not in use now", and Tab
-from Change microphone reaches the volume and its number, Even out's ⓘ and
+from Choose another reaches the volume and its number, Even out's ⓘ and
 slider, Hear my voice, Adjust volume, Equalizer, Reduce background noise,
-Intensity, Reduce room echo, Only my voice and Silence when I'm not
-speaking in that order. `--page devices` turns the window to Devices, and
+Intensity, Voice detection, Reduce room echo and Only my voice in that
+order. `--page devices` turns the window to Devices, and
 a page it does not know is refused with exit status 2. A test source a
 recorder records, at 50 % (−18 dBFS), is offered by Change the microphone
 with Adjust each microphone…; choosing it makes it `pactl`'s default
@@ -592,7 +594,7 @@ settings and the shared entry and goes while the noise filter is off, and
 a DFN3 tuning set on the command
 line shows its note in the noise filter's card until Back to default.
 
-On Listen, Change output ends in Play on several places…,
+On Listen, Choose another ends in Play on several places…,
 which shows check boxes, the speakers checked, writes nothing yet and puts
 the focus on an output not in use; Space checks it, which at once writes
 both outputs to `device-controls.json` and links the player that follows

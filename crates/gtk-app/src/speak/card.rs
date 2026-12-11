@@ -6,12 +6,12 @@ use super::{MicrophoneChain, Writer, switch_word};
 use crate::audio::Audio;
 use crate::client::Client;
 use crate::controls::{Slider, Spec, Unit};
+use crate::device_card::{Pill, Readiness, in_use_card, line, line_title, tile, tiles};
 use crate::device_head::DeviceHead;
 use crate::devices::{self, calibration, listen_back::ListenBack};
-use crate::layout::{text, tile_content};
+use crate::layout::text;
 use crate::meter::{Meter, Size};
 use crate::naming::naming;
-use crate::processing::set_class;
 use crate::tr;
 use crate::volume_line::VolumeLine;
 use bigsound_audio::{GlobalId, Graph, NodeKind};
@@ -20,89 +20,6 @@ use bigsound_core::state::State;
 use gtk::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
-
-/// How the microphone in use is, as the pill's dot colors it.
-#[derive(Clone, Copy, Debug, PartialEq)]
-enum Readiness {
-    Ready,
-    Muted,
-    Missing,
-}
-
-impl Readiness {
-    fn class(self) -> &'static str {
-        match self {
-            Readiness::Ready => "ready",
-            Readiness::Muted => "muted",
-            Readiness::Missing => "missing",
-        }
-    }
-}
-
-/// The pill: a dot, whether the microphone is ready, and what its level
-/// means or why it rests.
-struct Pill {
-    root: gtk::Box,
-    state: gtk::Label,
-    detail: gtk::Label,
-}
-
-impl Pill {
-    fn new() -> Self {
-        let dot = gtk::Box::builder()
-            .valign(gtk::Align::Center)
-            .css_classes(["status-dot"])
-            .accessible_role(gtk::AccessibleRole::Presentation)
-            .build();
-        let state = text(&["status-state"]);
-        let detail = text(&[]);
-        let root = gtk::Box::builder()
-            .spacing(8)
-            .valign(gtk::Align::Center)
-            .accessible_role(gtk::AccessibleRole::Status)
-            .css_classes(["status-pill"])
-            .build();
-        root.append(&dot);
-        root.append(&state);
-        root.append(&gtk::Label::new(Some("•")));
-        root.append(&detail);
-        Pill {
-            root,
-            state,
-            detail,
-        }
-    }
-
-    fn say(&self, readiness: Readiness, state: &str, detail: &str) {
-        for each in [Readiness::Ready, Readiness::Muted, Readiness::Missing] {
-            set_class(&self.root, each.class(), each == readiness);
-        }
-        self.state.set_text(state);
-        self.detail.set_text(detail);
-        self.root
-            .update_property(&[gtk::accessible::Property::Label(&format!(
-                "{state}, {detail}"
-            ))]);
-    }
-}
-
-/// A line of the card: `title` at the start, then `control`.
-fn line(title: &impl IsA<gtk::Widget>, control: &impl IsA<gtk::Widget>) -> gtk::Box {
-    let line = gtk::Box::builder()
-        .spacing(16)
-        .css_classes(["speak-line"])
-        .build();
-    line.append(title);
-    line.append(control);
-    line
-}
-
-/// The title of a line, as wide as the widest so their controls align.
-fn line_title(words: &str, group: &gtk::SizeGroup) -> gtk::Label {
-    let title = gtk::Label::builder().label(words).xalign(0.0).build();
-    group.add_widget(&title);
-    title
-}
 
 /// The ⓘ beside Even out, and what it says.
 fn even_out_about() -> gtk::MenuButton {
@@ -123,16 +40,6 @@ fn even_out_about() -> gtk::MenuButton {
         .build();
     big_gtk_kit::tooltip::name_control(&button, &tr("What Even out does"));
     button
-}
-
-/// A tile button showing `icon` over `label`.
-fn tile(icon: &impl IsA<gtk::gio::Icon>, label: &str) -> gtk::Button {
-    let (content, _) = tile_content(icon, label);
-    gtk::Button::builder()
-        .child(&content)
-        .hexpand(true)
-        .css_classes(["tile-button"])
-        .build()
 }
 
 pub(super) struct MicrophoneCard {
@@ -157,9 +64,7 @@ pub(super) struct MicrophoneCard {
 
 impl MicrophoneCard {
     pub(super) fn new(audio: &Weak<Audio>, client: &Weak<Client>, writer: &Rc<Writer>) -> Rc<Self> {
-        let head = DeviceHead::new(NodeKind::Source, None, (audio, client));
-        head.tile.set_pixel_size(56);
-        head.root.add_css_class("speak-head");
+        let head = DeviceHead::new(NodeKind::Source, (audio, client));
         let pill = Pill::new();
         let meter = Meter::new(Size::Segments, &tr("Microphone not in use now"));
         meter.set_hexpand(true);
@@ -215,11 +120,6 @@ impl MicrophoneCard {
             &gettextrs::pgettext("voice", "Equalizer"),
         );
         equalizer.set_action_name(Some("app.voice-equalizer-view"));
-        let tiles = gtk::Box::builder()
-            .spacing(12)
-            .homogeneous(true)
-            .css_classes(["speak-tiles"])
-            .build();
         let listened = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .spacing(6)
@@ -230,32 +130,23 @@ impl MicrophoneCard {
             listened.append(button);
             listened.append(said);
         }
-        tiles.append(&listened);
-        tiles.append(&adjust);
-        tiles.append(&equalizer);
-        let body = gtk::Box::builder()
-            .orientation(gtk::Orientation::Vertical)
-            .css_classes(["speak-body"])
-            .build();
-        body.append(&status);
-        body.append(&volume_line);
-        body.append(
-            &volume
-                .root
-                .next_sibling()
-                .unwrap_or_else(|| gtk::Separator::new(gtk::Orientation::Horizontal).upcast()),
+        let root = in_use_card(
+            &tr("Microphone in use"),
+            &head.root,
+            &[
+                status.upcast_ref(),
+                volume_line.upcast_ref(),
+                gtk::Separator::new(gtk::Orientation::Horizontal).upcast_ref(),
+                even_line.upcast_ref(),
+                gtk::Separator::new(gtk::Orientation::Horizontal).upcast_ref(),
+                tiles(&[
+                    listened.upcast_ref(),
+                    adjust.upcast_ref(),
+                    equalizer.upcast_ref(),
+                ])
+                .upcast_ref(),
+            ],
         );
-        body.append(&even_line);
-        body.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
-        body.append(&tiles);
-        let root = gtk::Box::builder()
-            .orientation(gtk::Orientation::Vertical)
-            .accessible_role(gtk::AccessibleRole::Group)
-            .css_classes(["card", "speak-card"])
-            .build();
-        root.update_property(&[gtk::accessible::Property::Label(&tr("Microphone in use"))]);
-        root.append(&head.root);
-        root.append(&body);
         let card = Rc::new(MicrophoneCard {
             root,
             head,

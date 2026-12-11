@@ -94,18 +94,18 @@ fn symptoms() -> Vec<Symptom> {
             tr("The volume changes a lot from one video to the next"),
             None,
             vec![Answer::Leads(
-                tr("Make the volume even, in Listen"),
+                tr("Steady volume, in Adjust to my taste"),
                 tr("Quiet speech and loud scenes come to a similar volume"),
-                Doing::View("app.listen-view"),
+                Doing::View("app.taste-view"),
             )],
         ),
         symptom(
             tr("I cannot make out what people say"),
             None,
             vec![Answer::Leads(
-                tr("Make voices clearer, in Listen"),
+                tr("Make voices clearer, in Adjust to my taste"),
                 tr("Voices stand out from music and effects"),
-                Doing::View("app.listen-view"),
+                Doing::View("app.taste-view"),
             )],
         ),
         symptom(

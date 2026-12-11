@@ -1,13 +1,12 @@
 //! One output or input in Sound outputs or Microphones: its strip, the radio that puts
 //! it in use, and what ⌄ opens (the volume of each channel, the socket, on
 //! an input its volume for the person's voice and its filters, on the
-//! output in use its headphone and hearing corrections, the extra delay
+//! output in use its hearing correction, the extra delay
 //! and, on HDMI,
 //! the formats the receiver decodes).
 use super::Devices;
 use super::chain::Chain;
 use super::formats::formats_row;
-use super::headphone_correction::HeadphoneCorrection;
 use super::hearing_test::HearingTest;
 use super::leveling::{Leveling, follows};
 use super::listen_back::ListenBack;
@@ -139,8 +138,6 @@ pub(super) struct Device {
     listen_back: Option<Rc<ListenBack>>,
     /// The filters of an input.
     chain: Option<Rc<Chain>>,
-    /// "Correct my headphones", on outputs, shown on the one in use.
-    correction: Option<Rc<HeadphoneCorrection>>,
     /// "Adjust to my hearing", on outputs, shown on the one in use.
     hearing_test: Option<HearingTest>,
     /// "Too loud", latched while the page's mark of this device is set.
@@ -414,10 +411,6 @@ impl Device {
         for row in chain.iter().flat_map(|chain| &chain.rows) {
             list.append(row);
         }
-        let correction = output.then(|| HeadphoneCorrection::new(&page.client));
-        if let Some(correction) = &correction {
-            list.append(&correction.row);
-        }
         let hearing_test = output.then(HearingTest::new);
         if let Some(hearing_test) = &hearing_test {
             list.append(&hearing_test.row);
@@ -427,9 +420,6 @@ impl Device {
         let (format_row, sound_format) = sound_format_row();
         list.append(&format_row);
         strip.details.set_child(Some(&list));
-        if page.in_use_only.get() {
-            strip.details_only();
-        }
         let prompt = output.then(|| headphone_prompt(&strip));
 
         let device = Rc::new(Device {
@@ -459,7 +449,6 @@ impl Device {
             leveling,
             listen_back,
             chain,
-            correction,
             hearing_test,
             clip,
             clips: Cell::new(false),
@@ -763,9 +752,6 @@ impl Device {
         // line out among them, may have headphones on it.
         let speaker = [LAPTOP_ICONS, SCREEN_ICONS].contains(&naming.icons);
         let for_ears = in_use && !speaker;
-        if let Some(correction) = &self.correction {
-            correction.show(for_ears, &naming.name, state);
-        }
         if let Some(hearing_test) = &self.hearing_test {
             hearing_test.show(for_ears, state);
         }

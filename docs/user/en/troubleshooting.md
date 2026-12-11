@@ -54,7 +54,7 @@ reasons, the line does not appear, and with nothing playing the meter says
 **Nothing playing**.
 
 To find out whether the sound reaches you, use **Test the sound**, on the
-first card of Listen or on the row of the output in use in Sound outputs:
+row of the output in use in Sound outputs:
 it plays a short sound at a moderate volume and asks **Did you hear the
 sound?**. If you answer **No** and the computer sees no reason, it really
 is playing: check that the TV, the speaker or the headphones are on with
@@ -226,8 +226,8 @@ words of the person who has them, one open at a time:
 | I cannot hear any sound | what applies now (whether there is an output, whether it is muted or at 0%), **See where the sound plays and the volume**, which opens Listen, and **Test**, which plays a short sound on the output in use |
 | My voice is too low on a call, or it distorts | the microphone level compared with the card level, and **Adjust volume for my voice** |
 | The other person hears an echo | **Reduce the echo, in Speak** |
-| The volume changes a lot from one video to the next | **Make the volume even, in Listen** |
-| I cannot make out what people say | **Make voices clearer, in Listen** |
+| The volume changes a lot from one video to the next | **Steady volume, in Adjust to my taste** |
+| I cannot make out what people say | **Make voices clearer, in Adjust to my taste** |
 | The voices do not match the lips | **Sync with the picture**, which opens the page of the output in use |
 | The Bluetooth headphones sound muffled | **See the headphones' mode in Devices** |
 | My microphone does not work | what applies now (whether there is a microphone, whether it is muted or at 0%), **See the microphone in Speak** and **Hear my voice** |

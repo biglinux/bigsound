@@ -54,14 +54,6 @@ impl Running {
             Running::Waiting
         }
     }
-
-    /// Something keeps processing from running, which the banner explains.
-    pub fn blocked(self) -> bool {
-        matches!(
-            self,
-            Running::NotLoaded | Running::Faulted | Running::Stopped
-        )
-    }
 }
 
 /// What keeps part of the processing from running, as the banner of

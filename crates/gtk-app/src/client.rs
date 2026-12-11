@@ -1219,10 +1219,6 @@ impl Client {
     }
 }
 
-/// The command that restarts WirePlumber, which [`restart_wireplumber`]
-/// runs through systemd.
-pub const RESTART_WIREPLUMBER: &str = "systemctl --user restart wireplumber.service";
-
 const WIREPLUMBER: &str = "wireplumber.service";
 
 /// The units "Restart the sound service" restarts, in the order

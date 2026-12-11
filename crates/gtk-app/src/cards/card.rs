@@ -69,11 +69,11 @@ fn head() -> (gtk::Box, gtk::Image, gtk::Label, gtk::Label) {
     (head, tile, title, model)
 }
 
-/// "Sound card mode" over the mode's dropdown and what the mode
+/// "Mode of this device" over the mode's dropdown and what the mode
 /// costs.
 fn mode_column(profile: &gtk::DropDown, consequence: &gtk::Label) -> gtk::Box {
     let caption = text(&["caption", "dim-label"]);
-    caption.set_text(&tr("Sound card mode"));
+    caption.set_text(&tr("Mode of this device"));
     let column = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .spacing(4)
@@ -295,6 +295,11 @@ impl Card {
 
     /// Show `card` as `graph` has it; `headsets` is how many cards show the
     /// switch of the Bluetooth microphone, which one setting moves on all.
+    /// Put the focus on the card's mode.
+    pub(super) fn focus_mode(&self) {
+        self.profile.grab_focus();
+    }
+
     pub(super) fn show(&self, graph: &Graph, card: &Device, headsets: usize) {
         self.updating.set(true);
         self.id.set(card.id);

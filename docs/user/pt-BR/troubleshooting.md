@@ -52,8 +52,8 @@ programa que toca no mudo. Cada motivo vem com o botão que resolve, e a
 [janela](window.md#ouvir) lista todos. Sem nenhum desses motivos, a linha
 não aparece, e com nada tocando o medidor diz **Nada tocando**.
 
-Para saber se o som chega até você, use **Testar o som**, no primeiro
-cartão de Ouvir ou na faixa da saída em uso em Saídas de som: ele toca um som
+Para saber se o som chega até você, use **Testar o som**, na faixa da saída
+em uso em Saídas de som: ele toca um som
 curto, em volume moderado, e pergunta **Você ouviu o som?**. Se você
 responde **Não** e o computador não vê motivo nenhum, ele está mesmo
 tocando: confira a TV, a caixa ou o fone, se estão ligados e com o volume
@@ -221,8 +221,8 @@ palavras de quem os sente, um aberto por vez:
 | Não ouço som nenhum | o que vale agora (se há saída, se está no mudo ou em 0 %), **Ver onde o som toca e o volume**, que abre Ouvir, e **Testar**, que toca um som curto na saída em uso |
 | Minha voz está baixa numa chamada, ou distorce | o nível do microfone comparado ao nível da placa, e **Ajustar volume para minha voz** |
 | A outra pessoa ouve eco | **Reduzir o eco, em Falar** |
-| O volume muda muito de um vídeo para outro | **Deixar o volume parecido, em Ouvir** |
-| Não entendo bem as falas | **Deixar as vozes mais claras, em Ouvir** |
+| O volume muda muito de um vídeo para outro | **Volume estável, em Ajustar ao meu gosto** |
+| Não entendo bem as falas | **Deixar as vozes mais claras, em Ajustar ao meu gosto** |
 | As falas não acompanham a boca | **Sincronizar com a imagem**, que abre a página da saída em uso |
 | O fone Bluetooth ficou com som abafado | **Ver o modo do fone em Dispositivos** |
 | Meu microfone não funciona | o que vale agora (se há microfone, se está no mudo ou em 0 %), **Ver o microfone em Falar** e **Ouvir minha voz** |

@@ -1,7 +1,8 @@
 //! Adjust to my taste, for the output in use: what the person changed with
 //! Back to normal, then each sound once, its amount on top and its finer
-//! settings under it: bass, enveloping sound, the equalizer, stereo and
-//! protection, and the profiles the person saved.
+//! settings under it: clearer voices and a steady volume, bass, enveloping
+//! sound, the equalizer, stereo and protection, and the profiles the person
+//! saved.
 use crate::angle::Angle;
 use crate::client::{Client, Command, send};
 use crate::controls::{
@@ -157,6 +158,36 @@ fn head_group() -> (
     group.add(&original);
     group.add(&off);
     (group, head, restore, original, off)
+}
+
+/// Clearer voices and a steady volume, in words: the group and its sliders.
+fn voices_group(controls: &Controls) -> (adw::PreferencesGroup, [Rc<Slider>; 2]) {
+    let clearer = controls.slider(
+        Spec::amount("bigclarity:mix", n("Make voices clearer"), ""),
+        gtk::Orientation::Horizontal,
+        false,
+    );
+    let steady = controls.slider(
+        Spec::amount(
+            "bigloud:level",
+            n("Steady volume"),
+            n("One video does not come out much louder than another"),
+        ),
+        gtk::Orientation::Horizontal,
+        false,
+    );
+    let group = adw::PreferencesGroup::builder()
+        .title(tr("Voices and volume"))
+        .build();
+    group.add(&worded_row(&clearer, None));
+    // The technical words only in the tooltip, for whoever knows them.
+    group.add(&worded_row(
+        &steady,
+        Some(&tr(
+            "A leveler of perceived loudness (EBU R128): raises quiet passages and lowers loud ones over a few seconds",
+        )),
+    ));
+    (group, [clearer, steady])
 }
 
 /// Bass in words: the group and its slider.
@@ -355,9 +386,9 @@ pub struct Taste {
     groups: Vec<adw::PreferencesGroup>,
     /// Save as profile, unavailable in either case too.
     save: adw::ActionRow,
-    /// Bass, which a screen reader hears unavailable only when the slider
-    /// itself is.
-    bass: Rc<Slider>,
+    /// Bass, clearer voices and steady volume, which a screen reader hears
+    /// unavailable only when the slider itself is.
+    amounts: [Rc<Slider>; 3],
     /// Ceiling and release, which apply with the protection on: each row
     /// and its slider.
     limited: [(adw::PreferencesRow, gtk::Scale); 2],
@@ -378,6 +409,8 @@ impl Taste {
         let page = adw::PreferencesPage::new();
         let (top, head, restore, original_note, off_note) = head_group();
         page.add(&top);
+        let (voices, [clearer, steady]) = voices_group(controls);
+        page.add(&voices);
         let (bass, bass_slider) = bass_group(controls);
         page.add(&bass);
         let surround = Surround::new(controls, client, updating);
@@ -387,7 +420,7 @@ impl Taste {
             "equalizer",
             Some(&targets::equalizer_icon()),
             &tr("Equalizer"),
-            &tr("Draw the sound's curve, point by point"),
+            &tr("Draw the sound's curve or correct your headphones' sound"),
         ));
         page.add(&equalizer);
         let (protection, limiter, limited) = protection_group(controls);
@@ -401,9 +434,15 @@ impl Taste {
             restore,
             original_note,
             off_note,
-            groups: vec![bass, surround.group.clone(), equalizer, protection.clone()],
+            groups: vec![
+                voices,
+                bass,
+                surround.group.clone(),
+                equalizer,
+                protection.clone(),
+            ],
             save,
-            bass: bass_slider,
+            amounts: [bass_slider, clearer, steady],
             limited,
             protection,
             surround,
@@ -469,7 +508,9 @@ impl Taste {
         for group in &self.groups {
             group.set_sensitive(settings);
         }
-        self.bass.offer(settings);
+        for amount in &self.amounts {
+            amount.offer(settings);
+        }
         let limiter = state
             .parameters
             .get("bigloud:limiter")

@@ -149,8 +149,6 @@ struct Pages {
     /// Listen's first card.
     hero: Rc<Hero>,
     outputs: Rc<Devices>,
-    /// The settings of the output in use, on Listen.
-    in_use_settings: Rc<Devices>,
     /// Microphones, under Speak.
     inputs: Rc<Devices>,
     speak: Rc<Speak>,
@@ -184,7 +182,6 @@ impl Pages {
         let processing = Processing::new(&controls, &presets, shown, client, updating);
         let outputs = Devices::new(NodeKind::Sink, (&audio, &program_name), client);
         outputs.set_in_use_group(&processing.device_kind.group);
-        let in_use_settings = Devices::in_use_settings((&audio, &program_name), client);
         Pages {
             processing,
             hero: Hero::new(&audio, client, &program_name),
@@ -192,7 +189,6 @@ impl Pages {
             equalizer: ListenEqualizer::new(&audio, client),
             hearing: HearingPage::new(client, &HearingTest::new(client, &Rc::downgrade(&audio))),
             outputs,
-            in_use_settings,
             inputs: Devices::new(NodeKind::Source, (&audio, &program_name), client),
             speak: Speak::new(&audio, client),
             status: Status::new(&audio, client),
@@ -204,19 +200,18 @@ impl Pages {
         }
     }
 
-    /// Listen: its first card, the questions about the device in use,
-    /// Improve the sound and Night mode, clearer voices and even volume,
-    /// and the way to Adjust to my taste.
+    /// Listen: its first card, the questions about the device in use, that
+    /// the enhancements are off, the type of device and Night mode, and the
+    /// ways to Adjust to my taste and to each output's settings.
     fn listen_page(&self) -> gtk::ScrolledWindow {
         crate::layout::scrolled_column(
             crate::layout::PAGE_TOP,
             &[
                 self.hero.root.upcast_ref(),
                 self.processing.prompts.upcast_ref(),
+                self.processing.off_notice.upcast_ref(),
+                self.processing.no_device.upcast_ref(),
                 self.processing.listen_kind.group.upcast_ref(),
-                self.processing.cards.upcast_ref(),
-                self.processing.sound.upcast_ref(),
-                self.in_use_settings.group().upcast_ref(),
                 self.processing.taste_row.upcast_ref(),
             ],
         )
@@ -237,7 +232,7 @@ impl Pages {
         let listen = navigation(vec![
             (
                 "listen",
-                tr("Listen"),
+                tr("Audio output"),
                 self.view(&self.listen_page(), banner),
             ),
             (
@@ -269,7 +264,7 @@ impl Pages {
         let speak = navigation(vec![
             (
                 "speak",
-                tr("Input device"),
+                tr("Audio input"),
                 self.view(&self.speak.page, None),
             ),
             (
@@ -414,11 +409,7 @@ impl Pages {
         shown: &Rc<RefCell<State>>,
         meters: &Rc<dyn Fn()>,
     ) {
-        let (client, hero, settings) = (
-            client.clone(),
-            self.hero.clone(),
-            self.in_use_settings.clone(),
-        );
+        let (client, hero, equalizer) = (client.clone(), self.hero.clone(), self.equalizer.clone());
         let (outputs, inputs, programs, cards, processing, taste, shown, meters) = (
             self.outputs.clone(),
             self.inputs.clone(),
@@ -437,8 +428,8 @@ impl Pages {
                 client.follow(graph);
             }
             outputs.show(graph);
-            settings.show(graph);
             hero.show(graph);
+            equalizer.show_output(graph);
             inputs.show(graph);
             speak.show(graph);
             programs.show(graph);
@@ -478,11 +469,6 @@ impl Pages {
         let breakpoint = adw::Breakpoint::new(
             adw::BreakpointCondition::parse("max-width: 839px")
                 .expect("a literal condition parses"),
-        );
-        breakpoint.add_setter(
-            &self.processing.cards,
-            "orientation",
-            Some(&gtk::Orientation::Vertical.to_value()),
         );
         let narrow = |narrow: bool| {
             let pages = [Rc::downgrade(&self.outputs), Rc::downgrade(&self.inputs)];
@@ -840,6 +826,36 @@ fn mono_action(window: &adw::ApplicationWindow, sidebar: &adw::Sidebar, cards: &
     window.add_action(&action);
 }
 
+/// Devices saying what to look for, for a person who did not find an output
+/// (`missing-output`) or a microphone (`missing-input`) in a device menu.
+fn missing_device_actions(
+    window: &adw::ApplicationWindow,
+    sidebar: &adw::Sidebar,
+    cards: &Rc<Cards>,
+) {
+    for (name, kind) in [
+        ("missing-output", NodeKind::Sink),
+        ("missing-input", NodeKind::Source),
+    ] {
+        let action = gio::SimpleAction::new(name, None);
+        let (sidebar, cards) = (sidebar.downgrade(), Rc::downgrade(cards));
+        action.connect_activate(move |_, _| {
+            let Some(sidebar) = sidebar.upgrade() else {
+                return;
+            };
+            sidebar.set_selected(CARDS_PAGE);
+            // Once the page is laid out, so the focus scrolls it into view.
+            let cards = cards.clone();
+            glib::idle_add_local_once(move || {
+                if let Some(cards) = cards.upgrade() {
+                    cards.arrive(kind);
+                }
+            });
+        });
+        window.add_action(&action);
+    }
+}
+
 /// Listen with the focus where an action that opens it leads: the parameter
 /// is one of the `silence::FOCUS_*` places. The volume of the output in use
 /// and the device menu are on Listen itself, the cards to check and the
@@ -1084,7 +1100,6 @@ struct Followers {
     processing: Rc<Processing>,
     hero: Rc<Hero>,
     outputs: Rc<Devices>,
-    in_use_settings: Rc<Devices>,
     inputs: Rc<Devices>,
     speak: Rc<Speak>,
     taste: Rc<Taste>,
@@ -1112,7 +1127,6 @@ impl Followers {
             processing: pages.processing,
             hero: pages.hero,
             outputs: pages.outputs,
-            in_use_settings: pages.in_use_settings,
             inputs: pages.inputs,
             speak: pages.speak,
             taste: pages.taste,
@@ -1141,7 +1155,6 @@ impl Followers {
         self.hearing
             .show_device(&self.processing.device_name(state));
         self.outputs.sync(state);
-        self.in_use_settings.sync(state);
         self.inputs.sync(state);
         self.speak.sync(state);
         show_speak_item(&self.speak_item, &self.speak);
@@ -1205,6 +1218,7 @@ fn follow_pages(
     pages.follow_graph((&cards, client), &items, shown, &meters);
     pages.narrow_breakpoint(window, &cards);
     mono_action(window, sidebar, &cards);
+    missing_device_actions(window, sidebar, &cards);
     (navigations, items, content_page)
 }
 

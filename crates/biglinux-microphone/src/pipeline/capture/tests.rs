@@ -340,10 +340,16 @@ fn own_chain_renders_as_global() {
     ];
     for (case, chain, global) in rows {
         let through_global = load(Some(global)).unwrap();
-        let app = AppSettings {
+        // The voice gate is every microphone's: the app runs the one the
+        // global settings do.
+        let mut app = AppSettings {
             gain_safety: through_global.gain_safety,
             ..AppSettings::default()
         };
+        let gate = &through_global.noise_reduction;
+        app.noise_reduction.model = gate.model;
+        app.noise_reduction.voice_gate = gate.voice_gate;
+        app.noise_reduction.dpdfnet_voice_gate = gate.dpdfnet_voice_gate;
         let own = every_microphone(&kept(chain).over(&app), None);
         assert_eq!(own, every_microphone(&through_global, None), "{case}");
     }

@@ -1,8 +1,8 @@
 //! One microphone's own chain: the sections of the settings that make up
 //! the filters of a microphone's graph, which BigSound keeps for each
 //! microphone tuned apart (see [`bigsound_core::microphone_chains`]). The
-//! rest of the settings, echo cancellation and the master switch among
-//! them, stay the app's for every microphone.
+//! rest of the settings, echo cancellation, the voice gate and the master
+//! switch among them, stay the app's for every microphone.
 
 use bigsound_core::microphone_chains::{Chain, ChainView, SharedView};
 use serde::{Deserialize, Serialize};
@@ -31,11 +31,21 @@ impl MicrophoneChain {
         }
     }
 
-    /// `settings` with this chain in place of theirs.
+    /// `settings` with this chain in place of theirs. The voice gate stays
+    /// every microphone's: on for this chain's model while `settings` run it
+    /// for theirs, at their depth and sensitivity.
     #[must_use]
     pub fn over(&self, settings: &AppSettings) -> AppSettings {
+        let shared = &settings.noise_reduction;
+        let gate = shared.voice_gate_for(shared.model);
         AppSettings {
-            noise_reduction: self.noise_reduction.clone(),
+            noise_reduction: NoiseReductionConfig {
+                voice_gate: gate,
+                dpdfnet_voice_gate: gate,
+                voice_gate_depth_db: shared.voice_gate_depth_db,
+                voice_sensitivity: shared.voice_sensitivity,
+                ..self.noise_reduction.clone()
+            },
             compressor: self.compressor,
             deesser: self.deesser,
             equalizer: self.equalizer.clone(),
@@ -131,6 +141,32 @@ mod tests {
         assert!(over.compressor.enabled && over.mic_bypass);
         assert_eq!(over.echo_cancel.mode, crate::config::EchoMode::Always);
         assert_eq!(over.equalizer.points[3].gain, 4.0);
+    }
+
+    /// "Silence when I'm not speaking" is every microphone's: a chain kept
+    /// before it was turned on, on another model, runs it too.
+    #[test]
+    fn own_chain_runs_the_shared_voice_gate() {
+        let mut own = AppSettings::default();
+        own.noise_reduction.model = crate::config::NoiseModel::Dfn3;
+        own.noise_reduction.voice_gate = false;
+        own.noise_reduction.dpdfnet_voice_gate = false;
+        let chain = MicrophoneChain::of(&own);
+        let mut every = AppSettings::default();
+        every.noise_reduction.model = crate::config::NoiseModel::Dpdfnet;
+        every.noise_reduction.dpdfnet_voice_gate = true;
+        every.noise_reduction.voice_sensitivity = 5;
+        let over = chain.over(&every).noise_reduction;
+        assert_eq!(over.model, crate::config::NoiseModel::Dfn3);
+        assert!(over.voice_gate_for(over.model));
+        assert_eq!(over.voice_sensitivity, 5);
+        every.noise_reduction.dpdfnet_voice_gate = false;
+        assert!(
+            !chain
+                .over(&every)
+                .noise_reduction
+                .voice_gate_for(crate::config::NoiseModel::Dfn3)
+        );
     }
 
     #[test]

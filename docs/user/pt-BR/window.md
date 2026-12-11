@@ -269,11 +269,11 @@ Embaixo do cartão, um cartão por filtro:
   ruído. É independente do filtro de ruído: com um filtro escolhido, o
   filtro limpa o som primeiro e o VoxLock deixa passar só a sua voz; com
   Desligado, o VoxLock roda sozinho.
-- **Silenciar quando não falo** silencia o ruído que sobra enquanto você
-  não fala, com a **Detecção de voz** de 1, que mantém vozes baixas e deixa
-  passar mais ruído, a 5, que silencia mais ruído e pode cortar palavras
-  ditas em voz baixa. Só vale com um filtro de ruído rodando, e para todos
-  os microfones, com filtros próprios ou não.
+- **Silenciar quando não falo** silencia o microfone enquanto você não
+  fala, com ou sem filtro de ruído, com a **Detecção de voz** de 1, que
+  mantém vozes baixas e deixa passar mais ruído, a 5, que silencia mais
+  ruído e pode cortar palavras ditas em voz baixa. Vale para todos os
+  microfones, com filtros próprios ou não.
 
 Sem nenhuma configuração sua, Reduzir ruído de fundo começa no Econômico
 com a intensidade toda, e Reduzir eco do ambiente no Automático.

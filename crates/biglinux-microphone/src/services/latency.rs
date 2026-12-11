@@ -581,12 +581,12 @@ mod provenance_tests {
             "{stages:?}"
         );
         settings.compressor.enabled = false;
+        settings.noise_reduction.voice_gate = false;
         let report = build_report(&settings, None, None, (960, true), None, false);
         assert!(report.stages.iter().all(|s| s.stage == "capture-buffer"));
     }
     /// Only my voice alone while VoxLock is missing plays the denoiser's
-    /// graph instead, at 0 dB with noise reduction off and its voice gate
-    /// built at a depth nobody hears.
+    /// graph instead, at 0 dB with noise reduction off.
     #[test]
     fn missing_voxlock_estimates_denoiser() {
         let mut settings = AppSettings::default();

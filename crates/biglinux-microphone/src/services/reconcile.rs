@@ -360,6 +360,7 @@ mod tests {
         assert_eq!(enabled(&echo_only), true, "echo removal runs");
         let mut nothing = echo_only.clone();
         nothing.echo_cancel.mode = EchoMode::Never;
+        nothing.noise_reduction.voice_gate = false;
         assert_eq!(enabled(&nothing), false);
         for settings in [echo_only, nothing] {
             let mut switched = settings.clone();

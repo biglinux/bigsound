@@ -282,11 +282,10 @@ impl VoiceGate {
             .set_visible(self.switch.is_sensitive() && self.switch.is_active());
     }
 
-    /// Show the gate of every microphone's `shared` settings, offered
-    /// while the noise filter of the microphone in use runs (`noise_on`),
-    /// whose detector it is.
-    fn show(&self, shared: Option<&bigsound_core::microphone_chains::SharedView>, noise_on: bool) {
-        self.switch.set_sensitive(shared.is_some() && noise_on);
+    /// Show the gate of every microphone's `shared` settings, offered once
+    /// they are read.
+    fn show(&self, shared: Option<&bigsound_core::microphone_chains::SharedView>) {
+        self.switch.set_sensitive(shared.is_some());
         if let Some(shared) = shared {
             let read = (shared.voice_gate, shared.voice_sensitivity);
             if self.shown.replace(Some(read)) != Some(read) {
@@ -745,6 +744,6 @@ impl Cleaning {
         self.echo_note.set_text(&note);
         self.echo
             .update_property(&[gtk::accessible::Property::Description(&note)]);
-        self.gate.show(shared, noise_on);
+        self.gate.show(shared);
     }
 }

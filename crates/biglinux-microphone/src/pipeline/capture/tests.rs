@@ -59,7 +59,7 @@ fn renderer_maps_settings_through_loader() {
 /// DFN3 caps at 30 dB and DPDFNet at 48 dB at full strength, and half
 /// strength keeps 0.5625 of the noise's loudness (8.3 dB); BigLoud's ratio
 /// 1 + 5 × amount is the old compressor's 2 + 4 × intensity.
-fn rows() -> [Row; 10] {
+fn rows() -> [Row; 11] {
     [
         (
             "no file: the defaults",
@@ -133,7 +133,10 @@ fn rows() -> [Row; 10] {
         ),
         (
             "a de-esser saved before it was retired asks for nothing",
-            Some(br#"{"noise_reduction":{"enabled":false},"deesser":{"enabled":true}}"#),
+            Some(
+                br#"{"noise_reduction":{"enabled":false,"voice_gate":false},
+                     "deesser":{"enabled":true}}"#,
+            ),
             &[],
             None,
         ),
@@ -150,8 +153,17 @@ fn rows() -> [Row; 10] {
             Some("dfn3"),
         ),
         (
-            "noise reduction off and nothing else on",
+            "the voice gate alone mutes the pauses and removes no noise",
             Some(br#"{"noise_reduction":{"enabled":false}}"#),
+            &[
+                ("voice:Attenuation Limit (dB)", 0.0),
+                ("voice:Voice gate depth (dB)", 40.0),
+            ],
+            Some("dfn3"),
+        ),
+        (
+            "noise reduction and the voice gate off, nothing else on",
+            Some(br#"{"noise_reduction":{"enabled":false,"voice_gate":false}}"#),
             &[],
             None,
         ),
@@ -257,9 +269,12 @@ fn writes_bring_mirror_in_line() {
     let chains = BTreeMap::from([
         (
             "alsa_input.pci::analog-input-internal-mic".to_owned(),
-            kept(json!({ "compressor": { "enabled": true } })),
+            kept(json!({ "compressor": { "enabled": true } })).over(&settings),
         ),
-        ("alsa_input.absent".to_owned(), kept(json!({}))),
+        (
+            "alsa_input.absent".to_owned(),
+            kept(json!({})).over(&settings),
+        ),
     ]);
     let writes = capture_writes(&written, &settings, &chains, None);
     let keys: Vec<(&str, bool)> = writes
@@ -520,9 +535,15 @@ fn master_switch_and_each_effect() {
     assert!(mic_chain_wanted(&settings));
     cascade_mic_off(&mut settings);
     assert!(!mic_chain_wanted(&settings) && !filter_wanted(&settings));
+    assert!(
+        !settings
+            .noise_reduction
+            .voice_gate_for(settings.noise_reduction.model)
+    );
     assert_eq!(settings.echo_cancel.mode, EchoMode::Never);
-    let setters: [(&str, fn(&mut AppSettings)); 3] = [
+    let setters: [(&str, fn(&mut AppSettings)); 4] = [
         ("noise_reduction", |s| s.noise_reduction.enabled = true),
+        ("voice gate", |s| s.noise_reduction.voice_gate = true),
         ("equalizer", |s| {
             s.equalizer.enabled = true;
             s.equalizer.points[6].gain = 3.0;
@@ -641,11 +662,11 @@ fn only_my_voice_falls_back_to_the_noise_filter() {
     assert_eq!(param(&idle, "voice:Attenuation Limit (dB)"), 0.0);
 
     settings.noise_reduction.enabled = true;
-    let chains = BTreeMap::from([("alsa_input.own".to_owned(), MicrophoneChain::of(&settings))]);
+    let own = BTreeMap::from([("alsa_input.own".to_owned(), settings)]);
     let writes = capture_writes(
         &BTreeMap::new(),
         &AppSettings::default(),
-        &chains,
+        &own,
         Some(Missing::Voice),
     );
     let fallbacks: Vec<(&str, Option<String>)> = writes

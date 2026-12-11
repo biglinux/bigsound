@@ -32,7 +32,6 @@ from gi.repository import Atspi
 from gui_atspi import (
     accessible,
     accessibles,
-    center as on_screen,
     click,
     drag,
     eis_input,
@@ -43,6 +42,7 @@ from gui_atspi import (
     unnamed_controls,
     wait_for,
 )
+from gui_atspi import center as on_screen
 from gui_help import answer_alert, help_dialogs
 from gui_service_states import service_states
 
@@ -1171,7 +1171,7 @@ def open_on_input(gui):
     gui.run([app, '--page', 'devices'])
     wait_for(lambda: not speak() and accessible('Dispositivos', 'list item').get_state_set()
              .contains(Atspi.StateType.SELECTED), 'Devices from --page')
-    refused = subprocess.run([app, '--page', 'home'], capture_output=True, text=True, timeout=30)
+    refused = subprocess.run([app, '--page', 'home'], check=False, capture_output=True, text=True, timeout=30)
     assert refused.returncode == 2 and "not 'home'" in refused.stderr.replace('"', "'"), refused
     gui.run([app, '--page', 'speak'])
     wait_for(speak, 'Speak from --page')
@@ -1620,8 +1620,10 @@ def voice_gate(gui, work):
     """Silence when I'm not speaking, a card of Speak: the switch reaches
     the model's voice gate in the settings and Voice detection, shown only
     while the gate is on and said as its number, its sensitivity, by drag
-    in the shared capture entry first (oracle: the file and the entry); the
-    switch waits while the noise filter is off. Returns the captures."""
+    in the shared capture entry first (oracle: the file and the entry);
+    with the noise filter off the switch stays offered and the entry keeps
+    the voice graph at 0 dB with the gate at its depth. Returns the
+    captures."""
     session = gui.session
     settings = work / 'config/biglinux-microphone/settings.json'
     sensitivity = 'voice:Voice sensitivity (1 sensitive, 3 normal, 5 strict)'
@@ -1654,9 +1656,17 @@ def voice_gate(gui, work):
     slider.get_value_iface().set_current_value(3)
     wait_for(lambda: saved('voice_sensitivity') == 3, 'normal again')
     choose('Reduzir ruído de fundo', 'Desligado')
-    wait_for(lambda: not sensitive('Silenciar quando não falo', 'switch'), 'the gate waits for the noise filter')
+    wait_for(lambda: saved('enabled') is False, 'the noise filter off in the settings')
+    wait_for(lambda: every()['params']['voice:Attenuation Limit (dB)'] == 0, 'no noise removed')
+    entry = every()
+    assert entry['graph'] == 'voice' and entry['params']['voice:Voice gate depth (dB)'] == 40, entry
+    assert sensitive('Silenciar quando não falo', 'switch'), 'the gate offered without a noise filter'
+    press('Silenciar quando não falo', 'switch')
+    wait_for(lambda: every().get('graph') == 'original', 'nothing left to play without the gate')
+    press('Silenciar quando não falo', 'switch')
+    wait_for(lambda: every().get('graph') == 'voice', 'the gate alone loads the voice graph')
     choose('Reduzir ruído de fundo', 'Econômico (DFN3)')
-    wait_for(lambda: sensitive('Silenciar quando não falo', 'switch'), 'the gate offered again')
+    wait_for(lambda: saved('enabled') is True, 'the noise filter on again')
     session.run('pw-metadata', '-n', 'bigsound-devices', '-d', '0', 'microphone')
     print('ok - Silence when I\'m not speaking and Voice detection reach the settings and the shared entry', flush=True)
     return captures

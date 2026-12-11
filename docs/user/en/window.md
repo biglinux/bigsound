@@ -269,11 +269,11 @@ Under the card, one card per filter:
   noise. It is independent of the noise filter: with a filter chosen, the
   filter cleans the sound first and VoxLock lets only your voice through;
   with Off, VoxLock runs alone.
-- **Silence when I'm not speaking** silences the noise left over while you
-  do not speak, with **Voice detection** from 1, which keeps quiet voices
-  and lets more noise through, to 5, which silences more noise and can cut
-  words said quietly. It applies only while a noise filter runs, and to
-  every microphone, its own filters or not.
+- **Silence when I'm not speaking** silences the microphone while you do
+  not speak, with a noise filter or without, with **Voice detection** from
+  1, which keeps quiet voices and lets more noise through, to 5, which
+  silences more noise and can cut words said quietly. It applies to every
+  microphone, its own filters or not.
 
 With no settings of yours, Reduce background noise starts on Economical at
 full intensity, and Reduce room echo on Automatic.

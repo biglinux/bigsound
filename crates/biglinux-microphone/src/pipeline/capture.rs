@@ -10,9 +10,9 @@
 //! [`every_microphone`] renders for the default settings.
 //!
 //! The microphone app is the only writer of these keys, `capture.<key>`
-//! included: [`capture_writes`] renders one for each microphone with its
-//! own chain in BigSound's files (see [`MicrophoneChain`]), the app's other
-//! settings around it, and removes every other.
+//! included: [`capture_writes`] writes one for each microphone with its
+//! own chain in BigSound's files (see [`MicrophoneChain::over`]) and
+//! removes every other.
 //!
 //! Each setting maps onto a control of the graph:
 //!
@@ -40,8 +40,8 @@ use bigsound_core::metadata::{
 use serde_json::{Value, json};
 
 use crate::config::{
-    AppSettings, CompressorConfig, EchoMode, EqualizerConfig, GainSafety, GateConfig,
-    MicrophoneChain, NoiseModel, NoiseReductionConfig, VOICE_SENSITIVITY_MAX,
+    AppSettings, CompressorConfig, EchoMode, EqualizerConfig, GainSafety, GateConfig, NoiseModel,
+    NoiseReductionConfig, VOICE_SENSITIVITY_MAX,
 };
 use big_eq::parametric::{BAND_PORTS, PREAMP_PORT};
 use bigsound_core::microphone_chains::{RUMBLE_HZ, voice_bands};
@@ -105,12 +105,15 @@ const HPF_Q: f64 = 0.707;
 /// microphone records.
 const HPF_OFF_HZ: f64 = 5.0;
 
-/// Whether `settings` ask the microphone's graph for anything at all.
+/// Whether `settings` ask the microphone's graph for anything at all; the
+/// voice gate alone runs in the denoiser at 0 dB.
 #[must_use]
 pub fn filter_wanted(settings: &AppSettings) -> bool {
+    let nr = &settings.noise_reduction;
     !settings.mic_bypass
-        && (settings.noise_reduction.enabled
-            || settings.noise_reduction.only_my_voice
+        && (nr.enabled
+            || nr.only_my_voice
+            || nr.voice_gate_for(nr.model)
             || settings.equalizer.shapes_anything()
             || settings.equalizer.cut_rumble
             || settings.compressor.enabled)
@@ -133,6 +136,8 @@ pub fn cascade_mic_off(settings: &mut AppSettings) {
     settings.equalizer.enabled = false;
     settings.equalizer.cut_rumble = false;
     settings.compressor.enabled = false;
+    settings.noise_reduction.voice_gate = false;
+    settings.noise_reduction.dpdfnet_voice_gate = false;
 }
 
 /// True when the denoiser attenuates. The node itself is in every graph.
@@ -152,11 +157,6 @@ pub fn denoiser_in_graph(settings: &AppSettings, missing: Option<Missing>) -> bo
             || missing.is_some())
 }
 
-/// Voice gate depth while noise reduction is off: the plugin builds its gate
-/// only when the depth is above 0 as it starts, so a gate the person switched
-/// on stays built at a depth nobody hears.
-const VOICE_GATE_IDLE_DB: f64 = 0.01;
-
 /// The denoiser's control that gates on its estimate of the voice over
 /// the noise.
 const MIN_SNR_GATE: &str = "voice:Min SNR gate (dB)";
@@ -169,8 +169,9 @@ const MIN_SNR_GATE_AFTER_CANCELER_DB: f64 = -20.0;
 /// The denoiser's control of its voice gate's depth.
 const DENOISER_GATE_DEPTH: &str = "voice:Voice gate depth (dB)";
 
-/// The selected denoiser's controls; off, it attenuates by 0 dB with its
-/// voice gate open, which passes the input through.
+/// The selected denoiser's controls; off, it attenuates by 0 dB, which
+/// passes the input through, and its voice gate, while on, still mutes the
+/// pauses.
 fn denoiser_controls(settings: &AppSettings) -> Vec<(&'static str, f64)> {
     let nr = &settings.noise_reduction;
     let on = ai_node_in_mic_chain(settings);
@@ -182,10 +183,6 @@ fn denoiser_controls(settings: &AppSettings) -> Vec<(&'static str, f64)> {
     nr.attenuation_controls(atten_db, nr.min_snr_gate_db())
         .into_iter()
         .chain(nr.voice_gate_controls())
-        .map(|(control, value)| match control {
-            "Voice gate depth (dB)" if !on && value > 0.0 => (control, VOICE_GATE_IDLE_DB),
-            _ => (control, value),
-        })
         .collect()
 }
 
@@ -270,16 +267,17 @@ pub fn echo_request(settings: &AppSettings) -> Value {
 }
 
 /// The writes that bring the microphones' keys of `written`, the mirror's
-/// entries now, in line with `settings` and `chains`, each microphone's own
-/// by its key, each `(key, value)`, a `None` value removing the key: the
-/// switch on, [`every_microphone`], [`echo_request`], the Voice filter's
-/// [`super::voice_filter::request`], and the entry of each microphone of
-/// `chains` and of no other; `missing` is what Only my voice lacks here.
+/// entries now, in line with `settings` and `own`, what each microphone with
+/// an entry of its own plays, by its key, each `(key, value)`, a `None`
+/// value removing the key: the switch on, [`every_microphone`],
+/// [`echo_request`], the Voice filter's [`super::voice_filter::request`],
+/// and the entry of each microphone of `own` and of no other; `missing` is
+/// what Only my voice lacks here.
 #[must_use]
 pub fn capture_writes(
     written: &BTreeMap<String, String>,
     settings: &AppSettings,
-    chains: &BTreeMap<String, MicrophoneChain>,
+    own: &BTreeMap<String, AppSettings>,
     missing: Option<Missing>,
 ) -> Vec<(String, Option<String>)> {
     let mut wanted: Vec<(String, Value)> = vec![
@@ -294,11 +292,8 @@ pub fn capture_writes(
             super::voice_filter::request(settings),
         ),
     ];
-    for (key, chain) in chains {
-        wanted.push((
-            microphone_key(key),
-            every_microphone(&chain.over(settings), missing),
-        ));
+    for (key, played) in own {
+        wanted.push((microphone_key(key), every_microphone(played, missing)));
     }
     let mut writes = Vec::new();
     for (key, value) in &wanted {

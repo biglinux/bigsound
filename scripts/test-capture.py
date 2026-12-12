@@ -1255,6 +1255,8 @@ def check_socket_chain(s):
     """A chain of the card's internal microphone: switching to the jack
     plays the app's settings, and back the internal one's."""
     amount = 'bigloud:amount'
+    # The app's own compressor, on by default, would sound on the jack too.
+    microphone_cli(s, 'set', 'compressor', 'off')
     chain_cli(s, 'set', INTERNAL, 'compressor', 'on', 'compressor-intensity', '100')
     wait_for(lambda: s.controls(CARD_MIC).get(amount, 0) > 0, 'the compressor of the internal microphone')
     s.run('pactl', 'set-source-port', CARD_MIC, 'analog-input-mic')
@@ -1263,6 +1265,7 @@ def check_socket_chain(s):
     assert shown[INTERNAL]['own'] and not shown[JACK]['own'], shown
     s.run('pactl', 'set-source-port', CARD_MIC, 'analog-input-internal-mic')
     wait_for(lambda: s.controls(CARD_MIC).get(amount, 0) > 0, 'the internal microphone\'s compressor again')
+    microphone_cli(s, 'set', 'compressor', 'on')
     print('Socket: the internal microphone keeps its own compressor across a switch to the jack and back')
 
 

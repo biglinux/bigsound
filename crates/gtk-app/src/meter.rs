@@ -528,9 +528,19 @@ impl Meter {
     /// at rest, saying `rest`.
     pub fn of_played(size: Size, rest: &str) -> Self {
         let meter = Self::new(size, rest);
-        meter.imp().played.set(true);
-        meter.add_css_class("played");
+        meter.set_played(true);
         meter
+    }
+
+    /// Whether it meters sound that plays (see [`Zone::of_played`]) or
+    /// sound recorded, from the next reading.
+    pub fn set_played(&self, played: bool) {
+        self.imp().played.set(played);
+        if played {
+            self.add_css_class("played");
+        } else {
+            self.remove_css_class("played");
+        }
     }
 
     /// No sound to show: the track empty and `word`, which says why.

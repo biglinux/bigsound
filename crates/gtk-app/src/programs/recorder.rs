@@ -234,7 +234,7 @@ impl Recorder {
             }
         });
 
-        // A microphone, not played sound: it warns before it clips.
+        // A microphone until the source says otherwise: it warns before it clips.
         let meter = Meter::new(Size::Row, &tr("Silent"));
         let root = card_box();
         root.append(&head);
@@ -334,6 +334,9 @@ impl Recorder {
                 .node(place.device)
                 .is_some_and(|source| source.kind == NodeKind::Sink)
         };
+        // What plays on an output peaks near full scale without clipping.
+        self.meter
+            .set_played(!sources.is_empty() && sources.iter().all(monitor));
         let listening = match sources.as_slice() {
             [] => String::new(),
             [one] => {

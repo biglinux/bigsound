@@ -201,7 +201,7 @@ impl Status {
 
     /// Show the line `name`; a screen reader hears a warning or what Lower
     /// did once, when it appears. The keyboard focus on the line going away
-    /// moves to the new line's button, or to `graph` when it has none.
+    /// moves to the new line's button, or to `graph`'s chosen point when it has none.
     fn show(&self, name: &str, graph: &EqGraph) {
         if self.stack.visible_child_name().as_deref() == Some(name) {
             return;
@@ -214,10 +214,14 @@ impl Status {
         self.stack.set_visible_child_name(name);
         if focused {
             match name {
-                "hot" => self.lower.grab_focus(),
-                "fixed" => self.undo.grab_focus(),
-                _ => graph.grab_focus(),
-            };
+                "hot" => {
+                    self.lower.grab_focus();
+                }
+                "fixed" => {
+                    self.undo.grab_focus();
+                }
+                _ => graph.focus_chosen(),
+            }
         }
         let said = match name {
             "hot" => self.hot.text(),

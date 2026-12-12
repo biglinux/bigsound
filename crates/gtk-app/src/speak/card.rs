@@ -216,14 +216,17 @@ impl MicrophoneCard {
         let Some(chain) = chain else {
             return;
         };
-        let compressing = chain.filters_on && chain.view.compressor;
-        self.compressing.set(compressing);
-        let value = if compressing {
-            f64::from(chain.view.compressor_intensity)
-        } else {
-            0.0
-        };
+        // Whether it compresses follows the slider: a refresh that leaves the
+        // slider keeps the intent of a move whose write is on its way.
         if fresh && !crate::mixer::held(&self.even_out.scale) {
+            let compressing = chain.filters_on && chain.view.compressor;
+            self.compressing.set(compressing);
+            // On at 0 still compresses a little: the slider's 0 is off.
+            let value = if compressing {
+                f64::from(chain.view.compressor_intensity.max(1))
+            } else {
+                0.0
+            };
             self.even_out.scale.set_value(value);
         }
     }

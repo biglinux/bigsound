@@ -2425,8 +2425,8 @@ msgstr "Всички микрофони"
 msgid "Playing"
 msgstr "Възпроизвеждане"
 
-msgid "Recording"
-msgstr "Запис"
+msgid "Using the microphone"
+msgstr "Използва микрофона"
 
 msgid "Silent"
 msgstr "Тихо"
@@ -2476,10 +2476,10 @@ msgstr ""
 "със своята сила на звука и мястото, където възпроизвежда."
 
 #, rust-format
-msgid "{count} recording"
-msgid_plural "{count} recording"
-msgstr[0] "{count} записва"
-msgstr[1] "{count} записват"
+msgid "{count} using the microphone"
+msgid_plural "{count} using the microphone"
+msgstr[0] "{count} използва микрофона"
+msgstr[1] "{count} използват микрофона"
 
 msgid "Only my voice"
 msgstr "Само моят глас"
@@ -4214,9 +4214,8 @@ msgid "A hearing test that adjusts headphones to each ear"
 msgstr "Тест на слуха, който настройва слушалките за всяко ухо"
 
 #: crates/gtk-app/src/programs/recorder.rs
-msgctxt "recording what plays"
-msgid "Recording"
-msgstr "Запис"
+msgid "Recording sound"
+msgstr "Записва звук"
 
 #: crates/gtk-app/src/programs.rs
 msgid "{count} recording sound"

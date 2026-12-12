@@ -1,6 +1,6 @@
 //! One recording program in Programs, as a card: its icon and name, what
 //! it listens to ("Listening to USB microphone", "Recording what plays on
-//! Speakers"), the red dot with "Recording", the level of what it
+//! Speakers"), the red dot with what it records, the level of what it
 //! reads, "Record from" with the menu of where else it can record from, and
 //! the volume of the recording with mute. A program recording more than
 //! once is one card, which changes all its recordings together.
@@ -120,28 +120,18 @@ pub(super) struct Recorder {
     peaks: RefCell<Vec<(GlobalId, f32)>>,
 }
 
-/// "Recording" of a program that records what plays on an output when
-/// `output`, else of one that uses a microphone: a translation may say which.
+/// What a program recording does: takes sound that plays when `output`,
+/// else uses a microphone.
 pub(super) fn recording_word(output: bool) -> String {
     if output {
-        gettextrs::pgettext("recording what plays", "Recording")
+        tr("Recording sound")
     } else {
-        tr("Recording")
+        tr("Using the microphone")
     }
 }
 
-/// Whether every recording of `streams` takes what plays on an output.
-pub(super) fn records_output(graph: &Graph, streams: &[&Node]) -> bool {
-    !streams.is_empty()
-        && streams.iter().all(|stream| {
-            route::place(graph, stream, true, false)
-                .0
-                .and_then(|place| graph.node(place.device))
-                .is_some_and(|device| device.kind == NodeKind::Sink)
-        })
-}
-
-/// The red dot and "Recording", at the end of the card's head, and the word.
+/// The red dot and what the program records, at the end of the card's head,
+/// and the word.
 fn recording_mark() -> (gtk::Box, gtk::Label) {
     let mark = gtk::Box::builder()
         .spacing(10)
@@ -293,7 +283,7 @@ impl Recorder {
     pub(super) fn show(
         self: &Rc<Self>,
         graph: &Graph,
-        streams: &[&Node],
+        (streams, output): (&[&Node], bool),
         (name, icons): (&str, &[&str]),
         sections: &[Section],
     ) {
@@ -323,6 +313,9 @@ impl Recorder {
                 &tr("Sound level of {device}").replace("{device}", &label),
             )]);
         self.streams.replace(ids);
+        // Sound that plays peaks near full scale without clipping.
+        self.meter.set_played(output);
+        self.mark_word.set_text(&recording_word(output));
         self.show_source(graph, streams, name, sections);
     }
 
@@ -358,10 +351,7 @@ impl Recorder {
                 .node(place.device)
                 .is_some_and(|source| source.kind == NodeKind::Sink)
         };
-        // What plays on an output peaks near full scale without clipping.
-        let output = !sources.is_empty() && sources.iter().all(monitor);
-        self.meter.set_played(output);
-        self.mark_word.set_text(&recording_word(output));
+
         let listening = match sources.as_slice() {
             [] => String::new(),
             [one] => {

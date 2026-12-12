@@ -2400,8 +2400,8 @@ msgstr "Tüm mikrofonlar"
 msgid "Playing"
 msgstr "Çalıyor"
 
-msgid "Recording"
-msgstr "Kaydediyor"
+msgid "Using the microphone"
+msgstr "Mikrofonu kullanıyor"
 
 msgid "Silent"
 msgstr "Sessiz"
@@ -2451,9 +2451,9 @@ msgstr ""
 "çaldığı yerle burada görünür."
 
 #, rust-format
-msgid "{count} recording"
-msgid_plural "{count} recording"
-msgstr[0] "{count} kaydediyor"
+msgid "{count} using the microphone"
+msgid_plural "{count} using the microphone"
+msgstr[0] "{count} mikrofonu kullanıyor"
 
 msgid "Only my voice"
 msgstr "Yalnızca benim sesim"
@@ -4159,9 +4159,8 @@ msgid "A hearing test that adjusts headphones to each ear"
 msgstr "Kulaklığı her kulağa göre ayarlayan bir işitme testi"
 
 #: crates/gtk-app/src/programs/recorder.rs
-msgctxt "recording what plays"
-msgid "Recording"
-msgstr "Kaydediyor"
+msgid "Recording sound"
+msgstr "Ses kaydediyor"
 
 #: crates/gtk-app/src/programs.rs
 msgid "{count} recording sound"

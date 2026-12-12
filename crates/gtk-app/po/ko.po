@@ -2248,8 +2248,8 @@ msgstr "모든 마이크"
 msgid "Playing"
 msgstr "재생 중"
 
-msgid "Recording"
-msgstr "녹음 중"
+msgid "Using the microphone"
+msgstr "마이크 사용 중"
 
 msgid "Silent"
 msgstr "무음"
@@ -2296,9 +2296,9 @@ msgid ""
 msgstr "소리를 재생하거나 녹음하는 프로그램이 각각의 음량과 재생 위치와 함께 여기에 표시됩니다."
 
 #, rust-format
-msgid "{count} recording"
-msgid_plural "{count} recording"
-msgstr[0] "{count}개 녹음 중"
+msgid "{count} using the microphone"
+msgid_plural "{count} using the microphone"
+msgstr[0] "{count}개가 마이크 사용 중"
 
 msgid "Only my voice"
 msgstr "내 목소리만"
@@ -3901,9 +3901,8 @@ msgid "A hearing test that adjusts headphones to each ear"
 msgstr "헤드폰을 양쪽 귀에 각각 맞춰 주는 청력 테스트"
 
 #: crates/gtk-app/src/programs/recorder.rs
-msgctxt "recording what plays"
-msgid "Recording"
-msgstr "녹음 중"
+msgid "Recording sound"
+msgstr "소리 녹음 중"
 
 #: crates/gtk-app/src/programs.rs
 msgid "{count} recording sound"

@@ -2433,8 +2433,8 @@ msgstr "Všetky mikrofóny"
 msgid "Playing"
 msgstr "Prehrávanie"
 
-msgid "Recording"
-msgstr "Nahrávanie"
+msgid "Using the microphone"
+msgstr "Používa mikrofón"
 
 msgid "Silent"
 msgstr "Ticho"
@@ -2484,11 +2484,11 @@ msgstr ""
 "svojou hlasitosťou a miestom prehrávania."
 
 #, rust-format
-msgid "{count} recording"
-msgid_plural "{count} recording"
-msgstr[0] "{count} nahráva"
-msgstr[1] "{count} nahrávajú"
-msgstr[2] "{count} nahráva"
+msgid "{count} using the microphone"
+msgid_plural "{count} using the microphone"
+msgstr[0] "{count} používa mikrofón"
+msgstr[1] "{count} používajú mikrofón"
+msgstr[2] "{count} používa mikrofón"
 
 msgid "Only my voice"
 msgstr "Iba môj hlas"
@@ -4223,9 +4223,8 @@ msgid "A hearing test that adjusts headphones to each ear"
 msgstr "Test sluchu, ktorý slúchadlá prispôsobí každému uchu"
 
 #: crates/gtk-app/src/programs/recorder.rs
-msgctxt "recording what plays"
-msgid "Recording"
-msgstr "Nahrávanie"
+msgid "Recording sound"
+msgstr "Nahráva zvuk"
 
 #: crates/gtk-app/src/programs.rs
 msgid "{count} recording sound"

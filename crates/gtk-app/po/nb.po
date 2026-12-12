@@ -2398,8 +2398,8 @@ msgstr "Alle mikrofoner"
 msgid "Playing"
 msgstr "Spiller"
 
-msgid "Recording"
-msgstr "Tar opp"
+msgid "Using the microphone"
+msgstr "Bruker mikrofonen"
 
 msgid "Silent"
 msgstr "Stille"
@@ -2449,10 +2449,10 @@ msgstr ""
 "volum og hvor det spiller."
 
 #, rust-format
-msgid "{count} recording"
-msgid_plural "{count} recording"
-msgstr[0] "{count} tar opp"
-msgstr[1] "{count} tar opp"
+msgid "{count} using the microphone"
+msgid_plural "{count} using the microphone"
+msgstr[0] "{count} bruker mikrofonen"
+msgstr[1] "{count} bruker mikrofonen"
 
 msgid "Only my voice"
 msgstr "Bare min stemme"
@@ -4173,9 +4173,8 @@ msgid "A hearing test that adjusts headphones to each ear"
 msgstr "En hørselstest som tilpasser hodetelefonene til hvert øre"
 
 #: crates/gtk-app/src/programs/recorder.rs
-msgctxt "recording what plays"
-msgid "Recording"
-msgstr "Tar opp"
+msgid "Recording sound"
+msgstr "Tar opp lyd"
 
 #: crates/gtk-app/src/programs.rs
 msgid "{count} recording sound"

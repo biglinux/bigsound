@@ -2425,8 +2425,8 @@ msgstr "Svi mikrofoni"
 msgid "Playing"
 msgstr "Reprodukcija"
 
-msgid "Recording"
-msgstr "Snimanje"
+msgid "Using the microphone"
+msgstr "Koristi mikrofon"
 
 msgid "Silent"
 msgstr "Tišina"
@@ -2476,11 +2476,11 @@ msgstr ""
 "svojom glasnoćom i mjestom reprodukcije."
 
 #, rust-format
-msgid "{count} recording"
-msgid_plural "{count} recording"
-msgstr[0] "{count} snima"
-msgstr[1] "{count} snimaju"
-msgstr[2] "{count} snima"
+msgid "{count} using the microphone"
+msgid_plural "{count} using the microphone"
+msgstr[0] "{count} koristi mikrofon"
+msgstr[1] "{count} koriste mikrofon"
+msgstr[2] "{count} koristi mikrofon"
 
 msgid "Only my voice"
 msgstr "Samo moj glas"
@@ -4205,9 +4205,8 @@ msgid "A hearing test that adjusts headphones to each ear"
 msgstr "Test sluha koji slušalice prilagođava svakom uhu"
 
 #: crates/gtk-app/src/programs/recorder.rs
-msgctxt "recording what plays"
-msgid "Recording"
-msgstr "Snimanje"
+msgid "Recording sound"
+msgstr "Snima zvuk"
 
 #: crates/gtk-app/src/programs.rs
 msgid "{count} recording sound"

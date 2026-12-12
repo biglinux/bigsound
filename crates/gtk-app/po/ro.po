@@ -2455,8 +2455,8 @@ msgstr "Toate microfoanele"
 msgid "Playing"
 msgstr "Redare"
 
-msgid "Recording"
-msgstr "Înregistrare"
+msgid "Using the microphone"
+msgstr "Folosește microfonul"
 
 msgid "Silent"
 msgstr "Liniște"
@@ -2505,11 +2505,11 @@ msgstr ""
 "său și locul unde redă."
 
 #, rust-format
-msgid "{count} recording"
-msgid_plural "{count} recording"
-msgstr[0] "{count} înregistrează"
-msgstr[1] "{count} înregistrează"
-msgstr[2] "{count} înregistrează"
+msgid "{count} using the microphone"
+msgid_plural "{count} using the microphone"
+msgstr[0] "{count} folosește microfonul"
+msgstr[1] "{count} folosesc microfonul"
+msgstr[2] "{count} folosesc microfonul"
 
 msgid "Only my voice"
 msgstr "Doar vocea mea"
@@ -4253,9 +4253,8 @@ msgid "A hearing test that adjusts headphones to each ear"
 msgstr "Un test de auz care potrivește căștile pentru fiecare ureche"
 
 #: crates/gtk-app/src/programs/recorder.rs
-msgctxt "recording what plays"
-msgid "Recording"
-msgstr "Înregistrare"
+msgid "Recording sound"
+msgstr "Înregistrează sunetul"
 
 #: crates/gtk-app/src/programs.rs
 msgid "{count} recording sound"

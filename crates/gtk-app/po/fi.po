@@ -2411,8 +2411,8 @@ msgstr "Kaikki mikrofonit"
 msgid "Playing"
 msgstr "Soi"
 
-msgid "Recording"
-msgstr "Nauhoittaa"
+msgid "Using the microphone"
+msgstr "Käyttää mikrofonia"
 
 msgid "Silent"
 msgstr "Hiljaa"
@@ -2464,10 +2464,10 @@ msgstr ""
 "äänenvoimakkuutensa ja toistokohteensa kanssa."
 
 #, rust-format
-msgid "{count} recording"
-msgid_plural "{count} recording"
-msgstr[0] "{count} nauhoittaa"
-msgstr[1] "{count} nauhoittaa"
+msgid "{count} using the microphone"
+msgid_plural "{count} using the microphone"
+msgstr[0] "{count} käyttää mikrofonia"
+msgstr[1] "{count} käyttää mikrofonia"
 
 msgid "Only my voice"
 msgstr "Vain oma ääneni"
@@ -4205,9 +4205,8 @@ msgid "A hearing test that adjusts headphones to each ear"
 msgstr "Kuulotesti, joka sovittaa kuulokkeet kumpaankin korvaan"
 
 #: crates/gtk-app/src/programs/recorder.rs
-msgctxt "recording what plays"
-msgid "Recording"
-msgstr "Nauhoittaa"
+msgid "Recording sound"
+msgstr "Nauhoittaa ääntä"
 
 #: crates/gtk-app/src/programs.rs
 msgid "{count} recording sound"

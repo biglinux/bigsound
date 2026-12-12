@@ -706,7 +706,9 @@ def programs_page(gui, work):
              'the recording\'s card follows')
     accessible('Volume de gravação do Gravador', 'slider').get_value_iface().set_current_value(50)
     wait_for(lambda: all(abs(each - 0.125) < 0.01 for each in levels('Gravador')), 'the recording at 50%')
-    assert subtitle() == '2 tocando · 1 usando o microfone', subtitle()
+    # Recording what plays is told apart from using the microphone.
+    assert subtitle() == '2 tocando · 1 gravando o som', subtitle()
+    assert len(list(accessibles('Gravando o som', 'label'))) == 2, 'the card and the section say it'
     captures.append(one_card_per_recorder(gui, objects, choose, subtitle, zero))
 
     media_player_controls(calls)
@@ -750,7 +752,9 @@ def one_card_per_recorder(gui, objects, choose, subtitle, zero):
     wait_for(lambda: any(accessible(text, 'label') for text in both), 'the call\'s card says both inputs')
     assert len(list(accessibles('Volume de gravação do Chamada', 'slider'))) == 1, 'one card for the call'
     assert accessible('Volume de gravação do Chamada input', 'slider') is None, 'the card named as the call plays'
-    wait_for(lambda: subtitle() == '3 tocando · 2 usando o microfone', 'the programs row counts the call once')
+    # The call uses the microphone; the recorder still records what plays.
+    wait_for(lambda: subtitle() == '3 tocando · 1 usando o microfone · 1 gravando o som',
+             'the programs row counts the call once')
     scroll_to(accessible('gravação do Chamada', 'grouping'))
     capture = gui.shot('programs-one-call')
     accessible('Volume de gravação do Chamada', 'slider').get_value_iface().set_current_value(50)
@@ -766,7 +770,7 @@ def one_card_per_recorder(gui, objects, choose, subtitle, zero):
     for process in started:
         process.terminate()
         process.wait(timeout=5)
-    wait_for(lambda: subtitle() == '2 tocando · 1 usando o microfone', 'the call\'s card gone with it')
+    wait_for(lambda: subtitle() == '2 tocando · 1 gravando o som', 'the call\'s card gone with it')
     return capture
 
 

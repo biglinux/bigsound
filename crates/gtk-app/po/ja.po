@@ -2230,8 +2230,8 @@ msgstr "すべてのマイク"
 msgid "Playing"
 msgstr "再生中"
 
-msgid "Recording"
-msgstr "録音中"
+msgid "Using the microphone"
+msgstr "マイクを使用中"
 
 msgid "Silent"
 msgstr "無音"
@@ -2278,9 +2278,9 @@ msgid ""
 msgstr "音を再生または録音しているプログラムが、それぞれの音量と再生先とともにここに表示されます。"
 
 #, rust-format
-msgid "{count} recording"
-msgid_plural "{count} recording"
-msgstr[0] "{count}件録音中"
+msgid "{count} using the microphone"
+msgid_plural "{count} using the microphone"
+msgstr[0] "{count}件がマイクを使用中"
 
 msgid "Only my voice"
 msgstr "自分の声だけ"
@@ -3873,9 +3873,8 @@ msgid "A hearing test that adjusts headphones to each ear"
 msgstr "ヘッドホンを左右の耳ごとに合わせる聴力テスト"
 
 #: crates/gtk-app/src/programs/recorder.rs
-msgctxt "recording what plays"
-msgid "Recording"
-msgstr "録音中"
+msgid "Recording sound"
+msgstr "音を録音中"
 
 #: crates/gtk-app/src/programs.rs
 msgid "{count} recording sound"

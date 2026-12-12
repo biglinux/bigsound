@@ -2461,8 +2461,8 @@ msgstr "Alle Mikrofone"
 msgid "Playing"
 msgstr "Wiedergabe"
 
-msgid "Recording"
-msgstr "Aufnahme"
+msgid "Using the microphone"
+msgstr "Verwendet das Mikrofon"
 
 msgid "Silent"
 msgstr "Still"
@@ -2512,10 +2512,10 @@ msgstr ""
 "mit ihrer Lautstärke und ihrem Wiedergabeort."
 
 #, rust-format
-msgid "{count} recording"
-msgid_plural "{count} recording"
-msgstr[0] "{count} nimmt auf"
-msgstr[1] "{count} nehmen auf"
+msgid "{count} using the microphone"
+msgid_plural "{count} using the microphone"
+msgstr[0] "{count} verwendet das Mikrofon"
+msgstr[1] "{count} verwenden das Mikrofon"
 
 msgid "Only my voice"
 msgstr "Nur meine Stimme"
@@ -4278,9 +4278,8 @@ msgid "A hearing test that adjusts headphones to each ear"
 msgstr "Ein Hörtest, der Kopfhörer an jedes Ohr anpasst"
 
 #: crates/gtk-app/src/programs/recorder.rs
-msgctxt "recording what plays"
-msgid "Recording"
-msgstr "Aufnahme"
+msgid "Recording sound"
+msgstr "Nimmt Ton auf"
 
 #: crates/gtk-app/src/programs.rs
 msgid "{count} recording sound"

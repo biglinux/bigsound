@@ -133,17 +133,13 @@ Com Suave, Natural ou Intensa, três controles ajustam a HRTF:
   até 90°. Mais aberto, o palco fica mais largo; mais fechado, o som se
   junta no centro. A Intensa leva o timbre às mesmas curvas em todos os
   ângulos, então nela a abertura muda sobretudo a largura, não o timbre.
-- **Altura** (no mesmo grupo): −15°, 0°, 15° ou 30° em relação à altura dos
-  ouvidos. A impressão de altura é fraca: as medições são de uma cabeça
-  artificial, não da sua, e boa parte da pista de altura mora no timbre,
-  que as vozes corrigem.
 
-Não há caixas atrás da cabeça. Mudar a abertura ou a altura carrega de novo
+Não há caixas atrás da cabeça. Mudar a abertura carrega de novo
 o grafo do dispositivo com as medições daquele ângulo, então o som pausa por
 cerca de um segundo; a barra aplica o ângulo quando você a solta, ou meio
 segundo depois da última tecla, e mostra um indicador de carregamento até o
-grafo tocar no ângulo novo. Com Desligado, Abertura e Altura ficam
-indisponíveis, com uma linha que explica por quê.
+grafo tocar no ângulo novo. Com Desligado, a Abertura fica indisponível,
+com uma linha que explica por quê.
 
 ## Simulação de profundidade (HRTF)
 

@@ -189,16 +189,14 @@ uma vez, primeiro a quantidade e embaixo os ajustes finos, fechados:
    perto do volume do outro ao longo de alguns segundos (um nivelador de
    volume percebido, EBU R128).
 2. **Grave**, em palavras, que reforça o grave que a caixa toca e recria o
-   que ela não toca; **Ajustes finos do grave** têm **Frequência do grave**
-   e **Filtrar grave original**.
+   que ela não toca.
 3. **Som envolvente**: Desligado, Suave, Natural ou Intensa, com a linha
    que diz o que a escolha faz; **Ajustes finos do som envolvente** têm o
-   modelo de cabeça, a **Quantidade**, a **Abertura** e a **Altura**.
+   modelo de cabeça, a **Quantidade** e a **Abertura**.
 4. **Equalizador**, que abre o [Equalizador](#equalizador).
 5. **Estéreo e proteção**: **Largura do estéreo** e **Proteção contra
-   distorção**; **Ajustes finos** têm **Frequência da clareza**, **Centro
-   do grave**, **Teto da saída**, **Recuperação da proteção** e **Ganho de
-   entrada**.
+   distorção**; **Ajustes finos** têm **Teto de saída**, **Recuperação da
+   proteção** e **Ganho de entrada**.
 6. **Meus perfis**: **Salvar como perfil…** e **Perfis salvos**, a página
    dos perfis que você salvou. Um clique num deles o toca; cada um tem um
    menu ⋮, também aberto pelo clique direito, com Renomear…, Exportar… e
@@ -324,16 +322,15 @@ que o microfone grava, com as mesmas regras do [Equalizador](#equalizador).
 
 ### Os ajustes finos do som envolvente
 
-Eles têm a **Simulação de profundidade (HRTF)**, a
-**Quantidade**, de 0 a 100 % (50 % por padrão), que diz quanto o som sai de
-dentro da cabeça, misturando o som direto com o das caixas virtuais, e a
-**Abertura** e a **Altura** das caixas virtuais. Abertura e Altura param só
-nos ângulos medidos e mostram o ângulo em graus ("47°"). O ângulo vale
+Eles têm o modelo de cabeça, a **Quantidade**, de 0 a 100 % (50 % por
+padrão), que diz quanto o som sai de dentro da cabeça, misturando o som
+direto com o das caixas virtuais, e a **Abertura** das caixas virtuais. A
+Abertura para só nos ângulos medidos e mostra o ângulo em graus ("47°"). O ângulo vale
 quando você solta a barra, ou meio segundo depois da última seta do
 teclado; um ângulo digitado vai para o ângulo medido mais perto. Enquanto
 o som carrega no ângulo novo, cerca de um segundo, um indicador gira ao
 lado do número. Com a profundidade em Desligado,
-as três barras ficam indisponíveis e o grupo diz que valem com Suave,
+as duas barras ficam indisponíveis e o grupo diz que valem com Suave,
 Natural ou Intensa. O que cada
 uma faz ao som está em
 [Perfis](profiles.md#profundidade).

@@ -53,7 +53,7 @@ const TASTE: &[&str] = &["listen", "taste"];
 const PROFILES: &[&str] = &["listen", "taste", "profiles"];
 const EQUALIZER: &[&str] = &["listen", "equalizer"];
 const HEARING: &[&str] = &["listen", "hearing"];
-const OUTPUTS: &[&str] = &["listen", "taste", "outputs"];
+const OUTPUTS: &[&str] = &["listen", "outputs"];
 const OUTPUT_SETTINGS: &[&str] = &["listen", "outputs"];
 /// Speak's subpages, by their navigation tags, from the page itself.
 const SPEAK: &[&str] = &["speak"];

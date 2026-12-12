@@ -14,8 +14,14 @@ const APART: Duration = Duration::from_millis(120);
 /// the shell.
 const SETTINGS_BYTES: u64 = 4 * 1024 * 1024;
 
+/// How long BigDesktop's setting, once read, stands for: a drag changes the
+/// volume dozens of times a second.
+const SETTING_KEPT: Duration = Duration::from_secs(1);
+
 thread_local! {
     static LAST: Cell<Option<Instant>> = const { Cell::new(None) };
+    /// BigDesktop's setting and when it was read.
+    static READ: Cell<Option<(Instant, bool)>> = const { Cell::new(None) };
 }
 
 /// Whether to click for a change now, which then counts as the last click.
@@ -24,7 +30,18 @@ pub fn click_now() -> bool {
     let close = LAST
         .get()
         .is_some_and(|last| at.duration_since(last) < APART);
-    if close || !wanted() {
+    if close {
+        return false;
+    }
+    let wanted = match READ.get() {
+        Some((read, wanted)) if at.duration_since(read) < SETTING_KEPT => wanted,
+        _ => {
+            let wanted = wanted();
+            READ.set(Some((at, wanted)));
+            wanted
+        }
+    };
+    if !wanted {
         return false;
     }
     LAST.set(Some(at));

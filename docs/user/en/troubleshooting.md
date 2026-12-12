@@ -216,7 +216,7 @@ statuses.
 
 ## What is happening?
 
-**What is happening?…**, in the main menu, opens a dialog for what only
+**Something wrong with the sound?**, in the main menu, opens a dialog for what only
 you notice; what BigSound detects by itself already shows at the top of
 the page. It lists symptoms in the
 words of the person who has them, one open at a time:

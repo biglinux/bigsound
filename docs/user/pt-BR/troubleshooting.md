@@ -211,7 +211,7 @@ lista os códigos.
 
 ## O que está acontecendo?
 
-**O que está acontecendo?…**, no menu principal, abre um diálogo para o
+**Algo errado com o som?**, no menu principal, abre um diálogo para o
 que só você percebe; o que o BigSound detecta sozinho já aparece no alto da
 página. Ele lista sintomas com as
 palavras de quem os sente, um aberto por vez:

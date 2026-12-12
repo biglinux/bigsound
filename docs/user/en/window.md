@@ -23,8 +23,9 @@ error icon in place of its own; a silence, such as the output muted, is
 said on Listen's first card with the button that fixes it.
 
 The main menu (☰, or `F10`) has **Save as profile…**, **Import
-profile…** and **Export profile…**; then **What is happening?…** and
-**Support report…**; and **About BigSound**. The first dialog lists
+profile…** and **Export profile…**; then **Something wrong with the
+sound?** and **Support report…**; and **Keyboard Shortcuts** and **About
+BigSound**. The first opens "What is happening?", which lists
 symptoms and what to do about each one; it is described in
 [Troubleshooting](troubleshooting.md#what-is-happening). The report checks
 the installation with `bigsound doctor` for whoever helps you; it is

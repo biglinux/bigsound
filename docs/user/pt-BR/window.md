@@ -23,9 +23,10 @@ de erro no lugar do seu; um silêncio, como a saída no mudo, aparece no
 primeiro cartão de Ouvir com o botão que resolve.
 
 O menu principal (☰, ou `F10`) tem **Salvar como perfil…**, **Importar
-perfil…** e **Exportar perfil…**; depois **O que está acontecendo?…** e
-**Relatório para o suporte…**; e **Sobre o BigSound**. O primeiro diálogo
-lista sintomas e o que fazer com cada um; está em
+perfil…** e **Exportar perfil…**; depois **Algo errado com o som?** e
+**Relatório para o suporte…**; e **Atalhos de teclado** e **Sobre o
+BigSound**. O primeiro abre "O que está acontecendo?", que lista sintomas
+e o que fazer com cada um; está em
 [Diagnóstico](troubleshooting.md#o-que-está-acontecendo). O relatório confere a
 instalação com `bigsound doctor` para quem ajuda você; está em
 [Relatar um problema](troubleshooting.md#relatar-um-problema). Sobre traz, em

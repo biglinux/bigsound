@@ -375,8 +375,10 @@ impl LoudnessProcessor {
         self.bypass = p.bypass;
         self.mix.set(MIX.sanitize(p.mix));
         self.compressor.set_amount(amount, ceiling_db);
-        self.leveler
-            .set(even_volume(p.level, p.night), TARGET_LUFS.sanitize(p.target_lufs));
+        self.leveler.set(
+            even_volume(p.level, p.night),
+            TARGET_LUFS.sanitize(p.target_lufs),
+        );
         self.night.set_fixed(NIGHT_THRESHOLD_DB, NIGHT_RATIO);
         self.night_on = p.night;
         self.limiter.set_ceiling_db(ceiling_db);

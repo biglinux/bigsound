@@ -320,7 +320,10 @@ mod tests {
             let x = amplitude * (TAU * 1000.0 * n as f32 / RATE).sin();
             gain = leveler.process(x, x, 0.0);
         }
-        assert!(gain.abs() < DEAD_ZONE_LU, "{gain} dB after the target moved to the sound's loudness");
+        assert!(
+            gain.abs() < DEAD_ZONE_LU,
+            "{gain} dB after the target moved to the sound's loudness"
+        );
     }
 
     /// Quiet passages come up and loud ones go down toward the target, by

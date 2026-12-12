@@ -857,10 +857,7 @@ mod tests {
         edited.offset_db[0][2] = 4.0;
         let mut off = Corrections {
             headphone: None,
-            hearing: Some(Hearing {
-                off: true,
-                ..test
-            }),
+            hearing: Some(Hearing { off: true, ..test }),
         };
         off.keep_hand_changes(&edited);
         let kept = off.hearing.as_ref().unwrap();

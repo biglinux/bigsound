@@ -234,7 +234,10 @@ mod tests {
         };
         let begun = largest_miss(&points, &start);
         let found = largest_miss(&points, &solved(&points));
-        assert!(found <= begun + 1e-6, "{found} dB after the solve, {begun} dB at its start");
+        assert!(
+            found <= begun + 1e-6,
+            "{found} dB after the solve, {begun} dB at its start"
+        );
     }
 
     /// Oracle: the curve is the product of the RBJ sections' magnitudes,

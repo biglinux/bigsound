@@ -99,6 +99,11 @@ pub fn canceler_dir() -> Option<PathBuf> {
     std::env::var_os("XDG_RUNTIME_DIR").map(|dir| PathBuf::from(dir).join("bigsound/canceler"))
 }
 
+/// Whether a notice of the canceler stands in `dir`.
+pub fn canceler_notice_stands(dir: &Path) -> bool {
+    std::fs::read_dir(dir).is_ok_and(|mut entries| entries.next().is_some())
+}
+
 /// Remove the canceler's notices in `dir`; whether there was one.
 pub fn take_canceler_notices(dir: &Path) -> bool {
     let entries = match std::fs::read_dir(dir) {

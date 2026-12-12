@@ -151,22 +151,34 @@ pub fn run(identity: Identity) -> Result<()> {
     // plugins out.
     let mut reset: Vec<faults::Fault> = Vec::new();
     loop {
-        restart_canceler(identity, &canceler);
+        let deferred = restart_canceler(identity, &canceler);
         let standing = faults::standing(&dir);
         let labels = not_reset(&standing, &mut reset);
         mark(identity, &labels);
         let failed = faults::modules(&labels);
         let newly = told.newly(&failed);
         // systemd starts this again while any file stands, a reset one too.
-        if standing.is_empty() && shown.load(Ordering::Acquire) == 0 {
+        // A restart waiting for its time keeps this running: its notice
+        // stands, and the path unit would start this again at once.
+        if standing.is_empty() && shown.load(Ordering::Acquire) == 0 && deferred.is_none() {
             return Ok(());
         }
         if !newly.is_empty() {
             tell(&conn, &shown, &newly);
         }
-        let event = events
-            .recv()
-            .with_context(|| format!("the watch on {} ended", dir.display()))?;
+        let event = match deferred {
+            Some(left) => match events.recv_timeout(left) {
+                Ok(event) => event,
+                // The restart's time came: the loop's start takes the notice.
+                Err(mpsc::RecvTimeoutError::Timeout) => continue,
+                Err(mpsc::RecvTimeoutError::Disconnected) => {
+                    anyhow::bail!("the watch on {} ended", dir.display())
+                }
+            },
+            None => events
+                .recv()
+                .with_context(|| format!("the watch on {} ended", dir.display()))?,
+        };
         if let Event::TryAgain = event {
             // Read before the marks go: an instance that fails while the
             // reset runs writes a file this does not hold, and counts.
@@ -244,19 +256,33 @@ fn gone(e: &zbus::Error) -> bool {
 /// Have `processing.lua` load the echo canceler again when its plugin left
 /// a notice in `dir` that PipeWire hands it the reference late: a new value
 /// of [`CANCELER_RESTART`] in the mirror, the time in milliseconds, at most
-/// once per [`RESTART_EVERY_MS`].
-fn restart_canceler(identity: Identity, dir: &Path) {
-    if !faults::take_canceler_notices(dir) {
-        return;
+/// once per [`RESTART_EVERY_MS`]. A notice that comes sooner stays, and the
+/// time left until the restart it waits for is returned.
+fn restart_canceler(identity: Identity, dir: &Path) -> Option<Duration> {
+    if !faults::canceler_notice_stands(dir) {
+        return None;
     }
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |since| since.as_millis());
-    let done = Sound::connect(identity)
-        .and_then(|mut sound| sound.change_mirror(|_, written| Ok(restart_writes(written, now))));
-    if let Err(e) = done {
-        redact::warn(&format!("restarting the echo canceler failed: {e}"));
+    let mut wait = None;
+    let done = Sound::connect(identity).and_then(|mut sound| {
+        sound.change_mirror(|_, written| match restart_due(written, now) {
+            Ok(()) => Ok(vec![(CANCELER_RESTART.to_owned(), Some(now.to_string()))]),
+            Err(left) => {
+                wait = Some(left);
+                Ok(Vec::new())
+            }
+        })
+    });
+    match done {
+        Err(e) => redact::warn(&format!("restarting the echo canceler failed: {e}")),
+        Ok(()) if wait.is_none() => {
+            faults::take_canceler_notices(dir);
+        }
+        Ok(()) => {}
     }
+    wait.map(|left| Duration::from_millis(u64::try_from(left).unwrap_or(u64::MAX)))
 }
 
 /// The least time between two restarts of the echo canceler: a microphone
@@ -264,17 +290,19 @@ fn restart_canceler(identity: Identity, dir: &Path) {
 /// reference, and each restart drops a moment of the microphone.
 const RESTART_EVERY_MS: u128 = 10 * 60 * 1000;
 
-/// The write that restarts the echo canceler at `now`, in milliseconds,
-/// unless `written`, the mirror's entries, holds a restart less than
-/// [`RESTART_EVERY_MS`] before it.
-fn restart_writes(written: &Entries, now: u128) -> Vec<(String, Option<String>)> {
+/// Whether the echo canceler may restart at `now`, in milliseconds, after
+/// the last restart `written`, the mirror's entries, holds; else the
+/// milliseconds left.
+fn restart_due(written: &Entries, now: u128) -> Result<(), u128> {
     let last = written
         .get(CANCELER_RESTART)
         .and_then(|value| value.parse::<u128>().ok());
-    if last.is_some_and(|last| now.saturating_sub(last) < RESTART_EVERY_MS) {
-        return Vec::new();
+    match last {
+        Some(last) if now.saturating_sub(last) < RESTART_EVERY_MS => {
+            Err(RESTART_EVERY_MS - now.saturating_sub(last))
+        }
+        _ => Ok(()),
     }
-    vec![(CANCELER_RESTART.to_owned(), Some(now.to_string()))]
 }
 
 fn mark(identity: Identity, labels: &[String]) {
@@ -575,18 +603,21 @@ mod tests {
     use super::*;
 
     /// A notice restarts the canceler, unless it restarted within ten
-    /// minutes; an unreadable earlier value does not hold it back.
+    /// minutes, which says how long is left; an unreadable earlier value
+    /// does not hold it back.
     #[test]
     fn canceler_restarts_ten_minutes_apart() {
         let at = |value: &str| Entries::from([(CANCELER_RESTART.to_owned(), value.to_owned())]);
         let now = 1_700_000_000_000_u128;
-        let restart = vec![(CANCELER_RESTART.to_owned(), Some(now.to_string()))];
-        assert_eq!(restart_writes(&Entries::new(), now), restart);
-        assert_eq!(restart_writes(&at("garbage"), now), restart);
-        assert!(restart_writes(&at(&(now - 60_000).to_string()), now).is_empty());
+        assert_eq!(restart_due(&Entries::new(), now), Ok(()));
+        assert_eq!(restart_due(&at("garbage"), now), Ok(()));
         assert_eq!(
-            restart_writes(&at(&(now - RESTART_EVERY_MS).to_string()), now),
-            restart
+            restart_due(&at(&(now - 60_000).to_string()), now),
+            Err(RESTART_EVERY_MS - 60_000)
+        );
+        assert_eq!(
+            restart_due(&at(&(now - RESTART_EVERY_MS).to_string()), now),
+            Ok(())
         );
     }
 

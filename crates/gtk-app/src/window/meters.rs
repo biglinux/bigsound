@@ -87,7 +87,7 @@ impl Meters {
         self.programs.follow_players(programs_shown);
         audio.watch(nodes);
         self.equalizer.analyzed(equalized);
-        if !voice_equalized {
+        if !voice_equalized || spoken.is_none() {
             self.speak.voice_equalizer.spectrum(None);
         }
         audio.watch_spectrum(spoken.filter(|_| voice_equalized));

@@ -677,6 +677,15 @@ def check_faults_path(s, manager):
     path = manager.show('bigsound-faults.path', 'ActiveState')
     faults = s.runtime / 'bigsound/faults'
     assert path['ActiveState'] == 'active' and faults.is_dir() and faults.stat().st_mode & 0o777 == 0o700, path
+    # The echo canceler's notice that its reference comes late: taken, and
+    # a new canceller-restart in the mirror for processing.lua to reload it.
+    canceler = s.runtime / 'bigsound/canceler'
+    assert canceler.is_dir() and canceler.stat().st_mode & 0o777 == 0o700, canceler
+    before = s.metadata(DEVICES).get('canceller-restart')
+    notice = canceler / f'{s.pipewire.pid}-7f00ee'
+    notice.write_bytes(b'')
+    wait_for(lambda: not notice.exists() and s.metadata(DEVICES).get('canceller-restart') not in (None, before),
+             'the canceler asked to load again')
     stale = faults / '4194304-1'
     stale.write_bytes(b'big_eq')
     wait_for(lambda: not stale.exists() and manager.ran('bigsound-faults.service'), 'the stale fault removed')

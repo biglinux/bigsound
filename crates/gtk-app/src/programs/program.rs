@@ -183,7 +183,7 @@ impl Program {
     pub(super) fn new(page: &Rc<Programs>) -> Rc<Self> {
         let node = Rc::new(Cell::new(0));
         let (audio, stream) = (page.audio.clone(), node.clone());
-        let sides = Sides::new(move |channels| {
+        let sides = Sides::new(move |channels, _| {
             let node = stream.get();
             send_audio(&audio, AudioCommand::SetChannels { node, channels });
         });

@@ -185,6 +185,14 @@ impl FeatureExtractor {
     pub(super) fn for_calibration() -> Self {
         Self {
             audibility_floor: -120.0,
+            ..Self::without_settling()
+        }
+    }
+
+    /// An extractor that reports the envelope, not the settled level: each
+    /// stretch of speech judged on its own.
+    pub(crate) fn without_settling() -> Self {
+        Self {
             settles: false,
             ..Self::new()
         }
@@ -270,10 +278,12 @@ impl FeatureExtractor {
         } else {
             Self::RELEASE_TAU_S
         };
-        let env = if active {
-            env + (peak - env) * (1.0 - (-dt / tau).exp())
-        } else {
-            env
+        if !active {
+            return env;
+        }
+        let env = match self.speech_env {
+            Some(env) => env + (peak - env) * (1.0 - (-dt / tau).exp()),
+            None => peak,
         };
         self.speech_env = Some(env);
         env
@@ -286,15 +296,18 @@ impl FeatureExtractor {
         if !self.settles {
             return env;
         }
-        let level = self.settled_env.get_or_insert(env);
-        if active {
-            let tau = if env > *level {
-                Self::SETTLED_ATTACK_TAU_S
-            } else {
-                Self::SETTLED_RELEASE_TAU_S
-            };
-            *level += (env - *level) * (1.0 - (-dt / tau).exp());
+        // Only speech sets the level: a loud frame of noise would hold it
+        // high through the release.
+        if !active {
+            return self.settled_env.map_or(env, |level| env.max(level));
         }
+        let level = self.settled_env.get_or_insert(env);
+        let tau = if env > *level {
+            Self::SETTLED_ATTACK_TAU_S
+        } else {
+            Self::SETTLED_RELEASE_TAU_S
+        };
+        *level += (env - *level) * (1.0 - (-dt / tau).exp());
         env.max(*level)
     }
 
@@ -412,7 +425,9 @@ impl FeatureExtractor {
             return self.untrusted(false, true);
         }
         let floor = *self.noise_floor.get_or_insert(peak);
-        let env = *self.speech_env.get_or_insert(peak);
+        // Until speech is heard the envelope is the frame itself: speech
+        // seeds it, not a loud frame of noise before it.
+        let env = self.speech_env.unwrap_or(peak);
 
         self.track_syllabic_band(peak, dt);
         self.track_flatness(peak, dt);

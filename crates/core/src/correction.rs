@@ -301,8 +301,7 @@ pub fn hearing_bands(gains: &[f64; 6]) -> [Band; 6] {
         q: HEARING_Q as f32,
         gain_db: gains[band] as f32,
     });
-    let start = points.map(|point| point.gain_db);
-    big_eq::sections::solve(HEARING_RATE, &points, &start).bands
+    big_eq::sections::solve(HEARING_RATE, &points).bands
 }
 
 /// `x` moved toward 0 by `zone`, and 0 within it.
@@ -480,6 +479,8 @@ impl<'de> Deserialize<'de> for Corrections {
                         for (band, answer) in ear.iter_mut().enumerate() {
                             if let Answer::Heard(db) = answer {
                                 *db += response(headphone.preamp_db, &bands, HEARING_HZ[band]);
+                                // Past the range reads as its end, as a new
+                                // test's answer there does: no boost made up.
                                 *db = db.clamp(THRESHOLD_DB.min, THRESHOLD_DB.max);
                             }
                         }
@@ -503,6 +504,18 @@ impl Headphone {
 }
 
 impl Corrections {
+    /// Keep `edited`'s hand changes, made on the test stored here; none
+    /// when that test is gone or another replaced it. The adjustment stays
+    /// on or off as it is.
+    pub fn keep_hand_changes(&mut self, edited: &Hearing) {
+        if let Some(stored) = self.hearing.as_mut()
+            && stored.results == edited.results
+            && stored.taken == edited.taken
+        {
+            stored.offset_db = edited.offset_db;
+        }
+    }
+
     /// Whether the device has no correction.
     pub fn is_empty(&self) -> bool {
         self.headphone.is_none() && self.hearing.is_none()
@@ -822,6 +835,33 @@ mod tests {
         let written = serde_json::to_value(&corrections).unwrap();
         let again: Corrections = serde_json::from_value(written).unwrap();
         assert_eq!(again, corrections);
+    }
+
+    /// Guards: persisted data: a hand change written after the adjustment
+    /// was turned off, removed or tested again changes only the points of
+    /// the test it was made on.
+    #[test]
+    fn hand_changes_stay_on_their_test() {
+        let test = heard(-60.0, [0.0; 6], [0.0; 6]);
+        let mut edited = test.clone();
+        edited.offset_db[0][2] = 4.0;
+        let mut off = Corrections {
+            headphone: None,
+            hearing: Some(Hearing { off: true, ..test }),
+        };
+        off.keep_hand_changes(&edited);
+        let kept = off.hearing.as_ref().unwrap();
+        assert!(kept.off);
+        assert_eq!(kept.offset_db[0][2], 4.0);
+        let mut removed = Corrections::default();
+        removed.keep_hand_changes(&edited);
+        assert_eq!(removed.hearing, None);
+        let mut retested = Corrections {
+            headphone: None,
+            hearing: Some(heard(-50.0, [0.0; 6], [0.0; 6])),
+        };
+        retested.keep_hand_changes(&edited);
+        assert_eq!(retested.hearing.unwrap().offset_db[0][2], 0.0);
     }
 
     #[test]

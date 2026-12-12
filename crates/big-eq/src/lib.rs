@@ -104,7 +104,7 @@ pub const VOICE_POINTS: [Band; POINTS] = [
 /// The curve `points` make at `sample_rate` after `preamp_db`: the summed
 /// response of their sections (see [`sections::solve`]).
 pub fn curve(sample_rate: f32, preamp_db: f32, points: &[Band; POINTS]) -> Response {
-    let sections = sections::solve(sample_rate, points, &points.map(|point| point.gain_db));
+    let sections = sections::solve(sample_rate, points);
     Response::new(sample_rate, preamp_db, &sections.bands)
 }
 

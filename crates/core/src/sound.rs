@@ -223,6 +223,29 @@ impl Sound {
         self.change_with(|_, _, _| Ok(()), writes)
     }
 
+    /// The subject-0 entries of [`DEVICES`] as WirePlumber holds them now.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::Failed`] when the server does not answer, [`Error::NotLoaded`]
+    /// when WirePlumber does not run BigSound's configuration.
+    pub fn device_entries(&mut self) -> Result<Entries, Error> {
+        self.entries_now(DEVICES)
+    }
+
+    /// Write `value` at `key` of [`DEVICES`] alone, a key no file of BigSound
+    /// renders: the other entries, a hearing test's neutral chain among them,
+    /// stay as they are, so the files' lock is not taken.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::Failed`] when the write is not there afterwards, or the
+    /// server does not answer.
+    pub fn set_device_entry(&mut self, key: &str, value: &str) -> Result<(), Error> {
+        self.publish(DEVICES, &[(key.to_owned(), Some(value.to_owned()))])
+            .map(drop)
+    }
+
     /// [`Sound::change`], publishing first what `extra` returns for the
     /// files as changed and the mirror's entries (see
     /// [`Sound::change_mirror`]): a change of a file whose entries another

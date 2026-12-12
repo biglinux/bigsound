@@ -301,8 +301,6 @@ pub struct Parametric<const C: usize, const B: usize> {
     /// The bands set are points the curve passes through, each run by the
     /// section [`crate::sections::solve`] finds (see [`Self::through_points`]).
     points: bool,
-    /// The section gains last solved, where the next solve starts.
-    solved: [f32; B],
 }
 
 impl<const C: usize, const B: usize> Parametric<C, B> {
@@ -333,7 +331,6 @@ impl<const C: usize, const B: usize> Parametric<C, B> {
             countdown: UPDATE_SAMPLES,
             flat: true,
             points: false,
-            solved: [0.0; B],
         }
     }
 
@@ -353,8 +350,7 @@ impl<const C: usize, const B: usize> Parametric<C, B> {
         self.preamp.set(db_to_gain(preamp_db));
         let mut bands = bands.map(|band| self.ranges.band(band));
         if self.points {
-            bands = crate::sections::solve(self.sample_rate, &bands, &self.solved).bands;
-            self.solved = bands.map(|band| band.gain_db);
+            bands = crate::sections::solve(self.sample_rate, &bands).bands;
         }
         for (state, band) in self.bands.iter_mut().zip(bands) {
             state.target = band;

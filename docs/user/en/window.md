@@ -178,7 +178,7 @@ Last come **Adjust to my taste**, which opens the page described below, and
 
 ## Adjust to my taste
 
-![Adjust to my taste: the output in use, Bass, Enveloping sound with its fine settings, Equalizer, Stereo and protection, and My profiles](../../../assets/screenshots/advanced-light.png)
+![Adjust to my taste: the output in use, Voices and volume, Bass, and Enveloping sound with its fine settings](../../../assets/screenshots/advanced-light.png)
 
 The page is for the output in use, named at the top over **Everything at
 normal** or what you changed, with **Back to normal**. Each sound appears
@@ -190,15 +190,14 @@ once, its amount first and its finer settings, closed, under it:
    from A little on; steady volume brings one video or scene close to the
    volume of the next over a few seconds (a loudness leveler, EBU R128).
 2. **Bass**, in words, which strengthens the bass the speaker plays and
-   recreates what it cannot; **Fine bass settings** hold **Bass frequency**
-   and **Filter original bass**.
+   recreates what it cannot.
 3. **Enveloping sound**: Off, Soft, Natural or Intense, with the line that
    says what the choice does; **Fine enveloping sound settings** hold the
-   head model, **Amount**, **Speaker angle** and **Speaker height**.
+   head model, **Amount** and **Speaker angle**.
 4. **Equalizer**, which opens the [Equalizer](#equalizer).
 5. **Stereo and protection**: **Stereo width** and **Clipping protection**;
-   **Fine settings** hold **Clarity frequency**, **Bass center**, **Output
-   ceiling**, **Protection release** and **Input gain**.
+   **Fine settings** hold **Output ceiling**, **Protection release** and
+   **Input gain**.
 6. **My profiles**: **Save as profile…** and **Saved profiles**, the page
    of the profiles you saved. A click on one plays it; each has a ⋮ menu,
    also opened with a right click, with Rename…, Export… and Delete. Delete
@@ -326,15 +325,14 @@ microphone records, with the same rules as the [Equalizer](#equalizer).
 
 ### Enveloping sound's fine settings
 
-They hold **Depth simulation (HRTF)**, **Amount**, from 0 to
-100% (50% by default), which says how far the sound comes out of the head
-by mixing the direct sound with that of the virtual speakers, and the
-**Speaker angle** and **Speaker height** of the virtual speakers. Speaker
-angle and Speaker height stop only at the measured angles and show the
-angle in degrees ("47°"). The angle applies when you release the slider, or
+They hold the head model, **Amount**, from 0 to 100% (50% by default),
+which says how far the sound comes out of the head by mixing the direct
+sound with that of the virtual speakers, and the **Speaker angle** of the
+virtual speakers. Speaker angle stops only at the measured angles and shows
+the angle in degrees ("47°"). The angle applies when you release the slider, or
 half a second after the last arrow key; a typed angle goes to the nearest
 measured angle. While the sound loads at the new angle, about 1 second, a
-spinner turns next to the number. With depth on Off, the three
+spinner turns next to the number. With depth on Off, the two
 sliders are unavailable and the group says they apply with Soft, Natural
 or Intense. What each one does to the sound is in
 [Profiles](profiles.md#depth).
@@ -573,7 +571,7 @@ or minimized, or on another page, nothing is measured.
 
 ## Devices
 
-![Devices page: the cards of Bluetooth headphones with the codec and the microphone switch, internal audio, TV or monitor and Connect Bluetooth headphones, and All outputs in mono](../../../assets/screenshots/devices-light.png)
+![Devices page: the cards of TV or monitor, internal audio, Bluetooth headphones with the codec and the microphone switch, and Connect Bluetooth headphones](../../../assets/screenshots/devices-light.png)
 
 Whoever arrives from **Didn't find your device?**, at the end of the list
 of **Choose another** on Listen or Speak, sees at the top, above the cards,

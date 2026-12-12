@@ -158,8 +158,15 @@ impl LoudnessParams {
             AMOUNT.sanitize(self.amount),
             CEILING_DB.sanitize(self.ceiling_db),
         );
-        db_to_gain(makeup_db + LEVEL.sanitize(self.level) * leveler::MOST_RAISE_DB)
+        db_to_gain(makeup_db + even_volume(self.level, self.night) * leveler::MOST_RAISE_DB)
     }
+}
+
+/// Even volume's share `level`, which night mode keeps at least at
+/// [`NIGHT_LEVEL`].
+fn even_volume(level: f32, night: bool) -> f32 {
+    let level = LEVEL.sanitize(level);
+    if night { level.max(NIGHT_LEVEL) } else { level }
 }
 
 impl Default for LoudnessParams {
@@ -368,13 +375,10 @@ impl LoudnessProcessor {
         self.bypass = p.bypass;
         self.mix.set(MIX.sanitize(p.mix));
         self.compressor.set_amount(amount, ceiling_db);
-        let level = LEVEL.sanitize(p.level);
-        let level = if p.night {
-            level.max(NIGHT_LEVEL)
-        } else {
-            level
-        };
-        self.leveler.set(level, TARGET_LUFS.sanitize(p.target_lufs));
+        self.leveler.set(
+            even_volume(p.level, p.night),
+            TARGET_LUFS.sanitize(p.target_lufs),
+        );
         self.night.set_fixed(NIGHT_THRESHOLD_DB, NIGHT_RATIO);
         self.night_on = p.night;
         self.limiter.set_ceiling_db(ceiling_db);
@@ -426,6 +430,7 @@ impl LoudnessProcessor {
         if self.bypass {
             return (l, r);
         }
+        let (dry_l, dry_r) = (l, r);
 
         let (l, r) = if self.leveler.idle() {
             (l, r)
@@ -443,8 +448,8 @@ impl LoudnessProcessor {
 
         // Linear dry/wet crossfade, useful for A/B and for a "subtle" preset.
         let m = self.mix.tick();
-        let mixed_l = ((1.0 - m) * l + m * cl) * self.volume_l.tick();
-        let mixed_r = ((1.0 - m) * r + m * cr) * self.volume_r.tick();
+        let mixed_l = ((1.0 - m) * dry_l + m * cl) * self.volume_l.tick();
+        let mixed_r = ((1.0 - m) * dry_r + m * cr) * self.volume_r.tick();
 
         self.limiter.process_stereo(mixed_l, mixed_r)
     }

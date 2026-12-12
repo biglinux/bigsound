@@ -357,7 +357,7 @@ impl Speak {
             (chain.as_ref(), fresh),
             (device.as_deref(), fallback),
         );
-        self.card.show_chain(chain.as_ref(), fresh);
+        self.card.show_chain(chain.as_ref(), fresh, again);
         self.voice_equalizer
             .show(chain.as_ref().map(|chain| &chain.view));
         // Unread settings are the app's defaults, the limiter on.

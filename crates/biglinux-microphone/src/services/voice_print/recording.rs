@@ -72,7 +72,9 @@ pub(crate) struct Take {
 impl Take {
     pub(crate) fn new() -> Self {
         Self {
-            speech: FeatureExtractor::new(),
+            // Each take is judged on its own speech, not a level an earlier
+            // louder one settled.
+            speech: FeatureExtractor::without_settling(),
             voice: Vec::with_capacity(WANTED),
             heard: 0,
             recent: VecDeque::new(),

@@ -662,12 +662,18 @@ impl Hero {
         }
     }
 
-    /// The program, oldest first, whose sound reaches `sink`.
+    /// The program, oldest first, whose sound reaches `sink` and can be
+    /// heard: the meter beside its name reads what plays.
     fn program_into(&self, graph: &Graph, sink: GlobalId) -> Option<String> {
         let upstream = graph.upstream(sink);
+        let audible = |node: GlobalId| {
+            graph.volume_of(node).is_none_or(|volume| {
+                !volume.muted && volume.channels.iter().any(|level| *level > 0.0)
+            })
+        };
         crate::programs::playing(graph)
             .into_iter()
-            .find(|node| upstream.contains(&node.id))
+            .find(|node| upstream.contains(&node.id) && audible(node.id))
             .map(|node| (self.program_name)(node))
             .filter(|name| !name.is_empty())
     }

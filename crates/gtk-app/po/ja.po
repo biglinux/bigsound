@@ -2851,13 +2851,13 @@ msgid "Keyboard Shortcuts"
 msgstr "キーボードショートカット"
 
 msgid "A copy of BigSound's script {file} in {path} replaces the one the package installs."
-msgstr "{path}にあるBigSoundのスクリプト{file}のコピーが、パッケージがインストールしたものに置き換わります。"
+msgstr "{path}にあるBigSoundのスクリプト{file}のコピーが、パッケージがインストールしたものの代わりに使われます。"
 
 msgid "A copy of the script that highlights the voice in {path} replaces the one the package installs."
-msgstr "{path}にある声を際立たせるスクリプトのコピーが、パッケージがインストールしたものに置き換わります。"
+msgstr "{path}にある声を際立たせるスクリプトのコピーが、パッケージがインストールしたものの代わりに使われます。"
 
 msgid "A copy of BigSound's configuration in {path} replaces the one the package installs."
-msgstr "{path}にあるBigSoundの設定のコピーが、パッケージがインストールしたものに置き換わります。"
+msgstr "{path}にあるBigSoundの設定のコピーが、パッケージがインストールしたものの代わりに使われます。"
 
 msgid "none, nothing recording"
 msgstr "なし（何も録音されていません）"
@@ -3742,3 +3742,130 @@ msgstr "音のカーブを描くか、ヘッドホンの音を補正します"
 
 msgid "This output keeps it on so its sound does not distort"
 msgstr "この出力では、音が歪まないよう常にオンです"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "BigSound"
+msgstr "BigSound"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "Enhance the sound of your speakers and headphones"
+msgstr "スピーカーとヘッドホンの音質を向上"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"BigSound improves the sound of the speakers or headphones chosen in the "
+"system sound menu and cleans the microphone: richer bass on small speakers, "
+"clearer treble, a wider or more natural stereo image, steadier playback, and "
+"a voice without background noise or echo before any program records it. Each "
+"kind of output device gets a profile tuned for it when you switch to it."
+msgstr ""
+"BigSoundは、システムのサウンドメニューで選択したスピーカーやヘッドホンの音質を向上させ、マイクの音をクリーンにします。小型スピーカーでも豊かな低音、よりクリアな高音、より広く、またはより自然なステレオ音像、安定した再生を実現し、プログラムが録音する前に声から背景ノイズやエコーを取り除きます。出力デバイスの種類ごとに、そのデバイスに切り替えると、それに合わせて調整されたプロファイルが適用されます。"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "Features:"
+msgstr "機能："
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"A home page that says whether the sound works and offers the fix when it does"
+" not"
+msgstr "音が正常に出ているかを示し、出ていないときは解決策を提示するホーム画面"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"Psychoacoustic bass, a treble exciter, stereo widening, headphone crossfeed "
+"and HRTF spatialization"
+msgstr "心理音響的な低音、高音エキサイター、ステレオ拡張、ヘッドホンクロスフィード、HRTFによる立体音響"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"A twelve-point parametric equalizer over the live spectrum, headphone "
+"correction and a compressor with a true-peak limiter"
+msgstr "ライブスペクトラム上の12ポイントのパラメトリックイコライザー、ヘッドホン補正、トゥルーピークリミッター付きコンプレッサー"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"An automatic profile for laptop speakers, headphones, Bluetooth, TV and "
+"desktop speakers, or one you choose per device, and presets of your own"
+msgstr ""
+"ノートパソコンのスピーカー、ヘッドホン、Bluetooth、テレビ、デスクトップスピーカー向けの自動プロファイル、またはデバイスごとに選べるプロファイル、そして独自のプリセット"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"Microphone noise removal and echo cancellation, and an optional filter that "
+"lets through only your recorded voice"
+msgstr "マイクのノイズ除去とエコー除去、そして録音した自分の声だけを通すオプションのフィルター"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "Volume, output and voice cleanup for each program and browser tab"
+msgstr "プログラムやブラウザーのタブごとの音量、出力、声のクリーニング"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"A symptom guide and a summary without personal data to paste into an AI "
+"assistant"
+msgstr "症状別ガイドと、AIアシスタントに貼り付けられる個人データを含まない概要"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"Listening: the output in use, its volume, the hearing adjustment and the "
+"equalizer"
+msgstr "聴く：使用中の出力、その音量、聴力に合わせた調整、イコライザー"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "Speaking: the microphone, its noise removal and echo cancellation"
+msgstr "話す：マイク、そのノイズ除去とエコー除去"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"Programs playing and recording, each with its volume, device and voice "
+"highlighting"
+msgstr "再生中・録音中のプログラムと、それぞれの音量、デバイス、音声強調"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"A new window and a new icon, and no service of its own: WirePlumber loads the"
+" processing into each output."
+msgstr "新しいウィンドウと新しいアイコン。専用のサービスはなく、WirePlumberが各出力に処理を読み込みます。"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"Pages for listening, speaking, programs and devices, with a status card that "
+"says why there is no sound and how to fix it."
+msgstr "「聴く」「話す」「プログラム」「デバイス」の各ページと、音が出ない理由とその直し方を伝えるステータスカード。"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"Natural depth places the sound in front while keeping each side in its place;"
+" it is the default."
+msgstr "奥行き「自然」は、左右それぞれの位置を保ったまま音を前方に配置します。これがデフォルトです。"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"Each microphone runs its own filters: noise reduction, a voice print that "
+"keeps only your voice, and echo cancellation."
+msgstr "マイクごとに専用のフィルターが動作します：ノイズ除去、自分の声だけを残す声紋、エコー除去。"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"Headphone correction adjusted to each ear, or imported from an Equalizer APO "
+"file."
+msgstr "左右の耳それぞれに合わせて調整したヘッドホン補正、またはEqualizer APOファイルからインポートした補正。"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"Head models loaded from SOFA files, and sound played on several outputs at "
+"once."
+msgstr "SOFAファイルから読み込む頭部測定データと、複数の出力での同時再生。"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"A support report in plain words, with fixes and a text ready for an AI "
+"assistant."
+msgstr "わかりやすい言葉で書かれたサポートレポート。解決策と、AIアシスタントにそのまま渡せるテキスト付き。"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"Processing follows the system when it switches outputs, and the daemon starts"
+" at login and on demand."
+msgstr "システムが出力を切り替えると処理も追従し、バックグラウンドプロセスはログイン時と必要なときに起動します。"

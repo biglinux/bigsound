@@ -119,7 +119,7 @@ and mids, at times louder than on its own side. Natural has the same timbre
 in the center and lets each side leak only as much as it would from two
 real speakers.
 
-With Soft, Natural or Intense, three controls adjust the HRTF:
+With Soft, Natural or Intense, two controls adjust the HRTF:
 
 - **Amount** (in Adjust to my taste, in Enveloping sound's fine
   settings), from 0 to 100%: mixes the direct sound with the sound of the virtual speakers. At 100%
@@ -134,17 +134,12 @@ With Soft, Natural or Intense, three controls adjust the HRTF:
   narrower, the sound gathers in the center. Intense brings the timbre to
   the same curves at every angle, so there the angle mostly changes the
   width, not the timbre.
-- **Speaker height** (in the same group): −15°, 0°, 15° or 30° relative to
-  ear height. The sense of height is weak: the measurements come from an
-  artificial head, not yours, and much of the height cue lives in the
-  timbre, which the voicings correct.
 
-There are no speakers behind the head. Changing the angle or the height
-loads the device's graph again with the measurements for that angle, so the
+There are no speakers behind the head. Changing the angle loads the device's graph again with the measurements for that angle, so the
 sound pauses for about 1 second. The slider applies the angle when you
 release it, or half a second after the last key, and shows a loading
 indicator until the graph plays at the new angle. With Off, Speaker angle
-and Speaker height are unavailable, with a line that explains why.
+is unavailable, with a line that explains why.
 
 ## Depth simulation (HRTF)
 

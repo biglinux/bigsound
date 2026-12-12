@@ -122,6 +122,10 @@ pub enum Correction {
     Remove,
     /// Keep what the hearing test found, or forget it with `None`.
     Hearing(Option<Box<Hearing>>),
+    /// The hand changes of the hearing adjustment, onto the stored test they
+    /// were made on; dropped once that test is gone or another replaced it,
+    /// and the adjustment stays on or off as it is.
+    HandChanges(Box<Hearing>),
     /// Play the hearing adjustment kept, or keep it without playing it.
     PlayHearing(bool),
 }
@@ -352,6 +356,9 @@ fn apply_one(sound: &mut Sound, command: Command) -> Result<(), Error> {
                             Correction::Hearing(hearing) => {
                                 corrections.hearing = hearing.map(|hearing| *hearing);
                             }
+                            Correction::HandChanges(edited) => {
+                                corrections.keep_hand_changes(&edited);
+                            }
                             Correction::PlayHearing(on) => {
                                 change::hearing_of(corrections)?.off = !on
                             }
@@ -469,8 +476,9 @@ pub struct Client {
     writing: Cell<bool>,
     /// The files and the runtime metadata as read last.
     reading: RefCell<Option<Reading>>,
-    /// The state shown last.
-    confirmed: RefCell<Option<State>>,
+    /// The state shown last, whether PipeWire was away then, and the key of
+    /// the output in use.
+    confirmed: RefCell<Option<(State, bool, Option<String>)>>,
     /// Numbers the readings; only the newest is taken.
     requests: Cell<u64>,
     /// The number of the last reading [`Client::refresh`] asked for.
@@ -721,7 +729,16 @@ impl Client {
                 return ui.show(Some(Notice::Unreadable(crate::cause(&error.into()))));
             }
         };
-        let shown = self.confirmed.borrow().as_ref() == Some(&state)
+        // What runs depends on PipeWire answering too, and what a page acts
+        // on on the output's key, which a Route change alone moves.
+        let shown_with = (self.away(), self.output_key());
+        let shown = self
+            .confirmed
+            .borrow()
+            .as_ref()
+            .is_some_and(|(confirmed, away, key)| {
+                *confirmed == state && (*away, key) == (shown_with.0, &shown_with.1)
+            })
             && ui.pages.visible_child_name().as_deref() == Some("controls");
         if shown {
             return;
@@ -736,7 +753,8 @@ impl Client {
         if let Some(save) = save {
             save.set_enabled(state.profile != ORIGINAL);
         }
-        self.confirmed.replace(Some(state));
+        self.confirmed
+            .replace(Some((state, shown_with.0, shown_with.1)));
     }
 
     /// Show the state again, the same state, once the writes are done:

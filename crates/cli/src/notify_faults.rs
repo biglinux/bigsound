@@ -12,6 +12,12 @@
 //! Try again action removes every mark, as `bigsound reset-faults` does,
 //! and withdraws it.
 //!
+//! It also takes the echo canceler's notices that PipeWire's echo-cancel
+//! module hands its plugin the reference late, which only loading it again
+//! realigns (see [`bigsound_core::faults::take_canceler_notices`]), and
+//! writes a new [`CANCELER_RESTART`] into the mirror for `processing.lua`
+//! to load it again. The path unit watches that folder too.
+//!
 //! The process lives while a fault of a running process stands, or its
 //! notification does, since the marks it made keep the graphs out after
 //! the failed instances are gone: it removes the files of processes that
@@ -25,7 +31,9 @@
 
 use anyhow::{Context, Result};
 use bigsound_audio::Identity;
+use bigsound_core::Error;
 use bigsound_core::faults;
+use bigsound_core::metadata::{CANCELER_RESTART, Entries};
 use bigsound_core::redact;
 use bigsound_core::sound::Sound;
 use std::collections::HashMap;
@@ -79,7 +87,7 @@ unsafe fn init_i18n() {
 
 /// What wakes the loop of [`run`].
 enum Event {
-    /// A fault file came or went.
+    /// A fault file or a canceler's notice came or went.
     Folder,
     /// The person chose Try again on the notification on screen.
     TryAgain,
@@ -107,19 +115,21 @@ impl Told {
 }
 
 /// Mark each failed plugin and tell the desktop about each module that
-/// fails while a fault stands; return once no fault and no notification
-/// stands. Its PipeWire connections are made as `identity`.
+/// fails while a fault stands, and load the echo canceler again on each
+/// notice of its plugin; return once no fault and no notification stands.
+/// Its PipeWire connections are made as `identity`.
 ///
 /// # Errors
 ///
-/// Without `XDG_RUNTIME_DIR`, a watch on the fault folder or a session bus.
+/// Without `XDG_RUNTIME_DIR`, a watched folder or a session bus.
 pub fn run(identity: Identity) -> Result<()> {
     let dir = faults::dir().context("no XDG_RUNTIME_DIR, so no fault files to watch")?;
+    let canceler = faults::canceler_dir().context("no XDG_RUNTIME_DIR")?;
     // SAFETY: no thread is spawned before this line.
     unsafe { init_i18n() };
     let (events_to, events) = mpsc::channel();
     // Watched before the first reading, so no change goes unseen.
-    watch(&dir, events_to.clone())?;
+    watch(&[&dir, &canceler], events_to.clone())?;
     let conn =
         zbus::block_on(zbus::Connection::session()).context("connecting to the session bus")?;
     // The id of the notification on screen, 0 for none.
@@ -142,21 +152,34 @@ pub fn run(identity: Identity) -> Result<()> {
     // plugins out.
     let mut reset: Vec<faults::Fault> = Vec::new();
     loop {
+        let deferred = restart_canceler(identity, &canceler);
         let standing = faults::standing(&dir);
         let labels = not_reset(&standing, &mut reset);
         mark(identity, &labels);
         let failed = faults::modules(&labels);
         let newly = told.newly(&failed);
         // systemd starts this again while any file stands, a reset one too.
-        if standing.is_empty() && shown.load(Ordering::Acquire) == 0 {
+        // A restart waiting for its time keeps this running: its notice
+        // stands, and the path unit would start this again at once.
+        if standing.is_empty() && shown.load(Ordering::Acquire) == 0 && deferred.is_none() {
             return Ok(());
         }
         if !newly.is_empty() {
             tell(&conn, &shown, &newly);
         }
-        let event = events
-            .recv()
-            .with_context(|| format!("the watch on {} ended", dir.display()))?;
+        let event = match deferred {
+            Some(left) => match events.recv_timeout(left) {
+                Ok(event) => event,
+                // The restart's time came: the loop's start takes the notice.
+                Err(mpsc::RecvTimeoutError::Timeout) => continue,
+                Err(mpsc::RecvTimeoutError::Disconnected) => {
+                    anyhow::bail!("the watch on {} ended", dir.display())
+                }
+            },
+            None => events
+                .recv()
+                .with_context(|| format!("the watch on {} ended", dir.display()))?,
+        };
         if let Event::TryAgain = event {
             // Read before the marks go: an instance that fails while the
             // reset runs writes a file this does not hold, and counts.
@@ -227,6 +250,73 @@ fn gone(e: &zbus::Error) -> bool {
     }
 }
 
+/// Have `processing.lua` load the echo canceler again when its plugin left
+/// a notice in `dir` that PipeWire hands it the reference late: a new value
+/// of [`CANCELER_RESTART`] in the mirror, the time in milliseconds, at most
+/// once per [`RESTART_EVERY_MS`]. A notice that comes sooner, or whose
+/// restart could not be written, stays, and the time until it is tried again
+/// is returned.
+fn restart_canceler(identity: Identity, dir: &Path) -> Option<Duration> {
+    if !faults::canceler_notice_stands(dir) {
+        return None;
+    }
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |since| since.as_millis());
+    let mut wait = None;
+    let done = Sound::connect(identity).and_then(|mut sound| {
+        match restart_due(&sound.device_entries()?, now) {
+            Ok(()) => sound.set_device_entry(CANCELER_RESTART, &now.to_string()),
+            Err(left) => {
+                wait = Some(left);
+                Ok(())
+            }
+        }
+    });
+    match done {
+        // Without BigSound's configuration no canceler of BigSound's runs
+        // to restart, now or on a retry.
+        Err(e @ Error::NotLoaded) => {
+            redact::warn(&format!("restarting the echo canceler failed: {e}"));
+            faults::take_canceler_notices(dir);
+        }
+        // PipeWire may be restarting: the notice stays and is tried again.
+        Err(e) => {
+            redact::warn(&format!("restarting the echo canceler failed: {e}"));
+            wait = Some(RETRY_MS);
+        }
+        Ok(()) if wait.is_none() => {
+            faults::take_canceler_notices(dir);
+        }
+        Ok(()) => {}
+    }
+    wait.map(|left| Duration::from_millis(u64::try_from(left).unwrap_or(u64::MAX)))
+}
+
+/// How long a notice waits after a restart that could not reach PipeWire.
+const RETRY_MS: u128 = 5000;
+
+/// The least time between two restarts of the echo canceler: a microphone
+/// played back, or a voice the far end returns, can look like a late
+/// reference, and each restart drops a moment of the microphone.
+const RESTART_EVERY_MS: u128 = 10 * 60 * 1000;
+
+/// Whether the echo canceler may restart at `now`, in milliseconds, after
+/// the last restart `written`, the mirror's entries, holds; else the
+/// milliseconds left.
+fn restart_due(written: &Entries, now: u128) -> Result<(), u128> {
+    let last = written
+        .get(CANCELER_RESTART)
+        .and_then(|value| value.parse::<u128>().ok());
+    match last {
+        // A restart written ahead of a clock set back is no reason to wait.
+        Some(last) if last <= now && now - last < RESTART_EVERY_MS => {
+            Err(RESTART_EVERY_MS - (now - last))
+        }
+        _ => Ok(()),
+    }
+}
+
 /// Mark each of `labels` the mirror does not mark: a reset made from the
 /// window removes marks this process made, and a plugin failing again after
 /// it is marked again. A mark that fails is told on stderr and tried again
@@ -257,13 +347,15 @@ fn tell(conn: &zbus::Connection, shown: &AtomicU32, newly: &[String]) {
     }
 }
 
-/// Send [`Event::Folder`] to `events` whenever a fault file in `dir` comes
-/// or goes; the thread that sends them runs until the process ends.
-fn watch(dir: &Path, events: mpsc::Sender<Event>) -> Result<()> {
+/// Send [`Event::Folder`] to `events` whenever a file in one of `dirs`
+/// comes or goes, each made first: a path unit reloaded in the session has
+/// not made a folder it watches since. The thread that sends them runs
+/// until the process ends.
+fn watch(dirs: &[&Path], events: mpsc::Sender<Event>) -> Result<()> {
     use std::io::Read;
     use std::os::fd::FromRawFd;
     use std::os::unix::ffi::OsStrExt;
-    let path = std::ffi::CString::new(dir.as_os_str().as_bytes())?;
+    use std::os::unix::fs::DirBuilderExt;
     // SAFETY: inotify_init1 returns a new descriptor or -1; on success the
     // File owns it and closes it on drop.
     let fd = unsafe { libc::inotify_init1(libc::IN_CLOEXEC) };
@@ -273,10 +365,18 @@ fn watch(dir: &Path, events: mpsc::Sender<Event>) -> Result<()> {
     // SAFETY: `fd` is a descriptor this process just opened and owns nowhere else.
     let mut inotify = unsafe { std::fs::File::from_raw_fd(fd) };
     let mask = libc::IN_CLOSE_WRITE | libc::IN_DELETE | libc::IN_MOVED_TO | libc::IN_MOVED_FROM;
-    // SAFETY: `fd` is open and `path` a NUL-terminated string.
-    if unsafe { libc::inotify_add_watch(fd, path.as_ptr(), mask) } < 0 {
-        return Err(std::io::Error::last_os_error())
-            .with_context(|| format!("watching {}", dir.display()));
+    for dir in dirs {
+        std::fs::DirBuilder::new()
+            .recursive(true)
+            .mode(0o700)
+            .create(dir)
+            .with_context(|| format!("making {}", dir.display()))?;
+        let path = std::ffi::CString::new(dir.as_os_str().as_bytes())?;
+        // SAFETY: `fd` is open and `path` a NUL-terminated string.
+        if unsafe { libc::inotify_add_watch(fd, path.as_ptr(), mask) } < 0 {
+            return Err(std::io::Error::last_os_error())
+                .with_context(|| format!("watching {}", dir.display()));
+        }
     }
     std::thread::Builder::new()
         .name("bigsound-faults".into())
@@ -517,6 +617,26 @@ fn open_window(token: Option<String>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A notice restarts the canceler, unless it restarted within ten
+    /// minutes, which says how long is left; an unreadable earlier value
+    /// does not hold it back.
+    #[test]
+    fn canceler_restarts_ten_minutes_apart() {
+        let at = |value: &str| Entries::from([(CANCELER_RESTART.to_owned(), value.to_owned())]);
+        let now = 1_700_000_000_000_u128;
+        assert_eq!(restart_due(&Entries::new(), now), Ok(()));
+        assert_eq!(restart_due(&at("garbage"), now), Ok(()));
+        assert_eq!(
+            restart_due(&at(&(now - 60_000).to_string()), now),
+            Err(RESTART_EVERY_MS - 60_000)
+        );
+        assert_eq!(
+            restart_due(&at(&(now - RESTART_EVERY_MS).to_string()), now),
+            Ok(())
+        );
+        assert_eq!(restart_due(&at(&(now + 60_000).to_string()), now), Ok(()));
+    }
 
     /// A fault Try again reset is not marked again while its file stands as
     /// it was; written anew, by an instance failing again, it is.

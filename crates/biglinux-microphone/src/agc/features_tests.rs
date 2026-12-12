@@ -49,8 +49,8 @@ fn voice_over_floor_heard_quickly() {
         steady > 15,
         "only {steady} of the next 20 frames counted as speech"
     );
-    // One second in, the envelope is most of the way to the voice; two, and it
-    // is there. That is the cost of not adopting the first loud frame it sees.
+    // Two seconds in, the envelope is at the voice: speech seeds it, and it
+    // follows the syllables' peaks.
     for i in 0..20 {
         fx.observe(voice_peak(i, -19.0), 0.0, DT, true);
     }
@@ -394,4 +394,21 @@ fn calibration_hears_below_daemon_floor() {
         }
     }
     assert!(voiced > 20);
+}
+
+/// Guards: regression: a loud first frame that is not speech does not seed
+/// the settled level, which would hold quieter speech high for a minute.
+#[test]
+fn loud_start_leaves_settled_level_alone() {
+    let mut fx = FeatureExtractor::new();
+    fx.observe(-10.0, 0.0, DT, true);
+    background(&mut fx, -60.0);
+    let mut level = 0.0;
+    for i in 0..200 {
+        level = fx.observe(voice_peak(i, -36.0), 0.0, DT, true).speech_dbfs;
+    }
+    assert!(
+        (level + 36.0).abs() < 3.0,
+        "speaking level {level} after 10 s of speech at -36 dBFS"
+    );
 }

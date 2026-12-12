@@ -457,13 +457,14 @@ def check_settings_publish(s):
     entry goes, as the app is the one writer of these keys."""
     s.set_entry(SWITCH, 0)
     s.set_entry(f'capture.{MONO_MIC}', {'graph': 'voice', 'params': {ATTENUATION: 30}})
-    result = microphone_cli(s, 'set', 'denoiser', 'off')
+    # Every effect off: the compressor, on by default, plays a graph alone.
+    result = microphone_cli(s, 'set', 'denoiser', 'off', 'compressor', 'off')
     assert 'do not follow' not in result.stderr, result.stderr
     devices = s.metadata(DEVICES)
     assert str(devices.get(SWITCH)) == '1' and every_entry(s) == {'graph': 'original'}, devices
     assert not any(key.startswith('capture.') for key in devices), devices
     wait_for(lambda: not s.controls(MONO_MIC) and not s.controls(STEREO_MIC), 'no graph with noise reduction off')
-    for setting in (('denoiser', 'on'), ('mic-intensity', '50')):
+    for setting in (('denoiser', 'on'), ('compressor', 'on'), ('mic-intensity', '50')):
         result = microphone_cli(s, 'set', *setting)
         assert 'do not follow' not in result.stderr, result.stderr
     entry = every_entry(s)
@@ -729,8 +730,22 @@ def check_canceler_reprime(s):
     print(f'Re-prime: {reloads} reload for 3 changes of the default output')
     assert reloads == 1 and canceler_serial(s) != first, (reloads, first, canceler_serial(s))
     wait_for(lambda: links_into(s, CANCELER_REFERENCE) == {OUTPUT}, 'the reference on the new output')
+    moved = canceler_serial(s)
     s.run('pactl', 'set-default-sink', CARD_SINK)
+    # The reload back to the card, not the status it already tells.
+    wait_for(lambda: canceler_serial(s) not in (None, moved), 'the canceler loaded back on the card')
     told_canceler(s, True, 'speakers', 'the canceler back on the card')
+
+
+def check_canceler_restart(s):
+    """A new canceller-restart, which bigsound notify-faults writes on the
+    plugin's notice of a late reference, loads the canceler again, once."""
+    first = canceler_serial(s)
+    reloads = reloads_while(s, lambda: s.run('pw-metadata', '-n', DEVICES, '0', 'canceller-restart', '1700000000000'),
+                            first)
+    print(f'Restart: {reloads} reload for a new canceller-restart')
+    assert reloads == 1 and canceler_serial(s) != first, (reloads, first, canceler_serial(s))
+    told_canceler(s, True, 'speakers', 'the canceler loaded again')
 
 
 def check_canceler_refuses_text(s):
@@ -1244,6 +1259,8 @@ def check_socket_chain(s):
     """A chain of the card's internal microphone: switching to the jack
     plays the app's settings, and back the internal one's."""
     amount = 'bigloud:amount'
+    # The app's own compressor, on by default, would sound on the jack too.
+    microphone_cli(s, 'set', 'compressor', 'off')
     chain_cli(s, 'set', INTERNAL, 'compressor', 'on', 'compressor-intensity', '100')
     wait_for(lambda: s.controls(CARD_MIC).get(amount, 0) > 0, 'the compressor of the internal microphone')
     s.run('pactl', 'set-source-port', CARD_MIC, 'analog-input-mic')
@@ -1252,6 +1269,7 @@ def check_socket_chain(s):
     assert shown[INTERNAL]['own'] and not shown[JACK]['own'], shown
     s.run('pactl', 'set-source-port', CARD_MIC, 'analog-input-internal-mic')
     wait_for(lambda: s.controls(CARD_MIC).get(amount, 0) > 0, 'the internal microphone\'s compressor again')
+    microphone_cli(s, 'set', 'compressor', 'on')
     print('Socket: the internal microphone keeps its own compressor across a switch to the jack and back')
 
 
@@ -1545,6 +1563,7 @@ def scenario(s):
     check_canceler_follows_default(s)
     check_canceler_auto(s)
     check_canceler_reprime(s)
+    check_canceler_restart(s)
     check_canceler_refuses_text(s)
     check_canceler_fault(s)
     check_canceler_canary(s)

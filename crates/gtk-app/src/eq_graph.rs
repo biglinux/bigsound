@@ -756,8 +756,9 @@ impl EqGraph {
             kind: point.kind,
             freq_hz: point
                 .freq_hz
-                .clamp(limits.freq.0, limits.freq.1)
-                .clamp(lowest, highest.max(lowest)),
+                .clamp(lowest, highest.max(lowest))
+                // The limits outrank neighbors that leave no room within them.
+                .clamp(limits.freq.0, limits.freq.1),
             gain_db: ((point.gain_db * 10.0).round() / 10.0).clamp(-limits.gain, limits.gain),
             q: point.q.clamp(limits.q.0, limits.q.1),
         };
@@ -769,7 +770,7 @@ impl EqGraph {
         }
         points[index] = point;
         let rate = self.imp().sample_rate.get();
-        if !big_eq::sections::solve(rate, &points, &points.map(|point| point.gain_db)).reached {
+        if !big_eq::sections::solve(rate, &points).reached {
             return false;
         }
         if let Some(slot) = self.imp().points.borrow_mut().get_mut(index) {

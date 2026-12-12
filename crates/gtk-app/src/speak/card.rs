@@ -15,7 +15,7 @@ use crate::naming::naming;
 use crate::tr;
 use crate::volume_line::VolumeLine;
 use bigsound_audio::{GlobalId, Graph, NodeKind};
-use bigsound_core::microphone_chains::{COMPRESSOR, COMPRESSOR_INTENSITY};
+use bigsound_core::microphone_chains::{COMPRESSOR, COMPRESSOR_INTENSITY, Owner};
 use bigsound_core::state::State;
 use gtk::prelude::*;
 use std::cell::{Cell, RefCell};
@@ -50,8 +50,9 @@ pub(super) struct MicrophoneCard {
     volume: Rc<VolumeLine>,
     /// Even out: the compressor's intensity, off at 0.
     even_out: Rc<Slider>,
-    /// Whether the compressor of the chain shown runs.
+    /// Whether the compressor of the chain shown runs, and whose chain that is.
     compressing: Cell<bool>,
+    compressing_of: RefCell<Option<Owner>>,
     adjust: gtk::Button,
     listen: Rc<ListenBack>,
     /// The microphone in use: its `node.name` and its name.
@@ -155,6 +156,7 @@ impl MicrophoneCard {
             volume,
             even_out,
             compressing: Cell::new(false),
+            compressing_of: RefCell::default(),
             adjust,
             listen,
             microphone: RefCell::default(),
@@ -210,20 +212,33 @@ impl MicrophoneCard {
         self.head.sync(state);
     }
 
-    /// Even out as `chain` has it, moved when the settings are `fresh`.
-    pub(super) fn show_chain(&self, chain: Option<&MicrophoneChain>, fresh: bool) {
+    /// Even out as `chain` has it, moved when the settings are `fresh`; a
+    /// `settled` state, read once every write ended, is what compresses.
+    pub(super) fn show_chain(&self, chain: Option<&MicrophoneChain>, fresh: bool, settled: bool) {
         self.even_out.offer(chain.is_some());
         let Some(chain) = chain else {
             return;
         };
+        // Whether it compresses follows the slider: a reading that leaves the
+        // slider keeps the intent of a move whose write is on its way, unless
+        // the chain is another microphone's or every write ended.
         let compressing = chain.filters_on && chain.view.compressor;
-        self.compressing.set(compressing);
-        let value = if compressing {
-            f64::from(chain.view.compressor_intensity)
-        } else {
-            0.0
-        };
-        if fresh && !crate::mixer::held(&self.even_out.scale) {
+        let other = self
+            .compressing_of
+            .replace(Some(chain.owner.clone()))
+            .as_ref()
+            != Some(&chain.owner);
+        let moved = fresh && !crate::mixer::held(&self.even_out.scale);
+        if moved || other || settled {
+            self.compressing.set(compressing);
+        }
+        if moved {
+            // On at 0 still compresses a little: the slider's 0 is off.
+            let value = if compressing {
+                f64::from(chain.view.compressor_intensity.max(1))
+            } else {
+                0.0
+            };
             self.even_out.scale.set_value(value);
         }
     }

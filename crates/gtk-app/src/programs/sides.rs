@@ -22,13 +22,22 @@ pub(super) struct Sides {
     /// The linear levels shown, which a line changes one of.
     levels: Rc<RefCell<Vec<f32>>>,
     updating: Rc<Cell<bool>>,
-    write: Rc<dyn Fn(Vec<f32>)>,
+    write: Rc<dyn Fn(Vec<f32>, Moved)>,
+}
+
+/// The side a line moved: its channel's index and position among the levels
+/// shown, and its linear level now.
+#[derive(Clone, Copy)]
+pub(super) struct Moved {
+    pub(super) index: usize,
+    pub(super) position: u32,
+    pub(super) level: f32,
 }
 
 impl Sides {
     /// The volumes of each side, which `write` writes as linear levels, one
-    /// per channel.
-    pub(super) fn new(write: impl Fn(Vec<f32>) + 'static) -> Rc<Self> {
+    /// per channel, with the side that moved.
+    pub(super) fn new(write: impl Fn(Vec<f32>, Moved) + 'static) -> Rc<Self> {
         // A child label, so the accessible name can say whose sides they are.
         let toggle = gtk::ToggleButton::builder()
             .child(&gtk::Label::new(None))
@@ -109,7 +118,7 @@ impl Sides {
         let mut sliders = Vec::new();
         for (index, position) in positions.iter().enumerate() {
             let channel = mixer::channel_name(*position, stereo, index);
-            let slider = self.slider(index, &channel, name);
+            let slider = self.slider(index, *position, &channel, name);
             let label = text(&["caption"]);
             label.set_text(&channel);
             let row = i32::try_from(index * 2).unwrap_or(i32::MAX - 1);
@@ -123,7 +132,7 @@ impl Sides {
     }
 
     /// The volume of the channel at `index`, called `channel`, of `name`.
-    fn slider(&self, index: usize, channel: &str, name: &str) -> Rc<Slider> {
+    fn slider(&self, index: usize, position: u32, channel: &str, name: &str) -> Rc<Slider> {
         let mut spec = Spec::new("", "", "", 0.0, mixer::MAX, 1.0, 1.0, Unit::Percent);
         spec.title = tr("{channel}: {name}")
             .replace("{channel}", channel)
@@ -139,8 +148,13 @@ impl Sides {
             }
             let mut channels = levels.borrow().clone();
             if let Some(level) = channels.get_mut(index) {
-                *level = Volume::level_of_percent(slider.scale.value());
-                write(channels);
+                let moved = Moved {
+                    index,
+                    position,
+                    level: Volume::level_of_percent(slider.scale.value()),
+                };
+                *level = moved.level;
+                write(channels, moved);
             }
         });
         slider.scale.set_hexpand(true);

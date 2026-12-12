@@ -120,7 +120,12 @@ pub struct HearingPage {
     edited: RefCell<Option<String>>,
     /// Hand changes written and not yet done: a state read meanwhile may
     /// predate them.
-    writing: Cell<u32>,
+    writing: Cell<bool>,
+    /// A hand change settled while a write was under way.
+    queued: Cell<bool>,
+    /// The key of the output whose adjustment the page shows, which its
+    /// switch and Remove act on.
+    shown: RefCell<Option<String>>,
     /// The state that came while a hand change waited or was written,
     /// shown once none is left.
     held: RefCell<Option<State>>,
@@ -293,7 +298,9 @@ impl HearingPage {
             chosen: Cell::new(None),
             pending: big_gtk_kit::timer::OnceTimer::new(),
             edited: RefCell::default(),
-            writing: Cell::new(0),
+            writing: Cell::new(false),
+            queued: Cell::new(false),
+            shown: RefCell::new(None),
             held: RefCell::default(),
             client: client.clone(),
             updating: Cell::new(false),
@@ -321,7 +328,8 @@ impl HearingPage {
             if let Some(page) = weak.upgrade()
                 && !page.updating.get()
             {
-                let command = Command::Correct(None, Correction::PlayHearing(switch.is_active()));
+                let output = page.shown.borrow().clone();
+                let command = Command::Correct(output, Correction::PlayHearing(switch.is_active()));
                 crate::client::send(&page.client, switch, command);
             }
         });
@@ -429,9 +437,8 @@ impl HearingPage {
         let Some(test) = self.test_gains() else {
             return;
         };
-        if !self.pending.is_pending() && self.writing.get() == 0 {
-            let key = self.client.upgrade().and_then(|client| client.output_key());
-            self.edited.replace(key);
+        if !self.pending.is_pending() && !self.writing.get() {
+            self.edited.replace(self.shown.borrow().clone());
         }
         if let Some(hearing) = self.hearing.borrow_mut().as_mut() {
             hearing.offset_db[ear][band] = db - test[ear][band];
@@ -440,39 +447,48 @@ impl HearingPage {
         self.show_editor();
         let weak = self.this.clone();
         self.pending.arm(SETTLE, move || {
+            if let Some(page) = weak.upgrade() {
+                page.write_hand_changes();
+            }
+        });
+    }
+
+    /// Write the hand changes as they stand; one write at a time, so an
+    /// older one never lands after a newer: a change that settles while one
+    /// is under way is written once it is done.
+    fn write_hand_changes(&self) {
+        if self.writing.get() {
+            self.queued.set(true);
+            return;
+        }
+        let (Some(hearing), Some(client)) = (self.hearing.borrow().clone(), self.client.upgrade())
+        else {
+            return;
+        };
+        self.writing.set(true);
+        let weak = self.this.clone();
+        let output = self.edited.borrow().clone();
+        glib::spawn_future_local(async move {
+            let command = Command::Correct(output, Correction::HandChanges(Box::new(hearing)));
+            let done = client.call(vec![command]).await;
             let Some(page) = weak.upgrade() else {
                 return;
             };
-            let (Some(hearing), Some(client)) =
-                (page.hearing.borrow().clone(), page.client.upgrade())
-            else {
-                return;
-            };
-            page.writing.set(page.writing.get() + 1);
-            let weak = page.this.clone();
-            glib::spawn_future_local(async move {
-                let output = page.edited.borrow().clone();
-                let command =
-                    Command::Correct(output, Correction::Hearing(Some(Box::new(hearing))));
-                let done = client.call(vec![command]).await;
-                let Some(page) = weak.upgrade() else {
-                    return;
-                };
-                page.writing.set(page.writing.get().saturating_sub(1));
-                if let Err(error) = done {
-                    crate::show_error(
-                        &page.page,
-                        &tr("Could not apply the change"),
-                        &crate::cause(&error),
-                    );
-                }
-                if page.writing.get() == 0
-                    && !page.pending.is_pending()
-                    && let Some(state) = page.held.take()
-                {
-                    page.show_state(&state);
-                }
-            });
+            page.writing.set(false);
+            if let Err(error) = done {
+                crate::show_error(
+                    &page.page,
+                    &tr("Could not apply the change"),
+                    &crate::cause(&error),
+                );
+            }
+            if page.queued.take() {
+                page.write_hand_changes();
+            } else if !page.pending.is_pending()
+                && let Some(state) = page.held.take()
+            {
+                page.show_state(&state);
+            }
         });
     }
 
@@ -491,11 +507,12 @@ impl HearingPage {
         alert.set_default_response(Some("cancel"));
         alert.set_close_response("cancel");
         let weak = self.this.clone();
+        let output = self.shown.borrow().clone();
         alert.choose(move |response| {
             if let Some(page) = weak.upgrade()
                 && response == "remove"
             {
-                let command = Command::Correct(None, Correction::Hearing(None));
+                let command = Command::Correct(output, Correction::Hearing(None));
                 crate::client::send(&page.client, &page.page, command);
             }
         });
@@ -510,7 +527,7 @@ impl HearingPage {
     /// flag set.
     pub fn sync(&self, state: &State) {
         self.test.sync(state);
-        if self.pending.is_pending() || self.writing.get() > 0 {
+        if self.pending.is_pending() || self.writing.get() {
             self.held.replace(Some(state.clone()));
             return;
         }
@@ -519,6 +536,9 @@ impl HearingPage {
 
     fn show_state(&self, state: &State) {
         self.updating.set(true);
+        // A held state is the newest: the client's reading is its.
+        self.shown
+            .replace(self.client.upgrade().and_then(|client| client.output_key()));
         // A state plays the adjustment as the files hold it: a comparison
         // does not outlive it, so the toggle and the sound both go back.
         if self.compare.active_name().as_deref() == Some("without") {

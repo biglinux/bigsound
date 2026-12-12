@@ -527,9 +527,9 @@ impl Cleaning {
         if let Some(model) = choice {
             writer.chain(menu, vec![(MODEL, (*model).to_owned())]);
         }
-        if chain.noise_on() != choice.is_some() {
-            chain.write_noise(&writer.client, menu, choice.is_some());
-        }
+        // Each choice carries the filter's state: an earlier choice's write
+        // may still be queued, or fail.
+        chain.write_noise(&writer.client, menu, choice.is_some());
     }
 
     /// The person turned Only my voice on or off with `switch`. On, it

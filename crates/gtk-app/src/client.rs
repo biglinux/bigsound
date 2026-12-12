@@ -476,8 +476,9 @@ pub struct Client {
     writing: Cell<bool>,
     /// The files and the runtime metadata as read last.
     reading: RefCell<Option<Reading>>,
-    /// The state shown last, and whether PipeWire was away then.
-    confirmed: RefCell<Option<(State, bool)>>,
+    /// The state shown last, whether PipeWire was away then, and the key of
+    /// the output in use.
+    confirmed: RefCell<Option<(State, bool, Option<String>)>>,
     /// Numbers the readings; only the newest is taken.
     requests: Cell<u64>,
     /// The number of the last reading [`Client::refresh`] asked for.
@@ -728,13 +729,16 @@ impl Client {
                 return ui.show(Some(Notice::Unreadable(crate::cause(&error.into()))));
             }
         };
-        // What runs depends on PipeWire answering too, not on the files alone.
-        let away = self.away();
+        // What runs depends on PipeWire answering too, and what a page acts
+        // on on the output's key, which a Route change alone moves.
+        let shown_with = (self.away(), self.output_key());
         let shown = self
             .confirmed
             .borrow()
             .as_ref()
-            .is_some_and(|(confirmed, was_away)| *confirmed == state && *was_away == away)
+            .is_some_and(|(confirmed, away, key)| {
+                *confirmed == state && (*away, key) == (shown_with.0, &shown_with.1)
+            })
             && ui.pages.visible_child_name().as_deref() == Some("controls");
         if shown {
             return;
@@ -749,7 +753,8 @@ impl Client {
         if let Some(save) = save {
             save.set_enabled(state.profile != ORIGINAL);
         }
-        self.confirmed.replace(Some((state, away)));
+        self.confirmed
+            .replace(Some((state, shown_with.0, shown_with.1)));
     }
 
     /// Show the state again, the same state, once the writes are done:

@@ -4132,12 +4132,9 @@ msgid "Features:"
 msgstr "Χαρακτηριστικά:"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it does"
-" not"
+msgid "Listen and Speak say why there is no sound and offer the fix"
 msgstr ""
-"Μια αρχική σελίδα που δείχνει αν ο ήχος λειτουργεί και προτείνει τη λύση όταν"
-" δεν λειτουργεί"
+"Η Ακρόαση και η Ομιλία λένε γιατί δεν ακούγεται ήχος και προτείνουν τη λύση"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
 msgid ""
@@ -4269,3 +4266,18 @@ msgid ""
 msgstr ""
 "Η επεξεργασία ακολουθεί το σύστημα όταν αλλάζει έξοδο, και η διεργασία "
 "παρασκηνίου ξεκινά κατά τη σύνδεση και όποτε χρειάζεται."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "A hearing test that adjusts headphones to each ear"
+msgstr "Ένα τεστ ακοής που προσαρμόζει τα ακουστικά σε κάθε αυτί"
+
+#: crates/gtk-app/src/programs/recorder.rs
+msgctxt "recording what plays"
+msgid "Recording"
+msgstr "Ηχογράφηση"
+
+#: crates/gtk-app/src/programs.rs
+msgid "{count} recording sound"
+msgid_plural "{count} recording sound"
+msgstr[0] "{count} ηχογραφεί ήχο"
+msgstr[1] "{count} ηχογραφούν ήχο"

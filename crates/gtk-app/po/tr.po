@@ -4022,12 +4022,8 @@ msgid "Features:"
 msgstr "Özellikler:"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it does"
-" not"
-msgstr ""
-"Sesin çalışıp çalışmadığını söyleyen ve çalışmadığında çözümü sunan bir ana "
-"sayfa"
+msgid "Listen and Speak say why there is no sound and offer the fix"
+msgstr "Dinle ve Konuş, neden ses olmadığını söyler ve çözümü sunar"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
 msgid ""
@@ -4157,3 +4153,17 @@ msgid ""
 msgstr ""
 "Sistem çıkış değiştirdiğinde işleme de onu izler; arka plan süreci oturum "
 "açılışında ve gerektiğinde başlar."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "A hearing test that adjusts headphones to each ear"
+msgstr "Kulaklığı her kulağa göre ayarlayan bir işitme testi"
+
+#: crates/gtk-app/src/programs/recorder.rs
+msgctxt "recording what plays"
+msgid "Recording"
+msgstr "Kaydediyor"
+
+#: crates/gtk-app/src/programs.rs
+msgid "{count} recording sound"
+msgid_plural "{count} recording sound"
+msgstr[0] "{count} ses kaydediyor"

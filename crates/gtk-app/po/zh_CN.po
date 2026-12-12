@@ -3755,10 +3755,8 @@ msgid "Features:"
 msgstr "功能："
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it does"
-" not"
-msgstr "主页会告诉您声音是否正常，并在出现问题时提供解决方法"
+msgid "Listen and Speak say why there is no sound and offer the fix"
+msgstr "“聆听”和“说话”会说明为什么没有声音，并提供解决方法"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
 msgid ""
@@ -3857,3 +3855,17 @@ msgid ""
 "Processing follows the system when it switches outputs, and the daemon starts"
 " at login and on demand."
 msgstr "系统切换输出时，处理会随之切换；后台进程在登录时和需要时启动。"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "A hearing test that adjusts headphones to each ear"
+msgstr "为每只耳朵调整耳机的听力测试"
+
+#: crates/gtk-app/src/programs/recorder.rs
+msgctxt "recording what plays"
+msgid "Recording"
+msgstr "正在录音"
+
+#: crates/gtk-app/src/programs.rs
+msgid "{count} recording sound"
+msgid_plural "{count} recording sound"
+msgstr[0] "{count} 个正在录制声音"

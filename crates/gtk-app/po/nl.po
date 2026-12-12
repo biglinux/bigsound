@@ -4083,12 +4083,9 @@ msgid "Features:"
 msgstr "Functies:"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it does"
-" not"
+msgid "Listen and Speak say why there is no sound and offer the fix"
 msgstr ""
-"Een startpagina die laat zien of het geluid werkt en de oplossing biedt als "
-"dat niet zo is"
+"Luisteren en Spreken zeggen waarom er geen geluid is en bieden de oplossing"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
 msgid ""
@@ -4220,3 +4217,18 @@ msgid ""
 msgstr ""
 "De verwerking volgt het systeem wanneer het van uitvoer wisselt, en het "
 "achtergrondproces start bij het aanmelden en wanneer nodig."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "A hearing test that adjusts headphones to each ear"
+msgstr "Een gehoortest die de koptelefoon op elk oor afstemt"
+
+#: crates/gtk-app/src/programs/recorder.rs
+msgctxt "recording what plays"
+msgid "Recording"
+msgstr "Opnemen"
+
+#: crates/gtk-app/src/programs.rs
+msgid "{count} recording sound"
+msgid_plural "{count} recording sound"
+msgstr[0] "{count} neemt geluid op"
+msgstr[1] "{count} nemen geluid op"

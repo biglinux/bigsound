@@ -4070,11 +4070,8 @@ msgid "Features:"
 msgstr "Značajke:"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it does"
-" not"
-msgstr ""
-"Početna stranica koja pokazuje radi li zvuk i nudi rješenje kad ne radi"
+msgid "Listen and Speak say why there is no sound and offer the fix"
+msgstr "Slušaj i Govori kažu zašto nema zvuka i nude rješenje"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
 msgid ""
@@ -4202,3 +4199,19 @@ msgid ""
 msgstr ""
 "Obrada prati sustav kad promijeni izlaz, a pozadinski proces pokreće se pri "
 "prijavi i po potrebi."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "A hearing test that adjusts headphones to each ear"
+msgstr "Test sluha koji slušalice prilagođava svakom uhu"
+
+#: crates/gtk-app/src/programs/recorder.rs
+msgctxt "recording what plays"
+msgid "Recording"
+msgstr "Snimanje"
+
+#: crates/gtk-app/src/programs.rs
+msgid "{count} recording sound"
+msgid_plural "{count} recording sound"
+msgstr[0] "{count} snima zvuk"
+msgstr[1] "{count} snimaju zvuk"
+msgstr[2] "{count} snima zvuk"

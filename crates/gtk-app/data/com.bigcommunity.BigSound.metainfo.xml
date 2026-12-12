@@ -18,10 +18,11 @@
     </p>
     <p>Features:</p>
     <ul>
-      <li>A home page that says whether the sound works and offers the fix when it does not</li>
+      <li>Listen and Speak say why there is no sound and offer the fix</li>
       <li>Psychoacoustic bass, a treble exciter, stereo widening, headphone crossfeed and HRTF spatialization</li>
       <li>A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter</li>
       <li>An automatic profile for laptop speakers, headphones, Bluetooth, TV and desktop speakers, or one you choose per device, and presets of your own</li>
+      <li>A hearing test that adjusts headphones to each ear</li>
       <li>Microphone noise removal and echo cancellation, and an optional filter that lets through only your recorded voice</li>
       <li>Volume, output and voice cleanup for each program and browser tab</li>
       <li>A symptom guide and a summary without personal data to paste into an AI assistant</li>

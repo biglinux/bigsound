@@ -3555,12 +3555,8 @@ msgid "Features:"
 msgstr "Recursos:"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it does"
-" not"
-msgstr ""
-"Uma página inicial que diz se o som funciona e oferece a correção quando não "
-"funciona"
+msgid "Listen and Speak say why there is no sound and offer the fix"
+msgstr "Ouvir e Falar dizem por que não há som e oferecem a correção"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
 msgid ""
@@ -3688,3 +3684,18 @@ msgid ""
 msgstr ""
 "O processamento acompanha o sistema quando ele troca de saída, e o processo "
 "em segundo plano inicia no login e quando é preciso."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "A hearing test that adjusts headphones to each ear"
+msgstr "Um teste de audição que ajusta os fones a cada ouvido"
+
+#: crates/gtk-app/src/programs/recorder.rs
+msgctxt "recording what plays"
+msgid "Recording"
+msgstr "Gravando o som"
+
+#: crates/gtk-app/src/programs.rs
+msgid "{count} recording sound"
+msgid_plural "{count} recording sound"
+msgstr[0] "{count} gravando o som"
+msgstr[1] "{count} gravando o som"

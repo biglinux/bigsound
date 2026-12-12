@@ -4069,11 +4069,8 @@ msgid "Features:"
 msgstr "Funkce:"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it does"
-" not"
-msgstr ""
-"Domovská stránka, která ukáže, zda zvuk funguje, a pokud ne, nabídne řešení"
+msgid "Listen and Speak say why there is no sound and offer the fix"
+msgstr "Poslech a Mluvení řeknou, proč není slyšet zvuk, a nabídnou řešení"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
 msgid ""
@@ -4202,3 +4199,19 @@ msgid ""
 msgstr ""
 "Když systém přepne výstup, zpracování se přepne s ním; proces na pozadí se "
 "spouští při přihlášení a podle potřeby."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "A hearing test that adjusts headphones to each ear"
+msgstr "Test sluchu, který sluchátka přizpůsobí každému uchu"
+
+#: crates/gtk-app/src/programs/recorder.rs
+msgctxt "recording what plays"
+msgid "Recording"
+msgstr "Nahrávání"
+
+#: crates/gtk-app/src/programs.rs
+msgid "{count} recording sound"
+msgid_plural "{count} recording sound"
+msgstr[0] "{count} nahrává zvuk"
+msgstr[1] "{count} nahrávají zvuk"
+msgstr[2] "{count} nahrává zvuk"

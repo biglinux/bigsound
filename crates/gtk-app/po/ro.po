@@ -4116,12 +4116,8 @@ msgid "Features:"
 msgstr "Funcționalități:"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it does"
-" not"
-msgstr ""
-"O pagină principală care arată dacă sunetul funcționează și oferă soluția "
-"atunci când nu funcționează"
+msgid "Listen and Speak say why there is no sound and offer the fix"
+msgstr "Ascultare și Vorbire spun de ce nu se aude sunetul și oferă soluția"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
 msgid ""
@@ -4251,3 +4247,19 @@ msgid ""
 msgstr ""
 "Procesarea urmează sistemul atunci când acesta schimbă ieșirea, iar procesul "
 "de fundal pornește la autentificare și la nevoie."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "A hearing test that adjusts headphones to each ear"
+msgstr "Un test de auz care potrivește căștile pentru fiecare ureche"
+
+#: crates/gtk-app/src/programs/recorder.rs
+msgctxt "recording what plays"
+msgid "Recording"
+msgstr "Înregistrare"
+
+#: crates/gtk-app/src/programs.rs
+msgid "{count} recording sound"
+msgid_plural "{count} recording sound"
+msgstr[0] "{count} înregistrează sunetul"
+msgstr[1] "{count} înregistrează sunetul"
+msgstr[2] "{count} înregistrează sunetul"

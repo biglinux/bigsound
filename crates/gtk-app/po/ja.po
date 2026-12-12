@@ -3766,10 +3766,8 @@ msgid "Features:"
 msgstr "機能："
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it does"
-" not"
-msgstr "音が正常に出ているかを示し、出ていないときは解決策を提示するホーム画面"
+msgid "Listen and Speak say why there is no sound and offer the fix"
+msgstr "「聴く」と「話す」が音の出ない理由を示し、解決策を提示します"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
 msgid ""
@@ -3869,3 +3867,17 @@ msgid ""
 "Processing follows the system when it switches outputs, and the daemon starts"
 " at login and on demand."
 msgstr "システムが出力を切り替えると処理も追従し、バックグラウンドプロセスはログイン時と必要なときに起動します。"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "A hearing test that adjusts headphones to each ear"
+msgstr "ヘッドホンを左右の耳ごとに合わせる聴力テスト"
+
+#: crates/gtk-app/src/programs/recorder.rs
+msgctxt "recording what plays"
+msgid "Recording"
+msgstr "録音中"
+
+#: crates/gtk-app/src/programs.rs
+msgid "{count} recording sound"
+msgid_plural "{count} recording sound"
+msgstr[0] "{count}件が音を録音中"

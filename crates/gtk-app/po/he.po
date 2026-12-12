@@ -4006,10 +4006,8 @@ msgid "Features:"
 msgstr "תכונות:"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it does"
-" not"
-msgstr "עמוד בית שמראה אם הצליל עובד ומציע תיקון כשהוא לא עובד"
+msgid "Listen and Speak say why there is no sound and offer the fix"
+msgstr "האזנה ודיבור אומרים למה אין צליל ומציעים תיקון"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
 msgid ""
@@ -4121,3 +4119,20 @@ msgid ""
 msgstr ""
 "העיבוד עוקב אחרי המערכת כשהיא מחליפה פלט, ותהליך הרקע מופעל בכניסה למערכת "
 "ולפי הצורך."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "A hearing test that adjusts headphones to each ear"
+msgstr "בדיקת שמיעה שמתאימה את האוזניות לכל אוזן"
+
+#: crates/gtk-app/src/programs/recorder.rs
+msgctxt "recording what plays"
+msgid "Recording"
+msgstr "מקליטות"
+
+#: crates/gtk-app/src/programs.rs
+msgid "{count} recording sound"
+msgid_plural "{count} recording sound"
+msgstr[0] "{count} מקליטה צליל"
+msgstr[1] "{count} מקליטות צליל"
+msgstr[2] "{count} מקליטות צליל"
+msgstr[3] "{count} מקליטות צליל"

@@ -4086,11 +4086,9 @@ msgid "Features:"
 msgstr "Funkciók:"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it does"
-" not"
+msgid "Listen and Speak say why there is no sound and offer the fix"
 msgstr ""
-"Kezdőlap, amely megmutatja, hogy működik-e a hang, és ha nem, felkínálja a "
+"A Hallgatás és a Beszéd megmondja, miért nincs hang, és felkínálja a "
 "megoldást"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
@@ -4221,3 +4219,18 @@ msgid ""
 msgstr ""
 "A feldolgozás követi a rendszert, amikor az kimenetet vált, a háttérfolyamat "
 "pedig bejelentkezéskor és szükség szerint indul."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "A hearing test that adjusts headphones to each ear"
+msgstr "Hallásteszt, amely a fejhallgatót mindkét fülhöz külön igazítja"
+
+#: crates/gtk-app/src/programs/recorder.rs
+msgctxt "recording what plays"
+msgid "Recording"
+msgstr "Felvétel"
+
+#: crates/gtk-app/src/programs.rs
+msgid "{count} recording sound"
+msgid_plural "{count} recording sound"
+msgstr[0] "{count} hangot vesz fel"
+msgstr[1] "{count} hangot vesz fel"

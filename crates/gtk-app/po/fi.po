@@ -4066,11 +4066,9 @@ msgid "Features:"
 msgstr "Ominaisuudet:"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it does"
-" not"
+msgid "Listen and Speak say why there is no sound and offer the fix"
 msgstr ""
-"Etusivu, joka kertoo, toimiiko ääni, ja tarjoaa korjauksen, kun se ei toimi"
+"Kuuntele ja Puhu kertovat, miksi ääntä ei kuulu, ja tarjoavat korjauksen"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
 msgid ""
@@ -4201,3 +4199,18 @@ msgid ""
 msgstr ""
 "Käsittely seuraa järjestelmää, kun se vaihtaa ulostuloa, ja taustaprosessi "
 "käynnistyy kirjautuessa ja tarvittaessa."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "A hearing test that adjusts headphones to each ear"
+msgstr "Kuulotesti, joka sovittaa kuulokkeet kumpaankin korvaan"
+
+#: crates/gtk-app/src/programs/recorder.rs
+msgctxt "recording what plays"
+msgid "Recording"
+msgstr "Nauhoittaa"
+
+#: crates/gtk-app/src/programs.rs
+msgid "{count} recording sound"
+msgid_plural "{count} recording sound"
+msgstr[0] "{count} nauhoittaa ääntä"
+msgstr[1] "{count} nauhoittaa ääntä"

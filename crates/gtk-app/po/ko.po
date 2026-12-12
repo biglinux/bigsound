@@ -3794,10 +3794,8 @@ msgid "Features:"
 msgstr "기능:"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it does"
-" not"
-msgstr "소리가 제대로 나오는지 알려 주고, 그렇지 않으면 해결 방법을 제시하는 홈 화면"
+msgid "Listen and Speak say why there is no sound and offer the fix"
+msgstr "듣기와 말하기가 소리가 나지 않는 이유를 알려 주고 해결 방법을 제시합니다"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
 msgid ""
@@ -3897,3 +3895,17 @@ msgid ""
 "Processing follows the system when it switches outputs, and the daemon starts"
 " at login and on demand."
 msgstr "시스템이 출력을 바꾸면 처리도 따라가며, 백그라운드 프로세스는 로그인할 때와 필요할 때 시작됩니다."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "A hearing test that adjusts headphones to each ear"
+msgstr "헤드폰을 양쪽 귀에 각각 맞춰 주는 청력 테스트"
+
+#: crates/gtk-app/src/programs/recorder.rs
+msgctxt "recording what plays"
+msgid "Recording"
+msgstr "녹음 중"
+
+#: crates/gtk-app/src/programs.rs
+msgid "{count} recording sound"
+msgid_plural "{count} recording sound"
+msgstr[0] "{count}개가 소리 녹음 중"

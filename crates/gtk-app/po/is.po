@@ -4047,12 +4047,9 @@ msgid "Features:"
 msgstr "Eiginleikar:"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it does"
-" not"
+msgid "Listen and Speak say why there is no sound and offer the fix"
 msgstr ""
-"Upphafssíða sem segir hvort hljóðið virkar og býður lausnina þegar það gerir "
-"það ekki"
+"Hlusta og Tala segja hvers vegna ekkert hljóð heyrist og bjóða lausnina"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
 msgid ""
@@ -4180,3 +4177,18 @@ msgid ""
 msgstr ""
 "Vinnslan fylgir kerfinu þegar það skiptir um úttak og bakgrunnsferlið ræsist "
 "við innskráningu og eftir þörfum."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "A hearing test that adjusts headphones to each ear"
+msgstr "Heyrnarpróf sem lagar heyrnartólin að hvoru eyra"
+
+#: crates/gtk-app/src/programs/recorder.rs
+msgctxt "recording what plays"
+msgid "Recording"
+msgstr "Tekur upp"
+
+#: crates/gtk-app/src/programs.rs
+msgid "{count} recording sound"
+msgid_plural "{count} recording sound"
+msgstr[0] "{count} tekur upp hljóð"
+msgstr[1] "{count} taka upp hljóð"

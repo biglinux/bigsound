@@ -3612,13 +3612,6 @@ msgstr "Geen koptelefooncorrectie"
 msgid "test volume {volume}"
 msgstr "testvolume {volume}"
 
-msgid ""
-"made with another headphone correction: take the test again for a better "
-"result"
-msgstr ""
-"gemaakt met een andere koptelefooncorrectie: doe de test opnieuw voor een "
-"beter resultaat"
-
 msgid "Bass (250 Hz)"
 msgstr "Bas (250 Hz)"
 

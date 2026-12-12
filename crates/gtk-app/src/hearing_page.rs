@@ -7,7 +7,7 @@ use crate::client::{Client, Command, Correction};
 use crate::ear_graph::{EarGraph, Marks, size_text};
 use crate::hearing_test::{HearingTest, band_name, ear_name};
 use crate::tr;
-use bigsound_core::correction::{Answer, Headphone, Hearing};
+use bigsound_core::correction::{Answer, Headphone, Hearing, Taken};
 use bigsound_core::state::State;
 use gtk::glib;
 use gtk::prelude::*;
@@ -115,6 +115,9 @@ pub struct HearingPage {
     chosen: Cell<Option<(usize, usize)>>,
     /// The hand change waiting to be written.
     pending: big_gtk_kit::timer::OnceTimer,
+    /// The key of the output the hand changes were made on, which they are
+    /// written to even if another output is in use by then.
+    edited: RefCell<Option<String>>,
     /// Hand changes written and not yet done: a state read meanwhile may
     /// predate them.
     writing: Cell<u32>,
@@ -289,6 +292,7 @@ impl HearingPage {
             device: RefCell::default(),
             chosen: Cell::new(None),
             pending: big_gtk_kit::timer::OnceTimer::new(),
+            edited: RefCell::default(),
             writing: Cell::new(0),
             held: RefCell::default(),
             client: client.clone(),
@@ -425,6 +429,10 @@ impl HearingPage {
         let Some(test) = self.test_gains() else {
             return;
         };
+        if !self.pending.is_pending() && self.writing.get() == 0 {
+            let key = self.client.upgrade().and_then(|client| client.output_key());
+            self.edited.replace(key);
+        }
         if let Some(hearing) = self.hearing.borrow_mut().as_mut() {
             hearing.offset_db[ear][band] = db - test[ear][band];
         }
@@ -443,7 +451,9 @@ impl HearingPage {
             page.writing.set(page.writing.get() + 1);
             let weak = page.this.clone();
             glib::spawn_future_local(async move {
-                let command = Command::Correct(None, Correction::Hearing(Some(Box::new(hearing))));
+                let output = page.edited.borrow().clone();
+                let command =
+                    Command::Correct(output, Correction::Hearing(Some(Box::new(hearing))));
                 let done = client.call(vec![command]).await;
                 let Some(page) = weak.upgrade() else {
                     return;
@@ -509,8 +519,16 @@ impl HearingPage {
 
     fn show_state(&self, state: &State) {
         self.updating.set(true);
+        // A state plays the adjustment as the files hold it: a comparison
+        // does not outlive it, so the toggle and the sound both go back.
+        if self.compare.active_name().as_deref() == Some("without") {
+            self.compare.set_active_name(Some("with"));
+            if let Some(client) = self.client.upgrade() {
+                client.compare_hearing(false);
+            }
+        }
         let headphone = state.headphone.clone().filter(|headphone| !headphone.off);
-        self.headphone.replace(headphone.clone());
+        self.headphone.replace(headphone);
         self.hearing.replace(state.hearing.clone());
         let original = state.profile == crate::targets::ORIGINAL;
         self.original.set(original);
@@ -533,8 +551,7 @@ impl HearingPage {
                 });
                 self.taken
                     .set_title(&taken_title(hearing, &self.device.borrow()));
-                self.taken
-                    .set_subtitle(&taken_subtitle(hearing, headphone.as_ref()));
+                self.taken.set_subtitle(&taken_subtitle(hearing));
                 self.show_marks();
                 self.show_missed(hearing);
             }
@@ -647,7 +664,7 @@ impl HearingPage {
                     .title(
                         title
                             .replace("{sound}", &band_name(band))
-                            .replace("{ear}", &ear_name(ear).to_lowercase()),
+                            .replace("{ear}", &ear_name(ear)),
                     )
                     .subtitle(tr("It may be the volume or how the headphone sits"))
                     .use_markup(false)
@@ -697,19 +714,17 @@ fn taken_title(hearing: &Hearing, device: &str) -> String {
 
 /// The correction and the volume the test was taken with, and a note when
 /// the correction changed since.
-fn taken_subtitle(hearing: &Hearing, headphone: Option<&Headphone>) -> String {
-    let correction = hearing.taken.correction.as_deref();
-    let mut parts = vec![match correction {
+fn taken_subtitle(hearing: &Hearing) -> String {
+    // A test from before this record says nothing of how it was taken.
+    if hearing.taken == Taken::default() {
+        return String::new();
+    }
+    let mut parts = vec![match hearing.taken.correction.as_deref() {
         Some(name) => tr("Headphone correction: {name}").replace("{name}", name),
         None => tr("No headphone correction"),
     }];
     if let Some(volume) = hearing.taken.volume {
         parts.push(tr("test volume {volume}").replace("{volume}", &format!("{volume:.0}%")));
-    }
-    if correction != headphone.map(|headphone| headphone.name.as_str()) {
-        parts.push(tr(
-            "made with another headphone correction: take the test again for a better result",
-        ));
     }
     parts.join(" · ")
 }

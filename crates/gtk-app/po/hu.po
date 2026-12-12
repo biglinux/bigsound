@@ -3611,13 +3611,6 @@ msgstr "Nincs fejhallgató-korrekció"
 msgid "test volume {volume}"
 msgstr "tesztelési hangerő: {volume}"
 
-msgid ""
-"made with another headphone correction: take the test again for a better "
-"result"
-msgstr ""
-"más fejhallgató-korrekcióval készült: a jobb eredményért ismételje meg a "
-"tesztet"
-
 msgid "Bass (250 Hz)"
 msgstr "Mély (250 Hz)"
 

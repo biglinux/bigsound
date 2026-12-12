@@ -3605,12 +3605,6 @@ msgstr "Bez korekcije slušalica"
 msgid "test volume {volume}"
 msgstr "glasnoća testa {volume}"
 
-msgid ""
-"made with another headphone correction: take the test again for a better "
-"result"
-msgstr ""
-"izrađeno s drugom korekcijom slušalica: ponovite test za bolji rezultat"
-
 msgid "Bass (250 Hz)"
 msgstr "Basovi (250 Hz)"
 

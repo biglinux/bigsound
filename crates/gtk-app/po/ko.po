@@ -3367,11 +3367,6 @@ msgstr "헤드폰 보정 없음"
 msgid "test volume {volume}"
 msgstr "테스트 음량 {volume}"
 
-msgid ""
-"made with another headphone correction: take the test again for a better "
-"result"
-msgstr "다른 헤드폰 보정으로 만들었습니다. 더 나은 결과를 위해 테스트를 다시 하세요"
-
 msgid "Bass (250 Hz)"
 msgstr "저음(250 Hz)"
 

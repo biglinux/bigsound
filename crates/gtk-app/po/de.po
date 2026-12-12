@@ -3655,13 +3655,6 @@ msgstr "Keine Kopfhörerkorrektur"
 msgid "test volume {volume}"
 msgstr "Testlautstärke {volume}"
 
-msgid ""
-"made with another headphone correction: take the test again for a better "
-"result"
-msgstr ""
-"mit einer anderen Kopfhörerkorrektur erstellt: wiederholen Sie den Test für "
-"ein besseres Ergebnis"
-
 msgid "Bass (250 Hz)"
 msgstr "Bass (250 Hz)"
 

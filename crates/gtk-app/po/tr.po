@@ -3564,13 +3564,6 @@ msgstr "Kulaklık düzeltmesi yok"
 msgid "test volume {volume}"
 msgstr "test ses seviyesi {volume}"
 
-msgid ""
-"made with another headphone correction: take the test again for a better "
-"result"
-msgstr ""
-"başka bir kulaklık düzeltmesiyle yapıldı: daha iyi sonuç için testi yeniden "
-"yapın"
-
 msgid "Bass (250 Hz)"
 msgstr "Bas (250 Hz)"
 

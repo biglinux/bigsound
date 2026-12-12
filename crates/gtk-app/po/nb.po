@@ -3573,13 +3573,6 @@ msgstr "Ingen hodetelefonkorreksjon"
 msgid "test volume {volume}"
 msgstr "testlydstyrke {volume}"
 
-msgid ""
-"made with another headphone correction: take the test again for a better "
-"result"
-msgstr ""
-"laget med en annen hodetelefonkorreksjon: ta testen på nytt for et bedre "
-"resultat"
-
 msgid "Bass (250 Hz)"
 msgstr "Bass (250 Hz)"
 

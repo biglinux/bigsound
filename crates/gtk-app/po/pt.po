@@ -3603,13 +3603,6 @@ msgstr "Sem correção dos auscultadores"
 msgid "test volume {volume}"
 msgstr "volume do teste {volume}"
 
-msgid ""
-"made with another headphone correction: take the test again for a better "
-"result"
-msgstr ""
-"feito com outra correção dos auscultadores: faça o teste de novo para um "
-"resultado melhor"
-
 msgid "Bass (250 Hz)"
 msgstr "Graves (250 Hz)"
 

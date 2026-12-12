@@ -3597,13 +3597,6 @@ msgstr "Ei kuulokekorjausta"
 msgid "test volume {volume}"
 msgstr "testin äänenvoimakkuus {volume}"
 
-msgid ""
-"made with another headphone correction: take the test again for a better "
-"result"
-msgstr ""
-"tehty toisella kuulokekorjauksella: tee testi uudelleen paremman tuloksen "
-"saamiseksi"
-
 msgid "Bass (250 Hz)"
 msgstr "Basso (250 Hz)"
 

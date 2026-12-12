@@ -3577,12 +3577,6 @@ msgstr "Ingen hörlurskorrigering"
 msgid "test volume {volume}"
 msgstr "testvolym {volume}"
 
-msgid ""
-"made with another headphone correction: take the test again for a better "
-"result"
-msgstr ""
-"gjord med en annan hörlurskorrigering: gör om testet för ett bättre resultat"
-
 msgid "Bass (250 Hz)"
 msgstr "Bas (250 Hz)"
 

@@ -3661,13 +3661,6 @@ msgstr "Без корекції навушників"
 msgid "test volume {volume}"
 msgstr "гучність перевірки {volume}"
 
-msgid ""
-"made with another headphone correction: take the test again for a better "
-"result"
-msgstr ""
-"зроблено з іншою корекцією навушників: пройдіть перевірку знову для кращого "
-"результату"
-
 msgid "Bass (250 Hz)"
 msgstr "Баси (250 Гц)"
 

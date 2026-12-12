@@ -3580,13 +3580,6 @@ msgstr "Kõrvaklappide korrektsioon puudub"
 msgid "test volume {volume}"
 msgstr "testi helitugevus {volume}"
 
-msgid ""
-"made with another headphone correction: take the test again for a better "
-"result"
-msgstr ""
-"tehtud teise kõrvaklappide korrektsiooniga: parema tulemuse saamiseks tee "
-"test uuesti"
-
 msgid "Bass (250 Hz)"
 msgstr "Bass (250 Hz)"
 

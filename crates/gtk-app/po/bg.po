@@ -3607,13 +3607,6 @@ msgstr "Без корекция на слушалките"
 msgid "test volume {volume}"
 msgstr "сила на звука на теста {volume}"
 
-msgid ""
-"made with another headphone correction: take the test again for a better "
-"result"
-msgstr ""
-"направено с друга корекция на слушалките: повторете теста за по-добър "
-"резултат"
-
 msgid "Bass (250 Hz)"
 msgstr "Баси (250 Hz)"
 

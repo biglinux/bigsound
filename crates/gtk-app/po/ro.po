@@ -3643,12 +3643,6 @@ msgstr "Nicio corecție a căștilor"
 msgid "test volume {volume}"
 msgstr "volumul testului {volume}"
 
-msgid ""
-"made with another headphone correction: take the test again for a better "
-"result"
-msgstr ""
-"făcut cu altă corecție a căștilor: refaceți testul pentru un rezultat mai bun"
-
 msgid "Bass (250 Hz)"
 msgstr "Bas (250 Hz)"
 

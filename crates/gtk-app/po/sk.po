@@ -3616,12 +3616,6 @@ msgstr "Bez korekcie slúchadiel"
 msgid "test volume {volume}"
 msgstr "hlasitosť testu {volume}"
 
-msgid ""
-"made with another headphone correction: take the test again for a better "
-"result"
-msgstr ""
-"vytvorené s inou korekciou slúchadiel: pre lepší výsledok urobte test znova"
-
 msgid "Bass (250 Hz)"
 msgstr "Basy (250 Hz)"
 

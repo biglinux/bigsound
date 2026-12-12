@@ -3579,13 +3579,6 @@ msgstr "Engin leiðrétting heyrnartóla"
 msgid "test volume {volume}"
 msgstr "hljóðstyrkur prófs {volume}"
 
-msgid ""
-"made with another headphone correction: take the test again for a better "
-"result"
-msgstr ""
-"gert með annarri leiðréttingu heyrnartóla: taktu prófið aftur til að fá betri"
-" niðurstöðu"
-
 msgid "Bass (250 Hz)"
 msgstr "Bassi (250 Hz)"
 

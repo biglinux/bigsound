@@ -3336,11 +3336,6 @@ msgstr "無耳機校正"
 msgid "test volume {volume}"
 msgstr "測試音量 {volume}"
 
-msgid ""
-"made with another headphone correction: take the test again for a better "
-"result"
-msgstr "是用另一種耳機校正完成的：重新測試以獲得更好的結果"
-
 msgid "Bass (250 Hz)"
 msgstr "低音（250 Hz）"
 

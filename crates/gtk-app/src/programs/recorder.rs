@@ -5,11 +5,11 @@
 //! the volume of the recording with mute. A program recording more than
 //! once is one card, which changes all its recordings together.
 use super::Programs;
-use super::card::{LEAD_SIZE, card_box, level_meter, show_level};
+use super::card::{LEAD_SIZE, card_box, show_level};
 use super::route::{self, RouteMenu, Section};
 use super::sides::Sides;
 use crate::layout::{card_head, text};
-use crate::meter::Meter;
+use crate::meter::{Meter, Size};
 use crate::naming::{naming, show_icon};
 use crate::tr;
 use crate::volume_line::{Change, VolumeLine};
@@ -216,7 +216,8 @@ impl Recorder {
             }
         });
 
-        let meter = level_meter();
+        // A microphone, not played sound: it warns before it clips.
+        let meter = Meter::new(Size::Row, &tr("Silent"));
         let root = card_box();
         root.append(&head);
         root.append(&meter);

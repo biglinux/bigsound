@@ -227,7 +227,8 @@ pub struct DeviceHead {
     pages: gtk::Stack,
     choices: gtk::Box,
     several: Option<Several>,
-    listed: RefCell<Vec<Listed>>,
+    /// The devices listed; `None` until the first reading lists them.
+    listed: RefCell<Option<Vec<Listed>>>,
     /// The outputs the sound plays on besides the one in use, by
     /// `node.name`, as BigSound's state says.
     together: RefCell<Vec<String>>,
@@ -328,6 +329,7 @@ impl DeviceHead {
             .listed
             .borrow()
             .iter()
+            .flatten()
             .find(|listed| listed.in_use)
             .map(|listed| listed.node);
         if let (Some((first, _)), false) = (
@@ -385,10 +387,10 @@ impl DeviceHead {
                 }
             })
             .collect();
-        self.change.set_sensitive(!listed.is_empty());
-        if *self.listed.borrow() != listed {
+        // Empty, the list still leads to Devices, which says what to look for.
+        if self.listed.borrow().as_ref() != Some(&listed) {
             self.list(&listed);
-            self.listed.replace(listed);
+            self.listed.replace(Some(listed));
         }
     }
 
@@ -640,5 +642,6 @@ impl DeviceHead {
             checks.push((each.clone(), check));
         }
         several.checks.replace(checks);
+        several.list.append(&self.missing_entry());
     }
 }

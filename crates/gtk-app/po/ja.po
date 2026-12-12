@@ -2851,13 +2851,13 @@ msgid "Keyboard Shortcuts"
 msgstr "キーボードショートカット"
 
 msgid "A copy of BigSound's script {file} in {path} replaces the one the package installs."
-msgstr "{path}にあるBigSoundのスクリプト{file}のコピーが、パッケージがインストールしたものに置き換わります。"
+msgstr "{path}にあるBigSoundのスクリプト{file}のコピーが、パッケージがインストールしたものの代わりに使われます。"
 
 msgid "A copy of the script that highlights the voice in {path} replaces the one the package installs."
-msgstr "{path}にある声を際立たせるスクリプトのコピーが、パッケージがインストールしたものに置き換わります。"
+msgstr "{path}にある声を際立たせるスクリプトのコピーが、パッケージがインストールしたものの代わりに使われます。"
 
 msgid "A copy of BigSound's configuration in {path} replaces the one the package installs."
-msgstr "{path}にあるBigSoundの設定のコピーが、パッケージがインストールしたものに置き換わります。"
+msgstr "{path}にあるBigSoundの設定のコピーが、パッケージがインストールしたものの代わりに使われます。"
 
 msgid "none, nothing recording"
 msgstr "なし（何も録音されていません）"

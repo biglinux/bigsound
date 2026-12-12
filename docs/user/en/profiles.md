@@ -149,13 +149,14 @@ and Speaker height are unavailable, with a line that explains why.
 ## Depth simulation (HRTF)
 
 The HRTF simulates the speakers with measurements made on an artificial
-head. There are two, from the SADIE II database: the Neumann KU100 (the
-default) and the KEMAR. Choose in Adjust to my taste or with
+head. There are two, from the SADIE II database: the Neumann KU100, the
+default on headphones, wired or Bluetooth, where it sounds flatter, and the
+KEMAR, the default on speakers. Choose in Adjust to my taste or with
 `bigsound head-model KEMAR`.
 
 Changing the model loads the device's graph again, so the sound pauses for
 a moment. The model is part of the profile: a profile of yours keeps it by
-name, and a profile without a model plays the KU100.
+name, and a profile without a model plays the KEMAR.
 
 ## Your head measurements (SOFA)
 
@@ -178,7 +179,7 @@ it is kept.
 
 A model saved by an older version of BigSound, without every set this
 version plays, gets them when the session starts or when you choose it
-again; until then, its device plays the Neumann KU100.
+again; until then, its device plays the KEMAR.
 
 The profile keeps the model as `"hrtf": {"sofa": {"name", "sha256"}}`. An
 exported profile carries the SOFA file itself inside it, in base64. When

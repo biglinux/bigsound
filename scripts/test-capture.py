@@ -389,7 +389,7 @@ def check_noise_floor(s):
 
 
 def check_gate_switched_live(s):
-    """Silence when I'm not speaking switched on and off while the pipe
+    """Voice detection switched on and off while the pipe
     microphone records: the denoiser builds its voice gate only as it
     starts, so each switch loads the graph again, and the floor between
     the bursts falls while the gate is on (oracle: the recording)."""

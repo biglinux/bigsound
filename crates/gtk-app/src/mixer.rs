@@ -500,7 +500,9 @@ impl Strip {
         self.main.scale.connect_value_changed(move |scale| {
             if let Some(strip) = weak.upgrade() {
                 strip.over_note();
+                // Unmuted first, so the volume's click is heard.
                 if !strip.updating.get() {
+                    strip.unmute();
                     (strip.write)(Write::Volume(scale.value()));
                 }
             }
@@ -643,6 +645,13 @@ impl Strip {
         }
         self.updating.set(false);
         self.over_note();
+    }
+
+    /// Turning a muted volume means to hear it.
+    fn unmute(&self) {
+        if self.mute.is_active() {
+            self.mute.set_active(false);
+        }
     }
 
     fn mute_icon(&self) {
@@ -817,6 +826,7 @@ impl Strip {
                 if let Some(level) = channels.get_mut(index) {
                     *level = Volume::level_of_percent(scale.value());
                 }
+                strip.unmute();
                 (strip.write)(Write::Channels(channels));
             });
             let weak = strip.clone();

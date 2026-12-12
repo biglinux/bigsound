@@ -167,13 +167,7 @@ fn file_point(check: &Check) -> String {
         .values
         .get("path")
         .is_some_and(serde_json::Value::is_null);
-    // The copy in use, which hides the package's, with the home folder as ~.
-    let copy = text_value(check, "path");
-    let home = gtk::glib::home_dir();
-    let copy = match std::path::Path::new(copy).strip_prefix(&home) {
-        Ok(inside) if !home.as_os_str().is_empty() => format!("~/{}", inside.display()),
-        _ => copy.to_owned(),
-    };
+    let copy = shortened(text_value(check, "path"), &gtk::glib::home_dir());
     match check.id.as_str() {
         "files.home" => tr(
             "Your home folder is not set, so your own copies of the configuration were not checked.",
@@ -199,6 +193,16 @@ fn file_point(check: &Check) -> String {
         .replace("{path}", &copy),
         _ => check.text.clone(),
     }
+}
+
+/// The copy in use, which hides the package's, with `home` as ~ and
+/// isolated, so a right-to-left sentence keeps its words in their places.
+fn shortened(path: &str, home: &std::path::Path) -> String {
+    let path = match std::path::Path::new(path).strip_prefix(home) {
+        Ok(inside) if !home.as_os_str().is_empty() => format!("~/{}", inside.display()),
+        _ => path.to_owned(),
+    };
+    format!("\u{2068}{path}\u{2069}")
 }
 
 /// A problem with the graph of the device in use, `device.graph`, by its
@@ -368,6 +372,28 @@ mod tests {
     use super::*;
     use serde_json::json;
 
+    #[test]
+    fn copy_shortened_under_home() {
+        let home = std::path::Path::new("/home/ana");
+        let isolated = |text: &str| format!("\u{2068}{text}\u{2069}");
+        assert_eq!(
+            shortened("/home/ana/.local/share/wireplumber/x.lua", home),
+            isolated("~/.local/share/wireplumber/x.lua")
+        );
+        assert_eq!(
+            shortened("/etc/wireplumber/x.lua", home),
+            isolated("/etc/wireplumber/x.lua")
+        );
+        assert_eq!(
+            shortened("/home/anabel/x.lua", home),
+            isolated("/home/anabel/x.lua")
+        );
+        assert_eq!(
+            shortened("/x.lua", std::path::Path::new("")),
+            isolated("/x.lua")
+        );
+    }
+
     /// A report of `checks`, as `bigsound doctor --json` prints it.
     fn printed(checks: serde_json::Value) -> String {
         let problems = checks
@@ -516,8 +542,8 @@ mod tests {
     }
 
     /// Each problem's words and fix by its id and values. Oracle: the ids
-    /// of docs/user/en/command-line.md and plan v2's actions; an id
-    /// unknown here reads as the doctor's line.
+    /// of docs/user/en/command-line.md; an id unknown here reads as the
+    /// doctor's line.
     #[test]
     fn problems_said_with_their_fix() {
         let cases = [
@@ -532,7 +558,7 @@ mod tests {
                 json!({"file": "reopen-chosen.lua",
                     "path": "/home/ana/.local/share/wireplumber/scripts/bigsound/reopen-chosen.lua",
                     "shadowed": ["/usr/share/wireplumber/scripts/bigsound/reopen-chosen.lua"]}),
-                "A copy of BigSound's script reopen-chosen.lua in /home/ana/.local/share/wireplumber/scripts/bigsound/reopen-chosen.lua replaces the one the package installs.",
+                "A copy of BigSound's script reopen-chosen.lua in \u{2068}/home/ana/.local/share/wireplumber/scripts/bigsound/reopen-chosen.lua\u{2069} replaces the one the package installs.",
                 None,
             ),
             (
@@ -544,7 +570,7 @@ mod tests {
             (
                 "files.voice-script",
                 json!({"path": "/usr/x", "shadowed": ["~/x"]}),
-                "A copy of the script that highlights the voice in /usr/x replaces the one the package installs.",
+                "A copy of the script that highlights the voice in \u{2068}/usr/x\u{2069} replaces the one the package installs.",
                 None,
             ),
             (

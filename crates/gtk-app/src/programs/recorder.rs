@@ -5,11 +5,11 @@
 //! the volume of the recording with mute. A program recording more than
 //! once is one card, which changes all its recordings together.
 use super::Programs;
-use super::card::{LEAD_SIZE, card_box, level_meter, show_level};
+use super::card::{LEAD_SIZE, card_box, show_level};
 use super::route::{self, RouteMenu, Section};
 use super::sides::Sides;
 use crate::layout::{card_head, text};
-use crate::meter::Meter;
+use crate::meter::{Meter, Size};
 use crate::naming::{naming, show_icon};
 use crate::tr;
 use crate::volume_line::{Change, VolumeLine};
@@ -18,6 +18,13 @@ use gtk::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
+/// Whether `a` and `b` come from one process. Inside a sandbox a program
+/// names its process by the sandbox's own numbers, which another sandboxed
+/// program can share, so the executable must match too.
+pub(super) fn same_process(a: &Node, b: &Node) -> bool {
+    a.process_id.is_some() && a.process_id == b.process_id && a.app_binary == b.app_binary
+}
+
 /// The recordings of each program, oldest first. One process recording more
 /// than once is one program: a call opens the microphone again to measure
 /// it, or a second microphone to offer it. A recording that names no process
@@ -25,11 +32,9 @@ use std::rc::Rc;
 pub(super) fn by_process<'a>(recording: &[&'a Node]) -> Vec<Vec<&'a Node>> {
     let mut programs: Vec<Vec<&Node>> = Vec::new();
     for node in recording {
-        let same = node.process_id.and_then(|process| {
-            programs
-                .iter()
-                .position(|program| program[0].process_id == Some(process))
-        });
+        let same = programs
+            .iter()
+            .position(|program| same_process(program[0], node));
         match same {
             Some(index) => programs[index].push(node),
             None => programs.push(vec![node]),
@@ -216,7 +221,8 @@ impl Recorder {
             }
         });
 
-        let meter = level_meter();
+        // A microphone, not played sound: it warns before it clips.
+        let meter = Meter::new(Size::Row, &tr("Silent"));
         let root = card_box();
         root.append(&head);
         root.append(&meter);

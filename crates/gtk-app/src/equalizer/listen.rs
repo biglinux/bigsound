@@ -25,7 +25,7 @@ use libadwaita::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::collections::BTreeMap;
 use std::rc::{Rc, Weak};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// How often the ring is read: the pace of a level meter.
 const READ_EVERY: Duration = Duration::from_millis(40);
@@ -69,15 +69,19 @@ fn points_in(parameters: &std::collections::HashMap<String, f64>) -> Vec<Band> {
     points_of(&curve).unwrap_or_else(|| LISTEN_POINTS.to_vec())
 }
 
+/// Whether `points` are Flat's: every point at 0 dB where it starts.
+fn is_flat(points: &[Band]) -> bool {
+    points.iter().zip(&LISTEN_POINTS).all(|(point, start)| {
+        point.gain_db == 0.0 && point.freq_hz == start.freq_hz && point.q == start.q
+    })
+}
+
 /// The toggle of the curve `points` are, `standard` being Standard's:
 /// "standard", "flat" or "custom".
 fn curve_name(points: &[Band], standard: &[Band]) -> &'static str {
-    let flat = points.iter().zip(&LISTEN_POINTS).all(|(point, start)| {
-        point.gain_db == 0.0 && point.freq_hz == start.freq_hz && point.q == start.q
-    });
     if points == standard {
         "standard"
-    } else if flat {
+    } else if is_flat(points) {
         "flat"
     } else {
         "custom"
@@ -92,7 +96,14 @@ struct Tap {
     spectrum: Spectrum,
     samples: Vec<f32>,
     timer: glib::SourceId,
+    /// When the ring last had new frames.
+    heard: Instant,
 }
+
+/// How long the ring may go without new frames before the output counts as
+/// stopped: longer than PipeWire's largest quantum, 8192 frames at 48 kHz
+/// (171 ms), so a read between two quanta is no silence.
+const STOPPED_AFTER: Duration = Duration::from_millis(200);
 
 pub struct ListenEqualizer {
     pub page: adw::PreferencesPage,
@@ -106,6 +117,9 @@ pub struct ListenEqualizer {
     panel: Rc<EqPanel>,
     /// The curves Standard and Custom play, as the state last said.
     curves: RefCell<(Vec<Band>, Option<Vec<Band>>)>,
+    /// The points last shown or sent: an edit sends only the fields that
+    /// differ, so one it leaves alone keeps what another writer set since.
+    sent: RefCell<Vec<Band>>,
     client: Weak<Client>,
     audio: Weak<Audio>,
     tap: RefCell<Option<Tap>>,
@@ -161,6 +175,7 @@ impl ListenEqualizer {
             curve,
             panel,
             curves: RefCell::new((LISTEN_POINTS.to_vec(), None)),
+            sent: RefCell::new(LISTEN_POINTS.to_vec()),
             client: client.clone(),
             audio: Rc::downgrade(audio),
             tap: RefCell::new(None),
@@ -213,11 +228,15 @@ impl ListenEqualizer {
         }
     }
 
-    /// "Correct my headphones" for the output in use, as the state last said.
+    /// "Correct my headphones" for the output in use, as the state last said:
+    /// offered on what is worn, and kept wherever one is saved, so it can be
+    /// removed.
     fn show_correction(&self) {
         let (name, for_ears) = &*self.output.borrow();
-        self.correction_group.set_visible(*for_ears);
-        self.correction.show(*for_ears, name, &self.state.borrow());
+        let state = self.state.borrow();
+        let shown = *for_ears || state.headphone.is_some();
+        self.correction_group.set_visible(shown);
+        self.correction.show(shown, name, &state);
     }
 
     fn connect(self: &Rc<Self>) {
@@ -248,14 +267,25 @@ impl ListenEqualizer {
     fn shaped(&self, shaped: Shaped) {
         match shaped {
             Shaped::Moving(points) | Shaped::Settled(points) => {
+                let before = self.sent.replace(points.clone());
                 let mut values = Vec::new();
-                for (point, [freq, q, gain]) in points.iter().zip(POINT_CONTROLS) {
+                for ((point, old), names) in points.iter().zip(&before).zip(POINT_CONTROLS) {
                     let (freq_hz, width, gain_db) = kept(point);
-                    values.push((freq, freq_hz));
-                    values.push((q, width));
-                    values.push((gain, gain_db));
+                    let (old_freq_hz, old_width, old_gain_db) = kept(old);
+                    let fields = [
+                        (freq_hz, old_freq_hz),
+                        (width, old_width),
+                        (gain_db, old_gain_db),
+                    ];
+                    for (name, (value, old)) in names.into_iter().zip(fields) {
+                        if value != old {
+                            values.push((name, value));
+                        }
+                    }
                 }
-                drag_all(&self.client, &values);
+                if !values.is_empty() {
+                    drag_all(&self.client, &values);
+                }
                 self.show_curve(&points);
             }
             Shaped::AutoVolume(on) => send(
@@ -275,6 +305,10 @@ impl ListenEqualizer {
         if let Some(toggle) = self.curve.toggle_by_name("custom") {
             toggle.set_enabled(custom.is_some() || name == "custom");
         }
+        // A flat Standard leaves Flat nothing of its own to choose.
+        if let Some(toggle) = self.curve.toggle_by_name("flat") {
+            toggle.set_enabled(!is_flat(standard));
+        }
         self.curve.set_active_name(Some(name));
         self.updating.set(updating);
     }
@@ -291,6 +325,7 @@ impl ListenEqualizer {
             .get(AUTO_VOLUME)
             .is_some_and(|on| *on > 0.5);
         self.panel.show(&points, auto_volume);
+        self.sent.replace(self.panel.graph.points());
         self.show_curve(&self.panel.graph.points());
         let original = state.profile == targets::ORIGINAL;
         self.notes.0.set_visible(original);
@@ -330,9 +365,12 @@ impl ListenEqualizer {
         else {
             return;
         };
-        // A token of this window's own: another window, or one left by a
-        // window that ended, writes for another.
-        let token = std::process::id().wrapping_mul(2_654_435_761) % 16_777_215 + 1;
+        // A token of this window and output: another window, one left by a
+        // window that ended, or the output this window read before, writes
+        // for another. The control carries it as an f32, exact to 2^24.
+        let token = (std::process::id().wrapping_mul(2_654_435_761) ^ node.wrapping_mul(40_503))
+            % 16_777_215
+            + 1;
         let reader = match TapReader::open(token) {
             Ok(reader) => reader,
             Err(error) => {
@@ -359,6 +397,7 @@ impl ListenEqualizer {
             spectrum: Spectrum::new(),
             samples: vec![0.0; WINDOW],
             timer,
+            heard: Instant::now(),
         }));
     }
 
@@ -391,7 +430,11 @@ impl ListenEqualizer {
             self.panel.spectrum(None);
             return;
         };
-        if !reading.playing {
+        if reading.playing {
+            tap.heard = Instant::now();
+        } else if tap.heard.elapsed() < STOPPED_AFTER {
+            return;
+        } else {
             if self.panel.graph.spectrum_at_rest() {
                 drop(guard);
                 self.panel.loudness(None);

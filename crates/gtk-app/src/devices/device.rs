@@ -23,7 +23,6 @@ use bigsound_audio::{
     AudioCommand, AudioFormat, GlobalId, Graph, Iec958Codec, Node, NodeKind, PortDirection, Route,
     Volume,
 };
-use bigsound_core::controls::LIMITER;
 use bigsound_core::state::State;
 use gtk::glib;
 use gtk::prelude::*;
@@ -140,7 +139,7 @@ pub(super) struct Device {
     chain: Option<Rc<Chain>>,
     /// "Adjust to my hearing", on outputs, shown on the one in use.
     hearing_test: Option<HearingTest>,
-    /// "Too loud", latched while the page's mark of this device is set.
+    /// "Reached full scale", latched while the page's mark of this device is set.
     clip: gtk::Button,
     /// Whether the device takes the mark (see [`takes_clip_mark`]).
     clips: Cell<bool>,
@@ -153,6 +152,10 @@ fn device_strip(audio: &Weak<Audio>, node: &Rc<Cell<GlobalId>>, output: bool) ->
     let (audio, node) = (audio.clone(), node.clone());
     Strip::new(output, move |write| {
         let node = node.get();
+        // An output's volume plays its click, as the cards' volumes do.
+        let click = output
+            && matches!(&write, Write::Volume(percent) if *percent >= 1.0)
+            && crate::volume_click::click_now();
         send(
             &audio,
             match write {
@@ -165,6 +168,9 @@ fn device_strip(audio: &Weak<Audio>, node: &Rc<Cell<GlobalId>>, output: bool) ->
                 },
             },
         );
+        if click {
+            send(&audio, AudioCommand::VolumeClick { device: node });
+        }
     })
 }
 
@@ -273,13 +279,11 @@ fn plays_original(node: &Node, in_use: bool, state: &State) -> bool {
     in_use && state.profile == ORIGINAL && state.device == node.name
 }
 
-/// Whether `node` takes the "Too loud" mark: an input, or the output in
+/// Whether `node` takes the "Reached full scale" mark: an input, or the output in
 /// use playing Original sound or with Clipping protection off. With the
 /// protection on, BigSound's limiter holds the output under its ceiling.
 fn takes_clip_mark(node: &Node, in_use: bool, state: &State) -> bool {
-    let unprotected = in_use
-        && state.device == node.name
-        && state.parameters.get(LIMITER).is_some_and(|on| *on < 0.5);
+    let unprotected = in_use && state.device == node.name && !state.limiter;
     node.kind == NodeKind::Source || plays_original(node, in_use, state) || unprotected
 }
 
@@ -407,7 +411,7 @@ impl Device {
         if let Some(listen_back) = &listen_back {
             list.append(&listen_back.row);
         }
-        let chain = (!output).then(|| Chain::of_microphone(&page.client));
+        let chain = (!output).then(|| Chain::of_microphone(&page.client, &page.audio));
         for row in chain.iter().flat_map(|chain| &chain.rows) {
             list.append(row);
         }
@@ -670,12 +674,17 @@ impl Device {
         self.radio.is_active()
     }
 
-    /// Whether the device takes the "Too loud" mark.
+    /// The filters of an input.
+    pub(super) fn chain(&self) -> Option<&Rc<Chain>> {
+        self.chain.as_ref()
+    }
+
+    /// Whether the device takes the "Reached full scale" mark.
     pub(super) fn clips(&self) -> bool {
         self.clips.get()
     }
 
-    /// Show "Too loud" while the page's mark is set.
+    /// Show "Reached full scale" while the page's mark is set.
     pub(super) fn show_clip(&self, marked: bool) {
         self.clip.set_visible(marked);
     }
@@ -709,7 +718,7 @@ impl Device {
         self.strip.show(graph.volume_of(node.id));
         self.strip.tone(tone_on(graph, node));
         self.clips.set(takes_clip_mark(node, in_use, state));
-        let mark = tr("Too loud on {device}").replace("{device}", &naming.name);
+        let mark = tr("Reached full scale on {device}").replace("{device}", &naming.name);
         self.clip
             .update_property(&[gtk::accessible::Property::Label(&mark)]);
         if let Some(hearing) = &self.hearing {
@@ -856,6 +865,7 @@ impl Device {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bigsound_core::controls::LIMITER;
 
     /// The format as ⌄ reads it, in the source language: the tests load no
     /// catalog. Oracle: the rates in kHz worked out by hand.
@@ -891,7 +901,7 @@ mod tests {
         );
     }
 
-    /// Which strips take "Too loud": inputs, and the output in use while
+    /// Which strips take "Reached full scale": inputs, and the output in use while
     /// nothing holds its peaks, the state being that of the device in use.
     #[test]
     fn clip_mark_where_peaks_pass() {
@@ -903,25 +913,29 @@ mod tests {
         let speakers = device(NodeKind::Sink, "alsa_output.speakers");
         let tv = device(NodeKind::Sink, "alsa_output.tv");
         let microphone = device(NodeKind::Source, "alsa_input.microphone");
-        let state = |profile: &str, limiter: f64| State {
+        // The limiter asked for, and the one that plays: a graph that holds
+        // it on, as on Bluetooth, plays it whatever was asked.
+        let state = |profile: &str, asked: f64, plays: bool| State {
             profile: profile.into(),
             device: "alsa_output.speakers".into(),
-            parameters: [(LIMITER.to_string(), limiter)].into(),
+            parameters: [(LIMITER.to_string(), asked)].into(),
+            limiter: plays,
             ..State::default()
         };
         let cases = [
-            (&microphone, false, "BigSound", 1.0, true),
-            (&speakers, true, "BigSound", 1.0, false),
-            (&speakers, true, "BigSound", 0.0, true),
-            (&speakers, false, "BigSound", 0.0, false),
-            (&tv, true, "BigSound", 0.0, false),
-            (&speakers, true, ORIGINAL, 0.0, true),
-            (&speakers, false, ORIGINAL, 0.0, false),
-            (&tv, true, ORIGINAL, 0.0, false),
+            (&microphone, false, "BigSound", (1.0, true), true),
+            (&speakers, true, "BigSound", (1.0, true), false),
+            (&speakers, true, "BigSound", (0.0, false), true),
+            (&speakers, true, "BigSound", (0.0, true), false),
+            (&speakers, false, "BigSound", (0.0, false), false),
+            (&tv, true, "BigSound", (0.0, false), false),
+            (&speakers, true, ORIGINAL, (0.0, false), true),
+            (&speakers, false, ORIGINAL, (0.0, false), false),
+            (&tv, true, ORIGINAL, (0.0, false), false),
         ];
-        for (node, in_use, profile, limiter, marked) in cases {
+        for (node, in_use, profile, (limiter, plays), marked) in cases {
             assert_eq!(
-                takes_clip_mark(node, in_use, &state(profile, limiter)),
+                takes_clip_mark(node, in_use, &state(profile, limiter, plays)),
                 marked,
                 "{} in use {in_use} with {profile}, limiter {limiter}",
                 node.name

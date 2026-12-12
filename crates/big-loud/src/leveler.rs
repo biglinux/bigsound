@@ -138,8 +138,17 @@ impl Leveler {
     }
 
     pub(crate) fn set(&mut self, amount: f32, target_lufs: f32) {
+        // An idle leveler measured nothing: its window starts again.
+        if self.idle() && amount > 0.0 {
+            self.reset();
+        }
         self.amount = amount;
         self.target_lufs = target_lufs;
+    }
+
+    /// Off and at 0 dB: nothing to measure or apply, so the caller skips it.
+    pub(crate) fn idle(&self) -> bool {
+        self.amount == 0.0 && self.gain_db == 0.0
     }
 
     /// The loudness of the last `blocks` blocks, in LUFS.
@@ -152,6 +161,21 @@ impl Leveler {
             .map(|back| self.blocks[(self.next + SHORT_TERM_BLOCKS - back) % SHORT_TERM_BLOCKS])
             .sum();
         lufs(sum / blocks as f64)
+    }
+
+    /// The loudness of the short-term window's sounding blocks, in LUFS: a
+    /// pause inside the window would read the speech around it as quieter.
+    fn short_term(&self) -> f32 {
+        let (sum, sounding) = (1..=self.count)
+            .map(|back| self.blocks[(self.next + SHORT_TERM_BLOCKS - back) % SHORT_TERM_BLOCKS])
+            .filter(|power| lufs(*power) > SILENT_LUFS)
+            .fold((0.0, 0u32), |(sum, sounding), power| {
+                (sum + power, sounding + 1)
+            });
+        if sounding == 0 {
+            return f32::NEG_INFINITY;
+        }
+        lufs(sum / f64::from(sounding))
     }
 
     /// A block ended: where the gain heads now, and how fast.
@@ -172,7 +196,7 @@ impl Leveler {
             // A pause: the gain holds or falls, never rises over the silence.
             (self.aim_db.min(self.gain_db), self.lower_step)
         } else {
-            let error = self.target_lufs - self.loudness(SHORT_TERM_BLOCKS);
+            let error = self.target_lufs - self.short_term();
             let mut aim = if error.abs() <= DEAD_ZONE_LU {
                 self.aim_db
             } else {
@@ -304,6 +328,30 @@ mod tests {
             gain = leveler.process(x, x, LIMITED_DB + 1.0);
         }
         assert!(gain <= 0.0, "{gain}");
+    }
+
+    /// Speech with pauses settles where the same speech without them does:
+    /// a pause in the window is no quieter speech. Oracle: the target less
+    /// the level and the dead zone, -16 - (-20) - 1.5 = 2.5 dB.
+    #[test]
+    fn pauses_read_as_no_quieter() {
+        let mut leveler = Leveler::new(RATE);
+        leveler.set(1.0, -16.0);
+        let amplitude = 10f32.powf(-20.0 / 20.0);
+        let (on, off) = (RATE as usize, RATE as usize * 6 / 5);
+        let mut gain = 0.0;
+        for n in 0..(on + off) * 20 {
+            let x = if n % (on + off) < on {
+                amplitude * (TAU * 1000.0 * n as f32 / RATE).sin()
+            } else {
+                0.0
+            };
+            let now = leveler.process(x, x, 0.0);
+            if x != 0.0 {
+                gain = now;
+            }
+        }
+        assert!((gain - 2.5).abs() < 0.3, "{gain}");
     }
 
     /// A pause holds the gain, and a long silence brings it back to 0 dB.

@@ -555,11 +555,10 @@ impl Programs {
         let named_by: Vec<&Node> = recording
             .iter()
             .map(|streams| {
-                let process = streams[0].process_id;
                 playing
                     .iter()
                     .copied()
-                    .find(|node| process.is_some() && node.process_id == process)
+                    .find(|node| recorder::same_process(node, streams[0]))
                     .unwrap_or(streams[0])
             })
             .collect();

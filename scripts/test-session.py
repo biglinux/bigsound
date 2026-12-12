@@ -868,6 +868,9 @@ def check_automatic(s):
             wait_for(lambda name=name, params=params: all(
                 abs(s.live_controls(name).get(internal, math.nan) - value) <= 1e-5 * max(1, abs(value))
                 for internal, value in routing.internal_controls(params).items()), f'{expected} on {name}')
+            model = 'Neumann KU100' if expected == 'Headphones' else 'KEMAR'
+            wait_for(lambda model=model: s.listening().get('graph', '').startswith(model + '@'),
+                     f'{model} on {name}')
     for player in players:
         player.terminate()
         player.wait(timeout=5)
@@ -1094,7 +1097,7 @@ def check_faults_and_doctor(s):
     pipewire = s.run('pipewire', '--version').split()[-1]
     assert doctor.stdout.startswith('version  BigSound '), doctor.stdout
     # VoxLock's plugin comes from an optional package: it counts only where installed.
-    plugins = 11 + Path('/usr/lib/ladspa/libvoxlock.so').exists()
+    plugins = 10 + Path('/usr/lib/ladspa/libvoxlock.so').exists()
     # The noise filters come from BigLinux's packages, which a plain Arch host
     # (the CI container) lacks: the doctor names each one missing.
     missing = [plugin for plugin in ('/usr/lib/ladspa/libdfn3_ladspa.so', '/usr/lib/ladspa/libdpdfnet_native.so')

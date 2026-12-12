@@ -146,28 +146,23 @@ pub(crate) fn choose(widget: &impl IsA<gtk::Widget>, choice: Choice) {
                 crate::show_error(&widget, &tr("Could not use Only my voice"), &reason)
             }
             (None, Ok(VoicePrint { voice: true, .. })) => (choice.use_it)(),
-            (None, _) => {
-                // Chosen before a voice was recorded: saving one switches it
-                // on, as the saved page says, whether or not Use follows.
-                let (told, use_it) = (choice.told.clone(), choice.use_it.clone());
-                let told: Rc<dyn Fn(&Standing)> = Rc::new(move |standing: &Standing| {
-                    told(standing);
-                    if unavailable(standing).is_none()
-                        && matches!(standing, Ok(VoicePrint { voice: true, .. }))
-                    {
-                        use_it();
-                    }
-                });
-                record(&widget, Choice { told, ..choice });
-            }
+            (None, _) => record(&widget, choice),
         }
     });
 }
 
 /// Open "Record your voice" over `widget` for `choice`; once a voice is
-/// saved, whether Only my voice can be turned on is asked again.
+/// saved, whether Only my voice can be turned on is asked again, and it is
+/// turned on when it can, as the saved page says.
 pub(crate) fn record(widget: &impl IsA<gtk::Widget>, choice: Choice) {
-    let told = choice.told.clone();
+    let (told, use_it) = (choice.told.clone(), choice.use_it.clone());
+    let told: Rc<dyn Fn(&Standing)> = Rc::new(move |standing: &Standing| {
+        told(standing);
+        if unavailable(standing).is_none() && matches!(standing, Ok(VoicePrint { voice: true, .. }))
+        {
+            use_it();
+        }
+    });
     let saved = Rc::new(move || {
         let told = told.clone();
         glib::spawn_future_local(async move { told(&standing().await) });

@@ -188,6 +188,9 @@ pub struct TapReader {
     mapping: Mapping,
     token: u32,
     read: u64,
+    /// The frame count when this reader first found its token: what came
+    /// before is another output's, or one this token wrote before.
+    since: Option<u64>,
 }
 
 impl TapReader {
@@ -209,25 +212,38 @@ impl TapReader {
             mapping,
             token,
             read,
+            since: None,
         })
     }
 
     /// The last `mono.len()` frames, mixed to one channel, oldest first, and
     /// what came with them; `None` while no output writes for this
-    /// reader's token.
+    /// reader's token. Frames from before the first read that found the
+    /// token read as silence, and that read reports no peak or limiting.
     pub fn read(&mut self, mono: &mut [f32]) -> Option<TapReading> {
         let ring = self.mapping.ring();
         if ring.token.load(Ordering::Relaxed) != self.token {
             return None;
         }
         let written = ring.written.load(Ordering::Acquire);
-        let wanted = mono.len().min(FRAMES) as u64;
-        let first = written.saturating_sub(wanted);
-        for (at, sample) in (first..written).zip(mono.iter_mut()) {
-            let slot = &ring.samples[at as usize % FRAMES];
-            let [l, r] =
-                [0, 1].map(|channel| f32::from_bits(slot[channel].load(Ordering::Relaxed)));
-            *sample = 0.5 * (l + r);
+        if self.since.is_none() {
+            self.since = Some(written);
+            ring.peak.store(0, Ordering::Relaxed);
+            ring.reduction.store(0, Ordering::Relaxed);
+        }
+        let since = self.since.unwrap_or(written);
+        let wanted = mono.len().min(FRAMES);
+        for (offset, sample) in mono[..wanted].iter_mut().enumerate() {
+            let at = (written + offset as u64).checked_sub(wanted as u64);
+            *sample = match at {
+                Some(at) if at >= since => {
+                    let slot = &ring.samples[at as usize % FRAMES];
+                    let [l, r] =
+                        [0, 1].map(|channel| f32::from_bits(slot[channel].load(Ordering::Relaxed)));
+                    0.5 * (l + r)
+                }
+                _ => 0.0,
+            };
         }
         let playing = written != self.read;
         self.read = written;
@@ -256,6 +272,10 @@ mod tests {
         let mut other = TapReader::at(&path, 8).unwrap();
         let mut mono = [0.0; 4];
         assert_eq!(reader.read(&mut mono), None);
+        writer.begin();
+        writer.push([9.0, 9.0]);
+        writer.commit(7, 48000, 0.1);
+        reader.read(&mut mono).unwrap();
         // Past the ring's end, so the newest frames wrap around it.
         for run in 0..3 {
             writer.begin();
@@ -274,6 +294,32 @@ mod tests {
         let again = reader.read(&mut mono).unwrap();
         assert_eq!((again.peak, again.gain, again.playing), (0.0, 1.0, false));
         assert_eq!(other.read(&mut mono), None);
+    }
+
+    /// A reader for an output that just started, under a token another
+    /// output wrote, hears none of that output's frames, peak or limiting.
+    #[test]
+    fn earlier_writes_read_as_silence() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("bigsound/tap");
+        let mut writer = TapWriter::at(Some(&path));
+        writer.begin();
+        for _ in 0..8 {
+            writer.push([0.9, 0.9]);
+        }
+        writer.commit(7, 48000, 0.1);
+        let mut reader = TapReader::at(&path, 7).unwrap();
+        let mut mono = [1.0; 4];
+        let first = reader.read(&mut mono).unwrap();
+        assert_eq!(mono, [0.0; 4]);
+        assert_eq!((first.peak, first.gain), (0.0, 1.0));
+        writer.begin();
+        writer.push([0.5, 0.5]);
+        writer.push([0.25, 0.25]);
+        writer.commit(7, 48000, 1.0);
+        let next = reader.read(&mut mono).unwrap();
+        assert_eq!(mono, [0.0, 0.0, 0.5, 0.25]);
+        assert_eq!((next.peak, next.gain, next.playing), (0.5, 1.0, true));
     }
 
     /// Without a ring the writer plays on and writes nothing.

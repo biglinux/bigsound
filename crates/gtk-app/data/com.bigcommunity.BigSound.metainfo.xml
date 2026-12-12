@@ -29,24 +29,20 @@
   </description>
   <launchable type="desktop-id">com.bigcommunity.BigSound.desktop</launchable>
   <url type="homepage">https://communitybig.org</url>
-  <url type="bugtracker">https://github.com/big-comm/bigsound/issues</url>
-  <url type="vcs-browser">https://github.com/big-comm/bigsound</url>
+  <url type="bugtracker">https://github.com/biglinux/bigsound/issues</url>
+  <url type="vcs-browser">https://github.com/biglinux/bigsound</url>
   <screenshots>
     <screenshot type="default">
-      <caption>Whether the sound works, with the output and the microphone in use</caption>
-      <image>https://raw.githubusercontent.com/big-comm/bigsound/main/assets/screenshots/home-light.png</image>
-    </screenshot>
-    <screenshot>
-      <caption>Listening: the output in use, its profile and quick adjustments</caption>
-      <image>https://raw.githubusercontent.com/big-comm/bigsound/main/assets/screenshots/main-light.png</image>
+      <caption>Listening: the output in use, its volume, the hearing adjustment and the equalizer</caption>
+      <image>https://raw.githubusercontent.com/biglinux/bigsound/main/assets/screenshots/main-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Speaking: the microphone, its noise removal and echo cancellation</caption>
-      <image>https://raw.githubusercontent.com/big-comm/bigsound/main/assets/screenshots/speak-light.png</image>
+      <image>https://raw.githubusercontent.com/biglinux/bigsound/main/assets/screenshots/speak-light.png</image>
     </screenshot>
     <screenshot>
       <caption>Programs playing and recording, each with its volume, device and voice highlighting</caption>
-      <image>https://raw.githubusercontent.com/big-comm/bigsound/main/assets/screenshots/programs-light.png</image>
+      <image>https://raw.githubusercontent.com/biglinux/bigsound/main/assets/screenshots/programs-light.png</image>
     </screenshot>
   </screenshots>
   <provides>

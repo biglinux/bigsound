@@ -53,8 +53,7 @@ const TASTE: &[&str] = &["listen", "taste"];
 const PROFILES: &[&str] = &["listen", "taste", "profiles"];
 const EQUALIZER: &[&str] = &["listen", "equalizer"];
 const HEARING: &[&str] = &["listen", "hearing"];
-const OUTPUTS: &[&str] = &["listen", "taste", "outputs"];
-const OUTPUT_SETTINGS: &[&str] = &["listen", "outputs"];
+const OUTPUTS: &[&str] = &["listen", "outputs"];
 /// Speak's subpages, by their navigation tags, from the page itself.
 const SPEAK: &[&str] = &["speak"];
 const MICROPHONES: &[&str] = &["speak", "microphones"];
@@ -300,7 +299,7 @@ impl Pages {
                 return;
             };
             sidebar.set_selected(LISTEN_PAGE);
-            navigation.replace_with_tags(OUTPUT_SETTINGS);
+            navigation.replace_with_tags(OUTPUTS);
             let graph = audio.graph();
             if let Some(graph) = graph.as_ref() {
                 outputs.open(card, graph);
@@ -395,9 +394,11 @@ impl Pages {
                 _ => {}
             },
         );
-        let speak = self.speak.clone();
-        self.audio
-            .connect_spectrum(move |node, bands| speak.spectrum(node, bands));
+        let (speak, inputs) = (self.speak.clone(), self.inputs.clone());
+        self.audio.connect_spectrum(move |node, bands| {
+            speak.spectrum(node, bands);
+            inputs.spectrum(node, bands);
+        });
     }
 
     /// Each reading of the graph reaches the mixer pages and the sidebar's
@@ -896,7 +897,7 @@ fn output_focus_action(
         sidebar.set_selected(LISTEN_PAGE);
         navigation.replace_with_tags(match focus.as_str() {
             silence::FOCUS_CARDS => OUTPUTS,
-            silence::FOCUS_SETTINGS => OUTPUT_SETTINGS,
+            silence::FOCUS_SETTINGS => OUTPUTS,
             _ => LISTEN,
         });
         // The page of the output in use, named after it.

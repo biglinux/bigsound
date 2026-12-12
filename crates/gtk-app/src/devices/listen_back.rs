@@ -246,6 +246,7 @@ impl ListenBack {
     /// Start playing the microphone back.
     fn start(self: &Rc<Self>) {
         self.stop();
+        self.say(None);
         let microphone = self.microphone.borrow().clone();
         let flags = gio::SubprocessFlags::STDIN_PIPE | gio::SubprocessFlags::STDERR_PIPE;
         let started = crate::microphone_cli(&["listen-back", &microphone], flags);
@@ -253,7 +254,6 @@ impl ListenBack {
             Ok(command) => command,
             Err(cause) => return self.give_up(&cause),
         };
-        self.say(None);
         let weak = Rc::downgrade(self);
         let task = glib::spawn_future_local({
             let command = command.clone();
@@ -305,10 +305,18 @@ impl ListenBack {
     /// it starts again after a wait that doubles while it keeps ending soon.
     fn ended(self: &Rc<Self>, since: Instant, cause: &str) {
         eprintln!("bigsound-app: hear my voice starts again: {cause}");
-        let ends = if since.elapsed() < STEADY {
-            self.ends.get().saturating_add(1)
-        } else {
+        // It stays on, so the line says why nothing plays until it starts.
+        let said = tr("Stopped: {cause}").replace("{cause}", cause);
+        let steady = since.elapsed() >= STEADY;
+        // The first stop of a run of them; the restarts after it go unsaid.
+        if self.ends.get() == 0 || steady {
+            crate::announce(self.control(), &said);
+        }
+        self.say(Some(&said));
+        let ends = if steady {
             1
+        } else {
+            self.ends.get().saturating_add(1)
         };
         self.ends.set(ends);
         let wait = Duration::from_secs(1u64 << ends.saturating_sub(1).min(4)).min(LONGEST_WAIT);

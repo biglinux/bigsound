@@ -23,8 +23,9 @@ error icon in place of its own; a silence, such as the output muted, is
 said on Listen's first card with the button that fixes it.
 
 The main menu (☰, or `F10`) has **Save as profile…**, **Import
-profile…** and **Export profile…**; then **What is happening?…** and
-**Support report…**; and **About BigSound**. The first dialog lists
+profile…** and **Export profile…**; then **Something wrong with the
+sound?** and **Support report…**; and **Keyboard Shortcuts** and **About
+BigSound**. The first opens "What is happening?", which lists
 symptoms and what to do about each one; it is described in
 [Troubleshooting](troubleshooting.md#what-is-happening). The report checks
 the installation with `bigsound doctor` for whoever helps you; it is
@@ -459,11 +460,12 @@ slider's tooltip shows the peak of the incoming sound, in dBFS ("Peak:
 −12.3 dBFS"). Above 100%, the note "Above 100%, the sound may distort."
 leads to **Clipping protection**.
 
-On an input, and on the output in use when it plays the Original sound, the
-row shows **Too loud** as soon as the sound reaches the maximum (0 dBFS),
-which is when it distorts: "The sound is distorting; turn the volume down".
-The mark stays until you click it. On a processed output it does not
-appear: BigSound's limiter holds the sound below the maximum.
+On an input, and on the output in use when it plays the Original sound or
+with **Clipping protection** off, the row shows **Reached full scale** as
+soon as the sound reaches the maximum (0 dBFS), which is when it distorts:
+"The sound is distorting; turn the volume down". The mark stays until you
+click it. With the protection on, as Bluetooth outputs always have it, it
+does not appear: BigSound's limiter holds the sound below the maximum.
 
 On an input a program records, a line below the volume says what the level
 means, with the words of the Speak meter: "No sound" up to −60 dBFS, "Low"

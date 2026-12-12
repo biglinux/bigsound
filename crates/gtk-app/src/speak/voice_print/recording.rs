@@ -296,7 +296,7 @@ async fn follow(recording: Weak<Recording>, process: gio::Subprocess) -> Ended {
 }
 
 impl Recording {
-    /// What Cancel, Use, Record again `again` and Try again do.
+    /// What Cancel, Done, Record again `again` and Try again do.
     fn connect(self: &Rc<Self>, again: &gtk::Button, use_it: Rc<dyn Fn()>) {
         for button in [again, &self.try_again] {
             let weak = Rc::downgrade(self);

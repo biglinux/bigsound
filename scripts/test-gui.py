@@ -376,12 +376,7 @@ def missing_device(gui):
         names = [node.get_name(), node.get_parent().get_name()] if node else []
         return any(name.startswith('Modo de Fone Bluetooth') for name in names)
 
-    try:
-        wait_for(on_mode, 'the focus on the headphones\' mode')
-    except AssertionError:
-        node = focused()
-        print('focused:', node and (node.get_role_name(), node.get_name(), node.get_parent().get_name()), flush=True)
-        raise
+    wait_for(on_mode, 'the focus on the headphones\' mode')
     # The focus scrolls the cards; the note stays above them.
     frame = next(accessibles(None, 'frame')).get_extents(Atspi.CoordType.WINDOW)
     box = note.get_extents(Atspi.CoordType.WINDOW)
@@ -2497,10 +2492,9 @@ def listen_tab_order():
 
 
 def listen_pages(gui):
-    """Listen, which holds what Sound quality and Output held: the
-    sidebar's rows, the first card, the page of the output in use with its
-    type, Adjust to my taste with what Advanced settings held and its head
-    models, Equalizer and a chosen profile; returns the captures."""
+    """Listen: the sidebar's rows, the first card, the page of the output in
+    use with its type, Adjust to my taste with its head models, Equalizer
+    and a chosen profile; returns the captures."""
     cli, view, shot = gui.cli, gui.view, gui.shot
     view('listen-view')
     # Each sidebar row is named after its page, with the page's state as
@@ -2529,7 +2523,6 @@ def listen_pages(gui):
     wait_for(lambda: any(node.get_description() == described for node in accessibles('Som envolvente', 'grouping')),
              'Enveloping sound described')
     assert accessible('Equalizador', 'list item'), 'the way to the equalizer'
-    assert accessible('Configurações avançadas', 'list item') is None, 'Advanced settings is gone'
     captures.append(shot('listen-taste'))
     # Depth simulation shows the model the device plays.
     open_row('Ajustes finos do som envolvente')
@@ -2897,7 +2890,6 @@ def depth_controls(gui):
     wait_for(lambda: accessible(why, 'label'), 'why the angle waits')
     for name in ('Quantidade de profundidade', 'Abertura'):
         assert not sensitive(name), name
-    assert accessible('Altura', 'slider') is None, 'Speaker height is gone'
     cli('set', 'depth', '2')
     wait_for(lambda: sensitive('Abertura') and sensitive('Quantidade de profundidade'), 'the depth with Natural')
     assert accessible(why, 'label') is None

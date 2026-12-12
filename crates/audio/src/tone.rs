@@ -183,6 +183,10 @@ impl Tone {
         done: pw::channel::Sender<u64>,
     ) -> Result<Self, pw::Error> {
         let click = reach == Reach::Click;
+        if click {
+            // Built here, never in the stream's process callback.
+            std::sync::LazyLock::force(&CLICK);
+        }
         let name = if click {
             VOLUME_CLICK_NODE
         } else {

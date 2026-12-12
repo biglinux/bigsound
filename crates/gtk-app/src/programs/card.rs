@@ -19,7 +19,7 @@ const VOLUME_WIDTH: i32 = 260;
 /// Between the lines of a card.
 const GAP: i32 = 10;
 
-/// A program's level meter, which rests saying "Silent".
+/// The level meter of a program that plays, which rests saying "Silent".
 pub(super) fn level_meter() -> Meter {
     Meter::of_played(Size::Row, &tr("Silent"))
 }

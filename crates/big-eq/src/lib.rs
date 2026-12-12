@@ -38,8 +38,8 @@ pub const POINT_CONTROLS: [[&str; 3]; POINTS] = [
     ["bigeq:12_freq", "bigeq:12_q", "bigeq:12_gain"],
 ];
 
-/// The plugin's ranges. The voice equalizer's gains reach ±40 dB; an
-/// output's stay within [`POINT_GAIN_DB`].
+/// The plugin's ranges: it takes gains within ±40 dB, while the points of
+/// an output and of the voice stay within [`POINT_GAIN_DB`].
 pub const RANGES: Ranges = Ranges {
     freq_hz: Control::new(20.0, 20000.0, 1000.0),
     q: Control::new(0.1, 10.0, 1.0),

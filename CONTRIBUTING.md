@@ -159,17 +159,17 @@ word there before it reaches the screen. The terms specific to BigSound:
 
 | Concept | English | pt_BR | Rule |
 |---|---|---|---|
-| Profile of a card in PipeWire | Sound card mode | Modo da placa de som | "Perfil" is the ready-made sound setting |
-| Turn processing on | Improve the sound | Melhorar o som | |
+| Profile of a card in PipeWire | Mode of this device | Modo deste aparelho | "Perfil" is the ready-made sound setting |
+| Turn processing on | Turn on enhancements | Ligar melhorias | |
 | Lower bursts, keep dialogue in front | Night mode | Modo noite | |
-| Loudness leveler (EBU R128) | Make the volume even | Deixar o volume parecido | |
+| Loudness leveler (EBU R128) | Steady volume | Volume estável | |
 | What BigSound does to the sound | Enhancements | Melhorias | "Processamento" only for processor use and latency |
 | Play without processing | Original sound (no enhancements) | Som original (sem melhorias) | |
 | Depth of the virtual speakers | Enveloping sound | Som envolvente | |
 | Head model of the virtual speakers | Depth simulation (HRTF) | Simulação de profundidade (HRTF) | |
 | SOFA file | Your head measurements (SOFA) | Medições da sua cabeça (SOFA) | |
 | Microphone noise filter | Reduce background noise | Reduzir ruído de fundo | Off / Economical / High quality |
-| VoxLock | Only my voice | Só a minha voz | Removes other voices, not the noise; runs after Remove background noise when both are on |
+| VoxLock | Only my voice | Só a minha voz | Removes other voices, not the noise; runs after Reduce background noise when both are on |
 | Echo cancellation | Reduce room echo | Reduzir eco do ambiente | Automatic / Always / Off |
 | Microphone voice gate | Voice detection | Detecção de voz | Runs with the noise filter; the slider is how readily it hears a voice |
 

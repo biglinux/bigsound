@@ -19,14 +19,14 @@ use libadwaita::prelude::*;
 use std::rc::{Rc, Weak};
 
 /// `path` in words, joined by `arrow`: each device by the name every page
-/// gives it, any other node by its label, BigSound's microphone filters and
-/// echo removal by the window's names for them.
+/// gives it, any other node by its label, BigSound's Clearer voice filter
+/// and echo removal by the window's names for them.
 fn path_in_words(graph: &Graph, path: &[GlobalId], arrow: &str) -> String {
     let words: Vec<String> = path
         .iter()
         .filter_map(|id| graph.node(*id))
         .map(|node| match node.name.as_str() {
-            "output-biglinux" | "output-biglinux-capture" => tr("Microphone filters"),
+            "output-biglinux" | "output-biglinux-capture" => tr("Clearer voice"),
             "echo-cancel-source" | "echo-cancel-capture" => tr("Echo removal"),
             _ if matches!(node.kind, NodeKind::Sink | NodeKind::Source) => naming(graph, node).name,
             _ => node.label.clone(),

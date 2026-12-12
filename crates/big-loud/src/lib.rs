@@ -221,6 +221,14 @@ impl Compressor {
         }
     }
 
+    /// A compressor at `threshold_db` and `ratio`, with no makeup.
+    fn set_fixed(&mut self, threshold_db: f32, ratio: f32) {
+        self.threshold_db = threshold_db;
+        self.knee_start = knee_start(threshold_db);
+        self.ratio = ratio;
+        self.makeup_db.set(0.0);
+    }
+
     /// Map a single 0..=1 "amount" knob to threshold, ratio, makeup. The
     /// makeup is *calibrated*: for a given `target_ceiling_db`, the math
     /// places the makeup so that a 0 dBFS level hits exactly
@@ -233,14 +241,6 @@ impl Compressor {
     /// loudness instead of raising it. Calibrating to the ceiling extracts
     /// the maximum perceivable loudness for any chosen compression amount
     /// (the FxSound trick).
-    /// A compressor at `threshold_db` and `ratio`, with no makeup.
-    fn set_fixed(&mut self, threshold_db: f32, ratio: f32) {
-        self.threshold_db = threshold_db;
-        self.knee_start = knee_start(threshold_db);
-        self.ratio = ratio;
-        self.makeup_db.set(0.0);
-    }
-
     fn set_amount(&mut self, amount: f32, target_ceiling_db: f32) {
         let (threshold_db, ratio, makeup_db) = curve(amount, target_ceiling_db);
         self.threshold_db = threshold_db;
@@ -427,9 +427,13 @@ impl LoudnessProcessor {
             return (l, r);
         }
 
-        let reduction_db = -20.0 * self.limiter.gain().max(1e-6).log10();
-        let level = db_to_gain(self.leveler.process(l, r, reduction_db));
-        let (l, r) = (l * level, r * level);
+        let (l, r) = if self.leveler.idle() {
+            (l, r)
+        } else {
+            let reduction_db = -20.0 * self.limiter.gain().max(1e-6).log10();
+            let level = db_to_gain(self.leveler.process(l, r, reduction_db));
+            (l * level, r * level)
+        };
         let (l, r) = if self.night_on {
             self.night.process_stereo(l, r)
         } else {

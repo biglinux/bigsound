@@ -2,7 +2,8 @@
 //! ascents, as in Hughson-Westlake (ISO 8253-1), and the order of the tones.
 //!
 //! A tone rises in 5 dB steps until the person presses Heard; it then drops
-//! 10 dB and rises again in 2 dB steps. The second press is the threshold
+//! 10 dB and rises again in 2 dB steps. A press where an ascent begins only
+//! moves the start 10 dB lower. The second press is the threshold
 //! when it lands within 8 dB under or 4 dB over the first; otherwise a third
 //! ascent decides, by the median, unless the three spread over 12 dB. The
 //! first ear takes 1 kHz again after its six tones, to see the answers hold.
@@ -81,6 +82,12 @@ impl Ascent {
                 CONFIRM_STEP_DB
             };
             self.level = (self.level + step).min(THRESHOLD_DB.max);
+            return None;
+        }
+        if self.level == self.began && self.level > THRESHOLD_DB.min {
+            // Heard where the ascent began: it starts lower, not a press.
+            self.level = (self.level - DROP_DB).max(THRESHOLD_DB.min);
+            self.began = self.level;
             return None;
         }
         self.presses.push(self.level);
@@ -354,11 +361,21 @@ mod tests {
         assert_eq!(played, wanted);
     }
 
+    /// A tone that starts loud enough to hear, as after a worse tone, goes
+    /// down 10 dB at a time until it is not heard before it rises: a press at
+    /// the start of an ascent counts no answer (Hughson-Westlake).
+    #[test]
+    fn a_start_heard_goes_down_first() {
+        let (answer, _) = listen(Ascent::new(-35.0), -70.0);
+        assert_eq!(answer, Answer::Heard(-70.0));
+    }
+
     /// A second press too far from the first asks a third ascent: the median
     /// decides, unless the three spread over 12 dB.
     #[test]
     fn disagreeing_presses() {
-        let mut ascent = Ascent::new(-50.0);
+        let mut ascent = Ascent::new(-55.0);
+        assert_eq!(ascent.presented(false), None);
         assert_eq!(ascent.presented(true), None);
         assert_eq!(ascent.level(), -60.0);
         for _ in 0..8 {
@@ -370,10 +387,19 @@ mod tests {
         assert_eq!(ascent.level(), -54.0);
         ascent.presented(false);
         assert_eq!(ascent.presented(true), Some(Answer::Heard(-50.0)));
-        let mut wild = Ascent::new(-50.0);
+        // Presses at −50, −36 and −54 spread over 12 dB.
+        let mut wild = Ascent::new(-55.0);
+        wild.presented(false);
         wild.presented(true);
-        // Heard at once, 10 dB under the first press, then 10 under again.
+        for _ in 0..12 {
+            wild.presented(false);
+        }
+        assert_eq!(wild.level(), -36.0);
         assert_eq!(wild.presented(true), None);
+        // Heard where the next ascent begins: it begins 10 dB lower.
+        assert_eq!(wild.presented(true), None);
+        assert_eq!(wild.level(), -56.0);
+        wild.presented(false);
         assert_eq!(wild.presented(true), Some(Answer::Unconfirmed));
     }
 

@@ -6,13 +6,15 @@
 //! starting from the app's. Speak shows the chain of the microphone in use
 //! (see [`crate::speak`]). The microphone app renders and keeps them (see
 //! [`bigsound_core::microphone_chains`]).
+use super::recorded;
+use crate::audio::Audio;
 use crate::client::{Client, Command, drag_chain, send};
 use crate::controls::{Slider, Spec, Unit, slider_row, switch_row, titled_row};
 use crate::equalizer::voice::{VoiceEqualizer, Writes};
 use crate::speak::voice_print;
 use crate::tr;
 use big_gtk_kit::dialog::Dialog;
-use bigsound_audio::GlobalId;
+use bigsound_audio::{GlobalId, Graph, SPECTRUM_BANDS};
 use bigsound_core::metadata::{Capturing, ORIGINAL_GRAPH};
 use bigsound_core::microphone_chains::{
     COMPRESSOR, COMPRESSOR_INTENSITY, ChainView, DENOISER, EQUALIZER, INTENSITY, MODEL,
@@ -67,6 +69,9 @@ pub(super) struct Chain {
     equalizer_row: adw::ActionRow,
     /// The equalizer's dialog while it is open.
     equalizer: RefCell<Option<(Dialog, Rc<VoiceEqualizer>)>>,
+    /// Whether the microphone app's limiter holds the voice's peaks, which
+    /// the equalizer's warning names.
+    limiter: Cell<bool>,
     /// The microphone's name, for the dialog's title.
     device: RefCell<String>,
     /// The microphone's key while `processing.lua` tells of it.
@@ -78,6 +83,7 @@ pub(super) struct Chain {
     shown: RefCell<Option<ChainView>>,
     updating: Cell<bool>,
     client: Weak<Client>,
+    audio: Weak<Audio>,
 }
 
 /// A 0 to 100 slider of the chain, `title` translated.
@@ -239,7 +245,7 @@ fn equalizer_row() -> adw::ActionRow {
 
 impl Chain {
     /// The chain of one microphone, under its heading.
-    pub(super) fn of_microphone(client: &Weak<Client>) -> Rc<Self> {
+    pub(super) fn of_microphone(client: &Weak<Client>, audio: &Weak<Audio>) -> Rc<Self> {
         let heading = Heading::new();
         Rc::new_cyclic(|chain: &Weak<Chain>| {
             let toggles: Vec<Toggle> = [DENOISER, COMPRESSOR, EQUALIZER, ONLY_MY_VOICE]
@@ -292,12 +298,14 @@ impl Chain {
                 amounts,
                 equalizer_row,
                 equalizer: RefCell::new(None),
+                limiter: Cell::new(true),
                 device: RefCell::default(),
                 owner: RefCell::new(None),
                 microphone: RefCell::default(),
                 shown: RefCell::default(),
                 updating: Cell::new(false),
                 client: client.clone(),
+                audio: audio.clone(),
             }
         })
     }
@@ -434,6 +442,7 @@ impl Chain {
             }),
         });
         equalizer.show(self.shown.borrow().as_ref());
+        equalizer.set_limiter(self.limiter.get());
         let view = adw::ToolbarView::new();
         view.add_top_bar(&big_gtk_kit::window_handle::header_bar(
             adw::HeaderBar::builder(),
@@ -449,6 +458,7 @@ impl Chain {
         dialog.connect_closed(move |_| {
             if let Some(chain) = chain.upgrade() {
                 chain.equalizer.replace(None);
+                chain.analyze();
             }
         });
         dialog.present();
@@ -456,6 +466,48 @@ impl Chain {
         // frequency.
         equalizer.focus_sound();
         self.equalizer.replace(Some((dialog, equalizer)));
+        self.analyze();
+    }
+
+    /// The microphone whose equalizer is open, while something records
+    /// from it; the dialog's spectrum rests otherwise.
+    pub(super) fn equalized(&self, graph: Option<&Graph>) -> Option<GlobalId> {
+        let open = self.equalizer.borrow();
+        let (_, equalizer) = open.as_ref()?;
+        let node = self
+            .microphone
+            .borrow()
+            .as_ref()
+            .map(|(node, _)| *node)
+            .filter(|node| graph.is_some_and(|graph| recorded(graph, *node)));
+        if node.is_none() {
+            equalizer.spectrum(None);
+        }
+        node
+    }
+
+    /// Analyze the microphone while its equalizer is open, at once rather
+    /// than at the window's next reading of the graph.
+    fn analyze(&self) {
+        if let Some(audio) = self.audio.upgrade() {
+            let node = self.equalized(audio.graph().as_ref());
+            audio.watch_spectrum(node);
+        }
+    }
+
+    /// A reading of the microphone, for its equalizer while it is open.
+    pub(super) fn level(&self, peak: f32) {
+        if let Some((_, equalizer)) = self.equalizer.borrow().as_ref() {
+            equalizer.level(peak);
+        }
+    }
+
+    /// A reading of the microphone's spectrum, for its equalizer while it is
+    /// open.
+    pub(super) fn spectrum(&self, bands: &[f32; SPECTRUM_BANDS]) {
+        if let Some((_, equalizer)) = self.equalizer.borrow().as_ref() {
+            equalizer.spectrum(Some(bands));
+        }
     }
 
     /// A slider of the chain moved to `value`.
@@ -488,6 +540,12 @@ impl Chain {
     pub(super) fn show(&self, (node, name): (GlobalId, &str), device: &str, state: &State) {
         self.microphone.replace(Some((node, name.to_owned())));
         device.clone_into(&mut self.device.borrow_mut());
+        // Unread settings are the app's defaults, the limiter on.
+        let limiter = state.shared.as_ref().is_none_or(|shared| shared.limiter);
+        self.limiter.set(limiter);
+        if let Some((_, equalizer)) = self.equalizer.borrow().as_ref() {
+            equalizer.set_limiter(limiter);
+        }
         let heading = &self.heading;
         let told = Capturing::of(&state.microphones, name);
         let key = told.map(|(key, _)| key.clone());

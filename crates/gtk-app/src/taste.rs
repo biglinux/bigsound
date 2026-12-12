@@ -511,21 +511,30 @@ impl Taste {
         for amount in &self.amounts {
             amount.offer(settings);
         }
-        let limiter = state
+        let asked = state
             .parameters
             .get("bigloud:limiter")
             .is_none_or(|on| *on > 0.5);
+        // What plays: an output whose graph holds the limiter on keeps it on
+        // whatever was asked, so the switch shows it on and cannot turn it off.
+        let limiter = state.limiter;
+        let held = limiter && !asked;
+        if held {
+            big_gtk_kit::switch::set_active(&self.limiter, true);
+        }
+        self.limiter.set_sensitive(!held);
         for (row, scale) in &self.limited {
             row.set_sensitive(limiter);
             // GTK reports a widget disabled to a screen reader only when the
             // widget itself is insensitive, not its row.
             scale.set_sensitive(limiter);
         }
-        self.protection.set_description(
-            (!limiter)
-                .then(|| tr("Ceiling and release apply with the protection on"))
-                .as_deref(),
-        );
+        let note = if held {
+            Some(tr("This output keeps it on so its sound does not distort"))
+        } else {
+            (!limiter).then(|| tr("Ceiling and release apply with the protection on"))
+        };
+        self.protection.set_description(note.as_deref());
         let surround = &self.surround;
         surround.head_models.sync(state);
         let depth = state.parameters.get("depth").copied().unwrap_or_default();

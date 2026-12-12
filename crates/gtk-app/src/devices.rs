@@ -24,7 +24,7 @@ use crate::naming::{naming, show_icon};
 use crate::running;
 use crate::silence::{self, ProgramName};
 use crate::tr;
-use bigsound_audio::{AudioCommand, ClipMarks, GlobalId, Graph, Node, NodeKind};
+use bigsound_audio::{AudioCommand, ClipMarks, GlobalId, Graph, Node, NodeKind, SPECTRUM_BANDS};
 use bigsound_core::state::State;
 use device::{Device, send};
 use gtk::prelude::*;
@@ -366,6 +366,28 @@ impl Devices {
     /// The outputs as a list, or the one shown alone with its settings open
     /// and, before them, whether it is in use.
     fn show_single(&self) {
+        let gone = self.single.borrow().as_deref().is_some_and(|name| {
+            !self
+                .devices
+                .borrow()
+                .iter()
+                .any(|device| *device.node_name.borrow() == name)
+        });
+        if gone {
+            // The output shown alone went away: its page lists them all again.
+            self.single.replace(None);
+            if let Some(page) = self
+                .page
+                .ancestor(adw::NavigationPage::static_type())
+                .and_downcast::<adw::NavigationPage>()
+            {
+                page.set_title(&if self.kind == NodeKind::Sink {
+                    tr("Sound outputs")
+                } else {
+                    tr("Microphones")
+                });
+            }
+        }
         let single = self.single.borrow();
         let mut alone_in_use = None;
         for device in self.devices.borrow().iter() {
@@ -571,12 +593,15 @@ impl Devices {
         nodes
     }
 
-    /// A reading of the sound arriving at `node`, and its "Too loud"
+    /// A reading of the sound arriving at `node`, and its "Reached full scale"
     /// mark when the device takes one.
     pub fn level(&self, node: GlobalId, peak: f32) {
         for device in self.devices.borrow().iter() {
             if device.node.get() == node {
                 device.strip.level(peak);
+                if let Some(chain) = device.chain() {
+                    chain.level(peak);
+                }
                 if device.clips() {
                     device.show_clip(self.marks.borrow_mut().observe(node, peak));
                 }
@@ -591,7 +616,27 @@ impl Devices {
         }
     }
 
-    /// Clear the "Too loud" mark of `node`, as the person clicking it
+    /// A reading of the spectrum of `node`, for its equalizer while open.
+    pub fn spectrum(&self, node: GlobalId, bands: &[f32; SPECTRUM_BANDS]) {
+        for device in self.devices.borrow().iter() {
+            if device.node.get() == node
+                && let Some(chain) = device.chain()
+            {
+                chain.spectrum(bands);
+            }
+        }
+    }
+
+    /// The microphone whose equalizer is open, while something records
+    /// from it.
+    pub fn equalized(&self, graph: &Graph) -> Option<GlobalId> {
+        self.devices
+            .borrow()
+            .iter()
+            .find_map(|device| device.chain()?.equalized(Some(graph)))
+    }
+
+    /// Clear the "Reached full scale" mark of `node`, as the person clicking it
     /// does.
     pub(super) fn reset_clip(&self, node: GlobalId) {
         self.marks.borrow_mut().reset(node);

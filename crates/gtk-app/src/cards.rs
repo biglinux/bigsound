@@ -415,10 +415,10 @@ impl Cards {
         // first, then USB and Bluetooth, each by name.
         found.sort_by_cached_key(|card| {
             let bus = match card.bus.as_deref() {
-                Some("pci") => 0,
                 Some("usb") => 1,
                 Some("bluetooth") => 2,
-                _ => 3,
+                // Any other bus, and none on a SoC's platform card.
+                _ => 0,
             };
             (bus, card.description.clone(), card.id)
         });

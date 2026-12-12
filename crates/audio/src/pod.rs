@@ -68,24 +68,60 @@ fn well_formed(bytes: &[u8], depth: u32) -> bool {
     }
     match kind {
         spa::sys::SPA_TYPE_String => !body.is_empty(),
-        spa::sys::SPA_TYPE_Pointer => body.len() >= 8,
-        spa::sys::SPA_TYPE_Array => {
-            body.len() >= 8 && (body.len() == 8 || word(body, 0).is_some_and(|child| child > 0))
-        }
-        spa::sys::SPA_TYPE_Choice => {
-            body.len() >= 16 && word(body, 8).is_some_and(|child| child > 0)
-        }
+        // A type, padding and a 32- or 64-bit address: libspa panics on others.
+        spa::sys::SPA_TYPE_Pointer => body.len() == 12 || body.len() == 16,
+        // The child's size and type, then its values; an empty one reads as
+        // none whatever its type.
+        spa::sys::SPA_TYPE_Array => body.len() == 8 || values_fit(body, 0, 8),
+        // The choice's type and flags, then the child's size and type and
+        // its values.
+        spa::sys::SPA_TYPE_Choice => values_fit(body, 8, 16),
         spa::sys::SPA_TYPE_Struct => children_well_formed(body, 0, 0, depth),
         // An object's type and id, then each property's key and flags.
-        spa::sys::SPA_TYPE_Object => children_well_formed(body, 8, 8, depth),
+        spa::sys::SPA_TYPE_Object => body.len() >= 8 && children_well_formed(body, 8, 8, depth),
         // A sequence's unit and padding, then each control's offset and type.
-        spa::sys::SPA_TYPE_Sequence => children_well_formed(body, 8, 8, depth),
-        _ => true,
+        spa::sys::SPA_TYPE_Sequence => body.len() >= 8 && children_well_formed(body, 8, 8, depth),
+        _ => width(kind).is_none_or(|width| body.len() == width),
+    }
+}
+
+/// The width libspa reads a value of `kind` at, whatever a pod declares;
+/// `None` for a type of no fixed width.
+fn width(kind: u32) -> Option<usize> {
+    match kind {
+        spa::sys::SPA_TYPE_None => Some(0),
+        spa::sys::SPA_TYPE_Bool
+        | spa::sys::SPA_TYPE_Id
+        | spa::sys::SPA_TYPE_Int
+        | spa::sys::SPA_TYPE_Float => Some(4),
+        spa::sys::SPA_TYPE_Long
+        | spa::sys::SPA_TYPE_Double
+        | spa::sys::SPA_TYPE_Fd
+        | spa::sys::SPA_TYPE_Rectangle
+        | spa::sys::SPA_TYPE_Fraction => Some(8),
+        _ => None,
+    }
+}
+
+/// Whether the child of an array or choice, its size and type at `child`
+/// in `body` and its values from `values` on, is of a fixed width as wide
+/// as it says, and its values fill the body: libspa reads as many as fit at
+/// that width and pads by what it read, so any other ends off the pod.
+fn values_fit(body: &[u8], child: usize, values: usize) -> bool {
+    let declared = word(body, child).and_then(|size| usize::try_from(size).ok());
+    let width = word(body, child + 4)
+        .and_then(width)
+        .filter(|width| *width > 0);
+    match (body.len().checked_sub(values), declared, width) {
+        (Some(bytes), Some(declared), Some(width)) => declared == width && bytes % width == 0,
+        _ => false,
     }
 }
 
 /// Whether each pod in `body`, after `skip` leading bytes and with `prefix`
-/// bytes before each one, is well formed; pods are padded to 8 bytes.
+/// bytes before each one, is well formed and ends with its padding to 8
+/// bytes inside `body`: libspa takes the padding with each one, and SPA's
+/// builder counts it in every container's size.
 fn children_well_formed(body: &[u8], skip: usize, prefix: usize, depth: u32) -> bool {
     let mut at = skip;
     while at < body.len() {
@@ -105,6 +141,9 @@ fn children_well_formed(body: &[u8], skip: usize, prefix: usize, depth: u32) -> 
         else {
             return false;
         };
+        if next > body.len() {
+            return false;
+        }
         at = next;
     }
     true
@@ -211,5 +250,85 @@ mod tests {
             assert!(pod_value(&whole[..cut]).is_none(), "{cut} bytes read");
         }
         assert!(pod_value(&whole).is_some());
+    }
+
+    /// Guards: regression: sizes libspa does not check but trusts. A pointer
+    /// of another width panics it, a fixed-size value it reads at its own
+    /// width whatever the pod declares, and an object or sequence shorter
+    /// than its header makes it subtract past zero.
+    #[test]
+    fn sizes_libspa_trusts_are_refused() {
+        let refused = [
+            props_with(&pod(spa::sys::SPA_TYPE_Pointer, &words(&[0, 0]))),
+            props_with(&pod(spa::sys::SPA_TYPE_Pointer, &words(&[0, 0, 0, 0, 0]))),
+            props_with(&pod(spa::sys::SPA_TYPE_Int, &words(&[7, 0, 0, 0, 0, 0]))),
+            props_with(&pod(spa::sys::SPA_TYPE_Bool, &[])),
+            props_with(&pod(spa::sys::SPA_TYPE_Long, &words(&[7]))),
+            pod(spa::sys::SPA_TYPE_Object, &words(&[0])),
+            pod(spa::sys::SPA_TYPE_Sequence, &[]),
+        ];
+        for bytes in refused {
+            assert!(pod_value(&bytes).is_none(), "{bytes:?} read");
+        }
+        let pointer = pod(spa::sys::SPA_TYPE_Pointer, &words(&[0, 0, 0, 0]));
+        assert!(pod_value(&props_with(&pointer)).is_some());
+    }
+
+    /// Guards: regression: libspa takes as many values of an array or choice
+    /// as fit at their type's width and pads by what it read, so one whose
+    /// declared sizes disagree leaves it short of the pod's end, reading the
+    /// next property's key and flags as a pod (a Pointer here) and panicking.
+    #[test]
+    fn values_libspa_reads_short_are_refused() {
+        let wide_ints = pod(
+            spa::sys::SPA_TYPE_Choice,
+            &words(&[
+                spa::sys::SPA_CHOICE_Enum,
+                0,
+                8,
+                spa::sys::SPA_TYPE_Int,
+                1,
+                2,
+                3,
+                4,
+            ]),
+        );
+        let mut ragged = words(&[4, spa::sys::SPA_TYPE_Int, 1, 2]);
+        ragged.extend_from_slice(&[3, 0]);
+        let ragged_ints = pod(spa::sys::SPA_TYPE_Array, &ragged);
+        for value in [wide_ints, ragged_ints] {
+            let mut body = value;
+            body.extend_from_slice(&words(&[0, spa::sys::SPA_TYPE_Pointer]));
+            body.extend_from_slice(&pod(spa::sys::SPA_TYPE_Int, &words(&[7])));
+            assert!(pod_value(&props_with(&body)).is_none(), "{body:?} read");
+        }
+        let ints = pod(
+            spa::sys::SPA_TYPE_Array,
+            &words(&[4, spa::sys::SPA_TYPE_Int, 1, 2, 3]),
+        );
+        assert!(pod_value(&props_with(&ints)).is_some());
+    }
+
+    /// Guards: regression: libspa takes each child of a struct with its
+    /// padding, so a struct whose size leaves out its last child's padding
+    /// ends past it, and it reads the next property as a pod and panics.
+    #[test]
+    fn container_short_of_padding_is_refused() {
+        let mut body = words(&[
+            12,
+            spa::sys::SPA_TYPE_Struct,
+            4,
+            spa::sys::SPA_TYPE_Int,
+            7,
+            0,
+        ]);
+        body.extend_from_slice(&words(&[0, spa::sys::SPA_TYPE_Pointer]));
+        body.extend_from_slice(&pod(spa::sys::SPA_TYPE_Int, &words(&[7])));
+        assert!(pod_value(&props_with(&body)).is_none());
+        let whole = pod(
+            spa::sys::SPA_TYPE_Struct,
+            &pod(spa::sys::SPA_TYPE_Int, &words(&[7])),
+        );
+        assert!(pod_value(&props_with(&whole)).is_some());
     }
 }

@@ -697,9 +697,9 @@ mod tests {
         assert!((gains[1][2] + 8.05).abs() < 1e-9, "{gains:?}");
     }
 
-    /// Guards: persisted data: a test gain past the limit (oracle: the
-    /// reviewer's case, 21.8 dB at 4 kHz unclamped) is held within it, so
-    /// the hand change that takes the band to the other end stays valid.
+    /// Guards: persisted data: a test gain past the limit (21.8 dB at 4 kHz
+    /// unclamped) is held within it, so the hand change that takes the band
+    /// to the other end stays valid.
     #[test]
     fn tested_gain_held_in_limit() {
         let floor = Answer::AtOrBelowFloor;

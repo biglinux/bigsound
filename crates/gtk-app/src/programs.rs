@@ -21,7 +21,7 @@ use crate::report::Fix;
 use crate::tr;
 use crate::voice::VoiceLink;
 use crate::volume_line::{Change, VolumeLine};
-use bigsound_audio::{AudioCommand, GlobalId, Graph, Node, NodeKind, NodeState, Origin, Volume};
+use bigsound_audio::{AudioCommand, GlobalId, Graph, Node, NodeKind, NodeState, Volume};
 use bigsound_core::metadata::{DEVICES, VoiceFilter};
 use bigsound_core::state::State;
 use bigsound_core::voice::{self, Readiness, readiness};
@@ -130,12 +130,12 @@ pub(crate) fn playing(graph: &Graph) -> Vec<&Node> {
 }
 
 /// The programs recording, each with its recordings, oldest first, and the
-/// recordings that take sound that plays: an output's or a program's.
+/// recordings the graph shows taking a microphone.
 fn recording(graph: &Graph) -> (Vec<Vec<&Node>>, HashSet<GlobalId>) {
     let recordings = graph.recordings(&crate::audio::BIGSOUND);
-    let plays = recordings
+    let microphones = recordings
         .iter()
-        .filter(|recording| matches!(recording.origin, Origin::Monitor(_) | Origin::Program(_)))
+        .filter(|recording| recording.origin.is_a_microphone())
         .map(|recording| recording.id)
         .collect();
     let mut found: Vec<&Node> = recordings
@@ -143,12 +143,15 @@ fn recording(graph: &Graph) -> (Vec<Vec<&Node>>, HashSet<GlobalId>) {
         .filter_map(|recording| graph.node(recording.id))
         .collect();
     found.sort_by_key(|node| (node.serial.unwrap_or(u64::MAX), node.id));
-    (recorder::by_process(&found), plays)
+    (recorder::by_process(&found), microphones)
 }
 
-/// Whether every recording of `streams` takes sound that plays.
-fn records_sound(streams: &[&Node], plays: &HashSet<GlobalId>) -> bool {
-    streams.iter().all(|stream| plays.contains(&stream.id))
+/// Whether no recording of `streams` takes a microphone: sound that plays,
+/// or nothing the graph shows yet.
+fn records_sound(streams: &[&Node], microphones: &HashSet<GlobalId>) -> bool {
+    !streams
+        .iter()
+        .any(|stream| microphones.contains(&stream.id))
 }
 
 /// The page's width, in logical pixels, under which a card's volume takes

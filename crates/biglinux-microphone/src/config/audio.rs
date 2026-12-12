@@ -429,7 +429,8 @@ impl NoiseReductionConfig {
     /// The voice gate's ports beside the attenuation: the sensitivity, and
     /// DPDFNet's depth, which DFN3 takes with its extension controls. The
     /// plugin follows both while its gate runs; whether it runs is decided as
-    /// it starts, so a depth between 0 and more loads the graph again.
+    /// it starts, so moving the depth between 0 and above 0 loads the graph
+    /// again.
     #[must_use]
     pub fn voice_gate_controls(&self, gate: bool) -> Vec<(&'static str, f64)> {
         let mut controls = Vec::new();

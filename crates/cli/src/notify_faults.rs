@@ -31,6 +31,7 @@
 
 use anyhow::{Context, Result};
 use bigsound_audio::Identity;
+use bigsound_core::Error;
 use bigsound_core::faults;
 use bigsound_core::metadata::{CANCELER_RESTART, Entries};
 use bigsound_core::redact;
@@ -120,8 +121,7 @@ impl Told {
 ///
 /// # Errors
 ///
-/// Without `XDG_RUNTIME_DIR`, a watch on a folder that exists or a session
-/// bus.
+/// Without `XDG_RUNTIME_DIR`, a watched folder or a session bus.
 pub fn run(identity: Identity) -> Result<()> {
     let dir = faults::dir().context("no XDG_RUNTIME_DIR, so no fault files to watch")?;
     let canceler = faults::canceler_dir().context("no XDG_RUNTIME_DIR")?;
@@ -274,6 +274,12 @@ fn restart_canceler(identity: Identity, dir: &Path) -> Option<Duration> {
         }
     });
     match done {
+        // Without BigSound's configuration no canceler of BigSound's runs
+        // to restart, now or on a retry.
+        Err(e @ Error::NotLoaded) => {
+            redact::warn(&format!("restarting the echo canceler failed: {e}"));
+            faults::take_canceler_notices(dir);
+        }
         // PipeWire may be restarting: the notice stays and is tried again.
         Err(e) => {
             redact::warn(&format!("restarting the echo canceler failed: {e}"));
@@ -342,13 +348,14 @@ fn tell(conn: &zbus::Connection, shown: &AtomicU32, newly: &[String]) {
 }
 
 /// Send [`Event::Folder`] to `events` whenever a file in one of `dirs`
-/// comes or goes; the thread that sends them runs until the process ends.
-/// A folder missing is left unwatched: a path unit reloaded in the session
-/// has not made it, and its own watch starts this service again.
+/// comes or goes, each made first: a path unit reloaded in the session has
+/// not made a folder it watches since. The thread that sends them runs
+/// until the process ends.
 fn watch(dirs: &[&Path], events: mpsc::Sender<Event>) -> Result<()> {
     use std::io::Read;
     use std::os::fd::FromRawFd;
     use std::os::unix::ffi::OsStrExt;
+    use std::os::unix::fs::DirBuilderExt;
     // SAFETY: inotify_init1 returns a new descriptor or -1; on success the
     // File owns it and closes it on drop.
     let fd = unsafe { libc::inotify_init1(libc::IN_CLOEXEC) };
@@ -359,9 +366,11 @@ fn watch(dirs: &[&Path], events: mpsc::Sender<Event>) -> Result<()> {
     let mut inotify = unsafe { std::fs::File::from_raw_fd(fd) };
     let mask = libc::IN_CLOSE_WRITE | libc::IN_DELETE | libc::IN_MOVED_TO | libc::IN_MOVED_FROM;
     for dir in dirs {
-        if !dir.is_dir() {
-            continue;
-        }
+        std::fs::DirBuilder::new()
+            .recursive(true)
+            .mode(0o700)
+            .create(dir)
+            .with_context(|| format!("making {}", dir.display()))?;
         let path = std::ffi::CString::new(dir.as_os_str().as_bytes())?;
         // SAFETY: `fd` is open and `path` a NUL-terminated string.
         if unsafe { libc::inotify_add_watch(fd, path.as_ptr(), mask) } < 0 {

@@ -20,13 +20,14 @@ ExecStart=/usr/bin/bigsound notify-faults
 # bus, and has systemd-run ask the user manager, over its unix socket, to
 # start the window, which runs outside this sandbox. The home is read only
 # but for BigSound's settings folder, and so is the runtime directory but
-# for the fault and notice folders.
+# for BigSound's folder in it, where a path unit reloaded in the session
+# has not made the notice folder yet.
 NoNewPrivileges=yes
 CapabilityBoundingSet=
 AmbientCapabilities=
 ProtectSystem=full
 ProtectHome=read-only
-ReadWritePaths=%t/bigsound/faults -%t/bigsound/canceler -%E/bigsound
+ReadWritePaths=%t/bigsound -%E/bigsound
 PrivateTmp=yes
 PrivateDevices=yes
 ProtectClock=yes

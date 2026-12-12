@@ -123,6 +123,9 @@ pub struct HearingPage {
     writing: Cell<u32>,
     /// A hand change settled while a write was under way.
     queued: Cell<bool>,
+    /// The key of the output whose adjustment the page shows, which its
+    /// switch and Remove act on.
+    shown: RefCell<Option<String>>,
     /// The state that came while a hand change waited or was written,
     /// shown once none is left.
     held: RefCell<Option<State>>,
@@ -297,6 +300,7 @@ impl HearingPage {
             edited: RefCell::default(),
             writing: Cell::new(0),
             queued: Cell::new(false),
+            shown: RefCell::new(None),
             held: RefCell::default(),
             client: client.clone(),
             updating: Cell::new(false),
@@ -324,9 +328,7 @@ impl HearingPage {
             if let Some(page) = weak.upgrade()
                 && !page.updating.get()
             {
-                // The output shown now, whichever is in use once a write
-                // queued before this one is done.
-                let output = page.client.upgrade().and_then(|client| client.output_key());
+                let output = page.shown.borrow().clone();
                 let command = Command::Correct(output, Correction::PlayHearing(switch.is_active()));
                 crate::client::send(&page.client, switch, command);
             }
@@ -506,9 +508,7 @@ impl HearingPage {
         alert.set_default_response(Some("cancel"));
         alert.set_close_response("cancel");
         let weak = self.this.clone();
-        // The output the person asked about, whichever is in use once they
-        // answer.
-        let output = self.client.upgrade().and_then(|client| client.output_key());
+        let output = self.shown.borrow().clone();
         alert.choose(move |response| {
             if let Some(page) = weak.upgrade()
                 && response == "remove"
@@ -537,6 +537,9 @@ impl HearingPage {
 
     fn show_state(&self, state: &State) {
         self.updating.set(true);
+        // A held state is the newest: the client's reading is its.
+        self.shown
+            .replace(self.client.upgrade().and_then(|client| client.output_key()));
         // A state plays the adjustment as the files hold it: a comparison
         // does not outlive it, so the toggle and the sound both go back.
         if self.compare.active_name().as_deref() == Some("without") {

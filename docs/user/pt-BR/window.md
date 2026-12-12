@@ -457,10 +457,11 @@ barra mostra o pico do som que chega, em dBFS ("Pico: −12,3 dBFS"). Acima
 de 100 %, a nota "Acima de 100%, o som pode distorcer." leva à **Proteção
 contra estouro**.
 
-Numa entrada, e na saída em uso quando ela toca o Som original, a faixa
-mostra **Alto demais** assim que o som chega ao máximo (0 dBFS), que é
-quando ele distorce: "O som está distorcendo; abaixe o volume". A marca
-fica até você clicar nela. Numa saída processada ela não aparece: o
+Numa entrada, e na saída em uso quando ela toca o Som original ou está com a
+**Proteção contra estouro** desligada, a faixa mostra **Chegou ao máximo**
+assim que o som chega ao máximo (0 dBFS), que é quando ele distorce: "O som
+está distorcendo; abaixe o volume". A marca fica até você clicar nela. Com
+a proteção ligada, como as saídas Bluetooth sempre têm, ela não aparece: o
 limitador do BigSound segura o som abaixo do máximo.
 
 Numa entrada que um programa grava, uma linha embaixo do volume diz o que

@@ -44,6 +44,9 @@ for catalog in microphone/po/*.po; do
 done
 python3 scripts/microphone/validate-translations.py \
     --report "$evidence_dir/microphone-translations.json" >/dev/null
+# PipeWire's own parser: a section it cannot read leaves WirePlumber without
+# BigSound's configuration.
+spa-json-dump configs/wireplumber/80-bigsound.conf.in >/dev/null
 desktop-file-validate crates/gtk-app/data/com.bigcommunity.BigSound.desktop
 appstreamcli validate --no-net crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
 # The listing as the package installs it, translated from the window's catalogs.

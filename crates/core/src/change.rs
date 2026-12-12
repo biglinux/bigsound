@@ -7,7 +7,9 @@
 //! mirror it leaves (see [`crate::metadata::mirror_writes`]).
 
 use crate::adjustments::{Output, SYNC_MS, TOGETHER_LIMIT, valid_output_name};
-use crate::controls::{AZIMUTH, DEPTH, ELEVATION, control_value, depth_controls, with_defaults};
+use crate::controls::{
+    AZIMUTH, DEPTH, ELEVATION, POINT_CONTROLS, control_value, depth_controls, with_defaults,
+};
 use crate::correction::{Corrections, Headphone};
 use crate::head_model::{HeadModel, Hrtf};
 use crate::metadata::{Entries, Listening, choice_entry, entry_key};
@@ -20,7 +22,7 @@ use crate::profiles::{
 };
 use crate::state_files::{Files, VOICE_PROGRAMS_LIMIT, user_profiles_dir, valid_voice_program};
 use crate::{Error, heads};
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 
 /// Every profile by name, bundled ones and user presets (see
@@ -190,7 +192,9 @@ pub fn tuned(now: &Playing, name: &str, value: f64) -> Result<Profile, Error> {
 }
 
 /// Set each control of `controls` in order (`depth` included) on the
-/// device in use; an angle loads its graph again.
+/// device in use; an angle loads its graph again. A point of the equalizer
+/// set makes the curve the person's own, which the device keeps (see
+/// [`Curve::Custom`]).
 ///
 /// # Errors
 ///
@@ -203,6 +207,77 @@ pub fn set_controls(
 ) -> Result<(), Error> {
     let mut now = in_use(files, profiles, runtime)?;
     for (name, value) in controls {
+        now.profile = tuned(&now, name, *value)?;
+    }
+    remember(files, profiles, &now.key, &now.profile, now.chosen)?;
+    let shaped = controls
+        .iter()
+        .any(|(name, _)| POINT_CONTROLS.as_flattened().contains(name));
+    if shaped {
+        files
+            .adjustments
+            .keep_curve(&now.key, curve_of(&now.profile.params));
+    }
+    Ok(())
+}
+
+/// A curve of the equalizer a device can play.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Curve {
+    /// The points of the profile it plays.
+    Standard,
+    /// Every point at 0 dB, where it starts.
+    Flat,
+    /// The points the person last shaped on it.
+    Custom,
+}
+
+/// The equalizer points of `params`, by control.
+pub fn curve_of(params: &HashMap<String, f64>) -> BTreeMap<String, f64> {
+    POINT_CONTROLS
+        .as_flattened()
+        .iter()
+        .filter_map(|name| Some(((*name).to_string(), *params.get(*name)?)))
+        .collect()
+}
+
+/// The device in use plays the equalizer curve `curve`; the person's own
+/// stays kept whichever plays.
+///
+/// # Errors
+///
+/// Those of [`in_use`] and [`tuned`]; [`Error::Refused`] for
+/// [`Curve::Custom`] on a device without one.
+pub fn set_curve(
+    files: &mut Files,
+    profiles: &Profiles,
+    runtime: Option<&Entries>,
+    curve: Curve,
+) -> Result<(), Error> {
+    let mut now = in_use(files, profiles, runtime)?;
+    let points = match curve {
+        Curve::Standard => {
+            let base = profiles
+                .get(&now.profile.name)
+                .ok_or_else(|| Error::Failed(format!("profile '{}' is gone", now.profile.name)))?;
+            let corrections = files
+                .adjustments
+                .get(&now.key)
+                .map(|entry| entry.corrections.clone())
+                .unwrap_or_default();
+            curve_of(&with_defaults(&corrected_base(base, &corrections).params))
+        }
+        Curve::Flat => curve_of(&with_defaults(&HashMap::new())),
+        Curve::Custom => files
+            .adjustments
+            .get(&now.key)
+            .map(|entry| entry.custom_curve.clone())
+            .filter(|points| !points.is_empty())
+            .ok_or_else(|| {
+                Error::Refused("the device in use has no curve of the person's own".into())
+            })?,
+    };
+    for (name, value) in &points {
         now.profile = tuned(&now, name, *value)?;
     }
     remember(files, profiles, &now.key, &now.profile, now.chosen)
@@ -764,7 +839,7 @@ mod tests {
         let mut files = Files::changed_to(empty.clone(), empty);
         let low = |files: &Files| {
             let now = in_use(files, &profiles, Some(&runtime)).unwrap();
-            now.profile.params["bigeq:low"]
+            now.profile.params["bigeq:3_gain"]
         };
         assert_eq!(low(&files), -3.0);
         assert_eq!(import(&mut files, None, Some(headphone())).unwrap(), KEY);
@@ -824,7 +899,7 @@ mod tests {
             ("hrtf_l:Gain 2", 0.0),
             ("bigcross:amount", 0.0),
             ("bigbass:mix", 0.0),
-            ("bigeq:low", 0.0),
+            ("bigeq:3 gain", 0.0),
             ("bigloud:amount", 0.0),
             ("correction_l:preamp", -6.2),
             ("correction_r:1 kind", 2.0),

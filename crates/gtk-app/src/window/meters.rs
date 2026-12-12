@@ -3,6 +3,7 @@
 use super::{HOME_PAGE, LISTEN_PAGE, PROGRAMS_PAGE, SPEAK_PAGE};
 use crate::audio::Audio;
 use crate::devices::Devices;
+use crate::equalizer::listen::ListenEqualizer;
 use crate::hero::Hero;
 use crate::home::Home;
 use crate::programs::Programs;
@@ -36,6 +37,7 @@ pub(super) struct Meters {
     pub(super) programs: Rc<Programs>,
     pub(super) home: Rc<Home>,
     pub(super) speak: Rc<Speak>,
+    pub(super) equalizer: Rc<ListenEqualizer>,
 }
 
 impl Meters {
@@ -47,9 +49,18 @@ impl Meters {
             .as_ref()
             .filter(|_| view.listen_shows("listen"))
             .and_then(|graph| self.hero.metered(graph));
+        // The equalizer draws the spectrum of what the output in use plays
+        // after its graph, which it reads itself.
+        let equalized = graph
+            .as_ref()
+            .filter(|_| view.listen_shows("equalizer"))
+            .and_then(|graph| self.hero.metered(graph));
+        // The voice's equalizer draws the spectrum of the microphone in use,
+        // which a microphone's tap hears after its graph.
+        let voice_equalized = view.speak_shows("voice-equalizer");
         let spoken = graph
             .as_ref()
-            .filter(|_| view.speak_shows("speak"))
+            .filter(|_| view.speak_shows("speak") || voice_equalized)
             .and_then(|graph| self.speak.metered(graph));
         let nodes = match (view.page, graph.as_ref()) {
             (Some(SPEAK_PAGE), Some(graph)) if view.speak_shows("microphones") => {
@@ -79,10 +90,14 @@ impl Meters {
         self.home.silence_except(only(view.page == Some(HOME_PAGE)));
         self.programs.follow_players(programs_shown);
         audio.watch(nodes);
+        self.equalizer.analyzed(equalized);
+        if !voice_equalized {
+            self.speak.voice_equalizer.spectrum(None);
+        }
         audio.watch_spectrum(
             listened
                 .filter(|_| self.hero.details_open())
-                .or(spoken.filter(|_| self.speak.details_open())),
+                .or(spoken.filter(|_| self.speak.details_open() || voice_equalized)),
         );
     }
 }

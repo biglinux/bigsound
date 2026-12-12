@@ -601,14 +601,15 @@ mod tests {
                 "voxlock_native_raw_deferred".to_owned(),
             ),
         ];
-        assert_eq!(found.len(), 11);
+        assert_eq!(found.len(), 12);
         // VoxLock's package is optional: only its plugin may be absent.
         assert_eq!(without_absent_optional(found.clone(), |_| true), found);
         let without = without_absent_optional(found.clone(), |_| false);
-        assert_eq!(without.len(), 10);
+        assert_eq!(without.len(), 11);
         assert!(without.iter().all(|pair| pair.0 != OPTIONAL_PLUGIN));
         assert!(found.contains(&("__BIG_LOUD_SO_PATH__".into(), "big_loud".into())));
         assert!(found.contains(&("__BIG_EQ_SO_PATH__".into(), "big_correction".into())));
+        assert!(found.contains(&("__BIG_EQ_SO_PATH__".into(), "big_eq_mono".into())));
         assert!(
             found
                 .iter()

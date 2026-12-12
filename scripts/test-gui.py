@@ -1313,15 +1313,33 @@ def speak_page(gui, work):
     press('Podcast', 'radio button')
     wait_for(lambda: (saved('equalizer', 'preset'), saved('equalizer', 'enabled')) == ('podcast', True),
              'Podcast in the settings')
-    # The engine's podcast curve gives the 2 kHz band 10 dB.
-    wait_for(lambda: every()['params']['eq7:Gain'] == 10, 'the podcast curve in the shared entry')
-    press('Personalizado', 'radio button')
-    wait_for(lambda: accessible('Equalizador, 1 kHz', 'slider'), 'the bands in Custom')
+    # The engine's podcast curve gives the 3 kHz point 3 dB.
+    wait_for(lambda: every()['params']['voiceeq:8 gain'] == 3, 'the podcast curve in the shared entry')
+    # Custom plays the curve the person shaped, and there is none yet.
+    assert not sensitive('Personalizado', 'radio button'), 'Custom before a curve was shaped'
+    press('Cortar excesso de graves', 'switch')
+    wait_for(lambda: saved('equalizer', 'cut_rumble') is True, 'Cut excess bass in the settings')
+    wait_for(lambda: every()['params']['hpf:Freq'] == 80, 'the high-pass at 80 Hz in the shared entry')
     scroll_to(accessible('Natural', 'radio button'))
     captures.append(shot('speak-voice-sound'))
+    press('Cortar excesso de graves', 'switch')
+    wait_for(lambda: saved('equalizer', 'cut_rumble') is False, 'Cut excess bass off')
     press('Natural', 'radio button')
     wait_for(lambda: (saved('equalizer', 'preset'), saved('equalizer', 'enabled')) == ('flat', False),
              'Natural in the settings')
+    # The voice's equalizer: a point moved from the keyboard is the person's curve.
+    view('voice-equalizer-view')
+    # A press on a point that moves nothing changes nothing.
+    click(wait_for(lambda: accessible('Ponto 1', 'slider'), 'the voice equalizer\'s points'))
+    time.sleep(1)
+    assert saved('equalizer', 'preset') == 'flat', 'a press shaped the curve'
+    with eis_input().Keyboard() as keys:
+        keys.press('Up')
+    wait_for(lambda: saved('equalizer', 'preset') == 'custom', 'the shaped curve in the settings')
+    wait_for(lambda: saved('equalizer', 'points')[0]['gain'] == 0.5, 'point 1 raised half a dB')
+    assert saved('equalizer', 'custom')[0]['gain'] == 0.5, 'the shaped curve kept as Custom'
+    captures.append(shot('voice-equalizer'))
+    view('input-view')
 
     # More options.
     speak_view(gui, 'Mais opções')
@@ -2431,7 +2449,9 @@ def listen_pages(gui):
     cli('head-model', 'Neumann KU100')
     wait_for(lambda: accessible('Neumann KU100 (padrão)', 'label'), 'KU100 shown')
     view('equalizer-view')
-    assert accessible('Voltar ao padrão', 'button'), 'Back to default on the equalizer'
+    assert accessible('Padrão', 'radio button'), 'Standard on the equalizer'
+    named = [node.get_name() for node in accessibles(None, 'slider') if node.get_name().startswith('Ponto ')]
+    assert sorted(named) == sorted(f'Ponto {n}' for n in range(1, 13)), named
     captures.append(shot('equalizer'))
     view('listen-view')
     press('Tipo de som', 'button')
@@ -3216,6 +3236,8 @@ def plugin_faults(gui):
     session.run('pw-metadata', '-n', 'bigsound-devices', '0', 'microphone', '1')
     wait_for(lambda: microphone() == {'graph': 'original', 'fault': noise_filter}, 'the microphone kept unfiltered')
     said = 'Filtro de ruído parou de funcionar, então o microfone grava sem os filtros até você tentar de novo.'
+    # Speak tells of the microphone's filters; Listen of the outputs alone.
+    view('input-view')
     wait_for(lambda: accessible(said, 'label'), 'the banner names the microphone\'s module')
     time.sleep(1)
     captures.append(shot('fault-microphone'))
@@ -3226,6 +3248,7 @@ def plugin_faults(gui):
     wait_for(lambda: accessible(said, 'label') is None, 'the microphone\'s banner gone')
     session.run('pw-metadata', '-n', 'bigsound-devices', '-d', '0', 'microphone')
     wait_for(lambda: 'capturing' not in session.metadata(), 'the microphone switch off')
+    view('listen-view')
     return captures
 
 

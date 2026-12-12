@@ -881,6 +881,7 @@ fn tone_on_one_channel(audio: &AudioConnection, hdmi: u32) {
                 let AudioEvent::Spectrum { node, bands } = event else {
                     return None;
                 };
+                let bands = bands.coarse;
                 let loudest = (0..bands.len()).max_by(|a, b| bands[*a].total_cmp(&bands[*b]))?;
                 (node == hdmi && loudest == tone_band && bands[loudest] > -40.0).then_some(())
             },

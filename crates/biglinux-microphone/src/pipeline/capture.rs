@@ -22,11 +22,12 @@
 //! - Only my voice onto VoxLock in `voxlock:`, after the noise filter or in
 //!   its place while it is off, which runs the voice gate on its `Raw` input
 //!   (see `voxlock_controls`);
-//! - the high-pass onto `hpf_pre:` and `hpf:` (5 Hz while off) and the
-//!   volume gate onto PipeWire's builtin `noisegate` in `gate:` (see
-//!   `gate_controls`), which only the Voice filter sets: the microphone
-//!   leaves both open;
-//! - the equalizer onto the peaking bands `eq1:` to `eq10:`;
+//! - the high-pass onto `hpf_pre:` and `hpf:` (5 Hz while off), which the
+//!   Voice filter sets and the equalizer's Cut excess bass switch sets at
+//!   [`RUMBLE_HZ`], and the volume gate onto PipeWire's builtin `noisegate`
+//!   in `gate:` (see `gate_controls`), which only the Voice filter sets;
+//! - the equalizer onto BigEq's twelve points in `voiceeq:` (see
+//!   `equalizer_controls`);
 //! - the de-esser onto BigDeEsser in `deesser:` (see `deesser_controls`);
 //! - the compressor and gain safety onto BigLoud in `bigloud:` (see
 //!   `loudness_controls`).
@@ -40,9 +41,11 @@ use bigsound_core::metadata::{
 use serde_json::{Value, json};
 
 use crate::config::{
-    AppSettings, CompressorConfig, DeEsserConfig, EQ_BANDS_HZ, EchoMode, GainSafety, GateConfig,
-    MicrophoneChain, NoiseModel, NoiseReductionConfig, VOICE_SENSITIVITY_MAX,
+    AppSettings, CompressorConfig, DeEsserConfig, EchoMode, EqualizerConfig, GainSafety,
+    GateConfig, MicrophoneChain, NoiseModel, NoiseReductionConfig, VOICE_SENSITIVITY_MAX,
 };
+use big_eq::parametric::{BAND_PORTS, Band, Kind, PREAMP_PORT};
+use bigsound_core::microphone_chains::RUMBLE_HZ;
 
 /// The graph of BigSound's filters, in an entry's `graph`.
 pub const VOICE_GRAPH: &str = "voice";
@@ -97,8 +100,6 @@ impl Missing {
     }
 }
 
-/// One octave between equalizer bands, as the old chain had them.
-const EQ_Q: f64 = 1.41;
 /// A Butterworth biquad; two in a row make the 24 dB/oct high-pass.
 const HPF_Q: f64 = 0.707;
 /// High-pass cutoff while the high-pass is off: below anything a
@@ -112,6 +113,7 @@ pub fn filter_wanted(settings: &AppSettings) -> bool {
         && (settings.noise_reduction.enabled
             || settings.noise_reduction.only_my_voice
             || settings.equalizer.shapes_anything()
+            || settings.equalizer.cut_rumble
             || settings.compressor.enabled
             || settings.deesser.enabled)
 }
@@ -131,6 +133,7 @@ pub fn cascade_mic_off(settings: &mut AppSettings) {
     settings.echo_cancel.mode = EchoMode::Never;
     settings.stereo.enabled = false;
     settings.equalizer.enabled = false;
+    settings.equalizer.cut_rumble = false;
     settings.compressor.enabled = false;
     settings.deesser.enabled = false;
 }
@@ -333,6 +336,8 @@ pub fn params(settings: &AppSettings) -> BTreeMap<String, f64> {
     };
     let hpf = if settings.hpf.enabled {
         f64::from(settings.hpf.frequency)
+    } else if settings.equalizer.cut_rumble {
+        f64::from(RUMBLE_HZ)
     } else {
         HPF_OFF_HZ
     };
@@ -341,27 +346,44 @@ pub fn params(settings: &AppSettings) -> BTreeMap<String, f64> {
     }
     put("voice", &denoiser_controls(settings));
     put("gate", &gate_controls(settings.gate));
-    let gains = if settings.equalizer.enabled {
-        settings.equalizer.effective_bands()
-    } else {
-        vec![0.0; EQ_BANDS_HZ.len()]
-    };
-    for (index, (freq, gain)) in EQ_BANDS_HZ.iter().zip(gains).enumerate() {
-        put(
-            &format!("eq{}", index + 1),
-            &[
-                ("Freq", f64::from(*freq)),
-                ("Q", EQ_Q),
-                ("Gain", f64::from(gain)),
-            ],
-        );
-    }
     put("deesser", &deesser_controls(settings.deesser));
     put(
         "bigloud",
         &loudness_controls(settings.compressor, settings.gain_safety),
     );
+    params.extend(equalizer_controls(&settings.equalizer));
     params
+}
+
+/// The equalizer as BigEq's points in `voiceeq:`: each a peak, at 0 dB
+/// while the equalizer is off, and the preamp that takes back the loudness
+/// they add while the automatic volume is on.
+fn equalizer_controls(equalizer: &EqualizerConfig) -> Vec<(String, f64)> {
+    let port =
+        |name: &std::ffi::CStr| format!("voiceeq:{}", name.to_str().expect("ASCII port names"));
+    let points = equalizer.effective_points();
+    let bands: Vec<Band> = points
+        .iter()
+        .map(|point| Band {
+            kind: Kind::Peaking,
+            freq_hz: point.freq as f32,
+            q: point.q as f32,
+            gain_db: point.gain as f32,
+        })
+        .collect();
+    let preamp = if equalizer.auto_volume {
+        -big_eq::loudness_added_db(&bands).max(0.0)
+    } else {
+        0.0
+    };
+    let mut controls = vec![(port(PREAMP_PORT), preamp)];
+    for (point, [kind, freq, q, gain]) in points.iter().zip(BAND_PORTS) {
+        controls.push((port(kind), Kind::Peaking.control()));
+        controls.push((port(freq), point.freq));
+        controls.push((port(q), point.q));
+        controls.push((port(gain), point.gain));
+    }
+    controls
 }
 
 /// The gate's slider as PipeWire's builtin `noisegate`: its threshold in dB

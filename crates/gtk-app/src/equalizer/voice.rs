@@ -1,0 +1,311 @@
+//! The voice's equalizer: which curve the microphone plays (Natural,
+//! Podcast or Custom, the person's), Cut excess bass, and the panel of its
+//! twelve points over the spectrum of what the microphone records after
+//! its filters. Speak shows it for the microphone in use; a microphone's own
+//! chain shows it for that microphone.
+use super::{EqPanel, Loud, Shaped};
+use crate::eq_graph::Limits;
+use crate::tr;
+use big_eq::parametric::{Band, Kind};
+use big_eq::{POINT_FREQ_HZ, POINT_Q};
+use bigsound_audio::SPECTRUM_FINE_BANDS;
+use bigsound_core::microphone_chains::{
+    CUT_RUMBLE, ChainView, EQUALIZER, EQUALIZER_AUTO_VOLUME, EQUALIZER_LIMIT_DB, EQUALIZER_POINTS,
+    EQUALIZER_PRESET, EqPoint, points_text, voice_points,
+};
+use gtk::prelude::*;
+use libadwaita as adw;
+use libadwaita::prelude::*;
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
+
+/// The ready-made sounds of the voice, by the equalizer preset each plays.
+pub(crate) const NATURAL: &str = "flat";
+pub(crate) const PODCAST: &str = "podcast";
+pub(crate) const CUSTOM: &str = "custom";
+
+/// A voice reaching this, the gain safety's ceiling, is held there.
+const LIMITED: f32 = 0.89;
+/// A sample this loud reached full scale.
+const FULL_SCALE: f32 = 0.999;
+
+const LIMITS: Limits = Limits {
+    gain: EQUALIZER_LIMIT_DB as f32,
+    freq: (POINT_FREQ_HZ.min as f32, POINT_FREQ_HZ.max as f32),
+    q: (POINT_Q.min as f32, POINT_Q.max as f32),
+};
+
+/// Makes settings of a microphone's chain, each a word and its value, as
+/// a change of `widget`'s.
+pub(crate) type Write = Box<dyn Fn(&gtk::Widget, Vec<(&'static str, String)>)>;
+
+/// Where a page's changes go: `chain` makes settings of the microphone's
+/// chain, `drag` moves one while it is dragged.
+pub(crate) struct Writes {
+    pub(crate) chain: Write,
+    pub(crate) drag: Box<dyn Fn(&'static str, String)>,
+}
+
+/// The ready-made sound of the voice `chain` plays: Natural with the
+/// equalizer off or flat, Podcast with its curve, Custom with any other.
+pub(crate) fn voice_sound(chain: &ChainView) -> &'static str {
+    if !chain.mic_equalizer || chain.mic_eq_preset == NATURAL {
+        NATURAL
+    } else if chain.mic_eq_preset == PODCAST {
+        PODCAST
+    } else {
+        CUSTOM
+    }
+}
+
+/// What choosing the sound `name` sets: its preset and the equalizer on, or
+/// for Natural off.
+pub(crate) fn sound_sets(name: &str) -> Vec<(&'static str, String)> {
+    let on = if name == NATURAL { "off" } else { "on" };
+    vec![
+        (EQUALIZER_PRESET, name.to_owned()),
+        (EQUALIZER, on.to_owned()),
+    ]
+}
+
+fn bands_of(points: &[EqPoint]) -> Vec<Band> {
+    points
+        .iter()
+        .map(|point| Band {
+            kind: Kind::Peaking,
+            freq_hz: point.freq as f32,
+            q: point.q as f32,
+            gain_db: point.gain as f32,
+        })
+        .collect()
+}
+
+/// `bands` as the microphone app keeps points: each value at the precision
+/// the panel shows it.
+fn points_of(bands: &[Band]) -> Vec<EqPoint> {
+    let round = |value: f32, digits: i32| {
+        let scale = 10f64.powi(digits);
+        (f64::from(value) * scale).round() / scale
+    };
+    bands
+        .iter()
+        .map(|band| EqPoint {
+            freq: round(band.freq_hz, 0),
+            q: round(band.q, 2),
+            gain: round(band.gain_db, 1),
+        })
+        .collect()
+}
+
+pub(crate) struct VoiceEqualizer {
+    pub(crate) page: adw::PreferencesPage,
+    sound: adw::ToggleGroup,
+    rumble: adw::SwitchRow,
+    panel: Rc<EqPanel>,
+    /// The chain shown last.
+    shown: RefCell<Option<ChainView>>,
+    writes: Writes,
+    /// Set while the page shows a value, which it then does not write.
+    updating: Cell<bool>,
+}
+
+/// The toggles of the voice's sounds, labeled.
+pub(crate) fn sound_toggles() -> adw::ToggleGroup {
+    let sound = adw::ToggleGroup::builder()
+        .homogeneous(true)
+        .css_classes(["round"])
+        .build();
+    for (name, label) in [
+        (NATURAL, tr("Natural")),
+        (PODCAST, tr("Podcast")),
+        (CUSTOM, tr("Custom")),
+    ] {
+        sound.add(adw::Toggle::builder().name(name).label(label).build());
+    }
+    sound
+        .upcast_ref::<gtk::Widget>()
+        .update_property(&[gtk::accessible::Property::Label(&tr("Voice sound"))]);
+    sound
+}
+
+/// The switch of Cut excess bass.
+pub(crate) fn rumble_row() -> adw::SwitchRow {
+    adw::SwitchRow::builder()
+        .title(tr("Cut excess bass"))
+        .subtitle(tr(
+            "Removes the low hum of a desk, a fan or traffic under the voice",
+        ))
+        .build()
+}
+
+impl VoiceEqualizer {
+    pub(crate) fn new(writes: Writes) -> Rc<Self> {
+        let panel = EqPanel::new(
+            bands_of(&voice_points()),
+            LIMITS,
+            &tr(
+                "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness",
+            ),
+        );
+        let voice = Rc::new(VoiceEqualizer {
+            page: adw::PreferencesPage::new(),
+            sound: sound_toggles(),
+            rumble: rumble_row(),
+            panel,
+            shown: RefCell::new(None),
+            writes,
+            updating: Cell::new(false),
+        });
+        let top = adw::PreferencesGroup::new();
+        top.add(&voice.sound);
+        voice.page.add(&top);
+        for group in &voice.panel.groups {
+            voice.page.add(group);
+        }
+        voice.panel.groups[2].add(&voice.rumble);
+        voice.connect();
+        voice
+    }
+
+    fn connect(self: &Rc<Self>) {
+        let weak = Rc::downgrade(self);
+        self.panel.connect_shaped(move |shaped| {
+            if let Some(voice) = weak.upgrade() {
+                voice.shaped(shaped);
+            }
+        });
+        let weak = Rc::downgrade(self);
+        self.sound.connect_active_name_notify(move |toggles| {
+            let (Some(voice), Some(name)) = (weak.upgrade(), toggles.active_name()) else {
+                return;
+            };
+            if !voice.updating.get() {
+                (voice.writes.chain)(toggles.upcast_ref(), sound_sets(&name));
+            }
+        });
+        let weak = Rc::downgrade(self);
+        self.rumble.connect_active_notify(move |row| {
+            if let Some(voice) = weak.upgrade()
+                && !voice.updating.get()
+            {
+                let on = if row.is_active() { "on" } else { "off" };
+                (voice.writes.chain)(row.upcast_ref(), vec![(CUT_RUMBLE, on.to_owned())]);
+            }
+        });
+    }
+
+    /// The person shaped the curve or switched the automatic volume.
+    fn shaped(&self, shaped: Shaped) {
+        let widget = self.page.upcast_ref::<gtk::Widget>();
+        match shaped {
+            Shaped::Moving(bands) | Shaped::Settled(bands) => {
+                let enabled = self
+                    .shown
+                    .borrow()
+                    .as_ref()
+                    .is_some_and(|view| view.mic_equalizer);
+                // A curve shaped is a curve to hear.
+                if !enabled {
+                    (self.writes.chain)(widget, vec![(EQUALIZER, "on".to_owned())]);
+                    if let Some(view) = self.shown.borrow_mut().as_mut() {
+                        view.mic_equalizer = true;
+                    }
+                }
+                (self.writes.drag)(EQUALIZER_POINTS, points_text(&points_of(&bands)));
+                let updating = self.updating.replace(true);
+                self.sound.set_active_name(Some(CUSTOM));
+                self.updating.set(updating);
+            }
+            Shaped::AutoVolume(on) => {
+                let on = if on { "on" } else { "off" };
+                (self.writes.chain)(widget, vec![(EQUALIZER_AUTO_VOLUME, on.to_owned())]);
+            }
+        }
+    }
+
+    /// Show the chain `view`, the one the microphone plays; `None` while
+    /// unread.
+    pub(crate) fn show(&self, view: Option<&ChainView>) {
+        self.page.set_sensitive(view.is_some());
+        let Some(view) = view else {
+            return;
+        };
+        self.shown.replace(Some(view.clone()));
+        let updating = self.updating.replace(true);
+        let sound = voice_sound(view);
+        self.sound.set_active_name(Some(sound));
+        if let Some(toggle) = self.sound.toggle_by_name(CUSTOM) {
+            toggle.set_enabled(!view.mic_eq_custom.is_empty() || sound == CUSTOM);
+        }
+        self.rumble.set_active(view.cut_rumble);
+        let points = if view.mic_equalizer {
+            bands_of(&view.mic_eq_points)
+        } else {
+            bands_of(&voice_points())
+        };
+        self.panel.show(&points, view.mic_eq_auto_volume);
+        self.updating.set(updating);
+    }
+
+    /// Take a reading of the spectrum of what the microphone records;
+    /// `None` while nothing is measured.
+    pub(crate) fn spectrum(&self, bands: Option<&[f32; SPECTRUM_FINE_BANDS]>) {
+        self.panel.spectrum(bands);
+    }
+
+    /// A reading of the level of what the microphone records, a linear
+    /// peak.
+    pub(crate) fn level(&self, peak: f32) {
+        let loud = if peak >= FULL_SCALE {
+            Some(Loud::Distorting)
+        } else if peak >= LIMITED {
+            Some(Loud::Limited)
+        } else {
+            None
+        };
+        self.panel.loudness(loud);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Natural for an equalizer off or flat, Podcast for its curve, Custom
+    /// for any other preset.
+    #[test]
+    fn voice_sound_reads_the_equalizer() {
+        let chain = |on: bool, preset: &str| ChainView {
+            mic_equalizer: on,
+            mic_eq_preset: preset.into(),
+            ..ChainView::default()
+        };
+        let rows = [
+            (false, "podcast", NATURAL),
+            (true, "flat", NATURAL),
+            (true, "podcast", PODCAST),
+            (true, "custom", CUSTOM),
+            (true, "voice_boost", CUSTOM),
+        ];
+        for (on, preset, sound) in rows {
+            assert_eq!(voice_sound(&chain(on, preset)), sound, "{on} {preset}");
+        }
+    }
+
+    /// A sound sets its preset and the equalizer, off for Natural alone.
+    #[test]
+    fn sound_sets_preset_and_switch() {
+        assert_eq!(
+            sound_sets(PODCAST),
+            [
+                (EQUALIZER_PRESET, "podcast".to_owned()),
+                (EQUALIZER, "on".to_owned())
+            ]
+        );
+        assert_eq!(sound_sets(NATURAL)[1], (EQUALIZER, "off".to_owned()));
+        assert_eq!(
+            sound_sets(CUSTOM)[0],
+            (EQUALIZER_PRESET, "custom".to_owned())
+        );
+    }
+}

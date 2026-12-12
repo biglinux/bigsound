@@ -190,9 +190,10 @@ word there before it reaches the screen. The terms specific to BigSound:
 | `big-clarity` | `crates/big-clarity` | BigClarity, the treble enhancement through the 2nd harmonic |
 | `big-space` | `crates/big-space` | BigSpace, the Mid/Side stereo width |
 | `big-cross` | `crates/big-cross` | BigCross, the crossfeed for headphones |
-| `big-eq` | `crates/big-eq` | BigEq, the six-band equalizer |
+| `big-eq` | `crates/big-eq` | BigEq, the twelve-point parametric equalizer of the outputs and the microphones, and the per-channel correction |
 | `big-loud` | `crates/big-loud` | BigLoud, the compressor and the true-peak limiter |
 | `big-deesser` | `crates/big-deesser` | BigDeEsser, the microphone de-esser: it compresses only the 5 to 9 kHz band, that of the S hiss |
+| `big-tap` | `crates/big-tap` | The ring through which BigLoud hands what an output plays, after the graph, to the window's equalizer |
 | `ladspa-wrapper` | `crates/ladspa-wrapper` | The LADSPA ABI shared by the plugins: descriptor, ports and entry points that catch failures |
 | `big-*-ladspa` | `crates/big-*-ladspa` | One LADSPA plugin per module (`libbig_*.so`), which the device or microphone graph loads |
 | `bigsound-core` | `crates/core` | The BigSound state without a service: the files in `~/.config/bigsound`, the profiles and presets (with the bundled profiles in `data/profiles`), the settings per device, the controls and their values, each change the command line and the window make (`change`) and the state they show (`state`), the entries that go into the `bigsound-devices` metadata, the head models and the reading of SOFA files, with the confined child process that builds a model, the plugin fault files, **Clearer voice** (`voice`: which streams go through the filter and the entries that say so), and each microphone's own chain and level (`microphone_chains`, `microphone_leveling`, the latter read through `biglinux-microphone-cli`). Only the `sound` module talks to PipeWire, through `bigsound-audio`: it reads BigSound's metadata and the node of the device in use, and publishes the mirror of each change under the lock. It does not talk to D-Bus or GTK; it starts programs only through `tool` (with a deadline and an output limit) and the child process that builds a head model |

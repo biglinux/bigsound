@@ -3,7 +3,8 @@
 
 use crate::adjustments;
 use crate::controls::{
-    AZIMUTH, ELEVATION, FIXED_RELEASE, HRTF_AMOUNT, HRTF_MODE, LIMITER, PARAMS, control_value,
+    AZIMUTH, ELEVATION, FIXED_RELEASE, HRTF_AMOUNT, HRTF_MODE, LEGACY_EQUALIZER, LIMITER, PARAMS,
+    control_value,
 };
 use crate::correction::Corrections;
 use crate::head_model::Hrtf;
@@ -122,7 +123,9 @@ pub struct Profile {
 /// Version 6: profiles name their head model in `hrtf`.
 /// Version 7: the head model may be a SOFA file, `hrtf.sofa`.
 /// Version 8: profiles hold the HRTF amount and the speakers' angle.
-pub const PROFILE_VERSION: u32 = 8;
+/// Version 9: the equalizer has twelve points; the six gains it had are
+/// the gains of six of them.
+pub const PROFILE_VERSION: u32 = 9;
 
 /// The azimuth HRTF `mode` played at before the angle was a control:
 /// Natural's 30° or Intense's 47°; `None` while the stage is off.
@@ -174,6 +177,26 @@ pub(crate) fn migrate_spatial_defaults(profile: &mut Profile) {
     }
 }
 
+/// The six gains of the equalizer before it had points become the gains
+/// of the points at their frequencies and widths; the other points, their
+/// frequencies and widths start where they start, and the automatic volume
+/// off, so the profile sounds as it did.
+pub(crate) fn migrate_equalizer_points(profile: &mut Profile) {
+    for (old, new) in LEGACY_EQUALIZER {
+        if let Some(gain) = profile.params.remove(old) {
+            profile.params.insert(new.to_string(), gain);
+        }
+    }
+    for (name, _, control) in PARAMS {
+        if name.starts_with("bigeq:") {
+            profile
+                .params
+                .entry(name.to_string())
+                .or_insert(control.default);
+        }
+    }
+}
+
 /// Bring a profile SaveProfile wrote to [`PROFILE_VERSION`].
 pub(crate) fn migrate_saved_profile(profile: &mut Profile) {
     if profile.version < 1 {
@@ -195,6 +218,9 @@ pub(crate) fn migrate_saved_profile(profile: &mut Profile) {
     }
     if profile.version < 8 {
         migrate_hrtf_angle(profile);
+    }
+    if profile.version < 9 {
+        migrate_equalizer_points(profile);
     }
     profile.version = PROFILE_VERSION;
 }
@@ -291,6 +317,8 @@ pub fn load_profiles() -> HashMap<String, Profile> {
                 migrate_saved_profile(&mut p);
                 p.preset = Some(path.clone());
             } else {
+                // A copy made by hand may still name the six gains.
+                migrate_equalizer_points(&mut p);
                 p.version = PROFILE_VERSION;
             }
             sanitize_profile(&mut p, &path);
@@ -417,6 +445,7 @@ pub fn adjustment(
         head_model: (*model != base.hrtf.model).then(|| model.clone()),
         chosen: Some(chosen),
         corrections: crate::correction::Corrections::default(),
+        custom_curve: std::collections::BTreeMap::new(),
     }
 }
 
@@ -444,6 +473,7 @@ mod tests {
     use super::*;
     use crate::controls::depth;
     use crate::head_model::KEMAR;
+    use big_eq::parametric::Kind;
 
     /// The first files of a directory by name, up to the limit; the rest
     /// are left out.
@@ -608,18 +638,18 @@ mod tests {
         let mut entry = adjustments::Adjustment {
             device: "alsa_output.pci::analog-output-headphones".into(),
             profile: "Headphones".into(),
-            changes: [("bigeq:1k".to_string(), -2.0)].into(),
+            changes: [("bigeq:7_gain".to_string(), -2.0)].into(),
             chosen: Some(false),
             ..Default::default()
         };
         let bands = |profile: &Profile| {
             [
-                "bigeq:low",
-                "bigeq:300",
-                "bigeq:1k",
-                "bigeq:3k",
-                "bigeq:6k",
-                "bigeq:high",
+                "bigeq:3_gain",
+                "bigeq:5_gain",
+                "bigeq:7_gain",
+                "bigeq:9_gain",
+                "bigeq:10_gain",
+                "bigeq:11_gain",
             ]
             .map(|band| profile.params[band])
         };
@@ -737,9 +767,11 @@ mod tests {
     fn old_saved_profile_plays_dry_and_flat() {
         let mut profile = profile("Mine", 1, &[("bigloud:amount", 0.7)]);
         migrate_spatial_defaults(&mut profile);
-        assert_eq!(profile.params.len(), 8);
+        // The amount, the mode, and the equalizer's 36 point controls and
+        // automatic volume.
+        assert_eq!(profile.params.len(), 39);
         assert_eq!(profile.params[HRTF_MODE], 0.0);
-        assert_eq!(profile.params["bigeq:high"], 0.0);
+        assert_eq!(profile.params["bigeq:11_gain"], 0.0);
         assert_eq!(profile.params["bigloud:amount"], 0.7);
     }
 
@@ -785,8 +817,50 @@ mod tests {
             &[(HRTF_MODE, 1.0), (HRTF_AMOUNT, 0.5), (AZIMUTH, 60.0)],
         );
         migrate_saved_profile(&mut current);
-        assert_eq!(current.params.len(), 3);
+        assert_eq!(current.params[HRTF_AMOUNT], 0.5);
         assert_eq!(current.params[AZIMUTH], 60.0);
+        assert!(!current.params.contains_key(ELEVATION));
+    }
+
+    /// A version 8 profile's six equalizer gains play on the points at
+    /// their frequencies and widths: the low shelf at 100 Hz and the high
+    /// shelf at 12 kHz (Q 0.707), the peaks at 300 Hz, 1, 3 and 6 kHz
+    /// (Q 1), as BigEq played them; the other points stay flat.
+    #[test]
+    fn version_eight_equalizer_keeps_its_sound() {
+        let gains = [
+            ("bigeq:low", -3.0),
+            ("bigeq:300", 2.0),
+            ("bigeq:1k", 4.0),
+            ("bigeq:3k", 1.5),
+            ("bigeq:6k", -1.0),
+            ("bigeq:high", 2.5),
+        ];
+        let mut old = profile("Mine", 8, &gains);
+        migrate_saved_profile(&mut old);
+        let points = crate::controls::listen_points(&crate::controls::with_defaults(&old.params));
+        let played: Vec<(Kind, f32, f32, f32)> = points
+            .iter()
+            .filter(|point| point.gain_db != 0.0)
+            .map(|point| (point.kind, point.freq_hz, point.q, point.gain_db))
+            .collect();
+        assert_eq!(
+            played,
+            [
+                (Kind::LowShelf, 100.0, 0.707, -3.0),
+                (Kind::Peaking, 300.0, 1.0, 2.0),
+                (Kind::Peaking, 1000.0, 1.0, 4.0),
+                (Kind::Peaking, 3000.0, 1.0, 1.5),
+                (Kind::Peaking, 6000.0, 1.0, -1.0),
+                (Kind::HighShelf, 12000.0, 0.707, 2.5),
+            ]
+        );
+        assert!(
+            !old.params
+                .keys()
+                .any(|name| gains.iter().any(|(old, _)| old == name))
+        );
+        assert_eq!(old.params[crate::controls::AUTO_VOLUME], 0.0);
     }
 
     #[test]

@@ -13,6 +13,8 @@ repository.workspace = true
 big-bass = { path = "../big-bass" }
 big-clarity = { path = "../big-clarity" }
 big-eq = { path = "../big-eq" }
+# What an output plays after its graph, for the equalizer.
+big-tap = { path = "../big-tap" }
 big-loud = { path = "../big-loud" }
 big-space = { path = "../big-space" }
 bigsound-audio = { path = "../audio" }

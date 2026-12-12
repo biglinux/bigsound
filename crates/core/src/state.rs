@@ -6,7 +6,7 @@
 //! node, without I/O.
 
 use crate::adjustments::MultiOutput;
-use crate::change::{Playing, Profiles, in_use, playable, playing_now, tuned};
+use crate::change::{Playing, Profiles, curve_of, in_use, playable, playing_now, tuned};
 use crate::controls::{DEPTH, depth, with_defaults};
 use crate::correction::{Headphone, Hearing};
 use crate::head_model::{Bundled, HeadModel};
@@ -254,6 +254,12 @@ pub struct State {
     pub ceiling_db: f64,
     /// Every control, and `depth`.
     pub parameters: HashMap<String, f64>,
+    /// The equalizer points of `profile` as it comes, as a headphone
+    /// correction has it, by control (see [`crate::change::Curve`]).
+    pub standard_curve: BTreeMap<String, f64>,
+    /// The points the person last shaped on the device in use, by control;
+    /// empty until they do.
+    pub custom_curve: BTreeMap<String, f64>,
     /// The HRTF head model, as `head-model` takes it.
     pub head_model: String,
     /// Every head model's id and name: the bundled ones, then the SOFA
@@ -332,10 +338,18 @@ impl State {
         let profiles = &reading.profiles;
         let listening = reading.listening();
         let (profile, chosen) = profile_in_use(files, profiles, listening.as_ref())?;
-        let corrections = listening
+        let adjusted = listening
             .as_ref()
-            .and_then(|listening| files.adjustments.get(&listening.key))
+            .and_then(|listening| files.adjustments.get(&listening.key));
+        let corrections = adjusted
             .map(|entry| entry.corrections.clone())
+            .unwrap_or_default();
+        let custom_curve = adjusted
+            .map(|entry| entry.custom_curve.clone())
+            .unwrap_or_default();
+        let standard_curve = profiles
+            .get(&profile.name)
+            .map(|base| curve_of(&with_defaults(&corrected_base(base, &corrections).params)))
             .unwrap_or_default();
         let profile_changes = profiles
             .get(&profile.name)
@@ -387,6 +401,8 @@ impl State {
             profiles: names,
             user_profiles: presets,
             parameters,
+            standard_curve,
+            custom_curve,
             head_model: profile.hrtf.model.id(),
             head_models: head_models(&reading.sofas),
             multi_output: files.adjustments.multi_output.clone(),

@@ -45,13 +45,15 @@ o perfil recusam.
 ```sh
 bigsound set bigloud:amount 0.5
 bigsound set depth 1
-bigsound set bigeq:1k 3
+bigsound set bigeq:7_gain 3
 bigsound head-model KEMAR
 ```
 
-`depth` vai de 0 a 3 (Desligado, Suave, Natural, Intensa), e as faixas do
-equalizador (`bigeq:low`, `300`, `1k`, `3k`, `6k`, `high`) vão de −12 a
-12 dB. [Perfis](profiles.md#profundidade) explica cada
+`depth` vai de 0 a 3 (Desligado, Suave, Natural, Intensa). O equalizador
+tem doze pontos, `bigeq:1_gain` a `bigeq:12_gain` de −12 a 12 dB, cada um
+com sua frequência (`bigeq:1_freq`, 20 a 20000 Hz) e largura
+(`bigeq:1_q`, 0,3 a 8); `bigeq:auto_volume` 1 abaixa o volume o quanto os
+pontos o elevam. [Perfis](profiles.md#profundidade) explica cada
 valor de `depth`.
 
 A espacialização (HRTF) tem quatro controles:

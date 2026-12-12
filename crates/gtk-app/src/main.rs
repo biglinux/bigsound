@@ -88,6 +88,8 @@ mod controls;
 mod desktop_app;
 mod device_head;
 mod devices;
+mod eq_graph;
+mod equalizer;
 mod head_models;
 mod hearing;
 mod hero;

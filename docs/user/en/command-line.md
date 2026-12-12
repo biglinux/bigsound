@@ -44,13 +44,15 @@ use, the commands that change the controls or the profile refuse.
 ```sh
 bigsound set bigloud:amount 0.5
 bigsound set depth 1
-bigsound set bigeq:1k 3
+bigsound set bigeq:7_gain 3
 bigsound head-model KEMAR
 ```
 
-`depth` goes from 0 to 3 (Off, Soft, Natural, Intense), and the equalizer
-bands (`bigeq:low`, `300`, `1k`, `3k`, `6k`, `high`) go from −12 to
-12 dB. [Profiles](profiles.md#depth) explains each value of `depth`.
+`depth` goes from 0 to 3 (Off, Soft, Natural, Intense). The equalizer has
+twelve points, `bigeq:1_gain` to `bigeq:12_gain` from −12 to 12 dB, each
+with its frequency (`bigeq:1_freq`, 20 to 20000 Hz) and width
+(`bigeq:1_q`, 0.3 to 8); `bigeq:auto_volume` 1 lowers the volume as much
+as the points raise it. [Profiles](profiles.md#depth) explains each value of `depth`.
 
 Spatialization (HRTF) has four controls:
 

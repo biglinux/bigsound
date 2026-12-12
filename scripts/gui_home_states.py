@@ -267,7 +267,8 @@ def restart_loop(gui, app, systemd):
     meaning = next(node.get_name() for node in accessibles(None, 'label') if 'no último minuto' in node.get_name())
     assert re.search(r'caiu [3-9] vezes no último minuto', meaning), meaning
     wait_described('Início', 'list item', 'Serviço de som instável')
-    wait_for(lambda: accessible('Falar', 'list item').get_description().endswith(' · ' + UNSTABLE), 'Speak unstable')
+    # A word after a name, lowercase as pt_BR writes it after the dot.
+    wait_for(lambda: accessible('Falar', 'list item').get_description().endswith(' · instável'), 'Speak unstable')
     wait_for(lambda: meters_say(UNSTABLE), 'both meters say Unstable')
     assert not sensitive('Testar o som em Alto-falantes', 'button'), 'the test waits'
     assert accessible('Pedir ajuda a uma IA', 'button') is None

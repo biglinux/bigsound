@@ -468,7 +468,7 @@ def check_default_user(s):
     assert result.returncode == 0, result.stderr
     entry = every_entry(s)
     assert entry['graph'] == 'voice' and entry['model'] == 'dfn3', entry
-    chain = ('hpf:Freq', 'gate:Open Threshold', 'eq10:Gain', 'bigloud:limiter')
+    chain = ('hpf:Freq', 'gate:Open Threshold', 'voiceeq:10 gain', 'bigloud:limiter')
     wait_for(lambda: s.controls(MONO_MIC).get(ATTENUATION) == 30 and all(c in s.controls(MONO_MIC) for c in chain),
              'the DFN3 graph with the whole chain in the mono microphone')
     assert not any(o['info']['props'].get('node.name') == RETIRED_SOURCE for o in s.node_objects())
@@ -811,18 +811,18 @@ def check_dragged_every(s):
 
 def check_every_preset(s):
     """Podcast, as the window applies it, shapes every microphone's
-    equalizer with the engine's podcast curve (oracle: its bands in
+    equalizer with the engine's podcast curve (oracle: its points in
     config/equalizer.rs); Natural takes the equalizer out again."""
-    podcast = [5, 5, 10, 5, 0, 5, 10, 5, 0, -5]
+    podcast = [0, 0, 3, 1, -1, 0, 2, 3, 2, 0, 0, -2]
     result = microphone_cli(s, 'set', 'mic-eq-preset', 'podcast', 'mic-equalizer', 'on')
     assert result.returncode == 0, result.stderr
-    wait_for(lambda: [s.controls(MONO_MIC).get(f'eq{n}:Gain') for n in range(1, 11)] == podcast,
+    wait_for(lambda: [s.controls(MONO_MIC).get(f'voiceeq:{n} gain') for n in range(1, 13)] == podcast,
              'the podcast curve in the mono microphone')
     shown = shown_every(s)['chain']
     assert (shown['mic-equalizer'], shown['mic-eq-preset']) == (True, 'podcast'), shown
     result = microphone_cli(s, 'set', 'mic-eq-preset', 'flat', 'mic-equalizer', 'off')
     assert result.returncode == 0, result.stderr
-    wait_for(lambda: all(s.controls(MONO_MIC).get(f'eq{n}:Gain') == 0 for n in range(1, 11)),
+    wait_for(lambda: all(s.controls(MONO_MIC).get(f'voiceeq:{n} gain') == 0 for n in range(1, 13)),
              'a flat equalizer in the mono microphone')
     print('Preset: Podcast shapes every microphone with its curve, Natural takes it out')
 

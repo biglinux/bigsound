@@ -1,7 +1,7 @@
 """Offline emulator of the BigLinux mic filter chain.
 
-The biquad/EQ stages mirror the PipeWire builtin math exactly (RBJ
-cookbook formulas, identical to `bq_highpass`/`bq_peaking`). GTCRN
+The biquad/EQ stages mirror the production math exactly (RBJ cookbook
+formulas, identical to PipeWire's `bq_highpass` and BigEq's peaks). GTCRN
 delegates to the common streaming ONNX runner in `denoisers.py`.
 
 Inputs/outputs: float32 mono PCM. Sample rate flows through unchanged.
@@ -73,20 +73,20 @@ def apply_hpf(
     return _apply_sos(x, sections)
 
 
-# `EQ_BANDS_HZ` mirrors `crates/biglinux-microphone/src/config/paths.rs` so config and emulator
+# `EQ_POINTS_HZ` mirrors `VOICE_POINTS` in `crates/big-eq/src/lib.rs` so config and emulator
 # stay aligned without an extra build step. Update both together.
-EQ_BANDS_HZ: tuple[int, ...] = (31, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000)
+EQ_POINTS_HZ: tuple[int, ...] = (31, 63, 125, 250, 500, 1000, 2000, 3000, 4000, 6000, 8000, 16000)
 
 
 def apply_eq(
     x: np.ndarray, sr: int, gains_db: list[float], q: float = 1.41
 ) -> np.ndarray:
-    """Ten cascaded `bq_peaking` biquads at `EQ_BANDS_HZ`. `q=1.41`
-    matches the production param_eq node."""
-    if len(gains_db) != len(EQ_BANDS_HZ):
-        raise ValueError(f"gains length {len(gains_db)} != {len(EQ_BANDS_HZ)}")
+    """Twelve cascaded peaks at `EQ_POINTS_HZ`, as BigEq's voice points
+    start. `q=1.41` is theirs."""
+    if len(gains_db) != len(EQ_POINTS_HZ):
+        raise ValueError(f"gains length {len(gains_db)} != {len(EQ_POINTS_HZ)}")
     sections = []
-    for freq, gain in zip(EQ_BANDS_HZ, gains_db):
+    for freq, gain in zip(EQ_POINTS_HZ, gains_db):
         if abs(gain) < 1e-3:
             continue  # 0 dB peaking is a no-op; skip for speed
         if freq >= sr / 2:
@@ -114,7 +114,7 @@ class ChainSettings:
     gtcrn_model: Path | None = None
 
     eq_enabled: bool = False
-    eq_gains_db: tuple[float, ...] = (0.0,) * len(EQ_BANDS_HZ)
+    eq_gains_db: tuple[float, ...] = (0.0,) * len(EQ_POINTS_HZ)
 
 
 @functools.lru_cache(maxsize=4)

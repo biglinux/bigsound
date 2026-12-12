@@ -1956,6 +1956,13 @@ def hearing_test(gui, work):
     wait_for(lambda: accessible(said, 'label'), 'the test paused by the volume')
     wait_for(lambda: percent() == locked, 'the test volume put back')
     press('Continuar', 'button')
+    # A mute is the person's: the test pauses and leaves it on.
+    gui.run(['pactl', 'set-sink-mute', SINK, '1'])
+    wait_for(lambda: accessible('Sem som: Alto-falantes no mudo', 'label'), 'the test paused by the mute')
+    time.sleep(1)
+    assert next(s for s in volume() if s['name'] == SINK)['mute'], 'the mute lifted by the test'
+    gui.run(['pactl', 'set-sink-mute', SINK, '0'])
+    press('Continuar', 'button')
     answer('Usar este ajuste')
     captures.append(gui.shot('hearing-test-end'))
     press('Usar este ajuste', 'button')

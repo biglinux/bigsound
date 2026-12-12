@@ -13,6 +13,7 @@ use crate::audio::{Audio, GraphFollower};
 use crate::client::{Client, Command, Correction};
 use crate::hearing::tone_on;
 use crate::layout::centered;
+use crate::naming::naming;
 use crate::tr;
 use ascent::{After, Ascent, Session};
 use big_gtk_kit::dialog::Dialog;
@@ -1245,33 +1246,34 @@ impl HearingTest {
         if tone_on(graph, node) {
             run.tone_seen.set(true);
         }
-        let volume = graph.volume_of(node.id);
-        let percent = volume.map(|volume| volume.percent());
-        // A mute leaves the percent as it was, and every beep unheard.
-        let muted = volume.is_some_and(|volume| volume.muted);
-        let measuring = matches!(
-            run.stage.get(),
-            Stage::Listening | Stage::Silent | Stage::Paused | Stage::Waiting
-        );
-        if let (Some(locked), Some(percent)) = (run.locked.get(), percent)
+        let Some(volume) = graph.volume_of(node.id) else {
+            return;
+        };
+        let listening = matches!(run.stage.get(), Stage::Listening | Stage::Silent);
+        // A mute is the person's: the test waits for them to lift it.
+        if volume.muted {
+            if listening {
+                let why = tr("No sound: {device} is muted")
+                    .replace("{device}", &naming(graph, node).name);
+                self.pause(&run, &why);
+            }
+            return;
+        }
+        let percent = volume.percent();
+        let measuring = listening || matches!(run.stage.get(), Stage::Paused | Stage::Waiting);
+        if let Some(locked) = run.locked.get()
             && measuring
-            && ((percent - locked).abs() >= 1.0 || muted)
+            && (percent - locked).abs() >= 1.0
         {
             if let Some(audio) = self.audio.upgrade() {
                 audio.send(AudioCommand::SetVolume {
                     node: seen.node,
                     percent: locked,
                 });
-                if muted {
-                    audio.send(AudioCommand::SetMuted {
-                        node: seen.node,
-                        muted: false,
-                    });
-                }
             }
             // No beep plays on a paused or waiting page: the volume goes back
             // and the page stays, as a pause would leave it.
-            if !matches!(run.stage.get(), Stage::Paused | Stage::Waiting) {
+            if listening {
                 let why = tr("The volume changed. It is back to the test's volume ({volume}).")
                     .replace("{volume}", &format!("{locked:.0}%"));
                 self.pause(&run, &why);

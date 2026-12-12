@@ -532,6 +532,9 @@ pub(super) fn write_system_sounds(building: &Building, level: Option<crate::Volu
             Some("Spa:String:JSON"),
             Some(&level.stored()),
         );
+        // The whole level is written: a change sent before the server's echo
+        // comes back starts from this one, not from the level before it.
+        building.graph.borrow_mut().set_system_sounds(Some(level));
     });
 }
 

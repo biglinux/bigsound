@@ -373,6 +373,8 @@ mod handle {
                 },
             ) {
                 graph.released();
+            } else {
+                graph.limited_again(index);
             }
             // A refusal is answered as done, the value left as it was: GTK's
             // bridge sends no reply for false, which aborts a client.
@@ -810,6 +812,16 @@ impl EqGraph {
         self.imp().limited.get()
     }
 
+    /// Tell the owner again that point `index` is limited, for a key that
+    /// moved nothing: a drag stays quiet past the first time.
+    fn limited_again(&self, index: usize) {
+        if self.limited() == Some(index)
+            && let Some(on_limited) = self.imp().on_limited.borrow().as_ref()
+        {
+            on_limited(Some(index));
+        }
+    }
+
     fn set_limited(&self, limited: Option<usize>) {
         if self.imp().limited.replace(limited) != limited
             && let Some(on_limited) = self.imp().on_limited.borrow().as_ref()
@@ -1207,12 +1219,14 @@ impl EqGraph {
         let step = if fine { 0.1 } else { 0.5 };
         let width = if fine { 1.02 } else { 1.1 };
         let moved = match key {
+            // At least a hertz, the step a frequency is kept at, so a fine
+            // step low down still moves.
             Key::Left => Band {
-                freq_hz: point.freq_hz / across,
+                freq_hz: (point.freq_hz / across).min(point.freq_hz - 1.0),
                 ..point
             },
             Key::Right => Band {
-                freq_hz: point.freq_hz * across,
+                freq_hz: (point.freq_hz * across).max(point.freq_hz + 1.0),
                 ..point
             },
             Key::Up => Band {
@@ -1239,6 +1253,8 @@ impl EqGraph {
         };
         if self.change(index, moved) {
             self.released();
+        } else {
+            self.limited_again(index);
         }
         glib::Propagation::Stop
     }

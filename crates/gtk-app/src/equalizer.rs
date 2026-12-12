@@ -477,6 +477,10 @@ impl EqPanel {
         };
         if self.graph.change(index, typed) {
             self.tell(Shaped::Settled(self.graph.points()));
+        } else {
+            // Refused or held at a limit: the numbers show the point as it
+            // stays.
+            self.show_point();
         }
     }
 

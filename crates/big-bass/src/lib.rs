@@ -218,6 +218,8 @@ struct BassEnhancerChannels<const N: usize> {
     shelf: WideBiquads<N>,
     shelf_lift_hp: Biquads<N>,
     shelf_gain: f32,
+    /// The shelf lifts nothing and its filters hold nothing: it does not run.
+    shelf_idle: bool,
     sample_rate: f32,
 }
 
@@ -242,6 +244,7 @@ impl<const N: usize> BassEnhancerChannels<N> {
             shelf: WideBiquads::new(WideCoeffs::PASSTHROUGH),
             shelf_lift_hp: Biquads::new(BiquadCoeffs::highpass(sample_rate, SUBSONIC_HZ, 0.707)),
             shelf_gain: 1.0,
+            shelf_idle: true,
             sample_rate,
         }
     }
@@ -268,6 +271,7 @@ impl<const N: usize> BassEnhancerChannels<N> {
         self.shelf = WideBiquads::new(WideCoeffs::PASSTHROUGH);
         self.shelf_lift_hp.reset();
         self.shelf_gain = 1.0;
+        self.shelf_idle = true;
     }
 
     fn set_target(&mut self, sample_rate: f32, target: f32) {
@@ -365,11 +369,14 @@ impl<const N: usize> BassEnhancerChannels<N> {
     }
 
     /// What the low shelf at `boost_now` adds to `dry`, high-passed so no
-    /// headroom goes to subsonic content; nothing, and no filtering, at
-    /// unity. Its coefficients follow the gain in steps under 0.05 dB.
+    /// headroom goes to subsonic content; nothing, and no filtering, once it
+    /// rests at unity. Its coefficients follow the gain in steps under 0.05 dB.
     fn shelf_lift(&mut self, dry: [f32; N]) -> [f32; N] {
-        if self.boost_now == 1.0 && self.shelf_gain == 1.0 {
-            return [0.0; N];
+        if self.shelf_idle {
+            if self.boost_now == 1.0 {
+                return [0.0; N];
+            }
+            self.shelf_idle = false;
         }
         if (self.boost_now / self.shelf_gain - 1.0).abs() > 0.006 || self.boost_now == 1.0 {
             self.shelf_gain = self.boost_now;
@@ -386,9 +393,12 @@ impl<const N: usize> BassEnhancerChannels<N> {
             lift[lane] = (shelved[lane] - f64::from(dry[lane])) as f32;
         }
         let lift = self.shelf_lift_hp.process(lift);
-        if self.shelf_gain == 1.0 {
+        // Back at unity, what the filters still hold dies out before they
+        // rest, so the boost ends without a step.
+        if self.shelf_gain == 1.0 && lift.iter().all(|v| v.abs() < 1e-7) {
             self.shelf = WideBiquads::new(WideCoeffs::PASSTHROUGH);
             self.shelf_lift_hp.reset();
+            self.shelf_idle = true;
         }
         lift
     }
@@ -567,8 +577,7 @@ mod tests {
 
     /// Oracle: the RBJ low shelf at 105 Hz, S = 1, at 6 dB, computed apart
     /// in float64 with the 25 Hz high-pass on its lift: +5.8 dB at 50 Hz,
-    /// +0.9 at 200 Hz and +0.5 at 250 Hz. The parallel shelf it replaces
-    /// gave -1.1 dB at 200 and 250 Hz.
+    /// +0.9 at 200 Hz and +0.5 at 250 Hz.
     #[test]
     fn boost_is_a_shelf_without_a_dip() {
         let gain_db = |freq: f32| {

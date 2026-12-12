@@ -246,6 +246,7 @@ impl ListenBack {
     /// Start playing the microphone back.
     fn start(self: &Rc<Self>) {
         self.stop();
+        self.say(None);
         let microphone = self.microphone.borrow().clone();
         let flags = gio::SubprocessFlags::STDIN_PIPE | gio::SubprocessFlags::STDERR_PIPE;
         let started = crate::microphone_cli(&["listen-back", &microphone], flags);
@@ -305,6 +306,12 @@ impl ListenBack {
     /// it starts again after a wait that doubles while it keeps ending soon.
     fn ended(self: &Rc<Self>, since: Instant, cause: &str) {
         eprintln!("bigsound-app: hear my voice starts again: {cause}");
+        // It stays on, so the line says why nothing plays until it starts.
+        let said = tr("Stopped: {cause}").replace("{cause}", cause);
+        if self.ends.get() == 0 {
+            crate::announce(self.control(), &said);
+        }
+        self.say(Some(&said));
         let ends = if since.elapsed() < STEADY {
             self.ends.get().saturating_add(1)
         } else {

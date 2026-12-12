@@ -3993,3 +3993,167 @@ msgstr "Sesin eğrisini çizin ya da kulaklığınızın sesini düzeltin"
 
 msgid "This output keeps it on so its sound does not distort"
 msgstr "Bu çıkış, ses bozulmasın diye onu açık tutar"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "BigSound"
+msgstr "BigSound"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "Enhance the sound of your speakers and headphones"
+msgstr "Hoparlörlerinizin ve kulaklıklarınızın sesini iyileştirin"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"BigSound improves the sound of the speakers or headphones chosen in the "
+"system sound menu and cleans the microphone: richer bass on small speakers, "
+"clearer treble, a wider or more natural stereo image, steadier playback, and "
+"a voice without background noise or echo before any program records it. Each "
+"kind of output device gets a profile tuned for it when you switch to it."
+msgstr ""
+"BigSound, sistem ses menüsünde seçilen hoparlörlerin ya da kulaklıkların "
+"sesini iyileştirir ve mikrofonu temizler: küçük hoparlörlerde daha zengin "
+"bas, daha net tizler, daha geniş ya da daha doğal bir stereo görüntü, daha "
+"dengeli bir çalma ve herhangi bir program kaydetmeden önce arka plan "
+"gürültüsünden ve yankıdan arındırılmış bir ses. Her çıkış aygıtı türü, ona "
+"geçtiğinizde kendisi için ayarlanmış bir profil alır."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "Features:"
+msgstr "Özellikler:"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"A home page that says whether the sound works and offers the fix when it does"
+" not"
+msgstr ""
+"Sesin çalışıp çalışmadığını söyleyen ve çalışmadığında çözümü sunan bir ana "
+"sayfa"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"Psychoacoustic bass, a treble exciter, stereo widening, headphone crossfeed "
+"and HRTF spatialization"
+msgstr ""
+"Psikoakustik bas, tiz uyarıcı (exciter), stereo genişletme, kulaklık çapraz "
+"beslemesi ve HRTF uzamsallaştırma"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"A twelve-point parametric equalizer over the live spectrum, headphone "
+"correction and a compressor with a true-peak limiter"
+msgstr ""
+"Canlı spektrum üzerinde on iki noktalı parametrik ekolayzır, kulaklık "
+"düzeltmesi ve gerçek tepe sınırlayıcılı bir kompresör"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"An automatic profile for laptop speakers, headphones, Bluetooth, TV and "
+"desktop speakers, or one you choose per device, and presets of your own"
+msgstr ""
+"Dizüstü hoparlörleri, kulaklıklar, Bluetooth, TV ve masaüstü hoparlörleri "
+"için otomatik profil ya da her aygıt için sizin seçtiğiniz bir profil ve "
+"kendi profilleriniz"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"Microphone noise removal and echo cancellation, and an optional filter that "
+"lets through only your recorded voice"
+msgstr ""
+"Mikrofon gürültü giderme ve yankı giderme, ayrıca yalnızca kaydedilmiş "
+"sesinizin geçmesine izin veren isteğe bağlı bir filtre"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "Volume, output and voice cleanup for each program and browser tab"
+msgstr ""
+"Her program ve tarayıcı sekmesi için ses düzeyi, çıkış ve konuşma temizleme"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"A symptom guide and a summary without personal data to paste into an AI "
+"assistant"
+msgstr ""
+"Belirti rehberi ve bir yapay zekâ asistanına yapıştırmak için kişisel veri "
+"içermeyen bir özet"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"Listening: the output in use, its volume, the hearing adjustment and the "
+"equalizer"
+msgstr ""
+"Dinleme: kullanımdaki çıkış, ses düzeyi, işitmeye göre ayar ve ekolayzır"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "Speaking: the microphone, its noise removal and echo cancellation"
+msgstr "Konuşma: mikrofon, gürültü giderme ve yankı giderme"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"Programs playing and recording, each with its volume, device and voice "
+"highlighting"
+msgstr ""
+"Ses çalan ve kaydeden programlar, her biri ses düzeyi, aygıtı ve konuşmayı "
+"öne çıkarma ile"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"A new window and a new icon, and no service of its own: WirePlumber loads the"
+" processing into each output."
+msgstr ""
+"Yeni bir pencere ve yeni bir simge; ayrı bir hizmet yok: WirePlumber işlemeyi"
+" her çıkışa yükler."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"Pages for listening, speaking, programs and devices, with a status card that "
+"says why there is no sound and how to fix it."
+msgstr ""
+"Dinleme, konuşma, programlar ve aygıtlar için sayfalar ve sesin neden "
+"gelmediğini ve nasıl düzeltileceğini söyleyen bir durum kartı."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"Natural depth places the sound in front while keeping each side in its place;"
+" it is the default."
+msgstr ""
+"“Doğal” derinlik, her tarafı kendi yerinde tutarak sesi önünüze yerleştirir; "
+"varsayılan budur."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"Each microphone runs its own filters: noise reduction, a voice print that "
+"keeps only your voice, and echo cancellation."
+msgstr ""
+"Her mikrofon kendi filtrelerini çalıştırır: gürültü giderme, yalnızca sizin "
+"sesinizi koruyan bir ses parmak izi ve yankı giderme."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"Headphone correction adjusted to each ear, or imported from an Equalizer APO "
+"file."
+msgstr ""
+"Her kulağa göre ayarlanmış ya da bir Equalizer APO dosyasından içe aktarılmış"
+" kulaklık düzeltmesi."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"Head models loaded from SOFA files, and sound played on several outputs at "
+"once."
+msgstr ""
+"SOFA dosyalarından yüklenen kafa ölçümleri ve aynı anda birden çok çıkışta "
+"çalınan ses."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"A support report in plain words, with fixes and a text ready for an AI "
+"assistant."
+msgstr ""
+"Sade bir dille yazılmış, çözümler ve bir yapay zekâ asistanı için hazır bir "
+"metin içeren destek raporu."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"Processing follows the system when it switches outputs, and the daemon starts"
+" at login and on demand."
+msgstr ""
+"Sistem çıkış değiştirdiğinde işleme de onu izler; arka plan süreci oturum "
+"açılışında ve gerektiğinde başlar."

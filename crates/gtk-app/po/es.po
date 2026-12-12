@@ -4043,3 +4043,168 @@ msgstr "Dibuje la curva del sonido o corrija el sonido de sus auriculares"
 
 msgid "This output keeps it on so its sound does not distort"
 msgstr "Esta salida la mantiene activada para que el sonido no se distorsione"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "BigSound"
+msgstr "BigSound"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "Enhance the sound of your speakers and headphones"
+msgstr "Mejore el sonido de sus altavoces y auriculares"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"BigSound improves the sound of the speakers or headphones chosen in the "
+"system sound menu and cleans the microphone: richer bass on small speakers, "
+"clearer treble, a wider or more natural stereo image, steadier playback, and "
+"a voice without background noise or echo before any program records it. Each "
+"kind of output device gets a profile tuned for it when you switch to it."
+msgstr ""
+"BigSound mejora el sonido de los altavoces o auriculares elegidos en el menú "
+"de sonido del sistema y limpia el micrófono: graves más ricos en altavoces "
+"pequeños, agudos más claros, una imagen estéreo más amplia o más natural, una"
+" reproducción más estable y una voz sin ruido de fondo ni eco antes de que "
+"cualquier programa la grabe. Cada tipo de dispositivo de salida recibe un "
+"perfil ajustado para él al cambiar a ese dispositivo."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "Features:"
+msgstr "Características:"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"A home page that says whether the sound works and offers the fix when it does"
+" not"
+msgstr ""
+"Una página de inicio que indica si el sonido funciona y ofrece la solución "
+"cuando no es así"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"Psychoacoustic bass, a treble exciter, stereo widening, headphone crossfeed "
+"and HRTF spatialization"
+msgstr ""
+"Graves psicoacústicos, un excitador de agudos, ampliación estéreo, crossfeed "
+"para auriculares y espacialización HRTF"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"A twelve-point parametric equalizer over the live spectrum, headphone "
+"correction and a compressor with a true-peak limiter"
+msgstr ""
+"Un ecualizador paramétrico de doce puntos sobre el espectro en vivo, "
+"corrección de auriculares y un compresor con limitador de pico real"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"An automatic profile for laptop speakers, headphones, Bluetooth, TV and "
+"desktop speakers, or one you choose per device, and presets of your own"
+msgstr ""
+"Un perfil automático para altavoces de portátil, auriculares, Bluetooth, TV y"
+" altavoces de escritorio, o uno elegido por usted para cada dispositivo, y "
+"perfiles propios"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"Microphone noise removal and echo cancellation, and an optional filter that "
+"lets through only your recorded voice"
+msgstr ""
+"Eliminación de ruido y cancelación de eco del micrófono, y un filtro opcional"
+" que solo deja pasar su voz grabada"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "Volume, output and voice cleanup for each program and browser tab"
+msgstr ""
+"Volumen, salida y limpieza de voz para cada programa y pestaña del navegador"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"A symptom guide and a summary without personal data to paste into an AI "
+"assistant"
+msgstr ""
+"Una guía de síntomas y un resumen sin datos personales para pegar en un "
+"asistente de IA"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"Listening: the output in use, its volume, the hearing adjustment and the "
+"equalizer"
+msgstr ""
+"Escuchar: la salida en uso, su volumen, el ajuste a su audición y el "
+"ecualizador"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "Speaking: the microphone, its noise removal and echo cancellation"
+msgstr "Hablar: el micrófono, su eliminación de ruido y su cancelación de eco"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"Programs playing and recording, each with its volume, device and voice "
+"highlighting"
+msgstr ""
+"Programas que reproducen y graban, cada uno con su volumen, su dispositivo y "
+"el realce de voz"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"A new window and a new icon, and no service of its own: WirePlumber loads the"
+" processing into each output."
+msgstr ""
+"Una ventana nueva y un icono nuevo, sin servicio propio: WirePlumber carga el"
+" procesamiento en cada salida."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"Pages for listening, speaking, programs and devices, with a status card that "
+"says why there is no sound and how to fix it."
+msgstr ""
+"Páginas para escuchar, hablar, programas y dispositivos, con una tarjeta de "
+"estado que explica por qué no hay sonido y cómo solucionarlo."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"Natural depth places the sound in front while keeping each side in its place;"
+" it is the default."
+msgstr ""
+"La profundidad Natural sitúa el sonido delante de usted y mantiene cada lado "
+"en su sitio; es la opción predeterminada."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"Each microphone runs its own filters: noise reduction, a voice print that "
+"keeps only your voice, and echo cancellation."
+msgstr ""
+"Cada micrófono tiene sus propios filtros: eliminación de ruido, una huella de"
+" voz que conserva solo su voz y cancelación de eco."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"Headphone correction adjusted to each ear, or imported from an Equalizer APO "
+"file."
+msgstr ""
+"Corrección de auriculares ajustada a cada oído o importada desde un archivo "
+"de Equalizer APO."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"Head models loaded from SOFA files, and sound played on several outputs at "
+"once."
+msgstr ""
+"Medidas de la cabeza cargadas desde archivos SOFA y sonido en varias salidas "
+"a la vez."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"A support report in plain words, with fixes and a text ready for an AI "
+"assistant."
+msgstr ""
+"Un informe de soporte en palabras sencillas, con soluciones y un texto listo "
+"para un asistente de IA."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid ""
+"Processing follows the system when it switches outputs, and the daemon starts"
+" at login and on demand."
+msgstr ""
+"El procesamiento sigue al sistema cuando cambia de salida, y el proceso en "
+"segundo plano arranca al iniciar sesión y cuando hace falta."

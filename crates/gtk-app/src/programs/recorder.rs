@@ -7,7 +7,7 @@
 use super::Programs;
 use super::card::{LEAD_SIZE, card_box, show_level};
 use super::route::{self, RouteMenu, Section};
-use super::sides::Sides;
+use super::sides::{Moved, Sides};
 use crate::layout::{card_head, text};
 use crate::meter::{Meter, Size};
 use crate::naming::{naming, show_icon};
@@ -62,6 +62,19 @@ fn levels_for(volumes: &[(GlobalId, f64)], target: f64) -> Vec<(GlobalId, f64)> 
             (*node, level)
         })
         .collect()
+}
+
+/// The index in `volume` of the side `moved`, among `shown` channels: by its
+/// position where both say theirs, else by index where they count alike.
+fn side_of(volume: &Volume, shown: usize, moved: Moved) -> Option<usize> {
+    let placed = volume.positions.len() == volume.channels.len();
+    if placed && moved.position != 0 {
+        return volume
+            .positions
+            .iter()
+            .position(|&each| each == moved.position);
+    }
+    (volume.channels.len() == shown).then_some(moved.index)
 }
 
 /// The volume a card shows for `streams`: the loudest one's, muted only
@@ -196,27 +209,31 @@ impl Recorder {
         choices.append(&captioned(&from_caption, &from.button));
         choices.append(&volume_column);
         let (audio, balanced) = (page.audio.clone(), streams.clone());
-        let sides = Sides::new(move |channels| {
+        let sides = Sides::new(move |channels, moved| {
             let Some(owner) = audio.upgrade() else {
                 return;
             };
-            // Only those with as many channels: the balance is per channel.
-            let alike: Vec<GlobalId> = {
+            // Each recording's own channel at the side's position moves by
+            // the shown one's share; its other channels stay.
+            let writes: Vec<(GlobalId, Vec<f32>)> = {
                 let graph = owner.graph();
                 balanced
                     .borrow()
                     .iter()
-                    .copied()
-                    .filter(|stream| {
-                        graph
-                            .as_ref()
-                            .and_then(|graph| graph.volume_of(*stream))
-                            .is_some_and(|volume| volume.channels.len() == channels.len())
+                    .filter_map(|stream| {
+                        let volume = graph.as_ref()?.volume_of(*stream)?;
+                        let at = side_of(volume, channels.len(), moved)?;
+                        let mut own = volume.channels.clone();
+                        own[at] = if moved.before > 0.0 {
+                            own[at] * moved.level / moved.before
+                        } else {
+                            moved.level
+                        };
+                        Some((*stream, own))
                     })
                     .collect()
             };
-            for node in alike {
-                let channels = channels.clone();
+            for (node, channels) in writes {
                 owner.send(AudioCommand::SetChannels { node, channels });
             }
         });
@@ -466,6 +483,28 @@ fn volume_line(page: &Rc<Programs>, streams: &Rc<RefCell<Vec<GlobalId>>>) -> Rc<
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A side moves the same channel of each recording: found by position
+    /// where both say theirs, by index where only the counts match.
+    #[test]
+    fn side_follows_channel_position() {
+        let (fl, fr) = (3, 4);
+        let volume = |positions: Vec<u32>| Volume {
+            channels: vec![1.0; 2],
+            muted: false,
+            positions,
+        };
+        let left = Moved {
+            index: 0,
+            position: fl,
+            before: 1.0,
+            level: 0.5,
+        };
+        assert_eq!(side_of(&volume(vec![fl, fr]), 2, left), Some(0));
+        assert_eq!(side_of(&volume(vec![fr, fl]), 2, left), Some(1));
+        assert_eq!(side_of(&volume(Vec::new()), 2, left), Some(0));
+        assert_eq!(side_of(&volume(Vec::new()), 3, left), None);
+    }
 
     fn recording(id: GlobalId, process: Option<u32>) -> Node {
         Node {

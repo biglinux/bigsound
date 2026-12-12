@@ -234,7 +234,7 @@ fn system_card(audio: &Rc<Audio>) -> Rc<Card> {
         );
     });
     let writes = Rc::downgrade(audio);
-    let sides = Sides::new(move |channels| {
+    let sides = Sides::new(move |channels, _| {
         send_audio(&writes, AudioCommand::SetSystemSoundsChannels { channels });
     });
     let card = Card::new(volume, sides);

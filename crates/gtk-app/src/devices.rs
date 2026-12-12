@@ -366,6 +366,28 @@ impl Devices {
     /// The outputs as a list, or the one shown alone with its settings open
     /// and, before them, whether it is in use.
     fn show_single(&self) {
+        let gone = self.single.borrow().as_deref().is_some_and(|name| {
+            !self
+                .devices
+                .borrow()
+                .iter()
+                .any(|device| *device.node_name.borrow() == name)
+        });
+        if gone {
+            // The output shown alone went away: its page lists them all again.
+            self.single.replace(None);
+            if let Some(page) = self
+                .page
+                .ancestor(adw::NavigationPage::static_type())
+                .and_downcast::<adw::NavigationPage>()
+            {
+                page.set_title(&if self.kind == NodeKind::Sink {
+                    tr("Sound outputs")
+                } else {
+                    tr("Microphones")
+                });
+            }
+        }
         let single = self.single.borrow();
         let mut alone_in_use = None;
         for device in self.devices.borrow().iter() {

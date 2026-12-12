@@ -231,7 +231,7 @@ fn more_filters(
 fn equalizer_row() -> adw::ActionRow {
     let row = adw::ActionRow::builder()
         .title(tr("Adjust equalizer"))
-        .subtitle(tr("Twelve points, Cut excess bass and automatic volume"))
+        .subtitle(tr("Twelve points and automatic volume"))
         .activatable(true)
         .build();
     row.add_suffix(

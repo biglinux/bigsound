@@ -1,6 +1,5 @@
 //! The voice's equalizer: which curve the microphone plays (Natural,
-//! Podcast or Custom, the person's), Cut excess bass, and the panel of its
-//! twelve points over the spectrum of what the microphone records after
+//! Podcast or Custom, the person's) and the panel of its twelve points over the spectrum of what the microphone records after
 //! its filters. Speak shows it for the microphone in use; a microphone's own
 //! chain shows it for that microphone.
 use super::{EqPanel, Loud, Shaped, kept};
@@ -10,7 +9,7 @@ use big_eq::parametric::Band;
 use big_eq::{POINT_FREQ_HZ, POINT_Q};
 use bigsound_audio::SPECTRUM_BANDS;
 use bigsound_core::microphone_chains::{
-    CUT_RUMBLE, ChainView, EQUALIZER, EQUALIZER_AUTO_VOLUME, EQUALIZER_LIMIT_DB, EQUALIZER_POINTS,
+    ChainView, EQUALIZER, EQUALIZER_AUTO_VOLUME, EQUALIZER_LIMIT_DB, EQUALIZER_POINTS,
     EQUALIZER_PRESET, EqPoint, LIMIT_CEILING_DB, points_text, voice_bands, voice_points,
 };
 use gtk::prelude::*;
@@ -99,7 +98,6 @@ fn loud_of(peak: f32, limiter: bool) -> Option<Loud> {
 pub(crate) struct VoiceEqualizer {
     pub(crate) page: adw::PreferencesPage,
     sound: adw::ToggleGroup,
-    rumble: adw::SwitchRow,
     panel: Rc<EqPanel>,
     /// The chain shown last.
     shown: RefCell<Option<ChainView>>,
@@ -130,16 +128,6 @@ pub(crate) fn sound_toggles() -> adw::ToggleGroup {
     sound
 }
 
-/// The switch of Cut excess bass.
-pub(crate) fn rumble_row() -> adw::SwitchRow {
-    adw::SwitchRow::builder()
-        .title(tr("Cut excess bass"))
-        .subtitle(tr(
-            "Removes the low hum of a desk, a fan or traffic under the voice",
-        ))
-        .build()
-}
-
 impl VoiceEqualizer {
     pub(crate) fn new(writes: Writes) -> Rc<Self> {
         let panel = EqPanel::new(
@@ -152,7 +140,6 @@ impl VoiceEqualizer {
         let voice = Rc::new(VoiceEqualizer {
             page: adw::PreferencesPage::new(),
             sound: sound_toggles(),
-            rumble: rumble_row(),
             panel,
             shown: RefCell::new(None),
             writes,
@@ -165,7 +152,6 @@ impl VoiceEqualizer {
         for group in &voice.panel.groups {
             voice.page.add(group);
         }
-        voice.panel.groups[2].add(&voice.rumble);
         voice.connect();
         voice
     }
@@ -184,15 +170,6 @@ impl VoiceEqualizer {
             };
             if !voice.updating.get() {
                 (voice.writes.chain)(toggles.upcast_ref(), sound_sets(&name));
-            }
-        });
-        let weak = Rc::downgrade(self);
-        self.rumble.connect_active_notify(move |row| {
-            if let Some(voice) = weak.upgrade()
-                && !voice.updating.get()
-            {
-                let on = if row.is_active() { "on" } else { "off" };
-                (voice.writes.chain)(row.upcast_ref(), vec![(CUT_RUMBLE, on.to_owned())]);
             }
         });
     }
@@ -246,7 +223,6 @@ impl VoiceEqualizer {
             toggle.set_enabled(!view.mic_eq_custom.is_empty() || sound == CUSTOM);
         }
         self.sound.set_active_name(Some(sound));
-        self.rumble.set_active(view.cut_rumble);
         let points = if view.mic_equalizer {
             bands_of(&view.mic_eq_points)
         } else {

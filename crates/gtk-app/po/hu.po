@@ -3194,9 +3194,6 @@ msgstr "Automatikus hangerő"
 msgid "Curve"
 msgstr "Görbe"
 
-msgid "Cut excess bass"
-msgstr "Felesleges basszus levágása"
-
 msgid "Equalizer of {device}"
 msgstr "{device} hangszínszabályzója"
 
@@ -3212,9 +3209,6 @@ msgstr "Ezen pontok csökkentése"
 msgid "Point {number}"
 msgstr "{number}. pont"
 
-msgid "Removes the low hum of a desk, a fan or traffic under the voice"
-msgstr "Eltávolítja az asztal, a ventilátor vagy a forgalom mély zúgását a hang alól"
-
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "A hang torzul {frequency} körül, ahol a pontok emelik."
 
@@ -3224,8 +3218,8 @@ msgstr "Túl hangos {frequency} körül: a védelem a határán tartja, hogy ne 
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "Túl hangos {frequency} körül: a védelem {amount} értékkel csökkenti a hangerőt, hogy ne torzuljon."
 
-msgid "Twelve points, Cut excess bass and automatic volume"
-msgstr "Tizenkét pont, Felesleges basszus levágása és automatikus hangerő"
+msgid "Twelve points and automatic volume"
+msgstr "Tizenkét pont és automatikus hangerő"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Emeli vagy csökkenti a hang minden részét"

@@ -2968,9 +2968,6 @@ msgstr "자동 음량"
 msgid "Curve"
 msgstr "곡선"
 
-msgid "Cut excess bass"
-msgstr "과도한 저음 차단"
-
 msgid "Equalizer of {device}"
 msgstr "{device}의 이퀄라이저"
 
@@ -2986,9 +2983,6 @@ msgstr "이 포인트 낮추기"
 msgid "Point {number}"
 msgstr "포인트 {number}"
 
-msgid "Removes the low hum of a desk, a fan or traffic under the voice"
-msgstr "목소리 아래에 깔리는 책상, 팬, 교통 소음의 낮은 웅웅거림을 제거합니다"
-
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "{frequency} 근처에서 소리가 왜곡됩니다. 포인트가 이 대역을 높이고 있습니다."
 
@@ -2998,8 +2992,8 @@ msgstr "{frequency} 근처에서 소리가 너무 큽니다. 왜곡되지 않도
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "{frequency} 근처에서 소리가 너무 큽니다. 왜곡되지 않도록 보호 기능이 음량을 {amount} 낮춥니다."
 
-msgid "Twelve points, Cut excess bass and automatic volume"
-msgstr "12개 포인트, 과도한 저음 차단, 자동 음량"
+msgid "Twelve points and automatic volume"
+msgstr "12개 포인트와 자동 음량"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "목소리의 각 부분을 높이거나 낮춥니다"

@@ -3161,9 +3161,6 @@ msgstr "Automatisk volym"
 msgid "Curve"
 msgstr "Kurva"
 
-msgid "Cut excess bass"
-msgstr "Skär bort överflödig bas"
-
 msgid "Equalizer of {device}"
 msgstr "Equalizer för {device}"
 
@@ -3179,9 +3176,6 @@ msgstr "Sänk de här punkterna"
 msgid "Point {number}"
 msgstr "Punkt {number}"
 
-msgid "Removes the low hum of a desk, a fan or traffic under the voice"
-msgstr "Tar bort det låga dånet från ett skrivbord, en fläkt eller trafik under rösten"
-
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Ljudet förvrängs nära {frequency}, där punkterna höjer det."
 
@@ -3191,8 +3185,8 @@ msgstr "För högt nära {frequency}: skyddet håller det vid gränsen så att d
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "För högt nära {frequency}: skyddet sänker volymen med {amount} så att det inte förvrängs."
 
-msgid "Twelve points, Cut excess bass and automatic volume"
-msgstr "Tolv punkter, Skär bort överflödig bas och automatisk volym"
+msgid "Twelve points and automatic volume"
+msgstr "Tolv punkter och automatisk volym"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Höjer eller sänker varje del av rösten"

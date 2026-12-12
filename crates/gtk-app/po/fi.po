@@ -3181,9 +3181,6 @@ msgstr "Automaattinen äänenvoimakkuus"
 msgid "Curve"
 msgstr "Käyrä"
 
-msgid "Cut excess bass"
-msgstr "Leikkaa ylimääräinen basso"
-
 msgid "Equalizer of {device}"
 msgstr "Laitteen {device} taajuuskorjain"
 
@@ -3199,9 +3196,6 @@ msgstr "Laske näitä pisteitä"
 msgid "Point {number}"
 msgstr "Piste {number}"
 
-msgid "Removes the low hum of a desk, a fan or traffic under the voice"
-msgstr "Poistaa pöydän, tuulettimen tai liikenteen matalan hurinan äänen alta"
-
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Ääni säröytyy lähellä taajuutta {frequency}, jossa pisteet nostavat sitä."
 
@@ -3211,8 +3205,8 @@ msgstr "Liian kova lähellä taajuutta {frequency}: suojaus pitää äänen raja
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "Liian kova lähellä taajuutta {frequency}: suojaus laskee äänenvoimakkuutta {amount} verran, jotta ääni ei säröydy."
 
-msgid "Twelve points, Cut excess bass and automatic volume"
-msgstr "Kaksitoista pistettä, Leikkaa ylimääräinen basso ja automaattinen äänenvoimakkuus"
+msgid "Twelve points and automatic volume"
+msgstr "Kaksitoista pistettä ja automaattinen äänenvoimakkuus"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Nostaa tai laskee äänen jokaista osaa"

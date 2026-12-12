@@ -3194,9 +3194,6 @@ msgstr "Automatisch volume"
 msgid "Curve"
 msgstr "Curve"
 
-msgid "Cut excess bass"
-msgstr "Overtollige bas afsnijden"
-
 msgid "Equalizer of {device}"
 msgstr "Equalizer van {device}"
 
@@ -3212,9 +3209,6 @@ msgstr "Deze punten verlagen"
 msgid "Point {number}"
 msgstr "Punt {number}"
 
-msgid "Removes the low hum of a desk, a fan or traffic under the voice"
-msgstr "Verwijdert het lage gebrom van een bureau, een ventilator of verkeer onder de stem"
-
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Het geluid vervormt rond {frequency}, waar de punten het verhogen."
 
@@ -3224,8 +3218,8 @@ msgstr "Te luid rond {frequency}: de beveiliging houdt het op de limiet om vervo
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "Te luid rond {frequency}: de beveiliging verlaagt het volume met {amount} om vervorming te voorkomen."
 
-msgid "Twelve points, Cut excess bass and automatic volume"
-msgstr "Twaalf punten, Overtollige bas afsnijden en automatisch volume"
+msgid "Twelve points and automatic volume"
+msgstr "Twaalf punten en automatisch volume"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Verhoogt of verlaagt elk deel van de stem"

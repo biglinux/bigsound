@@ -3229,9 +3229,6 @@ msgstr "Автоматическая громкость"
 msgid "Curve"
 msgstr "Кривая"
 
-msgid "Cut excess bass"
-msgstr "Срезать лишний бас"
-
 msgid "Equalizer of {device}"
 msgstr "Эквалайзер: {device}"
 
@@ -3247,9 +3244,6 @@ msgstr "Понизить эти точки"
 msgid "Point {number}"
 msgstr "Точка {number}"
 
-msgid "Removes the low hum of a desk, a fan or traffic under the voice"
-msgstr "Убирает низкий гул стола, вентилятора или дороги под голосом"
-
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Звук искажается около {frequency}, где его поднимают точки."
 
@@ -3259,8 +3253,8 @@ msgstr "Слишком громко около {frequency}: защита уде�
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "Слишком громко около {frequency}: защита снижает громкость на {amount}, чтобы звук не искажался."
 
-msgid "Twelve points, Cut excess bass and automatic volume"
-msgstr "Двенадцать точек, срезание лишнего баса и автоматическая громкость"
+msgid "Twelve points and automatic volume"
+msgstr "Двенадцать точек и автоматическая громкость"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Повышает или понижает каждую часть голоса"

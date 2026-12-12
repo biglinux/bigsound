@@ -34,8 +34,6 @@ pub struct EqualizerConfig {
     pub custom: Vec<EqPoint>,
     /// The preamp takes back the loudness the points add.
     pub auto_volume: bool,
-    /// The high-pass cuts the rumble under the voice.
-    pub cut_rumble: bool,
     /// The ten gains of the equalizer before it had points, read once (see
     /// [`Self::normalize`]) and never written.
     #[serde(skip_serializing)]
@@ -50,7 +48,6 @@ impl Default for EqualizerConfig {
             preset: EQ_PRESET_DEFAULT.to_owned(),
             custom: Vec::new(),
             auto_volume: false,
-            cut_rumble: false,
             bands: Vec::new(),
         }
     }
@@ -194,7 +191,7 @@ const PRESETS: &[Preset] = &[
     },
     // Body under the voice, the boxy 500 Hz a little down and the presence
     // where consonants live a little up, with an air of top cut. Gentle
-    // enough to leave a voice its own; the rumble under it is the switch's.
+    // enough to leave a voice its own.
     Preset {
         id: "podcast",
         gains: [0.0, 0.0, 3.0, 1.0, -1.0, 0.0, 2.0, 3.0, 2.0, 0.0, 0.0, -2.0],

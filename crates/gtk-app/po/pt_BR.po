@@ -2789,9 +2789,6 @@ msgstr "Volume automático"
 msgid "Curve"
 msgstr "Curva"
 
-msgid "Cut excess bass"
-msgstr "Cortar excesso de graves"
-
 msgid "Equalizer of {device}"
 msgstr "Equalizador de {device}"
 
@@ -2812,9 +2809,6 @@ msgstr "Abaixar esses pontos"
 msgid "Point {number}"
 msgstr "Ponto {number}"
 
-msgid "Removes the low hum of a desk, a fan or traffic under the voice"
-msgstr "Tira o ronco grave de mesa, ventilador ou trânsito por baixo da voz"
-
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "O som distorce perto de {frequency}, onde os pontos o elevam."
 
@@ -2824,8 +2818,8 @@ msgstr "Alto demais perto de {frequency}: a proteção o segura no limite para n
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "Alto demais perto de {frequency}: a proteção abaixa o volume em {amount} para não distorcer."
 
-msgid "Twelve points, Cut excess bass and automatic volume"
-msgstr "Doze pontos, Cortar excesso de graves e volume automático"
+msgid "Twelve points and automatic volume"
+msgstr "Doze pontos e volume automático"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Aumenta ou diminui cada parte da voz"

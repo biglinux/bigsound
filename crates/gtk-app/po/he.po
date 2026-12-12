@@ -3130,9 +3130,6 @@ msgstr "עוצמת שמע אוטומטית"
 msgid "Curve"
 msgstr "עקומה"
 
-msgid "Cut excess bass"
-msgstr "חיתוך עודף בס"
-
 msgid "Equalizer of {device}"
 msgstr "האקולייזר של {device}"
 
@@ -3148,9 +3145,6 @@ msgstr "הנמכת הנקודות האלה"
 msgid "Point {number}"
 msgstr "נקודה {number}"
 
-msgid "Removes the low hum of a desk, a fan or traffic under the voice"
-msgstr "מסיר את זמזום הבס של שולחן, מאוורר או תנועה מתחת לקול"
-
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "הצליל מתעוות ליד {frequency}, שם הנקודות מגביהות אותו."
 
@@ -3160,8 +3154,8 @@ msgstr "חזק מדי ליד {frequency}: ההגנה מחזיקה אותו בג�
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "חזק מדי ליד {frequency}: ההגנה מנמיכה את עוצמת השמע ב-{amount} כדי שלא יתעוות."
 
-msgid "Twelve points, Cut excess bass and automatic volume"
-msgstr "שתים עשרה נקודות, חיתוך עודף בס ועוצמת שמע אוטומטית"
+msgid "Twelve points and automatic volume"
+msgstr "שתים עשרה נקודות ועוצמת שמע אוטומטית"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "מגביה או מנמיך כל חלק של הקול"

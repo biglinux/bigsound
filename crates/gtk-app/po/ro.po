@@ -3223,9 +3223,6 @@ msgstr "Volum automat"
 msgid "Curve"
 msgstr "Curbă"
 
-msgid "Cut excess bass"
-msgstr "Taie excesul de bas"
-
 msgid "Equalizer of {device}"
 msgstr "Egalizatorul pentru {device}"
 
@@ -3241,9 +3238,6 @@ msgstr "Coboară aceste puncte"
 msgid "Point {number}"
 msgstr "Punctul {number}"
 
-msgid "Removes the low hum of a desk, a fan or traffic under the voice"
-msgstr "Elimină huruitul grav al unui birou, al unui ventilator sau al traficului de sub voce"
-
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Sunetul se distorsionează în jurul valorii de {frequency}, unde punctele îl ridică."
 
@@ -3253,8 +3247,8 @@ msgstr "Prea tare în jurul valorii de {frequency}: protecția îl ține la limi
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "Prea tare în jurul valorii de {frequency}: protecția reduce volumul cu {amount} pentru a evita distorsiunea."
 
-msgid "Twelve points, Cut excess bass and automatic volume"
-msgstr "Douăsprezece puncte, Taie excesul de bas și volum automat"
+msgid "Twelve points and automatic volume"
+msgstr "Douăsprezece puncte și volum automat"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Ridică sau coboară fiecare parte a vocii"

@@ -3190,9 +3190,6 @@ msgstr "Automatska glasnoća"
 msgid "Curve"
 msgstr "Krivulja"
 
-msgid "Cut excess bass"
-msgstr "Izreži višak basa"
-
 msgid "Equalizer of {device}"
 msgstr "Ekvilizator uređaja {device}"
 
@@ -3208,9 +3205,6 @@ msgstr "Spusti ove točke"
 msgid "Point {number}"
 msgstr "Točka {number}"
 
-msgid "Removes the low hum of a desk, a fan or traffic under the voice"
-msgstr "Uklanja niski šum stola, ventilatora ili prometa ispod glasa"
-
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Zvuk se izobličuje blizu {frequency}, gdje ga točke podižu."
 
@@ -3220,8 +3214,8 @@ msgstr "Preglasno blizu {frequency}: zaštita ga drži na granici da se ne izobl
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "Preglasno blizu {frequency}: zaštita smanjuje glasnoću za {amount} da se zvuk ne izobliči."
 
-msgid "Twelve points, Cut excess bass and automatic volume"
-msgstr "Dvanaest točaka, rezanje viška basa i automatska glasnoća"
+msgid "Twelve points and automatic volume"
+msgstr "Dvanaest točaka i automatska glasnoća"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Podiže ili spušta svaki dio glasa"

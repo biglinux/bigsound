@@ -1506,11 +1506,6 @@ def speak_page(gui, work):
              'Podcast in the settings')
     # The engine's podcast curve gives the 3 kHz point 3 dB.
     wait_for(lambda: every()['params']['voiceeq:8 gain'] == 3, 'the podcast curve in the shared entry')
-    press('Cortar excesso de graves', 'switch')
-    wait_for(lambda: saved('equalizer', 'cut_rumble') is True, 'Cut excess bass in the settings')
-    wait_for(lambda: every()['params']['hpf:Freq'] == 80, 'the high-pass at 80 Hz in the shared entry')
-    press('Cortar excesso de graves', 'switch')
-    wait_for(lambda: saved('equalizer', 'cut_rumble') is False, 'Cut excess bass off')
     press('Natural', 'radio button')
     wait_for(lambda: (saved('equalizer', 'preset'), saved('equalizer', 'enabled')) == ('flat', False),
              'Natural in the settings')

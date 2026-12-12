@@ -99,7 +99,6 @@ impl MicrophoneChain {
             mic_eq_points: self.equalizer.points.clone(),
             mic_eq_custom: self.equalizer.custom.clone(),
             mic_eq_auto_volume: self.equalizer.auto_volume,
-            cut_rumble: self.equalizer.cut_rumble,
         }
     }
 }

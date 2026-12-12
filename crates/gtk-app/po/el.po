@@ -3239,9 +3239,6 @@ msgstr "Αυτόματη ένταση"
 msgid "Curve"
 msgstr "Καμπύλη"
 
-msgid "Cut excess bass"
-msgstr "Αποκοπή περίσσειας μπάσων"
-
 msgid "Equalizer of {device}"
 msgstr "Ισοσταθμιστής για {device}"
 
@@ -3257,9 +3254,6 @@ msgstr "Χαμήλωμα αυτών των σημείων"
 msgid "Point {number}"
 msgstr "Σημείο {number}"
 
-msgid "Removes the low hum of a desk, a fan or traffic under the voice"
-msgstr "Αφαιρεί το χαμηλό βουητό γραφείου, ανεμιστήρα ή κυκλοφορίας κάτω από τη φωνή"
-
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Ο ήχος παραμορφώνεται κοντά στα {frequency}, όπου τα σημεία τον ανεβάζουν."
 
@@ -3269,8 +3263,8 @@ msgstr "Πολύ δυνατά κοντά στα {frequency}: η προστασί
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "Πολύ δυνατά κοντά στα {frequency}: η προστασία χαμηλώνει την ένταση κατά {amount} για να μην παραμορφωθεί."
 
-msgid "Twelve points, Cut excess bass and automatic volume"
-msgstr "Δώδεκα σημεία, Αποκοπή περίσσειας μπάσων και αυτόματη ένταση"
+msgid "Twelve points and automatic volume"
+msgstr "Δώδεκα σημεία και αυτόματη ένταση"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Ανεβάζει ή χαμηλώνει κάθε μέρος της φωνής"

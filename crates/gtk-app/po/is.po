@@ -3163,9 +3163,6 @@ msgstr "Sjálfvirkur hljóðstyrkur"
 msgid "Curve"
 msgstr "Ferill"
 
-msgid "Cut excess bass"
-msgstr "Skera umframbassa"
-
 msgid "Equalizer of {device}"
 msgstr "Tónjafnari fyrir {device}"
 
@@ -3181,9 +3178,6 @@ msgstr "Lækka þessa punkta"
 msgid "Point {number}"
 msgstr "Punktur {number}"
 
-msgid "Removes the low hum of a desk, a fan or traffic under the voice"
-msgstr "Fjarlægir djúpa suðið frá borði, viftu eða umferð undir röddinni"
-
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Hljóðið bjagast nálægt {frequency}, þar sem punktarnir hækka það."
 
@@ -3193,8 +3187,8 @@ msgstr "Of hátt nálægt {frequency}: vörnin heldur því við mörkin svo þa
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "Of hátt nálægt {frequency}: vörnin lækkar hljóðstyrkinn um {amount} svo það bjagist ekki."
 
-msgid "Twelve points, Cut excess bass and automatic volume"
-msgstr "Tólf punktar, Skera umframbassa og sjálfvirkur hljóðstyrkur"
+msgid "Twelve points and automatic volume"
+msgstr "Tólf punktar og sjálfvirkur hljóðstyrkur"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Hækkar eða lækkar hvern hluta raddarinnar"

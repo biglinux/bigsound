@@ -167,9 +167,6 @@ pub const EQUALIZER_CUSTOM: &str = "mic-eq-custom";
 /// Whether the equalizer's preamp takes back the loudness its points add
 /// (see [`big_eq::loudness_added_db`]), on or off.
 pub const EQUALIZER_AUTO_VOLUME: &str = "mic-eq-auto-volume";
-/// The high-pass at [`RUMBLE_HZ`] that cuts the rumble of a desk, a fan or
-/// traffic under a voice, on or off.
-pub const CUT_RUMBLE: &str = "cut-rumble";
 
 /// The microphone app's master switch, on or off: off, no microphone
 /// plays a filter, its own chain's included, and echo cancellation stops.
@@ -204,9 +201,6 @@ pub const EQUALIZER_LIMIT_DB: f64 = 20.0;
 /// dBFS: one decibel under full scale, so the int16 conversion of most
 /// recorders never clips on rounding.
 pub const LIMIT_CEILING_DB: f64 = -1.0;
-
-/// Where [`CUT_RUMBLE`] cuts: below a voice's lowest fundamental.
-pub const RUMBLE_HZ: f32 = 80.0;
 
 /// One point of the voice equalizer: the level of its curve at a frequency,
 /// and how wide the curve turns there (see [`voice_bands`]).
@@ -334,8 +328,6 @@ pub struct ChainView {
     pub mic_eq_custom: Vec<EqPoint>,
     /// [`EQUALIZER_AUTO_VOLUME`].
     pub mic_eq_auto_volume: bool,
-    /// [`CUT_RUMBLE`].
-    pub cut_rumble: bool,
 }
 
 /// The microphone app's settings every microphone without a chain of its
@@ -676,7 +668,6 @@ mod tests {
             EQUALIZER_POINTS,
             EQUALIZER_CUSTOM,
             EQUALIZER_AUTO_VOLUME,
-            CUT_RUMBLE,
         ] {
             assert!(view.get(word).is_some(), "{word}");
         }

@@ -3200,9 +3200,6 @@ msgstr "Automatická hlasitosť"
 msgid "Curve"
 msgstr "Krivka"
 
-msgid "Cut excess bass"
-msgstr "Potlačiť nadbytočné basy"
-
 msgid "Equalizer of {device}"
 msgstr "Ekvalizér zariadenia {device}"
 
@@ -3218,9 +3215,6 @@ msgstr "Znížiť tieto body"
 msgid "Point {number}"
 msgstr "Bod {number}"
 
-msgid "Removes the low hum of a desk, a fan or traffic under the voice"
-msgstr "Odstraňuje hlboké hučanie stola, ventilátora alebo dopravy pod hlasom"
-
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Zvuk sa skresľuje okolo {frequency}, kde ho body zosilňujú."
 
@@ -3230,8 +3224,8 @@ msgstr "Príliš hlasné okolo {frequency}: ochrana to drží na limite, aby sa 
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "Príliš hlasné okolo {frequency}: ochrana znižuje hlasitosť o {amount}, aby sa zvuk neskreslil."
 
-msgid "Twelve points, Cut excess bass and automatic volume"
-msgstr "Dvanásť bodov, potlačenie nadbytočných basov a automatická hlasitosť"
+msgid "Twelve points and automatic volume"
+msgstr "Dvanásť bodov a automatická hlasitosť"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Zvyšuje alebo znižuje jednotlivé časti hlasu"

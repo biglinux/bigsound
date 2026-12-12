@@ -553,14 +553,6 @@ fn master_switch_and_each_effect() {
     let mut flat = settings.clone();
     flat.equalizer.enabled = true;
     assert!(!filter_wanted(&flat), "a flat equalizer shapes nothing");
-    let mut rumble = settings.clone();
-    rumble.equalizer.cut_rumble = true;
-    assert!(
-        filter_wanted(&rumble),
-        "cutting rumble alone asks for the graph"
-    );
-    assert_eq!(params(&rumble, false)["hpf:Freq"], 80.0);
-    assert_eq!(params(&rumble, false)["hpf_pre:Freq"], 80.0);
 }
 
 /// VoxLock's `name: value` controls in `entry`.

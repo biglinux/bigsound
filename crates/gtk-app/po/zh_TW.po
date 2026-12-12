@@ -2939,9 +2939,6 @@ msgstr "自動音量"
 msgid "Curve"
 msgstr "曲線"
 
-msgid "Cut excess bass"
-msgstr "削減過多低音"
-
 msgid "Equalizer of {device}"
 msgstr "{device} 的等化器"
 
@@ -2957,9 +2954,6 @@ msgstr "降低這些節點"
 msgid "Point {number}"
 msgstr "節點 {number}"
 
-msgid "Removes the low hum of a desk, a fan or traffic under the voice"
-msgstr "去除人聲下方由桌面、風扇或交通造成的低頻嗡嗡聲"
-
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "聲音在 {frequency} 附近失真，節點在此處提升了聲音。"
 
@@ -2969,8 +2963,8 @@ msgstr "{frequency} 附近音量過大：保護功能將其限制在上限，以
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "{frequency} 附近音量過大：保護功能將音量降低 {amount}，以免失真。"
 
-msgid "Twelve points, Cut excess bass and automatic volume"
-msgstr "十二個節點、削減過多低音和自動音量"
+msgid "Twelve points and automatic volume"
+msgstr "十二個節點和自動音量"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "提升或降低人聲的每個部分"

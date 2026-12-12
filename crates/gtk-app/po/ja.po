@@ -2947,9 +2947,6 @@ msgstr "自動音量"
 msgid "Curve"
 msgstr "カーブ"
 
-msgid "Cut excess bass"
-msgstr "余分な低音をカット"
-
 msgid "Equalizer of {device}"
 msgstr "{device}のイコライザー"
 
@@ -2965,9 +2962,6 @@ msgstr "これらのポイントを下げる"
 msgid "Point {number}"
 msgstr "ポイント{number}"
 
-msgid "Removes the low hum of a desk, a fan or traffic under the voice"
-msgstr "声の下にある、机や扇風機、交通による低いうなりを除去します"
-
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "{frequency}付近で音が歪みます。ポイントがこの付近を上げているためです。"
 
@@ -2977,8 +2971,8 @@ msgstr "{frequency}付近で音が大きすぎます。歪まないよう、保�
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "{frequency}付近で音が大きすぎます。歪まないよう、保護が音量を{amount}下げています。"
 
-msgid "Twelve points, Cut excess bass and automatic volume"
-msgstr "12個のポイント、余分な低音のカット、自動音量"
+msgid "Twelve points and automatic volume"
+msgstr "12個のポイントと自動音量"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "声の各部分を強めたり弱めたりします"

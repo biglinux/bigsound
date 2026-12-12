@@ -3152,9 +3152,6 @@ msgstr "Otomatik ses düzeyi"
 msgid "Curve"
 msgstr "Eğri"
 
-msgid "Cut excess bass"
-msgstr "Fazla bası kes"
-
 msgid "Equalizer of {device}"
 msgstr "{device} ekolayzırı"
 
@@ -3170,9 +3167,6 @@ msgstr "Bu noktaları düşür"
 msgid "Point {number}"
 msgstr "Nokta {number}"
 
-msgid "Removes the low hum of a desk, a fan or traffic under the voice"
-msgstr "Sesin altındaki masa, fan veya trafik kaynaklı alçak uğultuyu kaldırır"
-
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Ses, noktaların yükselttiği {frequency} civarında bozuluyor."
 
@@ -3182,8 +3176,8 @@ msgstr "{frequency} civarında fazla yüksek: koruma, bozulmaması için sesi s�
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "{frequency} civarında fazla yüksek: koruma, bozulmaması için ses düzeyini {amount} düşürüyor."
 
-msgid "Twelve points, Cut excess bass and automatic volume"
-msgstr "On iki nokta, Fazla bası kes ve otomatik ses düzeyi"
+msgid "Twelve points and automatic volume"
+msgstr "On iki nokta ve otomatik ses düzeyi"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Sesin her bölümünü yükseltir veya alçaltır"

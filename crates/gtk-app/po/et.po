@@ -3169,9 +3169,6 @@ msgstr "Automaatne helitugevus"
 msgid "Curve"
 msgstr "Kõver"
 
-msgid "Cut excess bass"
-msgstr "Lõika liigne bass"
-
 msgid "Equalizer of {device}"
 msgstr "Seadme {device} ekvalaiser"
 
@@ -3187,9 +3184,6 @@ msgstr "Alanda need punktid"
 msgid "Point {number}"
 msgstr "Punkt {number}"
 
-msgid "Removes the low hum of a desk, a fan or traffic under the voice"
-msgstr "Eemaldab hääle alt laua, ventilaatori või liikluse madala mürina"
-
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Heli moondub umbes {frequency} juures, kus punktid seda tõstavad."
 
@@ -3199,8 +3193,8 @@ msgstr "Liiga vali umbes {frequency} juures: kaitse hoiab selle piiril, et see e
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "Liiga vali umbes {frequency} juures: kaitse alandab helitugevust {amount} võrra, et heli ei moonduks."
 
-msgid "Twelve points, Cut excess bass and automatic volume"
-msgstr "Kaksteist punkti, liigse bassi lõikamine ja automaatne helitugevus"
+msgid "Twelve points and automatic volume"
+msgstr "Kaksteist punkti ja automaatne helitugevus"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Tõstab või alandab hääle iga osa"

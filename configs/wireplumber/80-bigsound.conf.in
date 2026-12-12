@@ -502,11 +502,10 @@ bigsound.device-caps = {
 # while the high-pass is off; voice is the noise model; gate is PipeWire's
 # builtin noisegate, its thresholds at 0 (always open) while the gate is
 # off. The Clearer voice filter, which plays these graphs too, sets the
-# high-pass and the gate; a microphone keeps the gate open and sets the
-# high-pass only to cut rumble, at 80 Hz. voiceeq is BigEq's twelve points
-# on one channel, at 0 dB while the equalizer is off; bigloud is BigLoud
-# as the compressor (amount 0 is unity) and the peak limiter of the
-# microphone app's gain safety. The microphone app renders the controls of
+# high-pass and the gate; a microphone keeps both open. voiceeq is BigEq's
+# twelve points on one channel, at 0 dB while the equalizer is off; bigloud
+# is BigLoud as the compressor (amount 0 is unity) and the peak limiter of
+# the microphone app's gain safety. The microphone app renders the controls of
 # what its settings ask (biglinux-microphone's pipeline::capture), and the
 # controls here are what it renders for its defaults, which a microphone
 # plays before it published anything. Each

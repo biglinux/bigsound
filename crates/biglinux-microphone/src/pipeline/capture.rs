@@ -23,10 +23,9 @@
 //! - Only my voice onto VoxLock in `voxlock:`, after the noise filter or in
 //!   its place while it is off, which runs the voice gate on its `Raw` input
 //!   (see `voxlock_controls`);
-//! - the high-pass onto `hpf_pre:` and `hpf:` (5 Hz while off), which the
-//!   Voice filter sets and the equalizer's Cut excess bass switch sets at
-//!   [`RUMBLE_HZ`], and the volume gate onto PipeWire's builtin `noisegate`
-//!   in `gate:` (see `gate_controls`), which only the Voice filter sets;
+//! - the high-pass onto `hpf_pre:` and `hpf:` (5 Hz while off) and the
+//!   volume gate onto PipeWire's builtin `noisegate` in `gate:` (see
+//!   `gate_controls`), which only the Voice filter sets;
 //! - the equalizer onto BigEq's twelve points in `voiceeq:` (see
 //!   `equalizer_controls`);
 //! - the compressor and gain safety onto BigLoud in `bigloud:` (see
@@ -45,7 +44,7 @@ use crate::config::{
     NoiseReductionConfig, VOICE_SENSITIVITY_MAX,
 };
 use big_eq::parametric::{BAND_PORTS, PREAMP_PORT};
-use bigsound_core::microphone_chains::{RUMBLE_HZ, voice_bands};
+use bigsound_core::microphone_chains::voice_bands;
 
 /// The graph of BigSound's filters, in an entry's `graph`.
 pub const VOICE_GRAPH: &str = "voice";
@@ -114,7 +113,6 @@ pub fn filter_wanted(settings: &AppSettings) -> bool {
         && (nr.enabled
             || nr.only_my_voice
             || settings.equalizer.shapes_anything()
-            || settings.equalizer.cut_rumble
             || settings.compressor.enabled)
 }
 
@@ -133,7 +131,6 @@ pub fn cascade_mic_off(settings: &mut AppSettings) {
     settings.echo_cancel.mode = EchoMode::Never;
     settings.stereo.enabled = false;
     settings.equalizer.enabled = false;
-    settings.equalizer.cut_rumble = false;
     settings.compressor.enabled = false;
 }
 
@@ -320,8 +317,6 @@ pub fn params(settings: &AppSettings, voice_gate: bool) -> BTreeMap<String, f64>
     };
     let hpf = if settings.hpf.enabled {
         f64::from(settings.hpf.frequency)
-    } else if settings.equalizer.cut_rumble {
-        f64::from(RUMBLE_HZ)
     } else {
         HPF_OFF_HZ
     };

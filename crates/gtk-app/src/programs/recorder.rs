@@ -18,6 +18,13 @@ use gtk::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
+/// Whether `a` and `b` come from one process. Inside a sandbox a program
+/// names its process by the sandbox's own numbers, which another sandboxed
+/// program can share, so the executable must match too.
+pub(super) fn same_process(a: &Node, b: &Node) -> bool {
+    a.process_id.is_some() && a.process_id == b.process_id && a.app_binary == b.app_binary
+}
+
 /// The recordings of each program, oldest first. One process recording more
 /// than once is one program: a call opens the microphone again to measure
 /// it, or a second microphone to offer it. A recording that names no process
@@ -25,11 +32,9 @@ use std::rc::Rc;
 pub(super) fn by_process<'a>(recording: &[&'a Node]) -> Vec<Vec<&'a Node>> {
     let mut programs: Vec<Vec<&Node>> = Vec::new();
     for node in recording {
-        let same = node.process_id.and_then(|process| {
-            programs
-                .iter()
-                .position(|program| program[0].process_id == Some(process))
-        });
+        let same = programs
+            .iter()
+            .position(|program| same_process(program[0], node));
         match same {
             Some(index) => programs[index].push(node),
             None => programs.push(vec![node]),

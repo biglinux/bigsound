@@ -25,7 +25,7 @@ use libadwaita::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::collections::BTreeMap;
 use std::rc::{Rc, Weak};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// How often the ring is read: the pace of a level meter.
 const READ_EVERY: Duration = Duration::from_millis(40);
@@ -69,15 +69,19 @@ fn points_in(parameters: &std::collections::HashMap<String, f64>) -> Vec<Band> {
     points_of(&curve).unwrap_or_else(|| LISTEN_POINTS.to_vec())
 }
 
+/// Whether `points` are Flat's: every point at 0 dB where it starts.
+fn is_flat(points: &[Band]) -> bool {
+    points.iter().zip(&LISTEN_POINTS).all(|(point, start)| {
+        point.gain_db == 0.0 && point.freq_hz == start.freq_hz && point.q == start.q
+    })
+}
+
 /// The toggle of the curve `points` are, `standard` being Standard's:
 /// "standard", "flat" or "custom".
 fn curve_name(points: &[Band], standard: &[Band]) -> &'static str {
-    let flat = points.iter().zip(&LISTEN_POINTS).all(|(point, start)| {
-        point.gain_db == 0.0 && point.freq_hz == start.freq_hz && point.q == start.q
-    });
     if points == standard {
         "standard"
-    } else if flat {
+    } else if is_flat(points) {
         "flat"
     } else {
         "custom"
@@ -92,7 +96,14 @@ struct Tap {
     spectrum: Spectrum,
     samples: Vec<f32>,
     timer: glib::SourceId,
+    /// When the ring last had new frames.
+    heard: Instant,
 }
+
+/// How long the ring may go without new frames before the output counts as
+/// stopped: longer than PipeWire's largest quantum, 8192 frames at 48 kHz
+/// (171 ms), so a read between two quanta is no silence.
+const STOPPED_AFTER: Duration = Duration::from_millis(200);
 
 pub struct ListenEqualizer {
     pub page: adw::PreferencesPage,
@@ -279,6 +290,10 @@ impl ListenEqualizer {
         if let Some(toggle) = self.curve.toggle_by_name("custom") {
             toggle.set_enabled(custom.is_some() || name == "custom");
         }
+        // A flat Standard leaves Flat nothing of its own to choose.
+        if let Some(toggle) = self.curve.toggle_by_name("flat") {
+            toggle.set_enabled(!is_flat(standard));
+        }
         self.curve.set_active_name(Some(name));
         self.updating.set(updating);
     }
@@ -363,6 +378,7 @@ impl ListenEqualizer {
             spectrum: Spectrum::new(),
             samples: vec![0.0; WINDOW],
             timer,
+            heard: Instant::now(),
         }));
     }
 
@@ -395,7 +411,11 @@ impl ListenEqualizer {
             self.panel.spectrum(None);
             return;
         };
-        if !reading.playing {
+        if reading.playing {
+            tap.heard = Instant::now();
+        } else if tap.heard.elapsed() < STOPPED_AFTER {
+            return;
+        } else {
             if self.panel.graph.spectrum_at_rest() {
                 drop(guard);
                 self.panel.loudness(None);

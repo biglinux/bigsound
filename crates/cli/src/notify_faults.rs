@@ -298,9 +298,7 @@ fn restart_canceler(identity: Identity, dir: &Path) -> Option<Duration> {
 }
 
 /// The milliseconds since boot, suspend included: a clock no one sets, so
-/// a step of the wall clock neither holds nor hastens a restart. A restart
-/// written in an earlier boot reads as ahead of it, which [`restart_due`]
-/// takes as due.
+/// a step of the wall clock neither holds nor hastens a restart.
 fn boot_millis() -> std::io::Result<u128> {
     let mut now = libc::timespec {
         tv_sec: 0,
@@ -331,7 +329,7 @@ fn restart_due(written: &Entries, now: u128) -> Result<(), u128> {
         .get(CANCELER_RESTART)
         .and_then(|value| value.parse::<u128>().ok());
     match last {
-        // A restart written ahead of a clock set back is no reason to wait.
+        // A time ahead of now is an older build's wall clock: no reason to wait.
         Some(last) if last <= now && now - last < RESTART_EVERY_MS => {
             Err(RESTART_EVERY_MS - (now - last))
         }

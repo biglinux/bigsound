@@ -438,8 +438,7 @@ impl HearingPage {
             return;
         };
         if !self.pending.is_pending() && !self.writing.get() {
-            let key = self.client.upgrade().and_then(|client| client.output_key());
-            self.edited.replace(key);
+            self.edited.replace(self.shown.borrow().clone());
         }
         if let Some(hearing) = self.hearing.borrow_mut().as_mut() {
             hearing.offset_db[ear][band] = db - test[ear][band];

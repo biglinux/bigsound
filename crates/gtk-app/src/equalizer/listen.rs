@@ -349,9 +349,12 @@ impl ListenEqualizer {
         else {
             return;
         };
-        // A token of this window's own: another window, or one left by a
-        // window that ended, writes for another.
-        let token = std::process::id().wrapping_mul(2_654_435_761) % 16_777_215 + 1;
+        // A token of this window and output: another window, one left by a
+        // window that ended, or the output this window read before, writes
+        // for another. The control carries it as an f32, exact to 2^24.
+        let token = (std::process::id().wrapping_mul(2_654_435_761) ^ node.wrapping_mul(40_503))
+            % 16_777_215
+            + 1;
         let reader = match TapReader::open(token) {
             Ok(reader) => reader,
             Err(error) => {

@@ -502,6 +502,7 @@ impl Strip {
                 strip.over_note();
                 if !strip.updating.get() {
                     (strip.write)(Write::Volume(scale.value()));
+                    strip.unmute();
                 }
             }
         });
@@ -643,6 +644,13 @@ impl Strip {
         }
         self.updating.set(false);
         self.over_note();
+    }
+
+    /// Turning a muted volume means to hear it.
+    fn unmute(&self) {
+        if self.mute.is_active() {
+            self.mute.set_active(false);
+        }
     }
 
     fn mute_icon(&self) {
@@ -818,6 +826,7 @@ impl Strip {
                     *level = Volume::level_of_percent(scale.value());
                 }
                 (strip.write)(Write::Channels(channels));
+                strip.unmute();
             });
             let weak = strip.clone();
             on_release(&line.fader.scale, move || {

@@ -152,6 +152,10 @@ fn device_strip(audio: &Weak<Audio>, node: &Rc<Cell<GlobalId>>, output: bool) ->
     let (audio, node) = (audio.clone(), node.clone());
     Strip::new(output, move |write| {
         let node = node.get();
+        // An output's volume plays its click, as the cards' volumes do.
+        let click = output
+            && matches!(&write, Write::Volume(percent) if *percent >= 1.0)
+            && crate::volume_click::click_now();
         send(
             &audio,
             match write {
@@ -164,6 +168,9 @@ fn device_strip(audio: &Weak<Audio>, node: &Rc<Cell<GlobalId>>, output: bool) ->
                 },
             },
         );
+        if click {
+            send(&audio, AudioCommand::VolumeClick { device: node });
+        }
     })
 }
 

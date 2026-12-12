@@ -179,6 +179,8 @@ struct Run {
     found: RefCell<Option<Hearing>>,
     /// The test ended: kept, discarded or stopped.
     over: Cell<bool>,
+    /// The waiting page a pause came from, which Continue goes back to.
+    paused_from: RefCell<Option<String>>,
     _follower: Rc<GraphFollower>,
 }
 
@@ -593,6 +595,7 @@ impl HearingTest {
             minutes: Cell::new(usize::MAX),
             found: RefCell::default(),
             over: Cell::new(false),
+            paused_from: RefCell::new(None),
             _follower: follower,
         });
         self.run.replace(Some(run.clone()));
@@ -741,9 +744,14 @@ impl HearingTest {
     fn later(&self, run: &Rc<Run>, delay: Duration, action: fn(&HearingTest, &Rc<Run>)) {
         let step = Self::next_step(run);
         let weak = self.this.clone();
+        // Steps count from each run's start: the run itself must match too.
+        let scheduled = Rc::downgrade(run);
         glib::timeout_add_local_once(delay, move || {
             if let Some(test) = weak.upgrade()
                 && let Some(run) = test.running()
+                && scheduled
+                    .upgrade()
+                    .is_some_and(|scheduled| Rc::ptr_eq(&scheduled, &run))
                 && run.step.get() == step
                 && !run.over.get()
             {
@@ -1072,13 +1080,23 @@ impl HearingTest {
     /// Pause: the beeps stop and `why` says so.
     fn pause(&self, run: &Rc<Run>, why: &str) {
         Self::next_step(run);
+        let from = run.pages.stack.visible_child_name();
+        let waiting = from
+            .as_deref()
+            .filter(|page| matches!(*page, "other" | "silent"));
+        run.paused_from.replace(waiting.map(str::to_owned));
         run.pages.paused_note.set_text(why);
         self.show_page(run, "paused", Stage::Paused);
         run.pages.paused_go.grab_focus();
     }
 
-    /// Continue: the tone's ascent starts again.
+    /// Continue: back to the waiting page the pause came from, else the
+    /// tone's ascent starts again.
     fn resume(&self, run: &Rc<Run>) {
+        if let Some(page) = run.paused_from.take() {
+            self.show_page(run, &page, Stage::Waiting);
+            return;
+        }
         run.ascent.borrow_mut().restart();
         self.show_page(run, "test", Stage::Listening);
         if matches!(run.purpose, Purpose::Again { .. }) {
@@ -1227,20 +1245,29 @@ impl HearingTest {
         if tone_on(graph, node) {
             run.tone_seen.set(true);
         }
-        let percent = graph.volume_of(node.id).map(|volume| volume.percent());
+        let volume = graph.volume_of(node.id);
+        let percent = volume.map(|volume| volume.percent());
+        // A mute leaves the percent as it was, and every beep unheard.
+        let muted = volume.is_some_and(|volume| volume.muted);
         let measuring = matches!(
             run.stage.get(),
             Stage::Listening | Stage::Silent | Stage::Paused | Stage::Waiting
         );
         if let (Some(locked), Some(percent)) = (run.locked.get(), percent)
             && measuring
-            && (percent - locked).abs() >= 1.0
+            && ((percent - locked).abs() >= 1.0 || muted)
         {
             if let Some(audio) = self.audio.upgrade() {
                 audio.send(AudioCommand::SetVolume {
                     node: seen.node,
                     percent: locked,
                 });
+                if muted {
+                    audio.send(AudioCommand::SetMuted {
+                        node: seen.node,
+                        muted: false,
+                    });
+                }
             }
             // No beep plays on a paused or waiting page: the volume goes back
             // and the page stays, as a pause would leave it.

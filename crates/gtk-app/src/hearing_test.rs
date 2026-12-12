@@ -440,6 +440,16 @@ fn pages() -> (Pages, adw::ToolbarView) {
     );
     header.pack_start(&pages.cancel);
     header.pack_end(&pages.pause);
+    // The test page's line changes under the focused Heard button.
+    pages
+        .progress
+        .update_property(&[gtk::accessible::Property::Label(&tr("Hearing test"))]);
+    pages.say.connect_label_notify(|label| {
+        let text = label.text();
+        if !text.is_empty() {
+            say_from_focus(label, &text);
+        }
+    });
     pages.stack.set_margin_top(12);
     pages.stack.set_margin_bottom(24);
     pages.stack.set_margin_start(24);
@@ -706,6 +716,7 @@ impl HearingTest {
 
     fn show_page(&self, run: &Rc<Run>, name: &str, stage: Stage) {
         run.stage.set(stage);
+        let changed = run.pages.stack.visible_child_name().as_deref() != Some(name);
         run.pages.stack.set_visible_child_name(name);
         // Cancel while nothing is lost yet; Pause once answers are.
         let measuring = matches!(name, "test" | "other" | "silent");
@@ -713,6 +724,8 @@ impl HearingTest {
         run.pages.pause.set_visible(measuring);
         if name == "test" {
             run.pages.heard.grab_focus();
+        } else if changed && let Some(page) = run.pages.stack.visible_child() {
+            say_from_focus(&page, &page_text(&page));
         }
     }
 
@@ -1238,6 +1251,40 @@ impl HearingTest {
             }
         }
     }
+}
+
+/// Say `text` to a screen reader from the widget with the focus in
+/// `widget`'s window, the only one Orca speaks from.
+fn say_from_focus(widget: &impl IsA<gtk::Widget>, text: &str) {
+    if let Some(focus) = widget.root().and_then(|root| root.focus()) {
+        crate::announce(&focus, text);
+    }
+}
+
+/// The words a page shows, in reading order, for a screen reader.
+fn page_text(page: &gtk::Widget) -> String {
+    let mut words = Vec::new();
+    let mut stack = vec![page.clone()];
+    while let Some(widget) = stack.pop() {
+        if !widget.is_visible() {
+            continue;
+        }
+        if let Some(label) = widget.downcast_ref::<gtk::Label>() {
+            if !label.text().is_empty() {
+                words.push(label.text().to_string());
+            }
+            continue;
+        }
+        if widget.is::<gtk::Button>() {
+            continue;
+        }
+        let mut child = widget.last_child();
+        while let Some(each) = child {
+            child = each.prev_sibling();
+            stack.push(each);
+        }
+    }
+    words.join(" ")
 }
 
 /// Say over `widget` that the output tested could not be put back, for

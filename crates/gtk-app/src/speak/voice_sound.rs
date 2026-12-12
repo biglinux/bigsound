@@ -1,6 +1,6 @@
 //! Speak's card Voice sound: Natural, Podcast or Custom, a line that says
-//! what the one chosen does, Cut excess bass, and the way to the voice's
-//! equalizer (see [`crate::equalizer::voice`]). Each sound is a preset of
+//! what the one chosen does, and Cut excess bass. The voice's equalizer
+//! ([`crate::equalizer::voice`]) opens from the microphone's card. Each sound is a preset of
 //! the microphone app's equalizer on the chain the microphone in use
 //! plays.
 use super::{MicrophoneChain, Writer};
@@ -8,7 +8,7 @@ use crate::equalizer::voice::{
     CUSTOM, NATURAL, PODCAST, rumble_row, sound_sets, sound_toggles, voice_sound,
 };
 use crate::home::text;
-use crate::processing::{way_list, way_row};
+use crate::processing::way_list;
 use crate::tr;
 use bigsound_core::microphone_chains::CUT_RUMBLE;
 use gtk::prelude::*;
@@ -40,14 +40,7 @@ impl VoiceSound {
         heading.set_text(&title);
         let about = text(&["caption", "dim-label"]);
         let rumble = rumble_row();
-        let equalizer = way_row(
-            "voice-equalizer",
-            None,
-            &tr("Equalizer"),
-            &tr("Shape the voice point by point, over what the microphone records"),
-        );
-        let rows = way_list(&[&equalizer]);
-        rows.prepend(&rumble);
+        let rows = way_list(&[rumble.upcast_ref()]);
         let root = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .spacing(10)
@@ -105,10 +98,11 @@ impl VoiceSound {
             return;
         };
         let name = voice_sound(&chain.view);
-        self.sound.set_active_name(Some(name));
+        // Enabled first: a disabled toggle refuses to become the active one.
         if let Some(toggle) = self.sound.toggle_by_name(CUSTOM) {
             toggle.set_enabled(!chain.view.mic_eq_custom.is_empty() || name == CUSTOM);
         }
+        self.sound.set_active_name(Some(name));
         self.show_sound(name);
         self.rumble.set_active(chain.view.cut_rumble);
     }

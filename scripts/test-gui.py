@@ -816,16 +816,22 @@ def voice_on_program(gui, work):
 
 
 def voice_on_leaving(gui, work, app):
-    """The window closed normally removes its choices, and WirePlumber
+    """The window closed normally removes its choices and its equalizer's
+    tap, and WirePlumber
     unloads the filter; a window killed leaves its choice until the game's stream ends,
     when voice-cleanup.lua drops it. The new window starts with --input, as
     the microphone applet starts it, and opens on Speak."""
     run = gui.run
+    # The equalizer asks the output for what it plays; closed on that page,
+    # the window takes the request back.
+    gui.view('equalizer-view')
+    wait_for(lambda: 'tap' in gui.session.metadata('bigsound'), 'the equalizer asks for what plays')
     press('Fechar', 'button')
     app.wait(timeout=30)
     wait_for(lambda: gui.session.voice_entries('bigsound') == {} and not filter_loaded(gui.session)
              and not linked_to(run, 'Jogo', 'output-biglinux'), 'the window closed: its choice and the filter gone')
-    print('ok - the window closed removes its choice per stream and the filter unloads', flush=True)
+    assert 'tap' not in gui.session.metadata('bigsound'), 'the window closed on the equalizer left its tap'
+    print('ok - the window closed removes its choice per stream, its tap, and the filter unloads', flush=True)
 
     killed = gui.session.start([str(gui.session.target / 'bigsound-app'), '--input'], 'app-killed')
     wait_for(lambda: accessible('Remover eco', 'switch'), 'the new window on Speak')
@@ -1166,7 +1172,7 @@ def speak_tab_order():
         wait_for(lambda: accessible('Falar por', 'label') is None, 'the list closed')
         reached = [name for _, name in focused_controls(keys, 18)]
     print(f'ok - Tab reached on Speak: {reached}', flush=True)
-    order = ['Mostrar os detalhes do analisador: dB, régua e frequências', 'Mudo de Microfone interno',
+    order = ['Equalizador', 'Mudo de Microfone interno',
              'Volume de Microfone interno', 'Volume de Microfone interno, em porcentagem',
              'Ajustar volume para minha voz', 'Ouvir Microfone interno', 'Tirar ruído de fundo',
              'O que é Leve e Alta qualidade', 'Intensidade do filtro de ruído', 'Remover eco', 'Mais opções']
@@ -1178,8 +1184,8 @@ def speak_page(gui, work):
     """Speak, which holds what Input held. Its first card names the
     microphone in use (oracle: pactl's default source); Change changes it
     and leads to Microphones; the meter reads a recorded tone at 50 %
-    (PipeWire's cubic volume, −18 dBFS: Good level) and Details opens the
-    analyzer. The cleaning card's noise switch, Light and High quality,
+    (PipeWire's cubic volume, −18 dBFS: Good level) and Equalizer opens the
+    voice's equalizer. The cleaning card's noise switch, Light and High quality,
     intensity and Remove echo reach the microphone app (oracle: its
     settings.json, its `show` and the shared capture entry of
     bigsound-devices, read as in microphone_chain); Adjust volume for my
@@ -1226,7 +1232,6 @@ def speak_page(gui, work):
         assert accessible(name, 'label'), name
     meter = accessible('Nível do som de Microfone interno', 'level bar')
     assert meter.get_description() == 'Microfone sem uso agora', meter.get_description()
-    assert accessible('Analisador do som do microfone', 'image') is None, 'Details starts closed'
     wait_for(lambda: accessible('Sua voz como ela é', 'label', showing=False), 'Voice sound says the sound')
     captures = [shot('speak')]
     speak_tab_order()
@@ -1249,11 +1254,6 @@ def speak_page(gui, work):
     wait_for(lambda: run(['pactl', 'get-default-source']) == TONE, 'Change made the test microphone the one in use')
     wait_for(lambda: accessible('Nível do som de Microfone de teste', 'level bar').get_description() == 'Bom nível',
              'the recorded tone metered')
-    press('Mostrar os detalhes do analisador: dB, régua e frequências', 'toggle button')
-    wait_for(lambda: accessible('Analisador do som do microfone', 'image'), 'Details opens the analyzer')
-    captures.append(shot('speak-details'))
-    press('Ocultar os detalhes do analisador', 'toggle button')
-    wait_for(lambda: accessible('Analisador do som do microfone', 'image') is None, 'Details closes it')
     press('Trocar o microfone', 'toggle button')
     press('Ajustar cada microfone…', 'button')
     wait_for(lambda: accessible('Usar Microfone de teste', 'radio button')
@@ -1327,8 +1327,9 @@ def speak_page(gui, work):
     press('Natural', 'radio button')
     wait_for(lambda: (saved('equalizer', 'preset'), saved('equalizer', 'enabled')) == ('flat', False),
              'Natural in the settings')
-    # The voice's equalizer: a point moved from the keyboard is the person's curve.
-    view('voice-equalizer-view')
+    # The voice's equalizer, from the microphone's card: a point moved from
+    # the keyboard is the person's curve.
+    press('Equalizador', 'button')
     # A press on a point that moves nothing changes nothing.
     click(wait_for(lambda: accessible('Ponto 1', 'slider'), 'the voice equalizer\'s points'))
     time.sleep(1)
@@ -2166,7 +2167,7 @@ def output_level(gui, work):
     100 %, which is too loud, a good level at 30 % (PipeWire's cubic volume,
     about −32 dBFS), and the meters rest muted. Oracle: what plays is too
     loud once it clips, and low under −42 dBFS. Returns the captures of
-    Listen playing loud, with Details open, and quieter."""
+    Listen playing loud, its equalizer drawing what plays, and quieter."""
     run = gui.run
     before = run(['pactl', 'get-sink-volume', SINK]).split('/')[1].strip()
     tone = work / 'tone.wav'
@@ -2180,20 +2181,16 @@ def output_level(gui, work):
             seen.append(accessible('Nível do som de Alto-falantes', 'level bar').get_description())
         return all(word in words for word in seen)
 
-    details = 'Mostrar os detalhes do analisador: dB, régua e frequências'
     try:
         run(['pactl', 'set-sink-volume', SINK, '100%'])
         wait_for(lambda: said({'Alto demais'}), 'the tone clipping at 100 %')
         captures = [gui.shot('listen-loud')]
-        press(details, 'toggle button')
-        analyzer = wait_for(lambda: accessible('Analisador do som que toca', 'image'), 'the analyzer')
-        # The revealer slides the analyzer in; the shot waits for its full 200 px.
-        wait_for(
-            lambda: analyzer.get_extents(Atspi.CoordType.WINDOW).height >= 200,
-            'the analyzer revealed',
-        )
-        captures.append(gui.shot('listen-details'))
-        press('Ocultar os detalhes do analisador', 'toggle button')
+        press('Equalizador', 'button')
+        wait_for(lambda: accessible('Ponto 1', 'slider'), 'Equalizer opens the equalizer')
+        # The spectrum fills in from the next readings of the ring.
+        time.sleep(1)
+        captures.append(gui.shot('equalizer-playing'))
+        gui.view('listen-view')
         run(['pactl', 'set-sink-volume', SINK, '30%'])
         wait_for(lambda: said({'Bom nível'}), 'a good level at 30 %')
         captures.append(gui.shot('listen-playing'))
@@ -2369,20 +2366,16 @@ def open_row(name):
 
 def listen_card(gui):
     """Listen's first card: the output in use (oracle: pactl's default)
-    with its model and the meter at rest, and Details, closed, opening the
-    analyzer and closing it again."""
+    with its model and the meter at rest, and Equalizer, the way to the
+    equalizer."""
     assert gui.run(['pactl', 'get-default-sink']) == SINK
     for name in ('Tocando em:', 'Alto-falantes', 'Realtek ALC257'):
         assert accessible(name, 'label'), name
     meter = accessible('Nível do som de Alto-falantes', 'level bar')
     assert meter.get_description() == 'Nada tocando', meter.get_description()
-    analyzer = 'Analisador do som que toca'
-    assert accessible(analyzer, 'image') is None, 'Details starts closed'
-    opened = 'Ocultar os detalhes do analisador'
-    press('Mostrar os detalhes do analisador: dB, régua e frequências', 'toggle button')
-    wait_for(lambda: accessible(analyzer, 'image') and pressed(opened, 'toggle button'), 'Details opens it')
-    press(opened, 'toggle button')
-    wait_for(lambda: accessible(analyzer, 'image') is None, 'Details closes it')
+    press('Equalizador', 'button')
+    wait_for(lambda: accessible('Ponto 1', 'slider'), 'Equalizer opens the equalizer')
+    gui.view('listen-view')
     assert accessible('Melhorar o som', 'switch') and accessible('Tipo de som', 'button')
 
 
@@ -2396,7 +2389,7 @@ def listen_tab_order():
         wait_for(lambda: accessible('Tocar em', 'label') is None, 'the list closed')
         reached = [name for _, name in focused_controls(keys, 11)]
     print(f'ok - Tab reached on Listen: {reached}', flush=True)
-    order = ['Mostrar os detalhes do analisador: dB, régua e frequências', 'Mudo de Alto-falantes',
+    order = ['Equalizador', 'Mudo de Alto-falantes',
              'Volume de Alto-falantes', 'Volume de Alto-falantes, em porcentagem', 'Testar o som', 'Melhorar o som', 'Tipo de som', 'Natural',
              'Ajustar ao meu gosto']
     assert [name for name in reached if name in order] == order, reached
@@ -2432,8 +2425,8 @@ def listen_pages(gui):
     wait_for(lambda: accessible('Configurações rápidas', 'label'), 'Adjust to my taste')
     # Even volume says what it does; "compressor" only in its tooltip.
     assert accessible('Deixa falas baixas e cenas barulhentas num volume parecido', 'label', showing=False)
-    for row in ('Equalizador', 'Configurações avançadas'):
-        assert accessible(row, 'list item'), row
+    assert accessible('Configurações avançadas', 'list item')
+    assert accessible('Equalizador', 'list item') is None, 'one way to the equalizer, from the card'
     captures.append(shot('listen-taste'))
     open_row('Saídas de som')
     wait_for(lambda: accessible('Usar Alto-falantes', 'radio button'), 'Sound outputs lists the outputs')
@@ -2453,6 +2446,24 @@ def listen_pages(gui):
     named = [node.get_name() for node in accessibles(None, 'slider') if node.get_name().startswith('Ponto ')]
     assert sorted(named) == sorted(f'Ponto {n}' for n in range(1, 13)), named
     captures.append(shot('equalizer'))
+    # A point dragged follows the pointer: it ends under it, its gain saved.
+    point = accessible('Ponto 7', 'slider')
+    frame = next(accessibles(None, 'frame')).get_extents(Atspi.CoordType.WINDOW)
+    box = point.get_extents(Atspi.CoordType.WINDOW)
+    with eis_input().Keyboard() as keys:
+        width, height = keys.screen()
+        left, top = (width - frame.width) // 2, (height - frame.height) // 2
+        x, y = left + box.x + box.width // 2, top + box.y + box.height // 2
+        keys.drag(x, y, x + 30, y - 50)
+    wait_for(lambda: float(cli('get', 'bigeq:7_gain')) > 1, 'the dragged gain saved')
+    # The first curve shaped turns on Custom and is the one chosen.
+    wait_for(lambda: accessible('Personalizado', 'radio button').get_state_set().contains(Atspi.StateType.CHECKED),
+             'the shaped curve chosen as Custom')
+    moved = accessible('Ponto 7', 'slider').get_extents(Atspi.CoordType.WINDOW)
+    center = (left + moved.x + moved.width // 2, top + moved.y + moved.height // 2)
+    assert abs(center[0] - (x + 30)) <= 6 and abs(center[1] - (y - 50)) <= 6, (center, x + 30, y - 50)
+    cli('set', 'bigeq:7_gain', '0')
+    cli('set', 'bigeq:7_freq', '1000')
     view('listen-view')
     press('Tipo de som', 'button')
     cli('profile', 'apply', 'Laptop Speaker')

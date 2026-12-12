@@ -6,7 +6,7 @@ use crate::client::Client;
 use crate::controls::{Controls, Slider, Spec, Unit, slider_row, switch_row};
 use crate::head_models::HeadModels;
 use crate::presets::Presets;
-use crate::{icon_tile, n, targets, tr};
+use crate::{n, targets, tr};
 use big_bass::control::{Control, hrtf};
 use bigsound_core::state::State;
 use gtk::prelude::*;
@@ -144,35 +144,6 @@ fn intro_group(
     (top, intro, save, original)
 }
 
-/// The way to the Equalizer page, with the label that says what the
-/// equalizer plays.
-fn equalizer_group() -> (adw::PreferencesGroup, gtk::Label) {
-    let equalizer = gtk::Label::builder()
-        .css_classes(["dim-label"])
-        .valign(gtk::Align::Center)
-        .build();
-    let row = adw::ActionRow::builder()
-        .title(tr("Equalizer"))
-        .subtitle(tr(
-            "Raises or lowers what is already in the music, with twelve points",
-        ))
-        .activatable(true)
-        .action_name("navigation.push")
-        .action_target(&"equalizer".to_variant())
-        .build();
-    row.add_prefix(&icon_tile(&targets::equalizer_icon()));
-    row.add_suffix(&equalizer);
-    row.add_suffix(
-        &gtk::Image::builder()
-            .icon_name("go-next-symbolic")
-            .accessible_role(gtk::AccessibleRole::Presentation)
-            .build(),
-    );
-    let group = adw::PreferencesGroup::new();
-    group.add(&row);
-    (group, equalizer)
-}
-
 /// Amount: how much of the HRTF plays against the direct sound, its
 /// row and its slider.
 fn amount_row(controls: &Controls) -> (adw::PreferencesRow, gtk::Scale) {
@@ -284,7 +255,6 @@ pub struct Advanced {
     off_note: gtk::Box,
     /// The groups of settings under the head, unavailable in either case.
     groups: Vec<adw::PreferencesGroup>,
-    equalizer: gtk::Label,
     /// Ceiling and release, which apply with the protection on: each row
     /// and its slider.
     limited: [(adw::PreferencesRow, gtk::Scale); 2],
@@ -332,9 +302,6 @@ impl Advanced {
         let (depth, head_models, amount, angles) = head_and_angles(controls, client, updating);
         page.add(&depth);
 
-        let (equalizer_group, equalizer) = equalizer_group();
-        page.add(&equalizer_group);
-
         let (protection, limiter, limited) = protection_group(controls);
         page.add(&protection);
 
@@ -345,15 +312,7 @@ impl Advanced {
             save,
             original_note,
             off_note,
-            groups: vec![
-                bass,
-                clarity,
-                stereo,
-                depth.clone(),
-                equalizer_group,
-                protection.clone(),
-            ],
-            equalizer,
+            groups: vec![bass, clarity, stereo, depth.clone(), protection.clone()],
             limited,
             protection,
             depth,
@@ -385,8 +344,6 @@ impl Advanced {
         for group in &self.groups {
             group.set_sensitive(settings);
         }
-        self.equalizer
-            .set_text(&crate::equalizer::listen::curve_title(state));
         let limiter = state
             .parameters
             .get("bigloud:limiter")

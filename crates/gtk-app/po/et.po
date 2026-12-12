@@ -10,12 +10,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "Also changes everything below 100 Hz"
-msgstr "Muudab ka kõike alla 100 Hz"
-
-msgid "Also changes everything above 12 kHz"
-msgstr "Muudab ka kõike üle 12 kHz"
-
 msgid "Bass frequency"
 msgstr "Bassi sagedus"
 
@@ -64,9 +58,6 @@ msgstr "Lühem kõlab tihedamalt ja valjemalt, pikem puhtamalt"
 
 msgid "Flat"
 msgstr "Tasane"
-
-msgid "From the optimization"
-msgstr "Optimeerimise järgi"
 
 msgid "Custom"
 msgstr "Kohandatud"
@@ -165,10 +156,6 @@ msgstr "Virtuaalseid kõlareid ei õnnestunud liigutada"
 msgid "Equalizer"
 msgstr "Ekvalaiser"
 
-msgid "Raises or lowers what is already in the music, in six bands"
-msgstr ""
-"Tõstab või langetab kuues sagedusribas seda, mis muusikas juba olemas on"
-
 msgid "Volume and protection"
 msgstr "Helitugevus ja kaitse"
 
@@ -188,30 +175,11 @@ msgstr ""
 msgid "Ceiling and release apply with the protection on"
 msgstr "Lagi ja vabastus kehtivad, kui kaitse on sees"
 
-msgid "Equalizer, {band}"
-msgstr "Ekvalaiser, {band}"
-
 msgid "Adjust equalizer"
 msgstr "Reguleeri ekvalaiserit"
 
 msgid "Back to default"
 msgstr "Taasta vaikeväärtus"
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: as it "
-"is."
-msgstr ""
-"Joon näitab, milline heli kuue sagedusriba koosmõjul välja tuleb: muutmata."
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: from "
-"{low} to {high}."
-msgstr ""
-"Joon näitab, milline heli kuue sagedusriba koosmõjul välja tuleb: {low} kuni"
-" {high}."
-
-msgid "Back to the equalizer of {target}"
-msgstr "Taasta ekvalaiser: {target}"
 
 msgid "Bluetooth headphones"
 msgstr "Bluetooth-kõrvaklapid"
@@ -275,16 +243,6 @@ msgstr ""
 
 msgid "Wireless sound quality (codec)"
 msgstr "Juhtmevaba heli kvaliteet (koodek)"
-
-msgid "When a program asks for it. Music loses quality while it records"
-msgstr "Kui programm seda küsib. Salvestamise ajal muusika kvaliteet langeb"
-
-msgid ""
-"When a program asks for it, on every Bluetooth headset. Music loses quality "
-"while it records"
-msgstr ""
-"Kui programm seda küsib, igal Bluetooth-peakomplektil. Salvestamise ajal "
-"muusika kvaliteet langeb"
 
 msgid "Connect Bluetooth headphones…"
 msgstr "Ühenda Bluetooth-kõrvaklapid…"
@@ -826,17 +784,17 @@ msgstr ""
 
 msgid ""
 "System-wide audio processing for BigCommunity. A Rust DSP chain runs inside "
-"the output device in use: bass and treble harmonics, stereo width, depth for"
-" speakers and headphones, a six-band equalizer and a peak limiter, tuned for"
-" laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
+"the output device in use: bass and treble harmonics, stereo width, depth for "
+"speakers and headphones, a twelve-point equalizer and a peak limiter, tuned "
+"for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
 "cleans the voices of the programs you choose."
 msgstr ""
 "Kogu süsteemi hõlmav helitöötlus BigCommunity jaoks. Rustis kirjutatud DSP-"
 "ahel töötab kasutusel oleva väljundseadme sees: bassi ja kõrgete helide "
-"ülemhelid, stereolaius, sügavus kõlaritele ja kõrvaklappidele, kuueribaline "
-"ekvalaiser ja tipupiiraja, häälestatud sülearvuti kõlaritele, "
-"kõrvaklappidele, Bluetoothile, teleritele ja lauakõlaritele. Lisaks puhastab"
-" see sinu valitud programmide hääli."
+"ülemhelid, stereolaius, sügavus kõlaritele ja kõrvaklappidele, kaheteistkümne"
+" punktiga ekvalaiser ja tipupiiraja, häälestatud sülearvuti kõlaritele, "
+"kõrvaklappidele, Bluetoothile, teleritele ja lauakõlaritele. Lisaks puhastab "
+"see sinu valitud programmide hääli."
 
 # === About dialog credit section titles ===
 msgid "Sound processing techniques (DSP)"
@@ -1077,9 +1035,6 @@ msgstr "Automaatne valik"
 
 msgid "Reload"
 msgstr "Laadi uuesti"
-
-msgid "You changed these settings."
-msgstr "Sa muutsid neid seadeid."
 
 msgid ""
 "Bluetooth: the maximum volume is limited and the sound arrives a little "
@@ -1337,9 +1292,6 @@ msgstr "See on seatud kõnede jaoks, seega on heli lihtsam."
 msgid "Nothing is plugged in where it plays now."
 msgstr "Kohta, kus see praegu mängib, pole midagi ühendatud."
 
-msgid "What is happening?…"
-msgstr "Mis toimub?…"
-
 msgid "Support report…"
 msgstr "Tugiaruanne…"
 
@@ -1379,18 +1331,8 @@ msgstr "BigSoundi seadistus pole paigaldatud."
 msgid "BigSound's script {file} is not installed."
 msgstr "BigSoundi skript {file} pole paigaldatud."
 
-msgid "An old copy of BigSound's script {file} hides the current one."
-msgstr "BigSoundi skripti {file} vana koopia varjab praegust."
-
 msgid "The script that highlights the voice is not installed."
 msgstr "Häält esiletõstev skript pole paigaldatud."
-
-msgid ""
-"An old copy of the script that highlights the voice hides the current one."
-msgstr "Häält esiletõstva skripti vana koopia varjab praegust."
-
-msgid "An old copy of BigSound's configuration hides the current one."
-msgstr "BigSoundi seadistuse vana koopia varjab praegust."
 
 msgid "The sound service did not answer."
 msgstr "Heliteenus ei vastanud."
@@ -1674,9 +1616,6 @@ msgstr "Liiga vali"
 msgid "Too loud on {device}"
 msgstr "Liiga vali seadmes {device}"
 
-msgid "The sound is distorting; turn the volume down"
-msgstr "Heli moondub; keera helitugevust vähemaks"
-
 msgid "Filters of this microphone"
 msgstr "Selle mikrofoni filtrid"
 
@@ -1731,9 +1670,6 @@ msgstr "De-esser"
 msgid "How much to soften (de-esser)"
 msgstr "Kui palju pehmendada (de-esser)"
 
-msgid "Raises or lowers each band of the voice"
-msgstr "Tõstab või langetab hääle iga sagedusriba"
-
 msgid "Microphones without filters of their own follow these"
 msgstr "Mikrofonid, millel pole oma filtreid, järgivad neid"
 
@@ -1752,9 +1688,6 @@ msgstr[1] "{count} mikrofonil on oma filtrid."
 
 msgid "Voice sound"
 msgstr "Hääle kõla"
-
-msgid "Values set on the command line replace the recommended ones for DFN3."
-msgstr "Käsureal määratud väärtused asendavad DFN3 soovitatud väärtused."
 
 msgid "Mutes leftover noise while you are not talking."
 msgstr "Vaigistab järelejäänud müra, kui sa ei räägi."
@@ -1878,12 +1811,6 @@ msgstr "Sinu mikrofon on reguleeritud"
 msgid "The volume was set for your voice and this microphone."
 msgstr "Helitugevus seati sinu häälele ja sellele mikrofonile."
 
-msgid "Ready to use"
-msgstr "Kasutamiseks valmis"
-
-msgid "You can test your voice or finish now."
-msgstr "Võid oma häält testida või nüüd lõpetada."
-
 msgid "Done"
 msgstr "Valmis"
 
@@ -1920,9 +1847,6 @@ msgstr "Mikrofonirakendus keeldus muudatusest."
 
 msgid "the microphone app did not answer"
 msgstr "mikrofonirakendus ei vastanud"
-
-msgid "No voice is recorded"
-msgstr "Häält pole salvestatud"
 
 msgid ""
 "{file} cannot be read, so nothing changed: fix the file or move it away."
@@ -2147,11 +2071,6 @@ msgstr "Heliteenus ei vastanud"
 
 msgid "There is nothing to draw until it does."
 msgstr "Kuni see ei vasta, pole midagi joonistada."
-
-msgid "{count} thing is connected to it"
-msgid_plural "{count} things are connected to it"
-msgstr[0] "Sellega on ühendatud {count} asi"
-msgstr[1] "Sellega on ühendatud {count} asja"
 
 msgid "Nothing is listening"
 msgstr "Miski ei kuula"
@@ -2754,9 +2673,6 @@ msgstr "Automaatne: algne heli"
 msgid "Remove background noise"
 msgstr "Eemalda taustamüra"
 
-msgid "Removes fan, keyboard and other noises."
-msgstr "Eemaldab ventilaatori, klaviatuuri ja muud mürad."
-
 msgid "Hear my voice"
 msgstr "Kuula minu häält"
 
@@ -2784,15 +2700,6 @@ msgstr[1] "Esita {count} kohas"
 msgid "Playing on:"
 msgstr "Mängib:"
 
-msgid "Details"
-msgstr "Üksikasjad"
-
-msgid "Show the analyzer's details: dB, ruler and frequencies"
-msgstr "Näita analüsaatori üksikasju: dB, skaala ja sagedused"
-
-msgid "Hide the analyzer's details"
-msgstr "Peida analüsaatori üksikasjad"
-
 msgid "Too loud: it may distort."
 msgstr "Liiga vali: võib moonduda."
 
@@ -2812,12 +2719,6 @@ msgstr[1] "Mängib {count} kohas"
 
 msgid "{places}, at the same time"
 msgstr "{places} korraga"
-
-msgid "Now / Peak"
-msgstr "Praegu / Tipp"
-
-msgid "Now {now} dB, peak {peak} dB"
-msgstr "Praegu {now} dB, tipp {peak} dB"
 
 msgid "Show the volume"
 msgstr "Näita helitugevust"
@@ -2844,12 +2745,6 @@ msgstr[1] "{count} kohta"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "Rohkem bassi, selged hääled ja ühtlane helitugevus"
-
-msgid "Bass, clarity, equalizer, profiles and more options"
-msgstr "Bass, selgus, ekvalaiser, profiilid ja muud valikud"
-
-msgid "Six points, from 100 Hz to 12 kHz"
-msgstr "Kuus punkti, 100 Hz kuni 12 kHz"
 
 msgid "Bass boost, clarity, stereo, depth and protection"
 msgstr "Bassivõimendus, selgus, stereo, sügavus ja kaitse"
@@ -2897,9 +2792,6 @@ msgstr ""
 "Mõned salvestised ongi lihtsalt vaiksed, nagu ka mõned seadmed. Nende jaoks "
 "läheb lehe Kuula helitugevus üle 100%, kuid tipus võib heli moonduda."
 
-msgid "Analyzer of the sound that plays"
-msgstr "Mängiva heli analüsaator"
-
 # === Falar ===
 msgid "You speak through this microphone"
 msgstr "Sa räägid selle mikrofoni kaudu"
@@ -2912,9 +2804,6 @@ msgstr "Reguleeri iga mikrofoni…"
 
 msgid "Microphone in use"
 msgstr "Kasutusel olev mikrofon"
-
-msgid "Analyzer of the microphone's sound"
-msgstr "Mikrofoni heli analüsaator"
 
 msgid "Adjust volume for my voice"
 msgstr "Reguleeri helitugevus minu häälele"
@@ -2955,12 +2844,6 @@ msgstr ""
 
 msgid "Your voice as it is"
 msgstr "Sinu hääl sellisena, nagu see on"
-
-msgid "More body and brightness, as on the radio"
-msgstr "Rohkem kehakust ja heledust, nagu raadios"
-
-msgid "Adjusted by you in the bands below"
-msgstr "Sinu reguleeritud allolevates sagedusribades"
 
 msgid "Even out loud and quiet speech"
 msgstr "Ühtlusta valju ja vaikset kõnet"
@@ -3073,21 +2956,6 @@ msgstr "Kustuta oma hääle salvestus"
 msgid "The check stopped unexpectedly"
 msgstr "Kontroll peatus ootamatult"
 
-msgid "Could not check this computer: {cause}"
-msgstr "Seda arvutit ei õnnestunud kontrollida: {cause}"
-
-msgid "Not installed"
-msgstr "Pole paigaldatud"
-
-msgid "Could not measure this computer: {error}"
-msgstr "Seda arvutit ei õnnestunud mõõta: {error}"
-
-msgid "This computer cannot use this without delaying the sound"
-msgstr "See arvuti ei saa seda kasutada ilma heli viivitamata"
-
-msgid "Only my voice: {reason}."
-msgstr "Ainult minu hääl: {reason}."
-
 msgid "Could not use Only my voice"
 msgstr "Funktsiooni Ainult minu hääl ei õnnestunud kasutada"
 
@@ -3129,12 +2997,6 @@ msgid ""
 msgstr ""
 "Nüüdsest pääseb läbi ainult sinu hääl. Salvestus jääb ainult sellesse "
 "arvutisse."
-
-msgid "Use"
-msgstr "Kasuta"
-
-msgid "Use Only my voice"
-msgstr "Kasuta funktsiooni Ainult minu hääl"
 
 msgid "Your voice was not recorded"
 msgstr "Sinu häält ei salvestatud"
@@ -3463,12 +3325,6 @@ msgid_plural "{count} rules"
 msgstr[0] "{count} reegel"
 msgstr[1] "{count} reeglit"
 
-msgid "Remove noise, Light"
-msgstr "Müraeemaldus, Kerge"
-
-msgid "Remove noise, High quality"
-msgstr "Müraeemaldus, Kõrge kvaliteet"
-
 msgid "localai-org; GTCRN architecture by Xiaobin Rong and colleagues"
 msgstr "localai-org; GTCRN-i arhitektuur: Xiaobin Rong ja kolleegid"
 
@@ -3692,14 +3548,6 @@ msgstr ""
 
 #. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
 msgid ""
-"A six-band equalizer, headphone correction and a compressor with a true-peak"
-" limiter"
-msgstr ""
-"Kuueribaline ekvalaiser, kõrvaklappide korrektsioon ja kompressor tõelise "
-"tipu piirajaga"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
 "An automatic profile for laptop speakers, headphones, Bluetooth, TV and "
 "desktop speakers, or one you choose per device, and presets of your own"
 msgstr ""
@@ -3847,3 +3695,180 @@ msgstr "{value}%"
 msgctxt "hear yourself"
 msgid "Listen"
 msgstr "Kuula"
+
+msgid "When a program asks for it. Music loses quality while it records."
+msgstr "Kui programm seda küsib. Muusika kvaliteet langeb salvestamise ajal."
+
+msgid "When a program asks for it, on every Bluetooth headset. Music loses quality while it records."
+msgstr "Kui programm seda küsib, kõigi Bluetooth-peakomplektide puhul. Muusika kvaliteet langeb salvestamise ajal."
+
+msgid "Choose another SOFA file of head measurements."
+msgstr "Vali teine SOFA-fail pea mõõtmisandmetega."
+
+msgid "Recommended for this device"
+msgstr "Soovitatud sellele seadmele"
+
+msgid "You changed: {settings}"
+msgstr "Sa muutsid: {settings}"
+
+msgid "Keyboard Shortcuts"
+msgstr "Kiirklahvid"
+
+msgid "A copy of BigSound's script {file} in {path} replaces the one the package installs."
+msgstr "BigSoundi skripti {file} koopia asukohas {path} asendab paketiga paigaldatud skripti."
+
+msgid "A copy of the script that highlights the voice in {path} replaces the one the package installs."
+msgstr "Hääle esiletõstmise skripti koopia asukohas {path} asendab paketiga paigaldatud skripti."
+
+msgid "A copy of BigSound's configuration in {path} replaces the one the package installs."
+msgstr "BigSoundi seadistuse koopia asukohas {path} asendab paketiga paigaldatud seadistuse."
+
+msgid "none, nothing recording"
+msgstr "puudub, ükski ei salvesta"
+
+msgid "Reached full scale"
+msgstr "Jõudis maksimumini"
+
+msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
+msgstr "Heli jõudis maksimumini ja moondus. Vähenda helitugevust; selle kustutamiseks klõpsa."
+
+msgid "Values set on the command line replace the recommended ones for the Light noise filter."
+msgstr "Käsurealt antud väärtused asendavad mürafiltri „Kerge“ soovitatud väärtused."
+
+msgid "{count} path leads here"
+msgid_plural "{count} paths lead here"
+msgstr[0] "{count} teekond viib siia"
+msgstr[1] "{count} teekonda viivad siia"
+
+msgid "Removes fan, keyboard and other noises"
+msgstr "Eemaldab ventilaatori, klaviatuuri ja muu müra"
+
+msgid "Choose at least two places"
+msgstr "Vali vähemalt kaks kohta"
+
+msgid "Bass, clarity and more options"
+msgstr "Bass, selgus ja veel valikuid"
+
+msgid "Could not check this computer: {cause}."
+msgstr "Seda arvutit ei õnnestunud kontrollida: {cause}."
+
+msgid "Could not measure this computer: {error}."
+msgstr "Seda arvutit ei õnnestunud mõõta: {error}."
+
+msgid "Only my voice is unavailable. {reason}"
+msgstr "Funktsioon Ainult minu hääl pole saadaval. {reason}"
+
+msgid "It needs the voxlock-native package, which is not installed."
+msgstr "See vajab paketti voxlock-native, mis pole paigaldatud."
+
+msgid "This computer is too slow to use it without delaying the voice."
+msgstr "See arvuti on liiga aeglane, et seda kasutada ilma hääle viivituseta."
+
+msgid "Record your voice first."
+msgstr "Salvesta esmalt oma hääl."
+
+msgid "Remove background noise (Light)"
+msgstr "Eemalda taustamüra (Kerge)"
+
+msgid "Remove background noise (High quality)"
+msgstr "Eemalda taustamüra (Kõrge kvaliteet)"
+
+msgid "Could not save this choice"
+msgstr "Seda valikut ei õnnestunud salvestada"
+
+msgid "BigSound could not write {file}."
+msgstr "BigSound ei suutnud faili {file} kirjutada."
+
+msgid "Standard"
+msgstr "Standardne"
+
+msgid "Point"
+msgstr "Punkt"
+
+msgid "Frequency"
+msgstr "Sagedus"
+
+msgid "Gain"
+msgstr "Võimendus"
+
+msgid "Width"
+msgstr "Laius"
+
+msgid "Back to 0 dB"
+msgstr "Tagasi 0 dB peale"
+
+msgid "{frequency} and everything below it"
+msgstr "{frequency} ja kõik sellest madalam"
+
+msgid "{frequency} and everything above it"
+msgstr "{frequency} ja kõik sellest kõrgem"
+
+msgid "Together the points go from {low} to {high}."
+msgstr "Punktid hõlmavad koos vahemikku {low} kuni {high}."
+
+msgid "Flat: the sound passes unchanged."
+msgstr "Tasane: heli läbib muutmata."
+
+msgid "Type of sound: {target}"
+msgstr "Heli tüüp: {target}"
+
+msgid "Equalizer curve"
+msgstr "Ekvalaiseri kõver"
+
+msgid "Point {number}: {frequency}, {gain}, width {width}"
+msgstr "Punkt {number}: {frequency}, {gain}, laius {width}"
+
+msgid "Automatic volume"
+msgstr "Automaatne helitugevus"
+
+msgid "Curve"
+msgstr "Kõver"
+
+msgid "Cut excess bass"
+msgstr "Lõika liigne bass"
+
+msgid "Equalizer of {device}"
+msgstr "Seadme {device} ekvalaiser"
+
+msgid "Lowered points {points} by up to {amount}."
+msgstr "Punktid {points} on alandatud kuni {amount} võrra."
+
+msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Alandab häält sama palju, kui punktid seda tõstavad, nii et võimendus muudab tämbrit, mitte valjusust"
+
+msgid "Lowers the volume as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Alandab helitugevust sama palju, kui punktid seda tõstavad, nii et võimendus muudab tämbrit, mitte valjusust"
+
+msgid "Lower these points"
+msgstr "Alanda need punktid"
+
+msgid "More body and presence, as on the radio"
+msgstr "Rohkem täidlust ja kohalolekut nagu raadios"
+
+msgid "Point {number}"
+msgstr "Punkt {number}"
+
+msgid "Removes the low hum of a desk, a fan or traffic under the voice"
+msgstr "Eemaldab hääle alt laua, ventilaatori või liikluse madala mürina"
+
+msgid "Shaped by you in the equalizer"
+msgstr "Sinu kujundatud ekvalaiseris"
+
+msgid "The sound distorts near {frequency}, where the points raise it."
+msgstr "Heli moondub umbes {frequency} juures, kus punktid seda tõstavad."
+
+msgid "Too loud near {frequency}: the protection holds it at its limit to keep it from distorting."
+msgstr "Liiga vali umbes {frequency} juures: kaitse hoiab selle piiril, et see ei moonduks."
+
+msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
+msgstr "Liiga vali umbes {frequency} juures: kaitse alandab helitugevust {amount} võrra, et heli ei moonduks."
+
+msgid "Twelve points, Cut excess bass and automatic volume"
+msgstr "Kaksteist punkti, liigse bassi lõikamine ja automaatne helitugevus"
+
+msgid "Raises or lowers each part of the voice"
+msgstr "Tõstab või alandab hääle iga osa"
+
+#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
+msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
+msgstr "Kaheteistkümne punktiga parameetriline ekvalaiser otse spektril, kõrvaklappide korrektsioon ja kompressor tõelise tipu piirajaga"

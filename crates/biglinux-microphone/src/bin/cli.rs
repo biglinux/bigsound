@@ -243,7 +243,7 @@ COMMANDS:
                     voice-sensitivity and the chain as microphone show
                     prints it; dfn3-tuned says whether DFN3 is chosen with
                     dfn-snr-gate, dfn-post-filter or dfn-startup-mute off
-                    its default
+                    its default, limiter whether the chains' limiter runs
     render [<setting> <value>]...
                     Print the capture entry every microphone without its
                     own chain would play with the settings changed,
@@ -734,7 +734,7 @@ fn set_settings(pairs: &[String]) -> ExitCode {
     // Judged on scratch settings before the lock: the first check of Only
     // my voice after VoxLock's package changed measures it for seconds,
     // which would hold every other writer of the settings back.
-    let mut scratch = AppSettings::default();
+    let mut scratch = scratch_settings();
     if let Err(code) = set_keys(&sets, &mut scratch) {
         return code;
     }
@@ -850,11 +850,22 @@ fn microphone(verb: Option<String>, args: Vec<String>) -> ExitCode {
     }
 }
 
+/// Default settings to check a change on before the real ones are read,
+/// with a curve shaped in both equalizers: whether Custom has one is the
+/// real settings' to say.
+fn scratch_settings() -> AppSettings {
+    let mut scratch = AppSettings::default();
+    let shaped = bigsound_core::microphone_chains::voice_points();
+    scratch.equalizer.custom.clone_from(&shaped);
+    scratch.output_filter.equalizer.custom = shaped;
+    scratch
+}
+
 /// The `<setting> <value>` pairs of `pairs`, each a key of a microphone's
 /// chain, checked on default settings so a change makes them all or none.
 fn chain_sets(pairs: &[String]) -> Result<Vec<(Key, &str, &str)>, ExitCode> {
     let sets = named_pairs("microphone", pairs)?;
-    let mut scratch = AppSettings::default();
+    let mut scratch = scratch_settings();
     for (key, name, value) in &sets {
         if !key.of_chain() {
             return Err(exit_with_error(&format!(

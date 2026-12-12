@@ -98,6 +98,7 @@ pub fn shared_view(settings: &AppSettings) -> SharedView {
             .noise_reduction
             .voice_gate_for(settings.noise_reduction.model),
         voice_sensitivity: settings.noise_reduction.voice_sensitivity,
+        limiter: settings.gain_safety == super::GainSafety::Automatic,
         dfn3_tuned: settings.noise_reduction.model.is_dfn3()
             && settings.noise_reduction.dfn3_tuned(),
         chain: MicrophoneChain::of(settings).view(false),

@@ -87,10 +87,8 @@ nível", "Baixo", "Quase alto demais" ou "Alto demais". O medidor lê o som
 depois do volume da saída. Parado, ele diz "Nada tocando", "Mudo" ou
 "Sem serviço de som". Ele só mede enquanto a página está à vista e algo
 toca; a janela escondida ou minimizada não mede nada.
-**Detalhes** abre o analisador: **Agora / Pico** em dB, a barra de nível
-com a régua de −50 a −10 dB, uma barra por faixa de 60 Hz a 10,5 kHz com o
-pico que ela segurou, as linhas de −20, −40 e −60 dB e as frequências
-embaixo. Ele abre fechado. Com o som perto do máximo, o cartão avisa: "**Alto demais: pode
+**Equalizador**, no fim da linha do medidor, abre o
+[Equalizador](#equalizador). Com o som perto do máximo, o cartão avisa: "**Alto demais: pode
 distorcer.** Abaixe aqui e aumente no receiver ou na caixa de som."
 
 Depois vêm o volume da saída em uso, com o botão de mudo, e **Testar o
@@ -171,8 +169,7 @@ escolha fica em Configurações avançadas.
   O número de cada um vai de 0 a 100 e diz quanto do efeito entra; não é
   uma porcentagem do volume. Cada barra marca o valor da otimização em
   uso, e o número ao lado aceita digitação.
-- **Mais opções** leva ao **Equalizador**, aos **Configurações avançadas** e a
-  **Saídas de som**.
+- **Mais opções** leva às **Configurações avançadas** e a **Saídas de som**.
 
 Com o processamento desligado, Tipo de som e Som envolvente ficam
 indisponíveis e os ajustes rápidos somem. O que cada escolha faz está em
@@ -180,7 +177,7 @@ indisponíveis e os ajustes rápidos somem. O que cada escolha faz está em
 
 ## Falar
 
-![Página Falar: Microfone interno com Trocar, o medidor, Detalhes, o volume, Ajustar volume para minha voz e Ouvir minha voz; Tirar ruído de fundo com Leve e Alta qualidade e a intensidade, Só a minha voz e Remover eco; Som da voz e Mais opções](../../../assets/screenshots/speak-light.png)
+![Página Falar: Microfone interno com Trocar, o medidor, Equalizador, o volume, Ajustar volume para minha voz e Ouvir minha voz; Tirar ruído de fundo com Leve e Alta qualidade e a intensidade, Só a minha voz e Remover eco; Som da voz e Mais opções](../../../assets/screenshots/speak-light.png)
 
 Falar é a página do microfone em uso. O primeiro cartão diz o nome dele,
 como "Microfone interno", e embaixo "Você fala por este microfone" com o
@@ -196,8 +193,9 @@ O mesmo Trocar fica no cartão Falar do Início.
 Embaixo do nome fica o medidor, com a palavra à direita: "Bom nível",
 "Baixo", "Quase alto demais" ou "Alto demais". Ele só mede enquanto algum
 programa grava o microfone; parado, diz "Microfone sem uso agora", "No
-mudo" ou "Sem serviço de som". **Detalhes** abre o mesmo analisador de
-Ouvir, com o som do microfone. Depois vêm o volume do microfone, com o
+mudo" ou "Sem serviço de som". **Equalizador**, no fim da linha do
+medidor, abre os doze pontos da voz, de −40 a +40 dB, sobre o espectro do
+que o microfone grava. Depois vêm o volume do microfone, com o
 botão de mudo, **Ajustar volume para minha voz**, que abre
 [Ajustar volume](#ajustar-volume), e **Ouvir minha voz**, que toca
 o microfone 2 s depois na saída em uso e vira **Parar de ouvir**. Use fones
@@ -272,9 +270,10 @@ os microfones, ou os próprios dele, se ele tem. Neste caso, o cartão diz
 "Só para …, que tem filtros próprios".
 
 O cartão **Som da voz** escolhe entre **Natural** ("Sua voz como ela é",
-o equalizador desligado), **Podcast** ("Mais corpo e brilho, como no
-rádio") e **Personalizado**, que mostra embaixo as dez faixas do
-equalizador, de −40 a +40 dB.
+o equalizador desligado), **Podcast** ("Mais corpo e presença, como no
+rádio") e **Personalizado** ("Moldado por você no equalizador"). **Cortar
+excesso de graves** tira o ronco baixo de uma mesa, um ventilador ou do
+trânsito sob a voz.
 
 **Mais opções** reúne o resto:
 
@@ -331,15 +330,20 @@ uma faz ao som está em
 
 ## Equalizador
 
-![Equalizador: seis pontos de 100 Hz a 12 kHz em 0 dB, com Plano e Voltar ao padrão](../../../assets/screenshots/equalizer-light.png)
+**Equalizador**, no primeiro cartão de Ouvir, abre esta página. Doze pontos, de 32 Hz a 16 kHz, sobre a curva da soma deles e o espectro
+ao vivo do som que sai, já equalizado. Arraste um ponto para mudar a
+frequência e o ganho, ou escolha-o e digite a frequência, o ganho e a
+largura. A curva é calculada com os mesmos filtros que tocam o som, e a
+legenda diz de quanto a quanto ela vai.
 
-Seis pontos, de 100 Hz a 12 kHz, sobre a curva da soma deles. A curva é
-calculada com os mesmos filtros que tocam o som, a 48 kHz, e a legenda diz
-de quanto a quanto ela vai.
+**Curva** toca a **Padrão**, a do perfil, a **Plano** ou a
+**Personalizado**, a última que você moldou, que fica guardada enquanto
+outra toca. **Volume automático** abaixa o som o quanto os pontos o
+levantam, para que um reforço mude o timbre e não o volume.
 
-**Plano** zera as faixas, e **Voltar ao padrão** volta ao equalizador da
-otimização. Em Configurações avançadas, a linha Equalizador diz "Da otimização",
-"Plano" ou "Personalizado".
+Quando o som fica alto demais numa frequência que os pontos levantam, uma
+linha avisa e **Abaixar esses pontos** os abaixa; **Desfazer** os traz de
+volta.
 
 ## Programas
 

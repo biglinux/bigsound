@@ -3,15 +3,15 @@
 //! twelve points over the spectrum of what the microphone records after
 //! its filters. Speak shows it for the microphone in use; a microphone's own
 //! chain shows it for that microphone.
-use super::{EqPanel, Loud, Shaped};
+use super::{EqPanel, Loud, Shaped, kept};
 use crate::eq_graph::Limits;
 use crate::tr;
-use big_eq::parametric::{Band, Kind};
+use big_eq::parametric::Band;
 use big_eq::{POINT_FREQ_HZ, POINT_Q};
-use bigsound_audio::SPECTRUM_FINE_BANDS;
+use bigsound_audio::SPECTRUM_BANDS;
 use bigsound_core::microphone_chains::{
     CUT_RUMBLE, ChainView, EQUALIZER, EQUALIZER_AUTO_VOLUME, EQUALIZER_LIMIT_DB, EQUALIZER_POINTS,
-    EQUALIZER_PRESET, EqPoint, points_text, voice_points,
+    EQUALIZER_PRESET, EqPoint, LIMIT_CEILING_DB, points_text, voice_bands, voice_points,
 };
 use gtk::prelude::*;
 use libadwaita as adw;
@@ -24,9 +24,8 @@ pub(crate) const NATURAL: &str = "flat";
 pub(crate) const PODCAST: &str = "podcast";
 pub(crate) const CUSTOM: &str = "custom";
 
-/// A voice reaching this, the gain safety's ceiling, is held there.
-const LIMITED: f32 = 0.89;
-/// A sample this loud reached full scale.
+/// A sample this loud reached full scale; the limiter's ceiling the same
+/// fraction of it.
 const FULL_SCALE: f32 = 0.999;
 
 const LIMITS: Limits = Limits {
@@ -69,32 +68,32 @@ pub(crate) fn sound_sets(name: &str) -> Vec<(&'static str, String)> {
 }
 
 fn bands_of(points: &[EqPoint]) -> Vec<Band> {
-    points
-        .iter()
-        .map(|point| Band {
-            kind: Kind::Peaking,
-            freq_hz: point.freq as f32,
-            q: point.q as f32,
-            gain_db: point.gain as f32,
-        })
-        .collect()
+    voice_bands(points).map_or_else(Vec::new, |bands| bands.to_vec())
 }
 
 /// `bands` as the microphone app keeps points: each value at the precision
 /// the panel shows it.
 fn points_of(bands: &[Band]) -> Vec<EqPoint> {
-    let round = |value: f32, digits: i32| {
-        let scale = 10f64.powi(digits);
-        (f64::from(value) * scale).round() / scale
-    };
     bands
         .iter()
-        .map(|band| EqPoint {
-            freq: round(band.freq_hz, 0),
-            q: round(band.q, 2),
-            gain: round(band.gain_db, 1),
+        .map(|band| {
+            let (freq, q, gain) = kept(band);
+            EqPoint { freq, q, gain }
         })
         .collect()
+}
+
+/// Why a voice whose peak is `peak` is too loud: it reached full scale,
+/// or with the `limiter` on, its ceiling, where it is held.
+fn loud_of(peak: f32, limiter: bool) -> Option<Loud> {
+    let ceiling = 10f32.powf(LIMIT_CEILING_DB as f32 / 20.0) * FULL_SCALE;
+    if peak >= FULL_SCALE {
+        Some(Loud::Distorting)
+    } else if limiter && peak >= ceiling {
+        Some(Loud::Limited)
+    } else {
+        None
+    }
 }
 
 pub(crate) struct VoiceEqualizer {
@@ -107,6 +106,9 @@ pub(crate) struct VoiceEqualizer {
     writes: Writes,
     /// Set while the page shows a value, which it then does not write.
     updating: Cell<bool>,
+    /// The limiter holds the voice's peaks: a voice at its ceiling is held
+    /// there, not distorting.
+    limiter: Cell<bool>,
 }
 
 /// The toggles of the voice's sounds, labeled.
@@ -155,6 +157,7 @@ impl VoiceEqualizer {
             shown: RefCell::new(None),
             writes,
             updating: Cell::new(false),
+            limiter: Cell::new(true),
         });
         let top = adw::PreferencesGroup::new();
         top.add(&voice.sound);
@@ -233,10 +236,11 @@ impl VoiceEqualizer {
         self.shown.replace(Some(view.clone()));
         let updating = self.updating.replace(true);
         let sound = voice_sound(view);
-        self.sound.set_active_name(Some(sound));
+        // Enabled first: a disabled toggle refuses to become the active one.
         if let Some(toggle) = self.sound.toggle_by_name(CUSTOM) {
             toggle.set_enabled(!view.mic_eq_custom.is_empty() || sound == CUSTOM);
         }
+        self.sound.set_active_name(Some(sound));
         self.rumble.set_active(view.cut_rumble);
         let points = if view.mic_equalizer {
             bands_of(&view.mic_eq_points)
@@ -249,21 +253,20 @@ impl VoiceEqualizer {
 
     /// Take a reading of the spectrum of what the microphone records;
     /// `None` while nothing is measured.
-    pub(crate) fn spectrum(&self, bands: Option<&[f32; SPECTRUM_FINE_BANDS]>) {
+    pub(crate) fn spectrum(&self, bands: Option<&[f32; SPECTRUM_BANDS]>) {
         self.panel.spectrum(bands);
+    }
+
+    /// Whether the limiter holds the voice's peaks, as the microphone app's
+    /// settings say.
+    pub(crate) fn set_limiter(&self, on: bool) {
+        self.limiter.set(on);
     }
 
     /// A reading of the level of what the microphone records, a linear
     /// peak.
     pub(crate) fn level(&self, peak: f32) {
-        let loud = if peak >= FULL_SCALE {
-            Some(Loud::Distorting)
-        } else if peak >= LIMITED {
-            Some(Loud::Limited)
-        } else {
-            None
-        };
-        self.panel.loudness(loud);
+        self.panel.loudness(loud_of(peak, self.limiter.get()));
     }
 }
 
@@ -289,6 +292,21 @@ mod tests {
         ];
         for (on, preset, sound) in rows {
             assert_eq!(voice_sound(&chain(on, preset)), sound, "{on} {preset}");
+        }
+    }
+
+    /// Oracle: the ceiling is −1 dBFS, a peak of 0.891; full scale is 1.
+    #[test]
+    fn loud_follows_the_limiter() {
+        let rows = [
+            (0.80, true, None),
+            (0.90, true, Some(Loud::Limited)),
+            (0.90, false, None),
+            (1.00, true, Some(Loud::Distorting)),
+            (1.00, false, Some(Loud::Distorting)),
+        ];
+        for (peak, limiter, loud) in rows {
+            assert_eq!(loud_of(peak, limiter), loud, "{peak} {limiter}");
         }
     }
 

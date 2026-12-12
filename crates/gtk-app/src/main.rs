@@ -34,9 +34,7 @@
 //!   choices per stream the window removes when it closes;
 //! - `home`: Home, the page the window opens on: how the sound is, with
 //!   its fix, and the cards of the output and the microphone in use;
-//! - `meter`, `spectrum`, `analyzer`: the level meter every page draws a
-//!   sound's level with, and Listen's spectrum and the analyzer under
-//!   "Details" on Listen and Speak;
+//! - `meter`: the level meter every page draws a sound's level with;
 //! - `device_head`, `volume_line`: the device in use with its device menu, and its
 //!   volume, on the cards of Home, Listen and Speak;
 //! - `hero`: Listen's first card, where and how loud the sound plays;
@@ -76,7 +74,6 @@ use std::ops::ControlFlow;
 use std::rc::Rc;
 
 mod advanced;
-mod analyzer;
 mod angle;
 mod assistant;
 mod audio;
@@ -433,7 +430,7 @@ fn add_legal_sections(about: &adw::AboutDialog) {
 fn about_dialog() -> adw::AboutDialog {
     let comments = [
         tr(
-            "System-wide audio processing for BigCommunity. A Rust DSP chain runs inside the output device in use: bass and treble harmonics, stereo width, depth for speakers and headphones, a six-band equalizer and a peak limiter, tuned for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also cleans the voices of the programs you choose.",
+            "System-wide audio processing for BigCommunity. A Rust DSP chain runs inside the output device in use: bass and treble harmonics, stereo width, depth for speakers and headphones, a twelve-point equalizer and a peak limiter, tuned for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also cleans the voices of the programs you choose.",
         ),
         tr(
             "The voice cleaning uses models created and published by the projects in the credits. Thank you to those who made them.",

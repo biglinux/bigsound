@@ -10,12 +10,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-msgid "Also changes everything below 100 Hz"
-msgstr "100 Hz altındaki her şeyi de değiştirir"
-
-msgid "Also changes everything above 12 kHz"
-msgstr "12 kHz üstündeki her şeyi de değiştirir"
-
 msgid "Bass frequency"
 msgstr "Bas frekansı"
 
@@ -64,9 +58,6 @@ msgstr "Kısa olursa ses daha yoğun ve yüksek, uzun olursa daha temiz olur"
 
 msgid "Flat"
 msgstr "Düz"
-
-msgid "From the optimization"
-msgstr "Optimizasyondan"
 
 msgid "Custom"
 msgstr "Özel"
@@ -165,9 +156,6 @@ msgstr "Sanal hoparlörler taşınamadı"
 msgid "Equalizer"
 msgstr "Ekolayzır"
 
-msgid "Raises or lowers what is already in the music, in six bands"
-msgstr "Müzikte zaten olanı altı bantta yükseltir ya da alçaltır"
-
 msgid "Volume and protection"
 msgstr "Ses düzeyi ve koruma"
 
@@ -187,30 +175,11 @@ msgstr ""
 msgid "Ceiling and release apply with the protection on"
 msgstr "Tavan ve bırakma süresi, koruma açıkken uygulanır"
 
-msgid "Equalizer, {band}"
-msgstr "Ekolayzır, {band}"
-
 msgid "Adjust equalizer"
 msgstr "Ekolayzırı ayarla"
 
 msgid "Back to default"
 msgstr "Varsayılana dön"
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: as it "
-"is."
-msgstr ""
-"Çizgi, altı bandın birlikte sesi nasıl çıkardığını gösterir: olduğu gibi."
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: from "
-"{low} to {high}."
-msgstr ""
-"Çizgi, altı bandın birlikte sesi nasıl çıkardığını gösterir: {low} ile "
-"{high} arası."
-
-msgid "Back to the equalizer of {target}"
-msgstr "{target} ekolayzırına dön"
 
 msgid "Bluetooth headphones"
 msgstr "Bluetooth kulaklık"
@@ -274,16 +243,6 @@ msgstr ""
 
 msgid "Wireless sound quality (codec)"
 msgstr "Kablosuz ses kalitesi (kodek)"
-
-msgid "When a program asks for it. Music loses quality while it records"
-msgstr "Bir program istediğinde. Kayıt sürerken müziğin kalitesi düşer"
-
-msgid ""
-"When a program asks for it, on every Bluetooth headset. Music loses quality "
-"while it records"
-msgstr ""
-"Bir program istediğinde, her Bluetooth mikrofonlu kulaklıkta. Kayıt sürerken"
-" müziğin kalitesi düşer"
 
 msgid "Connect Bluetooth headphones…"
 msgstr "Bluetooth kulaklık bağla…"
@@ -831,17 +790,17 @@ msgstr ""
 
 msgid ""
 "System-wide audio processing for BigCommunity. A Rust DSP chain runs inside "
-"the output device in use: bass and treble harmonics, stereo width, depth for"
-" speakers and headphones, a six-band equalizer and a peak limiter, tuned for"
-" laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
+"the output device in use: bass and treble harmonics, stereo width, depth for "
+"speakers and headphones, a twelve-point equalizer and a peak limiter, tuned "
+"for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
 "cleans the voices of the programs you choose."
 msgstr ""
 "BigCommunity için sistem genelinde ses işleme. Kullanımdaki çıkış aygıtının "
 "içinde Rust ile yazılmış bir DSP zinciri çalışır: bas ve tiz harmonikleri, "
-"stereo genişliği, hoparlörler ve kulaklıklar için derinlik, altı bantlı bir "
-"ekolayzır ve bir tepe sınırlayıcı; dizüstü hoparlörleri, kulaklıklar, "
-"Bluetooth, TV ve masaüstü hoparlörleri için ayarlanmıştır. Ayrıca seçtiğiniz"
-" programlardaki sesleri de temizler."
+"stereo genişliği, hoparlörler ve kulaklıklar için derinlik, on iki noktalı "
+"bir ekolayzır ve bir tepe sınırlayıcı; dizüstü hoparlörleri, kulaklıklar, "
+"Bluetooth, TV ve masaüstü hoparlörleri için ayarlanmıştır. Ayrıca seçtiğiniz "
+"programlardaki sesleri de temizler."
 
 # === About dialog credit section titles ===
 msgid "Sound processing techniques (DSP)"
@@ -1081,9 +1040,6 @@ msgstr "Otomatik seçim"
 
 msgid "Reload"
 msgstr "Yeniden yükle"
-
-msgid "You changed these settings."
-msgstr "Bu ayarları siz değiştirdiniz."
 
 msgid ""
 "Bluetooth: the maximum volume is limited and the sound arrives a little "
@@ -1345,9 +1301,6 @@ msgstr "Görüşme için ayarlı, bu yüzden ses daha yalın."
 msgid "Nothing is plugged in where it plays now."
 msgstr "Şu anda çaldığı yere hiçbir şey takılı değil."
 
-msgid "What is happening?…"
-msgstr "Neler oluyor?…"
-
 msgid "Support report…"
 msgstr "Destek raporu…"
 
@@ -1386,18 +1339,8 @@ msgstr "BigSound yapılandırması kurulu değil."
 msgid "BigSound's script {file} is not installed."
 msgstr "BigSound'un {file} betiği kurulu değil."
 
-msgid "An old copy of BigSound's script {file} hides the current one."
-msgstr "BigSound'un {file} betiğinin eski bir kopyası güncel olanı gizliyor."
-
 msgid "The script that highlights the voice is not installed."
 msgstr "Konuşmayı öne çıkaran betik kurulu değil."
-
-msgid ""
-"An old copy of the script that highlights the voice hides the current one."
-msgstr "Konuşmayı öne çıkaran betiğin eski bir kopyası güncel olanı gizliyor."
-
-msgid "An old copy of BigSound's configuration hides the current one."
-msgstr "BigSound yapılandırmasının eski bir kopyası güncel olanı gizliyor."
 
 msgid "The sound service did not answer."
 msgstr "Ses hizmeti yanıt vermedi."
@@ -1681,9 +1624,6 @@ msgstr "Fazla yüksek"
 msgid "Too loud on {device}"
 msgstr "{device} üzerinde fazla yüksek"
 
-msgid "The sound is distorting; turn the volume down"
-msgstr "Ses bozuluyor; ses düzeyini kısın"
-
 msgid "Filters of this microphone"
 msgstr "Bu mikrofonun filtreleri"
 
@@ -1738,9 +1678,6 @@ msgstr "De-esser"
 msgid "How much to soften (de-esser)"
 msgstr "Yumuşatma miktarı (de-esser)"
 
-msgid "Raises or lowers each band of the voice"
-msgstr "Sesin her bandını yükseltir ya da alçaltır"
-
 msgid "Microphones without filters of their own follow these"
 msgstr "Kendi filtresi olmayan mikrofonlar bunları izler"
 
@@ -1757,10 +1694,6 @@ msgstr[0] "{count} mikrofonun kendi filtreleri var."
 
 msgid "Voice sound"
 msgstr "Ses tınısı"
-
-msgid "Values set on the command line replace the recommended ones for DFN3."
-msgstr ""
-"Komut satırında ayarlanan değerler, DFN3 için önerilenlerin yerini alır."
 
 msgid "Mutes leftover noise while you are not talking."
 msgstr "Siz konuşmazken kalan gürültüyü susturur."
@@ -1884,12 +1817,6 @@ msgstr "Mikrofonunuz ayarlandı"
 msgid "The volume was set for your voice and this microphone."
 msgstr "Ses düzeyi sesinize ve bu mikrofona göre ayarlandı."
 
-msgid "Ready to use"
-msgstr "Kullanıma hazır"
-
-msgid "You can test your voice or finish now."
-msgstr "Sesinizi sınayabilir ya da şimdi bitirebilirsiniz."
-
 msgid "Done"
 msgstr "Bitti"
 
@@ -1926,9 +1853,6 @@ msgstr "Mikrofon uygulaması değişikliği reddetti."
 
 msgid "the microphone app did not answer"
 msgstr "mikrofon uygulaması yanıt vermedi"
-
-msgid "No voice is recorded"
-msgstr "Kayıtlı ses yok"
 
 msgid ""
 "{file} cannot be read, so nothing changed: fix the file or move it away."
@@ -2142,10 +2066,6 @@ msgstr "Ses hizmeti yanıt vermedi"
 
 msgid "There is nothing to draw until it does."
 msgstr "Yanıt verene kadar çizilecek bir şey yok."
-
-msgid "{count} thing is connected to it"
-msgid_plural "{count} things are connected to it"
-msgstr[0] "Buna {count} şey bağlı"
 
 msgid "Nothing is listening"
 msgstr "Hiçbir şey dinlemiyor"
@@ -2746,9 +2666,6 @@ msgstr "Otomatik: özgün ses"
 msgid "Remove background noise"
 msgstr "Arka plan gürültüsünü kaldır"
 
-msgid "Removes fan, keyboard and other noises."
-msgstr "Fan, klavye ve diğer gürültüleri kaldırır."
-
 msgid "Hear my voice"
 msgstr "Sesimi duy"
 
@@ -2774,15 +2691,6 @@ msgstr[0] "{count} yerde çal"
 msgid "Playing on:"
 msgstr "Çalınan yerler:"
 
-msgid "Details"
-msgstr "Ayrıntılar"
-
-msgid "Show the analyzer's details: dB, ruler and frequencies"
-msgstr "Çözümleyicinin ayrıntılarını göster: dB, cetvel ve frekanslar"
-
-msgid "Hide the analyzer's details"
-msgstr "Çözümleyicinin ayrıntılarını gizle"
-
 msgid "Too loud: it may distort."
 msgstr "Fazla yüksek: bozulabilir."
 
@@ -2801,12 +2709,6 @@ msgstr[0] "{count} yerde çalıyor"
 
 msgid "{places}, at the same time"
 msgstr "{places}, aynı anda"
-
-msgid "Now / Peak"
-msgstr "Şimdi / Tepe"
-
-msgid "Now {now} dB, peak {peak} dB"
-msgstr "Şimdi {now} dB, tepe {peak} dB"
 
 msgid "Show the volume"
 msgstr "Ses düzeyini göster"
@@ -2832,12 +2734,6 @@ msgstr[0] "{count} yer"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "Daha çok bas, net sesler ve dengeli ses düzeyi"
-
-msgid "Bass, clarity, equalizer, profiles and more options"
-msgstr "Bas, netlik, ekolayzır, profiller ve daha fazla seçenek"
-
-msgid "Six points, from 100 Hz to 12 kHz"
-msgstr "100 Hz ile 12 kHz arasında altı nokta"
 
 msgid "Bass boost, clarity, stereo, depth and protection"
 msgstr "Bas güçlendirme, netlik, stereo, derinlik ve koruma"
@@ -2886,9 +2782,6 @@ msgstr ""
 "için “Dinle” sayfasındaki ses düzeyi %100'ün üstüne çıkar, ama en üstte "
 "bozulma pahasına."
 
-msgid "Analyzer of the sound that plays"
-msgstr "Çalınan sesin çözümleyicisi"
-
 # === Falar ===
 msgid "You speak through this microphone"
 msgstr "Bu mikrofonla konuşuyorsunuz"
@@ -2901,9 +2794,6 @@ msgstr "Her mikrofonu ayarla…"
 
 msgid "Microphone in use"
 msgstr "Kullanımdaki mikrofon"
-
-msgid "Analyzer of the microphone's sound"
-msgstr "Mikrofon sesinin çözümleyicisi"
 
 msgid "Adjust volume for my voice"
 msgstr "Ses düzeyini sesime göre ayarla"
@@ -2944,12 +2834,6 @@ msgstr ""
 
 msgid "Your voice as it is"
 msgstr "Sesiniz olduğu gibi"
-
-msgid "More body and brightness, as on the radio"
-msgstr "Radyodaki gibi daha dolgun ve parlak"
-
-msgid "Adjusted by you in the bands below"
-msgstr "Aşağıdaki bantlarda sizin ayarladığınız"
 
 msgid "Even out loud and quiet speech"
 msgstr "Yüksek ve alçak sesli konuşmayı dengele"
@@ -3060,21 +2944,6 @@ msgstr "Sesinizin kaydını sil"
 msgid "The check stopped unexpectedly"
 msgstr "Denetim beklenmedik biçimde durdu"
 
-msgid "Could not check this computer: {cause}"
-msgstr "Bu bilgisayar denetlenemedi: {cause}"
-
-msgid "Not installed"
-msgstr "Kurulu değil"
-
-msgid "Could not measure this computer: {error}"
-msgstr "Bu bilgisayar ölçülemedi: {error}"
-
-msgid "This computer cannot use this without delaying the sound"
-msgstr "Bu bilgisayar bunu sesi geciktirmeden kullanamaz"
-
-msgid "Only my voice: {reason}."
-msgstr "Yalnızca benim sesim: {reason}."
-
 msgid "Could not use Only my voice"
 msgstr "“Yalnızca benim sesim” kullanılamadı"
 
@@ -3116,12 +2985,6 @@ msgid ""
 msgstr ""
 "Bundan sonra yalnızca sizin sesiniz geçer. Kayıt yalnızca bu bilgisayarda "
 "kalır."
-
-msgid "Use"
-msgstr "Kullan"
-
-msgid "Use Only my voice"
-msgstr "“Yalnızca benim sesim” özelliğini kullan"
 
 msgid "Your voice was not recorded"
 msgstr "Sesiniz kaydedilmedi"
@@ -3444,12 +3307,6 @@ msgid "{count} rule"
 msgid_plural "{count} rules"
 msgstr[0] "{count} kural"
 
-msgid "Remove noise, Light"
-msgstr "Gürültüyü kaldır, Hafif"
-
-msgid "Remove noise, High quality"
-msgstr "Gürültüyü kaldır, Yüksek kalite"
-
 msgid "localai-org; GTCRN architecture by Xiaobin Rong and colleagues"
 msgstr "localai-org; GTCRN mimarisi: Xiaobin Rong ve meslektaşları"
 
@@ -3673,14 +3530,6 @@ msgstr ""
 
 #. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
 msgid ""
-"A six-band equalizer, headphone correction and a compressor with a true-peak"
-" limiter"
-msgstr ""
-"Altı bantlı ekolayzır, kulaklık düzeltmesi ve gerçek tepe sınırlayıcılı bir "
-"kompresör"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
 "An automatic profile for laptop speakers, headphones, Bluetooth, TV and "
 "desktop speakers, or one you choose per device, and presets of your own"
 msgstr ""
@@ -3827,3 +3676,179 @@ msgstr "%{value}"
 msgctxt "hear yourself"
 msgid "Listen"
 msgstr "Dinle"
+
+msgid "When a program asks for it. Music loses quality while it records."
+msgstr "Bir program istediğinde. Müzik, kayıt sürerken kalite kaybeder."
+
+msgid "When a program asks for it, on every Bluetooth headset. Music loses quality while it records."
+msgstr "Bir program istediğinde, tüm Bluetooth kulaklıklarda. Müzik, kayıt sürerken kalite kaybeder."
+
+msgid "Choose another SOFA file of head measurements."
+msgstr "Kafa ölçümlerini içeren başka bir SOFA dosyası seçin."
+
+msgid "Recommended for this device"
+msgstr "Bu aygıt için önerilir"
+
+msgid "You changed: {settings}"
+msgstr "Değiştirdikleriniz: {settings}"
+
+msgid "Keyboard Shortcuts"
+msgstr "Klavye Kısayolları"
+
+msgid "A copy of BigSound's script {file} in {path} replaces the one the package installs."
+msgstr "BigSound'un {file} betiğinin {path} konumundaki bir kopyası, paketin kurduğu betiğin yerine geçer."
+
+msgid "A copy of the script that highlights the voice in {path} replaces the one the package installs."
+msgstr "Sesi öne çıkaran betiğin {path} konumundaki bir kopyası, paketin kurduğu betiğin yerine geçer."
+
+msgid "A copy of BigSound's configuration in {path} replaces the one the package installs."
+msgstr "BigSound yapılandırmasının {path} konumundaki bir kopyası, paketin kurduğu yapılandırmanın yerine geçer."
+
+msgid "none, nothing recording"
+msgstr "yok, kayıt yapan yok"
+
+msgid "Reached full scale"
+msgstr "En üst düzeye ulaştı"
+
+msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
+msgstr "Ses en üst düzeye ulaştı ve bozuldu. Ses düzeyini düşürün; bu uyarıyı temizlemek için tıklayın."
+
+msgid "Values set on the command line replace the recommended ones for the Light noise filter."
+msgstr "Komut satırında belirlenen değerler, Hafif gürültü filtresi için önerilen değerlerin yerine geçer."
+
+msgid "{count} path leads here"
+msgid_plural "{count} paths lead here"
+msgstr[0] "Buraya {count} yol çıkıyor"
+
+msgid "Removes fan, keyboard and other noises"
+msgstr "Fan, klavye ve diğer gürültüleri kaldırır"
+
+msgid "Choose at least two places"
+msgstr "En az iki yer seçin"
+
+msgid "Bass, clarity and more options"
+msgstr "Bas, netlik ve daha fazla seçenek"
+
+msgid "Could not check this computer: {cause}."
+msgstr "Bu bilgisayar denetlenemedi: {cause}."
+
+msgid "Could not measure this computer: {error}."
+msgstr "Bu bilgisayar ölçülemedi: {error}."
+
+msgid "Only my voice is unavailable. {reason}"
+msgstr "“Yalnızca benim sesim” kullanılamıyor. {reason}"
+
+msgid "It needs the voxlock-native package, which is not installed."
+msgstr "Kurulu olmayan voxlock-native paketi gerekiyor."
+
+msgid "This computer is too slow to use it without delaying the voice."
+msgstr "Bu bilgisayar, sesi geciktirmeden kullanmak için çok yavaş."
+
+msgid "Record your voice first."
+msgstr "Önce kendi sesinizi kaydedin."
+
+msgid "Remove background noise (Light)"
+msgstr "Arka plan gürültüsünü kaldır (Hafif)"
+
+msgid "Remove background noise (High quality)"
+msgstr "Arka plan gürültüsünü kaldır (Yüksek kalite)"
+
+msgid "Could not save this choice"
+msgstr "Bu seçim kaydedilemedi"
+
+msgid "BigSound could not write {file}."
+msgstr "BigSound {file} dosyasını yazamadı."
+
+msgid "Standard"
+msgstr "Standart"
+
+msgid "Point"
+msgstr "Nokta"
+
+msgid "Frequency"
+msgstr "Frekans"
+
+msgid "Gain"
+msgstr "Kazanç"
+
+msgid "Width"
+msgstr "Genişlik"
+
+msgid "Back to 0 dB"
+msgstr "0 dB'ye dön"
+
+msgid "{frequency} and everything below it"
+msgstr "{frequency} ve altındaki her şey"
+
+msgid "{frequency} and everything above it"
+msgstr "{frequency} ve üstündeki her şey"
+
+msgid "Together the points go from {low} to {high}."
+msgstr "Noktalar birlikte {low} ile {high} arasını kapsar."
+
+msgid "Flat: the sound passes unchanged."
+msgstr "Düz: ses değişmeden geçer."
+
+msgid "Type of sound: {target}"
+msgstr "Ses türü: {target}"
+
+msgid "Equalizer curve"
+msgstr "Ekolayzır eğrisi"
+
+msgid "Point {number}: {frequency}, {gain}, width {width}"
+msgstr "Nokta {number}: {frequency}, {gain}, genişlik {width}"
+
+msgid "Automatic volume"
+msgstr "Otomatik ses düzeyi"
+
+msgid "Curve"
+msgstr "Eğri"
+
+msgid "Cut excess bass"
+msgstr "Fazla bası kes"
+
+msgid "Equalizer of {device}"
+msgstr "{device} ekolayzırı"
+
+msgid "Lowered points {points} by up to {amount}."
+msgstr "{points} noktaları en fazla {amount} kadar düşürüldü."
+
+msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Sesi, noktaların yükselttiği kadar kısar; böylece bir güçlendirme ses düzeyini değil tınıyı değiştirir"
+
+msgid "Lowers the volume as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Ses düzeyini, noktaların yükselttiği kadar düşürür; böylece bir güçlendirme ses düzeyini değil tınıyı değiştirir"
+
+msgid "Lower these points"
+msgstr "Bu noktaları düşür"
+
+msgid "More body and presence, as on the radio"
+msgstr "Radyodaki gibi daha çok gövde ve varlık"
+
+msgid "Point {number}"
+msgstr "Nokta {number}"
+
+msgid "Removes the low hum of a desk, a fan or traffic under the voice"
+msgstr "Sesin altındaki masa, fan veya trafik kaynaklı alçak uğultuyu kaldırır"
+
+msgid "Shaped by you in the equalizer"
+msgstr "Ekolayzırda sizin biçimlendirdiğiniz"
+
+msgid "The sound distorts near {frequency}, where the points raise it."
+msgstr "Ses, noktaların yükselttiği {frequency} civarında bozuluyor."
+
+msgid "Too loud near {frequency}: the protection holds it at its limit to keep it from distorting."
+msgstr "{frequency} civarında fazla yüksek: koruma, bozulmaması için sesi sınırında tutuyor."
+
+msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
+msgstr "{frequency} civarında fazla yüksek: koruma, bozulmaması için ses düzeyini {amount} düşürüyor."
+
+msgid "Twelve points, Cut excess bass and automatic volume"
+msgstr "On iki nokta, Fazla bası kes ve otomatik ses düzeyi"
+
+msgid "Raises or lowers each part of the voice"
+msgstr "Sesin her bölümünü yükseltir veya alçaltır"
+
+#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
+msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
+msgstr "Canlı spektrum üzerinde on iki noktalı parametrik ekolayzır, kulaklık düzeltmesi ve gerçek tepe sınırlayıcılı bir kompresör"

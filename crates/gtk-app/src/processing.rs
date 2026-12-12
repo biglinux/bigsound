@@ -2,7 +2,7 @@
 //! type of sound it plays, Enveloping sound, the questions about the device in
 //! use, the banner of what keeps processing from running, and "Adjust to
 //! my taste" with the quick adjustments, the settings changed and the way
-//! to the advanced settings, the equalizer and each output.
+//! to the advanced settings and each output.
 mod card;
 mod kind_prompt;
 mod target_tiles;
@@ -122,9 +122,9 @@ pub struct Processing {
     /// The sliders of the page: what the person changed waits for their
     /// handle to be let go.
     scales: Vec<Rc<Slider>>,
-    /// The rows into Advanced settings and the equalizer, unavailable while
-    /// Original sound plays.
-    advanced: [adw::ActionRow; 2],
+    /// The row into Advanced settings, unavailable while Original sound
+    /// plays.
+    advanced: adw::ActionRow,
     /// Whether the settings differ from the optimization's.
     modified: Cell<bool>,
     /// Which of them, in the adjusted group.
@@ -253,14 +253,16 @@ fn quick_group(controls: &Controls) -> (adw::PreferencesGroup, Vec<Rc<Slider>>) 
             ),
             None,
         ),
-        // The word compressor only in the tooltip, for whoever knows it.
+        // The technical words only in the tooltip, for whoever knows them.
         (
             Spec::amount(
-                "bigloud:amount",
+                "bigloud:level",
                 n("Even volume"),
                 n("Brings quiet speech and loud scenes to a similar volume"),
             ),
-            Some(tr("A compressor: keeps ads and loud scenes from shouting")),
+            Some(tr(
+                "A leveler of perceived loudness (EBU R128): raises quiet passages and lowers loud ones over a few seconds",
+            )),
         ),
     ] {
         let slider = controls.slider(spec, gtk::Orientation::Horizontal, true);
@@ -321,7 +323,7 @@ fn taste_row() -> gtk::ListBox {
         "taste",
         None,
         &tr("Adjust to my taste"),
-        &tr("Bass, clarity, equalizer and more options"),
+        &tr("Bass, clarity and more options"),
     )])
 }
 
@@ -369,7 +371,7 @@ fn changed_groups(changes: &[String]) -> String {
     let group = |name: &str| match name {
         "bigbass:mix" => 0,
         "bigclarity:mix" => 1,
-        "bigloud:amount" => 2,
+        "bigloud:level" => 2,
         HEAD_MODEL => 4,
         name if name.starts_with("bigeq:") => 3,
         name if name.starts_with("bighrtf:") || name.starts_with("bigcross:") => 4,
@@ -396,15 +398,8 @@ fn changed_groups(changes: &[String]) -> String {
     said.join(", ")
 }
 
-/// The rows of Adjust to my taste into the equalizer, Advanced settings
-/// and each output.
-fn more_group() -> (adw::PreferencesGroup, [adw::ActionRow; 2]) {
-    let equalizer = way_row(
-        "equalizer",
-        Some(&targets::equalizer_icon()),
-        &tr("Equalizer"),
-        &tr("Six points, from 100 Hz to 12 kHz"),
-    );
+/// The rows of Adjust to my taste into Advanced settings and each output.
+fn more_group() -> (adw::PreferencesGroup, adw::ActionRow) {
     let advanced = way_row(
         "advanced",
         Some(&gio::ThemedIcon::new("emblem-system-symbolic")),
@@ -422,10 +417,9 @@ fn more_group() -> (adw::PreferencesGroup, [adw::ActionRow; 2]) {
     let more = adw::PreferencesGroup::builder()
         .title(tr("More options"))
         .build();
-    for row in [&equalizer, &advanced, &outputs] {
-        more.add(row);
-    }
-    (more, [equalizer, advanced])
+    more.add(&advanced);
+    more.add(&outputs);
+    (more, advanced)
 }
 
 impl Processing {
@@ -752,9 +746,7 @@ impl Processing {
         for slider in &self.scales {
             slider.offer(!original);
         }
-        for row in &self.advanced {
-            row.set_sensitive(!original);
-        }
+        self.advanced.set_sensitive(!original);
         self.show_targets(state);
         self.show_tiles(state);
         let depth = state.parameters.get("depth").copied().unwrap_or_default();
@@ -938,10 +930,10 @@ mod tests {
     #[test]
     fn changes_named_by_group() {
         let changes = [
-            "bigeq:low",
+            "bigeq:3_gain",
             "bigspace:width",
             "bigbass:mix",
-            "bigeq:1k",
+            "bigeq:7_freq",
             HEAD_MODEL,
         ]
         .map(String::from);

@@ -74,6 +74,7 @@ impl Cli {
             target_freq: self.target,
             drive: self.drive / 100.0,
             mix: self.mix / 100.0,
+            boost_db: big_bass::BOOST_DB.default as f32,
             cut_dry_lows: if self.cut_dry_lows { 1.0 } else { 0.0 },
             loudness_db: self.loudness,
             bypass: self.bypass,

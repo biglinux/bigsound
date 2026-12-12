@@ -10,12 +10,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "Also changes everything below 100 Hz"
-msgstr "Αλλάζει επίσης όλες τις συχνότητες κάτω από 100 Hz"
-
-msgid "Also changes everything above 12 kHz"
-msgstr "Αλλάζει επίσης όλες τις συχνότητες πάνω από 12 kHz"
-
 msgid "Bass frequency"
 msgstr "Συχνότητα μπάσων"
 
@@ -66,9 +60,6 @@ msgstr "Μικρότερη τιμή: πιο πυκνός και δυνατός �
 
 msgid "Flat"
 msgstr "Επίπεδος"
-
-msgid "From the optimization"
-msgstr "Από τη βελτιστοποίηση"
 
 msgid "Custom"
 msgstr "Προσαρμοσμένο"
@@ -170,9 +161,6 @@ msgstr "Δεν ήταν δυνατή η μετακίνηση των εικονι
 msgid "Equalizer"
 msgstr "Ισοσταθμιστής"
 
-msgid "Raises or lowers what is already in the music, in six bands"
-msgstr "Ενισχύει ή μειώνει ό,τι υπάρχει ήδη στη μουσική, σε έξι ζώνες"
-
 msgid "Volume and protection"
 msgstr "Ένταση και προστασία"
 
@@ -194,30 +182,11 @@ msgstr ""
 "Το ανώτατο όριο και ο χρόνος αποδέσμευσης ισχύουν όταν η προστασία είναι "
 "ενεργή"
 
-msgid "Equalizer, {band}"
-msgstr "Ισοσταθμιστής, {band}"
-
 msgid "Adjust equalizer"
 msgstr "Ρύθμιση ισοσταθμιστή"
 
 msgid "Back to default"
 msgstr "Επαναφορά προεπιλογής"
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: as it "
-"is."
-msgstr ""
-"Η γραμμή δείχνει πώς βγαίνει ο ήχος με τις έξι ζώνες μαζί: όπως είναι."
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: from "
-"{low} to {high}."
-msgstr ""
-"Η γραμμή δείχνει πώς βγαίνει ο ήχος με τις έξι ζώνες μαζί: από {low} έως "
-"{high}."
-
-msgid "Back to the equalizer of {target}"
-msgstr "Επιστροφή στον ισοσταθμιστή του προφίλ {target}"
 
 msgid "Bluetooth headphones"
 msgstr "Ακουστικά Bluetooth"
@@ -281,18 +250,6 @@ msgstr ""
 
 msgid "Wireless sound quality (codec)"
 msgstr "Ποιότητα ασύρματου ήχου (codec)"
-
-msgid "When a program asks for it. Music loses quality while it records"
-msgstr ""
-"Όταν το ζητήσει ένα πρόγραμμα. Η μουσική χάνει ποιότητα όσο το πρόγραμμα "
-"ηχογραφεί"
-
-msgid ""
-"When a program asks for it, on every Bluetooth headset. Music loses quality "
-"while it records"
-msgstr ""
-"Όταν το ζητήσει ένα πρόγραμμα, σε όλα τα ακουστικά Bluetooth. Η μουσική "
-"χάνει ποιότητα όσο το πρόγραμμα ηχογραφεί"
 
 msgid "Connect Bluetooth headphones…"
 msgstr "Σύνδεση ακουστικών Bluetooth…"
@@ -852,16 +809,16 @@ msgstr ""
 
 msgid ""
 "System-wide audio processing for BigCommunity. A Rust DSP chain runs inside "
-"the output device in use: bass and treble harmonics, stereo width, depth for"
-" speakers and headphones, a six-band equalizer and a peak limiter, tuned for"
-" laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
+"the output device in use: bass and treble harmonics, stereo width, depth for "
+"speakers and headphones, a twelve-point equalizer and a peak limiter, tuned "
+"for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
 "cleans the voices of the programs you choose."
 msgstr ""
 "Επεξεργασία ήχου για όλο το σύστημα, φτιαγμένη για το BigCommunity. Μια "
 "αλυσίδα DSP γραμμένη σε Rust εκτελείται μέσα στη συσκευή εξόδου σε χρήση: "
 "αρμονικές για μπάσα και πρίμα, στερεοφωνικό εύρος, βάθος για ηχεία και "
-"ακουστικά, ισοσταθμιστής έξι ζωνών και περιοριστής κορυφών, ρυθμισμένα για "
-"ηχεία φορητών, ακουστικά, Bluetooth, τηλεοράσεις και ηχεία γραφείου. "
+"ακουστικά, ισοσταθμιστής δώδεκα σημείων και περιοριστής κορυφών, ρυθμισμένα "
+"για ηχεία φορητών, ακουστικά, Bluetooth, τηλεοράσεις και ηχεία γραφείου. "
 "Καθαρίζει επίσης τις φωνές στα προγράμματα που επιλέγετε."
 
 # === About dialog credit section titles ===
@@ -1105,9 +1062,6 @@ msgstr "Αυτόματη επιλογή"
 
 msgid "Reload"
 msgstr "Επαναφόρτωση"
-
-msgid "You changed these settings."
-msgstr "Αλλάξατε αυτές τις ρυθμίσεις."
 
 msgid ""
 "Bluetooth: the maximum volume is limited and the sound arrives a little "
@@ -1376,9 +1330,6 @@ msgstr "Είναι ρυθμισμένη για συνομιλία, οπότε ο
 msgid "Nothing is plugged in where it plays now."
 msgstr "Δεν είναι συνδεδεμένο τίποτα εκεί όπου παίζει τώρα."
 
-msgid "What is happening?…"
-msgstr "Τι συμβαίνει;…"
-
 msgid "Support report…"
 msgstr "Αναφορά για υποστήριξη…"
 
@@ -1418,20 +1369,8 @@ msgstr "Η διαμόρφωση του BigSound δεν είναι εγκατεσ
 msgid "BigSound's script {file} is not installed."
 msgstr "Το σενάριο {file} του BigSound δεν είναι εγκατεστημένο."
 
-msgid "An old copy of BigSound's script {file} hides the current one."
-msgstr ""
-"Ένα παλιό αντίγραφο του σεναρίου {file} του BigSound κρύβει το τρέχον."
-
 msgid "The script that highlights the voice is not installed."
 msgstr "Το σενάριο που αναδεικνύει τη φωνή δεν είναι εγκατεστημένο."
-
-msgid ""
-"An old copy of the script that highlights the voice hides the current one."
-msgstr ""
-"Ένα παλιό αντίγραφο του σεναρίου που αναδεικνύει τη φωνή κρύβει το τρέχον."
-
-msgid "An old copy of BigSound's configuration hides the current one."
-msgstr "Ένα παλιό αντίγραφο της διαμόρφωσης του BigSound κρύβει την τρέχουσα."
 
 msgid "The sound service did not answer."
 msgstr "Η υπηρεσία ήχου δεν απάντησε."
@@ -1722,9 +1661,6 @@ msgstr "Πολύ δυνατά"
 msgid "Too loud on {device}"
 msgstr "Πολύ δυνατά στη συσκευή {device}"
 
-msgid "The sound is distorting; turn the volume down"
-msgstr "Ο ήχος παραμορφώνεται· χαμηλώστε την ένταση"
-
 msgid "Filters of this microphone"
 msgstr "Φίλτρα αυτού του μικροφώνου"
 
@@ -1779,9 +1715,6 @@ msgstr "De-esser"
 msgid "How much to soften (de-esser)"
 msgstr "Πόση απάλυνση (de-esser)"
 
-msgid "Raises or lowers each band of the voice"
-msgstr "Ενισχύει ή μειώνει κάθε ζώνη της φωνής"
-
 msgid "Microphones without filters of their own follow these"
 msgstr "Τα μικρόφωνα χωρίς δικά τους φίλτρα ακολουθούν αυτά"
 
@@ -1800,11 +1733,6 @@ msgstr[1] "{count} μικρόφωνα έχουν δικά τους φίλτρα.
 
 msgid "Voice sound"
 msgstr "Ήχος φωνής"
-
-msgid "Values set on the command line replace the recommended ones for DFN3."
-msgstr ""
-"Οι τιμές που ορίζονται από τη γραμμή εντολών αντικαθιστούν τις προτεινόμενες"
-" για το DFN3."
 
 msgid "Mutes leftover noise while you are not talking."
 msgstr "Βάζει σε σίγαση τον θόρυβο που απομένει όσο δεν μιλάτε."
@@ -1930,12 +1858,6 @@ msgstr "Το μικρόφωνό σας ρυθμίστηκε"
 msgid "The volume was set for your voice and this microphone."
 msgstr "Η ένταση ορίστηκε για τη φωνή σας και αυτό το μικρόφωνο."
 
-msgid "Ready to use"
-msgstr "Έτοιμο για χρήση"
-
-msgid "You can test your voice or finish now."
-msgstr "Μπορείτε να δοκιμάσετε τη φωνή σας ή να τελειώσετε τώρα."
-
 msgid "Done"
 msgstr "Τέλος"
 
@@ -1972,9 +1894,6 @@ msgstr "Η εφαρμογή μικροφώνου απέρριψε την αλλ�
 
 msgid "the microphone app did not answer"
 msgstr "η εφαρμογή μικροφώνου δεν απάντησε"
-
-msgid "No voice is recorded"
-msgstr "Δεν έχει ηχογραφηθεί φωνή"
 
 msgid ""
 "{file} cannot be read, so nothing changed: fix the file or move it away."
@@ -2210,11 +2129,6 @@ msgstr "Η υπηρεσία ήχου δεν απάντησε"
 
 msgid "There is nothing to draw until it does."
 msgstr "Δεν υπάρχει τίποτα για σχεδίαση μέχρι να απαντήσει."
-
-msgid "{count} thing is connected to it"
-msgid_plural "{count} things are connected to it"
-msgstr[0] "{count} στοιχείο είναι συνδεδεμένο σε αυτό"
-msgstr[1] "{count} στοιχεία είναι συνδεδεμένα σε αυτό"
 
 msgid "Nothing is listening"
 msgstr "Τίποτα δεν ακούει"
@@ -2830,9 +2744,6 @@ msgstr "Αυτόματο: αρχικός ήχος"
 msgid "Remove background noise"
 msgstr "Αφαίρεση θορύβου φόντου"
 
-msgid "Removes fan, keyboard and other noises."
-msgstr "Αφαιρεί θορύβους από ανεμιστήρα, πληκτρολόγιο και άλλες πηγές."
-
 msgid "Hear my voice"
 msgstr "Ακρόαση της φωνής μου"
 
@@ -2860,15 +2771,6 @@ msgstr[1] "Αναπαραγωγή σε {count} σημεία"
 msgid "Playing on:"
 msgstr "Αναπαράγεται σε:"
 
-msgid "Details"
-msgstr "Λεπτομέρειες"
-
-msgid "Show the analyzer's details: dB, ruler and frequencies"
-msgstr "Εμφάνιση των λεπτομερειών του αναλυτή: dB, κλίμακα και συχνότητες"
-
-msgid "Hide the analyzer's details"
-msgstr "Απόκρυψη των λεπτομερειών του αναλυτή"
-
 msgid "Too loud: it may distort."
 msgstr "Πολύ δυνατά: μπορεί να παραμορφωθεί."
 
@@ -2888,12 +2790,6 @@ msgstr[1] "Αναπαράγεται σε {count} σημεία"
 
 msgid "{places}, at the same time"
 msgstr "{places}, ταυτόχρονα"
-
-msgid "Now / Peak"
-msgstr "Τώρα / Κορυφή"
-
-msgid "Now {now} dB, peak {peak} dB"
-msgstr "Τώρα {now} dB, κορυφή {peak} dB"
 
 msgid "Show the volume"
 msgstr "Εμφάνιση της έντασης"
@@ -2920,12 +2816,6 @@ msgstr[1] "{count} σημεία"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "Περισσότερα μπάσα, καθαρές φωνές και σταθερή ένταση"
-
-msgid "Bass, clarity, equalizer, profiles and more options"
-msgstr "Μπάσα, καθαρότητα, ισοσταθμιστής, προφίλ και περισσότερες επιλογές"
-
-msgid "Six points, from 100 Hz to 12 kHz"
-msgstr "Έξι σημεία, από 100 Hz έως 12 kHz"
 
 msgid "Bass boost, clarity, stereo, depth and protection"
 msgstr "Ενίσχυση μπάσων, καθαρότητα, στερεοφωνία, βάθος και προστασία"
@@ -2975,9 +2865,6 @@ msgstr ""
 "ένταση στην «Ακρόαση» ξεπερνά το 100% γι’ αυτές, με κόστος παραμόρφωση στο "
 "ανώτατο σημείο."
 
-msgid "Analyzer of the sound that plays"
-msgstr "Αναλυτής του ήχου που παίζει"
-
 # === Falar ===
 msgid "You speak through this microphone"
 msgstr "Μιλάτε μέσω αυτού του μικροφώνου"
@@ -2990,9 +2877,6 @@ msgstr "Ρύθμιση κάθε μικροφώνου…"
 
 msgid "Microphone in use"
 msgstr "Μικρόφωνο σε χρήση"
-
-msgid "Analyzer of the microphone's sound"
-msgstr "Αναλυτής του ήχου του μικροφώνου"
 
 msgid "Adjust volume for my voice"
 msgstr "Ρύθμιση έντασης για τη φωνή μου"
@@ -3033,12 +2917,6 @@ msgstr ""
 
 msgid "Your voice as it is"
 msgstr "Η φωνή σας όπως είναι"
-
-msgid "More body and brightness, as on the radio"
-msgstr "Περισσότερο σώμα και λάμψη, όπως στο ραδιόφωνο"
-
-msgid "Adjusted by you in the bands below"
-msgstr "Ρυθμισμένο από εσάς στις ζώνες παρακάτω"
 
 msgid "Even out loud and quiet speech"
 msgstr "Εξομάλυνση δυνατής και σιγανής ομιλίας"
@@ -3151,23 +3029,6 @@ msgstr "Διαγραφή της ηχογράφησης της φωνής σας"
 msgid "The check stopped unexpectedly"
 msgstr "Ο έλεγχος σταμάτησε απρόσμενα"
 
-msgid "Could not check this computer: {cause}"
-msgstr "Δεν ήταν δυνατός ο έλεγχος αυτού του υπολογιστή: {cause}"
-
-msgid "Not installed"
-msgstr "Δεν είναι εγκατεστημένο"
-
-msgid "Could not measure this computer: {error}"
-msgstr "Δεν ήταν δυνατή η μέτρηση αυτού του υπολογιστή: {error}"
-
-msgid "This computer cannot use this without delaying the sound"
-msgstr ""
-"Αυτός ο υπολογιστής δεν μπορεί να το χρησιμοποιήσει χωρίς να καθυστερήσει "
-"τον ήχο"
-
-msgid "Only my voice: {reason}."
-msgstr "«Μόνο η φωνή μου»: {reason}."
-
 msgid "Could not use Only my voice"
 msgstr "Δεν ήταν δυνατή η χρήση του «Μόνο η φωνή μου»"
 
@@ -3209,12 +3070,6 @@ msgid ""
 msgstr ""
 "Από εδώ και πέρα περνά μόνο η φωνή σας. Η ηχογράφηση μένει μόνο σε αυτόν τον"
 " υπολογιστή."
-
-msgid "Use"
-msgstr "Χρήση"
-
-msgid "Use Only my voice"
-msgstr "Χρήση του «Μόνο η φωνή μου»"
 
 msgid "Your voice was not recorded"
 msgstr "Η φωνή σας δεν ηχογραφήθηκε"
@@ -3548,12 +3403,6 @@ msgid_plural "{count} rules"
 msgstr[0] "{count} κανόνας"
 msgstr[1] "{count} κανόνες"
 
-msgid "Remove noise, Light"
-msgstr "Αφαίρεση θορύβου, «Ελαφρύ»"
-
-msgid "Remove noise, High quality"
-msgstr "Αφαίρεση θορύβου, «Υψηλή ποιότητα»"
-
 msgid "localai-org; GTCRN architecture by Xiaobin Rong and colleagues"
 msgstr ""
 "localai-org· αρχιτεκτονική GTCRN από τον Xiaobin Rong και τους συνεργάτες "
@@ -3783,14 +3632,6 @@ msgstr ""
 
 #. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
 msgid ""
-"A six-band equalizer, headphone correction and a compressor with a true-peak"
-" limiter"
-msgstr ""
-"Ισοσταθμιστής έξι ζωνών, διόρθωση ακουστικών και συμπιεστής με περιοριστή "
-"πραγματικών κορυφών"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
 "An automatic profile for laptop speakers, headphones, Bluetooth, TV and "
 "desktop speakers, or one you choose per device, and presets of your own"
 msgstr ""
@@ -3938,3 +3779,180 @@ msgstr "{value}%"
 msgctxt "hear yourself"
 msgid "Listen"
 msgstr "Ακρόαση"
+
+msgid "When a program asks for it. Music loses quality while it records."
+msgstr "Όταν το ζητά κάποιο πρόγραμμα. Η μουσική χάνει ποιότητα όσο γίνεται ηχογράφηση."
+
+msgid "When a program asks for it, on every Bluetooth headset. Music loses quality while it records."
+msgstr "Όταν το ζητά κάποιο πρόγραμμα, σε κάθε ακουστικό Bluetooth. Η μουσική χάνει ποιότητα όσο γίνεται ηχογράφηση."
+
+msgid "Choose another SOFA file of head measurements."
+msgstr "Επιλέξτε άλλο αρχείο SOFA με μετρήσεις κεφαλιού."
+
+msgid "Recommended for this device"
+msgstr "Προτείνεται για αυτή τη συσκευή"
+
+msgid "You changed: {settings}"
+msgstr "Αλλάξατε: {settings}"
+
+msgid "Keyboard Shortcuts"
+msgstr "Συντομεύσεις πληκτρολογίου"
+
+msgid "A copy of BigSound's script {file} in {path} replaces the one the package installs."
+msgstr "Ένα αντίγραφο του σεναρίου {file} του BigSound στο {path} αντικαθιστά αυτό που εγκαθιστά το πακέτο."
+
+msgid "A copy of the script that highlights the voice in {path} replaces the one the package installs."
+msgstr "Ένα αντίγραφο του σεναρίου που αναδεικνύει τη φωνή στο {path} αντικαθιστά αυτό που εγκαθιστά το πακέτο."
+
+msgid "A copy of BigSound's configuration in {path} replaces the one the package installs."
+msgstr "Ένα αντίγραφο των ρυθμίσεων του BigSound στο {path} αντικαθιστά αυτό που εγκαθιστά το πακέτο."
+
+msgid "none, nothing recording"
+msgstr "κανένα, δεν γίνεται ηχογράφηση"
+
+msgid "Reached full scale"
+msgstr "Έφτασε στο μέγιστο"
+
+msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
+msgstr "Ο ήχος έφτασε στο μέγιστο επίπεδο και παραμορφώθηκε. Χαμηλώστε την ένταση· κάντε κλικ για να κλείσει αυτή η ειδοποίηση."
+
+msgid "Values set on the command line replace the recommended ones for the Light noise filter."
+msgstr "Οι τιμές που ορίζονται στη γραμμή εντολών αντικαθιστούν τις προτεινόμενες για το φίλτρο θορύβου Ελαφρύ."
+
+msgid "{count} path leads here"
+msgid_plural "{count} paths lead here"
+msgstr[0] "{count} διαδρομή οδηγεί εδώ"
+msgstr[1] "{count} διαδρομές οδηγούν εδώ"
+
+msgid "Removes fan, keyboard and other noises"
+msgstr "Αφαιρεί θορύβους ανεμιστήρα, πληκτρολογίου και άλλους"
+
+msgid "Choose at least two places"
+msgstr "Επιλέξτε τουλάχιστον δύο σημεία"
+
+msgid "Bass, clarity and more options"
+msgstr "Μπάσα, καθαρότητα και περισσότερες επιλογές"
+
+msgid "Could not check this computer: {cause}."
+msgstr "Δεν ήταν δυνατός ο έλεγχος αυτού του υπολογιστή: {cause}."
+
+msgid "Could not measure this computer: {error}."
+msgstr "Δεν ήταν δυνατή η μέτρηση αυτού του υπολογιστή: {error}."
+
+msgid "Only my voice is unavailable. {reason}"
+msgstr "Το «Μόνο η φωνή μου» δεν είναι διαθέσιμο. {reason}"
+
+msgid "It needs the voxlock-native package, which is not installed."
+msgstr "Χρειάζεται το πακέτο voxlock-native, το οποίο δεν είναι εγκατεστημένο."
+
+msgid "This computer is too slow to use it without delaying the voice."
+msgstr "Αυτός ο υπολογιστής είναι πολύ αργός για να το χρησιμοποιήσει χωρίς να καθυστερεί η φωνή."
+
+msgid "Record your voice first."
+msgstr "Ηχογραφήστε πρώτα τη φωνή σας."
+
+msgid "Remove background noise (Light)"
+msgstr "Αφαίρεση θορύβου φόντου (Ελαφρύ)"
+
+msgid "Remove background noise (High quality)"
+msgstr "Αφαίρεση θορύβου φόντου (Υψηλή ποιότητα)"
+
+msgid "Could not save this choice"
+msgstr "Δεν ήταν δυνατή η αποθήκευση αυτής της επιλογής"
+
+msgid "BigSound could not write {file}."
+msgstr "Το BigSound δεν μπόρεσε να γράψει το {file}."
+
+msgid "Standard"
+msgstr "Τυπικός"
+
+msgid "Point"
+msgstr "Σημείο"
+
+msgid "Frequency"
+msgstr "Συχνότητα"
+
+msgid "Gain"
+msgstr "Απολαβή"
+
+msgid "Width"
+msgstr "Πλάτος"
+
+msgid "Back to 0 dB"
+msgstr "Επαναφορά στα 0 dB"
+
+msgid "{frequency} and everything below it"
+msgstr "{frequency} και ό,τι βρίσκεται χαμηλότερα"
+
+msgid "{frequency} and everything above it"
+msgstr "{frequency} και ό,τι βρίσκεται υψηλότερα"
+
+msgid "Together the points go from {low} to {high}."
+msgstr "Μαζί, τα σημεία εκτείνονται από {low} έως {high}."
+
+msgid "Flat: the sound passes unchanged."
+msgstr "Επίπεδος: ο ήχος περνά αναλλοίωτος."
+
+msgid "Type of sound: {target}"
+msgstr "Τύπος ήχου: {target}"
+
+msgid "Equalizer curve"
+msgstr "Καμπύλη ισοσταθμιστή"
+
+msgid "Point {number}: {frequency}, {gain}, width {width}"
+msgstr "Σημείο {number}: {frequency}, {gain}, πλάτος {width}"
+
+msgid "Automatic volume"
+msgstr "Αυτόματη ένταση"
+
+msgid "Curve"
+msgstr "Καμπύλη"
+
+msgid "Cut excess bass"
+msgstr "Αποκοπή περίσσειας μπάσων"
+
+msgid "Equalizer of {device}"
+msgstr "Ισοσταθμιστής για {device}"
+
+msgid "Lowered points {points} by up to {amount}."
+msgstr "Τα σημεία {points} χαμηλώθηκαν έως και {amount}."
+
+msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Χαμηλώνει τη φωνή όσο την ανεβάζουν τα σημεία, ώστε μια ενίσχυση να αλλάζει τη χροιά και όχι την ένταση"
+
+msgid "Lowers the volume as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Χαμηλώνει την ένταση όσο την ανεβάζουν τα σημεία, ώστε μια ενίσχυση να αλλάζει τη χροιά και όχι την ένταση"
+
+msgid "Lower these points"
+msgstr "Χαμήλωμα αυτών των σημείων"
+
+msgid "More body and presence, as on the radio"
+msgstr "Περισσότερο σώμα και παρουσία, όπως στο ραδιόφωνο"
+
+msgid "Point {number}"
+msgstr "Σημείο {number}"
+
+msgid "Removes the low hum of a desk, a fan or traffic under the voice"
+msgstr "Αφαιρεί το χαμηλό βουητό γραφείου, ανεμιστήρα ή κυκλοφορίας κάτω από τη φωνή"
+
+msgid "Shaped by you in the equalizer"
+msgstr "Διαμορφωμένο από εσάς στον ισοσταθμιστή"
+
+msgid "The sound distorts near {frequency}, where the points raise it."
+msgstr "Ο ήχος παραμορφώνεται κοντά στα {frequency}, όπου τα σημεία τον ανεβάζουν."
+
+msgid "Too loud near {frequency}: the protection holds it at its limit to keep it from distorting."
+msgstr "Πολύ δυνατά κοντά στα {frequency}: η προστασία τον κρατά στο όριό του για να μην παραμορφωθεί."
+
+msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
+msgstr "Πολύ δυνατά κοντά στα {frequency}: η προστασία χαμηλώνει την ένταση κατά {amount} για να μην παραμορφωθεί."
+
+msgid "Twelve points, Cut excess bass and automatic volume"
+msgstr "Δώδεκα σημεία, Αποκοπή περίσσειας μπάσων και αυτόματη ένταση"
+
+msgid "Raises or lowers each part of the voice"
+msgstr "Ανεβάζει ή χαμηλώνει κάθε μέρος της φωνής"
+
+#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
+msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
+msgstr "Παραμετρικός ισοσταθμιστής δώδεκα σημείων πάνω στο ζωντανό φάσμα, διόρθωση ακουστικών και συμπιεστής με περιοριστή πραγματικής κορυφής"

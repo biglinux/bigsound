@@ -6,7 +6,9 @@
 //! node, without I/O.
 
 use crate::adjustments::MultiOutput;
-use crate::change::{Playing, Profiles, curve_of, in_use, playable, playing_now, tuned};
+use crate::change::{
+    Playing, Profiles, curve_of, custom_over, in_use, playable, playing_now, tuned,
+};
 use crate::controls::{DEPTH, depth, with_defaults};
 use crate::correction::{Headphone, Hearing};
 use crate::head_model::{Bundled, HeadModel};
@@ -344,12 +346,14 @@ impl State {
         let corrections = adjusted
             .map(|entry| entry.corrections.clone())
             .unwrap_or_default();
-        let custom_curve = adjusted
-            .map(|entry| entry.custom_curve.clone())
-            .unwrap_or_default();
         let standard_curve = profiles
             .get(&profile.name)
             .map(|base| curve_of(&with_defaults(&corrected_base(base, &corrections).params)))
+            .unwrap_or_default();
+        let custom_curve = adjusted
+            .map(|entry| &entry.custom_curve)
+            .filter(|points| !points.is_empty())
+            .map(|points| custom_over(&standard_curve, points))
             .unwrap_or_default();
         let profile_changes = profiles
             .get(&profile.name)

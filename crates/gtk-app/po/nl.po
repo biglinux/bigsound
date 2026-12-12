@@ -10,12 +10,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "Also changes everything below 100 Hz"
-msgstr "Verandert ook alles onder 100 Hz"
-
-msgid "Also changes everything above 12 kHz"
-msgstr "Verandert ook alles boven 12 kHz"
-
 msgid "Bass frequency"
 msgstr "Basfrequentie"
 
@@ -65,9 +59,6 @@ msgstr "Korter klinkt voller en luider, langer klinkt zuiverder"
 
 msgid "Flat"
 msgstr "Neutraal"
-
-msgid "From the optimization"
-msgstr "Uit de optimalisatie"
 
 msgid "Custom"
 msgstr "Aangepast"
@@ -168,9 +159,6 @@ msgstr "Kon de virtuele luidsprekers niet verplaatsen"
 msgid "Equalizer"
 msgstr "Equalizer"
 
-msgid "Raises or lowers what is already in the music, in six bands"
-msgstr "Verhoogt of verlaagt in zes banden wat al in de muziek zit"
-
 msgid "Volume and protection"
 msgstr "Volume en beveiliging"
 
@@ -190,30 +178,11 @@ msgstr ""
 msgid "Ceiling and release apply with the protection on"
 msgstr "Plafond en hersteltijd gelden als de beveiliging aan staat"
 
-msgid "Equalizer, {band}"
-msgstr "Equalizer, {band}"
-
 msgid "Adjust equalizer"
 msgstr "Equalizer aanpassen"
 
 msgid "Back to default"
 msgstr "Standaard herstellen"
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: as it "
-"is."
-msgstr ""
-"De lijn toont hoe het geluid klinkt met de zes banden samen: ongewijzigd."
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: from "
-"{low} to {high}."
-msgstr ""
-"De lijn toont hoe het geluid klinkt met de zes banden samen: van {low} tot "
-"{high}."
-
-msgid "Back to the equalizer of {target}"
-msgstr "Terug naar de equalizer voor {target}"
 
 msgid "Bluetooth headphones"
 msgstr "Bluetooth-koptelefoon"
@@ -277,17 +246,6 @@ msgstr ""
 
 msgid "Wireless sound quality (codec)"
 msgstr "Draadloze geluidskwaliteit (codec)"
-
-msgid "When a program asks for it. Music loses quality while it records"
-msgstr ""
-"Als een programma erom vraagt. Muziek verliest kwaliteit tijdens het opnemen"
-
-msgid ""
-"When a program asks for it, on every Bluetooth headset. Music loses quality "
-"while it records"
-msgstr ""
-"Als een programma erom vraagt, op elke Bluetooth-headset. Muziek verliest "
-"kwaliteit tijdens het opnemen"
 
 msgid "Connect Bluetooth headphones…"
 msgstr "Bluetooth-koptelefoon verbinden…"
@@ -838,17 +796,17 @@ msgstr ""
 
 msgid ""
 "System-wide audio processing for BigCommunity. A Rust DSP chain runs inside "
-"the output device in use: bass and treble harmonics, stereo width, depth for"
-" speakers and headphones, a six-band equalizer and a peak limiter, tuned for"
-" laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
+"the output device in use: bass and treble harmonics, stereo width, depth for "
+"speakers and headphones, a twelve-point equalizer and a peak limiter, tuned "
+"for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
 "cleans the voices of the programs you choose."
 msgstr ""
-"Systeembrede audioverwerking voor BigCommunity. Een DSP-keten in Rust draait"
-" in het gebruikte uitvoerapparaat: boventonen voor bas en hoog, "
-"stereobreedte, diepte voor luidsprekers en koptelefoons, een equalizer met "
-"zes banden en een piekbegrenzer, afgestemd op laptopluidsprekers, "
-"koptelefoons, Bluetooth, tv's en desktopluidsprekers. Daarnaast reinigt hij "
-"de stemmen van de programma's die u kiest."
+"Systeembrede audioverwerking voor BigCommunity. Een DSP-keten in Rust draait "
+"in het gebruikte uitvoerapparaat: boventonen voor bas en hoog, stereobreedte,"
+" diepte voor luidsprekers en koptelefoons, een equalizer met twaalf punten en"
+" een piekbegrenzer, afgestemd op laptopluidsprekers, koptelefoons, Bluetooth,"
+" tv's en desktopluidsprekers. Daarnaast reinigt hij de stemmen van de "
+"programma's die u kiest."
 
 # === About dialog credit section titles ===
 msgid "Sound processing techniques (DSP)"
@@ -1090,9 +1048,6 @@ msgstr "Automatische keuze"
 
 msgid "Reload"
 msgstr "Herladen"
-
-msgid "You changed these settings."
-msgstr "U hebt deze instellingen gewijzigd."
 
 msgid ""
 "Bluetooth: the maximum volume is limited and the sound arrives a little "
@@ -1355,9 +1310,6 @@ msgstr "Hij is ingesteld voor gesprekken, dus het geluid is eenvoudiger."
 msgid "Nothing is plugged in where it plays now."
 msgstr "Er is niets aangesloten waar hij nu afspeelt."
 
-msgid "What is happening?…"
-msgstr "Wat gebeurt er?…"
-
 msgid "Support report…"
 msgstr "Ondersteuningsrapport…"
 
@@ -1397,20 +1349,8 @@ msgstr "De configuratie van BigSound is niet geïnstalleerd."
 msgid "BigSound's script {file} is not installed."
 msgstr "Het script {file} van BigSound is niet geïnstalleerd."
 
-msgid "An old copy of BigSound's script {file} hides the current one."
-msgstr ""
-"Een oude kopie van het script {file} van BigSound verbergt het huidige."
-
 msgid "The script that highlights the voice is not installed."
 msgstr "Het script dat de stem benadrukt is niet geïnstalleerd."
-
-msgid ""
-"An old copy of the script that highlights the voice hides the current one."
-msgstr ""
-"Een oude kopie van het script dat de stem benadrukt verbergt het huidige."
-
-msgid "An old copy of BigSound's configuration hides the current one."
-msgstr "Een oude kopie van de configuratie van BigSound verbergt de huidige."
 
 msgid "The sound service did not answer."
 msgstr "De geluidsdienst reageerde niet."
@@ -1697,9 +1637,6 @@ msgstr "Te luid"
 msgid "Too loud on {device}"
 msgstr "Te luid op {device}"
 
-msgid "The sound is distorting; turn the volume down"
-msgstr "Het geluid vervormt; zet het volume lager"
-
 msgid "Filters of this microphone"
 msgstr "Filters van deze microfoon"
 
@@ -1754,9 +1691,6 @@ msgstr "De-esser"
 msgid "How much to soften (de-esser)"
 msgstr "Hoeveel verzachten (de-esser)"
 
-msgid "Raises or lowers each band of the voice"
-msgstr "Verhoogt of verlaagt elke band van de stem"
-
 msgid "Microphones without filters of their own follow these"
 msgstr "Microfoons zonder eigen filters volgen deze"
 
@@ -1775,11 +1709,6 @@ msgstr[1] "{count} microfoons hebben eigen filters."
 
 msgid "Voice sound"
 msgstr "Stemgeluid"
-
-msgid "Values set on the command line replace the recommended ones for DFN3."
-msgstr ""
-"Waarden die op de opdrachtregel zijn ingesteld vervangen de aanbevolen "
-"waarden voor DFN3."
 
 msgid "Mutes leftover noise while you are not talking."
 msgstr "Dempt overgebleven ruis terwijl u niet praat."
@@ -1903,12 +1832,6 @@ msgstr "Uw microfoon is afgesteld"
 msgid "The volume was set for your voice and this microphone."
 msgstr "Het volume is ingesteld voor uw stem en deze microfoon."
 
-msgid "Ready to use"
-msgstr "Klaar voor gebruik"
-
-msgid "You can test your voice or finish now."
-msgstr "U kunt uw stem testen of nu afronden."
-
 msgid "Done"
 msgstr "Klaar"
 
@@ -1945,9 +1868,6 @@ msgstr "Het microfoonprogramma weigerde de wijziging."
 
 msgid "the microphone app did not answer"
 msgstr "het microfoonprogramma reageerde niet"
-
-msgid "No voice is recorded"
-msgstr "Er is geen stem opgenomen"
 
 msgid ""
 "{file} cannot be read, so nothing changed: fix the file or move it away."
@@ -2178,11 +2098,6 @@ msgstr "De geluidsdienst reageerde niet"
 
 msgid "There is nothing to draw until it does."
 msgstr "Tot die tijd valt er niets te tekenen."
-
-msgid "{count} thing is connected to it"
-msgid_plural "{count} things are connected to it"
-msgstr[0] "Er is {count} onderdeel mee verbonden"
-msgstr[1] "Er zijn {count} onderdelen mee verbonden"
 
 msgid "Nothing is listening"
 msgstr "Er luistert niets"
@@ -2791,9 +2706,6 @@ msgstr "Automatisch: origineel geluid"
 msgid "Remove background noise"
 msgstr "Achtergrondgeluid verwijderen"
 
-msgid "Removes fan, keyboard and other noises."
-msgstr "Verwijdert ventilator-, toetsenbord- en andere geluiden."
-
 msgid "Hear my voice"
 msgstr "Mijn stem horen"
 
@@ -2820,15 +2732,6 @@ msgstr[1] "Op {count} plekken afspelen"
 msgid "Playing on:"
 msgstr "Speelt af op:"
 
-msgid "Details"
-msgstr "Details"
-
-msgid "Show the analyzer's details: dB, ruler and frequencies"
-msgstr "Details van de analyzer tonen: dB, schaalverdeling en frequenties"
-
-msgid "Hide the analyzer's details"
-msgstr "Details van de analyzer verbergen"
-
 msgid "Too loud: it may distort."
 msgstr "Te luid: het kan vervormen."
 
@@ -2848,12 +2751,6 @@ msgstr[1] "Speelt af op {count} plekken"
 
 msgid "{places}, at the same time"
 msgstr "{places}, tegelijk"
-
-msgid "Now / Peak"
-msgstr "Nu / Piek"
-
-msgid "Now {now} dB, peak {peak} dB"
-msgstr "Nu {now} dB, piek {peak} dB"
 
 msgid "Show the volume"
 msgstr "Het volume tonen"
@@ -2880,12 +2777,6 @@ msgstr[1] "{count} plekken"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "Meer bas, duidelijke stemmen en gelijkmatig volume"
-
-msgid "Bass, clarity, equalizer, profiles and more options"
-msgstr "Bas, helderheid, equalizer, profielen en meer opties"
-
-msgid "Six points, from 100 Hz to 12 kHz"
-msgstr "Zes punten, van 100 Hz tot 12 kHz"
 
 msgid "Bass boost, clarity, stereo, depth and protection"
 msgstr "Basversterking, helderheid, stereo, diepte en beveiliging"
@@ -2934,9 +2825,6 @@ msgstr ""
 "Sommige opnamen zijn gewoon zacht, en sommige apparaten ook. Het volume in "
 "‘Luisteren’ gaat daarvoor boven 100%, ten koste van vervorming bovenin."
 
-msgid "Analyzer of the sound that plays"
-msgstr "Analyzer van het geluid dat speelt"
-
 # === Falar ===
 msgid "You speak through this microphone"
 msgstr "U spreekt via deze microfoon"
@@ -2949,9 +2837,6 @@ msgstr "Elke microfoon aanpassen…"
 
 msgid "Microphone in use"
 msgstr "Gebruikte microfoon"
-
-msgid "Analyzer of the microphone's sound"
-msgstr "Analyzer van het microfoongeluid"
 
 msgid "Adjust volume for my voice"
 msgstr "Volume aanpassen aan mijn stem"
@@ -2992,12 +2877,6 @@ msgstr ""
 
 msgid "Your voice as it is"
 msgstr "Uw stem zoals die is"
-
-msgid "More body and brightness, as on the radio"
-msgstr "Meer body en glans, zoals op de radio"
-
-msgid "Adjusted by you in the bands below"
-msgstr "Door u aangepast in de banden hieronder"
 
 msgid "Even out loud and quiet speech"
 msgstr "Luide en zachte spraak gelijkmatig maken"
@@ -3109,21 +2988,6 @@ msgstr "De opname van uw stem verwijderen"
 msgid "The check stopped unexpectedly"
 msgstr "De controle stopte onverwacht"
 
-msgid "Could not check this computer: {cause}"
-msgstr "Kon deze computer niet controleren: {cause}"
-
-msgid "Not installed"
-msgstr "Niet geïnstalleerd"
-
-msgid "Could not measure this computer: {error}"
-msgstr "Kon deze computer niet meten: {error}"
-
-msgid "This computer cannot use this without delaying the sound"
-msgstr "Deze computer kan dit niet gebruiken zonder het geluid te vertragen"
-
-msgid "Only my voice: {reason}."
-msgstr "‘Alleen mijn stem’: {reason}."
-
 msgid "Could not use Only my voice"
 msgstr "Kon ‘Alleen mijn stem’ niet gebruiken"
 
@@ -3164,12 +3028,6 @@ msgid ""
 "computer only."
 msgstr ""
 "Vanaf nu komt alleen uw stem door. De opname blijft alleen op deze computer."
-
-msgid "Use"
-msgstr "Gebruiken"
-
-msgid "Use Only my voice"
-msgstr "‘Alleen mijn stem’ gebruiken"
 
 msgid "Your voice was not recorded"
 msgstr "Uw stem is niet opgenomen"
@@ -3500,12 +3358,6 @@ msgid_plural "{count} rules"
 msgstr[0] "{count} regel"
 msgstr[1] "{count} regels"
 
-msgid "Remove noise, Light"
-msgstr "Ruis verwijderen, Licht"
-
-msgid "Remove noise, High quality"
-msgstr "Ruis verwijderen, Hoge kwaliteit"
-
 msgid "localai-org; GTCRN architecture by Xiaobin Rong and colleagues"
 msgstr "localai-org; GTCRN-architectuur door Xiaobin Rong en collega's"
 
@@ -3731,14 +3583,6 @@ msgstr ""
 
 #. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
 msgid ""
-"A six-band equalizer, headphone correction and a compressor with a true-peak"
-" limiter"
-msgstr ""
-"Een equalizer met zes banden, koptelefooncorrectie en een compressor met "
-"true-peak-limiter"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
 "An automatic profile for laptop speakers, headphones, Bluetooth, TV and "
 "desktop speakers, or one you choose per device, and presets of your own"
 msgstr ""
@@ -3887,3 +3731,180 @@ msgstr "{value}%"
 msgctxt "hear yourself"
 msgid "Listen"
 msgstr "Luisteren"
+
+msgid "When a program asks for it. Music loses quality while it records."
+msgstr "Wanneer een programma erom vraagt. Muziek verliest kwaliteit tijdens het opnemen."
+
+msgid "When a program asks for it, on every Bluetooth headset. Music loses quality while it records."
+msgstr "Wanneer een programma erom vraagt, op elke Bluetooth-headset. Muziek verliest kwaliteit tijdens het opnemen."
+
+msgid "Choose another SOFA file of head measurements."
+msgstr "Kies een ander SOFA-bestand met metingen van het hoofd."
+
+msgid "Recommended for this device"
+msgstr "Aanbevolen voor dit apparaat"
+
+msgid "You changed: {settings}"
+msgstr "Door u gewijzigd: {settings}"
+
+msgid "Keyboard Shortcuts"
+msgstr "Sneltoetsen"
+
+msgid "A copy of BigSound's script {file} in {path} replaces the one the package installs."
+msgstr "Een kopie van het BigSound-script {file} in {path} vervangt het script dat het pakket installeert."
+
+msgid "A copy of the script that highlights the voice in {path} replaces the one the package installs."
+msgstr "Een kopie van het script dat de stem accentueert in {path} vervangt het script dat het pakket installeert."
+
+msgid "A copy of BigSound's configuration in {path} replaces the one the package installs."
+msgstr "Een kopie van de BigSound-configuratie in {path} vervangt de configuratie die het pakket installeert."
+
+msgid "none, nothing recording"
+msgstr "geen, er wordt niets opgenomen"
+
+msgid "Reached full scale"
+msgstr "Volledige uitsturing bereikt"
+
+msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
+msgstr "Het geluid bereikte volledige uitsturing en vervormde. Zet het volume lager; klik om dit te wissen."
+
+msgid "Values set on the command line replace the recommended ones for the Light noise filter."
+msgstr "Waarden die op de opdrachtregel zijn ingesteld, vervangen de aanbevolen waarden voor het ruisfilter Licht."
+
+msgid "{count} path leads here"
+msgid_plural "{count} paths lead here"
+msgstr[0] "{count} pad leidt hierheen"
+msgstr[1] "{count} paden leiden hierheen"
+
+msgid "Removes fan, keyboard and other noises"
+msgstr "Verwijdert geluiden van ventilator, toetsenbord en meer"
+
+msgid "Choose at least two places"
+msgstr "Kies ten minste twee plekken"
+
+msgid "Bass, clarity and more options"
+msgstr "Bas, helderheid en meer opties"
+
+msgid "Could not check this computer: {cause}."
+msgstr "Deze computer kon niet worden gecontroleerd: {cause}."
+
+msgid "Could not measure this computer: {error}."
+msgstr "Deze computer kon niet worden gemeten: {error}."
+
+msgid "Only my voice is unavailable. {reason}"
+msgstr "‘Alleen mijn stem’ is niet beschikbaar. {reason}"
+
+msgid "It needs the voxlock-native package, which is not installed."
+msgstr "Hiervoor is het pakket voxlock-native nodig, dat niet is geïnstalleerd."
+
+msgid "This computer is too slow to use it without delaying the voice."
+msgstr "Deze computer is te traag om dit te gebruiken zonder de stem te vertragen."
+
+msgid "Record your voice first."
+msgstr "Neem eerst uw stem op."
+
+msgid "Remove background noise (Light)"
+msgstr "Achtergrondgeluid verwijderen (Licht)"
+
+msgid "Remove background noise (High quality)"
+msgstr "Achtergrondgeluid verwijderen (Hoge kwaliteit)"
+
+msgid "Could not save this choice"
+msgstr "Deze keuze kon niet worden opgeslagen"
+
+msgid "BigSound could not write {file}."
+msgstr "BigSound kon {file} niet schrijven."
+
+msgid "Standard"
+msgstr "Standaard"
+
+msgid "Point"
+msgstr "Punt"
+
+msgid "Frequency"
+msgstr "Frequentie"
+
+msgid "Gain"
+msgstr "Versterking"
+
+msgid "Width"
+msgstr "Breedte"
+
+msgid "Back to 0 dB"
+msgstr "Terug naar 0 dB"
+
+msgid "{frequency} and everything below it"
+msgstr "{frequency} en alles daaronder"
+
+msgid "{frequency} and everything above it"
+msgstr "{frequency} en alles daarboven"
+
+msgid "Together the points go from {low} to {high}."
+msgstr "Samen lopen de punten van {low} tot {high}."
+
+msgid "Flat: the sound passes unchanged."
+msgstr "Neutraal: het geluid gaat ongewijzigd door."
+
+msgid "Type of sound: {target}"
+msgstr "Soort geluid: {target}"
+
+msgid "Equalizer curve"
+msgstr "Equalizercurve"
+
+msgid "Point {number}: {frequency}, {gain}, width {width}"
+msgstr "Punt {number}: {frequency}, {gain}, breedte {width}"
+
+msgid "Automatic volume"
+msgstr "Automatisch volume"
+
+msgid "Curve"
+msgstr "Curve"
+
+msgid "Cut excess bass"
+msgstr "Overtollige bas afsnijden"
+
+msgid "Equalizer of {device}"
+msgstr "Equalizer van {device}"
+
+msgid "Lowered points {points} by up to {amount}."
+msgstr "Punten {points} verlaagd met maximaal {amount}."
+
+msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Verlaagt de stem evenveel als de punten haar verhogen, zodat een versterking de klank verandert en niet het volume"
+
+msgid "Lowers the volume as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Verlaagt het volume evenveel als de punten het verhogen, zodat een versterking de klank verandert en niet het volume"
+
+msgid "Lower these points"
+msgstr "Deze punten verlagen"
+
+msgid "More body and presence, as on the radio"
+msgstr "Meer volheid en aanwezigheid, zoals op de radio"
+
+msgid "Point {number}"
+msgstr "Punt {number}"
+
+msgid "Removes the low hum of a desk, a fan or traffic under the voice"
+msgstr "Verwijdert het lage gebrom van een bureau, een ventilator of verkeer onder de stem"
+
+msgid "Shaped by you in the equalizer"
+msgstr "Door u gevormd in de equalizer"
+
+msgid "The sound distorts near {frequency}, where the points raise it."
+msgstr "Het geluid vervormt rond {frequency}, waar de punten het verhogen."
+
+msgid "Too loud near {frequency}: the protection holds it at its limit to keep it from distorting."
+msgstr "Te luid rond {frequency}: de beveiliging houdt het op de limiet om vervorming te voorkomen."
+
+msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
+msgstr "Te luid rond {frequency}: de beveiliging verlaagt het volume met {amount} om vervorming te voorkomen."
+
+msgid "Twelve points, Cut excess bass and automatic volume"
+msgstr "Twaalf punten, Overtollige bas afsnijden en automatisch volume"
+
+msgid "Raises or lowers each part of the voice"
+msgstr "Verhoogt of verlaagt elk deel van de stem"
+
+#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
+msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
+msgstr "Een parametrische equalizer met twaalf punten over het spectrum in realtime, koptelefooncorrectie en een compressor met true-peak-limiter"

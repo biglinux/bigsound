@@ -15,8 +15,9 @@
 //! the curve's response is computed only when a point or the size changes.
 use crate::controls::{Unit, decimal, with_unit};
 use crate::tr;
+use big_eq::POINTS;
 use big_eq::parametric::{Band, Kind, Response};
-use bigsound_audio::{SPECTRUM_FINE_BANDS, SPECTRUM_FINE_HIGH_HZ, SPECTRUM_FINE_LOW_HZ};
+use bigsound_audio::{SPECTRUM_BANDS, SPECTRUM_HIGH_HZ, SPECTRUM_LOW_HZ, spectrum_band_hz};
 use gtk::gdk::RGBA;
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
@@ -34,6 +35,17 @@ pub struct Limits {
     pub q: (f32, f32),
 }
 
+/// A drag of a point: which, the point when it began, where the pointer
+/// was then in the graph's coordinates, and the axis' range, which holds
+/// until the drag ends so the pointer keeps one scale.
+#[derive(Clone, Copy)]
+struct Drag {
+    index: usize,
+    start: Band,
+    from: (f32, f32),
+    range: f32,
+}
+
 /// The curve's points as drawn, and the plot's width and height then.
 type Drawn = (f32, f32, Vec<(f32, f32)>);
 
@@ -41,6 +53,14 @@ type Drawn = (f32, f32, Vec<(f32, f32)>);
 type Changed = Box<dyn Fn(usize, Band)>;
 type Chosen = Box<dyn Fn(usize)>;
 type Released = Box<dyn Fn()>;
+
+/// The least ratio between a point's frequency and its neighbors': a
+/// twelfth of an octave, so no two points meet or cross.
+const NEIGHBOR_SPACING: f32 = 1.059_463_1;
+
+/// Frequencies the axis samples the summed curve at, a log step apart, to
+/// fit its range to it.
+const RANGE_SAMPLES: u16 = 96;
 
 /// The ends of the frequency axis, in Hz.
 const AXIS_HZ: (f32, f32) = (20.0, 20_000.0);
@@ -108,14 +128,6 @@ fn point_text(index: usize, point: &Band) -> String {
         .replace("{width}", &decimal(f64::from(point.q), 2))
 }
 
-/// Where band `index` of the fine spectrum starts and ends, in Hz.
-pub fn spectrum_band_hz(index: usize) -> (f32, f32) {
-    let ratio =
-        (SPECTRUM_FINE_HIGH_HZ / SPECTRUM_FINE_LOW_HZ).powf(1.0 / SPECTRUM_FINE_BANDS as f32);
-    let start = SPECTRUM_FINE_LOW_HZ * ratio.powi(index as i32);
-    (start, start * ratio)
-}
-
 /// Where the plot sits in a layer: left, top, width, height.
 #[derive(Clone, Copy)]
 struct Plot {
@@ -162,8 +174,8 @@ impl Plot {
 /// The spectrum as shown: each band's reading, falling as a meter's bar
 /// falls, and its loudest held.
 struct Spectrum {
-    shown: [f32; SPECTRUM_FINE_BANDS],
-    held: [f32; SPECTRUM_FINE_BANDS],
+    shown: [f32; SPECTRUM_BANDS],
+    held: [f32; SPECTRUM_BANDS],
     at: Instant,
 }
 
@@ -351,8 +363,8 @@ mod imp {
         /// The rate the filters run at, which the curve is computed at.
         pub(super) sample_rate: Cell<f32>,
         pub(super) chosen: Cell<usize>,
-        /// The point being dragged, and its point when the drag began.
-        pub(super) dragging: Cell<Option<(usize, Band)>>,
+        /// The point being dragged.
+        pub(super) dragging: Cell<Option<Drag>>,
         /// The width when a pinch began.
         pub(super) pinched: Cell<Option<f32>>,
         pub(super) spectrum: RefCell<Option<Spectrum>>,
@@ -367,6 +379,8 @@ mod imp {
         pub(super) on_changed: RefCell<Option<Changed>>,
         pub(super) on_chosen: RefCell<Option<Chosen>>,
         pub(super) on_released: RefCell<Option<Released>>,
+        /// The style manager's handler that redraws on a change of theme.
+        pub(super) theme: RefCell<Option<glib::SignalHandlerId>>,
     }
 
     #[glib::object_subclass]
@@ -383,6 +397,9 @@ mod imp {
 
     impl ObjectImpl for EqGraph {
         fn dispose(&self) {
+            if let Some(theme) = self.theme.take() {
+                adw::StyleManager::default().disconnect(theme);
+            }
             for layer in [&self.grid, &self.spectrum_layer, &self.curve_layer] {
                 if let Some(layer) = layer.take() {
                     layer.unparent();
@@ -462,11 +479,12 @@ impl EqGraph {
         graph.show_handles();
         // The theme's colors change the grid's ink and the accent.
         let weak = graph.downgrade();
-        adw::StyleManager::default().connect_dark_notify(move |_| {
+        let theme = adw::StyleManager::default().connect_dark_notify(move |_| {
             if let Some(graph) = weak.upgrade() {
                 graph.redraw_all();
             }
         });
+        imp.theme.replace(Some(theme));
         graph
     }
 
@@ -516,10 +534,10 @@ impl EqGraph {
         }
     }
 
-    /// Take a reading of the spectrum of what comes out, [`SPECTRUM_FINE_BANDS`]
+    /// Take a reading of the spectrum of what comes out, [`SPECTRUM_BANDS`]
     /// bands in dBFS: each band rises at once and falls at
     /// [`RELEASE_DB_PER_SECOND`]; `None` while nothing is measured.
-    pub fn set_spectrum(&self, bands: Option<&[f32; SPECTRUM_FINE_BANDS]>) {
+    pub fn set_spectrum(&self, bands: Option<&[f32; SPECTRUM_BANDS]>) {
         let now = Instant::now();
         {
             let mut spectrum = self.imp().spectrum.borrow_mut();
@@ -552,9 +570,26 @@ impl EqGraph {
         }
     }
 
+    /// Whether the spectrum shows silence, every band and every band's
+    /// loudest of the last seconds under the floor: more silence changes
+    /// nothing drawn.
+    pub fn spectrum_at_rest(&self) -> bool {
+        self.imp()
+            .spectrum
+            .borrow()
+            .as_ref()
+            .is_some_and(|spectrum| {
+                spectrum
+                    .shown
+                    .iter()
+                    .chain(&spectrum.held)
+                    .all(|db| *db <= SPECTRUM_FLOOR_DB)
+            })
+    }
+
     /// Each band's loudest of the last seconds, in dBFS; `None` while
     /// nothing is measured.
-    pub fn held_spectrum(&self) -> Option<[f32; SPECTRUM_FINE_BANDS]> {
+    pub fn held_spectrum(&self) -> Option<[f32; SPECTRUM_BANDS]> {
         self.imp()
             .spectrum
             .borrow()
@@ -592,26 +627,46 @@ impl EqGraph {
         self.imp().on_released.replace(Some(Box::new(released)));
     }
 
-    /// Set point `index` to `point`, kept within the limits, and tell the
-    /// owner, as a move of the person's; whether the point moved.
+    /// Set point `index` to `point`, kept within the limits and between its
+    /// neighbors, and tell the owner, as a move of the person's; whether the
+    /// point moved. A move the curve cannot pass through every point after
+    /// (see [`big_eq::sections::solve`]) is refused: the point stays where
+    /// the curve still reaches it.
     pub fn change(&self, index: usize, point: Band) -> bool {
         let Some(limits) = self.imp().limits.get() else {
             return false;
         };
+        let Ok(mut points) = <[Band; POINTS]>::try_from(self.imp().points.borrow().as_slice())
+        else {
+            return false;
+        };
+        let Some(slot) = points.get(index).copied() else {
+            return false;
+        };
+        let lowest = index.checked_sub(1).map_or(limits.freq.0, |below| {
+            points[below].freq_hz * NEIGHBOR_SPACING
+        });
+        let highest = points
+            .get(index + 1)
+            .map_or(limits.freq.1, |above| above.freq_hz / NEIGHBOR_SPACING);
         let point = Band {
             kind: point.kind,
-            freq_hz: point.freq_hz.clamp(limits.freq.0, limits.freq.1),
+            freq_hz: point
+                .freq_hz
+                .clamp(limits.freq.0, limits.freq.1)
+                .clamp(lowest, highest.max(lowest)),
             gain_db: ((point.gain_db * 10.0).round() / 10.0).clamp(-limits.gain, limits.gain),
             q: point.q.clamp(limits.q.0, limits.q.1),
         };
-        {
-            let mut points = self.imp().points.borrow_mut();
-            let Some(slot) = points.get_mut(index) else {
-                return false;
-            };
-            if *slot == point {
-                return false;
-            }
+        if slot == point {
+            return false;
+        }
+        points[index] = point;
+        let rate = self.imp().sample_rate.get();
+        if !big_eq::sections::solve(rate, &points, &points.map(|point| point.gain_db)).reached {
+            return false;
+        }
+        if let Some(slot) = self.imp().points.borrow_mut().get_mut(index) {
             *slot = point;
         }
         self.curve_changed();
@@ -621,13 +676,14 @@ impl EqGraph {
         true
     }
 
-    /// The gain in dB of the points together at `freq`.
+    /// The curve the points make, through each of them.
     pub fn response(&self) -> Response {
-        Response::new(
-            self.imp().sample_rate.get(),
-            0.0,
-            &self.imp().points.borrow(),
-        )
+        let rate = self.imp().sample_rate.get();
+        match <[Band; POINTS]>::try_from(self.imp().points.borrow().as_slice()) {
+            Ok(points) => big_eq::curve(rate, 0.0, &points),
+            // No points yet: the flat line.
+            Err(_) => Response::new(rate, 0.0, &[]),
+        }
     }
 
     fn redraw_all(&self) {
@@ -643,40 +699,49 @@ impl EqGraph {
     }
 
     /// The points moved: the curve again, the handles where they are, and
-    /// the axis when its range follows the points.
+    /// the axis, whose range follows the curve.
     fn curve_changed(&self) {
         let imp = self.imp();
         imp.curve.replace(None);
-        if let Some(layer) = imp.curve_layer.borrow().as_ref() {
-            layer.queue_draw();
-        }
-        if let Some(limits) = imp.limits.get()
-            && limits.gain > 15.0
-            && let Some(grid) = imp.grid.borrow().as_ref()
-        {
-            grid.queue_draw();
+        for layer in [&imp.curve_layer, &imp.grid] {
+            if let Some(layer) = layer.borrow().as_ref() {
+                layer.queue_draw();
+            }
         }
         self.show_handles();
         self.queue_allocate();
     }
 
     /// The gain the axis shows above and below 0 dB: the limits' when they
-    /// are small, else enough for the points, in steps of 12 dB.
+    /// are small, else 12 dB, widened in steps of 12 dB where the points or
+    /// their sum reach past it.
     fn range(&self) -> f32 {
-        let Some(limits) = self.imp().limits.get() else {
-            return 12.0;
-        };
-        if limits.gain <= 15.0 {
-            return limits.gain;
+        if let Some(held) = self.imp().dragging.get() {
+            return held.range;
         }
+        let least = match self.imp().limits.get() {
+            Some(limits) if limits.gain <= 15.0 => limits.gain,
+            _ => 12.0,
+        };
+        let response = self.response();
+        let (low, high) = (AXIS_HZ.0.log2(), AXIS_HZ.1.log2());
+        let summed = (0..=RANGE_SAMPLES).map(|step| {
+            let hz = (low + (high - low) * f32::from(step) / f32::from(RANGE_SAMPLES)).exp2();
+            response.db_at(hz).abs() as f32
+        });
         let largest = self
             .imp()
             .points
             .borrow()
             .iter()
             .map(|point| point.gain_db.abs())
+            .chain(summed)
             .fold(0.0, f32::max);
-        ((largest / 12.0).ceil() * 12.0).clamp(12.0, limits.gain)
+        if largest <= least {
+            least
+        } else {
+            (largest / 12.0).ceil() * 12.0
+        }
     }
 
     fn plot(&self) -> Plot {
@@ -713,38 +778,64 @@ impl EqGraph {
         drag.connect_drag_begin(glib::clone!(
             #[weak(rename_to = graph)]
             self,
-            move |drag, _, _| {
+            move |drag, x, y| {
                 // A touch on a handle moves it, not the page.
                 drag.set_state(gtk::EventSequenceState::Claimed);
                 graph.choose(index);
-                if let Some(handle) = graph.imp().handles.borrow().get(index) {
-                    handle.grab_focus();
-                }
-                let point = graph.imp().points.borrow()[index];
-                graph.imp().dragging.set(Some((index, point)));
+                let handles = graph.imp().handles.borrow();
+                let Some(handle) = handles.get(index) else {
+                    return;
+                };
+                handle.grab_focus();
+                let at = graphene::Point::new(x as f32, y as f32);
+                let Some(from) = handle.compute_point(&graph, &at) else {
+                    return;
+                };
+                let start = graph.imp().points.borrow()[index];
+                let range = graph.range();
+                graph.imp().dragging.set(Some(Drag {
+                    index,
+                    start,
+                    from: (from.x(), from.y()),
+                    range,
+                }));
             }
         ));
         drag.connect_drag_update(glib::clone!(
             #[weak(rename_to = graph)]
             self,
             move |drag, dx, dy| {
-                let Some((index, start)) = graph.imp().dragging.get() else {
+                let Some(held) = graph.imp().dragging.get() else {
                     return;
                 };
+                // The handle moved with the point: the pointer is read in the
+                // graph's coordinates, where the drag began.
+                let Some((x, y)) = drag.start_point() else {
+                    return;
+                };
+                let now = graphene::Point::new((x + dx) as f32, (y + dy) as f32);
+                let handles = graph.imp().handles.borrow();
+                let Some(now) = handles
+                    .get(held.index)
+                    .and_then(|handle| handle.compute_point(&graph, &now))
+                else {
+                    return;
+                };
+                drop(handles);
                 // Shift moves a quarter as far, for fine steps.
                 let fine = drag
                     .current_event_state()
                     .contains(gtk::gdk::ModifierType::SHIFT_MASK);
                 let scale = if fine { 0.25 } else { 1.0 };
-                let (plot, range) = (graph.plot(), graph.range());
-                let x = plot.x_of(start.freq_hz) + dx as f32 * scale;
-                let y = plot.y_of(start.gain_db, range) + dy as f32 * scale;
+                let plot = graph.plot();
+                let x = plot.x_of(held.start.freq_hz) + (now.x() - held.from.0) * scale;
+                let y = plot.y_of(held.start.gain_db, held.range) + (now.y() - held.from.1) * scale;
                 let point = Band {
                     freq_hz: plot.hz_at(x),
-                    gain_db: plot.db_at(y, range),
-                    ..start
+                    gain_db: plot.db_at(y, held.range),
+                    ..held.start
                 };
-                graph.change(index, point);
+                graph.change(held.index, point);
             }
         ));
         drag.connect_drag_end(glib::clone!(
@@ -752,9 +843,13 @@ impl EqGraph {
             self,
             move |_, _, _| {
                 // A press that moved nothing changes nothing.
-                if let Some((index, start)) = graph.imp().dragging.take()
-                    && graph.imp().points.borrow().get(index) != Some(&start)
-                {
+                let Some(held) = graph.imp().dragging.take() else {
+                    return;
+                };
+                if graph.range() != held.range {
+                    graph.curve_changed();
+                }
+                if graph.imp().points.borrow().get(held.index) != Some(&held.start) {
                     graph.released();
                 }
             }
@@ -1057,13 +1152,13 @@ impl EqGraph {
         let bands = &spectrum.shown;
         let bottom = plot.y + plot.height;
         let builder = gsk::PathBuilder::new();
-        builder.move_to(plot.x_of(SPECTRUM_FINE_LOW_HZ), bottom);
+        builder.move_to(plot.x_of(SPECTRUM_LOW_HZ), bottom);
         for (index, db) in bands.iter().enumerate() {
             let (start, end) = spectrum_band_hz(index);
             let middle = (plot.x_of(start) + plot.x_of(end)) / 2.0;
             builder.line_to(middle, plot.spectrum_y(*db));
         }
-        builder.line_to(plot.x_of(SPECTRUM_FINE_HIGH_HZ), bottom);
+        builder.line_to(plot.x_of(SPECTRUM_HIGH_HZ), bottom);
         builder.close();
         let shape = builder.to_path();
         // The same shape in each zone's strip, as a meter's bar is.
@@ -1181,12 +1276,12 @@ mod tests {
     /// low end, each ends where the next starts, the last at its high end.
     #[test]
     fn spectrum_bands_tile_the_range() {
-        assert!((spectrum_band_hz(0).0 - SPECTRUM_FINE_LOW_HZ).abs() < 1e-3);
-        for index in 1..SPECTRUM_FINE_BANDS {
+        assert!((spectrum_band_hz(0).0 - SPECTRUM_LOW_HZ).abs() < 1e-3);
+        for index in 1..SPECTRUM_BANDS {
             let (previous, this) = (spectrum_band_hz(index - 1), spectrum_band_hz(index));
             assert!((previous.1 / this.0 - 1.0).abs() < 1e-4, "{index}");
         }
-        let last = spectrum_band_hz(SPECTRUM_FINE_BANDS - 1).1;
-        assert!((last / SPECTRUM_FINE_HIGH_HZ - 1.0).abs() < 1e-3, "{last}");
+        let last = spectrum_band_hz(SPECTRUM_BANDS - 1).1;
+        assert!((last / SPECTRUM_HIGH_HZ - 1.0).abs() < 1e-3, "{last}");
     }
 }

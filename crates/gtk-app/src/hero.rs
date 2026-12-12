@@ -1,9 +1,7 @@
-//! Listen's first card: where the sound plays with its device menu, its level meter,
-//! "Details" with the analyzer, why there
-//! is no sound with its fix, the advice when it is too loud, and the volume
+//! Listen's first card: where the sound plays with its device menu, its level meter
+//! with the way to the equalizer, why there is no sound with its fix, the advice when it is too loud, and the volume
 //! with mute and "Test the sound". While the sound plays on several outputs
 //! it shows a volume for each and "Fix the sync".
-use crate::analyzer::Details;
 use crate::audio::Audio;
 use crate::client::{self, Client, Command};
 use crate::controls::{Unit, number_label, typed_number};
@@ -17,7 +15,7 @@ use crate::running::Running;
 use crate::silence::{self, ProgramName, Said};
 use crate::tr;
 use crate::volume_line::VolumeLine;
-use bigsound_audio::{GlobalId, Graph, NodeKind, SPECTRUM_BANDS};
+use bigsound_audio::{GlobalId, Graph, NodeKind};
 use bigsound_core::adjustments::SYNC_MS;
 use bigsound_core::state::State;
 use gtk::glib;
@@ -193,7 +191,6 @@ pub struct Hero {
     pub root: gtk::Box,
     head: Rc<DeviceHead>,
     meter: Meter,
-    details: Details,
     advice: gtk::Box,
     problem: adw::WrapBox,
     problem_text: gtk::Label,
@@ -231,7 +228,6 @@ impl Hero {
         let weak_audio = Rc::downgrade(audio);
         let head = DeviceHead::new(NodeKind::Sink, None, (&weak_audio, client));
         let meter = Meter::of_played(Size::Page, &tr("Nothing playing"));
-        let details = Details::new(&tr("Analyzer of the sound that plays"));
         let (problem, problem_text, fix) = problem_line();
         let volume = VolumeLine::new(true, &weak_audio);
         let hearing = Hearing::new(&weak_audio, program_name);
@@ -246,8 +242,7 @@ impl Hero {
         let advice = advice();
         let root = card(&[
             head.root.upcast_ref::<gtk::Widget>(),
-            details.beside(&meter).upcast_ref(),
-            details.revealer.upcast_ref(),
+            crate::equalizer::meter_line(&meter, "equalizer").upcast_ref(),
             problem.upcast_ref(),
             advice.upcast_ref(),
             single.upcast_ref(),
@@ -259,7 +254,6 @@ impl Hero {
             root,
             head,
             meter,
-            details,
             advice,
             problem,
             problem_text,
@@ -522,8 +516,7 @@ impl Hero {
             .filter(|node| graph.is_in_use(*node) && !self.volume.muted())
     }
 
-    /// The meter and the analyzer rest unless `node` is
-    /// metered, saying why.
+    /// The meter rests unless `node` is metered, saying why.
     pub fn meter(&self, node: Option<GlobalId>) {
         self.metered.set(node);
         if node.is_some() {
@@ -537,7 +530,6 @@ impl Hero {
             tr("Nothing playing")
         };
         self.meter.rest(&word);
-        self.details.analyzer.rest();
         self.advice.set_visible(false);
     }
 
@@ -547,32 +539,9 @@ impl Hero {
             return;
         }
         self.meter.take(peak);
-        if self.details.open() {
-            self.details.analyzer.take_level(peak);
-        }
         let loud = self.meter.too_loud();
         if self.advice.get_visible() != loud {
             self.advice.set_visible(loud);
-        }
-    }
-
-    /// "Details", whose analyzer needs readings while open.
-    pub fn details(&self) -> &gtk::ToggleButton {
-        &self.details.button
-    }
-
-    /// Whether the analyzer shows.
-    pub fn details_open(&self) -> bool {
-        self.details.open()
-    }
-
-    /// A reading of the spectrum of `node`.
-    pub fn spectrum(&self, node: GlobalId, bands: &[f32; SPECTRUM_BANDS]) {
-        if self.metered.get() != Some(node) {
-            return;
-        }
-        if self.details.open() {
-            self.details.analyzer.take_bands(bands);
         }
     }
 

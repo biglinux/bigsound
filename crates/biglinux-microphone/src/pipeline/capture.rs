@@ -44,8 +44,8 @@ use crate::config::{
     AppSettings, CompressorConfig, DeEsserConfig, EchoMode, EqualizerConfig, GainSafety,
     GateConfig, MicrophoneChain, NoiseModel, NoiseReductionConfig, VOICE_SENSITIVITY_MAX,
 };
-use big_eq::parametric::{BAND_PORTS, Band, Kind, PREAMP_PORT};
-use bigsound_core::microphone_chains::RUMBLE_HZ;
+use big_eq::parametric::{BAND_PORTS, PREAMP_PORT};
+use bigsound_core::microphone_chains::{RUMBLE_HZ, voice_bands};
 
 /// The graph of BigSound's filters, in an entry's `graph`.
 pub const VOICE_GRAPH: &str = "voice";
@@ -355,30 +355,22 @@ pub fn params(settings: &AppSettings) -> BTreeMap<String, f64> {
     params
 }
 
-/// The equalizer as BigEq's points in `voiceeq:`: each a peak, at 0 dB
-/// while the equalizer is off, and the preamp that takes back the loudness
-/// they add while the automatic volume is on.
+/// The equalizer as BigEq's points in `voiceeq:`, at 0 dB while the
+/// equalizer is off, and the preamp that takes back the loudness they add
+/// while the automatic volume is on.
 fn equalizer_controls(equalizer: &EqualizerConfig) -> Vec<(String, f64)> {
     let port =
         |name: &std::ffi::CStr| format!("voiceeq:{}", name.to_str().expect("ASCII port names"));
     let points = equalizer.effective_points();
-    let bands: Vec<Band> = points
-        .iter()
-        .map(|point| Band {
-            kind: Kind::Peaking,
-            freq_hz: point.freq as f32,
-            q: point.q as f32,
-            gain_db: point.gain as f32,
-        })
-        .collect();
+    let bands = voice_bands(&points).expect("effective points are twelve");
     let preamp = if equalizer.auto_volume {
         -big_eq::loudness_added_db(&bands).max(0.0)
     } else {
         0.0
     };
     let mut controls = vec![(port(PREAMP_PORT), preamp)];
-    for (point, [kind, freq, q, gain]) in points.iter().zip(BAND_PORTS) {
-        controls.push((port(kind), Kind::Peaking.control()));
+    for ((point, band), [kind, freq, q, gain]) in points.iter().zip(bands).zip(BAND_PORTS) {
+        controls.push((port(kind), band.kind.control()));
         controls.push((port(freq), point.freq));
         controls.push((port(q), point.q));
         controls.push((port(gain), point.gain));

@@ -10,12 +10,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "Also changes everything below 100 Hz"
-msgstr "Påverkar även allt under 100 Hz"
-
-msgid "Also changes everything above 12 kHz"
-msgstr "Påverkar även allt över 12 kHz"
-
 msgid "Bass frequency"
 msgstr "Basfrekvens"
 
@@ -63,9 +57,6 @@ msgstr "Kortare låter tätare och starkare, längre låter renare"
 
 msgid "Flat"
 msgstr "Platt"
-
-msgid "From the optimization"
-msgstr "Från optimeringen"
 
 msgid "Custom"
 msgstr "Anpassad"
@@ -166,9 +157,6 @@ msgstr "Det gick inte att flytta de virtuella högtalarna"
 msgid "Equalizer"
 msgstr "Equalizer"
 
-msgid "Raises or lowers what is already in the music, in six bands"
-msgstr "Höjer eller sänker det som redan finns i musiken, i sex band"
-
 msgid "Volume and protection"
 msgstr "Volym och skydd"
 
@@ -188,30 +176,11 @@ msgstr ""
 msgid "Ceiling and release apply with the protection on"
 msgstr "Tak och släpptid gäller när skyddet är på"
 
-msgid "Equalizer, {band}"
-msgstr "Equalizer, {band}"
-
 msgid "Adjust equalizer"
 msgstr "Justera equalizern"
 
 msgid "Back to default"
 msgstr "Återställ standard"
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: as it "
-"is."
-msgstr ""
-"Linjen visar hur ljudet låter med alla sex banden tillsammans: som det är."
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: from "
-"{low} to {high}."
-msgstr ""
-"Linjen visar hur ljudet låter med alla sex banden tillsammans: från {low} "
-"till {high}."
-
-msgid "Back to the equalizer of {target}"
-msgstr "Återställ equalizern för {target}"
 
 msgid "Bluetooth headphones"
 msgstr "Bluetooth-hörlurar"
@@ -275,18 +244,6 @@ msgstr ""
 
 msgid "Wireless sound quality (codec)"
 msgstr "Trådlös ljudkvalitet (kodek)"
-
-msgid "When a program asks for it. Music loses quality while it records"
-msgstr ""
-"När ett program begär det. Musiken förlorar kvalitet medan programmet spelar"
-" in"
-
-msgid ""
-"When a program asks for it, on every Bluetooth headset. Music loses quality "
-"while it records"
-msgstr ""
-"När ett program begär det, på alla Bluetooth-headset. Musiken förlorar "
-"kvalitet medan programmet spelar in"
 
 msgid "Connect Bluetooth headphones…"
 msgstr "Anslut Bluetooth-hörlurar…"
@@ -827,17 +784,17 @@ msgstr ""
 
 msgid ""
 "System-wide audio processing for BigCommunity. A Rust DSP chain runs inside "
-"the output device in use: bass and treble harmonics, stereo width, depth for"
-" speakers and headphones, a six-band equalizer and a peak limiter, tuned for"
-" laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
+"the output device in use: bass and treble harmonics, stereo width, depth for "
+"speakers and headphones, a twelve-point equalizer and a peak limiter, tuned "
+"for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
 "cleans the voices of the programs you choose."
 msgstr ""
 "Systemomfattande ljudbearbetning för BigCommunity. En DSP-kedja skriven i "
 "Rust körs i den utgångsenhet som används: bas- och diskantövertoner, "
-"stereobredd, djup för högtalare och hörlurar, en equalizer med sex band och "
-"en toppbegränsare, anpassad för högtalare i bärbara datorer, hörlurar, "
-"Bluetooth, TV och skrivbordshögtalare. Den rensar också rösterna i de "
-"program du väljer."
+"stereobredd, djup för högtalare och hörlurar, en equalizer med tolv punkter "
+"och en toppbegränsare, anpassad för högtalare i bärbara datorer, hörlurar, "
+"Bluetooth, TV och skrivbordshögtalare. Den rensar också rösterna i de program"
+" du väljer."
 
 # === About dialog credit section titles ===
 msgid "Sound processing techniques (DSP)"
@@ -1079,9 +1036,6 @@ msgstr "Automatiskt val"
 
 msgid "Reload"
 msgstr "Läs in igen"
-
-msgid "You changed these settings."
-msgstr "Du har ändrat de här inställningarna."
 
 msgid ""
 "Bluetooth: the maximum volume is limited and the sound arrives a little "
@@ -1341,9 +1295,6 @@ msgstr "Den är inställd för samtal, så ljudet är enklare."
 msgid "Nothing is plugged in where it plays now."
 msgstr "Inget är anslutet där den spelar nu."
 
-msgid "What is happening?…"
-msgstr "Vad händer?…"
-
 msgid "Support report…"
 msgstr "Supportrapport…"
 
@@ -1383,18 +1334,8 @@ msgstr "BigSounds konfiguration är inte installerad."
 msgid "BigSound's script {file} is not installed."
 msgstr "BigSounds skript {file} är inte installerat."
 
-msgid "An old copy of BigSound's script {file} hides the current one."
-msgstr "En gammal kopia av BigSounds skript {file} döljer det aktuella."
-
 msgid "The script that highlights the voice is not installed."
 msgstr "Skriptet som framhäver rösten är inte installerat."
-
-msgid ""
-"An old copy of the script that highlights the voice hides the current one."
-msgstr "En gammal kopia av skriptet som framhäver rösten döljer det aktuella."
-
-msgid "An old copy of BigSound's configuration hides the current one."
-msgstr "En gammal kopia av BigSounds konfiguration döljer den aktuella."
 
 msgid "The sound service did not answer."
 msgstr "Ljudtjänsten svarade inte."
@@ -1678,9 +1619,6 @@ msgstr "För högt"
 msgid "Too loud on {device}"
 msgstr "För högt på {device}"
 
-msgid "The sound is distorting; turn the volume down"
-msgstr "Ljudet förvrängs; sänk volymen"
-
 msgid "Filters of this microphone"
 msgstr "Filter för den här mikrofonen"
 
@@ -1735,9 +1673,6 @@ msgstr "De-esser"
 msgid "How much to soften (de-esser)"
 msgstr "Hur mycket som ska dämpas (de-esser)"
 
-msgid "Raises or lowers each band of the voice"
-msgstr "Höjer eller sänker varje band i rösten"
-
 msgid "Microphones without filters of their own follow these"
 msgstr "Mikrofoner utan egna filter följer dessa"
 
@@ -1756,10 +1691,6 @@ msgstr[1] "{count} mikrofoner har egna filter."
 
 msgid "Voice sound"
 msgstr "Röstklang"
-
-msgid "Values set on the command line replace the recommended ones for DFN3."
-msgstr ""
-"Värden som anges på kommandoraden ersätter de rekommenderade för DFN3."
 
 msgid "Mutes leftover noise while you are not talking."
 msgstr "Tystar kvarvarande brus medan du inte pratar."
@@ -1883,12 +1814,6 @@ msgstr "Din mikrofon är justerad"
 msgid "The volume was set for your voice and this microphone."
 msgstr "Volymen ställdes in för din röst och den här mikrofonen."
 
-msgid "Ready to use"
-msgstr "Klar att använda"
-
-msgid "You can test your voice or finish now."
-msgstr "Du kan testa din röst eller avsluta nu."
-
 msgid "Done"
 msgstr "Klar"
 
@@ -1925,9 +1850,6 @@ msgstr "Mikrofonprogrammet nekade ändringen."
 
 msgid "the microphone app did not answer"
 msgstr "mikrofonprogrammet svarade inte"
-
-msgid "No voice is recorded"
-msgstr "Ingen röst är inspelad"
 
 msgid ""
 "{file} cannot be read, so nothing changed: fix the file or move it away."
@@ -2155,11 +2077,6 @@ msgstr "Ljudtjänsten svarade inte"
 
 msgid "There is nothing to draw until it does."
 msgstr "Det finns inget att rita förrän den gör det."
-
-msgid "{count} thing is connected to it"
-msgid_plural "{count} things are connected to it"
-msgstr[0] "{count} sak är ansluten till den"
-msgstr[1] "{count} saker är anslutna till den"
 
 msgid "Nothing is listening"
 msgstr "Inget lyssnar"
@@ -2760,9 +2677,6 @@ msgstr "Automatiskt: originalljud"
 msgid "Remove background noise"
 msgstr "Ta bort bakgrundsbrus"
 
-msgid "Removes fan, keyboard and other noises."
-msgstr "Tar bort fläktljud, tangentbordsljud och annat brus."
-
 msgid "Hear my voice"
 msgstr "Hör min röst"
 
@@ -2789,15 +2703,6 @@ msgstr[1] "Spela på {count}"
 msgid "Playing on:"
 msgstr "Spelar på:"
 
-msgid "Details"
-msgstr "Detaljer"
-
-msgid "Show the analyzer's details: dB, ruler and frequencies"
-msgstr "Visa analysatorns detaljer: dB, linjal och frekvenser"
-
-msgid "Hide the analyzer's details"
-msgstr "Dölj analysatorns detaljer"
-
 msgid "Too loud: it may distort."
 msgstr "För högt: ljudet kan förvrängas."
 
@@ -2817,12 +2722,6 @@ msgstr[1] "Spelar på {count} ställen"
 
 msgid "{places}, at the same time"
 msgstr "{places}, samtidigt"
-
-msgid "Now / Peak"
-msgstr "Nu / Topp"
-
-msgid "Now {now} dB, peak {peak} dB"
-msgstr "Nu {now} dB, topp {peak} dB"
 
 msgid "Show the volume"
 msgstr "Visa volymen"
@@ -2849,12 +2748,6 @@ msgstr[1] "{count} ställen"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "Mer bas, tydliga röster och stadig volym"
-
-msgid "Bass, clarity, equalizer, profiles and more options"
-msgstr "Bas, klarhet, equalizer, profiler och fler alternativ"
-
-msgid "Six points, from 100 Hz to 12 kHz"
-msgstr "Sex punkter, från 100 Hz till 12 kHz"
 
 msgid "Bass boost, clarity, stereo, depth and protection"
 msgstr "Basförstärkning, klarhet, stereo, djup och skydd"
@@ -2902,9 +2795,6 @@ msgstr ""
 "Vissa inspelningar är helt enkelt tysta, och vissa enheter också. Volymen "
 "under Lyssna går över 100 % för dem, på bekostnad av distorsion i toppen."
 
-msgid "Analyzer of the sound that plays"
-msgstr "Analysator för ljudet som spelas"
-
 # === Falar ===
 msgid "You speak through this microphone"
 msgstr "Du talar genom den här mikrofonen"
@@ -2917,9 +2807,6 @@ msgstr "Justera varje mikrofon…"
 
 msgid "Microphone in use"
 msgstr "Mikrofon som används"
-
-msgid "Analyzer of the microphone's sound"
-msgstr "Analysator för mikrofonens ljud"
 
 msgid "Adjust volume for my voice"
 msgstr "Justera volymen för min röst"
@@ -2960,12 +2847,6 @@ msgstr ""
 
 msgid "Your voice as it is"
 msgstr "Din röst som den är"
-
-msgid "More body and brightness, as on the radio"
-msgstr "Mer fyllighet och briljans, som på radio"
-
-msgid "Adjusted by you in the bands below"
-msgstr "Justerad av dig i banden nedan"
 
 msgid "Even out loud and quiet speech"
 msgstr "Jämna ut högt och tyst tal"
@@ -3076,21 +2957,6 @@ msgstr "Ta bort inspelningen av din röst"
 msgid "The check stopped unexpectedly"
 msgstr "Kontrollen avbröts oväntat"
 
-msgid "Could not check this computer: {cause}"
-msgstr "Det gick inte att kontrollera den här datorn: {cause}"
-
-msgid "Not installed"
-msgstr "Inte installerat"
-
-msgid "Could not measure this computer: {error}"
-msgstr "Det gick inte att mäta den här datorn: {error}"
-
-msgid "This computer cannot use this without delaying the sound"
-msgstr "Den här datorn kan inte använda detta utan att fördröja ljudet"
-
-msgid "Only my voice: {reason}."
-msgstr "Bara min röst: {reason}."
-
 msgid "Could not use Only my voice"
 msgstr "Det gick inte att använda Bara min röst"
 
@@ -3132,12 +2998,6 @@ msgid ""
 msgstr ""
 "Från och med nu släpps bara din röst igenom. Inspelningen sparas bara på den"
 " här datorn."
-
-msgid "Use"
-msgstr "Använd"
-
-msgid "Use Only my voice"
-msgstr "Använd Bara min röst"
 
 msgid "Your voice was not recorded"
 msgstr "Din röst spelades inte in"
@@ -3462,12 +3322,6 @@ msgid_plural "{count} rules"
 msgstr[0] "{count} regel"
 msgstr[1] "{count} regler"
 
-msgid "Remove noise, Light"
-msgstr "Ta bort brus, Lätt"
-
-msgid "Remove noise, High quality"
-msgstr "Ta bort brus, Hög kvalitet"
-
 msgid "localai-org; GTCRN architecture by Xiaobin Rong and colleagues"
 msgstr "localai-org; GTCRN-arkitektur av Xiaobin Rong med kolleger"
 
@@ -3691,14 +3545,6 @@ msgstr ""
 
 #. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
 msgid ""
-"A six-band equalizer, headphone correction and a compressor with a true-peak"
-" limiter"
-msgstr ""
-"En equalizer med sex band, hörlurskorrigering och en kompressor med true "
-"peak-begränsare"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
 "An automatic profile for laptop speakers, headphones, Bluetooth, TV and "
 "desktop speakers, or one you choose per device, and presets of your own"
 msgstr ""
@@ -3845,3 +3691,180 @@ msgstr "{value} %"
 msgctxt "hear yourself"
 msgid "Listen"
 msgstr "Lyssna"
+
+msgid "When a program asks for it. Music loses quality while it records."
+msgstr "När ett program ber om det. Musik förlorar kvalitet medan det spelas in."
+
+msgid "When a program asks for it, on every Bluetooth headset. Music loses quality while it records."
+msgstr "När ett program ber om det, på alla Bluetooth-headset. Musik förlorar kvalitet medan det spelas in."
+
+msgid "Choose another SOFA file of head measurements."
+msgstr "Välj en annan SOFA-fil med huvudmätningar."
+
+msgid "Recommended for this device"
+msgstr "Rekommenderas för den här enheten"
+
+msgid "You changed: {settings}"
+msgstr "Du ändrade: {settings}"
+
+msgid "Keyboard Shortcuts"
+msgstr "Kortkommandon"
+
+msgid "A copy of BigSound's script {file} in {path} replaces the one the package installs."
+msgstr "En kopia av BigSounds skript {file} i {path} ersätter det som paketet installerar."
+
+msgid "A copy of the script that highlights the voice in {path} replaces the one the package installs."
+msgstr "En kopia av skriptet som framhäver rösten i {path} ersätter det som paketet installerar."
+
+msgid "A copy of BigSound's configuration in {path} replaces the one the package installs."
+msgstr "En kopia av BigSounds konfiguration i {path} ersätter den som paketet installerar."
+
+msgid "none, nothing recording"
+msgstr "inget, inget spelas in"
+
+msgid "Reached full scale"
+msgstr "Nådde maxnivå"
+
+msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
+msgstr "Ljudet nådde maxnivå och förvrängdes. Sänk volymen; klicka för att rensa detta."
+
+msgid "Values set on the command line replace the recommended ones for the Light noise filter."
+msgstr "Värden som anges på kommandoraden ersätter de rekommenderade för brusfiltret Lätt."
+
+msgid "{count} path leads here"
+msgid_plural "{count} paths lead here"
+msgstr[0] "{count} väg leder hit"
+msgstr[1] "{count} vägar leder hit"
+
+msgid "Removes fan, keyboard and other noises"
+msgstr "Tar bort brus från fläkt, tangentbord och annat"
+
+msgid "Choose at least two places"
+msgstr "Välj minst två ställen"
+
+msgid "Bass, clarity and more options"
+msgstr "Bas, klarhet och fler alternativ"
+
+msgid "Could not check this computer: {cause}."
+msgstr "Det gick inte att kontrollera den här datorn: {cause}."
+
+msgid "Could not measure this computer: {error}."
+msgstr "Det gick inte att mäta den här datorn: {error}."
+
+msgid "Only my voice is unavailable. {reason}"
+msgstr "Bara min röst är otillgänglig. {reason}"
+
+msgid "It needs the voxlock-native package, which is not installed."
+msgstr "Det kräver paketet voxlock-native, som inte är installerat."
+
+msgid "This computer is too slow to use it without delaying the voice."
+msgstr "Den här datorn är för långsam för att använda det utan att fördröja rösten."
+
+msgid "Record your voice first."
+msgstr "Spela in din röst först."
+
+msgid "Remove background noise (Light)"
+msgstr "Ta bort bakgrundsbrus (Lätt)"
+
+msgid "Remove background noise (High quality)"
+msgstr "Ta bort bakgrundsbrus (Hög kvalitet)"
+
+msgid "Could not save this choice"
+msgstr "Det gick inte att spara det här valet"
+
+msgid "BigSound could not write {file}."
+msgstr "BigSound kunde inte skriva {file}."
+
+msgid "Standard"
+msgstr "Standard"
+
+msgid "Point"
+msgstr "Punkt"
+
+msgid "Frequency"
+msgstr "Frekvens"
+
+msgid "Gain"
+msgstr "Förstärkning"
+
+msgid "Width"
+msgstr "Bredd"
+
+msgid "Back to 0 dB"
+msgstr "Tillbaka till 0 dB"
+
+msgid "{frequency} and everything below it"
+msgstr "{frequency} och allt under"
+
+msgid "{frequency} and everything above it"
+msgstr "{frequency} och allt över"
+
+msgid "Together the points go from {low} to {high}."
+msgstr "Tillsammans sträcker sig punkterna från {low} till {high}."
+
+msgid "Flat: the sound passes unchanged."
+msgstr "Platt: ljudet passerar oförändrat."
+
+msgid "Type of sound: {target}"
+msgstr "Ljudtyp: {target}"
+
+msgid "Equalizer curve"
+msgstr "Equalizerkurva"
+
+msgid "Point {number}: {frequency}, {gain}, width {width}"
+msgstr "Punkt {number}: {frequency}, {gain}, bredd {width}"
+
+msgid "Automatic volume"
+msgstr "Automatisk volym"
+
+msgid "Curve"
+msgstr "Kurva"
+
+msgid "Cut excess bass"
+msgstr "Skär bort överflödig bas"
+
+msgid "Equalizer of {device}"
+msgstr "Equalizer för {device}"
+
+msgid "Lowered points {points} by up to {amount}."
+msgstr "Punkterna {points} sänkta med upp till {amount}."
+
+msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Sänker rösten lika mycket som punkterna höjer den, så att en förstärkning ändrar klangen och inte volymen"
+
+msgid "Lowers the volume as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Sänker volymen lika mycket som punkterna höjer den, så att en förstärkning ändrar klangen och inte volymen"
+
+msgid "Lower these points"
+msgstr "Sänk de här punkterna"
+
+msgid "More body and presence, as on the radio"
+msgstr "Mer kropp och närvaro, som i radio"
+
+msgid "Point {number}"
+msgstr "Punkt {number}"
+
+msgid "Removes the low hum of a desk, a fan or traffic under the voice"
+msgstr "Tar bort det låga dånet från ett skrivbord, en fläkt eller trafik under rösten"
+
+msgid "Shaped by you in the equalizer"
+msgstr "Formad av dig i equalizern"
+
+msgid "The sound distorts near {frequency}, where the points raise it."
+msgstr "Ljudet förvrängs nära {frequency}, där punkterna höjer det."
+
+msgid "Too loud near {frequency}: the protection holds it at its limit to keep it from distorting."
+msgstr "För högt nära {frequency}: skyddet håller det vid gränsen så att det inte förvrängs."
+
+msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
+msgstr "För högt nära {frequency}: skyddet sänker volymen med {amount} så att det inte förvrängs."
+
+msgid "Twelve points, Cut excess bass and automatic volume"
+msgstr "Tolv punkter, Skär bort överflödig bas och automatisk volym"
+
+msgid "Raises or lowers each part of the voice"
+msgstr "Höjer eller sänker varje del av rösten"
+
+#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
+msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
+msgstr "En parametrisk equalizer med tolv punkter över spektrumet i realtid, hörlurskorrektion och en kompressor med true-peak-limiter"

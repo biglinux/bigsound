@@ -10,12 +10,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "Also changes everything below 100 Hz"
-msgstr "Променя също всичко под 100 Hz"
-
-msgid "Also changes everything above 12 kHz"
-msgstr "Променя също всичко над 12 kHz"
-
 msgid "Bass frequency"
 msgstr "Честота на баса"
 
@@ -65,9 +59,6 @@ msgstr "По-кратко звучи по-плътно и по-силно, по-
 
 msgid "Flat"
 msgstr "Равен"
-
-msgid "From the optimization"
-msgstr "От оптимизацията"
 
 msgid "Custom"
 msgstr "Потребителски"
@@ -168,9 +159,6 @@ msgstr "Неуспешно преместване на виртуалните т
 msgid "Equalizer"
 msgstr "Еквалайзер"
 
-msgid "Raises or lowers what is already in the music, in six bands"
-msgstr "Усилва или намалява това, което вече има в музиката, в шест ленти"
-
 msgid "Volume and protection"
 msgstr "Сила на звука и защита"
 
@@ -189,28 +177,11 @@ msgstr ""
 msgid "Ceiling and release apply with the protection on"
 msgstr "Таванът и времето за възстановяване важат при включена защита"
 
-msgid "Equalizer, {band}"
-msgstr "Еквалайзер, {band}"
-
 msgid "Adjust equalizer"
 msgstr "Настройване на еквалайзера"
 
 msgid "Back to default"
 msgstr "Връщане към стандартното"
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: as it "
-"is."
-msgstr "Линията показва как звучи звукът с шестте ленти заедно: без промяна."
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: from "
-"{low} to {high}."
-msgstr ""
-"Линията показва как звучи звукът с шестте ленти заедно: от {low} до {high}."
-
-msgid "Back to the equalizer of {target}"
-msgstr "Връщане към еквалайзера на профила {target}"
 
 msgid "Bluetooth headphones"
 msgstr "Bluetooth слушалки"
@@ -274,17 +245,6 @@ msgstr ""
 
 msgid "Wireless sound quality (codec)"
 msgstr "Качество на безжичния звук (кодек)"
-
-msgid "When a program asks for it. Music loses quality while it records"
-msgstr ""
-"Когато програма го поиска. Музиката губи качество, докато програмата записва"
-
-msgid ""
-"When a program asks for it, on every Bluetooth headset. Music loses quality "
-"while it records"
-msgstr ""
-"Когато програма го поиска, на всички Bluetooth слушалки. Музиката губи "
-"качество, докато програмата записва"
 
 msgid "Connect Bluetooth headphones…"
 msgstr "Свързване на Bluetooth слушалки…"
@@ -833,15 +793,15 @@ msgstr ""
 
 msgid ""
 "System-wide audio processing for BigCommunity. A Rust DSP chain runs inside "
-"the output device in use: bass and treble harmonics, stereo width, depth for"
-" speakers and headphones, a six-band equalizer and a peak limiter, tuned for"
-" laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
+"the output device in use: bass and treble harmonics, stereo width, depth for "
+"speakers and headphones, a twelve-point equalizer and a peak limiter, tuned "
+"for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
 "cleans the voices of the programs you choose."
 msgstr ""
 "Обработка на звука за цялата система, създадена за BigCommunity. Верига за "
-"DSP, написана на Rust, работи в използваното изходно устройство: хармоници "
-"за баса и високите честоти, стерео ширина, дълбочина за тонколони и "
-"слушалки, шестлентов еквалайзер и ограничител на пиковете, настроени за "
+"DSP, написана на Rust, работи в използваното изходно устройство: хармоници за"
+" баса и високите честоти, стерео ширина, дълбочина за тонколони и слушалки, "
+"еквалайзер с дванадесет точки и ограничител на пиковете, настроени за "
 "високоговорители на лаптоп, слушалки, Bluetooth, телевизори и настолни "
 "тонколони. Освен това изчиства гласовете в избраните от вас програми."
 
@@ -1085,9 +1045,6 @@ msgstr "Автоматичен избор"
 
 msgid "Reload"
 msgstr "Презареждане"
-
-msgid "You changed these settings."
-msgstr "Вие сте променили тези настройки."
 
 msgid ""
 "Bluetooth: the maximum volume is limited and the sound arrives a little "
@@ -1347,9 +1304,6 @@ msgstr "Настроен е за разговори, затова звукът �
 msgid "Nothing is plugged in where it plays now."
 msgstr "Нищо не е включено там, където възпроизвежда в момента."
 
-msgid "What is happening?…"
-msgstr "Какво става?…"
-
 msgid "Support report…"
 msgstr "Доклад за поддръжката…"
 
@@ -1389,18 +1343,8 @@ msgstr "Конфигурацията на BigSound не е инсталиран�
 msgid "BigSound's script {file} is not installed."
 msgstr "Скриптът {file} на BigSound не е инсталиран."
 
-msgid "An old copy of BigSound's script {file} hides the current one."
-msgstr "Стара версия на скрипта {file} на BigSound скрива текущата."
-
 msgid "The script that highlights the voice is not installed."
 msgstr "Скриптът, който откроява гласа, не е инсталиран."
-
-msgid ""
-"An old copy of the script that highlights the voice hides the current one."
-msgstr "Стара версия на скрипта, който откроява гласа, скрива текущата."
-
-msgid "An old copy of BigSound's configuration hides the current one."
-msgstr "Стара версия на конфигурацията на BigSound скрива текущата."
 
 msgid "The sound service did not answer."
 msgstr "Звуковата услуга не отговори."
@@ -1687,9 +1631,6 @@ msgstr "Твърде силно"
 msgid "Too loud on {device}"
 msgstr "Твърде силно на {device}"
 
-msgid "The sound is distorting; turn the volume down"
-msgstr "Звукът се изкривява; намалете силата на звука"
-
 msgid "Filters of this microphone"
 msgstr "Филтри на този микрофон"
 
@@ -1744,9 +1685,6 @@ msgstr "Де-есер"
 msgid "How much to soften (de-esser)"
 msgstr "Степен на омекотяване (де-есер)"
 
-msgid "Raises or lowers each band of the voice"
-msgstr "Усилва или намалява всяка лента на гласа"
-
 msgid "Microphones without filters of their own follow these"
 msgstr "Микрофоните без собствени филтри следват тези"
 
@@ -1765,10 +1703,6 @@ msgstr[1] "{count} микрофона имат собствени филтри."
 
 msgid "Voice sound"
 msgstr "Звучене на гласа"
-
-msgid "Values set on the command line replace the recommended ones for DFN3."
-msgstr ""
-"Стойностите, зададени от командния ред, заместват препоръчаните за DFN3."
 
 msgid "Mutes leftover noise while you are not talking."
 msgstr "Заглушава остатъчния шум, когато не говорите."
@@ -1892,12 +1826,6 @@ msgstr "Микрофонът ви е настроен"
 msgid "The volume was set for your voice and this microphone."
 msgstr "Силата на звука е зададена за гласа ви и този микрофон."
 
-msgid "Ready to use"
-msgstr "Готово за използване"
-
-msgid "You can test your voice or finish now."
-msgstr "Можете да изпробвате гласа си или да приключите сега."
-
 msgid "Done"
 msgstr "Готово"
 
@@ -1934,9 +1862,6 @@ msgstr "Програмата за микрофона отказа промяна
 
 msgid "the microphone app did not answer"
 msgstr "програмата за микрофона не отговори"
-
-msgid "No voice is recorded"
-msgstr "Няма записан глас"
 
 msgid ""
 "{file} cannot be read, so nothing changed: fix the file or move it away."
@@ -2166,11 +2091,6 @@ msgstr "Звуковата услуга не отговори"
 
 msgid "There is nothing to draw until it does."
 msgstr "Няма какво да се изобрази, докато не отговори."
-
-msgid "{count} thing is connected to it"
-msgid_plural "{count} things are connected to it"
-msgstr[0] "Към него е свързано {count} нещо"
-msgstr[1] "Към него са свързани {count} неща"
 
 msgid "Nothing is listening"
 msgstr "Нищо не слуша"
@@ -2775,9 +2695,6 @@ msgstr "Автоматично: оригинален звук"
 msgid "Remove background noise"
 msgstr "Премахване на фоновия шум"
 
-msgid "Removes fan, keyboard and other noises."
-msgstr "Премахва шума от вентилатора, клавиатурата и други."
-
 msgid "Hear my voice"
 msgstr "Прослушване на гласа ми"
 
@@ -2806,15 +2723,6 @@ msgstr[1] "Възпроизвеждане на {count} места"
 msgid "Playing on:"
 msgstr "Възпроизвежда се на:"
 
-msgid "Details"
-msgstr "Подробности"
-
-msgid "Show the analyzer's details: dB, ruler and frequencies"
-msgstr "Показване на подробностите на анализатора: dB, скала и честоти"
-
-msgid "Hide the analyzer's details"
-msgstr "Скриване на подробностите на анализатора"
-
 msgid "Too loud: it may distort."
 msgstr "Твърде силно: може да се изкриви."
 
@@ -2834,12 +2742,6 @@ msgstr[1] "Възпроизвежда се на {count} места"
 
 msgid "{places}, at the same time"
 msgstr "{places}, едновременно"
-
-msgid "Now / Peak"
-msgstr "Сега / Пик"
-
-msgid "Now {now} dB, peak {peak} dB"
-msgstr "Сега {now} dB, пик {peak} dB"
 
 msgid "Show the volume"
 msgstr "Показване на силата на звука"
@@ -2866,12 +2768,6 @@ msgstr[1] "{count} места"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "Повече бас, ясни гласове и равномерна сила на звука"
-
-msgid "Bass, clarity, equalizer, profiles and more options"
-msgstr "Бас, яснота, еквалайзер, профили и още опции"
-
-msgid "Six points, from 100 Hz to 12 kHz"
-msgstr "Шест точки, от 100 Hz до 12 kHz"
 
 msgid "Bass boost, clarity, stereo, depth and protection"
 msgstr "Усилване на баса, яснота, стерео, дълбочина и защита"
@@ -2921,9 +2817,6 @@ msgstr ""
 "„Слушане“ минава над 100% за тях с цената на изкривяване при най-високите "
 "нива."
 
-msgid "Analyzer of the sound that plays"
-msgstr "Анализатор на звука, който се възпроизвежда"
-
 # === Falar ===
 msgid "You speak through this microphone"
 msgstr "Говорите чрез този микрофон"
@@ -2936,9 +2829,6 @@ msgstr "Настройване на всеки микрофон…"
 
 msgid "Microphone in use"
 msgstr "Използван микрофон"
-
-msgid "Analyzer of the microphone's sound"
-msgstr "Анализатор на звука от микрофона"
 
 msgid "Adjust volume for my voice"
 msgstr "Настройване на силата на звука за гласа ми"
@@ -2979,12 +2869,6 @@ msgstr ""
 
 msgid "Your voice as it is"
 msgstr "Гласът ви такъв, какъвто е"
-
-msgid "More body and brightness, as on the radio"
-msgstr "Повече плътност и блясък, като по радиото"
-
-msgid "Adjusted by you in the bands below"
-msgstr "Настроено от вас в лентите по-долу"
 
 msgid "Even out loud and quiet speech"
 msgstr "Изравняване на силната и тихата реч"
@@ -3097,21 +2981,6 @@ msgstr "Изтриване на записа на гласа ви"
 msgid "The check stopped unexpectedly"
 msgstr "Проверката спря неочаквано"
 
-msgid "Could not check this computer: {cause}"
-msgstr "Неуспешна проверка на този компютър: {cause}"
-
-msgid "Not installed"
-msgstr "Не е инсталиран"
-
-msgid "Could not measure this computer: {error}"
-msgstr "Неуспешно измерване на този компютър: {error}"
-
-msgid "This computer cannot use this without delaying the sound"
-msgstr "Този компютър не може да използва това, без да забави звука"
-
-msgid "Only my voice: {reason}."
-msgstr "„Само моят глас“: {reason}."
-
 msgid "Could not use Only my voice"
 msgstr "Неуспешно използване на „Само моят глас“"
 
@@ -3153,12 +3022,6 @@ msgid ""
 msgstr ""
 "Отсега нататък преминава само вашият глас. Записът остава само на този "
 "компютър."
-
-msgid "Use"
-msgstr "Използване"
-
-msgid "Use Only my voice"
-msgstr "Използване на „Само моят глас“"
 
 msgid "Your voice was not recorded"
 msgstr "Гласът ви не беше записан"
@@ -3489,12 +3352,6 @@ msgid_plural "{count} rules"
 msgstr[0] "{count} правило"
 msgstr[1] "{count} правила"
 
-msgid "Remove noise, Light"
-msgstr "Премахване на шума, „Олекотен“"
-
-msgid "Remove noise, High quality"
-msgstr "Премахване на шума, „Високо качество“"
-
 msgid "localai-org; GTCRN architecture by Xiaobin Rong and colleagues"
 msgstr "localai-org; архитектура GTCRN от Xiaobin Rong и колеги"
 
@@ -3719,14 +3576,6 @@ msgstr ""
 
 #. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
 msgid ""
-"A six-band equalizer, headphone correction and a compressor with a true-peak"
-" limiter"
-msgstr ""
-"Шестлентов еквалайзер, корекция на слушалки и компресор с ограничител на "
-"истинските пикове"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
 "An automatic profile for laptop speakers, headphones, Bluetooth, TV and "
 "desktop speakers, or one you choose per device, and presets of your own"
 msgstr ""
@@ -3875,3 +3724,180 @@ msgstr "{value}%"
 msgctxt "hear yourself"
 msgid "Listen"
 msgstr "Прослушване"
+
+msgid "When a program asks for it. Music loses quality while it records."
+msgstr "Когато програма го поиска. Музиката губи качество, докато записва."
+
+msgid "When a program asks for it, on every Bluetooth headset. Music loses quality while it records."
+msgstr "Когато програма го поиска, при всички Bluetooth слушалки. Музиката губи качество, докато записва."
+
+msgid "Choose another SOFA file of head measurements."
+msgstr "Изберете друг SOFA файл с измервания на главата."
+
+msgid "Recommended for this device"
+msgstr "Препоръчва се за това устройство"
+
+msgid "You changed: {settings}"
+msgstr "Променихте: {settings}"
+
+msgid "Keyboard Shortcuts"
+msgstr "Клавишни комбинации"
+
+msgid "A copy of BigSound's script {file} in {path} replaces the one the package installs."
+msgstr "Копие на скрипта {file} на BigSound в {path} замества този, който инсталира пакетът."
+
+msgid "A copy of the script that highlights the voice in {path} replaces the one the package installs."
+msgstr "Копие на скрипта, който подчертава гласа, в {path} замества този, който инсталира пакетът."
+
+msgid "A copy of BigSound's configuration in {path} replaces the one the package installs."
+msgstr "Копие на конфигурацията на BigSound в {path} замества тази, която инсталира пакетът."
+
+msgid "none, nothing recording"
+msgstr "няма, нищо не се записва"
+
+msgid "Reached full scale"
+msgstr "Достигнато максимално ниво"
+
+msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
+msgstr "Звукът достигна максимума и се изкриви. Намалете силата на звука; щракнете, за да изчистите това."
+
+msgid "Values set on the command line replace the recommended ones for the Light noise filter."
+msgstr "Стойностите, зададени от командния ред, заместват препоръчаните за шумовия филтър „Олекотен“."
+
+msgid "{count} path leads here"
+msgid_plural "{count} paths lead here"
+msgstr[0] "{count} път води насам"
+msgstr[1] "{count} пътя водят насам"
+
+msgid "Removes fan, keyboard and other noises"
+msgstr "Премахва шума от вентилатор, клавиатура и други"
+
+msgid "Choose at least two places"
+msgstr "Изберете поне две места"
+
+msgid "Bass, clarity and more options"
+msgstr "Бас, яснота и още опции"
+
+msgid "Could not check this computer: {cause}."
+msgstr "Този компютър не можа да бъде проверен: {cause}."
+
+msgid "Could not measure this computer: {error}."
+msgstr "Този компютър не можа да бъде измерен: {error}."
+
+msgid "Only my voice is unavailable. {reason}"
+msgstr "„Само моят глас“ не е наличен. {reason}"
+
+msgid "It needs the voxlock-native package, which is not installed."
+msgstr "Изисква пакета voxlock-native, който не е инсталиран."
+
+msgid "This computer is too slow to use it without delaying the voice."
+msgstr "Този компютър е твърде бавен, за да го използва без забавяне на гласа."
+
+msgid "Record your voice first."
+msgstr "Първо запишете гласа си."
+
+msgid "Remove background noise (Light)"
+msgstr "Премахване на фоновия шум (Олекотен)"
+
+msgid "Remove background noise (High quality)"
+msgstr "Премахване на фоновия шум (Високо качество)"
+
+msgid "Could not save this choice"
+msgstr "Изборът не можа да бъде запазен"
+
+msgid "BigSound could not write {file}."
+msgstr "BigSound не успя да запише {file}."
+
+msgid "Standard"
+msgstr "Стандартен"
+
+msgid "Point"
+msgstr "Точка"
+
+msgid "Frequency"
+msgstr "Честота"
+
+msgid "Gain"
+msgstr "Усилване"
+
+msgid "Width"
+msgstr "Ширина"
+
+msgid "Back to 0 dB"
+msgstr "Връщане на 0 dB"
+
+msgid "{frequency} and everything below it"
+msgstr "{frequency} и всичко по-ниско"
+
+msgid "{frequency} and everything above it"
+msgstr "{frequency} и всичко по-високо"
+
+msgid "Together the points go from {low} to {high}."
+msgstr "Заедно точките обхващат от {low} до {high}."
+
+msgid "Flat: the sound passes unchanged."
+msgstr "Равен: звукът минава непроменен."
+
+msgid "Type of sound: {target}"
+msgstr "Тип звук: {target}"
+
+msgid "Equalizer curve"
+msgstr "Крива на еквалайзера"
+
+msgid "Point {number}: {frequency}, {gain}, width {width}"
+msgstr "Точка {number}: {frequency}, {gain}, ширина {width}"
+
+msgid "Automatic volume"
+msgstr "Автоматична сила на звука"
+
+msgid "Curve"
+msgstr "Крива"
+
+msgid "Cut excess bass"
+msgstr "Срязване на излишния бас"
+
+msgid "Equalizer of {device}"
+msgstr "Еквалайзер на {device}"
+
+msgid "Lowered points {points} by up to {amount}."
+msgstr "Точките {points} са намалени с до {amount}."
+
+msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Намалява гласа толкова, колкото го повишават точките, така че усилването променя тембъра, а не силата на звука"
+
+msgid "Lowers the volume as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Намалява силата на звука толкова, колкото я повишават точките, така че усилването променя тембъра, а не силата на звука"
+
+msgid "Lower these points"
+msgstr "Намаляване на тези точки"
+
+msgid "More body and presence, as on the radio"
+msgstr "Повече плътност и присъствие, като по радио"
+
+msgid "Point {number}"
+msgstr "Точка {number}"
+
+msgid "Removes the low hum of a desk, a fan or traffic under the voice"
+msgstr "Премахва ниското бръмчене на бюро, вентилатор или трафик под гласа"
+
+msgid "Shaped by you in the equalizer"
+msgstr "Оформено от вас в еквалайзера"
+
+msgid "The sound distorts near {frequency}, where the points raise it."
+msgstr "Звукът се изкривява около {frequency}, където точките го повишават."
+
+msgid "Too loud near {frequency}: the protection holds it at its limit to keep it from distorting."
+msgstr "Твърде силно около {frequency}: защитата го задържа на границата, за да не се изкриви."
+
+msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
+msgstr "Твърде силно около {frequency}: защитата намалява силата на звука с {amount}, за да не се изкриви."
+
+msgid "Twelve points, Cut excess bass and automatic volume"
+msgstr "Дванадесет точки, срязване на излишния бас и автоматична сила на звука"
+
+msgid "Raises or lowers each part of the voice"
+msgstr "Повишава или понижава всяка част от гласа"
+
+#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
+msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
+msgstr "Дванадесетточков параметричен еквалайзер върху живия спектър, корекция за слушалки и компресор с лимитер на истинския пик"

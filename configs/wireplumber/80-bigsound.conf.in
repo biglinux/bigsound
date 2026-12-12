@@ -26,8 +26,10 @@
 #   sets align, so they blend)
 #
 # Modules:
-#   BigBass:    psychoacoustic bass enhancement (missing fundamental)
-#   BigClarity: treble exciter (the 2nd harmonic of the high-mid band)
+#   BigBass:    a bass shelf that gives way before the bass clips, and the
+#               missing fundamental where the speaker cannot play it
+#   BigClarity: presence and air with a sibilance guard, and a treble
+#               exciter (the 2nd harmonic of the high-mid band)
 #   BigSpace:   stereo widening (Mid/Side) with bass-keep-mono safety
 #   BigCross:   Bauer crossfeed (out-of-head soundstage on headphones)
 #   HRTF:       a speaker pair to both ears, from the SADIE II HRIRs of
@@ -35,15 +37,33 @@
 #               intense (headphone voicing) or separated (the headphone
 #               voicing in the center, the head's own crosstalk at the
 #               sides), blended with the dry sound
-#   BigEq:      low shelf, four peaks and high shelf, ahead of the limiter
+#   BigEq:      twelve points the curve passes through, ahead of the limiter
 #   Correction: the device's headphone correction, one instance per ear
 #               (big_correction, in BigEq's library): flat without one
-#   BigLoud:    stereo-linked compressor + limiter (FxSound-style loudness)
+#   BigLoud:    Even volume, a slow leveler toward a loudness target (EBU
+#               R128), then a lookahead true-peak limiter
 #
 # The PKGBUILD and install.sh substitute the absolute .so and HRIR paths.
 # PipeWire loads a LADSPA plugin a converter graph names only from its
 # LADSPA search path (LADSPA_PATH, else /usr/lib64/ladspa, /usr/lib/ladspa
 # and /usr/lib).
+
+# PipeWire dithers only an output of 16 bits or fewer and leaves the method
+# at none: such a device truncates the processed float, a correlated
+# distortion in fades and quiet passages. Triangular high-pass dither costs
+# nothing on a deeper format, where it never runs.
+monitor.alsa.rules = [
+    {
+        matches = [ { node.name = "~alsa_output.*" } ]
+        actions = { update-props = { dither.method = "triangular-hf" } }
+    }
+]
+monitor.bluez.rules = [
+    {
+        matches = [ { node.name = "~bluez_output.*" } ]
+        actions = { update-props = { dither.method = "triangular-hf" } }
+    }
+]
 
 wireplumber.components = [
     {
@@ -131,8 +151,9 @@ bigsound.filter-graph = {
                 "target_freq"  = 90.0
                 "drive"        = 0.45
                 "mix"          = 0.35
+                "boost_db"     = 8.0
                 "cut_dry_lows" = 0.0
-                "loudness_db"  = 2.5
+                "loudness_db"  = 0.0
             }
         }
         {
@@ -252,17 +273,17 @@ bigsound.filter-graph = {
             label   = big_eq
             control = {
                 "preamp"  = 0.0
-                "1 kind"  = 1.0
+                "1 kind"  = 2.0
                 "1 freq"  = 32.0
-                "1 q"     = 1.0
+                "1 q"     = 0.707
                 "1 gain"  = 0.0
                 "2 kind"  = 1.0
                 "2 freq"  = 64.0
                 "2 q"     = 1.0
                 "2 gain"  = 0.0
-                "3 kind"  = 2.0
+                "3 kind"  = 1.0
                 "3 freq"  = 100.0
-                "3 q"     = 0.707
+                "3 q"     = 1.4
                 "3 gain"  = 0.0
                 "4 kind"  = 1.0
                 "4 freq"  = 200.0
@@ -270,7 +291,7 @@ bigsound.filter-graph = {
                 "4 gain"  = 0.0
                 "5 kind"  = 1.0
                 "5 freq"  = 300.0
-                "5 q"     = 1.0
+                "5 q"     = 1.8
                 "5 gain"  = 0.0
                 "6 kind"  = 1.0
                 "6 freq"  = 600.0
@@ -278,7 +299,7 @@ bigsound.filter-graph = {
                 "6 gain"  = 0.0
                 "7 kind"  = 1.0
                 "7 freq"  = 1000.0
-                "7 q"     = 1.0
+                "7 q"     = 1.4
                 "7 gain"  = 0.0
                 "8 kind"  = 1.0
                 "8 freq"  = 2000.0
@@ -286,19 +307,19 @@ bigsound.filter-graph = {
                 "8 gain"  = 0.0
                 "9 kind"  = 1.0
                 "9 freq"  = 3000.0
-                "9 q"     = 1.0
+                "9 q"     = 1.8
                 "9 gain"  = 0.0
                 "10 kind" = 1.0
                 "10 freq" = 6000.0
                 "10 q"    = 1.0
                 "10 gain" = 0.0
-                "11 kind" = 3.0
+                "11 kind" = 1.0
                 "11 freq" = 12000.0
-                "11 q"    = 0.707
+                "11 q"    = 1.0
                 "11 gain" = 0.0
-                "12 kind" = 1.0
+                "12 kind" = 3.0
                 "12 freq" = 16000.0
-                "12 q"    = 1.0
+                "12 q"    = 0.707
                 "12 gain" = 0.0
             }
         }
@@ -358,11 +379,14 @@ bigsound.filter-graph = {
             plugin  = "__BIG_LOUD_SO_PATH__"
             label   = big_loud
             control = {
-                "amount"     = 0.4
-                "ceiling_db" = -1.0
-                "mix"        = 1.0
-                "release_ms" = 10.0
-                "limiter"    = 1.0
+                "amount"      = 0.0
+                "level"       = 0.4
+                "target_lufs" = -16.0
+                "night"       = 0.0
+                "ceiling_db"  = -1.0
+                "mix"         = 1.0
+                "release_ms"  = 10.0
+                "limiter"     = 1.0
             }
         }
     ]
@@ -414,11 +438,14 @@ bigsound.limiter-graph = {
             plugin  = "__BIG_LOUD_SO_PATH__"
             label   = big_loud
             control = {
-                "amount"     = 0.0
-                "ceiling_db" = -1.5
-                "mix"        = 1.0
-                "release_ms" = 10.0
-                "limiter"    = 1.0
+                "amount"      = 0.0
+                "level"       = 0.0
+                "target_lufs" = -16.0
+                "night"       = 0.0
+                "ceiling_db"  = -1.5
+                "mix"         = 1.0
+                "release_ms"  = 10.0
+                "limiter"     = 1.0
             }
         }
     ]
@@ -544,7 +571,7 @@ bigsound.capture-graphs = {
                         label   = big_eq_mono
                         control = {
                             "preamp"  = 0.0
-                            "1 kind"  = 1.0  "1 freq"  = 31.0     "1 q"  = 1.41  "1 gain"  = 0.0
+                            "1 kind"  = 2.0  "1 freq"  = 31.0     "1 q"  = 0.707  "1 gain"  = 0.0
                             "2 kind"  = 1.0  "2 freq"  = 63.0     "2 q"  = 1.41  "2 gain"  = 0.0
                             "3 kind"  = 1.0  "3 freq"  = 125.0    "3 q"  = 1.41  "3 gain"  = 0.0
                             "4 kind"  = 1.0  "4 freq"  = 250.0    "4 q"  = 1.41  "4 gain"  = 0.0
@@ -555,7 +582,7 @@ bigsound.capture-graphs = {
                             "9 kind"  = 1.0  "9 freq"  = 4000.0   "9 q"  = 1.41  "9 gain"  = 0.0
                             "10 kind" = 1.0  "10 freq" = 6000.0   "10 q" = 1.41  "10 gain" = 0.0
                             "11 kind" = 1.0  "11 freq" = 8000.0   "11 q" = 1.41  "11 gain" = 0.0
-                            "12 kind" = 1.0  "12 freq" = 16000.0  "12 q" = 1.41  "12 gain" = 0.0
+                            "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
                     {
@@ -617,7 +644,7 @@ bigsound.capture-graphs = {
                         label   = big_eq_mono
                         control = {
                             "preamp"  = 0.0
-                            "1 kind"  = 1.0  "1 freq"  = 31.0     "1 q"  = 1.41  "1 gain"  = 0.0
+                            "1 kind"  = 2.0  "1 freq"  = 31.0     "1 q"  = 0.707  "1 gain"  = 0.0
                             "2 kind"  = 1.0  "2 freq"  = 63.0     "2 q"  = 1.41  "2 gain"  = 0.0
                             "3 kind"  = 1.0  "3 freq"  = 125.0    "3 q"  = 1.41  "3 gain"  = 0.0
                             "4 kind"  = 1.0  "4 freq"  = 250.0    "4 q"  = 1.41  "4 gain"  = 0.0
@@ -628,7 +655,7 @@ bigsound.capture-graphs = {
                             "9 kind"  = 1.0  "9 freq"  = 4000.0   "9 q"  = 1.41  "9 gain"  = 0.0
                             "10 kind" = 1.0  "10 freq" = 6000.0   "10 q" = 1.41  "10 gain" = 0.0
                             "11 kind" = 1.0  "11 freq" = 8000.0   "11 q" = 1.41  "11 gain" = 0.0
-                            "12 kind" = 1.0  "12 freq" = 16000.0  "12 q" = 1.41  "12 gain" = 0.0
+                            "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
                     {
@@ -678,7 +705,7 @@ bigsound.capture-graphs = {
                         label   = big_eq_mono
                         control = {
                             "preamp"  = 0.0
-                            "1 kind"  = 1.0  "1 freq"  = 31.0     "1 q"  = 1.41  "1 gain"  = 0.0
+                            "1 kind"  = 2.0  "1 freq"  = 31.0     "1 q"  = 0.707  "1 gain"  = 0.0
                             "2 kind"  = 1.0  "2 freq"  = 63.0     "2 q"  = 1.41  "2 gain"  = 0.0
                             "3 kind"  = 1.0  "3 freq"  = 125.0    "3 q"  = 1.41  "3 gain"  = 0.0
                             "4 kind"  = 1.0  "4 freq"  = 250.0    "4 q"  = 1.41  "4 gain"  = 0.0
@@ -689,7 +716,7 @@ bigsound.capture-graphs = {
                             "9 kind"  = 1.0  "9 freq"  = 4000.0   "9 q"  = 1.41  "9 gain"  = 0.0
                             "10 kind" = 1.0  "10 freq" = 6000.0   "10 q" = 1.41  "10 gain" = 0.0
                             "11 kind" = 1.0  "11 freq" = 8000.0   "11 q" = 1.41  "11 gain" = 0.0
-                            "12 kind" = 1.0  "12 freq" = 16000.0  "12 q" = 1.41  "12 gain" = 0.0
+                            "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
                     {
@@ -737,7 +764,7 @@ bigsound.capture-graphs = {
                         label   = big_eq_mono
                         control = {
                             "preamp"  = 0.0
-                            "1 kind"  = 1.0  "1 freq"  = 31.0     "1 q"  = 1.41  "1 gain"  = 0.0
+                            "1 kind"  = 2.0  "1 freq"  = 31.0     "1 q"  = 0.707  "1 gain"  = 0.0
                             "2 kind"  = 1.0  "2 freq"  = 63.0     "2 q"  = 1.41  "2 gain"  = 0.0
                             "3 kind"  = 1.0  "3 freq"  = 125.0    "3 q"  = 1.41  "3 gain"  = 0.0
                             "4 kind"  = 1.0  "4 freq"  = 250.0    "4 q"  = 1.41  "4 gain"  = 0.0
@@ -748,7 +775,7 @@ bigsound.capture-graphs = {
                             "9 kind"  = 1.0  "9 freq"  = 4000.0   "9 q"  = 1.41  "9 gain"  = 0.0
                             "10 kind" = 1.0  "10 freq" = 6000.0   "10 q" = 1.41  "10 gain" = 0.0
                             "11 kind" = 1.0  "11 freq" = 8000.0   "11 q" = 1.41  "11 gain" = 0.0
-                            "12 kind" = 1.0  "12 freq" = 16000.0  "12 q" = 1.41  "12 gain" = 0.0
+                            "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
                     {
@@ -799,7 +826,7 @@ bigsound.capture-graphs = {
                         label   = big_eq_mono
                         control = {
                             "preamp"  = 0.0
-                            "1 kind"  = 1.0  "1 freq"  = 31.0     "1 q"  = 1.41  "1 gain"  = 0.0
+                            "1 kind"  = 2.0  "1 freq"  = 31.0     "1 q"  = 0.707  "1 gain"  = 0.0
                             "2 kind"  = 1.0  "2 freq"  = 63.0     "2 q"  = 1.41  "2 gain"  = 0.0
                             "3 kind"  = 1.0  "3 freq"  = 125.0    "3 q"  = 1.41  "3 gain"  = 0.0
                             "4 kind"  = 1.0  "4 freq"  = 250.0    "4 q"  = 1.41  "4 gain"  = 0.0
@@ -810,7 +837,7 @@ bigsound.capture-graphs = {
                             "9 kind"  = 1.0  "9 freq"  = 4000.0   "9 q"  = 1.41  "9 gain"  = 0.0
                             "10 kind" = 1.0  "10 freq" = 6000.0   "10 q" = 1.41  "10 gain" = 0.0
                             "11 kind" = 1.0  "11 freq" = 8000.0   "11 q" = 1.41  "11 gain" = 0.0
-                            "12 kind" = 1.0  "12 freq" = 16000.0  "12 q" = 1.41  "12 gain" = 0.0
+                            "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
                     {
@@ -860,7 +887,7 @@ bigsound.capture-graphs = {
                         label   = big_eq_mono
                         control = {
                             "preamp"  = 0.0
-                            "1 kind"  = 1.0  "1 freq"  = 31.0     "1 q"  = 1.41  "1 gain"  = 0.0
+                            "1 kind"  = 2.0  "1 freq"  = 31.0     "1 q"  = 0.707  "1 gain"  = 0.0
                             "2 kind"  = 1.0  "2 freq"  = 63.0     "2 q"  = 1.41  "2 gain"  = 0.0
                             "3 kind"  = 1.0  "3 freq"  = 125.0    "3 q"  = 1.41  "3 gain"  = 0.0
                             "4 kind"  = 1.0  "4 freq"  = 250.0    "4 q"  = 1.41  "4 gain"  = 0.0
@@ -871,7 +898,7 @@ bigsound.capture-graphs = {
                             "9 kind"  = 1.0  "9 freq"  = 4000.0   "9 q"  = 1.41  "9 gain"  = 0.0
                             "10 kind" = 1.0  "10 freq" = 6000.0   "10 q" = 1.41  "10 gain" = 0.0
                             "11 kind" = 1.0  "11 freq" = 8000.0   "11 q" = 1.41  "11 gain" = 0.0
-                            "12 kind" = 1.0  "12 freq" = 16000.0  "12 q" = 1.41  "12 gain" = 0.0
+                            "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
                     {
@@ -948,7 +975,7 @@ bigsound.capture-graphs = {
                         label   = big_eq_mono
                         control = {
                             "preamp"  = 0.0
-                            "1 kind"  = 1.0  "1 freq"  = 31.0     "1 q"  = 1.41  "1 gain"  = 0.0
+                            "1 kind"  = 2.0  "1 freq"  = 31.0     "1 q"  = 0.707  "1 gain"  = 0.0
                             "2 kind"  = 1.0  "2 freq"  = 63.0     "2 q"  = 1.41  "2 gain"  = 0.0
                             "3 kind"  = 1.0  "3 freq"  = 125.0    "3 q"  = 1.41  "3 gain"  = 0.0
                             "4 kind"  = 1.0  "4 freq"  = 250.0    "4 q"  = 1.41  "4 gain"  = 0.0
@@ -959,7 +986,7 @@ bigsound.capture-graphs = {
                             "9 kind"  = 1.0  "9 freq"  = 4000.0   "9 q"  = 1.41  "9 gain"  = 0.0
                             "10 kind" = 1.0  "10 freq" = 6000.0   "10 q" = 1.41  "10 gain" = 0.0
                             "11 kind" = 1.0  "11 freq" = 8000.0   "11 q" = 1.41  "11 gain" = 0.0
-                            "12 kind" = 1.0  "12 freq" = 16000.0  "12 q" = 1.41  "12 gain" = 0.0
+                            "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
                     {
@@ -1035,7 +1062,7 @@ bigsound.capture-graphs = {
                         label   = big_eq_mono
                         control = {
                             "preamp"  = 0.0
-                            "1 kind"  = 1.0  "1 freq"  = 31.0     "1 q"  = 1.41  "1 gain"  = 0.0
+                            "1 kind"  = 2.0  "1 freq"  = 31.0     "1 q"  = 0.707  "1 gain"  = 0.0
                             "2 kind"  = 1.0  "2 freq"  = 63.0     "2 q"  = 1.41  "2 gain"  = 0.0
                             "3 kind"  = 1.0  "3 freq"  = 125.0    "3 q"  = 1.41  "3 gain"  = 0.0
                             "4 kind"  = 1.0  "4 freq"  = 250.0    "4 q"  = 1.41  "4 gain"  = 0.0
@@ -1046,7 +1073,7 @@ bigsound.capture-graphs = {
                             "9 kind"  = 1.0  "9 freq"  = 4000.0   "9 q"  = 1.41  "9 gain"  = 0.0
                             "10 kind" = 1.0  "10 freq" = 6000.0   "10 q" = 1.41  "10 gain" = 0.0
                             "11 kind" = 1.0  "11 freq" = 8000.0   "11 q" = 1.41  "11 gain" = 0.0
-                            "12 kind" = 1.0  "12 freq" = 16000.0  "12 q" = 1.41  "12 gain" = 0.0
+                            "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
                     {
@@ -1110,7 +1137,7 @@ bigsound.capture-graphs = {
                         label   = big_eq_mono
                         control = {
                             "preamp"  = 0.0
-                            "1 kind"  = 1.0  "1 freq"  = 31.0     "1 q"  = 1.41  "1 gain"  = 0.0
+                            "1 kind"  = 2.0  "1 freq"  = 31.0     "1 q"  = 0.707  "1 gain"  = 0.0
                             "2 kind"  = 1.0  "2 freq"  = 63.0     "2 q"  = 1.41  "2 gain"  = 0.0
                             "3 kind"  = 1.0  "3 freq"  = 125.0    "3 q"  = 1.41  "3 gain"  = 0.0
                             "4 kind"  = 1.0  "4 freq"  = 250.0    "4 q"  = 1.41  "4 gain"  = 0.0
@@ -1121,7 +1148,7 @@ bigsound.capture-graphs = {
                             "9 kind"  = 1.0  "9 freq"  = 4000.0   "9 q"  = 1.41  "9 gain"  = 0.0
                             "10 kind" = 1.0  "10 freq" = 6000.0   "10 q" = 1.41  "10 gain" = 0.0
                             "11 kind" = 1.0  "11 freq" = 8000.0   "11 q" = 1.41  "11 gain" = 0.0
-                            "12 kind" = 1.0  "12 freq" = 16000.0  "12 q" = 1.41  "12 gain" = 0.0
+                            "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
                     {
@@ -1183,7 +1210,7 @@ bigsound.capture-graphs = {
                         label   = big_eq_mono
                         control = {
                             "preamp"  = 0.0
-                            "1 kind"  = 1.0  "1 freq"  = 31.0     "1 q"  = 1.41  "1 gain"  = 0.0
+                            "1 kind"  = 2.0  "1 freq"  = 31.0     "1 q"  = 0.707  "1 gain"  = 0.0
                             "2 kind"  = 1.0  "2 freq"  = 63.0     "2 q"  = 1.41  "2 gain"  = 0.0
                             "3 kind"  = 1.0  "3 freq"  = 125.0    "3 q"  = 1.41  "3 gain"  = 0.0
                             "4 kind"  = 1.0  "4 freq"  = 250.0    "4 q"  = 1.41  "4 gain"  = 0.0
@@ -1194,7 +1221,7 @@ bigsound.capture-graphs = {
                             "9 kind"  = 1.0  "9 freq"  = 4000.0   "9 q"  = 1.41  "9 gain"  = 0.0
                             "10 kind" = 1.0  "10 freq" = 6000.0   "10 q" = 1.41  "10 gain" = 0.0
                             "11 kind" = 1.0  "11 freq" = 8000.0   "11 q" = 1.41  "11 gain" = 0.0
-                            "12 kind" = 1.0  "12 freq" = 16000.0  "12 q" = 1.41  "12 gain" = 0.0
+                            "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
                     {
@@ -1397,9 +1424,10 @@ bigsound.profiles = {
         "graph": "chain",
         "model": "Neumann KU100",
         "params": {
+            "bigbass:boost_db": 8.0,
             "bigbass:cut_dry_lows": 0.0,
             "bigbass:drive": 0.45,
-            "bigbass:loudness_db": 2.5,
+            "bigbass:loudness_db": 0.0,
             "bigbass:mix": 0.35,
             "bigbass:target_freq": 90.0,
             "bigclarity:drive": 0.3,
@@ -1410,46 +1438,49 @@ bigsound.profiles = {
             "bigcross:delay_us": 53.0,
             "bigeq:1 freq": 32.0,
             "bigeq:1 gain": 0.0,
-            "bigeq:1 q": 1.0,
+            "bigeq:1 q": 0.707,
             "bigeq:10 freq": 6000.0,
             "bigeq:10 gain": 0.0,
             "bigeq:10 q": 1.0,
             "bigeq:11 freq": 12000.0,
             "bigeq:11 gain": 0.0,
-            "bigeq:11 q": 0.707,
+            "bigeq:11 q": 1.0,
             "bigeq:12 freq": 16000.0,
             "bigeq:12 gain": 0.0,
-            "bigeq:12 q": 1.0,
+            "bigeq:12 q": 0.707,
             "bigeq:2 freq": 64.0,
             "bigeq:2 gain": 0.0,
             "bigeq:2 q": 1.0,
             "bigeq:3 freq": 100.0,
             "bigeq:3 gain": 0.0,
-            "bigeq:3 q": 0.707,
+            "bigeq:3 q": 1.4,
             "bigeq:4 freq": 200.0,
             "bigeq:4 gain": 0.0,
             "bigeq:4 q": 1.0,
             "bigeq:5 freq": 300.0,
             "bigeq:5 gain": 0.0,
-            "bigeq:5 q": 1.0,
+            "bigeq:5 q": 1.8,
             "bigeq:6 freq": 600.0,
             "bigeq:6 gain": 0.0,
             "bigeq:6 q": 1.0,
             "bigeq:7 freq": 1000.0,
             "bigeq:7 gain": 0.0,
-            "bigeq:7 q": 1.0,
+            "bigeq:7 q": 1.4,
             "bigeq:8 freq": 2000.0,
             "bigeq:8 gain": 0.0,
             "bigeq:8 q": 1.0,
             "bigeq:9 freq": 3000.0,
             "bigeq:9 gain": 0.0,
-            "bigeq:9 q": 1.0,
+            "bigeq:9 q": 1.8,
             "bigeq:preamp": 0.0,
-            "bigloud:amount": 0.4,
+            "bigloud:amount": 0.0,
             "bigloud:ceiling_db": -1.0,
+            "bigloud:level": 0.4,
             "bigloud:limiter": 1.0,
             "bigloud:mix": 1.0,
+            "bigloud:night": 0.0,
             "bigloud:release_ms": 10.0,
+            "bigloud:target_lufs": -16.0,
             "bigspace:bass_keep_hz": 150.0,
             "bigspace:mix": 1.0,
             "bigspace:width": 1.2,
@@ -1502,9 +1533,10 @@ bigsound.profiles = {
         "graph": "chain",
         "model": "Neumann KU100",
         "params": {
+            "bigbass:boost_db": 6.0,
             "bigbass:cut_dry_lows": 0.0,
             "bigbass:drive": 0.5,
-            "bigbass:loudness_db": 3.5,
+            "bigbass:loudness_db": 0.0,
             "bigbass:mix": 0.42,
             "bigbass:target_freq": 85.0,
             "bigclarity:drive": 0.5,
@@ -1515,46 +1547,49 @@ bigsound.profiles = {
             "bigcross:delay_us": 53.0,
             "bigeq:1 freq": 32.0,
             "bigeq:1 gain": 0.0,
-            "bigeq:1 q": 1.0,
+            "bigeq:1 q": 0.707,
             "bigeq:10 freq": 6000.0,
             "bigeq:10 gain": 0.0,
             "bigeq:10 q": 1.0,
             "bigeq:11 freq": 12000.0,
             "bigeq:11 gain": 0.0,
-            "bigeq:11 q": 0.707,
+            "bigeq:11 q": 1.0,
             "bigeq:12 freq": 16000.0,
             "bigeq:12 gain": 0.0,
-            "bigeq:12 q": 1.0,
+            "bigeq:12 q": 0.707,
             "bigeq:2 freq": 64.0,
             "bigeq:2 gain": 0.0,
             "bigeq:2 q": 1.0,
             "bigeq:3 freq": 100.0,
             "bigeq:3 gain": 0.0,
-            "bigeq:3 q": 0.707,
+            "bigeq:3 q": 1.4,
             "bigeq:4 freq": 200.0,
             "bigeq:4 gain": 0.0,
             "bigeq:4 q": 1.0,
             "bigeq:5 freq": 300.0,
             "bigeq:5 gain": 0.0,
-            "bigeq:5 q": 1.0,
+            "bigeq:5 q": 1.8,
             "bigeq:6 freq": 600.0,
             "bigeq:6 gain": 0.0,
             "bigeq:6 q": 1.0,
             "bigeq:7 freq": 1000.0,
             "bigeq:7 gain": 0.0,
-            "bigeq:7 q": 1.0,
+            "bigeq:7 q": 1.4,
             "bigeq:8 freq": 2000.0,
             "bigeq:8 gain": 0.0,
             "bigeq:8 q": 1.0,
             "bigeq:9 freq": 3000.0,
             "bigeq:9 gain": 0.0,
-            "bigeq:9 q": 1.0,
+            "bigeq:9 q": 1.8,
             "bigeq:preamp": 0.0,
-            "bigloud:amount": 0.5,
+            "bigloud:amount": 0.0,
             "bigloud:ceiling_db": -1.5,
+            "bigloud:level": 0.5,
             "bigloud:limiter": 1.0,
             "bigloud:mix": 1.0,
+            "bigloud:night": 0.0,
             "bigloud:release_ms": 10.0,
+            "bigloud:target_lufs": -16.0,
             "bigspace:bass_keep_hz": 150.0,
             "bigspace:mix": 1.0,
             "bigspace:width": 1.15,
@@ -1607,9 +1642,10 @@ bigsound.profiles = {
         "graph": "chain",
         "model": "Neumann KU100",
         "params": {
+            "bigbass:boost_db": 5.0,
             "bigbass:cut_dry_lows": 0.0,
             "bigbass:drive": 0.5,
-            "bigbass:loudness_db": 2.0,
+            "bigbass:loudness_db": 0.0,
             "bigbass:mix": 0.3,
             "bigbass:target_freq": 90.0,
             "bigclarity:drive": 0.3,
@@ -1620,46 +1656,49 @@ bigsound.profiles = {
             "bigcross:delay_us": 53.0,
             "bigeq:1 freq": 32.0,
             "bigeq:1 gain": 0.0,
-            "bigeq:1 q": 1.0,
+            "bigeq:1 q": 0.707,
             "bigeq:10 freq": 6000.0,
             "bigeq:10 gain": 0.0,
             "bigeq:10 q": 1.0,
             "bigeq:11 freq": 12000.0,
             "bigeq:11 gain": 0.0,
-            "bigeq:11 q": 0.707,
+            "bigeq:11 q": 1.0,
             "bigeq:12 freq": 16000.0,
             "bigeq:12 gain": 0.0,
-            "bigeq:12 q": 1.0,
+            "bigeq:12 q": 0.707,
             "bigeq:2 freq": 64.0,
             "bigeq:2 gain": 0.0,
             "bigeq:2 q": 1.0,
             "bigeq:3 freq": 100.0,
             "bigeq:3 gain": 0.0,
-            "bigeq:3 q": 0.707,
+            "bigeq:3 q": 1.4,
             "bigeq:4 freq": 200.0,
             "bigeq:4 gain": 0.0,
             "bigeq:4 q": 1.0,
             "bigeq:5 freq": 300.0,
             "bigeq:5 gain": 0.0,
-            "bigeq:5 q": 1.0,
+            "bigeq:5 q": 1.8,
             "bigeq:6 freq": 600.0,
             "bigeq:6 gain": 0.0,
             "bigeq:6 q": 1.0,
             "bigeq:7 freq": 1000.0,
             "bigeq:7 gain": 0.0,
-            "bigeq:7 q": 1.0,
+            "bigeq:7 q": 1.4,
             "bigeq:8 freq": 2000.0,
             "bigeq:8 gain": 0.0,
             "bigeq:8 q": 1.0,
             "bigeq:9 freq": 3000.0,
             "bigeq:9 gain": 0.0,
-            "bigeq:9 q": 1.0,
+            "bigeq:9 q": 1.8,
             "bigeq:preamp": 0.0,
-            "bigloud:amount": 0.4,
+            "bigloud:amount": 0.0,
             "bigloud:ceiling_db": -1.5,
+            "bigloud:level": 0.4,
             "bigloud:limiter": 1.0,
             "bigloud:mix": 1.0,
+            "bigloud:night": 0.0,
             "bigloud:release_ms": 10.0,
+            "bigloud:target_lufs": -16.0,
             "bigspace:bass_keep_hz": 150.0,
             "bigspace:mix": 1.0,
             "bigspace:width": 1.0,
@@ -1712,6 +1751,7 @@ bigsound.profiles = {
         "graph": "chain",
         "model": "Neumann KU100",
         "params": {
+            "bigbass:boost_db": 10.0,
             "bigbass:cut_dry_lows": 0.0,
             "bigbass:drive": 0.3,
             "bigbass:loudness_db": 0.0,
@@ -1724,47 +1764,50 @@ bigsound.profiles = {
             "bigcross:cutoff_hz": 700.0,
             "bigcross:delay_us": 53.0,
             "bigeq:1 freq": 32.0,
-            "bigeq:1 gain": 0.0,
-            "bigeq:1 q": 1.0,
+            "bigeq:1 gain": -2.9,
+            "bigeq:1 q": 0.707,
             "bigeq:10 freq": 6000.0,
-            "bigeq:10 gain": 0.0,
+            "bigeq:10 gain": 0.5,
             "bigeq:10 q": 1.0,
             "bigeq:11 freq": 12000.0,
-            "bigeq:11 gain": 0.0,
-            "bigeq:11 q": 0.707,
+            "bigeq:11 gain": 0.1,
+            "bigeq:11 q": 1.0,
             "bigeq:12 freq": 16000.0,
             "bigeq:12 gain": 0.0,
-            "bigeq:12 q": 1.0,
+            "bigeq:12 q": 0.707,
             "bigeq:2 freq": 64.0,
-            "bigeq:2 gain": 0.0,
+            "bigeq:2 gain": -2.5,
             "bigeq:2 q": 1.0,
             "bigeq:3 freq": 100.0,
-            "bigeq:3 gain": -3.0,
-            "bigeq:3 q": 0.707,
+            "bigeq:3 gain": -1.2,
+            "bigeq:3 q": 1.4,
             "bigeq:4 freq": 200.0,
-            "bigeq:4 gain": 0.0,
+            "bigeq:4 gain": 1.2,
             "bigeq:4 q": 1.0,
             "bigeq:5 freq": 300.0,
-            "bigeq:5 gain": 2.0,
-            "bigeq:5 q": 1.0,
+            "bigeq:5 gain": 2.4,
+            "bigeq:5 q": 1.8,
             "bigeq:6 freq": 600.0,
-            "bigeq:6 gain": 0.0,
+            "bigeq:6 gain": 2.5,
             "bigeq:6 q": 1.0,
             "bigeq:7 freq": 1000.0,
-            "bigeq:7 gain": 4.0,
-            "bigeq:7 q": 1.0,
+            "bigeq:7 gain": 4.4,
+            "bigeq:7 q": 1.4,
             "bigeq:8 freq": 2000.0,
-            "bigeq:8 gain": 0.0,
+            "bigeq:8 gain": 2.1,
             "bigeq:8 q": 1.0,
             "bigeq:9 freq": 3000.0,
-            "bigeq:9 gain": 1.5,
-            "bigeq:9 q": 1.0,
+            "bigeq:9 gain": 2.0,
+            "bigeq:9 q": 1.8,
             "bigeq:preamp": 0.0,
             "bigloud:amount": 0.0,
             "bigloud:ceiling_db": 0.0,
+            "bigloud:level": 0.0,
             "bigloud:limiter": 1.0,
             "bigloud:mix": 1.0,
+            "bigloud:night": 0.0,
             "bigloud:release_ms": 10.0,
+            "bigloud:target_lufs": -16.0,
             "bigspace:bass_keep_hz": 100.0,
             "bigspace:mix": 1.0,
             "bigspace:width": 1.0,
@@ -1817,9 +1860,10 @@ bigsound.profiles = {
         "graph": "chain",
         "model": "Neumann KU100",
         "params": {
+            "bigbass:boost_db": 0.0,
             "bigbass:cut_dry_lows": 1.0,
             "bigbass:drive": 0.7,
-            "bigbass:loudness_db": 6.0,
+            "bigbass:loudness_db": 0.0,
             "bigbass:mix": 0.55,
             "bigbass:target_freq": 150.0,
             "bigclarity:drive": 0.45,
@@ -1830,46 +1874,49 @@ bigsound.profiles = {
             "bigcross:delay_us": 53.0,
             "bigeq:1 freq": 32.0,
             "bigeq:1 gain": 0.0,
-            "bigeq:1 q": 1.0,
+            "bigeq:1 q": 0.707,
             "bigeq:10 freq": 6000.0,
             "bigeq:10 gain": 0.0,
             "bigeq:10 q": 1.0,
             "bigeq:11 freq": 12000.0,
             "bigeq:11 gain": 0.0,
-            "bigeq:11 q": 0.707,
+            "bigeq:11 q": 1.0,
             "bigeq:12 freq": 16000.0,
             "bigeq:12 gain": 0.0,
-            "bigeq:12 q": 1.0,
+            "bigeq:12 q": 0.707,
             "bigeq:2 freq": 64.0,
             "bigeq:2 gain": 0.0,
             "bigeq:2 q": 1.0,
             "bigeq:3 freq": 100.0,
             "bigeq:3 gain": 0.0,
-            "bigeq:3 q": 0.707,
+            "bigeq:3 q": 1.4,
             "bigeq:4 freq": 200.0,
             "bigeq:4 gain": 0.0,
             "bigeq:4 q": 1.0,
             "bigeq:5 freq": 300.0,
             "bigeq:5 gain": 0.0,
-            "bigeq:5 q": 1.0,
+            "bigeq:5 q": 1.8,
             "bigeq:6 freq": 600.0,
             "bigeq:6 gain": 0.0,
             "bigeq:6 q": 1.0,
             "bigeq:7 freq": 1000.0,
             "bigeq:7 gain": 0.0,
-            "bigeq:7 q": 1.0,
+            "bigeq:7 q": 1.4,
             "bigeq:8 freq": 2000.0,
             "bigeq:8 gain": 0.0,
             "bigeq:8 q": 1.0,
             "bigeq:9 freq": 3000.0,
             "bigeq:9 gain": 0.0,
-            "bigeq:9 q": 1.0,
+            "bigeq:9 q": 1.8,
             "bigeq:preamp": 0.0,
-            "bigloud:amount": 0.8,
+            "bigloud:amount": 0.0,
             "bigloud:ceiling_db": -1.0,
+            "bigloud:level": 0.8,
             "bigloud:limiter": 1.0,
             "bigloud:mix": 1.0,
+            "bigloud:night": 0.0,
             "bigloud:release_ms": 10.0,
+            "bigloud:target_lufs": -14.0,
             "bigspace:bass_keep_hz": 200.0,
             "bigspace:mix": 1.0,
             "bigspace:width": 1.2,
@@ -1922,6 +1969,7 @@ bigsound.profiles = {
         "graph": "chain",
         "model": "Neumann KU100",
         "params": {
+            "bigbass:boost_db": 0.0,
             "bigbass:cut_dry_lows": 0.0,
             "bigbass:drive": 0.0,
             "bigbass:loudness_db": 0.0,
@@ -1935,46 +1983,49 @@ bigsound.profiles = {
             "bigcross:delay_us": 53.0,
             "bigeq:1 freq": 32.0,
             "bigeq:1 gain": 0.0,
-            "bigeq:1 q": 1.0,
+            "bigeq:1 q": 0.707,
             "bigeq:10 freq": 6000.0,
             "bigeq:10 gain": 0.0,
             "bigeq:10 q": 1.0,
             "bigeq:11 freq": 12000.0,
             "bigeq:11 gain": 0.0,
-            "bigeq:11 q": 0.707,
+            "bigeq:11 q": 1.0,
             "bigeq:12 freq": 16000.0,
             "bigeq:12 gain": 0.0,
-            "bigeq:12 q": 1.0,
+            "bigeq:12 q": 0.707,
             "bigeq:2 freq": 64.0,
             "bigeq:2 gain": 0.0,
             "bigeq:2 q": 1.0,
             "bigeq:3 freq": 100.0,
             "bigeq:3 gain": 0.0,
-            "bigeq:3 q": 0.707,
+            "bigeq:3 q": 1.4,
             "bigeq:4 freq": 200.0,
             "bigeq:4 gain": 0.0,
             "bigeq:4 q": 1.0,
             "bigeq:5 freq": 300.0,
             "bigeq:5 gain": 0.0,
-            "bigeq:5 q": 1.0,
+            "bigeq:5 q": 1.8,
             "bigeq:6 freq": 600.0,
             "bigeq:6 gain": 0.0,
             "bigeq:6 q": 1.0,
             "bigeq:7 freq": 1000.0,
             "bigeq:7 gain": 0.0,
-            "bigeq:7 q": 1.0,
+            "bigeq:7 q": 1.4,
             "bigeq:8 freq": 2000.0,
             "bigeq:8 gain": 0.0,
             "bigeq:8 q": 1.0,
             "bigeq:9 freq": 3000.0,
             "bigeq:9 gain": 0.0,
-            "bigeq:9 q": 1.0,
+            "bigeq:9 q": 1.8,
             "bigeq:preamp": 0.0,
             "bigloud:amount": 0.0,
             "bigloud:ceiling_db": 0.0,
+            "bigloud:level": 0.0,
             "bigloud:limiter": 0.0,
             "bigloud:mix": 1.0,
+            "bigloud:night": 0.0,
             "bigloud:release_ms": 10.0,
+            "bigloud:target_lufs": -16.0,
             "bigspace:bass_keep_hz": 200.0,
             "bigspace:mix": 0.0,
             "bigspace:width": 1.0,

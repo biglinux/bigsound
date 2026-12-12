@@ -6,8 +6,8 @@
 //! waits for PipeWire.
 
 use bigsound_audio::{
-    AudioCommand, AudioConnection, AudioEvent, GlobalId, Graph, Identity, SPECTRUM_FLOOR_DB,
-    SpectrumBands, Volume,
+    AudioCommand, AudioConnection, AudioEvent, GlobalId, Graph, Identity, SPECTRUM_BANDS,
+    SPECTRUM_FLOOR_DB, Volume,
 };
 use gtk::glib;
 use std::cell::{Cell, Ref, RefCell};
@@ -27,7 +27,7 @@ type GraphListener = Box<dyn Fn(Option<&Graph>)>;
 /// A listener a page holds while it is shown; dropping it stops it.
 pub type GraphFollower = dyn Fn(Option<&Graph>);
 type LevelListener = Box<dyn Fn(GlobalId, f32)>;
-type SpectrumListener = Box<dyn Fn(GlobalId, &SpectrumBands)>;
+type SpectrumListener = Box<dyn Fn(GlobalId, &[f32; SPECTRUM_BANDS])>;
 
 /// How far back [`Departures::recent`] counts.
 pub const DEPARTURES_WINDOW: Duration = Duration::from_secs(60);
@@ -103,6 +103,8 @@ pub struct Audio {
     watching: RefCell<Vec<(GlobalId, bool)>>,
     /// The node analyzed, as last asked.
     spectrum: Cell<Option<GlobalId>>,
+    /// What runs once the server answered a roundtrip, oldest first.
+    roundtrips: RefCell<VecDeque<Box<dyn FnOnce()>>>,
 }
 
 impl Audio {
@@ -118,6 +120,7 @@ impl Audio {
             on_spectrum: RefCell::default(),
             watching: RefCell::default(),
             spectrum: Cell::new(None),
+            roundtrips: RefCell::default(),
         });
         let events = audio.connection.events.clone();
         let weak = Rc::downgrade(&audio);
@@ -157,12 +160,26 @@ impl Audio {
                             spectrum(node, &bands);
                         }
                     }
+                    AudioEvent::RoundtripDone => {
+                        let done = audio.roundtrips.borrow_mut().pop_front();
+                        if let Some(done) = done {
+                            done();
+                        }
+                    }
                     // A kind of event this window does not follow.
                     _ => {}
                 }
             }
         });
         audio
+    }
+
+    /// Run `done` once the server has handled every command sent before:
+    /// what is written reaches it before the window lets the program end.
+    /// No server, no answer: `done` waits for the next one.
+    pub fn after_roundtrip(&self, done: impl FnOnce() + 'static) {
+        self.roundtrips.borrow_mut().push_back(Box::new(done));
+        self.connection.send(AudioCommand::Roundtrip);
     }
 
     fn announce(&self) {
@@ -202,13 +219,9 @@ impl Audio {
 
     /// The `bands` of `node` as it plays them out: shifted by its volume as
     /// its level is ([`Audio::played`]), at the floor while it is muted.
-    fn played_bands(&self, node: GlobalId, bands: SpectrumBands) -> SpectrumBands {
+    fn played_bands(&self, node: GlobalId, bands: [f32; SPECTRUM_BANDS]) -> [f32; SPECTRUM_BANDS] {
         let gain = 20.0 * self.played(node, 1.0).log10();
-        let played = |db: f32| (db + gain).max(SPECTRUM_FLOOR_DB);
-        SpectrumBands {
-            coarse: bands.coarse.map(played),
-            fine: bands.fine.map(played),
-        }
+        bands.map(|db| (db + gain).max(SPECTRUM_FLOOR_DB))
     }
 
     pub fn graph(&self) -> Ref<'_, Option<Graph>> {
@@ -268,7 +281,7 @@ impl Audio {
     }
 
     /// Where the spectrum of the node [`Audio::watch_spectrum`] names goes.
-    pub fn connect_spectrum(&self, listener: impl Fn(GlobalId, &SpectrumBands) + 'static) {
+    pub fn connect_spectrum(&self, listener: impl Fn(GlobalId, &[f32; SPECTRUM_BANDS]) + 'static) {
         self.on_spectrum.replace(Some(Box::new(listener)));
     }
 

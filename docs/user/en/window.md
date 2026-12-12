@@ -90,10 +90,8 @@ level", "Low", "Almost too loud" or "Too loud". The meter reads the sound
 after the output volume. When stopped, it says "Nothing playing", "Muted"
 or "No sound service". It only measures while the page is in view and
 something plays; a hidden or minimized window measures nothing.
-**Details** opens the analyzer: **Now / Peak** in dB, the level bar with
-the scale from −50 to −10 dB, one bar per band from 60 Hz to 10.5 kHz with
-the peak it held, the lines at −20, −40 and −60 dB and the frequencies
-below. It starts closed. With the sound near the maximum, the card warns:
+**Equalizer**, at the end of the meter's line, opens the
+[Equalizer](#equalizer). With the sound near the maximum, the card warns:
 "**Too loud: it may distort.** Turn it down here and up on the receiver or
 the speaker."
 
@@ -177,8 +175,7 @@ is in Advanced settings.
   of the effect comes in; it is not a percentage of the volume. Each slider
   marks the value of the optimization in use, and the number next to it
   accepts typing.
-- **More options** leads to the **Equalizer**, to **Advanced settings** and
-  to **Sound outputs**.
+- **More options** leads to **Advanced settings** and to **Sound outputs**.
 
 With processing off, Type of sound and Enveloping sound are unavailable and
 the quick adjustments disappear. What each choice does is in
@@ -186,7 +183,7 @@ the quick adjustments disappear. What each choice does is in
 
 ## Speak
 
-![Speak page: Internal microphone with the button to change it, the meter, Details, the volume, Adjust volume for my voice and Hear my voice; Remove background noise with Light and High quality and the intensity, Only my voice and Remove echo; Voice sound and More options](../../../assets/screenshots/speak-light.png)
+![Speak page: Internal microphone with the button to change it, the meter, Equalizer, the volume, Adjust volume for my voice and Hear my voice; Remove background noise with Light and High quality and the intensity, Only my voice and Remove echo; Voice sound and More options](../../../assets/screenshots/speak-light.png)
 
 Speak is the page of the microphone in use. The first card gives its name,
 such as "Internal microphone", and below it "You speak through this
@@ -203,8 +200,9 @@ The same button is on the Speak card on Home.
 Below the name is the meter, with the word on the right: "Good level",
 "Low", "Almost too loud" or "Too loud". It only measures while a program
 records the microphone; when stopped, it says "Microphone not in use now",
-"Muted" or "No sound service". **Details** opens the same analyzer as in
-Listen, with the microphone's sound. Then come the microphone volume, with
+"Muted" or "No sound service". **Equalizer**, at the end of the meter's
+line, opens the voice's twelve points, from −40 to +40 dB, over the
+spectrum of what the microphone records. Then come the microphone volume, with
 the mute button, **Adjust volume for my voice**, which opens
 [Adjust volume](#adjust-volume), and **Hear my voice**, which plays the
 microphone 2 s later on the output in use and turns into **Stop
@@ -281,9 +279,9 @@ every microphone, or its own, if it has them. In that case, the card says
 "Only for …, which has filters of its own".
 
 The **Voice sound** card chooses between **Natural** ("Your voice as it
-is", the equalizer off), **Podcast** ("More body and brightness, as on the
-radio") and **Custom**, which shows the ten equalizer bands below, from −40
-to +40 dB.
+is", the equalizer off), **Podcast** ("More body and presence, as on the
+radio") and **Custom** ("Shaped by you in the equalizer"). **Cut excess
+bass** removes the low hum of a desk, a fan or traffic under the voice.
 
 **More options** gathers the rest:
 
@@ -340,15 +338,19 @@ or Intense. What each one does to the sound is in
 
 ## Equalizer
 
-![Equalizer: six points from 100 Hz to 12 kHz at 0 dB, with Flat and Back to default](../../../assets/screenshots/equalizer-light.png)
+**Equalizer**, on Listen's first card, opens this page. Twelve points, from 32 Hz to 16 kHz, over the curve of their sum and the
+live spectrum of the sound that comes out, already equalized. Drag a point
+to move its frequency and gain, or choose it and type its frequency, gain
+and width. The curve is computed with the same filters that play the
+sound, and the caption says its range.
 
-Six points, from 100 Hz to 12 kHz, over the curve of their sum. The curve
-is computed with the same filters that play the sound, at 48 kHz, and the
-caption says its range.
+**Curve** plays **Standard**, the profile's, **Flat**, or **Custom**, the
+last one you shaped, which stays kept while another plays. **Automatic
+volume** lowers the sound as much as the points raise it, so a boost
+changes the tone and not the loudness.
 
-**Flat** sets the bands to zero, and **Back to default** returns to the
-optimization's equalizer. In Advanced settings, the Equalizer row says
-"From the optimization", "Flat" or "Custom".
+Where the sound gets too loud at a frequency the points raise, a line says
+so and **Lower these points** lowers them; **Undo** brings them back.
 
 ## Programs
 

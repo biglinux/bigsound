@@ -170,46 +170,41 @@ fn bigsound_profile_keeps_its_loudness() {
         .expect("BigSound profile")
         .1;
     // Gain of the profile for a 1 kHz sine, in dB, per input level, from
-    // the curves the modules document. Of the stages before BigLoud only
-    // BigBass's 2.5 dB loudness reaches 1 kHz. BigLoud at amount 0.4 and a
-    // -1 dB ceiling: threshold -6 - 18 * 0.4 = -13.2 dB, ratio 3:1, a 6 dB
-    // soft knee, makeup -1 + 13.2 * 2/3 = 7.8 dB. Its detector reads the
-    // peak 1.5 dB low, and the makeup fades as the mean square (the peak
-    // less 3 dB) falls from -40 to -50 dB. Every output stays under the
-    // ceiling, so the limiter takes nothing.
+    // the laws the modules document. Of the stages before BigLoud only
+    // Clarity's presence bell, 0.8 dB at 3 kHz at mix 0.2, reaches 1 kHz, by
+    // about 0.1 dB. Even volume at 0.4: a 1 kHz sine on both channels reads its
+    // level in LUFS (EBU Tech 3341), and the gain settles at 0.4 of the way
+    // to -16 LUFS past the 1.5 LU dead zone, within -12 and +10 dB. Every
+    // output stays under the ceiling, so the limiter takes nothing.
     let expected_gain = |level: f64| {
-        let peak = level + 2.5;
-        let over = peak - 1.5 + 13.2;
-        let slope = 1.0 - 1.0 / 3.0;
-        let reduction = if over <= -3.0 {
+        let error: f64 = -16.0 - level;
+        let past = if error.abs() <= 1.5 {
             0.0
-        } else if over >= 3.0 {
-            over * slope
         } else {
-            (over + 3.0).powi(2) / 12.0 * slope
+            error - 1.5f64.copysign(error)
         };
-        let x = ((peak - 10.0 * 2f64.log10() + 50.0) / 10.0).clamp(0.0, 1.0);
-        2.5 - reduction + 7.8 * x * x * (3.0 - 2.0 * x)
+        0.4 * past.clamp(-12.0, 10.0)
     };
-    // The expander's range, under the threshold, in the knee, over it.
-    for level in [-40.0, -20.0, -14.0, -8.0] {
+    // Raised to its top, raised, in the dead zone, lowered.
+    for level in [-40.0, -20.0, -15.0, -8.0] {
         let expected = expected_gain(level);
         let mut chain = Chain::new(48000.0);
         chain.apply(&bigsound);
         let amplitude = 10f64.powf(level / 20.0);
-        let out: Vec<f32> = (0..96000)
+        // Even volume settles in seconds: the last two of eight.
+        let out: Vec<f32> = (0..8 * 48000)
             .map(|n| {
                 let x = (amplitude
                     * (std::f64::consts::TAU * 1000.0 * f64::from(n) / 48000.0).sin())
                     as f32;
                 chain.process([x, x])[0]
             })
-            .skip(48000)
+            .skip(6 * 48000)
             .collect();
         let gain = db(tone_amplitude(&out, 1000.0, 48000.0) / amplitude);
         eprintln!("BigSound gain at {level} dBFS: {gain:.2} dB, curves {expected:.2} dB");
         assert!(
-            (gain - expected).abs() <= 0.05,
+            (gain - expected).abs() <= 0.2,
             "{level} dBFS: {gain:.2} dB, curves {expected:.2} dB"
         );
     }

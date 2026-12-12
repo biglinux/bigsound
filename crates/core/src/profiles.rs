@@ -3,8 +3,8 @@
 
 use crate::adjustments;
 use crate::controls::{
-    AZIMUTH, ELEVATION, FIXED_RELEASE, HRTF_AMOUNT, HRTF_MODE, LEGACY_EQUALIZER, LIMITER, PARAMS,
-    control_value,
+    AZIMUTH, ELEVATION, FIXED_RELEASE, HRTF_AMOUNT, HRTF_MODE, LEGACY_EQUALIZER, LEGACY_LEVEL,
+    LEVEL, LIMITER, PARAMS, TARGET_LUFS, control_value, legacy_points,
 };
 use crate::correction::Corrections;
 use crate::head_model::Hrtf;
@@ -177,14 +177,22 @@ pub(crate) fn migrate_spatial_defaults(profile: &mut Profile) {
     }
 }
 
-/// The six gains of the equalizer before it had points become the gains
-/// of the points at their frequencies and widths; the other points, their
-/// frequencies and widths start where they start, and the automatic volume
-/// off, so the profile sounds as it did.
+/// The six gains of the equalizer before it had points become the points'
+/// gains, each the level of the old curve at its point (see
+/// [`legacy_points`]); the points' frequencies and widths start where they
+/// start, and the automatic volume off, so the profile sounds as it did
+/// within the points' range.
 pub(crate) fn migrate_equalizer_points(profile: &mut Profile) {
-    for (old, new) in LEGACY_EQUALIZER {
-        if let Some(gain) = profile.params.remove(old) {
-            profile.params.insert(new.to_string(), gain);
+    if LEGACY_EQUALIZER
+        .iter()
+        .any(|(old, _)| profile.params.contains_key(*old))
+    {
+        let points = legacy_points(|old| profile.params.get(old).copied());
+        for (old, _) in LEGACY_EQUALIZER {
+            profile.params.remove(old);
+        }
+        for (name, gain) in points {
+            profile.params.insert(name.to_string(), gain);
         }
     }
     for (name, _, control) in PARAMS {
@@ -221,6 +229,16 @@ pub(crate) fn migrate_saved_profile(profile: &mut Profile) {
     }
     if profile.version < 9 {
         migrate_equalizer_points(profile);
+        // Even volume moves from the compressor to the leveler at the
+        // same amount; an output runs no compressor.
+        if !profile.params.contains_key(LEVEL) {
+            let amount = profile.params.insert(LEGACY_LEVEL.to_string(), 0.0);
+            profile
+                .params
+                .insert(LEVEL.to_string(), amount.unwrap_or(0.0));
+        }
+        let (target, lufs) = TARGET_LUFS;
+        profile.params.entry(target.to_string()).or_insert(lufs);
     }
     profile.version = PROFILE_VERSION;
 }
@@ -473,7 +491,6 @@ mod tests {
     use super::*;
     use crate::controls::depth;
     use crate::head_model::KEMAR;
-    use big_eq::parametric::Kind;
 
     /// The first files of a directory by name, up to the limit; the rest
     /// are left out.
@@ -648,13 +665,11 @@ mod tests {
                 "bigeq:5_gain",
                 "bigeq:7_gain",
                 "bigeq:9_gain",
-                "bigeq:10_gain",
-                "bigeq:11_gain",
             ]
             .map(|band| profile.params[band])
         };
         let (curve, _) = restore(&profiles, Some(&entry), headphones);
-        assert_eq!(bands(&curve), [-3.0, 2.0, -2.0, 1.5, 0.0, 0.0]);
+        assert_eq!(bands(&curve), [-1.2, 2.4, -2.0, 2.0]);
         entry.corrections = Corrections {
             headphone: Some(Headphone {
                 name: "HD 600".into(),
@@ -665,7 +680,7 @@ mod tests {
             hearing: None,
         };
         let (corrected, _) = restore(&profiles, Some(&entry), headphones);
-        assert_eq!(bands(&corrected), [0.0, 0.0, -2.0, 0.0, 0.0, 0.0]);
+        assert_eq!(bands(&corrected), [0.0, 0.0, -2.0, 0.0]);
         // What the device remembers from what it plays keeps only the
         // person's band.
         let base = corrected_base(headphones, &entry.corrections);
@@ -781,7 +796,9 @@ mod tests {
         migrate_saved_profile(&mut old);
         assert_eq!(old.version, PROFILE_VERSION);
         assert_eq!(old.params["bigloud:release_ms"], 50.0);
-        assert_eq!(old.params["bigloud:amount"], 0.7);
+        // Even volume moved to the leveler at the same amount.
+        assert_eq!(old.params["bigloud:level"], 0.7);
+        assert_eq!(old.params["bigloud:amount"], 0.0);
         assert_eq!(old.params["bigloud:limiter"], 1.0);
         let mut current = profile("Mine", 4, &[("bigloud:release_ms", 10.0)]);
         migrate_saved_profile(&mut current);
@@ -809,7 +826,7 @@ mod tests {
                 .map(|name| old.params[*name])
                 .collect();
             assert_eq!(hrtf, [mode, 1.0, azimuth, 0.0], "mode {mode}");
-            assert_eq!(old.params["bigloud:amount"], 0.7);
+            assert_eq!(old.params["bigloud:level"], 0.7);
         }
         let mut current = profile(
             "Mine",
@@ -822,10 +839,8 @@ mod tests {
         assert!(!current.params.contains_key(ELEVATION));
     }
 
-    /// A version 8 profile's six equalizer gains play on the points at
-    /// their frequencies and widths: the low shelf at 100 Hz and the high
-    /// shelf at 12 kHz (Q 0.707), the peaks at 300 Hz, 1, 3 and 6 kHz
-    /// (Q 1), as BigEq played them; the other points stay flat.
+    /// A version 8 profile's six equalizer gains play on the points: each
+    /// point the level their curve had at its frequency.
     #[test]
     fn version_eight_equalizer_keeps_its_sound() {
         let gains = [
@@ -839,22 +854,13 @@ mod tests {
         let mut old = profile("Mine", 8, &gains);
         migrate_saved_profile(&mut old);
         let points = crate::controls::listen_points(&crate::controls::with_defaults(&old.params));
-        let played: Vec<(Kind, f32, f32, f32)> = points
-            .iter()
-            .filter(|point| point.gain_db != 0.0)
-            .map(|point| (point.kind, point.freq_hz, point.q, point.gain_db))
-            .collect();
-        assert_eq!(
-            played,
-            [
-                (Kind::LowShelf, 100.0, 0.707, -3.0),
-                (Kind::Peaking, 300.0, 1.0, 2.0),
-                (Kind::Peaking, 1000.0, 1.0, 4.0),
-                (Kind::Peaking, 3000.0, 1.0, 1.5),
-                (Kind::Peaking, 6000.0, 1.0, -1.0),
-                (Kind::HighShelf, 12000.0, 0.707, 2.5),
-            ]
-        );
+        // Oracle: the RBJ cookbook curve of the six bands at each point,
+        // computed apart in float64.
+        let wanted = [
+            -2.9, -2.5, -1.2, 1.2, 2.4, 2.5, 4.4, 2.0, 1.7, -0.4, 1.1, 2.2,
+        ];
+        let played: Vec<f32> = points.iter().map(|point| point.gain_db).collect();
+        assert_eq!(played, wanted);
         assert!(
             !old.params
                 .keys()

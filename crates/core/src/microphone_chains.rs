@@ -194,12 +194,18 @@ pub const DFN3_RECOMMENDED: [(&str, &str); 3] = [
 ];
 
 /// The most a point boosts or cuts, in dB.
-pub const EQUALIZER_LIMIT_DB: f64 = 40.0;
+pub const EQUALIZER_LIMIT_DB: f64 = 20.0;
+
+/// Where the limiter at the end of a microphone's chain holds the peaks, in
+/// dBFS: one decibel under full scale, so the int16 conversion of most
+/// recorders never clips on rounding.
+pub const LIMIT_CEILING_DB: f64 = -1.0;
 
 /// Where [`CUT_RUMBLE`] cuts: below a voice's lowest fundamental.
 pub const RUMBLE_HZ: f32 = 80.0;
 
-/// One point of the voice equalizer, a peak.
+/// One point of the voice equalizer: the level of its curve at a frequency,
+/// and how wide the curve turns there (see [`voice_bands`]).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct EqPoint {
     /// Its center in Hz.
@@ -239,6 +245,19 @@ pub fn voice_points() -> Vec<EqPoint> {
             gain: 0.0,
         })
         .collect()
+}
+
+/// `points` as BigEq's points, each of the kind its place in
+/// [`big_eq::VOICE_POINTS`] gives it; `None` when they are not twelve.
+#[must_use]
+pub fn voice_bands(points: &[EqPoint]) -> Option<[big_eq::parametric::Band; big_eq::POINTS]> {
+    let points: &[EqPoint; big_eq::POINTS] = points.try_into().ok()?;
+    Some(std::array::from_fn(|index| big_eq::parametric::Band {
+        kind: big_eq::VOICE_POINTS[index].kind,
+        freq_hz: points[index].freq as f32,
+        q: points[index].q as f32,
+        gain_db: points[index].gain as f32,
+    }))
 }
 
 /// `points` as [`EQUALIZER_POINTS`] takes them: `freq/q/gain` for each,
@@ -328,6 +347,9 @@ pub struct SharedView {
     pub echo: String,
     /// [`VOICE_GATE`] of the model chosen.
     pub voice_gate: bool,
+    /// The limiter holds every chain's peaks at [`LIMIT_CEILING_DB`]; off
+    /// when the settings leave the gain unrestricted.
+    pub limiter: bool,
     /// [`VOICE_SENSITIVITY`].
     pub voice_sensitivity: u8,
     /// DFN3 is the model chosen and a tuning of [`DFN3_RECOMMENDED`] holds

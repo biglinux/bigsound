@@ -645,11 +645,11 @@ mod tests {
         let output = |name: &str, mix: f64| {
             serde_json::json!({"type": "PipeWire:Interface:Node", "info": {"state": "running",
                 "props": {"node.name": name, "media.class": "Audio/Sink", "device.api": "alsa"},
-                "params": {"Props": [{"params": ["bigbass:mix", mix, "bigeq:1k", 0.0]}]}}})
+                "params": {"Props": [{"params": ["bigbass:mix", mix, "bigeq:7_gain", 0.0]}]}}})
         };
         let entry = |name: &str| {
             serde_json::json!({"subject": 0, "key": format!("device.{name}"), "type": null,
-                "value": "{\"graph\":\"chain\",\"params\":{\"bigbass:mix\":0.25,\"bigeq:1k\":0.0}}"})
+                "value": "{\"graph\":\"chain\",\"params\":{\"bigbass:mix\":0.25,\"bigeq:7_gain\":0.0}}"})
         };
         vec![
             output("alsa_output.card", in_use),
@@ -725,7 +725,7 @@ mod tests {
             let mut dump = entries_dump(in_use, other);
             for entry in dump[2]["metadata"].as_array_mut().unwrap() {
                 entry["value"] = serde_json::json!({"graph": "chain", "automatic": "Headphones",
-                    "params": {"bigbass:mix": 0.25, "bigeq:1k": 0.0}});
+                    "params": {"bigbass:mix": 0.25, "bigeq:7_gain": 0.0}});
             }
             dump.push(serde_json::json!({"type": "PipeWire:Interface:Metadata",
                 "props": {"metadata.name": "bigsound"},

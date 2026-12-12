@@ -10,12 +10,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-msgid "Also changes everything below 100 Hz"
-msgstr "100 Hz未満の音もすべて変わります"
-
-msgid "Also changes everything above 12 kHz"
-msgstr "12 kHzを超える音もすべて変わります"
-
 msgid "Bass frequency"
 msgstr "低音の周波数"
 
@@ -62,9 +56,6 @@ msgstr "短いほど密度が高く大きな音に、長いほどクリーンな
 
 msgid "Flat"
 msgstr "フラット"
-
-msgid "From the optimization"
-msgstr "最適化に合わせる"
 
 msgid "Custom"
 msgstr "カスタム"
@@ -154,9 +145,6 @@ msgstr "仮想スピーカーを移動できませんでした"
 msgid "Equalizer"
 msgstr "イコライザー"
 
-msgid "Raises or lowers what is already in the music, in six bands"
-msgstr "音楽にもともと含まれる音を6つの帯域で上げ下げします"
-
 msgid "Volume and protection"
 msgstr "音量と保護"
 
@@ -174,27 +162,11 @@ msgstr "{device}に適用されます。各グループは音が通過する順�
 msgid "Ceiling and release apply with the protection on"
 msgstr "上限とリリースは保護がオンのときに適用されます"
 
-msgid "Equalizer, {band}"
-msgstr "イコライザー、{band}"
-
 msgid "Adjust equalizer"
 msgstr "イコライザーを調整"
 
 msgid "Back to default"
 msgstr "デフォルトに戻す"
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: as it "
-"is."
-msgstr "線は6つの帯域を合わせた音の出方を示しています：元のまま。"
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: from "
-"{low} to {high}."
-msgstr "線は6つの帯域を合わせた音の出方を示しています：{low}から{high}まで。"
-
-msgid "Back to the equalizer of {target}"
-msgstr "{target}のイコライザーに戻す"
 
 msgid "Bluetooth headphones"
 msgstr "Bluetoothヘッドホン"
@@ -252,14 +224,6 @@ msgstr "このモードは現在利用できません。ケーブルが差し込
 
 msgid "Wireless sound quality (codec)"
 msgstr "ワイヤレス音質（コーデック）"
-
-msgid "When a program asks for it. Music loses quality while it records"
-msgstr "プログラムが要求したときにオンになります。録音中は音楽の音質が下がります"
-
-msgid ""
-"When a program asks for it, on every Bluetooth headset. Music loses quality "
-"while it records"
-msgstr "プログラムが要求したときに、すべてのBluetoothヘッドセットでオンになります。録音中は音楽の音質が下がります"
 
 msgid "Connect Bluetooth headphones…"
 msgstr "Bluetoothヘッドホンを接続…"
@@ -747,12 +711,12 @@ msgstr "サウンドサービスがBigSoundの構成を読み込んでいない�
 
 msgid ""
 "System-wide audio processing for BigCommunity. A Rust DSP chain runs inside "
-"the output device in use: bass and treble harmonics, stereo width, depth for"
-" speakers and headphones, a six-band equalizer and a peak limiter, tuned for"
-" laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
+"the output device in use: bass and treble harmonics, stereo width, depth for "
+"speakers and headphones, a twelve-point equalizer and a peak limiter, tuned "
+"for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
 "cleans the voices of the programs you choose."
 msgstr ""
-"BigCommunityのためのシステム全体のオーディオ処理です。使用中の出力デバイス内でRust製のDSPチェーンが動作します：低音と高音の倍音、ステレオ幅、スピーカーとヘッドホン向けの奥行き、6バンドイコライザー、ピークリミッターを備え、ノートパソコンのスピーカー、ヘッドホン、Bluetooth、テレビ、デスクトップスピーカー向けに調整されています。選択したプログラムの声をクリーンにすることもできます。"
+"BigCommunityのためのシステム全体のオーディオ処理です。使用中の出力デバイス内でRust製のDSPチェーンが動作します：低音と高音の倍音、ステレオ幅、スピーカーとヘッドホン向けの奥行き、12ポイントのイコライザー、ピークリミッターを備え、ノートパソコンのスピーカー、ヘッドホン、Bluetooth、テレビ、デスクトップスピーカー向けに調整されています。選択したプログラムの声をクリーンにすることもできます。"
 
 # === About dialog credit section titles ===
 msgid "Sound processing techniques (DSP)"
@@ -990,9 +954,6 @@ msgstr "自動選択"
 
 msgid "Reload"
 msgstr "再読み込み"
-
-msgid "You changed these settings."
-msgstr "これらの設定は手動で変更されています。"
 
 msgid ""
 "Bluetooth: the maximum volume is limited and the sound arrives a little "
@@ -1238,9 +1199,6 @@ msgstr "通話用に設定されているため、音が簡素になっていま
 msgid "Nothing is plugged in where it plays now."
 msgstr "現在の再生先には何も接続されていません。"
 
-msgid "What is happening?…"
-msgstr "何が起きていますか？…"
-
 msgid "Support report…"
 msgstr "サポートレポート…"
 
@@ -1277,18 +1235,8 @@ msgstr "BigSoundの構成がインストールされていません。"
 msgid "BigSound's script {file} is not installed."
 msgstr "BigSoundのスクリプト{file}がインストールされていません。"
 
-msgid "An old copy of BigSound's script {file} hides the current one."
-msgstr "BigSoundのスクリプト{file}の古いコピーが、現在のものを隠しています。"
-
 msgid "The script that highlights the voice is not installed."
 msgstr "声を強調するスクリプトがインストールされていません。"
-
-msgid ""
-"An old copy of the script that highlights the voice hides the current one."
-msgstr "声を強調するスクリプトの古いコピーが、現在のものを隠しています。"
-
-msgid "An old copy of BigSound's configuration hides the current one."
-msgstr "BigSoundの構成の古いコピーが、現在のものを隠しています。"
 
 msgid "The sound service did not answer."
 msgstr "サウンドサービスが応答しませんでした。"
@@ -1567,9 +1515,6 @@ msgstr "大きすぎ"
 msgid "Too loud on {device}"
 msgstr "{device}の音が大きすぎます"
 
-msgid "The sound is distorting; turn the volume down"
-msgstr "音が歪んでいます。音量を下げてください"
-
 msgid "Filters of this microphone"
 msgstr "このマイクのフィルター"
 
@@ -1624,9 +1569,6 @@ msgstr "ディエッサー"
 msgid "How much to soften (de-esser)"
 msgstr "和らげる強さ（ディエッサー）"
 
-msgid "Raises or lowers each band of the voice"
-msgstr "声の各帯域を上げ下げします"
-
 msgid "Microphones without filters of their own follow these"
 msgstr "独自のフィルターがないマイクは、これらに従います"
 
@@ -1643,9 +1585,6 @@ msgstr[0] "{count}台のマイクに独自のフィルターがあります。"
 
 msgid "Voice sound"
 msgstr "声の音質"
-
-msgid "Values set on the command line replace the recommended ones for DFN3."
-msgstr "コマンドラインで設定した値が、DFN3の推奨値の代わりに使われます。"
 
 msgid "Mutes leftover noise while you are not talking."
 msgstr "話していない間は、残ったノイズをミュートします。"
@@ -1761,12 +1700,6 @@ msgstr "マイクの調整が完了しました"
 msgid "The volume was set for your voice and this microphone."
 msgstr "声とこのマイクに合わせて音量を設定しました。"
 
-msgid "Ready to use"
-msgstr "使用する準備ができました"
-
-msgid "You can test your voice or finish now."
-msgstr "声をテストするか、ここで終了できます。"
-
 msgid "Done"
 msgstr "完了"
 
@@ -1801,9 +1734,6 @@ msgstr "マイクアプリが変更を拒否しました。"
 
 msgid "the microphone app did not answer"
 msgstr "マイクアプリが応答しませんでした"
-
-msgid "No voice is recorded"
-msgstr "声が録音されていません"
 
 msgid ""
 "{file} cannot be read, so nothing changed: fix the file or move it away."
@@ -1995,10 +1925,6 @@ msgstr "サウンドサービスが応答しませんでした"
 
 msgid "There is nothing to draw until it does."
 msgstr "応答があるまで表示できるものはありません。"
-
-msgid "{count} thing is connected to it"
-msgid_plural "{count} things are connected to it"
-msgstr[0] "{count}個が接続されています"
 
 msgid "Nothing is listening"
 msgstr "聞いているものはありません"
@@ -2541,9 +2467,6 @@ msgstr "自動：原音"
 msgid "Remove background noise"
 msgstr "背景ノイズを除去"
 
-msgid "Removes fan, keyboard and other noises."
-msgstr "ファン、キーボードなどのノイズを取り除きます。"
-
 msgid "Hear my voice"
 msgstr "自分の声を聴く"
 
@@ -2569,15 +2492,6 @@ msgstr[0] "{count}か所で再生"
 msgid "Playing on:"
 msgstr "再生先："
 
-msgid "Details"
-msgstr "詳細"
-
-msgid "Show the analyzer's details: dB, ruler and frequencies"
-msgstr "アナライザーの詳細を表示：dB、目盛り、周波数"
-
-msgid "Hide the analyzer's details"
-msgstr "アナライザーの詳細を隠す"
-
 msgid "Too loud: it may distort."
 msgstr "大きすぎます：歪むおそれがあります。"
 
@@ -2596,12 +2510,6 @@ msgstr[0] "{count}か所で再生中"
 
 msgid "{places}, at the same time"
 msgstr "{places}（同時）"
-
-msgid "Now / Peak"
-msgstr "現在／ピーク"
-
-msgid "Now {now} dB, peak {peak} dB"
-msgstr "現在{now} dB、ピーク{peak} dB"
 
 msgid "Show the volume"
 msgstr "音量を表示"
@@ -2627,12 +2535,6 @@ msgstr[0] "{count}か所"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "豊かな低音、クリアな声、安定した音量"
-
-msgid "Bass, clarity, equalizer, profiles and more options"
-msgstr "低音、明瞭度、イコライザー、プロファイルなどのオプション"
-
-msgid "Six points, from 100 Hz to 12 kHz"
-msgstr "100 Hz～12 kHzの6つのポイント"
 
 msgid "Bass boost, clarity, stereo, depth and protection"
 msgstr "低音ブースト、明瞭度、ステレオ、奥行き、保護"
@@ -2673,9 +2575,6 @@ msgid ""
 msgstr ""
 "録音そのものの音が小さいこともあれば、デバイスの音が小さいこともあります。そのような場合、「聴く」の音量は100%を超えて上げられますが、上のほうでは音が歪みます。"
 
-msgid "Analyzer of the sound that plays"
-msgstr "再生音のアナライザー"
-
 # === Falar ===
 msgid "You speak through this microphone"
 msgstr "このマイクで話しています"
@@ -2688,9 +2587,6 @@ msgstr "マイクごとに調整…"
 
 msgid "Microphone in use"
 msgstr "使用中のマイク"
-
-msgid "Analyzer of the microphone's sound"
-msgstr "マイクの音のアナライザー"
 
 msgid "Adjust volume for my voice"
 msgstr "声に合わせて音量を調整"
@@ -2729,12 +2625,6 @@ msgstr "エコーを除去するタイミング、話していないときの無
 
 msgid "Your voice as it is"
 msgstr "ありのままの声"
-
-msgid "More body and brightness, as on the radio"
-msgstr "ラジオのように、より厚みと明るさのある声"
-
-msgid "Adjusted by you in the bands below"
-msgstr "下の帯域で自分で調整"
 
 msgid "Even out loud and quiet speech"
 msgstr "話し声の大小を均一化"
@@ -2837,21 +2727,6 @@ msgstr "声の録音を削除"
 msgid "The check stopped unexpectedly"
 msgstr "確認が予期せず停止しました"
 
-msgid "Could not check this computer: {cause}"
-msgstr "このコンピューターを確認できませんでした：{cause}"
-
-msgid "Not installed"
-msgstr "未インストール"
-
-msgid "Could not measure this computer: {error}"
-msgstr "このコンピューターを測定できませんでした：{error}"
-
-msgid "This computer cannot use this without delaying the sound"
-msgstr "このコンピューターでは、音を遅らせずにこの機能を使用できません"
-
-msgid "Only my voice: {reason}."
-msgstr "「自分の声だけ」：{reason}。"
-
 msgid "Could not use Only my voice"
 msgstr "「自分の声だけ」を使用できませんでした"
 
@@ -2887,12 +2762,6 @@ msgid ""
 "From now on, only your voice gets through. The recording stays on this "
 "computer only."
 msgstr "今後は自分の声だけが通ります。録音はこのコンピューターにのみ保存されます。"
-
-msgid "Use"
-msgstr "使用"
-
-msgid "Use Only my voice"
-msgstr "「自分の声だけ」を使用"
 
 msgid "Your voice was not recorded"
 msgstr "声は録音されませんでした"
@@ -3197,12 +3066,6 @@ msgid "{count} rule"
 msgid_plural "{count} rules"
 msgstr[0] "{count}個のルール"
 
-msgid "Remove noise, Light"
-msgstr "ノイズ除去、軽量"
-
-msgid "Remove noise, High quality"
-msgstr "ノイズ除去、高品質"
-
 msgid "localai-org; GTCRN architecture by Xiaobin Rong and colleagues"
 msgstr "localai-org、GTCRNアーキテクチャー：Xiaobin Rong氏ほか"
 
@@ -3408,12 +3271,6 @@ msgstr "心理音響的な低音、高音エキサイター、ステレオ拡張
 
 #. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
 msgid ""
-"A six-band equalizer, headphone correction and a compressor with a true-peak"
-" limiter"
-msgstr "6バンドイコライザー、ヘッドホン補正、トゥルーピークリミッター付きコンプレッサー"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
 "An automatic profile for laptop speakers, headphones, Bluetooth, TV and "
 "desktop speakers, or one you choose per device, and presets of your own"
 msgstr ""
@@ -3535,3 +3392,179 @@ msgstr "{value}%"
 msgctxt "hear yourself"
 msgid "Listen"
 msgstr "聴く"
+
+msgid "When a program asks for it. Music loses quality while it records."
+msgstr "プログラムが要求したとき。録音中は音楽の音質が下がります。"
+
+msgid "When a program asks for it, on every Bluetooth headset. Music loses quality while it records."
+msgstr "プログラムが要求したとき、すべてのBluetoothヘッドセットで。録音中は音楽の音質が下がります。"
+
+msgid "Choose another SOFA file of head measurements."
+msgstr "頭部測定データの別のSOFAファイルを選択します。"
+
+msgid "Recommended for this device"
+msgstr "このデバイスにおすすめ"
+
+msgid "You changed: {settings}"
+msgstr "変更した項目：{settings}"
+
+msgid "Keyboard Shortcuts"
+msgstr "キーボードショートカット"
+
+msgid "A copy of BigSound's script {file} in {path} replaces the one the package installs."
+msgstr "{path}にあるBigSoundのスクリプト{file}のコピーが、パッケージがインストールしたものに置き換わります。"
+
+msgid "A copy of the script that highlights the voice in {path} replaces the one the package installs."
+msgstr "{path}にある声を際立たせるスクリプトのコピーが、パッケージがインストールしたものに置き換わります。"
+
+msgid "A copy of BigSound's configuration in {path} replaces the one the package installs."
+msgstr "{path}にあるBigSoundの設定のコピーが、パッケージがインストールしたものに置き換わります。"
+
+msgid "none, nothing recording"
+msgstr "なし（何も録音されていません）"
+
+msgid "Reached full scale"
+msgstr "最大レベルに到達"
+
+msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
+msgstr "音が最大レベルに達して歪みました。音量を下げてください。クリックするとこの表示を消します。"
+
+msgid "Values set on the command line replace the recommended ones for the Light noise filter."
+msgstr "コマンドラインで指定した値は、ノイズフィルター「軽量」の推奨値より優先されます。"
+
+msgid "{count} path leads here"
+msgid_plural "{count} paths lead here"
+msgstr[0] "{count}個の経路がここにつながっています"
+
+msgid "Removes fan, keyboard and other noises"
+msgstr "ファン、キーボードなどの音を除去します"
+
+msgid "Choose at least two places"
+msgstr "2か所以上選択してください"
+
+msgid "Bass, clarity and more options"
+msgstr "低音、明瞭度、その他のオプション"
+
+msgid "Could not check this computer: {cause}."
+msgstr "このコンピューターを確認できませんでした：{cause}。"
+
+msgid "Could not measure this computer: {error}."
+msgstr "このコンピューターを測定できませんでした：{error}。"
+
+msgid "Only my voice is unavailable. {reason}"
+msgstr "「自分の声だけ」は利用できません。{reason}"
+
+msgid "It needs the voxlock-native package, which is not installed."
+msgstr "インストールされていないvoxlock-nativeパッケージが必要です。"
+
+msgid "This computer is too slow to use it without delaying the voice."
+msgstr "このコンピューターは処理が遅すぎて、声を遅らせずに使用できません。"
+
+msgid "Record your voice first."
+msgstr "先に自分の声を録音してください。"
+
+msgid "Remove background noise (Light)"
+msgstr "背景ノイズを除去（軽量）"
+
+msgid "Remove background noise (High quality)"
+msgstr "背景ノイズを除去（高品質）"
+
+msgid "Could not save this choice"
+msgstr "この選択を保存できませんでした"
+
+msgid "BigSound could not write {file}."
+msgstr "BigSoundは{file}を書き込めませんでした。"
+
+msgid "Standard"
+msgstr "標準"
+
+msgid "Point"
+msgstr "ポイント"
+
+msgid "Frequency"
+msgstr "周波数"
+
+msgid "Gain"
+msgstr "ゲイン"
+
+msgid "Width"
+msgstr "幅"
+
+msgid "Back to 0 dB"
+msgstr "0 dBに戻す"
+
+msgid "{frequency} and everything below it"
+msgstr "{frequency}とそれより下のすべて"
+
+msgid "{frequency} and everything above it"
+msgstr "{frequency}とそれより上のすべて"
+
+msgid "Together the points go from {low} to {high}."
+msgstr "ポイント全体で{low}から{high}まで及びます。"
+
+msgid "Flat: the sound passes unchanged."
+msgstr "フラット：音は変更されずに通過します。"
+
+msgid "Type of sound: {target}"
+msgstr "サウンドの種類：{target}"
+
+msgid "Equalizer curve"
+msgstr "イコライザーカーブ"
+
+msgid "Point {number}: {frequency}, {gain}, width {width}"
+msgstr "ポイント{number}：{frequency}、{gain}、幅{width}"
+
+msgid "Automatic volume"
+msgstr "自動音量"
+
+msgid "Curve"
+msgstr "カーブ"
+
+msgid "Cut excess bass"
+msgstr "余分な低音をカット"
+
+msgid "Equalizer of {device}"
+msgstr "{device}のイコライザー"
+
+msgid "Lowered points {points} by up to {amount}."
+msgstr "ポイント{points}を最大{amount}下げました。"
+
+msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "ポイントが上げた分だけ声を下げるため、強調しても音量ではなく音色だけが変わります"
+
+msgid "Lowers the volume as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "ポイントが上げた分だけ音量を下げるため、強調しても音量ではなく音色だけが変わります"
+
+msgid "Lower these points"
+msgstr "これらのポイントを下げる"
+
+msgid "More body and presence, as on the radio"
+msgstr "ラジオのような、より厚みと存在感のある声"
+
+msgid "Point {number}"
+msgstr "ポイント{number}"
+
+msgid "Removes the low hum of a desk, a fan or traffic under the voice"
+msgstr "声の下にある、机や扇風機、交通による低いうなりを除去します"
+
+msgid "Shaped by you in the equalizer"
+msgstr "イコライザーで自分で調整した音色"
+
+msgid "The sound distorts near {frequency}, where the points raise it."
+msgstr "{frequency}付近で音が歪みます。ポイントがこの付近を上げているためです。"
+
+msgid "Too loud near {frequency}: the protection holds it at its limit to keep it from distorting."
+msgstr "{frequency}付近で音が大きすぎます。歪まないよう、保護が上限で抑えています。"
+
+msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
+msgstr "{frequency}付近で音が大きすぎます。歪まないよう、保護が音量を{amount}下げています。"
+
+msgid "Twelve points, Cut excess bass and automatic volume"
+msgstr "12個のポイント、余分な低音のカット、自動音量"
+
+msgid "Raises or lowers each part of the voice"
+msgstr "声の各部分を強めたり弱めたりします"
+
+#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
+msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
+msgstr "ライブスペクトラム上の12ポイントのパラメトリックイコライザー、ヘッドホン補正、トゥルーピークリミッター付きコンプレッサー"

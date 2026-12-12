@@ -10,12 +10,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "Also changes everything below 100 Hz"
-msgstr "Minden 100 Hz alatti hangot is módosít"
-
-msgid "Also changes everything above 12 kHz"
-msgstr "Minden 12 kHz feletti hangot is módosít"
-
 msgid "Bass frequency"
 msgstr "Basszusfrekvencia"
 
@@ -66,9 +60,6 @@ msgstr "Rövidebb: sűrűbb és hangosabb hangzás; hosszabb: tisztább hangzás
 
 msgid "Flat"
 msgstr "Lineáris"
-
-msgid "From the optimization"
-msgstr "Az optimalizálásból"
 
 msgid "Custom"
 msgstr "Egyéni"
@@ -170,9 +161,6 @@ msgstr "Nem sikerült áthelyezni a virtuális hangszórókat"
 msgid "Equalizer"
 msgstr "Hangszínszabályzó"
 
-msgid "Raises or lowers what is already in the music, in six bands"
-msgstr "Hat sávban emeli vagy csökkenti azt, ami már benne van a zenében"
-
 msgid "Volume and protection"
 msgstr "Hangerő és védelem"
 
@@ -191,30 +179,11 @@ msgstr ""
 msgid "Ceiling and release apply with the protection on"
 msgstr "A plafon és az elengedés csak bekapcsolt védelemmel érvényes"
 
-msgid "Equalizer, {band}"
-msgstr "Hangszínszabályzó, {band}"
-
 msgid "Adjust equalizer"
 msgstr "Hangszínszabályzó beállítása"
 
 msgid "Back to default"
 msgstr "Alapértelmezés visszaállítása"
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: as it "
-"is."
-msgstr ""
-"A vonal azt mutatja, hogyan szól a hang a hat sávval együtt: változatlanul."
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: from "
-"{low} to {high}."
-msgstr ""
-"A vonal azt mutatja, hogyan szól a hang a hat sávval együtt: {low} és {high}"
-" között."
-
-msgid "Back to the equalizer of {target}"
-msgstr "Hangszínszabályzó visszaállítása ehhez: {target}"
 
 msgid "Bluetooth headphones"
 msgstr "Bluetooth-fejhallgató"
@@ -279,16 +248,6 @@ msgstr ""
 
 msgid "Wireless sound quality (codec)"
 msgstr "Vezeték nélküli hangminőség (kodek)"
-
-msgid "When a program asks for it. Music loses quality while it records"
-msgstr "Amikor egy program kéri. Felvétel közben a zene minősége romlik"
-
-msgid ""
-"When a program asks for it, on every Bluetooth headset. Music loses quality "
-"while it records"
-msgstr ""
-"Amikor egy program kéri, minden Bluetooth-headseten. Felvétel közben a zene "
-"minősége romlik"
 
 msgid "Connect Bluetooth headphones…"
 msgstr "Bluetooth-fejhallgató csatlakoztatása…"
@@ -826,14 +785,14 @@ msgstr ""
 
 msgid ""
 "System-wide audio processing for BigCommunity. A Rust DSP chain runs inside "
-"the output device in use: bass and treble harmonics, stereo width, depth for"
-" speakers and headphones, a six-band equalizer and a peak limiter, tuned for"
-" laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
+"the output device in use: bass and treble harmonics, stereo width, depth for "
+"speakers and headphones, a twelve-point equalizer and a peak limiter, tuned "
+"for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
 "cleans the voices of the programs you choose."
 msgstr ""
 "Rendszerszintű hangfeldolgozás a BigCommunity számára. Egy Rust nyelvű DSP-"
 "lánc fut a használt kimeneti eszközön: basszus- és magas felharmonikusok, "
-"sztereó szélesség, mélység hangszórókhoz és fejhallgatókhoz, hatsávos "
+"sztereó szélesség, mélység hangszórókhoz és fejhallgatókhoz, tizenkét pontos "
 "hangszínszabályzó és csúcskorlátozó, laptophangszórókra, fejhallgatókra, "
 "Bluetooth-eszközökre, tévékre és asztali hangszórókra hangolva. A "
 "kiválasztott programok beszédhangját is megtisztítja."
@@ -1078,9 +1037,6 @@ msgstr "Automatikus választás"
 
 msgid "Reload"
 msgstr "Újratöltés"
-
-msgid "You changed these settings."
-msgstr "Ön módosította ezeket a beállításokat."
 
 msgid ""
 "Bluetooth: the maximum volume is limited and the sound arrives a little "
@@ -1341,9 +1297,6 @@ msgstr "Beszélgetésre van beállítva, így a hang egyszerűbb."
 msgid "Nothing is plugged in where it plays now."
 msgstr "Ahol most lejátszik, oda nincs bedugva semmi."
 
-msgid "What is happening?…"
-msgstr "Mi történik?…"
-
 msgid "Support report…"
 msgstr "Támogatási jelentés…"
 
@@ -1383,20 +1336,8 @@ msgstr "A BigSound konfigurációja nincs telepítve."
 msgid "BigSound's script {file} is not installed."
 msgstr "A BigSound {file} parancsfájlja nincs telepítve."
 
-msgid "An old copy of BigSound's script {file} hides the current one."
-msgstr ""
-"A BigSound {file} parancsfájljának egy régi másolata elrejti a jelenlegit."
-
 msgid "The script that highlights the voice is not installed."
 msgstr "A beszédet kiemelő parancsfájl nincs telepítve."
-
-msgid ""
-"An old copy of the script that highlights the voice hides the current one."
-msgstr ""
-"A beszédet kiemelő parancsfájl egy régi másolata elrejti a jelenlegit."
-
-msgid "An old copy of BigSound's configuration hides the current one."
-msgstr "A BigSound konfigurációjának egy régi másolata elrejti a jelenlegit."
 
 msgid "The sound service did not answer."
 msgstr "A hangszolgáltatás nem válaszolt."
@@ -1685,9 +1626,6 @@ msgstr "Túl hangos"
 msgid "Too loud on {device}"
 msgstr "Túl hangos itt: {device}"
 
-msgid "The sound is distorting; turn the volume down"
-msgstr "A hang torzul; vegye lejjebb a hangerőt"
-
 msgid "Filters of this microphone"
 msgstr "Ennek a mikrofonnak a szűrői"
 
@@ -1742,9 +1680,6 @@ msgstr "Sziszegésszűrő"
 msgid "How much to soften (de-esser)"
 msgstr "Lágyítás mértéke (sziszegésszűrő)"
 
-msgid "Raises or lowers each band of the voice"
-msgstr "A beszédhang egyes sávjait emeli vagy csökkenti"
-
 msgid "Microphones without filters of their own follow these"
 msgstr "A saját szűrő nélküli mikrofonok ezeket követik"
 
@@ -1763,9 +1698,6 @@ msgstr[1] "{count} mikrofonnak saját szűrői vannak."
 
 msgid "Voice sound"
 msgstr "Hangszín"
-
-msgid "Values set on the command line replace the recommended ones for DFN3."
-msgstr "A parancssorban megadott értékek felülírják a DFN3 ajánlott értékeit."
 
 msgid "Mutes leftover noise while you are not talking."
 msgstr "Elnémítja a maradék zajt, amíg nem beszél."
@@ -1889,12 +1821,6 @@ msgstr "A mikrofonja be van állítva"
 msgid "The volume was set for your voice and this microphone."
 msgstr "A hangerő az Ön hangjához és ehhez a mikrofonhoz lett beállítva."
 
-msgid "Ready to use"
-msgstr "Használatra kész"
-
-msgid "You can test your voice or finish now."
-msgstr "Most kipróbálhatja a hangját, vagy befejezheti."
-
 msgid "Done"
 msgstr "Kész"
 
@@ -1931,9 +1857,6 @@ msgstr "A mikrofonalkalmazás elutasította a módosítást."
 
 msgid "the microphone app did not answer"
 msgstr "a mikrofonalkalmazás nem válaszolt"
-
-msgid "No voice is recorded"
-msgstr "Nincs rögzített beszédhang"
 
 msgid ""
 "{file} cannot be read, so nothing changed: fix the file or move it away."
@@ -2166,11 +2089,6 @@ msgstr "A hangszolgáltatás nem válaszolt"
 
 msgid "There is nothing to draw until it does."
 msgstr "Amíg nem válaszol, nincs mit megrajzolni."
-
-msgid "{count} thing is connected to it"
-msgid_plural "{count} things are connected to it"
-msgstr[0] "{count} elem csatlakozik hozzá"
-msgstr[1] "{count} elem csatlakozik hozzá"
 
 msgid "Nothing is listening"
 msgstr "Semmi sem hallgatja"
@@ -2781,9 +2699,6 @@ msgstr "Automatikus: eredeti hang"
 msgid "Remove background noise"
 msgstr "Háttérzaj eltávolítása"
 
-msgid "Removes fan, keyboard and other noises."
-msgstr "Eltávolítja a ventilátor, a billentyűzet és más források zaját."
-
 msgid "Hear my voice"
 msgstr "Hangom meghallgatása"
 
@@ -2810,15 +2725,6 @@ msgstr[1] "Lejátszás {count} helyen"
 msgid "Playing on:"
 msgstr "Lejátszás itt:"
 
-msgid "Details"
-msgstr "Részletek"
-
-msgid "Show the analyzer's details: dB, ruler and frequencies"
-msgstr "Az analizátor részleteinek megjelenítése: dB, skála és frekvenciák"
-
-msgid "Hide the analyzer's details"
-msgstr "Az analizátor részleteinek elrejtése"
-
 msgid "Too loud: it may distort."
 msgstr "Túl hangos: torzulhat."
 
@@ -2838,12 +2744,6 @@ msgstr[1] "Lejátszás {count} helyen"
 
 msgid "{places}, at the same time"
 msgstr "{places}, egyszerre"
-
-msgid "Now / Peak"
-msgstr "Most / Csúcs"
-
-msgid "Now {now} dB, peak {peak} dB"
-msgstr "Most {now} dB, csúcs {peak} dB"
 
 msgid "Show the volume"
 msgstr "Hangerő megjelenítése"
@@ -2870,13 +2770,6 @@ msgstr[1] "{count} hely"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "Több basszus, tiszta beszéd és egyenletes hangerő"
-
-msgid "Bass, clarity, equalizer, profiles and more options"
-msgstr ""
-"Basszus, tisztaság, hangszínszabályzó, profilok és további lehetőségek"
-
-msgid "Six points, from 100 Hz to 12 kHz"
-msgstr "Hat pont, 100 Hz-től 12 kHz-ig"
 
 msgid "Bass boost, clarity, stereo, depth and protection"
 msgstr "Basszuskiemelés, tisztaság, sztereó, mélység és védelem"
@@ -2926,9 +2819,6 @@ msgstr ""
 "Hallgatás oldal hangereje 100% fölé is mehet, a csúcsokon jelentkező "
 "torzítás árán."
 
-msgid "Analyzer of the sound that plays"
-msgstr "A lejátszott hang analizátora"
-
 # === Falar ===
 msgid "You speak through this microphone"
 msgstr "Ezen a mikrofonon keresztül beszél"
@@ -2941,9 +2831,6 @@ msgstr "Mikrofonok egyenkénti beállítása…"
 
 msgid "Microphone in use"
 msgstr "Használt mikrofon"
-
-msgid "Analyzer of the microphone's sound"
-msgstr "A mikrofon hangjának analizátora"
 
 msgid "Adjust volume for my voice"
 msgstr "Hangerő beállítása a hangomhoz"
@@ -2984,12 +2871,6 @@ msgstr ""
 
 msgid "Your voice as it is"
 msgstr "Az Ön hangja, ahogy van"
-
-msgid "More body and brightness, as on the radio"
-msgstr "Több testesség és fényesség, mint a rádióban"
-
-msgid "Adjusted by you in the bands below"
-msgstr "Ön állította be az alábbi sávokban"
 
 msgid "Even out loud and quiet speech"
 msgstr "Hangos és halk beszéd kiegyenlítése"
@@ -3101,21 +2982,6 @@ msgstr "Az Ön hangfelvételének törlése"
 msgid "The check stopped unexpectedly"
 msgstr "Az ellenőrzés váratlanul leállt"
 
-msgid "Could not check this computer: {cause}"
-msgstr "Nem sikerült ellenőrizni a számítógépet: {cause}"
-
-msgid "Not installed"
-msgstr "Nincs telepítve"
-
-msgid "Could not measure this computer: {error}"
-msgstr "Nem sikerült felmérni a számítógépet: {error}"
-
-msgid "This computer cannot use this without delaying the sound"
-msgstr "Ez a számítógép nem tudja ezt a hang késleltetése nélkül használni"
-
-msgid "Only my voice: {reason}."
-msgstr "Csak a saját hangom: {reason}."
-
 msgid "Could not use Only my voice"
 msgstr "Nem sikerült használni a „Csak a saját hangom” funkciót"
 
@@ -3157,12 +3023,6 @@ msgid ""
 msgstr ""
 "Mostantól csak az Ön hangja jut át. A felvétel csak ezen a számítógépen "
 "marad."
-
-msgid "Use"
-msgstr "Használat"
-
-msgid "Use Only my voice"
-msgstr "A „Csak a saját hangom” használata"
 
 msgid "Your voice was not recorded"
 msgstr "A hangja nem lett rögzítve"
@@ -3499,12 +3359,6 @@ msgid_plural "{count} rules"
 msgstr[0] "{count} szabály"
 msgstr[1] "{count} szabály"
 
-msgid "Remove noise, Light"
-msgstr "Zajeltávolítás, Könnyű"
-
-msgid "Remove noise, High quality"
-msgstr "Zajeltávolítás, Magas minőség"
-
 msgid "localai-org; GTCRN architecture by Xiaobin Rong and colleagues"
 msgstr "localai-org; GTCRN-architektúra: Xiaobin Rong és munkatársai"
 
@@ -3729,14 +3583,6 @@ msgstr ""
 
 #. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
 msgid ""
-"A six-band equalizer, headphone correction and a compressor with a true-peak"
-" limiter"
-msgstr ""
-"Hatsávos hangszínszabályzó, fejhallgató-korrekció és kompresszor valódi "
-"csúcsértéket figyelő limiterrel"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
 "An automatic profile for laptop speakers, headphones, Bluetooth, TV and "
 "desktop speakers, or one you choose per device, and presets of your own"
 msgstr ""
@@ -3882,3 +3728,180 @@ msgstr "{value}%"
 msgctxt "hear yourself"
 msgid "Listen"
 msgstr "Meghallgatás"
+
+msgid "When a program asks for it. Music loses quality while it records."
+msgstr "Amikor egy program kéri. A zene minősége romlik a felvétel alatt."
+
+msgid "When a program asks for it, on every Bluetooth headset. Music loses quality while it records."
+msgstr "Amikor egy program kéri, minden Bluetooth-headsetnél. A zene minősége romlik a felvétel alatt."
+
+msgid "Choose another SOFA file of head measurements."
+msgstr "Másik SOFA-fájl választása fejmérési adatokkal."
+
+msgid "Recommended for this device"
+msgstr "Ajánlott ehhez az eszközhöz"
+
+msgid "You changed: {settings}"
+msgstr "Ön ezt módosította: {settings}"
+
+msgid "Keyboard Shortcuts"
+msgstr "Billentyűparancsok"
+
+msgid "A copy of BigSound's script {file} in {path} replaces the one the package installs."
+msgstr "A BigSound {file} szkriptjének a(z) {path} helyen lévő másolata felülírja a csomag által telepítettet."
+
+msgid "A copy of the script that highlights the voice in {path} replaces the one the package installs."
+msgstr "A hangot kiemelő szkript a(z) {path} helyen lévő másolata felülírja a csomag által telepítettet."
+
+msgid "A copy of BigSound's configuration in {path} replaces the one the package installs."
+msgstr "A BigSound beállításainak a(z) {path} helyen lévő másolata felülírja a csomag által telepítettet."
+
+msgid "none, nothing recording"
+msgstr "nincs, semmi sem rögzít"
+
+msgid "Reached full scale"
+msgstr "Elérte a maximumot"
+
+msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
+msgstr "A hang elérte a maximumot, és torzult. Csökkentse a hangerőt; kattintson az üzenet törléséhez."
+
+msgid "Values set on the command line replace the recommended ones for the Light noise filter."
+msgstr "A parancssorban megadott értékek felülírják a Könnyű zajszűrő ajánlott értékeit."
+
+msgid "{count} path leads here"
+msgid_plural "{count} paths lead here"
+msgstr[0] "{count} útvonal vezet ide"
+msgstr[1] "{count} útvonal vezet ide"
+
+msgid "Removes fan, keyboard and other noises"
+msgstr "Eltávolítja a ventilátor, a billentyűzet és más zajokat"
+
+msgid "Choose at least two places"
+msgstr "Válasszon legalább két helyet"
+
+msgid "Bass, clarity and more options"
+msgstr "Basszus, tisztaság és további lehetőségek"
+
+msgid "Could not check this computer: {cause}."
+msgstr "Nem sikerült ellenőrizni ezt a számítógépet: {cause}."
+
+msgid "Could not measure this computer: {error}."
+msgstr "Nem sikerült megmérni ezt a számítógépet: {error}."
+
+msgid "Only my voice is unavailable. {reason}"
+msgstr "A „Csak a saját hangom” funkció nem érhető el. {reason}"
+
+msgid "It needs the voxlock-native package, which is not installed."
+msgstr "A voxlock-native csomag szükséges hozzá, amely nincs telepítve."
+
+msgid "This computer is too slow to use it without delaying the voice."
+msgstr "Ez a számítógép túl lassú ahhoz, hogy a hang késleltetése nélkül használhassa."
+
+msgid "Record your voice first."
+msgstr "Először rögzítse a saját hangját."
+
+msgid "Remove background noise (Light)"
+msgstr "Háttérzaj eltávolítása (Könnyű)"
+
+msgid "Remove background noise (High quality)"
+msgstr "Háttérzaj eltávolítása (Magas minőség)"
+
+msgid "Could not save this choice"
+msgstr "Nem sikerült menteni ezt a választást"
+
+msgid "BigSound could not write {file}."
+msgstr "A BigSound nem tudta megírni ezt: {file}."
+
+msgid "Standard"
+msgstr "Alap"
+
+msgid "Point"
+msgstr "Pont"
+
+msgid "Frequency"
+msgstr "Frekvencia"
+
+msgid "Gain"
+msgstr "Erősítés"
+
+msgid "Width"
+msgstr "Szélesség"
+
+msgid "Back to 0 dB"
+msgstr "Vissza 0 dB-re"
+
+msgid "{frequency} and everything below it"
+msgstr "{frequency} és minden alatta"
+
+msgid "{frequency} and everything above it"
+msgstr "{frequency} és minden fölötte"
+
+msgid "Together the points go from {low} to {high}."
+msgstr "A pontok együtt {low} és {high} között terjednek."
+
+msgid "Flat: the sound passes unchanged."
+msgstr "Lineáris: a hang változatlanul halad át."
+
+msgid "Type of sound: {target}"
+msgstr "Hangtípus: {target}"
+
+msgid "Equalizer curve"
+msgstr "Hangszínszabályzó-görbe"
+
+msgid "Point {number}: {frequency}, {gain}, width {width}"
+msgstr "{number}. pont: {frequency}, {gain}, szélesség: {width}"
+
+msgid "Automatic volume"
+msgstr "Automatikus hangerő"
+
+msgid "Curve"
+msgstr "Görbe"
+
+msgid "Cut excess bass"
+msgstr "Felesleges basszus levágása"
+
+msgid "Equalizer of {device}"
+msgstr "{device} hangszínszabályzója"
+
+msgid "Lowered points {points} by up to {amount}."
+msgstr "A(z) {points} pont legfeljebb {amount} értékkel lett csökkentve."
+
+msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Annyival halkítja a hangot, amennyivel a pontok emelik, így a kiemelés a hangszínt változtatja, nem a hangerőt"
+
+msgid "Lowers the volume as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Annyival csökkenti a hangerőt, amennyivel a pontok emelik, így a kiemelés a hangszínt változtatja, nem a hangerőt"
+
+msgid "Lower these points"
+msgstr "Ezen pontok csökkentése"
+
+msgid "More body and presence, as on the radio"
+msgstr "Több testesség és jelenlét, akárcsak a rádióban"
+
+msgid "Point {number}"
+msgstr "{number}. pont"
+
+msgid "Removes the low hum of a desk, a fan or traffic under the voice"
+msgstr "Eltávolítja az asztal, a ventilátor vagy a forgalom mély zúgását a hang alól"
+
+msgid "Shaped by you in the equalizer"
+msgstr "Ön alakította ki a hangszínszabályzóban"
+
+msgid "The sound distorts near {frequency}, where the points raise it."
+msgstr "A hang torzul {frequency} körül, ahol a pontok emelik."
+
+msgid "Too loud near {frequency}: the protection holds it at its limit to keep it from distorting."
+msgstr "Túl hangos {frequency} körül: a védelem a határán tartja, hogy ne torzuljon."
+
+msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
+msgstr "Túl hangos {frequency} körül: a védelem {amount} értékkel csökkenti a hangerőt, hogy ne torzuljon."
+
+msgid "Twelve points, Cut excess bass and automatic volume"
+msgstr "Tizenkét pont, Felesleges basszus levágása és automatikus hangerő"
+
+msgid "Raises or lowers each part of the voice"
+msgstr "Emeli vagy csökkenti a hang minden részét"
+
+#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
+msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
+msgstr "Tizenkét pontos parametrikus hangszínszabályzó az élő spektrum fölött, fejhallgató-korrekció és kompresszor valódi csúcsértékű limiterrel"

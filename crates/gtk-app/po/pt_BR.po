@@ -659,8 +659,19 @@ msgstr "Não foi possível carregar as medições da cabeça"
 msgid "The sound service has not loaded BigSound's configuration, so the voice cannot be highlighted."
 msgstr "O serviço de som não carregou a configuração do BigSound, então não dá para deixar a voz mais clara."
 
-msgid "System-wide audio processing for BigCommunity. A Rust DSP chain runs inside the output device in use: bass and treble harmonics, stereo width, depth for speakers and headphones, a six-band equalizer and a peak limiter, tuned for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also cleans the voices of the programs you choose."
-msgstr "Processamento de áudio para todo o sistema, do BigCommunity. Uma cadeia de DSP em Rust roda dentro do aparelho de saída em uso: harmônicos de grave e agudo, largura do estéreo, profundidade para caixas e fones, um equalizador de seis faixas e um limitador de picos, ajustados para alto-falantes de notebook, fones de ouvido, Bluetooth, TV e caixas de som. Também limpa as vozes dos programas que você escolher."
+msgid ""
+"System-wide audio processing for BigCommunity. A Rust DSP chain runs inside "
+"the output device in use: bass and treble harmonics, stereo width, depth for "
+"speakers and headphones, a twelve-point equalizer and a peak limiter, tuned "
+"for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
+"cleans the voices of the programs you choose."
+msgstr ""
+"Processamento de áudio para todo o sistema, do BigCommunity. Uma cadeia de "
+"DSP em Rust roda dentro do aparelho de saída em uso: harmônicos de grave e "
+"agudo, largura do estéreo, profundidade para caixas e fones, um equalizador "
+"de doze pontos e um limitador de picos, ajustados para alto-falantes de "
+"notebook, fones de ouvido, Bluetooth, TV e caixas de som. Também limpa as "
+"vozes dos programas que você escolher."
 
 # === About dialog credit section titles ===
 msgid "Sound processing techniques (DSP)"
@@ -959,8 +970,12 @@ msgstr "Vozes e detalhes mais nítidos"
 msgid "Even volume"
 msgstr "Volume uniforme"
 
-msgid "A compressor: keeps ads and loud scenes from shouting"
-msgstr "Um compressor: evita que anúncios e cenas gritem"
+msgid ""
+"A leveler of perceived loudness (EBU R128): raises quiet passages and lowers "
+"loud ones over a few seconds"
+msgstr ""
+"Um nivelador do volume percebido (EBU R128): sobe trechos baixos e abaixa os "
+"altos em alguns segundos"
 
 msgid "Options of {preset}"
 msgstr "Opções de {preset}"
@@ -2357,15 +2372,6 @@ msgstr "Escolha pelo menos dois lugares"
 msgid "Playing on:"
 msgstr "Tocando em:"
 
-msgid "Details"
-msgstr "Detalhes"
-
-msgid "Show the analyzer's details: dB, ruler and frequencies"
-msgstr "Mostrar os detalhes do analisador: dB, régua e frequências"
-
-msgid "Hide the analyzer's details"
-msgstr "Ocultar os detalhes do analisador"
-
 msgid "Too loud: it may distort."
 msgstr "Alto demais: pode distorcer."
 
@@ -2385,12 +2391,6 @@ msgstr[1] "Tocando em {count} lugares"
 
 msgid "{places}, at the same time"
 msgstr "{places}, ao mesmo tempo"
-
-msgid "Now / Peak"
-msgstr "Agora / Pico"
-
-msgid "Now {now} dB, peak {peak} dB"
-msgstr "Agora {now} dB, pico {peak} dB"
 
 msgid "Show the volume"
 msgstr "Mostrar o volume"
@@ -2418,11 +2418,8 @@ msgstr[1] "{count} lugares"
 msgid "More bass, clear voices and steady volume"
 msgstr "Mais grave, vozes claras e volume firme"
 
-msgid "Bass, clarity, equalizer and more options"
-msgstr "Grave, clareza, equalizador e mais opções"
-
-msgid "Six points, from 100 Hz to 12 kHz"
-msgstr "Seis pontos, de 100 Hz a 12 kHz"
+msgid "Bass, clarity and more options"
+msgstr "Grave, clareza e mais opções"
 
 msgid "Bass boost, clarity, stereo, depth and protection"
 msgstr "Reforço de grave, clareza, estéreo, profundidade e proteção"
@@ -2454,9 +2451,6 @@ msgstr "Um programa lembra onde tocou por último, mesmo depois que aquele apare
 msgid "Some recordings are simply quiet, and some devices are. The volume in Listen goes past 100% for those, at the cost of distortion at the top."
 msgstr "Algumas gravações são simplesmente baixas, e alguns aparelhos também. O volume em Ouvir passa de 100% para esses casos, ao custo de distorção no topo."
 
-msgid "Analyzer of the sound that plays"
-msgstr "Analisador do som que toca"
-
 # === Falar ===
 msgid "You speak through this microphone"
 msgstr "Você fala por este microfone"
@@ -2469,9 +2463,6 @@ msgstr "Ajustar cada microfone…"
 
 msgid "Microphone in use"
 msgstr "Microfone em uso"
-
-msgid "Analyzer of the microphone's sound"
-msgstr "Analisador do som do microfone"
 
 msgid "Adjust volume for my voice"
 msgstr "Ajustar volume para minha voz"
@@ -3307,17 +3298,11 @@ msgstr "Mais corpo e presença, como no rádio"
 msgid "Point {number}"
 msgstr "Ponto {number}"
 
-msgid "Raises or lowers what is already in the music, with twelve points"
-msgstr "Aumenta ou diminui o que já está na música, com doze pontos"
-
 msgid "Removes the low hum of a desk, a fan or traffic under the voice"
 msgstr "Tira o ronco grave de mesa, ventilador ou trânsito por baixo da voz"
 
 msgid "Shaped by you in the equalizer"
 msgstr "Moldado por você no equalizador"
-
-msgid "Shape the voice point by point, over what the microphone records"
-msgstr "Molde a voz ponto a ponto, sobre o que o microfone grava"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "O som distorce perto de {frequency}, onde os pontos o elevam."

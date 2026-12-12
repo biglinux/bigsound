@@ -2,13 +2,13 @@
 //! sound's own; Flat; or Custom, the person's), and the panel of the twelve
 //! points over the spectrum of what the output in use plays after
 //! BigSound's graph, which BigLoud hands over through `big_tap`'s ring.
-use super::{EqPanel, Loud, Shaped};
+use super::{EqPanel, Loud, Shaped, kept};
 use crate::audio::Audio;
 use crate::client::{Client, Command, drag_all, send};
 use crate::eq_graph::Limits;
 use crate::{targets, tr};
 use big_eq::parametric::Band;
-use big_eq::{LISTEN_GAIN_DB, LISTEN_POINTS, POINT_FREQ_HZ, POINT_Q};
+use big_eq::{LISTEN_POINTS, POINT_FREQ_HZ, POINT_GAIN_DB, POINT_Q};
 use big_tap::TapReader;
 use bigsound_audio::{AudioCommand, GlobalId, Spectrum};
 use bigsound_core::change::Curve;
@@ -35,7 +35,7 @@ const PROTECTION_DB: f32 = 2.0;
 const FULL_SCALE: f32 = 0.999;
 
 const LIMITS: Limits = Limits {
-    gain: LISTEN_GAIN_DB.max as f32,
+    gain: POINT_GAIN_DB.max as f32,
     freq: (POINT_FREQ_HZ.min as f32, POINT_FREQ_HZ.max as f32),
     q: (POINT_Q.min as f32, POINT_Q.max as f32),
 };
@@ -81,16 +81,6 @@ fn curve_name(points: &[Band], standard: &[Band]) -> &'static str {
     }
 }
 
-/// The curve `state` plays, as its toggle names it.
-pub(crate) fn curve_title(state: &State) -> String {
-    let standard = points_of(&state.standard_curve).unwrap_or_else(|| LISTEN_POINTS.to_vec());
-    match curve_name(&points_in(&state.parameters), &standard) {
-        "standard" => tr("Standard"),
-        "flat" => tr("Flat"),
-        _ => tr("Custom"),
-    }
-}
-
 /// The output read after its graph: the ring, the spectrum it feeds, and
 /// the timer that reads them while the page shows.
 struct Tap {
@@ -103,6 +93,11 @@ struct Tap {
 
 pub struct ListenEqualizer {
     pub page: adw::PreferencesPage,
+    /// Why nothing here plays: the device plays Original sound, or
+    /// processing is off.
+    notes: (gtk::Box, gtk::Box),
+    /// The curve's choice and the points, unavailable in either case.
+    controls: gtk::Box,
     head: gtk::Label,
     curve: adw::ToggleGroup,
     panel: Rc<EqPanel>,
@@ -140,6 +135,14 @@ impl ListenEqualizer {
         );
         let equalizer = Rc::new(ListenEqualizer {
             page: adw::PreferencesPage::new(),
+            notes: (
+                crate::processing::original_note(),
+                crate::processing::off_line(),
+            ),
+            controls: gtk::Box::builder()
+                .orientation(gtk::Orientation::Vertical)
+                .spacing(10)
+                .build(),
             head: gtk::Label::builder()
                 .xalign(0.0)
                 .wrap(true)
@@ -167,13 +170,11 @@ impl ListenEqualizer {
 
     fn assemble(&self) {
         let top = adw::PreferencesGroup::new();
-        let head = gtk::Box::builder()
-            .orientation(gtk::Orientation::Vertical)
-            .spacing(10)
-            .build();
-        head.append(&self.head);
-        head.append(&self.curve);
-        top.add(&head);
+        top.add(&self.notes.0);
+        top.add(&self.notes.1);
+        self.controls.append(&self.head);
+        self.controls.append(&self.curve);
+        top.add(&self.controls);
         self.page.add(&top);
         for group in &self.panel.groups {
             self.page.add(group);
@@ -210,9 +211,10 @@ impl ListenEqualizer {
             Shaped::Moving(points) | Shaped::Settled(points) => {
                 let mut values = Vec::new();
                 for (point, [freq, q, gain]) in points.iter().zip(POINT_CONTROLS) {
-                    values.push((freq, f64::from(point.freq_hz)));
-                    values.push((q, f64::from(point.q)));
-                    values.push((gain, f64::from(point.gain_db)));
+                    let (freq_hz, width, gain_db) = kept(point);
+                    values.push((freq, freq_hz));
+                    values.push((q, width));
+                    values.push((gain, gain_db));
                 }
                 drag_all(&self.client, &values);
                 self.show_curve(&points);
@@ -230,10 +232,11 @@ impl ListenEqualizer {
         let (standard, custom) = &*self.curves.borrow();
         let name = curve_name(points, standard);
         let updating = self.updating.replace(true);
-        self.curve.set_active_name(Some(name));
+        // Enabled first: a disabled toggle refuses to become the active one.
         if let Some(toggle) = self.curve.toggle_by_name("custom") {
             toggle.set_enabled(custom.is_some() || name == "custom");
         }
+        self.curve.set_active_name(Some(name));
         self.updating.set(updating);
     }
 
@@ -251,7 +254,13 @@ impl ListenEqualizer {
         self.panel.show(&points, auto_volume);
         self.show_curve(&self.panel.graph.points());
         let original = state.profile == targets::ORIGINAL;
-        self.page.set_sensitive(state.enabled && !original);
+        self.notes.0.set_visible(original);
+        self.notes.1.set_visible(!state.enabled && !original);
+        let playing = state.enabled && !original;
+        self.controls.set_sensitive(playing);
+        for group in &self.panel.groups {
+            group.set_sensitive(playing);
+        }
         self.head.set_text(
             &tr("Type of sound: {target}").replace("{target}", &targets::title(&state.profile)),
         );
@@ -342,13 +351,18 @@ impl ListenEqualizer {
             return;
         };
         if !reading.playing {
+            if self.panel.graph.spectrum_at_rest() {
+                drop(guard);
+                self.panel.loudness(None);
+                return;
+            }
             tap.samples.fill(0.0);
         }
         tap.spectrum.push_mono(&tap.samples);
         let bands = tap.spectrum.bands(reading.rate);
         drop(guard);
         self.panel.set_sample_rate(reading.rate as f32);
-        self.panel.spectrum(Some(&bands.fine));
+        self.panel.spectrum(Some(&bands));
         let protected = -20.0 * reading.gain.max(1e-6).log10();
         let loud = if reading.peak >= FULL_SCALE {
             Some(Loud::Distorting)

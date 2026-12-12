@@ -10,12 +10,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-msgid "Also changes everything below 100 Hz"
-msgstr "同時改變 100 Hz 以下的所有聲音"
-
-msgid "Also changes everything above 12 kHz"
-msgstr "同時改變 12 kHz 以上的所有聲音"
-
 msgid "Bass frequency"
 msgstr "低音頻率"
 
@@ -62,9 +56,6 @@ msgstr "較短時聲音更紮實、更響亮，較長時聲音更乾淨"
 
 msgid "Flat"
 msgstr "平坦"
-
-msgid "From the optimization"
-msgstr "來自最佳化結果"
 
 msgid "Custom"
 msgstr "自訂"
@@ -153,9 +144,6 @@ msgstr "無法移動虛擬喇叭"
 msgid "Equalizer"
 msgstr "等化器"
 
-msgid "Raises or lowers what is already in the music, in six bands"
-msgstr "在六個頻段中提升或降低音樂中既有的聲音"
-
 msgid "Volume and protection"
 msgstr "音量與保護"
 
@@ -173,27 +161,11 @@ msgstr "這些設定套用於 {device}。各組依聲音經過的順序排列。
 msgid "Ceiling and release apply with the protection on"
 msgstr "上限與釋放時間僅在開啟保護時生效"
 
-msgid "Equalizer, {band}"
-msgstr "等化器，{band}"
-
 msgid "Adjust equalizer"
 msgstr "調整等化器"
 
 msgid "Back to default"
 msgstr "還原預設值"
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: as it "
-"is."
-msgstr "曲線顯示六個頻段共同作用後的聲音：維持原樣。"
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: from "
-"{low} to {high}."
-msgstr "曲線顯示六個頻段共同作用後的聲音：從 {low} 到 {high}。"
-
-msgid "Back to the equalizer of {target}"
-msgstr "還原為 {target} 的等化器"
 
 msgid "Bluetooth headphones"
 msgstr "藍牙耳機"
@@ -251,14 +223,6 @@ msgstr "此模式目前無法使用。請檢查線材是否已插好，或選擇
 
 msgid "Wireless sound quality (codec)"
 msgstr "無線音質（編解碼器）"
-
-msgid "When a program asks for it. Music loses quality while it records"
-msgstr "在程式要求時開啟。錄音期間音樂音質會下降"
-
-msgid ""
-"When a program asks for it, on every Bluetooth headset. Music loses quality "
-"while it records"
-msgstr "在程式要求時開啟，適用於所有藍牙耳麥。錄音期間音樂音質會下降"
 
 msgid "Connect Bluetooth headphones…"
 msgstr "連接藍牙耳機…"
@@ -744,13 +708,13 @@ msgstr "音訊服務尚未載入 BigSound 的組態，因此無法突顯人聲�
 
 msgid ""
 "System-wide audio processing for BigCommunity. A Rust DSP chain runs inside "
-"the output device in use: bass and treble harmonics, stereo width, depth for"
-" speakers and headphones, a six-band equalizer and a peak limiter, tuned for"
-" laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
+"the output device in use: bass and treble harmonics, stereo width, depth for "
+"speakers and headphones, a twelve-point equalizer and a peak limiter, tuned "
+"for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
 "cleans the voices of the programs you choose."
 msgstr ""
 "為 BigCommunity 打造的全系統音訊處理。一條 Rust DSP "
-"處理鏈在正在使用的輸出裝置內執行：低音與高音諧波、立體聲寬度、喇叭與耳機的深度、六段等化器以及峰值限幅器，並針對筆電喇叭、耳機、藍牙、電視與桌上型喇叭進行了調校。它還能淨化您所選程式中的人聲。"
+"處理鏈在正在使用的輸出裝置內執行：低音與高音諧波、立體聲寬度、喇叭與耳機的深度、十二節點等化器以及峰值限幅器，並針對筆電喇叭、耳機、藍牙、電視與桌上型喇叭進行了調校。它還能淨化您所選程式中的人聲。"
 
 # === About dialog credit section titles ===
 msgid "Sound processing techniques (DSP)"
@@ -988,9 +952,6 @@ msgstr "自動選擇"
 
 msgid "Reload"
 msgstr "重新載入"
-
-msgid "You changed these settings."
-msgstr "您變更過這些設定。"
 
 msgid ""
 "Bluetooth: the maximum volume is limited and the sound arrives a little "
@@ -1236,9 +1197,6 @@ msgstr "它設定為通話模式，因此聲音較為簡單。"
 msgid "Nothing is plugged in where it plays now."
 msgstr "它目前播放的接頭上沒有插入任何裝置。"
 
-msgid "What is happening?…"
-msgstr "發生了什麼事？…"
-
 msgid "Support report…"
 msgstr "技術支援報告…"
 
@@ -1275,18 +1233,8 @@ msgstr "未安裝 BigSound 的組態。"
 msgid "BigSound's script {file} is not installed."
 msgstr "未安裝 BigSound 的指令稿 {file}。"
 
-msgid "An old copy of BigSound's script {file} hides the current one."
-msgstr "BigSound 指令稿 {file} 的舊副本蓋過了目前版本。"
-
 msgid "The script that highlights the voice is not installed."
 msgstr "未安裝突顯人聲的指令稿。"
-
-msgid ""
-"An old copy of the script that highlights the voice hides the current one."
-msgstr "突顯人聲指令稿的舊副本蓋過了目前版本。"
-
-msgid "An old copy of BigSound's configuration hides the current one."
-msgstr "BigSound 組態的舊副本蓋過了目前版本。"
 
 msgid "The sound service did not answer."
 msgstr "音訊服務沒有回應。"
@@ -1564,9 +1512,6 @@ msgstr "音量過大"
 msgid "Too loud on {device}"
 msgstr "{device} 上音量過大"
 
-msgid "The sound is distorting; turn the volume down"
-msgstr "聲音正在失真；請調低音量"
-
 msgid "Filters of this microphone"
 msgstr "此麥克風的濾鏡"
 
@@ -1621,9 +1566,6 @@ msgstr "齒音消除器"
 msgid "How much to soften (de-esser)"
 msgstr "柔化程度（齒音消除器）"
 
-msgid "Raises or lowers each band of the voice"
-msgstr "提升或降低人聲的各個頻段"
-
 msgid "Microphones without filters of their own follow these"
 msgstr "沒有獨立濾鏡的麥克風會跟隨這些設定"
 
@@ -1640,9 +1582,6 @@ msgstr[0] "有 {count} 個麥克風使用獨立濾鏡。"
 
 msgid "Voice sound"
 msgstr "人聲音色"
-
-msgid "Values set on the command line replace the recommended ones for DFN3."
-msgstr "在命令列中設定的值會取代 DFN3 的建議值。"
 
 msgid "Mutes leftover noise while you are not talking."
 msgstr "在您不說話時，將殘留的雜訊靜音。"
@@ -1758,12 +1697,6 @@ msgstr "您的麥克風已調整好"
 msgid "The volume was set for your voice and this microphone."
 msgstr "已依照您的聲音與此麥克風設定好音量。"
 
-msgid "Ready to use"
-msgstr "可以使用了"
-
-msgid "You can test your voice or finish now."
-msgstr "您可以測試您的聲音，或者現在完成。"
-
 msgid "Done"
 msgstr "完成"
 
@@ -1798,9 +1731,6 @@ msgstr "麥克風程式拒絕了此變更。"
 
 msgid "the microphone app did not answer"
 msgstr "麥克風程式沒有回應"
-
-msgid "No voice is recorded"
-msgstr "沒有錄到人聲"
 
 msgid ""
 "{file} cannot be read, so nothing changed: fix the file or move it away."
@@ -1991,10 +1921,6 @@ msgstr "音訊服務沒有回應"
 
 msgid "There is nothing to draw until it does."
 msgstr "在它回應之前，沒有可繪製的內容。"
-
-msgid "{count} thing is connected to it"
-msgid_plural "{count} things are connected to it"
-msgstr[0] "有 {count} 項連接到它"
 
 msgid "Nothing is listening"
 msgstr "沒有任何程式在收聽"
@@ -2531,9 +2457,6 @@ msgstr "自動：原始聲音"
 msgid "Remove background noise"
 msgstr "去除背景雜訊"
 
-msgid "Removes fan, keyboard and other noises."
-msgstr "去除風扇、鍵盤及其他雜訊。"
-
 msgid "Hear my voice"
 msgstr "監聽我的聲音"
 
@@ -2559,15 +2482,6 @@ msgstr[0] "在 {count} 個位置播放"
 msgid "Playing on:"
 msgstr "正在以下位置播放："
 
-msgid "Details"
-msgstr "詳細資訊"
-
-msgid "Show the analyzer's details: dB, ruler and frequencies"
-msgstr "顯示分析器的詳細資訊：dB、刻度尺與頻率"
-
-msgid "Hide the analyzer's details"
-msgstr "隱藏分析器的詳細資訊"
-
 msgid "Too loud: it may distort."
 msgstr "音量過大：可能會失真。"
 
@@ -2586,12 +2500,6 @@ msgstr[0] "正在 {count} 個位置播放"
 
 msgid "{places}, at the same time"
 msgstr "{places}，同時播放"
-
-msgid "Now / Peak"
-msgstr "目前 / 峰值"
-
-msgid "Now {now} dB, peak {peak} dB"
-msgstr "目前 {now} dB，峰值 {peak} dB"
 
 msgid "Show the volume"
 msgstr "顯示音量"
@@ -2617,12 +2525,6 @@ msgstr[0] "{count} 個位置"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "更多低音、清晰人聲與平穩音量"
-
-msgid "Bass, clarity, equalizer, profiles and more options"
-msgstr "低音、清晰度、等化器、設定檔及更多選項"
-
-msgid "Six points, from 100 Hz to 12 kHz"
-msgstr "六個點，從 100 Hz 到 12 kHz"
 
 msgid "Bass boost, clarity, stereo, depth and protection"
 msgstr "低音增強、清晰度、立體聲、深度與保護"
@@ -2662,9 +2564,6 @@ msgid ""
 " goes past 100% for those, at the cost of distortion at the top."
 msgstr "有些錄音本身就很安靜，有些裝置也是如此。對於這些情況，「聆聽」頁面中的音量可以超過 100%，代價是在最高處會失真。"
 
-msgid "Analyzer of the sound that plays"
-msgstr "正在播放的聲音的分析器"
-
 # === Falar ===
 msgid "You speak through this microphone"
 msgstr "您透過此麥克風說話"
@@ -2677,9 +2576,6 @@ msgstr "調整每個麥克風…"
 
 msgid "Microphone in use"
 msgstr "正在使用的麥克風"
-
-msgid "Analyzer of the microphone's sound"
-msgstr "麥克風聲音的分析器"
 
 msgid "Adjust volume for my voice"
 msgstr "依照我的聲音調整音量"
@@ -2718,12 +2614,6 @@ msgstr "何時消除回音、不說話時靜音、平衡大聲與小聲的說話
 
 msgid "Your voice as it is"
 msgstr "維持您的原聲"
-
-msgid "More body and brightness, as on the radio"
-msgstr "更飽滿、更明亮，如同電台廣播"
-
-msgid "Adjusted by you in the bands below"
-msgstr "由您在下方各頻段中調整"
 
 msgid "Even out loud and quiet speech"
 msgstr "平衡大聲與小聲的說話"
@@ -2826,21 +2716,6 @@ msgstr "刪除您的聲音錄音"
 msgid "The check stopped unexpectedly"
 msgstr "檢查意外停止"
 
-msgid "Could not check this computer: {cause}"
-msgstr "無法檢查這台電腦：{cause}"
-
-msgid "Not installed"
-msgstr "未安裝"
-
-msgid "Could not measure this computer: {error}"
-msgstr "無法測量這台電腦：{error}"
-
-msgid "This computer cannot use this without delaying the sound"
-msgstr "這台電腦無法在不延遲聲音的情況下使用此功能"
-
-msgid "Only my voice: {reason}."
-msgstr "「僅限我的聲音」：{reason}。"
-
 msgid "Could not use Only my voice"
 msgstr "無法使用「僅限我的聲音」"
 
@@ -2876,12 +2751,6 @@ msgid ""
 "From now on, only your voice gets through. The recording stays on this "
 "computer only."
 msgstr "從現在起，只有您的聲音能通過。錄音只儲存在這台電腦上。"
-
-msgid "Use"
-msgstr "使用"
-
-msgid "Use Only my voice"
-msgstr "使用「僅限我的聲音」"
 
 msgid "Your voice was not recorded"
 msgstr "未錄製到您的聲音"
@@ -3186,12 +3055,6 @@ msgid "{count} rule"
 msgid_plural "{count} rules"
 msgstr[0] "{count} 條規則"
 
-msgid "Remove noise, Light"
-msgstr "降噪，「輕量」"
-
-msgid "Remove noise, High quality"
-msgstr "降噪，「高品質」"
-
 msgid "localai-org; GTCRN architecture by Xiaobin Rong and colleagues"
 msgstr "localai-org；GTCRN 架構由 Xiaobin Rong 等人設計"
 
@@ -3400,12 +3263,6 @@ msgstr "心理聲學低音、高音激勵器、立體聲展寬、耳機交叉饋
 
 #. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
 msgid ""
-"A six-band equalizer, headphone correction and a compressor with a true-peak"
-" limiter"
-msgstr "六段等化器、耳機校正，以及附真峰值限幅器的壓縮器"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
 "An automatic profile for laptop speakers, headphones, Bluetooth, TV and "
 "desktop speakers, or one you choose per device, and presets of your own"
 msgstr "為筆電喇叭、耳機、藍牙、電視與桌上型喇叭提供自動設定檔，也可以為每個裝置自行選擇，還能使用您自己的設定檔"
@@ -3526,3 +3383,179 @@ msgstr "{value}%"
 msgctxt "hear yourself"
 msgid "Listen"
 msgstr "監聽"
+
+msgid "When a program asks for it. Music loses quality while it records."
+msgstr "當程式提出要求時。錄音期間音樂音質會下降。"
+
+msgid "When a program asks for it, on every Bluetooth headset. Music loses quality while it records."
+msgstr "當程式提出要求時，適用於所有藍牙耳機麥克風。錄音期間音樂音質會下降。"
+
+msgid "Choose another SOFA file of head measurements."
+msgstr "選擇另一個包含頭部量測資料的 SOFA 檔案。"
+
+msgid "Recommended for this device"
+msgstr "建議用於此裝置"
+
+msgid "You changed: {settings}"
+msgstr "您變更了：{settings}"
+
+msgid "Keyboard Shortcuts"
+msgstr "鍵盤快速鍵"
+
+msgid "A copy of BigSound's script {file} in {path} replaces the one the package installs."
+msgstr "{path} 中的 BigSound 指令碼 {file} 副本將取代套件安裝的指令碼。"
+
+msgid "A copy of the script that highlights the voice in {path} replaces the one the package installs."
+msgstr "{path} 中突顯人聲的指令碼副本將取代套件安裝的指令碼。"
+
+msgid "A copy of BigSound's configuration in {path} replaces the one the package installs."
+msgstr "{path} 中的 BigSound 設定副本將取代套件安裝的設定。"
+
+msgid "none, nothing recording"
+msgstr "無，沒有正在錄製的內容"
+
+msgid "Reached full scale"
+msgstr "已達到最大電平"
+
+msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
+msgstr "聲音已達到最大電平並出現失真。請調低音量；點擊以清除此提示。"
+
+msgid "Values set on the command line replace the recommended ones for the Light noise filter."
+msgstr "在命令列中設定的值將取代「輕量」降噪的建議值。"
+
+msgid "{count} path leads here"
+msgid_plural "{count} paths lead here"
+msgstr[0] "有 {count} 條路徑通往這裡"
+
+msgid "Removes fan, keyboard and other noises"
+msgstr "去除風扇、鍵盤及其他雜訊"
+
+msgid "Choose at least two places"
+msgstr "請至少選擇兩個位置"
+
+msgid "Bass, clarity and more options"
+msgstr "低音、清晰度及更多選項"
+
+msgid "Could not check this computer: {cause}."
+msgstr "無法檢查此電腦：{cause}。"
+
+msgid "Could not measure this computer: {error}."
+msgstr "無法量測此電腦：{error}。"
+
+msgid "Only my voice is unavailable. {reason}"
+msgstr "「僅限我的聲音」無法使用。{reason}"
+
+msgid "It needs the voxlock-native package, which is not installed."
+msgstr "需要 voxlock-native 套件，但它尚未安裝。"
+
+msgid "This computer is too slow to use it without delaying the voice."
+msgstr "此電腦太慢，無法在不延遲人聲的情況下使用。"
+
+msgid "Record your voice first."
+msgstr "請先錄製您的聲音。"
+
+msgid "Remove background noise (Light)"
+msgstr "去除背景雜訊（輕量）"
+
+msgid "Remove background noise (High quality)"
+msgstr "去除背景雜訊（高品質）"
+
+msgid "Could not save this choice"
+msgstr "無法儲存此選擇"
+
+msgid "BigSound could not write {file}."
+msgstr "BigSound 無法寫入 {file}。"
+
+msgid "Standard"
+msgstr "標準"
+
+msgid "Point"
+msgstr "節點"
+
+msgid "Frequency"
+msgstr "頻率"
+
+msgid "Gain"
+msgstr "增益"
+
+msgid "Width"
+msgstr "寬度"
+
+msgid "Back to 0 dB"
+msgstr "還原為 0 dB"
+
+msgid "{frequency} and everything below it"
+msgstr "{frequency} 及以下的所有頻率"
+
+msgid "{frequency} and everything above it"
+msgstr "{frequency} 及以上的所有頻率"
+
+msgid "Together the points go from {low} to {high}."
+msgstr "這些節點合起來涵蓋 {low} 到 {high}。"
+
+msgid "Flat: the sound passes unchanged."
+msgstr "平坦：聲音原樣通過。"
+
+msgid "Type of sound: {target}"
+msgstr "聲音類型：{target}"
+
+msgid "Equalizer curve"
+msgstr "等化器曲線"
+
+msgid "Point {number}: {frequency}, {gain}, width {width}"
+msgstr "節點 {number}：{frequency}、{gain}、寬度 {width}"
+
+msgid "Automatic volume"
+msgstr "自動音量"
+
+msgid "Curve"
+msgstr "曲線"
+
+msgid "Cut excess bass"
+msgstr "削減過多低音"
+
+msgid "Equalizer of {device}"
+msgstr "{device} 的等化器"
+
+msgid "Lowered points {points} by up to {amount}."
+msgstr "節點 {points} 已降低，最多降低 {amount}。"
+
+msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "節點提升多少，就把人聲降低多少，因此增強只改變音色，不改變響度"
+
+msgid "Lowers the volume as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "節點提升多少，就把音量降低多少，因此增強只改變音色，不改變響度"
+
+msgid "Lower these points"
+msgstr "降低這些節點"
+
+msgid "More body and presence, as on the radio"
+msgstr "更豐滿、更有臨場感，就像廣播裡的聲音"
+
+msgid "Point {number}"
+msgstr "節點 {number}"
+
+msgid "Removes the low hum of a desk, a fan or traffic under the voice"
+msgstr "去除人聲下方由桌面、風扇或交通造成的低頻嗡嗡聲"
+
+msgid "Shaped by you in the equalizer"
+msgstr "由您在等化器中調整"
+
+msgid "The sound distorts near {frequency}, where the points raise it."
+msgstr "聲音在 {frequency} 附近失真，節點在此處提升了聲音。"
+
+msgid "Too loud near {frequency}: the protection holds it at its limit to keep it from distorting."
+msgstr "{frequency} 附近音量過大：保護功能將其限制在上限，以免失真。"
+
+msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
+msgstr "{frequency} 附近音量過大：保護功能將音量降低 {amount}，以免失真。"
+
+msgid "Twelve points, Cut excess bass and automatic volume"
+msgstr "十二個節點、削減過多低音和自動音量"
+
+msgid "Raises or lowers each part of the voice"
+msgstr "提升或降低人聲的每個部分"
+
+#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
+msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
+msgstr "以即時頻譜為基礎的十二節點參數等化器、耳機校正，以及帶真峰值限制器的壓縮器"

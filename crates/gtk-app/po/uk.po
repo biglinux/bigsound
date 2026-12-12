@@ -10,12 +10,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=4; plural=n==1 ? 3 : n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
 
-msgid "Also changes everything below 100 Hz"
-msgstr "Також змінює все нижче 100 Гц"
-
-msgid "Also changes everything above 12 kHz"
-msgstr "Також змінює все вище 12 кГц"
-
 msgid "Bass frequency"
 msgstr "Частота басу"
 
@@ -65,9 +59,6 @@ msgstr "Коротше — щільніше й гучніше, довше — ч
 
 msgid "Flat"
 msgstr "Рівний"
-
-msgid "From the optimization"
-msgstr "За оптимізацією"
 
 msgid "Custom"
 msgstr "Власний"
@@ -167,9 +158,6 @@ msgstr "Не вдалося перемістити віртуальні коло
 msgid "Equalizer"
 msgstr "Еквалайзер"
 
-msgid "Raises or lowers what is already in the music, in six bands"
-msgstr "Піднімає або опускає те, що вже є в музиці, у шести смугах"
-
 msgid "Volume and protection"
 msgstr "Гучність і захист"
 
@@ -189,27 +177,11 @@ msgstr ""
 msgid "Ceiling and release apply with the protection on"
 msgstr "Стеля й час відновлення діють, коли захист увімкнено"
 
-msgid "Equalizer, {band}"
-msgstr "Еквалайзер, {band}"
-
 msgid "Adjust equalizer"
 msgstr "Налаштувати еквалайзер"
 
 msgid "Back to default"
 msgstr "Скинути"
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: as it "
-"is."
-msgstr "Лінія показує, як звучать усі шість смуг разом: без змін."
-
-msgid ""
-"The line shows how the sound comes out with the six bands together: from "
-"{low} to {high}."
-msgstr "Лінія показує, як звучать усі шість смуг разом: від {low} до {high}."
-
-msgid "Back to the equalizer of {target}"
-msgstr "Повернути еквалайзер оптимізації «{target}»"
 
 msgid "Bluetooth headphones"
 msgstr "Bluetooth-навушники"
@@ -273,17 +245,6 @@ msgstr ""
 
 msgid "Wireless sound quality (codec)"
 msgstr "Якість бездротового звуку (кодек)"
-
-msgid "When a program asks for it. Music loses quality while it records"
-msgstr ""
-"Коли цього вимагає програма. Поки вона записує, якість музики знижується"
-
-msgid ""
-"When a program asks for it, on every Bluetooth headset. Music loses quality "
-"while it records"
-msgstr ""
-"Коли цього вимагає програма, на будь-якій Bluetooth-гарнітурі. Поки вона "
-"записує, якість музики знижується"
 
 msgid "Connect Bluetooth headphones…"
 msgstr "Підключити Bluetooth-навушники…"
@@ -834,17 +795,17 @@ msgstr ""
 
 msgid ""
 "System-wide audio processing for BigCommunity. A Rust DSP chain runs inside "
-"the output device in use: bass and treble harmonics, stereo width, depth for"
-" speakers and headphones, a six-band equalizer and a peak limiter, tuned for"
-" laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
+"the output device in use: bass and treble harmonics, stereo width, depth for "
+"speakers and headphones, a twelve-point equalizer and a peak limiter, tuned "
+"for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
 "cleans the voices of the programs you choose."
 msgstr ""
-"Загальносистемна обробка звуку для BigCommunity. Ланцюжок DSP на Rust працює"
-" всередині поточного пристрою виведення: гармоніки басу та високих частот, "
-"ширина стерео, глибина для колонок і навушників, шестисмуговий еквалайзер і "
-"піковий лімітер, налаштовані для динаміків ноутбука, навушників, Bluetooth, "
-"телевізора та настільних колонок. Також очищає голоси у вибраних вами "
-"програмах."
+"Загальносистемна обробка звуку для BigCommunity. Ланцюжок DSP на Rust працює "
+"всередині поточного пристрою виведення: гармоніки басу та високих частот, "
+"ширина стерео, глибина для колонок і навушників, еквалайзер із дванадцятьма "
+"точками і піковий лімітер, налаштовані для динаміків ноутбука, навушників, "
+"Bluetooth, телевізора та настільних колонок. Також очищає голоси у вибраних "
+"вами програмах."
 
 # === About dialog credit section titles ===
 msgid "Sound processing techniques (DSP)"
@@ -1087,9 +1048,6 @@ msgstr "Автоматичний вибір"
 
 msgid "Reload"
 msgstr "Завантажити знову"
-
-msgid "You changed these settings."
-msgstr "Ви змінили ці налаштування."
 
 msgid ""
 "Bluetooth: the maximum volume is limited and the sound arrives a little "
@@ -1349,9 +1307,6 @@ msgstr "Його налаштовано для розмови, тому звук
 msgid "Nothing is plugged in where it plays now."
 msgstr "До роз'єму, через який він зараз відтворює, нічого не підключено."
 
-msgid "What is happening?…"
-msgstr "Що відбувається?…"
-
 msgid "Support report…"
 msgstr "Звіт для підтримки…"
 
@@ -1392,18 +1347,8 @@ msgstr "Конфігурацію BigSound не встановлено."
 msgid "BigSound's script {file} is not installed."
 msgstr "Скрипт BigSound {file} не встановлено."
 
-msgid "An old copy of BigSound's script {file} hides the current one."
-msgstr "Стара копія скрипту BigSound {file} перекриває поточний."
-
 msgid "The script that highlights the voice is not installed."
 msgstr "Скрипт виділення голосу не встановлено."
-
-msgid ""
-"An old copy of the script that highlights the voice hides the current one."
-msgstr "Стара копія скрипту виділення голосу перекриває поточний."
-
-msgid "An old copy of BigSound's configuration hides the current one."
-msgstr "Стара копія конфігурації BigSound перекриває поточну."
 
 msgid "The sound service did not answer."
 msgstr "Звукова служба не відповіла."
@@ -1691,9 +1636,6 @@ msgstr "Надто гучно"
 msgid "Too loud on {device}"
 msgstr "Надто гучно на {device}"
 
-msgid "The sound is distorting; turn the volume down"
-msgstr "Звук спотворюється; зменште гучність"
-
 msgid "Filters of this microphone"
 msgstr "Фільтри цього мікрофона"
 
@@ -1748,9 +1690,6 @@ msgstr "Деесер"
 msgid "How much to soften (de-esser)"
 msgstr "Міра пом'якшення (деесер)"
 
-msgid "Raises or lowers each band of the voice"
-msgstr "Піднімає або опускає кожну смугу голосу"
-
 msgid "Microphones without filters of their own follow these"
 msgstr "Мікрофони без власних фільтрів використовують ці"
 
@@ -1773,10 +1712,6 @@ msgstr[3] "{count} мікрофон має власні фільтри."
 
 msgid "Voice sound"
 msgstr "Звучання голосу"
-
-msgid "Values set on the command line replace the recommended ones for DFN3."
-msgstr ""
-"Значення, задані в командному рядку, замінюють рекомендовані для DFN3."
 
 msgid "Mutes leftover noise while you are not talking."
 msgstr "Приглушує залишковий шум, поки ви не говорите."
@@ -1900,12 +1835,6 @@ msgstr "Ваш мікрофон налаштовано"
 msgid "The volume was set for your voice and this microphone."
 msgstr "Гучність налаштовано під ваш голос і цей мікрофон."
 
-msgid "Ready to use"
-msgstr "Готово до використання"
-
-msgid "You can test your voice or finish now."
-msgstr "Можна перевірити голос або завершити зараз."
-
 msgid "Done"
 msgstr "Готово"
 
@@ -1942,9 +1871,6 @@ msgstr "Програма мікрофона відхилила зміну."
 
 msgid "the microphone app did not answer"
 msgstr "програма мікрофона не відповіла"
-
-msgid "No voice is recorded"
-msgstr "Голос не записано"
 
 msgid ""
 "{file} cannot be read, so nothing changed: fix the file or move it away."
@@ -2205,13 +2131,6 @@ msgstr "Звукова служба не відповіла"
 
 msgid "There is nothing to draw until it does."
 msgstr "Показувати нічого, доки вона не відповість."
-
-msgid "{count} thing is connected to it"
-msgid_plural "{count} things are connected to it"
-msgstr[0] "До нього підключено {count} елемент"
-msgstr[1] "До нього підключено {count} елементи"
-msgstr[2] "До нього підключено {count} елементів"
-msgstr[3] "До нього підключено {count} елемент"
 
 msgid "Nothing is listening"
 msgstr "Ніхто не слухає"
@@ -2821,9 +2740,6 @@ msgstr "Автоматично: оригінальний звук"
 msgid "Remove background noise"
 msgstr "Прибирати фоновий шум"
 
-msgid "Removes fan, keyboard and other noises."
-msgstr "Прибирає шум вентилятора, клавіатури та інші шуми."
-
 msgid "Hear my voice"
 msgstr "Прослухати мій голос"
 
@@ -2853,15 +2769,6 @@ msgstr[3] "Відтворювати в {count} місці"
 msgid "Playing on:"
 msgstr "Відтворюється через:"
 
-msgid "Details"
-msgstr "Подробиці"
-
-msgid "Show the analyzer's details: dB, ruler and frequencies"
-msgstr "Показати подробиці аналізатора: дБ, шкалу й частоти"
-
-msgid "Hide the analyzer's details"
-msgstr "Сховати подробиці аналізатора"
-
 msgid "Too loud: it may distort."
 msgstr "Надто гучно: можливі спотворення."
 
@@ -2883,12 +2790,6 @@ msgstr[3] "Відтворення в {count} місці"
 
 msgid "{places}, at the same time"
 msgstr "{places}, одночасно"
-
-msgid "Now / Peak"
-msgstr "Зараз / Пік"
-
-msgid "Now {now} dB, peak {peak} dB"
-msgstr "Зараз {now} дБ, пік {peak} дБ"
 
 msgid "Show the volume"
 msgstr "Показати гучність"
@@ -2917,12 +2818,6 @@ msgstr[3] "{count} місце"
 
 msgid "More bass, clear voices and steady volume"
 msgstr "Більше басу, чіткі голоси й стабільна гучність"
-
-msgid "Bass, clarity, equalizer, profiles and more options"
-msgstr "Бас, чіткість, еквалайзер, профілі та інші параметри"
-
-msgid "Six points, from 100 Hz to 12 kHz"
-msgstr "Шість точок, від 100 Гц до 12 кГц"
 
 msgid "Bass boost, clarity, stereo, depth and protection"
 msgstr "Підсилення басу, чіткість, стерео, глибина й захист"
@@ -2971,9 +2866,6 @@ msgstr ""
 "Деякі записи просто тихі, як і деякі пристрої. Для таких випадків гучність "
 "на сторінці «Слухати» піднімається понад 100%, ціною спотворень на піках."
 
-msgid "Analyzer of the sound that plays"
-msgstr "Аналізатор звуку, що відтворюється"
-
 # === Falar ===
 msgid "You speak through this microphone"
 msgstr "Ви говорите через цей мікрофон"
@@ -2986,9 +2878,6 @@ msgstr "Налаштувати кожен мікрофон…"
 
 msgid "Microphone in use"
 msgstr "Мікрофон, що використовується"
-
-msgid "Analyzer of the microphone's sound"
-msgstr "Аналізатор звуку мікрофона"
 
 msgid "Adjust volume for my voice"
 msgstr "Налаштувати гучність під мій голос"
@@ -3029,12 +2918,6 @@ msgstr ""
 
 msgid "Your voice as it is"
 msgstr "Ваш голос як є"
-
-msgid "More body and brightness, as on the radio"
-msgstr "Більше щільності та яскравості, як на радіо"
-
-msgid "Adjusted by you in the bands below"
-msgstr "Налаштовано вами в смугах нижче"
 
 msgid "Even out loud and quiet speech"
 msgstr "Вирівнювати гучне й тихе мовлення"
@@ -3149,21 +3032,6 @@ msgstr "Видалити запис вашого голосу"
 msgid "The check stopped unexpectedly"
 msgstr "Перевірка неочікувано зупинилася"
 
-msgid "Could not check this computer: {cause}"
-msgstr "Не вдалося перевірити цей комп'ютер: {cause}"
-
-msgid "Not installed"
-msgstr "Не встановлено"
-
-msgid "Could not measure this computer: {error}"
-msgstr "Не вдалося виміряти продуктивність цього комп'ютера: {error}"
-
-msgid "This computer cannot use this without delaying the sound"
-msgstr "Цей комп'ютер не може використовувати цю функцію без затримки звуку"
-
-msgid "Only my voice: {reason}."
-msgstr "«Лише мій голос»: {reason}."
-
 msgid "Could not use Only my voice"
 msgstr "Не вдалося увімкнути «Лише мій голос»"
 
@@ -3205,12 +3073,6 @@ msgid ""
 msgstr ""
 "Відтепер проходить лише ваш голос. Запис зберігається лише на цьому "
 "комп'ютері."
-
-msgid "Use"
-msgstr "Використати"
-
-msgid "Use Only my voice"
-msgstr "Використати «Лише мій голос»"
 
 msgid "Your voice was not recorded"
 msgstr "Ваш голос не записано"
@@ -3552,12 +3414,6 @@ msgstr[1] "{count} правила"
 msgstr[2] "{count} правил"
 msgstr[3] "{count} правило"
 
-msgid "Remove noise, Light"
-msgstr "Видалення шуму, «Легкий»"
-
-msgid "Remove noise, High quality"
-msgstr "Видалення шуму, «Висока якість»"
-
 msgid "localai-org; GTCRN architecture by Xiaobin Rong and colleagues"
 msgstr "localai-org; архітектура GTCRN — Xiaobin Rong і колеги"
 
@@ -3781,14 +3637,6 @@ msgstr ""
 
 #. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
 msgid ""
-"A six-band equalizer, headphone correction and a compressor with a true-peak"
-" limiter"
-msgstr ""
-"Шестисмуговий еквалайзер, корекція навушників і компресор із лімітером "
-"істинних піків"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
 "An automatic profile for laptop speakers, headphones, Bluetooth, TV and "
 "desktop speakers, or one you choose per device, and presets of your own"
 msgstr ""
@@ -3935,3 +3783,182 @@ msgstr "{value}%"
 msgctxt "hear yourself"
 msgid "Listen"
 msgstr "Слухати"
+
+msgid "When a program asks for it. Music loses quality while it records."
+msgstr "Коли цього просить програма. Під час запису музика втрачає якість."
+
+msgid "When a program asks for it, on every Bluetooth headset. Music loses quality while it records."
+msgstr "Коли цього просить програма, на всіх Bluetooth-гарнітурах. Під час запису музика втрачає якість."
+
+msgid "Choose another SOFA file of head measurements."
+msgstr "Виберіть інший файл SOFA з вимірюваннями голови."
+
+msgid "Recommended for this device"
+msgstr "Рекомендовано для цього пристрою"
+
+msgid "You changed: {settings}"
+msgstr "Ви змінили: {settings}"
+
+msgid "Keyboard Shortcuts"
+msgstr "Комбінації клавіш"
+
+msgid "A copy of BigSound's script {file} in {path} replaces the one the package installs."
+msgstr "Копія скрипту {file} BigSound у {path} замінює скрипт, який встановлює пакунок."
+
+msgid "A copy of the script that highlights the voice in {path} replaces the one the package installs."
+msgstr "Копія скрипту, що виділяє голос, у {path} замінює скрипт, який встановлює пакунок."
+
+msgid "A copy of BigSound's configuration in {path} replaces the one the package installs."
+msgstr "Копія конфігурації BigSound у {path} замінює конфігурацію, яку встановлює пакунок."
+
+msgid "none, nothing recording"
+msgstr "немає, нічого не записується"
+
+msgid "Reached full scale"
+msgstr "Досягнуто максимуму"
+
+msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
+msgstr "Звук досяг максимуму і спотворився. Зменште гучність; натисніть, щоб прибрати це сповіщення."
+
+msgid "Values set on the command line replace the recommended ones for the Light noise filter."
+msgstr "Значення, задані в командному рядку, замінюють рекомендовані для фільтра шуму «Легкий»."
+
+msgid "{count} path leads here"
+msgid_plural "{count} paths lead here"
+msgstr[0] "{count} шлях веде сюди"
+msgstr[1] "{count} шляхи ведуть сюди"
+msgstr[2] "{count} шляхів веде сюди"
+msgstr[3] "{count} шлях веде сюди"
+
+msgid "Removes fan, keyboard and other noises"
+msgstr "Прибирає шум вентилятора, клавіатури та інший"
+
+msgid "Choose at least two places"
+msgstr "Виберіть принаймні два місця"
+
+msgid "Bass, clarity and more options"
+msgstr "Бас, чіткість та інші параметри"
+
+msgid "Could not check this computer: {cause}."
+msgstr "Не вдалося перевірити цей комп'ютер: {cause}."
+
+msgid "Could not measure this computer: {error}."
+msgstr "Не вдалося виміряти цей комп'ютер: {error}."
+
+msgid "Only my voice is unavailable. {reason}"
+msgstr "Фільтр «Лише мій голос» недоступний. {reason}"
+
+msgid "It needs the voxlock-native package, which is not installed."
+msgstr "Потрібен пакунок voxlock-native, який не встановлено."
+
+msgid "This computer is too slow to use it without delaying the voice."
+msgstr "Цей комп'ютер надто повільний, щоб використовувати функцію без затримки голосу."
+
+msgid "Record your voice first."
+msgstr "Спершу запишіть свій голос."
+
+msgid "Remove background noise (Light)"
+msgstr "Прибирати фоновий шум (Легкий)"
+
+msgid "Remove background noise (High quality)"
+msgstr "Прибирати фоновий шум (Висока якість)"
+
+msgid "Could not save this choice"
+msgstr "Не вдалося зберегти цей вибір"
+
+msgid "BigSound could not write {file}."
+msgstr "BigSound не вдалося записати {file}."
+
+msgid "Standard"
+msgstr "Стандартний"
+
+msgid "Point"
+msgstr "Точка"
+
+msgid "Frequency"
+msgstr "Частота"
+
+msgid "Gain"
+msgstr "Підсилення"
+
+msgid "Width"
+msgstr "Ширина"
+
+msgid "Back to 0 dB"
+msgstr "Повернути до 0 дБ"
+
+msgid "{frequency} and everything below it"
+msgstr "{frequency} і все, що нижче"
+
+msgid "{frequency} and everything above it"
+msgstr "{frequency} і все, що вище"
+
+msgid "Together the points go from {low} to {high}."
+msgstr "Разом точки охоплюють діапазон від {low} до {high}."
+
+msgid "Flat: the sound passes unchanged."
+msgstr "Рівний: звук проходить без змін."
+
+msgid "Type of sound: {target}"
+msgstr "Тип звуку: {target}"
+
+msgid "Equalizer curve"
+msgstr "Крива еквалайзера"
+
+msgid "Point {number}: {frequency}, {gain}, width {width}"
+msgstr "Точка {number}: {frequency}, {gain}, ширина {width}"
+
+msgid "Automatic volume"
+msgstr "Автоматична гучність"
+
+msgid "Curve"
+msgstr "Крива"
+
+msgid "Cut excess bass"
+msgstr "Зрізати зайвий бас"
+
+msgid "Equalizer of {device}"
+msgstr "Еквалайзер: {device}"
+
+msgid "Lowered points {points} by up to {amount}."
+msgstr "Точки {points} знижено на величину до {amount}."
+
+msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Знижує голос настільки, наскільки його підіймають точки, тож підсилення змінює тембр, а не гучність"
+
+msgid "Lowers the volume as much as the points raise it, so a boost changes the tone and not the loudness"
+msgstr "Знижує гучність настільки, наскільки її підіймають точки, тож підсилення змінює тембр, а не гучність"
+
+msgid "Lower these points"
+msgstr "Знизити ці точки"
+
+msgid "More body and presence, as on the radio"
+msgstr "Більше щільності та присутності, як на радіо"
+
+msgid "Point {number}"
+msgstr "Точка {number}"
+
+msgid "Removes the low hum of a desk, a fan or traffic under the voice"
+msgstr "Прибирає низьке гудіння столу, вентилятора чи дороги під голосом"
+
+msgid "Shaped by you in the equalizer"
+msgstr "Налаштовано вами в еквалайзері"
+
+msgid "The sound distorts near {frequency}, where the points raise it."
+msgstr "Звук спотворюється поблизу {frequency}, де його підіймають точки."
+
+msgid "Too loud near {frequency}: the protection holds it at its limit to keep it from distorting."
+msgstr "Надто гучно поблизу {frequency}: захист утримує звук на межі, щоб він не спотворювався."
+
+msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
+msgstr "Надто гучно поблизу {frequency}: захист знижує гучність на {amount}, щоб звук не спотворювався."
+
+msgid "Twelve points, Cut excess bass and automatic volume"
+msgstr "Дванадцять точок, зрізання зайвого басу та автоматична гучність"
+
+msgid "Raises or lowers each part of the voice"
+msgstr "Підіймає або знижує кожну частину голосу"
+
+#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
+msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
+msgstr "Дванадцятиточковий параметричний еквалайзер поверх живого спектра, корекція навушників і компресор із лімітером справжніх піків"

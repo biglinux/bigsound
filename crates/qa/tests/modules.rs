@@ -45,6 +45,7 @@ fn bass_harmonic_ratio_ignores_level() {
         target_freq: 90.0,
         drive: 0.45,
         mix: 0.35,
+        boost_db: 0.0,
         cut_dry_lows: 0.0,
         loudness_db: 0.0,
         bypass: false,
@@ -75,6 +76,7 @@ fn bass_harmonic_path_rejects_fundamental() {
         target_freq: 90.0,
         drive: 1.0,
         mix: 1.0,
+        boost_db: 0.0,
         cut_dry_lows: 0.0,
         loudness_db: 0.0,
         bypass: false,
@@ -96,6 +98,7 @@ fn bass_gate_mutes_noise_floor() {
     let params = BassEnhancerParams {
         drive: 1.0,
         mix: 1.0,
+        boost_db: 0.0,
         loudness_db: 0.0,
         ..BassEnhancerParams::default()
     };
@@ -253,6 +256,9 @@ fn loud_compresses_bass_cleanly() {
     let mut loud = LoudnessProcessor::new(
         SR as f32,
         LoudnessParams {
+            level: 0.0,
+            target_lufs: -16.0,
+            night: false,
             amount: 0.4,
             ceiling_db: -1.0,
             mix: 1.0,
@@ -280,6 +286,9 @@ fn loud_holds_true_peak_ceiling() {
             let mut loud = LoudnessProcessor::new(
                 SR as f32,
                 LoudnessParams {
+                    level: 0.0,
+                    target_lufs: -16.0,
+                    night: false,
                     amount: 0.0,
                     ceiling_db: ceiling_db as f32,
                     mix: 1.0,
@@ -360,6 +369,7 @@ fn stereo_modules() -> [(&'static str, NewStereo); 6] {
             let params = BassEnhancerParams {
                 drive: 1.0,
                 mix: 1.0,
+                boost_db: 0.0,
                 cut_dry_lows: 1.0,
                 ..BassEnhancerParams::default()
             };

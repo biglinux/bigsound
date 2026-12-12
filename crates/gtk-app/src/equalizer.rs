@@ -9,12 +9,11 @@ pub(crate) mod voice;
 
 use crate::choices::choices_factory;
 use crate::controls::{Unit, decimal, text, with_unit};
-use crate::eq_graph::{
-    BOOST_CAUSE_DB, EqGraph, HOT_RANGE_DB, Limits, frequency_text, reach_text, spectrum_band_hz,
-};
+use crate::eq_graph::{BOOST_CAUSE_DB, EqGraph, HOT_RANGE_DB, Limits, frequency_text, reach_text};
 use crate::tr;
+use big_eq::POINTS;
 use big_eq::parametric::{Band, Response};
-use bigsound_audio::SPECTRUM_FINE_BANDS;
+use bigsound_audio::{SPECTRUM_BANDS, spectrum_band_hz};
 use gtk::prelude::*;
 use libadwaita as adw;
 use libadwaita::prelude::*;
@@ -57,12 +56,51 @@ fn band_center(index: usize) -> f32 {
     (low * high).sqrt()
 }
 
+/// A card's `meter` with "Equalizer" at the end of its line, the way to
+/// `page`, the equalizer page of the card's navigation.
+pub(crate) fn meter_line(meter: &impl IsA<gtk::Widget>, page: &str) -> gtk::Box {
+    let content = gtk::Box::builder().spacing(6).build();
+    content.append(
+        &gtk::Image::builder()
+            .gicon(&crate::targets::equalizer_icon())
+            .accessible_role(gtk::AccessibleRole::Presentation)
+            .build(),
+    );
+    content.append(&gtk::Label::new(Some(&tr("Equalizer"))));
+    let door = gtk::Button::builder()
+        .child(&content)
+        .valign(gtk::Align::Center)
+        .css_classes(["meter-door"])
+        .action_name("navigation.push")
+        .action_target(&page.to_variant())
+        .build();
+    meter.set_hexpand(true);
+    let line = gtk::Box::builder().spacing(8).build();
+    line.append(meter);
+    line.append(&door);
+    line
+}
+
+/// `band`'s frequency, Q and gain at the precision the panel shows them,
+/// as they are kept: a drag's float noise is no change.
+pub(crate) fn kept(band: &Band) -> (f64, f64, f64) {
+    let round = |value: f32, digits: i32| {
+        let scale = 10f64.powi(digits);
+        (f64::from(value) * scale).round() / scale
+    };
+    (
+        round(band.freq_hz, 0),
+        round(band.q, 2),
+        round(band.gain_db, 1),
+    )
+}
+
 /// Where the points cause what is too loud: the loudest band of `held`,
 /// the spectrum of what comes out, among those within [`HOT_RANGE_DB`] of
 /// its loudest where `curve` boosts at least [`BOOST_CAUSE_DB`].
-fn loud_boost(curve: &Response, held: &[f32; SPECTRUM_FINE_BANDS]) -> Option<f32> {
+fn loud_boost(curve: &Response, held: &[f32; SPECTRUM_BANDS]) -> Option<f32> {
     let loudest = held.iter().copied().fold(f32::MIN, f32::max);
-    (0..SPECTRUM_FINE_BANDS)
+    (0..SPECTRUM_BANDS)
         .filter(|index| held[*index] >= loudest - HOT_RANGE_DB)
         .filter(|index| curve.db_at(band_center(*index)) >= BOOST_CAUSE_DB)
         .max_by(|a, b| held[*a].total_cmp(&held[*b]))
@@ -70,32 +108,37 @@ fn loud_boost(curve: &Response, held: &[f32; SPECTRUM_FINE_BANDS]) -> Option<f32
 }
 
 /// The points that, lowered, take the curve down by `need` dB where the
-/// points cause what is too loud (see [`loud_boost`]), each by its share of
-/// the boost there, and that frequency; `None` when no point boosts there.
+/// points cause what is too loud (see [`loud_boost`]), and that frequency;
+/// `None` when no point boosts there. Each boost is lowered by its share of
+/// the level there: how much the curve there follows it, times its gain.
 /// Only boosts are lowered, never below 0 dB, and no frequency or width
 /// moves.
 pub(crate) fn lowered(
-    points: &[Band],
+    points: &[Band; POINTS],
     rate: f32,
-    held: &[f32; SPECTRUM_FINE_BANDS],
+    held: &[f32; SPECTRUM_BANDS],
     need: f64,
-) -> Option<(Vec<Band>, f32)> {
-    let freq = loud_boost(&Response::new(rate, 0.0, points), held)?;
-    let boost = Response::new(rate, 0.0, points).db_at(freq);
+) -> Option<([Band; POINTS], f32)> {
+    let freq = loud_boost(&big_eq::curve(rate, 0.0, points), held)?;
+    let level = |points: &[Band; POINTS]| big_eq::curve(rate, 0.0, points).db_at(freq);
+    let boost = level(points);
     let target = boost - need.max(LEAST_LOWERING_DB).min(boost);
-    let mut lowered = points.to_vec();
+    let mut lowered = *points;
     for _ in 0..3 {
-        let excess = Response::new(rate, 0.0, &lowered).db_at(freq) - target;
+        let now = level(&lowered);
+        let excess = now - target;
         if excess <= 0.05 {
             break;
         }
-        let shares: Vec<f64> = lowered
-            .iter()
-            .map(|point| {
-                if point.gain_db <= 0.0 {
+        let shares: Vec<f64> = (0..POINTS)
+            .map(|index| {
+                if lowered[index].gain_db <= 0.0 {
                     return 0.0;
                 }
-                Response::new(rate, 0.0, &[*point]).db_at(freq).max(0.0)
+                let mut raised = lowered;
+                raised[index].gain_db += 1.0;
+                let follows = (level(&raised) - now).max(0.0);
+                follows * f64::from(lowered[index].gain_db)
             })
             .collect();
         let total: f64 = shares.iter().sum();
@@ -109,7 +152,7 @@ pub(crate) fn lowered(
             }
         }
     }
-    (lowered != points).then_some((lowered, freq))
+    (lowered != *points).then_some((lowered, freq))
 }
 
 /// The panel's line under the graph: what the curve does, the sound too
@@ -156,6 +199,7 @@ impl Status {
         stack.add_named(&legend, Some("quiet"));
         let lower = gtk::Button::with_label(&tr("Lower these points"));
         let (hot_line, hot) = status_line(Some("dialog-warning-symbolic"), &lower);
+        hot_line.add_css_class("advice");
         hot_line.add_css_class("caution");
         stack.add_named(&hot_line, Some("hot"));
         let undo = gtk::Button::with_label(&tr("Undo"));
@@ -171,6 +215,21 @@ impl Status {
             undo,
         }
     }
+
+    /// Show the line `name`; a screen reader hears a warning or what Lower
+    /// did once, when it appears.
+    fn show(&self, name: &str) {
+        if self.stack.visible_child_name().as_deref() == Some(name) {
+            return;
+        }
+        self.stack.set_visible_child_name(name);
+        let said = match name {
+            "hot" => self.hot.text(),
+            "fixed" => self.fixed.text(),
+            _ => return,
+        };
+        crate::announce(&self.stack, &said);
+    }
 }
 
 pub(crate) struct EqPanel {
@@ -185,8 +244,9 @@ pub(crate) struct EqPanel {
     gain: adw::SpinRow,
     width: adw::SpinRow,
     auto_volume: adw::SwitchRow,
-    /// When the sound was last too loud where a point boosts it, and how.
-    loud: Cell<Option<(Instant, Loud)>>,
+    /// When the sound was last too loud where a point boosts it, how, and
+    /// near which frequency in Hz.
+    loud: Cell<Option<(Instant, Loud, f32)>>,
     /// The points before Lower, while Undo can bring them back, and when.
     undo: RefCell<Option<(Vec<Band>, Instant)>>,
     /// The rate the filters run at.
@@ -213,7 +273,8 @@ impl EqPanel {
     pub(crate) fn new(points: Vec<Band>, limits: Limits, about: &str) -> Rc<Self> {
         let numbers: Vec<String> = (1..=points.len()).map(|n| n.to_string()).collect();
         let numbers: Vec<&str> = numbers.iter().map(String::as_str).collect();
-        // Every point can be chosen; the factory names each item.
+        // Every point can be chosen; the factory names each item for a
+        // screen reader, as every choice row's does (clippy.toml).
         let choices = Rc::default();
         let point = adw::ComboRow::builder()
             .title(tr("Point"))
@@ -463,7 +524,7 @@ impl EqPanel {
 
     /// Take a reading of the spectrum of what comes out; `None` while
     /// nothing is measured.
-    pub(crate) fn spectrum(&self, bands: Option<&[f32; SPECTRUM_FINE_BANDS]>) {
+    pub(crate) fn spectrum(&self, bands: Option<&[f32; SPECTRUM_BANDS]>) {
         self.graph.set_spectrum(bands);
         if bands.is_none() {
             self.loud.set(None);
@@ -475,14 +536,13 @@ impl EqPanel {
     /// points cause it, which stays [`HOT_HELD`] after it was last.
     pub(crate) fn loudness(&self, loud: Option<Loud>) {
         let now = Instant::now();
-        let caused = loud.filter(|_| self.cause().is_some());
-        match caused {
-            Some(loud) => self.loud.set(Some((now, loud))),
+        match loud.zip(self.cause()) {
+            Some((loud, freq)) => self.loud.set(Some((now, loud, freq))),
             None => {
                 if self
                     .loud
                     .get()
-                    .is_some_and(|(at, _)| now.duration_since(at) > HOT_HELD)
+                    .is_some_and(|(at, _, _)| now.duration_since(at) > HOT_HELD)
                 {
                     self.loud.set(None);
                 }
@@ -506,17 +566,17 @@ impl EqPanel {
             .as_ref()
             .is_some_and(|(_, at)| now.duration_since(*at) < FIXED_HELD);
         if fixed {
-            self.status.stack.set_visible_child_name("fixed");
+            self.status.show("fixed");
             self.graph.set_hot(false);
             return;
         }
         self.undo.replace(None);
-        let Some((_, loud)) = self.loud.get() else {
-            self.status.stack.set_visible_child_name("quiet");
+        let Some((_, loud, freq)) = self.loud.get() else {
+            self.status.show("quiet");
             self.graph.set_hot(false);
             return;
         };
-        let near = self.cause().map_or_else(String::new, frequency_text);
+        let near = frequency_text(freq);
         let said = match loud {
             Loud::Protected(db) => tr(
                 "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting.",
@@ -536,7 +596,7 @@ impl EqPanel {
             }
         };
         self.status.hot.set_text(&said);
-        self.status.stack.set_visible_child_name("hot");
+        self.status.show("hot");
         // Whole bands turn red only where the sound distorts: the protection
         // lowers the volume and cuts nothing.
         self.graph.set_hot(loud == Loud::Distorting);
@@ -549,10 +609,12 @@ impl EqPanel {
             return;
         };
         let need = match self.loud.get() {
-            Some((_, Loud::Protected(db))) => f64::from(db),
+            Some((_, Loud::Protected(db), _)) => f64::from(db),
             _ => 3.0,
         };
-        let before = self.graph.points();
+        let Ok(before) = <[Band; POINTS]>::try_from(self.graph.points()) else {
+            return;
+        };
         let Some((after, _)) = lowered(&before, self.rate.get(), &held, need) else {
             return;
         };
@@ -575,7 +637,7 @@ impl EqPanel {
                 .replace("{points}", &changed.join(", "))
                 .replace("{amount}", &with_unit(&decimal(most, 1), Unit::Db)),
         );
-        self.undo.replace(Some((before, Instant::now())));
+        self.undo.replace(Some((before.to_vec(), Instant::now())));
         self.show_status();
     }
 
@@ -603,7 +665,7 @@ mod tests {
     use big_eq::LISTEN_POINTS;
 
     /// A spectrum loudest at `hz`, quiet elsewhere.
-    fn loud_at(hz: f32) -> [f32; SPECTRUM_FINE_BANDS] {
+    fn loud_at(hz: f32) -> [f32; SPECTRUM_BANDS] {
         std::array::from_fn(|index| {
             let (low, high) = spectrum_band_hz(index);
             if (low..high).contains(&hz) {
@@ -615,8 +677,9 @@ mod tests {
     }
 
     /// Lower takes the curve down where the sound is loudest among the
-    /// boosts, from the points that boost there, in proportion; it leaves
-    /// cuts, frequencies and widths alone and lowers no boost below 0 dB.
+    /// boosts, from the points the curve follows there: at a point's own
+    /// frequency that point alone. It leaves cuts, frequencies and widths
+    /// alone and lowers no boost below 0 dB.
     #[test]
     fn lowers_the_boosts_where_loud() {
         let mut points = LISTEN_POINTS;
@@ -627,11 +690,11 @@ mod tests {
         let held = loud_at(1_000.0);
         let (after, freq) = lowered(&points, 48_000.0, &held, 3.0).unwrap();
         assert!((freq / 1_000.0 - 1.0).abs() < 0.05, "{freq}");
-        let before = Response::new(48_000.0, 0.0, &points).db_at(freq);
-        let now = Response::new(48_000.0, 0.0, &after).db_at(freq);
+        let before = big_eq::curve(48_000.0, 0.0, &points).db_at(freq);
+        let now = big_eq::curve(48_000.0, 0.0, &after).db_at(freq);
         assert!((before - now - 3.0).abs() < 0.2, "{before} -> {now}");
-        assert!(after[6].gain_db < 6.0 && after[7].gain_db < 3.0);
-        assert!(6.0 - after[6].gain_db > 3.0 - after[7].gain_db);
+        assert!((after[6].gain_db - 3.0).abs() < 0.2, "{}", after[6].gain_db);
+        assert_eq!((after[7].gain_db, after[10].gain_db), (3.0, 4.0));
         assert_eq!(after[1].gain_db, -4.0);
         assert!(after.iter().all(|point| point.gain_db >= -4.0));
         for (was, now) in points.iter().zip(&after) {

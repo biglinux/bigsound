@@ -1,5 +1,5 @@
 //! Speak, the page of the microphone in use: its card (the microphone with
-//! the device menu, its level and "Details", its volume with mute, "Adjust volume
+//! the device menu, its level and "Equalizer", its volume with mute, "Adjust volume
 //! for my voice" and "Hear my voice"), the card that cleans the
 //! voice (the noise filter, Light or High quality, its intensity, Only my
 //! voice and echo removal), the card of Voice sound, and the way to More
@@ -22,7 +22,7 @@ use crate::naming::naming;
 use crate::processing::{way_list, way_row};
 use crate::report::Fix;
 use crate::tr;
-use bigsound_audio::{GlobalId, Graph, SPECTRUM_BANDS, SPECTRUM_FINE_BANDS};
+use bigsound_audio::{GlobalId, Graph, SPECTRUM_BANDS};
 use bigsound_core::metadata::{Capturing, Hosted};
 use bigsound_core::microphone_chains::{
     ChainView, DENOISER, ECHO, ONLY_MY_VOICE, Owner, SWITCH, SharedView,
@@ -384,6 +384,9 @@ impl Speak {
         self.voice.show(chain.as_ref());
         self.voice_equalizer
             .show(chain.as_ref().map(|chain| &chain.view));
+        // Unread settings are the app's defaults, the limiter on.
+        self.voice_equalizer
+            .set_limiter(state.shared.as_ref().is_none_or(|shared| shared.limiter));
         self.more
             .show(&state, (chain.as_ref(), fresh), device.as_deref());
         self.writer.updating.set(false);
@@ -413,7 +416,7 @@ impl Speak {
         self.card.metered(graph)
     }
 
-    /// The meter and the analyzer rest unless `node` is metered.
+    /// The meter rests unless `node` is metered.
     pub fn meter(&self, node: Option<GlobalId>) {
         self.card.meter(node);
     }
@@ -427,16 +430,10 @@ impl Speak {
         voice_print::level(node, peak);
     }
 
-    /// A reading of the spectrum of `node`, both ways.
-    pub fn spectrum(
-        &self,
-        node: GlobalId,
-        bands: &[f32; SPECTRUM_BANDS],
-        fine: &[f32; SPECTRUM_FINE_BANDS],
-    ) {
-        self.card.spectrum(node, bands);
+    /// A reading of the spectrum of `node`, for the voice's equalizer.
+    pub fn spectrum(&self, node: GlobalId, bands: &[f32; SPECTRUM_BANDS]) {
         if self.in_use(node) {
-            self.voice_equalizer.spectrum(Some(fine));
+            self.voice_equalizer.spectrum(Some(bands));
         }
     }
 
@@ -446,16 +443,6 @@ impl Speak {
             .borrow()
             .as_ref()
             .is_some_and(|(in_use, _, _)| *in_use == node)
-    }
-
-    /// "Details", whose analyzer needs the spectrum while it is open.
-    pub fn details(&self) -> &gtk::ToggleButton {
-        &self.card.details.button
-    }
-
-    /// Whether the analyzer shows.
-    pub fn details_open(&self) -> bool {
-        self.card.details.open()
     }
 }
 

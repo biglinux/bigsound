@@ -391,7 +391,6 @@ mod tests {
         assert_eq!(silence(&filtered), None, "the default output not a device");
     }
 
-    /// Each cause's action. Oracle: plan v2's actions per cause.
     #[test]
     fn each_silence_has_its_action() {
         let mut graph = Graph::default();

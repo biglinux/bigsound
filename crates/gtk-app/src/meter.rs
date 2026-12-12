@@ -77,13 +77,16 @@ pub(crate) enum Zone {
     TooLoud,
 }
 
+/// The held level, in dBFS, under which the sound is Low.
+const LOW_DB: f64 = -42.0;
+
 impl Zone {
     pub(crate) fn of(held_db: f64) -> Self {
         if held_db > -3.0 {
             Zone::TooLoud
         } else if held_db > -9.0 {
             Zone::AlmostTooLoud
-        } else if held_db < -42.0 {
+        } else if held_db < LOW_DB {
             Zone::Low
         } else {
             Zone::Good
@@ -96,7 +99,7 @@ impl Zone {
     fn of_played(held_db: f64, clipped: bool) -> Self {
         if clipped {
             Zone::TooLoud
-        } else if held_db < -42.0 {
+        } else if held_db < LOW_DB {
             Zone::Low
         } else {
             Zone::Good

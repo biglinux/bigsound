@@ -500,9 +500,10 @@ impl Strip {
         self.main.scale.connect_value_changed(move |scale| {
             if let Some(strip) = weak.upgrade() {
                 strip.over_note();
+                // Unmuted first, so the volume's click is heard.
                 if !strip.updating.get() {
-                    (strip.write)(Write::Volume(scale.value()));
                     strip.unmute();
+                    (strip.write)(Write::Volume(scale.value()));
                 }
             }
         });
@@ -825,8 +826,8 @@ impl Strip {
                 if let Some(level) = channels.get_mut(index) {
                     *level = Volume::level_of_percent(scale.value());
                 }
-                (strip.write)(Write::Channels(channels));
                 strip.unmute();
+                (strip.write)(Write::Channels(channels));
             });
             let weak = strip.clone();
             on_release(&line.fader.scale, move || {

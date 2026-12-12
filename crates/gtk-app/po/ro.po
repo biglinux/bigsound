@@ -40,9 +40,6 @@ msgstr "Personalizat"
 msgid "Save as profile…"
 msgstr "Salvează ca profil…"
 
-msgid "Bass boost"
-msgstr "Amplificarea basului"
-
 msgid "Clarity"
 msgstr "Claritate"
 
@@ -107,21 +104,11 @@ msgstr "Difuzoarele virtuale nu au putut fi mutate"
 msgid "Equalizer"
 msgstr "Egalizator"
 
-msgid "Volume and protection"
-msgstr "Volum și protecție"
-
 msgid "Clipping protection"
 msgstr "Protecție împotriva distorsiunii"
 
 msgid "Holds peaks before they distort"
 msgstr "Reține vârfurile înainte să se distorsioneze"
-
-msgid ""
-"They apply to {device}. The groups follow the order the sound passes through"
-" them."
-msgstr ""
-"Se aplică pentru {device}. Grupurile urmează ordinea în care sunetul trece "
-"prin ele."
 
 msgid "Ceiling and release apply with the protection on"
 msgstr "Plafonul și revenirea se aplică doar cu protecția activată"
@@ -464,12 +451,6 @@ msgstr "De la {min} la {max}"
 msgid "Click to type"
 msgstr "Faceți clic pentru a tasta"
 
-msgid "Less"
-msgstr "Mai puțin"
-
-msgid "More"
-msgstr "Mai mult"
-
 msgid "Bluetooth headphone microphone"
 msgstr "Microfonul căștilor Bluetooth"
 
@@ -756,9 +737,6 @@ msgstr "Traducere"
 msgid "Main menu"
 msgstr "Meniu principal"
 
-msgid "Advanced settings"
-msgstr "Setări avansate"
-
 msgctxt "processing"
 msgid "Off"
 msgstr "Oprit"
@@ -979,9 +957,6 @@ msgstr "Sunetul pare să vină din față, mai deschis"
 msgid "Fuller sound from the front, each side in its place"
 msgstr "Sunet mai plin din față, fiecare parte la locul ei"
 
-msgid "Automatic choice"
-msgstr "Alegere automată"
-
 msgid "Reload"
 msgstr "Reîncarcă"
 
@@ -997,18 +972,6 @@ msgstr "Recunoscut ca boxă Bluetooth"
 
 msgid "Automatic"
 msgstr "Automat"
-
-msgid "Choose"
-msgstr "La alegere"
-
-msgid "How to choose the optimization"
-msgstr "Cum se alege optimizarea"
-
-msgid "Remembered for each device"
-msgstr "Memorat pentru fiecare dispozitiv"
-
-msgid "Optimized for"
-msgstr "Optimizat pentru"
 
 msgid "My profiles"
 msgstr "Profilurile mele"
@@ -1029,24 +992,9 @@ msgstr ""
 msgid "Amount of depth"
 msgstr "Nivelul profunzimii"
 
-msgid "Quick adjustments"
-msgstr "Ajustări rapide"
-
 # === Slider titles ===
 msgid "Bass"
 msgstr "Bas"
-
-msgid "Fuller bass on small speakers"
-msgstr "Bas mai plin pe difuzoarele mici"
-
-msgid "Clearer voices and details"
-msgstr "Voci și detalii mai clare"
-
-msgid "Even volume"
-msgstr "Volum uniform"
-
-msgid "A compressor: keeps ads and loud scenes from shouting"
-msgstr "Un compresor: împiedică reclamele și scenele zgomotoase să urle"
 
 msgid "Options of {preset}"
 msgstr "Opțiuni pentru {preset}"
@@ -1345,20 +1293,11 @@ msgstr "Ascultă {microphone}"
 msgid "Recording what plays on {device}"
 msgstr "Înregistrează ce se redă pe {device}"
 
-msgid "Recording from more than one input: {inputs}"
-msgstr ""
-
-msgid "More than one input"
-msgstr ""
-
 msgid "What plays on {device} (without BigSound's enhancements)"
 msgstr "Ce se redă pe {device} (fără îmbunătățirile BigSound)"
 
 msgid "without BigSound's enhancements"
 msgstr "fără îmbunătățirile BigSound"
-
-msgid "Brings quiet speech and loud scenes to a similar volume"
-msgstr "Aduce vorbirea încetă și scenele zgomotoase la un volum asemănător"
 
 msgid "none, nothing playing"
 msgstr "niciunul, nu se redă nimic"
@@ -1564,9 +1503,6 @@ msgstr "Nivel bun"
 
 msgid "Too loud"
 msgstr "Prea tare"
-
-msgid "Too loud on {device}"
-msgstr "Prea tare pe {device}"
 
 msgid "Filters of this microphone"
 msgstr "Filtrele acestui microfon"
@@ -2153,9 +2089,6 @@ msgstr "Un program nu are sunet"
 msgid "My microphone does not work"
 msgstr "Microfonul meu nu funcționează"
 
-msgid "My microphone is too quiet, or it distorts"
-msgstr "Microfonul meu este prea încet sau distorsionează"
-
 msgid "The volume is too low even at 100%"
 msgstr "Volumul este prea mic chiar și la 100%"
 
@@ -2337,19 +2270,6 @@ msgstr ""
 "O valoare pozitivă întârzie celelalte locuri; una negativă întârzie ieșirea "
 "folosită"
 
-msgid "Back to one place only"
-msgstr "Înapoi la un singur loc"
-
-msgid ""
-"The sound may be a little out of sync between them; adjust it in Fix the "
-"sync"
-msgstr ""
-"Sunetul poate fi ușor desincronizat între ele; ajustați-l în „Corectează "
-"sincronizarea”"
-
-msgid "Choose 2 places or more"
-msgstr "Alegeți 2 sau mai multe locuri"
-
 msgid "Low"
 msgstr "Scăzut"
 
@@ -2437,20 +2357,11 @@ msgstr "Oprește ascultarea"
 msgid "Something wrong with the sound?"
 msgstr "Ceva nu este în regulă cu sunetul?"
 
-msgid "Say what happens and see what to do"
-msgstr "Spuneți ce se întâmplă și vedeți ce este de făcut"
-
 msgid "The sound arrives a little late, and the maximum volume is limited"
 msgstr "Sunetul ajunge cu o mică întârziere, iar volumul maxim este limitat"
 
 msgid "The sound may be a little out of sync between them."
 msgstr "Sunetul poate fi ușor desincronizat între ele."
-
-msgid "Play on {count}"
-msgid_plural "Play on {count}"
-msgstr[0] "Redă în {count} loc"
-msgstr[1] "Redă în {count} locuri"
-msgstr[2] "Redă în {count} de locuri"
 
 msgid "Playing on:"
 msgstr "Se redă pe:"
@@ -2467,26 +2378,11 @@ msgstr "{list} și {last}"
 msgid "Where the sound plays"
 msgstr "Unde se redă sunetul"
 
-msgid "Playing on {count} place"
-msgid_plural "Playing on {count} places"
-msgstr[0] "Se redă în {count} loc"
-msgstr[1] "Se redă în {count} locuri"
-msgstr[2] "Se redă în {count} de locuri"
-
-msgid "{places}, at the same time"
-msgstr "{places}, în același timp"
-
 msgid "Show the volume"
 msgstr "Arată volumul"
 
 msgid "Check the sound card"
 msgstr "Verifică placa de sunet"
-
-msgid "Receiver formats and speaker test, in Sound outputs"
-msgstr "Formatele receiverului și testul difuzoarelor, în Ieșiri audio"
-
-msgid "Type of sound"
-msgstr "Tipul de sunet"
 
 msgid "Adjust to my taste"
 msgstr "Ajustare după gustul meu"
@@ -2500,30 +2396,11 @@ msgstr[0] "{count} loc"
 msgstr[1] "{count} locuri"
 msgstr[2] "{count} de locuri"
 
-msgid "More bass, clear voices and steady volume"
-msgstr "Mai mult bas, voci clare și volum constant"
-
-msgid "Bass boost, clarity, stereo, depth and protection"
-msgstr "Amplificarea basului, claritate, stereo, profunzime și protecție"
-
-msgid ""
-"Each side's volume, connector, sync with the picture, formats, and the "
-"corrections of headphones and hearing"
-msgstr ""
-"Volumul fiecărei părți, conectorul, sincronizarea cu imaginea, formatele și "
-"corecțiile pentru căști și auz"
-
-msgid "More options"
-msgstr "Mai multe opțiuni"
-
 msgid "Echo removal could not start."
 msgstr "Eliminarea ecoului nu a putut porni."
 
 msgid "Stopped working: use Try again above"
 msgstr "Nu mai funcționează: folosiți „Reîncearcă” de mai sus"
-
-msgid "Choose the type: speakers, headphones, TV…"
-msgstr "Alegeți tipul: difuzoare, căști, televizor…"
 
 msgid ""
 "Devices exist, but none is chosen, so a program asking for the speakers is "
@@ -2551,13 +2428,6 @@ msgstr ""
 "Volumul din Ascultare trece de 100% pentru acestea, cu prețul distorsiunii "
 "la maxim."
 
-# === Falar ===
-msgid "You speak through this microphone"
-msgstr "Vorbiți prin acest microfon"
-
-msgid "You speak through this microphone · {model}"
-msgstr "Vorbiți prin acest microfon · {model}"
-
 msgid "Adjust each microphone…"
 msgstr "Ajustează fiecare microfon…"
 
@@ -2567,33 +2437,17 @@ msgstr "Microfonul folosit"
 msgid "Adjust volume for my voice"
 msgstr "Ajustează volumul pentru vocea mea"
 
-msgid "Voice cleaning"
-msgstr "Curățarea vocii"
-
 msgid "Noise filter quality"
 msgstr "Calitatea filtrului de zgomot"
 
 msgid "Technical details"
 msgstr "Detalii tehnice"
 
-msgid "Remove echo"
-msgstr "Elimină ecoul"
-
 msgid "Only for {device}, which has filters of its own"
 msgstr "Doar pentru {device}, care are filtre proprii"
 
-msgid ""
-"When to remove the echo, silence when I'm not speaking, even out loud and "
-"quiet speech, and each microphone"
-msgstr ""
-"Când se elimină ecoul, liniște când nu vorbesc, uniformizarea vorbirii tari "
-"și încete și fiecare microfon"
-
 msgid "Even out loud and quiet speech"
 msgstr "Uniformizează vorbirea tare și încetă"
-
-msgid "When to remove the echo"
-msgstr "Când se elimină ecoul"
 
 msgid "Every microphone"
 msgstr "Toate microfoanele"
@@ -2910,9 +2764,6 @@ msgstr "Sunetul se întrerupe sau durează puțin până pornește"
 msgid "I hear from one side only"
 msgstr "Aud doar dintr-o parte"
 
-msgid "The Bluetooth headphones sound bad"
-msgstr "Căștile Bluetooth sună rău"
-
 msgid "The TV or the monitor (HDMI) does not appear"
 msgstr "Televizorul sau monitorul (HDMI) nu apare"
 
@@ -2993,11 +2844,6 @@ msgstr[1] ""
 "BigSound a observat {count} căderi ale WirePlumber în ultimul minut."
 msgstr[2] ""
 "BigSound a observat {count} de căderi ale WirePlumber în ultimul minut."
-
-msgid ""
-"Pick what you notice. What BigSound detects by itself already shows on Home."
-msgstr ""
-"Alegeți ce observați. Ce detectează BigSound singur apare deja în Acasă."
 
 msgid "Leave what usually fails playing. BigSound measures for 5 seconds."
 msgstr ""
@@ -3272,9 +3118,6 @@ msgstr "Când un program o cere, pe toate căștile Bluetooth. Muzica pierde din
 msgid "Choose another SOFA file of head measurements."
 msgstr "Alegeți un alt fișier SOFA cu măsurători ale capului."
 
-msgid "Recommended for this device"
-msgstr "Recomandat pentru acest dispozitiv"
-
 msgid "You changed: {settings}"
 msgstr "Ați modificat: {settings}"
 
@@ -3304,12 +3147,6 @@ msgid_plural "{count} paths lead here"
 msgstr[0] "{count} cale duce aici"
 msgstr[1] "{count} căi duc aici"
 msgstr[2] "{count} de căi duc aici"
-
-msgid "Choose at least two places"
-msgstr "Alege cel puțin două locuri"
-
-msgid "Bass, clarity and more options"
-msgstr "Bas, claritate și mai multe opțiuni"
 
 msgid "Could not check this computer: {cause}."
 msgstr "Acest calculator nu a putut fi verificat: {cause}."
@@ -3392,9 +3229,6 @@ msgstr "Taie excesul de bas"
 msgid "Equalizer of {device}"
 msgstr "Egalizatorul pentru {device}"
 
-msgid "Lowered points {points} by up to {amount}."
-msgstr "Punctele {points} au fost coborâte cu până la {amount}."
-
 msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
 msgstr "Reduce vocea cât o ridică punctele, astfel încât o accentuare să schimbe timbrul, nu volumul"
 
@@ -3424,3 +3258,835 @@ msgstr "Douăsprezece puncte, Taie excesul de bas și volum automat"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Ridică sau coboară fiecare parte a vocii"
+
+msgid ""
+"A leveler of perceived loudness (EBU R128): raises quiet passages and lowers "
+"loud ones over a few seconds"
+msgstr ""
+"Un egalizator al volumului perceput (EBU R128): ridică pasajele slabe și "
+"coboară pe cele puternice în câteva secunde"
+
+msgid "Recording from more than one input: {inputs}"
+msgstr "Înregistrează de la mai multe intrări: {inputs}"
+
+msgid "More than one input"
+msgstr "Mai multe intrări"
+
+msgid "Reached full scale on {device}"
+msgstr "Nivelul maxim atins pe {device}"
+
+msgid "{count} path starts here"
+msgid_plural "{count} paths start here"
+msgstr[0] "{count} cale pornește de aici"
+msgstr[1] "{count} căi pornesc de aici"
+msgstr[2] "{count} de căi pornesc de aici"
+
+msgid ""
+"Pick what you notice. What BigSound detects by itself already shows at the "
+"top of the page."
+msgstr ""
+"Alegeți ce observați. Ce detectează BigSound singur apare deja în partea de "
+"sus a paginii."
+
+msgid "Lowered point {points} by up to {amount}."
+msgid_plural "Lowered points {points} by up to {amount}."
+msgstr[0] "Punctul {points} a fost coborât cu până la {amount}."
+msgstr[1] "Punctele {points} au fost coborâte cu până la {amount}."
+msgstr[2] "Punctele {points} au fost coborâte cu până la {amount}."
+
+msgctxt "amount"
+msgid "Off"
+msgstr "Oprit"
+
+msgid "A little"
+msgstr "Puțin"
+
+msgid "Medium"
+msgstr "Mediu"
+
+msgid "A lot"
+msgstr "Mult"
+
+msgid "Play on several places"
+msgstr "Redă în mai multe locuri"
+
+msgid "Playing on"
+msgstr "Se redă pe"
+
+msgid "Play on several places…"
+msgstr "Redă în mai multe locuri…"
+
+msgid "Use this output"
+msgstr "Folosește această ieșire"
+
+msgid "This output is not playing now"
+msgstr "Această ieșire nu redă nimic acum"
+
+msgid "Use it to hear what its settings change"
+msgstr "Folosiți-o ca să auziți ce schimbă setările ei"
+
+msgid "The headset's microphone is in a call"
+msgstr "Microfonul căștilor este într-un apel"
+
+msgid "Meanwhile, music on the headset sounds muffled"
+msgstr "Între timp, muzica în căști sună înfundat"
+
+msgid "Adjust the sync"
+msgstr "Ajustează sincronizarea"
+
+msgid "The places may play a little out of sync"
+msgstr "Locurile pot suna ușor desincronizat"
+
+msgid "Adjust it if one of them sounds ahead of the other"
+msgstr "Ajustați-o dacă unul dintre ele sună înaintea celuilalt"
+
+msgid "Use {microphone}"
+msgstr "Folosește {microphone}"
+
+msgid "Type of device"
+msgstr "Tipul aparatului"
+
+msgid "Chosen by itself; change it if it is wrong"
+msgstr "Ales automat; schimbați-l dacă este greșit"
+
+msgid "Back to normal"
+msgstr "Înapoi la normal"
+
+msgid "Everything at normal"
+msgstr "Totul la normal"
+
+msgid "Make voices clearer"
+msgstr "Fă vocile mai clare"
+
+msgid ""
+"No profile saved yet. Save one in Adjust to my taste once the sound is as you"
+" like it."
+msgstr ""
+"Niciun profil salvat încă. Salvați unul în Ajustare după gustul meu când "
+"sunetul este cum vă place."
+
+msgid "clearer voices"
+msgstr "voci mai clare"
+
+msgid "night mode"
+msgstr "modul de noapte"
+
+msgid "bass"
+msgstr "bas"
+
+msgid "equalizer"
+msgstr "egalizator"
+
+msgid "enveloping sound"
+msgstr "sunet învăluitor"
+
+msgid "other settings"
+msgstr "alte setări"
+
+msgid "Night mode"
+msgstr "Mod de noapte"
+
+msgid "Explosions and jump scares quieter, voices up front"
+msgstr "Explozii și sperieturi mai încete, vocile în prim-plan"
+
+msgid "My voice is too low on a call, or it distorts"
+msgstr "Vocea mea e prea slabă într-un apel sau se distorsionează"
+
+msgid "The other person hears an echo"
+msgstr "Cealaltă persoană aude ecou"
+
+msgid "Reduce the echo, in Speak"
+msgstr "Reduce ecoul, în Vorbire"
+
+msgid "Turn it on if the person you talk to hears their own voice back"
+msgstr "Porniți-l dacă persoana cu care vorbiți își aude propria voce înapoi"
+
+msgid "The volume changes a lot from one video to the next"
+msgstr "Volumul se schimbă mult de la un videoclip la altul"
+
+msgid "Quiet speech and loud scenes come to a similar volume"
+msgstr "Vorbirea încetă și scenele zgomotoase ajung la un volum asemănător"
+
+msgid "I cannot make out what people say"
+msgstr "Nu înțeleg ce spun oamenii"
+
+msgid "Voices stand out from music and effects"
+msgstr "Vocile ies în evidență față de muzică și efecte"
+
+msgid "The voices do not match the lips"
+msgstr "Vocile nu se potrivesc cu buzele"
+
+msgid ""
+"Opens the settings of the output in use, where the sound can wait for the "
+"picture"
+msgstr ""
+"Deschide setările ieșirii folosite, unde sunetul poate aștepta imaginea"
+
+msgid "The Bluetooth headphones sound muffled"
+msgstr "Căștile Bluetooth sună înfundat"
+
+msgid "Reduce the echo"
+msgstr "Reduce ecoul"
+
+msgid "Strengthens the bass the speaker plays and recreates what it cannot"
+msgstr ""
+"Întărește basul pe care difuzorul îl redă și recreează ce nu poate reda"
+
+msgid "Fine enveloping sound settings"
+msgstr "Setări fine ale sunetului învăluitor"
+
+msgid "Stereo and protection"
+msgstr "Stereo și protecție"
+
+msgid "Fine settings"
+msgstr "Setări fine"
+
+msgid "Saved profiles"
+msgstr "Profiluri salvate"
+
+msgid "Use, rename, import or export"
+msgstr "Folosește, redenumește, importă sau exportă"
+
+msgid "Receiver formats and speaker test"
+msgstr "Formatele receptorului și testul difuzoarelor"
+
+msgid "Opens the sides; 1.0 leaves it as it is."
+msgstr "Deschide lateralele; 1,0 lasă așa cum este."
+
+msgid "KEMAR (default)"
+msgstr "KEMAR (implicit)"
+
+msgid "Head model, amount and speaker angle"
+msgstr "Model de cap, cantitate și unghiul difuzoarelor"
+
+msgid "Amount and speaker angle apply with Soft, Natural or Intense depth"
+msgstr ""
+"Cantitatea și unghiul difuzoarelor se aplică cu adâncimea Discret, Natural "
+"sau Intens"
+
+msgid "Ceiling, recovery and input gain"
+msgstr "Plafon, revenire și câștig de intrare"
+
+msgid "Same (0 dB)"
+msgstr "La fel (0 dB)"
+
+msgid "A little stronger"
+msgstr "Puțin mai puternic"
+
+msgid "Stronger"
+msgstr "Mai puternic"
+
+msgid "Much stronger"
+msgstr "Mult mai puternic"
+
+msgid "A little weaker"
+msgstr "Puțin mai slab"
+
+msgid "Weaker"
+msgstr "Mai slab"
+
+msgid "Much weaker"
+msgstr "Mult mai slab"
+
+msgid "stronger"
+msgstr "mai puternic"
+
+msgid "same"
+msgstr "la fel"
+
+msgid "weaker"
+msgstr "mai slab"
+
+msgctxt "ear graph"
+msgid "bass"
+msgstr "bas"
+
+msgctxt "ear graph"
+msgid "voice"
+msgstr "voce"
+
+msgctxt "ear graph"
+msgid "treble"
+msgstr "înalte"
+
+msgid "Barely any change"
+msgstr "Aproape nicio schimbare"
+
+msgid "Bass stronger · up to {gain}"
+msgstr "Bas mai puternic · până la {gain}"
+
+msgid "Voice stronger · up to {gain}"
+msgstr "Voce mai puternică · până la {gain}"
+
+msgid "Treble stronger · up to {gain}"
+msgstr "Înalte mai puternice · până la {gain}"
+
+msgid "It takes about 4 minutes. It is not a medical exam."
+msgstr "Durează aproximativ 4 minute. Nu este un examen medical."
+
+msgid "Adjust the sound to your hearing"
+msgstr "Ajustați sunetul după auzul dumneavoastră"
+
+msgid ""
+"You hear some beeps through the headphones and press a button when you hear "
+"them. In the end, BigSound strengthens the sounds each ear hears less. This "
+"changes only the sound of these headphones, and you can turn it off whenever "
+"you like."
+msgstr ""
+"Veți auzi câteva bipuri în căști și veți apăsa un buton când le auziți. La "
+"final, BigSound întărește sunetele pe care fiecare ureche le aude mai slab. "
+"Asta schimbă doar sunetul acestor căști și îl puteți opri oricând doriți."
+
+msgid "Use the adjustment to my hearing"
+msgstr "Folosește ajustarea după auzul meu"
+
+msgid "With adjustment"
+msgstr "Cu ajustare"
+
+msgid "Without adjustment"
+msgstr "Fără ajustare"
+
+msgid "Leave something playing and switch"
+msgstr "Lăsați ceva să cânte și comutați"
+
+msgid "Compare"
+msgstr "Compară"
+
+msgid "Touch a point to change it"
+msgstr "Atingeți un punct pentru a-l schimba"
+
+msgid "Back to the test's value"
+msgstr "Înapoi la valoarea testului"
+
+msgid "Test this sound again"
+msgstr "Testează din nou acest sunet"
+
+msgid "Take the whole test again"
+msgstr "Refă tot testul"
+
+msgid "Remove the adjustment"
+msgstr "Elimină ajustarea"
+
+msgid "About this adjustment"
+msgstr "Despre această ajustare"
+
+msgid ""
+"This is not a medical exam. If you feel you hear less, see a health "
+"professional."
+msgstr ""
+"Acesta nu este un examen medical. Dacă simțiți că auziți mai slab, adresați-"
+"vă unui specialist în sănătate."
+
+msgid "Remove the adjustment?"
+msgstr "Eliminați ajustarea?"
+
+msgid "The sound goes back to how it was, and the test is deleted."
+msgstr "Sunetul revine cum era, iar testul este șters."
+
+msgid "The sound is as it was before this adjustment. Your test stays kept."
+msgstr ""
+"Sunetul este ca înainte de această ajustare. Testul dumneavoastră rămâne "
+"păstrat."
+
+msgid ""
+"Nothing gets louder than these headphones already played; the sound may seem "
+"a little quieter."
+msgstr ""
+"Nimic nu devine mai tare decât sunau deja aceste căști; sunetul poate părea "
+"puțin mai încet."
+
+msgid "● changed by you · – the test's value"
+msgstr "● schimbat de dumneavoastră · – valoarea testului"
+
+msgid "◌ no sure answer in the test"
+msgstr "◌ niciun răspuns sigur în test"
+
+msgid "you changed this point"
+msgstr "ați schimbat acest punct"
+
+msgid "1 dB per press"
+msgstr "1 dB per apăsare"
+
+msgid "Weaker: {sound}"
+msgstr "Mai slab: {sound}"
+
+msgid "Stronger: {sound}"
+msgstr "Mai puternic: {sound}"
+
+msgid "{sound} ({ear}): not heard in the test"
+msgstr "{sound} ({ear}): nu s-a auzit în test"
+
+msgid "{sound} ({ear}): the answers differed"
+msgstr "{sound} ({ear}): răspunsurile au diferit"
+
+msgid "It may be the volume or how the headphone sits"
+msgstr "Poate fi volumul sau felul în care stă casca"
+
+msgid "Test again"
+msgstr "Testează din nou"
+
+msgid "%-d %B"
+msgstr "%-d %B"
+
+msgid "Made on {date} with {device}"
+msgstr "Făcut pe {date} cu {device}"
+
+msgid "Made with {device}"
+msgstr "Făcut cu {device}"
+
+msgid "Headphone correction: {name}"
+msgstr "Corecția căștilor: {name}"
+
+msgid "No headphone correction"
+msgstr "Nicio corecție a căștilor"
+
+msgid "test volume {volume}"
+msgstr "volumul testului {volume}"
+
+msgid ""
+"made with another headphone correction: take the test again for a better "
+"result"
+msgstr ""
+"făcut cu altă corecție a căștilor: refaceți testul pentru un rezultat mai bun"
+
+msgid "Bass (250 Hz)"
+msgstr "Bas (250 Hz)"
+
+msgid "Low mids (500 Hz)"
+msgstr "Medii joase (500 Hz)"
+
+msgid "Voice (1 kHz)"
+msgstr "Voce (1 kHz)"
+
+msgid "Clear voice (2 kHz)"
+msgstr "Voce clară (2 kHz)"
+
+msgid "Treble (4 kHz)"
+msgstr "Înalte (4 kHz)"
+
+msgid "Fine treble (8 kHz)"
+msgstr "Înalte fine (8 kHz)"
+
+msgid "Left ear"
+msgstr "Urechea stângă"
+
+msgid "Right ear"
+msgstr "Urechea dreaptă"
+
+msgid "Headphone volume"
+msgstr "Volumul căștilor"
+
+msgid "Pause"
+msgstr "Pauză"
+
+msgid "Continue"
+msgstr "Continuă"
+
+msgid "After this, do not touch the volume until the test ends."
+msgstr "După aceasta, nu atingeți volumul până la sfârșitul testului."
+
+msgid "Ready, start"
+msgstr "Gata, începe"
+
+msgid "Heard"
+msgstr "Am auzit"
+
+msgid "Stop the test"
+msgstr "Oprește testul"
+
+msgid "Go on anyway"
+msgstr "Continuă oricum"
+
+msgid "Check and try again"
+msgstr "Verifică și încearcă din nou"
+
+msgid "Nothing is kept before you choose."
+msgstr "Nimic nu se păstrează înainte să alegeți."
+
+msgid "Discard"
+msgstr "Renunță"
+
+msgid "Use this adjustment"
+msgstr "Folosește această ajustare"
+
+msgid "Or press the space bar"
+msgstr "Sau apăsați bara de spațiu"
+
+msgid ""
+"Put on the headphones: the side marked L on the left ear, R on the right. "
+"Stay somewhere quiet and pause music and videos."
+msgstr ""
+"Puneți căștile: partea marcată cu L pe urechea stângă, R pe cea dreaptă. "
+"Stați într-un loc liniștit și opriți muzica și videoclipurile."
+
+msgid ""
+"You are hearing beeps on both sides. Change the volume until the beep is "
+"quiet, but easy to hear."
+msgstr ""
+"Auziți bipuri pe ambele părți. Schimbați volumul până când bipul este încet, "
+"dar ușor de auzit."
+
+msgid "Left ear noted. Now the right ear."
+msgstr "Urechea stângă notată. Acum urechea dreaptă."
+
+msgid "You did not mark the first two sounds on this side"
+msgstr "Nu ați marcat primele două sunete pe această parte"
+
+msgid ""
+"Check that the headphone is on and well placed. If you already know you hear "
+"little on this side, you can go on: for the sounds you do not hear, the "
+"adjustment strengthens this side with care, without overdoing it."
+msgstr ""
+"Verificați dacă aveți casca pusă și bine așezată. Dacă știți deja că auziți "
+"puțin pe această parte, puteți continua: pentru sunetele pe care nu le "
+"auziți, ajustarea întărește această parte cu grijă, fără exagerări."
+
+msgid ""
+"Nothing gets louder than these headphones already played: the adjustment "
+"lowers the rest to make room."
+msgstr ""
+"Nimic nu devine mai tare decât sunau deja aceste căști: ajustarea coboară "
+"restul ca să facă loc."
+
+msgid "Both sides answered alike. The adjustment barely changes the sound."
+msgstr "Ambele părți au răspuns la fel. Ajustarea abia schimbă sunetul."
+
+msgid "The adjustment will make the bass stronger on the left side"
+msgstr "Ajustarea va întări basul pe partea stângă"
+
+msgid "The adjustment will make the voice stronger on the left side"
+msgstr "Ajustarea va întări vocea pe partea stângă"
+
+msgid "The adjustment will make the treble stronger on the left side"
+msgstr "Ajustarea va întări înaltele pe partea stângă"
+
+msgid "The adjustment will make the bass stronger on the right side"
+msgstr "Ajustarea va întări basul pe partea dreaptă"
+
+msgid "The adjustment will make the voice stronger on the right side"
+msgstr "Ajustarea va întări vocea pe partea dreaptă"
+
+msgid "The adjustment will make the treble stronger on the right side"
+msgstr "Ajustarea va întări înaltele pe partea dreaptă"
+
+msgid ""
+"One sound was not heard on the left side ({sound}). It may be the volume or "
+"how the headphone sits. You can test only that sound again."
+msgstr ""
+"Un sunet nu s-a auzit pe partea stângă ({sound}). Poate fi volumul sau felul "
+"în care stă casca. Puteți testa din nou doar acel sunet."
+
+msgid ""
+"One sound was not heard on the right side ({sound}). It may be the volume or "
+"how the headphone sits. You can test only that sound again."
+msgstr ""
+"Un sunet nu s-a auzit pe partea dreaptă ({sound}). Poate fi volumul sau felul"
+" în care stă casca. Puteți testa din nou doar acel sunet."
+
+msgid "Hearing test"
+msgstr "Test de auz"
+
+msgid "Testing again: {sound}"
+msgstr "Se testează din nou: {sound}"
+
+msgid "Your answers are kept. Go on when you like."
+msgstr "Răspunsurile dumneavoastră sunt păstrate. Continuați când doriți."
+
+msgid "The test needs an output with a left and a right channel."
+msgstr "Testul are nevoie de o ieșire cu un canal stâng și unul drept."
+
+msgid ""
+"The test uses the volume of {volume}. When you leave, the volume goes back to"
+" what it was."
+msgstr ""
+"Testul folosește volumul de {volume}. Când ieșiți, volumul revine la ce era."
+
+msgid ""
+"The beeps start faint and get stronger. Press Heard as soon as you hear the "
+"beep."
+msgstr ""
+"Bipurile încep slab și devin tot mai puternice. Apăsați Am auzit imediat ce "
+"auziți bipul."
+
+msgid "Almost done"
+msgstr "Aproape gata"
+
+msgid "One more sound on this side, to check"
+msgstr "Încă un sunet pe această parte, pentru verificare"
+
+msgid "Sound {number} of {count}"
+msgstr "Sunetul {number} din {count}"
+
+msgid ""
+"The beep did not play. Check that the output is still connected, then try "
+"again."
+msgstr ""
+"Bipul nu s-a redat. Verificați dacă ieșirea este încă conectată, apoi "
+"încercați din nou."
+
+msgid "Right. Once more, to confirm."
+msgstr "Bine. Încă o dată, pentru confirmare."
+
+msgid "Wait to hear the beep before pressing Heard."
+msgstr "Așteptați să auziți bipul înainte să apăsați Am auzit."
+
+msgid "The volume is high for the test. Lower it a little."
+msgstr "Volumul este prea mare pentru test. Coborâți-l puțin."
+
+msgid "Test done"
+msgstr "Test încheiat"
+
+msgid ""
+"In the earlier test: {before} (you changed it to {changed}). In this test: "
+"{now}."
+msgstr ""
+"În testul anterior: {before} (l-ați schimbat la {changed}). În acest test: "
+"{now}."
+
+msgid "In the earlier test: {before}. In this test: {now}."
+msgstr "În testul anterior: {before}. În acest test: {now}."
+
+msgid "If you use this one, your change at this point goes."
+msgstr ""
+"Dacă îl folosiți pe acesta, schimbarea dumneavoastră în acest punct se "
+"pierde."
+
+msgid "Keep as it was"
+msgstr "Păstrează cum era"
+
+msgid "Use this one"
+msgstr "Folosește-l pe acesta"
+
+msgid "Stop the test?"
+msgstr "Opriți testul?"
+
+msgid "The answers of this test will be discarded."
+msgstr "Răspunsurile acestui test vor fi aruncate."
+
+msgid "Continue the test"
+msgstr "Continuă testul"
+
+msgid "Discard the test"
+msgstr "Renunță la test"
+
+msgid ""
+"The output or its socket changed, so the levels found no longer compare. "
+"Start again with them as they are."
+msgstr ""
+"Ieșirea sau mufa ei s-a schimbat, așa că nivelurile găsite nu mai pot fi "
+"comparate. Începeți din nou cu situația actuală."
+
+msgid "The volume changed. It is back to the test's volume ({volume})."
+msgstr "Volumul s-a schimbat. A revenit la volumul testului ({volume})."
+
+msgid "A 4-minute test · changes only the sound of these headphones"
+msgstr "Un test de 4 minute · schimbă doar sunetul acestor căști"
+
+msgid "Off · your test is kept"
+msgstr "Oprit · testul dumneavoastră este păstrat"
+
+msgid "On · only on these headphones"
+msgstr "Pornit · doar pe aceste căști"
+
+msgid ""
+"{count} sound was not heard. It may be the volume or how the headphone sits. "
+"You can test only those sounds again."
+msgid_plural ""
+"{count} sounds were not heard. It may be the volume or how the headphone "
+"sits. You can test only those sounds again."
+msgstr[0] ""
+"{count} sunet nu s-a auzit. Poate fi volumul sau felul în care stă casca. "
+"Puteți testa din nou doar acele sunete."
+msgstr[1] ""
+"{count} sunete nu s-au auzit. Poate fi volumul sau felul în care stă casca. "
+"Puteți testa din nou doar acele sunete."
+msgstr[2] ""
+"{count} de sunete nu s-au auzit. Poate fi volumul sau felul în care stă "
+"casca. Puteți testa din nou doar acele sunete."
+
+msgid "About {count} minute left"
+msgid_plural "About {count} minutes left"
+msgstr[0] "A mai rămas aproximativ {count} minut"
+msgstr[1] "Au mai rămas aproximativ {count} minute"
+msgstr[2] "Au mai rămas aproximativ {count} de minute"
+
+msgid "Open on a page: listen, speak, programs or devices"
+msgstr "Deschide pe o pagină: listen, speak, programs sau devices"
+
+msgid "The sound service went down {count} time in the last minute"
+msgid_plural "The sound service went down {count} times in the last minute"
+msgstr[0] "Serviciul de sunet a căzut de {count} dată în ultimul minut"
+msgstr[1] "Serviciul de sunet a căzut de {count} ori în ultimul minut"
+msgstr[2] "Serviciul de sunet a căzut de {count} de ori în ultimul minut"
+
+msgid "The sound service keeps going down after restarting"
+msgstr "Serviciul de sunet continuă să cadă după repornire"
+
+msgid "Even out speech and equalizer"
+msgstr "Uniformizarea vorbirii și egalizator"
+
+msgid ""
+"Brings loud and quiet speech closer together, as a compressor does. At 0 % it"
+" is off."
+msgstr ""
+"Apropie vorbirea tare de cea încetă, cum face un compresor. La 0 % este "
+"oprit."
+
+msgid "What Even out does"
+msgstr "Ce face Uniformizarea"
+
+msgid "Even out"
+msgstr "Uniformizare"
+
+msgctxt "voice"
+msgid "Equalizer"
+msgstr "Egalizator"
+
+msgid "Not in use now"
+msgstr "Nu este folosit acum"
+
+msgid "Ready"
+msgstr "Pregătit"
+
+msgid "Removes the voices of other people"
+msgstr "Elimină vocile altor persoane"
+
+msgid ""
+"Values set on the command line replace the recommended ones for the "
+"Economical noise filter."
+msgstr ""
+"Valorile setate în linia de comandă înlocuiesc valorile recomandate pentru "
+"filtrul de zgomot Economic."
+
+msgid "Reduce background noise"
+msgstr "Reduce zgomotul de fundal"
+
+msgctxt "noise filter"
+msgid "Off"
+msgstr "Oprit"
+
+msgid "Economical (DFN3)"
+msgstr "Economic (DFN3)"
+
+msgid "High quality (DPDFNet)"
+msgstr "Calitate înaltă (DPDFNet)"
+
+msgid "Removes fan, keyboard, traffic and room noise"
+msgstr ""
+"Elimină zgomotul ventilatorului, tastaturii, traficului și al încăperii"
+
+msgid "Reduce room echo"
+msgstr "Reduce ecoul încăperii"
+
+msgid ""
+"Removes from the recording the sound you hear on speakers connected to the "
+"computer"
+msgstr ""
+"Elimină din înregistrare sunetul pe care îl auziți în difuzoarele conectate "
+"la calculator"
+
+msgid ""
+"1 keeps quiet voices and lets more noise through; 5 mutes more noise and may "
+"cut faint words."
+msgstr ""
+"1 păstrează vocile încete și lasă să treacă mai mult zgomot; 5 reduce mai "
+"mult zgomot și poate tăia cuvinte rostite încet."
+
+msgid "Back"
+msgstr "Înapoi"
+
+msgid "Choose another output"
+msgstr "Alege altă ieșire"
+
+msgid "Choose another microphone"
+msgstr "Alege alt microfon"
+
+msgid "Audio output"
+msgstr "Ieșire audio"
+
+msgid "Audio input"
+msgstr "Intrare audio"
+
+msgid "Voices and volume"
+msgstr "Voci și volum"
+
+msgid "Steady volume"
+msgstr "Volum constant"
+
+msgid "One video does not come out much louder than another"
+msgstr "Un videoclip nu sună mult mai tare decât altul"
+
+msgid "steady volume"
+msgstr "volum constant"
+
+msgid "Voices, volume, bass, enveloping sound and equalizer"
+msgstr "Voci, volum, bas, sunet învăluitor și egalizator"
+
+msgid "Settings of each output"
+msgstr "Setările fiecărei ieșiri"
+
+msgid "Volume of each side and sound delay"
+msgstr "Volumul fiecărei părți și întârzierea sunetului"
+
+msgid "Enhancements are off"
+msgstr "Îmbunătățirile sunt oprite"
+
+msgid "Every device plays the original sound"
+msgstr "Fiecare aparat redă sunetul original"
+
+msgid "Turn on enhancements"
+msgstr "Pornește îmbunătățirile"
+
+msgid "Turn on the enhancements on Listen to hear these settings."
+msgstr "Porniți îmbunătățirile în Ascultare ca să auziți aceste setări."
+
+msgid "No enhancements: night mode, equalizer and adjustments are off"
+msgstr ""
+"Fără îmbunătățiri: modul de noapte, egalizatorul și ajustările sunt oprite"
+
+msgid "Steady volume, in Adjust to my taste"
+msgstr "Volum constant, în Ajustare după gustul meu"
+
+msgid "Make voices clearer, in Adjust to my taste"
+msgstr "Fă vocile mai clare, în Ajustare după gustul meu"
+
+msgid "Mode of this device"
+msgstr "Modul acestui aparat"
+
+msgid "Better sound; the headphones' microphone stays off"
+msgstr "Sunet mai bun; microfonul căștilor rămâne oprit"
+
+msgid "Looking for a microphone?"
+msgstr "Căutați un microfon?"
+
+msgid "On “{card}”, choose “{mode}” in Mode of this device."
+msgstr "La „{card}”, alegeți „{mode}” în Modul acestui aparat."
+
+msgid "The music plays a little worse; to go back, choose “{mode}”."
+msgstr "Muzica sună puțin mai rău; pentru a reveni, alegeți „{mode}”."
+
+msgid ""
+"Plug in the microphone and check its cable. Bluetooth headphones must be on "
+"and connected."
+msgstr ""
+"Conectați microfonul și verificați cablul. Căștile Bluetooth trebuie să fie "
+"pornite și conectate."
+
+msgid "Looking for where the sound plays?"
+msgstr "Căutați pe unde iese sunetul?"
+
+msgid ""
+"Turn on the TV, the monitor or the speakers and check the cable. Bluetooth "
+"headphones must be on and connected."
+msgstr ""
+"Porniți televizorul, monitorul sau difuzoarele și verificați cablul. Căștile "
+"Bluetooth trebuie să fie pornite și conectate."
+
+msgid "Didn't find your device?"
+msgstr "Nu v-ați găsit aparatul?"
+
+msgid "See all of them in Devices"
+msgstr "Vedeți-le pe toate în Dispozitive"
+
+msgid "Draw the sound's curve or correct your headphones' sound"
+msgstr "Desenați curba sunetului sau corectați sunetul căștilor"

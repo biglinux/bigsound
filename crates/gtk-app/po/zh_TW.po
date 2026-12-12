@@ -40,9 +40,6 @@ msgstr "自訂"
 msgid "Save as profile…"
 msgstr "另存為設定檔…"
 
-msgid "Bass boost"
-msgstr "低音增強"
-
 msgid "Clarity"
 msgstr "清晰度"
 
@@ -100,19 +97,11 @@ msgstr "無法移動虛擬喇叭"
 msgid "Equalizer"
 msgstr "等化器"
 
-msgid "Volume and protection"
-msgstr "音量與保護"
-
 msgid "Clipping protection"
 msgstr "削波保護"
 
 msgid "Holds peaks before they distort"
 msgstr "在峰值失真前將其壓住"
-
-msgid ""
-"They apply to {device}. The groups follow the order the sound passes through"
-" them."
-msgstr "這些設定套用於 {device}。各組依聲音經過的順序排列。"
 
 msgid "Ceiling and release apply with the protection on"
 msgstr "上限與釋放時間僅在開啟保護時生效"
@@ -398,12 +387,6 @@ msgstr "從 {min} 到 {max}"
 msgid "Click to type"
 msgstr "點選以輸入"
 
-msgid "Less"
-msgstr "減少"
-
-msgid "More"
-msgstr "增加"
-
 msgid "Bluetooth headphone microphone"
 msgstr "藍牙耳機麥克風"
 
@@ -672,9 +655,6 @@ msgstr "翻譯"
 msgid "Main menu"
 msgstr "主選單"
 
-msgid "Advanced settings"
-msgstr "進階設定"
-
 msgctxt "processing"
 msgid "Off"
 msgstr "已關閉"
@@ -890,9 +870,6 @@ msgstr "聲音彷彿來自前方，更加開闊"
 msgid "Fuller sound from the front, each side in its place"
 msgstr "來自前方的聲音更飽滿，左右各就其位"
 
-msgid "Automatic choice"
-msgstr "自動選擇"
-
 msgid "Reload"
 msgstr "重新載入"
 
@@ -906,18 +883,6 @@ msgstr "已辨識為藍牙喇叭"
 
 msgid "Automatic"
 msgstr "自動"
-
-msgid "Choose"
-msgstr "手動選擇"
-
-msgid "How to choose the optimization"
-msgstr "如何選擇最佳化"
-
-msgid "Remembered for each device"
-msgstr "為每個裝置分別記住"
-
-msgid "Optimized for"
-msgstr "最佳化對象"
 
 msgid "My profiles"
 msgstr "我的設定檔"
@@ -936,24 +901,9 @@ msgstr "聲音離開頭部的程度：直達聲與虛擬喇叭的混合比例"
 msgid "Amount of depth"
 msgstr "深度強度"
 
-msgid "Quick adjustments"
-msgstr "快速調整"
-
 # === Slider titles ===
 msgid "Bass"
 msgstr "低音"
-
-msgid "Fuller bass on small speakers"
-msgstr "讓小喇叭的低音更飽滿"
-
-msgid "Clearer voices and details"
-msgstr "人聲與細節更清晰"
-
-msgid "Even volume"
-msgstr "音量平穩"
-
-msgid "A compressor: keeps ads and loud scenes from shouting"
-msgstr "壓縮器：避免廣告與大聲場景突然變得很吵"
 
 msgid "Options of {preset}"
 msgstr "{preset} 的選項"
@@ -1233,20 +1183,11 @@ msgstr "正在收聽 {microphone}"
 msgid "Recording what plays on {device}"
 msgstr "正在錄製 {device} 上播放的內容"
 
-msgid "Recording from more than one input: {inputs}"
-msgstr ""
-
-msgid "More than one input"
-msgstr ""
-
 msgid "What plays on {device} (without BigSound's enhancements)"
 msgstr "{device} 上播放的內容（不含 BigSound 增強）"
 
 msgid "without BigSound's enhancements"
 msgstr "不含 BigSound 增強"
-
-msgid "Brings quiet speech and loud scenes to a similar volume"
-msgstr "讓輕聲對白與大聲場景的音量相近"
 
 msgid "none, nothing playing"
 msgstr "無，沒有正在播放的內容"
@@ -1450,9 +1391,6 @@ msgstr "音量適中"
 
 msgid "Too loud"
 msgstr "音量過大"
-
-msgid "Too loud on {device}"
-msgstr "{device} 上音量過大"
 
 msgid "Filters of this microphone"
 msgstr "此麥克風的濾鏡"
@@ -1948,9 +1886,6 @@ msgstr "某個程式沒有聲音"
 msgid "My microphone does not work"
 msgstr "我的麥克風無法運作"
 
-msgid "My microphone is too quiet, or it distorts"
-msgstr "我的麥克風聲音太小，或者失真"
-
 msgid "The volume is too low even at 100%"
 msgstr "即使在 100% 時音量仍然太低"
 
@@ -2110,17 +2045,6 @@ msgid ""
 "later"
 msgstr "正值會讓其他位置延後播放；負值會讓正在使用的輸出延後播放"
 
-msgid "Back to one place only"
-msgstr "還原為僅一個位置"
-
-msgid ""
-"The sound may be a little out of sync between them; adjust it in Fix the "
-"sync"
-msgstr "它們之間的聲音可能稍有不同步；請在「修正同步」中調整"
-
-msgid "Choose 2 places or more"
-msgstr "請選擇 2 個或更多位置"
-
 msgid "Low"
 msgstr "低"
 
@@ -2208,18 +2132,11 @@ msgstr "停止監聽"
 msgid "Something wrong with the sound?"
 msgstr "聲音有問題？"
 
-msgid "Say what happens and see what to do"
-msgstr "說明發生了什麼事，查看解決方法"
-
 msgid "The sound arrives a little late, and the maximum volume is limited"
 msgstr "聲音會稍有延遲，且最大音量受到限制"
 
 msgid "The sound may be a little out of sync between them."
 msgstr "它們之間的聲音可能稍有不同步。"
-
-msgid "Play on {count}"
-msgid_plural "Play on {count}"
-msgstr[0] "在 {count} 個位置播放"
 
 msgid "Playing on:"
 msgstr "正在以下位置播放："
@@ -2236,24 +2153,11 @@ msgstr "{list}與{last}"
 msgid "Where the sound plays"
 msgstr "聲音播放位置"
 
-msgid "Playing on {count} place"
-msgid_plural "Playing on {count} places"
-msgstr[0] "正在 {count} 個位置播放"
-
-msgid "{places}, at the same time"
-msgstr "{places}，同時播放"
-
 msgid "Show the volume"
 msgstr "顯示音量"
 
 msgid "Check the sound card"
 msgstr "檢查音效卡"
-
-msgid "Receiver formats and speaker test, in Sound outputs"
-msgstr "擴大機格式與喇叭測試，位於「聲音輸出」頁面"
-
-msgid "Type of sound"
-msgstr "聲音類型"
 
 msgid "Adjust to my taste"
 msgstr "依我的喜好調整"
@@ -2265,28 +2169,11 @@ msgid "{count} place"
 msgid_plural "{count} places"
 msgstr[0] "{count} 個位置"
 
-msgid "More bass, clear voices and steady volume"
-msgstr "更多低音、清晰人聲與平穩音量"
-
-msgid "Bass boost, clarity, stereo, depth and protection"
-msgstr "低音增強、清晰度、立體聲、深度與保護"
-
-msgid ""
-"Each side's volume, connector, sync with the picture, formats, and the "
-"corrections of headphones and hearing"
-msgstr "左右音量、接頭、與畫面同步、格式，以及耳機與聽力校正"
-
-msgid "More options"
-msgstr "更多選項"
-
 msgid "Echo removal could not start."
 msgstr "回音消除無法啟動。"
 
 msgid "Stopped working: use Try again above"
 msgstr "已停止運作：請使用上方的「重試」"
-
-msgid "Choose the type: speakers, headphones, TV…"
-msgstr "選擇類型：喇叭、耳機、電視…"
 
 msgid ""
 "Devices exist, but none is chosen, so a program asking for the speakers is "
@@ -2306,13 +2193,6 @@ msgid ""
 " goes past 100% for those, at the cost of distortion at the top."
 msgstr "有些錄音本身就很安靜，有些裝置也是如此。對於這些情況，「聆聽」頁面中的音量可以超過 100%，代價是在最高處會失真。"
 
-# === Falar ===
-msgid "You speak through this microphone"
-msgstr "您透過此麥克風說話"
-
-msgid "You speak through this microphone · {model}"
-msgstr "您透過此麥克風說話 · {model}"
-
 msgid "Adjust each microphone…"
 msgstr "調整每個麥克風…"
 
@@ -2322,31 +2202,17 @@ msgstr "正在使用的麥克風"
 msgid "Adjust volume for my voice"
 msgstr "依照我的聲音調整音量"
 
-msgid "Voice cleaning"
-msgstr "人聲淨化"
-
 msgid "Noise filter quality"
 msgstr "降噪品質"
 
 msgid "Technical details"
 msgstr "技術細節"
 
-msgid "Remove echo"
-msgstr "消除回音"
-
 msgid "Only for {device}, which has filters of its own"
 msgstr "僅適用於 {device}，它有自己的獨立濾鏡"
 
-msgid ""
-"When to remove the echo, silence when I'm not speaking, even out loud and "
-"quiet speech, and each microphone"
-msgstr "何時消除回音、不說話時靜音、平衡大聲與小聲的說話，以及每個麥克風"
-
 msgid "Even out loud and quiet speech"
 msgstr "平衡大聲與小聲的說話"
-
-msgid "When to remove the echo"
-msgstr "何時消除回音"
 
 msgid "Every microphone"
 msgstr "所有麥克風"
@@ -2631,9 +2497,6 @@ msgstr "聲音斷斷續續，或者需要一會兒才開始播放"
 msgid "I hear from one side only"
 msgstr "我只能聽到一側的聲音"
 
-msgid "The Bluetooth headphones sound bad"
-msgstr "藍牙耳機音質很差"
-
 msgid "The TV or the monitor (HDMI) does not appear"
 msgstr "電視或螢幕（HDMI）沒有出現"
 
@@ -2710,10 +2573,6 @@ msgid "BigSound saw WirePlumber go down {count} time in the last minute."
 msgid_plural ""
 "BigSound saw WirePlumber go down {count} times in the last minute."
 msgstr[0] "BigSound 發現 WirePlumber 在過去一分鐘內中斷了 {count} 次。"
-
-msgid ""
-"Pick what you notice. What BigSound detects by itself already shows on Home."
-msgstr "請選擇您注意到的情況。BigSound 自行偵測到的問題已顯示在「首頁」上。"
 
 msgid "Leave what usually fails playing. BigSound measures for 5 seconds."
 msgstr "讓通常出問題的內容保持播放。BigSound 會測量 5 秒鐘。"
@@ -2977,9 +2836,6 @@ msgstr "當程式提出要求時，適用於所有藍牙耳機麥克風。錄音
 msgid "Choose another SOFA file of head measurements."
 msgstr "選擇另一個包含頭部量測資料的 SOFA 檔案。"
 
-msgid "Recommended for this device"
-msgstr "建議用於此裝置"
-
 msgid "You changed: {settings}"
 msgstr "您變更了：{settings}"
 
@@ -3007,12 +2863,6 @@ msgstr "聲音已達到最大電平並出現失真。請調低音量；點擊以
 msgid "{count} path leads here"
 msgid_plural "{count} paths lead here"
 msgstr[0] "有 {count} 條路徑通往這裡"
-
-msgid "Choose at least two places"
-msgstr "請至少選擇兩個位置"
-
-msgid "Bass, clarity and more options"
-msgstr "低音、清晰度及更多選項"
 
 msgid "Could not check this computer: {cause}."
 msgstr "無法檢查此電腦：{cause}。"
@@ -3095,9 +2945,6 @@ msgstr "削減過多低音"
 msgid "Equalizer of {device}"
 msgstr "{device} 的等化器"
 
-msgid "Lowered points {points} by up to {amount}."
-msgstr "節點 {points} 已降低，最多降低 {amount}。"
-
 msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
 msgstr "節點提升多少，就把人聲降低多少，因此增強只改變音色，不改變響度"
 
@@ -3127,3 +2974,761 @@ msgstr "十二個節點、削減過多低音和自動音量"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "提升或降低人聲的每個部分"
+
+msgid ""
+"A leveler of perceived loudness (EBU R128): raises quiet passages and lowers "
+"loud ones over a few seconds"
+msgstr "感知響度平衡器（EBU R128）：在幾秒內調高安靜段落、調低響亮段落"
+
+msgid "Recording from more than one input: {inputs}"
+msgstr "正在從多個輸入錄音：{inputs}"
+
+msgid "More than one input"
+msgstr "多個輸入"
+
+msgid "Reached full scale on {device}"
+msgstr "{device} 已達到滿幅"
+
+msgid "{count} path starts here"
+msgid_plural "{count} paths start here"
+msgstr[0] "{count} 條路徑從這裡開始"
+
+msgid ""
+"Pick what you notice. What BigSound detects by itself already shows at the "
+"top of the page."
+msgstr "選擇你注意到的問題。BigSound 自行偵測到的問題已顯示在頁面頂端。"
+
+msgid "Lowered point {points} by up to {amount}."
+msgid_plural "Lowered points {points} by up to {amount}."
+msgstr[0] "已將點 {points} 降低最多 {amount}。"
+
+msgctxt "amount"
+msgid "Off"
+msgstr "關閉"
+
+msgid "A little"
+msgstr "一點"
+
+msgid "Medium"
+msgstr "中等"
+
+msgid "A lot"
+msgstr "很多"
+
+msgid "Play on several places"
+msgstr "在多個位置播放"
+
+msgid "Playing on"
+msgstr "正在播放於"
+
+msgid "Play on several places…"
+msgstr "在多個位置播放…"
+
+msgid "Use this output"
+msgstr "使用此輸出"
+
+msgid "This output is not playing now"
+msgstr "此輸出目前沒有播放"
+
+msgid "Use it to hear what its settings change"
+msgstr "使用它來聽聽它的設定帶來的變化"
+
+msgid "The headset's microphone is in a call"
+msgstr "耳麥的麥克風正在通話中"
+
+msgid "Meanwhile, music on the headset sounds muffled"
+msgstr "同時，耳麥中的音樂聽起來悶悶的"
+
+msgid "Adjust the sync"
+msgstr "調整同步"
+
+msgid "The places may play a little out of sync"
+msgstr "各位置的播放可能稍有不同步"
+
+msgid "Adjust it if one of them sounds ahead of the other"
+msgstr "如果其中一個比另一個先出聲，請調整"
+
+msgid "Use {microphone}"
+msgstr "使用 {microphone}"
+
+msgid "Type of device"
+msgstr "裝置類型"
+
+msgid "Chosen by itself; change it if it is wrong"
+msgstr "已自動選擇；如果不對請更改"
+
+msgid "Back to normal"
+msgstr "恢復正常"
+
+msgid "Everything at normal"
+msgstr "一切正常"
+
+msgid "Make voices clearer"
+msgstr "讓人聲更清晰"
+
+msgid ""
+"No profile saved yet. Save one in Adjust to my taste once the sound is as you"
+" like it."
+msgstr "還沒有儲存的設定檔。聲音調到你喜歡時，在「依我的喜好調整」中儲存一個。"
+
+msgid "clearer voices"
+msgstr "更清晰的人聲"
+
+msgid "night mode"
+msgstr "夜間模式"
+
+msgid "bass"
+msgstr "低音"
+
+msgid "equalizer"
+msgstr "等化器"
+
+msgid "enveloping sound"
+msgstr "環繞感"
+
+msgid "other settings"
+msgstr "其他設定"
+
+msgid "Night mode"
+msgstr "夜間模式"
+
+msgid "Explosions and jump scares quieter, voices up front"
+msgstr "爆炸聲和驚嚇場面更小聲，人聲更靠前"
+
+msgid "My voice is too low on a call, or it distorts"
+msgstr "通話時我的聲音太小或失真"
+
+msgid "The other person hears an echo"
+msgstr "對方聽到回音"
+
+msgid "Reduce the echo, in Speak"
+msgstr "減少回音（在「說話」中）"
+
+msgid "Turn it on if the person you talk to hears their own voice back"
+msgstr "如果和你通話的人聽到自己的聲音傳回去，請開啟它"
+
+msgid "The volume changes a lot from one video to the next"
+msgstr "不同影片之間音量變化很大"
+
+msgid "Quiet speech and loud scenes come to a similar volume"
+msgstr "輕聲說話和響亮場面達到相近的音量"
+
+msgid "I cannot make out what people say"
+msgstr "我聽不清楚別人在說什麼"
+
+msgid "Voices stand out from music and effects"
+msgstr "人聲從音樂和音效中突顯出來"
+
+msgid "The voices do not match the lips"
+msgstr "人聲和嘴型對不上"
+
+msgid ""
+"Opens the settings of the output in use, where the sound can wait for the "
+"picture"
+msgstr "開啟正在使用的輸出的設定，在那裡可以讓聲音等待畫面"
+
+msgid "The Bluetooth headphones sound muffled"
+msgstr "藍牙耳機聽起來悶悶的"
+
+msgid "Reduce the echo"
+msgstr "減少回音"
+
+msgid "Strengthens the bass the speaker plays and recreates what it cannot"
+msgstr "增強喇叭能播放的低音，並重現它播放不了的部分"
+
+msgid "Fine enveloping sound settings"
+msgstr "環繞感細部設定"
+
+msgid "Stereo and protection"
+msgstr "立體聲和保護"
+
+msgid "Fine settings"
+msgstr "細部設定"
+
+msgid "Saved profiles"
+msgstr "已儲存的設定檔"
+
+msgid "Use, rename, import or export"
+msgstr "使用、重新命名、匯入或匯出"
+
+msgid "Receiver formats and speaker test"
+msgstr "接收器格式和喇叭測試"
+
+msgid "Opens the sides; 1.0 leaves it as it is."
+msgstr "展開兩側；1.0 保持原樣。"
+
+msgid "KEMAR (default)"
+msgstr "KEMAR（預設）"
+
+msgid "Head model, amount and speaker angle"
+msgstr "頭部模型、程度和喇叭角度"
+
+msgid "Amount and speaker angle apply with Soft, Natural or Intense depth"
+msgstr "程度和喇叭角度在深度為柔和、自然或強烈時生效"
+
+msgid "Ceiling, recovery and input gain"
+msgstr "上限、恢復和輸入增益"
+
+msgid "Same (0 dB)"
+msgstr "不變（0 dB）"
+
+msgid "A little stronger"
+msgstr "稍強"
+
+msgid "Stronger"
+msgstr "更強"
+
+msgid "Much stronger"
+msgstr "強很多"
+
+msgid "A little weaker"
+msgstr "稍弱"
+
+msgid "Weaker"
+msgstr "更弱"
+
+msgid "Much weaker"
+msgstr "弱很多"
+
+msgid "stronger"
+msgstr "更強"
+
+msgid "same"
+msgstr "不變"
+
+msgid "weaker"
+msgstr "更弱"
+
+msgctxt "ear graph"
+msgid "bass"
+msgstr "低音"
+
+msgctxt "ear graph"
+msgid "voice"
+msgstr "人聲"
+
+msgctxt "ear graph"
+msgid "treble"
+msgstr "高音"
+
+msgid "Barely any change"
+msgstr "幾乎沒有變化"
+
+msgid "Bass stronger · up to {gain}"
+msgstr "低音增強 · 最多 {gain}"
+
+msgid "Voice stronger · up to {gain}"
+msgstr "人聲增強 · 最多 {gain}"
+
+msgid "Treble stronger · up to {gain}"
+msgstr "高音增強 · 最多 {gain}"
+
+msgid "It takes about 4 minutes. It is not a medical exam."
+msgstr "大約需要 4 分鐘。這不是醫學檢查。"
+
+msgid "Adjust the sound to your hearing"
+msgstr "讓聲音配合你的聽力"
+
+msgid ""
+"You hear some beeps through the headphones and press a button when you hear "
+"them. In the end, BigSound strengthens the sounds each ear hears less. This "
+"changes only the sound of these headphones, and you can turn it off whenever "
+"you like."
+msgstr "你會在耳機裡聽到一些提示音，聽到時按下按鈕。最後，BigSound 會增強每隻耳朵聽得較弱的聲音。這只會改變這副耳機的聲音，你可以隨時關閉。"
+
+msgid "Use the adjustment to my hearing"
+msgstr "使用配合我聽力的調整"
+
+msgid "With adjustment"
+msgstr "有調整"
+
+msgid "Without adjustment"
+msgstr "無調整"
+
+msgid "Leave something playing and switch"
+msgstr "播放一些內容並來回切換"
+
+msgid "Compare"
+msgstr "比較"
+
+msgid "Touch a point to change it"
+msgstr "點按一個點來更改它"
+
+msgid "Back to the test's value"
+msgstr "還原為測試值"
+
+msgid "Test this sound again"
+msgstr "重新測試這個聲音"
+
+msgid "Take the whole test again"
+msgstr "重新進行整個測試"
+
+msgid "Remove the adjustment"
+msgstr "移除調整"
+
+msgid "About this adjustment"
+msgstr "關於此調整"
+
+msgid ""
+"This is not a medical exam. If you feel you hear less, see a health "
+"professional."
+msgstr "這不是醫學檢查。如果你覺得聽力變差，請諮詢醫療專業人員。"
+
+msgid "Remove the adjustment?"
+msgstr "要移除調整嗎？"
+
+msgid "The sound goes back to how it was, and the test is deleted."
+msgstr "聲音恢復原樣，測試會被刪除。"
+
+msgid "The sound is as it was before this adjustment. Your test stays kept."
+msgstr "聲音與此調整之前相同。你的測試仍會保留。"
+
+msgid ""
+"Nothing gets louder than these headphones already played; the sound may seem "
+"a little quieter."
+msgstr "不會比這副耳機原本的聲音更大聲；聲音可能會顯得稍小一些。"
+
+msgid "● changed by you · – the test's value"
+msgstr "● 由你更改 · – 測試值"
+
+msgid "◌ no sure answer in the test"
+msgstr "◌ 測試中沒有確定的回答"
+
+msgid "you changed this point"
+msgstr "你更改了這個點"
+
+msgid "1 dB per press"
+msgstr "每按一次 1 dB"
+
+msgid "Weaker: {sound}"
+msgstr "更弱：{sound}"
+
+msgid "Stronger: {sound}"
+msgstr "更強：{sound}"
+
+msgid "{sound} ({ear}): not heard in the test"
+msgstr "{sound}（{ear}）：測試中沒有聽到"
+
+msgid "{sound} ({ear}): the answers differed"
+msgstr "{sound}（{ear}）：回答不一致"
+
+msgid "It may be the volume or how the headphone sits"
+msgstr "可能是音量或耳機配戴方式的關係"
+
+msgid "Test again"
+msgstr "重新測試"
+
+msgid "%-d %B"
+msgstr "%B%-d日"
+
+msgid "Made on {date} with {device}"
+msgstr "於 {date} 使用 {device} 完成"
+
+msgid "Made with {device}"
+msgstr "使用 {device} 完成"
+
+msgid "Headphone correction: {name}"
+msgstr "耳機校正：{name}"
+
+msgid "No headphone correction"
+msgstr "無耳機校正"
+
+msgid "test volume {volume}"
+msgstr "測試音量 {volume}"
+
+msgid ""
+"made with another headphone correction: take the test again for a better "
+"result"
+msgstr "是用另一種耳機校正完成的：重新測試以獲得更好的結果"
+
+msgid "Bass (250 Hz)"
+msgstr "低音（250 Hz）"
+
+msgid "Low mids (500 Hz)"
+msgstr "中低音（500 Hz）"
+
+msgid "Voice (1 kHz)"
+msgstr "人聲（1 kHz）"
+
+msgid "Clear voice (2 kHz)"
+msgstr "清晰人聲（2 kHz）"
+
+msgid "Treble (4 kHz)"
+msgstr "高音（4 kHz）"
+
+msgid "Fine treble (8 kHz)"
+msgstr "細膩高音（8 kHz）"
+
+msgid "Left ear"
+msgstr "左耳"
+
+msgid "Right ear"
+msgstr "右耳"
+
+msgid "Headphone volume"
+msgstr "耳機音量"
+
+msgid "Pause"
+msgstr "暫停"
+
+msgid "Continue"
+msgstr "繼續"
+
+msgid "After this, do not touch the volume until the test ends."
+msgstr "此後在測試結束前請不要調整音量。"
+
+msgid "Ready, start"
+msgstr "準備好了，開始"
+
+msgid "Heard"
+msgstr "聽到了"
+
+msgid "Stop the test"
+msgstr "停止測試"
+
+msgid "Go on anyway"
+msgstr "仍然繼續"
+
+msgid "Check and try again"
+msgstr "檢查後重試"
+
+msgid "Nothing is kept before you choose."
+msgstr "在你選擇之前不會儲存任何內容。"
+
+msgid "Discard"
+msgstr "捨棄"
+
+msgid "Use this adjustment"
+msgstr "使用此調整"
+
+msgid "Or press the space bar"
+msgstr "或按空白鍵"
+
+msgid ""
+"Put on the headphones: the side marked L on the left ear, R on the right. "
+"Stay somewhere quiet and pause music and videos."
+msgstr "戴上耳機：標有 L 的一側戴在左耳，R 戴在右耳。待在安靜的地方，並暫停音樂和影片。"
+
+msgid ""
+"You are hearing beeps on both sides. Change the volume until the beep is "
+"quiet, but easy to hear."
+msgstr "你正在兩側聽到提示音。調整音量，直到提示音輕柔但容易聽到。"
+
+msgid "Left ear noted. Now the right ear."
+msgstr "已記錄左耳。現在是右耳。"
+
+msgid "You did not mark the first two sounds on this side"
+msgstr "你沒有標記這一側的前兩個聲音"
+
+msgid ""
+"Check that the headphone is on and well placed. If you already know you hear "
+"little on this side, you can go on: for the sounds you do not hear, the "
+"adjustment strengthens this side with care, without overdoing it."
+msgstr "請檢查耳機是否戴好、位置是否合適。如果你已經知道這一側聽得不太清楚，可以繼續：對於你聽不到的聲音，調整會謹慎地增強這一側，不會過度。"
+
+msgid ""
+"Nothing gets louder than these headphones already played: the adjustment "
+"lowers the rest to make room."
+msgstr "不會比這副耳機原本的聲音更大聲：調整會降低其餘部分來騰出空間。"
+
+msgid "Both sides answered alike. The adjustment barely changes the sound."
+msgstr "兩側的回答相同。調整幾乎不會改變聲音。"
+
+msgid "The adjustment will make the bass stronger on the left side"
+msgstr "調整將增強左側的低音"
+
+msgid "The adjustment will make the voice stronger on the left side"
+msgstr "調整將增強左側的人聲"
+
+msgid "The adjustment will make the treble stronger on the left side"
+msgstr "調整將增強左側的高音"
+
+msgid "The adjustment will make the bass stronger on the right side"
+msgstr "調整將增強右側的低音"
+
+msgid "The adjustment will make the voice stronger on the right side"
+msgstr "調整將增強右側的人聲"
+
+msgid "The adjustment will make the treble stronger on the right side"
+msgstr "調整將增強右側的高音"
+
+msgid ""
+"One sound was not heard on the left side ({sound}). It may be the volume or "
+"how the headphone sits. You can test only that sound again."
+msgstr "左側有一個聲音沒有聽到（{sound}）。可能是音量或耳機配戴方式的關係。你可以只重新測試這個聲音。"
+
+msgid ""
+"One sound was not heard on the right side ({sound}). It may be the volume or "
+"how the headphone sits. You can test only that sound again."
+msgstr "右側有一個聲音沒有聽到（{sound}）。可能是音量或耳機配戴方式的關係。你可以只重新測試這個聲音。"
+
+msgid "Hearing test"
+msgstr "聽力測試"
+
+msgid "Testing again: {sound}"
+msgstr "正在重新測試：{sound}"
+
+msgid "Your answers are kept. Go on when you like."
+msgstr "你的回答已儲存。隨時可以繼續。"
+
+msgid "The test needs an output with a left and a right channel."
+msgstr "測試需要具有左右聲道的輸出。"
+
+msgid ""
+"The test uses the volume of {volume}. When you leave, the volume goes back to"
+" what it was."
+msgstr "測試使用 {volume} 的音量。離開時，音量會恢復原樣。"
+
+msgid ""
+"The beeps start faint and get stronger. Press Heard as soon as you hear the "
+"beep."
+msgstr "提示音從很弱開始，逐漸變強。一聽到提示音就按「聽到了」。"
+
+msgid "Almost done"
+msgstr "快完成了"
+
+msgid "One more sound on this side, to check"
+msgstr "這一側再測一個聲音，用於確認"
+
+msgid "Sound {number} of {count}"
+msgstr "第 {number} 個聲音，共 {count} 個"
+
+msgid ""
+"The beep did not play. Check that the output is still connected, then try "
+"again."
+msgstr "提示音沒有播放。請檢查輸出是否仍然連接，然後重試。"
+
+msgid "Right. Once more, to confirm."
+msgstr "好的。再來一次，用於確認。"
+
+msgid "Wait to hear the beep before pressing Heard."
+msgstr "請在聽到提示音後再按「聽到了」。"
+
+msgid "The volume is high for the test. Lower it a little."
+msgstr "測試音量太高。請稍微調低。"
+
+msgid "Test done"
+msgstr "測試完成"
+
+msgid ""
+"In the earlier test: {before} (you changed it to {changed}). In this test: "
+"{now}."
+msgstr "上次測試：{before}（你改為 {changed}）。本次測試：{now}。"
+
+msgid "In the earlier test: {before}. In this test: {now}."
+msgstr "上次測試：{before}。本次測試：{now}。"
+
+msgid "If you use this one, your change at this point goes."
+msgstr "如果使用這個，你在這個點上的更改將會遺失。"
+
+msgid "Keep as it was"
+msgstr "保持原樣"
+
+msgid "Use this one"
+msgstr "使用這個"
+
+msgid "Stop the test?"
+msgstr "要停止測試嗎？"
+
+msgid "The answers of this test will be discarded."
+msgstr "本次測試的回答將被捨棄。"
+
+msgid "Continue the test"
+msgstr "繼續測試"
+
+msgid "Discard the test"
+msgstr "捨棄測試"
+
+msgid ""
+"The output or its socket changed, so the levels found no longer compare. "
+"Start again with them as they are."
+msgstr "輸出或其插孔已改變，因此找到的電平無法再比較。請依目前狀態重新開始。"
+
+msgid "The volume changed. It is back to the test's volume ({volume})."
+msgstr "音量已改變。已恢復到測試音量（{volume}）。"
+
+msgid "A 4-minute test · changes only the sound of these headphones"
+msgstr "4 分鐘測試 · 只改變這副耳機的聲音"
+
+msgid "Off · your test is kept"
+msgstr "關閉 · 你的測試已保留"
+
+msgid "On · only on these headphones"
+msgstr "開啟 · 僅限這副耳機"
+
+msgid ""
+"{count} sound was not heard. It may be the volume or how the headphone sits. "
+"You can test only those sounds again."
+msgid_plural ""
+"{count} sounds were not heard. It may be the volume or how the headphone "
+"sits. You can test only those sounds again."
+msgstr[0] "有 {count} 個聲音沒有聽到。可能是音量或耳機配戴方式的關係。你可以只重新測試這些聲音。"
+
+msgid "About {count} minute left"
+msgid_plural "About {count} minutes left"
+msgstr[0] "大約還剩 {count} 分鐘"
+
+msgid "Open on a page: listen, speak, programs or devices"
+msgstr "在頁面中開啟：listen、speak、programs 或 devices"
+
+msgid "The sound service went down {count} time in the last minute"
+msgid_plural "The sound service went down {count} times in the last minute"
+msgstr[0] "聲音服務在過去一分鐘內中斷了 {count} 次"
+
+msgid "The sound service keeps going down after restarting"
+msgstr "聲音服務在重新啟動後仍不斷中斷"
+
+msgid "Even out speech and equalizer"
+msgstr "說話平衡和等化器"
+
+msgid ""
+"Brings loud and quiet speech closer together, as a compressor does. At 0 % it"
+" is off."
+msgstr "像壓縮器一樣拉近大聲與小聲說話的差距。為 0 % 時關閉。"
+
+msgid "What Even out does"
+msgstr "平衡說話的作用"
+
+msgid "Even out"
+msgstr "平衡說話"
+
+msgctxt "voice"
+msgid "Equalizer"
+msgstr "等化器"
+
+msgid "Not in use now"
+msgstr "目前未使用"
+
+msgid "Ready"
+msgstr "就緒"
+
+msgid "Removes the voices of other people"
+msgstr "去除其他人的聲音"
+
+msgid ""
+"Values set on the command line replace the recommended ones for the "
+"Economical noise filter."
+msgstr "在命令列中設定的值將取代經濟型降噪的建議值。"
+
+msgid "Reduce background noise"
+msgstr "減少背景噪音"
+
+msgctxt "noise filter"
+msgid "Off"
+msgstr "關閉"
+
+msgid "Economical (DFN3)"
+msgstr "經濟（DFN3）"
+
+msgid "High quality (DPDFNet)"
+msgstr "高品質（DPDFNet）"
+
+msgid "Removes fan, keyboard, traffic and room noise"
+msgstr "去除風扇、鍵盤、交通和房間噪音"
+
+msgid "Reduce room echo"
+msgstr "減少房間回音"
+
+msgid ""
+"Removes from the recording the sound you hear on speakers connected to the "
+"computer"
+msgstr "從錄音中去除你從電腦所接喇叭聽到的聲音"
+
+msgid ""
+"1 keeps quiet voices and lets more noise through; 5 mutes more noise and may "
+"cut faint words."
+msgstr "1 保留輕聲並讓更多噪音通過；5 消除更多噪音，但可能截斷輕聲說出的字詞。"
+
+msgid "Back"
+msgstr "返回"
+
+msgid "Choose another output"
+msgstr "選擇其他輸出"
+
+msgid "Choose another microphone"
+msgstr "選擇其他麥克風"
+
+msgid "Audio output"
+msgstr "音訊輸出"
+
+msgid "Audio input"
+msgstr "音訊輸入"
+
+msgid "Voices and volume"
+msgstr "人聲和音量"
+
+msgid "Steady volume"
+msgstr "穩定音量"
+
+msgid "One video does not come out much louder than another"
+msgstr "一部影片不會比另一部大聲很多"
+
+msgid "steady volume"
+msgstr "穩定音量"
+
+msgid "Voices, volume, bass, enveloping sound and equalizer"
+msgstr "人聲、音量、低音、環繞感和等化器"
+
+msgid "Settings of each output"
+msgstr "每個輸出的設定"
+
+msgid "Volume of each side and sound delay"
+msgstr "每側音量和聲音延遲"
+
+msgid "Enhancements are off"
+msgstr "音效增強已關閉"
+
+msgid "Every device plays the original sound"
+msgstr "所有裝置都在播放原始聲音"
+
+msgid "Turn on enhancements"
+msgstr "開啟音效增強"
+
+msgid "Turn on the enhancements on Listen to hear these settings."
+msgstr "在「聆聽」中開啟音效增強，即可聽到這些設定的效果。"
+
+msgid "No enhancements: night mode, equalizer and adjustments are off"
+msgstr "無音效增強：夜間模式、等化器和調整皆已關閉"
+
+msgid "Steady volume, in Adjust to my taste"
+msgstr "穩定音量，在「依我的喜好調整」中"
+
+msgid "Make voices clearer, in Adjust to my taste"
+msgstr "讓人聲更清晰，在「依我的喜好調整」中"
+
+msgid "Mode of this device"
+msgstr "此裝置的模式"
+
+msgid "Better sound; the headphones' microphone stays off"
+msgstr "音質更好；耳機的麥克風保持關閉"
+
+msgid "Looking for a microphone?"
+msgstr "在找麥克風嗎？"
+
+msgid "On “{card}”, choose “{mode}” in Mode of this device."
+msgstr "在「{card}」的「此裝置的模式」中選擇「{mode}」。"
+
+msgid "The music plays a little worse; to go back, choose “{mode}”."
+msgstr "音樂聽起來會稍差一些；要恢復，請選擇「{mode}」。"
+
+msgid ""
+"Plug in the microphone and check its cable. Bluetooth headphones must be on "
+"and connected."
+msgstr "請連接麥克風並檢查線材。藍牙耳機必須已開啟並連線。"
+
+msgid "Looking for where the sound plays?"
+msgstr "在找聲音從哪裡輸出嗎？"
+
+msgid ""
+"Turn on the TV, the monitor or the speakers and check the cable. Bluetooth "
+"headphones must be on and connected."
+msgstr "請開啟電視、螢幕或喇叭並檢查線材。藍牙耳機必須已開啟並連線。"
+
+msgid "Didn't find your device?"
+msgstr "沒找到你的裝置？"
+
+msgid "See all of them in Devices"
+msgstr "在「裝置」中檢視全部"
+
+msgid "Draw the sound's curve or correct your headphones' sound"
+msgstr "繪製聲音曲線，或校正你的耳機聲音"

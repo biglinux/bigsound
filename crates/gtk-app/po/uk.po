@@ -40,9 +40,6 @@ msgstr "Власний"
 msgid "Save as profile…"
 msgstr "Зберегти як профіль…"
 
-msgid "Bass boost"
-msgstr "Підсилення басу"
-
 msgid "Clarity"
 msgstr "Чіткість"
 
@@ -106,21 +103,11 @@ msgstr "Не вдалося перемістити віртуальні коло
 msgid "Equalizer"
 msgstr "Еквалайзер"
 
-msgid "Volume and protection"
-msgstr "Гучність і захист"
-
 msgid "Clipping protection"
 msgstr "Захист від перевантаження"
 
 msgid "Holds peaks before they distort"
 msgstr "Стримує піки, перш ніж вони почнуть спотворюватися"
-
-msgid ""
-"They apply to {device}. The groups follow the order the sound passes through"
-" them."
-msgstr ""
-"Застосовуються до {device}. Групи йдуть у тому порядку, в якому через них "
-"проходить звук."
 
 msgid "Ceiling and release apply with the protection on"
 msgstr "Стеля й час відновлення діють, коли захист увімкнено"
@@ -464,12 +451,6 @@ msgstr "Від {min} до {max}"
 msgid "Click to type"
 msgstr "Натисніть, щоб ввести значення"
 
-msgid "Less"
-msgstr "Менше"
-
-msgid "More"
-msgstr "Більше"
-
 msgid "Bluetooth headphone microphone"
 msgstr "Мікрофон Bluetooth-навушників"
 
@@ -754,9 +735,6 @@ msgstr "Переклад"
 msgid "Main menu"
 msgstr "Головне меню"
 
-msgid "Advanced settings"
-msgstr "Розширені налаштування"
-
 msgctxt "processing"
 msgid "Off"
 msgstr "Вимкнено"
@@ -977,9 +955,6 @@ msgstr "Звук ніби лунає спереду, відкритіший"
 msgid "Fuller sound from the front, each side in its place"
 msgstr "Повніший звук спереду, кожна сторона на своєму місці"
 
-msgid "Automatic choice"
-msgstr "Автоматичний вибір"
-
 msgid "Reload"
 msgstr "Завантажити знову"
 
@@ -996,18 +971,6 @@ msgstr "Розпізнано як Bluetooth-колонку"
 
 msgid "Automatic"
 msgstr "Автоматично"
-
-msgid "Choose"
-msgstr "Вибрати"
-
-msgid "How to choose the optimization"
-msgstr "Як вибирати оптимізацію"
-
-msgid "Remembered for each device"
-msgstr "Запам'ятовується для кожного пристрою"
-
-msgid "Optimized for"
-msgstr "Оптимізовано для"
 
 msgid "My profiles"
 msgstr "Мої профілі"
@@ -1028,24 +991,9 @@ msgstr ""
 msgid "Amount of depth"
 msgstr "Сила ефекту глибини"
 
-msgid "Quick adjustments"
-msgstr "Швидкі налаштування"
-
 # === Slider titles ===
 msgid "Bass"
 msgstr "Бас"
-
-msgid "Fuller bass on small speakers"
-msgstr "Повніший бас на маленьких колонках"
-
-msgid "Clearer voices and details"
-msgstr "Чіткіші голоси й деталі"
-
-msgid "Even volume"
-msgstr "Рівна гучність"
-
-msgid "A compressor: keeps ads and loud scenes from shouting"
-msgstr "Компресор: не дає рекламі й гучним сценам кричати"
 
 msgid "Options of {preset}"
 msgstr "Параметри «{preset}»"
@@ -1344,20 +1292,11 @@ msgstr "Прослуховування {microphone}"
 msgid "Recording what plays on {device}"
 msgstr "Запис того, що відтворюється на {device}"
 
-msgid "Recording from more than one input: {inputs}"
-msgstr ""
-
-msgid "More than one input"
-msgstr ""
-
 msgid "What plays on {device} (without BigSound's enhancements)"
 msgstr "Що відтворюється на {device} (без покращень BigSound)"
 
 msgid "without BigSound's enhancements"
 msgstr "без покращень BigSound"
-
-msgid "Brings quiet speech and loud scenes to a similar volume"
-msgstr "Вирівнює тиху мову й гучні сцени за гучністю"
 
 msgid "none, nothing playing"
 msgstr "немає, нічого не відтворюється"
@@ -1564,9 +1503,6 @@ msgstr "Добрий рівень"
 
 msgid "Too loud"
 msgstr "Надто гучно"
-
-msgid "Too loud on {device}"
-msgstr "Надто гучно на {device}"
 
 msgid "Filters of this microphone"
 msgstr "Фільтри цього мікрофона"
@@ -2163,9 +2099,6 @@ msgstr "В одній програмі немає звуку"
 msgid "My microphone does not work"
 msgstr "Мій мікрофон не працює"
 
-msgid "My microphone is too quiet, or it distorts"
-msgstr "Мій мікрофон надто тихий або спотворює звук"
-
 msgid "The volume is too low even at 100%"
 msgstr "Гучність надто низька навіть на 100%"
 
@@ -2345,19 +2278,6 @@ msgid ""
 "later"
 msgstr "Додатне значення затримує інші місця; від'ємне — поточний вихід"
 
-msgid "Back to one place only"
-msgstr "Повернутися до одного місця"
-
-msgid ""
-"The sound may be a little out of sync between them; adjust it in Fix the "
-"sync"
-msgstr ""
-"Звук між ними може трохи розходитися; налаштуйте це в розділі «Виправити "
-"синхронізацію»"
-
-msgid "Choose 2 places or more"
-msgstr "Виберіть 2 місця або більше"
-
 msgid "Low"
 msgstr "Тихо"
 
@@ -2445,22 +2365,12 @@ msgstr "Зупинити прослуховування"
 msgid "Something wrong with the sound?"
 msgstr "Щось не так зі звуком?"
 
-msgid "Say what happens and see what to do"
-msgstr "Опишіть, що відбувається, і дізнайтеся, що робити"
-
 msgid "The sound arrives a little late, and the maximum volume is limited"
 msgstr ""
 "Звук надходить із невеликою затримкою, а максимальну гучність обмежено"
 
 msgid "The sound may be a little out of sync between them."
 msgstr "Звук між ними може трохи розходитися."
-
-msgid "Play on {count}"
-msgid_plural "Play on {count}"
-msgstr[0] "Відтворювати в {count} місці"
-msgstr[1] "Відтворювати в {count} місцях"
-msgstr[2] "Відтворювати в {count} місцях"
-msgstr[3] "Відтворювати в {count} місці"
 
 msgid "Playing on:"
 msgstr "Відтворюється через:"
@@ -2477,27 +2387,11 @@ msgstr "{list} і {last}"
 msgid "Where the sound plays"
 msgstr "Де відтворюється звук"
 
-msgid "Playing on {count} place"
-msgid_plural "Playing on {count} places"
-msgstr[0] "Відтворення в {count} місці"
-msgstr[1] "Відтворення в {count} місцях"
-msgstr[2] "Відтворення в {count} місцях"
-msgstr[3] "Відтворення в {count} місці"
-
-msgid "{places}, at the same time"
-msgstr "{places}, одночасно"
-
 msgid "Show the volume"
 msgstr "Показати гучність"
 
 msgid "Check the sound card"
 msgstr "Перевірити звукову карту"
-
-msgid "Receiver formats and speaker test, in Sound outputs"
-msgstr "Формати ресивера й перевірка колонок — у розділі «Звукові виходи»"
-
-msgid "Type of sound"
-msgstr "Тип звуку"
 
 msgid "Adjust to my taste"
 msgstr "Налаштувати на свій смак"
@@ -2512,30 +2406,11 @@ msgstr[1] "{count} місця"
 msgstr[2] "{count} місць"
 msgstr[3] "{count} місце"
 
-msgid "More bass, clear voices and steady volume"
-msgstr "Більше басу, чіткі голоси й стабільна гучність"
-
-msgid "Bass boost, clarity, stereo, depth and protection"
-msgstr "Підсилення басу, чіткість, стерео, глибина й захист"
-
-msgid ""
-"Each side's volume, connector, sync with the picture, formats, and the "
-"corrections of headphones and hearing"
-msgstr ""
-"Гучність кожної сторони, роз'єм, синхронізація із зображенням, формати, а "
-"також корекція навушників і слуху"
-
-msgid "More options"
-msgstr "Інші параметри"
-
 msgid "Echo removal could not start."
 msgstr "Не вдалося запустити видалення відлуння."
 
 msgid "Stopped working: use Try again above"
 msgstr "Перестало працювати: скористайтеся кнопкою «Повторити» вище"
-
-msgid "Choose the type: speakers, headphones, TV…"
-msgstr "Вибрати тип: колонки, навушники, телевізор…"
 
 msgid ""
 "Devices exist, but none is chosen, so a program asking for the speakers is "
@@ -2562,13 +2437,6 @@ msgstr ""
 "Деякі записи просто тихі, як і деякі пристрої. Для таких випадків гучність "
 "на сторінці «Слухати» піднімається понад 100%, ціною спотворень на піках."
 
-# === Falar ===
-msgid "You speak through this microphone"
-msgstr "Ви говорите через цей мікрофон"
-
-msgid "You speak through this microphone · {model}"
-msgstr "Ви говорите через цей мікрофон · {model}"
-
 msgid "Adjust each microphone…"
 msgstr "Налаштувати кожен мікрофон…"
 
@@ -2578,33 +2446,17 @@ msgstr "Мікрофон, що використовується"
 msgid "Adjust volume for my voice"
 msgstr "Налаштувати гучність під мій голос"
 
-msgid "Voice cleaning"
-msgstr "Очищення голосу"
-
 msgid "Noise filter quality"
 msgstr "Якість фільтра шуму"
 
 msgid "Technical details"
 msgstr "Технічні подробиці"
 
-msgid "Remove echo"
-msgstr "Видаляти відлуння"
-
 msgid "Only for {device}, which has filters of its own"
 msgstr "Лише для {device}: цей пристрій має власні фільтри"
 
-msgid ""
-"When to remove the echo, silence when I'm not speaking, even out loud and "
-"quiet speech, and each microphone"
-msgstr ""
-"Коли видаляти відлуння, приглушення, поки я не говорю, вирівнювання гучного "
-"й тихого мовлення та налаштування кожного мікрофона"
-
 msgid "Even out loud and quiet speech"
 msgstr "Вирівнювати гучне й тихе мовлення"
-
-msgid "When to remove the echo"
-msgstr "Коли видаляти відлуння"
 
 msgid "Every microphone"
 msgstr "Усі мікрофони"
@@ -2925,9 +2777,6 @@ msgstr "Звук переривається або запускається із
 msgid "I hear from one side only"
 msgstr "Чути лише з одного боку"
 
-msgid "The Bluetooth headphones sound bad"
-msgstr "Bluetooth-навушники погано звучать"
-
 msgid "The TV or the monitor (HDMI) does not appear"
 msgstr "Телевізор або монітор (HDMI) не з'являється"
 
@@ -3010,12 +2859,6 @@ msgstr[1] ""
 msgstr[2] "За останню хвилину BigSound зафіксував {count} падінь WirePlumber."
 msgstr[3] ""
 "За останню хвилину BigSound зафіксував {count} падіння WirePlumber."
-
-msgid ""
-"Pick what you notice. What BigSound detects by itself already shows on Home."
-msgstr ""
-"Виберіть, що ви помічаєте. Те, що BigSound виявляє сам, уже показано на "
-"сторінці «Головна»."
 
 msgid "Leave what usually fails playing. BigSound measures for 5 seconds."
 msgstr ""
@@ -3292,9 +3135,6 @@ msgstr "Коли цього просить програма, на всіх Bluet
 msgid "Choose another SOFA file of head measurements."
 msgstr "Виберіть інший файл SOFA з вимірюваннями голови."
 
-msgid "Recommended for this device"
-msgstr "Рекомендовано для цього пристрою"
-
 msgid "You changed: {settings}"
 msgstr "Ви змінили: {settings}"
 
@@ -3325,12 +3165,6 @@ msgstr[0] "{count} шлях веде сюди"
 msgstr[1] "{count} шляхи ведуть сюди"
 msgstr[2] "{count} шляхів веде сюди"
 msgstr[3] "{count} шлях веде сюди"
-
-msgid "Choose at least two places"
-msgstr "Виберіть принаймні два місця"
-
-msgid "Bass, clarity and more options"
-msgstr "Бас, чіткість та інші параметри"
 
 msgid "Could not check this computer: {cause}."
 msgstr "Не вдалося перевірити цей комп'ютер: {cause}."
@@ -3413,9 +3247,6 @@ msgstr "Зрізати зайвий бас"
 msgid "Equalizer of {device}"
 msgstr "Еквалайзер: {device}"
 
-msgid "Lowered points {points} by up to {amount}."
-msgstr "Точки {points} знижено на величину до {amount}."
-
 msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
 msgstr "Знижує голос настільки, наскільки його підіймають точки, тож підсилення змінює тембр, а не гучність"
 
@@ -3445,3 +3276,832 @@ msgstr "Дванадцять точок, зрізання зайвого бас�
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Підіймає або знижує кожну частину голосу"
+
+msgid ""
+"A leveler of perceived loudness (EBU R128): raises quiet passages and lowers "
+"loud ones over a few seconds"
+msgstr ""
+"Вирівнювач сприйнятої гучності (EBU R128): за кілька секунд піднімає тихі "
+"фрагменти й опускає гучні"
+
+msgid "Recording from more than one input: {inputs}"
+msgstr "Запис із кількох входів: {inputs}"
+
+msgid "More than one input"
+msgstr "Кілька входів"
+
+msgid "Reached full scale on {device}"
+msgstr "Досягнуто повного рівня на {device}"
+
+msgid "{count} path starts here"
+msgid_plural "{count} paths start here"
+msgstr[0] "Звідси починається {count} шлях"
+msgstr[1] "Звідси починаються {count} шляхи"
+msgstr[2] "Звідси починається {count} шляхів"
+msgstr[3] "Звідси починається {count} шлях"
+
+msgid ""
+"Pick what you notice. What BigSound detects by itself already shows at the "
+"top of the page."
+msgstr ""
+"Виберіть, що ви помічаєте. Те, що BigSound виявляє сам, уже показано вгорі "
+"сторінки."
+
+msgid "Lowered point {points} by up to {amount}."
+msgid_plural "Lowered points {points} by up to {amount}."
+msgstr[0] "Точки {points} опущено не більше ніж на {amount}."
+msgstr[1] "Точки {points} опущено не більше ніж на {amount}."
+msgstr[2] "Точки {points} опущено не більше ніж на {amount}."
+msgstr[3] "Точку {points} опущено не більше ніж на {amount}."
+
+msgctxt "amount"
+msgid "Off"
+msgstr "Вимк."
+
+msgid "A little"
+msgstr "Трохи"
+
+msgid "Medium"
+msgstr "Середньо"
+
+msgid "A lot"
+msgstr "Сильно"
+
+msgid "Play on several places"
+msgstr "Відтворювати в кількох місцях"
+
+msgid "Playing on"
+msgstr "Відтворюється на"
+
+msgid "Play on several places…"
+msgstr "Відтворювати в кількох місцях…"
+
+msgid "Use this output"
+msgstr "Використати цей вихід"
+
+msgid "This output is not playing now"
+msgstr "Цей вихід зараз нічого не відтворює"
+
+msgid "Use it to hear what its settings change"
+msgstr "Використайте його, щоб почути, що змінюють його налаштування"
+
+msgid "The headset's microphone is in a call"
+msgstr "Мікрофон гарнітури зайнятий дзвінком"
+
+msgid "Meanwhile, music on the headset sounds muffled"
+msgstr "Тим часом музика в гарнітурі звучить глухо"
+
+msgid "Adjust the sync"
+msgstr "Налаштувати синхронізацію"
+
+msgid "The places may play a little out of sync"
+msgstr "Місця можуть звучати трохи несинхронно"
+
+msgid "Adjust it if one of them sounds ahead of the other"
+msgstr "Налаштуйте її, якщо одне з них звучить раніше за інше"
+
+msgid "Use {microphone}"
+msgstr "Використати {microphone}"
+
+msgid "Type of device"
+msgstr "Тип пристрою"
+
+msgid "Chosen by itself; change it if it is wrong"
+msgstr "Вибрано автоматично; змініть, якщо неправильно"
+
+msgid "Back to normal"
+msgstr "Повернути до звичайного"
+
+msgid "Everything at normal"
+msgstr "Усе в нормі"
+
+msgid "Make voices clearer"
+msgstr "Зробити голоси чіткішими"
+
+msgid ""
+"No profile saved yet. Save one in Adjust to my taste once the sound is as you"
+" like it."
+msgstr ""
+"Збережених профілів поки немає. Збережіть профіль у розділі «Налаштувати на "
+"свій смак», коли звук вам сподобається."
+
+msgid "clearer voices"
+msgstr "чіткіші голоси"
+
+msgid "night mode"
+msgstr "нічний режим"
+
+msgid "bass"
+msgstr "баси"
+
+msgid "equalizer"
+msgstr "еквалайзер"
+
+msgid "enveloping sound"
+msgstr "об'ємний звук"
+
+msgid "other settings"
+msgstr "інші налаштування"
+
+msgid "Night mode"
+msgstr "Нічний режим"
+
+msgid "Explosions and jump scares quieter, voices up front"
+msgstr "Вибухи й лякливі моменти тихіше, голоси на передньому плані"
+
+msgid "My voice is too low on a call, or it distorts"
+msgstr "Мій голос у дзвінку надто тихий або спотворюється"
+
+msgid "The other person hears an echo"
+msgstr "Співрозмовник чує луну"
+
+msgid "Reduce the echo, in Speak"
+msgstr "Приглушити луну, у розділі «Говорити»"
+
+msgid "Turn it on if the person you talk to hears their own voice back"
+msgstr "Увімкніть, якщо співрозмовник чує власний голос назад"
+
+msgid "The volume changes a lot from one video to the next"
+msgstr "Гучність сильно змінюється від одного відео до іншого"
+
+msgid "Quiet speech and loud scenes come to a similar volume"
+msgstr "Тиха мова й гучні сцени звучать зі схожою гучністю"
+
+msgid "I cannot make out what people say"
+msgstr "Я не розбираю, що кажуть люди"
+
+msgid "Voices stand out from music and effects"
+msgstr "Голоси вирізняються на тлі музики та ефектів"
+
+msgid "The voices do not match the lips"
+msgstr "Голоси не збігаються з рухом губ"
+
+msgid ""
+"Opens the settings of the output in use, where the sound can wait for the "
+"picture"
+msgstr ""
+"Відкриває налаштування виходу, що використовується, де звук може зачекати на "
+"зображення"
+
+msgid "The Bluetooth headphones sound muffled"
+msgstr "Bluetooth-навушники звучать глухо"
+
+msgid "Reduce the echo"
+msgstr "Приглушити луну"
+
+msgid "Strengthens the bass the speaker plays and recreates what it cannot"
+msgstr "Підсилює баси, які відтворює динамік, і відтворює ті, яких він не може"
+
+msgid "Fine enveloping sound settings"
+msgstr "Тонкі налаштування об'ємного звуку"
+
+msgid "Stereo and protection"
+msgstr "Стерео та захист"
+
+msgid "Fine settings"
+msgstr "Тонкі налаштування"
+
+msgid "Saved profiles"
+msgstr "Збережені профілі"
+
+msgid "Use, rename, import or export"
+msgstr "Використати, перейменувати, імпортувати чи експортувати"
+
+msgid "Receiver formats and speaker test"
+msgstr "Формати ресивера й перевірка колонок"
+
+msgid "Opens the sides; 1.0 leaves it as it is."
+msgstr "Розкриває сторони; 1,0 залишає як є."
+
+msgid "KEMAR (default)"
+msgstr "KEMAR (типово)"
+
+msgid "Head model, amount and speaker angle"
+msgstr "Модель голови, міра й кут колонок"
+
+msgid "Amount and speaker angle apply with Soft, Natural or Intense depth"
+msgstr "Міра й кут колонок діють із глибиною «М'яке», «Живе» або «Сильне»"
+
+msgid "Ceiling, recovery and input gain"
+msgstr "Стеля, відновлення й підсилення входу"
+
+msgid "Same (0 dB)"
+msgstr "Так само (0 дБ)"
+
+msgid "A little stronger"
+msgstr "Трохи сильніше"
+
+msgid "Stronger"
+msgstr "Сильніше"
+
+msgid "Much stronger"
+msgstr "Набагато сильніше"
+
+msgid "A little weaker"
+msgstr "Трохи слабше"
+
+msgid "Weaker"
+msgstr "Слабше"
+
+msgid "Much weaker"
+msgstr "Набагато слабше"
+
+msgid "stronger"
+msgstr "сильніше"
+
+msgid "same"
+msgstr "так само"
+
+msgid "weaker"
+msgstr "слабше"
+
+msgctxt "ear graph"
+msgid "bass"
+msgstr "баси"
+
+msgctxt "ear graph"
+msgid "voice"
+msgstr "голос"
+
+msgctxt "ear graph"
+msgid "treble"
+msgstr "високі"
+
+msgid "Barely any change"
+msgstr "Майже без змін"
+
+msgid "Bass stronger · up to {gain}"
+msgstr "Баси сильніше · до {gain}"
+
+msgid "Voice stronger · up to {gain}"
+msgstr "Голос сильніше · до {gain}"
+
+msgid "Treble stronger · up to {gain}"
+msgstr "Високі сильніше · до {gain}"
+
+msgid "It takes about 4 minutes. It is not a medical exam."
+msgstr "Триває близько 4 хвилин. Це не медичне обстеження."
+
+msgid "Adjust the sound to your hearing"
+msgstr "Підлаштувати звук під ваш слух"
+
+msgid ""
+"You hear some beeps through the headphones and press a button when you hear "
+"them. In the end, BigSound strengthens the sounds each ear hears less. This "
+"changes only the sound of these headphones, and you can turn it off whenever "
+"you like."
+msgstr ""
+"Ви почуєте в навушниках кілька сигналів і натискатимете кнопку, коли їх "
+"почуєте. Наприкінці BigSound підсилить звуки, які кожне вухо чує гірше. Це "
+"змінює лише звук цих навушників, і ви можете вимкнути це будь-коли."
+
+msgid "Use the adjustment to my hearing"
+msgstr "Використати підлаштування під мій слух"
+
+msgid "With adjustment"
+msgstr "З підлаштуванням"
+
+msgid "Without adjustment"
+msgstr "Без підлаштування"
+
+msgid "Leave something playing and switch"
+msgstr "Увімкніть щось і перемикайтеся"
+
+msgid "Compare"
+msgstr "Порівняти"
+
+msgid "Touch a point to change it"
+msgstr "Торкніться точки, щоб змінити її"
+
+msgid "Back to the test's value"
+msgstr "Повернути значення з перевірки"
+
+msgid "Test this sound again"
+msgstr "Перевірити цей звук ще раз"
+
+msgid "Take the whole test again"
+msgstr "Пройти всю перевірку знову"
+
+msgid "Remove the adjustment"
+msgstr "Видалити підлаштування"
+
+msgid "About this adjustment"
+msgstr "Про це підлаштування"
+
+msgid ""
+"This is not a medical exam. If you feel you hear less, see a health "
+"professional."
+msgstr ""
+"Це не медичне обстеження. Якщо вам здається, що ви стали гірше чути, "
+"зверніться до фахівця."
+
+msgid "Remove the adjustment?"
+msgstr "Видалити підлаштування?"
+
+msgid "The sound goes back to how it was, and the test is deleted."
+msgstr "Звук стане таким, як був, а перевірку буде видалено."
+
+msgid "The sound is as it was before this adjustment. Your test stays kept."
+msgstr "Звук такий самий, як до цього підлаштування. Вашу перевірку збережено."
+
+msgid ""
+"Nothing gets louder than these headphones already played; the sound may seem "
+"a little quieter."
+msgstr ""
+"Ніщо не стане гучнішим, ніж ці навушники вже звучали; звук може здатися трохи"
+" тихішим."
+
+msgid "● changed by you · – the test's value"
+msgstr "● змінено вами · – значення з перевірки"
+
+msgid "◌ no sure answer in the test"
+msgstr "◌ немає певної відповіді в перевірці"
+
+msgid "you changed this point"
+msgstr "ви змінили цю точку"
+
+msgid "1 dB per press"
+msgstr "1 дБ за натискання"
+
+msgid "Weaker: {sound}"
+msgstr "Слабше: {sound}"
+
+msgid "Stronger: {sound}"
+msgstr "Сильніше: {sound}"
+
+msgid "{sound} ({ear}): not heard in the test"
+msgstr "{sound} ({ear}): не почуто під час перевірки"
+
+msgid "{sound} ({ear}): the answers differed"
+msgstr "{sound} ({ear}): відповіді різнилися"
+
+msgid "It may be the volume or how the headphone sits"
+msgstr "Можливо, річ у гучності або в тому, як сидять навушники"
+
+msgid "Test again"
+msgstr "Перевірити ще раз"
+
+msgid "%-d %B"
+msgstr "%-d %B"
+
+msgid "Made on {date} with {device}"
+msgstr "Зроблено {date} на {device}"
+
+msgid "Made with {device}"
+msgstr "Зроблено на {device}"
+
+msgid "Headphone correction: {name}"
+msgstr "Корекція навушників: {name}"
+
+msgid "No headphone correction"
+msgstr "Без корекції навушників"
+
+msgid "test volume {volume}"
+msgstr "гучність перевірки {volume}"
+
+msgid ""
+"made with another headphone correction: take the test again for a better "
+"result"
+msgstr ""
+"зроблено з іншою корекцією навушників: пройдіть перевірку знову для кращого "
+"результату"
+
+msgid "Bass (250 Hz)"
+msgstr "Баси (250 Гц)"
+
+msgid "Low mids (500 Hz)"
+msgstr "Нижня середина (500 Гц)"
+
+msgid "Voice (1 kHz)"
+msgstr "Голос (1 кГц)"
+
+msgid "Clear voice (2 kHz)"
+msgstr "Чіткий голос (2 кГц)"
+
+msgid "Treble (4 kHz)"
+msgstr "Високі (4 кГц)"
+
+msgid "Fine treble (8 kHz)"
+msgstr "Тонкі високі (8 кГц)"
+
+msgid "Left ear"
+msgstr "Ліве вухо"
+
+msgid "Right ear"
+msgstr "Праве вухо"
+
+msgid "Headphone volume"
+msgstr "Гучність навушників"
+
+msgid "Pause"
+msgstr "Пауза"
+
+msgid "Continue"
+msgstr "Продовжити"
+
+msgid "After this, do not touch the volume until the test ends."
+msgstr "Після цього не чіпайте гучність до кінця перевірки."
+
+msgid "Ready, start"
+msgstr "Готово, почати"
+
+msgid "Heard"
+msgstr "Чую"
+
+msgid "Stop the test"
+msgstr "Зупинити перевірку"
+
+msgid "Go on anyway"
+msgstr "Усе одно продовжити"
+
+msgid "Check and try again"
+msgstr "Перевірити й спробувати знову"
+
+msgid "Nothing is kept before you choose."
+msgstr "Нічого не зберігається, доки ви не виберете."
+
+msgid "Discard"
+msgstr "Відкинути"
+
+msgid "Use this adjustment"
+msgstr "Використати це підлаштування"
+
+msgid "Or press the space bar"
+msgstr "Або натисніть пробіл"
+
+msgid ""
+"Put on the headphones: the side marked L on the left ear, R on the right. "
+"Stay somewhere quiet and pause music and videos."
+msgstr ""
+"Надіньте навушники: бік із літерою L на ліве вухо, R на праве. Будьте в "
+"тихому місці й поставте музику та відео на паузу."
+
+msgid ""
+"You are hearing beeps on both sides. Change the volume until the beep is "
+"quiet, but easy to hear."
+msgstr ""
+"Ви чуєте сигнали з обох боків. Змінюйте гучність, доки сигнал не стане тихим,"
+" але добре чутним."
+
+msgid "Left ear noted. Now the right ear."
+msgstr "Ліве вухо записано. Тепер праве вухо."
+
+msgid "You did not mark the first two sounds on this side"
+msgstr "Ви не позначили перші два звуки з цього боку"
+
+msgid ""
+"Check that the headphone is on and well placed. If you already know you hear "
+"little on this side, you can go on: for the sounds you do not hear, the "
+"adjustment strengthens this side with care, without overdoing it."
+msgstr ""
+"Перевірте, що навушник надіто й він добре сидить. Якщо ви вже знаєте, що з "
+"цього боку чуєте погано, можна продовжити: для звуків, яких ви не чуєте, "
+"підлаштування обережно підсилить цей бік, без перебору."
+
+msgid ""
+"Nothing gets louder than these headphones already played: the adjustment "
+"lowers the rest to make room."
+msgstr ""
+"Ніщо не стане гучнішим, ніж ці навушники вже звучали: підлаштування знизить "
+"решту, щоб звільнити місце."
+
+msgid "Both sides answered alike. The adjustment barely changes the sound."
+msgstr "Обидва боки відповіли однаково. Підлаштування майже не змінює звук."
+
+msgid "The adjustment will make the bass stronger on the left side"
+msgstr "Підлаштування підсилить баси зліва"
+
+msgid "The adjustment will make the voice stronger on the left side"
+msgstr "Підлаштування підсилить голос зліва"
+
+msgid "The adjustment will make the treble stronger on the left side"
+msgstr "Підлаштування підсилить високі зліва"
+
+msgid "The adjustment will make the bass stronger on the right side"
+msgstr "Підлаштування підсилить баси справа"
+
+msgid "The adjustment will make the voice stronger on the right side"
+msgstr "Підлаштування підсилить голос справа"
+
+msgid "The adjustment will make the treble stronger on the right side"
+msgstr "Підлаштування підсилить високі справа"
+
+msgid ""
+"One sound was not heard on the left side ({sound}). It may be the volume or "
+"how the headphone sits. You can test only that sound again."
+msgstr ""
+"Один звук не було почуто зліва ({sound}). Можливо, річ у гучності або в тому,"
+" як сидять навушники. Можна перевірити знову лише цей звук."
+
+msgid ""
+"One sound was not heard on the right side ({sound}). It may be the volume or "
+"how the headphone sits. You can test only that sound again."
+msgstr ""
+"Один звук не було почуто справа ({sound}). Можливо, річ у гучності або в "
+"тому, як сидять навушники. Можна перевірити знову лише цей звук."
+
+msgid "Hearing test"
+msgstr "Перевірка слуху"
+
+msgid "Testing again: {sound}"
+msgstr "Повторна перевірка: {sound}"
+
+msgid "Your answers are kept. Go on when you like."
+msgstr "Ваші відповіді збережено. Продовжуйте, коли забажаєте."
+
+msgid "The test needs an output with a left and a right channel."
+msgstr "Для перевірки потрібен вихід із лівим і правим каналами."
+
+msgid ""
+"The test uses the volume of {volume}. When you leave, the volume goes back to"
+" what it was."
+msgstr ""
+"Перевірка використовує гучність {volume}. Коли ви вийдете, гучність "
+"повернеться до попередньої."
+
+msgid ""
+"The beeps start faint and get stronger. Press Heard as soon as you hear the "
+"beep."
+msgstr ""
+"Сигнали починаються тихо й стають гучнішими. Натисніть «Чую», щойно почуєте "
+"сигнал."
+
+msgid "Almost done"
+msgstr "Майже готово"
+
+msgid "One more sound on this side, to check"
+msgstr "Ще один звук із цього боку, для перевірки"
+
+msgid "Sound {number} of {count}"
+msgstr "Звук {number} з {count}"
+
+msgid ""
+"The beep did not play. Check that the output is still connected, then try "
+"again."
+msgstr ""
+"Сигнал не прозвучав. Перевірте, що вихід досі під'єднано, і спробуйте знову."
+
+msgid "Right. Once more, to confirm."
+msgstr "Добре. Ще раз, для підтвердження."
+
+msgid "Wait to hear the beep before pressing Heard."
+msgstr "Дочекайтеся сигналу, перш ніж натискати «Чую»."
+
+msgid "The volume is high for the test. Lower it a little."
+msgstr "Гучність завелика для перевірки. Трохи зменште її."
+
+msgid "Test done"
+msgstr "Перевірку завершено"
+
+msgid ""
+"In the earlier test: {before} (you changed it to {changed}). In this test: "
+"{now}."
+msgstr ""
+"У минулій перевірці: {before} (ви змінили на {changed}). У цій перевірці: "
+"{now}."
+
+msgid "In the earlier test: {before}. In this test: {now}."
+msgstr "У минулій перевірці: {before}. У цій перевірці: {now}."
+
+msgid "If you use this one, your change at this point goes."
+msgstr "Якщо використати цей варіант, вашу зміну в цій точці буде втрачено."
+
+msgid "Keep as it was"
+msgstr "Залишити як було"
+
+msgid "Use this one"
+msgstr "Використати цей"
+
+msgid "Stop the test?"
+msgstr "Зупинити перевірку?"
+
+msgid "The answers of this test will be discarded."
+msgstr "Відповіді цієї перевірки буде відкинуто."
+
+msgid "Continue the test"
+msgstr "Продовжити перевірку"
+
+msgid "Discard the test"
+msgstr "Відкинути перевірку"
+
+msgid ""
+"The output or its socket changed, so the levels found no longer compare. "
+"Start again with them as they are."
+msgstr ""
+"Вихід або його роз'єм змінився, тож знайдені рівні вже не можна порівнювати. "
+"Почніть знову в поточних умовах."
+
+msgid "The volume changed. It is back to the test's volume ({volume})."
+msgstr "Гучність змінилася. Її повернуто до гучності перевірки ({volume})."
+
+msgid "A 4-minute test · changes only the sound of these headphones"
+msgstr "Перевірка на 4 хвилини · змінює лише звук цих навушників"
+
+msgid "Off · your test is kept"
+msgstr "Вимк. · вашу перевірку збережено"
+
+msgid "On · only on these headphones"
+msgstr "Увімк. · лише на цих навушниках"
+
+msgid ""
+"{count} sound was not heard. It may be the volume or how the headphone sits. "
+"You can test only those sounds again."
+msgid_plural ""
+"{count} sounds were not heard. It may be the volume or how the headphone "
+"sits. You can test only those sounds again."
+msgstr[0] ""
+"{count} звук не було почуто. Можливо, річ у гучності або в тому, як сидять "
+"навушники. Можна перевірити знову лише ці звуки."
+msgstr[1] ""
+"{count} звуки не було почуто. Можливо, річ у гучності або в тому, як сидять "
+"навушники. Можна перевірити знову лише ці звуки."
+msgstr[2] ""
+"{count} звуків не було почуто. Можливо, річ у гучності або в тому, як сидять "
+"навушники. Можна перевірити знову лише ці звуки."
+msgstr[3] ""
+"{count} звук не було почуто. Можливо, річ у гучності або в тому, як сидять "
+"навушники. Можна перевірити знову лише цей звук."
+
+msgid "About {count} minute left"
+msgid_plural "About {count} minutes left"
+msgstr[0] "Залишилася приблизно {count} хвилина"
+msgstr[1] "Залишилося приблизно {count} хвилини"
+msgstr[2] "Залишилося приблизно {count} хвилин"
+msgstr[3] "Залишилася приблизно {count} хвилина"
+
+msgid "Open on a page: listen, speak, programs or devices"
+msgstr "Відкрити на сторінці: listen, speak, programs або devices"
+
+msgid "The sound service went down {count} time in the last minute"
+msgid_plural "The sound service went down {count} times in the last minute"
+msgstr[0] "Звукова служба падала {count} раз за останню хвилину"
+msgstr[1] "Звукова служба падала {count} рази за останню хвилину"
+msgstr[2] "Звукова служба падала {count} разів за останню хвилину"
+msgstr[3] "Звукова служба падала {count} раз за останню хвилину"
+
+msgid "The sound service keeps going down after restarting"
+msgstr "Звукова служба й далі падає після перезапуску"
+
+msgid "Even out speech and equalizer"
+msgstr "Вирівнювання мовлення та еквалайзер"
+
+msgid ""
+"Brings loud and quiet speech closer together, as a compressor does. At 0 % it"
+" is off."
+msgstr "Зближує гучне й тихе мовлення, як компресор. На 0 % вимкнено."
+
+msgid "What Even out does"
+msgstr "Що робить Вирівнювання"
+
+msgid "Even out"
+msgstr "Вирівнювання"
+
+msgctxt "voice"
+msgid "Equalizer"
+msgstr "Еквалайзер"
+
+msgid "Not in use now"
+msgstr "Зараз не використовується"
+
+msgid "Ready"
+msgstr "Готово"
+
+msgid "Removes the voices of other people"
+msgstr "Прибирає голоси інших людей"
+
+msgid ""
+"Values set on the command line replace the recommended ones for the "
+"Economical noise filter."
+msgstr ""
+"Значення, задані в командному рядку, замінюють рекомендовані для економного "
+"фільтра шуму."
+
+msgid "Reduce background noise"
+msgstr "Приглушувати фоновий шум"
+
+msgctxt "noise filter"
+msgid "Off"
+msgstr "Вимк."
+
+msgid "Economical (DFN3)"
+msgstr "Економний (DFN3)"
+
+msgid "High quality (DPDFNet)"
+msgstr "Висока якість (DPDFNet)"
+
+msgid "Removes fan, keyboard, traffic and room noise"
+msgstr "Прибирає шум вентилятора, клавіатури, вулиці й кімнати"
+
+msgid "Reduce room echo"
+msgstr "Приглушувати луну кімнати"
+
+msgid ""
+"Removes from the recording the sound you hear on speakers connected to the "
+"computer"
+msgstr ""
+"Прибирає із запису звук, який ви чуєте з колонок, під'єднаних до комп'ютера"
+
+msgid ""
+"1 keeps quiet voices and lets more noise through; 5 mutes more noise and may "
+"cut faint words."
+msgstr ""
+"1 зберігає тихі голоси й пропускає більше шуму; 5 глушить більше шуму й може "
+"обрізати тихо сказані слова."
+
+msgid "Back"
+msgstr "Назад"
+
+msgid "Choose another output"
+msgstr "Вибрати інший вихід"
+
+msgid "Choose another microphone"
+msgstr "Вибрати інший мікрофон"
+
+msgid "Audio output"
+msgstr "Аудіовихід"
+
+msgid "Audio input"
+msgstr "Аудіовхід"
+
+msgid "Voices and volume"
+msgstr "Голоси й гучність"
+
+msgid "Steady volume"
+msgstr "Рівна гучність"
+
+msgid "One video does not come out much louder than another"
+msgstr "Одне відео не звучить набагато гучніше за інше"
+
+msgid "steady volume"
+msgstr "рівна гучність"
+
+msgid "Voices, volume, bass, enveloping sound and equalizer"
+msgstr "Голоси, гучність, баси, об'ємний звук і еквалайзер"
+
+msgid "Settings of each output"
+msgstr "Налаштування кожного виходу"
+
+msgid "Volume of each side and sound delay"
+msgstr "Гучність кожного боку й затримка звуку"
+
+msgid "Enhancements are off"
+msgstr "Покращення вимкнено"
+
+msgid "Every device plays the original sound"
+msgstr "Усі пристрої відтворюють оригінальний звук"
+
+msgid "Turn on enhancements"
+msgstr "Увімкнути покращення"
+
+msgid "Turn on the enhancements on Listen to hear these settings."
+msgstr "Увімкніть покращення в розділі «Слухати», щоб почути ці налаштування."
+
+msgid "No enhancements: night mode, equalizer and adjustments are off"
+msgstr "Без покращень: нічний режим, еквалайзер і підлаштування вимкнено"
+
+msgid "Steady volume, in Adjust to my taste"
+msgstr "Рівна гучність, у розділі «Налаштувати на свій смак»"
+
+msgid "Make voices clearer, in Adjust to my taste"
+msgstr "Зробити голоси чіткішими, у розділі «Налаштувати на свій смак»"
+
+msgid "Mode of this device"
+msgstr "Режим цього пристрою"
+
+msgid "Better sound; the headphones' microphone stays off"
+msgstr "Кращий звук; мікрофон навушників залишається вимкненим"
+
+msgid "Looking for a microphone?"
+msgstr "Шукаєте мікрофон?"
+
+msgid "On “{card}”, choose “{mode}” in Mode of this device."
+msgstr "На «{card}» виберіть «{mode}» у полі «Режим цього пристрою»."
+
+msgid "The music plays a little worse; to go back, choose “{mode}”."
+msgstr "Музика звучить трохи гірше; щоб повернутися, виберіть «{mode}»."
+
+msgid ""
+"Plug in the microphone and check its cable. Bluetooth headphones must be on "
+"and connected."
+msgstr ""
+"Під'єднайте мікрофон і перевірте кабель. Bluetooth-навушники мають бути "
+"увімкнені й під'єднані."
+
+msgid "Looking for where the sound plays?"
+msgstr "Шукаєте, звідки йде звук?"
+
+msgid ""
+"Turn on the TV, the monitor or the speakers and check the cable. Bluetooth "
+"headphones must be on and connected."
+msgstr ""
+"Увімкніть телевізор, монітор або колонки й перевірте кабель. Bluetooth-"
+"навушники мають бути увімкнені й під'єднані."
+
+msgid "Didn't find your device?"
+msgstr "Не знайшли свій пристрій?"
+
+msgid "See all of them in Devices"
+msgstr "Переглянути всі в розділі «Пристрої»"
+
+msgid "Draw the sound's curve or correct your headphones' sound"
+msgstr "Намалюйте криву звуку або скоригуйте звук своїх навушників"

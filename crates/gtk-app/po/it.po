@@ -40,9 +40,6 @@ msgstr "Personalizzato"
 msgid "Save as profile…"
 msgstr "Salva come profilo…"
 
-msgid "Bass boost"
-msgstr "Potenziamento dei bassi"
-
 msgid "Clarity"
 msgstr "Chiarezza"
 
@@ -106,21 +103,11 @@ msgstr "Impossibile spostare gli altoparlanti virtuali"
 msgid "Equalizer"
 msgstr "Equalizzatore"
 
-msgid "Volume and protection"
-msgstr "Volume e protezione"
-
 msgid "Clipping protection"
 msgstr "Protezione dalla saturazione"
 
 msgid "Holds peaks before they distort"
 msgstr "Contiene i picchi prima che distorcano"
-
-msgid ""
-"They apply to {device}. The groups follow the order the sound passes through"
-" them."
-msgstr ""
-"Si applicano a {device}. I gruppi seguono l'ordine in cui l'audio li "
-"attraversa."
 
 msgid "Ceiling and release apply with the protection on"
 msgstr "Limite e rilascio si applicano con la protezione attiva"
@@ -463,12 +450,6 @@ msgstr "Da {min} a {max}"
 msgid "Click to type"
 msgstr "Fai clic per digitare"
 
-msgid "Less"
-msgstr "Meno"
-
-msgid "More"
-msgstr "Più"
-
 msgid "Bluetooth headphone microphone"
 msgstr "Microfono delle cuffie Bluetooth"
 
@@ -753,9 +734,6 @@ msgstr "Traduzione"
 msgid "Main menu"
 msgstr "Menu principale"
 
-msgid "Advanced settings"
-msgstr "Impostazioni avanzate"
-
 msgctxt "processing"
 msgid "Off"
 msgstr "Disattivato"
@@ -975,9 +953,6 @@ msgstr "Il suono sembra arrivare da davanti, più aperto"
 msgid "Fuller sound from the front, each side in its place"
 msgstr "Suono più pieno da davanti, ogni lato al suo posto"
 
-msgid "Automatic choice"
-msgstr "Scelta automatica"
-
 msgid "Reload"
 msgstr "Ricarica"
 
@@ -993,18 +968,6 @@ msgstr "Riconosciuto come cassa Bluetooth"
 
 msgid "Automatic"
 msgstr "Automatico"
-
-msgid "Choose"
-msgstr "Scegli"
-
-msgid "How to choose the optimization"
-msgstr "Come scegliere l'ottimizzazione"
-
-msgid "Remembered for each device"
-msgstr "Ricordato per ogni dispositivo"
-
-msgid "Optimized for"
-msgstr "Ottimizzato per"
 
 msgid "My profiles"
 msgstr "I miei profili"
@@ -1025,24 +988,9 @@ msgstr ""
 msgid "Amount of depth"
 msgstr "Quantità di profondità"
 
-msgid "Quick adjustments"
-msgstr "Regolazioni rapide"
-
 # === Slider titles ===
 msgid "Bass"
 msgstr "Bassi"
-
-msgid "Fuller bass on small speakers"
-msgstr "Bassi più pieni sugli altoparlanti piccoli"
-
-msgid "Clearer voices and details"
-msgstr "Voci e dettagli più chiari"
-
-msgid "Even volume"
-msgstr "Volume uniforme"
-
-msgid "A compressor: keeps ads and loud scenes from shouting"
-msgstr "Un compressore: evita che pubblicità e scene forti urlino"
 
 msgid "Options of {preset}"
 msgstr "Opzioni di {preset}"
@@ -1349,21 +1297,12 @@ msgstr "Ascolto di {microphone}"
 msgid "Recording what plays on {device}"
 msgstr "Registrazione di ciò che viene riprodotto su {device}"
 
-msgid "Recording from more than one input: {inputs}"
-msgstr ""
-
-msgid "More than one input"
-msgstr ""
-
 msgid "What plays on {device} (without BigSound's enhancements)"
 msgstr ""
 "Ciò che viene riprodotto su {device} (senza i miglioramenti di BigSound)"
 
 msgid "without BigSound's enhancements"
 msgstr "senza i miglioramenti di BigSound"
-
-msgid "Brings quiet speech and loud scenes to a similar volume"
-msgstr "Porta dialoghi sommessi e scene forti a un volume simile"
 
 msgid "none, nothing playing"
 msgstr "nessuno, niente in riproduzione"
@@ -1569,9 +1508,6 @@ msgstr "Livello buono"
 
 msgid "Too loud"
 msgstr "Troppo alto"
-
-msgid "Too loud on {device}"
-msgstr "Troppo alto su {device}"
 
 msgid "Filters of this microphone"
 msgstr "Filtri di questo microfono"
@@ -2143,9 +2079,6 @@ msgstr "Un programma non ha audio"
 msgid "My microphone does not work"
 msgstr "Il mio microfono non funziona"
 
-msgid "My microphone is too quiet, or it distorts"
-msgstr "Il mio microfono è troppo basso o distorce"
-
 msgid "The volume is too low even at 100%"
 msgstr "Il volume è troppo basso anche al 100%"
 
@@ -2324,19 +2257,6 @@ msgid ""
 "later"
 msgstr "Positivo: ritarda gli altri posti; negativo: ritarda l'uscita in uso"
 
-msgid "Back to one place only"
-msgstr "Torna a un solo posto"
-
-msgid ""
-"The sound may be a little out of sync between them; adjust it in Fix the "
-"sync"
-msgstr ""
-"L'audio potrebbe essere un po' fuori sincrono tra loro; regolalo in "
-"“Correggi la sincronizzazione”"
-
-msgid "Choose 2 places or more"
-msgstr "Scegli 2 o più posti"
-
 msgid "Low"
 msgstr "Basso"
 
@@ -2424,19 +2344,11 @@ msgstr "Interrompi l'ascolto"
 msgid "Something wrong with the sound?"
 msgstr "Qualcosa non va con l'audio?"
 
-msgid "Say what happens and see what to do"
-msgstr "Descrivi cosa succede e scopri cosa fare"
-
 msgid "The sound arrives a little late, and the maximum volume is limited"
 msgstr "L'audio arriva con un po' di ritardo e il volume massimo è limitato"
 
 msgid "The sound may be a little out of sync between them."
 msgstr "L'audio potrebbe essere un po' fuori sincrono tra loro."
-
-msgid "Play on {count}"
-msgid_plural "Play on {count}"
-msgstr[0] "Riproduci su {count}"
-msgstr[1] "Riproduci su {count}"
 
 msgid "Playing on:"
 msgstr "Riproduzione su:"
@@ -2453,26 +2365,11 @@ msgstr "{list} e {last}"
 msgid "Where the sound plays"
 msgstr "Dove viene riprodotto l'audio"
 
-msgid "Playing on {count} place"
-msgid_plural "Playing on {count} places"
-msgstr[0] "Riproduzione in {count} posto"
-msgstr[1] "Riproduzione in {count} posti"
-
-msgid "{places}, at the same time"
-msgstr "{places}, contemporaneamente"
-
 msgid "Show the volume"
 msgstr "Mostra il volume"
 
 msgid "Check the sound card"
 msgstr "Controlla la scheda audio"
-
-msgid "Receiver formats and speaker test, in Sound outputs"
-msgstr ""
-"Formati dell'amplificatore e prova degli altoparlanti, in Uscite audio"
-
-msgid "Type of sound"
-msgstr "Tipo di suono"
 
 msgid "Adjust to my taste"
 msgstr "Regola a mio gusto"
@@ -2485,30 +2382,11 @@ msgid_plural "{count} places"
 msgstr[0] "{count} posto"
 msgstr[1] "{count} posti"
 
-msgid "More bass, clear voices and steady volume"
-msgstr "Più bassi, voci chiare e volume costante"
-
-msgid "Bass boost, clarity, stereo, depth and protection"
-msgstr "Potenziamento dei bassi, chiarezza, stereo, profondità e protezione"
-
-msgid ""
-"Each side's volume, connector, sync with the picture, formats, and the "
-"corrections of headphones and hearing"
-msgstr ""
-"Volume di ogni lato, connettore, sincronizzazione con l'immagine, formati e "
-"correzioni per cuffie e udito"
-
-msgid "More options"
-msgstr "Altre opzioni"
-
 msgid "Echo removal could not start."
 msgstr "Impossibile avviare la rimozione dell'eco."
 
 msgid "Stopped working: use Try again above"
 msgstr "Ha smesso di funzionare: usa Riprova qui sopra"
-
-msgid "Choose the type: speakers, headphones, TV…"
-msgstr "Scegli il tipo: altoparlanti, cuffie, TV…"
 
 msgid ""
 "Devices exist, but none is chosen, so a program asking for the speakers is "
@@ -2536,13 +2414,6 @@ msgstr ""
 " volume in Ascolta va oltre il 100% per questi casi, a costo di distorsione "
 "nei livelli più alti."
 
-# === Falar ===
-msgid "You speak through this microphone"
-msgstr "Parli tramite questo microfono"
-
-msgid "You speak through this microphone · {model}"
-msgstr "Parli tramite questo microfono · {model}"
-
 msgid "Adjust each microphone…"
 msgstr "Regola ogni microfono…"
 
@@ -2552,33 +2423,17 @@ msgstr "Microfono in uso"
 msgid "Adjust volume for my voice"
 msgstr "Regola il volume per la mia voce"
 
-msgid "Voice cleaning"
-msgstr "Pulizia della voce"
-
 msgid "Noise filter quality"
 msgstr "Qualità del filtro antirumore"
 
 msgid "Technical details"
 msgstr "Dettagli tecnici"
 
-msgid "Remove echo"
-msgstr "Rimuovi l'eco"
-
 msgid "Only for {device}, which has filters of its own"
 msgstr "Solo per {device}, che ha filtri propri"
 
-msgid ""
-"When to remove the echo, silence when I'm not speaking, even out loud and "
-"quiet speech, and each microphone"
-msgstr ""
-"Quando rimuovere l'eco, silenzio quando non parlo, uniformare il parlato "
-"forte e debole e ogni microfono"
-
 msgid "Even out loud and quiet speech"
 msgstr "Uniforma il parlato forte e debole"
-
-msgid "When to remove the echo"
-msgstr "Quando rimuovere l'eco"
 
 msgid "Every microphone"
 msgstr "Tutti i microfoni"
@@ -2892,9 +2747,6 @@ msgstr "L'audio scatta o impiega un attimo a partire"
 msgid "I hear from one side only"
 msgstr "Sento da un solo lato"
 
-msgid "The Bluetooth headphones sound bad"
-msgstr "Le cuffie Bluetooth suonano male"
-
 msgid "The TV or the monitor (HDMI) does not appear"
 msgstr "La TV o il monitor (HDMI) non compare"
 
@@ -2974,11 +2826,6 @@ msgstr[0] ""
 "BigSound ha visto WirePlumber bloccarsi {count} volta nell'ultimo minuto."
 msgstr[1] ""
 "BigSound ha visto WirePlumber bloccarsi {count} volte nell'ultimo minuto."
-
-msgid ""
-"Pick what you notice. What BigSound detects by itself already shows on Home."
-msgstr ""
-"Scegli cosa noti. Ciò che BigSound rileva da solo compare già in Home."
 
 msgid "Leave what usually fails playing. BigSound measures for 5 seconds."
 msgstr ""
@@ -3256,9 +3103,6 @@ msgstr "Quando un programma lo richiede, su tutte le cuffie Bluetooth. La musica
 msgid "Choose another SOFA file of head measurements."
 msgstr "Scegli un altro file SOFA con le misure della testa."
 
-msgid "Recommended for this device"
-msgstr "Consigliato per questo dispositivo"
-
 msgid "You changed: {settings}"
 msgstr "Hai modificato: {settings}"
 
@@ -3287,12 +3131,6 @@ msgid "{count} path leads here"
 msgid_plural "{count} paths lead here"
 msgstr[0] "{count} percorso porta qui"
 msgstr[1] "{count} percorsi portano qui"
-
-msgid "Choose at least two places"
-msgstr "Scegli almeno due posti"
-
-msgid "Bass, clarity and more options"
-msgstr "Bassi, chiarezza e altre opzioni"
 
 msgid "Could not check this computer: {cause}."
 msgstr "Impossibile controllare questo computer: {cause}."
@@ -3375,9 +3213,6 @@ msgstr "Taglia i bassi in eccesso"
 msgid "Equalizer of {device}"
 msgstr "Equalizzatore di {device}"
 
-msgid "Lowered points {points} by up to {amount}."
-msgstr "Punti {points} abbassati al massimo di {amount}."
-
 msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
 msgstr "Abbassa la voce tanto quanto i punti la alzano, così un'enfasi cambia il timbro e non il volume"
 
@@ -3407,3 +3242,832 @@ msgstr "Dodici punti, Taglia i bassi in eccesso e volume automatico"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Alza o abbassa ogni parte della voce"
+
+msgid ""
+"A leveler of perceived loudness (EBU R128): raises quiet passages and lowers "
+"loud ones over a few seconds"
+msgstr ""
+"Un livellatore del volume percepito (EBU R128): alza i passaggi bassi e "
+"abbassa quelli forti nel giro di qualche secondo"
+
+msgid "Recording from more than one input: {inputs}"
+msgstr "Registrazione da più di un ingresso: {inputs}"
+
+msgid "More than one input"
+msgstr "Più di un ingresso"
+
+msgid "Reached full scale on {device}"
+msgstr "Fondo scala raggiunto su {device}"
+
+msgid "{count} path starts here"
+msgid_plural "{count} paths start here"
+msgstr[0] "{count} percorso parte da qui"
+msgstr[1] "{count} percorsi partono da qui"
+
+msgid ""
+"Pick what you notice. What BigSound detects by itself already shows at the "
+"top of the page."
+msgstr ""
+"Scegli ciò che noti. Ciò che BigSound rileva da solo compare già in cima alla"
+" pagina."
+
+msgid "Lowered point {points} by up to {amount}."
+msgid_plural "Lowered points {points} by up to {amount}."
+msgstr[0] "Punto {points} abbassato fino a {amount}."
+msgstr[1] "Punti {points} abbassati fino a {amount}."
+
+msgctxt "amount"
+msgid "Off"
+msgstr "Disattivato"
+
+msgid "A little"
+msgstr "Poco"
+
+msgid "Medium"
+msgstr "Medio"
+
+msgid "A lot"
+msgstr "Molto"
+
+msgid "Play on several places"
+msgstr "Riproduci in più posti"
+
+msgid "Playing on"
+msgstr "In riproduzione su"
+
+msgid "Play on several places…"
+msgstr "Riproduci in più posti…"
+
+msgid "Use this output"
+msgstr "Usa questa uscita"
+
+msgid "This output is not playing now"
+msgstr "Questa uscita non sta riproducendo ora"
+
+msgid "Use it to hear what its settings change"
+msgstr "Usala per sentire cosa cambiano le sue impostazioni"
+
+msgid "The headset's microphone is in a call"
+msgstr "Il microfono delle cuffie è in una chiamata"
+
+msgid "Meanwhile, music on the headset sounds muffled"
+msgstr "Nel frattempo, la musica nelle cuffie suona ovattata"
+
+msgid "Adjust the sync"
+msgstr "Regola la sincronia"
+
+msgid "The places may play a little out of sync"
+msgstr "I posti possono suonare leggermente sfasati"
+
+msgid "Adjust it if one of them sounds ahead of the other"
+msgstr "Regolala se uno di essi suona in anticipo sull’altro"
+
+msgid "Use {microphone}"
+msgstr "Usa {microphone}"
+
+msgid "Type of device"
+msgstr "Tipo di apparecchio"
+
+msgid "Chosen by itself; change it if it is wrong"
+msgstr "Scelto da solo; cambialo se è sbagliato"
+
+msgid "Back to normal"
+msgstr "Torna alla normalità"
+
+msgid "Everything at normal"
+msgstr "Tutto nella norma"
+
+msgid "Make voices clearer"
+msgstr "Rendi le voci più chiare"
+
+msgid ""
+"No profile saved yet. Save one in Adjust to my taste once the sound is as you"
+" like it."
+msgstr ""
+"Nessun profilo salvato. Salvane uno in Regola a mio gusto quando il suono è "
+"come ti piace."
+
+msgid "clearer voices"
+msgstr "voci più chiare"
+
+msgid "night mode"
+msgstr "modalità notte"
+
+msgid "bass"
+msgstr "bassi"
+
+msgid "equalizer"
+msgstr "equalizzatore"
+
+msgid "enveloping sound"
+msgstr "suono avvolgente"
+
+msgid "other settings"
+msgstr "altre impostazioni"
+
+msgid "Night mode"
+msgstr "Modalità notte"
+
+msgid "Explosions and jump scares quieter, voices up front"
+msgstr "Esplosioni e spaventi più bassi, voci in primo piano"
+
+msgid "My voice is too low on a call, or it distorts"
+msgstr "La mia voce è troppo bassa in una chiamata, o distorce"
+
+msgid "The other person hears an echo"
+msgstr "L’altra persona sente un’eco"
+
+msgid "Reduce the echo, in Speak"
+msgstr "Riduci l’eco, in Parla"
+
+msgid "Turn it on if the person you talk to hears their own voice back"
+msgstr "Attivalo se la persona con cui parli sente tornare la propria voce"
+
+msgid "The volume changes a lot from one video to the next"
+msgstr "Il volume cambia molto da un video all’altro"
+
+msgid "Quiet speech and loud scenes come to a similar volume"
+msgstr "Il parlato sommesso e le scene forti arrivano a un volume simile"
+
+msgid "I cannot make out what people say"
+msgstr "Non capisco cosa dicono le persone"
+
+msgid "Voices stand out from music and effects"
+msgstr "Le voci risaltano su musica ed effetti"
+
+msgid "The voices do not match the lips"
+msgstr "Le voci non corrispondono al labiale"
+
+msgid ""
+"Opens the settings of the output in use, where the sound can wait for the "
+"picture"
+msgstr ""
+"Apre le impostazioni dell’uscita in uso, dove il suono può aspettare "
+"l’immagine"
+
+msgid "The Bluetooth headphones sound muffled"
+msgstr "Le cuffie Bluetooth suonano ovattate"
+
+msgid "Reduce the echo"
+msgstr "Riduci l’eco"
+
+msgid "Strengthens the bass the speaker plays and recreates what it cannot"
+msgstr ""
+"Rinforza i bassi che l’altoparlante riproduce e ricrea quelli che non riesce "
+"a riprodurre"
+
+msgid "Fine enveloping sound settings"
+msgstr "Impostazioni fini del suono avvolgente"
+
+msgid "Stereo and protection"
+msgstr "Stereo e protezione"
+
+msgid "Fine settings"
+msgstr "Impostazioni fini"
+
+msgid "Saved profiles"
+msgstr "Profili salvati"
+
+msgid "Use, rename, import or export"
+msgstr "Usa, rinomina, importa o esporta"
+
+msgid "Receiver formats and speaker test"
+msgstr "Formati del ricevitore e prova degli altoparlanti"
+
+msgid "Opens the sides; 1.0 leaves it as it is."
+msgstr "Apre i lati; 1,0 lo lascia com’è."
+
+msgid "KEMAR (default)"
+msgstr "KEMAR (predefinito)"
+
+msgid "Head model, amount and speaker angle"
+msgstr "Modello di testa, quantità e angolo degli altoparlanti"
+
+msgid "Amount and speaker angle apply with Soft, Natural or Intense depth"
+msgstr ""
+"Quantità e angolo degli altoparlanti valgono con la profondità Lieve, "
+"Naturale o Forte"
+
+msgid "Ceiling, recovery and input gain"
+msgstr "Soglia, recupero e guadagno d’ingresso"
+
+msgid "Same (0 dB)"
+msgstr "Uguale (0 dB)"
+
+msgid "A little stronger"
+msgstr "Un po’ più forte"
+
+msgid "Stronger"
+msgstr "Più forte"
+
+msgid "Much stronger"
+msgstr "Molto più forte"
+
+msgid "A little weaker"
+msgstr "Un po’ più debole"
+
+msgid "Weaker"
+msgstr "Più debole"
+
+msgid "Much weaker"
+msgstr "Molto più debole"
+
+msgid "stronger"
+msgstr "più forte"
+
+msgid "same"
+msgstr "uguale"
+
+msgid "weaker"
+msgstr "più debole"
+
+msgctxt "ear graph"
+msgid "bass"
+msgstr "bassi"
+
+msgctxt "ear graph"
+msgid "voice"
+msgstr "voce"
+
+msgctxt "ear graph"
+msgid "treble"
+msgstr "acuti"
+
+msgid "Barely any change"
+msgstr "Quasi nessuna differenza"
+
+msgid "Bass stronger · up to {gain}"
+msgstr "Bassi più forti · fino a {gain}"
+
+msgid "Voice stronger · up to {gain}"
+msgstr "Voce più forte · fino a {gain}"
+
+msgid "Treble stronger · up to {gain}"
+msgstr "Acuti più forti · fino a {gain}"
+
+msgid "It takes about 4 minutes. It is not a medical exam."
+msgstr "Dura circa 4 minuti. Non è un esame medico."
+
+msgid "Adjust the sound to your hearing"
+msgstr "Adatta il suono al tuo udito"
+
+msgid ""
+"You hear some beeps through the headphones and press a button when you hear "
+"them. In the end, BigSound strengthens the sounds each ear hears less. This "
+"changes only the sound of these headphones, and you can turn it off whenever "
+"you like."
+msgstr ""
+"Sentirai alcuni bip nelle cuffie e premerai un pulsante quando li senti. Alla"
+" fine, BigSound rinforza i suoni che ogni orecchio sente meno. Questo cambia "
+"solo il suono di queste cuffie, e puoi disattivarlo quando vuoi."
+
+msgid "Use the adjustment to my hearing"
+msgstr "Usa l’adattamento al mio udito"
+
+msgid "With adjustment"
+msgstr "Con adattamento"
+
+msgid "Without adjustment"
+msgstr "Senza adattamento"
+
+msgid "Leave something playing and switch"
+msgstr "Lascia qualcosa in riproduzione e passa da uno all’altro"
+
+msgid "Compare"
+msgstr "Confronta"
+
+msgid "Touch a point to change it"
+msgstr "Tocca un punto per cambiarlo"
+
+msgid "Back to the test's value"
+msgstr "Torna al valore del test"
+
+msgid "Test this sound again"
+msgstr "Prova di nuovo questo suono"
+
+msgid "Take the whole test again"
+msgstr "Rifai tutto il test"
+
+msgid "Remove the adjustment"
+msgstr "Rimuovi l’adattamento"
+
+msgid "About this adjustment"
+msgstr "Informazioni su questo adattamento"
+
+msgid ""
+"This is not a medical exam. If you feel you hear less, see a health "
+"professional."
+msgstr ""
+"Questo non è un esame medico. Se senti di udire meno, rivolgiti a un "
+"professionista della salute."
+
+msgid "Remove the adjustment?"
+msgstr "Rimuovere l’adattamento?"
+
+msgid "The sound goes back to how it was, and the test is deleted."
+msgstr "Il suono torna com’era e il test viene eliminato."
+
+msgid "The sound is as it was before this adjustment. Your test stays kept."
+msgstr ""
+"Il suono è come prima di questo adattamento. Il tuo test resta salvato."
+
+msgid ""
+"Nothing gets louder than these headphones already played; the sound may seem "
+"a little quieter."
+msgstr ""
+"Niente diventa più forte di quanto queste cuffie suonassero già; il suono può"
+" sembrare un po’ più basso."
+
+msgid "● changed by you · – the test's value"
+msgstr "● cambiato da te · – valore del test"
+
+msgid "◌ no sure answer in the test"
+msgstr "◌ nessuna risposta sicura nel test"
+
+msgid "you changed this point"
+msgstr "hai cambiato questo punto"
+
+msgid "1 dB per press"
+msgstr "1 dB per pressione"
+
+msgid "Weaker: {sound}"
+msgstr "Più debole: {sound}"
+
+msgid "Stronger: {sound}"
+msgstr "Più forte: {sound}"
+
+msgid "{sound} ({ear}): not heard in the test"
+msgstr "{sound} ({ear}): non sentito nel test"
+
+msgid "{sound} ({ear}): the answers differed"
+msgstr "{sound} ({ear}): le risposte erano diverse"
+
+msgid "It may be the volume or how the headphone sits"
+msgstr "Può dipendere dal volume o da come sono posizionate le cuffie"
+
+msgid "Test again"
+msgstr "Prova di nuovo"
+
+msgid "%-d %B"
+msgstr "%-d %B"
+
+msgid "Made on {date} with {device}"
+msgstr "Fatto il {date} con {device}"
+
+msgid "Made with {device}"
+msgstr "Fatto con {device}"
+
+msgid "Headphone correction: {name}"
+msgstr "Correzione delle cuffie: {name}"
+
+msgid "No headphone correction"
+msgstr "Nessuna correzione delle cuffie"
+
+msgid "test volume {volume}"
+msgstr "volume del test {volume}"
+
+msgid ""
+"made with another headphone correction: take the test again for a better "
+"result"
+msgstr ""
+"fatto con un’altra correzione delle cuffie: rifai il test per un risultato "
+"migliore"
+
+msgid "Bass (250 Hz)"
+msgstr "Bassi (250 Hz)"
+
+msgid "Low mids (500 Hz)"
+msgstr "Medio-bassi (500 Hz)"
+
+msgid "Voice (1 kHz)"
+msgstr "Voce (1 kHz)"
+
+msgid "Clear voice (2 kHz)"
+msgstr "Voce chiara (2 kHz)"
+
+msgid "Treble (4 kHz)"
+msgstr "Acuti (4 kHz)"
+
+msgid "Fine treble (8 kHz)"
+msgstr "Acuti fini (8 kHz)"
+
+msgid "Left ear"
+msgstr "Orecchio sinistro"
+
+msgid "Right ear"
+msgstr "Orecchio destro"
+
+msgid "Headphone volume"
+msgstr "Volume delle cuffie"
+
+msgid "Pause"
+msgstr "Pausa"
+
+msgid "Continue"
+msgstr "Continua"
+
+msgid "After this, do not touch the volume until the test ends."
+msgstr "Da qui in poi, non toccare il volume finché il test non finisce."
+
+msgid "Ready, start"
+msgstr "Pronto, inizia"
+
+msgid "Heard"
+msgstr "Sentito"
+
+msgid "Stop the test"
+msgstr "Interrompi il test"
+
+msgid "Go on anyway"
+msgstr "Continua comunque"
+
+msgid "Check and try again"
+msgstr "Controlla e riprova"
+
+msgid "Nothing is kept before you choose."
+msgstr "Non viene salvato nulla prima che tu scelga."
+
+msgid "Discard"
+msgstr "Scarta"
+
+msgid "Use this adjustment"
+msgstr "Usa questo adattamento"
+
+msgid "Or press the space bar"
+msgstr "Oppure premi la barra spaziatrice"
+
+msgid ""
+"Put on the headphones: the side marked L on the left ear, R on the right. "
+"Stay somewhere quiet and pause music and videos."
+msgstr ""
+"Indossa le cuffie: il lato con la L sull’orecchio sinistro, la R sul destro. "
+"Stai in un posto tranquillo e metti in pausa musica e video."
+
+msgid ""
+"You are hearing beeps on both sides. Change the volume until the beep is "
+"quiet, but easy to hear."
+msgstr ""
+"Senti dei bip da entrambi i lati. Cambia il volume finché il bip è basso, ma "
+"facile da sentire."
+
+msgid "Left ear noted. Now the right ear."
+msgstr "Orecchio sinistro registrato. Ora l’orecchio destro."
+
+msgid "You did not mark the first two sounds on this side"
+msgstr "Non hai segnato i primi due suoni su questo lato"
+
+msgid ""
+"Check that the headphone is on and well placed. If you already know you hear "
+"little on this side, you can go on: for the sounds you do not hear, the "
+"adjustment strengthens this side with care, without overdoing it."
+msgstr ""
+"Controlla che le cuffie siano indossate e ben posizionate. Se sai già di "
+"sentire poco da questo lato, puoi continuare: per i suoni che non senti, "
+"l’adattamento rinforza questo lato con cautela, senza esagerare."
+
+msgid ""
+"Nothing gets louder than these headphones already played: the adjustment "
+"lowers the rest to make room."
+msgstr ""
+"Niente diventa più forte di quanto queste cuffie suonassero già: "
+"l’adattamento abbassa il resto per fare spazio."
+
+msgid "Both sides answered alike. The adjustment barely changes the sound."
+msgstr ""
+"Entrambi i lati hanno risposto allo stesso modo. L’adattamento cambia appena "
+"il suono."
+
+msgid "The adjustment will make the bass stronger on the left side"
+msgstr "L’adattamento rinforzerà i bassi sul lato sinistro"
+
+msgid "The adjustment will make the voice stronger on the left side"
+msgstr "L’adattamento rinforzerà la voce sul lato sinistro"
+
+msgid "The adjustment will make the treble stronger on the left side"
+msgstr "L’adattamento rinforzerà gli acuti sul lato sinistro"
+
+msgid "The adjustment will make the bass stronger on the right side"
+msgstr "L’adattamento rinforzerà i bassi sul lato destro"
+
+msgid "The adjustment will make the voice stronger on the right side"
+msgstr "L’adattamento rinforzerà la voce sul lato destro"
+
+msgid "The adjustment will make the treble stronger on the right side"
+msgstr "L’adattamento rinforzerà gli acuti sul lato destro"
+
+msgid ""
+"One sound was not heard on the left side ({sound}). It may be the volume or "
+"how the headphone sits. You can test only that sound again."
+msgstr ""
+"Un suono non è stato sentito sul lato sinistro ({sound}). Può dipendere dal "
+"volume o da come sono posizionate le cuffie. Puoi provare di nuovo solo quel "
+"suono."
+
+msgid ""
+"One sound was not heard on the right side ({sound}). It may be the volume or "
+"how the headphone sits. You can test only that sound again."
+msgstr ""
+"Un suono non è stato sentito sul lato destro ({sound}). Può dipendere dal "
+"volume o da come sono posizionate le cuffie. Puoi provare di nuovo solo quel "
+"suono."
+
+msgid "Hearing test"
+msgstr "Test dell’udito"
+
+msgid "Testing again: {sound}"
+msgstr "Nuova prova: {sound}"
+
+msgid "Your answers are kept. Go on when you like."
+msgstr "Le tue risposte sono salvate. Continua quando vuoi."
+
+msgid "The test needs an output with a left and a right channel."
+msgstr "Il test richiede un’uscita con un canale sinistro e uno destro."
+
+msgid ""
+"The test uses the volume of {volume}. When you leave, the volume goes back to"
+" what it was."
+msgstr ""
+"Il test usa il volume di {volume}. Quando esci, il volume torna com’era."
+
+msgid ""
+"The beeps start faint and get stronger. Press Heard as soon as you hear the "
+"beep."
+msgstr ""
+"I bip iniziano deboli e diventano più forti. Premi Sentito appena senti il "
+"bip."
+
+msgid "Almost done"
+msgstr "Quasi finito"
+
+msgid "One more sound on this side, to check"
+msgstr "Ancora un suono su questo lato, per verificare"
+
+msgid "Sound {number} of {count}"
+msgstr "Suono {number} di {count}"
+
+msgid ""
+"The beep did not play. Check that the output is still connected, then try "
+"again."
+msgstr ""
+"Il bip non è stato riprodotto. Controlla che l’uscita sia ancora collegata, "
+"poi riprova."
+
+msgid "Right. Once more, to confirm."
+msgstr "Bene. Ancora una volta, per conferma."
+
+msgid "Wait to hear the beep before pressing Heard."
+msgstr "Aspetta di sentire il bip prima di premere Sentito."
+
+msgid "The volume is high for the test. Lower it a little."
+msgstr "Il volume è alto per il test. Abbassalo un po’."
+
+msgid "Test done"
+msgstr "Test completato"
+
+msgid ""
+"In the earlier test: {before} (you changed it to {changed}). In this test: "
+"{now}."
+msgstr ""
+"Nel test precedente: {before} (l’hai cambiato in {changed}). In questo test: "
+"{now}."
+
+msgid "In the earlier test: {before}. In this test: {now}."
+msgstr "Nel test precedente: {before}. In questo test: {now}."
+
+msgid "If you use this one, your change at this point goes."
+msgstr "Se usi questo, la tua modifica a questo punto va persa."
+
+msgid "Keep as it was"
+msgstr "Lascia com’era"
+
+msgid "Use this one"
+msgstr "Usa questo"
+
+msgid "Stop the test?"
+msgstr "Interrompere il test?"
+
+msgid "The answers of this test will be discarded."
+msgstr "Le risposte di questo test verranno scartate."
+
+msgid "Continue the test"
+msgstr "Continua il test"
+
+msgid "Discard the test"
+msgstr "Scarta il test"
+
+msgid ""
+"The output or its socket changed, so the levels found no longer compare. "
+"Start again with them as they are."
+msgstr ""
+"L’uscita o la sua presa è cambiata, quindi i livelli trovati non sono più "
+"confrontabili. Ricomincia con la situazione attuale."
+
+msgid "The volume changed. It is back to the test's volume ({volume})."
+msgstr "Il volume è cambiato. È tornato al volume del test ({volume})."
+
+msgid "A 4-minute test · changes only the sound of these headphones"
+msgstr "Un test di 4 minuti · cambia solo il suono di queste cuffie"
+
+msgid "Off · your test is kept"
+msgstr "Disattivato · il tuo test resta salvato"
+
+msgid "On · only on these headphones"
+msgstr "Attivato · solo su queste cuffie"
+
+msgid ""
+"{count} sound was not heard. It may be the volume or how the headphone sits. "
+"You can test only those sounds again."
+msgid_plural ""
+"{count} sounds were not heard. It may be the volume or how the headphone "
+"sits. You can test only those sounds again."
+msgstr[0] ""
+"{count} suono non è stato sentito. Può dipendere dal volume o da come sono "
+"posizionate le cuffie. Puoi provare di nuovo solo quei suoni."
+msgstr[1] ""
+"{count} suoni non sono stati sentiti. Può dipendere dal volume o da come sono"
+" posizionate le cuffie. Puoi provare di nuovo solo quei suoni."
+
+msgid "About {count} minute left"
+msgid_plural "About {count} minutes left"
+msgstr[0] "Manca circa {count} minuto"
+msgstr[1] "Mancano circa {count} minuti"
+
+msgid "Open on a page: listen, speak, programs or devices"
+msgstr "Apri su una pagina: listen, speak, programs o devices"
+
+msgid "The sound service went down {count} time in the last minute"
+msgid_plural "The sound service went down {count} times in the last minute"
+msgstr[0] "Il servizio audio si è fermato {count} volta nell’ultimo minuto"
+msgstr[1] "Il servizio audio si è fermato {count} volte nell’ultimo minuto"
+
+msgid "The sound service keeps going down after restarting"
+msgstr "Il servizio audio continua a fermarsi dopo il riavvio"
+
+msgid "Even out speech and equalizer"
+msgstr "Uniforma il parlato ed equalizzatore"
+
+msgid ""
+"Brings loud and quiet speech closer together, as a compressor does. At 0 % it"
+" is off."
+msgstr ""
+"Avvicina il parlato forte e quello sommesso, come fa un compressore. A 0 % è "
+"disattivato."
+
+msgid "What Even out does"
+msgstr "Cosa fa Uniforma"
+
+msgid "Even out"
+msgstr "Uniforma"
+
+msgctxt "voice"
+msgid "Equalizer"
+msgstr "Equalizzatore"
+
+msgid "Not in use now"
+msgstr "Non in uso ora"
+
+msgid "Ready"
+msgstr "Pronto"
+
+msgid "Removes the voices of other people"
+msgstr "Rimuove le voci di altre persone"
+
+msgid ""
+"Values set on the command line replace the recommended ones for the "
+"Economical noise filter."
+msgstr ""
+"I valori impostati dalla riga di comando sostituiscono quelli consigliati per"
+" il filtro del rumore Economico."
+
+msgid "Reduce background noise"
+msgstr "Riduci il rumore di fondo"
+
+msgctxt "noise filter"
+msgid "Off"
+msgstr "Disattivato"
+
+msgid "Economical (DFN3)"
+msgstr "Economico (DFN3)"
+
+msgid "High quality (DPDFNet)"
+msgstr "Alta qualità (DPDFNet)"
+
+msgid "Removes fan, keyboard, traffic and room noise"
+msgstr "Rimuove il rumore di ventola, tastiera, traffico e stanza"
+
+msgid "Reduce room echo"
+msgstr "Riduci l’eco della stanza"
+
+msgid ""
+"Removes from the recording the sound you hear on speakers connected to the "
+"computer"
+msgstr ""
+"Toglie dalla registrazione il suono che senti dagli altoparlanti collegati al"
+" computer"
+
+msgid ""
+"1 keeps quiet voices and lets more noise through; 5 mutes more noise and may "
+"cut faint words."
+msgstr ""
+"1 mantiene le voci basse e lascia passare più rumore; 5 silenzia più rumore e"
+" può tagliare parole dette a bassa voce."
+
+msgid "Back"
+msgstr "Indietro"
+
+msgid "Choose another output"
+msgstr "Scegli un’altra uscita"
+
+msgid "Choose another microphone"
+msgstr "Scegli un altro microfono"
+
+msgid "Audio output"
+msgstr "Uscita audio"
+
+msgid "Audio input"
+msgstr "Ingresso audio"
+
+msgid "Voices and volume"
+msgstr "Voci e volume"
+
+msgid "Steady volume"
+msgstr "Volume costante"
+
+msgid "One video does not come out much louder than another"
+msgstr "Un video non suona molto più forte di un altro"
+
+msgid "steady volume"
+msgstr "volume costante"
+
+msgid "Voices, volume, bass, enveloping sound and equalizer"
+msgstr "Voci, volume, bassi, suono avvolgente ed equalizzatore"
+
+msgid "Settings of each output"
+msgstr "Impostazioni di ogni uscita"
+
+msgid "Volume of each side and sound delay"
+msgstr "Volume di ogni lato e ritardo del suono"
+
+msgid "Enhancements are off"
+msgstr "I miglioramenti sono disattivati"
+
+msgid "Every device plays the original sound"
+msgstr "Ogni apparecchio riproduce il suono originale"
+
+msgid "Turn on enhancements"
+msgstr "Attiva i miglioramenti"
+
+msgid "Turn on the enhancements on Listen to hear these settings."
+msgstr "Attiva i miglioramenti in Ascolta per sentire queste impostazioni."
+
+msgid "No enhancements: night mode, equalizer and adjustments are off"
+msgstr ""
+"Nessun miglioramento: modalità notte, equalizzatore e regolazioni sono "
+"disattivati"
+
+msgid "Steady volume, in Adjust to my taste"
+msgstr "Volume costante, in Regola a mio gusto"
+
+msgid "Make voices clearer, in Adjust to my taste"
+msgstr "Rendi le voci più chiare, in Regola a mio gusto"
+
+msgid "Mode of this device"
+msgstr "Modalità di questo apparecchio"
+
+msgid "Better sound; the headphones' microphone stays off"
+msgstr "Suono migliore; il microfono delle cuffie resta spento"
+
+msgid "Looking for a microphone?"
+msgstr "Cerchi un microfono?"
+
+msgid "On “{card}”, choose “{mode}” in Mode of this device."
+msgstr "Su “{card}”, scegli “{mode}” in Modalità di questo apparecchio."
+
+msgid "The music plays a little worse; to go back, choose “{mode}”."
+msgstr "La musica suona un po’ peggio; per tornare indietro, scegli “{mode}”."
+
+msgid ""
+"Plug in the microphone and check its cable. Bluetooth headphones must be on "
+"and connected."
+msgstr ""
+"Collega il microfono e controlla il cavo. Le cuffie Bluetooth devono essere "
+"accese e connesse."
+
+msgid "Looking for where the sound plays?"
+msgstr "Cerchi da dove esce il suono?"
+
+msgid ""
+"Turn on the TV, the monitor or the speakers and check the cable. Bluetooth "
+"headphones must be on and connected."
+msgstr ""
+"Accendi la TV, il monitor o gli altoparlanti e controlla il cavo. Le cuffie "
+"Bluetooth devono essere accese e connesse."
+
+msgid "Didn't find your device?"
+msgstr "Non trovi il tuo apparecchio?"
+
+msgid "See all of them in Devices"
+msgstr "Vedili tutti in Dispositivi"
+
+msgid "Draw the sound's curve or correct your headphones' sound"
+msgstr "Disegna la curva del suono o correggi il suono delle tue cuffie"

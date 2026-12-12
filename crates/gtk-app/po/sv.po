@@ -40,9 +40,6 @@ msgstr "Anpassad"
 msgid "Save as profile…"
 msgstr "Spara som profil…"
 
-msgid "Bass boost"
-msgstr "Basförstärkning"
-
 msgid "Clarity"
 msgstr "Klarhet"
 
@@ -106,21 +103,11 @@ msgstr "Det gick inte att flytta de virtuella högtalarna"
 msgid "Equalizer"
 msgstr "Equalizer"
 
-msgid "Volume and protection"
-msgstr "Volym och skydd"
-
 msgid "Clipping protection"
 msgstr "Överstyrningsskydd"
 
 msgid "Holds peaks before they distort"
 msgstr "Håller tillbaka toppar innan de förvrängs"
-
-msgid ""
-"They apply to {device}. The groups follow the order the sound passes through"
-" them."
-msgstr ""
-"De gäller för {device}. Grupperna följer den ordning som ljudet passerar dem"
-" i."
 
 msgid "Ceiling and release apply with the protection on"
 msgstr "Tak och släpptid gäller när skyddet är på"
@@ -453,12 +440,6 @@ msgstr "Från {min} till {max}"
 msgid "Click to type"
 msgstr "Klicka för att skriva"
 
-msgid "Less"
-msgstr "Mindre"
-
-msgid "More"
-msgstr "Mer"
-
 msgid "Bluetooth headphone microphone"
 msgstr "Mikrofon i Bluetooth-hörlurar"
 
@@ -744,9 +725,6 @@ msgstr "Översättning"
 msgid "Main menu"
 msgstr "Huvudmeny"
 
-msgid "Advanced settings"
-msgstr "Avancerade inställningar"
-
 msgctxt "processing"
 msgid "Off"
 msgstr "Av"
@@ -966,9 +944,6 @@ msgstr "Ljudet verkar komma framifrån, mer öppet"
 msgid "Fuller sound from the front, each side in its place"
 msgstr "Fylligare ljud framifrån, varje sida på sin plats"
 
-msgid "Automatic choice"
-msgstr "Automatiskt val"
-
 msgid "Reload"
 msgstr "Läs in igen"
 
@@ -984,18 +959,6 @@ msgstr "Identifierad som Bluetooth-högtalare"
 
 msgid "Automatic"
 msgstr "Automatiskt"
-
-msgid "Choose"
-msgstr "Välj"
-
-msgid "How to choose the optimization"
-msgstr "Hur optimeringen väljs"
-
-msgid "Remembered for each device"
-msgstr "Sparas för varje enhet"
-
-msgid "Optimized for"
-msgstr "Optimerat för"
 
 msgid "My profiles"
 msgstr "Mina profiler"
@@ -1016,24 +979,9 @@ msgstr ""
 msgid "Amount of depth"
 msgstr "Djupets styrka"
 
-msgid "Quick adjustments"
-msgstr "Snabbjusteringar"
-
 # === Slider titles ===
 msgid "Bass"
 msgstr "Bas"
-
-msgid "Fuller bass on small speakers"
-msgstr "Fylligare bas i små högtalare"
-
-msgid "Clearer voices and details"
-msgstr "Tydligare röster och detaljer"
-
-msgid "Even volume"
-msgstr "Jämn volym"
-
-msgid "A compressor: keeps ads and loud scenes from shouting"
-msgstr "En kompressor: hindrar reklam och högljudda scener från att skrika"
 
 msgid "Options of {preset}"
 msgstr "Alternativ för {preset}"
@@ -1329,20 +1277,11 @@ msgstr "Lyssnar på {microphone}"
 msgid "Recording what plays on {device}"
 msgstr "Spelar in det som spelas på {device}"
 
-msgid "Recording from more than one input: {inputs}"
-msgstr ""
-
-msgid "More than one input"
-msgstr ""
-
 msgid "What plays on {device} (without BigSound's enhancements)"
 msgstr "Det som spelas på {device} (utan BigSounds förbättringar)"
 
 msgid "without BigSound's enhancements"
 msgstr "utan BigSounds förbättringar"
-
-msgid "Brings quiet speech and loud scenes to a similar volume"
-msgstr "Ger tyst tal och högljudda scener liknande volym"
 
 msgid "none, nothing playing"
 msgstr "inget, inget spelas"
@@ -1548,9 +1487,6 @@ msgstr "Bra nivå"
 
 msgid "Too loud"
 msgstr "För högt"
-
-msgid "Too loud on {device}"
-msgstr "För högt på {device}"
 
 msgid "Filters of this microphone"
 msgstr "Filter för den här mikrofonen"
@@ -2111,9 +2047,6 @@ msgstr "Ett program har inget ljud"
 msgid "My microphone does not work"
 msgstr "Min mikrofon fungerar inte"
 
-msgid "My microphone is too quiet, or it distorts"
-msgstr "Min mikrofon är för tyst eller förvränger ljudet"
-
 msgid "The volume is too low even at 100%"
 msgstr "Volymen är för låg även på 100 %"
 
@@ -2291,18 +2224,6 @@ msgstr ""
 "Positivt värde fördröjer de andra ställena; negativt värde fördröjer "
 "utgången som används"
 
-msgid "Back to one place only"
-msgstr "Tillbaka till bara ett ställe"
-
-msgid ""
-"The sound may be a little out of sync between them; adjust it in Fix the "
-"sync"
-msgstr ""
-"Ljudet kan vara lite osynkat mellan dem; justera det under Korrigera synken"
-
-msgid "Choose 2 places or more"
-msgstr "Välj 2 ställen eller fler"
-
 msgid "Low"
 msgstr "Låg"
 
@@ -2390,19 +2311,11 @@ msgstr "Sluta lyssna"
 msgid "Something wrong with the sound?"
 msgstr "Är något fel med ljudet?"
 
-msgid "Say what happens and see what to do"
-msgstr "Beskriv vad som händer och se vad du kan göra"
-
 msgid "The sound arrives a little late, and the maximum volume is limited"
 msgstr "Ljudet kommer lite sent och den högsta volymen är begränsad"
 
 msgid "The sound may be a little out of sync between them."
 msgstr "Ljudet kan vara lite osynkat mellan dem."
-
-msgid "Play on {count}"
-msgid_plural "Play on {count}"
-msgstr[0] "Spela på {count}"
-msgstr[1] "Spela på {count}"
 
 msgid "Playing on:"
 msgstr "Spelar på:"
@@ -2419,25 +2332,11 @@ msgstr "{list} och {last}"
 msgid "Where the sound plays"
 msgstr "Var ljudet spelas"
 
-msgid "Playing on {count} place"
-msgid_plural "Playing on {count} places"
-msgstr[0] "Spelar på {count} ställe"
-msgstr[1] "Spelar på {count} ställen"
-
-msgid "{places}, at the same time"
-msgstr "{places}, samtidigt"
-
 msgid "Show the volume"
 msgstr "Visa volymen"
 
 msgid "Check the sound card"
 msgstr "Kontrollera ljudkortet"
-
-msgid "Receiver formats and speaker test, in Sound outputs"
-msgstr "Receiverformat och högtalartest, under Ljudutgångar"
-
-msgid "Type of sound"
-msgstr "Ljudtyp"
 
 msgid "Adjust to my taste"
 msgstr "Anpassa efter min smak"
@@ -2450,30 +2349,11 @@ msgid_plural "{count} places"
 msgstr[0] "{count} ställe"
 msgstr[1] "{count} ställen"
 
-msgid "More bass, clear voices and steady volume"
-msgstr "Mer bas, tydliga röster och stadig volym"
-
-msgid "Bass boost, clarity, stereo, depth and protection"
-msgstr "Basförstärkning, klarhet, stereo, djup och skydd"
-
-msgid ""
-"Each side's volume, connector, sync with the picture, formats, and the "
-"corrections of headphones and hearing"
-msgstr ""
-"Volym per sida, anslutning, synk med bilden, format samt korrigeringar för "
-"hörlurar och hörsel"
-
-msgid "More options"
-msgstr "Fler alternativ"
-
 msgid "Echo removal could not start."
 msgstr "Ekosläckningen kunde inte starta."
 
 msgid "Stopped working: use Try again above"
 msgstr "Slutade fungera: använd Försök igen ovan"
-
-msgid "Choose the type: speakers, headphones, TV…"
-msgstr "Välj typ: högtalare, hörlurar, TV…"
 
 msgid ""
 "Devices exist, but none is chosen, so a program asking for the speakers is "
@@ -2499,13 +2379,6 @@ msgstr ""
 "Vissa inspelningar är helt enkelt tysta, och vissa enheter också. Volymen "
 "under Lyssna går över 100 % för dem, på bekostnad av distorsion i toppen."
 
-# === Falar ===
-msgid "You speak through this microphone"
-msgstr "Du talar genom den här mikrofonen"
-
-msgid "You speak through this microphone · {model}"
-msgstr "Du talar genom den här mikrofonen · {model}"
-
 msgid "Adjust each microphone…"
 msgstr "Justera varje mikrofon…"
 
@@ -2515,33 +2388,17 @@ msgstr "Mikrofon som används"
 msgid "Adjust volume for my voice"
 msgstr "Justera volymen för min röst"
 
-msgid "Voice cleaning"
-msgstr "Röstrensning"
-
 msgid "Noise filter quality"
 msgstr "Brusfiltrets kvalitet"
 
 msgid "Technical details"
 msgstr "Tekniska detaljer"
 
-msgid "Remove echo"
-msgstr "Ta bort eko"
-
 msgid "Only for {device}, which has filters of its own"
 msgstr "Bara för {device}, som har egna filter"
 
-msgid ""
-"When to remove the echo, silence when I'm not speaking, even out loud and "
-"quiet speech, and each microphone"
-msgstr ""
-"När ekot ska tas bort, tystnad när jag inte talar, utjämning av högt och "
-"tyst tal, och varje mikrofon"
-
 msgid "Even out loud and quiet speech"
 msgstr "Jämna ut högt och tyst tal"
-
-msgid "When to remove the echo"
-msgstr "När ekot ska tas bort"
 
 msgid "Every microphone"
 msgstr "Alla mikrofoner"
@@ -2850,9 +2707,6 @@ msgstr "Ljudet hackar eller dröjer innan det börjar"
 msgid "I hear from one side only"
 msgstr "Jag hör bara från ena sidan"
 
-msgid "The Bluetooth headphones sound bad"
-msgstr "Bluetooth-hörlurarna låter dåligt"
-
 msgid "The TV or the monitor (HDMI) does not appear"
 msgstr "TV:n eller bildskärmen (HDMI) visas inte"
 
@@ -2931,11 +2785,6 @@ msgid_plural ""
 msgstr[0] "BigSound såg WirePlumber gå ner {count} gång den senaste minuten."
 msgstr[1] ""
 "BigSound såg WirePlumber gå ner {count} gånger den senaste minuten."
-
-msgid ""
-"Pick what you notice. What BigSound detects by itself already shows on Home."
-msgstr ""
-"Välj det du märker. Det som BigSound upptäcker själv visas redan på Hem."
 
 msgid "Leave what usually fails playing. BigSound measures for 5 seconds."
 msgstr "Låt det som brukar krångla spela. BigSound mäter i 5 sekunder."
@@ -3208,9 +3057,6 @@ msgstr "När ett program ber om det, på alla Bluetooth-headset. Musik förlorar
 msgid "Choose another SOFA file of head measurements."
 msgstr "Välj en annan SOFA-fil med huvudmätningar."
 
-msgid "Recommended for this device"
-msgstr "Rekommenderas för den här enheten"
-
 msgid "You changed: {settings}"
 msgstr "Du ändrade: {settings}"
 
@@ -3239,12 +3085,6 @@ msgid "{count} path leads here"
 msgid_plural "{count} paths lead here"
 msgstr[0] "{count} väg leder hit"
 msgstr[1] "{count} vägar leder hit"
-
-msgid "Choose at least two places"
-msgstr "Välj minst två ställen"
-
-msgid "Bass, clarity and more options"
-msgstr "Bas, klarhet och fler alternativ"
 
 msgid "Could not check this computer: {cause}."
 msgstr "Det gick inte att kontrollera den här datorn: {cause}."
@@ -3327,9 +3167,6 @@ msgstr "Skär bort överflödig bas"
 msgid "Equalizer of {device}"
 msgstr "Equalizer för {device}"
 
-msgid "Lowered points {points} by up to {amount}."
-msgstr "Punkterna {points} sänkta med upp till {amount}."
-
 msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
 msgstr "Sänker rösten lika mycket som punkterna höjer den, så att en förstärkning ändrar klangen och inte volymen"
 
@@ -3359,3 +3196,822 @@ msgstr "Tolv punkter, Skär bort överflödig bas och automatisk volym"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Höjer eller sänker varje del av rösten"
+
+msgid ""
+"A leveler of perceived loudness (EBU R128): raises quiet passages and lowers "
+"loud ones over a few seconds"
+msgstr ""
+"En utjämnare av den upplevda ljudstyrkan (EBU R128): höjer tysta partier och "
+"sänker höga inom några sekunder"
+
+msgid "Recording from more than one input: {inputs}"
+msgstr "Spelar in från mer än en ingång: {inputs}"
+
+msgid "More than one input"
+msgstr "Mer än en ingång"
+
+msgid "Reached full scale on {device}"
+msgstr "Full nivå nådd på {device}"
+
+msgid "{count} path starts here"
+msgid_plural "{count} paths start here"
+msgstr[0] "{count} väg börjar här"
+msgstr[1] "{count} vägar börjar här"
+
+msgid ""
+"Pick what you notice. What BigSound detects by itself already shows at the "
+"top of the page."
+msgstr ""
+"Välj det du märker. Det BigSound upptäcker själv visas redan högst upp på "
+"sidan."
+
+msgid "Lowered point {points} by up to {amount}."
+msgid_plural "Lowered points {points} by up to {amount}."
+msgstr[0] "Sänkte punkt {points} med upp till {amount}."
+msgstr[1] "Sänkte punkterna {points} med upp till {amount}."
+
+msgctxt "amount"
+msgid "Off"
+msgstr "Av"
+
+msgid "A little"
+msgstr "Lite"
+
+msgid "Medium"
+msgstr "Medel"
+
+msgid "A lot"
+msgstr "Mycket"
+
+msgid "Play on several places"
+msgstr "Spela på flera platser"
+
+msgid "Playing on"
+msgstr "Spelar på"
+
+msgid "Play on several places…"
+msgstr "Spela på flera platser…"
+
+msgid "Use this output"
+msgstr "Använd den här utgången"
+
+msgid "This output is not playing now"
+msgstr "Den här utgången spelar inget just nu"
+
+msgid "Use it to hear what its settings change"
+msgstr "Använd den för att höra vad dess inställningar ändrar"
+
+msgid "The headset's microphone is in a call"
+msgstr "Headsetets mikrofon är i ett samtal"
+
+msgid "Meanwhile, music on the headset sounds muffled"
+msgstr "Under tiden låter musik i headsetet dämpad"
+
+msgid "Adjust the sync"
+msgstr "Justera synkroniseringen"
+
+msgid "The places may play a little out of sync"
+msgstr "Platserna kan spela lite osynkat"
+
+msgid "Adjust it if one of them sounds ahead of the other"
+msgstr "Justera om en av dem låter före den andra"
+
+msgid "Use {microphone}"
+msgstr "Använd {microphone}"
+
+msgid "Type of device"
+msgstr "Typ av apparat"
+
+msgid "Chosen by itself; change it if it is wrong"
+msgstr "Vald automatiskt; ändra om den är fel"
+
+msgid "Back to normal"
+msgstr "Tillbaka till normalt"
+
+msgid "Everything at normal"
+msgstr "Allt på normalt"
+
+msgid "Make voices clearer"
+msgstr "Gör rösterna tydligare"
+
+msgid ""
+"No profile saved yet. Save one in Adjust to my taste once the sound is as you"
+" like it."
+msgstr ""
+"Ingen profil sparad än. Spara en i Anpassa efter min smak när ljudet är som "
+"du vill ha det."
+
+msgid "clearer voices"
+msgstr "tydligare röster"
+
+msgid "night mode"
+msgstr "nattläge"
+
+msgid "bass"
+msgstr "bas"
+
+msgid "equalizer"
+msgstr "equalizer"
+
+msgid "enveloping sound"
+msgstr "omslutande ljud"
+
+msgid "other settings"
+msgstr "andra inställningar"
+
+msgid "Night mode"
+msgstr "Nattläge"
+
+msgid "Explosions and jump scares quieter, voices up front"
+msgstr "Explosioner och skrämseleffekter tystare, röster i förgrunden"
+
+msgid "My voice is too low on a call, or it distorts"
+msgstr "Min röst är för svag i ett samtal, eller förvrängs"
+
+msgid "The other person hears an echo"
+msgstr "Den andra personen hör ett eko"
+
+msgid "Reduce the echo, in Speak"
+msgstr "Minska ekot, under Tala"
+
+msgid "Turn it on if the person you talk to hears their own voice back"
+msgstr "Slå på den om personen du pratar med hör sin egen röst tillbaka"
+
+msgid "The volume changes a lot from one video to the next"
+msgstr "Volymen ändras mycket från en video till nästa"
+
+msgid "Quiet speech and loud scenes come to a similar volume"
+msgstr "Svagt tal och högljudda scener hamnar på en liknande volym"
+
+msgid "I cannot make out what people say"
+msgstr "Jag hör inte vad folk säger"
+
+msgid "Voices stand out from music and effects"
+msgstr "Rösterna framträder ur musik och effekter"
+
+msgid "The voices do not match the lips"
+msgstr "Rösterna stämmer inte med läpparna"
+
+msgid ""
+"Opens the settings of the output in use, where the sound can wait for the "
+"picture"
+msgstr ""
+"Öppnar inställningarna för utgången som används, där ljudet kan vänta in "
+"bilden"
+
+msgid "The Bluetooth headphones sound muffled"
+msgstr "Bluetooth-hörlurarna låter dämpade"
+
+msgid "Reduce the echo"
+msgstr "Minska ekot"
+
+msgid "Strengthens the bass the speaker plays and recreates what it cannot"
+msgstr ""
+"Förstärker basen som högtalaren spelar och återskapar det den inte klarar"
+
+msgid "Fine enveloping sound settings"
+msgstr "Fininställningar för omslutande ljud"
+
+msgid "Stereo and protection"
+msgstr "Stereo och skydd"
+
+msgid "Fine settings"
+msgstr "Fininställningar"
+
+msgid "Saved profiles"
+msgstr "Sparade profiler"
+
+msgid "Use, rename, import or export"
+msgstr "Använd, byt namn, importera eller exportera"
+
+msgid "Receiver formats and speaker test"
+msgstr "Mottagarformat och högtalartest"
+
+msgid "Opens the sides; 1.0 leaves it as it is."
+msgstr "Öppnar sidorna; 1,0 lämnar det som det är."
+
+msgid "KEMAR (default)"
+msgstr "KEMAR (standard)"
+
+msgid "Head model, amount and speaker angle"
+msgstr "Huvudmodell, mängd och högtalarvinkel"
+
+msgid "Amount and speaker angle apply with Soft, Natural or Intense depth"
+msgstr ""
+"Mängd och högtalarvinkel gäller med djupet Mjukt, Naturligt eller Intensivt"
+
+msgid "Ceiling, recovery and input gain"
+msgstr "Tak, återhämtning och ingångsförstärkning"
+
+msgid "Same (0 dB)"
+msgstr "Samma (0 dB)"
+
+msgid "A little stronger"
+msgstr "Lite starkare"
+
+msgid "Stronger"
+msgstr "Starkare"
+
+msgid "Much stronger"
+msgstr "Mycket starkare"
+
+msgid "A little weaker"
+msgstr "Lite svagare"
+
+msgid "Weaker"
+msgstr "Svagare"
+
+msgid "Much weaker"
+msgstr "Mycket svagare"
+
+msgid "stronger"
+msgstr "starkare"
+
+msgid "same"
+msgstr "samma"
+
+msgid "weaker"
+msgstr "svagare"
+
+msgctxt "ear graph"
+msgid "bass"
+msgstr "bas"
+
+msgctxt "ear graph"
+msgid "voice"
+msgstr "röst"
+
+msgctxt "ear graph"
+msgid "treble"
+msgstr "diskant"
+
+msgid "Barely any change"
+msgstr "Knappt någon ändring"
+
+msgid "Bass stronger · up to {gain}"
+msgstr "Basen starkare · upp till {gain}"
+
+msgid "Voice stronger · up to {gain}"
+msgstr "Rösten starkare · upp till {gain}"
+
+msgid "Treble stronger · up to {gain}"
+msgstr "Diskanten starkare · upp till {gain}"
+
+msgid "It takes about 4 minutes. It is not a medical exam."
+msgstr "Det tar ungefär 4 minuter. Det är ingen medicinsk undersökning."
+
+msgid "Adjust the sound to your hearing"
+msgstr "Anpassa ljudet till din hörsel"
+
+msgid ""
+"You hear some beeps through the headphones and press a button when you hear "
+"them. In the end, BigSound strengthens the sounds each ear hears less. This "
+"changes only the sound of these headphones, and you can turn it off whenever "
+"you like."
+msgstr ""
+"Du hör några pip i hörlurarna och trycker på en knapp när du hör dem. Till "
+"sist förstärker BigSound de ljud som varje öra hör sämre. Det ändrar bara "
+"ljudet i de här hörlurarna, och du kan stänga av det när du vill."
+
+msgid "Use the adjustment to my hearing"
+msgstr "Använd anpassningen till min hörsel"
+
+msgid "With adjustment"
+msgstr "Med anpassning"
+
+msgid "Without adjustment"
+msgstr "Utan anpassning"
+
+msgid "Leave something playing and switch"
+msgstr "Låt något spela och växla"
+
+msgid "Compare"
+msgstr "Jämför"
+
+msgid "Touch a point to change it"
+msgstr "Tryck på en punkt för att ändra den"
+
+msgid "Back to the test's value"
+msgstr "Tillbaka till testets värde"
+
+msgid "Test this sound again"
+msgstr "Testa det här ljudet igen"
+
+msgid "Take the whole test again"
+msgstr "Gör om hela testet"
+
+msgid "Remove the adjustment"
+msgstr "Ta bort anpassningen"
+
+msgid "About this adjustment"
+msgstr "Om den här anpassningen"
+
+msgid ""
+"This is not a medical exam. If you feel you hear less, see a health "
+"professional."
+msgstr ""
+"Det här är ingen medicinsk undersökning. Om du känner att du hör sämre, "
+"kontakta vårdpersonal."
+
+msgid "Remove the adjustment?"
+msgstr "Ta bort anpassningen?"
+
+msgid "The sound goes back to how it was, and the test is deleted."
+msgstr "Ljudet blir som det var, och testet tas bort."
+
+msgid "The sound is as it was before this adjustment. Your test stays kept."
+msgstr "Ljudet är som före den här anpassningen. Ditt test finns kvar."
+
+msgid ""
+"Nothing gets louder than these headphones already played; the sound may seem "
+"a little quieter."
+msgstr ""
+"Inget blir starkare än vad de här hörlurarna redan spelade; ljudet kan verka "
+"lite svagare."
+
+msgid "● changed by you · – the test's value"
+msgstr "● ändrat av dig · – testets värde"
+
+msgid "◌ no sure answer in the test"
+msgstr "◌ inget säkert svar i testet"
+
+msgid "you changed this point"
+msgstr "du ändrade den här punkten"
+
+msgid "1 dB per press"
+msgstr "1 dB per tryck"
+
+msgid "Weaker: {sound}"
+msgstr "Svagare: {sound}"
+
+msgid "Stronger: {sound}"
+msgstr "Starkare: {sound}"
+
+msgid "{sound} ({ear}): not heard in the test"
+msgstr "{sound} ({ear}): hördes inte i testet"
+
+msgid "{sound} ({ear}): the answers differed"
+msgstr "{sound} ({ear}): svaren skilde sig åt"
+
+msgid "It may be the volume or how the headphone sits"
+msgstr "Det kan bero på volymen eller på hur hörlurarna sitter"
+
+msgid "Test again"
+msgstr "Testa igen"
+
+msgid "%-d %B"
+msgstr "%-d %B"
+
+msgid "Made on {date} with {device}"
+msgstr "Gjord den {date} med {device}"
+
+msgid "Made with {device}"
+msgstr "Gjord med {device}"
+
+msgid "Headphone correction: {name}"
+msgstr "Hörlurskorrigering: {name}"
+
+msgid "No headphone correction"
+msgstr "Ingen hörlurskorrigering"
+
+msgid "test volume {volume}"
+msgstr "testvolym {volume}"
+
+msgid ""
+"made with another headphone correction: take the test again for a better "
+"result"
+msgstr ""
+"gjord med en annan hörlurskorrigering: gör om testet för ett bättre resultat"
+
+msgid "Bass (250 Hz)"
+msgstr "Bas (250 Hz)"
+
+msgid "Low mids (500 Hz)"
+msgstr "Lågt mellanregister (500 Hz)"
+
+msgid "Voice (1 kHz)"
+msgstr "Röst (1 kHz)"
+
+msgid "Clear voice (2 kHz)"
+msgstr "Tydlig röst (2 kHz)"
+
+msgid "Treble (4 kHz)"
+msgstr "Diskant (4 kHz)"
+
+msgid "Fine treble (8 kHz)"
+msgstr "Fin diskant (8 kHz)"
+
+msgid "Left ear"
+msgstr "Vänster öra"
+
+msgid "Right ear"
+msgstr "Höger öra"
+
+msgid "Headphone volume"
+msgstr "Hörlurarnas volym"
+
+msgid "Pause"
+msgstr "Pausa"
+
+msgid "Continue"
+msgstr "Fortsätt"
+
+msgid "After this, do not touch the volume until the test ends."
+msgstr "Rör inte volymen efter detta förrän testet är klart."
+
+msgid "Ready, start"
+msgstr "Klar, starta"
+
+msgid "Heard"
+msgstr "Hörde"
+
+msgid "Stop the test"
+msgstr "Avbryt testet"
+
+msgid "Go on anyway"
+msgstr "Fortsätt ändå"
+
+msgid "Check and try again"
+msgstr "Kontrollera och försök igen"
+
+msgid "Nothing is kept before you choose."
+msgstr "Inget sparas innan du väljer."
+
+msgid "Discard"
+msgstr "Kasta"
+
+msgid "Use this adjustment"
+msgstr "Använd den här anpassningen"
+
+msgid "Or press the space bar"
+msgstr "Eller tryck på mellanslag"
+
+msgid ""
+"Put on the headphones: the side marked L on the left ear, R on the right. "
+"Stay somewhere quiet and pause music and videos."
+msgstr ""
+"Ta på hörlurarna: sidan märkt L på vänster öra, R på höger. Var någonstans "
+"där det är tyst och pausa musik och videor."
+
+msgid ""
+"You are hearing beeps on both sides. Change the volume until the beep is "
+"quiet, but easy to hear."
+msgstr ""
+"Du hör pip på båda sidor. Ändra volymen tills pipet är svagt men lätt att "
+"höra."
+
+msgid "Left ear noted. Now the right ear."
+msgstr "Vänster öra klart. Nu höger öra."
+
+msgid "You did not mark the first two sounds on this side"
+msgstr "Du markerade inte de två första ljuden på den här sidan"
+
+msgid ""
+"Check that the headphone is on and well placed. If you already know you hear "
+"little on this side, you can go on: for the sounds you do not hear, the "
+"adjustment strengthens this side with care, without overdoing it."
+msgstr ""
+"Kontrollera att hörlurarna sitter på och sitter bra. Om du redan vet att du "
+"hör dåligt på den här sidan kan du fortsätta: för ljuden du inte hör "
+"förstärker anpassningen den här sidan försiktigt, utan att överdriva."
+
+msgid ""
+"Nothing gets louder than these headphones already played: the adjustment "
+"lowers the rest to make room."
+msgstr ""
+"Inget blir starkare än vad de här hörlurarna redan spelade: anpassningen "
+"sänker resten för att ge plats."
+
+msgid "Both sides answered alike. The adjustment barely changes the sound."
+msgstr "Båda sidorna svarade lika. Anpassningen ändrar knappt ljudet."
+
+msgid "The adjustment will make the bass stronger on the left side"
+msgstr "Anpassningen förstärker basen på vänster sida"
+
+msgid "The adjustment will make the voice stronger on the left side"
+msgstr "Anpassningen förstärker rösten på vänster sida"
+
+msgid "The adjustment will make the treble stronger on the left side"
+msgstr "Anpassningen förstärker diskanten på vänster sida"
+
+msgid "The adjustment will make the bass stronger on the right side"
+msgstr "Anpassningen förstärker basen på höger sida"
+
+msgid "The adjustment will make the voice stronger on the right side"
+msgstr "Anpassningen förstärker rösten på höger sida"
+
+msgid "The adjustment will make the treble stronger on the right side"
+msgstr "Anpassningen förstärker diskanten på höger sida"
+
+msgid ""
+"One sound was not heard on the left side ({sound}). It may be the volume or "
+"how the headphone sits. You can test only that sound again."
+msgstr ""
+"Ett ljud hördes inte på vänster sida ({sound}). Det kan bero på volymen eller"
+" på hur hörlurarna sitter. Du kan testa bara det ljudet igen."
+
+msgid ""
+"One sound was not heard on the right side ({sound}). It may be the volume or "
+"how the headphone sits. You can test only that sound again."
+msgstr ""
+"Ett ljud hördes inte på höger sida ({sound}). Det kan bero på volymen eller "
+"på hur hörlurarna sitter. Du kan testa bara det ljudet igen."
+
+msgid "Hearing test"
+msgstr "Hörseltest"
+
+msgid "Testing again: {sound}"
+msgstr "Testar igen: {sound}"
+
+msgid "Your answers are kept. Go on when you like."
+msgstr "Dina svar är sparade. Fortsätt när du vill."
+
+msgid "The test needs an output with a left and a right channel."
+msgstr "Testet behöver en utgång med en vänster och en höger kanal."
+
+msgid ""
+"The test uses the volume of {volume}. When you leave, the volume goes back to"
+" what it was."
+msgstr ""
+"Testet använder volymen {volume}. När du lämnar går volymen tillbaka till vad"
+" den var."
+
+msgid ""
+"The beeps start faint and get stronger. Press Heard as soon as you hear the "
+"beep."
+msgstr ""
+"Pipen börjar svagt och blir starkare. Tryck på Hörde så fort du hör pipet."
+
+msgid "Almost done"
+msgstr "Nästan klart"
+
+msgid "One more sound on this side, to check"
+msgstr "Ett ljud till på den här sidan, för att kontrollera"
+
+msgid "Sound {number} of {count}"
+msgstr "Ljud {number} av {count}"
+
+msgid ""
+"The beep did not play. Check that the output is still connected, then try "
+"again."
+msgstr ""
+"Pipet spelades inte. Kontrollera att utgången fortfarande är ansluten och "
+"försök igen."
+
+msgid "Right. Once more, to confirm."
+msgstr "Bra. En gång till, för att bekräfta."
+
+msgid "Wait to hear the beep before pressing Heard."
+msgstr "Vänta tills du hör pipet innan du trycker på Hörde."
+
+msgid "The volume is high for the test. Lower it a little."
+msgstr "Volymen är för hög för testet. Sänk den lite."
+
+msgid "Test done"
+msgstr "Testet är klart"
+
+msgid ""
+"In the earlier test: {before} (you changed it to {changed}). In this test: "
+"{now}."
+msgstr ""
+"I det tidigare testet: {before} (du ändrade det till {changed}). I det här "
+"testet: {now}."
+
+msgid "In the earlier test: {before}. In this test: {now}."
+msgstr "I det tidigare testet: {before}. I det här testet: {now}."
+
+msgid "If you use this one, your change at this point goes."
+msgstr "Om du använder det här försvinner din ändring i den här punkten."
+
+msgid "Keep as it was"
+msgstr "Behåll som det var"
+
+msgid "Use this one"
+msgstr "Använd det här"
+
+msgid "Stop the test?"
+msgstr "Avbryta testet?"
+
+msgid "The answers of this test will be discarded."
+msgstr "Svaren i det här testet kastas."
+
+msgid "Continue the test"
+msgstr "Fortsätt testet"
+
+msgid "Discard the test"
+msgstr "Kasta testet"
+
+msgid ""
+"The output or its socket changed, so the levels found no longer compare. "
+"Start again with them as they are."
+msgstr ""
+"Utgången eller dess uttag har ändrats, så de nivåer som hittades går inte "
+"längre att jämföra. Börja om med det som gäller nu."
+
+msgid "The volume changed. It is back to the test's volume ({volume})."
+msgstr "Volymen ändrades. Den är tillbaka på testvolymen ({volume})."
+
+msgid "A 4-minute test · changes only the sound of these headphones"
+msgstr "Ett test på 4 minuter · ändrar bara ljudet i de här hörlurarna"
+
+msgid "Off · your test is kept"
+msgstr "Av · ditt test finns kvar"
+
+msgid "On · only on these headphones"
+msgstr "På · bara i de här hörlurarna"
+
+msgid ""
+"{count} sound was not heard. It may be the volume or how the headphone sits. "
+"You can test only those sounds again."
+msgid_plural ""
+"{count} sounds were not heard. It may be the volume or how the headphone "
+"sits. You can test only those sounds again."
+msgstr[0] ""
+"{count} ljud hördes inte. Det kan bero på volymen eller på hur hörlurarna "
+"sitter. Du kan testa bara de ljuden igen."
+msgstr[1] ""
+"{count} ljud hördes inte. Det kan bero på volymen eller på hur hörlurarna "
+"sitter. Du kan testa bara de ljuden igen."
+
+msgid "About {count} minute left"
+msgid_plural "About {count} minutes left"
+msgstr[0] "Ungefär {count} minut kvar"
+msgstr[1] "Ungefär {count} minuter kvar"
+
+msgid "Open on a page: listen, speak, programs or devices"
+msgstr "Öppna på en sida: listen, speak, programs eller devices"
+
+msgid "The sound service went down {count} time in the last minute"
+msgid_plural "The sound service went down {count} times in the last minute"
+msgstr[0] "Ljudtjänsten föll bort {count} gång den senaste minuten"
+msgstr[1] "Ljudtjänsten föll bort {count} gånger den senaste minuten"
+
+msgid "The sound service keeps going down after restarting"
+msgstr "Ljudtjänsten fortsätter att falla bort efter omstart"
+
+msgid "Even out speech and equalizer"
+msgstr "Jämna ut talet och equalizer"
+
+msgid ""
+"Brings loud and quiet speech closer together, as a compressor does. At 0 % it"
+" is off."
+msgstr ""
+"För högt och lågt tal närmare varandra, som en kompressor gör. Vid 0 % är den"
+" av."
+
+msgid "What Even out does"
+msgstr "Vad Jämna ut gör"
+
+msgid "Even out"
+msgstr "Jämna ut"
+
+msgctxt "voice"
+msgid "Equalizer"
+msgstr "Equalizer"
+
+msgid "Not in use now"
+msgstr "Används inte nu"
+
+msgid "Ready"
+msgstr "Redo"
+
+msgid "Removes the voices of other people"
+msgstr "Tar bort andra personers röster"
+
+msgid ""
+"Values set on the command line replace the recommended ones for the "
+"Economical noise filter."
+msgstr ""
+"Värden som anges på kommandoraden ersätter de rekommenderade för det "
+"sparsamma brusfiltret."
+
+msgid "Reduce background noise"
+msgstr "Minska bakgrundsljud"
+
+msgctxt "noise filter"
+msgid "Off"
+msgstr "Av"
+
+msgid "Economical (DFN3)"
+msgstr "Sparsamt (DFN3)"
+
+msgid "High quality (DPDFNet)"
+msgstr "Hög kvalitet (DPDFNet)"
+
+msgid "Removes fan, keyboard, traffic and room noise"
+msgstr "Tar bort ljud från fläkt, tangentbord, trafik och rum"
+
+msgid "Reduce room echo"
+msgstr "Minska rumsekot"
+
+msgid ""
+"Removes from the recording the sound you hear on speakers connected to the "
+"computer"
+msgstr ""
+"Tar bort ljudet du hör i högtalare anslutna till datorn från inspelningen"
+
+msgid ""
+"1 keeps quiet voices and lets more noise through; 5 mutes more noise and may "
+"cut faint words."
+msgstr ""
+"1 behåller svaga röster och släpper igenom mer brus; 5 dämpar mer brus och "
+"kan klippa bort svagt uttalade ord."
+
+msgid "Back"
+msgstr "Tillbaka"
+
+msgid "Choose another output"
+msgstr "Välj en annan utgång"
+
+msgid "Choose another microphone"
+msgstr "Välj en annan mikrofon"
+
+msgid "Audio output"
+msgstr "Ljudutgång"
+
+msgid "Audio input"
+msgstr "Ljudingång"
+
+msgid "Voices and volume"
+msgstr "Röster och volym"
+
+msgid "Steady volume"
+msgstr "Jämn volym"
+
+msgid "One video does not come out much louder than another"
+msgstr "En video låter inte mycket högre än en annan"
+
+msgid "steady volume"
+msgstr "jämn volym"
+
+msgid "Voices, volume, bass, enveloping sound and equalizer"
+msgstr "Röster, volym, bas, omslutande ljud och equalizer"
+
+msgid "Settings of each output"
+msgstr "Inställningar för varje utgång"
+
+msgid "Volume of each side and sound delay"
+msgstr "Volym för varje sida och ljudfördröjning"
+
+msgid "Enhancements are off"
+msgstr "Förbättringarna är avstängda"
+
+msgid "Every device plays the original sound"
+msgstr "Varje apparat spelar originalljudet"
+
+msgid "Turn on enhancements"
+msgstr "Slå på förbättringarna"
+
+msgid "Turn on the enhancements on Listen to hear these settings."
+msgstr ""
+"Slå på förbättringarna under Lyssna för att höra de här inställningarna."
+
+msgid "No enhancements: night mode, equalizer and adjustments are off"
+msgstr "Inga förbättringar: nattläge, equalizer och justeringar är avstängda"
+
+msgid "Steady volume, in Adjust to my taste"
+msgstr "Jämn volym, under Anpassa efter min smak"
+
+msgid "Make voices clearer, in Adjust to my taste"
+msgstr "Gör rösterna tydligare, under Anpassa efter min smak"
+
+msgid "Mode of this device"
+msgstr "Läge för den här apparaten"
+
+msgid "Better sound; the headphones' microphone stays off"
+msgstr "Bättre ljud; hörlurarnas mikrofon förblir avstängd"
+
+msgid "Looking for a microphone?"
+msgstr "Letar du efter en mikrofon?"
+
+msgid "On “{card}”, choose “{mode}” in Mode of this device."
+msgstr "På ”{card}”, välj ”{mode}” under Läge för den här apparaten."
+
+msgid "The music plays a little worse; to go back, choose “{mode}”."
+msgstr "Musiken låter lite sämre; välj ”{mode}” för att gå tillbaka."
+
+msgid ""
+"Plug in the microphone and check its cable. Bluetooth headphones must be on "
+"and connected."
+msgstr ""
+"Anslut mikrofonen och kontrollera kabeln. Bluetooth-hörlurar måste vara "
+"påslagna och anslutna."
+
+msgid "Looking for where the sound plays?"
+msgstr "Letar du efter var ljudet kommer ut?"
+
+msgid ""
+"Turn on the TV, the monitor or the speakers and check the cable. Bluetooth "
+"headphones must be on and connected."
+msgstr ""
+"Slå på tv:n, skärmen eller högtalarna och kontrollera kabeln. Bluetooth-"
+"hörlurar måste vara påslagna och anslutna."
+
+msgid "Didn't find your device?"
+msgstr "Hittade du inte din apparat?"
+
+msgid "See all of them in Devices"
+msgstr "Se alla under Enheter"
+
+msgid "Draw the sound's curve or correct your headphones' sound"
+msgstr "Rita ljudkurvan eller korrigera ljudet i dina hörlurar"

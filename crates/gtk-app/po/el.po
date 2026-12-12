@@ -40,9 +40,6 @@ msgstr "Προσαρμοσμένο"
 msgid "Save as profile…"
 msgstr "Αποθήκευση ως προφίλ…"
 
-msgid "Bass boost"
-msgstr "Ενίσχυση μπάσων"
-
 msgid "Clarity"
 msgstr "Καθαρότητα"
 
@@ -107,21 +104,11 @@ msgstr "Δεν ήταν δυνατή η μετακίνηση των εικονι
 msgid "Equalizer"
 msgstr "Ισοσταθμιστής"
 
-msgid "Volume and protection"
-msgstr "Ένταση και προστασία"
-
 msgid "Clipping protection"
 msgstr "Προστασία από ψαλιδισμό"
 
 msgid "Holds peaks before they distort"
 msgstr "Συγκρατεί τις κορυφές πριν παραμορφωθούν"
-
-msgid ""
-"They apply to {device}. The groups follow the order the sound passes through"
-" them."
-msgstr ""
-"Ισχύουν για τη συσκευή {device}. Οι ομάδες ακολουθούν τη σειρά με την οποία "
-"περνά ο ήχος από αυτές."
 
 msgid "Ceiling and release apply with the protection on"
 msgstr ""
@@ -468,12 +455,6 @@ msgstr "Από {min} έως {max}"
 msgid "Click to type"
 msgstr "Κάντε κλικ για πληκτρολόγηση"
 
-msgid "Less"
-msgstr "Λιγότερο"
-
-msgid "More"
-msgstr "Περισσότερο"
-
 msgid "Bluetooth headphone microphone"
 msgstr "Μικρόφωνο ακουστικών Bluetooth"
 
@@ -765,9 +746,6 @@ msgstr "Μετάφραση"
 msgid "Main menu"
 msgstr "Κύριο μενού"
 
-msgid "Advanced settings"
-msgstr "Ρυθμίσεις για προχωρημένους"
-
 msgctxt "processing"
 msgid "Off"
 msgstr "Ανενεργό"
@@ -988,9 +966,6 @@ msgstr "Ο ήχος μοιάζει να έρχεται από μπροστά, π
 msgid "Fuller sound from the front, each side in its place"
 msgstr "Πιο γεμάτος ήχος από μπροστά, κάθε πλευρά στη θέση της"
 
-msgid "Automatic choice"
-msgstr "Αυτόματη επιλογή"
-
 msgid "Reload"
 msgstr "Επαναφόρτωση"
 
@@ -1006,18 +981,6 @@ msgstr "Αναγνωρίστηκε ως ηχείο Bluetooth"
 
 msgid "Automatic"
 msgstr "Αυτόματο"
-
-msgid "Choose"
-msgstr "Επιλογή"
-
-msgid "How to choose the optimization"
-msgstr "Πώς επιλέγεται η βελτιστοποίηση"
-
-msgid "Remembered for each device"
-msgstr "Απομνημονεύεται για κάθε συσκευή"
-
-msgid "Optimized for"
-msgstr "Βελτιστοποιημένο για"
 
 msgid "My profiles"
 msgstr "Τα προφίλ μου"
@@ -1038,25 +1001,9 @@ msgstr ""
 msgid "Amount of depth"
 msgstr "Ποσότητα βάθους"
 
-msgid "Quick adjustments"
-msgstr "Γρήγορες ρυθμίσεις"
-
 # === Slider titles ===
 msgid "Bass"
 msgstr "Μπάσα"
-
-msgid "Fuller bass on small speakers"
-msgstr "Πιο γεμάτα μπάσα σε μικρά ηχεία"
-
-msgid "Clearer voices and details"
-msgstr "Πιο καθαρές φωνές και λεπτομέρειες"
-
-msgid "Even volume"
-msgstr "Σταθερή ένταση"
-
-msgid "A compressor: keeps ads and loud scenes from shouting"
-msgstr ""
-"Συμπιεστής: εμποδίζει τις διαφημίσεις και τις δυνατές σκηνές να φωνάζουν"
 
 msgid "Options of {preset}"
 msgstr "Επιλογές: {preset}"
@@ -1363,21 +1310,11 @@ msgstr "Ακρόαση: {microphone}"
 msgid "Recording what plays on {device}"
 msgstr "Ηχογράφηση όσων παίζουν στη συσκευή {device}"
 
-msgid "Recording from more than one input: {inputs}"
-msgstr ""
-
-msgid "More than one input"
-msgstr ""
-
 msgid "What plays on {device} (without BigSound's enhancements)"
 msgstr "Τι παίζει στη συσκευή {device} (χωρίς τις βελτιώσεις του BigSound)"
 
 msgid "without BigSound's enhancements"
 msgstr "χωρίς τις βελτιώσεις του BigSound"
-
-msgid "Brings quiet speech and loud scenes to a similar volume"
-msgstr ""
-"Φέρνει τους χαμηλούς διαλόγους και τις δυνατές σκηνές σε παρόμοια ένταση"
 
 msgid "none, nothing playing"
 msgstr "κανένα, δεν παίζει τίποτα"
@@ -1585,9 +1522,6 @@ msgstr "Καλό επίπεδο"
 
 msgid "Too loud"
 msgstr "Πολύ δυνατά"
-
-msgid "Too loud on {device}"
-msgstr "Πολύ δυνατά στη συσκευή {device}"
 
 msgid "Filters of this microphone"
 msgstr "Φίλτρα αυτού του μικροφώνου"
@@ -2167,9 +2101,6 @@ msgstr "Ένα πρόγραμμα δεν έχει ήχο"
 msgid "My microphone does not work"
 msgstr "Το μικρόφωνό μου δεν λειτουργεί"
 
-msgid "My microphone is too quiet, or it distorts"
-msgstr "Το μικρόφωνό μου είναι πολύ σιγανό ή παραμορφώνει"
-
 msgid "The volume is too low even at 100%"
 msgstr "Η ένταση είναι πολύ χαμηλή ακόμη και στο 100%"
 
@@ -2352,19 +2283,6 @@ msgstr ""
 "Θετική τιμή: τα άλλα σημεία παίζουν αργότερα· αρνητική: η έξοδος σε χρήση "
 "παίζει αργότερα"
 
-msgid "Back to one place only"
-msgstr "Επιστροφή σε ένα μόνο σημείο"
-
-msgid ""
-"The sound may be a little out of sync between them; adjust it in Fix the "
-"sync"
-msgstr ""
-"Ο ήχος μπορεί να είναι ελαφρώς εκτός συγχρονισμού ανάμεσά τους· ρυθμίστε τον"
-" στη «Διόρθωση συγχρονισμού»"
-
-msgid "Choose 2 places or more"
-msgstr "Επιλέξτε 2 ή περισσότερα σημεία"
-
 msgid "Low"
 msgstr "Χαμηλό"
 
@@ -2452,20 +2370,12 @@ msgstr "Διακοπή ακρόασης"
 msgid "Something wrong with the sound?"
 msgstr "Κάποιο πρόβλημα με τον ήχο;"
 
-msgid "Say what happens and see what to do"
-msgstr "Πείτε τι συμβαίνει και δείτε τι να κάνετε"
-
 msgid "The sound arrives a little late, and the maximum volume is limited"
 msgstr ""
 "Ο ήχος φτάνει με μικρή καθυστέρηση και η μέγιστη ένταση είναι περιορισμένη"
 
 msgid "The sound may be a little out of sync between them."
 msgstr "Ο ήχος μπορεί να είναι ελαφρώς εκτός συγχρονισμού ανάμεσά τους."
-
-msgid "Play on {count}"
-msgid_plural "Play on {count}"
-msgstr[0] "Αναπαραγωγή σε {count} σημείο"
-msgstr[1] "Αναπαραγωγή σε {count} σημεία"
 
 msgid "Playing on:"
 msgstr "Αναπαράγεται σε:"
@@ -2482,25 +2392,11 @@ msgstr "{list} και {last}"
 msgid "Where the sound plays"
 msgstr "Πού παίζει ο ήχος"
 
-msgid "Playing on {count} place"
-msgid_plural "Playing on {count} places"
-msgstr[0] "Αναπαράγεται σε {count} σημείο"
-msgstr[1] "Αναπαράγεται σε {count} σημεία"
-
-msgid "{places}, at the same time"
-msgstr "{places}, ταυτόχρονα"
-
 msgid "Show the volume"
 msgstr "Εμφάνιση της έντασης"
 
 msgid "Check the sound card"
 msgstr "Έλεγχος της κάρτας ήχου"
-
-msgid "Receiver formats and speaker test, in Sound outputs"
-msgstr "Μορφές του δέκτη και δοκιμή ηχείων, στις «Εξόδους ήχου»"
-
-msgid "Type of sound"
-msgstr "Τύπος ήχου"
 
 msgid "Adjust to my taste"
 msgstr "Προσαρμογή στο γούστο μου"
@@ -2513,30 +2409,11 @@ msgid_plural "{count} places"
 msgstr[0] "{count} σημείο"
 msgstr[1] "{count} σημεία"
 
-msgid "More bass, clear voices and steady volume"
-msgstr "Περισσότερα μπάσα, καθαρές φωνές και σταθερή ένταση"
-
-msgid "Bass boost, clarity, stereo, depth and protection"
-msgstr "Ενίσχυση μπάσων, καθαρότητα, στερεοφωνία, βάθος και προστασία"
-
-msgid ""
-"Each side's volume, connector, sync with the picture, formats, and the "
-"corrections of headphones and hearing"
-msgstr ""
-"Ένταση κάθε πλευράς, υποδοχή, συγχρονισμός με την εικόνα, μορφές και "
-"διορθώσεις για τα ακουστικά και την ακοή"
-
-msgid "More options"
-msgstr "Περισσότερες επιλογές"
-
 msgid "Echo removal could not start."
 msgstr "Δεν ήταν δυνατή η εκκίνηση της αφαίρεσης ηχούς."
 
 msgid "Stopped working: use Try again above"
 msgstr "Σταμάτησε να λειτουργεί: χρησιμοποιήστε το «Δοκιμάστε ξανά» παραπάνω"
-
-msgid "Choose the type: speakers, headphones, TV…"
-msgstr "Επιλέξτε τον τύπο: ηχεία, ακουστικά, τηλεόραση…"
 
 msgid ""
 "Devices exist, but none is chosen, so a program asking for the speakers is "
@@ -2564,13 +2441,6 @@ msgstr ""
 "ένταση στην «Ακρόαση» ξεπερνά το 100% γι’ αυτές, με κόστος παραμόρφωση στο "
 "ανώτατο σημείο."
 
-# === Falar ===
-msgid "You speak through this microphone"
-msgstr "Μιλάτε μέσω αυτού του μικροφώνου"
-
-msgid "You speak through this microphone · {model}"
-msgstr "Μιλάτε μέσω αυτού του μικροφώνου · {model}"
-
 msgid "Adjust each microphone…"
 msgstr "Ρύθμιση κάθε μικροφώνου…"
 
@@ -2580,33 +2450,17 @@ msgstr "Μικρόφωνο σε χρήση"
 msgid "Adjust volume for my voice"
 msgstr "Ρύθμιση έντασης για τη φωνή μου"
 
-msgid "Voice cleaning"
-msgstr "Καθαρισμός φωνής"
-
 msgid "Noise filter quality"
 msgstr "Ποιότητα φίλτρου θορύβου"
 
 msgid "Technical details"
 msgstr "Τεχνικές λεπτομέρειες"
 
-msgid "Remove echo"
-msgstr "Αφαίρεση ηχούς"
-
 msgid "Only for {device}, which has filters of its own"
 msgstr "Μόνο για τη συσκευή {device}, που έχει δικά της φίλτρα"
 
-msgid ""
-"When to remove the echo, silence when I'm not speaking, even out loud and "
-"quiet speech, and each microphone"
-msgstr ""
-"Πότε αφαιρείται η ηχώ, σίγαση όταν δεν μιλάω, εξομάλυνση δυνατής και σιγανής"
-" ομιλίας και κάθε μικρόφωνο"
-
 msgid "Even out loud and quiet speech"
 msgstr "Εξομάλυνση δυνατής και σιγανής ομιλίας"
-
-msgid "When to remove the echo"
-msgstr "Πότε αφαιρείται η ηχώ"
 
 msgid "Every microphone"
 msgstr "Όλα τα μικρόφωνα"
@@ -2922,9 +2776,6 @@ msgstr "Ο ήχος κολλάει ή αργεί να ξεκινήσει"
 msgid "I hear from one side only"
 msgstr "Ακούω μόνο από τη μία πλευρά"
 
-msgid "The Bluetooth headphones sound bad"
-msgstr "Τα ακουστικά Bluetooth ακούγονται άσχημα"
-
 msgid "The TV or the monitor (HDMI) does not appear"
 msgstr "Η τηλεόραση ή η οθόνη (HDMI) δεν εμφανίζεται"
 
@@ -3004,12 +2855,6 @@ msgstr[0] ""
 "Το BigSound είδε το WirePlumber να πέφτει {count} φορά το τελευταίο λεπτό."
 msgstr[1] ""
 "Το BigSound είδε το WirePlumber να πέφτει {count} φορές το τελευταίο λεπτό."
-
-msgid ""
-"Pick what you notice. What BigSound detects by itself already shows on Home."
-msgstr ""
-"Επιλέξτε τι παρατηρείτε. Ό,τι εντοπίζει μόνο του το BigSound εμφανίζεται ήδη"
-" στην «Αρχική»."
 
 msgid "Leave what usually fails playing. BigSound measures for 5 seconds."
 msgstr ""
@@ -3290,9 +3135,6 @@ msgstr "Όταν το ζητά κάποιο πρόγραμμα, σε κάθε α
 msgid "Choose another SOFA file of head measurements."
 msgstr "Επιλέξτε άλλο αρχείο SOFA με μετρήσεις κεφαλιού."
 
-msgid "Recommended for this device"
-msgstr "Προτείνεται για αυτή τη συσκευή"
-
 msgid "You changed: {settings}"
 msgstr "Αλλάξατε: {settings}"
 
@@ -3321,12 +3163,6 @@ msgid "{count} path leads here"
 msgid_plural "{count} paths lead here"
 msgstr[0] "{count} διαδρομή οδηγεί εδώ"
 msgstr[1] "{count} διαδρομές οδηγούν εδώ"
-
-msgid "Choose at least two places"
-msgstr "Επιλέξτε τουλάχιστον δύο σημεία"
-
-msgid "Bass, clarity and more options"
-msgstr "Μπάσα, καθαρότητα και περισσότερες επιλογές"
 
 msgid "Could not check this computer: {cause}."
 msgstr "Δεν ήταν δυνατός ο έλεγχος αυτού του υπολογιστή: {cause}."
@@ -3409,9 +3245,6 @@ msgstr "Αποκοπή περίσσειας μπάσων"
 msgid "Equalizer of {device}"
 msgstr "Ισοσταθμιστής για {device}"
 
-msgid "Lowered points {points} by up to {amount}."
-msgstr "Τα σημεία {points} χαμηλώθηκαν έως και {amount}."
-
 msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
 msgstr "Χαμηλώνει τη φωνή όσο την ανεβάζουν τα σημεία, ώστε μια ενίσχυση να αλλάζει τη χροιά και όχι την ένταση"
 
@@ -3441,3 +3274,836 @@ msgstr "Δώδεκα σημεία, Αποκοπή περίσσειας μπάσ�
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Ανεβάζει ή χαμηλώνει κάθε μέρος της φωνής"
+
+msgid ""
+"A leveler of perceived loudness (EBU R128): raises quiet passages and lowers "
+"loud ones over a few seconds"
+msgstr ""
+"Εξισωτής της αντιληπτής έντασης (EBU R128): ανεβάζει τα σιγανά σημεία και "
+"χαμηλώνει τα δυνατά μέσα σε λίγα δευτερόλεπτα"
+
+msgid "Recording from more than one input: {inputs}"
+msgstr "Ηχογράφηση από περισσότερες από μία εισόδους: {inputs}"
+
+msgid "More than one input"
+msgstr "Περισσότερες από μία είσοδοι"
+
+msgid "Reached full scale on {device}"
+msgstr "Επιτεύχθηκε πλήρης κλίμακα στο {device}"
+
+msgid "{count} path starts here"
+msgid_plural "{count} paths start here"
+msgstr[0] "{count} διαδρομή ξεκινά εδώ"
+msgstr[1] "{count} διαδρομές ξεκινούν εδώ"
+
+msgid ""
+"Pick what you notice. What BigSound detects by itself already shows at the "
+"top of the page."
+msgstr ""
+"Επιλέξτε ό,τι παρατηρείτε. Όσα εντοπίζει μόνο του το BigSound εμφανίζονται "
+"ήδη στην κορυφή της σελίδας."
+
+msgid "Lowered point {points} by up to {amount}."
+msgid_plural "Lowered points {points} by up to {amount}."
+msgstr[0] "Το σημείο {points} χαμηλώθηκε έως {amount}."
+msgstr[1] "Τα σημεία {points} χαμηλώθηκαν έως {amount}."
+
+msgctxt "amount"
+msgid "Off"
+msgstr "Ανενεργό"
+
+msgid "A little"
+msgstr "Λίγο"
+
+msgid "Medium"
+msgstr "Μέτρια"
+
+msgid "A lot"
+msgstr "Πολύ"
+
+msgid "Play on several places"
+msgstr "Αναπαραγωγή σε πολλά σημεία"
+
+msgid "Playing on"
+msgstr "Αναπαραγωγή σε"
+
+msgid "Play on several places…"
+msgstr "Αναπαραγωγή σε πολλά σημεία…"
+
+msgid "Use this output"
+msgstr "Χρήση αυτής της εξόδου"
+
+msgid "This output is not playing now"
+msgstr "Αυτή η έξοδος δεν αναπαράγει τίποτα τώρα"
+
+msgid "Use it to hear what its settings change"
+msgstr "Χρησιμοποιήστε τη για να ακούσετε τι αλλάζουν οι ρυθμίσεις της"
+
+msgid "The headset's microphone is in a call"
+msgstr "Το μικρόφωνο των ακουστικών είναι σε κλήση"
+
+msgid "Meanwhile, music on the headset sounds muffled"
+msgstr "Στο μεταξύ, η μουσική στα ακουστικά ακούγεται πνιχτή"
+
+msgid "Adjust the sync"
+msgstr "Προσαρμογή συγχρονισμού"
+
+msgid "The places may play a little out of sync"
+msgstr "Τα σημεία μπορεί να παίζουν ελαφρώς ασυγχρόνιστα"
+
+msgid "Adjust it if one of them sounds ahead of the other"
+msgstr "Προσαρμόστε τον αν κάποιο ακούγεται πριν από το άλλο"
+
+msgid "Use {microphone}"
+msgstr "Χρήση {microphone}"
+
+msgid "Type of device"
+msgstr "Τύπος συσκευής"
+
+msgid "Chosen by itself; change it if it is wrong"
+msgstr "Επιλέχθηκε αυτόματα· αλλάξτε τον αν είναι λάθος"
+
+msgid "Back to normal"
+msgstr "Επαναφορά στο κανονικό"
+
+msgid "Everything at normal"
+msgstr "Όλα στο κανονικό"
+
+msgid "Make voices clearer"
+msgstr "Πιο καθαρές φωνές"
+
+msgid ""
+"No profile saved yet. Save one in Adjust to my taste once the sound is as you"
+" like it."
+msgstr ""
+"Δεν υπάρχει ακόμα αποθηκευμένο προφίλ. Αποθηκεύστε ένα στην Προσαρμογή στο "
+"γούστο μου όταν ο ήχος είναι όπως σας αρέσει."
+
+msgid "clearer voices"
+msgstr "πιο καθαρές φωνές"
+
+msgid "night mode"
+msgstr "νυχτερινή λειτουργία"
+
+msgid "bass"
+msgstr "μπάσα"
+
+msgid "equalizer"
+msgstr "ισοσταθμιστής"
+
+msgid "enveloping sound"
+msgstr "ήχος που σας τυλίγει"
+
+msgid "other settings"
+msgstr "άλλες ρυθμίσεις"
+
+msgid "Night mode"
+msgstr "Νυχτερινή λειτουργία"
+
+msgid "Explosions and jump scares quieter, voices up front"
+msgstr "Εκρήξεις και τρομακτικές στιγμές πιο σιγανά, φωνές μπροστά"
+
+msgid "My voice is too low on a call, or it distorts"
+msgstr "Η φωνή μου είναι πολύ σιγανή σε κλήση ή παραμορφώνεται"
+
+msgid "The other person hears an echo"
+msgstr "Ο άλλος ακούει ηχώ"
+
+msgid "Reduce the echo, in Speak"
+msgstr "Μείωση ηχούς, στην Ομιλία"
+
+msgid "Turn it on if the person you talk to hears their own voice back"
+msgstr "Ενεργοποιήστε το αν ο συνομιλητής σας ακούει τη φωνή του να επιστρέφει"
+
+msgid "The volume changes a lot from one video to the next"
+msgstr "Η ένταση αλλάζει πολύ από το ένα βίντεο στο άλλο"
+
+msgid "Quiet speech and loud scenes come to a similar volume"
+msgstr "Η σιγανή ομιλία και οι δυνατές σκηνές φτάνουν σε παρόμοια ένταση"
+
+msgid "I cannot make out what people say"
+msgstr "Δεν καταλαβαίνω τι λένε"
+
+msgid "Voices stand out from music and effects"
+msgstr "Οι φωνές ξεχωρίζουν από τη μουσική και τα εφέ"
+
+msgid "The voices do not match the lips"
+msgstr "Οι φωνές δεν ταιριάζουν με τα χείλη"
+
+msgid ""
+"Opens the settings of the output in use, where the sound can wait for the "
+"picture"
+msgstr ""
+"Ανοίγει τις ρυθμίσεις της εξόδου που χρησιμοποιείται, όπου ο ήχος μπορεί να "
+"περιμένει την εικόνα"
+
+msgid "The Bluetooth headphones sound muffled"
+msgstr "Τα ακουστικά Bluetooth ακούγονται πνιχτά"
+
+msgid "Reduce the echo"
+msgstr "Μείωση ηχούς"
+
+msgid "Strengthens the bass the speaker plays and recreates what it cannot"
+msgstr "Ενισχύει τα μπάσα που παίζει το ηχείο και αναπαράγει όσα δεν μπορεί"
+
+msgid "Fine enveloping sound settings"
+msgstr "Λεπτομερείς ρυθμίσεις του ήχου που σας τυλίγει"
+
+msgid "Stereo and protection"
+msgstr "Στερεοφωνικό και προστασία"
+
+msgid "Fine settings"
+msgstr "Λεπτομερείς ρυθμίσεις"
+
+msgid "Saved profiles"
+msgstr "Αποθηκευμένα προφίλ"
+
+msgid "Use, rename, import or export"
+msgstr "Χρήση, μετονομασία, εισαγωγή ή εξαγωγή"
+
+msgid "Receiver formats and speaker test"
+msgstr "Μορφές δέκτη και δοκιμή ηχείων"
+
+msgid "Opens the sides; 1.0 leaves it as it is."
+msgstr "Ανοίγει τις πλευρές· το 1,0 το αφήνει όπως είναι."
+
+msgid "KEMAR (default)"
+msgstr "KEMAR (προεπιλογή)"
+
+msgid "Head model, amount and speaker angle"
+msgstr "Μοντέλο κεφαλιού, ποσότητα και γωνία ηχείων"
+
+msgid "Amount and speaker angle apply with Soft, Natural or Intense depth"
+msgstr ""
+"Η ποσότητα και η γωνία των ηχείων ισχύουν με βάθος Ήπιο, Φυσικό ή Έντονο"
+
+msgid "Ceiling, recovery and input gain"
+msgstr "Ανώτατο όριο, ανάκαμψη και ενίσχυση εισόδου"
+
+msgid "Same (0 dB)"
+msgstr "Ίδιο (0 dB)"
+
+msgid "A little stronger"
+msgstr "Λίγο πιο δυνατό"
+
+msgid "Stronger"
+msgstr "Πιο δυνατό"
+
+msgid "Much stronger"
+msgstr "Πολύ πιο δυνατό"
+
+msgid "A little weaker"
+msgstr "Λίγο πιο αδύναμο"
+
+msgid "Weaker"
+msgstr "Πιο αδύναμο"
+
+msgid "Much weaker"
+msgstr "Πολύ πιο αδύναμο"
+
+msgid "stronger"
+msgstr "πιο δυνατό"
+
+msgid "same"
+msgstr "ίδιο"
+
+msgid "weaker"
+msgstr "πιο αδύναμο"
+
+msgctxt "ear graph"
+msgid "bass"
+msgstr "μπάσα"
+
+msgctxt "ear graph"
+msgid "voice"
+msgstr "φωνή"
+
+msgctxt "ear graph"
+msgid "treble"
+msgstr "πρίμα"
+
+msgid "Barely any change"
+msgstr "Σχεδόν καμία αλλαγή"
+
+msgid "Bass stronger · up to {gain}"
+msgstr "Πιο δυνατά μπάσα · έως {gain}"
+
+msgid "Voice stronger · up to {gain}"
+msgstr "Πιο δυνατή φωνή · έως {gain}"
+
+msgid "Treble stronger · up to {gain}"
+msgstr "Πιο δυνατά πρίμα · έως {gain}"
+
+msgid "It takes about 4 minutes. It is not a medical exam."
+msgstr "Διαρκεί περίπου 4 λεπτά. Δεν είναι ιατρική εξέταση."
+
+msgid "Adjust the sound to your hearing"
+msgstr "Προσαρμόστε τον ήχο στην ακοή σας"
+
+msgid ""
+"You hear some beeps through the headphones and press a button when you hear "
+"them. In the end, BigSound strengthens the sounds each ear hears less. This "
+"changes only the sound of these headphones, and you can turn it off whenever "
+"you like."
+msgstr ""
+"Θα ακούσετε μερικά μπιπ στα ακουστικά και θα πατάτε ένα κουμπί όταν τα "
+"ακούτε. Στο τέλος, το BigSound ενισχύει τους ήχους που κάθε αυτί ακούει "
+"λιγότερο. Αυτό αλλάζει μόνο τον ήχο αυτών των ακουστικών και μπορείτε να το "
+"απενεργοποιήσετε όποτε θέλετε."
+
+msgid "Use the adjustment to my hearing"
+msgstr "Χρήση της προσαρμογής στην ακοή μου"
+
+msgid "With adjustment"
+msgstr "Με προσαρμογή"
+
+msgid "Without adjustment"
+msgstr "Χωρίς προσαρμογή"
+
+msgid "Leave something playing and switch"
+msgstr "Αφήστε κάτι να παίζει και εναλλάξτε"
+
+msgid "Compare"
+msgstr "Σύγκριση"
+
+msgid "Touch a point to change it"
+msgstr "Αγγίξτε ένα σημείο για να το αλλάξετε"
+
+msgid "Back to the test's value"
+msgstr "Επαναφορά στην τιμή της δοκιμής"
+
+msgid "Test this sound again"
+msgstr "Νέα δοκιμή αυτού του ήχου"
+
+msgid "Take the whole test again"
+msgstr "Επανάληψη όλης της δοκιμής"
+
+msgid "Remove the adjustment"
+msgstr "Αφαίρεση της προσαρμογής"
+
+msgid "About this adjustment"
+msgstr "Σχετικά με αυτή την προσαρμογή"
+
+msgid ""
+"This is not a medical exam. If you feel you hear less, see a health "
+"professional."
+msgstr ""
+"Αυτό δεν είναι ιατρική εξέταση. Αν νιώθετε ότι ακούτε λιγότερο, απευθυνθείτε "
+"σε επαγγελματία υγείας."
+
+msgid "Remove the adjustment?"
+msgstr "Αφαίρεση της προσαρμογής;"
+
+msgid "The sound goes back to how it was, and the test is deleted."
+msgstr "Ο ήχος επιστρέφει όπως ήταν και η δοκιμή διαγράφεται."
+
+msgid "The sound is as it was before this adjustment. Your test stays kept."
+msgstr ""
+"Ο ήχος είναι όπως πριν από αυτή την προσαρμογή. Η δοκιμή σας παραμένει "
+"αποθηκευμένη."
+
+msgid ""
+"Nothing gets louder than these headphones already played; the sound may seem "
+"a little quieter."
+msgstr ""
+"Τίποτα δεν γίνεται πιο δυνατό απ' όσο έπαιζαν ήδη αυτά τα ακουστικά· ο ήχος "
+"μπορεί να φαίνεται λίγο πιο σιγανός."
+
+msgid "● changed by you · – the test's value"
+msgstr "● άλλαξε από εσάς · – τιμή της δοκιμής"
+
+msgid "◌ no sure answer in the test"
+msgstr "◌ καμία σίγουρη απάντηση στη δοκιμή"
+
+msgid "you changed this point"
+msgstr "αλλάξατε αυτό το σημείο"
+
+msgid "1 dB per press"
+msgstr "1 dB ανά πάτημα"
+
+msgid "Weaker: {sound}"
+msgstr "Πιο αδύναμο: {sound}"
+
+msgid "Stronger: {sound}"
+msgstr "Πιο δυνατό: {sound}"
+
+msgid "{sound} ({ear}): not heard in the test"
+msgstr "{sound} ({ear}): δεν ακούστηκε στη δοκιμή"
+
+msgid "{sound} ({ear}): the answers differed"
+msgstr "{sound} ({ear}): οι απαντήσεις διέφεραν"
+
+msgid "It may be the volume or how the headphone sits"
+msgstr "Μπορεί να φταίει η ένταση ή το πώς κάθεται το ακουστικό"
+
+msgid "Test again"
+msgstr "Νέα δοκιμή"
+
+msgid "%-d %B"
+msgstr "%-d %B"
+
+msgid "Made on {date} with {device}"
+msgstr "Έγινε στις {date} με {device}"
+
+msgid "Made with {device}"
+msgstr "Έγινε με {device}"
+
+msgid "Headphone correction: {name}"
+msgstr "Διόρθωση ακουστικών: {name}"
+
+msgid "No headphone correction"
+msgstr "Χωρίς διόρθωση ακουστικών"
+
+msgid "test volume {volume}"
+msgstr "ένταση δοκιμής {volume}"
+
+msgid ""
+"made with another headphone correction: take the test again for a better "
+"result"
+msgstr ""
+"έγινε με άλλη διόρθωση ακουστικών: επαναλάβετε τη δοκιμή για καλύτερο "
+"αποτέλεσμα"
+
+msgid "Bass (250 Hz)"
+msgstr "Μπάσα (250 Hz)"
+
+msgid "Low mids (500 Hz)"
+msgstr "Χαμηλά μεσαία (500 Hz)"
+
+msgid "Voice (1 kHz)"
+msgstr "Φωνή (1 kHz)"
+
+msgid "Clear voice (2 kHz)"
+msgstr "Καθαρή φωνή (2 kHz)"
+
+msgid "Treble (4 kHz)"
+msgstr "Πρίμα (4 kHz)"
+
+msgid "Fine treble (8 kHz)"
+msgstr "Λεπτά πρίμα (8 kHz)"
+
+msgid "Left ear"
+msgstr "Αριστερό αυτί"
+
+msgid "Right ear"
+msgstr "Δεξί αυτί"
+
+msgid "Headphone volume"
+msgstr "Ένταση ακουστικών"
+
+msgid "Pause"
+msgstr "Παύση"
+
+msgid "Continue"
+msgstr "Συνέχεια"
+
+msgid "After this, do not touch the volume until the test ends."
+msgstr "Μετά από αυτό, μην αγγίζετε την ένταση μέχρι να τελειώσει η δοκιμή."
+
+msgid "Ready, start"
+msgstr "Έτοιμο, έναρξη"
+
+msgid "Heard"
+msgstr "Το άκουσα"
+
+msgid "Stop the test"
+msgstr "Διακοπή της δοκιμής"
+
+msgid "Go on anyway"
+msgstr "Συνέχεια παρ' όλα αυτά"
+
+msgid "Check and try again"
+msgstr "Έλεγχος και νέα προσπάθεια"
+
+msgid "Nothing is kept before you choose."
+msgstr "Τίποτα δεν αποθηκεύεται πριν επιλέξετε."
+
+msgid "Discard"
+msgstr "Απόρριψη"
+
+msgid "Use this adjustment"
+msgstr "Χρήση αυτής της προσαρμογής"
+
+msgid "Or press the space bar"
+msgstr "Ή πατήστε το πλήκτρο διαστήματος"
+
+msgid ""
+"Put on the headphones: the side marked L on the left ear, R on the right. "
+"Stay somewhere quiet and pause music and videos."
+msgstr ""
+"Φορέστε τα ακουστικά: την πλευρά με το L στο αριστερό αυτί, το R στο δεξί. "
+"Μείνετε σε ήσυχο μέρος και κάντε παύση στη μουσική και στα βίντεο."
+
+msgid ""
+"You are hearing beeps on both sides. Change the volume until the beep is "
+"quiet, but easy to hear."
+msgstr ""
+"Ακούτε μπιπ και στις δύο πλευρές. Αλλάξτε την ένταση μέχρι το μπιπ να είναι "
+"σιγανό, αλλά εύκολο να ακουστεί."
+
+msgid "Left ear noted. Now the right ear."
+msgstr "Το αριστερό αυτί καταγράφηκε. Τώρα το δεξί αυτί."
+
+msgid "You did not mark the first two sounds on this side"
+msgstr "Δεν σημειώσατε τους δύο πρώτους ήχους σε αυτή την πλευρά"
+
+msgid ""
+"Check that the headphone is on and well placed. If you already know you hear "
+"little on this side, you can go on: for the sounds you do not hear, the "
+"adjustment strengthens this side with care, without overdoing it."
+msgstr ""
+"Ελέγξτε ότι το ακουστικό είναι φορεμένο και καλά τοποθετημένο. Αν ήδη ξέρετε "
+"ότι ακούτε λίγο από αυτή την πλευρά, μπορείτε να συνεχίσετε: για τους ήχους "
+"που δεν ακούτε, η προσαρμογή ενισχύει αυτή την πλευρά προσεκτικά, χωρίς "
+"υπερβολές."
+
+msgid ""
+"Nothing gets louder than these headphones already played: the adjustment "
+"lowers the rest to make room."
+msgstr ""
+"Τίποτα δεν γίνεται πιο δυνατό απ' όσο έπαιζαν ήδη αυτά τα ακουστικά: η "
+"προσαρμογή χαμηλώνει τα υπόλοιπα για να κάνει χώρο."
+
+msgid "Both sides answered alike. The adjustment barely changes the sound."
+msgstr ""
+"Και οι δύο πλευρές απάντησαν το ίδιο. Η προσαρμογή σχεδόν δεν αλλάζει τον "
+"ήχο."
+
+msgid "The adjustment will make the bass stronger on the left side"
+msgstr "Η προσαρμογή θα ενισχύσει τα μπάσα στην αριστερή πλευρά"
+
+msgid "The adjustment will make the voice stronger on the left side"
+msgstr "Η προσαρμογή θα ενισχύσει τη φωνή στην αριστερή πλευρά"
+
+msgid "The adjustment will make the treble stronger on the left side"
+msgstr "Η προσαρμογή θα ενισχύσει τα πρίμα στην αριστερή πλευρά"
+
+msgid "The adjustment will make the bass stronger on the right side"
+msgstr "Η προσαρμογή θα ενισχύσει τα μπάσα στη δεξιά πλευρά"
+
+msgid "The adjustment will make the voice stronger on the right side"
+msgstr "Η προσαρμογή θα ενισχύσει τη φωνή στη δεξιά πλευρά"
+
+msgid "The adjustment will make the treble stronger on the right side"
+msgstr "Η προσαρμογή θα ενισχύσει τα πρίμα στη δεξιά πλευρά"
+
+msgid ""
+"One sound was not heard on the left side ({sound}). It may be the volume or "
+"how the headphone sits. You can test only that sound again."
+msgstr ""
+"Ένας ήχος δεν ακούστηκε στην αριστερή πλευρά ({sound}). Μπορεί να φταίει η "
+"ένταση ή το πώς κάθεται το ακουστικό. Μπορείτε να ξαναδοκιμάσετε μόνο αυτόν "
+"τον ήχο."
+
+msgid ""
+"One sound was not heard on the right side ({sound}). It may be the volume or "
+"how the headphone sits. You can test only that sound again."
+msgstr ""
+"Ένας ήχος δεν ακούστηκε στη δεξιά πλευρά ({sound}). Μπορεί να φταίει η ένταση"
+" ή το πώς κάθεται το ακουστικό. Μπορείτε να ξαναδοκιμάσετε μόνο αυτόν τον "
+"ήχο."
+
+msgid "Hearing test"
+msgstr "Δοκιμή ακοής"
+
+msgid "Testing again: {sound}"
+msgstr "Νέα δοκιμή: {sound}"
+
+msgid "Your answers are kept. Go on when you like."
+msgstr "Οι απαντήσεις σας αποθηκεύτηκαν. Συνεχίστε όποτε θέλετε."
+
+msgid "The test needs an output with a left and a right channel."
+msgstr "Η δοκιμή χρειάζεται έξοδο με αριστερό και δεξί κανάλι."
+
+msgid ""
+"The test uses the volume of {volume}. When you leave, the volume goes back to"
+" what it was."
+msgstr ""
+"Η δοκιμή χρησιμοποιεί ένταση {volume}. Όταν φύγετε, η ένταση επιστρέφει σε "
+"ό,τι ήταν."
+
+msgid ""
+"The beeps start faint and get stronger. Press Heard as soon as you hear the "
+"beep."
+msgstr ""
+"Τα μπιπ ξεκινούν αδύναμα και δυναμώνουν. Πατήστε «Το άκουσα» μόλις ακούσετε "
+"το μπιπ."
+
+msgid "Almost done"
+msgstr "Σχεδόν τελείωσε"
+
+msgid "One more sound on this side, to check"
+msgstr "Ένας ακόμη ήχος σε αυτή την πλευρά, για έλεγχο"
+
+msgid "Sound {number} of {count}"
+msgstr "Ήχος {number} από {count}"
+
+msgid ""
+"The beep did not play. Check that the output is still connected, then try "
+"again."
+msgstr ""
+"Το μπιπ δεν παίχτηκε. Ελέγξτε ότι η έξοδος είναι ακόμη συνδεδεμένη και "
+"δοκιμάστε ξανά."
+
+msgid "Right. Once more, to confirm."
+msgstr "Σωστά. Άλλη μία φορά, για επιβεβαίωση."
+
+msgid "Wait to hear the beep before pressing Heard."
+msgstr "Περιμένετε να ακούσετε το μπιπ πριν πατήσετε «Το άκουσα»."
+
+msgid "The volume is high for the test. Lower it a little."
+msgstr "Η ένταση είναι υψηλή για τη δοκιμή. Χαμηλώστε τη λίγο."
+
+msgid "Test done"
+msgstr "Η δοκιμή ολοκληρώθηκε"
+
+msgid ""
+"In the earlier test: {before} (you changed it to {changed}). In this test: "
+"{now}."
+msgstr ""
+"Στην προηγούμενη δοκιμή: {before} (το αλλάξατε σε {changed}). Σε αυτή τη "
+"δοκιμή: {now}."
+
+msgid "In the earlier test: {before}. In this test: {now}."
+msgstr "Στην προηγούμενη δοκιμή: {before}. Σε αυτή τη δοκιμή: {now}."
+
+msgid "If you use this one, your change at this point goes."
+msgstr "Αν χρησιμοποιήσετε αυτό, η αλλαγή σας σε αυτό το σημείο χάνεται."
+
+msgid "Keep as it was"
+msgstr "Διατήρηση ως είχε"
+
+msgid "Use this one"
+msgstr "Χρήση αυτού"
+
+msgid "Stop the test?"
+msgstr "Διακοπή της δοκιμής;"
+
+msgid "The answers of this test will be discarded."
+msgstr "Οι απαντήσεις αυτής της δοκιμής θα απορριφθούν."
+
+msgid "Continue the test"
+msgstr "Συνέχεια της δοκιμής"
+
+msgid "Discard the test"
+msgstr "Απόρριψη της δοκιμής"
+
+msgid ""
+"The output or its socket changed, so the levels found no longer compare. "
+"Start again with them as they are."
+msgstr ""
+"Η έξοδος ή η υποδοχή της άλλαξε, οπότε τα επίπεδα που βρέθηκαν δεν "
+"συγκρίνονται πια. Ξεκινήστε ξανά με την τωρινή κατάσταση."
+
+msgid "The volume changed. It is back to the test's volume ({volume})."
+msgstr "Η ένταση άλλαξε. Επέστρεψε στην ένταση της δοκιμής ({volume})."
+
+msgid "A 4-minute test · changes only the sound of these headphones"
+msgstr "Δοκιμή 4 λεπτών · αλλάζει μόνο τον ήχο αυτών των ακουστικών"
+
+msgid "Off · your test is kept"
+msgstr "Ανενεργό · η δοκιμή σας παραμένει αποθηκευμένη"
+
+msgid "On · only on these headphones"
+msgstr "Ενεργό · μόνο σε αυτά τα ακουστικά"
+
+msgid ""
+"{count} sound was not heard. It may be the volume or how the headphone sits. "
+"You can test only those sounds again."
+msgid_plural ""
+"{count} sounds were not heard. It may be the volume or how the headphone "
+"sits. You can test only those sounds again."
+msgstr[0] ""
+"{count} ήχος δεν ακούστηκε. Μπορεί να φταίει η ένταση ή το πώς κάθεται το "
+"ακουστικό. Μπορείτε να ξαναδοκιμάσετε μόνο αυτούς τους ήχους."
+msgstr[1] ""
+"{count} ήχοι δεν ακούστηκαν. Μπορεί να φταίει η ένταση ή το πώς κάθεται το "
+"ακουστικό. Μπορείτε να ξαναδοκιμάσετε μόνο αυτούς τους ήχους."
+
+msgid "About {count} minute left"
+msgid_plural "About {count} minutes left"
+msgstr[0] "Απομένει περίπου {count} λεπτό"
+msgstr[1] "Απομένουν περίπου {count} λεπτά"
+
+msgid "Open on a page: listen, speak, programs or devices"
+msgstr "Άνοιγμα σε σελίδα: listen, speak, programs ή devices"
+
+msgid "The sound service went down {count} time in the last minute"
+msgid_plural "The sound service went down {count} times in the last minute"
+msgstr[0] "Η υπηρεσία ήχου έπεσε {count} φορά το τελευταίο λεπτό"
+msgstr[1] "Η υπηρεσία ήχου έπεσε {count} φορές το τελευταίο λεπτό"
+
+msgid "The sound service keeps going down after restarting"
+msgstr "Η υπηρεσία ήχου εξακολουθεί να πέφτει μετά την επανεκκίνηση"
+
+msgid "Even out speech and equalizer"
+msgstr "Εξομάλυνση ομιλίας και ισοσταθμιστής"
+
+msgid ""
+"Brings loud and quiet speech closer together, as a compressor does. At 0 % it"
+" is off."
+msgstr ""
+"Φέρνει πιο κοντά τη δυνατή και τη σιγανή ομιλία, όπως ένας συμπιεστής. Στο 0 "
+"% είναι ανενεργό."
+
+msgid "What Even out does"
+msgstr "Τι κάνει η Εξομάλυνση"
+
+msgid "Even out"
+msgstr "Εξομάλυνση"
+
+msgctxt "voice"
+msgid "Equalizer"
+msgstr "Ισοσταθμιστής"
+
+msgid "Not in use now"
+msgstr "Δεν χρησιμοποιείται τώρα"
+
+msgid "Ready"
+msgstr "Έτοιμο"
+
+msgid "Removes the voices of other people"
+msgstr "Αφαιρεί τις φωνές άλλων ανθρώπων"
+
+msgid ""
+"Values set on the command line replace the recommended ones for the "
+"Economical noise filter."
+msgstr ""
+"Οι τιμές που ορίζονται από τη γραμμή εντολών αντικαθιστούν τις προτεινόμενες "
+"για το οικονομικό φίλτρο θορύβου."
+
+msgid "Reduce background noise"
+msgstr "Μείωση θορύβου φόντου"
+
+msgctxt "noise filter"
+msgid "Off"
+msgstr "Ανενεργό"
+
+msgid "Economical (DFN3)"
+msgstr "Οικονομικό (DFN3)"
+
+msgid "High quality (DPDFNet)"
+msgstr "Υψηλή ποιότητα (DPDFNet)"
+
+msgid "Removes fan, keyboard, traffic and room noise"
+msgstr "Αφαιρεί τον θόρυβο από ανεμιστήρα, πληκτρολόγιο, κίνηση και δωμάτιο"
+
+msgid "Reduce room echo"
+msgstr "Μείωση ηχούς δωματίου"
+
+msgid ""
+"Removes from the recording the sound you hear on speakers connected to the "
+"computer"
+msgstr ""
+"Αφαιρεί από την ηχογράφηση τον ήχο που ακούτε από ηχεία συνδεδεμένα στον "
+"υπολογιστή"
+
+msgid ""
+"1 keeps quiet voices and lets more noise through; 5 mutes more noise and may "
+"cut faint words."
+msgstr ""
+"Το 1 κρατά τις σιγανές φωνές και αφήνει να περνά περισσότερος θόρυβος· το 5 "
+"σιγάζει περισσότερο θόρυβο και μπορεί να κόψει λέξεις που λέγονται σιγανά."
+
+msgid "Back"
+msgstr "Πίσω"
+
+msgid "Choose another output"
+msgstr "Επιλογή άλλης εξόδου"
+
+msgid "Choose another microphone"
+msgstr "Επιλογή άλλου μικροφώνου"
+
+msgid "Audio output"
+msgstr "Έξοδος ήχου"
+
+msgid "Audio input"
+msgstr "Είσοδος ήχου"
+
+msgid "Voices and volume"
+msgstr "Φωνές και ένταση"
+
+msgid "Steady volume"
+msgstr "Σταθερή ένταση"
+
+msgid "One video does not come out much louder than another"
+msgstr "Ένα βίντεο δεν ακούγεται πολύ πιο δυνατά από ένα άλλο"
+
+msgid "steady volume"
+msgstr "σταθερή ένταση"
+
+msgid "Voices, volume, bass, enveloping sound and equalizer"
+msgstr "Φωνές, ένταση, μπάσα, ήχος που σας τυλίγει και ισοσταθμιστής"
+
+msgid "Settings of each output"
+msgstr "Ρυθμίσεις κάθε εξόδου"
+
+msgid "Volume of each side and sound delay"
+msgstr "Ένταση κάθε πλευράς και καθυστέρηση ήχου"
+
+msgid "Enhancements are off"
+msgstr "Οι βελτιώσεις είναι ανενεργές"
+
+msgid "Every device plays the original sound"
+msgstr "Κάθε συσκευή αναπαράγει τον αρχικό ήχο"
+
+msgid "Turn on enhancements"
+msgstr "Ενεργοποίηση βελτιώσεων"
+
+msgid "Turn on the enhancements on Listen to hear these settings."
+msgstr ""
+"Ενεργοποιήστε τις βελτιώσεις στην Ακρόαση για να ακούσετε αυτές τις "
+"ρυθμίσεις."
+
+msgid "No enhancements: night mode, equalizer and adjustments are off"
+msgstr ""
+"Χωρίς βελτιώσεις: η νυχτερινή λειτουργία, ο ισοσταθμιστής και οι προσαρμογές "
+"είναι ανενεργά"
+
+msgid "Steady volume, in Adjust to my taste"
+msgstr "Σταθερή ένταση, στην Προσαρμογή στο γούστο μου"
+
+msgid "Make voices clearer, in Adjust to my taste"
+msgstr "Πιο καθαρές φωνές, στην Προσαρμογή στο γούστο μου"
+
+msgid "Mode of this device"
+msgstr "Λειτουργία αυτής της συσκευής"
+
+msgid "Better sound; the headphones' microphone stays off"
+msgstr "Καλύτερος ήχος· το μικρόφωνο των ακουστικών μένει κλειστό"
+
+msgid "Looking for a microphone?"
+msgstr "Ψάχνετε μικρόφωνο;"
+
+msgid "On “{card}”, choose “{mode}” in Mode of this device."
+msgstr "Στο «{card}», επιλέξτε «{mode}» στη Λειτουργία αυτής της συσκευής."
+
+msgid "The music plays a little worse; to go back, choose “{mode}”."
+msgstr ""
+"Η μουσική ακούγεται λίγο χειρότερα· για να επιστρέψετε, επιλέξτε «{mode}»."
+
+msgid ""
+"Plug in the microphone and check its cable. Bluetooth headphones must be on "
+"and connected."
+msgstr ""
+"Συνδέστε το μικρόφωνο και ελέγξτε το καλώδιο. Τα ακουστικά Bluetooth πρέπει "
+"να είναι ανοιχτά και συνδεδεμένα."
+
+msgid "Looking for where the sound plays?"
+msgstr "Ψάχνετε από πού βγαίνει ο ήχος;"
+
+msgid ""
+"Turn on the TV, the monitor or the speakers and check the cable. Bluetooth "
+"headphones must be on and connected."
+msgstr ""
+"Ανοίξτε την τηλεόραση, την οθόνη ή τα ηχεία και ελέγξτε το καλώδιο. Τα "
+"ακουστικά Bluetooth πρέπει να είναι ανοιχτά και συνδεδεμένα."
+
+msgid "Didn't find your device?"
+msgstr "Δεν βρήκατε τη συσκευή σας;"
+
+msgid "See all of them in Devices"
+msgstr "Δείτε όλες στις Συσκευές"
+
+msgid "Draw the sound's curve or correct your headphones' sound"
+msgstr "Σχεδιάστε την καμπύλη του ήχου ή διορθώστε τον ήχο των ακουστικών σας"

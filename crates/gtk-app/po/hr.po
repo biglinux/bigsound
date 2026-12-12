@@ -40,9 +40,6 @@ msgstr "Prilagođeno"
 msgid "Save as profile…"
 msgstr "Spremi kao profil…"
 
-msgid "Bass boost"
-msgstr "Pojačanje basa"
-
 msgid "Clarity"
 msgstr "Jasnoća"
 
@@ -106,21 +103,11 @@ msgstr "Nije moguće pomaknuti virtualne zvučnike"
 msgid "Equalizer"
 msgstr "Ekvilizator"
 
-msgid "Volume and protection"
-msgstr "Glasnoća i zaštita"
-
 msgid "Clipping protection"
 msgstr "Zaštita od izobličenja"
 
 msgid "Holds peaks before they distort"
 msgstr "Zadržava vrhove prije nego što izobliče zvuk"
-
-msgid ""
-"They apply to {device}. The groups follow the order the sound passes through"
-" them."
-msgstr ""
-"Primjenjuju se na uređaj {device}. Skupine slijede redoslijed kojim zvuk "
-"prolazi kroz njih."
 
 msgid "Ceiling and release apply with the protection on"
 msgstr "Gornja granica i otpuštanje primjenjuju se kad je zaštita uključena"
@@ -456,12 +443,6 @@ msgstr "Od {min} do {max}"
 msgid "Click to type"
 msgstr "Kliknite za upis"
 
-msgid "Less"
-msgstr "Manje"
-
-msgid "More"
-msgstr "Više"
-
 msgid "Bluetooth headphone microphone"
 msgstr "Mikrofon Bluetooth slušalica"
 
@@ -746,9 +727,6 @@ msgstr "Prijevod"
 msgid "Main menu"
 msgstr "Glavni izbornik"
 
-msgid "Advanced settings"
-msgstr "Napredne postavke"
-
 msgctxt "processing"
 msgid "Off"
 msgstr "Isključeno"
@@ -968,9 +946,6 @@ msgstr "Zvuk kao da dolazi sprijeda, otvoreniji"
 msgid "Fuller sound from the front, each side in its place"
 msgstr "Puniji zvuk sprijeda, svaka strana na svom mjestu"
 
-msgid "Automatic choice"
-msgstr "Automatski odabir"
-
 msgid "Reload"
 msgstr "Ponovno učitaj"
 
@@ -986,18 +961,6 @@ msgstr "Prepoznat kao Bluetooth zvučnik"
 
 msgid "Automatic"
 msgstr "Automatski"
-
-msgid "Choose"
-msgstr "Odaberi"
-
-msgid "How to choose the optimization"
-msgstr "Kako odabrati optimizaciju"
-
-msgid "Remembered for each device"
-msgstr "Pamti se za svaki uređaj"
-
-msgid "Optimized for"
-msgstr "Optimizirano za"
 
 msgid "My profiles"
 msgstr "Moji profili"
@@ -1018,24 +981,9 @@ msgstr ""
 msgid "Amount of depth"
 msgstr "Jačina dubine"
 
-msgid "Quick adjustments"
-msgstr "Brze prilagodbe"
-
 # === Slider titles ===
 msgid "Bass"
 msgstr "Bas"
-
-msgid "Fuller bass on small speakers"
-msgstr "Puniji bas na malim zvučnicima"
-
-msgid "Clearer voices and details"
-msgstr "Jasniji glasovi i detalji"
-
-msgid "Even volume"
-msgstr "Ujednačena glasnoća"
-
-msgid "A compressor: keeps ads and loud scenes from shouting"
-msgstr "Kompresor: sprječava da reklame i glasne scene viču"
 
 msgid "Options of {preset}"
 msgstr "Mogućnosti: {preset}"
@@ -1329,20 +1277,11 @@ msgstr "Sluša: {microphone}"
 msgid "Recording what plays on {device}"
 msgstr "Snima ono što svira na uređaju {device}"
 
-msgid "Recording from more than one input: {inputs}"
-msgstr ""
-
-msgid "More than one input"
-msgstr ""
-
 msgid "What plays on {device} (without BigSound's enhancements)"
 msgstr "Zvuk koji svira na uređaju {device} (bez poboljšanja BigSounda)"
 
 msgid "without BigSound's enhancements"
 msgstr "bez poboljšanja BigSounda"
-
-msgid "Brings quiet speech and loud scenes to a similar volume"
-msgstr "Ujednačava glasnoću tihog govora i glasnih scena"
 
 msgid "none, nothing playing"
 msgstr "nema, ništa ne svira"
@@ -1549,9 +1488,6 @@ msgstr "Dobra razina"
 
 msgid "Too loud"
 msgstr "Preglasno"
-
-msgid "Too loud on {device}"
-msgstr "Preglasno na uređaju {device}"
 
 msgid "Filters of this microphone"
 msgstr "Filtri ovog mikrofona"
@@ -2128,9 +2064,6 @@ msgstr "Jedan program nema zvuka"
 msgid "My microphone does not work"
 msgstr "Moj mikrofon ne radi"
 
-msgid "My microphone is too quiet, or it distorts"
-msgstr "Moj mikrofon je pretih ili izobličuje"
-
 msgid "The volume is too low even at 100%"
 msgstr "Glasnoća je preniska čak i na 100 %"
 
@@ -2309,19 +2242,6 @@ msgstr ""
 "Pozitivno kasnije reproducira ostala mjesta; negativno kasnije reproducira "
 "izlaz u upotrebi"
 
-msgid "Back to one place only"
-msgstr "Natrag na samo jedno mjesto"
-
-msgid ""
-"The sound may be a little out of sync between them; adjust it in Fix the "
-"sync"
-msgstr ""
-"Zvuk među njima može biti malo nesinkroniziran; prilagodite ga u „Ispravi "
-"sinkronizaciju“"
-
-msgid "Choose 2 places or more"
-msgstr "Odaberi 2 ili više mjesta"
-
 msgid "Low"
 msgstr "Niska"
 
@@ -2409,20 +2329,11 @@ msgstr "Prestani slušati"
 msgid "Something wrong with the sound?"
 msgstr "Nešto nije u redu sa zvukom?"
 
-msgid "Say what happens and see what to do"
-msgstr "Opišite što se događa i pogledajte što učiniti"
-
 msgid "The sound arrives a little late, and the maximum volume is limited"
 msgstr "Zvuk stiže s malim zakašnjenjem, a najveća glasnoća je ograničena"
 
 msgid "The sound may be a little out of sync between them."
 msgstr "Zvuk među njima može biti malo nesinkroniziran."
-
-msgid "Play on {count}"
-msgid_plural "Play on {count}"
-msgstr[0] "Reproduciraj na {count} mjesto"
-msgstr[1] "Reproduciraj na {count} mjesta"
-msgstr[2] "Reproduciraj na {count} mjesta"
 
 msgid "Playing on:"
 msgstr "Reprodukcija na:"
@@ -2439,26 +2350,11 @@ msgstr "{list} i {last}"
 msgid "Where the sound plays"
 msgstr "Gdje zvuk svira"
 
-msgid "Playing on {count} place"
-msgid_plural "Playing on {count} places"
-msgstr[0] "Reprodukcija na {count} mjestu"
-msgstr[1] "Reprodukcija na {count} mjesta"
-msgstr[2] "Reprodukcija na {count} mjesta"
-
-msgid "{places}, at the same time"
-msgstr "{places}, istodobno"
-
 msgid "Show the volume"
 msgstr "Prikaži glasnoću"
 
 msgid "Check the sound card"
 msgstr "Provjeri zvučnu karticu"
-
-msgid "Receiver formats and speaker test, in Sound outputs"
-msgstr "Formati prijemnika i test zvučnika, na stranici „Zvučni izlazi“"
-
-msgid "Type of sound"
-msgstr "Vrsta zvuka"
 
 msgid "Adjust to my taste"
 msgstr "Prilagodi mom ukusu"
@@ -2472,30 +2368,11 @@ msgstr[0] "{count} mjesto"
 msgstr[1] "{count} mjesta"
 msgstr[2] "{count} mjesta"
 
-msgid "More bass, clear voices and steady volume"
-msgstr "Više basa, jasni glasovi i ujednačena glasnoća"
-
-msgid "Bass boost, clarity, stereo, depth and protection"
-msgstr "Pojačanje basa, jasnoća, stereo, dubina i zaštita"
-
-msgid ""
-"Each side's volume, connector, sync with the picture, formats, and the "
-"corrections of headphones and hearing"
-msgstr ""
-"Glasnoća svake strane, priključak, sinkronizacija sa slikom, formati te "
-"korekcije slušalica i sluha"
-
-msgid "More options"
-msgstr "Više mogućnosti"
-
 msgid "Echo removal could not start."
 msgstr "Uklanjanje jeke nije se moglo pokrenuti."
 
 msgid "Stopped working: use Try again above"
 msgstr "Prestalo je raditi: upotrijebite „Pokušaj ponovno“ iznad"
-
-msgid "Choose the type: speakers, headphones, TV…"
-msgstr "Odaberi vrstu: zvučnici, slušalice, televizor…"
 
 msgid ""
 "Devices exist, but none is chosen, so a program asking for the speakers is "
@@ -2521,13 +2398,6 @@ msgstr ""
 "Neke su snimke jednostavno tihe, a i neki uređaji. Za njih glasnoća na "
 "stranici „Slušaj“ ide iznad 100 %, uz cijenu izobličenja pri vrhu."
 
-# === Falar ===
-msgid "You speak through this microphone"
-msgstr "Govorite kroz ovaj mikrofon"
-
-msgid "You speak through this microphone · {model}"
-msgstr "Govorite kroz ovaj mikrofon · {model}"
-
 msgid "Adjust each microphone…"
 msgstr "Prilagodi svaki mikrofon…"
 
@@ -2537,33 +2407,17 @@ msgstr "Mikrofon u upotrebi"
 msgid "Adjust volume for my voice"
 msgstr "Prilagodi glasnoću mom glasu"
 
-msgid "Voice cleaning"
-msgstr "Čišćenje glasa"
-
 msgid "Noise filter quality"
 msgstr "Kvaliteta filtra buke"
 
 msgid "Technical details"
 msgstr "Tehničke pojedinosti"
 
-msgid "Remove echo"
-msgstr "Uklanjanje jeke"
-
 msgid "Only for {device}, which has filters of its own"
 msgstr "Samo za uređaj {device}, koji ima vlastite filtre"
 
-msgid ""
-"When to remove the echo, silence when I'm not speaking, even out loud and "
-"quiet speech, and each microphone"
-msgstr ""
-"Kada ukloniti jeku, tišina kad ne govorim, ujednačavanje glasnog i tihog "
-"govora te svaki mikrofon"
-
 msgid "Even out loud and quiet speech"
 msgstr "Ujednačavanje glasnog i tihog govora"
-
-msgid "When to remove the echo"
-msgstr "Kada ukloniti jeku"
 
 msgid "Every microphone"
 msgstr "Svi mikrofoni"
@@ -2876,9 +2730,6 @@ msgstr "Zvuk zastajkuje ili mu treba trenutak da počne"
 msgid "I hear from one side only"
 msgstr "Čujem samo s jedne strane"
 
-msgid "The Bluetooth headphones sound bad"
-msgstr "Bluetooth slušalice loše zvuče"
-
 msgid "The TV or the monitor (HDMI) does not appear"
 msgstr "Televizor ili monitor (HDMI) se ne pojavljuje"
 
@@ -2960,12 +2811,6 @@ msgstr[1] ""
 "BigSound je vidio da je WirePlumber pao {count} puta u zadnjoj minuti."
 msgstr[2] ""
 "BigSound je vidio da je WirePlumber pao {count} puta u zadnjoj minuti."
-
-msgid ""
-"Pick what you notice. What BigSound detects by itself already shows on Home."
-msgstr ""
-"Odaberite što primjećujete. Ono što BigSound sam otkrije već se prikazuje na"
-" stranici „Početna“."
 
 msgid "Leave what usually fails playing. BigSound measures for 5 seconds."
 msgstr "Ostavite da svira ono što obično zakaže. BigSound mjeri 5 sekundi."
@@ -3240,9 +3085,6 @@ msgstr "Kad program to zatraži, na svim Bluetooth slušalicama. Glazba gubi na 
 msgid "Choose another SOFA file of head measurements."
 msgstr "Odaberite drugu SOFA datoteku s mjerenjima glave."
 
-msgid "Recommended for this device"
-msgstr "Preporučeno za ovaj uređaj"
-
 msgid "You changed: {settings}"
 msgstr "Promijenili ste: {settings}"
 
@@ -3272,12 +3114,6 @@ msgid_plural "{count} paths lead here"
 msgstr[0] "{count} putanja vodi ovamo"
 msgstr[1] "{count} putanje vode ovamo"
 msgstr[2] "{count} putanja vodi ovamo"
-
-msgid "Choose at least two places"
-msgstr "Odaberi barem dva mjesta"
-
-msgid "Bass, clarity and more options"
-msgstr "Bas, jasnoća i više opcija"
 
 msgid "Could not check this computer: {cause}."
 msgstr "Nije moguće provjeriti ovo računalo: {cause}."
@@ -3360,9 +3196,6 @@ msgstr "Izreži višak basa"
 msgid "Equalizer of {device}"
 msgstr "Ekvilizator uređaja {device}"
 
-msgid "Lowered points {points} by up to {amount}."
-msgstr "Točke {points} spuštene su za najviše {amount}."
-
 msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
 msgstr "Stišava glas koliko ga točke podižu, pa pojačanje mijenja boju zvuka, a ne glasnoću"
 
@@ -3392,3 +3225,822 @@ msgstr "Dvanaest točaka, rezanje viška basa i automatska glasnoća"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Podiže ili spušta svaki dio glasa"
+
+msgid ""
+"A leveler of perceived loudness (EBU R128): raises quiet passages and lowers "
+"loud ones over a few seconds"
+msgstr ""
+"Ujednačivač doživljene glasnoće (EBU R128): u nekoliko sekundi pojačava tihe "
+"dijelove i stišava glasne"
+
+msgid "Recording from more than one input: {inputs}"
+msgstr "Snima s više od jednog ulaza: {inputs}"
+
+msgid "More than one input"
+msgstr "Više od jednog ulaza"
+
+msgid "Reached full scale on {device}"
+msgstr "Dosegnuta puna razina na {device}"
+
+msgid "{count} path starts here"
+msgid_plural "{count} paths start here"
+msgstr[0] "Ovdje počinje {count} put"
+msgstr[1] "Ovdje počinju {count} puta"
+msgstr[2] "Ovdje počinje {count} putova"
+
+msgid ""
+"Pick what you notice. What BigSound detects by itself already shows at the "
+"top of the page."
+msgstr ""
+"Odaberite ono što primjećujete. Ono što BigSound sam otkrije već je prikazano"
+" na vrhu stranice."
+
+msgid "Lowered point {points} by up to {amount}."
+msgid_plural "Lowered points {points} by up to {amount}."
+msgstr[0] "Točka {points} snižena je do {amount}."
+msgstr[1] "Točke {points} snižene su do {amount}."
+msgstr[2] "Točke {points} snižene su do {amount}."
+
+msgctxt "amount"
+msgid "Off"
+msgstr "Isključeno"
+
+msgid "A little"
+msgstr "Malo"
+
+msgid "Medium"
+msgstr "Srednje"
+
+msgid "A lot"
+msgstr "Puno"
+
+msgid "Play on several places"
+msgstr "Reproduciraj na više mjesta"
+
+msgid "Playing on"
+msgstr "Reproducira se na"
+
+msgid "Play on several places…"
+msgstr "Reproduciraj na više mjesta…"
+
+msgid "Use this output"
+msgstr "Koristi ovaj izlaz"
+
+msgid "This output is not playing now"
+msgstr "Ovaj izlaz trenutačno ništa ne reproducira"
+
+msgid "Use it to hear what its settings change"
+msgstr "Koristite ga da čujete što mijenjaju njegove postavke"
+
+msgid "The headset's microphone is in a call"
+msgstr "Mikrofon slušalica s mikrofonom je u pozivu"
+
+msgid "Meanwhile, music on the headset sounds muffled"
+msgstr "U međuvremenu glazba u slušalicama zvuči prigušeno"
+
+msgid "Adjust the sync"
+msgstr "Prilagodi usklađenost"
+
+msgid "The places may play a little out of sync"
+msgstr "Mjesta mogu svirati malo neusklađeno"
+
+msgid "Adjust it if one of them sounds ahead of the other"
+msgstr "Prilagodite je ako jedno od njih zvuči ranije od drugoga"
+
+msgid "Use {microphone}"
+msgstr "Koristi {microphone}"
+
+msgid "Type of device"
+msgstr "Vrsta uređaja"
+
+msgid "Chosen by itself; change it if it is wrong"
+msgstr "Odabrano automatski; promijenite ako nije točno"
+
+msgid "Back to normal"
+msgstr "Natrag na normalno"
+
+msgid "Everything at normal"
+msgstr "Sve na normalnom"
+
+msgid "Make voices clearer"
+msgstr "Učini glasove jasnijima"
+
+msgid ""
+"No profile saved yet. Save one in Adjust to my taste once the sound is as you"
+" like it."
+msgstr ""
+"Još nema spremljenog profila. Spremite ga u Prilagodi mom ukusu kada zvuk "
+"bude po vašem ukusu."
+
+msgid "clearer voices"
+msgstr "jasniji glasovi"
+
+msgid "night mode"
+msgstr "noćni način"
+
+msgid "bass"
+msgstr "basovi"
+
+msgid "equalizer"
+msgstr "ekvilizator"
+
+msgid "enveloping sound"
+msgstr "obuhvatni zvuk"
+
+msgid "other settings"
+msgstr "ostale postavke"
+
+msgid "Night mode"
+msgstr "Noćni način"
+
+msgid "Explosions and jump scares quieter, voices up front"
+msgstr "Eksplozije i iznenadni prizori tiše, glasovi u prvom planu"
+
+msgid "My voice is too low on a call, or it distorts"
+msgstr "Moj je glas u pozivu pretih ili se izobličuje"
+
+msgid "The other person hears an echo"
+msgstr "Druga osoba čuje jeku"
+
+msgid "Reduce the echo, in Speak"
+msgstr "Smanji jeku, u Govori"
+
+msgid "Turn it on if the person you talk to hears their own voice back"
+msgstr "Uključite ako osoba s kojom razgovarate čuje vlastiti glas natrag"
+
+msgid "The volume changes a lot from one video to the next"
+msgstr "Glasnoća se jako mijenja od jednog videozapisa do drugog"
+
+msgid "Quiet speech and loud scenes come to a similar volume"
+msgstr "Tihi govor i glasne scene dolaze na sličnu glasnoću"
+
+msgid "I cannot make out what people say"
+msgstr "Ne razumijem što ljudi govore"
+
+msgid "Voices stand out from music and effects"
+msgstr "Glasovi se ističu iznad glazbe i efekata"
+
+msgid "The voices do not match the lips"
+msgstr "Glasovi se ne poklapaju s usnama"
+
+msgid ""
+"Opens the settings of the output in use, where the sound can wait for the "
+"picture"
+msgstr "Otvara postavke izlaza koji se koristi, gdje zvuk može pričekati sliku"
+
+msgid "The Bluetooth headphones sound muffled"
+msgstr "Bluetooth slušalice zvuče prigušeno"
+
+msgid "Reduce the echo"
+msgstr "Smanji jeku"
+
+msgid "Strengthens the bass the speaker plays and recreates what it cannot"
+msgstr ""
+"Pojačava basove koje zvučnik reproducira i ponovno stvara one koje ne može"
+
+msgid "Fine enveloping sound settings"
+msgstr "Fine postavke obuhvatnog zvuka"
+
+msgid "Stereo and protection"
+msgstr "Stereo i zaštita"
+
+msgid "Fine settings"
+msgstr "Fine postavke"
+
+msgid "Saved profiles"
+msgstr "Spremljeni profili"
+
+msgid "Use, rename, import or export"
+msgstr "Koristi, preimenuj, uvezi ili izvezi"
+
+msgid "Receiver formats and speaker test"
+msgstr "Formati prijemnika i test zvučnika"
+
+msgid "Opens the sides; 1.0 leaves it as it is."
+msgstr "Otvara strane; 1,0 ostavlja kako jest."
+
+msgid "KEMAR (default)"
+msgstr "KEMAR (zadano)"
+
+msgid "Head model, amount and speaker angle"
+msgstr "Model glave, količina i kut zvučnika"
+
+msgid "Amount and speaker angle apply with Soft, Natural or Intense depth"
+msgstr "Količina i kut zvučnika vrijede s dubinom Blago, Prirodno ili Jako"
+
+msgid "Ceiling, recovery and input gain"
+msgstr "Gornja granica, oporavak i pojačanje ulaza"
+
+msgid "Same (0 dB)"
+msgstr "Jednako (0 dB)"
+
+msgid "A little stronger"
+msgstr "Malo jače"
+
+msgid "Stronger"
+msgstr "Jače"
+
+msgid "Much stronger"
+msgstr "Puno jače"
+
+msgid "A little weaker"
+msgstr "Malo slabije"
+
+msgid "Weaker"
+msgstr "Slabije"
+
+msgid "Much weaker"
+msgstr "Puno slabije"
+
+msgid "stronger"
+msgstr "jače"
+
+msgid "same"
+msgstr "jednako"
+
+msgid "weaker"
+msgstr "slabije"
+
+msgctxt "ear graph"
+msgid "bass"
+msgstr "basovi"
+
+msgctxt "ear graph"
+msgid "voice"
+msgstr "glas"
+
+msgctxt "ear graph"
+msgid "treble"
+msgstr "visoki tonovi"
+
+msgid "Barely any change"
+msgstr "Gotovo bez promjene"
+
+msgid "Bass stronger · up to {gain}"
+msgstr "Jači basovi · do {gain}"
+
+msgid "Voice stronger · up to {gain}"
+msgstr "Jači glas · do {gain}"
+
+msgid "Treble stronger · up to {gain}"
+msgstr "Jači visoki tonovi · do {gain}"
+
+msgid "It takes about 4 minutes. It is not a medical exam."
+msgstr "Traje oko 4 minute. Ovo nije liječnički pregled."
+
+msgid "Adjust the sound to your hearing"
+msgstr "Prilagodite zvuk svom sluhu"
+
+msgid ""
+"You hear some beeps through the headphones and press a button when you hear "
+"them. In the end, BigSound strengthens the sounds each ear hears less. This "
+"changes only the sound of these headphones, and you can turn it off whenever "
+"you like."
+msgstr ""
+"Čut ćete nekoliko zvučnih signala u slušalicama i pritisnuti gumb kada ih "
+"čujete. Na kraju BigSound pojačava zvukove koje svako uho slabije čuje. To "
+"mijenja samo zvuk ovih slušalica i možete ga isključiti kad god želite."
+
+msgid "Use the adjustment to my hearing"
+msgstr "Koristi prilagodbu mom sluhu"
+
+msgid "With adjustment"
+msgstr "S prilagodbom"
+
+msgid "Without adjustment"
+msgstr "Bez prilagodbe"
+
+msgid "Leave something playing and switch"
+msgstr "Pustite nešto da svira i prebacujte"
+
+msgid "Compare"
+msgstr "Usporedi"
+
+msgid "Touch a point to change it"
+msgstr "Dodirnite točku da biste je promijenili"
+
+msgid "Back to the test's value"
+msgstr "Natrag na vrijednost iz testa"
+
+msgid "Test this sound again"
+msgstr "Ponovno testiraj ovaj zvuk"
+
+msgid "Take the whole test again"
+msgstr "Ponovi cijeli test"
+
+msgid "Remove the adjustment"
+msgstr "Ukloni prilagodbu"
+
+msgid "About this adjustment"
+msgstr "O ovoj prilagodbi"
+
+msgid ""
+"This is not a medical exam. If you feel you hear less, see a health "
+"professional."
+msgstr ""
+"Ovo nije liječnički pregled. Ako osjećate da slabije čujete, obratite se "
+"zdravstvenom stručnjaku."
+
+msgid "Remove the adjustment?"
+msgstr "Ukloniti prilagodbu?"
+
+msgid "The sound goes back to how it was, and the test is deleted."
+msgstr "Zvuk se vraća kakav je bio, a test se briše."
+
+msgid "The sound is as it was before this adjustment. Your test stays kept."
+msgstr "Zvuk je kao prije ove prilagodbe. Vaš test ostaje spremljen."
+
+msgid ""
+"Nothing gets louder than these headphones already played; the sound may seem "
+"a little quieter."
+msgstr ""
+"Ništa neće biti glasnije nego što su ove slušalice već svirale; zvuk se može "
+"činiti malo tišim."
+
+msgid "● changed by you · – the test's value"
+msgstr "● promijenili ste vi · – vrijednost iz testa"
+
+msgid "◌ no sure answer in the test"
+msgstr "◌ nema sigurnog odgovora u testu"
+
+msgid "you changed this point"
+msgstr "promijenili ste ovu točku"
+
+msgid "1 dB per press"
+msgstr "1 dB po pritisku"
+
+msgid "Weaker: {sound}"
+msgstr "Slabije: {sound}"
+
+msgid "Stronger: {sound}"
+msgstr "Jače: {sound}"
+
+msgid "{sound} ({ear}): not heard in the test"
+msgstr "{sound} ({ear}): nije čuto u testu"
+
+msgid "{sound} ({ear}): the answers differed"
+msgstr "{sound} ({ear}): odgovori su se razlikovali"
+
+msgid "It may be the volume or how the headphone sits"
+msgstr "Može biti zbog glasnoće ili načina na koji slušalica sjedi"
+
+msgid "Test again"
+msgstr "Ponovno testiraj"
+
+msgid "%-d %B"
+msgstr "%-d. %B"
+
+msgid "Made on {date} with {device}"
+msgstr "Izrađeno {date} s uređajem {device}"
+
+msgid "Made with {device}"
+msgstr "Izrađeno s uređajem {device}"
+
+msgid "Headphone correction: {name}"
+msgstr "Korekcija slušalica: {name}"
+
+msgid "No headphone correction"
+msgstr "Bez korekcije slušalica"
+
+msgid "test volume {volume}"
+msgstr "glasnoća testa {volume}"
+
+msgid ""
+"made with another headphone correction: take the test again for a better "
+"result"
+msgstr ""
+"izrađeno s drugom korekcijom slušalica: ponovite test za bolji rezultat"
+
+msgid "Bass (250 Hz)"
+msgstr "Basovi (250 Hz)"
+
+msgid "Low mids (500 Hz)"
+msgstr "Niski srednji (500 Hz)"
+
+msgid "Voice (1 kHz)"
+msgstr "Glas (1 kHz)"
+
+msgid "Clear voice (2 kHz)"
+msgstr "Jasan glas (2 kHz)"
+
+msgid "Treble (4 kHz)"
+msgstr "Visoki tonovi (4 kHz)"
+
+msgid "Fine treble (8 kHz)"
+msgstr "Fini visoki tonovi (8 kHz)"
+
+msgid "Left ear"
+msgstr "Lijevo uho"
+
+msgid "Right ear"
+msgstr "Desno uho"
+
+msgid "Headphone volume"
+msgstr "Glasnoća slušalica"
+
+msgid "Pause"
+msgstr "Pauza"
+
+msgid "Continue"
+msgstr "Nastavi"
+
+msgid "After this, do not touch the volume until the test ends."
+msgstr "Nakon ovoga ne dirajte glasnoću dok test ne završi."
+
+msgid "Ready, start"
+msgstr "Spremno, započni"
+
+msgid "Heard"
+msgstr "Čujem"
+
+msgid "Stop the test"
+msgstr "Zaustavi test"
+
+msgid "Go on anyway"
+msgstr "Svejedno nastavi"
+
+msgid "Check and try again"
+msgstr "Provjeri i pokušaj ponovno"
+
+msgid "Nothing is kept before you choose."
+msgstr "Ništa se ne sprema prije nego što odaberete."
+
+msgid "Discard"
+msgstr "Odbaci"
+
+msgid "Use this adjustment"
+msgstr "Koristi ovu prilagodbu"
+
+msgid "Or press the space bar"
+msgstr "Ili pritisnite razmaknicu"
+
+msgid ""
+"Put on the headphones: the side marked L on the left ear, R on the right. "
+"Stay somewhere quiet and pause music and videos."
+msgstr ""
+"Stavite slušalice: stranu označenu s L na lijevo uho, R na desno. Budite na "
+"tihom mjestu i pauzirajte glazbu i videozapise."
+
+msgid ""
+"You are hearing beeps on both sides. Change the volume until the beep is "
+"quiet, but easy to hear."
+msgstr ""
+"Čujete zvučne signale s obje strane. Mijenjajte glasnoću dok signal ne bude "
+"tih, ali lako čujan."
+
+msgid "Left ear noted. Now the right ear."
+msgstr "Lijevo uho zabilježeno. Sad desno uho."
+
+msgid "You did not mark the first two sounds on this side"
+msgstr "Niste označili prva dva zvuka na ovoj strani"
+
+msgid ""
+"Check that the headphone is on and well placed. If you already know you hear "
+"little on this side, you can go on: for the sounds you do not hear, the "
+"adjustment strengthens this side with care, without overdoing it."
+msgstr ""
+"Provjerite jesu li slušalice na glavi i dobro namještene. Ako već znate da na"
+" ovoj strani slabo čujete, možete nastaviti: za zvukove koje ne čujete "
+"prilagodba oprezno pojačava ovu stranu, bez pretjerivanja."
+
+msgid ""
+"Nothing gets louder than these headphones already played: the adjustment "
+"lowers the rest to make room."
+msgstr ""
+"Ništa neće biti glasnije nego što su ove slušalice već svirale: prilagodba "
+"stišava ostalo kako bi napravila mjesta."
+
+msgid "Both sides answered alike. The adjustment barely changes the sound."
+msgstr "Obje su strane odgovorile jednako. Prilagodba gotovo ne mijenja zvuk."
+
+msgid "The adjustment will make the bass stronger on the left side"
+msgstr "Prilagodba će pojačati basove na lijevoj strani"
+
+msgid "The adjustment will make the voice stronger on the left side"
+msgstr "Prilagodba će pojačati glas na lijevoj strani"
+
+msgid "The adjustment will make the treble stronger on the left side"
+msgstr "Prilagodba će pojačati visoke tonove na lijevoj strani"
+
+msgid "The adjustment will make the bass stronger on the right side"
+msgstr "Prilagodba će pojačati basove na desnoj strani"
+
+msgid "The adjustment will make the voice stronger on the right side"
+msgstr "Prilagodba će pojačati glas na desnoj strani"
+
+msgid "The adjustment will make the treble stronger on the right side"
+msgstr "Prilagodba će pojačati visoke tonove na desnoj strani"
+
+msgid ""
+"One sound was not heard on the left side ({sound}). It may be the volume or "
+"how the headphone sits. You can test only that sound again."
+msgstr ""
+"Jedan zvuk nije se čuo na lijevoj strani ({sound}). Može biti zbog glasnoće "
+"ili načina na koji slušalica sjedi. Možete ponovno testirati samo taj zvuk."
+
+msgid ""
+"One sound was not heard on the right side ({sound}). It may be the volume or "
+"how the headphone sits. You can test only that sound again."
+msgstr ""
+"Jedan zvuk nije se čuo na desnoj strani ({sound}). Može biti zbog glasnoće "
+"ili načina na koji slušalica sjedi. Možete ponovno testirati samo taj zvuk."
+
+msgid "Hearing test"
+msgstr "Test sluha"
+
+msgid "Testing again: {sound}"
+msgstr "Ponovni test: {sound}"
+
+msgid "Your answers are kept. Go on when you like."
+msgstr "Vaši su odgovori spremljeni. Nastavite kad želite."
+
+msgid "The test needs an output with a left and a right channel."
+msgstr "Za test je potreban izlaz s lijevim i desnim kanalom."
+
+msgid ""
+"The test uses the volume of {volume}. When you leave, the volume goes back to"
+" what it was."
+msgstr ""
+"Test koristi glasnoću {volume}. Kad izađete, glasnoća se vraća na prethodnu."
+
+msgid ""
+"The beeps start faint and get stronger. Press Heard as soon as you hear the "
+"beep."
+msgstr ""
+"Zvučni signali počinju slabo i postaju jači. Pritisnite Čujem čim čujete "
+"signal."
+
+msgid "Almost done"
+msgstr "Gotovo završeno"
+
+msgid "One more sound on this side, to check"
+msgstr "Još jedan zvuk na ovoj strani, za provjeru"
+
+msgid "Sound {number} of {count}"
+msgstr "Zvuk {number} od {count}"
+
+msgid ""
+"The beep did not play. Check that the output is still connected, then try "
+"again."
+msgstr ""
+"Zvučni signal nije reproduciran. Provjerite je li izlaz još povezan i "
+"pokušajte ponovno."
+
+msgid "Right. Once more, to confirm."
+msgstr "Dobro. Još jednom, za potvrdu."
+
+msgid "Wait to hear the beep before pressing Heard."
+msgstr "Pričekajte da čujete signal prije nego što pritisnete Čujem."
+
+msgid "The volume is high for the test. Lower it a little."
+msgstr "Glasnoća je previsoka za test. Malo je smanjite."
+
+msgid "Test done"
+msgstr "Test završen"
+
+msgid ""
+"In the earlier test: {before} (you changed it to {changed}). In this test: "
+"{now}."
+msgstr ""
+"U prethodnom testu: {before} (promijenili ste na {changed}). U ovom testu: "
+"{now}."
+
+msgid "In the earlier test: {before}. In this test: {now}."
+msgstr "U prethodnom testu: {before}. U ovom testu: {now}."
+
+msgid "If you use this one, your change at this point goes."
+msgstr "Ako koristite ovaj, vaša promjena u ovoj točki se gubi."
+
+msgid "Keep as it was"
+msgstr "Zadrži kako je bilo"
+
+msgid "Use this one"
+msgstr "Koristi ovaj"
+
+msgid "Stop the test?"
+msgstr "Zaustaviti test?"
+
+msgid "The answers of this test will be discarded."
+msgstr "Odgovori ovog testa bit će odbačeni."
+
+msgid "Continue the test"
+msgstr "Nastavi test"
+
+msgid "Discard the test"
+msgstr "Odbaci test"
+
+msgid ""
+"The output or its socket changed, so the levels found no longer compare. "
+"Start again with them as they are."
+msgstr ""
+"Izlaz ili njegov priključak promijenio se, pa se pronađene razine više ne "
+"mogu usporediti. Počnite ispočetka s trenutačnim stanjem."
+
+msgid "The volume changed. It is back to the test's volume ({volume})."
+msgstr "Glasnoća se promijenila. Vraćena je na glasnoću testa ({volume})."
+
+msgid "A 4-minute test · changes only the sound of these headphones"
+msgstr "Test od 4 minute · mijenja samo zvuk ovih slušalica"
+
+msgid "Off · your test is kept"
+msgstr "Isključeno · vaš test ostaje spremljen"
+
+msgid "On · only on these headphones"
+msgstr "Uključeno · samo na ovim slušalicama"
+
+msgid ""
+"{count} sound was not heard. It may be the volume or how the headphone sits. "
+"You can test only those sounds again."
+msgid_plural ""
+"{count} sounds were not heard. It may be the volume or how the headphone "
+"sits. You can test only those sounds again."
+msgstr[0] ""
+"{count} zvuk nije se čuo. Može biti zbog glasnoće ili načina na koji "
+"slušalica sjedi. Možete ponovno testirati samo te zvukove."
+msgstr[1] ""
+"{count} zvuka nisu se čula. Može biti zbog glasnoće ili načina na koji "
+"slušalica sjedi. Možete ponovno testirati samo te zvukove."
+msgstr[2] ""
+"{count} zvukova nije se čulo. Može biti zbog glasnoće ili načina na koji "
+"slušalica sjedi. Možete ponovno testirati samo te zvukove."
+
+msgid "About {count} minute left"
+msgid_plural "About {count} minutes left"
+msgstr[0] "Preostala je otprilike {count} minuta"
+msgstr[1] "Preostale su otprilike {count} minute"
+msgstr[2] "Preostalo je otprilike {count} minuta"
+
+msgid "Open on a page: listen, speak, programs or devices"
+msgstr "Otvori na stranici: listen, speak, programs ili devices"
+
+msgid "The sound service went down {count} time in the last minute"
+msgid_plural "The sound service went down {count} times in the last minute"
+msgstr[0] "Zvučna usluga pala je {count} put u posljednjoj minuti"
+msgstr[1] "Zvučna usluga pala je {count} puta u posljednjoj minuti"
+msgstr[2] "Zvučna usluga pala je {count} puta u posljednjoj minuti"
+
+msgid "The sound service keeps going down after restarting"
+msgstr "Zvučna usluga i dalje pada nakon ponovnog pokretanja"
+
+msgid "Even out speech and equalizer"
+msgstr "Ujednačavanje govora i ekvilizator"
+
+msgid ""
+"Brings loud and quiet speech closer together, as a compressor does. At 0 % it"
+" is off."
+msgstr "Približava glasan i tih govor, kao kompresor. Na 0 % je isključeno."
+
+msgid "What Even out does"
+msgstr "Što radi Ujednačavanje"
+
+msgid "Even out"
+msgstr "Ujednačavanje"
+
+msgctxt "voice"
+msgid "Equalizer"
+msgstr "Ekvilizator"
+
+msgid "Not in use now"
+msgstr "Trenutačno se ne koristi"
+
+msgid "Ready"
+msgstr "Spremno"
+
+msgid "Removes the voices of other people"
+msgstr "Uklanja glasove drugih ljudi"
+
+msgid ""
+"Values set on the command line replace the recommended ones for the "
+"Economical noise filter."
+msgstr ""
+"Vrijednosti postavljene u naredbenom retku zamjenjuju preporučene za "
+"štedljivi filtar šuma."
+
+msgid "Reduce background noise"
+msgstr "Smanji pozadinski šum"
+
+msgctxt "noise filter"
+msgid "Off"
+msgstr "Isključeno"
+
+msgid "Economical (DFN3)"
+msgstr "Štedljivi (DFN3)"
+
+msgid "High quality (DPDFNet)"
+msgstr "Visoka kvaliteta (DPDFNet)"
+
+msgid "Removes fan, keyboard, traffic and room noise"
+msgstr "Uklanja šum ventilatora, tipkovnice, prometa i prostorije"
+
+msgid "Reduce room echo"
+msgstr "Smanji jeku prostorije"
+
+msgid ""
+"Removes from the recording the sound you hear on speakers connected to the "
+"computer"
+msgstr "Uklanja iz snimke zvuk koji čujete na zvučnicima spojenima na računalo"
+
+msgid ""
+"1 keeps quiet voices and lets more noise through; 5 mutes more noise and may "
+"cut faint words."
+msgstr ""
+"1 zadržava tihe glasove i propušta više šuma; 5 utišava više šuma i može "
+"odrezati tiho izgovorene riječi."
+
+msgid "Back"
+msgstr "Natrag"
+
+msgid "Choose another output"
+msgstr "Odaberi drugi izlaz"
+
+msgid "Choose another microphone"
+msgstr "Odaberi drugi mikrofon"
+
+msgid "Audio output"
+msgstr "Audio izlaz"
+
+msgid "Audio input"
+msgstr "Audio ulaz"
+
+msgid "Voices and volume"
+msgstr "Glasovi i glasnoća"
+
+msgid "Steady volume"
+msgstr "Stalna glasnoća"
+
+msgid "One video does not come out much louder than another"
+msgstr "Jedan videozapis nije mnogo glasniji od drugog"
+
+msgid "steady volume"
+msgstr "stalna glasnoća"
+
+msgid "Voices, volume, bass, enveloping sound and equalizer"
+msgstr "Glasovi, glasnoća, basovi, obuhvatni zvuk i ekvilizator"
+
+msgid "Settings of each output"
+msgstr "Postavke svakog izlaza"
+
+msgid "Volume of each side and sound delay"
+msgstr "Glasnoća svake strane i kašnjenje zvuka"
+
+msgid "Enhancements are off"
+msgstr "Poboljšanja su isključena"
+
+msgid "Every device plays the original sound"
+msgstr "Svaki uređaj reproducira izvorni zvuk"
+
+msgid "Turn on enhancements"
+msgstr "Uključi poboljšanja"
+
+msgid "Turn on the enhancements on Listen to hear these settings."
+msgstr "Uključite poboljšanja u Slušaj kako biste čuli ove postavke."
+
+msgid "No enhancements: night mode, equalizer and adjustments are off"
+msgstr "Bez poboljšanja: noćni način, ekvilizator i prilagodbe su isključeni"
+
+msgid "Steady volume, in Adjust to my taste"
+msgstr "Stalna glasnoća, u Prilagodi mom ukusu"
+
+msgid "Make voices clearer, in Adjust to my taste"
+msgstr "Učini glasove jasnijima, u Prilagodi mom ukusu"
+
+msgid "Mode of this device"
+msgstr "Način rada ovog uređaja"
+
+msgid "Better sound; the headphones' microphone stays off"
+msgstr "Bolji zvuk; mikrofon slušalica ostaje isključen"
+
+msgid "Looking for a microphone?"
+msgstr "Tražite mikrofon?"
+
+msgid "On “{card}”, choose “{mode}” in Mode of this device."
+msgstr "Na „{card}“ odaberite „{mode}“ u Način rada ovog uređaja."
+
+msgid "The music plays a little worse; to go back, choose “{mode}”."
+msgstr "Glazba zvuči malo lošije; za povratak odaberite „{mode}“."
+
+msgid ""
+"Plug in the microphone and check its cable. Bluetooth headphones must be on "
+"and connected."
+msgstr ""
+"Priključite mikrofon i provjerite kabel. Bluetooth slušalice moraju biti "
+"uključene i povezane."
+
+msgid "Looking for where the sound plays?"
+msgstr "Tražite gdje izlazi zvuk?"
+
+msgid ""
+"Turn on the TV, the monitor or the speakers and check the cable. Bluetooth "
+"headphones must be on and connected."
+msgstr ""
+"Uključite televizor, monitor ili zvučnike i provjerite kabel. Bluetooth "
+"slušalice moraju biti uključene i povezane."
+
+msgid "Didn't find your device?"
+msgstr "Niste pronašli svoj uređaj?"
+
+msgid "See all of them in Devices"
+msgstr "Pogledajte sve u Uređaji"
+
+msgid "Draw the sound's curve or correct your headphones' sound"
+msgstr "Nacrtajte krivulju zvuka ili ispravite zvuk svojih slušalica"

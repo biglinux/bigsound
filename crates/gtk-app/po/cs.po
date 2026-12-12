@@ -40,9 +40,6 @@ msgstr "Vlastní"
 msgid "Save as profile…"
 msgstr "Uložit jako profil…"
 
-msgid "Bass boost"
-msgstr "Zesílení basů"
-
 msgid "Clarity"
 msgstr "Jasnost"
 
@@ -106,21 +103,11 @@ msgstr "Nepodařilo se přesunout virtuální reproduktory"
 msgid "Equalizer"
 msgstr "Ekvalizér"
 
-msgid "Volume and protection"
-msgstr "Hlasitost a ochrana"
-
 msgid "Clipping protection"
 msgstr "Ochrana proti přebuzení"
 
 msgid "Holds peaks before they distort"
 msgstr "Zachytí špičky dřív, než se zkreslí"
-
-msgid ""
-"They apply to {device}. The groups follow the order the sound passes through"
-" them."
-msgstr ""
-"Platí pro zařízení {device}. Skupiny jsou seřazeny v pořadí, v jakém jimi "
-"zvuk prochází."
 
 msgid "Ceiling and release apply with the protection on"
 msgstr "Strop a uvolnění platí, když je ochrana zapnutá"
@@ -457,12 +444,6 @@ msgstr "Od {min} do {max}"
 msgid "Click to type"
 msgstr "Klepnutím zadáte hodnotu"
 
-msgid "Less"
-msgstr "Méně"
-
-msgid "More"
-msgstr "Více"
-
 msgid "Bluetooth headphone microphone"
 msgstr "Mikrofon sluchátek Bluetooth"
 
@@ -745,9 +726,6 @@ msgstr "Překlad"
 msgid "Main menu"
 msgstr "Hlavní nabídka"
 
-msgid "Advanced settings"
-msgstr "Pokročilá nastavení"
-
 msgctxt "processing"
 msgid "Off"
 msgstr "Vypnuto"
@@ -967,9 +945,6 @@ msgstr "Zvuk jako by přicházel zepředu, otevřenější"
 msgid "Fuller sound from the front, each side in its place"
 msgstr "Plnější zvuk zepředu, každá strana na svém místě"
 
-msgid "Automatic choice"
-msgstr "Automatická volba"
-
 msgid "Reload"
 msgstr "Znovu načíst"
 
@@ -985,18 +960,6 @@ msgstr "Rozpoznáno jako reproduktor Bluetooth"
 
 msgid "Automatic"
 msgstr "Automaticky"
-
-msgid "Choose"
-msgstr "Zvolit"
-
-msgid "How to choose the optimization"
-msgstr "Jak zvolit optimalizaci"
-
-msgid "Remembered for each device"
-msgstr "Pamatuje se pro každé zařízení"
-
-msgid "Optimized for"
-msgstr "Optimalizováno pro"
 
 msgid "My profiles"
 msgstr "Moje profily"
@@ -1017,24 +980,9 @@ msgstr ""
 msgid "Amount of depth"
 msgstr "Míra hloubky"
 
-msgid "Quick adjustments"
-msgstr "Rychlé úpravy"
-
 # === Slider titles ===
 msgid "Bass"
 msgstr "Basy"
-
-msgid "Fuller bass on small speakers"
-msgstr "Plnější basy na malých reproduktorech"
-
-msgid "Clearer voices and details"
-msgstr "Zřetelnější hlasy a detaily"
-
-msgid "Even volume"
-msgstr "Vyrovnaná hlasitost"
-
-msgid "A compressor: keeps ads and loud scenes from shouting"
-msgstr "Kompresor: reklamy a hlasité scény nebudou křičet"
 
 msgid "Options of {preset}"
 msgstr "Možnosti profilu {preset}"
@@ -1328,20 +1276,11 @@ msgstr "Poslouchá: {microphone}"
 msgid "Recording what plays on {device}"
 msgstr "Nahrává, co hraje na zařízení {device}"
 
-msgid "Recording from more than one input: {inputs}"
-msgstr ""
-
-msgid "More than one input"
-msgstr ""
-
 msgid "What plays on {device} (without BigSound's enhancements)"
 msgstr "Co hraje na zařízení {device} (bez vylepšení BigSound)"
 
 msgid "without BigSound's enhancements"
 msgstr "bez vylepšení BigSound"
-
-msgid "Brings quiet speech and loud scenes to a similar volume"
-msgstr "Srovná tichou řeč a hlasité scény na podobnou hlasitost"
 
 msgid "none, nothing playing"
 msgstr "žádný, nic nehraje"
@@ -1548,9 +1487,6 @@ msgstr "Dobrá úroveň"
 
 msgid "Too loud"
 msgstr "Příliš hlasité"
-
-msgid "Too loud on {device}"
-msgstr "Příliš hlasité na zařízení {device}"
 
 msgid "Filters of this microphone"
 msgstr "Filtry tohoto mikrofonu"
@@ -2127,9 +2063,6 @@ msgstr "Jeden program nemá zvuk"
 msgid "My microphone does not work"
 msgstr "Můj mikrofon nefunguje"
 
-msgid "My microphone is too quiet, or it distorts"
-msgstr "Můj mikrofon je příliš tichý nebo zkresluje"
-
 msgid "The volume is too low even at 100%"
 msgstr "Hlasitost je příliš nízká i na 100 %"
 
@@ -2305,19 +2238,6 @@ msgid ""
 "later"
 msgstr "Kladná hodnota zpozdí ostatní místa; záporná zpozdí používaný výstup"
 
-msgid "Back to one place only"
-msgstr "Zpět jen na jedno místo"
-
-msgid ""
-"The sound may be a little out of sync between them; adjust it in Fix the "
-"sync"
-msgstr ""
-"Zvuk mezi nimi může být mírně nesynchronní; upravte to pomocí volby Upravit "
-"synchronizaci"
-
-msgid "Choose 2 places or more"
-msgstr "Zvolte 2 nebo více míst"
-
 msgid "Low"
 msgstr "Nízká"
 
@@ -2405,20 +2325,11 @@ msgstr "Zastavit poslech"
 msgid "Something wrong with the sound?"
 msgstr "Něco není v pořádku se zvukem?"
 
-msgid "Say what happens and see what to do"
-msgstr "Popište, co se děje, a zjistěte, co dělat"
-
 msgid "The sound arrives a little late, and the maximum volume is limited"
 msgstr "Zvuk přichází s mírným zpožděním a maximální hlasitost je omezená"
 
 msgid "The sound may be a little out of sync between them."
 msgstr "Zvuk mezi nimi může být mírně nesynchronní."
-
-msgid "Play on {count}"
-msgid_plural "Play on {count}"
-msgstr[0] "Přehrávat na {count} místě"
-msgstr[1] "Přehrávat na {count} místech"
-msgstr[2] "Přehrávat na {count} místech"
 
 msgid "Playing on:"
 msgstr "Přehrává se na:"
@@ -2435,26 +2346,11 @@ msgstr "{list} a {last}"
 msgid "Where the sound plays"
 msgstr "Kde hraje zvuk"
 
-msgid "Playing on {count} place"
-msgid_plural "Playing on {count} places"
-msgstr[0] "Hraje na {count} místě"
-msgstr[1] "Hraje na {count} místech"
-msgstr[2] "Hraje na {count} místech"
-
-msgid "{places}, at the same time"
-msgstr "{places}, současně"
-
 msgid "Show the volume"
 msgstr "Zobrazit hlasitost"
 
 msgid "Check the sound card"
 msgstr "Zkontrolovat zvukovou kartu"
-
-msgid "Receiver formats and speaker test, in Sound outputs"
-msgstr "Formáty receiveru a test reproduktorů v sekci Zvukové výstupy"
-
-msgid "Type of sound"
-msgstr "Typ zvuku"
 
 msgid "Adjust to my taste"
 msgstr "Upravit podle mého vkusu"
@@ -2468,30 +2364,11 @@ msgstr[0] "{count} místo"
 msgstr[1] "{count} místa"
 msgstr[2] "{count} míst"
 
-msgid "More bass, clear voices and steady volume"
-msgstr "Více basů, zřetelné hlasy a stálá hlasitost"
-
-msgid "Bass boost, clarity, stereo, depth and protection"
-msgstr "Zesílení basů, jasnost, stereo, hloubka a ochrana"
-
-msgid ""
-"Each side's volume, connector, sync with the picture, formats, and the "
-"corrections of headphones and hearing"
-msgstr ""
-"Hlasitost každé strany, konektor, synchronizace s obrazem, formáty a korekce"
-" sluchátek a sluchu"
-
-msgid "More options"
-msgstr "Další možnosti"
-
 msgid "Echo removal could not start."
 msgstr "Odstranění ozvěny se nepodařilo spustit."
 
 msgid "Stopped working: use Try again above"
 msgstr "Přestalo fungovat: použijte Zkusit znovu výše"
-
-msgid "Choose the type: speakers, headphones, TV…"
-msgstr "Zvolte typ: reproduktory, sluchátka, televizor…"
 
 msgid ""
 "Devices exist, but none is chosen, so a program asking for the speakers is "
@@ -2518,13 +2395,6 @@ msgstr ""
 "Některé nahrávky jsou prostě tiché, stejně jako některá zařízení. Hlasitost "
 "na stránce Poslech jde pro ně nad 100 %, za cenu zkreslení na horní hranici."
 
-# === Falar ===
-msgid "You speak through this microphone"
-msgstr "Mluvíte přes tento mikrofon"
-
-msgid "You speak through this microphone · {model}"
-msgstr "Mluvíte přes tento mikrofon · {model}"
-
 msgid "Adjust each microphone…"
 msgstr "Upravit jednotlivé mikrofony…"
 
@@ -2534,33 +2404,17 @@ msgstr "Používaný mikrofon"
 msgid "Adjust volume for my voice"
 msgstr "Nastavit hlasitost pro můj hlas"
 
-msgid "Voice cleaning"
-msgstr "Čištění hlasu"
-
 msgid "Noise filter quality"
 msgstr "Kvalita filtru šumu"
 
 msgid "Technical details"
 msgstr "Technické podrobnosti"
 
-msgid "Remove echo"
-msgstr "Odstranit ozvěnu"
-
 msgid "Only for {device}, which has filters of its own"
 msgstr "Jen pro zařízení {device}, které má vlastní filtry"
 
-msgid ""
-"When to remove the echo, silence when I'm not speaking, even out loud and "
-"quiet speech, and each microphone"
-msgstr ""
-"Kdy odstraňovat ozvěnu, ticho, když nemluvím, vyrovnání hlasité a tiché řeči"
-" a jednotlivé mikrofony"
-
 msgid "Even out loud and quiet speech"
 msgstr "Vyrovnat hlasitou a tichou řeč"
-
-msgid "When to remove the echo"
-msgstr "Kdy odstraňovat ozvěnu"
 
 msgid "Every microphone"
 msgstr "Všechny mikrofony"
@@ -2874,9 +2728,6 @@ msgstr "Zvuk se zadrhává nebo chvíli trvá, než začne hrát"
 msgid "I hear from one side only"
 msgstr "Slyším jen z jedné strany"
 
-msgid "The Bluetooth headphones sound bad"
-msgstr "Sluchátka Bluetooth zní špatně"
-
 msgid "The TV or the monitor (HDMI) does not appear"
 msgstr "Televizor nebo monitor (HDMI) se nezobrazuje"
 
@@ -2958,12 +2809,6 @@ msgstr[1] ""
 "BigSound zaznamenal, že WirePlumber za poslední minutu {count}krát spadl."
 msgstr[2] ""
 "BigSound zaznamenal, že WirePlumber za poslední minutu {count}krát spadl."
-
-msgid ""
-"Pick what you notice. What BigSound detects by itself already shows on Home."
-msgstr ""
-"Vyberte, čeho si všímáte. Co BigSound zjistí sám, se už zobrazuje na stránce"
-" Domů."
 
 msgid "Leave what usually fails playing. BigSound measures for 5 seconds."
 msgstr "Nechte hrát to, co obvykle selhává. BigSound bude měřit 5 sekund."
@@ -3237,9 +3082,6 @@ msgstr "Když o to program požádá, u všech headsetů Bluetooth. Hudba při n
 msgid "Choose another SOFA file of head measurements."
 msgstr "Vyberte jiný soubor SOFA s měřením hlavy."
 
-msgid "Recommended for this device"
-msgstr "Doporučeno pro toto zařízení"
-
 msgid "You changed: {settings}"
 msgstr "Změnili jste: {settings}"
 
@@ -3269,12 +3111,6 @@ msgid_plural "{count} paths lead here"
 msgstr[0] "{count} cesta sem vede"
 msgstr[1] "{count} cesty sem vedou"
 msgstr[2] "{count} cest sem vede"
-
-msgid "Choose at least two places"
-msgstr "Vyberte alespoň dvě místa"
-
-msgid "Bass, clarity and more options"
-msgstr "Basy, jasnost a další možnosti"
 
 msgid "Could not check this computer: {cause}."
 msgstr "Tento počítač se nepodařilo zkontrolovat: {cause}."
@@ -3357,9 +3193,6 @@ msgstr "Potlačit nadbytečné basy"
 msgid "Equalizer of {device}"
 msgstr "Ekvalizér zařízení {device}"
 
-msgid "Lowered points {points} by up to {amount}."
-msgstr "Body {points} sníženy až o {amount}."
-
 msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
 msgstr "Snižuje hlas o tolik, o kolik ho body zesilují, takže zvýraznění mění barvu zvuku, nikoli hlasitost"
 
@@ -3389,3 +3222,823 @@ msgstr "Dvanáct bodů, potlačení nadbytečných basů a automatická hlasitos
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Zvyšuje nebo snižuje jednotlivé části hlasu"
+
+msgid ""
+"A leveler of perceived loudness (EBU R128): raises quiet passages and lowers "
+"loud ones over a few seconds"
+msgstr ""
+"Vyrovnávač vnímané hlasitosti (EBU R128): během několika sekund zesílí tiché "
+"pasáže a ztlumí hlasité"
+
+msgid "Recording from more than one input: {inputs}"
+msgstr "Nahrává z více než jednoho vstupu: {inputs}"
+
+msgid "More than one input"
+msgstr "Více než jeden vstup"
+
+msgid "Reached full scale on {device}"
+msgstr "Dosažena plná úroveň na {device}"
+
+msgid "{count} path starts here"
+msgid_plural "{count} paths start here"
+msgstr[0] "Zde začíná {count} cesta"
+msgstr[1] "Zde začínají {count} cesty"
+msgstr[2] "Zde začíná {count} cest"
+
+msgid ""
+"Pick what you notice. What BigSound detects by itself already shows at the "
+"top of the page."
+msgstr ""
+"Vyberte, čeho si všímáte. Co BigSound zjistí sám, je už zobrazeno v horní "
+"části stránky."
+
+msgid "Lowered point {points} by up to {amount}."
+msgid_plural "Lowered points {points} by up to {amount}."
+msgstr[0] "Bod {points} snížen až o {amount}."
+msgstr[1] "Body {points} sníženy až o {amount}."
+msgstr[2] "Body {points} sníženy až o {amount}."
+
+msgctxt "amount"
+msgid "Off"
+msgstr "Vypnuto"
+
+msgid "A little"
+msgstr "Trochu"
+
+msgid "Medium"
+msgstr "Středně"
+
+msgid "A lot"
+msgstr "Hodně"
+
+msgid "Play on several places"
+msgstr "Přehrávat na více místech"
+
+msgid "Playing on"
+msgstr "Přehrává se na"
+
+msgid "Play on several places…"
+msgstr "Přehrávat na více místech…"
+
+msgid "Use this output"
+msgstr "Použít tento výstup"
+
+msgid "This output is not playing now"
+msgstr "Tento výstup teď nic nepřehrává"
+
+msgid "Use it to hear what its settings change"
+msgstr "Použijte ho, abyste slyšeli, co mění jeho nastavení"
+
+msgid "The headset's microphone is in a call"
+msgstr "Mikrofon náhlavní soupravy je v hovoru"
+
+msgid "Meanwhile, music on the headset sounds muffled"
+msgstr "Mezitím zní hudba v náhlavní soupravě dutě"
+
+msgid "Adjust the sync"
+msgstr "Upravit synchronizaci"
+
+msgid "The places may play a little out of sync"
+msgstr "Místa mohou hrát mírně nesynchronizovaně"
+
+msgid "Adjust it if one of them sounds ahead of the other"
+msgstr "Upravte ji, pokud jedno z nich zní dříve než druhé"
+
+msgid "Use {microphone}"
+msgstr "Použít {microphone}"
+
+msgid "Type of device"
+msgstr "Typ zařízení"
+
+msgid "Chosen by itself; change it if it is wrong"
+msgstr "Zvoleno automaticky; změňte, pokud je špatně"
+
+msgid "Back to normal"
+msgstr "Zpět na normál"
+
+msgid "Everything at normal"
+msgstr "Vše na normálu"
+
+msgid "Make voices clearer"
+msgstr "Zlepšit srozumitelnost hlasů"
+
+msgid ""
+"No profile saved yet. Save one in Adjust to my taste once the sound is as you"
+" like it."
+msgstr ""
+"Zatím není uložen žádný profil. Uložte ho v Upravit podle mého vkusu, až bude"
+" zvuk podle vašich představ."
+
+msgid "clearer voices"
+msgstr "zřetelnější hlasy"
+
+msgid "night mode"
+msgstr "noční režim"
+
+msgid "bass"
+msgstr "basy"
+
+msgid "equalizer"
+msgstr "ekvalizér"
+
+msgid "enveloping sound"
+msgstr "obklopující zvuk"
+
+msgid "other settings"
+msgstr "další nastavení"
+
+msgid "Night mode"
+msgstr "Noční režim"
+
+msgid "Explosions and jump scares quieter, voices up front"
+msgstr "Výbuchy a lekačky tišeji, hlasy v popředí"
+
+msgid "My voice is too low on a call, or it distorts"
+msgstr "Můj hlas je v hovoru příliš tichý nebo zkreslený"
+
+msgid "The other person hears an echo"
+msgstr "Druhá strana slyší ozvěnu"
+
+msgid "Reduce the echo, in Speak"
+msgstr "Omezit ozvěnu, v Mluvení"
+
+msgid "Turn it on if the person you talk to hears their own voice back"
+msgstr "Zapněte, pokud osoba, se kterou mluvíte, slyší zpět svůj vlastní hlas"
+
+msgid "The volume changes a lot from one video to the next"
+msgstr "Hlasitost se mezi videi hodně mění"
+
+msgid "Quiet speech and loud scenes come to a similar volume"
+msgstr "Tichá řeč a hlasité scény mají podobnou hlasitost"
+
+msgid "I cannot make out what people say"
+msgstr "Nerozumím, co lidé říkají"
+
+msgid "Voices stand out from music and effects"
+msgstr "Hlasy vyniknou nad hudbou a efekty"
+
+msgid "The voices do not match the lips"
+msgstr "Hlasy neodpovídají pohybu rtů"
+
+msgid ""
+"Opens the settings of the output in use, where the sound can wait for the "
+"picture"
+msgstr "Otevře nastavení používaného výstupu, kde může zvuk počkat na obraz"
+
+msgid "The Bluetooth headphones sound muffled"
+msgstr "Sluchátka Bluetooth znějí dutě"
+
+msgid "Reduce the echo"
+msgstr "Omezit ozvěnu"
+
+msgid "Strengthens the bass the speaker plays and recreates what it cannot"
+msgstr ""
+"Zesílí basy, které reproduktor hraje, a vytvoří znovu ty, které hrát neumí"
+
+msgid "Fine enveloping sound settings"
+msgstr "Jemné nastavení obklopujícího zvuku"
+
+msgid "Stereo and protection"
+msgstr "Stereo a ochrana"
+
+msgid "Fine settings"
+msgstr "Jemné nastavení"
+
+msgid "Saved profiles"
+msgstr "Uložené profily"
+
+msgid "Use, rename, import or export"
+msgstr "Použít, přejmenovat, importovat nebo exportovat"
+
+msgid "Receiver formats and speaker test"
+msgstr "Formáty přijímače a test reproduktorů"
+
+msgid "Opens the sides; 1.0 leaves it as it is."
+msgstr "Otevírá strany; 1,0 ponechá beze změny."
+
+msgid "KEMAR (default)"
+msgstr "KEMAR (výchozí)"
+
+msgid "Head model, amount and speaker angle"
+msgstr "Model hlavy, míra a úhel reproduktorů"
+
+msgid "Amount and speaker angle apply with Soft, Natural or Intense depth"
+msgstr "Míra a úhel reproduktorů platí s hloubkou Jemný, Přirozený nebo Silný"
+
+msgid "Ceiling, recovery and input gain"
+msgstr "Strop, zotavení a zesílení vstupu"
+
+msgid "Same (0 dB)"
+msgstr "Stejně (0 dB)"
+
+msgid "A little stronger"
+msgstr "O něco silněji"
+
+msgid "Stronger"
+msgstr "Silněji"
+
+msgid "Much stronger"
+msgstr "Mnohem silněji"
+
+msgid "A little weaker"
+msgstr "O něco slaběji"
+
+msgid "Weaker"
+msgstr "Slaběji"
+
+msgid "Much weaker"
+msgstr "Mnohem slaběji"
+
+msgid "stronger"
+msgstr "silněji"
+
+msgid "same"
+msgstr "stejně"
+
+msgid "weaker"
+msgstr "slaběji"
+
+msgctxt "ear graph"
+msgid "bass"
+msgstr "basy"
+
+msgctxt "ear graph"
+msgid "voice"
+msgstr "hlas"
+
+msgctxt "ear graph"
+msgid "treble"
+msgstr "výšky"
+
+msgid "Barely any change"
+msgstr "Téměř beze změny"
+
+msgid "Bass stronger · up to {gain}"
+msgstr "Silnější basy · až {gain}"
+
+msgid "Voice stronger · up to {gain}"
+msgstr "Silnější hlas · až {gain}"
+
+msgid "Treble stronger · up to {gain}"
+msgstr "Silnější výšky · až {gain}"
+
+msgid "It takes about 4 minutes. It is not a medical exam."
+msgstr "Trvá to asi 4 minuty. Nejde o lékařské vyšetření."
+
+msgid "Adjust the sound to your hearing"
+msgstr "Přizpůsobit zvuk vašemu sluchu"
+
+msgid ""
+"You hear some beeps through the headphones and press a button when you hear "
+"them. In the end, BigSound strengthens the sounds each ear hears less. This "
+"changes only the sound of these headphones, and you can turn it off whenever "
+"you like."
+msgstr ""
+"Uslyšíte ve sluchátkách několik pípnutí a stisknete tlačítko, když je "
+"uslyšíte. Nakonec BigSound zesílí zvuky, které každé ucho slyší hůř. Mění to "
+"jen zvuk těchto sluchátek a můžete to kdykoli vypnout."
+
+msgid "Use the adjustment to my hearing"
+msgstr "Použít přizpůsobení mému sluchu"
+
+msgid "With adjustment"
+msgstr "S přizpůsobením"
+
+msgid "Without adjustment"
+msgstr "Bez přizpůsobení"
+
+msgid "Leave something playing and switch"
+msgstr "Nechte něco hrát a přepínejte"
+
+msgid "Compare"
+msgstr "Porovnat"
+
+msgid "Touch a point to change it"
+msgstr "Klepnutím na bod ho změníte"
+
+msgid "Back to the test's value"
+msgstr "Zpět na hodnotu z testu"
+
+msgid "Test this sound again"
+msgstr "Otestovat tento zvuk znovu"
+
+msgid "Take the whole test again"
+msgstr "Udělat celý test znovu"
+
+msgid "Remove the adjustment"
+msgstr "Odstranit přizpůsobení"
+
+msgid "About this adjustment"
+msgstr "O tomto přizpůsobení"
+
+msgid ""
+"This is not a medical exam. If you feel you hear less, see a health "
+"professional."
+msgstr ""
+"Nejde o lékařské vyšetření. Pokud máte pocit, že slyšíte hůř, obraťte se na "
+"zdravotníka."
+
+msgid "Remove the adjustment?"
+msgstr "Odstranit přizpůsobení?"
+
+msgid "The sound goes back to how it was, and the test is deleted."
+msgstr "Zvuk se vrátí do původního stavu a test se smaže."
+
+msgid "The sound is as it was before this adjustment. Your test stays kept."
+msgstr "Zvuk je jako před tímto přizpůsobením. Váš test zůstává uložen."
+
+msgid ""
+"Nothing gets louder than these headphones already played; the sound may seem "
+"a little quieter."
+msgstr ""
+"Nic nebude hlasitější, než tato sluchátka už hrála; zvuk se může zdát o něco "
+"tišší."
+
+msgid "● changed by you · – the test's value"
+msgstr "● změněno vámi · – hodnota z testu"
+
+msgid "◌ no sure answer in the test"
+msgstr "◌ v testu bez jisté odpovědi"
+
+msgid "you changed this point"
+msgstr "tento bod jste změnili"
+
+msgid "1 dB per press"
+msgstr "1 dB na stisk"
+
+msgid "Weaker: {sound}"
+msgstr "Slaběji: {sound}"
+
+msgid "Stronger: {sound}"
+msgstr "Silněji: {sound}"
+
+msgid "{sound} ({ear}): not heard in the test"
+msgstr "{sound} ({ear}): v testu neslyšeno"
+
+msgid "{sound} ({ear}): the answers differed"
+msgstr "{sound} ({ear}): odpovědi se lišily"
+
+msgid "It may be the volume or how the headphone sits"
+msgstr "Může jít o hlasitost nebo o to, jak sluchátko sedí"
+
+msgid "Test again"
+msgstr "Otestovat znovu"
+
+msgid "%-d %B"
+msgstr "%-d. %B"
+
+msgid "Made on {date} with {device}"
+msgstr "Vytvořeno {date} se zařízením {device}"
+
+msgid "Made with {device}"
+msgstr "Vytvořeno se zařízením {device}"
+
+msgid "Headphone correction: {name}"
+msgstr "Korekce sluchátek: {name}"
+
+msgid "No headphone correction"
+msgstr "Bez korekce sluchátek"
+
+msgid "test volume {volume}"
+msgstr "hlasitost testu {volume}"
+
+msgid ""
+"made with another headphone correction: take the test again for a better "
+"result"
+msgstr ""
+"vytvořeno s jinou korekcí sluchátek: pro lepší výsledek udělejte test znovu"
+
+msgid "Bass (250 Hz)"
+msgstr "Basy (250 Hz)"
+
+msgid "Low mids (500 Hz)"
+msgstr "Nízké středy (500 Hz)"
+
+msgid "Voice (1 kHz)"
+msgstr "Hlas (1 kHz)"
+
+msgid "Clear voice (2 kHz)"
+msgstr "Zřetelný hlas (2 kHz)"
+
+msgid "Treble (4 kHz)"
+msgstr "Výšky (4 kHz)"
+
+msgid "Fine treble (8 kHz)"
+msgstr "Jemné výšky (8 kHz)"
+
+msgid "Left ear"
+msgstr "Levé ucho"
+
+msgid "Right ear"
+msgstr "Pravé ucho"
+
+msgid "Headphone volume"
+msgstr "Hlasitost sluchátek"
+
+msgid "Pause"
+msgstr "Pozastavit"
+
+msgid "Continue"
+msgstr "Pokračovat"
+
+msgid "After this, do not touch the volume until the test ends."
+msgstr "Poté už neměňte hlasitost, dokud test neskončí."
+
+msgid "Ready, start"
+msgstr "Připraveno, začít"
+
+msgid "Heard"
+msgstr "Slyším"
+
+msgid "Stop the test"
+msgstr "Zastavit test"
+
+msgid "Go on anyway"
+msgstr "Přesto pokračovat"
+
+msgid "Check and try again"
+msgstr "Zkontrolovat a zkusit znovu"
+
+msgid "Nothing is kept before you choose."
+msgstr "Nic se neuloží, dokud nevyberete."
+
+msgid "Discard"
+msgstr "Zahodit"
+
+msgid "Use this adjustment"
+msgstr "Použít toto přizpůsobení"
+
+msgid "Or press the space bar"
+msgstr "Nebo stiskněte mezerník"
+
+msgid ""
+"Put on the headphones: the side marked L on the left ear, R on the right. "
+"Stay somewhere quiet and pause music and videos."
+msgstr ""
+"Nasaďte si sluchátka: stranu označenou L na levé ucho, R na pravé. Buďte na "
+"tichém místě a pozastavte hudbu i videa."
+
+msgid ""
+"You are hearing beeps on both sides. Change the volume until the beep is "
+"quiet, but easy to hear."
+msgstr ""
+"Slyšíte pípnutí na obou stranách. Změňte hlasitost, dokud nebude pípnutí "
+"tiché, ale dobře slyšitelné."
+
+msgid "Left ear noted. Now the right ear."
+msgstr "Levé ucho zaznamenáno. Teď pravé ucho."
+
+msgid "You did not mark the first two sounds on this side"
+msgstr "Neoznačili jste první dva zvuky na této straně"
+
+msgid ""
+"Check that the headphone is on and well placed. If you already know you hear "
+"little on this side, you can go on: for the sounds you do not hear, the "
+"adjustment strengthens this side with care, without overdoing it."
+msgstr ""
+"Zkontrolujte, že máte sluchátko nasazené a dobře usazené. Pokud už víte, že "
+"na této straně slyšíte málo, můžete pokračovat: u zvuků, které neslyšíte, "
+"přizpůsobení tuto stranu zesílí opatrně, bez přehánění."
+
+msgid ""
+"Nothing gets louder than these headphones already played: the adjustment "
+"lowers the rest to make room."
+msgstr ""
+"Nic nebude hlasitější, než tato sluchátka už hrála: přizpůsobení ztlumí "
+"zbytek, aby udělalo místo."
+
+msgid "Both sides answered alike. The adjustment barely changes the sound."
+msgstr "Obě strany odpověděly stejně. Přizpůsobení zvuk téměř nemění."
+
+msgid "The adjustment will make the bass stronger on the left side"
+msgstr "Přizpůsobení zesílí basy na levé straně"
+
+msgid "The adjustment will make the voice stronger on the left side"
+msgstr "Přizpůsobení zesílí hlas na levé straně"
+
+msgid "The adjustment will make the treble stronger on the left side"
+msgstr "Přizpůsobení zesílí výšky na levé straně"
+
+msgid "The adjustment will make the bass stronger on the right side"
+msgstr "Přizpůsobení zesílí basy na pravé straně"
+
+msgid "The adjustment will make the voice stronger on the right side"
+msgstr "Přizpůsobení zesílí hlas na pravé straně"
+
+msgid "The adjustment will make the treble stronger on the right side"
+msgstr "Přizpůsobení zesílí výšky na pravé straně"
+
+msgid ""
+"One sound was not heard on the left side ({sound}). It may be the volume or "
+"how the headphone sits. You can test only that sound again."
+msgstr ""
+"Jeden zvuk nebyl na levé straně slyšet ({sound}). Může jít o hlasitost nebo o"
+" to, jak sluchátko sedí. Můžete znovu otestovat jen tento zvuk."
+
+msgid ""
+"One sound was not heard on the right side ({sound}). It may be the volume or "
+"how the headphone sits. You can test only that sound again."
+msgstr ""
+"Jeden zvuk nebyl na pravé straně slyšet ({sound}). Může jít o hlasitost nebo "
+"o to, jak sluchátko sedí. Můžete znovu otestovat jen tento zvuk."
+
+msgid "Hearing test"
+msgstr "Test sluchu"
+
+msgid "Testing again: {sound}"
+msgstr "Opakovaný test: {sound}"
+
+msgid "Your answers are kept. Go on when you like."
+msgstr "Vaše odpovědi jsou uloženy. Pokračujte, kdy chcete."
+
+msgid "The test needs an output with a left and a right channel."
+msgstr "Test potřebuje výstup s levým a pravým kanálem."
+
+msgid ""
+"The test uses the volume of {volume}. When you leave, the volume goes back to"
+" what it was."
+msgstr ""
+"Test používá hlasitost {volume}. Po odchodu se hlasitost vrátí na původní."
+
+msgid ""
+"The beeps start faint and get stronger. Press Heard as soon as you hear the "
+"beep."
+msgstr ""
+"Pípnutí začínají slabě a sílí. Stiskněte Slyším, jakmile pípnutí uslyšíte."
+
+msgid "Almost done"
+msgstr "Skoro hotovo"
+
+msgid "One more sound on this side, to check"
+msgstr "Ještě jeden zvuk na této straně, pro kontrolu"
+
+msgid "Sound {number} of {count}"
+msgstr "Zvuk {number} z {count}"
+
+msgid ""
+"The beep did not play. Check that the output is still connected, then try "
+"again."
+msgstr ""
+"Pípnutí se nepřehrálo. Zkontrolujte, že je výstup stále připojený, a zkuste "
+"to znovu."
+
+msgid "Right. Once more, to confirm."
+msgstr "Dobře. Ještě jednou pro potvrzení."
+
+msgid "Wait to hear the beep before pressing Heard."
+msgstr "Než stisknete Slyším, počkejte, až pípnutí uslyšíte."
+
+msgid "The volume is high for the test. Lower it a little."
+msgstr "Hlasitost je na test příliš vysoká. Trochu ji snižte."
+
+msgid "Test done"
+msgstr "Test dokončen"
+
+msgid ""
+"In the earlier test: {before} (you changed it to {changed}). In this test: "
+"{now}."
+msgstr ""
+"V předchozím testu: {before} (změnili jste na {changed}). V tomto testu: "
+"{now}."
+
+msgid "In the earlier test: {before}. In this test: {now}."
+msgstr "V předchozím testu: {before}. V tomto testu: {now}."
+
+msgid "If you use this one, your change at this point goes."
+msgstr "Pokud použijete tento, vaše změna v tomto bodě se ztratí."
+
+msgid "Keep as it was"
+msgstr "Ponechat jak bylo"
+
+msgid "Use this one"
+msgstr "Použít tento"
+
+msgid "Stop the test?"
+msgstr "Zastavit test?"
+
+msgid "The answers of this test will be discarded."
+msgstr "Odpovědi z tohoto testu budou zahozeny."
+
+msgid "Continue the test"
+msgstr "Pokračovat v testu"
+
+msgid "Discard the test"
+msgstr "Zahodit test"
+
+msgid ""
+"The output or its socket changed, so the levels found no longer compare. "
+"Start again with them as they are."
+msgstr ""
+"Výstup nebo jeho konektor se změnil, takže nalezené úrovně už nelze porovnat."
+" Začněte znovu se současným stavem."
+
+msgid "The volume changed. It is back to the test's volume ({volume})."
+msgstr "Hlasitost se změnila. Je zpět na hlasitosti testu ({volume})."
+
+msgid "A 4-minute test · changes only the sound of these headphones"
+msgstr "Test na 4 minuty · mění jen zvuk těchto sluchátek"
+
+msgid "Off · your test is kept"
+msgstr "Vypnuto · váš test zůstává uložen"
+
+msgid "On · only on these headphones"
+msgstr "Zapnuto · jen v těchto sluchátkách"
+
+msgid ""
+"{count} sound was not heard. It may be the volume or how the headphone sits. "
+"You can test only those sounds again."
+msgid_plural ""
+"{count} sounds were not heard. It may be the volume or how the headphone "
+"sits. You can test only those sounds again."
+msgstr[0] ""
+"{count} zvuk nebyl slyšet. Může jít o hlasitost nebo o to, jak sluchátko "
+"sedí. Můžete znovu otestovat jen tyto zvuky."
+msgstr[1] ""
+"{count} zvuky nebyly slyšet. Může jít o hlasitost nebo o to, jak sluchátko "
+"sedí. Můžete znovu otestovat jen tyto zvuky."
+msgstr[2] ""
+"{count} zvuků nebylo slyšet. Může jít o hlasitost nebo o to, jak sluchátko "
+"sedí. Můžete znovu otestovat jen tyto zvuky."
+
+msgid "About {count} minute left"
+msgid_plural "About {count} minutes left"
+msgstr[0] "Zbývá asi {count} minuta"
+msgstr[1] "Zbývají asi {count} minuty"
+msgstr[2] "Zbývá asi {count} minut"
+
+msgid "Open on a page: listen, speak, programs or devices"
+msgstr "Otevřít na stránce: listen, speak, programs nebo devices"
+
+msgid "The sound service went down {count} time in the last minute"
+msgid_plural "The sound service went down {count} times in the last minute"
+msgstr[0] "Zvuková služba za poslední minutu {count}krát spadla"
+msgstr[1] "Zvuková služba za poslední minutu {count}krát spadla"
+msgstr[2] "Zvuková služba za poslední minutu {count}krát spadla"
+
+msgid "The sound service keeps going down after restarting"
+msgstr "Zvuková služba po restartu stále padá"
+
+msgid "Even out speech and equalizer"
+msgstr "Vyrovnání řeči a ekvalizér"
+
+msgid ""
+"Brings loud and quiet speech closer together, as a compressor does. At 0 % it"
+" is off."
+msgstr ""
+"Přibližuje hlasitou a tichou řeč k sobě, jako kompresor. Na 0 % je vypnuto."
+
+msgid "What Even out does"
+msgstr "Co dělá Vyrovnání"
+
+msgid "Even out"
+msgstr "Vyrovnání"
+
+msgctxt "voice"
+msgid "Equalizer"
+msgstr "Ekvalizér"
+
+msgid "Not in use now"
+msgstr "Teď se nepoužívá"
+
+msgid "Ready"
+msgstr "Připraveno"
+
+msgid "Removes the voices of other people"
+msgstr "Odstraňuje hlasy jiných lidí"
+
+msgid ""
+"Values set on the command line replace the recommended ones for the "
+"Economical noise filter."
+msgstr ""
+"Hodnoty nastavené na příkazové řádce nahrazují doporučené hodnoty úsporného "
+"filtru šumu."
+
+msgid "Reduce background noise"
+msgstr "Omezit šum v pozadí"
+
+msgctxt "noise filter"
+msgid "Off"
+msgstr "Vypnuto"
+
+msgid "Economical (DFN3)"
+msgstr "Úsporný (DFN3)"
+
+msgid "High quality (DPDFNet)"
+msgstr "Vysoká kvalita (DPDFNet)"
+
+msgid "Removes fan, keyboard, traffic and room noise"
+msgstr "Odstraňuje hluk ventilátoru, klávesnice, dopravy a místnosti"
+
+msgid "Reduce room echo"
+msgstr "Omezit ozvěnu místnosti"
+
+msgid ""
+"Removes from the recording the sound you hear on speakers connected to the "
+"computer"
+msgstr ""
+"Odstraní z nahrávky zvuk, který slyšíte z reproduktorů připojených k počítači"
+
+msgid ""
+"1 keeps quiet voices and lets more noise through; 5 mutes more noise and may "
+"cut faint words."
+msgstr ""
+"1 zachová tiché hlasy a propustí více šumu; 5 ztlumí více šumu a může "
+"useknout potichu vyslovená slova."
+
+msgid "Back"
+msgstr "Zpět"
+
+msgid "Choose another output"
+msgstr "Zvolit jiný výstup"
+
+msgid "Choose another microphone"
+msgstr "Zvolit jiný mikrofon"
+
+msgid "Audio output"
+msgstr "Zvukový výstup"
+
+msgid "Audio input"
+msgstr "Zvukový vstup"
+
+msgid "Voices and volume"
+msgstr "Hlasy a hlasitost"
+
+msgid "Steady volume"
+msgstr "Stálá hlasitost"
+
+msgid "One video does not come out much louder than another"
+msgstr "Jedno video není o moc hlasitější než jiné"
+
+msgid "steady volume"
+msgstr "stálá hlasitost"
+
+msgid "Voices, volume, bass, enveloping sound and equalizer"
+msgstr "Hlasy, hlasitost, basy, obklopující zvuk a ekvalizér"
+
+msgid "Settings of each output"
+msgstr "Nastavení každého výstupu"
+
+msgid "Volume of each side and sound delay"
+msgstr "Hlasitost každé strany a zpoždění zvuku"
+
+msgid "Enhancements are off"
+msgstr "Vylepšení jsou vypnutá"
+
+msgid "Every device plays the original sound"
+msgstr "Všechna zařízení přehrávají původní zvuk"
+
+msgid "Turn on enhancements"
+msgstr "Zapnout vylepšení"
+
+msgid "Turn on the enhancements on Listen to hear these settings."
+msgstr "Zapněte vylepšení v Poslechu, abyste tato nastavení slyšeli."
+
+msgid "No enhancements: night mode, equalizer and adjustments are off"
+msgstr "Bez vylepšení: noční režim, ekvalizér a úpravy jsou vypnuté"
+
+msgid "Steady volume, in Adjust to my taste"
+msgstr "Stálá hlasitost, v Upravit podle mého vkusu"
+
+msgid "Make voices clearer, in Adjust to my taste"
+msgstr "Zlepšit srozumitelnost hlasů, v Upravit podle mého vkusu"
+
+msgid "Mode of this device"
+msgstr "Režim tohoto zařízení"
+
+msgid "Better sound; the headphones' microphone stays off"
+msgstr "Lepší zvuk; mikrofon sluchátek zůstane vypnutý"
+
+msgid "Looking for a microphone?"
+msgstr "Hledáte mikrofon?"
+
+msgid "On “{card}”, choose “{mode}” in Mode of this device."
+msgstr "U „{card}“ zvolte „{mode}“ v Režim tohoto zařízení."
+
+msgid "The music plays a little worse; to go back, choose “{mode}”."
+msgstr "Hudba zní o něco hůř; pro návrat zvolte „{mode}“."
+
+msgid ""
+"Plug in the microphone and check its cable. Bluetooth headphones must be on "
+"and connected."
+msgstr ""
+"Připojte mikrofon a zkontrolujte kabel. Sluchátka Bluetooth musí být zapnutá "
+"a připojená."
+
+msgid "Looking for where the sound plays?"
+msgstr "Hledáte, odkud vychází zvuk?"
+
+msgid ""
+"Turn on the TV, the monitor or the speakers and check the cable. Bluetooth "
+"headphones must be on and connected."
+msgstr ""
+"Zapněte televizi, monitor nebo reproduktory a zkontrolujte kabel. Sluchátka "
+"Bluetooth musí být zapnutá a připojená."
+
+msgid "Didn't find your device?"
+msgstr "Nenašli jste své zařízení?"
+
+msgid "See all of them in Devices"
+msgstr "Zobrazit všechna v Zařízení"
+
+msgid "Draw the sound's curve or correct your headphones' sound"
+msgstr "Nakreslete křivku zvuku nebo opravte zvuk svých sluchátek"

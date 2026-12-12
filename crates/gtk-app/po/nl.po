@@ -40,9 +40,6 @@ msgstr "Aangepast"
 msgid "Save as profile…"
 msgstr "Opslaan als profiel…"
 
-msgid "Bass boost"
-msgstr "Basversterking"
-
 msgid "Clarity"
 msgstr "Helderheid"
 
@@ -106,21 +103,11 @@ msgstr "Kon de virtuele luidsprekers niet verplaatsen"
 msgid "Equalizer"
 msgstr "Equalizer"
 
-msgid "Volume and protection"
-msgstr "Volume en beveiliging"
-
 msgid "Clipping protection"
 msgstr "Oversturingsbeveiliging"
 
 msgid "Holds peaks before they distort"
 msgstr "Vangt pieken op voordat ze vervormen"
-
-msgid ""
-"They apply to {device}. The groups follow the order the sound passes through"
-" them."
-msgstr ""
-"Ze gelden voor {device}. De groepen volgen de volgorde waarin het geluid ze "
-"doorloopt."
 
 msgid "Ceiling and release apply with the protection on"
 msgstr "Plafond en hersteltijd gelden als de beveiliging aan staat"
@@ -463,12 +450,6 @@ msgstr "Van {min} tot {max}"
 msgid "Click to type"
 msgstr "Klik om te typen"
 
-msgid "Less"
-msgstr "Minder"
-
-msgid "More"
-msgstr "Meer"
-
 msgid "Bluetooth headphone microphone"
 msgstr "Microfoon van Bluetooth-koptelefoon"
 
@@ -753,9 +734,6 @@ msgstr "Vertaling"
 msgid "Main menu"
 msgstr "Hoofdmenu"
 
-msgid "Advanced settings"
-msgstr "Geavanceerde instellingen"
-
 msgctxt "processing"
 msgid "Off"
 msgstr "Uit"
@@ -975,9 +953,6 @@ msgstr "Het geluid lijkt van voren te komen, opener"
 msgid "Fuller sound from the front, each side in its place"
 msgstr "Voller geluid van voren, elke kant op zijn plaats"
 
-msgid "Automatic choice"
-msgstr "Automatische keuze"
-
 msgid "Reload"
 msgstr "Herladen"
 
@@ -993,18 +968,6 @@ msgstr "Herkend als Bluetooth-luidspreker"
 
 msgid "Automatic"
 msgstr "Automatisch"
-
-msgid "Choose"
-msgstr "Kiezen"
-
-msgid "How to choose the optimization"
-msgstr "Hoe de optimalisatie wordt gekozen"
-
-msgid "Remembered for each device"
-msgstr "Onthouden per apparaat"
-
-msgid "Optimized for"
-msgstr "Geoptimaliseerd voor"
 
 msgid "My profiles"
 msgstr "Mijn profielen"
@@ -1025,24 +988,9 @@ msgstr ""
 msgid "Amount of depth"
 msgstr "Sterkte van de diepte"
 
-msgid "Quick adjustments"
-msgstr "Snelle aanpassingen"
-
 # === Slider titles ===
 msgid "Bass"
 msgstr "Bas"
-
-msgid "Fuller bass on small speakers"
-msgstr "Vollere bas op kleine luidsprekers"
-
-msgid "Clearer voices and details"
-msgstr "Duidelijkere stemmen en details"
-
-msgid "Even volume"
-msgstr "Gelijkmatig volume"
-
-msgid "A compressor: keeps ads and loud scenes from shouting"
-msgstr "Een compressor: houdt reclames en luide scènes in toom"
 
 msgid "Options of {preset}"
 msgstr "Opties van {preset}"
@@ -1343,20 +1291,11 @@ msgstr "Luistert naar {microphone}"
 msgid "Recording what plays on {device}"
 msgstr "Neemt op wat er op {device} speelt"
 
-msgid "Recording from more than one input: {inputs}"
-msgstr ""
-
-msgid "More than one input"
-msgstr ""
-
 msgid "What plays on {device} (without BigSound's enhancements)"
 msgstr "Wat er op {device} speelt (zonder de verbeteringen van BigSound)"
 
 msgid "without BigSound's enhancements"
 msgstr "zonder de verbeteringen van BigSound"
-
-msgid "Brings quiet speech and loud scenes to a similar volume"
-msgstr "Brengt zachte spraak en luide scènes op een vergelijkbaar volume"
 
 msgid "none, nothing playing"
 msgstr "geen, er speelt niets"
@@ -1562,9 +1501,6 @@ msgstr "Goed niveau"
 
 msgid "Too loud"
 msgstr "Te luid"
-
-msgid "Too loud on {device}"
-msgstr "Te luid op {device}"
 
 msgid "Filters of this microphone"
 msgstr "Filters van deze microfoon"
@@ -2133,9 +2069,6 @@ msgstr "Eén programma heeft geen geluid"
 msgid "My microphone does not work"
 msgstr "Mijn microfoon werkt niet"
 
-msgid "My microphone is too quiet, or it distorts"
-msgstr "Mijn microfoon is te zacht of vervormt"
-
 msgid "The volume is too low even at 100%"
 msgstr "Het volume is te laag, zelfs op 100%"
 
@@ -2315,19 +2248,6 @@ msgstr ""
 "Positief speelt de andere plekken later af; negatief speelt de gebruikte "
 "uitvoer later af"
 
-msgid "Back to one place only"
-msgstr "Terug naar één plek"
-
-msgid ""
-"The sound may be a little out of sync between them; adjust it in Fix the "
-"sync"
-msgstr ""
-"Het geluid kan tussen ze iets uit de pas lopen; pas het aan in ‘De "
-"synchronisatie corrigeren’"
-
-msgid "Choose 2 places or more"
-msgstr "Kies 2 of meer plekken"
-
 msgid "Low"
 msgstr "Laag"
 
@@ -2415,19 +2335,11 @@ msgstr "Stoppen met luisteren"
 msgid "Something wrong with the sound?"
 msgstr "Is er iets mis met het geluid?"
 
-msgid "Say what happens and see what to do"
-msgstr "Zeg wat er gebeurt en zie wat u kunt doen"
-
 msgid "The sound arrives a little late, and the maximum volume is limited"
 msgstr "Het geluid komt iets later aan en het maximale volume is beperkt"
 
 msgid "The sound may be a little out of sync between them."
 msgstr "Het geluid kan tussen ze iets uit de pas lopen."
-
-msgid "Play on {count}"
-msgid_plural "Play on {count}"
-msgstr[0] "Op {count} plek afspelen"
-msgstr[1] "Op {count} plekken afspelen"
 
 msgid "Playing on:"
 msgstr "Speelt af op:"
@@ -2444,25 +2356,11 @@ msgstr "{list} en {last}"
 msgid "Where the sound plays"
 msgstr "Waar het geluid speelt"
 
-msgid "Playing on {count} place"
-msgid_plural "Playing on {count} places"
-msgstr[0] "Speelt af op {count} plek"
-msgstr[1] "Speelt af op {count} plekken"
-
-msgid "{places}, at the same time"
-msgstr "{places}, tegelijk"
-
 msgid "Show the volume"
 msgstr "Het volume tonen"
 
 msgid "Check the sound card"
 msgstr "De geluidskaart controleren"
-
-msgid "Receiver formats and speaker test, in Sound outputs"
-msgstr "Receiverformaten en luidsprekertest, in ‘Geluidsuitvoer’"
-
-msgid "Type of sound"
-msgstr "Soort geluid"
 
 msgid "Adjust to my taste"
 msgstr "Aanpassen aan mijn smaak"
@@ -2475,30 +2373,11 @@ msgid_plural "{count} places"
 msgstr[0] "{count} plek"
 msgstr[1] "{count} plekken"
 
-msgid "More bass, clear voices and steady volume"
-msgstr "Meer bas, duidelijke stemmen en gelijkmatig volume"
-
-msgid "Bass boost, clarity, stereo, depth and protection"
-msgstr "Basversterking, helderheid, stereo, diepte en beveiliging"
-
-msgid ""
-"Each side's volume, connector, sync with the picture, formats, and the "
-"corrections of headphones and hearing"
-msgstr ""
-"Volume per kant, aansluiting, synchronisatie met het beeld, formaten en de "
-"correcties voor koptelefoon en gehoor"
-
-msgid "More options"
-msgstr "Meer opties"
-
 msgid "Echo removal could not start."
 msgstr "Echo-onderdrukking kon niet starten."
 
 msgid "Stopped working: use Try again above"
 msgstr "Werkt niet meer: gebruik ‘Opnieuw proberen’ hierboven"
-
-msgid "Choose the type: speakers, headphones, TV…"
-msgstr "Kies het type: luidsprekers, koptelefoon, tv…"
 
 msgid ""
 "Devices exist, but none is chosen, so a program asking for the speakers is "
@@ -2525,13 +2404,6 @@ msgstr ""
 "Sommige opnamen zijn gewoon zacht, en sommige apparaten ook. Het volume in "
 "‘Luisteren’ gaat daarvoor boven 100%, ten koste van vervorming bovenin."
 
-# === Falar ===
-msgid "You speak through this microphone"
-msgstr "U spreekt via deze microfoon"
-
-msgid "You speak through this microphone · {model}"
-msgstr "U spreekt via deze microfoon · {model}"
-
 msgid "Adjust each microphone…"
 msgstr "Elke microfoon aanpassen…"
 
@@ -2541,33 +2413,17 @@ msgstr "Gebruikte microfoon"
 msgid "Adjust volume for my voice"
 msgstr "Volume aanpassen aan mijn stem"
 
-msgid "Voice cleaning"
-msgstr "Stemreiniging"
-
 msgid "Noise filter quality"
 msgstr "Kwaliteit van het ruisfilter"
 
 msgid "Technical details"
 msgstr "Technische details"
 
-msgid "Remove echo"
-msgstr "Echo verwijderen"
-
 msgid "Only for {device}, which has filters of its own"
 msgstr "Alleen voor {device}, dat eigen filters heeft"
 
-msgid ""
-"When to remove the echo, silence when I'm not speaking, even out loud and "
-"quiet speech, and each microphone"
-msgstr ""
-"Wanneer de echo wordt verwijderd, stilte als ik niet spreek, luide en zachte"
-" spraak gelijkmatig maken, en elke microfoon"
-
 msgid "Even out loud and quiet speech"
 msgstr "Luide en zachte spraak gelijkmatig maken"
-
-msgid "When to remove the echo"
-msgstr "Wanneer de echo wordt verwijderd"
 
 msgid "Every microphone"
 msgstr "Alle microfoons"
@@ -2880,9 +2736,6 @@ msgstr "Het geluid hapert of heeft even nodig om te starten"
 msgid "I hear from one side only"
 msgstr "Ik hoor maar aan één kant"
 
-msgid "The Bluetooth headphones sound bad"
-msgstr "De Bluetooth-koptelefoon klinkt slecht"
-
 msgid "The TV or the monitor (HDMI) does not appear"
 msgstr "De tv of de monitor (HDMI) verschijnt niet"
 
@@ -2962,11 +2815,6 @@ msgstr[0] ""
 "BigSound zag WirePlumber in de laatste minuut {count} keer uitvallen."
 msgstr[1] ""
 "BigSound zag WirePlumber in de laatste minuut {count} keer uitvallen."
-
-msgid ""
-"Pick what you notice. What BigSound detects by itself already shows on Home."
-msgstr ""
-"Kies wat u opmerkt. Wat BigSound zelf detecteert, staat al op ‘Start’."
 
 msgid "Leave what usually fails playing. BigSound measures for 5 seconds."
 msgstr "Laat afspelen wat meestal hapert. BigSound meet 5 seconden."
@@ -3242,9 +3090,6 @@ msgstr "Wanneer een programma erom vraagt, op elke Bluetooth-headset. Muziek ver
 msgid "Choose another SOFA file of head measurements."
 msgstr "Kies een ander SOFA-bestand met metingen van het hoofd."
 
-msgid "Recommended for this device"
-msgstr "Aanbevolen voor dit apparaat"
-
 msgid "You changed: {settings}"
 msgstr "Door u gewijzigd: {settings}"
 
@@ -3273,12 +3118,6 @@ msgid "{count} path leads here"
 msgid_plural "{count} paths lead here"
 msgstr[0] "{count} pad leidt hierheen"
 msgstr[1] "{count} paden leiden hierheen"
-
-msgid "Choose at least two places"
-msgstr "Kies ten minste twee plekken"
-
-msgid "Bass, clarity and more options"
-msgstr "Bas, helderheid en meer opties"
 
 msgid "Could not check this computer: {cause}."
 msgstr "Deze computer kon niet worden gecontroleerd: {cause}."
@@ -3361,9 +3200,6 @@ msgstr "Overtollige bas afsnijden"
 msgid "Equalizer of {device}"
 msgstr "Equalizer van {device}"
 
-msgid "Lowered points {points} by up to {amount}."
-msgstr "Punten {points} verlaagd met maximaal {amount}."
-
 msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
 msgstr "Verlaagt de stem evenveel als de punten haar verhogen, zodat een versterking de klank verandert en niet het volume"
 
@@ -3393,3 +3229,832 @@ msgstr "Twaalf punten, Overtollige bas afsnijden en automatisch volume"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Verhoogt of verlaagt elk deel van de stem"
+
+msgid ""
+"A leveler of perceived loudness (EBU R128): raises quiet passages and lowers "
+"loud ones over a few seconds"
+msgstr ""
+"Een egalisator van het waargenomen volume (EBU R128): verhoogt zachte "
+"passages en verlaagt luide binnen enkele seconden"
+
+msgid "Recording from more than one input: {inputs}"
+msgstr "Neemt op van meer dan één ingang: {inputs}"
+
+msgid "More than one input"
+msgstr "Meer dan één ingang"
+
+msgid "Reached full scale on {device}"
+msgstr "Volle schaal bereikt op {device}"
+
+msgid "{count} path starts here"
+msgid_plural "{count} paths start here"
+msgstr[0] "{count} pad begint hier"
+msgstr[1] "{count} paden beginnen hier"
+
+msgid ""
+"Pick what you notice. What BigSound detects by itself already shows at the "
+"top of the page."
+msgstr ""
+"Kies wat u opvalt. Wat BigSound zelf detecteert, staat al bovenaan de pagina."
+
+msgid "Lowered point {points} by up to {amount}."
+msgid_plural "Lowered points {points} by up to {amount}."
+msgstr[0] "Punt {points} verlaagd met maximaal {amount}."
+msgstr[1] "Punten {points} verlaagd met maximaal {amount}."
+
+msgctxt "amount"
+msgid "Off"
+msgstr "Uit"
+
+msgid "A little"
+msgstr "Een beetje"
+
+msgid "Medium"
+msgstr "Gemiddeld"
+
+msgid "A lot"
+msgstr "Veel"
+
+msgid "Play on several places"
+msgstr "Op meerdere plekken afspelen"
+
+msgid "Playing on"
+msgstr "Speelt af op"
+
+msgid "Play on several places…"
+msgstr "Op meerdere plekken afspelen…"
+
+msgid "Use this output"
+msgstr "Deze uitvoer gebruiken"
+
+msgid "This output is not playing now"
+msgstr "Deze uitvoer speelt nu niets af"
+
+msgid "Use it to hear what its settings change"
+msgstr "Gebruik deze om te horen wat de instellingen ervan veranderen"
+
+msgid "The headset's microphone is in a call"
+msgstr "De microfoon van de headset is in een gesprek"
+
+msgid "Meanwhile, music on the headset sounds muffled"
+msgstr "Intussen klinkt muziek op de headset dof"
+
+msgid "Adjust the sync"
+msgstr "Synchronisatie aanpassen"
+
+msgid "The places may play a little out of sync"
+msgstr "De plekken kunnen iets uit de maat lopen"
+
+msgid "Adjust it if one of them sounds ahead of the other"
+msgstr "Pas het aan als een ervan voor de andere uit klinkt"
+
+msgid "Use {microphone}"
+msgstr "{microphone} gebruiken"
+
+msgid "Type of device"
+msgstr "Soort apparaat"
+
+msgid "Chosen by itself; change it if it is wrong"
+msgstr "Automatisch gekozen; wijzig het als het niet klopt"
+
+msgid "Back to normal"
+msgstr "Terug naar normaal"
+
+msgid "Everything at normal"
+msgstr "Alles op normaal"
+
+msgid "Make voices clearer"
+msgstr "Stemmen duidelijker maken"
+
+msgid ""
+"No profile saved yet. Save one in Adjust to my taste once the sound is as you"
+" like it."
+msgstr ""
+"Nog geen profiel opgeslagen. Sla er een op in Aanpassen aan mijn smaak zodra "
+"het geluid naar wens is."
+
+msgid "clearer voices"
+msgstr "duidelijkere stemmen"
+
+msgid "night mode"
+msgstr "nachtmodus"
+
+msgid "bass"
+msgstr "bas"
+
+msgid "equalizer"
+msgstr "equalizer"
+
+msgid "enveloping sound"
+msgstr "omhullend geluid"
+
+msgid "other settings"
+msgstr "andere instellingen"
+
+msgid "Night mode"
+msgstr "Nachtmodus"
+
+msgid "Explosions and jump scares quieter, voices up front"
+msgstr "Explosies en schrikmomenten zachter, stemmen naar voren"
+
+msgid "My voice is too low on a call, or it distorts"
+msgstr "Mijn stem is te zacht in een gesprek, of vervormt"
+
+msgid "The other person hears an echo"
+msgstr "De ander hoort een echo"
+
+msgid "Reduce the echo, in Speak"
+msgstr "Echo verminderen, in Spreken"
+
+msgid "Turn it on if the person you talk to hears their own voice back"
+msgstr "Zet het aan als degene met wie u praat zijn eigen stem terughoort"
+
+msgid "The volume changes a lot from one video to the next"
+msgstr "Het volume verandert sterk van de ene video naar de andere"
+
+msgid "Quiet speech and loud scenes come to a similar volume"
+msgstr "Zachte spraak en luide scènes komen op een vergelijkbaar volume"
+
+msgid "I cannot make out what people say"
+msgstr "Ik versta niet wat mensen zeggen"
+
+msgid "Voices stand out from music and effects"
+msgstr "Stemmen springen eruit boven muziek en effecten"
+
+msgid "The voices do not match the lips"
+msgstr "De stemmen lopen niet gelijk met de lippen"
+
+msgid ""
+"Opens the settings of the output in use, where the sound can wait for the "
+"picture"
+msgstr ""
+"Opent de instellingen van de gebruikte uitvoer, waar het geluid op het beeld "
+"kan wachten"
+
+msgid "The Bluetooth headphones sound muffled"
+msgstr "De Bluetooth-koptelefoon klinkt dof"
+
+msgid "Reduce the echo"
+msgstr "Echo verminderen"
+
+msgid "Strengthens the bass the speaker plays and recreates what it cannot"
+msgstr ""
+"Versterkt de bas die de luidspreker speelt en bootst na wat hij niet kan "
+"spelen"
+
+msgid "Fine enveloping sound settings"
+msgstr "Fijnafstelling van omhullend geluid"
+
+msgid "Stereo and protection"
+msgstr "Stereo en bescherming"
+
+msgid "Fine settings"
+msgstr "Fijnafstelling"
+
+msgid "Saved profiles"
+msgstr "Opgeslagen profielen"
+
+msgid "Use, rename, import or export"
+msgstr "Gebruiken, hernoemen, importeren of exporteren"
+
+msgid "Receiver formats and speaker test"
+msgstr "Receiverformaten en luidsprekertest"
+
+msgid "Opens the sides; 1.0 leaves it as it is."
+msgstr "Opent de zijkanten; 1,0 laat het zoals het is."
+
+msgid "KEMAR (default)"
+msgstr "KEMAR (standaard)"
+
+msgid "Head model, amount and speaker angle"
+msgstr "Hoofdmodel, hoeveelheid en luidsprekerhoek"
+
+msgid "Amount and speaker angle apply with Soft, Natural or Intense depth"
+msgstr ""
+"Hoeveelheid en luidsprekerhoek gelden bij de diepte Zacht, Natuurlijk of "
+"Intens"
+
+msgid "Ceiling, recovery and input gain"
+msgstr "Plafond, herstel en ingangsversterking"
+
+msgid "Same (0 dB)"
+msgstr "Gelijk (0 dB)"
+
+msgid "A little stronger"
+msgstr "Iets sterker"
+
+msgid "Stronger"
+msgstr "Sterker"
+
+msgid "Much stronger"
+msgstr "Veel sterker"
+
+msgid "A little weaker"
+msgstr "Iets zwakker"
+
+msgid "Weaker"
+msgstr "Zwakker"
+
+msgid "Much weaker"
+msgstr "Veel zwakker"
+
+msgid "stronger"
+msgstr "sterker"
+
+msgid "same"
+msgstr "gelijk"
+
+msgid "weaker"
+msgstr "zwakker"
+
+msgctxt "ear graph"
+msgid "bass"
+msgstr "bas"
+
+msgctxt "ear graph"
+msgid "voice"
+msgstr "stem"
+
+msgctxt "ear graph"
+msgid "treble"
+msgstr "hoog"
+
+msgid "Barely any change"
+msgstr "Nauwelijks verschil"
+
+msgid "Bass stronger · up to {gain}"
+msgstr "Bas sterker · tot {gain}"
+
+msgid "Voice stronger · up to {gain}"
+msgstr "Stem sterker · tot {gain}"
+
+msgid "Treble stronger · up to {gain}"
+msgstr "Hoog sterker · tot {gain}"
+
+msgid "It takes about 4 minutes. It is not a medical exam."
+msgstr "Het duurt ongeveer 4 minuten. Het is geen medisch onderzoek."
+
+msgid "Adjust the sound to your hearing"
+msgstr "Het geluid aan uw gehoor aanpassen"
+
+msgid ""
+"You hear some beeps through the headphones and press a button when you hear "
+"them. In the end, BigSound strengthens the sounds each ear hears less. This "
+"changes only the sound of these headphones, and you can turn it off whenever "
+"you like."
+msgstr ""
+"U hoort enkele piepjes via de koptelefoon en drukt op een knop wanneer u ze "
+"hoort. Aan het eind versterkt BigSound de geluiden die elk oor minder hoort. "
+"Dit verandert alleen het geluid van deze koptelefoon, en u kunt het uitzetten"
+" wanneer u wilt."
+
+msgid "Use the adjustment to my hearing"
+msgstr "De aanpassing aan mijn gehoor gebruiken"
+
+msgid "With adjustment"
+msgstr "Met aanpassing"
+
+msgid "Without adjustment"
+msgstr "Zonder aanpassing"
+
+msgid "Leave something playing and switch"
+msgstr "Laat iets spelen en schakel om"
+
+msgid "Compare"
+msgstr "Vergelijken"
+
+msgid "Touch a point to change it"
+msgstr "Tik op een punt om het te wijzigen"
+
+msgid "Back to the test's value"
+msgstr "Terug naar de waarde van de test"
+
+msgid "Test this sound again"
+msgstr "Dit geluid opnieuw testen"
+
+msgid "Take the whole test again"
+msgstr "De hele test opnieuw doen"
+
+msgid "Remove the adjustment"
+msgstr "Aanpassing verwijderen"
+
+msgid "About this adjustment"
+msgstr "Over deze aanpassing"
+
+msgid ""
+"This is not a medical exam. If you feel you hear less, see a health "
+"professional."
+msgstr ""
+"Dit is geen medisch onderzoek. Als u merkt dat u minder hoort, ga dan naar "
+"een zorgverlener."
+
+msgid "Remove the adjustment?"
+msgstr "Aanpassing verwijderen?"
+
+msgid "The sound goes back to how it was, and the test is deleted."
+msgstr "Het geluid wordt weer zoals het was, en de test wordt verwijderd."
+
+msgid "The sound is as it was before this adjustment. Your test stays kept."
+msgstr "Het geluid is zoals vóór deze aanpassing. Uw test blijft bewaard."
+
+msgid ""
+"Nothing gets louder than these headphones already played; the sound may seem "
+"a little quieter."
+msgstr ""
+"Niets wordt luider dan deze koptelefoon al speelde; het geluid kan iets "
+"zachter lijken."
+
+msgid "● changed by you · – the test's value"
+msgstr "● door u gewijzigd · – waarde van de test"
+
+msgid "◌ no sure answer in the test"
+msgstr "◌ geen zeker antwoord in de test"
+
+msgid "you changed this point"
+msgstr "u hebt dit punt gewijzigd"
+
+msgid "1 dB per press"
+msgstr "1 dB per druk"
+
+msgid "Weaker: {sound}"
+msgstr "Zwakker: {sound}"
+
+msgid "Stronger: {sound}"
+msgstr "Sterker: {sound}"
+
+msgid "{sound} ({ear}): not heard in the test"
+msgstr "{sound} ({ear}): niet gehoord in de test"
+
+msgid "{sound} ({ear}): the answers differed"
+msgstr "{sound} ({ear}): de antwoorden verschilden"
+
+msgid "It may be the volume or how the headphone sits"
+msgstr "Het kan aan het volume liggen of aan hoe de koptelefoon zit"
+
+msgid "Test again"
+msgstr "Opnieuw testen"
+
+msgid "%-d %B"
+msgstr "%-d %B"
+
+msgid "Made on {date} with {device}"
+msgstr "Gemaakt op {date} met {device}"
+
+msgid "Made with {device}"
+msgstr "Gemaakt met {device}"
+
+msgid "Headphone correction: {name}"
+msgstr "Koptelefooncorrectie: {name}"
+
+msgid "No headphone correction"
+msgstr "Geen koptelefooncorrectie"
+
+msgid "test volume {volume}"
+msgstr "testvolume {volume}"
+
+msgid ""
+"made with another headphone correction: take the test again for a better "
+"result"
+msgstr ""
+"gemaakt met een andere koptelefooncorrectie: doe de test opnieuw voor een "
+"beter resultaat"
+
+msgid "Bass (250 Hz)"
+msgstr "Bas (250 Hz)"
+
+msgid "Low mids (500 Hz)"
+msgstr "Laag-midden (500 Hz)"
+
+msgid "Voice (1 kHz)"
+msgstr "Stem (1 kHz)"
+
+msgid "Clear voice (2 kHz)"
+msgstr "Heldere stem (2 kHz)"
+
+msgid "Treble (4 kHz)"
+msgstr "Hoog (4 kHz)"
+
+msgid "Fine treble (8 kHz)"
+msgstr "Fijn hoog (8 kHz)"
+
+msgid "Left ear"
+msgstr "Linkeroor"
+
+msgid "Right ear"
+msgstr "Rechteroor"
+
+msgid "Headphone volume"
+msgstr "Volume van de koptelefoon"
+
+msgid "Pause"
+msgstr "Pauzeren"
+
+msgid "Continue"
+msgstr "Doorgaan"
+
+msgid "After this, do not touch the volume until the test ends."
+msgstr "Raak hierna het volume niet aan tot de test klaar is."
+
+msgid "Ready, start"
+msgstr "Klaar, beginnen"
+
+msgid "Heard"
+msgstr "Gehoord"
+
+msgid "Stop the test"
+msgstr "Test stoppen"
+
+msgid "Go on anyway"
+msgstr "Toch doorgaan"
+
+msgid "Check and try again"
+msgstr "Controleren en opnieuw proberen"
+
+msgid "Nothing is kept before you choose."
+msgstr "Er wordt niets bewaard voordat u kiest."
+
+msgid "Discard"
+msgstr "Weggooien"
+
+msgid "Use this adjustment"
+msgstr "Deze aanpassing gebruiken"
+
+msgid "Or press the space bar"
+msgstr "Of druk op de spatiebalk"
+
+msgid ""
+"Put on the headphones: the side marked L on the left ear, R on the right. "
+"Stay somewhere quiet and pause music and videos."
+msgstr ""
+"Zet de koptelefoon op: de kant met L op het linkeroor, R op het rechter. Ga "
+"op een rustige plek zitten en pauzeer muziek en video's."
+
+msgid ""
+"You are hearing beeps on both sides. Change the volume until the beep is "
+"quiet, but easy to hear."
+msgstr ""
+"U hoort piepjes aan beide kanten. Pas het volume aan tot de piep zacht is, "
+"maar goed te horen."
+
+msgid "Left ear noted. Now the right ear."
+msgstr "Linkeroor genoteerd. Nu het rechteroor."
+
+msgid "You did not mark the first two sounds on this side"
+msgstr "U hebt de eerste twee geluiden aan deze kant niet aangegeven"
+
+msgid ""
+"Check that the headphone is on and well placed. If you already know you hear "
+"little on this side, you can go on: for the sounds you do not hear, the "
+"adjustment strengthens this side with care, without overdoing it."
+msgstr ""
+"Controleer of de koptelefoon op uw hoofd staat en goed zit. Als u al weet dat"
+" u aan deze kant weinig hoort, kunt u doorgaan: voor de geluiden die u niet "
+"hoort, versterkt de aanpassing deze kant voorzichtig, zonder te overdrijven."
+
+msgid ""
+"Nothing gets louder than these headphones already played: the adjustment "
+"lowers the rest to make room."
+msgstr ""
+"Niets wordt luider dan deze koptelefoon al speelde: de aanpassing verlaagt de"
+" rest om ruimte te maken."
+
+msgid "Both sides answered alike. The adjustment barely changes the sound."
+msgstr ""
+"Beide kanten antwoordden gelijk. De aanpassing verandert het geluid "
+"nauwelijks."
+
+msgid "The adjustment will make the bass stronger on the left side"
+msgstr "De aanpassing maakt de bas sterker aan de linkerkant"
+
+msgid "The adjustment will make the voice stronger on the left side"
+msgstr "De aanpassing maakt de stem sterker aan de linkerkant"
+
+msgid "The adjustment will make the treble stronger on the left side"
+msgstr "De aanpassing maakt het hoog sterker aan de linkerkant"
+
+msgid "The adjustment will make the bass stronger on the right side"
+msgstr "De aanpassing maakt de bas sterker aan de rechterkant"
+
+msgid "The adjustment will make the voice stronger on the right side"
+msgstr "De aanpassing maakt de stem sterker aan de rechterkant"
+
+msgid "The adjustment will make the treble stronger on the right side"
+msgstr "De aanpassing maakt het hoog sterker aan de rechterkant"
+
+msgid ""
+"One sound was not heard on the left side ({sound}). It may be the volume or "
+"how the headphone sits. You can test only that sound again."
+msgstr ""
+"Eén geluid werd aan de linkerkant niet gehoord ({sound}). Het kan aan het "
+"volume liggen of aan hoe de koptelefoon zit. U kunt alleen dat geluid opnieuw"
+" testen."
+
+msgid ""
+"One sound was not heard on the right side ({sound}). It may be the volume or "
+"how the headphone sits. You can test only that sound again."
+msgstr ""
+"Eén geluid werd aan de rechterkant niet gehoord ({sound}). Het kan aan het "
+"volume liggen of aan hoe de koptelefoon zit. U kunt alleen dat geluid opnieuw"
+" testen."
+
+msgid "Hearing test"
+msgstr "Gehoortest"
+
+msgid "Testing again: {sound}"
+msgstr "Opnieuw testen: {sound}"
+
+msgid "Your answers are kept. Go on when you like."
+msgstr "Uw antwoorden zijn bewaard. Ga verder wanneer u wilt."
+
+msgid "The test needs an output with a left and a right channel."
+msgstr "De test heeft een uitvoer met een linker- en een rechterkanaal nodig."
+
+msgid ""
+"The test uses the volume of {volume}. When you leave, the volume goes back to"
+" what it was."
+msgstr ""
+"De test gebruikt het volume van {volume}. Als u weggaat, gaat het volume "
+"terug naar wat het was."
+
+msgid ""
+"The beeps start faint and get stronger. Press Heard as soon as you hear the "
+"beep."
+msgstr ""
+"De piepjes beginnen zacht en worden sterker. Druk op Gehoord zodra u de piep "
+"hoort."
+
+msgid "Almost done"
+msgstr "Bijna klaar"
+
+msgid "One more sound on this side, to check"
+msgstr "Nog één geluid aan deze kant, ter controle"
+
+msgid "Sound {number} of {count}"
+msgstr "Geluid {number} van {count}"
+
+msgid ""
+"The beep did not play. Check that the output is still connected, then try "
+"again."
+msgstr ""
+"De piep werd niet afgespeeld. Controleer of de uitvoer nog verbonden is en "
+"probeer het opnieuw."
+
+msgid "Right. Once more, to confirm."
+msgstr "Goed. Nog één keer, ter bevestiging."
+
+msgid "Wait to hear the beep before pressing Heard."
+msgstr "Wacht tot u de piep hoort voordat u op Gehoord drukt."
+
+msgid "The volume is high for the test. Lower it a little."
+msgstr "Het volume is te hoog voor de test. Zet het iets lager."
+
+msgid "Test done"
+msgstr "Test voltooid"
+
+msgid ""
+"In the earlier test: {before} (you changed it to {changed}). In this test: "
+"{now}."
+msgstr ""
+"In de vorige test: {before} (u hebt het gewijzigd naar {changed}). In deze "
+"test: {now}."
+
+msgid "In the earlier test: {before}. In this test: {now}."
+msgstr "In de vorige test: {before}. In deze test: {now}."
+
+msgid "If you use this one, your change at this point goes."
+msgstr "Als u deze gebruikt, vervalt uw wijziging op dit punt."
+
+msgid "Keep as it was"
+msgstr "Laten zoals het was"
+
+msgid "Use this one"
+msgstr "Deze gebruiken"
+
+msgid "Stop the test?"
+msgstr "Test stoppen?"
+
+msgid "The answers of this test will be discarded."
+msgstr "De antwoorden van deze test worden weggegooid."
+
+msgid "Continue the test"
+msgstr "Test voortzetten"
+
+msgid "Discard the test"
+msgstr "Test weggooien"
+
+msgid ""
+"The output or its socket changed, so the levels found no longer compare. "
+"Start again with them as they are."
+msgstr ""
+"De uitvoer of de aansluiting ervan is veranderd, dus de gevonden niveaus zijn"
+" niet meer vergelijkbaar. Begin opnieuw met de huidige situatie."
+
+msgid "The volume changed. It is back to the test's volume ({volume})."
+msgstr "Het volume is veranderd. Het staat weer op het testvolume ({volume})."
+
+msgid "A 4-minute test · changes only the sound of these headphones"
+msgstr ""
+"Een test van 4 minuten · verandert alleen het geluid van deze koptelefoon"
+
+msgid "Off · your test is kept"
+msgstr "Uit · uw test blijft bewaard"
+
+msgid "On · only on these headphones"
+msgstr "Aan · alleen op deze koptelefoon"
+
+msgid ""
+"{count} sound was not heard. It may be the volume or how the headphone sits. "
+"You can test only those sounds again."
+msgid_plural ""
+"{count} sounds were not heard. It may be the volume or how the headphone "
+"sits. You can test only those sounds again."
+msgstr[0] ""
+"{count} geluid werd niet gehoord. Het kan aan het volume liggen of aan hoe de"
+" koptelefoon zit. U kunt alleen die geluiden opnieuw testen."
+msgstr[1] ""
+"{count} geluiden werden niet gehoord. Het kan aan het volume liggen of aan "
+"hoe de koptelefoon zit. U kunt alleen die geluiden opnieuw testen."
+
+msgid "About {count} minute left"
+msgid_plural "About {count} minutes left"
+msgstr[0] "Nog ongeveer {count} minuut"
+msgstr[1] "Nog ongeveer {count} minuten"
+
+msgid "Open on a page: listen, speak, programs or devices"
+msgstr "Openen op een pagina: listen, speak, programs of devices"
+
+msgid "The sound service went down {count} time in the last minute"
+msgid_plural "The sound service went down {count} times in the last minute"
+msgstr[0] "De geluidsdienst viel {count} keer uit in de afgelopen minuut"
+msgstr[1] "De geluidsdienst viel {count} keer uit in de afgelopen minuut"
+
+msgid "The sound service keeps going down after restarting"
+msgstr "De geluidsdienst blijft uitvallen na het herstarten"
+
+msgid "Even out speech and equalizer"
+msgstr "Spraak egaliseren en equalizer"
+
+msgid ""
+"Brings loud and quiet speech closer together, as a compressor does. At 0 % it"
+" is off."
+msgstr ""
+"Brengt luide en zachte spraak dichter bij elkaar, zoals een compressor. Bij 0"
+" % staat het uit."
+
+msgid "What Even out does"
+msgstr "Wat Egaliseren doet"
+
+msgid "Even out"
+msgstr "Egaliseren"
+
+msgctxt "voice"
+msgid "Equalizer"
+msgstr "Equalizer"
+
+msgid "Not in use now"
+msgstr "Nu niet in gebruik"
+
+msgid "Ready"
+msgstr "Gereed"
+
+msgid "Removes the voices of other people"
+msgstr "Verwijdert de stemmen van andere mensen"
+
+msgid ""
+"Values set on the command line replace the recommended ones for the "
+"Economical noise filter."
+msgstr ""
+"Waarden die op de opdrachtregel zijn ingesteld vervangen de aanbevolen "
+"waarden voor het zuinige ruisfilter."
+
+msgid "Reduce background noise"
+msgstr "Achtergrondgeluid verminderen"
+
+msgctxt "noise filter"
+msgid "Off"
+msgstr "Uit"
+
+msgid "Economical (DFN3)"
+msgstr "Zuinig (DFN3)"
+
+msgid "High quality (DPDFNet)"
+msgstr "Hoge kwaliteit (DPDFNet)"
+
+msgid "Removes fan, keyboard, traffic and room noise"
+msgstr "Verwijdert geluid van ventilator, toetsenbord, verkeer en ruimte"
+
+msgid "Reduce room echo"
+msgstr "Galm in de ruimte verminderen"
+
+msgid ""
+"Removes from the recording the sound you hear on speakers connected to the "
+"computer"
+msgstr ""
+"Haalt uit de opname het geluid dat u hoort via luidsprekers die op de "
+"computer zijn aangesloten"
+
+msgid ""
+"1 keeps quiet voices and lets more noise through; 5 mutes more noise and may "
+"cut faint words."
+msgstr ""
+"1 houdt zachte stemmen en laat meer ruis door; 5 dempt meer ruis en kan zacht"
+" uitgesproken woorden afknippen."
+
+msgid "Back"
+msgstr "Terug"
+
+msgid "Choose another output"
+msgstr "Andere uitvoer kiezen"
+
+msgid "Choose another microphone"
+msgstr "Andere microfoon kiezen"
+
+msgid "Audio output"
+msgstr "Audio-uitvoer"
+
+msgid "Audio input"
+msgstr "Audio-invoer"
+
+msgid "Voices and volume"
+msgstr "Stemmen en volume"
+
+msgid "Steady volume"
+msgstr "Stabiel volume"
+
+msgid "One video does not come out much louder than another"
+msgstr "De ene video is niet veel luider dan de andere"
+
+msgid "steady volume"
+msgstr "stabiel volume"
+
+msgid "Voices, volume, bass, enveloping sound and equalizer"
+msgstr "Stemmen, volume, bas, omhullend geluid en equalizer"
+
+msgid "Settings of each output"
+msgstr "Instellingen van elke uitvoer"
+
+msgid "Volume of each side and sound delay"
+msgstr "Volume van elke kant en geluidsvertraging"
+
+msgid "Enhancements are off"
+msgstr "Verbeteringen staan uit"
+
+msgid "Every device plays the original sound"
+msgstr "Elk apparaat speelt het originele geluid af"
+
+msgid "Turn on enhancements"
+msgstr "Verbeteringen inschakelen"
+
+msgid "Turn on the enhancements on Listen to hear these settings."
+msgstr ""
+"Schakel de verbeteringen in bij Luisteren om deze instellingen te horen."
+
+msgid "No enhancements: night mode, equalizer and adjustments are off"
+msgstr "Geen verbeteringen: nachtmodus, equalizer en aanpassingen staan uit"
+
+msgid "Steady volume, in Adjust to my taste"
+msgstr "Stabiel volume, in Aanpassen aan mijn smaak"
+
+msgid "Make voices clearer, in Adjust to my taste"
+msgstr "Stemmen duidelijker maken, in Aanpassen aan mijn smaak"
+
+msgid "Mode of this device"
+msgstr "Modus van dit apparaat"
+
+msgid "Better sound; the headphones' microphone stays off"
+msgstr "Beter geluid; de microfoon van de koptelefoon blijft uit"
+
+msgid "Looking for a microphone?"
+msgstr "Zoekt u een microfoon?"
+
+msgid "On “{card}”, choose “{mode}” in Mode of this device."
+msgstr "Kies bij ‘{card}’ de modus ‘{mode}’ in Modus van dit apparaat."
+
+msgid "The music plays a little worse; to go back, choose “{mode}”."
+msgstr "De muziek klinkt iets slechter; kies ‘{mode}’ om terug te gaan."
+
+msgid ""
+"Plug in the microphone and check its cable. Bluetooth headphones must be on "
+"and connected."
+msgstr ""
+"Sluit de microfoon aan en controleer de kabel. Een Bluetooth-koptelefoon moet"
+" aan staan en verbonden zijn."
+
+msgid "Looking for where the sound plays?"
+msgstr "Zoekt u waar het geluid uit komt?"
+
+msgid ""
+"Turn on the TV, the monitor or the speakers and check the cable. Bluetooth "
+"headphones must be on and connected."
+msgstr ""
+"Zet de tv, de monitor of de luidsprekers aan en controleer de kabel. Een "
+"Bluetooth-koptelefoon moet aan staan en verbonden zijn."
+
+msgid "Didn't find your device?"
+msgstr "Uw apparaat niet gevonden?"
+
+msgid "See all of them in Devices"
+msgstr "Alle bekijken in Apparaten"
+
+msgid "Draw the sound's curve or correct your headphones' sound"
+msgstr "Teken de geluidscurve of corrigeer het geluid van uw koptelefoon"

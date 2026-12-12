@@ -40,9 +40,6 @@ msgstr "사용자 지정"
 msgid "Save as profile…"
 msgstr "프로필로 저장…"
 
-msgid "Bass boost"
-msgstr "저음 강화"
-
 msgid "Clarity"
 msgstr "선명도"
 
@@ -101,19 +98,11 @@ msgstr "가상 스피커를 옮길 수 없습니다"
 msgid "Equalizer"
 msgstr "이퀄라이저"
 
-msgid "Volume and protection"
-msgstr "음량 및 보호"
-
 msgid "Clipping protection"
 msgstr "클리핑 방지"
 
 msgid "Holds peaks before they distort"
 msgstr "왜곡되기 전에 피크를 억제합니다"
-
-msgid ""
-"They apply to {device}. The groups follow the order the sound passes through"
-" them."
-msgstr "{device}에 적용됩니다. 그룹은 소리가 지나가는 순서대로 나열됩니다."
 
 msgid "Ceiling and release apply with the protection on"
 msgstr "상한과 릴리스는 보호가 켜져 있을 때 적용됩니다"
@@ -403,12 +392,6 @@ msgstr "{min}부터 {max}까지"
 msgid "Click to type"
 msgstr "클릭하여 입력"
 
-msgid "Less"
-msgstr "줄이기"
-
-msgid "More"
-msgstr "늘리기"
-
 msgid "Bluetooth headphone microphone"
 msgstr "Bluetooth 헤드폰 마이크"
 
@@ -678,9 +661,6 @@ msgstr "번역"
 msgid "Main menu"
 msgstr "주 메뉴"
 
-msgid "Advanced settings"
-msgstr "고급 설정"
-
 msgctxt "processing"
 msgid "Off"
 msgstr "끔"
@@ -896,9 +876,6 @@ msgstr "소리가 정면에서 더 탁 트이게 들립니다"
 msgid "Fuller sound from the front, each side in its place"
 msgstr "정면에서 들리는 더 풍성한 소리, 좌우는 각자의 자리에"
 
-msgid "Automatic choice"
-msgstr "자동 선택"
-
 msgid "Reload"
 msgstr "다시 불러오기"
 
@@ -912,18 +889,6 @@ msgstr "Bluetooth 스피커로 인식됨"
 
 msgid "Automatic"
 msgstr "자동"
-
-msgid "Choose"
-msgstr "선택"
-
-msgid "How to choose the optimization"
-msgstr "최적화 선택 방법"
-
-msgid "Remembered for each device"
-msgstr "장치마다 기억됩니다"
-
-msgid "Optimized for"
-msgstr "최적화 대상"
 
 msgid "My profiles"
 msgstr "내 프로필"
@@ -942,24 +907,9 @@ msgstr "소리가 머리 밖으로 퍼지는 정도입니다: 직접음과 가�
 msgid "Amount of depth"
 msgstr "깊이 효과량"
 
-msgid "Quick adjustments"
-msgstr "빠른 조정"
-
 # === Slider titles ===
 msgid "Bass"
 msgstr "저음"
-
-msgid "Fuller bass on small speakers"
-msgstr "작은 스피커에서도 더 풍성한 저음"
-
-msgid "Clearer voices and details"
-msgstr "더 선명한 목소리와 디테일"
-
-msgid "Even volume"
-msgstr "음량 평준화"
-
-msgid "A compressor: keeps ads and loud scenes from shouting"
-msgstr "컴프레서: 광고나 시끄러운 장면이 갑자기 크게 울리지 않게 합니다"
 
 msgid "Options of {preset}"
 msgstr "{preset} 옵션"
@@ -1239,20 +1189,11 @@ msgstr "{microphone} 듣는 중"
 msgid "Recording what plays on {device}"
 msgstr "{device}에서 재생되는 소리 녹음 중"
 
-msgid "Recording from more than one input: {inputs}"
-msgstr ""
-
-msgid "More than one input"
-msgstr ""
-
 msgid "What plays on {device} (without BigSound's enhancements)"
 msgstr "{device}에서 재생되는 소리(BigSound 음질 향상 없음)"
 
 msgid "without BigSound's enhancements"
 msgstr "BigSound 음질 향상 없음"
-
-msgid "Brings quiet speech and loud scenes to a similar volume"
-msgstr "작은 말소리와 시끄러운 장면을 비슷한 음량으로 맞춥니다"
 
 msgid "none, nothing playing"
 msgstr "없음, 재생 중인 소리 없음"
@@ -1458,9 +1399,6 @@ msgstr "적정 레벨"
 
 msgid "Too loud"
 msgstr "너무 큼"
-
-msgid "Too loud on {device}"
-msgstr "{device}의 소리가 너무 큽니다"
 
 msgid "Filters of this microphone"
 msgstr "이 마이크의 필터"
@@ -1971,9 +1909,6 @@ msgstr "한 프로그램만 소리가 나지 않습니다"
 msgid "My microphone does not work"
 msgstr "마이크가 작동하지 않습니다"
 
-msgid "My microphone is too quiet, or it distorts"
-msgstr "마이크 소리가 너무 작거나 왜곡됩니다"
-
 msgid "The volume is too low even at 100%"
 msgstr "100%에서도 음량이 너무 작습니다"
 
@@ -2135,17 +2070,6 @@ msgid ""
 "later"
 msgstr "양수면 다른 곳이 늦게 재생되고, 음수면 사용 중인 출력이 늦게 재생됩니다"
 
-msgid "Back to one place only"
-msgstr "한 곳으로 되돌리기"
-
-msgid ""
-"The sound may be a little out of sync between them; adjust it in Fix the "
-"sync"
-msgstr "재생하는 곳끼리 소리가 조금 어긋날 수 있습니다. ‘동기화 맞추기’에서 조정하세요"
-
-msgid "Choose 2 places or more"
-msgstr "두 곳 이상을 선택하세요"
-
 msgid "Low"
 msgstr "낮음"
 
@@ -2233,18 +2157,11 @@ msgstr "듣기 중지"
 msgid "Something wrong with the sound?"
 msgstr "소리에 문제가 있나요?"
 
-msgid "Say what happens and see what to do"
-msgstr "어떤 일이 일어나는지 고르고 해결 방법 보기"
-
 msgid "The sound arrives a little late, and the maximum volume is limited"
 msgstr "소리가 조금 늦게 전달되고 최대 음량이 제한됩니다"
 
 msgid "The sound may be a little out of sync between them."
 msgstr "재생하는 곳끼리 소리가 조금 어긋날 수 있습니다."
-
-msgid "Play on {count}"
-msgid_plural "Play on {count}"
-msgstr[0] "{count}곳에서 재생"
 
 msgid "Playing on:"
 msgstr "재생 장치:"
@@ -2261,24 +2178,11 @@ msgstr "{list} 및 {last}"
 msgid "Where the sound plays"
 msgstr "소리 재생 위치"
 
-msgid "Playing on {count} place"
-msgid_plural "Playing on {count} places"
-msgstr[0] "{count}곳에서 재생 중"
-
-msgid "{places}, at the same time"
-msgstr "{places}, 동시에"
-
 msgid "Show the volume"
 msgstr "음량 보기"
 
 msgid "Check the sound card"
 msgstr "사운드 카드 확인"
-
-msgid "Receiver formats and speaker test, in Sound outputs"
-msgstr "‘사운드 출력’의 리시버 형식과 스피커 테스트"
-
-msgid "Type of sound"
-msgstr "사운드 유형"
 
 msgid "Adjust to my taste"
 msgstr "취향에 맞게 조정"
@@ -2290,28 +2194,11 @@ msgid "{count} place"
 msgid_plural "{count} places"
 msgstr[0] "{count}곳"
 
-msgid "More bass, clear voices and steady volume"
-msgstr "더 풍성한 저음, 선명한 목소리, 일정한 음량"
-
-msgid "Bass boost, clarity, stereo, depth and protection"
-msgstr "저음 강화, 선명도, 스테레오, 깊이, 보호"
-
-msgid ""
-"Each side's volume, connector, sync with the picture, formats, and the "
-"corrections of headphones and hearing"
-msgstr "좌우 음량, 커넥터, 화면 동기화, 형식, 헤드폰 보정 및 청력 맞춤 조정"
-
-msgid "More options"
-msgstr "추가 옵션"
-
 msgid "Echo removal could not start."
 msgstr "에코 제거를 시작할 수 없었습니다."
 
 msgid "Stopped working: use Try again above"
 msgstr "작동 중지됨: 위의 ‘다시 시도’를 사용하세요"
-
-msgid "Choose the type: speakers, headphones, TV…"
-msgstr "유형 선택: 스피커, 헤드폰, TV…"
 
 msgid ""
 "Devices exist, but none is chosen, so a program asking for the speakers is "
@@ -2334,13 +2221,6 @@ msgstr ""
 "어떤 녹음은 원래 소리가 작고, 어떤 장치도 그렇습니다. 그런 경우 ‘듣기’의 음량을 100% 넘게 올릴 수 있지만, 맨 위쪽에서는 "
 "소리가 왜곡됩니다."
 
-# === Falar ===
-msgid "You speak through this microphone"
-msgstr "이 마이크로 말하고 있습니다"
-
-msgid "You speak through this microphone · {model}"
-msgstr "이 마이크로 말하고 있습니다 · {model}"
-
 msgid "Adjust each microphone…"
 msgstr "마이크별 조정…"
 
@@ -2350,31 +2230,17 @@ msgstr "사용 중인 마이크"
 msgid "Adjust volume for my voice"
 msgstr "내 목소리에 맞게 음량 조정"
 
-msgid "Voice cleaning"
-msgstr "목소리 다듬기"
-
 msgid "Noise filter quality"
 msgstr "잡음 필터 품질"
 
 msgid "Technical details"
 msgstr "기술 세부 정보"
 
-msgid "Remove echo"
-msgstr "에코 제거"
-
 msgid "Only for {device}, which has filters of its own"
 msgstr "전용 필터가 있는 {device}에만 적용"
 
-msgid ""
-"When to remove the echo, silence when I'm not speaking, even out loud and "
-"quiet speech, and each microphone"
-msgstr "에코 제거 시점, 말하지 않을 때 무음, 크고 작은 말소리 평준화, 마이크별 설정"
-
 msgid "Even out loud and quiet speech"
 msgstr "크고 작은 말소리 평준화"
-
-msgid "When to remove the echo"
-msgstr "에코 제거 시점"
 
 msgid "Every microphone"
 msgstr "모든 마이크"
@@ -2660,9 +2526,6 @@ msgstr "소리가 끊기거나 나오기까지 시간이 걸립니다"
 msgid "I hear from one side only"
 msgstr "한쪽에서만 소리가 들립니다"
 
-msgid "The Bluetooth headphones sound bad"
-msgstr "Bluetooth 헤드폰 음질이 나쁩니다"
-
 msgid "The TV or the monitor (HDMI) does not appear"
 msgstr "TV 또는 모니터(HDMI)가 나타나지 않습니다"
 
@@ -2739,10 +2602,6 @@ msgid "BigSound saw WirePlumber go down {count} time in the last minute."
 msgid_plural ""
 "BigSound saw WirePlumber go down {count} times in the last minute."
 msgstr[0] "BigSound가 지난 1분 동안 WirePlumber가 {count}번 중단된 것을 확인했습니다."
-
-msgid ""
-"Pick what you notice. What BigSound detects by itself already shows on Home."
-msgstr "겪고 있는 증상을 고르세요. BigSound가 스스로 찾은 것은 이미 ‘홈’에 표시됩니다."
 
 msgid "Leave what usually fails playing. BigSound measures for 5 seconds."
 msgstr "자주 문제가 생기는 것을 재생해 두세요. BigSound가 5초 동안 측정합니다."
@@ -3006,9 +2865,6 @@ msgstr "프로그램이 요청할 때, 모든 Bluetooth 헤드셋에서. 녹음�
 msgid "Choose another SOFA file of head measurements."
 msgstr "머리 측정 데이터가 담긴 다른 SOFA 파일을 선택합니다."
 
-msgid "Recommended for this device"
-msgstr "이 장치에 권장"
-
 msgid "You changed: {settings}"
 msgstr "변경한 항목: {settings}"
 
@@ -3036,12 +2892,6 @@ msgstr "소리가 최대치에 도달해 왜곡되었습니다. 음량을 낮추
 msgid "{count} path leads here"
 msgid_plural "{count} paths lead here"
 msgstr[0] "이 항목으로 이어지는 경로 {count}개"
-
-msgid "Choose at least two places"
-msgstr "두 곳 이상 선택하세요"
-
-msgid "Bass, clarity and more options"
-msgstr "저음, 선명도 및 추가 옵션"
 
 msgid "Could not check this computer: {cause}."
 msgstr "이 컴퓨터를 확인하지 못했습니다: {cause}."
@@ -3124,9 +2974,6 @@ msgstr "과도한 저음 차단"
 msgid "Equalizer of {device}"
 msgstr "{device}의 이퀄라이저"
 
-msgid "Lowered points {points} by up to {amount}."
-msgstr "포인트 {points}을(를) 최대 {amount} 낮췄습니다."
-
 msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
 msgstr "포인트가 올린 만큼 목소리를 낮추므로, 강조해도 음량이 아닌 음색만 달라집니다"
 
@@ -3156,3 +3003,770 @@ msgstr "12개 포인트, 과도한 저음 차단, 자동 음량"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "목소리의 각 부분을 높이거나 낮춥니다"
+
+msgid ""
+"A leveler of perceived loudness (EBU R128): raises quiet passages and lowers "
+"loud ones over a few seconds"
+msgstr "체감 음량 평준화(EBU R128): 몇 초에 걸쳐 작은 부분은 키우고 큰 부분은 줄입니다"
+
+msgid "Recording from more than one input: {inputs}"
+msgstr "여러 입력에서 녹음 중: {inputs}"
+
+msgid "More than one input"
+msgstr "여러 입력"
+
+msgid "Reached full scale on {device}"
+msgstr "{device}에서 최대 레벨에 도달함"
+
+msgid "{count} path starts here"
+msgid_plural "{count} paths start here"
+msgstr[0] "경로 {count}개가 여기서 시작됩니다"
+
+msgid ""
+"Pick what you notice. What BigSound detects by itself already shows at the "
+"top of the page."
+msgstr "느껴지는 것을 고르세요. BigSound가 스스로 감지한 것은 이미 페이지 위쪽에 표시됩니다."
+
+msgid "Lowered point {points} by up to {amount}."
+msgid_plural "Lowered points {points} by up to {amount}."
+msgstr[0] "포인트 {points}을(를) 최대 {amount} 낮췄습니다."
+
+msgctxt "amount"
+msgid "Off"
+msgstr "끔"
+
+msgid "A little"
+msgstr "조금"
+
+msgid "Medium"
+msgstr "보통"
+
+msgid "A lot"
+msgstr "많이"
+
+msgid "Play on several places"
+msgstr "여러 곳에서 재생"
+
+msgid "Playing on"
+msgstr "재생 위치"
+
+msgid "Play on several places…"
+msgstr "여러 곳에서 재생…"
+
+msgid "Use this output"
+msgstr "이 출력 사용"
+
+msgid "This output is not playing now"
+msgstr "이 출력은 지금 아무것도 재생하지 않습니다"
+
+msgid "Use it to hear what its settings change"
+msgstr "이 출력을 사용하면 설정이 무엇을 바꾸는지 들을 수 있습니다"
+
+msgid "The headset's microphone is in a call"
+msgstr "헤드셋 마이크가 통화 중입니다"
+
+msgid "Meanwhile, music on the headset sounds muffled"
+msgstr "그동안 헤드셋의 음악은 먹먹하게 들립니다"
+
+msgid "Adjust the sync"
+msgstr "동기 조정"
+
+msgid "The places may play a little out of sync"
+msgstr "장소마다 재생이 조금 어긋날 수 있습니다"
+
+msgid "Adjust it if one of them sounds ahead of the other"
+msgstr "한쪽이 다른 쪽보다 먼저 들리면 조정하세요"
+
+msgid "Use {microphone}"
+msgstr "{microphone} 사용"
+
+msgid "Type of device"
+msgstr "장치 종류"
+
+msgid "Chosen by itself; change it if it is wrong"
+msgstr "자동으로 선택됨. 틀리면 바꾸세요"
+
+msgid "Back to normal"
+msgstr "기본으로 되돌리기"
+
+msgid "Everything at normal"
+msgstr "모두 기본 상태"
+
+msgid "Make voices clearer"
+msgstr "목소리를 더 또렷하게"
+
+msgid ""
+"No profile saved yet. Save one in Adjust to my taste once the sound is as you"
+" like it."
+msgstr "아직 저장된 프로필이 없습니다. 소리가 마음에 들면 ‘취향에 맞게 조정’에서 저장하세요."
+
+msgid "clearer voices"
+msgstr "더 또렷한 목소리"
+
+msgid "night mode"
+msgstr "야간 모드"
+
+msgid "bass"
+msgstr "저음"
+
+msgid "equalizer"
+msgstr "이퀄라이저"
+
+msgid "enveloping sound"
+msgstr "감싸는 듯한 소리"
+
+msgid "other settings"
+msgstr "기타 설정"
+
+msgid "Night mode"
+msgstr "야간 모드"
+
+msgid "Explosions and jump scares quieter, voices up front"
+msgstr "폭발음과 깜짝 놀라는 장면은 작게, 목소리는 앞으로"
+
+msgid "My voice is too low on a call, or it distorts"
+msgstr "통화할 때 제 목소리가 너무 작거나 찌그러져요"
+
+msgid "The other person hears an echo"
+msgstr "상대방에게 에코가 들려요"
+
+msgid "Reduce the echo, in Speak"
+msgstr "에코 줄이기, 말하기에서"
+
+msgid "Turn it on if the person you talk to hears their own voice back"
+msgstr "대화 상대가 자기 목소리를 되돌려 듣는다면 켜세요"
+
+msgid "The volume changes a lot from one video to the next"
+msgstr "영상마다 음량이 많이 달라요"
+
+msgid "Quiet speech and loud scenes come to a similar volume"
+msgstr "작은 말소리와 큰 장면이 비슷한 음량이 됩니다"
+
+msgid "I cannot make out what people say"
+msgstr "사람들이 하는 말을 알아듣기 어려워요"
+
+msgid "Voices stand out from music and effects"
+msgstr "목소리가 음악과 효과음 사이에서 또렷해집니다"
+
+msgid "The voices do not match the lips"
+msgstr "목소리가 입 모양과 맞지 않아요"
+
+msgid ""
+"Opens the settings of the output in use, where the sound can wait for the "
+"picture"
+msgstr "사용 중인 출력의 설정을 엽니다. 여기서 소리가 화면을 기다리게 할 수 있습니다"
+
+msgid "The Bluetooth headphones sound muffled"
+msgstr "Bluetooth 헤드폰 소리가 먹먹해요"
+
+msgid "Reduce the echo"
+msgstr "에코 줄이기"
+
+msgid "Strengthens the bass the speaker plays and recreates what it cannot"
+msgstr "스피커가 내는 저음을 강화하고 내지 못하는 저음을 되살립니다"
+
+msgid "Fine enveloping sound settings"
+msgstr "감싸는 듯한 소리 세부 설정"
+
+msgid "Stereo and protection"
+msgstr "스테레오 및 보호"
+
+msgid "Fine settings"
+msgstr "세부 설정"
+
+msgid "Saved profiles"
+msgstr "저장된 프로필"
+
+msgid "Use, rename, import or export"
+msgstr "사용, 이름 바꾸기, 가져오기 또는 내보내기"
+
+msgid "Receiver formats and speaker test"
+msgstr "리시버 형식 및 스피커 테스트"
+
+msgid "Opens the sides; 1.0 leaves it as it is."
+msgstr "양옆을 넓힙니다. 1.0이면 그대로입니다."
+
+msgid "KEMAR (default)"
+msgstr "KEMAR(기본값)"
+
+msgid "Head model, amount and speaker angle"
+msgstr "머리 모델, 양, 스피커 각도"
+
+msgid "Amount and speaker angle apply with Soft, Natural or Intense depth"
+msgstr "양과 스피커 각도는 깊이가 부드러움, 자연스러움, 강렬함일 때 적용됩니다"
+
+msgid "Ceiling, recovery and input gain"
+msgstr "상한, 회복, 입력 게인"
+
+msgid "Same (0 dB)"
+msgstr "같음(0 dB)"
+
+msgid "A little stronger"
+msgstr "조금 강하게"
+
+msgid "Stronger"
+msgstr "강하게"
+
+msgid "Much stronger"
+msgstr "훨씬 강하게"
+
+msgid "A little weaker"
+msgstr "조금 약하게"
+
+msgid "Weaker"
+msgstr "약하게"
+
+msgid "Much weaker"
+msgstr "훨씬 약하게"
+
+msgid "stronger"
+msgstr "강하게"
+
+msgid "same"
+msgstr "같음"
+
+msgid "weaker"
+msgstr "약하게"
+
+msgctxt "ear graph"
+msgid "bass"
+msgstr "저음"
+
+msgctxt "ear graph"
+msgid "voice"
+msgstr "목소리"
+
+msgctxt "ear graph"
+msgid "treble"
+msgstr "고음"
+
+msgid "Barely any change"
+msgstr "거의 변화 없음"
+
+msgid "Bass stronger · up to {gain}"
+msgstr "저음 강화 · 최대 {gain}"
+
+msgid "Voice stronger · up to {gain}"
+msgstr "목소리 강화 · 최대 {gain}"
+
+msgid "Treble stronger · up to {gain}"
+msgstr "고음 강화 · 최대 {gain}"
+
+msgid "It takes about 4 minutes. It is not a medical exam."
+msgstr "약 4분이 걸립니다. 의료 검사가 아닙니다."
+
+msgid "Adjust the sound to your hearing"
+msgstr "소리를 청력에 맞추기"
+
+msgid ""
+"You hear some beeps through the headphones and press a button when you hear "
+"them. In the end, BigSound strengthens the sounds each ear hears less. This "
+"changes only the sound of these headphones, and you can turn it off whenever "
+"you like."
+msgstr ""
+"헤드폰으로 몇 가지 삐 소리를 듣고 들릴 때마다 버튼을 누릅니다. 마지막에 BigSound가 각 귀가 덜 듣는 소리를 강화합니다. 이 "
+"헤드폰의 소리만 바뀌며 언제든지 끌 수 있습니다."
+
+msgid "Use the adjustment to my hearing"
+msgstr "내 청력에 맞춘 조정 사용"
+
+msgid "With adjustment"
+msgstr "조정 적용"
+
+msgid "Without adjustment"
+msgstr "조정 없음"
+
+msgid "Leave something playing and switch"
+msgstr "무언가를 재생해 두고 전환해 보세요"
+
+msgid "Compare"
+msgstr "비교"
+
+msgid "Touch a point to change it"
+msgstr "포인트를 눌러 바꾸기"
+
+msgid "Back to the test's value"
+msgstr "테스트 값으로 되돌리기"
+
+msgid "Test this sound again"
+msgstr "이 소리 다시 테스트"
+
+msgid "Take the whole test again"
+msgstr "전체 테스트 다시 하기"
+
+msgid "Remove the adjustment"
+msgstr "조정 제거"
+
+msgid "About this adjustment"
+msgstr "이 조정에 대해"
+
+msgid ""
+"This is not a medical exam. If you feel you hear less, see a health "
+"professional."
+msgstr "의료 검사가 아닙니다. 잘 안 들린다고 느끼면 의료 전문가와 상담하세요."
+
+msgid "Remove the adjustment?"
+msgstr "조정을 제거할까요?"
+
+msgid "The sound goes back to how it was, and the test is deleted."
+msgstr "소리가 원래대로 돌아가고 테스트가 삭제됩니다."
+
+msgid "The sound is as it was before this adjustment. Your test stays kept."
+msgstr "소리가 이 조정 전과 같습니다. 테스트는 그대로 저장되어 있습니다."
+
+msgid ""
+"Nothing gets louder than these headphones already played; the sound may seem "
+"a little quieter."
+msgstr "이 헤드폰에서 이미 나던 소리보다 커지지 않습니다. 소리가 조금 작게 느껴질 수 있습니다."
+
+msgid "● changed by you · – the test's value"
+msgstr "● 직접 바꿈 · – 테스트 값"
+
+msgid "◌ no sure answer in the test"
+msgstr "◌ 테스트에서 확실한 응답 없음"
+
+msgid "you changed this point"
+msgstr "이 포인트를 바꿨습니다"
+
+msgid "1 dB per press"
+msgstr "한 번 누를 때 1 dB"
+
+msgid "Weaker: {sound}"
+msgstr "약하게: {sound}"
+
+msgid "Stronger: {sound}"
+msgstr "강하게: {sound}"
+
+msgid "{sound} ({ear}): not heard in the test"
+msgstr "{sound}({ear}): 테스트에서 들리지 않음"
+
+msgid "{sound} ({ear}): the answers differed"
+msgstr "{sound}({ear}): 응답이 서로 달랐음"
+
+msgid "It may be the volume or how the headphone sits"
+msgstr "음량이나 헤드폰 착용 상태 때문일 수 있습니다"
+
+msgid "Test again"
+msgstr "다시 테스트"
+
+msgid "%-d %B"
+msgstr "%B %-d일"
+
+msgid "Made on {date} with {device}"
+msgstr "{date}에 {device}(으)로 만듦"
+
+msgid "Made with {device}"
+msgstr "{device}(으)로 만듦"
+
+msgid "Headphone correction: {name}"
+msgstr "헤드폰 보정: {name}"
+
+msgid "No headphone correction"
+msgstr "헤드폰 보정 없음"
+
+msgid "test volume {volume}"
+msgstr "테스트 음량 {volume}"
+
+msgid ""
+"made with another headphone correction: take the test again for a better "
+"result"
+msgstr "다른 헤드폰 보정으로 만들었습니다. 더 나은 결과를 위해 테스트를 다시 하세요"
+
+msgid "Bass (250 Hz)"
+msgstr "저음(250 Hz)"
+
+msgid "Low mids (500 Hz)"
+msgstr "중저음(500 Hz)"
+
+msgid "Voice (1 kHz)"
+msgstr "목소리(1 kHz)"
+
+msgid "Clear voice (2 kHz)"
+msgstr "또렷한 목소리(2 kHz)"
+
+msgid "Treble (4 kHz)"
+msgstr "고음(4 kHz)"
+
+msgid "Fine treble (8 kHz)"
+msgstr "섬세한 고음(8 kHz)"
+
+msgid "Left ear"
+msgstr "왼쪽 귀"
+
+msgid "Right ear"
+msgstr "오른쪽 귀"
+
+msgid "Headphone volume"
+msgstr "헤드폰 음량"
+
+msgid "Pause"
+msgstr "일시 정지"
+
+msgid "Continue"
+msgstr "계속"
+
+msgid "After this, do not touch the volume until the test ends."
+msgstr "이후로는 테스트가 끝날 때까지 음량을 건드리지 마세요."
+
+msgid "Ready, start"
+msgstr "준비됨, 시작"
+
+msgid "Heard"
+msgstr "들렸어요"
+
+msgid "Stop the test"
+msgstr "테스트 중지"
+
+msgid "Go on anyway"
+msgstr "그래도 계속"
+
+msgid "Check and try again"
+msgstr "확인 후 다시 시도"
+
+msgid "Nothing is kept before you choose."
+msgstr "선택하기 전에는 아무것도 저장되지 않습니다."
+
+msgid "Discard"
+msgstr "버리기"
+
+msgid "Use this adjustment"
+msgstr "이 조정 사용"
+
+msgid "Or press the space bar"
+msgstr "또는 스페이스바를 누르세요"
+
+msgid ""
+"Put on the headphones: the side marked L on the left ear, R on the right. "
+"Stay somewhere quiet and pause music and videos."
+msgstr "헤드폰을 쓰세요. L 표시 쪽은 왼쪽 귀에, R은 오른쪽 귀에. 조용한 곳에서 음악과 영상을 일시 정지하세요."
+
+msgid ""
+"You are hearing beeps on both sides. Change the volume until the beep is "
+"quiet, but easy to hear."
+msgstr "양쪽에서 삐 소리가 들립니다. 삐 소리가 작지만 쉽게 들릴 때까지 음량을 바꾸세요."
+
+msgid "Left ear noted. Now the right ear."
+msgstr "왼쪽 귀를 기록했습니다. 이제 오른쪽 귀입니다."
+
+msgid "You did not mark the first two sounds on this side"
+msgstr "이쪽의 처음 두 소리를 표시하지 않았습니다"
+
+msgid ""
+"Check that the headphone is on and well placed. If you already know you hear "
+"little on this side, you can go on: for the sounds you do not hear, the "
+"adjustment strengthens this side with care, without overdoing it."
+msgstr ""
+"헤드폰을 제대로 쓰고 있는지 확인하세요. 이쪽이 잘 안 들린다는 것을 이미 안다면 계속해도 됩니다. 들리지 않는 소리에 대해서는 조정이 "
+"이쪽을 지나치지 않게 조심스럽게 강화합니다."
+
+msgid ""
+"Nothing gets louder than these headphones already played: the adjustment "
+"lowers the rest to make room."
+msgstr "이 헤드폰에서 이미 나던 소리보다 커지지 않습니다. 조정이 여유를 만들기 위해 나머지를 낮춥니다."
+
+msgid "Both sides answered alike. The adjustment barely changes the sound."
+msgstr "양쪽 응답이 같았습니다. 조정으로 소리가 거의 바뀌지 않습니다."
+
+msgid "The adjustment will make the bass stronger on the left side"
+msgstr "조정으로 왼쪽의 저음이 강해집니다"
+
+msgid "The adjustment will make the voice stronger on the left side"
+msgstr "조정으로 왼쪽의 목소리가 강해집니다"
+
+msgid "The adjustment will make the treble stronger on the left side"
+msgstr "조정으로 왼쪽의 고음이 강해집니다"
+
+msgid "The adjustment will make the bass stronger on the right side"
+msgstr "조정으로 오른쪽의 저음이 강해집니다"
+
+msgid "The adjustment will make the voice stronger on the right side"
+msgstr "조정으로 오른쪽의 목소리가 강해집니다"
+
+msgid "The adjustment will make the treble stronger on the right side"
+msgstr "조정으로 오른쪽의 고음이 강해집니다"
+
+msgid ""
+"One sound was not heard on the left side ({sound}). It may be the volume or "
+"how the headphone sits. You can test only that sound again."
+msgstr ""
+"왼쪽에서 소리 하나가 들리지 않았습니다({sound}). 음량이나 헤드폰 착용 상태 때문일 수 있습니다. 그 소리만 다시 테스트할 수 "
+"있습니다."
+
+msgid ""
+"One sound was not heard on the right side ({sound}). It may be the volume or "
+"how the headphone sits. You can test only that sound again."
+msgstr ""
+"오른쪽에서 소리 하나가 들리지 않았습니다({sound}). 음량이나 헤드폰 착용 상태 때문일 수 있습니다. 그 소리만 다시 테스트할 수 "
+"있습니다."
+
+msgid "Hearing test"
+msgstr "청력 테스트"
+
+msgid "Testing again: {sound}"
+msgstr "다시 테스트 중: {sound}"
+
+msgid "Your answers are kept. Go on when you like."
+msgstr "응답이 저장되었습니다. 원할 때 계속하세요."
+
+msgid "The test needs an output with a left and a right channel."
+msgstr "테스트에는 왼쪽과 오른쪽 채널이 있는 출력이 필요합니다."
+
+msgid ""
+"The test uses the volume of {volume}. When you leave, the volume goes back to"
+" what it was."
+msgstr "테스트는 음량 {volume}을(를) 사용합니다. 나가면 음량이 원래대로 돌아갑니다."
+
+msgid ""
+"The beeps start faint and get stronger. Press Heard as soon as you hear the "
+"beep."
+msgstr "삐 소리는 약하게 시작해 점점 강해집니다. 삐 소리가 들리면 바로 ‘들렸어요’를 누르세요."
+
+msgid "Almost done"
+msgstr "거의 끝났습니다"
+
+msgid "One more sound on this side, to check"
+msgstr "확인을 위해 이쪽에서 소리 하나 더"
+
+msgid "Sound {number} of {count}"
+msgstr "소리 {number}/{count}"
+
+msgid ""
+"The beep did not play. Check that the output is still connected, then try "
+"again."
+msgstr "삐 소리가 재생되지 않았습니다. 출력이 아직 연결되어 있는지 확인하고 다시 시도하세요."
+
+msgid "Right. Once more, to confirm."
+msgstr "좋아요. 확인을 위해 한 번 더."
+
+msgid "Wait to hear the beep before pressing Heard."
+msgstr "‘들렸어요’를 누르기 전에 삐 소리가 들릴 때까지 기다리세요."
+
+msgid "The volume is high for the test. Lower it a little."
+msgstr "테스트하기에 음량이 너무 큽니다. 조금 낮추세요."
+
+msgid "Test done"
+msgstr "테스트 완료"
+
+msgid ""
+"In the earlier test: {before} (you changed it to {changed}). In this test: "
+"{now}."
+msgstr "이전 테스트: {before}({changed}(으)로 바꿈). 이번 테스트: {now}."
+
+msgid "In the earlier test: {before}. In this test: {now}."
+msgstr "이전 테스트: {before}. 이번 테스트: {now}."
+
+msgid "If you use this one, your change at this point goes."
+msgstr "이것을 사용하면 이 포인트에서 바꾼 내용이 사라집니다."
+
+msgid "Keep as it was"
+msgstr "그대로 두기"
+
+msgid "Use this one"
+msgstr "이것 사용"
+
+msgid "Stop the test?"
+msgstr "테스트를 중지할까요?"
+
+msgid "The answers of this test will be discarded."
+msgstr "이 테스트의 응답은 버려집니다."
+
+msgid "Continue the test"
+msgstr "테스트 계속"
+
+msgid "Discard the test"
+msgstr "테스트 버리기"
+
+msgid ""
+"The output or its socket changed, so the levels found no longer compare. "
+"Start again with them as they are."
+msgstr "출력이나 단자가 바뀌어 찾은 레벨을 더 이상 비교할 수 없습니다. 지금 상태로 처음부터 다시 시작하세요."
+
+msgid "The volume changed. It is back to the test's volume ({volume})."
+msgstr "음량이 바뀌었습니다. 테스트 음량({volume})으로 되돌렸습니다."
+
+msgid "A 4-minute test · changes only the sound of these headphones"
+msgstr "4분 테스트 · 이 헤드폰의 소리만 바꿉니다"
+
+msgid "Off · your test is kept"
+msgstr "끔 · 테스트는 저장되어 있습니다"
+
+msgid "On · only on these headphones"
+msgstr "켬 · 이 헤드폰에서만"
+
+msgid ""
+"{count} sound was not heard. It may be the volume or how the headphone sits. "
+"You can test only those sounds again."
+msgid_plural ""
+"{count} sounds were not heard. It may be the volume or how the headphone "
+"sits. You can test only those sounds again."
+msgstr[0] ""
+"소리 {count}개가 들리지 않았습니다. 음량이나 헤드폰 착용 상태 때문일 수 있습니다. 그 소리들만 다시 테스트할 수 있습니다."
+
+msgid "About {count} minute left"
+msgid_plural "About {count} minutes left"
+msgstr[0] "약 {count}분 남음"
+
+msgid "Open on a page: listen, speak, programs or devices"
+msgstr "페이지를 지정해 열기: listen, speak, programs 또는 devices"
+
+msgid "The sound service went down {count} time in the last minute"
+msgid_plural "The sound service went down {count} times in the last minute"
+msgstr[0] "사운드 서비스가 지난 1분 동안 {count}번 멈췄습니다"
+
+msgid "The sound service keeps going down after restarting"
+msgstr "사운드 서비스가 다시 시작한 뒤에도 계속 멈춥니다"
+
+msgid "Even out speech and equalizer"
+msgstr "말소리 고르게 하기와 이퀄라이저"
+
+msgid ""
+"Brings loud and quiet speech closer together, as a compressor does. At 0 % it"
+" is off."
+msgstr "압축기처럼 큰 말소리와 작은 말소리를 가깝게 만듭니다. 0 %이면 꺼집니다."
+
+msgid "What Even out does"
+msgstr "고르게 하기가 하는 일"
+
+msgid "Even out"
+msgstr "고르게 하기"
+
+msgctxt "voice"
+msgid "Equalizer"
+msgstr "이퀄라이저"
+
+msgid "Not in use now"
+msgstr "지금은 사용하지 않음"
+
+msgid "Ready"
+msgstr "준비됨"
+
+msgid "Removes the voices of other people"
+msgstr "다른 사람의 목소리를 제거합니다"
+
+msgid ""
+"Values set on the command line replace the recommended ones for the "
+"Economical noise filter."
+msgstr "명령줄에서 설정한 값이 절약형 잡음 필터의 권장값을 대신합니다."
+
+msgid "Reduce background noise"
+msgstr "배경 잡음 줄이기"
+
+msgctxt "noise filter"
+msgid "Off"
+msgstr "끔"
+
+msgid "Economical (DFN3)"
+msgstr "절약형(DFN3)"
+
+msgid "High quality (DPDFNet)"
+msgstr "고품질(DPDFNet)"
+
+msgid "Removes fan, keyboard, traffic and room noise"
+msgstr "팬, 키보드, 차량, 실내 잡음을 제거합니다"
+
+msgid "Reduce room echo"
+msgstr "실내 울림 줄이기"
+
+msgid ""
+"Removes from the recording the sound you hear on speakers connected to the "
+"computer"
+msgstr "컴퓨터에 연결된 스피커에서 들리는 소리를 녹음에서 제거합니다"
+
+msgid ""
+"1 keeps quiet voices and lets more noise through; 5 mutes more noise and may "
+"cut faint words."
+msgstr "1은 작은 목소리를 지키고 잡음을 더 통과시키며, 5는 잡음을 더 줄이지만 작게 말한 단어가 끊길 수 있습니다."
+
+msgid "Back"
+msgstr "뒤로"
+
+msgid "Choose another output"
+msgstr "다른 출력 선택"
+
+msgid "Choose another microphone"
+msgstr "다른 마이크 선택"
+
+msgid "Audio output"
+msgstr "오디오 출력"
+
+msgid "Audio input"
+msgstr "오디오 입력"
+
+msgid "Voices and volume"
+msgstr "목소리와 음량"
+
+msgid "Steady volume"
+msgstr "일정한 음량"
+
+msgid "One video does not come out much louder than another"
+msgstr "영상마다 음량이 크게 달라지지 않습니다"
+
+msgid "steady volume"
+msgstr "일정한 음량"
+
+msgid "Voices, volume, bass, enveloping sound and equalizer"
+msgstr "목소리, 음량, 저음, 감싸는 듯한 소리, 이퀄라이저"
+
+msgid "Settings of each output"
+msgstr "각 출력의 설정"
+
+msgid "Volume of each side and sound delay"
+msgstr "양쪽 음량과 소리 지연"
+
+msgid "Enhancements are off"
+msgstr "음질 향상이 꺼져 있습니다"
+
+msgid "Every device plays the original sound"
+msgstr "모든 장치가 원래 소리를 재생합니다"
+
+msgid "Turn on enhancements"
+msgstr "음질 향상 켜기"
+
+msgid "Turn on the enhancements on Listen to hear these settings."
+msgstr "이 설정을 들으려면 듣기에서 음질 향상을 켜세요."
+
+msgid "No enhancements: night mode, equalizer and adjustments are off"
+msgstr "음질 향상 없음: 야간 모드, 이퀄라이저, 조정이 꺼져 있습니다"
+
+msgid "Steady volume, in Adjust to my taste"
+msgstr "일정한 음량, ‘취향에 맞게 조정’에서"
+
+msgid "Make voices clearer, in Adjust to my taste"
+msgstr "목소리를 더 또렷하게, ‘취향에 맞게 조정’에서"
+
+msgid "Mode of this device"
+msgstr "이 장치의 모드"
+
+msgid "Better sound; the headphones' microphone stays off"
+msgstr "더 좋은 소리. 헤드폰 마이크는 꺼진 상태로 유지됩니다"
+
+msgid "Looking for a microphone?"
+msgstr "마이크를 찾으세요?"
+
+msgid "On “{card}”, choose “{mode}” in Mode of this device."
+msgstr "‘{card}’의 ‘이 장치의 모드’에서 ‘{mode}’을(를) 고르세요."
+
+msgid "The music plays a little worse; to go back, choose “{mode}”."
+msgstr "음악 소리가 조금 나빠집니다. 되돌리려면 ‘{mode}’을(를) 고르세요."
+
+msgid ""
+"Plug in the microphone and check its cable. Bluetooth headphones must be on "
+"and connected."
+msgstr "마이크를 연결하고 케이블을 확인하세요. Bluetooth 헤드폰은 켜져 있고 연결되어 있어야 합니다."
+
+msgid "Looking for where the sound plays?"
+msgstr "소리가 나오는 곳을 찾으세요?"
+
+msgid ""
+"Turn on the TV, the monitor or the speakers and check the cable. Bluetooth "
+"headphones must be on and connected."
+msgstr "TV, 모니터 또는 스피커를 켜고 케이블을 확인하세요. Bluetooth 헤드폰은 켜져 있고 연결되어 있어야 합니다."
+
+msgid "Didn't find your device?"
+msgstr "장치를 찾지 못했나요?"
+
+msgid "See all of them in Devices"
+msgstr "장치에서 모두 보기"
+
+msgid "Draw the sound's curve or correct your headphones' sound"
+msgstr "소리 곡선을 그리거나 헤드폰 소리를 보정하세요"

@@ -40,9 +40,6 @@ msgstr "מותאם אישית"
 msgid "Save as profile…"
 msgstr "שמירה כפרופיל…"
 
-msgid "Bass boost"
-msgstr "הגברת בס"
-
 msgid "Clarity"
 msgstr "בהירות"
 
@@ -102,20 +99,11 @@ msgstr "לא ניתן היה להזיז את הרמקולים הווירטואל
 msgid "Equalizer"
 msgstr "אקולייזר"
 
-msgid "Volume and protection"
-msgstr "עוצמת שמע והגנה"
-
 msgid "Clipping protection"
 msgstr "הגנה מפני עיוות"
 
 msgid "Holds peaks before they distort"
 msgstr "בולם שיאים לפני שהם מתעוותים"
-
-msgid ""
-"They apply to {device}. The groups follow the order the sound passes through"
-" them."
-msgstr ""
-"ההגדרות חלות על {device}. הקבוצות מסודרות לפי הסדר שבו הצליל עובר דרכן."
 
 msgid "Ceiling and release apply with the protection on"
 msgstr "התקרה וזמן השחרור חלים כשההגנה פעילה"
@@ -421,12 +409,6 @@ msgstr "מ-{min} עד {max}"
 msgid "Click to type"
 msgstr "לחצו כדי להקליד"
 
-msgid "Less"
-msgstr "פחות"
-
-msgid "More"
-msgstr "יותר"
-
 msgid "Bluetooth headphone microphone"
 msgstr "מיקרופון של אוזניות Bluetooth"
 
@@ -702,9 +684,6 @@ msgstr "תרגום"
 msgid "Main menu"
 msgstr "תפריט ראשי"
 
-msgid "Advanced settings"
-msgstr "הגדרות מתקדמות"
-
 msgctxt "processing"
 msgid "Off"
 msgstr "כבוי"
@@ -925,9 +904,6 @@ msgstr "הצליל נשמע כאילו הוא מגיע מלפנים, פתוח י
 msgid "Fuller sound from the front, each side in its place"
 msgstr "צליל מלא יותר מלפנים, כל צד במקומו"
 
-msgid "Automatic choice"
-msgstr "בחירה אוטומטית"
-
 msgid "Reload"
 msgstr "טעינה מחדש"
 
@@ -943,18 +919,6 @@ msgstr "זוהה כרמקול Bluetooth"
 
 msgid "Automatic"
 msgstr "אוטומטי"
-
-msgid "Choose"
-msgstr "בחירה"
-
-msgid "How to choose the optimization"
-msgstr "איך לבחור את המיטוב"
-
-msgid "Remembered for each device"
-msgstr "נשמר לכל התקן"
-
-msgid "Optimized for"
-msgstr "ממוטב עבור"
 
 msgid "My profiles"
 msgstr "הפרופילים שלי"
@@ -975,24 +939,9 @@ msgstr ""
 msgid "Amount of depth"
 msgstr "מידת העומק"
 
-msgid "Quick adjustments"
-msgstr "כוונונים מהירים"
-
 # === Slider titles ===
 msgid "Bass"
 msgstr "בס"
-
-msgid "Fuller bass on small speakers"
-msgstr "בס מלא יותר ברמקולים קטנים"
-
-msgid "Clearer voices and details"
-msgstr "קולות ופרטים ברורים יותר"
-
-msgid "Even volume"
-msgstr "עוצמה אחידה"
-
-msgid "A compressor: keeps ads and loud scenes from shouting"
-msgstr "מדחס: מונע מפרסומות ומסצנות רועשות לצעוק"
 
 msgid "Options of {preset}"
 msgstr "אפשרויות של {preset}"
@@ -1284,20 +1233,11 @@ msgstr "מאזין ל-{microphone}"
 msgid "Recording what plays on {device}"
 msgstr "מקליט את מה שמתנגן ב-{device}"
 
-msgid "Recording from more than one input: {inputs}"
-msgstr ""
-
-msgid "More than one input"
-msgstr ""
-
 msgid "What plays on {device} (without BigSound's enhancements)"
 msgstr "מה שמתנגן ב-{device} (בלי השיפורים של BigSound)"
 
 msgid "without BigSound's enhancements"
 msgstr "בלי השיפורים של BigSound"
-
-msgid "Brings quiet speech and loud scenes to a similar volume"
-msgstr "מביא דיבור שקט וסצנות רועשות לעוצמה דומה"
 
 msgid "none, nothing playing"
 msgstr "אין, שום דבר לא מתנגן"
@@ -1503,9 +1443,6 @@ msgstr "רמה טובה"
 
 msgid "Too loud"
 msgstr "חזק מדי"
-
-msgid "Too loud on {device}"
-msgstr "חזק מדי ב-{device}"
 
 msgid "Filters of this microphone"
 msgstr "המסננים של המיקרופון הזה"
@@ -2085,9 +2022,6 @@ msgstr "לתוכנית אחת אין צליל"
 msgid "My microphone does not work"
 msgstr "המיקרופון שלי לא עובד"
 
-msgid "My microphone is too quiet, or it distorts"
-msgstr "המיקרופון שלי שקט מדי, או שהוא מעוות"
-
 msgid "The volume is too low even at 100%"
 msgstr "עוצמת השמע נמוכה מדי גם ב-100%"
 
@@ -2253,17 +2187,6 @@ msgid ""
 "later"
 msgstr "ערך חיובי מעכב את המקומות האחרים; ערך שלילי מעכב את הפלט שבשימוש"
 
-msgid "Back to one place only"
-msgstr "חזרה למקום אחד בלבד"
-
-msgid ""
-"The sound may be a little out of sync between them; adjust it in Fix the "
-"sync"
-msgstr "ייתכן שהצליל יהיה מעט לא מסונכרן ביניהם; כווננו אותו ב\"תיקון הסנכרון\""
-
-msgid "Choose 2 places or more"
-msgstr "בחרו 2 מקומות או יותר"
-
 msgid "Low"
 msgstr "נמוך"
 
@@ -2351,21 +2274,11 @@ msgstr "הפסקת ההאזנה"
 msgid "Something wrong with the sound?"
 msgstr "משהו לא בסדר עם הצליל?"
 
-msgid "Say what happens and see what to do"
-msgstr "ספרו מה קורה וראו מה לעשות"
-
 msgid "The sound arrives a little late, and the maximum volume is limited"
 msgstr "הצליל מגיע באיחור קל, ועוצמת השמע המרבית מוגבלת"
 
 msgid "The sound may be a little out of sync between them."
 msgstr "ייתכן שהצליל יהיה מעט לא מסונכרן ביניהם."
-
-msgid "Play on {count}"
-msgid_plural "Play on {count}"
-msgstr[0] "ניגון ב-{count} מקום"
-msgstr[1] "ניגון ב-{count} מקומות"
-msgstr[2] "ניגון ב-{count} מקומות"
-msgstr[3] "ניגון ב-{count} מקומות"
 
 msgid "Playing on:"
 msgstr "מקומות הניגון:"
@@ -2382,27 +2295,11 @@ msgstr "{list} ו-{last}"
 msgid "Where the sound plays"
 msgstr "היכן הצליל מתנגן"
 
-msgid "Playing on {count} place"
-msgid_plural "Playing on {count} places"
-msgstr[0] "מתנגן ב-{count} מקום"
-msgstr[1] "מתנגן ב-{count} מקומות"
-msgstr[2] "מתנגן ב-{count} מקומות"
-msgstr[3] "מתנגן ב-{count} מקומות"
-
-msgid "{places}, at the same time"
-msgstr "{places}, בו־זמנית"
-
 msgid "Show the volume"
 msgstr "הצגת עוצמת השמע"
 
 msgid "Check the sound card"
 msgstr "בדיקת כרטיס הקול"
-
-msgid "Receiver formats and speaker test, in Sound outputs"
-msgstr "תבניות המקלט ובדיקת הרמקולים, ב\"פלטי שמע\""
-
-msgid "Type of sound"
-msgstr "סוג הצליל"
 
 msgid "Adjust to my taste"
 msgstr "התאמה לטעם שלי"
@@ -2417,30 +2314,11 @@ msgstr[1] "{count} מקומות"
 msgstr[2] "{count} מקומות"
 msgstr[3] "{count} מקומות"
 
-msgid "More bass, clear voices and steady volume"
-msgstr "יותר בס, קולות ברורים ועוצמה יציבה"
-
-msgid "Bass boost, clarity, stereo, depth and protection"
-msgstr "הגברת בס, בהירות, סטריאו, עומק והגנה"
-
-msgid ""
-"Each side's volume, connector, sync with the picture, formats, and the "
-"corrections of headphones and hearing"
-msgstr ""
-"עוצמת השמע של כל צד, המחבר, הסנכרון עם התמונה, התבניות והתיקונים של האוזניות"
-" ושל השמיעה"
-
-msgid "More options"
-msgstr "אפשרויות נוספות"
-
 msgid "Echo removal could not start."
 msgstr "לא ניתן היה להפעיל את הסרת ההד."
 
 msgid "Stopped working: use Try again above"
 msgstr "הפסיק לפעול: השתמשו ב\"ניסיון חוזר\" למעלה"
-
-msgid "Choose the type: speakers, headphones, TV…"
-msgstr "בחירת הסוג: רמקולים, אוזניות, טלוויזיה…"
 
 msgid ""
 "Devices exist, but none is chosen, so a program asking for the speakers is "
@@ -2466,13 +2344,6 @@ msgstr ""
 "חלק מההקלטות פשוט שקטות, וגם חלק מההתקנים. עוצמת השמע בעמוד \"האזנה\" עוברת "
 "את 100% עבורם, במחיר של עיוות בקצה העליון."
 
-# === Falar ===
-msgid "You speak through this microphone"
-msgstr "אתם מדברים דרך המיקרופון הזה"
-
-msgid "You speak through this microphone · {model}"
-msgstr "אתם מדברים דרך המיקרופון הזה · {model}"
-
 msgid "Adjust each microphone…"
 msgstr "כוונון כל מיקרופון…"
 
@@ -2482,32 +2353,17 @@ msgstr "המיקרופון שבשימוש"
 msgid "Adjust volume for my voice"
 msgstr "כוונון עוצמת השמע לקול שלי"
 
-msgid "Voice cleaning"
-msgstr "ניקוי קול"
-
 msgid "Noise filter quality"
 msgstr "איכות מסנן הרעשים"
 
 msgid "Technical details"
 msgstr "פרטים טכניים"
 
-msgid "Remove echo"
-msgstr "הסרת הד"
-
 msgid "Only for {device}, which has filters of its own"
 msgstr "רק עבור {device}, שיש לו מסננים משלו"
 
-msgid ""
-"When to remove the echo, silence when I'm not speaking, even out loud and "
-"quiet speech, and each microphone"
-msgstr ""
-"מתי להסיר את ההד, השתקה כשאין דיבור, איזון בין דיבור חזק לשקט, וכל מיקרופון"
-
 msgid "Even out loud and quiet speech"
 msgstr "איזון בין דיבור חזק לשקט"
-
-msgid "When to remove the echo"
-msgstr "מתי להסיר את ההד"
 
 msgid "Every microphone"
 msgstr "כל המיקרופונים"
@@ -2815,9 +2671,6 @@ msgstr "הצליל מקרטע או מתחיל באיטיות"
 msgid "I hear from one side only"
 msgstr "שומעים רק מצד אחד"
 
-msgid "The Bluetooth headphones sound bad"
-msgstr "אוזניות ה-Bluetooth נשמעות רע"
-
 msgid "The TV or the monitor (HDMI) does not appear"
 msgstr "הטלוויזיה או הצג (HDMI) לא מופיעים"
 
@@ -2897,12 +2750,6 @@ msgstr[0] "BigSound ראה את WirePlumber קורס {count} פעם בדקה ה�
 msgstr[1] "BigSound ראה את WirePlumber קורס {count} פעמים בדקה האחרונה."
 msgstr[2] "BigSound ראה את WirePlumber קורס {count} פעמים בדקה האחרונה."
 msgstr[3] "BigSound ראה את WirePlumber קורס {count} פעמים בדקה האחרונה."
-
-msgid ""
-"Pick what you notice. What BigSound detects by itself already shows on Home."
-msgstr ""
-"בחרו את מה שאתם מבחינים בו. מה ש-BigSound מזהה בעצמו כבר מופיע בעמוד "
-"\"בית\"."
 
 msgid "Leave what usually fails playing. BigSound measures for 5 seconds."
 msgstr "השאירו מתנגן את מה שבדרך כלל נכשל. BigSound מודד במשך 5 שניות."
@@ -3177,9 +3024,6 @@ msgstr "כשתוכנה מבקשת זאת, בכל דיבורית Bluetooth. אי�
 msgid "Choose another SOFA file of head measurements."
 msgstr "בחירת קובץ SOFA אחר של מדידות ראש."
 
-msgid "Recommended for this device"
-msgstr "מומלץ להתקן זה"
-
 msgid "You changed: {settings}"
 msgstr "שיניתם: {settings}"
 
@@ -3210,12 +3054,6 @@ msgstr[0] "{count} מסלול מוביל לכאן"
 msgstr[1] "{count} מסלולים מובילים לכאן"
 msgstr[2] "{count} מסלולים מובילים לכאן"
 msgstr[3] "{count} מסלולים מובילים לכאן"
-
-msgid "Choose at least two places"
-msgstr "בחרו לפחות שני מקומות"
-
-msgid "Bass, clarity and more options"
-msgstr "בס, בהירות ואפשרויות נוספות"
 
 msgid "Could not check this computer: {cause}."
 msgstr "לא ניתן היה לבדוק את המחשב הזה: {cause}."
@@ -3298,9 +3136,6 @@ msgstr "חיתוך עודף בס"
 msgid "Equalizer of {device}"
 msgstr "האקולייזר של {device}"
 
-msgid "Lowered points {points} by up to {amount}."
-msgstr "הנקודות {points} הונמכו בעד {amount}."
-
 msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
 msgstr "מנמיך את הקול בכמה שהנקודות מגביהות אותו, כך שהגברה משנה את גוון הצליל ולא את העוצמה"
 
@@ -3330,3 +3165,817 @@ msgstr "שתים עשרה נקודות, חיתוך עודף בס ועוצמת ש
 
 msgid "Raises or lowers each part of the voice"
 msgstr "מגביה או מנמיך כל חלק של הקול"
+
+msgid ""
+"A leveler of perceived loudness (EBU R128): raises quiet passages and lowers "
+"loud ones over a few seconds"
+msgstr ""
+"מאזן של עוצמת השמע הנתפסת (EBU R128): מגביר קטעים שקטים ומנמיך קטעים רועשים "
+"בתוך כמה שניות"
+
+msgid "Recording from more than one input: {inputs}"
+msgstr "מקליט מיותר מכניסה אחת: {inputs}"
+
+msgid "More than one input"
+msgstr "יותר מכניסה אחת"
+
+msgid "Reached full scale on {device}"
+msgstr "הגיע לעוצמה המרבית ב־{device}"
+
+msgid "{count} path starts here"
+msgid_plural "{count} paths start here"
+msgstr[0] "נתיב {count} מתחיל כאן"
+msgstr[1] "{count} נתיבים מתחילים כאן"
+msgstr[2] "{count} נתיבים מתחילים כאן"
+msgstr[3] "{count} נתיבים מתחילים כאן"
+
+msgid ""
+"Pick what you notice. What BigSound detects by itself already shows at the "
+"top of the page."
+msgstr "בחרו במה שאתם מבחינים. מה ש־BigSound מזהה בעצמו כבר מופיע בראש הדף."
+
+msgid "Lowered point {points} by up to {amount}."
+msgid_plural "Lowered points {points} by up to {amount}."
+msgstr[0] "נקודה {points} הונמכה בעד {amount}."
+msgstr[1] "נקודות {points} הונמכו בעד {amount}."
+msgstr[2] "נקודות {points} הונמכו בעד {amount}."
+msgstr[3] "נקודות {points} הונמכו בעד {amount}."
+
+msgctxt "amount"
+msgid "Off"
+msgstr "כבוי"
+
+msgid "A little"
+msgstr "קצת"
+
+msgid "Medium"
+msgstr "בינוני"
+
+msgid "A lot"
+msgstr "הרבה"
+
+msgid "Play on several places"
+msgstr "ניגון בכמה מקומות"
+
+msgid "Playing on"
+msgstr "מתנגן ב־"
+
+msgid "Play on several places…"
+msgstr "ניגון בכמה מקומות…"
+
+msgid "Use this output"
+msgstr "שימוש בפלט הזה"
+
+msgid "This output is not playing now"
+msgstr "הפלט הזה לא מנגן כלום כרגע"
+
+msgid "Use it to hear what its settings change"
+msgstr "השתמשו בו כדי לשמוע מה ההגדרות שלו משנות"
+
+msgid "The headset's microphone is in a call"
+msgstr "המיקרופון של האוזניות בשיחה"
+
+msgid "Meanwhile, music on the headset sounds muffled"
+msgstr "בינתיים, המוזיקה באוזניות נשמעת עמומה"
+
+msgid "Adjust the sync"
+msgstr "כוונון הסנכרון"
+
+msgid "The places may play a little out of sync"
+msgstr "המקומות עשויים לנגן מעט לא מסונכרנים"
+
+msgid "Adjust it if one of them sounds ahead of the other"
+msgstr "כוונו אותו אם אחד מהם נשמע לפני השני"
+
+msgid "Use {microphone}"
+msgstr "שימוש ב־{microphone}"
+
+msgid "Type of device"
+msgstr "סוג המכשיר"
+
+msgid "Chosen by itself; change it if it is wrong"
+msgstr "נבחר אוטומטית; שנו אם הוא שגוי"
+
+msgid "Back to normal"
+msgstr "חזרה לרגיל"
+
+msgid "Everything at normal"
+msgstr "הכול רגיל"
+
+msgid "Make voices clearer"
+msgstr "קולות ברורים יותר"
+
+msgid ""
+"No profile saved yet. Save one in Adjust to my taste once the sound is as you"
+" like it."
+msgstr ""
+"עדיין לא נשמר פרופיל. שמרו אחד בהתאמה לטעם שלי כשהצליל כמו שאתם אוהבים."
+
+msgid "clearer voices"
+msgstr "קולות ברורים יותר"
+
+msgid "night mode"
+msgstr "מצב לילה"
+
+msgid "bass"
+msgstr "בס"
+
+msgid "equalizer"
+msgstr "אקולייזר"
+
+msgid "enveloping sound"
+msgstr "צליל עוטף"
+
+msgid "other settings"
+msgstr "הגדרות אחרות"
+
+msgid "Night mode"
+msgstr "מצב לילה"
+
+msgid "Explosions and jump scares quieter, voices up front"
+msgstr "פיצוצים ורגעי בהלה שקטים יותר, קולות בקדמה"
+
+msgid "My voice is too low on a call, or it distorts"
+msgstr "הקול שלי חלש מדי בשיחה, או מעוות"
+
+msgid "The other person hears an echo"
+msgstr "הצד השני שומע הד"
+
+msgid "Reduce the echo, in Speak"
+msgstr "הפחתת הד, בדיבור"
+
+msgid "Turn it on if the person you talk to hears their own voice back"
+msgstr "הפעילו אם האדם שאתם מדברים איתו שומע את קולו חוזר"
+
+msgid "The volume changes a lot from one video to the next"
+msgstr "עוצמת השמע משתנה מאוד מסרטון לסרטון"
+
+msgid "Quiet speech and loud scenes come to a similar volume"
+msgstr "דיבור שקט וסצנות רועשות מגיעים לעוצמה דומה"
+
+msgid "I cannot make out what people say"
+msgstr "אני לא מבין מה אנשים אומרים"
+
+msgid "Voices stand out from music and effects"
+msgstr "הקולות בולטים מעל המוזיקה והאפקטים"
+
+msgid "The voices do not match the lips"
+msgstr "הקולות לא תואמים לשפתיים"
+
+msgid ""
+"Opens the settings of the output in use, where the sound can wait for the "
+"picture"
+msgstr "פותח את ההגדרות של הפלט שבשימוש, שבו הצליל יכול לחכות לתמונה"
+
+msgid "The Bluetooth headphones sound muffled"
+msgstr "אוזניות ה־Bluetooth נשמעות עמומות"
+
+msgid "Reduce the echo"
+msgstr "הפחתת הד"
+
+msgid "Strengthens the bass the speaker plays and recreates what it cannot"
+msgstr "מחזק את הבס שהרמקול מנגן ויוצר מחדש את מה שאינו מסוגל לנגן"
+
+msgid "Fine enveloping sound settings"
+msgstr "כוונון עדין של הצליל העוטף"
+
+msgid "Stereo and protection"
+msgstr "סטריאו והגנה"
+
+msgid "Fine settings"
+msgstr "כוונון עדין"
+
+msgid "Saved profiles"
+msgstr "פרופילים שמורים"
+
+msgid "Use, rename, import or export"
+msgstr "שימוש, שינוי שם, ייבוא או ייצוא"
+
+msgid "Receiver formats and speaker test"
+msgstr "תבניות המקלט ובדיקת רמקולים"
+
+msgid "Opens the sides; 1.0 leaves it as it is."
+msgstr "פותח את הצדדים; 1.0 משאיר כמו שהוא."
+
+msgid "KEMAR (default)"
+msgstr "KEMAR (ברירת מחדל)"
+
+msgid "Head model, amount and speaker angle"
+msgstr "מודל ראש, כמות וזווית הרמקולים"
+
+msgid "Amount and speaker angle apply with Soft, Natural or Intense depth"
+msgstr "הכמות וזווית הרמקולים חלות עם עומק עדין, טבעי או עוצמתי"
+
+msgid "Ceiling, recovery and input gain"
+msgstr "תקרה, התאוששות והגבר כניסה"
+
+msgid "Same (0 dB)"
+msgstr "אותו דבר (0 dB)"
+
+msgid "A little stronger"
+msgstr "קצת חזק יותר"
+
+msgid "Stronger"
+msgstr "חזק יותר"
+
+msgid "Much stronger"
+msgstr "הרבה יותר חזק"
+
+msgid "A little weaker"
+msgstr "קצת חלש יותר"
+
+msgid "Weaker"
+msgstr "חלש יותר"
+
+msgid "Much weaker"
+msgstr "הרבה יותר חלש"
+
+msgid "stronger"
+msgstr "חזק יותר"
+
+msgid "same"
+msgstr "אותו דבר"
+
+msgid "weaker"
+msgstr "חלש יותר"
+
+msgctxt "ear graph"
+msgid "bass"
+msgstr "בס"
+
+msgctxt "ear graph"
+msgid "voice"
+msgstr "קול"
+
+msgctxt "ear graph"
+msgid "treble"
+msgstr "טרבל"
+
+msgid "Barely any change"
+msgstr "כמעט אין שינוי"
+
+msgid "Bass stronger · up to {gain}"
+msgstr "בס חזק יותר · עד {gain}"
+
+msgid "Voice stronger · up to {gain}"
+msgstr "קול חזק יותר · עד {gain}"
+
+msgid "Treble stronger · up to {gain}"
+msgstr "טרבל חזק יותר · עד {gain}"
+
+msgid "It takes about 4 minutes. It is not a medical exam."
+msgstr "זה לוקח כ־4 דקות. זו לא בדיקה רפואית."
+
+msgid "Adjust the sound to your hearing"
+msgstr "התאמת הצליל לשמיעה שלכם"
+
+msgid ""
+"You hear some beeps through the headphones and press a button when you hear "
+"them. In the end, BigSound strengthens the sounds each ear hears less. This "
+"changes only the sound of these headphones, and you can turn it off whenever "
+"you like."
+msgstr ""
+"תשמעו כמה צפצופים באוזניות ותלחצו על כפתור כשתשמעו אותם. בסוף, BigSound מחזק "
+"את הצלילים שכל אוזן שומעת פחות. זה משנה רק את הצליל של האוזניות האלה, ואפשר "
+"לכבות את זה מתי שרוצים."
+
+msgid "Use the adjustment to my hearing"
+msgstr "שימוש בהתאמה לשמיעה שלי"
+
+msgid "With adjustment"
+msgstr "עם התאמה"
+
+msgid "Without adjustment"
+msgstr "בלי התאמה"
+
+msgid "Leave something playing and switch"
+msgstr "השאירו משהו מתנגן והחליפו"
+
+msgid "Compare"
+msgstr "השוואה"
+
+msgid "Touch a point to change it"
+msgstr "געו בנקודה כדי לשנות אותה"
+
+msgid "Back to the test's value"
+msgstr "חזרה לערך של הבדיקה"
+
+msgid "Test this sound again"
+msgstr "בדיקה חוזרת של הצליל הזה"
+
+msgid "Take the whole test again"
+msgstr "ביצוע כל הבדיקה מחדש"
+
+msgid "Remove the adjustment"
+msgstr "הסרת ההתאמה"
+
+msgid "About this adjustment"
+msgstr "על ההתאמה הזו"
+
+msgid ""
+"This is not a medical exam. If you feel you hear less, see a health "
+"professional."
+msgstr ""
+"זו לא בדיקה רפואית. אם אתם מרגישים שאתם שומעים פחות, פנו לאיש מקצוע בתחום "
+"הבריאות."
+
+msgid "Remove the adjustment?"
+msgstr "להסיר את ההתאמה?"
+
+msgid "The sound goes back to how it was, and the test is deleted."
+msgstr "הצליל חוזר להיות כמו שהיה, והבדיקה נמחקת."
+
+msgid "The sound is as it was before this adjustment. Your test stays kept."
+msgstr "הצליל כמו לפני ההתאמה הזו. הבדיקה שלכם נשמרת."
+
+msgid ""
+"Nothing gets louder than these headphones already played; the sound may seem "
+"a little quieter."
+msgstr ""
+"שום דבר לא יהיה חזק יותר ממה שהאוזניות האלה כבר ניגנו; הצליל עשוי להישמע מעט "
+"שקט יותר."
+
+msgid "● changed by you · – the test's value"
+msgstr "● שונה על ידיכם · – הערך של הבדיקה"
+
+msgid "◌ no sure answer in the test"
+msgstr "◌ אין תשובה ודאית בבדיקה"
+
+msgid "you changed this point"
+msgstr "שיניתם את הנקודה הזו"
+
+msgid "1 dB per press"
+msgstr "1 dB לכל לחיצה"
+
+msgid "Weaker: {sound}"
+msgstr "חלש יותר: {sound}"
+
+msgid "Stronger: {sound}"
+msgstr "חזק יותר: {sound}"
+
+msgid "{sound} ({ear}): not heard in the test"
+msgstr "{sound} ({ear}): לא נשמע בבדיקה"
+
+msgid "{sound} ({ear}): the answers differed"
+msgstr "{sound} ({ear}): התשובות היו שונות"
+
+msgid "It may be the volume or how the headphone sits"
+msgstr "ייתכן שזו עוצמת השמע או האופן שבו האוזנייה מונחת"
+
+msgid "Test again"
+msgstr "בדיקה חוזרת"
+
+msgid "%-d %B"
+msgstr "%-d ב%B"
+
+msgid "Made on {date} with {device}"
+msgstr "נעשה ב־{date} עם {device}"
+
+msgid "Made with {device}"
+msgstr "נעשה עם {device}"
+
+msgid "Headphone correction: {name}"
+msgstr "תיקון אוזניות: {name}"
+
+msgid "No headphone correction"
+msgstr "אין תיקון אוזניות"
+
+msgid "test volume {volume}"
+msgstr "עוצמת הבדיקה {volume}"
+
+msgid ""
+"made with another headphone correction: take the test again for a better "
+"result"
+msgstr "נעשה עם תיקון אוזניות אחר: בצעו את הבדיקה מחדש לתוצאה טובה יותר"
+
+msgid "Bass (250 Hz)"
+msgstr "בס (250 Hz)"
+
+msgid "Low mids (500 Hz)"
+msgstr "אמצע נמוך (500 Hz)"
+
+msgid "Voice (1 kHz)"
+msgstr "קול (1 kHz)"
+
+msgid "Clear voice (2 kHz)"
+msgstr "קול ברור (2 kHz)"
+
+msgid "Treble (4 kHz)"
+msgstr "טרבל (4 kHz)"
+
+msgid "Fine treble (8 kHz)"
+msgstr "טרבל עדין (8 kHz)"
+
+msgid "Left ear"
+msgstr "אוזן שמאל"
+
+msgid "Right ear"
+msgstr "אוזן ימין"
+
+msgid "Headphone volume"
+msgstr "עוצמת האוזניות"
+
+msgid "Pause"
+msgstr "השהיה"
+
+msgid "Continue"
+msgstr "המשך"
+
+msgid "After this, do not touch the volume until the test ends."
+msgstr "מעכשיו אל תגעו בעוצמת השמע עד סוף הבדיקה."
+
+msgid "Ready, start"
+msgstr "מוכן, להתחיל"
+
+msgid "Heard"
+msgstr "שמעתי"
+
+msgid "Stop the test"
+msgstr "עצירת הבדיקה"
+
+msgid "Go on anyway"
+msgstr "להמשיך בכל זאת"
+
+msgid "Check and try again"
+msgstr "בדיקה וניסיון חוזר"
+
+msgid "Nothing is kept before you choose."
+msgstr "שום דבר לא נשמר לפני שתבחרו."
+
+msgid "Discard"
+msgstr "ביטול"
+
+msgid "Use this adjustment"
+msgstr "שימוש בהתאמה הזו"
+
+msgid "Or press the space bar"
+msgstr "או לחצו על מקש הרווח"
+
+msgid ""
+"Put on the headphones: the side marked L on the left ear, R on the right. "
+"Stay somewhere quiet and pause music and videos."
+msgstr ""
+"הרכיבו את האוזניות: הצד המסומן L על האוזן השמאלית, R על הימנית. היו במקום שקט"
+" והשהו מוזיקה וסרטונים."
+
+msgid ""
+"You are hearing beeps on both sides. Change the volume until the beep is "
+"quiet, but easy to hear."
+msgstr ""
+"אתם שומעים צפצופים בשני הצדדים. שנו את עוצמת השמע עד שהצפצוף יהיה שקט, אבל קל"
+" לשמיעה."
+
+msgid "Left ear noted. Now the right ear."
+msgstr "אוזן שמאל נרשמה. עכשיו אוזן ימין."
+
+msgid "You did not mark the first two sounds on this side"
+msgstr "לא סימנתם את שני הצלילים הראשונים בצד הזה"
+
+msgid ""
+"Check that the headphone is on and well placed. If you already know you hear "
+"little on this side, you can go on: for the sounds you do not hear, the "
+"adjustment strengthens this side with care, without overdoing it."
+msgstr ""
+"ודאו שהאוזנייה מורכבת ומונחת היטב. אם אתם כבר יודעים שאתם שומעים מעט בצד הזה,"
+" אפשר להמשיך: לצלילים שאינכם שומעים, ההתאמה מחזקת את הצד הזה בזהירות, בלי "
+"להגזים."
+
+msgid ""
+"Nothing gets louder than these headphones already played: the adjustment "
+"lowers the rest to make room."
+msgstr ""
+"שום דבר לא יהיה חזק יותר ממה שהאוזניות האלה כבר ניגנו: ההתאמה מנמיכה את השאר "
+"כדי לפנות מקום."
+
+msgid "Both sides answered alike. The adjustment barely changes the sound."
+msgstr "שני הצדדים ענו אותו דבר. ההתאמה כמעט לא משנה את הצליל."
+
+msgid "The adjustment will make the bass stronger on the left side"
+msgstr "ההתאמה תחזק את הבס בצד שמאל"
+
+msgid "The adjustment will make the voice stronger on the left side"
+msgstr "ההתאמה תחזק את הקול בצד שמאל"
+
+msgid "The adjustment will make the treble stronger on the left side"
+msgstr "ההתאמה תחזק את הטרבל בצד שמאל"
+
+msgid "The adjustment will make the bass stronger on the right side"
+msgstr "ההתאמה תחזק את הבס בצד ימין"
+
+msgid "The adjustment will make the voice stronger on the right side"
+msgstr "ההתאמה תחזק את הקול בצד ימין"
+
+msgid "The adjustment will make the treble stronger on the right side"
+msgstr "ההתאמה תחזק את הטרבל בצד ימין"
+
+msgid ""
+"One sound was not heard on the left side ({sound}). It may be the volume or "
+"how the headphone sits. You can test only that sound again."
+msgstr ""
+"צליל אחד לא נשמע בצד שמאל ({sound}). ייתכן שזו עוצמת השמע או האופן שבו "
+"האוזנייה מונחת. אפשר לבדוק מחדש רק את הצליל הזה."
+
+msgid ""
+"One sound was not heard on the right side ({sound}). It may be the volume or "
+"how the headphone sits. You can test only that sound again."
+msgstr ""
+"צליל אחד לא נשמע בצד ימין ({sound}). ייתכן שזו עוצמת השמע או האופן שבו "
+"האוזנייה מונחת. אפשר לבדוק מחדש רק את הצליל הזה."
+
+msgid "Hearing test"
+msgstr "בדיקת שמיעה"
+
+msgid "Testing again: {sound}"
+msgstr "בדיקה חוזרת: {sound}"
+
+msgid "Your answers are kept. Go on when you like."
+msgstr "התשובות שלכם נשמרו. המשיכו מתי שתרצו."
+
+msgid "The test needs an output with a left and a right channel."
+msgstr "הבדיקה צריכה פלט עם ערוץ שמאלי וערוץ ימני."
+
+msgid ""
+"The test uses the volume of {volume}. When you leave, the volume goes back to"
+" what it was."
+msgstr ""
+"הבדיקה משתמשת בעוצמת שמע של {volume}. כשתצאו, עוצמת השמע תחזור למה שהייתה."
+
+msgid ""
+"The beeps start faint and get stronger. Press Heard as soon as you hear the "
+"beep."
+msgstr "הצפצופים מתחילים חלשים ומתחזקים. לחצו על שמעתי ברגע שתשמעו את הצפצוף."
+
+msgid "Almost done"
+msgstr "כמעט סיימנו"
+
+msgid "One more sound on this side, to check"
+msgstr "עוד צליל אחד בצד הזה, לבדיקה"
+
+msgid "Sound {number} of {count}"
+msgstr "צליל {number} מתוך {count}"
+
+msgid ""
+"The beep did not play. Check that the output is still connected, then try "
+"again."
+msgstr "הצפצוף לא התנגן. ודאו שהפלט עדיין מחובר ונסו שוב."
+
+msgid "Right. Once more, to confirm."
+msgstr "נכון. עוד פעם אחת, לאישור."
+
+msgid "Wait to hear the beep before pressing Heard."
+msgstr "חכו לשמוע את הצפצוף לפני שתלחצו על שמעתי."
+
+msgid "The volume is high for the test. Lower it a little."
+msgstr "עוצמת השמע גבוהה מדי לבדיקה. הנמיכו אותה מעט."
+
+msgid "Test done"
+msgstr "הבדיקה הסתיימה"
+
+msgid ""
+"In the earlier test: {before} (you changed it to {changed}). In this test: "
+"{now}."
+msgstr "בבדיקה הקודמת: {before} (שיניתם ל־{changed}). בבדיקה הזו: {now}."
+
+msgid "In the earlier test: {before}. In this test: {now}."
+msgstr "בבדיקה הקודמת: {before}. בבדיקה הזו: {now}."
+
+msgid "If you use this one, your change at this point goes."
+msgstr "אם תשתמשו בזה, השינוי שלכם בנקודה הזו יאבד."
+
+msgid "Keep as it was"
+msgstr "להשאיר כמו שהיה"
+
+msgid "Use this one"
+msgstr "להשתמש בזה"
+
+msgid "Stop the test?"
+msgstr "לעצור את הבדיקה?"
+
+msgid "The answers of this test will be discarded."
+msgstr "התשובות של הבדיקה הזו יימחקו."
+
+msgid "Continue the test"
+msgstr "המשך הבדיקה"
+
+msgid "Discard the test"
+msgstr "ביטול הבדיקה"
+
+msgid ""
+"The output or its socket changed, so the levels found no longer compare. "
+"Start again with them as they are."
+msgstr ""
+"הפלט או השקע שלו השתנה, ולכן אי אפשר עוד להשוות את הרמות שנמצאו. התחילו מחדש "
+"עם המצב הנוכחי."
+
+msgid "The volume changed. It is back to the test's volume ({volume})."
+msgstr "עוצמת השמע השתנתה. היא חזרה לעוצמת הבדיקה ({volume})."
+
+msgid "A 4-minute test · changes only the sound of these headphones"
+msgstr "בדיקה של 4 דקות · משנה רק את הצליל של האוזניות האלה"
+
+msgid "Off · your test is kept"
+msgstr "כבוי · הבדיקה שלכם נשמרת"
+
+msgid "On · only on these headphones"
+msgstr "פועל · רק באוזניות האלה"
+
+msgid ""
+"{count} sound was not heard. It may be the volume or how the headphone sits. "
+"You can test only those sounds again."
+msgid_plural ""
+"{count} sounds were not heard. It may be the volume or how the headphone "
+"sits. You can test only those sounds again."
+msgstr[0] ""
+"צליל {count} לא נשמע. ייתכן שזו עוצמת השמע או האופן שבו האוזנייה מונחת. אפשר "
+"לבדוק מחדש רק את הצלילים האלה."
+msgstr[1] ""
+"{count} צלילים לא נשמעו. ייתכן שזו עוצמת השמע או האופן שבו האוזנייה מונחת. "
+"אפשר לבדוק מחדש רק את הצלילים האלה."
+msgstr[2] ""
+"{count} צלילים לא נשמעו. ייתכן שזו עוצמת השמע או האופן שבו האוזנייה מונחת. "
+"אפשר לבדוק מחדש רק את הצלילים האלה."
+msgstr[3] ""
+"{count} צלילים לא נשמעו. ייתכן שזו עוצמת השמע או האופן שבו האוזנייה מונחת. "
+"אפשר לבדוק מחדש רק את הצלילים האלה."
+
+msgid "About {count} minute left"
+msgid_plural "About {count} minutes left"
+msgstr[0] "נותרה בערך דקה {count}"
+msgstr[1] "נותרו בערך {count} דקות"
+msgstr[2] "נותרו בערך {count} דקות"
+msgstr[3] "נותרו בערך {count} דקות"
+
+msgid "Open on a page: listen, speak, programs or devices"
+msgstr "פתיחה בדף: listen, speak, programs או devices"
+
+msgid "The sound service went down {count} time in the last minute"
+msgid_plural "The sound service went down {count} times in the last minute"
+msgstr[0] "שירות השמע נפל פעם {count} בדקה האחרונה"
+msgstr[1] "שירות השמע נפל {count} פעמים בדקה האחרונה"
+msgstr[2] "שירות השמע נפל {count} פעמים בדקה האחרונה"
+msgstr[3] "שירות השמע נפל {count} פעמים בדקה האחרונה"
+
+msgid "The sound service keeps going down after restarting"
+msgstr "שירות השמע ממשיך ליפול אחרי הפעלה מחדש"
+
+msgid "Even out speech and equalizer"
+msgstr "איזון דיבור ואקולייזר"
+
+msgid ""
+"Brings loud and quiet speech closer together, as a compressor does. At 0 % it"
+" is off."
+msgstr "מקרב דיבור חזק ודיבור שקט זה לזה, כמו מדחס. ב־0 % הוא כבוי."
+
+msgid "What Even out does"
+msgstr "מה עושה איזון"
+
+msgid "Even out"
+msgstr "איזון"
+
+msgctxt "voice"
+msgid "Equalizer"
+msgstr "אקולייזר"
+
+msgid "Not in use now"
+msgstr "לא בשימוש כרגע"
+
+msgid "Ready"
+msgstr "מוכן"
+
+msgid "Removes the voices of other people"
+msgstr "מסיר קולות של אנשים אחרים"
+
+msgid ""
+"Values set on the command line replace the recommended ones for the "
+"Economical noise filter."
+msgstr ""
+"ערכים שהוגדרו בשורת הפקודה מחליפים את הערכים המומלצים למסנן הרעש החסכוני."
+
+msgid "Reduce background noise"
+msgstr "הפחתת רעשי רקע"
+
+msgctxt "noise filter"
+msgid "Off"
+msgstr "כבוי"
+
+msgid "Economical (DFN3)"
+msgstr "חסכוני (DFN3)"
+
+msgid "High quality (DPDFNet)"
+msgstr "איכות גבוהה (DPDFNet)"
+
+msgid "Removes fan, keyboard, traffic and room noise"
+msgstr "מסיר רעש של מאוורר, מקלדת, תנועה וחדר"
+
+msgid "Reduce room echo"
+msgstr "הפחתת הד החדר"
+
+msgid ""
+"Removes from the recording the sound you hear on speakers connected to the "
+"computer"
+msgstr "מסיר מההקלטה את הצליל שאתם שומעים ברמקולים המחוברים למחשב"
+
+msgid ""
+"1 keeps quiet voices and lets more noise through; 5 mutes more noise and may "
+"cut faint words."
+msgstr ""
+"1 שומר קולות שקטים ומעביר יותר רעש; 5 משתיק יותר רעש ועלול לקטוע מילים "
+"שנאמרות בשקט."
+
+msgid "Back"
+msgstr "חזרה"
+
+msgid "Choose another output"
+msgstr "בחירת פלט אחר"
+
+msgid "Choose another microphone"
+msgstr "בחירת מיקרופון אחר"
+
+msgid "Audio output"
+msgstr "פלט שמע"
+
+msgid "Audio input"
+msgstr "קלט שמע"
+
+msgid "Voices and volume"
+msgstr "קולות ועוצמת שמע"
+
+msgid "Steady volume"
+msgstr "עוצמת שמע יציבה"
+
+msgid "One video does not come out much louder than another"
+msgstr "סרטון אחד לא נשמע חזק בהרבה מאחר"
+
+msgid "steady volume"
+msgstr "עוצמת שמע יציבה"
+
+msgid "Voices, volume, bass, enveloping sound and equalizer"
+msgstr "קולות, עוצמת שמע, בס, צליל עוטף ואקולייזר"
+
+msgid "Settings of each output"
+msgstr "הגדרות כל פלט"
+
+msgid "Volume of each side and sound delay"
+msgstr "עוצמת כל צד והשהיית הצליל"
+
+msgid "Enhancements are off"
+msgstr "השיפורים כבויים"
+
+msgid "Every device plays the original sound"
+msgstr "כל מכשיר מנגן את הצליל המקורי"
+
+msgid "Turn on enhancements"
+msgstr "הפעלת השיפורים"
+
+msgid "Turn on the enhancements on Listen to hear these settings."
+msgstr "הפעילו את השיפורים בהאזנה כדי לשמוע את ההגדרות האלה."
+
+msgid "No enhancements: night mode, equalizer and adjustments are off"
+msgstr "בלי שיפורים: מצב לילה, אקולייזר והתאמות כבויים"
+
+msgid "Steady volume, in Adjust to my taste"
+msgstr "עוצמת שמע יציבה, בהתאמה לטעם שלי"
+
+msgid "Make voices clearer, in Adjust to my taste"
+msgstr "קולות ברורים יותר, בהתאמה לטעם שלי"
+
+msgid "Mode of this device"
+msgstr "המצב של המכשיר הזה"
+
+msgid "Better sound; the headphones' microphone stays off"
+msgstr "צליל טוב יותר; המיקרופון של האוזניות נשאר כבוי"
+
+msgid "Looking for a microphone?"
+msgstr "מחפשים מיקרופון?"
+
+msgid "On “{card}”, choose “{mode}” in Mode of this device."
+msgstr "ב־\"{card}\", בחרו \"{mode}\" תחת \"המצב של המכשיר הזה\"."
+
+msgid "The music plays a little worse; to go back, choose “{mode}”."
+msgstr "המוזיקה נשמעת מעט פחות טוב; כדי לחזור, בחרו \"{mode}\"."
+
+msgid ""
+"Plug in the microphone and check its cable. Bluetooth headphones must be on "
+"and connected."
+msgstr ""
+"חברו את המיקרופון ובדקו את הכבל. אוזניות Bluetooth צריכות להיות מופעלות "
+"ומחוברות."
+
+msgid "Looking for where the sound plays?"
+msgstr "מחפשים מאיפה יוצא הצליל?"
+
+msgid ""
+"Turn on the TV, the monitor or the speakers and check the cable. Bluetooth "
+"headphones must be on and connected."
+msgstr ""
+"הפעילו את הטלוויזיה, המסך או הרמקולים ובדקו את הכבל. אוזניות Bluetooth צריכות"
+" להיות מופעלות ומחוברות."
+
+msgid "Didn't find your device?"
+msgstr "לא מצאתם את המכשיר שלכם?"
+
+msgid "See all of them in Devices"
+msgstr "הצגת כולם בהתקנים"
+
+msgid "Draw the sound's curve or correct your headphones' sound"
+msgstr "ציירו את עקומת הצליל או תקנו את הצליל של האוזניות שלכם"

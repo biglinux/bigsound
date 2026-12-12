@@ -40,9 +40,6 @@ msgstr "Egyéni"
 msgid "Save as profile…"
 msgstr "Mentés profilként…"
 
-msgid "Bass boost"
-msgstr "Basszuskiemelés"
-
 msgid "Clarity"
 msgstr "Tisztaság"
 
@@ -107,20 +104,11 @@ msgstr "Nem sikerült áthelyezni a virtuális hangszórókat"
 msgid "Equalizer"
 msgstr "Hangszínszabályzó"
 
-msgid "Volume and protection"
-msgstr "Hangerő és védelem"
-
 msgid "Clipping protection"
 msgstr "Torzítás elleni védelem"
 
 msgid "Holds peaks before they distort"
 msgstr "Megfogja a csúcsokat, mielőtt torzulnának"
-
-msgid ""
-"They apply to {device}. The groups follow the order the sound passes through"
-" them."
-msgstr ""
-"Erre vonatkoznak: {device}. A csoportok a hang útjának sorrendjét követik."
 
 msgid "Ceiling and release apply with the protection on"
 msgstr "A plafon és az elengedés csak bekapcsolt védelemmel érvényes"
@@ -451,12 +439,6 @@ msgstr "{min} és {max} között"
 msgid "Click to type"
 msgstr "Kattintson a beíráshoz"
 
-msgid "Less"
-msgstr "Kevesebb"
-
-msgid "More"
-msgstr "Több"
-
 msgid "Bluetooth headphone microphone"
 msgstr "Bluetooth-fejhallgató mikrofonja"
 
@@ -743,9 +725,6 @@ msgstr "Fordítás"
 msgid "Main menu"
 msgstr "Főmenü"
 
-msgid "Advanced settings"
-msgstr "Speciális beállítások"
-
 msgctxt "processing"
 msgid "Off"
 msgstr "Kikapcsolva"
@@ -965,9 +944,6 @@ msgstr "A hang mintha elölről jönne, nyitottabban"
 msgid "Fuller sound from the front, each side in its place"
 msgstr "Teltebb hang elölről, minden oldal a helyén"
 
-msgid "Automatic choice"
-msgstr "Automatikus választás"
-
 msgid "Reload"
 msgstr "Újratöltés"
 
@@ -983,18 +959,6 @@ msgstr "Bluetooth-hangszóróként felismerve"
 
 msgid "Automatic"
 msgstr "Automatikus"
-
-msgid "Choose"
-msgstr "Választás"
-
-msgid "How to choose the optimization"
-msgstr "Az optimalizálás kiválasztásának módja"
-
-msgid "Remembered for each device"
-msgstr "Eszközönként megjegyezve"
-
-msgid "Optimized for"
-msgstr "Optimalizálás célja"
 
 msgid "My profiles"
 msgstr "Saját profilok"
@@ -1015,25 +979,9 @@ msgstr ""
 msgid "Amount of depth"
 msgstr "Mélység mértéke"
 
-msgid "Quick adjustments"
-msgstr "Gyors beállítások"
-
 # === Slider titles ===
 msgid "Bass"
 msgstr "Basszus"
-
-msgid "Fuller bass on small speakers"
-msgstr "Teltebb basszus kis hangszórókon"
-
-msgid "Clearer voices and details"
-msgstr "Tisztább beszéd és részletek"
-
-msgid "Even volume"
-msgstr "Kiegyenlített hangerő"
-
-msgid "A compressor: keeps ads and loud scenes from shouting"
-msgstr ""
-"Kompresszor: nem hagyja, hogy a reklámok és a hangos jelenetek kiabáljanak"
 
 msgid "Options of {preset}"
 msgstr "Beállítások: {preset}"
@@ -1332,20 +1280,11 @@ msgstr "Ezt hallgatja: {microphone}"
 msgid "Recording what plays on {device}"
 msgstr "Rögzíti, ami itt szól: {device}"
 
-msgid "Recording from more than one input: {inputs}"
-msgstr ""
-
-msgid "More than one input"
-msgstr ""
-
 msgid "What plays on {device} (without BigSound's enhancements)"
 msgstr "Ami itt szól: {device} (a BigSound hangjavításai nélkül)"
 
 msgid "without BigSound's enhancements"
 msgstr "a BigSound hangjavításai nélkül"
-
-msgid "Brings quiet speech and loud scenes to a similar volume"
-msgstr "A halk beszédet és a hangos jeleneteket hasonló hangerőre hozza"
 
 msgid "none, nothing playing"
 msgstr "nincs, semmi sem szól"
@@ -1552,9 +1491,6 @@ msgstr "Jó szint"
 
 msgid "Too loud"
 msgstr "Túl hangos"
-
-msgid "Too loud on {device}"
-msgstr "Túl hangos itt: {device}"
 
 msgid "Filters of this microphone"
 msgstr "Ennek a mikrofonnak a szűrői"
@@ -2125,9 +2061,6 @@ msgstr "Egy programnak nincs hangja"
 msgid "My microphone does not work"
 msgstr "A mikrofonom nem működik"
 
-msgid "My microphone is too quiet, or it distorts"
-msgstr "A mikrofonom túl halk, vagy torzít"
-
 msgid "The volume is too low even at 100%"
 msgstr "A hangerő még 100%-on is túl alacsony"
 
@@ -2309,18 +2242,6 @@ msgstr ""
 "Pozitív érték esetén a többi hely szól később, negatív esetén a használt "
 "kimenet"
 
-msgid "Back to one place only"
-msgstr "Vissza egyetlen helyre"
-
-msgid ""
-"The sound may be a little out of sync between them; adjust it in Fix the "
-"sync"
-msgstr ""
-"A hang kissé elcsúszhat közöttük; állítsa be a Szinkron javítása résznél"
-
-msgid "Choose 2 places or more"
-msgstr "Válasszon legalább 2 helyet"
-
 msgid "Low"
 msgstr "Halk"
 
@@ -2408,19 +2329,11 @@ msgstr "Hallgatás leállítása"
 msgid "Something wrong with the sound?"
 msgstr "Valami nem stimmel a hanggal?"
 
-msgid "Say what happens and see what to do"
-msgstr "Mondja el, mi történik, és nézze meg, mit tehet"
-
 msgid "The sound arrives a little late, and the maximum volume is limited"
 msgstr "A hang kissé késve érkezik, és a maximális hangerő korlátozott"
 
 msgid "The sound may be a little out of sync between them."
 msgstr "A hang kissé elcsúszhat közöttük."
-
-msgid "Play on {count}"
-msgid_plural "Play on {count}"
-msgstr[0] "Lejátszás {count} helyen"
-msgstr[1] "Lejátszás {count} helyen"
 
 msgid "Playing on:"
 msgstr "Lejátszás itt:"
@@ -2437,25 +2350,11 @@ msgstr "{list} és {last}"
 msgid "Where the sound plays"
 msgstr "Hol szól a hang"
 
-msgid "Playing on {count} place"
-msgid_plural "Playing on {count} places"
-msgstr[0] "Lejátszás {count} helyen"
-msgstr[1] "Lejátszás {count} helyen"
-
-msgid "{places}, at the same time"
-msgstr "{places}, egyszerre"
-
 msgid "Show the volume"
 msgstr "Hangerő megjelenítése"
 
 msgid "Check the sound card"
 msgstr "Hangkártya ellenőrzése"
-
-msgid "Receiver formats and speaker test, in Sound outputs"
-msgstr "Erősítőformátumok és hangszóróteszt, a Hangkimenetek oldalon"
-
-msgid "Type of sound"
-msgstr "Hangtípus"
 
 msgid "Adjust to my taste"
 msgstr "Ízlésem szerinti beállítás"
@@ -2468,30 +2367,11 @@ msgid_plural "{count} places"
 msgstr[0] "{count} hely"
 msgstr[1] "{count} hely"
 
-msgid "More bass, clear voices and steady volume"
-msgstr "Több basszus, tiszta beszéd és egyenletes hangerő"
-
-msgid "Bass boost, clarity, stereo, depth and protection"
-msgstr "Basszuskiemelés, tisztaság, sztereó, mélység és védelem"
-
-msgid ""
-"Each side's volume, connector, sync with the picture, formats, and the "
-"corrections of headphones and hearing"
-msgstr ""
-"Oldalankénti hangerő, csatlakozó, szinkron a képpel, formátumok, valamint a "
-"fejhallgató- és hallás szerinti korrekciók"
-
-msgid "More options"
-msgstr "További lehetőségek"
-
 msgid "Echo removal could not start."
 msgstr "A visszhangszűrés nem tudott elindulni."
 
 msgid "Stopped working: use Try again above"
 msgstr "Leállt: használja a fenti Újrapróbálás gombot"
-
-msgid "Choose the type: speakers, headphones, TV…"
-msgstr "Válassza ki a típust: hangszórók, fejhallgató, tévé…"
 
 msgid ""
 "Devices exist, but none is chosen, so a program asking for the speakers is "
@@ -2519,13 +2399,6 @@ msgstr ""
 "Hallgatás oldal hangereje 100% fölé is mehet, a csúcsokon jelentkező "
 "torzítás árán."
 
-# === Falar ===
-msgid "You speak through this microphone"
-msgstr "Ezen a mikrofonon keresztül beszél"
-
-msgid "You speak through this microphone · {model}"
-msgstr "Ezen a mikrofonon keresztül beszél · {model}"
-
 msgid "Adjust each microphone…"
 msgstr "Mikrofonok egyenkénti beállítása…"
 
@@ -2535,33 +2408,17 @@ msgstr "Használt mikrofon"
 msgid "Adjust volume for my voice"
 msgstr "Hangerő beállítása a hangomhoz"
 
-msgid "Voice cleaning"
-msgstr "Hangtisztítás"
-
 msgid "Noise filter quality"
 msgstr "Zajszűrő minősége"
 
 msgid "Technical details"
 msgstr "Műszaki részletek"
 
-msgid "Remove echo"
-msgstr "Visszhangszűrés"
-
 msgid "Only for {device}, which has filters of its own"
 msgstr "Csak ehhez: {device} (saját szűrői vannak)"
 
-msgid ""
-"When to remove the echo, silence when I'm not speaking, even out loud and "
-"quiet speech, and each microphone"
-msgstr ""
-"Mikor szűrje a visszhangot, csend, amikor nem beszélek, a hangos és halk "
-"beszéd kiegyenlítése, valamint az egyes mikrofonok"
-
 msgid "Even out loud and quiet speech"
 msgstr "Hangos és halk beszéd kiegyenlítése"
-
-msgid "When to remove the echo"
-msgstr "Mikor szűrje a visszhangot"
 
 msgid "Every microphone"
 msgstr "Minden mikrofon"
@@ -2877,9 +2734,6 @@ msgstr "A hang akadozik, vagy késve indul"
 msgid "I hear from one side only"
 msgstr "Csak az egyik oldalon hallok"
 
-msgid "The Bluetooth headphones sound bad"
-msgstr "A Bluetooth-fejhallgató rosszul szól"
-
 msgid "The TV or the monitor (HDMI) does not appear"
 msgstr "A tévé vagy a monitor (HDMI) nem jelenik meg"
 
@@ -2961,12 +2815,6 @@ msgstr[0] ""
 msgstr[1] ""
 "A BigSound az elmúlt percben {count} alkalommal látta leállni a "
 "WirePlumbert."
-
-msgid ""
-"Pick what you notice. What BigSound detects by itself already shows on Home."
-msgstr ""
-"Válassza ki, amit tapasztal. Amit a BigSound magától észlel, az már "
-"megjelenik a Kezdőlapon."
 
 msgid "Leave what usually fails playing. BigSound measures for 5 seconds."
 msgstr ""
@@ -3242,9 +3090,6 @@ msgstr "Amikor egy program kéri, minden Bluetooth-headsetnél. A zene minőség
 msgid "Choose another SOFA file of head measurements."
 msgstr "Másik SOFA-fájl választása fejmérési adatokkal."
 
-msgid "Recommended for this device"
-msgstr "Ajánlott ehhez az eszközhöz"
-
 msgid "You changed: {settings}"
 msgstr "Ön ezt módosította: {settings}"
 
@@ -3273,12 +3118,6 @@ msgid "{count} path leads here"
 msgid_plural "{count} paths lead here"
 msgstr[0] "{count} útvonal vezet ide"
 msgstr[1] "{count} útvonal vezet ide"
-
-msgid "Choose at least two places"
-msgstr "Válasszon legalább két helyet"
-
-msgid "Bass, clarity and more options"
-msgstr "Basszus, tisztaság és további lehetőségek"
 
 msgid "Could not check this computer: {cause}."
 msgstr "Nem sikerült ellenőrizni ezt a számítógépet: {cause}."
@@ -3361,9 +3200,6 @@ msgstr "Felesleges basszus levágása"
 msgid "Equalizer of {device}"
 msgstr "{device} hangszínszabályzója"
 
-msgid "Lowered points {points} by up to {amount}."
-msgstr "A(z) {points} pont legfeljebb {amount} értékkel lett csökkentve."
-
 msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
 msgstr "Annyival halkítja a hangot, amennyivel a pontok emelik, így a kiemelés a hangszínt változtatja, nem a hangerőt"
 
@@ -3393,3 +3229,835 @@ msgstr "Tizenkét pont, Felesleges basszus levágása és automatikus hangerő"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Emeli vagy csökkenti a hang minden részét"
+
+msgid ""
+"A leveler of perceived loudness (EBU R128): raises quiet passages and lowers "
+"loud ones over a few seconds"
+msgstr ""
+"Az érzékelt hangerő kiegyenlítője (EBU R128): néhány másodperc alatt felemeli"
+" a halk részeket és lehalkítja a hangosakat"
+
+msgid "Recording from more than one input: {inputs}"
+msgstr "Felvétel egynél több bemenetről: {inputs}"
+
+msgid "More than one input"
+msgstr "Egynél több bemenet"
+
+msgid "Reached full scale on {device}"
+msgstr "Teljes kivezérlés elérve: {device}"
+
+msgid "{count} path starts here"
+msgid_plural "{count} paths start here"
+msgstr[0] "{count} útvonal indul innen"
+msgstr[1] "{count} útvonal indul innen"
+
+msgid ""
+"Pick what you notice. What BigSound detects by itself already shows at the "
+"top of the page."
+msgstr ""
+"Válassza ki, amit észrevesz. Amit a BigSound magától észlel, az már az oldal "
+"tetején látható."
+
+msgid "Lowered point {points} by up to {amount}."
+msgid_plural "Lowered points {points} by up to {amount}."
+msgstr[0] "Csökkentett pont: {points}, legfeljebb {amount}."
+msgstr[1] "Csökkentett pontok: {points}, legfeljebb {amount}."
+
+msgctxt "amount"
+msgid "Off"
+msgstr "Ki"
+
+msgid "A little"
+msgstr "Kicsit"
+
+msgid "Medium"
+msgstr "Közepesen"
+
+msgid "A lot"
+msgstr "Sokat"
+
+msgid "Play on several places"
+msgstr "Lejátszás több helyen"
+
+msgid "Playing on"
+msgstr "Lejátszás itt:"
+
+msgid "Play on several places…"
+msgstr "Lejátszás több helyen…"
+
+msgid "Use this output"
+msgstr "Ennek a kimenetnek a használata"
+
+msgid "This output is not playing now"
+msgstr "Ez a kimenet most nem játszik le semmit"
+
+msgid "Use it to hear what its settings change"
+msgstr "Használja, hogy hallja, mit változtatnak a beállításai"
+
+msgid "The headset's microphone is in a call"
+msgstr "A headset mikrofonja hívásban van"
+
+msgid "Meanwhile, music on the headset sounds muffled"
+msgstr "Közben a zene a headsetben tompán szól"
+
+msgid "Adjust the sync"
+msgstr "Szinkron beállítása"
+
+msgid "The places may play a little out of sync"
+msgstr "A helyek kissé elcsúszva szólhatnak"
+
+msgid "Adjust it if one of them sounds ahead of the other"
+msgstr "Állítsa be, ha az egyik előbb szól, mint a másik"
+
+msgid "Use {microphone}"
+msgstr "{microphone} használata"
+
+msgid "Type of device"
+msgstr "Eszköz típusa"
+
+msgid "Chosen by itself; change it if it is wrong"
+msgstr "Automatikusan kiválasztva; módosítsa, ha hibás"
+
+msgid "Back to normal"
+msgstr "Vissza a normálishoz"
+
+msgid "Everything at normal"
+msgstr "Minden normál"
+
+msgid "Make voices clearer"
+msgstr "Tisztább hangok"
+
+msgid ""
+"No profile saved yet. Save one in Adjust to my taste once the sound is as you"
+" like it."
+msgstr ""
+"Még nincs mentett profil. Mentsen egyet az Ízlésem szerinti beállításban, "
+"amikor a hang tetszik."
+
+msgid "clearer voices"
+msgstr "tisztább hangok"
+
+msgid "night mode"
+msgstr "éjszakai mód"
+
+msgid "bass"
+msgstr "mély hangok"
+
+msgid "equalizer"
+msgstr "hangszínszabályzó"
+
+msgid "enveloping sound"
+msgstr "körülölelő hang"
+
+msgid "other settings"
+msgstr "egyéb beállítások"
+
+msgid "Night mode"
+msgstr "Éjszakai mód"
+
+msgid "Explosions and jump scares quieter, voices up front"
+msgstr "Robbanások és ijesztések halkabban, a hangok előtérben"
+
+msgid "My voice is too low on a call, or it distorts"
+msgstr "A hangom hívás közben túl halk vagy torz"
+
+msgid "The other person hears an echo"
+msgstr "A másik fél visszhangot hall"
+
+msgid "Reduce the echo, in Speak"
+msgstr "Visszhang csökkentése, a Beszédben"
+
+msgid "Turn it on if the person you talk to hears their own voice back"
+msgstr "Kapcsolja be, ha a beszélgetőtársa visszahallja a saját hangját"
+
+msgid "The volume changes a lot from one video to the next"
+msgstr "A hangerő nagyon változik egyik videóról a másikra"
+
+msgid "Quiet speech and loud scenes come to a similar volume"
+msgstr "A halk beszéd és a hangos jelenetek hasonló hangerőre kerülnek"
+
+msgid "I cannot make out what people say"
+msgstr "Nem értem, mit mondanak"
+
+msgid "Voices stand out from music and effects"
+msgstr "A hangok kiemelkednek a zenéből és a hatásokból"
+
+msgid "The voices do not match the lips"
+msgstr "A hangok nem egyeznek a szájmozgással"
+
+msgid ""
+"Opens the settings of the output in use, where the sound can wait for the "
+"picture"
+msgstr "Megnyitja a használt kimenet beállításait, ahol a hang várhat a képre"
+
+msgid "The Bluetooth headphones sound muffled"
+msgstr "A Bluetooth-fejhallgató tompán szól"
+
+msgid "Reduce the echo"
+msgstr "Visszhang csökkentése"
+
+msgid "Strengthens the bass the speaker plays and recreates what it cannot"
+msgstr ""
+"Erősíti a hangszóró által lejátszott mély hangokat, és újraalkotja, amit nem "
+"tud lejátszani"
+
+msgid "Fine enveloping sound settings"
+msgstr "A körülölelő hang finombeállításai"
+
+msgid "Stereo and protection"
+msgstr "Sztereó és védelem"
+
+msgid "Fine settings"
+msgstr "Finombeállítások"
+
+msgid "Saved profiles"
+msgstr "Mentett profilok"
+
+msgid "Use, rename, import or export"
+msgstr "Használat, átnevezés, importálás vagy exportálás"
+
+msgid "Receiver formats and speaker test"
+msgstr "Erősítő formátumai és hangszóróteszt"
+
+msgid "Opens the sides; 1.0 leaves it as it is."
+msgstr "Kinyitja az oldalakat; 1,0 változatlanul hagyja."
+
+msgid "KEMAR (default)"
+msgstr "KEMAR (alapértelmezett)"
+
+msgid "Head model, amount and speaker angle"
+msgstr "Fejmodell, mérték és hangszórószög"
+
+msgid "Amount and speaker angle apply with Soft, Natural or Intense depth"
+msgstr ""
+"A mérték és a hangszórószög a Lágy, Természetes vagy Intenzív mélységgel "
+"érvényes"
+
+msgid "Ceiling, recovery and input gain"
+msgstr "Plafon, visszaállás és bemeneti erősítés"
+
+msgid "Same (0 dB)"
+msgstr "Ugyanaz (0 dB)"
+
+msgid "A little stronger"
+msgstr "Kicsit erősebb"
+
+msgid "Stronger"
+msgstr "Erősebb"
+
+msgid "Much stronger"
+msgstr "Sokkal erősebb"
+
+msgid "A little weaker"
+msgstr "Kicsit gyengébb"
+
+msgid "Weaker"
+msgstr "Gyengébb"
+
+msgid "Much weaker"
+msgstr "Sokkal gyengébb"
+
+msgid "stronger"
+msgstr "erősebb"
+
+msgid "same"
+msgstr "ugyanaz"
+
+msgid "weaker"
+msgstr "gyengébb"
+
+msgctxt "ear graph"
+msgid "bass"
+msgstr "mély"
+
+msgctxt "ear graph"
+msgid "voice"
+msgstr "beszéd"
+
+msgctxt "ear graph"
+msgid "treble"
+msgstr "magas"
+
+msgid "Barely any change"
+msgstr "Alig van változás"
+
+msgid "Bass stronger · up to {gain}"
+msgstr "Erősebb mély hangok · legfeljebb {gain}"
+
+msgid "Voice stronger · up to {gain}"
+msgstr "Erősebb beszéd · legfeljebb {gain}"
+
+msgid "Treble stronger · up to {gain}"
+msgstr "Erősebb magas hangok · legfeljebb {gain}"
+
+msgid "It takes about 4 minutes. It is not a medical exam."
+msgstr "Körülbelül 4 percig tart. Nem orvosi vizsgálat."
+
+msgid "Adjust the sound to your hearing"
+msgstr "A hang hozzáigazítása a hallásához"
+
+msgid ""
+"You hear some beeps through the headphones and press a button when you hear "
+"them. In the end, BigSound strengthens the sounds each ear hears less. This "
+"changes only the sound of these headphones, and you can turn it off whenever "
+"you like."
+msgstr ""
+"Néhány sípszót hall a fejhallgatóban, és megnyom egy gombot, amikor hallja "
+"őket. A végén a BigSound felerősíti azokat a hangokat, amelyeket az egyes "
+"fülek gyengébben hallanak. Ez csak ennek a fejhallgatónak a hangját "
+"változtatja meg, és bármikor kikapcsolhatja."
+
+msgid "Use the adjustment to my hearing"
+msgstr "A hallásomhoz igazítás használata"
+
+msgid "With adjustment"
+msgstr "Igazítással"
+
+msgid "Without adjustment"
+msgstr "Igazítás nélkül"
+
+msgid "Leave something playing and switch"
+msgstr "Hagyjon szólni valamit, és váltson"
+
+msgid "Compare"
+msgstr "Összehasonlítás"
+
+msgid "Touch a point to change it"
+msgstr "Érintsen meg egy pontot a módosításához"
+
+msgid "Back to the test's value"
+msgstr "Vissza a teszt értékéhez"
+
+msgid "Test this sound again"
+msgstr "Ennek a hangnak az újratesztelése"
+
+msgid "Take the whole test again"
+msgstr "Az egész teszt megismétlése"
+
+msgid "Remove the adjustment"
+msgstr "Igazítás eltávolítása"
+
+msgid "About this adjustment"
+msgstr "Erről az igazításról"
+
+msgid ""
+"This is not a medical exam. If you feel you hear less, see a health "
+"professional."
+msgstr ""
+"Ez nem orvosi vizsgálat. Ha úgy érzi, rosszabbul hall, forduljon egészségügyi"
+" szakemberhez."
+
+msgid "Remove the adjustment?"
+msgstr "Eltávolítja az igazítást?"
+
+msgid "The sound goes back to how it was, and the test is deleted."
+msgstr "A hang olyan lesz, mint korábban, és a teszt törlődik."
+
+msgid "The sound is as it was before this adjustment. Your test stays kept."
+msgstr "A hang olyan, mint az igazítás előtt. A tesztje megmarad."
+
+msgid ""
+"Nothing gets louder than these headphones already played; the sound may seem "
+"a little quieter."
+msgstr ""
+"Semmi sem lesz hangosabb, mint amit ez a fejhallgató eddig is szólt; a hang "
+"kicsit halkabbnak tűnhet."
+
+msgid "● changed by you · – the test's value"
+msgstr "● Ön módosította · – a teszt értéke"
+
+msgid "◌ no sure answer in the test"
+msgstr "◌ nincs biztos válasz a tesztben"
+
+msgid "you changed this point"
+msgstr "Ön módosította ezt a pontot"
+
+msgid "1 dB per press"
+msgstr "1 dB nyomásonként"
+
+msgid "Weaker: {sound}"
+msgstr "Gyengébb: {sound}"
+
+msgid "Stronger: {sound}"
+msgstr "Erősebb: {sound}"
+
+msgid "{sound} ({ear}): not heard in the test"
+msgstr "{sound} ({ear}): a tesztben nem hallotta"
+
+msgid "{sound} ({ear}): the answers differed"
+msgstr "{sound} ({ear}): a válaszok eltértek"
+
+msgid "It may be the volume or how the headphone sits"
+msgstr "Okozhatja a hangerő vagy az, ahogyan a fejhallgató ül"
+
+msgid "Test again"
+msgstr "Újratesztelés"
+
+msgid "%-d %B"
+msgstr "%B %-d."
+
+msgid "Made on {date} with {device}"
+msgstr "Készült: {date}, eszköz: {device}"
+
+msgid "Made with {device}"
+msgstr "Készült ezzel: {device}"
+
+msgid "Headphone correction: {name}"
+msgstr "Fejhallgató-korrekció: {name}"
+
+msgid "No headphone correction"
+msgstr "Nincs fejhallgató-korrekció"
+
+msgid "test volume {volume}"
+msgstr "tesztelési hangerő: {volume}"
+
+msgid ""
+"made with another headphone correction: take the test again for a better "
+"result"
+msgstr ""
+"más fejhallgató-korrekcióval készült: a jobb eredményért ismételje meg a "
+"tesztet"
+
+msgid "Bass (250 Hz)"
+msgstr "Mély (250 Hz)"
+
+msgid "Low mids (500 Hz)"
+msgstr "Alsó közép (500 Hz)"
+
+msgid "Voice (1 kHz)"
+msgstr "Beszéd (1 kHz)"
+
+msgid "Clear voice (2 kHz)"
+msgstr "Tiszta beszéd (2 kHz)"
+
+msgid "Treble (4 kHz)"
+msgstr "Magas (4 kHz)"
+
+msgid "Fine treble (8 kHz)"
+msgstr "Finom magas (8 kHz)"
+
+msgid "Left ear"
+msgstr "Bal fül"
+
+msgid "Right ear"
+msgstr "Jobb fül"
+
+msgid "Headphone volume"
+msgstr "Fejhallgató hangereje"
+
+msgid "Pause"
+msgstr "Szünet"
+
+msgid "Continue"
+msgstr "Folytatás"
+
+msgid "After this, do not touch the volume until the test ends."
+msgstr "Ezután ne nyúljon a hangerőhöz a teszt végéig."
+
+msgid "Ready, start"
+msgstr "Kész, indítás"
+
+msgid "Heard"
+msgstr "Hallom"
+
+msgid "Stop the test"
+msgstr "Teszt leállítása"
+
+msgid "Go on anyway"
+msgstr "Folytatás mégis"
+
+msgid "Check and try again"
+msgstr "Ellenőrzés és újrapróbálás"
+
+msgid "Nothing is kept before you choose."
+msgstr "Semmi sem marad meg, amíg nem választ."
+
+msgid "Discard"
+msgstr "Elvetés"
+
+msgid "Use this adjustment"
+msgstr "Ennek az igazításnak a használata"
+
+msgid "Or press the space bar"
+msgstr "Vagy nyomja meg a szóköz billentyűt"
+
+msgid ""
+"Put on the headphones: the side marked L on the left ear, R on the right. "
+"Stay somewhere quiet and pause music and videos."
+msgstr ""
+"Tegye fel a fejhallgatót: az L jelű oldalt a bal fülére, az R jelűt a jobbra."
+" Legyen csendes helyen, és állítsa meg a zenét és a videókat."
+
+msgid ""
+"You are hearing beeps on both sides. Change the volume until the beep is "
+"quiet, but easy to hear."
+msgstr ""
+"Mindkét oldalon sípszót hall. Állítsa a hangerőt addig, amíg a sípszó halk, "
+"de könnyen hallható."
+
+msgid "Left ear noted. Now the right ear."
+msgstr "Bal fül rögzítve. Most a jobb fül."
+
+msgid "You did not mark the first two sounds on this side"
+msgstr "Ezen az oldalon nem jelölte az első két hangot"
+
+msgid ""
+"Check that the headphone is on and well placed. If you already know you hear "
+"little on this side, you can go on: for the sounds you do not hear, the "
+"adjustment strengthens this side with care, without overdoing it."
+msgstr ""
+"Ellenőrizze, hogy a fejhallgató a fején van-e és jól ül-e. Ha már tudja, hogy"
+" ezen az oldalon keveset hall, folytathatja: azoknál a hangoknál, amelyeket "
+"nem hall, az igazítás óvatosan, túlzás nélkül erősíti ezt az oldalt."
+
+msgid ""
+"Nothing gets louder than these headphones already played: the adjustment "
+"lowers the rest to make room."
+msgstr ""
+"Semmi sem lesz hangosabb, mint amit ez a fejhallgató eddig is szólt: az "
+"igazítás a többit halkítja, hogy helyet csináljon."
+
+msgid "Both sides answered alike. The adjustment barely changes the sound."
+msgstr ""
+"Mindkét oldal egyformán válaszolt. Az igazítás alig változtat a hangon."
+
+msgid "The adjustment will make the bass stronger on the left side"
+msgstr "Az igazítás erősebbé teszi a mély hangokat a bal oldalon"
+
+msgid "The adjustment will make the voice stronger on the left side"
+msgstr "Az igazítás erősebbé teszi a beszédet a bal oldalon"
+
+msgid "The adjustment will make the treble stronger on the left side"
+msgstr "Az igazítás erősebbé teszi a magas hangokat a bal oldalon"
+
+msgid "The adjustment will make the bass stronger on the right side"
+msgstr "Az igazítás erősebbé teszi a mély hangokat a jobb oldalon"
+
+msgid "The adjustment will make the voice stronger on the right side"
+msgstr "Az igazítás erősebbé teszi a beszédet a jobb oldalon"
+
+msgid "The adjustment will make the treble stronger on the right side"
+msgstr "Az igazítás erősebbé teszi a magas hangokat a jobb oldalon"
+
+msgid ""
+"One sound was not heard on the left side ({sound}). It may be the volume or "
+"how the headphone sits. You can test only that sound again."
+msgstr ""
+"Egy hangot nem hallott a bal oldalon ({sound}). Okozhatja a hangerő vagy az, "
+"ahogyan a fejhallgató ül. Csak azt a hangot is újratesztelheti."
+
+msgid ""
+"One sound was not heard on the right side ({sound}). It may be the volume or "
+"how the headphone sits. You can test only that sound again."
+msgstr ""
+"Egy hangot nem hallott a jobb oldalon ({sound}). Okozhatja a hangerő vagy az,"
+" ahogyan a fejhallgató ül. Csak azt a hangot is újratesztelheti."
+
+msgid "Hearing test"
+msgstr "Hallásteszt"
+
+msgid "Testing again: {sound}"
+msgstr "Újratesztelés: {sound}"
+
+msgid "Your answers are kept. Go on when you like."
+msgstr "A válaszai megmaradtak. Folytassa, amikor szeretné."
+
+msgid "The test needs an output with a left and a right channel."
+msgstr "A teszthez bal és jobb csatornával rendelkező kimenet kell."
+
+msgid ""
+"The test uses the volume of {volume}. When you leave, the volume goes back to"
+" what it was."
+msgstr ""
+"A teszt a(z) {volume} hangerőt használja. Amikor kilép, a hangerő visszaáll a"
+" korábbira."
+
+msgid ""
+"The beeps start faint and get stronger. Press Heard as soon as you hear the "
+"beep."
+msgstr ""
+"A sípszók halkan kezdődnek és erősödnek. Nyomja meg a Hallom gombot, amint "
+"meghallja a sípszót."
+
+msgid "Almost done"
+msgstr "Majdnem kész"
+
+msgid "One more sound on this side, to check"
+msgstr "Még egy hang ezen az oldalon, ellenőrzésképpen"
+
+msgid "Sound {number} of {count}"
+msgstr "{number}. hang a(z) {count} közül"
+
+msgid ""
+"The beep did not play. Check that the output is still connected, then try "
+"again."
+msgstr ""
+"A sípszó nem szólt. Ellenőrizze, hogy a kimenet még csatlakoztatva van-e, "
+"majd próbálja újra."
+
+msgid "Right. Once more, to confirm."
+msgstr "Rendben. Még egyszer, megerősítésképpen."
+
+msgid "Wait to hear the beep before pressing Heard."
+msgstr ""
+"Várja meg, amíg meghallja a sípszót, mielőtt megnyomja a Hallom gombot."
+
+msgid "The volume is high for the test. Lower it a little."
+msgstr "A hangerő túl magas a teszthez. Halkítsa egy kicsit."
+
+msgid "Test done"
+msgstr "A teszt kész"
+
+msgid ""
+"In the earlier test: {before} (you changed it to {changed}). In this test: "
+"{now}."
+msgstr ""
+"A korábbi tesztben: {before} (Ön erre módosította: {changed}). Ebben a "
+"tesztben: {now}."
+
+msgid "In the earlier test: {before}. In this test: {now}."
+msgstr "A korábbi tesztben: {before}. Ebben a tesztben: {now}."
+
+msgid "If you use this one, your change at this point goes."
+msgstr "Ha ezt használja, az ezen a ponton végzett módosítása elvész."
+
+msgid "Keep as it was"
+msgstr "Maradjon, ahogy volt"
+
+msgid "Use this one"
+msgstr "Ennek a használata"
+
+msgid "Stop the test?"
+msgstr "Leállítja a tesztet?"
+
+msgid "The answers of this test will be discarded."
+msgstr "A teszt válaszai elvesznek."
+
+msgid "Continue the test"
+msgstr "Teszt folytatása"
+
+msgid "Discard the test"
+msgstr "Teszt elvetése"
+
+msgid ""
+"The output or its socket changed, so the levels found no longer compare. "
+"Start again with them as they are."
+msgstr ""
+"A kimenet vagy a csatlakozója megváltozott, ezért a talált szintek már nem "
+"összehasonlíthatók. Kezdje újra a mostani állapottal."
+
+msgid "The volume changed. It is back to the test's volume ({volume})."
+msgstr "A hangerő megváltozott. Visszaállt a teszt hangerejére ({volume})."
+
+msgid "A 4-minute test · changes only the sound of these headphones"
+msgstr "4 perces teszt · csak ennek a fejhallgatónak a hangját változtatja meg"
+
+msgid "Off · your test is kept"
+msgstr "Ki · a tesztje megmarad"
+
+msgid "On · only on these headphones"
+msgstr "Be · csak ezen a fejhallgatón"
+
+msgid ""
+"{count} sound was not heard. It may be the volume or how the headphone sits. "
+"You can test only those sounds again."
+msgid_plural ""
+"{count} sounds were not heard. It may be the volume or how the headphone "
+"sits. You can test only those sounds again."
+msgstr[0] ""
+"{count} hangot nem hallott. Okozhatja a hangerő vagy az, ahogyan a "
+"fejhallgató ül. Csak azokat a hangokat is újratesztelheti."
+msgstr[1] ""
+"{count} hangot nem hallott. Okozhatja a hangerő vagy az, ahogyan a "
+"fejhallgató ül. Csak azokat a hangokat is újratesztelheti."
+
+msgid "About {count} minute left"
+msgid_plural "About {count} minutes left"
+msgstr[0] "Még körülbelül {count} perc"
+msgstr[1] "Még körülbelül {count} perc"
+
+msgid "Open on a page: listen, speak, programs or devices"
+msgstr "Megnyitás egy oldalon: listen, speak, programs vagy devices"
+
+msgid "The sound service went down {count} time in the last minute"
+msgid_plural "The sound service went down {count} times in the last minute"
+msgstr[0] "A hangszolgáltatás az elmúlt percben {count} alkalommal leállt"
+msgstr[1] "A hangszolgáltatás az elmúlt percben {count} alkalommal leállt"
+
+msgid "The sound service keeps going down after restarting"
+msgstr "A hangszolgáltatás az újraindítás után is újra és újra leáll"
+
+msgid "Even out speech and equalizer"
+msgstr "Beszéd kiegyenlítése és hangszínszabályzó"
+
+msgid ""
+"Brings loud and quiet speech closer together, as a compressor does. At 0 % it"
+" is off."
+msgstr ""
+"Közelebb hozza egymáshoz a hangos és a halk beszédet, ahogy egy kompresszor. "
+"0 %-on ki van kapcsolva."
+
+msgid "What Even out does"
+msgstr "Mit csinál a Kiegyenlítés"
+
+msgid "Even out"
+msgstr "Kiegyenlítés"
+
+msgctxt "voice"
+msgid "Equalizer"
+msgstr "Hangszínszabályzó"
+
+msgid "Not in use now"
+msgstr "Most nincs használatban"
+
+msgid "Ready"
+msgstr "Kész"
+
+msgid "Removes the voices of other people"
+msgstr "Eltávolítja más emberek hangját"
+
+msgid ""
+"Values set on the command line replace the recommended ones for the "
+"Economical noise filter."
+msgstr ""
+"A parancssorban megadott értékek felülírják a takarékos zajszűrő ajánlott "
+"értékeit."
+
+msgid "Reduce background noise"
+msgstr "Háttérzaj csökkentése"
+
+msgctxt "noise filter"
+msgid "Off"
+msgstr "Ki"
+
+msgid "Economical (DFN3)"
+msgstr "Takarékos (DFN3)"
+
+msgid "High quality (DPDFNet)"
+msgstr "Kiváló minőség (DPDFNet)"
+
+msgid "Removes fan, keyboard, traffic and room noise"
+msgstr "Eltávolítja a ventilátor, a billentyűzet, a forgalom és a szoba zaját"
+
+msgid "Reduce room echo"
+msgstr "Szobavisszhang csökkentése"
+
+msgid ""
+"Removes from the recording the sound you hear on speakers connected to the "
+"computer"
+msgstr ""
+"Eltávolítja a felvételből azt a hangot, amelyet a számítógéphez "
+"csatlakoztatott hangszórókból hall"
+
+msgid ""
+"1 keeps quiet voices and lets more noise through; 5 mutes more noise and may "
+"cut faint words."
+msgstr ""
+"Az 1 megtartja a halk hangokat és több zajt enged át; az 5 több zajt némít, "
+"és levághatja a halkan kimondott szavakat."
+
+msgid "Back"
+msgstr "Vissza"
+
+msgid "Choose another output"
+msgstr "Másik kimenet választása"
+
+msgid "Choose another microphone"
+msgstr "Másik mikrofon választása"
+
+msgid "Audio output"
+msgstr "Hangkimenet"
+
+msgid "Audio input"
+msgstr "Hangbemenet"
+
+msgid "Voices and volume"
+msgstr "Hangok és hangerő"
+
+msgid "Steady volume"
+msgstr "Egyenletes hangerő"
+
+msgid "One video does not come out much louder than another"
+msgstr "Az egyik videó nem szól sokkal hangosabban a másiknál"
+
+msgid "steady volume"
+msgstr "egyenletes hangerő"
+
+msgid "Voices, volume, bass, enveloping sound and equalizer"
+msgstr "Hangok, hangerő, mély hangok, körülölelő hang és hangszínszabályzó"
+
+msgid "Settings of each output"
+msgstr "Az egyes kimenetek beállításai"
+
+msgid "Volume of each side and sound delay"
+msgstr "Az egyes oldalak hangereje és a hang késleltetése"
+
+msgid "Enhancements are off"
+msgstr "A hangjavítások ki vannak kapcsolva"
+
+msgid "Every device plays the original sound"
+msgstr "Minden eszköz az eredeti hangot játssza le"
+
+msgid "Turn on enhancements"
+msgstr "Hangjavítások bekapcsolása"
+
+msgid "Turn on the enhancements on Listen to hear these settings."
+msgstr ""
+"Kapcsolja be a hangjavításokat a Hallgatás oldalon, hogy hallja ezeket a "
+"beállításokat."
+
+msgid "No enhancements: night mode, equalizer and adjustments are off"
+msgstr ""
+"Nincsenek hangjavítások: az éjszakai mód, a hangszínszabályzó és az "
+"igazítások ki vannak kapcsolva"
+
+msgid "Steady volume, in Adjust to my taste"
+msgstr "Egyenletes hangerő, az Ízlésem szerinti beállításban"
+
+msgid "Make voices clearer, in Adjust to my taste"
+msgstr "Tisztább hangok, az Ízlésem szerinti beállításban"
+
+msgid "Mode of this device"
+msgstr "Az eszköz módja"
+
+msgid "Better sound; the headphones' microphone stays off"
+msgstr "Jobb hang; a fejhallgató mikrofonja kikapcsolva marad"
+
+msgid "Looking for a microphone?"
+msgstr "Mikrofont keres?"
+
+msgid "On “{card}”, choose “{mode}” in Mode of this device."
+msgstr ""
+"A(z) „{card}” eszközön válassza a(z) „{mode}” lehetőséget Az eszköz módja "
+"alatt."
+
+msgid "The music plays a little worse; to go back, choose “{mode}”."
+msgstr ""
+"A zene kicsit rosszabbul szól; a visszatéréshez válassza a(z) „{mode}” "
+"lehetőséget."
+
+msgid ""
+"Plug in the microphone and check its cable. Bluetooth headphones must be on "
+"and connected."
+msgstr ""
+"Csatlakoztassa a mikrofont, és ellenőrizze a kábelt. A Bluetooth-"
+"fejhallgatónak bekapcsolva és csatlakoztatva kell lennie."
+
+msgid "Looking for where the sound plays?"
+msgstr "Keresi, hol szól a hang?"
+
+msgid ""
+"Turn on the TV, the monitor or the speakers and check the cable. Bluetooth "
+"headphones must be on and connected."
+msgstr ""
+"Kapcsolja be a tévét, a monitort vagy a hangszórókat, és ellenőrizze a "
+"kábelt. A Bluetooth-fejhallgatónak bekapcsolva és csatlakoztatva kell lennie."
+
+msgid "Didn't find your device?"
+msgstr "Nem találta az eszközét?"
+
+msgid "See all of them in Devices"
+msgstr "Az összes megtekintése az Eszközök oldalon"
+
+msgid "Draw the sound's curve or correct your headphones' sound"
+msgstr "Rajzolja meg a hang görbéjét, vagy javítsa a fejhallgatója hangját"

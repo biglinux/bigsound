@@ -40,9 +40,6 @@ msgstr "Kohandatud"
 msgid "Save as profile…"
 msgstr "Salvesta profiilina…"
 
-msgid "Bass boost"
-msgstr "Bassivõimendus"
-
 msgid "Clarity"
 msgstr "Selgus"
 
@@ -106,21 +103,11 @@ msgstr "Virtuaalseid kõlareid ei õnnestunud liigutada"
 msgid "Equalizer"
 msgstr "Ekvalaiser"
 
-msgid "Volume and protection"
-msgstr "Helitugevus ja kaitse"
-
 msgid "Clipping protection"
 msgstr "Moonutuskaitse"
 
 msgid "Holds peaks before they distort"
 msgstr "Ohjeldab tippe enne, kui need moonutama hakkavad"
-
-msgid ""
-"They apply to {device}. The groups follow the order the sound passes through"
-" them."
-msgstr ""
-"Need kehtivad seadmele {device}. Rühmad on selles järjekorras, milles heli "
-"neid läbib."
 
 msgid "Ceiling and release apply with the protection on"
 msgstr "Lagi ja vabastus kehtivad, kui kaitse on sees"
@@ -456,12 +443,6 @@ msgstr "{min} kuni {max}"
 msgid "Click to type"
 msgstr "Klõpsa, et sisestada"
 
-msgid "Less"
-msgstr "Vähem"
-
-msgid "More"
-msgstr "Rohkem"
-
 msgid "Bluetooth headphone microphone"
 msgstr "Bluetooth-kõrvaklappide mikrofon"
 
@@ -744,9 +725,6 @@ msgstr "Tõlge"
 msgid "Main menu"
 msgstr "Peamenüü"
 
-msgid "Advanced settings"
-msgstr "Täpsemad seaded"
-
 msgctxt "processing"
 msgid "Off"
 msgstr "Väljas"
@@ -965,9 +943,6 @@ msgstr "Heli näib tulevat eest, avaramalt"
 msgid "Fuller sound from the front, each side in its place"
 msgstr "Täidlasem heli eest, kumbki pool oma kohal"
 
-msgid "Automatic choice"
-msgstr "Automaatne valik"
-
 msgid "Reload"
 msgstr "Laadi uuesti"
 
@@ -983,18 +958,6 @@ msgstr "Tuvastatud Bluetooth-kõlarina"
 
 msgid "Automatic"
 msgstr "Automaatne"
-
-msgid "Choose"
-msgstr "Vali"
-
-msgid "How to choose the optimization"
-msgstr "Kuidas optimeerimist valida"
-
-msgid "Remembered for each device"
-msgstr "Jäetakse iga seadme jaoks meelde"
-
-msgid "Optimized for"
-msgstr "Optimeerimise siht"
 
 msgid "My profiles"
 msgstr "Minu profiilid"
@@ -1015,24 +978,9 @@ msgstr ""
 msgid "Amount of depth"
 msgstr "Sügavuse hulk"
 
-msgid "Quick adjustments"
-msgstr "Kiirseaded"
-
 # === Slider titles ===
 msgid "Bass"
 msgstr "Bass"
-
-msgid "Fuller bass on small speakers"
-msgstr "Täidlasem bass väikestes kõlarites"
-
-msgid "Clearer voices and details"
-msgstr "Selgemad hääled ja detailid"
-
-msgid "Even volume"
-msgstr "Ühtlane helitugevus"
-
-msgid "A compressor: keeps ads and loud scenes from shouting"
-msgstr "Kompressor: ei lase reklaamidel ja valjudel stseenidel karjuda"
 
 msgid "Options of {preset}"
 msgstr "{preset}: valikud"
@@ -1327,20 +1275,11 @@ msgstr "Kuulatakse: {microphone}"
 msgid "Recording what plays on {device}"
 msgstr "Salvestatakse seadmes {device} mängivat heli"
 
-msgid "Recording from more than one input: {inputs}"
-msgstr ""
-
-msgid "More than one input"
-msgstr ""
-
 msgid "What plays on {device} (without BigSound's enhancements)"
 msgstr "Seadmes {device} mängiv heli (ilma BigSoundi täiustusteta)"
 
 msgid "without BigSound's enhancements"
 msgstr "ilma BigSoundi täiustusteta"
-
-msgid "Brings quiet speech and loud scenes to a similar volume"
-msgstr "Viib vaikse kõne ja valjud stseenid sarnasele helitugevusele"
 
 msgid "none, nothing playing"
 msgstr "puudub, midagi ei mängi"
@@ -1546,9 +1485,6 @@ msgstr "Hea tase"
 
 msgid "Too loud"
 msgstr "Liiga vali"
-
-msgid "Too loud on {device}"
-msgstr "Liiga vali seadmes {device}"
 
 msgid "Filters of this microphone"
 msgstr "Selle mikrofoni filtrid"
@@ -2109,9 +2045,6 @@ msgstr "Ühel programmil pole heli"
 msgid "My microphone does not work"
 msgstr "Minu mikrofon ei tööta"
 
-msgid "My microphone is too quiet, or it distorts"
-msgstr "Minu mikrofon on liiga vaikne või moonutab"
-
 msgid "The volume is too low even at 100%"
 msgstr "Helitugevus on liiga madal isegi 100% juures"
 
@@ -2290,19 +2223,6 @@ msgstr ""
 "Positiivne väärtus esitab teisi kohti hiljem; negatiivne esitab kasutusel "
 "olevat väljundit hiljem"
 
-msgid "Back to one place only"
-msgstr "Tagasi ainult ühte kohta"
-
-msgid ""
-"The sound may be a little out of sync between them; adjust it in Fix the "
-"sync"
-msgstr ""
-"Heli võib nende vahel veidi sünkroonist väljas olla; reguleeri seda jaotises"
-" Paranda sünkroonimist"
-
-msgid "Choose 2 places or more"
-msgstr "Vali 2 või rohkem kohta"
-
 msgid "Low"
 msgstr "Madal"
 
@@ -2390,20 +2310,12 @@ msgstr "Lõpeta kuulamine"
 msgid "Something wrong with the sound?"
 msgstr "Kas heliga on midagi valesti?"
 
-msgid "Say what happens and see what to do"
-msgstr "Kirjelda, mis juhtub, ja vaata, mida teha"
-
 msgid "The sound arrives a little late, and the maximum volume is limited"
 msgstr ""
 "Heli jõuab kohale väikese viivitusega ja suurim helitugevus on piiratud"
 
 msgid "The sound may be a little out of sync between them."
 msgstr "Heli võib nende vahel veidi sünkroonist väljas olla."
-
-msgid "Play on {count}"
-msgid_plural "Play on {count}"
-msgstr[0] "Esita {count} kohas"
-msgstr[1] "Esita {count} kohas"
 
 msgid "Playing on:"
 msgstr "Mängib:"
@@ -2420,25 +2332,11 @@ msgstr "{list} ja {last}"
 msgid "Where the sound plays"
 msgstr "Kus heli mängib"
 
-msgid "Playing on {count} place"
-msgid_plural "Playing on {count} places"
-msgstr[0] "Mängib {count} kohas"
-msgstr[1] "Mängib {count} kohas"
-
-msgid "{places}, at the same time"
-msgstr "{places} korraga"
-
 msgid "Show the volume"
 msgstr "Näita helitugevust"
 
 msgid "Check the sound card"
 msgstr "Kontrolli helikaarti"
-
-msgid "Receiver formats and speaker test, in Sound outputs"
-msgstr "Ressiiveri vormingud ja kõlarite test jaotises Heliväljundid"
-
-msgid "Type of sound"
-msgstr "Heli tüüp"
 
 msgid "Adjust to my taste"
 msgstr "Kohanda oma maitse järgi"
@@ -2451,30 +2349,11 @@ msgid_plural "{count} places"
 msgstr[0] "{count} koht"
 msgstr[1] "{count} kohta"
 
-msgid "More bass, clear voices and steady volume"
-msgstr "Rohkem bassi, selged hääled ja ühtlane helitugevus"
-
-msgid "Bass boost, clarity, stereo, depth and protection"
-msgstr "Bassivõimendus, selgus, stereo, sügavus ja kaitse"
-
-msgid ""
-"Each side's volume, connector, sync with the picture, formats, and the "
-"corrections of headphones and hearing"
-msgstr ""
-"Kummagi poole helitugevus, pesa, sünkroonimine pildiga, vormingud ning "
-"kõrvaklappide ja kuulmise korrektsioonid"
-
-msgid "More options"
-msgstr "Rohkem valikuid"
-
 msgid "Echo removal could not start."
 msgstr "Kajaeemaldus ei saanud käivituda."
 
 msgid "Stopped working: use Try again above"
 msgstr "Lakkas töötamast: kasuta ülal nuppu Proovi uuesti"
-
-msgid "Choose the type: speakers, headphones, TV…"
-msgstr "Vali tüüp: kõlarid, kõrvaklapid, teler…"
 
 msgid ""
 "Devices exist, but none is chosen, so a program asking for the speakers is "
@@ -2500,13 +2379,6 @@ msgstr ""
 "Mõned salvestised ongi lihtsalt vaiksed, nagu ka mõned seadmed. Nende jaoks "
 "läheb lehe Kuula helitugevus üle 100%, kuid tipus võib heli moonduda."
 
-# === Falar ===
-msgid "You speak through this microphone"
-msgstr "Sa räägid selle mikrofoni kaudu"
-
-msgid "You speak through this microphone · {model}"
-msgstr "Sa räägid selle mikrofoni kaudu · {model}"
-
 msgid "Adjust each microphone…"
 msgstr "Reguleeri iga mikrofoni…"
 
@@ -2516,33 +2388,17 @@ msgstr "Kasutusel olev mikrofon"
 msgid "Adjust volume for my voice"
 msgstr "Reguleeri helitugevus minu häälele"
 
-msgid "Voice cleaning"
-msgstr "Hääle puhastamine"
-
 msgid "Noise filter quality"
 msgstr "Mürafiltri kvaliteet"
 
 msgid "Technical details"
 msgstr "Tehnilised üksikasjad"
 
-msgid "Remove echo"
-msgstr "Eemalda kaja"
-
 msgid "Only for {device}, which has filters of its own"
 msgstr "Ainult seadmele {device}, millel on oma filtrid"
 
-msgid ""
-"When to remove the echo, silence when I'm not speaking, even out loud and "
-"quiet speech, and each microphone"
-msgstr ""
-"Millal kaja eemaldada, vaikus, kui ma ei räägi, valju ja vaikse kõne "
-"ühtlustamine ning iga mikrofon"
-
 msgid "Even out loud and quiet speech"
 msgstr "Ühtlusta valju ja vaikset kõnet"
-
-msgid "When to remove the echo"
-msgstr "Millal kaja eemaldada"
 
 msgid "Every microphone"
 msgstr "Iga mikrofon"
@@ -2855,9 +2711,6 @@ msgstr "Heli hakib või hakkab viivitusega mängima"
 msgid "I hear from one side only"
 msgstr "Kuulen ainult ühelt poolt"
 
-msgid "The Bluetooth headphones sound bad"
-msgstr "Bluetooth-kõrvaklapid kõlavad halvasti"
-
 msgid "The TV or the monitor (HDMI) does not appear"
 msgstr "Teler või monitor (HDMI) ei ilmu nähtavale"
 
@@ -2939,10 +2792,6 @@ msgstr[0] ""
 msgstr[1] ""
 "BigSound nägi, et WirePlumber kukkus viimase minuti jooksul {count} korda "
 "maha."
-
-msgid ""
-"Pick what you notice. What BigSound detects by itself already shows on Home."
-msgstr "Vali, mida märkad. Mida BigSound ise tuvastab, on juba Avalehel näha."
 
 msgid "Leave what usually fails playing. BigSound measures for 5 seconds."
 msgstr "Jäta mängima see, mis tavaliselt tõrgub. BigSound mõõdab 5 sekundit."
@@ -3216,9 +3065,6 @@ msgstr "Kui programm seda küsib, kõigi Bluetooth-peakomplektide puhul. Muusika
 msgid "Choose another SOFA file of head measurements."
 msgstr "Vali teine SOFA-fail pea mõõtmisandmetega."
 
-msgid "Recommended for this device"
-msgstr "Soovitatud sellele seadmele"
-
 msgid "You changed: {settings}"
 msgstr "Sa muutsid: {settings}"
 
@@ -3247,12 +3093,6 @@ msgid "{count} path leads here"
 msgid_plural "{count} paths lead here"
 msgstr[0] "{count} teekond viib siia"
 msgstr[1] "{count} teekonda viivad siia"
-
-msgid "Choose at least two places"
-msgstr "Vali vähemalt kaks kohta"
-
-msgid "Bass, clarity and more options"
-msgstr "Bass, selgus ja veel valikuid"
 
 msgid "Could not check this computer: {cause}."
 msgstr "Seda arvutit ei õnnestunud kontrollida: {cause}."
@@ -3335,9 +3175,6 @@ msgstr "Lõika liigne bass"
 msgid "Equalizer of {device}"
 msgstr "Seadme {device} ekvalaiser"
 
-msgid "Lowered points {points} by up to {amount}."
-msgstr "Punktid {points} on alandatud kuni {amount} võrra."
-
 msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
 msgstr "Alandab häält sama palju, kui punktid seda tõstavad, nii et võimendus muudab tämbrit, mitte valjusust"
 
@@ -3367,3 +3204,819 @@ msgstr "Kaksteist punkti, liigse bassi lõikamine ja automaatne helitugevus"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Tõstab või alandab hääle iga osa"
+
+msgid ""
+"A leveler of perceived loudness (EBU R128): raises quiet passages and lowers "
+"loud ones over a few seconds"
+msgstr ""
+"Tajutava helitugevuse ühtlustaja (EBU R128): tõstab vaikseid lõike ja "
+"langetab valjusid mõne sekundi jooksul"
+
+msgid "Recording from more than one input: {inputs}"
+msgstr "Salvestab rohkem kui ühest sisendist: {inputs}"
+
+msgid "More than one input"
+msgstr "Rohkem kui üks sisend"
+
+msgid "Reached full scale on {device}"
+msgstr "Täisskaala saavutatud seadmes {device}"
+
+msgid "{count} path starts here"
+msgid_plural "{count} paths start here"
+msgstr[0] "{count} tee algab siit"
+msgstr[1] "{count} teed algavad siit"
+
+msgid ""
+"Pick what you notice. What BigSound detects by itself already shows at the "
+"top of the page."
+msgstr ""
+"Valige, mida märkate. Mida BigSound ise tuvastab, on juba lehe ülaosas."
+
+msgid "Lowered point {points} by up to {amount}."
+msgid_plural "Lowered points {points} by up to {amount}."
+msgstr[0] "Punkti {points} langetati kuni {amount}."
+msgstr[1] "Punkte {points} langetati kuni {amount}."
+
+msgctxt "amount"
+msgid "Off"
+msgstr "Väljas"
+
+msgid "A little"
+msgstr "Veidi"
+
+msgid "Medium"
+msgstr "Keskmine"
+
+msgid "A lot"
+msgstr "Palju"
+
+msgid "Play on several places"
+msgstr "Esita mitmes kohas"
+
+msgid "Playing on"
+msgstr "Esitatakse seadmes"
+
+msgid "Play on several places…"
+msgstr "Esita mitmes kohas…"
+
+msgid "Use this output"
+msgstr "Kasuta seda väljundit"
+
+msgid "This output is not playing now"
+msgstr "See väljund praegu ei esita midagi"
+
+msgid "Use it to hear what its settings change"
+msgstr "Kasutage seda, et kuulda, mida selle sätted muudavad"
+
+msgid "The headset's microphone is in a call"
+msgstr "Peakomplekti mikrofon on kõnes"
+
+msgid "Meanwhile, music on the headset sounds muffled"
+msgstr "Seni kõlab muusika peakomplektis summutatult"
+
+msgid "Adjust the sync"
+msgstr "Kohanda sünkroonimist"
+
+msgid "The places may play a little out of sync"
+msgstr "Kohad võivad mängida veidi nihkes"
+
+msgid "Adjust it if one of them sounds ahead of the other"
+msgstr "Kohandage seda, kui üks neist kõlab teisest varem"
+
+msgid "Use {microphone}"
+msgstr "Kasuta seadet {microphone}"
+
+msgid "Type of device"
+msgstr "Seadme tüüp"
+
+msgid "Chosen by itself; change it if it is wrong"
+msgstr "Valitud automaatselt; muutke seda, kui see on vale"
+
+msgid "Back to normal"
+msgstr "Tagasi tavaliseks"
+
+msgid "Everything at normal"
+msgstr "Kõik on tavaline"
+
+msgid "Make voices clearer"
+msgstr "Muuda hääled selgemaks"
+
+msgid ""
+"No profile saved yet. Save one in Adjust to my taste once the sound is as you"
+" like it."
+msgstr ""
+"Ühtegi profiili pole veel salvestatud. Salvestage üks jaotises Kohanda oma "
+"maitse järgi, kui heli on teile meelepärane."
+
+msgid "clearer voices"
+msgstr "selgemad hääled"
+
+msgid "night mode"
+msgstr "öörežiim"
+
+msgid "bass"
+msgstr "bass"
+
+msgid "equalizer"
+msgstr "ekvalaiser"
+
+msgid "enveloping sound"
+msgstr "ümbritsev heli"
+
+msgid "other settings"
+msgstr "muud sätted"
+
+msgid "Night mode"
+msgstr "Öörežiim"
+
+msgid "Explosions and jump scares quieter, voices up front"
+msgstr "Plahvatused ja ehmatused vaiksemaks, hääled esile"
+
+msgid "My voice is too low on a call, or it distorts"
+msgstr "Mu hääl on kõnes liiga vaikne või moondub"
+
+msgid "The other person hears an echo"
+msgstr "Teine inimene kuuleb kaja"
+
+msgid "Reduce the echo, in Speak"
+msgstr "Vähenda kaja, jaotises Räägi"
+
+msgid "Turn it on if the person you talk to hears their own voice back"
+msgstr "Lülitage see sisse, kui vestluskaaslane kuuleb oma häält tagasi"
+
+msgid "The volume changes a lot from one video to the next"
+msgstr "Helitugevus muutub ühest videost teise palju"
+
+msgid "Quiet speech and loud scenes come to a similar volume"
+msgstr "Vaikne kõne ja valjud stseenid jõuavad sarnasele helitugevusele"
+
+msgid "I cannot make out what people say"
+msgstr "Ma ei saa aru, mida inimesed räägivad"
+
+msgid "Voices stand out from music and effects"
+msgstr "Hääled eristuvad muusikast ja efektidest"
+
+msgid "The voices do not match the lips"
+msgstr "Hääled ei klapi huultega"
+
+msgid ""
+"Opens the settings of the output in use, where the sound can wait for the "
+"picture"
+msgstr "Avab kasutusel oleva väljundi sätted, kus heli saab pilti oodata"
+
+msgid "The Bluetooth headphones sound muffled"
+msgstr "Bluetooth-kõrvaklapid kõlavad summutatult"
+
+msgid "Reduce the echo"
+msgstr "Vähenda kaja"
+
+msgid "Strengthens the bass the speaker plays and recreates what it cannot"
+msgstr ""
+"Tugevdab kõlari mängitavat bassi ja taasloob selle, mida kõlar ei suuda"
+
+msgid "Fine enveloping sound settings"
+msgstr "Ümbritseva heli täpsemad sätted"
+
+msgid "Stereo and protection"
+msgstr "Stereo ja kaitse"
+
+msgid "Fine settings"
+msgstr "Täpsemad sätted"
+
+msgid "Saved profiles"
+msgstr "Salvestatud profiilid"
+
+msgid "Use, rename, import or export"
+msgstr "Kasuta, nimeta ümber, impordi või ekspordi"
+
+msgid "Receiver formats and speaker test"
+msgstr "Vastuvõtja vormingud ja kõlarite test"
+
+msgid "Opens the sides; 1.0 leaves it as it is."
+msgstr "Avab külgi; 1,0 jätab nii, nagu on."
+
+msgid "KEMAR (default)"
+msgstr "KEMAR (vaikimisi)"
+
+msgid "Head model, amount and speaker angle"
+msgstr "Peamudel, hulk ja kõlarite nurk"
+
+msgid "Amount and speaker angle apply with Soft, Natural or Intense depth"
+msgstr "Hulk ja kõlarite nurk kehtivad sügavusega Pehme, Loomulik või Tugev"
+
+msgid "Ceiling, recovery and input gain"
+msgstr "Lagi, taastumine ja sisendvõimendus"
+
+msgid "Same (0 dB)"
+msgstr "Sama (0 dB)"
+
+msgid "A little stronger"
+msgstr "Veidi tugevam"
+
+msgid "Stronger"
+msgstr "Tugevam"
+
+msgid "Much stronger"
+msgstr "Palju tugevam"
+
+msgid "A little weaker"
+msgstr "Veidi nõrgem"
+
+msgid "Weaker"
+msgstr "Nõrgem"
+
+msgid "Much weaker"
+msgstr "Palju nõrgem"
+
+msgid "stronger"
+msgstr "tugevam"
+
+msgid "same"
+msgstr "sama"
+
+msgid "weaker"
+msgstr "nõrgem"
+
+msgctxt "ear graph"
+msgid "bass"
+msgstr "bass"
+
+msgctxt "ear graph"
+msgid "voice"
+msgstr "hääl"
+
+msgctxt "ear graph"
+msgid "treble"
+msgstr "kõrged"
+
+msgid "Barely any change"
+msgstr "Peaaegu muutuseta"
+
+msgid "Bass stronger · up to {gain}"
+msgstr "Bass tugevamaks · kuni {gain}"
+
+msgid "Voice stronger · up to {gain}"
+msgstr "Hääl tugevamaks · kuni {gain}"
+
+msgid "Treble stronger · up to {gain}"
+msgstr "Kõrged tugevamaks · kuni {gain}"
+
+msgid "It takes about 4 minutes. It is not a medical exam."
+msgstr "See võtab umbes 4 minutit. See ei ole meditsiiniline uuring."
+
+msgid "Adjust the sound to your hearing"
+msgstr "Kohanda heli oma kuulmisele"
+
+msgid ""
+"You hear some beeps through the headphones and press a button when you hear "
+"them. In the end, BigSound strengthens the sounds each ear hears less. This "
+"changes only the sound of these headphones, and you can turn it off whenever "
+"you like."
+msgstr ""
+"Kuulete kõrvaklappides piiksusid ja vajutate nuppu, kui neid kuulete. Lõpuks "
+"tugevdab BigSound helisid, mida kumbki kõrv kuuleb vähem. See muudab ainult "
+"nende kõrvaklappide heli ja saate selle igal ajal välja lülitada."
+
+msgid "Use the adjustment to my hearing"
+msgstr "Kasuta kohandust minu kuulmisele"
+
+msgid "With adjustment"
+msgstr "Kohandusega"
+
+msgid "Without adjustment"
+msgstr "Kohanduseta"
+
+msgid "Leave something playing and switch"
+msgstr "Laske millelgi mängida ja vahetage"
+
+msgid "Compare"
+msgstr "Võrdle"
+
+msgid "Touch a point to change it"
+msgstr "Puudutage punkti, et seda muuta"
+
+msgid "Back to the test's value"
+msgstr "Tagasi testi väärtusele"
+
+msgid "Test this sound again"
+msgstr "Testi seda heli uuesti"
+
+msgid "Take the whole test again"
+msgstr "Tee kogu test uuesti"
+
+msgid "Remove the adjustment"
+msgstr "Eemalda kohandus"
+
+msgid "About this adjustment"
+msgstr "Selle kohanduse teave"
+
+msgid ""
+"This is not a medical exam. If you feel you hear less, see a health "
+"professional."
+msgstr ""
+"See ei ole meditsiiniline uuring. Kui tunnete, et kuulete halvemini, pöörduge"
+" tervishoiutöötaja poole."
+
+msgid "Remove the adjustment?"
+msgstr "Kas eemaldada kohandus?"
+
+msgid "The sound goes back to how it was, and the test is deleted."
+msgstr "Heli muutub selliseks, nagu see oli, ja test kustutatakse."
+
+msgid "The sound is as it was before this adjustment. Your test stays kept."
+msgstr "Heli on nagu enne seda kohandust. Teie test jääb alles."
+
+msgid ""
+"Nothing gets louder than these headphones already played; the sound may seem "
+"a little quieter."
+msgstr ""
+"Miski ei muutu valjemaks, kui need kõrvaklapid juba mängisid; heli võib "
+"tunduda veidi vaiksem."
+
+msgid "● changed by you · – the test's value"
+msgstr "● teie muudetud · – testi väärtus"
+
+msgid "◌ no sure answer in the test"
+msgstr "◌ testis pole kindlat vastust"
+
+msgid "you changed this point"
+msgstr "te muutsite seda punkti"
+
+msgid "1 dB per press"
+msgstr "1 dB vajutuse kohta"
+
+msgid "Weaker: {sound}"
+msgstr "Nõrgem: {sound}"
+
+msgid "Stronger: {sound}"
+msgstr "Tugevam: {sound}"
+
+msgid "{sound} ({ear}): not heard in the test"
+msgstr "{sound} ({ear}): testis ei kuuldud"
+
+msgid "{sound} ({ear}): the answers differed"
+msgstr "{sound} ({ear}): vastused erinesid"
+
+msgid "It may be the volume or how the headphone sits"
+msgstr "Põhjus võib olla helitugevus või kõrvaklappide asend"
+
+msgid "Test again"
+msgstr "Testi uuesti"
+
+msgid "%-d %B"
+msgstr "%-d. %B"
+
+msgid "Made on {date} with {device}"
+msgstr "Tehtud {date} seadmega {device}"
+
+msgid "Made with {device}"
+msgstr "Tehtud seadmega {device}"
+
+msgid "Headphone correction: {name}"
+msgstr "Kõrvaklappide korrektsioon: {name}"
+
+msgid "No headphone correction"
+msgstr "Kõrvaklappide korrektsioon puudub"
+
+msgid "test volume {volume}"
+msgstr "testi helitugevus {volume}"
+
+msgid ""
+"made with another headphone correction: take the test again for a better "
+"result"
+msgstr ""
+"tehtud teise kõrvaklappide korrektsiooniga: parema tulemuse saamiseks tehke "
+"test uuesti"
+
+msgid "Bass (250 Hz)"
+msgstr "Bass (250 Hz)"
+
+msgid "Low mids (500 Hz)"
+msgstr "Madalad keskmised (500 Hz)"
+
+msgid "Voice (1 kHz)"
+msgstr "Hääl (1 kHz)"
+
+msgid "Clear voice (2 kHz)"
+msgstr "Selge hääl (2 kHz)"
+
+msgid "Treble (4 kHz)"
+msgstr "Kõrged (4 kHz)"
+
+msgid "Fine treble (8 kHz)"
+msgstr "Peened kõrged (8 kHz)"
+
+msgid "Left ear"
+msgstr "Vasak kõrv"
+
+msgid "Right ear"
+msgstr "Parem kõrv"
+
+msgid "Headphone volume"
+msgstr "Kõrvaklappide helitugevus"
+
+msgid "Pause"
+msgstr "Paus"
+
+msgid "Continue"
+msgstr "Jätka"
+
+msgid "After this, do not touch the volume until the test ends."
+msgstr "Pärast seda ärge puudutage helitugevust enne testi lõppu."
+
+msgid "Ready, start"
+msgstr "Valmis, alusta"
+
+msgid "Heard"
+msgstr "Kuulsin"
+
+msgid "Stop the test"
+msgstr "Peata test"
+
+msgid "Go on anyway"
+msgstr "Jätka siiski"
+
+msgid "Check and try again"
+msgstr "Kontrolli ja proovi uuesti"
+
+msgid "Nothing is kept before you choose."
+msgstr "Enne teie valikut ei salvestata midagi."
+
+msgid "Discard"
+msgstr "Loobu"
+
+msgid "Use this adjustment"
+msgstr "Kasuta seda kohandust"
+
+msgid "Or press the space bar"
+msgstr "Või vajutage tühikuklahvi"
+
+msgid ""
+"Put on the headphones: the side marked L on the left ear, R on the right. "
+"Stay somewhere quiet and pause music and videos."
+msgstr ""
+"Pange kõrvaklapid pähe: L-tähisega pool vasakule kõrvale, R paremale. Olge "
+"vaikses kohas ning peatage muusika ja videod."
+
+msgid ""
+"You are hearing beeps on both sides. Change the volume until the beep is "
+"quiet, but easy to hear."
+msgstr ""
+"Kuulete piiksusid mõlemal pool. Muutke helitugevust, kuni piiks on vaikne, "
+"kuid kergesti kuuldav."
+
+msgid "Left ear noted. Now the right ear."
+msgstr "Vasak kõrv on kirjas. Nüüd parem kõrv."
+
+msgid "You did not mark the first two sounds on this side"
+msgstr "Te ei märkinud selle poole kahte esimest heli"
+
+msgid ""
+"Check that the headphone is on and well placed. If you already know you hear "
+"little on this side, you can go on: for the sounds you do not hear, the "
+"adjustment strengthens this side with care, without overdoing it."
+msgstr ""
+"Kontrollige, et kõrvaklapid on peas ja hästi paigas. Kui teate juba, et "
+"kuulete sellel poolel vähe, võite jätkata: helide puhul, mida te ei kuule, "
+"tugevdab kohandus seda poolt ettevaatlikult, ilma liialdamata."
+
+msgid ""
+"Nothing gets louder than these headphones already played: the adjustment "
+"lowers the rest to make room."
+msgstr ""
+"Miski ei muutu valjemaks, kui need kõrvaklapid juba mängisid: kohandus "
+"langetab ülejäänut, et ruumi teha."
+
+msgid "Both sides answered alike. The adjustment barely changes the sound."
+msgstr "Mõlemad pooled vastasid ühtemoodi. Kohandus muudab heli vaevu."
+
+msgid "The adjustment will make the bass stronger on the left side"
+msgstr "Kohandus tugevdab vasakul poolel bassi"
+
+msgid "The adjustment will make the voice stronger on the left side"
+msgstr "Kohandus tugevdab vasakul poolel häält"
+
+msgid "The adjustment will make the treble stronger on the left side"
+msgstr "Kohandus tugevdab vasakul poolel kõrgeid"
+
+msgid "The adjustment will make the bass stronger on the right side"
+msgstr "Kohandus tugevdab paremal poolel bassi"
+
+msgid "The adjustment will make the voice stronger on the right side"
+msgstr "Kohandus tugevdab paremal poolel häält"
+
+msgid "The adjustment will make the treble stronger on the right side"
+msgstr "Kohandus tugevdab paremal poolel kõrgeid"
+
+msgid ""
+"One sound was not heard on the left side ({sound}). It may be the volume or "
+"how the headphone sits. You can test only that sound again."
+msgstr ""
+"Üht heli ei kuuldud vasakul poolel ({sound}). Põhjus võib olla helitugevus "
+"või kõrvaklappide asend. Saate testida ainult seda heli uuesti."
+
+msgid ""
+"One sound was not heard on the right side ({sound}). It may be the volume or "
+"how the headphone sits. You can test only that sound again."
+msgstr ""
+"Üht heli ei kuuldud paremal poolel ({sound}). Põhjus võib olla helitugevus "
+"või kõrvaklappide asend. Saate testida ainult seda heli uuesti."
+
+msgid "Hearing test"
+msgstr "Kuulmistest"
+
+msgid "Testing again: {sound}"
+msgstr "Testitakse uuesti: {sound}"
+
+msgid "Your answers are kept. Go on when you like."
+msgstr "Teie vastused on salvestatud. Jätkake, kui soovite."
+
+msgid "The test needs an output with a left and a right channel."
+msgstr "Test vajab vasaku ja parema kanaliga väljundit."
+
+msgid ""
+"The test uses the volume of {volume}. When you leave, the volume goes back to"
+" what it was."
+msgstr ""
+"Test kasutab helitugevust {volume}. Lahkumisel läheb helitugevus tagasi "
+"endiseks."
+
+msgid ""
+"The beeps start faint and get stronger. Press Heard as soon as you hear the "
+"beep."
+msgstr ""
+"Piiksud algavad nõrgalt ja muutuvad tugevamaks. Vajutage Kuulsin kohe, kui "
+"piiksu kuulete."
+
+msgid "Almost done"
+msgstr "Peaaegu valmis"
+
+msgid "One more sound on this side, to check"
+msgstr "Veel üks heli sellel poolel, kontrolliks"
+
+msgid "Sound {number} of {count}"
+msgstr "Heli {number}/{count}"
+
+msgid ""
+"The beep did not play. Check that the output is still connected, then try "
+"again."
+msgstr ""
+"Piiksu ei mängitud. Kontrollige, et väljund on endiselt ühendatud, ja "
+"proovige uuesti."
+
+msgid "Right. Once more, to confirm."
+msgstr "Hästi. Veel kord, kinnituseks."
+
+msgid "Wait to hear the beep before pressing Heard."
+msgstr "Oodake, kuni kuulete piiksu, enne kui vajutate Kuulsin."
+
+msgid "The volume is high for the test. Lower it a little."
+msgstr "Helitugevus on testi jaoks liiga suur. Vähendage seda veidi."
+
+msgid "Test done"
+msgstr "Test on tehtud"
+
+msgid ""
+"In the earlier test: {before} (you changed it to {changed}). In this test: "
+"{now}."
+msgstr ""
+"Varasemas testis: {before} (muutsite selle väärtuseks {changed}). Selles "
+"testis: {now}."
+
+msgid "In the earlier test: {before}. In this test: {now}."
+msgstr "Varasemas testis: {before}. Selles testis: {now}."
+
+msgid "If you use this one, your change at this point goes."
+msgstr "Kui kasutate seda, kaob teie muudatus selles punktis."
+
+msgid "Keep as it was"
+msgstr "Jäta nii, nagu oli"
+
+msgid "Use this one"
+msgstr "Kasuta seda"
+
+msgid "Stop the test?"
+msgstr "Kas peatada test?"
+
+msgid "The answers of this test will be discarded."
+msgstr "Selle testi vastustest loobutakse."
+
+msgid "Continue the test"
+msgstr "Jätka testi"
+
+msgid "Discard the test"
+msgstr "Loobu testist"
+
+msgid ""
+"The output or its socket changed, so the levels found no longer compare. "
+"Start again with them as they are."
+msgstr ""
+"Väljund või selle pesa muutus, seega leitud tasemeid ei saa enam võrrelda. "
+"Alustage uuesti praeguse olukorraga."
+
+msgid "The volume changed. It is back to the test's volume ({volume})."
+msgstr "Helitugevus muutus. See on tagasi testi helitugevusel ({volume})."
+
+msgid "A 4-minute test · changes only the sound of these headphones"
+msgstr "4-minutiline test · muudab ainult nende kõrvaklappide heli"
+
+msgid "Off · your test is kept"
+msgstr "Väljas · teie test on alles"
+
+msgid "On · only on these headphones"
+msgstr "Sees · ainult nendes kõrvaklappides"
+
+msgid ""
+"{count} sound was not heard. It may be the volume or how the headphone sits. "
+"You can test only those sounds again."
+msgid_plural ""
+"{count} sounds were not heard. It may be the volume or how the headphone "
+"sits. You can test only those sounds again."
+msgstr[0] ""
+"{count} heli ei kuuldud. Põhjus võib olla helitugevus või kõrvaklappide "
+"asend. Saate testida ainult neid helisid uuesti."
+msgstr[1] ""
+"{count} heli ei kuuldud. Põhjus võib olla helitugevus või kõrvaklappide "
+"asend. Saate testida ainult neid helisid uuesti."
+
+msgid "About {count} minute left"
+msgid_plural "About {count} minutes left"
+msgstr[0] "Jäänud umbes {count} minut"
+msgstr[1] "Jäänud umbes {count} minutit"
+
+msgid "Open on a page: listen, speak, programs or devices"
+msgstr "Ava lehel: listen, speak, programs või devices"
+
+msgid "The sound service went down {count} time in the last minute"
+msgid_plural "The sound service went down {count} times in the last minute"
+msgstr[0] "Heliteenus kukkus viimase minuti jooksul {count} kord maha"
+msgstr[1] "Heliteenus kukkus viimase minuti jooksul {count} korda maha"
+
+msgid "The sound service keeps going down after restarting"
+msgstr "Heliteenus kukub pärast taaskäivitamist ikka maha"
+
+msgid "Even out speech and equalizer"
+msgstr "Kõne ühtlustamine ja ekvalaiser"
+
+msgid ""
+"Brings loud and quiet speech closer together, as a compressor does. At 0 % it"
+" is off."
+msgstr ""
+"Toob valju ja vaikse kõne teineteisele lähemale, nagu kompressor. 0 % juures "
+"on see väljas."
+
+msgid "What Even out does"
+msgstr "Mida Ühtlustamine teeb"
+
+msgid "Even out"
+msgstr "Ühtlustamine"
+
+msgctxt "voice"
+msgid "Equalizer"
+msgstr "Ekvalaiser"
+
+msgid "Not in use now"
+msgstr "Praegu pole kasutusel"
+
+msgid "Ready"
+msgstr "Valmis"
+
+msgid "Removes the voices of other people"
+msgstr "Eemaldab teiste inimeste hääled"
+
+msgid ""
+"Values set on the command line replace the recommended ones for the "
+"Economical noise filter."
+msgstr ""
+"Käsureal määratud väärtused asendavad säästliku mürafiltri soovitatud "
+"väärtused."
+
+msgid "Reduce background noise"
+msgstr "Vähenda taustamüra"
+
+msgctxt "noise filter"
+msgid "Off"
+msgstr "Väljas"
+
+msgid "Economical (DFN3)"
+msgstr "Säästlik (DFN3)"
+
+msgid "High quality (DPDFNet)"
+msgstr "Kõrge kvaliteet (DPDFNet)"
+
+msgid "Removes fan, keyboard, traffic and room noise"
+msgstr "Eemaldab ventilaatori, klaviatuuri, liikluse ja ruumi müra"
+
+msgid "Reduce room echo"
+msgstr "Vähenda ruumi kaja"
+
+msgid ""
+"Removes from the recording the sound you hear on speakers connected to the "
+"computer"
+msgstr "Eemaldab salvestisest heli, mida kuulete arvutiga ühendatud kõlaritest"
+
+msgid ""
+"1 keeps quiet voices and lets more noise through; 5 mutes more noise and may "
+"cut faint words."
+msgstr ""
+"1 säilitab vaiksed hääled ja laseb rohkem müra läbi; 5 summutab rohkem müra "
+"ja võib lõigata vaikselt öeldud sõnu."
+
+msgid "Back"
+msgstr "Tagasi"
+
+msgid "Choose another output"
+msgstr "Vali muu väljund"
+
+msgid "Choose another microphone"
+msgstr "Vali muu mikrofon"
+
+msgid "Audio output"
+msgstr "Heliväljund"
+
+msgid "Audio input"
+msgstr "Helisisend"
+
+msgid "Voices and volume"
+msgstr "Hääled ja helitugevus"
+
+msgid "Steady volume"
+msgstr "Ühtlane helitugevus"
+
+msgid "One video does not come out much louder than another"
+msgstr "Üks video ei kõla teisest palju valjemalt"
+
+msgid "steady volume"
+msgstr "ühtlane helitugevus"
+
+msgid "Voices, volume, bass, enveloping sound and equalizer"
+msgstr "Hääled, helitugevus, bass, ümbritsev heli ja ekvalaiser"
+
+msgid "Settings of each output"
+msgstr "Iga väljundi sätted"
+
+msgid "Volume of each side and sound delay"
+msgstr "Kummagi poole helitugevus ja heli viivitus"
+
+msgid "Enhancements are off"
+msgstr "Täiustused on välja lülitatud"
+
+msgid "Every device plays the original sound"
+msgstr "Iga seade mängib originaalheli"
+
+msgid "Turn on enhancements"
+msgstr "Lülita täiustused sisse"
+
+msgid "Turn on the enhancements on Listen to hear these settings."
+msgstr "Nende sätete kuulmiseks lülitage täiustused sisse jaotises Kuula."
+
+msgid "No enhancements: night mode, equalizer and adjustments are off"
+msgstr ""
+"Täiustused puuduvad: öörežiim, ekvalaiser ja kohandused on välja lülitatud"
+
+msgid "Steady volume, in Adjust to my taste"
+msgstr "Ühtlane helitugevus, jaotises Kohanda oma maitse järgi"
+
+msgid "Make voices clearer, in Adjust to my taste"
+msgstr "Muuda hääled selgemaks, jaotises Kohanda oma maitse järgi"
+
+msgid "Mode of this device"
+msgstr "Selle seadme režiim"
+
+msgid "Better sound; the headphones' microphone stays off"
+msgstr "Parem heli; kõrvaklappide mikrofon jääb välja"
+
+msgid "Looking for a microphone?"
+msgstr "Kas otsite mikrofoni?"
+
+msgid "On “{card}”, choose “{mode}” in Mode of this device."
+msgstr "Valige seadmes „{card}“ jaotises Selle seadme režiim „{mode}“."
+
+msgid "The music plays a little worse; to go back, choose “{mode}”."
+msgstr "Muusika kõlab veidi halvemini; tagasi minekuks valige „{mode}“."
+
+msgid ""
+"Plug in the microphone and check its cable. Bluetooth headphones must be on "
+"and connected."
+msgstr ""
+"Ühendage mikrofon ja kontrollige kaablit. Bluetooth-kõrvaklapid peavad olema "
+"sisse lülitatud ja ühendatud."
+
+msgid "Looking for where the sound plays?"
+msgstr "Kas otsite, kust heli välja tuleb?"
+
+msgid ""
+"Turn on the TV, the monitor or the speakers and check the cable. Bluetooth "
+"headphones must be on and connected."
+msgstr ""
+"Lülitage sisse teler, monitor või kõlarid ja kontrollige kaablit. Bluetooth-"
+"kõrvaklapid peavad olema sisse lülitatud ja ühendatud."
+
+msgid "Didn't find your device?"
+msgstr "Kas te ei leidnud oma seadet?"
+
+msgid "See all of them in Devices"
+msgstr "Vaata kõiki jaotises Seadmed"
+
+msgid "Draw the sound's curve or correct your headphones' sound"
+msgstr "Joonistage helikõver või korrigeerige oma kõrvaklappide heli"

@@ -265,13 +265,13 @@ fn restart_canceler(identity: Identity, dir: &Path) -> Option<Duration> {
         .map_or(0, |since| since.as_millis());
     let mut wait = None;
     let done = Sound::connect(identity).and_then(|mut sound| {
-        sound.change_mirror(|_, written| match restart_due(written, now) {
-            Ok(()) => Ok(vec![(CANCELER_RESTART.to_owned(), Some(now.to_string()))]),
+        match restart_due(&sound.device_entries()?, now) {
+            Ok(()) => sound.set_device_entry(CANCELER_RESTART, &now.to_string()),
             Err(left) => {
                 wait = Some(left);
-                Ok(Vec::new())
+                Ok(())
             }
-        })
+        }
     });
     match done {
         // PipeWire may be restarting: the notice stays and is tried again.

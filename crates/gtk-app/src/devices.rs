@@ -571,7 +571,7 @@ impl Devices {
         nodes
     }
 
-    /// A reading of the sound arriving at `node`, and its "Too loud"
+    /// A reading of the sound arriving at `node`, and its "Reached full scale"
     /// mark when the device takes one.
     pub fn level(&self, node: GlobalId, peak: f32) {
         for device in self.devices.borrow().iter() {
@@ -591,7 +591,7 @@ impl Devices {
         }
     }
 
-    /// Clear the "Too loud" mark of `node`, as the person clicking it
+    /// Clear the "Reached full scale" mark of `node`, as the person clicking it
     /// does.
     pub(super) fn reset_clip(&self, node: GlobalId) {
         self.marks.borrow_mut().reset(node);

@@ -140,7 +140,7 @@ pub(super) struct Device {
     chain: Option<Rc<Chain>>,
     /// "Adjust to my hearing", on outputs, shown on the one in use.
     hearing_test: Option<HearingTest>,
-    /// "Too loud", latched while the page's mark of this device is set.
+    /// "Reached full scale", latched while the page's mark of this device is set.
     clip: gtk::Button,
     /// Whether the device takes the mark (see [`takes_clip_mark`]).
     clips: Cell<bool>,
@@ -273,7 +273,7 @@ fn plays_original(node: &Node, in_use: bool, state: &State) -> bool {
     in_use && state.profile == ORIGINAL && state.device == node.name
 }
 
-/// Whether `node` takes the "Too loud" mark: an input, or the output in
+/// Whether `node` takes the "Reached full scale" mark: an input, or the output in
 /// use playing Original sound or with Clipping protection off. With the
 /// protection on, BigSound's limiter holds the output under its ceiling.
 fn takes_clip_mark(node: &Node, in_use: bool, state: &State) -> bool {
@@ -670,12 +670,12 @@ impl Device {
         self.radio.is_active()
     }
 
-    /// Whether the device takes the "Too loud" mark.
+    /// Whether the device takes the "Reached full scale" mark.
     pub(super) fn clips(&self) -> bool {
         self.clips.get()
     }
 
-    /// Show "Too loud" while the page's mark is set.
+    /// Show "Reached full scale" while the page's mark is set.
     pub(super) fn show_clip(&self, marked: bool) {
         self.clip.set_visible(marked);
     }
@@ -709,7 +709,7 @@ impl Device {
         self.strip.show(graph.volume_of(node.id));
         self.strip.tone(tone_on(graph, node));
         self.clips.set(takes_clip_mark(node, in_use, state));
-        let mark = tr("Too loud on {device}").replace("{device}", &naming.name);
+        let mark = tr("Reached full scale on {device}").replace("{device}", &naming.name);
         self.clip
             .update_property(&[gtk::accessible::Property::Label(&mark)]);
         if let Some(hearing) = &self.hearing {
@@ -891,7 +891,7 @@ mod tests {
         );
     }
 
-    /// Which strips take "Too loud": inputs, and the output in use while
+    /// Which strips take "Reached full scale": inputs, and the output in use while
     /// nothing holds its peaks, the state being that of the device in use.
     #[test]
     fn clip_mark_where_peaks_pass() {

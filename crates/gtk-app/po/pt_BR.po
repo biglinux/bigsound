@@ -1392,8 +1392,8 @@ msgstr "Bom nível"
 msgid "Too loud"
 msgstr "Alto demais"
 
-msgid "Too loud on {device}"
-msgstr "Alto demais em {device}"
+msgid "Reached full scale on {device}"
+msgstr "Chegou ao máximo em {device}"
 
 msgid "Reached full scale"
 msgstr "Chegou ao máximo"

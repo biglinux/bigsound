@@ -23,7 +23,13 @@ const OUTPUTS_LIMIT: usize = 32;
 /// changed the HRTF voicing holds the angle that voicing played at.
 /// Version 4: the equalizer has twelve points; a change of one of its six
 /// gains is a change of the point at its frequency and width.
-pub(crate) const VERSION: u32 = 4;
+/// Version 5: the bundled profiles that played with the limiter play
+/// without it but Bluetooth; a device adjusted on one keeps the limiter, so a
+/// gain raised under it does not start to clip.
+pub(crate) const VERSION: u32 = 5;
+
+/// The bundled profiles whose limiter version 5 turned off.
+const UNLIMITED_IN_5: [&str; 4] = ["BigSound", "Laptop Speaker", "Headphones", "HDMI / TV"];
 
 /// What one device plays and what the person changed on it.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -343,6 +349,15 @@ impl Adjustments {
                 }
             }
         }
+        if adjustments.version < 5 {
+            use crate::controls::{FIXED_RELEASE, LIMITER};
+            for entry in &mut adjustments.devices {
+                let adjusted = entry.changes.keys().any(|name| name != FIXED_RELEASE.0);
+                if adjusted && UNLIMITED_IN_5.contains(&entry.profile.as_str()) {
+                    entry.changes.entry(LIMITER.to_string()).or_insert(1.0);
+                }
+            }
+        }
         adjustments.version = VERSION;
         Ok(adjustments)
     }
@@ -406,6 +421,36 @@ mod tests {
         assert!(Adjustments::parse(b"[1, 2]").is_err());
     }
 
+    /// Guards: persisted data: a device adjusted while its profile played
+    /// with the limiter keeps it; one left as it was, or on a profile that
+    /// kept its limiter, follows the profile.
+    #[test]
+    fn adjusted_devices_keep_the_limiter() {
+        let old = br#"{"version": 4, "devices": [
+            {"device": "tuned", "profile": "Headphones", "changes": {"bigbass:mix": 0.6}},
+            {"device": "untouched", "profile": "Headphones", "changes": {"bigloud:release_ms": 50.0}},
+            {"device": "bluetooth", "profile": "Bluetooth", "changes": {"bigbass:mix": 0.6}},
+            {"device": "studio", "profile": "Studio Reference", "changes": {"bigbass:mix": 0.6}},
+            {"device": "chosen", "profile": "Laptop Speaker", "changes": {"bigloud:limiter": 0.0, "bigbass:mix": 0.6}}
+        ]}"#;
+        let parsed = Adjustments::parse(old).unwrap();
+        let limiter = |device: &str| {
+            parsed
+                .get(device)
+                .unwrap()
+                .changes
+                .get("bigloud:limiter")
+                .copied()
+        };
+        assert_eq!(limiter("tuned"), Some(1.0));
+        assert_eq!(limiter("untouched"), None);
+        assert_eq!(limiter("bluetooth"), None);
+        assert_eq!(limiter("studio"), None);
+        assert_eq!(limiter("chosen"), Some(0.0));
+        let again = Adjustments::parse(parsed.to_json().as_bytes()).unwrap();
+        assert_eq!(again, parsed);
+    }
+
     #[test]
     fn old_file_keeps_limiter_release() {
         let old = br#"{"devices": [{"device": "sink0", "profile": "Headphones",
@@ -430,7 +475,7 @@ mod tests {
         assert_eq!(parsed.get("sink0").unwrap().chosen, None);
         assert!(parsed.get("sink0").unwrap().changes.is_empty());
         let written = parsed.to_json();
-        assert!(written.contains("\"version\": 4") && !written.contains("chosen"));
+        assert!(written.contains("\"version\": 5") && !written.contains("chosen"));
     }
 
     /// Oracle: the RBJ cookbook curve of the six bands, Headphones' with the
@@ -450,7 +495,11 @@ mod tests {
             -2.9, -2.5, -1.2, 1.2, 2.4, 2.5, 4.4, 2.1, 2.0, 0.5, 0.1, 0.0,
         ];
         let gain = |index: usize| format!("bigeq:{}_gain", index + 1);
-        let mut wanted = BTreeMap::from([("bigbass:mix".to_string(), 0.2)]);
+        // Adjusted on Headphones, it keeps the limiter that profile had.
+        let mut wanted = BTreeMap::from([
+            ("bigbass:mix".to_string(), 0.2),
+            ("bigloud:limiter".to_string(), 1.0),
+        ]);
         for (index, (now, before)) in played.iter().zip(standard).enumerate() {
             if *now != before {
                 wanted.insert(gain(index), *now);
@@ -492,7 +541,10 @@ mod tests {
             parsed.get("flat").unwrap(),
         );
         assert!(corrected.corrections.headphone_playing().is_some());
-        assert_eq!(corrected.changes, flat.changes);
+        // Only Headphones played with the limiter, which it keeps.
+        let mut changes = corrected.changes.clone();
+        assert_eq!(changes.remove("bigloud:limiter"), Some(1.0));
+        assert_eq!(changes, flat.changes);
         assert_eq!(corrected.custom_curve, flat.custom_curve);
         assert_eq!(corrected.changes["bigeq:7_gain"], -2.0);
     }

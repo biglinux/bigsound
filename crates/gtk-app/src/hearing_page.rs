@@ -121,6 +121,8 @@ pub struct HearingPage {
     /// Hand changes written and not yet done: a state read meanwhile may
     /// predate them.
     writing: Cell<u32>,
+    /// A hand change settled while a write was under way.
+    queued: Cell<bool>,
     /// The state that came while a hand change waited or was written,
     /// shown once none is left.
     held: RefCell<Option<State>>,
@@ -294,6 +296,7 @@ impl HearingPage {
             pending: big_gtk_kit::timer::OnceTimer::new(),
             edited: RefCell::default(),
             writing: Cell::new(0),
+            queued: Cell::new(false),
             held: RefCell::default(),
             client: client.clone(),
             updating: Cell::new(false),
@@ -443,39 +446,48 @@ impl HearingPage {
         self.show_editor();
         let weak = self.this.clone();
         self.pending.arm(SETTLE, move || {
+            if let Some(page) = weak.upgrade() {
+                page.write_hand_changes();
+            }
+        });
+    }
+
+    /// Write the hand changes as they stand; one write at a time, so an
+    /// older one never lands after a newer: a change that settles while one
+    /// is under way is written once it is done.
+    fn write_hand_changes(&self) {
+        if self.writing.get() > 0 {
+            self.queued.set(true);
+            return;
+        }
+        let (Some(hearing), Some(client)) = (self.hearing.borrow().clone(), self.client.upgrade())
+        else {
+            return;
+        };
+        self.writing.set(1);
+        let weak = self.this.clone();
+        let output = self.edited.borrow().clone();
+        glib::spawn_future_local(async move {
+            let command = Command::Correct(output, Correction::HandChanges(Box::new(hearing)));
+            let done = client.call(vec![command]).await;
             let Some(page) = weak.upgrade() else {
                 return;
             };
-            let (Some(hearing), Some(client)) =
-                (page.hearing.borrow().clone(), page.client.upgrade())
-            else {
-                return;
-            };
-            page.writing.set(page.writing.get() + 1);
-            let weak = page.this.clone();
-            glib::spawn_future_local(async move {
-                let output = page.edited.borrow().clone();
-                let command =
-                    Command::Correct(output, Correction::Hearing(Some(Box::new(hearing))));
-                let done = client.call(vec![command]).await;
-                let Some(page) = weak.upgrade() else {
-                    return;
-                };
-                page.writing.set(page.writing.get().saturating_sub(1));
-                if let Err(error) = done {
-                    crate::show_error(
-                        &page.page,
-                        &tr("Could not apply the change"),
-                        &crate::cause(&error),
-                    );
-                }
-                if page.writing.get() == 0
-                    && !page.pending.is_pending()
-                    && let Some(state) = page.held.take()
-                {
-                    page.show_state(&state);
-                }
-            });
+            page.writing.set(0);
+            if let Err(error) = done {
+                crate::show_error(
+                    &page.page,
+                    &tr("Could not apply the change"),
+                    &crate::cause(&error),
+                );
+            }
+            if page.queued.take() {
+                page.write_hand_changes();
+            } else if !page.pending.is_pending()
+                && let Some(state) = page.held.take()
+            {
+                page.show_state(&state);
+            }
         });
     }
 

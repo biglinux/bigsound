@@ -122,6 +122,10 @@ pub enum Correction {
     Remove,
     /// Keep what the hearing test found, or forget it with `None`.
     Hearing(Option<Box<Hearing>>),
+    /// The hand changes of the hearing adjustment, onto the stored test they
+    /// were made on; dropped once that test is gone or another replaced it,
+    /// and the adjustment stays on or off as it is.
+    HandChanges(Box<Hearing>),
     /// Play the hearing adjustment kept, or keep it without playing it.
     PlayHearing(bool),
 }
@@ -351,6 +355,9 @@ fn apply_one(sound: &mut Sound, command: Command) -> Result<(), Error> {
                             Correction::Remove => corrections.headphone = None,
                             Correction::Hearing(hearing) => {
                                 corrections.hearing = hearing.map(|hearing| *hearing);
+                            }
+                            Correction::HandChanges(edited) => {
+                                corrections.keep_hand_changes(&edited);
                             }
                             Correction::PlayHearing(on) => {
                                 change::hearing_of(corrections)?.off = !on

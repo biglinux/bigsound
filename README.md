@@ -2,7 +2,7 @@
 
 Fuller, clearer sound on any BigLinux speaker or headphones, and a noise-free microphone, without switching outputs.
 
-![BigSound window on Home: All good with the sound, the Listen card with the speakers, the meter and Improve the sound, the Speak card with the internal microphone and Remove background noise, and Something wrong with the sound?](assets/screenshots/home-light.png)
+![BigSound window on Listen: playing on Speakers, the meter, the volume with Test the sound, Improve the sound, Enveloping sound and Adjust to my taste](assets/screenshots/main-light.png)
 
 - Bass that small speakers can play and crisper treble, tuned to the kind of
   device: laptop, headphones, Bluetooth, TV or loudspeakers.
@@ -52,16 +52,16 @@ To build and install from source, see
 
 1. Use the sound as usual. With processing on, the default, the device in use
    already plays through BigSound.
-2. Open **BigSound** from the applications menu. When something keeps the
-   sound from playing, such as a muted device, the volume at 0 % or a stopped
-   sound service, **Home** says why at the top and offers the button that
-   fixes it; when all is well, the sidebar says "All good".
-3. Switch speakers or headphones in the system's sound menu, or with the
-   device name on Home (**Change where the sound plays**). BigSound applies
-   the new device's profile at once.
+2. Open **BigSound** from the applications menu; it opens on **Listen**.
+   When something keeps the sound from playing, such as a muted device or
+   the volume at 0 %, Listen's first card says why and offers the button
+   that fixes it; a stopped sound service is said at the top of every page.
+3. Switch speakers or headphones in the system's sound menu, or with
+   **Change output** in Listen. BigSound applies the new device's profile at
+   once.
 4. In **Listen**, adjust the result, the equalizer and your headphones'
    correction, and keep it all with **Save as profile…** in the main menu.
-5. In **Speak**, pick the microphone and the noise filter, **Light** or
+5. In **Speak**, pick the microphone and the noise filter, **Economical** or
    **High quality**, and turn on **Only my voice**, which records your voice
    once and keeps other voices out.
 6. In **Programs**, change each program's volume and device, and turn on
@@ -112,9 +112,8 @@ The guides describe each part in detail:
 
 ## Help
 
-When the sound fails, open **What is happening?…** in the main menu (☰) or
-**Something wrong with the sound?** on Home: pick what you notice and see
-what to do. **Copy for an AI assistant** prepares a summary of the system,
+When the sound fails, open **What is happening?…** in the main menu (☰):
+pick what you notice and see what to do. **Copy for an AI assistant** prepares a summary of the system,
 with no personal data, to paste into an AI site. The
 [diagnosis guide](docs/user/en/troubleshooting.md) explains each case.
 

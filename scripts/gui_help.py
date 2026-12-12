@@ -30,7 +30,7 @@ SYMPTOMS = ['Não ouço som nenhum', 'Minha voz está baixa numa chamada, ou dis
             'A TV ou o monitor (HDMI) não aparece', 'O som parou depois de suspender o computador']
 KEPT_SYMPTOMS = ['O som sai no lugar errado', 'O volume está baixo mesmo em 100%']
 TROUBLE_TITLE = 'O que está acontecendo?'
-TROUBLE_INTRO = 'Escolha o que você percebe. O que o BigSound detecta sozinho já aparece no Início.'
+TROUBLE_INTRO = 'Escolha o que você percebe. O que o BigSound detecta sozinho já aparece no topo da página.'
 REPORT_INTRO = 'Copie e envie a quem está ajudando você. Endereços, nomes e números de série saem antes de copiar.'
 SERVICE_RESTART_FAILED = 'Não foi possível reiniciar o serviço de som'
 KEEP_AWAKE = 'Não deixar a caixa desligar sozinha'
@@ -282,16 +282,18 @@ def watch_stops_on_close(gui, app):
 
 def trouble_leads_out(gui):
     """A way out of a symptom opens the window's page and closes the dialog."""
-    for symptom, way, there in [
-        ('Meu microfone não funciona', 'Ver o microfone em Falar', 'Reduzir o eco'),
-        ('Ouço de um lado só', 'Tocar o mesmo som nos dois lados', 'Todas as saídas em mono'),
+    for symptom, way, (there, role) in [
+        ('Meu microfone não funciona', 'Ver o microfone em Falar', ('Reduzir eco do ambiente: ', 'combo box')),
+        ('Ouço de um lado só', 'Tocar o mesmo som nos dois lados', ('Todas as saídas em mono', 'switch')),
     ]:
         open_from_menu('Algo errado com o som?', TROUBLE_INTRO)
         open_row(symptom)
         open_row(way)
         wait_for(lambda: accessible(TROUBLE_INTRO, 'label') is None, 'the dialog closed')
-        wait_for(lambda there=there: accessible(there, 'switch'), f'{there} shown')
-    gui.view('home-view')
+        # A dropdown is read with its choice after its name.
+        wait_for(lambda there=there, role=role: any(node.get_name().startswith(there)
+                                                     for node in accessibles(None, role)), f'{there} shown')
+    gui.view('listen-view')
 
 
 def assistant_text(gui, app, name, symptom=None):
@@ -484,9 +486,9 @@ def about(gui):
 
 
 def help_dialogs(gui, app):
-    """Every journey of the help, from Home; the app's connections and
+    """Every journey of the help, from Listen; the app's connections and
     child processes end as they began."""
-    gui.view('home-view')
+    gui.view('listen-view')
     gui.idle_children = children(app)
     connections = app_connections(gui, app)
     captures = main_menu(gui)

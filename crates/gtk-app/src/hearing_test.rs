@@ -12,7 +12,7 @@ mod ascent;
 use crate::audio::{Audio, GraphFollower};
 use crate::client::{Client, Command, Correction};
 use crate::hearing::tone_on;
-use crate::home::centered;
+use crate::layout::centered;
 use crate::tr;
 use ascent::{After, Ascent, Session};
 use big_gtk_kit::dialog::Dialog;

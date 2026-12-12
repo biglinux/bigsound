@@ -507,7 +507,8 @@ microphone app's command line is the built one beside the window, never the
 installed one.
 
 It captures its GTK views per theme at 2× scale through the application's
-actions: Listen, the page of the output in use and Adjust to my taste,
+actions: Listen as the window opens, with a plugin failed and with the
+speakers muted, the page of the output in use and Adjust to my taste,
 Listen playing a tone loud, its Equalizer drawing what plays and quieter,
 Listen with Original sound chosen, with the speakers muted and asking
 whether a USB output records, Equalizer, Listen after a profile is chosen,
@@ -520,36 +521,44 @@ Sound outputs with the 5.1 channels and a test tone playing, with the
 internal card off and answering No to Test the sound, Listen's Change where
 the sound plays with the check boxes of several places and Listen playing on
 two, Microphones with the headphone microphone kept off, Microphones, Speak,
-its "?", its Change microphone, Voice sound in Custom
-and Adjust to my taste, Programs with nothing playing, with two
+its Choose another, the voice's equalizer shaped by the person,
+Programs with nothing playing, with two
 programs playing and one recording, with a program sent to the TV and its card open, and with the voice
 highlighted, the
 diagnostic report with its technical details open, Saved profiles
 with a preset saved in the window, and the alert of a change refused while
 another program holds the files' lock.
 
-A 1 kHz tone near full scale plays on the speakers: at 100 % the meters of
-Home and Listen say "Too loud" or "Almost too loud", at 30 % "Good
+The window opens on Listen with no banner, the sidebar naming the speakers
+and the internal microphone with their volume; a failed plugin is said in
+Listen's banner, whose Try again removes its mark and loads the chain
+again; the speakers muted are said on Listen's first card, whose Unmute
+unmutes them.
+
+A 1 kHz tone near full scale plays on the speakers: at 100 % the meter of
+Listen says "Too loud" or "Almost too loud", at 30 % "Good
 level", and muted "Muted", so they read the sound after the output's
 volume. On Listen, the first card names the output in use as `pactl` has
-it, the meter rests with "Nothing playing", the two amounts say "A
-little" and "Medium" for the BigSound profile, Configure opens the page of
-the output in use with Type of device, and Tab from Change where the sound
-plays reaches Configure, the volume and its number, Test the sound, Improve
-the sound, Night mode, Make voices clearer, Make the volume even, the
-status row and Adjust to my taste in that order. Adjust to my taste names
-the output as Listen does and holds Enveloping sound, read with the line
-of the value chosen, and the way to the equalizer. Original sound applied
-from the command line names itself in Type of device, says itself under
-Improve the sound and in the Sound outputs tag, and leaves Night mode, the
-two amounts, Bass and Enveloping sound insensitive, until BigSound is
-applied again. The speakers muted
-with `pactl` make the card say why, with Test the sound, and its Unmute
+it, its pill says "Ready, Nothing playing", the meter rests with "Nothing
+playing", it holds Adjust to my hearing and Equalizer but no sound test,
+and no switch turns the enhancements off; Tab from Choose another reaches
+the mute, the volume and its number, Adjust to my hearing, Equalizer, Type
+of device, Night mode, Adjust to my taste and Settings of each output in
+that order. Adjust to my taste names the output as Listen does, opens with
+Make voices clearer and Steady volume saying "A little" and "Medium" for
+the BigSound profile, and holds Enveloping sound, read with the line of the
+value chosen, and the way to the equalizer. Original sound applied from the
+command line names itself in Type of device, whose line says what it turns
+off, and in the Sound outputs tag, and leaves Night mode, the card's tiles,
+Make voices clearer, Bass and Enveloping sound insensitive, until BigSound
+is applied again. `bigsound disable` makes Listen say the enhancements are
+off, and its Turn on enhancements turns processing on. The speakers muted
+with `pactl` make the card say why, with the pill saying "Muted", and its Unmute
 unmutes them in PipeWire; at 0 % its Show the volume gives the focus
 to their volume. In Sound outputs, Test the sound links a `bigsound.test-tone`
 stream to the speakers, then asks "Did you hear the sound?": Yes puts it at
 rest, No says what the computer plays and at what volume, and Try another
-device opens Change output on Listen. A null sink with
+device opens Choose another on Listen. A null sink with
 `device.bus = usb` made the default asks whether it records, and Use the
 original sound plays Original sound on it. The "Too loud" mark of Sound
 outputs is not driven here:
@@ -557,33 +566,35 @@ the fake cards' sources give silence, and a virtual source fed full scale
 is read as a monitor, which Microphones does not meter; a unit test checks
 which strips take the mark, and `bigsound-audio`'s test checks the latch.
 
-On Speak, opened by `input-view` and by `bigsound-app --input` on a window
-already open and on a new one, the first card names the microphone in use
-as `pactl` has it, under "You speak through" and over the model, the
-meter rests with "Microphone not in use now", and Tab from Change
-microphone reaches the mute, the volume and its number, Adjust volume for
-my voice, Hear my voice, Remove background noise, Light or High quality,
-the "?", the intensity, Reduce the echo and Adjust to my taste in that
-order. A test
-source a recorder records, at 50 % (−18 dBFS), is offered by Change the
-microphone with Adjust each microphone…; choosing it makes it `pactl`'s
-default source, its meter says "Good level", and Adjust each microphone… opens Microphones with both. The noise
-switch, Light and High quality, the intensity (by drag in the shared
-capture entry first) and Reduce the echo reach the microphone app's
-settings.json and its `show`, and Reduce the echo then reads what
-`processing.lua` tells of the canceler; Adjust volume for my voice opens
-the calibration, and Hear my voice links the listen-back nodes
-in `pw-dump` until pressed again. In Voice sound, Podcast writes the
-podcast curve to the settings and the shared entry, Custom shows the
-bands, and Natural turns the equalizer off; Adjust to my taste opens the
-voice equalizer, where a point moved from the keyboard is the person's
-curve, and there Even out loud and
-quiet speech and Microphone filters reach the settings and the shared entry,
-Silence when I'm not speaking and Voice detection wait while Remove
-background noise is off, a DFN3 tuning set on the command line shows its
-note until Back to default, and Microphones opens the list of microphones.
+On Speak, opened by `input-view`, by `bigsound-app --input` on a window
+already open and on a new one, and by `--page speak`, the first card names
+the microphone in use as `pactl` has it, over the model, its pill says
+"Ready, Not in use now", the meter rests with "Not in use now", and Tab
+from Choose another reaches the volume and its number, Even out's ⓘ and
+slider, Hear my voice, Adjust volume, Equalizer, Reduce background noise,
+Intensity, Voice detection, Reduce room echo and Only my voice in that
+order. `--page devices` turns the window to Devices, and
+a page it does not know is refused with exit status 2. A test source a
+recorder records, at 50 % (−18 dBFS), is offered by Change the microphone
+with Adjust each microphone…; choosing it makes it `pactl`'s default
+source, its meter and the pill say "Good level", and Adjust each
+microphone… opens Microphones with both. Even out off 0 turns the
+compressor on at that intensity and at 0 off; the noise filter's Off,
+Economical and High quality, the intensity (by drag in the shared capture
+entry first) and Reduce room echo reach the microphone app's settings.json
+and its `show`, and the echo card's tag then reads what `processing.lua`
+tells of the canceler; Adjust volume opens the calibration, and Hear my
+voice links the listen-back nodes in `pw-dump` until pressed again.
+Equalizer opens the voice's equalizer, where Podcast writes the podcast
+curve to the settings and the shared entry, Cut excess bass the 80 Hz
+high-pass, Natural turns the equalizer off, and a point moved from the
+keyboard is the person's curve. The voice gate runs with the noise filter
+and has no switch; Voice detection, said as its number, reaches the
+settings and the shared entry and goes while the noise filter is off, and
+a DFN3 tuning set on the command
+line shows its note in the noise filter's card until Back to default.
 
-On Listen, Change output ends in Play on several places…,
+On Listen, Choose another ends in Play on several places…,
 which shows check boxes, the speakers checked, writes nothing yet and puts
 the focus on an output not in use; Space checks it, which at once writes
 both outputs to `device-controls.json` and links the player that follows
@@ -667,29 +678,30 @@ locale's grouping, Copy copies what is shown, and after each dialog closes
 the window has the child processes and the PipeWire connections it had
 before.
 
-Home's service states are in `scripts/gui_home_states.py`, which
-`python3 scripts/gui_home_states.py` also runs alone with test-gui.py's
+The sound service's states are in `scripts/gui_service_states.py`, which
+`python3 scripts/gui_service_states.py` also runs alone with test-gui.py's
 options. A stand-in for the user's systemd owns `org.freedesktop.systemd1`
 on the hidden session bus for those journeys only: it answers Subscribe
 and RestartUnit, asks the test to restart the process it started for each
 unit, and ends each job with JobRemoved, "failed" for PipeWire and
 "dependency" for the others when told to fail. WirePlumber started with
-BigSound's drop-in emptied (which also hides an installed copy) shows "The
-enhancements were not loaded", and Restart the sound service restarts
-`pipewire.service`, `pipewire-pulse.service` and `wireplumber.service` in
-that order. WirePlumber killed three times shows the loop with its count,
-both meters and Speak's sidebar row "Unstable" and the sound test
-insensitive; the button reads "Restarting the sound service…" and waits
-while the restart runs; one more kill shows "Restarting did not help", whose
-Ask an AI for help opens the text that counts WirePlumber's departures;
-the state ends once WirePlumber has run for a minute. PipeWire stopped
-shows "The sound service stopped" on Home and in Listen's banner, never that
-WirePlumber lacks BigSound's configuration, both meters "No sound service" and a
-dash under the other pages (read as "No sound service"); a failed restart
-shows systemd's results; the window recovers after Restart and after
-PipeWire comes back by itself, and opened with PipeWire stopped it says so
-on Home instead of the settings page. The window then has the child
-processes and PipeWire connections it had before.
+BigSound's drop-in emptied (which also hides an installed copy) shows in
+Listen's banner that the enhancements were not loaded, and its Restart the
+sound service restarts `wireplumber.service`. WirePlumber killed three
+times shows the banner with the count within the minute and Speak's
+sidebar row "Unstable"; while the restart runs the banner says "Restarting
+the sound service…" with no button; one more kill shows that it keeps going
+down after restarting, whose Ask an AI for help opens the text that counts
+WirePlumber's departures; the state ends once WirePlumber has run for a
+minute. PipeWire stopped shows "The sound service stopped" in the banner of
+every page, once on Listen, never that WirePlumber lacks BigSound's
+configuration, and the sidebar rows read "No sound service"; a failed
+restart shows systemd's results; a restart from one page's banner shows on
+every page's and restarts `pipewire.service`, `pipewire-pulse.service` and
+`wireplumber.service` once, in that order; the window recovers after
+Restart and after PipeWire comes back by itself, and opened with PipeWire
+stopped it says so in its banner instead of the settings page. The window
+then has the child processes and PipeWire connections it had before.
 
 The window changes BigSound as the command does, each
 change checked in the files under `~/.config/bigsound` and in
@@ -752,8 +764,7 @@ Listen meters the output in use and analyzes its spectrum only while the
 page shows and something plays. Measured the same way over 30 s with a
 release build, a chord of 17 sines from 80 Hz to 8 kHz playing, at a load of
 15 to 40: Listen 2.8 % of one core (the main thread 2.5 %, the realtime
-thread that runs the FFT 0.23 %), Home with its
-meter alone 1.8 % (0.10 % on the realtime thread), a page without a meter
+thread that runs the FFT 0.23 %), a page without a meter
 0.03 %; Listen with nothing playing 0 % and no wakeups.
 
 This is a reproducible integration/capture smoke test, not a substitute for

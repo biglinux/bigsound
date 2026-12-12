@@ -6,7 +6,7 @@
 use super::{BLUETOOTH_MICROPHONE, Cards};
 use crate::choices::{Choice, dropdown, name_dropdown, replace_strings};
 use crate::devices::silent::best_profile;
-use crate::home::{advice, card_head, feature_line, text};
+use crate::layout::{advice, card_head, feature_line, text};
 use crate::naming::{
     Naming, card_naming, codec_hidden, codec_use, phantom_profile, plays_and_records,
     profile_naming, profile_rank, show_icon,
@@ -63,17 +63,17 @@ fn head() -> (gtk::Box, gtk::Image, gtk::Label, gtk::Label) {
         .css_classes(["icon-tile", "accent-tile"])
         .accessible_role(gtk::AccessibleRole::Presentation)
         .build();
-    let title = text(&["home-device"]);
-    let model = text(&["home-model", "dim-label"]);
+    let title = text(&["device-name"]);
+    let model = text(&["device-model", "dim-label"]);
     let head = card_head(&tile, &title, &model);
     (head, tile, title, model)
 }
 
-/// "Sound card mode" over the mode's dropdown and what the mode
+/// "Mode of this device" over the mode's dropdown and what the mode
 /// costs.
 fn mode_column(profile: &gtk::DropDown, consequence: &gtk::Label) -> gtk::Box {
     let caption = text(&["caption", "dim-label"]);
-    caption.set_text(&tr("Sound card mode"));
+    caption.set_text(&tr("Mode of this device"));
     let column = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .spacing(4)
@@ -195,7 +195,7 @@ impl Card {
             ],
         );
         root.add_css_class("card");
-        root.add_css_class("home-card");
+        root.add_css_class("device-card");
         let card = Rc::new(Card {
             id: Cell::new(0),
             root,
@@ -295,6 +295,12 @@ impl Card {
 
     /// Show `card` as `graph` has it; `headsets` is how many cards show the
     /// switch of the Bluetooth microphone, which one setting moves on all.
+    /// Put the focus on the card's mode.
+    /// The "Mode of this device" selector.
+    pub(super) fn mode_selector(&self) -> gtk::Widget {
+        self.profile.clone().upcast()
+    }
+
     pub(super) fn show(&self, graph: &Graph, card: &Device, headsets: usize) {
         self.updating.set(true);
         self.id.set(card.id);

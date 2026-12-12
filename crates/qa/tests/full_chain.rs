@@ -171,8 +171,8 @@ fn bigsound_profile_keeps_its_loudness() {
         .1;
     // Gain of the profile for a 1 kHz sine, in dB, per input level, from
     // the laws the modules document. Of the stages before BigLoud only
-    // Clarity's presence bell, 0.8 dB at 3 kHz at mix 0.2, reaches 1 kHz, by
-    // about 0.1 dB. Even volume at 0.4: a 1 kHz sine on both channels reads its
+    // Clarity's presence bell, 3.1 dB at 3 kHz at mix 0.2 (a Q of 1),
+    // reaches 1 kHz, by 0.45 dB. Even volume at 0.4: a 1 kHz sine on both channels reads its
     // level in LUFS (EBU Tech 3341), and the gain settles at 0.4 of the way
     // to -16 LUFS past the 1.5 LU dead zone, within -12 and +10 dB. Every
     // output stays under the ceiling, so the limiter takes nothing.
@@ -183,7 +183,7 @@ fn bigsound_profile_keeps_its_loudness() {
         } else {
             error - 1.5f64.copysign(error)
         };
-        0.4 * past.clamp(-12.0, 10.0)
+        0.45 + 0.4 * past.clamp(-12.0, 10.0)
     };
     // Raised to its top, raised, in the dead zone, lowered.
     for level in [-40.0, -20.0, -15.0, -8.0] {

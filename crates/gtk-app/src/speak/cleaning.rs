@@ -1,183 +1,81 @@
-//! What cleans the voice on Speak: the card of "Remove background noise"
-//! with Light or High quality and the "?" that tells them apart in plain
-//! words first; under it the filter's intensity while it runs, "Only my
-//! voice" with Record again and Delete my voice while it plays, and "Reduce
-//! the echo" with what echo removal does now.
+//! What cleans the voice on Speak, a card each: "Reduce background noise"
+//! with Off, Economical or High quality, its intensity and how readily its
+//! voice detector hears a voice; "Reduce room echo" with Automatic, Always
+//! or Off and what echo removal does now; "Only my voice" with Record
+//! again and Delete my voice while it plays. The noise filter's voice gate
+//! mutes the pauses while it runs.
 //!
 //! Only my voice runs VoxLock after the noise filter, or alone while the
-//! filter is off: each switch turns its own on or off.
+//! filter is off: each choice turns its own on or off. Echo removal is
+//! every microphone's; the voice detection, like the intensity, is the
+//! microphone's chain's.
 use super::voice_print::{self, Choice, Standing};
-use super::{ECHO_AUTOMATIC, ECHO_OFF, MicrophoneChain, Writer, canceler_note, echo_off};
-use crate::controls::{Slider, Spec, Unit, worded_row};
-use crate::home::{advice, text, titled};
+use super::{MicrophoneChain, Writer, canceler_note, echo_off};
+use crate::controls::{Slider, Spec, Unit, inline_slider_row, slider_row};
+use crate::layout::{advice, text, titled};
 use crate::programs::experimental;
 use crate::tr;
 use bigsound_audio::GlobalId;
 use bigsound_core::metadata::{FALLBACK_PLUGIN_MISSING, FALLBACK_VOICE_MISSING};
-use bigsound_core::microphone_chains::{ECHO, INTENSITY, MODEL, VoicePrint};
+use bigsound_core::microphone_chains::{
+    DFN3_RECOMMENDED, ECHO, ECHO_MODES, INTENSITY, MODEL, VOICE_SENSITIVITY, VOICE_SENSITIVITY_MAX,
+    VoicePrint,
+};
 use bigsound_core::state::State;
 use gtk::glib;
 use gtk::prelude::*;
 use libadwaita as adw;
-use libadwaita::prelude::*;
 use std::cell::RefCell;
-use std::rc::{Rc, Weak};
+use std::rc::Rc;
 
-pub(super) struct Cleaning {
-    /// The noise filter's card.
-    pub(super) card: gtk::Box,
-    /// Intensity, Only my voice and Reduce the echo.
-    pub(super) list: adw::PreferencesGroup,
-    noise: gtk::Switch,
-    /// Light or High quality.
-    quality: adw::ToggleGroup,
-    voice: gtk::Switch,
-    /// Why Only my voice cannot be chosen, while it cannot.
-    voice_off: gtk::Box,
-    voice_off_text: gtk::Label,
-    /// Record again and Delete my voice, while Only my voice plays.
-    voice_on: gtk::Box,
-    /// While the microphone plays without Only my voice, which is on: why,
-    /// with Record your voice when a voice is what it lacks.
-    fallback: gtk::Box,
-    fallback_text: gtk::Label,
-    record: gtk::Button,
-    intensity: Rc<Slider>,
-    /// The intensity's row, shown while the noise filter runs.
-    intensity_row: adw::PreferencesRow,
-    echo: gtk::Switch,
-    echo_note: gtk::Label,
-    /// The last mode of echo removal other than off, which the switch turns
-    /// back on.
-    echo_mode: RefCell<String>,
-    /// Said while the microphone in use has filters of its own.
-    pub(super) scope: gtk::Label,
-    writer: Rc<Writer>,
-    /// Whether Only my voice can be chosen here, once asked.
-    asked: Rc<voice_print::Asked>,
-    /// The microphone in use: its node and `node.name`.
-    pub(super) microphone: RefCell<Option<(GlobalId, String)>>,
+/// The noise filter's choices, in the dropdown's order: off, then each
+/// model by the word the microphone app's `set model` takes.
+const NOISE_MODELS: [Option<&str>; 3] = [None, Some("dfn3"), Some("dpdfnet")];
+
+/// A dropdown of `choices` at the end of a row, read as "`name`: choice".
+fn choice_menu(choices: &[String], name: &str) -> gtk::DropDown {
+    let words: Vec<&str> = choices.iter().map(String::as_str).collect();
+    let menu = big_gtk_kit::dropdown::named_drop_down(
+        gtk::DropDown::builder().model(&gtk::StringList::new(&words)),
+        name,
+    );
+    menu.set_valign(gtk::Align::Center);
+    menu
 }
 
-/// A line of the "?": `name` in bold, then what it is.
-fn said(classes: &[&str], name: &str, about: &str) -> gtk::Label {
-    let label = text(classes);
-    label.set_max_width_chars(44);
-    label.set_markup(&format!(
-        "<b>{}</b>: {}",
-        glib::markup_escape_text(name),
-        glib::markup_escape_text(about),
-    ));
-    label
-}
-
-/// The "?" beside the noise choice, and what it opens.
-fn help_button() -> gtk::MenuButton {
-    let heading = text(&["heading"]);
-    heading.set_text(&tr("Which to choose?"));
-    let column = gtk::Box::builder()
-        .orientation(gtk::Orientation::Vertical)
-        .spacing(8)
-        .margin_top(6)
-        .margin_bottom(6)
-        .margin_start(6)
-        .margin_end(6)
-        .build();
-    column.append(&heading);
-    column.append(&said(&[], &tr("Light"), &tr("fast, removes common noise.")));
-    column.append(&said(
-        &[],
-        &tr("High quality"),
-        &tr("removes more, uses more of the computer."),
-    ));
-    column.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
-    column.append(&said(
-        &["dim-label", "caption"],
-        &tr("Technical details"),
-        &tr("Light uses DeepFilterNet3 (about 40 ms of delay). High quality uses DPDFNet-2 at 48 kHz (about 60 ms; some 5 times the processing)."),
-    ));
-    let name = tr("What Light and High quality are");
-    let button = gtk::MenuButton::builder()
-        .child(&gtk::Label::new(Some("?")))
-        .popover(&gtk::Popover::builder().child(&column).build())
-        .valign(gtk::Align::Center)
-        .css_classes(["circular"])
-        .build();
-    big_gtk_kit::tooltip::name_control(&button, &name);
-    button
-}
-
-/// The noise filter's intensity in words, its row and its slider.
-fn intensity(writer: &Weak<Writer>) -> (adw::PreferencesRow, Rc<Slider>) {
-    let mut spec = Spec::new(INTENSITY, "", "", 0.0, 100.0, 1.0, 1.0, Unit::Percent);
-    spec.title = tr("Noise filter intensity");
-    let writer = writer.clone();
-    let slider = Slider::new(spec, gtk::Orientation::Horizontal, false, move |slider| {
-        if let Some(writer) = writer.upgrade() {
-            writer.drag(INTENSITY, slider.scale.value().round().to_string());
-        }
-    });
-    (worded_row(&slider, None), slider)
-}
-
-/// The noise filter's card: its tile, which takes the accent while it runs,
-/// its title over what it does, its switch, and Light or High quality with
-/// the "?"; the card, the switch and the quality.
-fn noise_card() -> (gtk::Box, gtk::Switch, adw::ToggleGroup) {
-    let feature = tr("Remove background noise");
-    let about = tr("Fan, keyboard, dog and street go away; your voice stays");
-    let tile = gtk::Image::builder()
-        .icon_name("microphone-sensitivity-high-symbolic")
-        .pixel_size(22)
-        .valign(gtk::Align::Center)
-        .css_classes(["icon-tile"])
-        .accessible_role(gtk::AccessibleRole::Presentation)
-        .build();
-    let title = text(&["title-2"]);
-    title.set_text(&feature);
+/// The head row of a card: `icon`, the `title` widget over `about`, and
+/// `control` at the end; the row takes the focus itself, as GtkListBox
+/// moves Tab to the next row only.
+fn head_row(
+    icon: &str,
+    (title, about): (&gtk::Widget, &str),
+    control: &impl IsA<gtk::Widget>,
+) -> gtk::Box {
     let note = text(&["dim-label"]);
-    note.set_text(&about);
-    let switch = gtk::Switch::builder().valign(gtk::Align::Center).build();
-    switch.update_property(&[
-        gtk::accessible::Property::Label(&feature),
-        gtk::accessible::Property::Description(&about),
-    ]);
-    let tinted = tile.downgrade();
-    switch.connect_active_notify(move |switch| {
-        if let Some(tile) = tinted.upgrade() {
-            crate::processing::set_class(&tile, "accent-tile", switch.is_active());
-        }
-    });
-    let head = gtk::Box::builder().spacing(12).build();
-    head.append(&tile);
-    head.append(&titled(&title, &note));
-    head.append(&switch);
-    let quality = crate::programs::quality_group(&tr("Noise filter quality"));
-    quality.set_hexpand(true);
-    let choice = gtk::Box::builder().spacing(10).build();
-    choice.append(&quality);
-    choice.append(&help_button());
-    let card = gtk::Box::builder()
-        .orientation(gtk::Orientation::Vertical)
-        .spacing(16)
-        .accessible_role(gtk::AccessibleRole::Group)
-        .css_classes(["card", "listen-hero"])
+    note.set_text(about);
+    let line = gtk::Box::builder()
+        .spacing(14)
+        .css_classes(["speak-head-row"])
         .build();
-    card.update_property(&[gtk::accessible::Property::Label(&feature)]);
-    card.append(&head);
-    card.append(&choice);
-    (card, switch, quality)
+    line.append(
+        &gtk::Image::builder()
+            .icon_name(icon)
+            .valign(gtk::Align::Center)
+            .accessible_role(gtk::AccessibleRole::Presentation)
+            .build(),
+    );
+    line.append(&titled(title, &note));
+    line.append(control);
+    line
 }
 
-/// A row of the list holding `parts`, one under the other, that a screen
-/// reader reads as `title`. The row takes the focus itself: GtkListBox
-/// moves Tab to the next row only, so a row with nothing to focus, as Only
-/// my voice unavailable, would end the list there.
-fn filter_row(title: &str, parts: &[&gtk::Widget]) -> gtk::ListBoxRow {
+/// A row of a card holding `parts`, one under the other, that a screen
+/// reader reads as `title`.
+fn card_row(title: &str, parts: &[&gtk::Widget]) -> gtk::ListBoxRow {
     let column = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .spacing(8)
-        .css_classes(["slider-row"])
+        .css_classes(["card-row"])
         .build();
     for part in parts {
         column.append(*part);
@@ -188,6 +86,25 @@ fn filter_row(title: &str, parts: &[&gtk::Widget]) -> gtk::ListBoxRow {
         .build();
     row.update_property(&[gtk::accessible::Property::Label(title)]);
     row
+}
+
+/// A card of rows.
+fn card(rows: &[&gtk::Widget]) -> gtk::ListBox {
+    let list = gtk::ListBox::builder()
+        .selection_mode(gtk::SelectionMode::None)
+        .css_classes(["boxed-list", "speak-filter"])
+        .build();
+    for row in rows {
+        list.append(*row);
+    }
+    list
+}
+
+/// A title label of `words`.
+fn title(words: &str) -> gtk::Label {
+    let label = text(&[]);
+    label.set_text(words);
+    label
 }
 
 /// The line that says why Only my voice cannot be chosen, hidden.
@@ -241,29 +158,7 @@ fn fallback_note(word: &str) -> String {
 
 /// What Only my voice does.
 fn voice_about() -> String {
-    tr("Also removes other voices near you and the TV")
-}
-
-/// A filter's line, as a row's: `feature` over `note`, the title made by
-/// `title`, and its switch.
-fn filter_line(
-    feature: &str,
-    note: &str,
-    title: impl FnOnce(&gtk::Label) -> gtk::Widget,
-) -> (gtk::Box, gtk::Switch) {
-    let switch = gtk::Switch::builder().valign(gtk::Align::Center).build();
-    switch.update_property(&[
-        gtk::accessible::Property::Label(feature),
-        gtk::accessible::Property::Description(note),
-    ]);
-    let name = text(&[]);
-    name.set_text(feature);
-    let note_label = text(&["dim-label", "caption"]);
-    note_label.set_text(note);
-    let line = gtk::Box::builder().spacing(12).build();
-    line.append(&titled(&title(&name), &note_label));
-    line.append(&switch);
-    (line, switch)
+    tr("Removes the voices of other people")
 }
 
 /// Record again and Delete my voice, hidden.
@@ -304,45 +199,223 @@ fn voice_on() -> (gtk::Box, gtk::Button, gtk::Button) {
     (actions, record_again, delete)
 }
 
+/// The note shown while command-line DFN3 tunings replace the recommended
+/// ones, with its Back to default button.
+fn tuned() -> (gtk::Box, gtk::Button) {
+    let said = text(&["caption"]);
+    said.set_hexpand(true);
+    said.set_text(&tr(
+        "Values set on the command line replace the recommended ones for the Economical noise filter.",
+    ));
+    let restore = gtk::Button::builder()
+        .label(tr("Back to default"))
+        .valign(gtk::Align::Center)
+        .build();
+    let line = gtk::Box::builder().spacing(12).build();
+    line.append(&said);
+    line.append(&restore);
+    (line, restore)
+}
+
+/// "Voice detection": how readily the noise filter's voice gate, which
+/// mutes the pauses while the filter runs, hears a voice.
+struct VoiceDetection {
+    scale: gtk::Scale,
+    row: adw::PreferencesRow,
+    level: gtk::Label,
+}
+
+impl VoiceDetection {
+    fn new() -> Self {
+        let scale = big_gtk_kit::slider::with_range(
+            gtk::Orientation::Horizontal,
+            1.0,
+            f64::from(VOICE_SENSITIVITY_MAX),
+            1.0,
+        );
+        scale.set_digits(0);
+        scale.set_round_digits(0);
+        scale.set_draw_value(false);
+        for level in 1..=VOICE_SENSITIVITY_MAX {
+            scale.add_mark(f64::from(level), gtk::PositionType::Bottom, None);
+        }
+        let title = tr("Voice detection");
+        scale.update_property(&[gtk::accessible::Property::Label(&title)]);
+        let level = gtk::Label::new(None);
+        let row = slider_row(
+            &title,
+            &tr(
+                "1 keeps quiet voices and lets more noise through; 5 mutes more noise and may cut faint words.",
+            ),
+            &level,
+            &scale,
+            None,
+        );
+        // Not a number to type: the accent is the typed numbers'.
+        level.remove_css_class("control-value");
+        level.add_css_class("numeric");
+        VoiceDetection { scale, row, level }
+    }
+
+    /// The sensitivity the slider holds.
+    fn sensitivity(&self) -> u8 {
+        (self.scale.value().round() as u8).clamp(1, VOICE_SENSITIVITY_MAX)
+    }
+
+    /// Say the sensitivity the slider holds.
+    fn show_level(&self) {
+        let level = self.sensitivity().to_string();
+        self.level.set_text(&level);
+        self.scale
+            .update_property(&[gtk::accessible::Property::ValueText(&level)]);
+    }
+}
+
+pub(super) struct Cleaning {
+    /// The cards, in the page's order.
+    pub(super) noise_card: gtk::ListBox,
+    pub(super) echo_card: gtk::ListBox,
+    pub(super) voice_card: gtk::ListBox,
+    /// Off, Economical or High quality.
+    model: gtk::DropDown,
+    intensity: Rc<Slider>,
+    /// The intensity's row, shown while the noise filter runs.
+    intensity_row: adw::PreferencesRow,
+    /// Command-line DFN3 tunings, while they replace the recommended ones.
+    tuned: gtk::ListBoxRow,
+    restore: gtk::Button,
+    echo: gtk::DropDown,
+    echo_note: gtk::Label,
+    voice: gtk::Switch,
+    /// Why Only my voice cannot be chosen, while it cannot.
+    voice_off: gtk::Box,
+    voice_off_text: gtk::Label,
+    /// Record again and Delete my voice, while Only my voice plays.
+    voice_on: gtk::Box,
+    /// While the microphone plays without Only my voice, which is on: why,
+    /// with Record your voice when a voice is what it lacks.
+    fallback: gtk::Box,
+    fallback_text: gtk::Label,
+    record: gtk::Button,
+    detection: VoiceDetection,
+    /// Said while the microphone in use has filters of its own.
+    pub(super) scope: gtk::Label,
+    writer: Rc<Writer>,
+    /// Whether Only my voice can be chosen here, once asked.
+    asked: Rc<voice_print::Asked>,
+    /// The microphone in use: its node and `node.name`.
+    pub(super) microphone: RefCell<Option<(GlobalId, String)>>,
+}
+
 impl Cleaning {
     pub(super) fn new(writer: &Rc<Writer>) -> Rc<Self> {
-        let (card, noise, quality) = noise_card();
-        let (intensity_row, intensity) = intensity(&Rc::downgrade(writer));
-        let (voice_line, voice) = filter_line(&tr("Only my voice"), &voice_about(), |title| {
-            experimental(title).upcast()
+        let noise_title = tr("Reduce background noise");
+        let model = choice_menu(
+            &[
+                gettextrs::pgettext("noise filter", "Off"),
+                tr("Economical (DFN3)"),
+                tr("High quality (DPDFNet)"),
+            ],
+            &noise_title,
+        );
+        let noise_head = head_row(
+            "microphone-sensitivity-high-symbolic",
+            (
+                title(&noise_title).upcast_ref(),
+                &tr("Removes fan, keyboard, traffic and room noise"),
+            ),
+            &model,
+        );
+        let weak = Rc::downgrade(writer);
+        let mut spec = Spec::new(INTENSITY, "", "", 0.0, 100.0, 1.0, 1.0, Unit::Percent);
+        spec.title = tr("Intensity");
+        let intensity = Slider::new(spec, gtk::Orientation::Horizontal, false, move |slider| {
+            if let Some(writer) = weak.upgrade() {
+                writer.drag(INTENSITY, slider.scale.value().round().to_string());
+            }
         });
+        let intensity_row = inline_slider_row(&tr("Intensity"), &intensity.value, &intensity.scale);
+        let (tuned_line, restore) = tuned();
+        let tuned = card_row(&noise_title, &[tuned_line.upcast_ref()]);
+        tuned.set_visible(false);
+        let detection = VoiceDetection::new();
+        let noise_card = card(&[
+            card_row(&noise_title, &[noise_head.upcast_ref()]).upcast_ref(),
+            intensity_row.upcast_ref(),
+            detection.row.upcast_ref(),
+            tuned.upcast_ref(),
+        ]);
+
+        let echo_title = tr("Reduce room echo");
+        let echo_words: Vec<String> = ECHO_MODES
+            .iter()
+            .map(|mode| match *mode {
+                "auto" => tr("Automatic"),
+                "on" => tr("Always"),
+                _ => echo_off(),
+            })
+            .collect();
+        let echo = choice_menu(&echo_words, &echo_title);
+        let echo_note = gtk::Label::builder()
+            .valign(gtk::Align::Center)
+            .css_classes(["status-tag", "caption"])
+            .build();
+        let echo_named = gtk::Box::builder().spacing(8).build();
+        echo_named.append(&title(&echo_title));
+        echo_named.append(&echo_note);
+        let echo_head = head_row(
+            "audio-speakers-symbolic",
+            (
+                echo_named.upcast_ref(),
+                &tr(
+                    "Removes from the recording the sound you hear on speakers connected to the computer",
+                ),
+            ),
+            &echo,
+        );
+        let echo_card = card(&[card_row(&echo_title, &[echo_head.upcast_ref()]).upcast_ref()]);
+
+        let voice_title = tr("Only my voice");
+        let voice = gtk::Switch::builder().valign(gtk::Align::Center).build();
+        voice.update_property(&[
+            gtk::accessible::Property::Label(&voice_title),
+            gtk::accessible::Property::Description(&voice_about()),
+        ]);
+        let voice_head = head_row(
+            "system-users-symbolic",
+            (
+                experimental(&title(&voice_title)).upcast_ref(),
+                &voice_about(),
+            ),
+            &voice,
+        );
         let (voice_off, voice_off_text) = voice_off();
         let (voice_on, record_again, delete) = voice_on();
         let (fallback, fallback_text, record) = fallback();
-        let (echo_line, echo) = filter_line(
-            &tr("Reduce the echo"),
-            &tr("Turn it on if the person you talk to hears their own voice back"),
-            |title| title.clone().upcast(),
-        );
-        let echo_note = text(&["dim-label", "caption"]);
-        let scope = text(&["dim-label", "caption"]);
-        scope.set_visible(false);
-
-        let list = adw::PreferencesGroup::new();
-        list.add(&intensity_row);
-        list.add(&filter_row(
-            &tr("Only my voice"),
+        let voice_card = card(&[card_row(
+            &voice_title,
             &[
-                voice_line.upcast_ref(),
+                voice_head.upcast_ref(),
                 voice_off.upcast_ref(),
                 voice_on.upcast_ref(),
                 fallback.upcast_ref(),
             ],
-        ));
-        list.add(&filter_row(
-            &tr("Reduce the echo"),
-            &[echo_line.upcast_ref(), echo_note.upcast_ref()],
-        ));
+        )
+        .upcast_ref()]);
+
+        let scope = text(&["dim-label", "caption"]);
+        scope.set_visible(false);
         let cleaning = Rc::new(Cleaning {
-            card,
-            list,
-            noise,
-            quality,
+            noise_card,
+            echo_card,
+            voice_card,
+            model,
+            intensity,
+            intensity_row,
+            tuned,
+            restore,
+            echo,
+            echo_note,
             voice,
             voice_off,
             voice_off_text,
@@ -350,15 +423,11 @@ impl Cleaning {
             fallback,
             fallback_text,
             record,
-            intensity,
-            intensity_row,
-            echo,
-            echo_note,
+            detection,
             scope,
             writer: writer.clone(),
             asked: Rc::default(),
             microphone: RefCell::default(),
-            echo_mode: RefCell::new(ECHO_AUTOMATIC.to_owned()),
         });
         cleaning.show_standing();
         cleaning.connect();
@@ -390,27 +459,28 @@ impl Cleaning {
         }
     }
 
-    /// What the switches and the noise choice do.
+    /// What the choices and the switches do.
     fn connect(self: &Rc<Self>) {
         let weak = Rc::downgrade(self);
-        self.noise.connect_active_notify(move |switch| {
-            let Some(cleaning) = weak.upgrade() else {
-                return;
-            };
-            let writer = &cleaning.writer;
-            let chain = writer.chain.borrow().clone();
-            if let (Some(chain), false) = (chain, writer.updating.get()) {
-                let on = switch.is_active();
-                chain.write_noise(&writer.client, switch, on);
-                cleaning.offer_noise_controls(on);
+        self.model.connect_selected_notify(move |menu| {
+            if let Some(cleaning) = weak.upgrade() {
+                cleaning.model_chosen(menu);
             }
         });
-        let weak = Rc::downgrade(self);
-        self.quality.connect_active_name_notify(move |quality| {
-            if let (Some(cleaning), Some(model)) = (weak.upgrade(), quality.active_name()) {
-                cleaning
-                    .writer
-                    .chain(quality, vec![(MODEL, model.to_string())]);
+        let weak = Rc::downgrade(&self.writer);
+        self.echo.connect_selected_notify(move |menu| {
+            let mode = ECHO_MODES.get(menu.selected() as usize);
+            if let (Some(writer), Some(mode)) = (weak.upgrade(), mode) {
+                let chain = writer.chain.borrow().clone();
+                match chain {
+                    // The filters of every microphone off: on again for it alone.
+                    Some(chain) if *mode != super::ECHO_OFF && !chain.filters_on => {
+                        if !writer.updating.get() {
+                            chain.wake(&writer.client, menu, ECHO, mode);
+                        }
+                    }
+                    _ => writer.every(menu, vec![(ECHO, (*mode).to_owned())]),
+                }
             }
         });
         let weak = Rc::downgrade(self);
@@ -423,27 +493,43 @@ impl Cleaning {
             }
         });
         let weak = Rc::downgrade(self);
-        self.echo.connect_active_notify(move |switch| {
-            let Some(cleaning) = weak.upgrade() else {
-                return;
-            };
-            if cleaning.writer.updating.get() {
-                return;
-            }
-            let on = switch.is_active();
-            // On again, it takes back the mode More options set.
-            let mode = cleaning.echo_mode.borrow().clone();
-            let chain = cleaning.writer.chain.borrow().clone();
-            match chain {
-                Some(chain) if on && !chain.filters_on => {
-                    chain.wake(&cleaning.writer.client, switch, ECHO, &mode);
-                }
-                _ => {
-                    let mode = if on { mode } else { ECHO_OFF.to_owned() };
-                    cleaning.writer.every(switch, vec![(ECHO, mode)]);
-                }
+        self.detection.scale.connect_value_changed(move |_| {
+            if let Some(cleaning) = weak.upgrade() {
+                cleaning.detection.show_level();
+                let level = cleaning.detection.sensitivity().to_string();
+                cleaning.writer.drag(VOICE_SENSITIVITY, level);
             }
         });
+        let weak = Rc::downgrade(&self.writer);
+        self.restore.connect_clicked(move |restore| {
+            if let Some(writer) = weak.upgrade() {
+                let sets = DFN3_RECOMMENDED
+                    .iter()
+                    .map(|(word, value)| (*word, (*value).to_owned()))
+                    .collect();
+                writer.every(restore, sets);
+            }
+        });
+    }
+
+    /// The person chose Off or a model in `menu`: off turns the noise
+    /// filter off; a model plays, the filter on.
+    fn model_chosen(&self, menu: &gtk::DropDown) {
+        let writer = &self.writer;
+        let Some(choice) = NOISE_MODELS.get(menu.selected() as usize) else {
+            return;
+        };
+        self.offer_noise_controls(choice.is_some());
+        let chain = writer.chain.borrow().clone();
+        let (Some(chain), false) = (chain, writer.updating.get()) else {
+            return;
+        };
+        if let Some(model) = choice {
+            writer.chain(menu, vec![(MODEL, (*model).to_owned())]);
+        }
+        if chain.noise_on() != choice.is_some() {
+            chain.write_noise(&writer.client, menu, choice.is_some());
+        }
     }
 
     /// The person turned Only my voice on or off with `switch`. On, it
@@ -530,28 +616,46 @@ impl Cleaning {
             .update_property(&[gtk::accessible::Property::Description(&about)]);
     }
 
-    /// The quality usable and the intensity shown while the noise filter is
-    /// `on`, from the switch's click on: they wait for no write.
+    /// The intensity and the voice detection shown while the noise filter
+    /// is `on`, from the choice on: they wait for no write.
     fn offer_noise_controls(&self, on: bool) {
-        self.quality.set_sensitive(on);
         self.intensity_row.set_visible(on);
+        self.detection.row.set_visible(on);
     }
 
     /// Show the noise filter and Only my voice of `chain`, the one the
     /// microphone in use, called `device`, plays, why it plays without Only
-    /// my voice when the engine's `fallback` says, and echo removal as
-    /// `state` tells; the intensity moves when the settings are `fresh`.
+    /// my voice when the engine's `fallback` says, and echo removal and the
+    /// silence as `state` tells; the intensity moves when the settings are
+    /// `fresh`.
     pub(super) fn show(
         &self,
         state: &State,
         (chain, fresh): (Option<&MicrophoneChain>, bool),
         (device, fallback): (Option<&str>, Option<&str>),
     ) {
-        self.noise.set_sensitive(chain.is_some());
+        self.model.set_sensitive(chain.is_some());
         let voxlock = chain.is_some_and(MicrophoneChain::only_my_voice);
         let noise_on = chain.is_some_and(MicrophoneChain::noise_on);
         self.offer_noise_controls(noise_on);
-        big_gtk_kit::switch::set_active(&self.noise, noise_on);
+        if let Some(chain) = chain {
+            let model = noise_on.then_some(chain.view.model.as_str());
+            let chosen = NOISE_MODELS
+                .iter()
+                .position(|each| *each == model)
+                .unwrap_or_default();
+            self.model
+                .set_selected(u32::try_from(chosen).unwrap_or_default());
+            let scale = &self.intensity.scale;
+            if fresh && !crate::mixer::held(scale) {
+                scale.set_value(f64::from(chain.view.mic_intensity));
+            }
+            let detection = &self.detection.scale;
+            if fresh && !crate::mixer::held(detection) {
+                detection.set_value(f64::from(chain.view.voice_sensitivity));
+            }
+            self.detection.show_level();
+        }
         big_gtk_kit::switch::set_active(&self.voice, voxlock);
         self.show_standing();
         let fallback = fallback.filter(|_| voxlock);
@@ -561,13 +665,6 @@ impl Cleaning {
             .set_text(&fallback.map(fallback_note).unwrap_or_default());
         self.record
             .set_visible(fallback == Some(FALLBACK_VOICE_MISSING));
-        if let Some(chain) = chain {
-            self.quality.set_active_name(Some(&chain.view.model));
-            let scale = &self.intensity.scale;
-            if fresh && !crate::mixer::held(scale) {
-                scale.set_value(f64::from(chain.view.mic_intensity));
-            }
-        }
         let own = chain.is_some_and(|chain| chain.view.own);
         self.scope.set_visible(own);
         if let Some(device) = device.filter(|_| own) {
@@ -576,18 +673,27 @@ impl Cleaning {
             );
         }
         let shared = state.shared.as_ref();
-        if let Some(shared) = shared.filter(|shared| shared.echo != ECHO_OFF) {
-            self.echo_mode.replace(shared.echo.clone());
-        }
+        self.tuned
+            .set_visible(shared.is_some_and(|shared| shared.dfn3_tuned));
         self.echo.set_sensitive(shared.is_some());
-        big_gtk_kit::switch::set_active(
-            &self.echo,
-            shared.is_some_and(|shared| shared.mic && shared.echo != ECHO_OFF),
-        );
+        if let Some(mode) = shared.and_then(|shared| {
+            let off = !shared.mic;
+            ECHO_MODES.iter().position(|mode| {
+                *mode
+                    == if off {
+                        super::ECHO_OFF
+                    } else {
+                        shared.echo.as_str()
+                    }
+            })
+        }) {
+            self.echo
+                .set_selected(u32::try_from(mode).unwrap_or_default());
+        }
         let note = match (shared, &state.shared_error) {
             (None, Some(error)) => crate::unread_cause(error),
             (None, None) => tr("Reading the settings"),
-            (Some(shared), _) if shared.echo == ECHO_OFF => echo_off(),
+            (Some(shared), _) if shared.echo == super::ECHO_OFF => echo_off(),
             (Some(shared), _) => canceler_note(shared, state.canceler.as_ref()),
         };
         self.echo_note.set_text(&note);

@@ -33,7 +33,7 @@ The voice filter is BigSound's: its WirePlumber script makes a sink, `output-big
 
 ## Latency
 
-The reports are planning estimates, not end-to-end measurements. Native DFN3 and DPDFNet-2 delay 1919 and 2880 samples at 48 kHz, measured through the packaged LADSPA plugins with attenuation off; DPDFNet-2 also declares its delay on its latency port. With the voice gate on, every denoiser holds its output to 3168 samples (66 ms) so the Silero detector decides on each sample's own input; the report adds that as a `voice-gate` stage. The output chain never runs the voice gate. Device, application and network buffering stay outside the estimate.
+The reports are planning estimates, not end-to-end measurements. Native DFN3 and DPDFNet-2 delay 1919 and 2880 samples at 48 kHz, measured through the packaged LADSPA plugins with attenuation off; DPDFNet-2 also declares its delay on its latency port. While the noise filter runs, its voice gate holds the output of either denoiser to 3168 samples (66 ms) so the Silero detector decides on each sample's own input; the report adds that as a `voice-gate` stage. The output chain never runs the voice gate. Device, application and network buffering stay outside the estimate.
 
 ## Subprocesses and monitoring
 

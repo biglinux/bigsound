@@ -90,7 +90,7 @@ pub use spectrum::{
     BANDS as SPECTRUM_BANDS, FLOOR_DB as SPECTRUM_FLOOR_DB, HIGH_HZ as SPECTRUM_HIGH_HZ,
     LOW_HZ as SPECTRUM_LOW_HZ, Spectrum, band_hz as spectrum_band_hz,
 };
-pub use tone::TEST_TONE_NODE;
+pub use tone::{TEST_TONE_NODE, VOLUME_CLICK_NODE};
 
 use std::thread::JoinHandle;
 

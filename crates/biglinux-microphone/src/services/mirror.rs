@@ -61,19 +61,22 @@ pub fn publish_mirror_with(sound: &mut Sound) -> Result<(), Error> {
 /// The microphones' keys for `files`, read under the lock, against
 /// `written`, the mirror's entries now.
 fn published(files: &Files, written: &Entries) -> Result<Vec<(String, Option<String>)>, Error> {
+    let settings = load_settings()?;
     Ok(capture::capture_writes(
         written,
-        &load_settings()?,
-        &chains_of(&files.microphone_chains)?,
+        &settings,
+        &played(&settings, &files.microphone_chains)?,
         super::voice_print::missing(),
     ))
 }
 
-/// A chain that plays no filter.
-fn unfiltered() -> MicrophoneChain {
-    let mut chain = MicrophoneChain::default();
-    chain.noise_reduction.enabled = false;
-    chain
+/// `settings` with every filter of the microphone's graph off, the voice
+/// gate among them.
+fn unfiltered(settings: &AppSettings) -> AppSettings {
+    AppSettings {
+        mic_bypass: true,
+        ..settings.clone()
+    }
 }
 
 /// Publish the microphones' keys as [`publish_mirror`] does, for while a
@@ -87,14 +90,15 @@ fn unfiltered() -> MicrophoneChain {
 /// Those of [`publish_mirror`].
 pub fn publish_for_voice_recording(recorded: Option<&str>) -> Result<(), Error> {
     Sound::connect(IDENTITY)?.change_mirror(|files, written| {
-        let mut chains = chains_of(&files.microphone_chains)?;
+        let settings = load_settings()?;
+        let mut own = played(&settings, &files.microphone_chains)?;
         if let Some(key) = recorded {
-            chains.insert(key.to_owned(), unfiltered());
+            own.insert(key.to_owned(), unfiltered(&settings));
         }
         Ok(capture::capture_writes(
             written,
-            &load_settings()?,
-            &chains,
+            &settings,
+            &own,
             Some(Missing::Voice),
         ))
     })
@@ -119,24 +123,28 @@ pub fn script_key(microphone: &str) -> Option<String> {
 pub fn publish_for_calibration(calibrated: &str) -> Result<(), Error> {
     Sound::connect(IDENTITY)?.change_mirror(|files, written| {
         let settings = load_settings()?;
-        let mut chains = chains_of(&files.microphone_chains)?;
+        let mut own = played(&settings, &files.microphone_chains)?;
         let (played, _) = microphone_settings(&settings, &files.microphone_chains, calibrated)?;
-        let mut chain = MicrophoneChain::of(&played);
-        let noise = &mut chain.noise_reduction;
-        noise.enabled = true;
-        // VoxLock keeps one voice, which a first calibration may not have.
-        noise.only_my_voice = false;
-        noise.strength = 1.0;
-        noise.voice_gate = true;
-        noise.dpdfnet_voice_gate = true;
-        chains.insert(calibrated.to_owned(), chain);
+        own.insert(calibrated.to_owned(), measured(played));
         Ok(capture::capture_writes(
             written,
             &settings,
-            &chains,
+            &own,
             super::voice_print::missing(),
         ))
     })
+}
+
+/// What a microphone that plays `played` plays while it is calibrated: its
+/// noise filter, which runs the voice gate, at full strength, whatever the
+/// settings ask.
+fn measured(mut played: AppSettings) -> AppSettings {
+    let noise = &mut played.noise_reduction;
+    noise.enabled = true;
+    // VoxLock keeps one voice, which a first calibration may not have.
+    noise.only_my_voice = false;
+    noise.strength = 1.0;
+    played
 }
 
 /// Each chain of `chains` with Only my voice on turns it off, the rest of
@@ -174,15 +182,19 @@ fn load_settings() -> Result<AppSettings, Error> {
         .map_err(|e| Error::Failed(format!("reading the microphone settings: {e}")))
 }
 
-/// Each microphone's own chain BigSound keeps, read.
+/// What each microphone with its own chain of `chains` plays, by its key:
+/// `settings` with that chain in place of theirs.
 ///
 /// # Errors
 ///
 /// [`Error::Failed`] naming the first microphone whose chain does not read.
-pub fn chains_of(chains: &MicrophoneChains) -> Result<BTreeMap<String, MicrophoneChain>, Error> {
+fn played(
+    settings: &AppSettings,
+    chains: &MicrophoneChains,
+) -> Result<BTreeMap<String, AppSettings>, Error> {
     chains
         .iter()
-        .map(|(key, chain)| Ok((key.clone(), chain_of(key, chain)?)))
+        .map(|(key, chain)| Ok((key.clone(), chain_of(key, chain)?.over(settings))))
         .collect()
 }
 
@@ -301,21 +313,31 @@ mod tests {
         chains.set("alsa_input.b", dpdfnet.to_chain()).unwrap();
 
         without_voxlock(&mut chains).unwrap();
-        let kept = chains_of(&chains).unwrap();
-        assert_eq!(kept["alsa_input.a::mic"], dpdfnet);
-        assert_eq!(kept["alsa_input.b"], dpdfnet);
+        for (key, chain) in chains.iter() {
+            assert_eq!(chain_of(key, chain).unwrap(), dpdfnet, "{key}");
+        }
     }
 
-    /// While a voice is recorded its microphone plays no filter, whatever
-    /// the settings ask, and a microphone with Only my voice on plays its
-    /// noise filter alone.
+    /// A calibration runs the noise filter, and with it the voice gate, even
+    /// where the microphone's own chain switched the filter off.
+    #[test]
+    fn calibration_runs_the_voice_gate() {
+        let mut settings = AppSettings::default();
+        settings.noise_reduction.enabled = false;
+        let own = MicrophoneChain::of(&settings).over(&settings);
+        let entry = capture::every_microphone(&measured(own), None);
+        assert_eq!(entry["params"]["voice:Voice gate depth (dB)"], 40.0);
+    }
+
+    /// While a voice is recorded its microphone plays no filter, the voice
+    /// gate included, whatever the settings ask, and a microphone with Only
+    /// my voice on plays its noise filter alone.
     #[test]
     fn recording_takes_filters_out() {
         let mut settings = AppSettings::default();
         settings.noise_reduction.only_my_voice = true;
         settings.compressor.enabled = true;
-        let recorded =
-            capture::every_microphone(&unfiltered().over(&settings), Some(Missing::Voice));
+        let recorded = capture::every_microphone(&unfiltered(&settings), Some(Missing::Voice));
         assert_eq!(
             recorded,
             serde_json::json!({ "graph": bigsound_core::metadata::ORIGINAL_GRAPH })

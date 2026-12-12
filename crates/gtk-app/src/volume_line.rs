@@ -1,13 +1,14 @@
 //! The volume of one device or program on a card: mute, the scale and its
 //! number, which can be typed and says "Mute" while muted. They write to the
 //! node they show, or through their owner for a volume that is no node's.
-//! Home's cards, Listen and Programs hold them.
+//! A volume the person changes takes the mute off, and an output's plays
+//! its click. Home's cards, Listen and Programs hold them.
 use crate::audio::Audio;
 use crate::mixer;
 use crate::processing::set_class;
 use bigsound_audio::{AudioCommand, GlobalId, Volume};
 use gtk::prelude::*;
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 
 /// What the person changed on the line.
@@ -20,13 +21,15 @@ pub struct VolumeLine {
     pub root: gtk::Box,
     pub mute: gtk::ToggleButton,
     pub scale: gtk::Scale,
-    percent: gtk::EditableLabel,
+    pub percent: gtk::EditableLabel,
     /// The node shown; `None` without one.
     node: Rc<Cell<Option<GlobalId>>>,
     output: bool,
     muted: Cell<bool>,
     /// Set while the line shows a value, which it then does not write.
     updating: Cell<bool>,
+    /// Where a device's volume plays its click, for an output's line.
+    clicks: RefCell<Option<Weak<Audio>>>,
     write: Box<dyn Fn(Change)>,
 }
 
@@ -88,6 +91,7 @@ impl VolumeLine {
             output,
             muted: Cell::new(false),
             updating: Cell::new(false),
+            clicks: RefCell::default(),
             write: Box::new(write),
         });
         line.connect();
@@ -106,9 +110,15 @@ impl VolumeLine {
                 return;
             };
             line.show_number();
-            if !line.updating.get() {
-                (line.write)(Change::Volume(scale.value()));
+            if line.updating.get() {
+                return;
             }
+            (line.write)(Change::Volume(scale.value()));
+            // Turning a muted volume means to hear it.
+            if line.mute.is_active() {
+                line.mute.set_active(false);
+            }
+            line.click(scale.value());
         });
         let weak = Rc::downgrade(self);
         self.mute.connect_toggled(move |mute| {
@@ -128,6 +138,24 @@ impl VolumeLine {
                 line.show_number();
             }
         });
+    }
+
+    /// Play the click of a device's volume through `audio` each time the
+    /// person changes it: the line of an output device, not a program's.
+    pub fn click_through(&self, audio: &Weak<Audio>) {
+        self.clicks.replace(Some(audio.clone()));
+    }
+
+    /// The click of the volume just set to `percent`, through the device
+    /// shown; none at 0, where nothing would be heard.
+    fn click(&self, percent: f64) {
+        let audio = self.clicks.borrow().as_ref().and_then(Weak::upgrade);
+        if let (Some(audio), Some(device)) = (audio, self.node.get())
+            && percent >= 1.0
+            && crate::volume_click::click_now()
+        {
+            audio.send(AudioCommand::VolumeClick { device });
+        }
     }
 
     /// The number: the scale's percentage, or "Mute" in the warning color

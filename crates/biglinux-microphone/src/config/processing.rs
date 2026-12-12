@@ -14,7 +14,7 @@ pub struct CompressorConfig {
 impl Default for CompressorConfig {
     fn default() -> Self {
         Self {
-            enabled: false,
+            enabled: true,
             intensity: COMPRESSOR_INTENSITY_DEFAULT,
         }
     }

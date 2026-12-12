@@ -342,7 +342,7 @@ pub struct Programs {
 
 impl Programs {
     pub fn new(audio: &Rc<Audio>, (client, link): (&Weak<Client>, &Weak<VoiceLink>)) -> Rc<Self> {
-        let (empty, empty_title, empty_about) = crate::home::empty_card("view-app-grid-symbolic");
+        let (empty, empty_title, empty_about) = crate::layout::empty_card("view-app-grid-symbolic");
         let system = system_card(audio);
         let playing_head = section_head(&tr("Playing"));
         let playing = card_list();
@@ -350,8 +350,8 @@ impl Programs {
         let voice_card = VoiceCard::new(link);
         let recording_head = section_head(&tr("Recording"));
         let recording = card_list();
-        let scrolled = crate::home::scrolled_column(
-            crate::home::PAGE_TOP,
+        let scrolled = crate::layout::scrolled_column(
+            crate::layout::PAGE_TOP,
             &[
                 empty.upcast_ref(),
                 playing_head.upcast_ref(),

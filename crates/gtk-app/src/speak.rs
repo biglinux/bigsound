@@ -1,25 +1,21 @@
 //! Speak, the page of the microphone in use: its card (the microphone with
-//! the device menu, its level, its volume with mute, "Adjust volume for my
-//! voice" and "Hear my voice"), the noise filter's card with Light or High
-//! quality, its intensity, Only my voice and echo removal, Voice sound, and
-//! the way to Adjust to my taste, which holds the voice's equalizer and
-//! leads on to Microphones.
+//! the device menu, whether it is ready and its level, its volume with mute,
+//! Even out, and the tiles "Hear my voice", "Adjust volume" and
+//! "Equalizer", which opens the voice's equalizer), then the cards of the
+//! noise filter, echo removal and Only my voice. The device menu leads on
+//! to Microphones.
 //!
 //! The controls change the chain the microphone in use plays: its own when
 //! it has one, else every microphone's (see [`MicrophoneChain`]). Echo
-//! removal, the voice gate and the filters' master switch are every
-//! microphone's.
+//! removal and the filters' master switch are every microphone's.
 mod card;
 mod cleaning;
-mod more;
 pub(crate) mod voice_print;
-mod voice_sound;
 
 use crate::audio::Audio;
 use crate::client::{Client, Command, drag_chain, send};
 use crate::equalizer::voice::{VoiceEqualizer, Writes};
 use crate::naming::naming;
-use crate::processing::{way_list, way_row};
 use crate::report::Fix;
 use crate::tr;
 use bigsound_audio::{GlobalId, Graph, SPECTRUM_BANDS};
@@ -33,10 +29,8 @@ use cleaning::Cleaning;
 use gtk::glib;
 use gtk::prelude::*;
 use libadwaita as adw;
-use more::More;
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
-use voice_sound::VoiceSound;
 
 /// The chain a microphone plays, its own or every microphone's, as the
 /// microphone app shows it, and whether the app's filters are on.
@@ -212,13 +206,6 @@ impl Writer {
             send(&self.client, widget, Command::Chain(Owner::Every, sets));
         }
     }
-
-    /// A slider of every microphone's settings moved to `value`.
-    fn drag_every(&self, word: &'static str, value: String) {
-        if !self.updating.get() {
-            drag_chain(&self.client, &Owner::Every, word, value);
-        }
-    }
 }
 
 /// The voice equalizer's writes, through `writer`.
@@ -247,13 +234,10 @@ pub struct Speak {
     /// A failed plugin that keeps the filters out of the microphone in use,
     /// with Try again, as Listen's banner says it.
     banner: adw::Banner,
-    pub more_page: adw::PreferencesPage,
     /// The voice's equalizer, a page of its own.
     pub voice_equalizer: Rc<VoiceEqualizer>,
     card: Rc<MicrophoneCard>,
     cleaning: Rc<Cleaning>,
-    voice: Rc<VoiceSound>,
-    more: Rc<More>,
     writer: Rc<Writer>,
     /// The chain and every microphone's settings shown last: the sliders
     /// move only when they change, so a reading during a drag, before the
@@ -273,29 +257,20 @@ impl Speak {
             updating: Cell::new(false),
             client: client.clone(),
         });
-        let card = MicrophoneCard::new(&weak_audio, client);
+        let card = MicrophoneCard::new(&weak_audio, client, &writer);
         let cleaning = Cleaning::new(&writer);
-        let voice = VoiceSound::new(&writer);
         let voice_equalizer = VoiceEqualizer::new(writes(&writer));
-        let more = More::new(&writer);
-        let more_row = way_row(
-            "speak-more",
-            Some(&gtk::gio::ThemedIcon::new("emblem-system-symbolic")),
-            &tr("Adjust to my taste"),
-            &tr("Voice equalizer, compressor and more"),
-        );
         let banner = crate::processing::fault_banner();
         banner.set_button_label(Some(&Fix::TryAgain.label()));
-        let page = crate::home::scrolled_column(
-            crate::home::PAGE_TOP,
+        let page = crate::layout::scrolled_column(
+            crate::layout::PAGE_TOP,
             &[
                 banner.upcast_ref(),
                 card.root.upcast_ref(),
-                cleaning.card.upcast_ref(),
-                cleaning.list.upcast_ref(),
                 cleaning.scope.upcast_ref(),
-                voice.root.upcast_ref(),
-                way_list(&[&more_row]).upcast_ref(),
+                cleaning.noise_card.upcast_ref(),
+                cleaning.echo_card.upcast_ref(),
+                cleaning.voice_card.upcast_ref(),
             ],
         );
         let try_again = client.clone();
@@ -303,12 +278,9 @@ impl Speak {
         let speak = Rc::new(Speak {
             page,
             banner,
-            more_page: more.page.clone(),
             voice_equalizer,
             card,
             cleaning,
-            voice,
-            more,
             writer,
             shown: RefCell::default(),
             shown_in_use: RefCell::default(),
@@ -381,14 +353,12 @@ impl Speak {
             (chain.as_ref(), fresh),
             (device.as_deref(), fallback),
         );
-        self.voice.show(chain.as_ref());
+        self.card.show_chain(chain.as_ref(), fresh);
         self.voice_equalizer
             .show(chain.as_ref().map(|chain| &chain.view));
         // Unread settings are the app's defaults, the limiter on.
         self.voice_equalizer
             .set_limiter(state.shared.as_ref().is_none_or(|shared| shared.limiter));
-        self.more
-            .show(&state, (chain.as_ref(), fresh), device.as_deref());
         self.writer.updating.set(false);
     }
 

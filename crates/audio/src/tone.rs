@@ -16,6 +16,9 @@ use pw::spa;
 /// The node name, which the graph shows while the tone plays.
 pub const TEST_TONE_NODE: &str = "bigsound.test-tone";
 
+/// The node name of the click a volume change plays.
+pub const VOLUME_CLICK_NODE: &str = "bigsound.volume-click";
+
 const RATE: u32 = 48_000;
 /// One second.
 const LENGTH: u32 = RATE;
@@ -51,7 +54,49 @@ pub(crate) enum Reach {
         pitch: f32,
         level_db: f32,
     },
+    /// The click of a volume change on every channel, [`CLICK`].
+    Click,
 }
+
+/// The click a volume change plays, 45 ms: a small glass tick, struck, a
+/// fundamental at A#5 with its octave at a fifth of its level and an
+/// inharmonic partial at 2.76 times at 0.06, under a 1.2 ms raised-cosine
+/// attack, a 10 ms exponential decay and a 5 ms fade to silence, peaking at
+/// 0.135. BigDesktop's bar plays the same sound
+/// (`desktop/bigshell/sounds/make-volume-change.py`, which gives each number
+/// its reason), so the level of a device clicks alike in both.
+static CLICK: std::sync::LazyLock<Vec<f32>> = std::sync::LazyLock::new(|| {
+    const PARTIALS: [(f32, f32); 3] = [(1.0, 1.0), (2.0, 0.20), (2.76, 0.06)];
+    const FUNDAMENTAL: f32 = 932.3;
+    const PEAK: f32 = 0.135;
+    let rate = RATE as f32;
+    let (attack, decay, fade) = (0.0012, 0.010, 0.005);
+    let total = CLICK_LENGTH as f32 / rate;
+    let raw: Vec<f32> = (0..CLICK_LENGTH)
+        .map(|frame| {
+            let t = frame as f32 / rate;
+            let rise = if t >= attack {
+                1.0
+            } else {
+                0.5 - 0.5 * (std::f32::consts::PI * t / attack).cos()
+            };
+            let tail = ((total - t) / fade).clamp(0.0, 1.0);
+            let envelope = rise * (-t / decay).exp() * tail;
+            let sound: f32 = PARTIALS
+                .iter()
+                .map(|(multiple, level)| {
+                    level * (std::f32::consts::TAU * FUNDAMENTAL * multiple * t).sin()
+                })
+                .sum();
+            sound * envelope
+        })
+        .collect();
+    let loudest = raw
+        .iter()
+        .fold(0.0_f32, |most, sample| most.max(sample.abs()));
+    raw.iter().map(|sample| sample / loudest * PEAK).collect()
+});
+const CLICK_LENGTH: u32 = RATE * 45 / 1000;
 
 /// The loudest tone of the hearing test, in dBFS: it looks for the quietest
 /// tone the person hears, and must never be loud.
@@ -66,6 +111,7 @@ impl Reach {
         match self {
             Reach::Hearing { .. } => PULSED_LENGTH,
             Reach::Channel(_) | Reach::Device => LENGTH,
+            Reach::Click => CLICK_LENGTH,
         }
     }
 
@@ -77,6 +123,8 @@ impl Reach {
             }
             Reach::Channel(position) => (position, PITCH, AMPLITUDE),
             Reach::Device => (spa::sys::SPA_AUDIO_CHANNEL_MONO, PITCH, DEVICE_AMPLITUDE),
+            // Its samples are [`CLICK`]'s; pitch and peak go unused.
+            Reach::Click => (spa::sys::SPA_AUDIO_CHANNEL_MONO, 0.0, 0.0),
             Reach::Hearing {
                 position,
                 pitch,
@@ -104,6 +152,8 @@ struct Playing {
     amplitude: f32,
     /// [`LENGTH`], or [`PULSED_LENGTH`] for pulses.
     length: u32,
+    /// Plays [`CLICK`] in place of a sine.
+    click: bool,
     frame: u32,
     flushed: bool,
     /// Which tone this is, so a late report of an older one is ignored.
@@ -132,14 +182,22 @@ impl Tone {
         tone: u64,
         done: pw::channel::Sender<u64>,
     ) -> Result<Self, pw::Error> {
-        let properties = tone_properties(identity, target, reach == Reach::Device);
-        let stream = pw::stream::StreamRc::new(core.clone(), TEST_TONE_NODE, properties)?;
+        let click = reach == Reach::Click;
+        let name = if click {
+            VOLUME_CLICK_NODE
+        } else {
+            TEST_TONE_NODE
+        };
+        let whole = matches!(reach, Reach::Device | Reach::Click);
+        let properties = tone_properties(identity, target, whole, name);
+        let stream = pw::stream::StreamRc::new(core.clone(), name, properties)?;
         let (position, pitch, amplitude) = reach.sound();
         let listener = stream
             .add_local_listener_with_user_data(Playing {
                 pitch,
                 amplitude,
                 length: reach.length(),
+                click,
                 frame: 0,
                 flushed: false,
                 tone,
@@ -208,7 +266,11 @@ impl Playing {
                 if self.frame >= self.length {
                     break;
                 }
-                let value = level(self.frame, self.length, self.pitch, self.amplitude);
+                let value = if self.click {
+                    CLICK.get(self.frame as usize).copied().unwrap_or_default()
+                } else {
+                    level(self.frame, self.length, self.pitch, self.amplitude)
+                };
                 *sample = value.to_le_bytes();
                 self.frame += 1;
                 written += 1;
@@ -221,19 +283,20 @@ impl Playing {
     }
 }
 
-/// What the tone's stream says about itself, aimed at `target`; spread over
-/// every channel when `whole`.
+/// What the tone's stream, node `name`, says about itself, aimed at
+/// `target`; spread over every channel when `whole`.
 fn tone_properties(
     identity: crate::Identity,
     target: &str,
     whole: bool,
+    name: &str,
 ) -> pw::properties::PropertiesBox {
     let mut properties = pw::properties::properties! {
         *pw::keys::MEDIA_TYPE => "Audio",
         *pw::keys::MEDIA_CATEGORY => "Playback",
         *pw::keys::APP_ID => identity.app_id,
         *pw::keys::APP_NAME => identity.app_name,
-        *pw::keys::NODE_NAME => TEST_TONE_NODE,
+        *pw::keys::NODE_NAME => name,
         *pw::keys::TARGET_OBJECT => target,
         // On that output or nowhere: falling back to the default would play the
         // test on a speaker the person is not testing. Reconnecting is off too,
@@ -323,6 +386,20 @@ mod tests {
             assert!((loudest_db - dbfs).abs() < 0.01, "{reach:?}: {loudest_db}");
         }
         assert_eq!(Reach::Device.sound().0, spa::sys::SPA_AUDIO_CHANNEL_MONO);
+    }
+
+    /// Oracle: BigDesktop's `make-volume-change.py`, 45 ms peaking at 0.135
+    /// and starting and ending under −80 dBFS, so the click itself never
+    /// clicks.
+    #[test]
+    fn click_is_a_short_quiet_tick() {
+        assert_eq!(CLICK.len(), 2160);
+        let peak = CLICK
+            .iter()
+            .fold(0.0_f32, |most, sample| most.max(sample.abs()));
+        assert!((peak - 0.135).abs() < 1e-6);
+        assert!(CLICK[0].abs() < 1e-4);
+        assert!(CLICK[CLICK.len() - 1].abs() < 1e-4);
     }
 
     /// A hearing tone is three pulses of 225 ms, silent at each pulse's

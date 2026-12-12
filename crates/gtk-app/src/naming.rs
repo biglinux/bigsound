@@ -398,7 +398,10 @@ pub fn profile_naming(card: &bigsound_audio::Device, profile: &Profile) -> Profi
                 tr("For calls; the sound loses quality"),
             )
         } else {
-            (tr("Listening only"), tr("Best sound, no microphone"))
+            (
+                tr("Listening only"),
+                tr("Better sound; the headphones' microphone stays off"),
+            )
         };
         return ProfileNaming {
             usage,
@@ -643,7 +646,7 @@ mod tests {
                 (
                     "Listening only",
                     "High Fidelity (A2DP)",
-                    "Best sound, no microphone",
+                    "Better sound; the headphones' microphone stays off",
                 ),
             ),
             (

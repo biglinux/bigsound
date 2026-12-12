@@ -23,7 +23,6 @@ pub(super) enum Key {
     DfnStartupMute,
     MicIntensity,
     OnlyMyVoice,
-    VoiceGate,
     VoiceGateDepth,
     VoiceSensitivity,
     Echo,
@@ -56,7 +55,6 @@ impl Key {
             chain::DFN3_STARTUP_MUTE => Self::DfnStartupMute,
             chain::INTENSITY => Self::MicIntensity,
             chain::ONLY_MY_VOICE => Self::OnlyMyVoice,
-            chain::VOICE_GATE => Self::VoiceGate,
             "voice-gate-depth" => Self::VoiceGateDepth,
             chain::VOICE_SENSITIVITY => Self::VoiceSensitivity,
             chain::ECHO => Self::Echo,
@@ -89,6 +87,7 @@ impl Key {
                 | Self::Model
                 | Self::MicIntensity
                 | Self::OnlyMyVoice
+                | Self::VoiceSensitivity
                 | Self::Compressor
                 | Self::CompressorIntensity
                 | Self::MicEqualizer
@@ -99,7 +98,7 @@ impl Key {
         )
     }
 
-    pub(super) const NAMES: &'static str = "mic, denoiser, silence-gate, silence-curve, dfn-post-filter, dfn-snr-gate, dfn-startup-mute, mic-intensity, only-my-voice, voice-gate, voice-gate-depth, voice-sensitivity, echo, output-model, output-intensity, output-channels, output-filter-notice, output-voices, \
+    pub(super) const NAMES: &'static str = "mic, denoiser, silence-gate, silence-curve, dfn-post-filter, dfn-snr-gate, dfn-startup-mute, mic-intensity, only-my-voice, voice-gate-depth, voice-sensitivity, echo, output-model, output-intensity, output-channels, output-filter-notice, output-voices, \
                                  equalizer, model, compressor, compressor-intensity, mic-equalizer, \
                                  mic-eq-preset, mic-eq-points, mic-eq-auto-volume, cut-rumble, eq-preset";
 }
@@ -134,9 +133,6 @@ pub(super) fn named_pairs<'a>(
         };
         named.push((key, name.as_str(), value.as_str()));
     }
-    // voice-gate sets the gate of the model chosen: the change's own model
-    // goes first, the other pairs keep their order.
-    named.sort_by_key(|(key, _, _)| !matches!(key, Key::Model));
     Ok(named)
 }
 
@@ -263,14 +259,6 @@ fn voxlock_ready(name: &str, value: &str) -> Result<(), ExitCode> {
 
 fn set_voice_gate(key: Key, name: &str, value: &str, settings: &mut AppSettings) -> Set {
     match key {
-        Key::VoiceGate => match on_or_off(value) {
-            // DPDFNet keeps its own choice, off until asked for.
-            Some(on) if settings.noise_reduction.model == NoiseModel::Dpdfnet => {
-                settings.noise_reduction.dpdfnet_voice_gate = on;
-            }
-            Some(on) => settings.noise_reduction.voice_gate = on,
-            None => return Set::Rejected(not_a_switch(name, value)),
-        },
         Key::VoiceGateDepth => match value.parse::<u8>() {
             Ok(depth)
                 if (1..=biglinux_microphone::config::VOICE_GATE_DEPTH_MAX).contains(&depth) =>
@@ -278,9 +266,7 @@ fn set_voice_gate(key: Key, name: &str, value: &str, settings: &mut AppSettings)
                 settings.noise_reduction.voice_gate_depth_db = depth;
             }
             _ => {
-                return Set::Rejected(exit_with_error(&format!(
-                    "set {name}: 1..60 dB (60 mutes); voice-gate off turns it off"
-                )));
+                return Set::Rejected(exit_with_error(&format!("set {name}: 1..60 dB (60 mutes)")));
             }
         },
         Key::VoiceSensitivity => match value.parse::<u8>() {

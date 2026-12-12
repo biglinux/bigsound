@@ -2,7 +2,7 @@
 //! is on, one volume per channel. The card's own volume keeps the balance
 //! they set.
 use crate::controls::{Slider, Spec, Unit};
-use crate::home::text;
+use crate::layout::text;
 use crate::mixer;
 use crate::tr;
 use bigsound_audio::Volume;

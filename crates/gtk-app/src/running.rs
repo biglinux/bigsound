@@ -54,14 +54,6 @@ impl Running {
             Running::Waiting
         }
     }
-
-    /// Something keeps processing from running, which the banner explains.
-    pub fn blocked(self) -> bool {
-        matches!(
-            self,
-            Running::NotLoaded | Running::Faulted | Running::Stopped
-        )
-    }
 }
 
 /// What keeps part of the processing from running, as the banner of
@@ -75,26 +67,15 @@ pub enum Fault {
     /// A failed plugin, by its label, keeps BigSound's graph out of the
     /// device in use.
     Device(String),
-    /// A failed plugin, by its label, keeps a microphone's filters or the
-    /// echo canceler out.
-    Microphone(String),
     /// These modules failed on a device, which plays without them.
     Modules(Vec<String>),
 }
 
 impl Fault {
-    /// The first of these that holds in `state`, PipeWire being `away`
-    /// (see [`Running::of`]).
-    pub fn of(state: &State, away: bool) -> Option<Self> {
-        Self::scoped(state, away, true)
-    }
-
-    /// [`Fault::of`] without the microphones' faults, which Speak shows.
+    /// The first of these that holds in `state` for the outputs, PipeWire
+    /// being `away` (see [`Running::of`]); the microphones' faults are
+    /// Speak's.
     pub fn of_output(state: &State, away: bool) -> Option<Self> {
-        Self::scoped(state, away, false)
-    }
-
-    fn scoped(state: &State, away: bool, microphones: bool) -> Option<Self> {
         match Running::of(state, away) {
             Running::Stopped => return Some(Fault::Stopped),
             Running::NotLoaded => return Some(Fault::NotLoaded),
@@ -102,15 +83,6 @@ impl Fault {
         }
         if let Some(label) = state.device_fault.as_ref().filter(|_| state.enabled) {
             return Some(Fault::Device(label.clone()));
-        }
-        let microphone = state
-            .microphones
-            .values()
-            .find_map(|microphone| microphone.fault.clone())
-            .or_else(|| state.canceler.as_ref()?.fault.clone())
-            .filter(|_| microphones);
-        if let Some(label) = microphone {
-            return Some(Fault::Microphone(label));
         }
         (state.enabled && !state.failed_modules.is_empty())
             .then(|| Fault::Modules(state.failed_modules.clone()))
@@ -123,7 +95,6 @@ impl Fault {
                 "The sound service has not loaded BigSound's configuration, so no device is processed.",
             ),
             Fault::Device(label) => device_fault(label),
-            Fault::Microphone(label) => microphone_fault(label),
             Fault::Modules(modules) => modules_failure(modules),
         }
     }
@@ -132,7 +103,7 @@ impl Fault {
         match self {
             Fault::Stopped => Fix::RestartSoundService,
             Fault::NotLoaded => Fix::RestartWirePlumber,
-            Fault::Device(_) | Fault::Microphone(_) => Fix::TryAgain,
+            Fault::Device(_) => Fix::TryAgain,
             Fault::Modules(_) => Fix::Reload,
         }
     }
@@ -338,13 +309,13 @@ mod tests {
         // loaded: the stopped service says so, and its fix restarts it.
         for state in [&not_loaded, &off] {
             assert_eq!(Running::of(state, true), Running::Stopped);
-            assert_eq!(Fault::of(state, true), Some(Fault::Stopped));
+            assert_eq!(Fault::of_output(state, true), Some(Fault::Stopped));
         }
         assert_eq!(Fault::Stopped.fix(), Fix::RestartSoundService);
     }
 
     /// A mark that keeps the echo canceler out, as `processing.lua` tells
-    /// it in `canceller`, keeps a microphone filter out until Try again.
+    /// it in `canceller`, is Speak's to say, not Listen's.
     #[test]
     fn canceler_mark_is_microphone_fault() {
         let canceler = |reason: &str, fault: Option<&str>| State {
@@ -355,10 +326,6 @@ mod tests {
             }),
             ..live()
         };
-        let marked = Fault::of(&canceler("fault", Some("spa_aec_gtcrn")), false);
-        assert_eq!(marked, Some(Fault::Microphone("spa_aec_gtcrn".into())));
-        assert_eq!(marked.map(|fault| fault.fix()), Some(Fix::TryAgain));
-        // Listen leaves it to Speak.
         let output = Fault::of_output(&canceler("fault", Some("spa_aec_gtcrn")), false);
         assert_eq!(output, None);
         assert_eq!(
@@ -366,9 +333,6 @@ mod tests {
             "Echo removal stopped working, so the microphone records with its echo \
              until you try again."
         );
-        for reason in ["off", "headphones", "no-microphone", "failed"] {
-            assert_eq!(Fault::of(&canceler(reason, None), false), None, "{reason}");
-        }
     }
 
     /// A recorder hears an output before its graph: unprocessed while

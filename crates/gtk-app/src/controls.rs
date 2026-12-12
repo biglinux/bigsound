@@ -544,6 +544,25 @@ pub fn slider_row(
     titled_row(title, &body)
 }
 
+/// `title`, the slider `scale` and its `value` on one line, as a row.
+pub(crate) fn inline_slider_row(
+    title: &str,
+    value: &impl IsA<gtk::Widget>,
+    scale: &gtk::Scale,
+) -> adw::PreferencesRow {
+    value.add_css_class("control-value");
+    value.set_valign(gtk::Align::Center);
+    scale.set_hexpand(true);
+    let line = gtk::Box::builder()
+        .spacing(16)
+        .css_classes(["slider-line"])
+        .build();
+    line.append(&gtk::Label::builder().label(title).xalign(0.0).build());
+    line.append(scale);
+    line.append(value);
+    titled_row(title, &line)
+}
+
 /// A row of `child` that a screen reader reads as `title`. AdwPreferencesRow
 /// (libadwaita 1.10) keeps its title for search and names nothing after it,
 /// so the row would be read as an empty list item.

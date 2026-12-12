@@ -111,7 +111,9 @@
 -- The microphone app writes these from its settings, under the lock of
 -- BigSound's files. "voice" loads the section's graph of the model (its
 -- "default" for none or one unknown here) for the microphone's channels:
--- one, or two mixed down, filtered once and copied back to both.
+-- one, or two mixed down, filtered once and copied back to both. A
+-- voice gate's depth switched between 0 and more loads the graph again
+-- (see gate_of); other controls change in place.
 -- "original", and a microphone of other channels, get no graph. A
 -- microphone without an entry of its own plays the graph of the last rule
 -- of "bigsound.capture-rules" that matches it, else the graph of
@@ -902,7 +904,7 @@ end
 -- Bring the converter of node `key` to hold graph `id`, whose text is
 -- `text`, with the controls `params`; no graph for a nil `id`. A node not
 -- handled since it was seen loses any graph left in its converter.
-local function hold (key, id, text, params)
+local function hold (key, id, text, params, fresh)
   local node = nodes [key]
   if unseen [key] then
     unseen [key] = nil
@@ -922,7 +924,7 @@ local function hold (key, id, text, params)
       set_graph (node.proxy, Pod.None ())
       held [key] = nil
     end
-  elseif held [key] == nil or held [key].graph ~= id then
+  elseif held [key] == nil or held [key].graph ~= id or fresh then
     log:info (node.proxy, "loading the BigSound graph '" .. id .. "'")
     stop_fade (key)
     set_graph (node.proxy, text)
@@ -1055,6 +1057,19 @@ local function holder_of (key)
   return canceler_of (nodes [key]) or key
 end
 
+-- Whether the controls `params` switch a voice gate on, the denoiser's or
+-- VoxLock's; nil when they hold no gate's depth. A plugin builds its gate
+-- only as it starts running, so switching it loads the graph again.
+local function gate_of (params)
+  local gate = nil
+  for name, value in pairs (params) do
+    if name:find ("Voice gate depth (dB)", 1, true) then
+      gate = gate or value > 0
+    end
+  end
+  return gate
+end
+
 -- Bring the graph of microphone `key` in line with its entry while the
 -- microphone's switch is on, in the converter of its canceler while one
 -- takes its recorders; while it is off, take out only a graph this script
@@ -1088,7 +1103,11 @@ local function apply_microphone (key)
       params [name] = value
     end
   end
-  hold (holder, model, text, params)
+  local gate = gate_of (params)
+  hold (holder, model, text, params, held [holder] ~= nil and held [holder].gate ~= gate)
+  if held [holder] then
+    held [holder].gate = gate
+  end
   -- A crash in the canceler's converter takes WirePlumber down, which
   -- the canceler's own count stands for, with VoxLock's beside it.
   if holder ~= key then

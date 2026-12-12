@@ -72,6 +72,7 @@ pub(super) fn apply(building: &Rc<Building>, command: &AudioCommand) {
             test_tone(building, *device, Reach::Channel(*position));
         }
         AudioCommand::TestDevice { device } => test_tone(building, *device, Reach::Device),
+        AudioCommand::VolumeClick { device } => test_tone(building, *device, Reach::Click),
         AudioCommand::HearingTone {
             device,
             position,
@@ -193,6 +194,7 @@ fn level_change(command: &AudioCommand) -> Option<(Level, LevelChange<'_>)> {
         | AudioCommand::SetSetting { .. }
         | AudioCommand::TestTone { .. }
         | AudioCommand::TestDevice { .. }
+        | AudioCommand::VolumeClick { .. }
         | AudioCommand::HearingTone { .. }
         | AudioCommand::End { .. }
         | AudioCommand::SetMetadata { .. }
@@ -354,7 +356,7 @@ fn tone_target(graph: &Graph, device: GlobalId, reach: Reach) -> Option<u64> {
                 volume.positions.is_empty() || volume.positions.contains(&position)
             })
         }
-        Reach::Device => true,
+        Reach::Device | Reach::Click => true,
     };
     graph
         .node(device)
@@ -371,7 +373,14 @@ fn test_tone(building: &Building, device: GlobalId, reach: Reach) {
         log::info!("audio: no {reach:?} on output {device} to test");
         return;
     };
-    building.tone.replace(None);
+    // A click goes in its own slot: a volume changed during a test tone
+    // leaves the tone playing.
+    let slot = if reach == Reach::Click {
+        &building.click
+    } else {
+        &building.tone
+    };
+    slot.replace(None);
     let tone = building.tones.get() + 1;
     building.tones.set(tone);
     match crate::tone::Tone::play(
@@ -383,7 +392,7 @@ fn test_tone(building: &Building, device: GlobalId, reach: Reach) {
         building.tone_done.clone(),
     ) {
         Ok(playing) => {
-            building.tone.replace(Some((tone, playing)));
+            slot.replace(Some((tone, playing)));
         }
         Err(error) => log::info!("audio: no test tone on {device}: {error}"),
     }

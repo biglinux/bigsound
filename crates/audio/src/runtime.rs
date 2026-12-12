@@ -314,6 +314,14 @@ pub enum AudioCommand {
         /// The output, as the last [`Graph`] numbered it.
         device: GlobalId,
     },
+    /// Play the short click of a volume change on every channel of an
+    /// output, at its volume and through what it runs, so the person hears
+    /// how loud it is now. It does not stop a test tone. While it plays the
+    /// graph has a node named [`crate::VOLUME_CLICK_NODE`].
+    VolumeClick {
+        /// The output, as the last [`Graph`] numbered it.
+        device: GlobalId,
+    },
     /// Take a stream off the server. Not a mute: the program loses the stream
     /// and decides for itself what to do next.
     End {
@@ -384,6 +392,7 @@ impl AudioCommand {
             | Self::TestTone { .. }
             | Self::HearingTone { .. }
             | Self::TestDevice { .. }
+            | Self::VolumeClick { .. }
             | Self::End { .. } => true,
             // A meter on an id gone shows nothing, and the reader asks again
             // with each reading.
@@ -480,6 +489,8 @@ struct Building {
     client_pids: RefCell<HashMap<GlobalId, u32>>,
     /// The test tone playing, with its number; at most one at a time.
     tone: RefCell<Option<(u64, crate::tone::Tone)>>,
+    /// The volume click playing, with its number, beside any test tone.
+    click: RefCell<Option<(u64, crate::tone::Tone)>>,
     /// The number of the last tone started.
     tones: Cell<u64>,
     /// How this program names itself on the connection and on what it makes.
@@ -647,6 +658,7 @@ impl Building {
             meters: crate::meter::Meters::default(),
             client_pids: RefCell::new(HashMap::new()),
             tone: RefCell::new(None),
+            click: RefCell::new(None),
             tones: Cell::new(0),
             identity,
             tone_done,
@@ -687,6 +699,7 @@ impl Building {
         self.client_pids.borrow_mut().clear();
         self.meters.clear();
         self.tone.replace(None);
+        self.click.replace(None);
         self.core.replace(None);
         self.registry.replace(None);
         self.dirty.set(false);
@@ -735,10 +748,13 @@ pub(crate) fn run(
     let _tones = tone_over.attach(mainloop.loop_(), {
         let building = building.clone();
         move |over| {
-            let playing = building.tone.borrow().as_ref().map(|(tone, _)| *tone);
-            // A report from a tone already replaced by a newer one.
-            if playing == Some(over) {
-                building.tone.replace(None);
+            // A report from a tone already replaced by a newer one finds
+            // neither slot holding it.
+            for slot in [&building.tone, &building.click] {
+                let playing = slot.borrow().as_ref().map(|(tone, _)| *tone);
+                if playing == Some(over) {
+                    slot.replace(None);
+                }
             }
         }
     });
@@ -1095,12 +1111,12 @@ fn with_metadata(
 /// A program using the old ALSA interface never speaks to the sound server itself: a
 /// compatibility layer does, and it announces its own name with the program's in
 /// brackets. So every surface that names a program would say "ALSA plug-in
-/// [VBoxHeadless]" where every other row says what a person launched, and
+/// \[VBoxHeadless\]" where every other row says what a person launched, and
 /// the words in front of the bracket are identical on every such row, which makes them
 /// the one part that cannot tell two of them apart.
 ///
 /// **Named and not guessed at.** "Anything before a bracket goes" would turn a program
-/// calling itself "Spotify [Premium]" into "Premium", and a person's music player
+/// calling itself "Spotify \[Premium\]" into "Premium", and a person's music player
 /// losing its name is worse than a virtual machine keeping the plumbing in front of
 /// its own. This one string is written by the layer itself (`"ALSA plug-in [%s]"`, a C
 /// format string in `pulseaudio-alsa`), so it is the same in every language.

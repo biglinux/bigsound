@@ -543,7 +543,7 @@ bigsound.capture-graphs = {
                         label   = deep_filter_net3_rs_mono_deferred
                         control = {
                             "Startup mute (ms)" = 0.0
-                            "Attenuation Limit (dB)" = 30.0
+                            "Attenuation Limit (dB)" = 22.3
                             "Min SNR gate (dB)" = -10.0
                             "Silence expander depth (dB)" = 0.0
                             "Post filter beta" = 0.0
@@ -583,7 +583,7 @@ bigsound.capture-graphs = {
                             "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
-                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.0 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
+                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.44 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
                 ]
                 links = [
                     { output = "hpf_pre:Out"     input = "hpf:In" }
@@ -608,7 +608,7 @@ bigsound.capture-graphs = {
                         label   = deep_filter_net3_rs_mono_deferred
                         control = {
                             "Startup mute (ms)" = 0.0
-                            "Attenuation Limit (dB)" = 30.0
+                            "Attenuation Limit (dB)" = 22.3
                             "Min SNR gate (dB)" = -10.0
                             "Silence expander depth (dB)" = 0.0
                             "Post filter beta" = 0.0
@@ -648,7 +648,7 @@ bigsound.capture-graphs = {
                             "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
-                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.0 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
+                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.44 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
                 ]
                 links = [
                     { output = "mixdown:Out"     input = "hpf_pre:In" }
@@ -674,8 +674,8 @@ bigsound.capture-graphs = {
                         plugin  = "/usr/lib/ladspa/libdpdfnet_native.so"
                         label   = dpdfnet_native_48hr_deferred
                         control = {
-                            "Attenuation Limit (dB)" = 48.0
-                            "Voice gate depth (dB)" = 0.0
+                            "Attenuation Limit (dB)" = 29.2
+                            "Voice gate depth (dB)" = 40.0
                             "Voice sensitivity (1 sensitive, 3 normal, 5 strict)" = 3.0
                         }
                     }
@@ -701,7 +701,7 @@ bigsound.capture-graphs = {
                             "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
-                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.0 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
+                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.44 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
                 ]
                 links = [
                     { output = "hpf_pre:Out"  input = "hpf:In" }
@@ -725,8 +725,8 @@ bigsound.capture-graphs = {
                         plugin  = "/usr/lib/ladspa/libdpdfnet_native.so"
                         label   = dpdfnet_native_48hr_deferred
                         control = {
-                            "Attenuation Limit (dB)" = 48.0
-                            "Voice gate depth (dB)" = 0.0
+                            "Attenuation Limit (dB)" = 29.2
+                            "Voice gate depth (dB)" = 40.0
                             "Voice sensitivity (1 sensitive, 3 normal, 5 strict)" = 3.0
                         }
                     }
@@ -752,7 +752,7 @@ bigsound.capture-graphs = {
                             "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
-                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.0 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
+                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.44 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
                 ]
                 links = [
                     { output = "mixdown:Out"  input = "hpf_pre:In" }
@@ -806,7 +806,7 @@ bigsound.capture-graphs = {
                             "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
-                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.0 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
+                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.44 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
                 ]
                 links = [
                     { output = "raw:Out"        input = "hpf_pre:In" }
@@ -859,7 +859,7 @@ bigsound.capture-graphs = {
                             "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
-                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.0 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
+                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.44 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
                 ]
                 links = [
                     { output = "mixdown:Out"    input = "hpf_pre:In" }
@@ -888,7 +888,7 @@ bigsound.capture-graphs = {
                         label   = deep_filter_net3_rs_mono_deferred
                         control = {
                             "Startup mute (ms)" = 0.0
-                            "Attenuation Limit (dB)" = 30.0
+                            "Attenuation Limit (dB)" = 22.3
                             "Min SNR gate (dB)" = -10.0
                             "Silence expander depth (dB)" = 0.0
                             "Post filter beta" = 0.0
@@ -939,7 +939,7 @@ bigsound.capture-graphs = {
                             "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
-                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.0 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
+                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.44 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
                 ]
                 links = [
                     { output = "raw:Out"         input = "hpf_pre:In" }
@@ -967,7 +967,7 @@ bigsound.capture-graphs = {
                         label   = deep_filter_net3_rs_mono_deferred
                         control = {
                             "Startup mute (ms)" = 0.0
-                            "Attenuation Limit (dB)" = 30.0
+                            "Attenuation Limit (dB)" = 22.3
                             "Min SNR gate (dB)" = -10.0
                             "Silence expander depth (dB)" = 0.0
                             "Post filter beta" = 0.0
@@ -1018,7 +1018,7 @@ bigsound.capture-graphs = {
                             "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
-                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.0 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
+                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.44 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
                 ]
                 links = [
                     { output = "mixdown:Out"     input = "hpf_pre:In" }
@@ -1047,7 +1047,7 @@ bigsound.capture-graphs = {
                         plugin  = "/usr/lib/ladspa/libdpdfnet_native.so"
                         label   = dpdfnet_native_48hr_deferred
                         control = {
-                            "Attenuation Limit (dB)" = 48.0
+                            "Attenuation Limit (dB)" = 29.2
                             "Voice gate depth (dB)" = 0.0
                             "Voice sensitivity (1 sensitive, 3 normal, 5 strict)" = 3.0
                         }
@@ -1059,7 +1059,7 @@ bigsound.capture-graphs = {
                         label   = voxlock_native_raw_deferred
                         control = {
                             "Raw lead (samples)" = 2880.0
-                            "Voice gate depth (dB)" = 0.0
+                            "Voice gate depth (dB)" = 40.0
                             "Voice sensitivity (1 sensitive, 3 normal, 5 strict)" = 3.0
                         }
                     }
@@ -1085,7 +1085,7 @@ bigsound.capture-graphs = {
                             "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
-                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.0 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
+                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.44 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
                 ]
                 links = [
                     { output = "raw:Out"        input = "hpf_pre:In" }
@@ -1112,7 +1112,7 @@ bigsound.capture-graphs = {
                         plugin  = "/usr/lib/ladspa/libdpdfnet_native.so"
                         label   = dpdfnet_native_48hr_deferred
                         control = {
-                            "Attenuation Limit (dB)" = 48.0
+                            "Attenuation Limit (dB)" = 29.2
                             "Voice gate depth (dB)" = 0.0
                             "Voice sensitivity (1 sensitive, 3 normal, 5 strict)" = 3.0
                         }
@@ -1124,7 +1124,7 @@ bigsound.capture-graphs = {
                         label   = voxlock_native_raw_deferred
                         control = {
                             "Raw lead (samples)" = 2880.0
-                            "Voice gate depth (dB)" = 0.0
+                            "Voice gate depth (dB)" = 40.0
                             "Voice sensitivity (1 sensitive, 3 normal, 5 strict)" = 3.0
                         }
                     }
@@ -1150,7 +1150,7 @@ bigsound.capture-graphs = {
                             "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
-                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.0 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
+                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.44 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
                 ]
                 links = [
                     { output = "mixdown:Out"    input = "hpf_pre:In" }
@@ -1567,7 +1567,7 @@ bigsound.profiles = {
             "bigbass:mix": 0.3,
             "bigbass:target_freq": 90.0,
             "bigclarity:drive": 0.3,
-            "bigclarity:mix": 0.1,
+            "bigclarity:mix": 0.0,
             "bigclarity:target_freq": 3500.0,
             "bigcross:amount": 0.0,
             "bigcross:cutoff_hz": 700.0,

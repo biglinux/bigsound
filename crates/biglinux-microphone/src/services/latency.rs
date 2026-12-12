@@ -300,7 +300,7 @@ fn build_report(
         push_model_stages(
             &mut stages,
             model,
-            !only_my_voice && effective.noise_reduction.voice_gate_for(model),
+            !only_my_voice && crate::pipeline::ai_node_in_mic_chain(&effective),
         );
         stages.push(worker_stage(quantum_frames, DENOISER_WORKER_MS));
     }
@@ -370,10 +370,11 @@ mod tests {
         );
     }
 
+    /// The voice gate runs with the noise filter and evens both models out at
+    /// 66 ms; without the filter there is none.
     #[test]
     fn voice_gate_equalizes_model_delay() {
         let mut settings = AppSettings::default();
-        settings.noise_reduction.dpdfnet_voice_gate = true;
         let gate_stage = |settings: &AppSettings, model| {
             report(settings, Some(model))
                 .stages
@@ -390,11 +391,10 @@ mod tests {
                 .sum();
             assert!((delay - 66.0).abs() < 1e-9, "{model:?}: {delay}");
         }
-        settings.noise_reduction.voice_gate = false;
-        assert!(!gate_stage(&settings, NoiseModel::Dfn3));
-        assert!(gate_stage(&settings, NoiseModel::Dpdfnet));
-        settings.noise_reduction.dpdfnet_voice_gate = false;
-        assert!(!gate_stage(&settings, NoiseModel::Dpdfnet));
+        settings.noise_reduction.enabled = false;
+        for model in NoiseModel::ALL {
+            assert!(!gate_stage(&settings, model), "{model:?}");
+        }
     }
 
     #[test]
@@ -585,8 +585,8 @@ mod provenance_tests {
         assert!(report.stages.iter().all(|s| s.stage == "capture-buffer"));
     }
     /// Only my voice alone while VoxLock is missing plays the denoiser's
-    /// graph instead, at 0 dB with noise reduction off and its voice gate
-    /// built at a depth nobody hears.
+    /// graph instead, at 0 dB with noise reduction off, which runs no voice
+    /// gate.
     #[test]
     fn missing_voxlock_estimates_denoiser() {
         let mut settings = AppSettings::default();
@@ -601,7 +601,7 @@ mod provenance_tests {
         };
         assert_eq!(
             stages(Some(Missing::Plugin)),
-            ["capture-buffer", "denoiser", "voice-gate", "worker-thread"]
+            ["capture-buffer", "denoiser", "worker-thread"]
         );
         assert_eq!(
             stages(None),

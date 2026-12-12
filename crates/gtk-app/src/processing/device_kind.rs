@@ -15,7 +15,7 @@ use std::rc::{Rc, Weak};
 
 pub struct DeviceKind {
     pub group: adw::PreferencesGroup,
-    row: adw::ComboRow,
+    pub(crate) row: adw::ComboRow,
     names: gtk::StringList,
     /// What the list says under each name.
     choices: Rc<RefCell<Vec<Choice>>>,
@@ -110,5 +110,15 @@ impl DeviceKind {
         }
         self.row
             .set_sensitive(state.enabled && !state.device.is_empty());
+        // Original sound turns off what Listen offers besides: it says so here,
+        // where it is chosen.
+        let subtitle = if state.profile == targets::ORIGINAL {
+            tr("No enhancements: night mode, equalizer and adjustments are off")
+        } else {
+            tr("Chosen by itself; change it if it is wrong")
+        };
+        if self.row.subtitle().as_deref() != Some(subtitle.as_str()) {
+            self.row.set_subtitle(&subtitle);
+        }
     }
 }

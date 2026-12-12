@@ -1,16 +1,19 @@
 //! The Equalizer page of Listen: which curve plays (Standard, the type of
-//! sound's own; Flat; or Custom, the person's), and the panel of the twelve
+//! sound's own; Flat; or Custom, the person's), the panel of the twelve
 //! points over the spectrum of what the output in use plays after
-//! BigSound's graph, which BigLoud hands over through `big_tap`'s ring.
+//! BigSound's graph, which BigLoud hands over through `big_tap`'s ring, and
+//! "Correct my headphones" while the output in use may have headphones on it.
 use super::{EqPanel, Loud, Shaped, kept};
 use crate::audio::Audio;
 use crate::client::{Client, Command, drag_all, send};
+use crate::devices::headphone_correction::HeadphoneCorrection;
 use crate::eq_graph::Limits;
+use crate::naming::{LAPTOP_ICONS, SCREEN_ICONS, naming};
 use crate::{targets, tr};
 use big_eq::parametric::Band;
 use big_eq::{LISTEN_POINTS, POINT_FREQ_HZ, POINT_GAIN_DB, POINT_Q};
 use big_tap::TapReader;
-use bigsound_audio::{AudioCommand, GlobalId, Spectrum};
+use bigsound_audio::{AudioCommand, GlobalId, Graph, Spectrum};
 use bigsound_core::change::Curve;
 use bigsound_core::controls::{AUTO_VOLUME, POINT_CONTROLS};
 use bigsound_core::metadata::{METADATA, TAP};
@@ -108,6 +111,13 @@ pub struct ListenEqualizer {
     tap: RefCell<Option<Tap>>,
     /// Set while the page shows a value, which it then does not write.
     updating: Cell<bool>,
+    /// "Correct my headphones", in a group of its own under the points.
+    correction: Rc<HeadphoneCorrection>,
+    correction_group: adw::PreferencesGroup,
+    /// The output in use, by name, and whether it may have headphones on it:
+    /// not a laptop's speakers or a screen.
+    output: RefCell<(String, bool)>,
+    state: RefCell<State>,
 }
 
 impl ListenEqualizer {
@@ -155,6 +165,10 @@ impl ListenEqualizer {
             audio: Rc::downgrade(audio),
             tap: RefCell::new(None),
             updating: Cell::new(false),
+            correction: HeadphoneCorrection::new(client),
+            correction_group: adw::PreferencesGroup::new(),
+            output: RefCell::default(),
+            state: RefCell::default(),
         });
         equalizer.assemble();
         equalizer.connect();
@@ -179,6 +193,31 @@ impl ListenEqualizer {
         for group in &self.panel.groups {
             self.page.add(group);
         }
+        self.correction_group.add(&self.correction.row);
+        self.page.add(&self.correction_group);
+    }
+
+    /// The output in use in `graph`, which "Correct my headphones" names and
+    /// shows for.
+    pub fn show_output(&self, graph: Option<&Graph>) {
+        let output = graph
+            .and_then(|graph| graph.default_sink().map(|node| naming(graph, node)))
+            .map(|named| {
+                let speaker = [LAPTOP_ICONS, SCREEN_ICONS].contains(&named.icons);
+                (named.name, !speaker)
+            })
+            .unwrap_or_default();
+        if *self.output.borrow() != output {
+            self.output.replace(output);
+            self.show_correction();
+        }
+    }
+
+    /// "Correct my headphones" for the output in use, as the state last said.
+    fn show_correction(&self) {
+        let (name, for_ears) = &*self.output.borrow();
+        self.correction_group.set_visible(*for_ears);
+        self.correction.show(*for_ears, name, &self.state.borrow());
     }
 
     fn connect(self: &Rc<Self>) {
@@ -264,6 +303,8 @@ impl ListenEqualizer {
         self.head.set_text(
             &tr("Type of sound: {target}").replace("{target}", &targets::title(&state.profile)),
         );
+        self.state.replace(state.clone());
+        self.show_correction();
     }
 
     /// Read `node`, the output in use, after its graph while the page

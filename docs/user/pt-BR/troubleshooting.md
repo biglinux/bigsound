@@ -6,39 +6,36 @@ estes passos dizem onde está o problema.
 ## O serviço de som parou
 
 Se o PipeWire, que leva o som dos programas até as caixas e os fones, não
-está rodando, o Início diz **O serviço de som parou**, os cartões ficam
-apagados com "Sem serviço de som", as outras páginas mostram só um traço
-na lista e o Ouvir diz o mesmo no seu aviso. **Reiniciar o serviço de som**
-reinicia o PipeWire, o
-pipewire-pulse e o WirePlumber pelo systemd do seu usuário, como
-`systemctl --user restart pipewire.service pipewire-pulse.service
-wireplumber.service`; enquanto isso o botão diz **Reiniciando o serviço de
-som…**, e uma falha aparece com a palavra do systemd. Quando o PipeWire
+está rodando, uma faixa no alto de todas as páginas diz **O serviço de som
+parou**, e as páginas mostram só um traço na lista. **Reiniciar o serviço
+de som** reinicia o PipeWire, o pipewire-pulse e o WirePlumber pelo systemd
+do seu usuário, como `systemctl --user restart pipewire.service
+pipewire-pulse.service wireplumber.service`; enquanto isso a faixa diz
+**Reiniciando o serviço de som…**, e uma falha aparece com a palavra do
+systemd. Quando o PipeWire
 volta, pelo botão ou sozinho, a janela volta junto, sem precisar abrir de
 novo.
 
 ## O serviço de som está reiniciando sem parar
 
 Quando o WirePlumber, que escolhe onde o som toca, cai 3 vezes ou mais em
-um minuto, o Início diz **O serviço de som está reiniciando sem parar**,
-com quantas vezes ele caiu no último minuto. Os cartões dizem "Instável" no
-lugar do nível, o volume, a melhoria e o teste ficam esperando, e a lista
-diz "Serviço de som instável" no Início e "Instável" ao lado do microfone
-em Falar. A janela vê o WirePlumber sair e voltar pelo próprio PipeWire,
-sem consultar nada de tempos em tempos. **Reiniciar o serviço de som**
-reinicia os três serviços. Se depois disso ele continua caindo, o Início
-diz **Reiniciar não resolveu**, com **Reiniciar de novo** e **Pedir ajuda
-a uma IA**, que abre o texto para um assistente de IA (veja
+um minuto, a faixa diz quantas vezes ele caiu no último minuto, e a lista
+diz "Instável" ao lado do microfone em Falar. A janela vê o WirePlumber
+sair e voltar pelo próprio PipeWire, sem consultar nada de tempos em
+tempos. **Reiniciar o serviço de som** reinicia os três serviços. Se
+depois disso ele continua caindo, a faixa diz que ele continua caindo
+depois de reiniciar, com **Pedir ajuda a uma IA**, que abre o texto para
+um assistente de IA (veja
 [Relatar um problema](#relatar-um-problema)). O aviso some quando o
 WirePlumber fica um minuto inteiro sem cair.
 
 ## As melhorias não foram carregadas
 
-Se o WirePlumber roda sem a configuração do BigSound, o Início diz **As
-melhorias não foram carregadas**: o som sai sem melhorias e a voz não pode
-ser destacada. É o mesmo ponto que `bigsound doctor` mostra em
-`wireplumber.configuration`. **Reiniciar o serviço de som** reinicia os
-três serviços, e o WirePlumber lê a configuração de novo.
+Se o WirePlumber roda sem a configuração do BigSound, a faixa de Ouvir diz
+que o serviço de som não carregou a configuração do BigSound: o som sai sem
+melhorias e a voz não pode ser destacada. É o mesmo ponto que `bigsound
+doctor` mostra em `wireplumber.configuration`. **Reiniciar o serviço de
+som** reinicia o WirePlumber, que lê a configuração de novo.
 
 ## A janela não lê as configurações
 
@@ -55,8 +52,8 @@ programa que toca no mudo. Cada motivo vem com o botão que resolve, e a
 [janela](window.md#ouvir) lista todos. Sem nenhum desses motivos, a linha
 não aparece, e com nada tocando o medidor diz **Nada tocando**.
 
-Para saber se o som chega até você, use **Testar o som**, no primeiro
-cartão de Ouvir ou na faixa da saída em uso em Saídas de som: ele toca um som
+Para saber se o som chega até você, use **Testar o som**, na faixa da saída
+em uso em Saídas de som: ele toca um som
 curto, em volume moderado, e pergunta **Você ouviu o som?**. Se você
 responde **Não** e o computador não vê motivo nenhum, ele está mesmo
 tocando: confira a TV, a caixa ou o fone, se estão ligados e com o volume
@@ -214,11 +211,9 @@ lista os códigos.
 
 ## O que está acontecendo?
 
-**O que está acontecendo?…**, no menu principal, e as linhas de **Algo
-errado com o som?** no Início abrem um diálogo para o que só você percebe;
-uma linha do Início o abre naquele sintoma, e **Outra coisa…** o abre
-inteiro; o que o
-BigSound detecta sozinho já aparece no Início. Ele lista sintomas com as
+**O que está acontecendo?…**, no menu principal, abre um diálogo para o
+que só você percebe; o que o BigSound detecta sozinho já aparece no alto da
+página. Ele lista sintomas com as
 palavras de quem os sente, um aberto por vez:
 
 | Sintoma | O que ele abre |
@@ -226,8 +221,8 @@ palavras de quem os sente, um aberto por vez:
 | Não ouço som nenhum | o que vale agora (se há saída, se está no mudo ou em 0 %), **Ver onde o som toca e o volume**, que abre Ouvir, e **Testar**, que toca um som curto na saída em uso |
 | Minha voz está baixa numa chamada, ou distorce | o nível do microfone comparado ao nível da placa, e **Ajustar volume para minha voz** |
 | A outra pessoa ouve eco | **Reduzir o eco, em Falar** |
-| O volume muda muito de um vídeo para outro | **Deixar o volume parecido, em Ouvir** |
-| Não entendo bem as falas | **Deixar as vozes mais claras, em Ouvir** |
+| O volume muda muito de um vídeo para outro | **Volume estável, em Ajustar ao meu gosto** |
+| Não entendo bem as falas | **Deixar as vozes mais claras, em Ajustar ao meu gosto** |
 | As falas não acompanham a boca | **Sincronizar com a imagem**, que abre a página da saída em uso |
 | O fone Bluetooth ficou com som abafado | **Ver o modo do fone em Dispositivos** |
 | Meu microfone não funciona | o que vale agora (se há microfone, se está no mudo ou em 0 %), **Ver o microfone em Falar** e **Ouvir minha voz** |
@@ -316,7 +311,7 @@ Fechar o diálogo antes do fim interrompe a conferência.
 
 ### Pedir ajuda a uma IA
 
-**Pedir ajuda a uma IA**, no fim de "O que está acontecendo?" e no Início
+**Pedir ajuda a uma IA**, no fim de "O que está acontecendo?" e na faixa
 quando reiniciar não resolveu, e a linha **Sem ninguém para ajudar
 agora?** do relatório abrem **Copiar para um assistente de IA**. O diálogo
 monta um texto para colar num site de IA e o mostra inteiro antes de

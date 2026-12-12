@@ -1,8 +1,7 @@
 //! "Test the sound": a short tone at a moderate level on an output, then
 //! "Did you hear the sound?" with Yes and No. No says why there is no sound
 //! when the graph explains it, else what the computer is doing and what to
-//! check past it. The cards of Home and Listen and the strip of the
-//! output in use in Sound outputs each hold one.
+//! check past it. The strip of each output in Sound outputs holds one.
 use crate::audio::Audio;
 use crate::naming::naming;
 use crate::silence::{self, FOCUS_DEVICES, Fix, ProgramName, Said};
@@ -348,14 +347,6 @@ impl Hearing {
         silence::label_fix(&self.reply_fix, &said);
         self.fix.replace(Some(said.fix));
         focus_and_say(&self.reply_fix, &said.sentence);
-    }
-
-    /// "Test the sound" as a card shows it: a button of its own, at the start
-    /// of its line, rather than a tool of a strip.
-    pub fn on_card(&self) {
-        self.test.remove_css_class("flat");
-        self.test.remove_css_class("tool");
-        self.test.set_halign(gtk::Align::Start);
     }
 
     /// Back at rest: the question and the reply gone.

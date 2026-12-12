@@ -29,19 +29,13 @@ impl MicrophoneChain {
         }
     }
 
-    /// `settings` with this chain in place of theirs. The voice gate stays
-    /// every microphone's: on for this chain's model while `settings` run it
-    /// for theirs, at their depth and sensitivity.
+    /// `settings` with this chain in place of theirs; the voice gate's
+    /// depth, which only the command line sets, stays theirs.
     #[must_use]
     pub fn over(&self, settings: &AppSettings) -> AppSettings {
-        let shared = &settings.noise_reduction;
-        let gate = shared.voice_gate_for(shared.model);
         AppSettings {
             noise_reduction: NoiseReductionConfig {
-                voice_gate: gate,
-                dpdfnet_voice_gate: gate,
-                voice_gate_depth_db: shared.voice_gate_depth_db,
-                voice_sensitivity: shared.voice_sensitivity,
+                voice_gate_depth_db: settings.noise_reduction.voice_gate_depth_db,
                 ..self.noise_reduction.clone()
             },
             compressor: self.compressor,
@@ -80,6 +74,7 @@ impl MicrophoneChain {
             model: self.noise_reduction.model.word().to_owned(),
             mic_intensity: percent(self.noise_reduction.strength),
             only_my_voice: self.noise_reduction.only_my_voice,
+            voice_sensitivity: self.noise_reduction.voice_sensitivity,
             compressor: self.compressor.enabled,
             compressor_intensity: percent(self.compressor.intensity),
             mic_equalizer: self.equalizer.enabled,
@@ -99,10 +94,6 @@ pub fn shared_view(settings: &AppSettings) -> SharedView {
     SharedView {
         mic: !settings.mic_bypass,
         echo: settings.echo_cancel.mode.word().to_owned(),
-        voice_gate: settings
-            .noise_reduction
-            .voice_gate_for(settings.noise_reduction.model),
-        voice_sensitivity: settings.noise_reduction.voice_sensitivity,
         limiter: settings.gain_safety == super::GainSafety::Automatic,
         dfn3_tuned: settings.noise_reduction.model.is_dfn3()
             && settings.noise_reduction.dfn3_tuned(),
@@ -138,30 +129,20 @@ mod tests {
         assert_eq!(over.equalizer.points[3].gain, 4.0);
     }
 
-    /// "Silence when I'm not speaking" is every microphone's: a chain kept
-    /// before it was turned on, on another model, runs it too.
+    /// A chain plays its own model and voice detection, and the gate's depth
+    /// the command line set for every microphone.
     #[test]
-    fn own_chain_runs_the_shared_voice_gate() {
-        let mut own = AppSettings::default();
-        own.noise_reduction.model = crate::config::NoiseModel::Dfn3;
-        own.noise_reduction.voice_gate = false;
-        own.noise_reduction.dpdfnet_voice_gate = false;
+    fn own_chain_shares_gate_depth() {
+        let own = AppSettings::default();
         let chain = MicrophoneChain::of(&own);
         let mut every = AppSettings::default();
         every.noise_reduction.model = crate::config::NoiseModel::Dpdfnet;
-        every.noise_reduction.dpdfnet_voice_gate = true;
         every.noise_reduction.voice_sensitivity = 5;
+        every.noise_reduction.voice_gate_depth_db = 20;
         let over = chain.over(&every).noise_reduction;
         assert_eq!(over.model, crate::config::NoiseModel::Dfn3);
-        assert!(over.voice_gate_for(over.model));
-        assert_eq!(over.voice_sensitivity, 5);
-        every.noise_reduction.dpdfnet_voice_gate = false;
-        assert!(
-            !chain
-                .over(&every)
-                .noise_reduction
-                .voice_gate_for(crate::config::NoiseModel::Dfn3)
-        );
+        assert_eq!(over.voice_sensitivity, 3, "the chain's own");
+        assert_eq!(over.voice_gate_depth_db, 20);
     }
 
     #[test]
@@ -243,21 +224,6 @@ mod tests {
             assert!(view.chain.compressor && !view.chain.own);
         }
         assert!(shared_view(&AppSettings::default()).mic);
-    }
-
-    /// Oracle: `set voice-gate` changes the gate of the model chosen only,
-    /// so the view reads the chosen model's.
-    #[test]
-    fn shared_view_reads_chosen_gate() {
-        let mut settings = AppSettings::default();
-        settings.noise_reduction.voice_gate = true;
-        settings.noise_reduction.dpdfnet_voice_gate = false;
-        settings.noise_reduction.voice_sensitivity = 4;
-        settings.noise_reduction.model = crate::config::NoiseModel::Dfn3;
-        let view = shared_view(&settings);
-        assert_eq!((view.voice_gate, view.voice_sensitivity), (true, 4));
-        settings.noise_reduction.model = crate::config::NoiseModel::Dpdfnet;
-        assert!(!shared_view(&settings).voice_gate);
     }
 
     /// Oracle: the microphone window offered Restore for DFN3 once any of

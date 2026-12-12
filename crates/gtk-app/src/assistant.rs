@@ -281,7 +281,7 @@ fn text_pages(text: &gtk::TextView) -> gtk::Stack {
 
 /// A sentence of the dialog, wrapped.
 fn sentence(words: &str, classes: &[&str]) -> gtk::Label {
-    let label = crate::home::text(classes);
+    let label = crate::layout::text(classes);
     label.set_label(words);
     label
 }

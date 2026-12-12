@@ -10,7 +10,8 @@
 //!
 //! The output filter's settings map onto the graph's controls as the
 //! microphone's do (see [`capture::params`]), with the voice gate off: the
-//! playback carries music and notices as well as voices.
+//! playback carries music and notices as well as voices, and a gate that
+//! mutes everything but speech does not belong there.
 
 use serde_json::{Value, json};
 
@@ -48,7 +49,7 @@ pub fn request(settings: &AppSettings) -> Value {
         "channels": output.channel_mode,
         "intensity": intensity,
         "description": description.as_str(),
-        "params": capture::params(&graph),
+        "params": capture::params(&graph, false),
     })
 }
 

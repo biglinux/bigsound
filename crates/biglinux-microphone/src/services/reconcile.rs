@@ -58,7 +58,7 @@ fn denoising(played: &AppSettings, converters: [Option<&Value>; 2]) -> Option<bo
     // reports another attenuation has not taken the saved choice. The graph
     // is in the microphone's converter, or the canceler's while it captures
     // the microphone.
-    let wanted = capture::params(played).get(ATTENUATION).copied();
+    let wanted = capture::params(played, false).get(ATTENUATION).copied();
     let running = converters
         .into_iter()
         .flatten()
@@ -211,6 +211,10 @@ mod tests {
         assert!(unread["denoising"].is_null() && unread["mic_running"] == true);
     }
 
+    /// DFN3's attenuation at the default 90 %, as `NoiseModel::attenuation_db`
+    /// maps it: -10 log2(1 - 0.9 (1 - 2^-3)) = 22.3 dB.
+    const DEFAULT_DB: f64 = 22.3;
+
     /// A graph whose default source is [`MICROPHONE`], its Props reporting
     /// `attenuation` when given.
     fn graph_with(attenuation: Option<f64>) -> Vec<Value> {
@@ -255,7 +259,7 @@ mod tests {
     fn status_reports_what_the_microphone_holds() {
         let settings = AppSettings::default();
         let voice = told(capture::VOICE_GRAPH, Some("dfn3"), None);
-        let ready = status_of(&settings, Some(&graph_with(Some(30.0))), Some(&voice));
+        let ready = status_of(&settings, Some(&graph_with(Some(DEFAULT_DB))), Some(&voice));
         assert_eq!(ready["mic_running"], true);
         assert_eq!(ready["effective_model"], 11);
         assert_eq!(ready["denoising"], true);
@@ -291,10 +295,14 @@ mod tests {
         let mut settings = AppSettings::default();
         settings.noise_reduction.only_my_voice = true;
         let chained = told(capture::VOICE_GRAPH, Some("dfn3-voxlock"), None);
-        let status = status_of(&settings, Some(&graph_with(Some(30.0))), Some(&chained));
+        let status = status_of(
+            &settings,
+            Some(&graph_with(Some(DEFAULT_DB))),
+            Some(&chained),
+        );
         assert_eq!(status["effective_model"], u8::from(NoiseModel::Dfn3));
         let alone = told(capture::VOICE_GRAPH, Some(capture::VOXLOCK_GRAPH), None);
-        let status = status_of(&settings, Some(&graph_with(Some(30.0))), Some(&alone));
+        let status = status_of(&settings, Some(&graph_with(Some(DEFAULT_DB))), Some(&alone));
         assert!(status["effective_model"].is_null());
     }
 
@@ -312,7 +320,7 @@ mod tests {
         );
         let voice = told(capture::VOICE_GRAPH, Some("dfn3"), None);
         assert!(status_of(&settings, Some(&graph), Some(&voice))["denoising"].is_null());
-        graph[2]["info"]["params"]["Props"][0]["params"][1] = 30.0.into();
+        graph[2]["info"]["params"]["Props"][0]["params"][1] = DEFAULT_DB.into();
         assert_eq!(
             status_of(&settings, Some(&graph), Some(&voice))["denoising"],
             true
@@ -360,6 +368,7 @@ mod tests {
         assert_eq!(enabled(&echo_only), true, "echo removal runs");
         let mut nothing = echo_only.clone();
         nothing.echo_cancel.mode = EchoMode::Never;
+        nothing.compressor.enabled = false;
         assert_eq!(enabled(&nothing), false);
         for settings in [echo_only, nothing] {
             let mut switched = settings.clone();

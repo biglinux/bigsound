@@ -61,6 +61,9 @@ CARD_MIC = 'alsa_input.fake_internal.analog-stereo'
 INTERNAL, JACK = f'{CARD_MIC}::analog-input-internal-mic', f'{CARD_MIC}::analog-input-mic'
 ATTENUATION = 'voice:Attenuation Limit (dB)'
 GATE = 'voice:Voice gate depth (dB)'
+# The microphone app's default DFN3 attenuation, its intensity at 90 %:
+# -10 log2(1 - 0.9 (1 - 2^-3)) dB.
+DEFAULT_ATTENUATION = 22.3
 # The pipe microphone's voice.
 VOICE_DB, NOISE_DB = routing.VOICE_DB, routing.NOISE_DB
 DFN3_LABEL = 'deep_filter_net3_rs_mono'
@@ -347,7 +350,7 @@ def check_graph_per_microphone(s):
     stereo = s.controls(STEREO_MIC)
     assert stereo['mixdown:Gain 1'] == stereo['mixdown:Gain 2'] == .5, stereo
     # No entry: the voice graph as its text holds it, the microphone app's defaults.
-    wait_for(lambda: s.controls(TONE_SOURCE).get(ATTENUATION) == 30, 'the tone source with no entry')
+    wait_for(lambda: abs(s.controls(TONE_SOURCE).get(ATTENUATION, 0) - DEFAULT_ATTENUATION) < 1e-3, 'the tone source with no entry')
     print('Graph per microphone: each plays its own entry (mono, stereo mixed down, none), one without an '
           'entry the voice graph with the app defaults, a pro-audio one none')
 
@@ -374,7 +377,8 @@ def check_noise_floor(s):
     s.set_entry(f'capture.{PIPE_MIC}', {'graph': 'original'})
     wait_for(lambda: (s.capturing() or {}).get(PIPE_MIC) == {'graph': 'original'}, 'the pipe microphone original')
     floor, voice = recorded_levels(s, 'original')
-    s.set_entry(f'capture.{PIPE_MIC}', None)
+    # The noise filter alone: the compressor the graph's text holds raises the voice.
+    s.set_entry(f'capture.{PIPE_MIC}', {'graph': 'voice', 'params': {'bigloud:amount': 0}})
     wait_for(lambda: (s.capturing() or {}).get(PIPE_MIC, {}).get('graph') == 'voice', 'the voice graph')
     filtered_floor, filtered_voice = recorded_levels(s, 'voice')
     print(f'Noise floor: {floor:.1f} -> {filtered_floor:.1f} dBFS; voice {voice:.1f} -> {filtered_voice:.1f} dBFS')
@@ -382,6 +386,38 @@ def check_noise_floor(s):
     assert filtered_floor < floor - 20, (floor, filtered_floor)
     # The filter takes 1 to 4 dB off this voice; the noise falls by 150 dB.
     assert abs(filtered_voice - voice) < 6, (voice, filtered_voice)
+
+
+def check_gate_switched_live(s):
+    """Silence when I'm not speaking switched on and off while the pipe
+    microphone records: the denoiser builds its voice gate only as it
+    starts, so each switch loads the graph again, and the floor between
+    the bursts falls while the gate is on (oracle: the recording)."""
+    def entry(depth):
+        return {'graph': 'voice', 'model': 'dfn3', 'params': {ATTENUATION: 0, GATE: depth}}
+
+    s.set_entry(f'capture.{PIPE_MIC}', entry(0))
+    wait_for(lambda: (s.capturing() or {}).get(PIPE_MIC, {}).get('graph') == 'voice', 'the voice graph')
+    time.sleep(2)
+    path = s.tmp / 'gate-switched.wav'
+    recorder = s.start(['pw-record', '--target', PIPE_MIC, '--rate', str(RATE), '--channels', '1',
+                        '--format', 'f32', str(path)], 'gate-switched')
+    time.sleep(8)
+    s.set_entry(f'capture.{PIPE_MIC}', entry(40))
+    time.sleep(8)
+    s.set_entry(f'capture.{PIPE_MIC}', entry(0))
+    time.sleep(8)
+    recorder.terminate()
+    recorder.wait(timeout=5)
+    raw = path.read_bytes()
+    body = raw[raw.find(b'data') + 8:]
+    samples = array.array('f')
+    samples.frombytes(body[:len(body) // 4 * 4])
+    # A second after each switch holds the graph's start.
+    floors = [routing.floor_and_voice(samples[RATE * start:RATE * (start + 6)])[0] for start in (1, 9, 17)]
+    print('Gate switched while recording: floor ' + ' -> '.join(f'{floor:.1f}' for floor in floors) + ' dBFS')
+    assert floors[1] < floors[0] - 20 and floors[2] > floors[1] + 20, floors
+    s.set_entry(f'capture.{PIPE_MIC}', None)
 
 
 def check_switch_off(s):
@@ -472,7 +508,8 @@ def check_default_user(s):
     entry = every_entry(s)
     assert entry['graph'] == 'voice' and entry['model'] == 'dfn3', entry
     chain = ('hpf:Freq', 'gate:Open Threshold', 'voiceeq:10 gain', 'bigloud:limiter')
-    wait_for(lambda: s.controls(MONO_MIC).get(ATTENUATION) == 30 and all(c in s.controls(MONO_MIC) for c in chain),
+    wait_for(lambda: abs(s.controls(MONO_MIC).get(ATTENUATION, 0) - DEFAULT_ATTENUATION) < 1e-3
+             and all(c in s.controls(MONO_MIC) for c in chain),
              'the DFN3 graph with the whole chain in the mono microphone')
     assert not any(o['info']['props'].get('node.name') == RETIRED_SOURCE for o in s.node_objects())
     wait_for(lambda: configured_source(s) is None, f'the default naming {RETIRED_SOURCE} forgotten')
@@ -761,9 +798,10 @@ def check_lock_order(s):
     with open(lock, 'a+') as held:
         fcntl.flock(held, fcntl.LOCK_EX)
         start = time.monotonic()
-        writer = subprocess.Popen([str(s.target / 'biglinux-microphone-cli'), 'set', 'compressor', 'on'],
+        # The compressor is on by default: switching it off is a change to publish.
+        writer = subprocess.Popen([str(s.target / 'biglinux-microphone-cli'), 'set', 'compressor', 'off'],
                                   env=s.env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-        wait_for(lambda: json.loads(settings.read_text()).get('compressor', {}).get('enabled') is True,
+        wait_for(lambda: json.loads(settings.read_text()).get('compressor', {}).get('enabled') is False,
                  'the compressor saved', transient=(FileNotFoundError, ValueError))
         wait_for(lambda: try_lock(settings.with_suffix('.lock')), 'the settings lock released while waiting')
         assert writer.poll() is None, 'the writer no longer waits for BigSound\'s lock'
@@ -773,9 +811,9 @@ def check_lock_order(s):
     assert writer.returncode != 0 and 'is locked' in err and 'settings are saved' in err, err
     assert elapsed < 15, elapsed
     assert every_entry(s) == before, every_entry(s)
-    microphone_cli(s, 'set', 'compressor', 'on')
-    wait_for(lambda: every_entry(s)['params']['bigloud:amount'] > 0, 'the compressor published by the next write')
     microphone_cli(s, 'set', 'compressor', 'off')
+    wait_for(lambda: every_entry(s)['params']['bigloud:amount'] == 0, 'the compressor off published by the next write')
+    microphone_cli(s, 'set', 'compressor', 'on')
     microphone_cli(s, 'set', 'mic-intensity', '100')
 
 
@@ -1154,6 +1192,7 @@ def check_own_chains(s):
     app (oracle: each converter's Props); the entries in the mirror are the
     file's, the app's changes leave them alone, and reset brings the app's
     back."""
+    microphone_cli(s, 'set', 'mic-intensity', '100')
     wait_for(lambda: s.controls(MONO_MIC).get(ATTENUATION) == 30, 'the app at full strength')
     chain_cli(s, 'set', MONO_MIC, 'model', 'dpdfnet')
     # DPDFNet at full strength attenuates 48 dB, DFN3 30 dB.
@@ -1490,6 +1529,7 @@ def scenario(s):
     check_graph_per_microphone(s)
     check_route_rekeys(s)
     check_noise_floor(s)
+    check_gate_switched_live(s)
     check_fault_blocks_microphones(s)
     check_entry_words(s)
     check_fault_blocks_output(s)

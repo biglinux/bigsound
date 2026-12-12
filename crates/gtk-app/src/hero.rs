@@ -1,14 +1,16 @@
-//! Listen's first card: where the sound plays with its device menu, its level meter
-//! with the way to the equalizer, why there is no sound with its fix, the advice when it is too loud, and the volume
-//! with mute and "Test the sound". While the sound plays on several outputs
-//! it shows a volume for each and "Fix the sync".
+//! Listen's first card, in the form of Speak's: where the sound plays over the
+//! accent with its device menu, whether it plays with the program it plays and
+//! its level in blocks, why there is no sound with its fix, the advice when it
+//! is too loud, the volume with mute, and the tiles "Adjust to my hearing" and
+//! "Equalizer". While the sound plays on several outputs it shows a volume for
+//! each and "Fix the sync".
 use crate::audio::Audio;
 use crate::client::{self, Client, Command};
 use crate::controls::{Unit, number_label, typed_number};
+use crate::device_card::{Pill, Readiness, in_use_card, line, line_title, tile, tiles};
 use crate::device_head::DeviceHead;
 use crate::devices;
-use crate::hearing::Hearing;
-use crate::home::text;
+use crate::layout::text;
 use crate::meter::{Meter, Size};
 use crate::naming::{naming, show_icon};
 use crate::running::Running;
@@ -38,7 +40,7 @@ struct Place {
 
 /// "Too loud: it may distort.", with what to do about it.
 fn advice() -> gtk::Box {
-    let (line, said) = crate::home::advice();
+    let (line, said) = crate::layout::advice();
     said.set_markup(&format!(
         "<b>{}</b> {}",
         glib::markup_escape_text(&tr("Too loud: it may distort.")),
@@ -146,13 +148,14 @@ fn joined(places: &[String]) -> String {
     }
 }
 
-/// A tinted notice inside a card, of `kind` (`note` or `caution`): its
-/// icon, `title` over `detail`, and `action` at the end.
+/// A tinted notice of `kind` (`note` or `caution`): its icon, `title` over
+/// `detail`, and `action`, if any, at the end. The notice is named by
+/// `title`, whatever text it is given later.
 pub(crate) fn notice(
     kind: &str,
     icon: &str,
     (title, detail): (&gtk::Label, &gtk::Label),
-    action: &impl IsA<gtk::Widget>,
+    action: Option<&gtk::Widget>,
 ) -> gtk::Box {
     let line = gtk::Box::builder()
         .spacing(12)
@@ -166,10 +169,16 @@ pub(crate) fn notice(
             .accessible_role(gtk::AccessibleRole::Presentation)
             .build(),
     );
-    line.update_property(&[gtk::accessible::Property::Label(&title.text())]);
-    line.append(&crate::home::titled(title, detail));
-    action.set_valign(gtk::Align::Center);
-    line.append(action);
+    big_gtk_kit::accessible::relate(
+        &line,
+        gtk::AccessibleRelation::LabelledBy,
+        &[title.upcast_ref()],
+    );
+    line.append(&crate::layout::titled(title, detail));
+    if let Some(action) = action {
+        action.set_valign(gtk::Align::Center);
+        line.append(action);
+    }
     line
 }
 
@@ -236,7 +245,7 @@ fn call_notice() -> (gtk::Box, gtk::Button) {
         "caution",
         "dialog-warning-symbolic",
         (&title, &detail),
-        &button,
+        Some(button.upcast_ref()),
     );
     line.set_visible(false);
     (line, button)
@@ -269,7 +278,7 @@ fn several_places() -> (
         "note",
         "dialog-information-symbolic",
         (&title, &detail),
-        &adjust,
+        Some(adjust.upcast_ref()),
     );
     let revealer = gtk::Revealer::builder().child(&sync).build();
     adjust
@@ -287,51 +296,24 @@ fn several_places() -> (
     (several, places, scale, value, adjust)
 }
 
-/// The card holding `parts`, one under the other.
-fn card(parts: &[&gtk::Widget]) -> gtk::Box {
-    let root = gtk::Box::builder()
-        .orientation(gtk::Orientation::Vertical)
-        .spacing(12)
-        .accessible_role(gtk::AccessibleRole::Group)
-        .css_classes(["card", "home-card", "listen-hero"])
-        .build();
-    root.update_property(&[gtk::accessible::Property::Label(&tr(
-        "Where the sound plays",
-    ))]);
-    for part in parts {
-        root.append(*part);
-    }
-    root
-}
-
-/// The meter and, while it reads, the program that plays.
-fn meter_line(meter: &Meter) -> (gtk::Box, gtk::Label) {
-    meter.set_hexpand(true);
-    let source = text(&["dim-label"]);
-    source.set_hexpand(false);
-    source.set_visible(false);
-    let line = gtk::Box::builder().spacing(8).build();
-    line.append(meter);
-    line.append(&source);
-    (line, source)
-}
-
 pub struct Hero {
     pub root: gtk::Box,
     head: Rc<DeviceHead>,
+    pill: Pill,
     meter: Meter,
-    /// The program that plays into the output in use, beside the meter.
-    source: gtk::Label,
-    /// Its name, as the last reading of the graph has it.
+    /// The program that plays into the output in use, as the last reading of
+    /// the graph has it, which the pill names.
     playing: RefCell<Option<String>>,
     advice: gtk::Box,
     problem: adw::WrapBox,
     problem_text: gtk::Label,
     fix: gtk::Button,
-    /// The volume of the output in use, with "Test the sound".
+    /// The line of the volume of the output in use.
     single: gtk::Box,
     volume: Rc<VolumeLine>,
-    hearing: Rc<Hearing>,
+    /// Adjust to my hearing and Equalizer, which Original sound turns off; a
+    /// screen reader hears a button off only when the button itself is.
+    adjustments: [gtk::Button; 2],
     /// The volume of each place while the sound plays on several.
     several: gtk::Box,
     places_box: gtk::Box,
@@ -367,38 +349,56 @@ pub struct Hero {
 impl Hero {
     pub fn new(audio: &Rc<Audio>, client: &Weak<Client>, program_name: &ProgramName) -> Rc<Self> {
         let weak_audio = Rc::downgrade(audio);
-        let head = DeviceHead::new(NodeKind::Sink, None, (&weak_audio, client));
-        let meter = Meter::of_played(Size::Page, &tr("Nothing playing"));
-        let (meter_line, source) = meter_line(&meter);
+        let head = DeviceHead::new(NodeKind::Sink, (&weak_audio, client));
+        let pill = Pill::new();
+        let meter = Meter::of_played(Size::Segments, &tr("Nothing playing"));
+        meter.set_hexpand(true);
+        meter.set_halign(gtk::Align::End);
+        meter.set_valign(gtk::Align::Center);
+        let status = gtk::Box::builder().spacing(16).build();
+        status.append(&pill.root);
+        status.append(&meter);
         let (problem, problem_text, fix) = problem_line();
         let volume = VolumeLine::new(true, &weak_audio);
-        let hearing = Hearing::new(&weak_audio, program_name);
-        hearing.on_card();
-        let single = gtk::Box::builder().spacing(12).build();
-        single.append(&volume.root);
-        single.append(&hearing.test);
+        volume.click_through(&weak_audio);
+        let titles = gtk::SizeGroup::new(gtk::SizeGroupMode::Horizontal);
+        let single = line(&line_title(&tr("Volume"), &titles), &volume.root);
+        let hearing = tile(
+            &gtk::gio::ThemedIcon::new("preferences-desktop-accessibility-symbolic"),
+            &tr("Adjust to my hearing"),
+        );
+        let equalizer = tile(&crate::targets::equalizer_icon(), &tr("Equalizer"));
+        for (button, tag) in [(&hearing, "hearing"), (&equalizer, "equalizer")] {
+            button.set_action_name(Some("navigation.push"));
+            button.set_action_target_value(Some(&tag.to_variant()));
+        }
+        let tiles_line = tiles(&[hearing.upcast_ref(), equalizer.upcast_ref()]);
         let (several, places_box, sync_scale, sync_value, adjust_sync) = several_places();
         let held = text(&["dim-label", "caption"]);
         held.set_text(&tr("Bluetooth: the maximum volume is limited and the sound arrives a little late. To play or record live, use a cable."));
         held.set_visible(false);
         let advice = advice();
         let (call_line, call_use) = call_notice();
-        let root = card(&[
-            head.root.upcast_ref::<gtk::Widget>(),
-            meter_line.upcast_ref(),
-            problem.upcast_ref(),
-            advice.upcast_ref(),
-            single.upcast_ref(),
-            hearing.answer.upcast_ref(),
-            several.upcast_ref(),
-            held.upcast_ref(),
-            call_line.upcast_ref(),
-        ]);
+        let root = in_use_card(
+            &tr("Where the sound plays"),
+            &head.root,
+            &[
+                status.upcast_ref(),
+                problem.upcast_ref(),
+                advice.upcast_ref(),
+                single.upcast_ref(),
+                several.upcast_ref(),
+                held.upcast_ref(),
+                call_line.upcast_ref(),
+                gtk::Separator::new(gtk::Orientation::Horizontal).upcast_ref(),
+                tiles_line.upcast_ref(),
+            ],
+        );
         let hero = Rc::new(Hero {
             root,
             head,
+            pill,
             meter,
-            source,
             playing: RefCell::default(),
             advice,
             problem,
@@ -406,7 +406,7 @@ impl Hero {
             fix,
             single,
             volume,
-            hearing,
+            adjustments: [hearing, equalizer],
             several,
             places_box,
             places: RefCell::default(),
@@ -513,6 +513,12 @@ impl Hero {
     /// Bluetooth does to the sound of the output in use.
     pub fn sync(&self, state: &State) {
         self.head.sync(state);
+        // Adjust to my hearing and Equalizer change nothing while the output in
+        // use plays Original sound or the enhancements are off.
+        let offered = state.enabled && state.profile != crate::targets::ORIGINAL;
+        for tile in &self.adjustments {
+            tile.set_sensitive(offered);
+        }
         self.together.replace(state.multi_output.outputs.clone());
         let ms = state.multi_output.sync_ms;
         // A sync set, when first read or as it moves from 0, shows its
@@ -547,7 +553,6 @@ impl Hero {
         let Some(graph) = graph else {
             self.volume.name(None);
             self.volume.show(None, None);
-            self.hearing.reset();
             self.playing.replace(None);
             self.show_call(None);
             self.said.replace(None);
@@ -555,12 +560,8 @@ impl Hero {
             return;
         };
         self.head.show(graph);
-        let outputs = devices::devices(graph, NodeKind::Sink);
-        let in_use = graph
-            .default_sink()
-            .filter(|sink| outputs.iter().any(|output| output.id == sink.id));
         // The volume and the meter are the default sink's, a virtual one
-        // included; the sound test only plays on a device.
+        // included.
         let sink = graph.default_sink();
         let name = sink.map(|node| naming(graph, node).name);
         self.volume.name(name.as_deref());
@@ -573,11 +574,10 @@ impl Hero {
             sink.map(|node| node.id),
             sink.and_then(|node| graph.volume_of(node.id)),
         );
-        self.hearing.show(graph, in_use);
         self.playing
             .replace(sink.and_then(|sink| self.program_into(graph, sink.id)));
         self.show_call(call_on_headset(graph));
-        self.show_source();
+        self.say();
         self.show_places(graph);
         let said = silence::described(graph)
             .then(|| silence::silence(graph))
@@ -697,6 +697,7 @@ impl Hero {
         names.append(&name);
         names.append(&in_use);
         let volume = VolumeLine::new(true, &self.audio);
+        volume.click_through(&self.audio);
         let root = gtk::Box::builder().spacing(10).build();
         root.append(&tile);
         root.append(&names);
@@ -727,7 +728,7 @@ impl Hero {
     /// The meter rests unless `node` is metered, saying why.
     pub fn meter(&self, node: Option<GlobalId>) {
         self.metered.set(node);
-        self.show_source();
+        self.say();
         if node.is_some() {
             return;
         }
@@ -742,14 +743,28 @@ impl Hero {
         self.advice.set_visible(false);
     }
 
-    /// The program that plays beside the meter, while the meter reads.
-    fn show_source(&self) {
-        let playing = self.playing.borrow();
-        let source = playing.as_ref().filter(|_| self.metered.get().is_some());
-        self.source.set_visible(source.is_some());
-        if let Some(source) = source {
-            self.source.set_text(&format!("· {source}"));
-        }
+    /// The pill: whether the output in use plays, and the program that plays
+    /// into it.
+    fn say(&self) {
+        let nothing = tr("Nothing playing");
+        let program = self.playing.borrow().clone();
+        let (readiness, state) = if self.stopped.get() {
+            (Readiness::Missing, tr("No sound service"))
+        } else if self.volume.node().is_none() {
+            (Readiness::Missing, tr("No output"))
+        } else if self.volume.muted() {
+            (Readiness::Muted, tr("Muted"))
+        } else if self.metered.get().is_some() {
+            (Readiness::Ready, tr("Playing"))
+        } else {
+            (Readiness::Ready, tr("Ready"))
+        };
+        let detail = if readiness == Readiness::Missing {
+            nothing
+        } else {
+            program.unwrap_or(nothing)
+        };
+        self.pill.say(readiness, &state, &detail);
     }
 
     /// A reading of the sound arriving at `node`.

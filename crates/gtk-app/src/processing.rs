@@ -1,21 +1,20 @@
-//! What Listen changes of BigSound's processing: "Improve the sound" and
-//! "Night mode", clearer voices and even volume with what the person
-//! changed, the questions about the device in use, the banner of what keeps
-//! processing from running, the way to "Adjust to my taste", the type of
-//! the output in use, and the profiles the person saved.
-mod card;
+//! What Listen changes of BigSound's processing: the type of the output in
+//! use and "Night mode", that enhancements are off with the way to turn them
+//! on, the questions about the device in use, the banner of what keeps
+//! processing from running, the ways to "Adjust to my taste" and to the
+//! device's own settings, and the profiles the person saved. "Original
+//! sound", a type of device, is how a person turns the enhancements off.
 mod device_kind;
 mod kind_prompt;
 mod profile_tiles;
 
-use card::{EnhanceCard, feature_card};
 use device_kind::DeviceKind;
 use kind_prompt::KindPrompt;
 use profile_tiles::{Tile, tile, tile_box};
 
 use crate::client::{Client, Command, send};
-use crate::controls::{Controls, Slider, Spec, worded_row};
-use crate::mixer;
+use crate::controls::{Controls, switch_row};
+use crate::layout::text;
 use crate::presets::Presets;
 use crate::report::Fix;
 use crate::running::{Fault, Running};
@@ -29,55 +28,27 @@ use libadwaita::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 
-/// What "Improve the sound" says under its title while processing is
-/// `running`.
-fn enhance_note(running: Running) -> String {
-    match running {
-        Running::Off => gettextrs::pgettext("processing", "Off"),
-        Running::Live | Running::Waiting => {
-            tr("Clear voices and a similar volume from one video to the next")
-        }
-        Running::NoDevice => tr(
-            "The system output is not a sound card or Bluetooth device. Choose one in the system sound menu.",
-        ),
-        Running::Original => tr("No enhancements on this device, by your choice."),
-        Running::NotLoaded | Running::Faulted | Running::Stopped => tr("Stopped"),
-    }
-}
-
-/// What the output in use plays: the type chosen, or what Automatic picks.
-pub(crate) fn kind_note(state: &State) -> String {
-    if state.chosen {
-        return targets::title(&state.profile);
-    }
-    targets::of_profile(&state.auto_profile).map_or_else(
-        || targets::title(&state.profile),
-        targets::Target::automatic,
-    )
-}
-
 pub struct Processing {
     pub banner: adw::Banner,
     /// What the banner's button does, for the problem it shows.
     banner_fix: Cell<Option<Fix>>,
     /// The banner's button, which waits while its fix runs.
     fix_action: gio::SimpleAction,
-    /// Improve the sound and Night mode, side by side.
-    pub cards: gtk::Box,
-    enhance: EnhanceCard,
+    /// That the enhancements are off, with Turn on enhancements.
+    pub off_notice: gtk::Box,
+    turn_on: gtk::Button,
+    /// That the system output is no device BigSound processes.
+    pub no_device: gtk::Box,
     night: gtk::Switch,
-    /// Clearer voices, even volume, and what the person changed.
-    pub sound: adw::PreferencesGroup,
-    /// What the person changed, or that nothing is.
-    status: adw::ActionRow,
     /// "Looks like headphones?" and "Do you record or stream with this
     /// device?", which Listen shows under its first card.
     pub prompts: gtk::Box,
     questions: [KindPrompt; 2],
-    /// Type of device, on the page of the output in use and on Listen.
+    /// Type of device, on the page of the output in use and on Listen,
+    /// where Night mode follows it in its group.
     pub device_kind: Rc<DeviceKind>,
     pub listen_kind: Rc<DeviceKind>,
-    /// The row of Listen that opens Adjust to my taste.
+    /// The rows of Listen that open Adjust to my taste and Sound outputs.
     pub taste_row: gtk::ListBox,
     /// Saved profiles: their tiles, what the page says without any, and
     /// Import.
@@ -85,15 +56,7 @@ pub struct Processing {
     profiles_box: gtk::FlowBox,
     profiles_empty: gtk::Label,
     import: gtk::Button,
-    /// Back to normal, in the status row.
-    restore: gtk::Button,
     presets: RefCell<Vec<Tile>>,
-    /// The sliders of the page: what the person changed waits for their
-    /// handle to be let go.
-    scales: Vec<Rc<Slider>>,
-    /// What the person changed, as the status row says it; empty when
-    /// nothing is.
-    changed: RefCell<String>,
     /// A preset just imported, whose tile takes the focus once it shows.
     revealing: RefCell<Option<String>>,
     /// The device in use as the graph names it, with its product; the
@@ -102,7 +65,6 @@ pub struct Processing {
     state: Rc<RefCell<State>>,
     presets_dialogs: Rc<Presets>,
     client: Weak<Client>,
-    updating: Rc<Cell<bool>>,
 }
 
 /// A note of `text` over settings that wait for something.
@@ -131,7 +93,7 @@ pub fn info_note(text: &str) -> gtk::Box {
 /// The note that the settings wait for processing to be on, hidden.
 pub fn off_line() -> gtk::Box {
     let note = info_note(&tr(
-        "Turn on Improve the sound to choose the optimization and the other settings.",
+        "Turn on the enhancements on Listen to hear these settings.",
     ));
     note.set_visible(false);
     note
@@ -145,59 +107,21 @@ pub fn original_note() -> gtk::Box {
     note
 }
 
-/// The status row: what the person changed, or that nothing is, with Back
-/// to normal while something is.
-fn status_row() -> (adw::ActionRow, gtk::Button) {
-    let restore = gtk::Button::builder()
-        .child(
-            &adw::ButtonContent::builder()
-                .icon_name("edit-undo-symbolic")
-                .label(tr("Back to normal"))
-                .build(),
-        )
-        .valign(gtk::Align::Center)
-        .visible(false)
-        .build();
-    let row = adw::ActionRow::builder()
-        .title(tr("Everything at normal"))
-        .use_markup(false)
-        .build();
-    row.add_suffix(&restore);
-    (row, restore)
-}
-
-/// Clearer voices and even volume, in words, and the status row: the
-/// group, its sliders, the row and Back to normal.
-fn sound_group(
-    controls: &Controls,
-) -> (
-    adw::PreferencesGroup,
-    Vec<Rc<Slider>>,
-    adw::ActionRow,
-    gtk::Button,
-) {
-    let group = adw::PreferencesGroup::new();
-    let mut scales = Vec::new();
-    for (spec, tooltip) in [
-        (
-            Spec::amount("bigclarity:mix", n("Make voices clearer"), ""),
-            None,
-        ),
-        // The technical words only in the tooltip, for whoever knows them.
-        (
-            Spec::amount("bigloud:level", n("Make the volume even"), ""),
-            Some(tr(
-                "A leveler of perceived loudness (EBU R128): raises quiet passages and lowers loud ones over a few seconds",
-            )),
-        ),
-    ] {
-        let slider = controls.slider(spec, gtk::Orientation::Horizontal, false);
-        group.add(&worded_row(&slider, tooltip.as_deref()));
-        scales.push(slider);
-    }
-    let (status, restore) = status_row();
-    group.add(&status);
-    (group, scales, status, restore)
+/// "Enhancements are off", with the button that turns them on; hidden.
+fn off_notice() -> (gtk::Box, gtk::Button) {
+    let title = text(&["heading"]);
+    title.set_text(&tr("Enhancements are off"));
+    let detail = text(&["caption"]);
+    detail.set_text(&tr("Every device plays the original sound"));
+    let button = gtk::Button::with_label(&tr("Turn on enhancements"));
+    let line = crate::hero::notice(
+        "note",
+        "dialog-information-symbolic",
+        (&title, &detail),
+        Some(button.upcast_ref()),
+    );
+    line.set_visible(false);
+    (line, button)
 }
 
 /// The banner of what keeps processing from running, with its fix.
@@ -260,7 +184,7 @@ pub(crate) fn back_to_normal(state: &State) -> Command {
 fn profiles_page() -> (adw::PreferencesPage, gtk::FlowBox, gtk::Label, gtk::Button) {
     let tiles = tile_box();
     tiles.update_property(&[gtk::accessible::Property::Label(&tr("My profiles"))]);
-    let empty = crate::home::text(&["dim-label"]);
+    let empty = crate::layout::text(&["dim-label"]);
     empty.set_text(&tr(
         "No profile saved yet. Save one in Adjust to my taste once the sound is as you like it.",
     ));
@@ -284,14 +208,23 @@ fn profiles_page() -> (adw::PreferencesPage, gtk::FlowBox, gtk::Label, gtk::Butt
     (page, tiles, empty, import)
 }
 
-/// The row of Listen into Adjust to my taste.
+/// The rows of Listen into Adjust to my taste and into the settings of
+/// each output, in Sound outputs.
 fn taste_row() -> gtk::ListBox {
-    way_list(&[&way_row(
-        "taste",
-        Some(&gio::ThemedIcon::new("emblem-system-symbolic")),
-        &tr("Adjust to my taste"),
-        &tr("Bass, enveloping sound and equalizer"),
-    )])
+    way_list(&[
+        &way_row(
+            "taste",
+            Some(&gio::ThemedIcon::new("emblem-system-symbolic")),
+            &tr("Adjust to my taste"),
+            &tr("Voices, volume, bass, enveloping sound and equalizer"),
+        ),
+        &way_row(
+            "outputs",
+            Some(&gio::ThemedIcon::new("audio-card-symbolic")),
+            &tr("Settings of each output"),
+            &tr("Volume of each side and sound delay"),
+        ),
+    ])
 }
 
 /// The groups of settings `changes` falls in, in the order the pages show
@@ -309,7 +242,7 @@ pub(crate) fn changed_groups(changes: &[String]) -> String {
     };
     let names = [
         n("clearer voices"),
-        n("even volume"),
+        n("steady volume"),
         n("night mode"),
         n("bass"),
         n("equalizer"),
@@ -337,24 +270,27 @@ impl Processing {
         client: &Weak<Client>,
         updating: &Rc<Cell<bool>>,
     ) -> Rc<Self> {
-        let enhance = EnhanceCard::new();
         let night = controls.switch(bigsound_core::controls::NIGHT);
-        let (night_card, _) = feature_card(
-            "weather-clear-night-symbolic",
+        let listen_kind = DeviceKind::new(client, updating);
+        let night_row = switch_row(
+            &night,
             &tr("Night mode"),
             &tr("Explosions and jump scares quieter, voices up front"),
-            &night,
         );
-        let cards = gtk::Box::builder().spacing(12).homogeneous(true).build();
-        cards.append(&enhance.root);
-        cards.append(&night_card);
-        let (sound, scales, status, restore) = sound_group(controls);
+        // One stop for Tab, the switch, which a screen reader hears named.
+        night_row.set_focusable(false);
+        listen_kind.group.add(&night_row);
+        let (off_notice, turn_on) = off_notice();
+        let no_device = info_note(&tr(
+            "The system output is not a sound card or Bluetooth device. Choose one in the system sound menu.",
+        ));
+        no_device.set_visible(false);
         let prompts = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .spacing(12)
             .build();
-        // An answer gives the focus to the switch, as the question goes.
-        let questions = KindPrompt::both(&prompts, client, state, enhance.switch.upcast_ref());
+        // An answer gives the focus to the type, as the question goes.
+        let questions = KindPrompt::both(&prompts, client, state, listen_kind.row.upcast_ref());
         let (profiles_page, profiles_box, profiles_empty, import) = profiles_page();
         let banner = fault_banner();
         let fix_action = gio::SimpleAction::new("fix", None);
@@ -366,67 +302,44 @@ impl Processing {
             banner,
             banner_fix: Cell::new(None),
             fix_action,
-            cards,
-            enhance,
+            off_notice,
+            turn_on,
+            no_device,
             night,
-            sound,
-            status,
             prompts,
             questions,
             device_kind: DeviceKind::new(client, updating),
-            listen_kind: DeviceKind::new(client, updating),
+            listen_kind,
             taste_row: taste_row(),
             profiles_page,
             profiles_box,
             profiles_empty,
             import,
-            restore,
             presets: RefCell::new(Vec::new()),
-            scales,
-            changed: RefCell::default(),
             revealing: RefCell::default(),
             device_line: RefCell::default(),
             state: state.clone(),
             presets_dialogs: presets.clone(),
             client: client.clone(),
-            updating: updating.clone(),
         });
         processing.connect();
         processing
     }
 
     fn connect(self: &Rc<Self>) {
-        for slider in &self.scales {
-            let weak = Rc::downgrade(self);
-            mixer::on_release(&slider.scale, move || {
-                if let Some(page) = weak.upgrade() {
-                    page.show_adjusted();
-                }
-            });
-        }
         self.connect_enhance();
         self.connect_banner();
         self.connect_choices();
     }
 
-    /// The switch, Back to normal and Import.
+    /// Turn on enhancements and Import.
     fn connect_enhance(self: &Rc<Self>) {
         let weak = Rc::downgrade(self);
-        self.enhance.switch.connect_active_notify(move |switch| {
-            if let Some(page) = weak.upgrade()
-                && !page.updating.get()
-            {
-                send(&page.client, switch, Command::Enabled(switch.is_active()));
-            }
-        });
-        let weak = Rc::downgrade(self);
-        self.restore.connect_clicked(move |button| {
+        self.turn_on.connect_clicked(move |button| {
             if let Some(page) = weak.upgrade() {
-                let command = back_to_normal(&page.state.borrow());
-                send(&page.client, button, command);
-                if let Some(first) = page.scales.first() {
-                    first.scale.grab_focus();
-                }
+                // The notice goes once they are on: the focus stays nearby.
+                page.listen_kind.row.grab_focus();
+                send(&page.client, button, Command::Enabled(true));
             }
         });
         let weak = Rc::downgrade(self);
@@ -527,25 +440,6 @@ impl Processing {
         focused
     }
 
-    /// What the person changed, while the settings differ from the
-    /// optimization's. It waits for a slider's handle to be let go, so the
-    /// row does not change under a drag.
-    fn show_adjusted(&self) {
-        if self.scales.iter().any(|slider| mixer::held(&slider.scale)) {
-            return;
-        }
-        let changed = self.changed.borrow();
-        self.restore.set_visible(!changed.is_empty());
-        let title = if changed.is_empty() {
-            tr("Everything at normal")
-        } else {
-            tr("You changed: {settings}").replace("{settings}", &changed)
-        };
-        if self.status.title() != title {
-            self.status.set_title(&title);
-        }
-    }
-
     /// Name the device in use as the graph does: "Laptop speakers ·
     /// Realtek ALC257".
     pub fn set_device_line(&self, line: Option<String>) {
@@ -577,24 +471,23 @@ impl Processing {
         self.prompts
             .set_visible(self.questions.iter().any(KindPrompt::shown));
         let settings = state.enabled && device_known;
-        self.sound.set_visible(state.enabled);
         self.profiles_box.set_sensitive(settings);
         // BigSound refuses every write but the choice of profile while the
         // device plays Original sound.
         let original = state.profile == targets::ORIGINAL;
         self.night.set_sensitive(settings && !original);
-        for slider in &self.scales {
-            slider.offer(!original);
-        }
         self.show_profiles(state);
     }
 
     /// The banner: what keeps processing from running, else a failed
     /// plugin that keeps BigSound's graph out of the device in use, else
-    /// the modules that failed, and the action that fixes it.
+    /// the modules that failed, and the action that fixes it. The sound
+    /// service stopped is the banner over every page.
     fn show_banner(&self, state: &State) {
         let away = crate::client::away(&self.client);
-        let problem = Fault::of_output(state, away).map(|fault| (fault.sentence(), fault.fix()));
+        let problem = Fault::of_output(state, away)
+            .filter(|fault| *fault != Fault::Stopped)
+            .map(|fault| (fault.sentence(), fault.fix()));
         self.banner.set_revealed(problem.is_some());
         self.banner_fix.set(problem.as_ref().map(|(_, fix)| *fix));
         if let Some((title, fix)) = problem {
@@ -614,20 +507,13 @@ impl Processing {
         }
     }
 
-    /// Improve the sound: the switch, what processing does now, the command
-    /// that brings it back, and whether the settings are the
-    /// optimization's.
+    /// What keeps processing from running, that the enhancements are off,
+    /// and that the system output is no device BigSound processes.
     fn show_enhance(&self, state: &State) {
         let running = Running::of(state, crate::client::away(&self.client));
         self.show_banner(state);
-        big_gtk_kit::switch::set_active(&self.enhance.switch, state.enabled);
-        self.enhance.say(&enhance_note(running));
-        set_class(&self.enhance.note, "error", running.blocked());
-        let detail = (running == Running::NotLoaded).then_some(crate::client::RESTART_WIREPLUMBER);
-        self.enhance.detail.set_visible(detail.is_some());
-        self.enhance.detail.set_text(detail.unwrap_or_default());
-        self.changed.replace(changed_groups(&state.profile_changes));
-        self.show_adjusted();
+        self.off_notice.set_visible(running == Running::Off);
+        self.no_device.set_visible(running == Running::NoDevice);
     }
 
     /// The tiles of the saved profiles, the one playing marked, or that

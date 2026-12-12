@@ -7,7 +7,7 @@
 //! which it stops and keeps the voice there was; the task that reads it
 //! waits for it to exit.
 use crate::devices::calibration;
-use crate::home::centered;
+use crate::layout::centered;
 use crate::meter::{Meter, Size};
 use crate::tr;
 use big_gtk_kit::dialog::{Dialog, WeakDialog};

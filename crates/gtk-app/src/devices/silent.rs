@@ -45,7 +45,7 @@ pub(crate) struct Silent {
     /// The profile that gives this direction: its index and what it is for,
     /// as [`profile_naming`] says it. `None` only for [`Cause::Unplugged`]
     /// when no other profile can help.
-    pub(super) fix: Option<(i32, String)>,
+    pub(crate) fix: Option<(i32, String)>,
 }
 
 /// Whether `profile` gives an output (`kind` Sink) or an input (Source).

@@ -321,7 +321,10 @@ impl HearingPage {
             if let Some(page) = weak.upgrade()
                 && !page.updating.get()
             {
-                let command = Command::Correct(None, Correction::PlayHearing(switch.is_active()));
+                // The output shown now, whichever is in use once a write
+                // queued before this one is done.
+                let output = page.client.upgrade().and_then(|client| client.output_key());
+                let command = Command::Correct(output, Correction::PlayHearing(switch.is_active()));
                 crate::client::send(&page.client, switch, command);
             }
         });
@@ -491,11 +494,14 @@ impl HearingPage {
         alert.set_default_response(Some("cancel"));
         alert.set_close_response("cancel");
         let weak = self.this.clone();
+        // The output the person asked about, whichever is in use once they
+        // answer.
+        let output = self.client.upgrade().and_then(|client| client.output_key());
         alert.choose(move |response| {
             if let Some(page) = weak.upgrade()
                 && response == "remove"
             {
-                let command = Command::Correct(None, Correction::Hearing(None));
+                let command = Command::Correct(output, Correction::Hearing(None));
                 crate::client::send(&page.client, &page.page, command);
             }
         });

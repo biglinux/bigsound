@@ -457,13 +457,14 @@ def check_settings_publish(s):
     entry goes, as the app is the one writer of these keys."""
     s.set_entry(SWITCH, 0)
     s.set_entry(f'capture.{MONO_MIC}', {'graph': 'voice', 'params': {ATTENUATION: 30}})
-    result = microphone_cli(s, 'set', 'denoiser', 'off')
+    # Every effect off: the compressor, on by default, plays a graph alone.
+    result = microphone_cli(s, 'set', 'denoiser', 'off', 'compressor', 'off')
     assert 'do not follow' not in result.stderr, result.stderr
     devices = s.metadata(DEVICES)
     assert str(devices.get(SWITCH)) == '1' and every_entry(s) == {'graph': 'original'}, devices
     assert not any(key.startswith('capture.') for key in devices), devices
     wait_for(lambda: not s.controls(MONO_MIC) and not s.controls(STEREO_MIC), 'no graph with noise reduction off')
-    for setting in (('denoiser', 'on'), ('mic-intensity', '50')):
+    for setting in (('denoiser', 'on'), ('compressor', 'on'), ('mic-intensity', '50')):
         result = microphone_cli(s, 'set', *setting)
         assert 'do not follow' not in result.stderr, result.stderr
     entry = every_entry(s)

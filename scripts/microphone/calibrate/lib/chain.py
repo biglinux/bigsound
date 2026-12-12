@@ -73,15 +73,16 @@ def apply_hpf(
     return _apply_sos(x, sections)
 
 
-# `EQ_POINTS_HZ` mirrors `VOICE_POINTS` in `crates/big-eq/src/lib.rs` so config and emulator
-# stay aligned without an extra build step. Update both together.
+# `EQ_POINTS_HZ` and `EQ_POINTS_Q` mirror `VOICE_POINTS` in `crates/big-eq/src/lib.rs` so
+# config and emulator stay aligned without an extra build step. Update them together. The
+# two end points are shelves there and stand-in peaks here.
 EQ_POINTS_HZ: tuple[int, ...] = (31, 63, 125, 250, 500, 1000, 2000, 3000, 4000, 6000, 8000, 16000)
 EQ_POINTS_Q: tuple[float, ...] = (1.41, 1.41, 1.41, 1.41, 1.41, 1.41, 1.6, 2.0, 2.0, 2.0, 1.6, 1.41)
 
 
 def apply_eq(x: np.ndarray, sr: int, gains_db: list[float]) -> np.ndarray:
-    """Twelve cascaded peaks at `EQ_POINTS_HZ`, each `EQ_POINTS_Q` wide, as
-    BigEq's voice points start."""
+    """Twelve cascaded peaks at `EQ_POINTS_HZ`, each `EQ_POINTS_Q` wide: an
+    approximation of BigEq's voice points (see the README)."""
     if len(gains_db) != len(EQ_POINTS_HZ):
         raise ValueError(f"gains length {len(gains_db)} != {len(EQ_POINTS_HZ)}")
     sections = []

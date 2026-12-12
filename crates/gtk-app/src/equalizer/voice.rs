@@ -1,6 +1,6 @@
 //! The voice's equalizer: which curve the microphone plays (Natural,
-//! Podcast or Custom, the person's) and the panel of its twelve points over the spectrum of what the microphone records after
-//! its filters. Speak shows it for the microphone in use; a microphone's own
+//! Podcast or Custom, the person's) and the panel of its twelve points
+//! over the spectrum of what the microphone records after its filters. Speak shows it for the microphone in use; a microphone's own
 //! chain shows it for that microphone.
 use super::{EqPanel, Loud, Shaped, kept};
 use crate::eq_graph::Limits;

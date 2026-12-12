@@ -66,6 +66,12 @@ const REACH_HALVINGS: usize = 9;
 /// Decimal digits kept of a point's frequency in Hz, width and gain in dB.
 pub const KEPT_DIGITS: (i32, i32, i32) = (0, 2, 1);
 
+/// `value` to `digits` decimal digits.
+fn round_to(value: f32, digits: i32) -> f32 {
+    let scale = 10f32.powi(digits);
+    (value * scale).round() / scale
+}
+
 /// Frequencies the axis samples the summed curve at, a log step apart, to
 /// fit its range to it.
 const RANGE_SAMPLES: u16 = 96;
@@ -387,7 +393,7 @@ glib::wrapper! {
 /// when none past it does. Assumes the curve misses at `to`.
 fn farthest_reached(
     rate: f32,
-    points: &mut [Band; POINTS],
+    mut points: [Band; POINTS],
     index: usize,
     from: Band,
     to: Band,
@@ -423,17 +429,13 @@ fn farthest_reached(
     for _ in 0..REACH_HALVINGS {
         let share = (reached + missed) / 2.0;
         points[index] = toward(share);
-        if big_eq::sections::solve(rate, points).reached {
+        if big_eq::sections::solve(rate, &points).reached {
             reached = share;
         } else {
             missed = share;
         }
     }
-    if reached == 0.0 {
-        from
-    } else {
-        toward(reached)
-    }
+    toward(reached)
 }
 
 /// The point whose center at `centers` is nearest `at` within a handle's
@@ -839,15 +841,19 @@ impl EqGraph {
         let highest = points
             .get(index + 1)
             .map_or(limits.freq.1, |above| above.freq_hz / NEIGHBOR_SPACING);
+        let (freq_digits, q_digits, gain_digits) = KEPT_DIGITS;
         let point = Band {
             kind: point.kind,
-            freq_hz: point
-                .freq_hz
-                .clamp(lowest, highest.max(lowest))
-                // The limits outrank neighbors that leave no room within them.
-                .clamp(limits.freq.0, limits.freq.1),
-            gain_db: ((point.gain_db * 10.0).round() / 10.0).clamp(-limits.gain, limits.gain),
-            q: point.q.clamp(limits.q.0, limits.q.1),
+            freq_hz: round_to(
+                point
+                    .freq_hz
+                    .clamp(lowest, highest.max(lowest))
+                    // The limits outrank neighbors that leave no room within them.
+                    .clamp(limits.freq.0, limits.freq.1),
+                freq_digits,
+            ),
+            gain_db: round_to(point.gain_db, gain_digits).clamp(-limits.gain, limits.gain),
+            q: round_to(point.q, q_digits).clamp(limits.q.0, limits.q.1),
         };
         let finite = [point.freq_hz, point.gain_db, point.q]
             .iter()
@@ -862,7 +868,7 @@ impl EqGraph {
             point
         } else {
             self.set_limited(Some(index));
-            let reached = farthest_reached(rate, &mut points, index, slot, point);
+            let reached = farthest_reached(rate, points, index, slot, point);
             if reached == slot {
                 return false;
             }
@@ -1543,7 +1549,7 @@ mod tests {
         ];
         for (points, index, to) in cases {
             let from = points[index];
-            let stop = farthest_reached(rate, &mut points.clone(), index, from, to);
+            let stop = farthest_reached(rate, points, index, from, to);
             assert_ne!(stop, from, "{to:?}");
             assert_eq!(stop.freq_hz, stop.freq_hz.round(), "{stop:?}");
             assert_eq!(
@@ -1559,7 +1565,7 @@ mod tests {
                 assert!(!big_eq::sections::solve(rate, &at).reached, "{stop:?}");
             }
             at[index] = stop;
-            assert_eq!(farthest_reached(rate, &mut at, index, stop, to), stop);
+            assert_eq!(farthest_reached(rate, at, index, stop, to), stop);
         }
     }
 

@@ -395,11 +395,9 @@ impl EqPanel {
         self.graph.connect_limited(move |limited| {
             if let Some(panel) = weak.upgrade() {
                 panel.describe();
-                // A key that moves nothing is otherwise silent; a warning
-                // shown in the line's place speaks for itself.
-                if limited.is_some()
-                    && panel.status.stack.visible_child_name().as_deref() == Some("quiet")
-                {
+                // A key that moves nothing is otherwise silent, and a
+                // loudness warning may hold the line's place on screen.
+                if limited.is_some() {
                     crate::announce(&panel.status.stack, &panel.status.legend.text());
                 }
             }
@@ -553,7 +551,14 @@ impl EqPanel {
     /// back.
     pub(crate) fn show(&self, points: &[Band], auto_volume: bool) {
         let updating = self.updating.replace(true);
-        if self.graph.points() != points && !self.graph.is_held() {
+        // Compared as kept: a reading of the points just saved is no change.
+        let shown = self.graph.points();
+        let same = shown.len() == points.len()
+            && shown
+                .iter()
+                .zip(points)
+                .all(|(shown, point)| shown.kind == point.kind && kept(shown) == kept(point));
+        if !same && !self.graph.is_held() {
             self.graph.set_points(points);
             self.show_point();
             self.describe();

@@ -1510,7 +1510,7 @@ def speak_page(gui, work):
     accessible('Ponto 8', 'slider').get_value_iface().set_current_value(20)
     wait_for(lambda: any(node.get_name().startswith('O ponto 8 está limitado pelos pontos vizinhos')
                          for node in accessibles(None, 'label')), 'the line on the held point')
-    wait_for(lambda: 5 < saved('equalizer', 'points')[7]['gain'] < 20, 'point 8 raised short of 20 dB')
+    wait_for(lambda: 13 <= saved('equalizer', 'points')[7]['gain'] < 20, 'point 8 raised short of 20 dB')
     captures.append(shot('voice-equalizer-limited'))
     press('Podcast', 'radio button')
     wait_for(lambda: (saved('equalizer', 'preset'), saved('equalizer', 'enabled')) == ('podcast', True),

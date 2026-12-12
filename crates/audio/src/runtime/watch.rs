@@ -494,6 +494,15 @@ pub(super) fn watch_route_settings(
                 if key.is_some_and(|key| key != SYSTEM_SOUNDS) {
                     return 0;
                 }
+                {
+                    let mut written = building.system_sounds_written.borrow_mut();
+                    if let Some(text) = written.as_deref() {
+                        if value != Some(text) {
+                            return 0;
+                        }
+                        *written = None;
+                    }
+                }
                 building
                     .graph
                     .borrow_mut()
@@ -526,14 +535,11 @@ pub(super) fn write_system_sounds(building: &Building, level: Option<crate::Volu
         return;
     };
     with_metadata(building, "route-settings", |metadata| {
-        metadata.set_property(
-            0,
-            SYSTEM_SOUNDS,
-            Some("Spa:String:JSON"),
-            Some(&level.stored()),
-        );
+        let stored = level.stored();
+        metadata.set_property(0, SYSTEM_SOUNDS, Some("Spa:String:JSON"), Some(&stored));
         // The whole level is written: a change sent before the server's echo
         // comes back starts from this one, not from the level before it.
+        building.system_sounds_written.replace(Some(stored));
         building.graph.borrow_mut().set_system_sounds(Some(level));
     });
 }

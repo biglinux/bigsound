@@ -119,7 +119,7 @@ and mids, at times louder than on its own side. Natural has the same timbre
 in the center and lets each side leak only as much as it would from two
 real speakers.
 
-With Soft, Natural or Intense, three controls adjust the HRTF:
+With Soft, Natural or Intense, two controls adjust the HRTF:
 
 - **Amount** (in Adjust to my taste, in Enveloping sound's fine
   settings), from 0 to 100%: mixes the direct sound with the sound of the virtual speakers. At 100%

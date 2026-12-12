@@ -120,7 +120,7 @@ médios, às vezes mais alto do que no próprio lado. A Natural tem o mesmo
 timbre no centro e deixa cada lado vazar só o quanto vazaria de duas caixas
 de verdade.
 
-Com Suave, Natural ou Intensa, três controles ajustam a HRTF:
+Com Suave, Natural ou Intensa, dois controles ajustam a HRTF:
 
 - **Quantidade** (em Ajustar ao meu gosto, nos ajustes finos do som
   envolvente), de 0 a 100 %: mistura o som direto com o das caixas virtuais. Em 100 % só as

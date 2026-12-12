@@ -120,7 +120,7 @@ pub struct HearingPage {
     edited: RefCell<Option<String>>,
     /// Hand changes written and not yet done: a state read meanwhile may
     /// predate them.
-    writing: Cell<u32>,
+    writing: Cell<bool>,
     /// A hand change settled while a write was under way.
     queued: Cell<bool>,
     /// The key of the output whose adjustment the page shows, which its
@@ -298,7 +298,7 @@ impl HearingPage {
             chosen: Cell::new(None),
             pending: big_gtk_kit::timer::OnceTimer::new(),
             edited: RefCell::default(),
-            writing: Cell::new(0),
+            writing: Cell::new(false),
             queued: Cell::new(false),
             shown: RefCell::new(None),
             held: RefCell::default(),
@@ -437,7 +437,7 @@ impl HearingPage {
         let Some(test) = self.test_gains() else {
             return;
         };
-        if !self.pending.is_pending() && self.writing.get() == 0 {
+        if !self.pending.is_pending() && !self.writing.get() {
             let key = self.client.upgrade().and_then(|client| client.output_key());
             self.edited.replace(key);
         }
@@ -458,7 +458,7 @@ impl HearingPage {
     /// older one never lands after a newer: a change that settles while one
     /// is under way is written once it is done.
     fn write_hand_changes(&self) {
-        if self.writing.get() > 0 {
+        if self.writing.get() {
             self.queued.set(true);
             return;
         }
@@ -466,7 +466,7 @@ impl HearingPage {
         else {
             return;
         };
-        self.writing.set(1);
+        self.writing.set(true);
         let weak = self.this.clone();
         let output = self.edited.borrow().clone();
         glib::spawn_future_local(async move {
@@ -475,7 +475,7 @@ impl HearingPage {
             let Some(page) = weak.upgrade() else {
                 return;
             };
-            page.writing.set(0);
+            page.writing.set(false);
             if let Err(error) = done {
                 crate::show_error(
                     &page.page,
@@ -528,7 +528,7 @@ impl HearingPage {
     /// flag set.
     pub fn sync(&self, state: &State) {
         self.test.sync(state);
-        if self.pending.is_pending() || self.writing.get() > 0 {
+        if self.pending.is_pending() || self.writing.get() {
             self.held.replace(Some(state.clone()));
             return;
         }

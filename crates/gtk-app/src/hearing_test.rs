@@ -440,16 +440,16 @@ fn pages() -> (Pages, adw::ToolbarView) {
     );
     header.pack_start(&pages.cancel);
     header.pack_end(&pages.pause);
-    // The test page's line changes under the focused Heard button.
     pages
         .progress
         .update_property(&[gtk::accessible::Property::Label(&tr("Hearing test"))]);
-    pages.say.connect_label_notify(|label| {
-        let text = label.text();
-        if !text.is_empty() {
-            say_from_focus(label, &text);
-        }
-    });
+    // Read once, as Heard takes the focus: a line spoken at each change
+    // would cover the beeps.
+    pages
+        .heard
+        .update_property(&[gtk::accessible::Property::Description(&tr(
+            "The beeps start faint and get stronger. Press Heard as soon as you hear the beep.",
+        ))]);
     pages.stack.set_margin_top(12);
     pages.stack.set_margin_bottom(24);
     pages.stack.set_margin_start(24);
@@ -976,9 +976,9 @@ impl HearingTest {
             Stage::Silent => {
                 // Too early: the ascent starts again.
                 run.ascent.borrow_mut().restart();
-                run.pages
-                    .say
-                    .set_text(&tr("Wait to hear the beep before pressing Heard."));
+                let early = tr("Wait to hear the beep before pressing Heard.");
+                run.pages.say.set_text(&early);
+                say_from_focus(&run.pages.say, &early);
             }
             _ => {}
         }

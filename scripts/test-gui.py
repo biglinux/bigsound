@@ -1501,6 +1501,17 @@ def speak_page(gui, work):
     wait_for(lambda: saved('equalizer', 'preset') == 'custom', 'the shaped curve in the settings')
     wait_for(lambda: saved('equalizer', 'points')[0]['gain'] == 0.5, 'point 1 raised half a dB')
     assert saved('equalizer', 'custom')[0]['gain'] == 0.5, 'the shaped curve kept as Custom'
+    # A point raised past what its lowered neighbors let the curve reach
+    # stops at the farthest it reaches, and the line under the graph says why.
+    for name in ('Ponto 7', 'Ponto 9'):
+        accessible(name, 'slider').get_value_iface().set_current_value(-12)
+    wait_for(lambda: [point['gain'] for point in saved('equalizer', 'points')[6:9:2]] == [-12, -12],
+             'points 7 and 9 lowered')
+    accessible('Ponto 8', 'slider').get_value_iface().set_current_value(20)
+    wait_for(lambda: any(node.get_name().startswith('O ponto 8 está limitado pelos pontos vizinhos')
+                         for node in accessibles(None, 'label')), 'the line on the held point')
+    wait_for(lambda: 5 < saved('equalizer', 'points')[7]['gain'] < 20, 'point 8 raised short of 20 dB')
+    captures.append(shot('voice-equalizer-limited'))
     press('Podcast', 'radio button')
     wait_for(lambda: (saved('equalizer', 'preset'), saved('equalizer', 'enabled')) == ('podcast', True),
              'Podcast in the settings')

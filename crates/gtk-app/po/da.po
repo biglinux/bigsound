@@ -3187,6 +3187,9 @@ msgstr "Sænk disse punkter"
 msgid "Point {number}"
 msgstr "Punkt {number}"
 
+msgid "Point {number} is limited by the points beside it: move them too to take it further."
+msgstr "Punkt {number} begrænses af punkterne ved siden af: flyt dem også for at komme længere."
+
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Lyden forvrænges omkring {frequency}, hvor punkterne hæver den."
 

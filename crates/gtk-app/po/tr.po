@@ -3167,6 +3167,9 @@ msgstr "Bu noktaları düşür"
 msgid "Point {number}"
 msgstr "Nokta {number}"
 
+msgid "Point {number} is limited by the points beside it: move them too to take it further."
+msgstr "Nokta {number}, komşu noktalar tarafından sınırlanıyor: daha ileri götürmek için onları da taşıyın."
+
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Ses, noktaların yükselttiği {frequency} civarında bozuluyor."
 

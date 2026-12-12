@@ -391,6 +391,16 @@ impl EqPanel {
             }
         });
         let weak = Rc::downgrade(self);
+        self.graph.connect_limited(move |limited| {
+            if let Some(panel) = weak.upgrade() {
+                panel.describe();
+                // A key that moves nothing is otherwise silent.
+                if limited.is_some() {
+                    crate::announce(&panel.status.stack, &panel.status.legend.text());
+                }
+            }
+        });
+        let weak = Rc::downgrade(self);
         self.graph.connect_chosen(move |_| {
             if let Some(panel) = weak.upgrade() {
                 panel.show_point();
@@ -504,8 +514,16 @@ impl EqPanel {
         self.updating.set(updating);
     }
 
-    /// How far the curve goes up and down.
+    /// How far the curve goes up and down, or which point its neighbors
+    /// hold back.
     fn describe(&self) {
+        if let Some(index) = self.graph.limited() {
+            self.status.legend.set_text(
+                &tr("Point {number} is limited by the points beside it: move them too to take it further.")
+                    .replace("{number}", &(index + 1).to_string()),
+            );
+            return;
+        }
         let response = self.graph.response();
         let (mut low, mut high) = (f64::MAX, f64::MIN);
         for step in 0..=200 {

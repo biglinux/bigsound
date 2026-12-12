@@ -3215,6 +3215,9 @@ msgstr "Znížiť tieto body"
 msgid "Point {number}"
 msgstr "Bod {number}"
 
+msgid "Point {number} is limited by the points beside it: move them too to take it further."
+msgstr "Bod {number} obmedzujú susedné body: posuňte aj ich, aby ste sa dostali ďalej."
+
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Zvuk sa skresľuje okolo {frequency}, kde ho body zosilňujú."
 

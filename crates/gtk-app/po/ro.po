@@ -3238,6 +3238,9 @@ msgstr "Coboară aceste puncte"
 msgid "Point {number}"
 msgstr "Punctul {number}"
 
+msgid "Point {number} is limited by the points beside it: move them too to take it further."
+msgstr "Punctul {number} este limitat de punctele vecine: mutați-le și pe ele pentru a merge mai departe."
+
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Sunetul se distorsionează în jurul valorii de {frequency}, unde punctele îl ridică."
 

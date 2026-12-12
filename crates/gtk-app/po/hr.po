@@ -3205,6 +3205,9 @@ msgstr "Spusti ove točke"
 msgid "Point {number}"
 msgstr "Točka {number}"
 
+msgid "Point {number} is limited by the points beside it: move them too to take it further."
+msgstr "Točku {number} ograničavaju susjedne točke: pomaknite i njih da biste je pomaknuli dalje."
+
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Zvuk se izobličuje blizu {frequency}, gdje ga točke podižu."
 

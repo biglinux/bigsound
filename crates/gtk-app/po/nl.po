@@ -3209,6 +3209,9 @@ msgstr "Deze punten verlagen"
 msgid "Point {number}"
 msgstr "Punt {number}"
 
+msgid "Point {number} is limited by the points beside it: move them too to take it further."
+msgstr "Punt {number} wordt begrensd door de punten ernaast: verplaats die ook om verder te gaan."
+
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Het geluid vervormt rond {frequency}, waar de punten het verhogen."
 

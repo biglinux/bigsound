@@ -2983,6 +2983,9 @@ msgstr "이 포인트 낮추기"
 msgid "Point {number}"
 msgstr "포인트 {number}"
 
+msgid "Point {number} is limited by the points beside it: move them too to take it further."
+msgstr "포인트 {number}은(는) 이웃 포인트에 의해 제한됩니다. 더 움직이려면 이웃 포인트도 함께 옮기세요."
+
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "{frequency} 근처에서 소리가 왜곡됩니다. 포인트가 이 대역을 높이고 있습니다."
 

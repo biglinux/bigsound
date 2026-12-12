@@ -3254,6 +3254,9 @@ msgstr "Χαμήλωμα αυτών των σημείων"
 msgid "Point {number}"
 msgstr "Σημείο {number}"
 
+msgid "Point {number} is limited by the points beside it: move them too to take it further."
+msgstr "Το σημείο {number} περιορίζεται από τα γειτονικά σημεία: μετακινήστε και αυτά για να πάτε πιο μακριά."
+
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Ο ήχος παραμορφώνεται κοντά στα {frequency}, όπου τα σημεία τον ανεβάζουν."
 

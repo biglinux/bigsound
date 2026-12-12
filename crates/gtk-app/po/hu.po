@@ -3209,6 +3209,9 @@ msgstr "Ezen pontok csökkentése"
 msgid "Point {number}"
 msgstr "{number}. pont"
 
+msgid "Point {number} is limited by the points beside it: move them too to take it further."
+msgstr "A(z) {number}. pontot a szomszédos pontok korlátozzák: mozgassa azokat is, hogy tovább vihesse."
+
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "A hang torzul {frequency} körül, ahol a pontok emelik."
 

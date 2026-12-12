@@ -3196,6 +3196,9 @@ msgstr "Laske näitä pisteitä"
 msgid "Point {number}"
 msgstr "Piste {number}"
 
+msgid "Point {number} is limited by the points beside it: move them too to take it further."
+msgstr "Viereiset pisteet rajoittavat pistettä {number}: siirrä myös niitä, niin pääset pidemmälle."
+
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Ääni säröytyy lähellä taajuutta {frequency}, jossa pisteet nostavat sitä."
 

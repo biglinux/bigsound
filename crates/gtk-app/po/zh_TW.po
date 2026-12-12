@@ -2954,6 +2954,9 @@ msgstr "降低這些節點"
 msgid "Point {number}"
 msgstr "節點 {number}"
 
+msgid "Point {number} is limited by the points beside it: move them too to take it further."
+msgstr "節點 {number} 受相鄰節點限制：同時移動相鄰節點才能繼續調整。"
+
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "聲音在 {frequency} 附近失真，節點在此處提升了聲音。"
 

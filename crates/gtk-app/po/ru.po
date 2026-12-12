@@ -3244,6 +3244,9 @@ msgstr "Понизить эти точки"
 msgid "Point {number}"
 msgstr "Точка {number}"
 
+msgid "Point {number} is limited by the points beside it: move them too to take it further."
+msgstr "Точку {number} ограничивают соседние точки: сдвиньте и их, чтобы продвинуться дальше."
+
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Звук искажается около {frequency}, где его поднимают точки."
 

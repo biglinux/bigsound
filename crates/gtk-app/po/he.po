@@ -3145,6 +3145,9 @@ msgstr "הנמכת הנקודות האלה"
 msgid "Point {number}"
 msgstr "נקודה {number}"
 
+msgid "Point {number} is limited by the points beside it: move them too to take it further."
+msgstr "נקודה {number} מוגבלת על ידי הנקודות הסמוכות: הזיזו גם אותן כדי להגיע רחוק יותר."
+
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "הצליל מתעוות ליד {frequency}, שם הנקודות מגביהות אותו."
 

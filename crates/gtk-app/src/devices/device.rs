@@ -23,7 +23,6 @@ use bigsound_audio::{
     AudioCommand, AudioFormat, GlobalId, Graph, Iec958Codec, Node, NodeKind, PortDirection, Route,
     Volume,
 };
-use bigsound_core::controls::LIMITER;
 use bigsound_core::state::State;
 use gtk::glib;
 use gtk::prelude::*;
@@ -277,9 +276,7 @@ fn plays_original(node: &Node, in_use: bool, state: &State) -> bool {
 /// use playing Original sound or with Clipping protection off. With the
 /// protection on, BigSound's limiter holds the output under its ceiling.
 fn takes_clip_mark(node: &Node, in_use: bool, state: &State) -> bool {
-    let unprotected = in_use
-        && state.device == node.name
-        && state.parameters.get(LIMITER).is_some_and(|on| *on < 0.5);
+    let unprotected = in_use && state.device == node.name && !state.limiter;
     node.kind == NodeKind::Source || plays_original(node, in_use, state) || unprotected
 }
 
@@ -856,6 +853,7 @@ impl Device {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bigsound_core::controls::LIMITER;
 
     /// The format as ⌄ reads it, in the source language: the tests load no
     /// catalog. Oracle: the rates in kHz worked out by hand.
@@ -903,25 +901,29 @@ mod tests {
         let speakers = device(NodeKind::Sink, "alsa_output.speakers");
         let tv = device(NodeKind::Sink, "alsa_output.tv");
         let microphone = device(NodeKind::Source, "alsa_input.microphone");
-        let state = |profile: &str, limiter: f64| State {
+        // The limiter asked for, and the one that plays: a graph that holds
+        // it on, as on Bluetooth, plays it whatever was asked.
+        let state = |profile: &str, asked: f64, plays: bool| State {
             profile: profile.into(),
             device: "alsa_output.speakers".into(),
-            parameters: [(LIMITER.to_string(), limiter)].into(),
+            parameters: [(LIMITER.to_string(), asked)].into(),
+            limiter: plays,
             ..State::default()
         };
         let cases = [
-            (&microphone, false, "BigSound", 1.0, true),
-            (&speakers, true, "BigSound", 1.0, false),
-            (&speakers, true, "BigSound", 0.0, true),
-            (&speakers, false, "BigSound", 0.0, false),
-            (&tv, true, "BigSound", 0.0, false),
-            (&speakers, true, ORIGINAL, 0.0, true),
-            (&speakers, false, ORIGINAL, 0.0, false),
-            (&tv, true, ORIGINAL, 0.0, false),
+            (&microphone, false, "BigSound", (1.0, true), true),
+            (&speakers, true, "BigSound", (1.0, true), false),
+            (&speakers, true, "BigSound", (0.0, false), true),
+            (&speakers, true, "BigSound", (0.0, true), false),
+            (&speakers, false, "BigSound", (0.0, false), false),
+            (&tv, true, "BigSound", (0.0, false), false),
+            (&speakers, true, ORIGINAL, (0.0, false), true),
+            (&speakers, false, ORIGINAL, (0.0, false), false),
+            (&tv, true, ORIGINAL, (0.0, false), false),
         ];
-        for (node, in_use, profile, limiter, marked) in cases {
+        for (node, in_use, profile, (limiter, plays), marked) in cases {
             assert_eq!(
-                takes_clip_mark(node, in_use, &state(profile, limiter)),
+                takes_clip_mark(node, in_use, &state(profile, limiter, plays)),
                 marked,
                 "{} in use {in_use} with {profile}, limiter {limiter}",
                 node.name

@@ -2989,17 +2989,17 @@ msgid ""
 msgstr "体感音量のレベラー（EBU R128）：数秒かけて小さい部分を上げ、大きい部分を下げます"
 
 msgid "Recording from more than one input: {inputs}"
-msgstr "複数の入力から録音中: {inputs}"
+msgstr "複数の入力から録音中：{inputs}"
 
 msgid "More than one input"
 msgstr "複数の入力"
 
 msgid "Reached full scale on {device}"
-msgstr "{device} でフルスケールに達しました"
+msgstr "{device}で最大レベルに到達"
 
 msgid "{count} path starts here"
 msgid_plural "{count} paths start here"
-msgstr[0] "{count} 個の経路がここから始まります"
+msgstr[0] "{count}個の経路がここから始まります"
 
 msgid ""
 "Pick what you notice. What BigSound detects by itself already shows at the "
@@ -3008,7 +3008,7 @@ msgstr "気づいたことを選んでください。BigSound が自分で検出
 
 msgid "Lowered point {points} by up to {amount}."
 msgid_plural "Lowered points {points} by up to {amount}."
-msgstr[0] "ポイント {points} を最大 {amount} 下げました。"
+msgstr[0] "ポイント{points}を最大{amount}下げました。"
 
 msgctxt "amount"
 msgid "Off"
@@ -3057,7 +3057,7 @@ msgid "Adjust it if one of them sounds ahead of the other"
 msgstr "どれかが他より先に聞こえる場合は調整してください"
 
 msgid "Use {microphone}"
-msgstr "{microphone} を使う"
+msgstr "{microphone}を使う"
 
 msgid "Type of device"
 msgstr "機器の種類"
@@ -3223,13 +3223,13 @@ msgid "Barely any change"
 msgstr "ほとんど変化なし"
 
 msgid "Bass stronger · up to {gain}"
-msgstr "低音を強く · 最大 {gain}"
+msgstr "低音を強く · 最大{gain}"
 
 msgid "Voice stronger · up to {gain}"
-msgstr "声を強く · 最大 {gain}"
+msgstr "声を強く · 最大{gain}"
 
 msgid "Treble stronger · up to {gain}"
-msgstr "高音を強く · 最大 {gain}"
+msgstr "高音を強く · 最大{gain}"
 
 msgid "It takes about 4 minutes. It is not a medical exam."
 msgstr "約4分かかります。医療検査ではありません。"
@@ -3305,22 +3305,22 @@ msgid "◌ no sure answer in the test"
 msgstr "◌ テストで確かな回答なし"
 
 msgid "you changed this point"
-msgstr "このポイントを変更しました"
+msgstr "このポイントはあなたが変更しました"
 
 msgid "1 dB per press"
 msgstr "1回押すごとに 1 dB"
 
 msgid "Weaker: {sound}"
-msgstr "弱く: {sound}"
+msgstr "弱く：{sound}"
 
 msgid "Stronger: {sound}"
-msgstr "強く: {sound}"
+msgstr "強く：{sound}"
 
 msgid "{sound} ({ear}): not heard in the test"
-msgstr "{sound}（{ear}）: テストで聞こえなかった"
+msgstr "{sound}（{ear}）：テストで聞こえなかった"
 
 msgid "{sound} ({ear}): the answers differed"
-msgstr "{sound}（{ear}）: 回答がばらついた"
+msgstr "{sound}（{ear}）：回答がばらついた"
 
 msgid "It may be the volume or how the headphone sits"
 msgstr "音量やヘッドホンの付け方が原因かもしれません"
@@ -3332,19 +3332,19 @@ msgid "%-d %B"
 msgstr "%B%-d日"
 
 msgid "Made on {date} with {device}"
-msgstr "{date} に {device} で作成"
+msgstr "{date}に{device}で作成"
 
 msgid "Made with {device}"
-msgstr "{device} で作成"
+msgstr "{device}で作成"
 
 msgid "Headphone correction: {name}"
-msgstr "ヘッドホン補正: {name}"
+msgstr "ヘッドホン補正：{name}"
 
 msgid "No headphone correction"
 msgstr "ヘッドホン補正なし"
 
 msgid "test volume {volume}"
-msgstr "テスト音量 {volume}"
+msgstr "テスト音量{volume}"
 
 msgid ""
 "made with another headphone correction: take the test again for a better "
@@ -3435,7 +3435,7 @@ msgid ""
 "little on this side, you can go on: for the sounds you do not hear, the "
 "adjustment strengthens this side with care, without overdoing it."
 msgstr ""
-"ヘッドホンが着いていて、きちんと収まっているか確認してください。この側がよく聞こえないとすでに分かっている場合は、そのまま続けられます。聞こえない音について、調整はこの側を控えめに、やりすぎずに強めます。"
+"ヘッドホンを着けていて、正しい位置にあるか確認してください。この側がよく聞こえないとすでに分かっている場合は、そのまま続けられます。聞こえない音について、調整はこの側を控えめに、やりすぎずに強めます。"
 
 msgid ""
 "Nothing gets louder than these headphones already played: the adjustment "
@@ -3477,7 +3477,7 @@ msgid "Hearing test"
 msgstr "聴力テスト"
 
 msgid "Testing again: {sound}"
-msgstr "再テスト中: {sound}"
+msgstr "再テスト中：{sound}"
 
 msgid "Your answers are kept. Go on when you like."
 msgstr "回答は保存されています。好きなときに続けてください。"
@@ -3488,7 +3488,7 @@ msgstr "テストには左右のチャンネルがある出力が必要です。
 msgid ""
 "The test uses the volume of {volume}. When you leave, the volume goes back to"
 " what it was."
-msgstr "テストでは音量 {volume} を使います。終了すると音量は元に戻ります。"
+msgstr "テストでは音量{volume}を使います。終了すると音量は元に戻ります。"
 
 msgid ""
 "The beeps start faint and get stronger. Press Heard as soon as you hear the "
@@ -3502,7 +3502,7 @@ msgid "One more sound on this side, to check"
 msgstr "確認のため、この側でもう1つ音を鳴らします"
 
 msgid "Sound {number} of {count}"
-msgstr "音 {number}/{count}"
+msgstr "音{number}/{count}"
 
 msgid ""
 "The beep did not play. Check that the output is still connected, then try "
@@ -3524,10 +3524,10 @@ msgstr "テスト完了"
 msgid ""
 "In the earlier test: {before} (you changed it to {changed}). In this test: "
 "{now}."
-msgstr "前回のテスト: {before}（{changed} に変更）。今回のテスト: {now}。"
+msgstr "前回のテスト：{before}（{changed}に変更）。今回のテスト：{now}。"
 
 msgid "In the earlier test: {before}. In this test: {now}."
-msgstr "前回のテスト: {before}。今回のテスト: {now}。"
+msgstr "前回のテスト：{before}。今回のテスト：{now}。"
 
 msgid "If you use this one, your change at this point goes."
 msgstr "これを使うと、このポイントでの変更は失われます。"
@@ -3573,18 +3573,18 @@ msgid ""
 msgid_plural ""
 "{count} sounds were not heard. It may be the volume or how the headphone "
 "sits. You can test only those sounds again."
-msgstr[0] "{count} 個の音が聞こえませんでした。音量やヘッドホンの付け方が原因かもしれません。それらの音だけをもう一度テストできます。"
+msgstr[0] "{count}個の音が聞こえませんでした。音量やヘッドホンの付け方が原因かもしれません。それらの音だけをもう一度テストできます。"
 
 msgid "About {count} minute left"
 msgid_plural "About {count} minutes left"
-msgstr[0] "残り約 {count} 分"
+msgstr[0] "残り約{count}分"
 
 msgid "Open on a page: listen, speak, programs or devices"
-msgstr "ページを指定して開く: listen、speak、programs、devices"
+msgstr "ページを指定して開く：listen、speak、programs、devices"
 
 msgid "The sound service went down {count} time in the last minute"
 msgid_plural "The sound service went down {count} times in the last minute"
-msgstr[0] "サウンドサービスが直近1分間に {count} 回停止しました"
+msgstr[0] "サウンドサービスが直近1分間に{count}回停止しました"
 
 msgid "The sound service keeps going down after restarting"
 msgstr "サウンドサービスが再起動後も停止し続けています"
@@ -3699,7 +3699,7 @@ msgid "Turn on the enhancements on Listen to hear these settings."
 msgstr "これらの設定を聴くには「聴く」で音質向上をオンにしてください。"
 
 msgid "No enhancements: night mode, equalizer and adjustments are off"
-msgstr "音質向上なし: ナイトモード、イコライザー、調整はオフです"
+msgstr "音質向上なし：ナイトモード、イコライザー、調整はオフです"
 
 msgid "Steady volume, in Adjust to my taste"
 msgstr "安定した音量（「好みに合わせて調整」で）"

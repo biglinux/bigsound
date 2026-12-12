@@ -3016,7 +3016,7 @@ msgid "More than one input"
 msgstr "여러 입력"
 
 msgid "Reached full scale on {device}"
-msgstr "{device}에서 최대 레벨에 도달함"
+msgstr "{device}에서 최대치에 도달함"
 
 msgid "{count} path starts here"
 msgid_plural "{count} paths start here"
@@ -3069,7 +3069,7 @@ msgid "Meanwhile, music on the headset sounds muffled"
 msgstr "그동안 헤드셋의 음악은 먹먹하게 들립니다"
 
 msgid "Adjust the sync"
-msgstr "동기 조정"
+msgstr "동기화 조정"
 
 msgid "The places may play a little out of sync"
 msgstr "장소마다 재생이 조금 어긋날 수 있습니다"
@@ -3131,7 +3131,7 @@ msgid "The other person hears an echo"
 msgstr "상대방에게 에코가 들려요"
 
 msgid "Reduce the echo, in Speak"
-msgstr "에코 줄이기, 말하기에서"
+msgstr "에코 줄이기, ‘말하기’에서"
 
 msgid "Turn it on if the person you talk to hears their own voice back"
 msgstr "대화 상대가 자기 목소리를 되돌려 듣는다면 켜세요"
@@ -3326,7 +3326,7 @@ msgid "◌ no sure answer in the test"
 msgstr "◌ 테스트에서 확실한 응답 없음"
 
 msgid "you changed this point"
-msgstr "이 포인트를 바꿨습니다"
+msgstr "직접 바꾼 포인트입니다"
 
 msgid "1 dB per press"
 msgstr "한 번 누를 때 1 dB"
@@ -3723,7 +3723,7 @@ msgid "Turn on enhancements"
 msgstr "음질 향상 켜기"
 
 msgid "Turn on the enhancements on Listen to hear these settings."
-msgstr "이 설정을 들으려면 듣기에서 음질 향상을 켜세요."
+msgstr "이 설정을 들으려면 ‘듣기’에서 음질 향상을 켜세요."
 
 msgid "No enhancements: night mode, equalizer and adjustments are off"
 msgstr "음질 향상 없음: 야간 모드, 이퀄라이저, 조정이 꺼져 있습니다"
@@ -3766,7 +3766,7 @@ msgid "Didn't find your device?"
 msgstr "장치를 찾지 못했나요?"
 
 msgid "See all of them in Devices"
-msgstr "장치에서 모두 보기"
+msgstr "‘장치’에서 모두 보기"
 
 msgid "Draw the sound's curve or correct your headphones' sound"
 msgstr "소리 곡선을 그리거나 헤드폰 소리를 보정하세요"

@@ -3202,7 +3202,7 @@ msgid "More than one input"
 msgstr "Birden fazla giriş"
 
 msgid "Reached full scale on {device}"
-msgstr "{device} üzerinde tam seviyeye ulaşıldı"
+msgstr "{device} aygıtında en üst düzeye ulaştı"
 
 msgid "{count} path starts here"
 msgid_plural "{count} paths start here"
@@ -3281,17 +3281,17 @@ msgid "Everything at normal"
 msgstr "Her şey normalde"
 
 msgid "Make voices clearer"
-msgstr "Sesleri daha anlaşılır yap"
+msgstr "Konuşmaları daha anlaşılır yap"
 
 msgid ""
 "No profile saved yet. Save one in Adjust to my taste once the sound is as you"
 " like it."
 msgstr ""
-"Henüz kaydedilmiş profil yok. Ses istediğiniz gibi olduğunda Zevkime göre "
-"ayarla bölümünde bir tane kaydedin."
+"Henüz kaydedilmiş profil yok. Ses istediğiniz gibi olduğunda “Zevkime göre "
+"ayarla” sayfasında bir tane kaydedin."
 
 msgid "clearer voices"
-msgstr "daha anlaşılır sesler"
+msgstr "daha anlaşılır konuşmalar"
 
 msgid "night mode"
 msgstr "gece modu"
@@ -3321,7 +3321,7 @@ msgid "The other person hears an echo"
 msgstr "Karşı taraf yankı duyuyor"
 
 msgid "Reduce the echo, in Speak"
-msgstr "Yankıyı azalt, Konuş bölümünde"
+msgstr "Yankıyı azalt, “Konuş” sayfasında"
 
 msgid "Turn it on if the person you talk to hears their own voice back"
 msgstr "Konuştuğunuz kişi kendi sesini geri duyuyorsa açın"
@@ -3425,7 +3425,7 @@ msgstr "bas"
 
 msgctxt "ear graph"
 msgid "voice"
-msgstr "ses"
+msgstr "konuşma"
 
 msgctxt "ear graph"
 msgid "treble"
@@ -3438,7 +3438,7 @@ msgid "Bass stronger · up to {gain}"
 msgstr "Bas daha güçlü · en fazla {gain}"
 
 msgid "Voice stronger · up to {gain}"
-msgstr "Ses daha güçlü · en fazla {gain}"
+msgstr "Konuşma daha güçlü · en fazla {gain}"
 
 msgid "Treble stronger · up to {gain}"
 msgstr "Tiz daha güçlü · en fazla {gain}"
@@ -3578,10 +3578,10 @@ msgid "Low mids (500 Hz)"
 msgstr "Alt orta (500 Hz)"
 
 msgid "Voice (1 kHz)"
-msgstr "Ses (1 kHz)"
+msgstr "Konuşma (1 kHz)"
 
 msgid "Clear voice (2 kHz)"
-msgstr "Net ses (2 kHz)"
+msgstr "Net konuşma (2 kHz)"
 
 msgid "Treble (4 kHz)"
 msgstr "Tiz (4 kHz)"
@@ -3677,7 +3677,7 @@ msgid "The adjustment will make the bass stronger on the left side"
 msgstr "Ayar sol tarafta bası güçlendirecek"
 
 msgid "The adjustment will make the voice stronger on the left side"
-msgstr "Ayar sol tarafta sesi güçlendirecek"
+msgstr "Ayar sol tarafta konuşmayı güçlendirecek"
 
 msgid "The adjustment will make the treble stronger on the left side"
 msgstr "Ayar sol tarafta tizi güçlendirecek"
@@ -3686,7 +3686,7 @@ msgid "The adjustment will make the bass stronger on the right side"
 msgstr "Ayar sağ tarafta bası güçlendirecek"
 
 msgid "The adjustment will make the voice stronger on the right side"
-msgstr "Ayar sağ tarafta sesi güçlendirecek"
+msgstr "Ayar sağ tarafta konuşmayı güçlendirecek"
 
 msgid "The adjustment will make the treble stronger on the right side"
 msgstr "Ayar sağ tarafta tizi güçlendirecek"
@@ -3728,7 +3728,8 @@ msgid ""
 "The beeps start faint and get stronger. Press Heard as soon as you hear the "
 "beep."
 msgstr ""
-"Bip sesleri zayıf başlar ve güçlenir. Bip sesini duyar duymaz Duydum'a basın."
+"Bip sesleri zayıf başlar ve güçlenir. Bip sesini duyar duymaz “Duydum” "
+"düğmesine basın."
 
 msgid "Almost done"
 msgstr "Neredeyse bitti"
@@ -3749,7 +3750,7 @@ msgid "Right. Once more, to confirm."
 msgstr "Doğru. Onaylamak için bir kez daha."
 
 msgid "Wait to hear the beep before pressing Heard."
-msgstr "Duydum'a basmadan önce bip sesini duymayı bekleyin."
+msgstr "“Duydum” düğmesine basmadan önce bip sesini duymayı bekleyin."
 
 msgid "The volume is high for the test. Lower it a little."
 msgstr "Ses seviyesi test için yüksek. Biraz alçaltın."
@@ -3913,7 +3914,7 @@ msgid "Audio input"
 msgstr "Ses girişi"
 
 msgid "Voices and volume"
-msgstr "Sesler ve ses seviyesi"
+msgstr "Konuşmalar ve ses seviyesi"
 
 msgid "Steady volume"
 msgstr "Dengeli ses seviyesi"
@@ -3925,7 +3926,7 @@ msgid "steady volume"
 msgstr "dengeli ses seviyesi"
 
 msgid "Voices, volume, bass, enveloping sound and equalizer"
-msgstr "Sesler, ses seviyesi, bas, saran ses ve ekolayzır"
+msgstr "Konuşmalar, ses seviyesi, bas, saran ses ve ekolayzır"
 
 msgid "Settings of each output"
 msgstr "Her çıkışın ayarları"
@@ -3943,16 +3944,16 @@ msgid "Turn on enhancements"
 msgstr "İyileştirmeleri aç"
 
 msgid "Turn on the enhancements on Listen to hear these settings."
-msgstr "Bu ayarları duymak için Dinle bölümünde iyileştirmeleri açın."
+msgstr "Bu ayarları duymak için “Dinle” sayfasında iyileştirmeleri açın."
 
 msgid "No enhancements: night mode, equalizer and adjustments are off"
 msgstr "İyileştirme yok: gece modu, ekolayzır ve ayarlar kapalı"
 
 msgid "Steady volume, in Adjust to my taste"
-msgstr "Dengeli ses seviyesi, Zevkime göre ayarla bölümünde"
+msgstr "Dengeli ses seviyesi, “Zevkime göre ayarla” sayfasında"
 
 msgid "Make voices clearer, in Adjust to my taste"
-msgstr "Sesleri daha anlaşılır yap, Zevkime göre ayarla bölümünde"
+msgstr "Konuşmaları daha anlaşılır yap, “Zevkime göre ayarla” sayfasında"
 
 msgid "Mode of this device"
 msgstr "Bu aygıtın modu"
@@ -3965,7 +3966,7 @@ msgstr "Mikrofon mu arıyorsunuz?"
 
 msgid "On “{card}”, choose “{mode}” in Mode of this device."
 msgstr ""
-"“{card}” üzerinde, Bu aygıtın modu bölümünde “{mode}” seçeneğini seçin."
+"“{card}” üzerinde, “Bu aygıtın modu” bölümünde “{mode}” seçeneğini seçin."
 
 msgid "The music plays a little worse; to go back, choose “{mode}”."
 msgstr ""
@@ -3992,7 +3993,7 @@ msgid "Didn't find your device?"
 msgstr "Aygıtınızı bulamadınız mı?"
 
 msgid "See all of them in Devices"
-msgstr "Tümünü Aygıtlar bölümünde gör"
+msgstr "Tümünü “Aygıtlar” sayfasında gör"
 
 msgid "Draw the sound's curve or correct your headphones' sound"
 msgstr "Sesin eğrisini çizin ya da kulaklığınızın sesini düzeltin"

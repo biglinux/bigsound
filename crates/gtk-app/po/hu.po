@@ -3244,7 +3244,7 @@ msgid "More than one input"
 msgstr "Egynél több bemenet"
 
 msgid "Reached full scale on {device}"
-msgstr "Teljes kivezérlés elérve: {device}"
+msgstr "Elérte a maximumot: {device}"
 
 msgid "{count} path starts here"
 msgid_plural "{count} paths start here"
@@ -3325,17 +3325,17 @@ msgid "Everything at normal"
 msgstr "Minden normál"
 
 msgid "Make voices clearer"
-msgstr "Tisztább hangok"
+msgstr "Tisztább beszéd"
 
 msgid ""
 "No profile saved yet. Save one in Adjust to my taste once the sound is as you"
 " like it."
 msgstr ""
-"Még nincs mentett profil. Mentsen egyet az Ízlésem szerinti beállításban, "
-"amikor a hang tetszik."
+"Még nincs mentett profil. Mentsen egyet az Ízlésem szerinti beállítás "
+"oldalon, amikor a hang tetszik."
 
 msgid "clearer voices"
-msgstr "tisztább hangok"
+msgstr "tisztább beszéd"
 
 msgid "night mode"
 msgstr "éjszakai mód"
@@ -3356,7 +3356,7 @@ msgid "Night mode"
 msgstr "Éjszakai mód"
 
 msgid "Explosions and jump scares quieter, voices up front"
-msgstr "Robbanások és ijesztések halkabban, a hangok előtérben"
+msgstr "Robbanások és ijesztések halkabban, a beszéd előtérben"
 
 msgid "My voice is too low on a call, or it distorts"
 msgstr "A hangom hívás közben túl halk vagy torz"
@@ -3365,7 +3365,7 @@ msgid "The other person hears an echo"
 msgstr "A másik fél visszhangot hall"
 
 msgid "Reduce the echo, in Speak"
-msgstr "Visszhang csökkentése, a Beszédben"
+msgstr "Visszhang csökkentése, a Beszéd oldalon"
 
 msgid "Turn it on if the person you talk to hears their own voice back"
 msgstr "Kapcsolja be, ha a beszélgetőtársa visszahallja a saját hangját"
@@ -3380,10 +3380,10 @@ msgid "I cannot make out what people say"
 msgstr "Nem értem, mit mondanak"
 
 msgid "Voices stand out from music and effects"
-msgstr "A hangok kiemelkednek a zenéből és a hatásokból"
+msgstr "A beszéd kiemelkedik a zenéből és az effektekből"
 
 msgid "The voices do not match the lips"
-msgstr "A hangok nem egyeznek a szájmozgással"
+msgstr "A beszéd nem egyezik a szájmozgással"
 
 msgid ""
 "Opens the settings of the output in use, where the sound can wait for the "
@@ -3866,7 +3866,7 @@ msgid_plural ""
 "sits. You can test only those sounds again."
 msgstr[0] ""
 "{count} hangot nem hallott. Okozhatja a hangerő vagy az, ahogyan a "
-"fejhallgató ül. Csak azokat a hangokat is újratesztelheti."
+"fejhallgató ül. Csak azt a hangot is újratesztelheti."
 msgstr[1] ""
 "{count} hangot nem hallott. Okozhatja a hangerő vagy az, ahogyan a "
 "fejhallgató ül. Csak azokat a hangokat is újratesztelheti."
@@ -3972,7 +3972,7 @@ msgid "Audio input"
 msgstr "Hangbemenet"
 
 msgid "Voices and volume"
-msgstr "Hangok és hangerő"
+msgstr "Beszéd és hangerő"
 
 msgid "Steady volume"
 msgstr "Egyenletes hangerő"
@@ -3984,7 +3984,7 @@ msgid "steady volume"
 msgstr "egyenletes hangerő"
 
 msgid "Voices, volume, bass, enveloping sound and equalizer"
-msgstr "Hangok, hangerő, mély hangok, körülölelő hang és hangszínszabályzó"
+msgstr "Beszéd, hangerő, mély hangok, körülölelő hang és hangszínszabályzó"
 
 msgid "Settings of each output"
 msgstr "Az egyes kimenetek beállításai"
@@ -4012,10 +4012,10 @@ msgstr ""
 "igazítások ki vannak kapcsolva"
 
 msgid "Steady volume, in Adjust to my taste"
-msgstr "Egyenletes hangerő, az Ízlésem szerinti beállításban"
+msgstr "Egyenletes hangerő, az Ízlésem szerinti beállítás oldalon"
 
 msgid "Make voices clearer, in Adjust to my taste"
-msgstr "Tisztább hangok, az Ízlésem szerinti beállításban"
+msgstr "Tisztább beszéd, az Ízlésem szerinti beállítás oldalon"
 
 msgid "Mode of this device"
 msgstr "Az eszköz módja"
@@ -4028,7 +4028,7 @@ msgstr "Mikrofont keres?"
 
 msgid "On “{card}”, choose “{mode}” in Mode of this device."
 msgstr ""
-"A(z) „{card}” eszközön válassza a(z) „{mode}” lehetőséget Az eszköz módja "
+"A(z) „{card}” eszközön válassza a(z) „{mode}” lehetőséget „Az eszköz módja” "
 "alatt."
 
 msgid "The music plays a little worse; to go back, choose “{mode}”."

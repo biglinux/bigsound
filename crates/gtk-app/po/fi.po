@@ -3225,10 +3225,10 @@ msgstr ""
 "laskee kovia muutaman sekunnin kuluessa"
 
 msgid "Recording from more than one input: {inputs}"
-msgstr "Tallentaa useammasta kuin yhdestä tulosta: {inputs}"
+msgstr "Nauhoittaa useammasta kuin yhdestä sisääntulosta: {inputs}"
 
 msgid "More than one input"
-msgstr "Useampi kuin yksi tulo"
+msgstr "Useampi kuin yksi sisääntulo"
 
 msgid "Reached full scale on {device}"
 msgstr "Täysi taso saavutettu: {device}"
@@ -3258,7 +3258,7 @@ msgid "A little"
 msgstr "Vähän"
 
 msgid "Medium"
-msgstr "Keskitaso"
+msgstr "Kohtalaisesti"
 
 msgid "A lot"
 msgstr "Paljon"
@@ -3312,17 +3312,17 @@ msgid "Everything at normal"
 msgstr "Kaikki normaalina"
 
 msgid "Make voices clearer"
-msgstr "Tee äänistä selkeämpiä"
+msgstr "Tee puheesta selkeämpää"
 
 msgid ""
 "No profile saved yet. Save one in Adjust to my taste once the sound is as you"
 " like it."
 msgstr ""
-"Profiileja ei ole vielä tallennettu. Tallenna sellainen kohdassa Säädä makuni"
-" mukaan, kun ääni on mieleisesi."
+"Profiileja ei ole vielä tallennettu. Tallenna sellainen Säädä makuni mukaan "
+"-sivulla, kun ääni on mieleisesi."
 
 msgid "clearer voices"
-msgstr "selkeämmät äänet"
+msgstr "selkeämpi puhe"
 
 msgid "night mode"
 msgstr "yötila"
@@ -3352,7 +3352,7 @@ msgid "The other person hears an echo"
 msgstr "Toinen osapuoli kuulee kaikua"
 
 msgid "Reduce the echo, in Speak"
-msgstr "Vähennä kaikua, kohdassa Puhu"
+msgstr "Vähennä kaikua, Puhu-sivulla"
 
 msgid "Turn it on if the person you talk to hears their own voice back"
 msgstr "Kytke se päälle, jos keskustelukumppanisi kuulee oman äänensä takaisin"
@@ -3406,7 +3406,7 @@ msgid "Use, rename, import or export"
 msgstr "Käytä, nimeä uudelleen, tuo tai vie"
 
 msgid "Receiver formats and speaker test"
-msgstr "Vastaanottimen muodot ja kaiutintesti"
+msgstr "Vastaanottimen formaatit ja kaiutintesti"
 
 msgid "Opens the sides; 1.0 leaves it as it is."
 msgstr "Avaa sivuja; 1,0 jättää ennalleen."
@@ -3415,7 +3415,7 @@ msgid "KEMAR (default)"
 msgstr "KEMAR (oletus)"
 
 msgid "Head model, amount and speaker angle"
-msgstr "Päämalli, määrä ja kaiutinkulma"
+msgstr "Pään malli, määrä ja kaiutinkulma"
 
 msgid "Amount and speaker angle apply with Soft, Natural or Intense depth"
 msgstr "Määrä ja kaiutinkulma pätevät syvyydellä Kevyt, Luonnollinen tai Vahva"
@@ -3853,7 +3853,7 @@ msgid_plural ""
 "sits. You can test only those sounds again."
 msgstr[0] ""
 "{count} ääntä ei kuultu. Syy voi olla äänenvoimakkuus tai kuulokkeen asento. "
-"Voit testata vain ne äänet uudelleen."
+"Voit testata vain sen äänen uudelleen."
 msgstr[1] ""
 "{count} ääntä ei kuultu. Syy voi olla äänenvoimakkuus tai kuulokkeen asento. "
 "Voit testata vain ne äänet uudelleen."
@@ -3933,7 +3933,7 @@ msgid ""
 "Removes from the recording the sound you hear on speakers connected to the "
 "computer"
 msgstr ""
-"Poistaa tallenteesta äänen, jonka kuulet tietokoneeseen liitetyistä "
+"Poistaa nauhoitteesta äänen, jonka kuulet tietokoneeseen liitetyistä "
 "kaiuttimista"
 
 msgid ""
@@ -3953,13 +3953,13 @@ msgid "Choose another microphone"
 msgstr "Valitse toinen mikrofoni"
 
 msgid "Audio output"
-msgstr "Äänen ulostulo"
+msgstr "Ääniulostulo"
 
 msgid "Audio input"
-msgstr "Äänen tulo"
+msgstr "Äänisisääntulo"
 
 msgid "Voices and volume"
-msgstr "Äänet ja äänenvoimakkuus"
+msgstr "Puhe ja äänenvoimakkuus"
 
 msgid "Steady volume"
 msgstr "Tasainen äänenvoimakkuus"
@@ -3971,7 +3971,7 @@ msgid "steady volume"
 msgstr "tasainen äänenvoimakkuus"
 
 msgid "Voices, volume, bass, enveloping sound and equalizer"
-msgstr "Äänet, äänenvoimakkuus, basso, ympäröivä ääni ja taajuuskorjain"
+msgstr "Puhe, äänenvoimakkuus, basso, ympäröivä ääni ja taajuuskorjain"
 
 msgid "Settings of each output"
 msgstr "Kunkin ulostulon asetukset"
@@ -3989,16 +3989,16 @@ msgid "Turn on enhancements"
 msgstr "Kytke parannukset päälle"
 
 msgid "Turn on the enhancements on Listen to hear these settings."
-msgstr "Kytke parannukset päälle kohdassa Kuuntele kuullaksesi nämä asetukset."
+msgstr "Kytke parannukset päälle Kuuntele-sivulla kuullaksesi nämä asetukset."
 
 msgid "No enhancements: night mode, equalizer and adjustments are off"
 msgstr "Ei parannuksia: yötila, taajuuskorjain ja säädöt ovat pois päältä"
 
 msgid "Steady volume, in Adjust to my taste"
-msgstr "Tasainen äänenvoimakkuus, kohdassa Säädä makuni mukaan"
+msgstr "Tasainen äänenvoimakkuus, Säädä makuni mukaan -sivulla"
 
 msgid "Make voices clearer, in Adjust to my taste"
-msgstr "Tee äänistä selkeämpiä, kohdassa Säädä makuni mukaan"
+msgstr "Tee puheesta selkeämpää, Säädä makuni mukaan -sivulla"
 
 msgid "Mode of this device"
 msgstr "Tämän laitteen tila"
@@ -4037,7 +4037,7 @@ msgid "Didn't find your device?"
 msgstr "Etkö löytänyt laitettasi?"
 
 msgid "See all of them in Devices"
-msgstr "Näytä kaikki kohdassa Laitteet"
+msgstr "Näytä kaikki Laitteet-sivulla"
 
 msgid "Draw the sound's curve or correct your headphones' sound"
 msgstr "Piirrä äänen käyrä tai korjaa kuulokkeidesi ääni"

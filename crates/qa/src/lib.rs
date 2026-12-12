@@ -131,6 +131,8 @@ pub fn output_bound(params: &HashMap<String, f32>) -> f32 {
         |key: &str, control: Control| params.get(key).copied().unwrap_or(control.default as f32);
     let loud = LoudnessParams {
         amount: get("bigloud:amount", big_loud::AMOUNT),
+        level: get("bigloud:level", big_loud::LEVEL),
+        night: get("bigloud:night", big_loud::NIGHT) > 0.5,
         ceiling_db: get("bigloud:ceiling_db", big_loud::CEILING_DB),
         ..LoudnessParams::default()
     };

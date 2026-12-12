@@ -20,7 +20,7 @@ pub mod biquad;
 pub mod control;
 pub mod smooth;
 
-use biquad::{BiquadCoeffs, Biquads};
+use biquad::{BiquadCoeffs, Biquads, WideBiquads, WideCoeffs};
 use smooth::{Smoothed, SmoothedFreq, one_pole_coef};
 
 /// Chebyshev weights of the 2nd, 3rd and 4th harmonics.
@@ -213,6 +213,12 @@ struct BassEnhancerChannels<const N: usize> {
     boost_now: f32,
     boost_attack: f32,
     boost_return: f32,
+    /// The low shelf that raises the bass, at the gain `shelf_gain` holds,
+    /// and the high-pass that keeps its lift above what a speaker plays.
+    shelf: WideBiquads<N>,
+    shelf_lift_hp: Biquads<N>,
+    shelf_gain: f32,
+    sample_rate: f32,
 }
 
 impl<const N: usize> BassEnhancerChannels<N> {
@@ -233,6 +239,10 @@ impl<const N: usize> BassEnhancerChannels<N> {
             boost_now: 1.0,
             boost_attack: one_pole_coef(sample_rate, BOOST_ATTACK_MS),
             boost_return: one_pole_coef(sample_rate, BOOST_RETURN_MS),
+            shelf: WideBiquads::new(WideCoeffs::PASSTHROUGH),
+            shelf_lift_hp: Biquads::new(BiquadCoeffs::highpass(sample_rate, SUBSONIC_HZ, 0.707)),
+            shelf_gain: 1.0,
+            sample_rate,
         }
     }
 
@@ -255,6 +265,9 @@ impl<const N: usize> BassEnhancerChannels<N> {
         }
         self.boost_peak.reset();
         self.boost_now = 1.0;
+        self.shelf = WideBiquads::new(WideCoeffs::PASSTHROUGH);
+        self.shelf_lift_hp.reset();
+        self.shelf_gain = 1.0;
     }
 
     fn set_target(&mut self, sample_rate: f32, target: f32) {
@@ -317,10 +330,10 @@ impl<const N: usize> BassEnhancerChannels<N> {
             dry[lane] += controls.cut_dry_lows * (cut[lane] - input[lane]);
         }
         // The boost raises the bass by what is asked, as much as the bass
-        // alone stays under the headroom: a parallel low shelf, `x + (g - 1)
-        // * bass`, whose gain moves without new coefficients. It takes the
-        // bass the dry cut left, so the cut keeps what the speaker cannot
-        // play out.
+        // alone stays under the headroom: a low shelf on what the dry cut
+        // left, so the cut keeps what the speaker cannot play out. A shelf
+        // added in parallel as `x + (g - 1) * lowpass(x)` dips 1 to 2 dB
+        // between 200 and 300 Hz, where the low-pass turns against `x`.
         let mut bass = dry;
         for f in &mut self.boost_band {
             bass = f.process(bass);
@@ -339,13 +352,45 @@ impl<const N: usize> BassEnhancerChannels<N> {
             self.boost_return
         };
         self.boost_now = wanted + coef * (self.boost_now - wanted);
-        let raise = self.boost_now - 1.0;
+        if (self.boost_now - wanted).abs() < 1e-6 {
+            self.boost_now = wanted;
+        }
+        let lift = self.shelf_lift(dry);
         let mut out = [0.0; N];
         for lane in 0..N {
-            let boosted = dry[lane] + raise * bass[lane];
+            let boosted = dry[lane] + lift[lane];
             out[lane] = (boosted + controls.harmonic_gain * harm[lane]) * controls.makeup_gain;
         }
         out
+    }
+
+    /// What the low shelf at `boost_now` adds to `dry`, high-passed so no
+    /// headroom goes to subsonic content; nothing, and no filtering, at
+    /// unity. Its coefficients follow the gain in steps under 0.05 dB.
+    fn shelf_lift(&mut self, dry: [f32; N]) -> [f32; N] {
+        if self.boost_now == 1.0 && self.shelf_gain == 1.0 {
+            return [0.0; N];
+        }
+        if (self.boost_now / self.shelf_gain - 1.0).abs() > 0.006 || self.boost_now == 1.0 {
+            self.shelf_gain = self.boost_now;
+            self.shelf.set_coeffs(WideCoeffs::low_shelf(
+                self.sample_rate,
+                BOOST_CORNER_HZ,
+                0.707,
+                20.0 * self.shelf_gain.log10(),
+            ));
+        }
+        let shelved = self.shelf.process(dry.map(f64::from));
+        let mut lift = [0.0; N];
+        for lane in 0..N {
+            lift[lane] = (shelved[lane] - f64::from(dry[lane])) as f32;
+        }
+        let lift = self.shelf_lift_hp.process(lift);
+        if self.shelf_gain == 1.0 {
+            self.shelf = WideBiquads::new(WideCoeffs::PASSTHROUGH);
+            self.shelf_lift_hp.reset();
+        }
+        lift
     }
 }
 
@@ -518,6 +563,33 @@ mod tests {
             boosted < 1.5 * cut,
             "{boosted} with the boost, {cut} without"
         );
+    }
+
+    /// Oracle: the RBJ low shelf at 105 Hz, S = 1, at 6 dB, computed apart
+    /// in float64 with the 25 Hz high-pass on its lift: +5.8 dB at 50 Hz,
+    /// +0.9 at 200 Hz and +0.5 at 250 Hz. The parallel shelf it replaces
+    /// gave -1.1 dB at 200 and 250 Hz.
+    #[test]
+    fn boost_is_a_shelf_without_a_dip() {
+        let gain_db = |freq: f32| {
+            let params = BassEnhancerParams {
+                mix: 1.0,
+                boost_db: 6.0,
+                ..Default::default()
+            };
+            // Quiet enough that the boosted bass keeps its headroom.
+            let input: Vec<f32> = sine(freq, 96_000, SR).iter().map(|x| 0.2 * x).collect();
+            let out = process_mono(&mut BassEnhancer::new(SR, params), &input);
+            let rms = |x: &[f32]| (x.iter().map(|v| v * v).sum::<f32>() / x.len() as f32).sqrt();
+            20.0 * (rms(&out[48_000..]) / rms(&input[48_000..])).log10()
+        };
+        for (freq, wanted) in [(50.0, 5.84), (200.0, 0.87), (250.0, 0.47), (600.0, 0.05)] {
+            let got = gain_db(freq);
+            assert!(
+                (got - wanted).abs() < 0.35,
+                "{freq} Hz: {got:.2} dB, {wanted} wanted"
+            );
+        }
     }
 
     #[test]

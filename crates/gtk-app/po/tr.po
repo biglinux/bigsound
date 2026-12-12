@@ -3996,3 +3996,6 @@ msgstr "Tümünü Aygıtlar bölümünde gör"
 
 msgid "Draw the sound's curve or correct your headphones' sound"
 msgstr "Sesin eğrisini çizin ya da kulaklığınızın sesini düzeltin"
+
+msgid "This output keeps it on so its sound does not distort"
+msgstr "Bu çıkış, ses bozulmasın diye onu açık tutar"

@@ -3744,3 +3744,6 @@ msgstr "「デバイス」ですべて表示"
 
 msgid "Draw the sound's curve or correct your headphones' sound"
 msgstr "音のカーブを描くか、ヘッドホンの音を補正します"
+
+msgid "This output keeps it on so its sound does not distort"
+msgstr "この出力では、音が歪まないよう常にオンです"

@@ -4041,3 +4041,6 @@ msgstr "Näytä kaikki kohdassa Laitteet"
 
 msgid "Draw the sound's curve or correct your headphones' sound"
 msgstr "Piirrä äänen käyrä tai korjaa kuulokkeidesi ääni"
+
+msgid "This output keeps it on so its sound does not distort"
+msgstr "Tämä ulostulo pitää sen päällä, jotta ääni ei säröydy"

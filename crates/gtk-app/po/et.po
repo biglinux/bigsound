@@ -4020,3 +4020,6 @@ msgstr "Vaata kõiki jaotises Seadmed"
 
 msgid "Draw the sound's curve or correct your headphones' sound"
 msgstr "Joonistage helikõver või korrigeerige oma kõrvaklappide heli"
+
+msgid "This output keeps it on so its sound does not distort"
+msgstr "See väljund hoiab selle sees, et heli ei moonduks"

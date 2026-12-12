@@ -3526,3 +3526,6 @@ msgstr "Ver todos em Dispositivos"
 
 msgid "Draw the sound's curve or correct your headphones' sound"
 msgstr "Desenhe a curva do som ou corrija o som do seu fone"
+
+msgid "This output keeps it on so its sound does not distort"
+msgstr "Esta saída a mantém ligada para o som não distorcer"

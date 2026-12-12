@@ -3277,7 +3277,7 @@ msgid "More than one input"
 msgstr "Więcej niż jedno wejście"
 
 msgid "Reached full scale on {device}"
-msgstr "Osiągnięto pełną skalę na {device}"
+msgstr "Osiągnięto maksimum na {device}"
 
 msgid "{count} path starts here"
 msgid_plural "{count} paths start here"
@@ -3354,20 +3354,20 @@ msgid "Chosen by itself; change it if it is wrong"
 msgstr "Wybrany automatycznie; zmień, jeśli jest błędny"
 
 msgid "Back to normal"
-msgstr "Przywróć normalne"
+msgstr "Przywróć do normy"
 
 msgid "Everything at normal"
 msgstr "Wszystko w normie"
 
 msgid "Make voices clearer"
-msgstr "Zrób głosy wyraźniejszymi"
+msgstr "Wyraźniejsze głosy"
 
 msgid ""
 "No profile saved yet. Save one in Adjust to my taste once the sound is as you"
 " like it."
 msgstr ""
-"Nie zapisano jeszcze żadnego profilu. Zapisz go w Dostosuj do mojego gustu, "
-"gdy dźwięk będzie taki, jak lubisz."
+"Nie zapisano jeszcze żadnego profilu. Zapisz go na stronie „Dostosuj do "
+"mojego gustu”, gdy dźwięk będzie taki, jak lubisz."
 
 msgid "clearer voices"
 msgstr "wyraźniejsze głosy"
@@ -3400,7 +3400,7 @@ msgid "The other person hears an echo"
 msgstr "Rozmówca słyszy echo"
 
 msgid "Reduce the echo, in Speak"
-msgstr "Ogranicz echo, w Mów"
+msgstr "Ogranicz echo, na stronie „Mów”"
 
 msgid "Turn it on if the person you talk to hears their own voice back"
 msgstr "Włącz, jeśli osoba, z którą rozmawiasz, słyszy własny głos z powrotem"
@@ -3461,10 +3461,12 @@ msgid "KEMAR (default)"
 msgstr "KEMAR (domyślny)"
 
 msgid "Head model, amount and speaker angle"
-msgstr "Model głowy, ilość i kąt głośników"
+msgstr "Model głowy, natężenie i kąt głośników"
 
 msgid "Amount and speaker angle apply with Soft, Natural or Intense depth"
-msgstr "Ilość i kąt głośników działają przy głębi Łagodne, Naturalne lub Silne"
+msgstr ""
+"Natężenie i kąt głośników działają przy głębi „Łagodne”, „Naturalne” lub "
+"„Silne”"
 
 msgid "Ceiling, recovery and input gain"
 msgstr "Pułap, powrót i wzmocnienie wejścia"
@@ -3550,7 +3552,7 @@ msgid "Without adjustment"
 msgstr "Bez dostosowania"
 
 msgid "Leave something playing and switch"
-msgstr "Zostaw coś odtwarzane i przełączaj"
+msgstr "Włącz coś i przełączaj"
 
 msgid "Compare"
 msgstr "Porównaj"
@@ -3810,8 +3812,8 @@ msgid ""
 "The beeps start faint and get stronger. Press Heard as soon as you hear the "
 "beep."
 msgstr ""
-"Sygnały zaczynają się cicho i stają się coraz głośniejsze. Naciśnij Słyszę, "
-"gdy tylko usłyszysz sygnał."
+"Sygnały zaczynają się cicho i stają się coraz głośniejsze. Naciśnij „Słyszę”,"
+" gdy tylko usłyszysz sygnał."
 
 msgid "Almost done"
 msgstr "Prawie gotowe"
@@ -3833,7 +3835,7 @@ msgid "Right. Once more, to confirm."
 msgstr "Dobrze. Jeszcze raz, dla potwierdzenia."
 
 msgid "Wait to hear the beep before pressing Heard."
-msgstr "Zaczekaj, aż usłyszysz sygnał, zanim naciśniesz Słyszę."
+msgstr "Zaczekaj, aż usłyszysz sygnał, zanim naciśniesz „Słyszę”."
 
 msgid "The volume is high for the test. Lower it a little."
 msgstr "Głośność jest zbyt wysoka na test. Zmniejsz ją trochę."
@@ -3898,7 +3900,7 @@ msgid_plural ""
 "sits. You can test only those sounds again."
 msgstr[0] ""
 "{count} dźwięk nie został usłyszany. Może to wynikać z głośności lub ułożenia"
-" słuchawki. Możesz przetestować ponownie tylko te dźwięki."
+" słuchawki. Możesz przetestować ponownie tylko ten dźwięk."
 msgstr[1] ""
 "{count} dźwięki nie zostały usłyszane. Może to wynikać z głośności lub "
 "ułożenia słuchawki. Możesz przetestować ponownie tylko te dźwięki."
@@ -4037,16 +4039,16 @@ msgid "Turn on enhancements"
 msgstr "Włącz ulepszenia"
 
 msgid "Turn on the enhancements on Listen to hear these settings."
-msgstr "Włącz ulepszenia w Słuchaj, aby usłyszeć te ustawienia."
+msgstr "Włącz ulepszenia na stronie „Słuchaj”, aby usłyszeć te ustawienia."
 
 msgid "No enhancements: night mode, equalizer and adjustments are off"
 msgstr "Bez ulepszeń: tryb nocny, korektor i dostosowania są wyłączone"
 
 msgid "Steady volume, in Adjust to my taste"
-msgstr "Stała głośność, w Dostosuj do mojego gustu"
+msgstr "Stała głośność, na stronie „Dostosuj do mojego gustu”"
 
 msgid "Make voices clearer, in Adjust to my taste"
-msgstr "Zrób głosy wyraźniejszymi, w Dostosuj do mojego gustu"
+msgstr "Wyraźniejsze głosy, na stronie „Dostosuj do mojego gustu”"
 
 msgid "Mode of this device"
 msgstr "Tryb tego urządzenia"
@@ -4058,7 +4060,7 @@ msgid "Looking for a microphone?"
 msgstr "Szukasz mikrofonu?"
 
 msgid "On “{card}”, choose “{mode}” in Mode of this device."
-msgstr "W „{card}” wybierz „{mode}” w Tryb tego urządzenia."
+msgstr "Dla „{card}” wybierz „{mode}” w polu „Tryb tego urządzenia”."
 
 msgid "The music plays a little worse; to go back, choose “{mode}”."
 msgstr "Muzyka brzmi nieco gorzej; aby wrócić, wybierz „{mode}”."
@@ -4084,7 +4086,10 @@ msgid "Didn't find your device?"
 msgstr "Nie znaleziono urządzenia?"
 
 msgid "See all of them in Devices"
-msgstr "Zobacz wszystkie w Urządzenia"
+msgstr "Zobacz wszystkie na stronie „Urządzenia”"
 
 msgid "Draw the sound's curve or correct your headphones' sound"
 msgstr "Narysuj krzywą dźwięku lub skoryguj dźwięk słuchawek"
+
+msgid "This output keeps it on so its sound does not distort"
+msgstr "To wyjście utrzymuje ją włączoną, aby dźwięk się nie zniekształcał"

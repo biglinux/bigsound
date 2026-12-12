@@ -3979,3 +3979,6 @@ msgstr "הצגת כולם בהתקנים"
 
 msgid "Draw the sound's curve or correct your headphones' sound"
 msgstr "ציירו את עקומת הצליל או תקנו את הצליל של האוזניות שלכם"
+
+msgid "This output keeps it on so its sound does not distort"
+msgstr "הפלט הזה משאיר אותה פועלת כדי שהצליל לא יתעוות"

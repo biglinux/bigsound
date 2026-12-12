@@ -3770,3 +3770,6 @@ msgstr "장치에서 모두 보기"
 
 msgid "Draw the sound's curve or correct your headphones' sound"
 msgstr "소리 곡선을 그리거나 헤드폰 소리를 보정하세요"
+
+msgid "This output keeps it on so its sound does not distort"
+msgstr "이 출력은 소리가 찌그러지지 않도록 항상 켜 둡니다"

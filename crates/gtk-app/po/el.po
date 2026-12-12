@@ -4107,3 +4107,6 @@ msgstr "Δείτε όλες στις Συσκευές"
 
 msgid "Draw the sound's curve or correct your headphones' sound"
 msgstr "Σχεδιάστε την καμπύλη του ήχου ή διορθώστε τον ήχο των ακουστικών σας"
+
+msgid "This output keeps it on so its sound does not distort"
+msgstr "Αυτή η έξοδος την κρατά ενεργή ώστε ο ήχος να μην παραμορφώνεται"

@@ -3291,7 +3291,7 @@ msgid "More than one input"
 msgstr "Кілька входів"
 
 msgid "Reached full scale on {device}"
-msgstr "Досягнуто повного рівня на {device}"
+msgstr "Досягнуто максимуму на {device}"
 
 msgid "{count} path starts here"
 msgid_plural "{count} paths start here"
@@ -3450,7 +3450,9 @@ msgid "Reduce the echo"
 msgstr "Приглушити луну"
 
 msgid "Strengthens the bass the speaker plays and recreates what it cannot"
-msgstr "Підсилює баси, які відтворює динамік, і відтворює ті, яких він не може"
+msgstr ""
+"Підсилює баси, які відтворює динамік, і відновлює ті, яких він відтворити не "
+"може"
 
 msgid "Fine enveloping sound settings"
 msgstr "Тонкі налаштування об'ємного звуку"
@@ -3477,10 +3479,10 @@ msgid "KEMAR (default)"
 msgstr "KEMAR (типово)"
 
 msgid "Head model, amount and speaker angle"
-msgstr "Модель голови, міра й кут колонок"
+msgstr "Модель голови, сила й кут колонок"
 
 msgid "Amount and speaker angle apply with Soft, Natural or Intense depth"
-msgstr "Міра й кут колонок діють із глибиною «М'яке», «Живе» або «Сильне»"
+msgstr "Сила й кут колонок діють за глибини «М'яке», «Живе» або «Сильне»"
 
 msgid "Ceiling, recovery and input gain"
 msgstr "Стеля, відновлення й підсилення входу"
@@ -4105,3 +4107,6 @@ msgstr "Переглянути всі в розділі «Пристрої»"
 
 msgid "Draw the sound's curve or correct your headphones' sound"
 msgstr "Намалюйте криву звуку або скоригуйте звук своїх навушників"
+
+msgid "This output keeps it on so its sound does not distort"
+msgstr "На цьому виході він завжди ввімкнений, щоб звук не спотворювався"

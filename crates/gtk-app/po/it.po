@@ -3273,15 +3273,15 @@ msgstr ""
 
 msgid "Lowered point {points} by up to {amount}."
 msgid_plural "Lowered points {points} by up to {amount}."
-msgstr[0] "Punto {points} abbassato fino a {amount}."
-msgstr[1] "Punti {points} abbassati fino a {amount}."
+msgstr[0] "Punto {points} abbassato al massimo di {amount}."
+msgstr[1] "Punti {points} abbassati al massimo di {amount}."
 
 msgctxt "amount"
 msgid "Off"
 msgstr "Disattivato"
 
 msgid "A little"
-msgstr "Poco"
+msgstr "Un po’"
 
 msgid "Medium"
 msgstr "Medio"
@@ -3372,7 +3372,7 @@ msgid "Explosions and jump scares quieter, voices up front"
 msgstr "Esplosioni e spaventi più bassi, voci in primo piano"
 
 msgid "My voice is too low on a call, or it distorts"
-msgstr "La mia voce è troppo bassa in una chiamata, o distorce"
+msgstr "La mia voce è troppo bassa in una chiamata, o è distorta"
 
 msgid "The other person hears an echo"
 msgstr "L’altra persona sente un’eco"
@@ -3449,7 +3449,7 @@ msgstr ""
 "Naturale o Forte"
 
 msgid "Ceiling, recovery and input gain"
-msgstr "Soglia, recupero e guadagno d’ingresso"
+msgstr "Limite, rilascio e guadagno in ingresso"
 
 msgid "Same (0 dB)"
 msgstr "Uguale (0 dB)"
@@ -3882,7 +3882,7 @@ msgid_plural ""
 "sits. You can test only those sounds again."
 msgstr[0] ""
 "{count} suono non è stato sentito. Può dipendere dal volume o da come sono "
-"posizionate le cuffie. Puoi provare di nuovo solo quei suoni."
+"posizionate le cuffie. Puoi provare di nuovo solo quel suono."
 msgstr[1] ""
 "{count} suoni non sono stati sentiti. Può dipendere dal volume o da come sono"
 " posizionate le cuffie. Puoi provare di nuovo solo quei suoni."
@@ -4071,3 +4071,6 @@ msgstr "Vedili tutti in Dispositivi"
 
 msgid "Draw the sound's curve or correct your headphones' sound"
 msgstr "Disegna la curva del suono o correggi il suono delle tue cuffie"
+
+msgid "This output keeps it on so its sound does not distort"
+msgstr "Questa uscita la tiene attiva perché il suono non distorca"

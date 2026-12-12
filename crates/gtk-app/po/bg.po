@@ -3238,7 +3238,7 @@ msgid "More than one input"
 msgstr "Повече от един вход"
 
 msgid "Reached full scale on {device}"
-msgstr "Достигнато пълно ниво на {device}"
+msgstr "Достигнато максимално ниво на {device}"
 
 msgid "{count} path starts here"
 msgid_plural "{count} paths start here"
@@ -3325,8 +3325,8 @@ msgid ""
 "No profile saved yet. Save one in Adjust to my taste once the sound is as you"
 " like it."
 msgstr ""
-"Все още няма запазен профил. Запазете един в Настройване по мой вкус, когато "
-"звукът ви харесва."
+"Все още няма запазен профил. Запазете профил в „Настройване по мой вкус“, "
+"когато звукът ви харесва."
 
 msgid "clearer voices"
 msgstr "по-ясни гласове"
@@ -3359,7 +3359,7 @@ msgid "The other person hears an echo"
 msgstr "Другият човек чува ехо"
 
 msgid "Reduce the echo, in Speak"
-msgstr "Намаляване на ехото, в Говор"
+msgstr "Намаляване на ехото, в „Говор“"
 
 msgid "Turn it on if the person you talk to hears their own voice back"
 msgstr ""
@@ -3414,7 +3414,7 @@ msgid "Use, rename, import or export"
 msgstr "Използване, преименуване, внасяне или изнасяне"
 
 msgid "Receiver formats and speaker test"
-msgstr "Формати на приемника и тест на тонколоните"
+msgstr "Формати на ресийвъра и тест на тонколоните"
 
 msgid "Opens the sides; 1.0 leaves it as it is."
 msgstr "Разтваря страните; 1,0 оставя както е."
@@ -3423,11 +3423,12 @@ msgid "KEMAR (default)"
 msgstr "KEMAR (по подразбиране)"
 
 msgid "Head model, amount and speaker angle"
-msgstr "Модел на глава, степен и ъгъл на тонколоните"
+msgstr "Модел на глава, сила на ефекта и ъгъл на тонколоните"
 
 msgid "Amount and speaker angle apply with Soft, Natural or Intense depth"
 msgstr ""
-"Степента и ъгълът на тонколоните важат с дълбочина Меко, Естествено или Силно"
+"Силата на ефекта и ъгълът на тонколоните важат с дълбочина „Меко“, "
+"„Естествено“ или „Силно“"
 
 msgid "Ceiling, recovery and input gain"
 msgstr "Таван, възстановяване и усилване на входа"
@@ -3862,7 +3863,7 @@ msgid_plural ""
 "sits. You can test only those sounds again."
 msgstr[0] ""
 "{count} звук не беше чут. Може да е от силата на звука или от това как стоят "
-"слушалките. Можете да повторите теста само за тези звуци."
+"слушалките. Можете да повторите теста само за този звук."
 msgstr[1] ""
 "{count} звука не бяха чути. Може да е от силата на звука или от това как "
 "стоят слушалките. Можете да повторите теста само за тези звуци."
@@ -3996,17 +3997,17 @@ msgid "Turn on enhancements"
 msgstr "Включване на подобренията"
 
 msgid "Turn on the enhancements on Listen to hear these settings."
-msgstr "Включете подобренията в Слушане, за да чуете тези настройки."
+msgstr "Включете подобренията в „Слушане“, за да чуете тези настройки."
 
 msgid "No enhancements: night mode, equalizer and adjustments are off"
 msgstr ""
 "Без подобрения: нощният режим, еквалайзерът и нагажданията са изключени"
 
 msgid "Steady volume, in Adjust to my taste"
-msgstr "Равномерна сила на звука, в Настройване по мой вкус"
+msgstr "Равномерна сила на звука, в „Настройване по мой вкус“"
 
 msgid "Make voices clearer, in Adjust to my taste"
-msgstr "По-ясни гласове, в Настройване по мой вкус"
+msgstr "По-ясни гласове, в „Настройване по мой вкус“"
 
 msgid "Mode of this device"
 msgstr "Режим на това устройство"
@@ -4018,7 +4019,7 @@ msgid "Looking for a microphone?"
 msgstr "Търсите микрофон?"
 
 msgid "On “{card}”, choose “{mode}” in Mode of this device."
-msgstr "На „{card}“ изберете „{mode}“ в Режим на това устройство."
+msgstr "На „{card}“ изберете „{mode}“ в „Режим на това устройство“."
 
 msgid "The music plays a little worse; to go back, choose “{mode}”."
 msgstr "Музиката звучи малко по-зле; за да се върнете, изберете „{mode}“."
@@ -4044,7 +4045,10 @@ msgid "Didn't find your device?"
 msgstr "Не намерихте устройството си?"
 
 msgid "See all of them in Devices"
-msgstr "Вижте всички в Устройства"
+msgstr "Вижте всички в „Устройства“"
 
 msgid "Draw the sound's curve or correct your headphones' sound"
 msgstr "Начертайте кривата на звука или коригирайте звука на слушалките си"
+
+msgid "This output keeps it on so its sound does not distort"
+msgstr "Този изход я държи включена, за да не се изкривява звукът"

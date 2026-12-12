@@ -3732,3 +3732,6 @@ msgstr "在「裝置」中檢視全部"
 
 msgid "Draw the sound's curve or correct your headphones' sound"
 msgstr "繪製聲音曲線，或校正你的耳機聲音"
+
+msgid "This output keeps it on so its sound does not distort"
+msgstr "此輸出始終保持開啟，以免聲音失真"

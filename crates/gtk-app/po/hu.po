@@ -4061,3 +4061,6 @@ msgstr "Az összes megtekintése az Eszközök oldalon"
 
 msgid "Draw the sound's curve or correct your headphones' sound"
 msgstr "Rajzolja meg a hang görbéjét, vagy javítsa a fejhallgatója hangját"
+
+msgid "This output keeps it on so its sound does not distort"
+msgstr "Ez a kimenet bekapcsolva tartja, hogy a hang ne torzuljon"

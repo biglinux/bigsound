@@ -3213,7 +3213,7 @@ msgid "More than one input"
 msgstr "Fleiri en eitt inntak"
 
 msgid "Reached full scale on {device}"
-msgstr "Fullum styrk náð á {device}"
+msgstr "Náði hámarki á {device}"
 
 msgid "{count} path starts here"
 msgid_plural "{count} paths start here"
@@ -3388,7 +3388,7 @@ msgid "Use, rename, import or export"
 msgstr "Nota, endurnefna, flytja inn eða flytja út"
 
 msgid "Receiver formats and speaker test"
-msgstr "Snið viðtækis og hátalaraprófun"
+msgstr "Snið magnara og hátalaraprófun"
 
 msgid "Opens the sides; 1.0 leaves it as it is."
 msgstr "Opnar hliðarnar; 1,0 lætur það vera eins og það er."
@@ -4022,3 +4022,6 @@ msgstr "Sjá öll í Tæki"
 
 msgid "Draw the sound's curve or correct your headphones' sound"
 msgstr "Teiknaðu hljóðferilinn eða leiðréttu hljóð heyrnartólanna þinna"
+
+msgid "This output keeps it on so its sound does not distort"
+msgstr "Þetta úttak heldur henni á svo hljóðið bjagist ekki"

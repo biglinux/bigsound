@@ -103,6 +103,8 @@ pub(super) struct Recorder {
     name: gtk::Label,
     /// What it listens to, under its name.
     listening: gtk::Label,
+    /// The recording mark's word, which says whether it uses a microphone.
+    mark_word: gtk::Label,
     pub(super) meter: Meter,
     /// "Record from" and the volume, side by side or stacked.
     choices: gtk::Box,
@@ -118,8 +120,29 @@ pub(super) struct Recorder {
     peaks: RefCell<Vec<(GlobalId, f32)>>,
 }
 
-/// The red dot and "Recording", at the end of the card's head.
-fn recording_mark() -> gtk::Box {
+/// "Recording" of a program that records what plays on an output when
+/// `output`, else of one that uses a microphone: a translation may say which.
+pub(super) fn recording_word(output: bool) -> String {
+    if output {
+        gettextrs::pgettext("recording what plays", "Recording")
+    } else {
+        tr("Recording")
+    }
+}
+
+/// Whether every recording of `streams` takes what plays on an output.
+pub(super) fn records_output(graph: &Graph, streams: &[&Node]) -> bool {
+    !streams.is_empty()
+        && streams.iter().all(|stream| {
+            route::place(graph, stream, true, false)
+                .0
+                .and_then(|place| graph.node(place.device))
+                .is_some_and(|device| device.kind == NodeKind::Sink)
+        })
+}
+
+/// The red dot and "Recording", at the end of the card's head, and the word.
+fn recording_mark() -> (gtk::Box, gtk::Label) {
     let mark = gtk::Box::builder()
         .spacing(10)
         .valign(gtk::Align::Center)
@@ -130,13 +153,12 @@ fn recording_mark() -> gtk::Box {
             .css_classes(["recording-dot"])
             .build(),
     );
-    mark.append(
-        &gtk::Label::builder()
-            .label(tr("Recording"))
-            .css_classes(["caption", "recording-word"])
-            .build(),
-    );
-    mark
+    let word = gtk::Label::builder()
+        .label(recording_word(false))
+        .css_classes(["caption", "recording-word"])
+        .build();
+    mark.append(&word);
+    (mark, word)
 }
 
 /// The button of "Record from" and the word on it, which says where from.
@@ -173,8 +195,8 @@ fn captioned(caption: &gtk::Label, control: &impl IsA<gtk::Widget>) -> gtk::Box 
 }
 
 /// The card's head: the program's icon, its name over what it listens to,
-/// and the recording mark.
-fn head() -> (gtk::Box, gtk::Image, gtk::Label, gtk::Label) {
+/// and the recording mark, with the mark's word last.
+fn head() -> (gtk::Box, gtk::Image, gtk::Label, gtk::Label, gtk::Label) {
     let icon = gtk::Image::builder()
         .pixel_size(LEAD_SIZE)
         .valign(gtk::Align::Center)
@@ -183,15 +205,16 @@ fn head() -> (gtk::Box, gtk::Image, gtk::Label, gtk::Label) {
     let name = text(&["heading"]);
     let listening = text(&["caption", "dim-label"]);
     let head = card_head(&icon, &name, &listening);
-    head.append(&recording_mark());
-    (head, icon, name, listening)
+    let (mark, word) = recording_mark();
+    head.append(&mark);
+    (head, icon, name, listening, word)
 }
 
 impl Recorder {
     pub(super) fn new(page: &Rc<Programs>) -> Rc<Self> {
         let node = Rc::new(Cell::new(0));
         let streams: Rc<RefCell<Vec<GlobalId>>> = Rc::default();
-        let (head, icon, name, listening) = head();
+        let (head, icon, name, listening, mark_word) = head();
         let (button, from_word) = from_button();
         let (audio, chosen) = (page.audio.clone(), streams.clone());
         let from = RouteMenu::new(button, move |device| {
@@ -249,6 +272,7 @@ impl Recorder {
             icon,
             name,
             listening,
+            mark_word,
             meter,
             choices,
             from,
@@ -335,8 +359,9 @@ impl Recorder {
                 .is_some_and(|source| source.kind == NodeKind::Sink)
         };
         // What plays on an output peaks near full scale without clipping.
-        self.meter
-            .set_played(!sources.is_empty() && sources.iter().all(monitor));
+        let output = !sources.is_empty() && sources.iter().all(monitor);
+        self.meter.set_played(output);
+        self.mark_word.set_text(&recording_word(output));
         let listening = match sources.as_slice() {
             [] => String::new(),
             [one] => {

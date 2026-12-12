@@ -348,7 +348,7 @@ impl Programs {
         let playing = card_list();
         playing.append(&system.root);
         let voice_card = VoiceCard::new(link);
-        let recording_head = section_head(&tr("Recording"));
+        let recording_head = section_head(&recorder::recording_word(false));
         let recording = card_list();
         let scrolled = crate::layout::scrolled_column(
             crate::layout::PAGE_TOP,
@@ -537,6 +537,12 @@ impl Programs {
                 &sections,
             );
         }
+        // A microphone in use is the news: the head says it while any is.
+        let output = recording
+            .iter()
+            .all(|streams| recorder::records_output(graph, streams));
+        self.recording_head
+            .set_text(&recorder::recording_word(output));
         self.show_recorders(graph, &state, &recording, &playing);
         self.show_system(graph.system_sounds().as_ref());
     }
@@ -749,7 +755,8 @@ impl Programs {
         }
     }
 
-    /// What the sidebar says: "2 playing · 1 recording", or "Nothing playing".
+    /// What the sidebar says: "2 playing · 1 recording · 1 recording sound",
+    /// the last of what plays on an output, or "Nothing playing".
     pub fn summary(graph: &Graph) -> String {
         let counted = |count: usize, one: &str, many: &str| {
             let forms = u32::try_from(count).unwrap_or(u32::MAX);
@@ -760,9 +767,22 @@ impl Programs {
         if playing > 0 {
             parts.push(counted(playing, "{count} playing", "{count} playing"));
         }
-        let recording = recording(graph).len();
-        if recording > 0 {
-            parts.push(counted(recording, "{count} recording", "{count} recording"));
+        let (outputs, microphones): (Vec<_>, Vec<_>) = recording(graph)
+            .into_iter()
+            .partition(|streams| recorder::records_output(graph, streams));
+        if !microphones.is_empty() {
+            parts.push(counted(
+                microphones.len(),
+                "{count} recording",
+                "{count} recording",
+            ));
+        }
+        if !outputs.is_empty() {
+            parts.push(counted(
+                outputs.len(),
+                "{count} recording sound",
+                "{count} recording sound",
+            ));
         }
         if parts.is_empty() {
             tr("Nothing playing")

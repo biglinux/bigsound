@@ -99,32 +99,33 @@ pub fn canceler_dir() -> Option<PathBuf> {
     std::env::var_os("XDG_RUNTIME_DIR").map(|dir| PathBuf::from(dir).join("bigsound/canceler"))
 }
 
-/// Whether a notice of the canceler stands in `dir`.
+/// Whether a notice of a canceler whose process still runs stands in `dir`;
+/// the notices of processes that are gone are removed, as [`standing`]
+/// removes fault files.
 pub fn canceler_notice_stands(dir: &Path) -> bool {
-    std::fs::read_dir(dir).is_ok_and(|mut entries| entries.next().is_some())
+    !standing(dir).is_empty()
 }
 
-/// Remove the canceler's notices in `dir`; whether there was one.
-pub fn take_canceler_notices(dir: &Path) -> bool {
+/// Remove the canceler's notices in `dir`.
+pub fn take_canceler_notices(dir: &Path) {
     let entries = match std::fs::read_dir(dir) {
         Ok(entries) => entries,
         // No canceler left one yet.
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return false,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return,
         Err(e) => {
             crate::redact::warn(&format!("reading {}: {e}", dir.display()));
-            return false;
+            return;
         }
     };
-    let mut taken = false;
     for entry in entries.take(1024).flatten() {
         match std::fs::remove_file(entry.path()) {
-            Ok(()) => taken = true,
             // Its instance went meanwhile and took it.
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-            Err(e) => crate::redact::warn(&format!("removing {}: {e}", entry.path().display())),
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
+                crate::redact::warn(&format!("removing {}: {e}", entry.path().display()));
+            }
+            _ => {}
         }
     }
-    taken
 }
 
 /// The labels of the failed plugin instances in `dir` whose process still
@@ -281,16 +282,25 @@ mod tests {
     use super::*;
 
     #[test]
-    fn canceler_notices_taken_once() {
+    fn canceler_notices_of_running_processes() {
         let dir = tempfile::tempdir().unwrap();
-        assert!(!take_canceler_notices(&dir.path().join("missing")));
-        assert!(!take_canceler_notices(dir.path()));
-        for name in ["1234-55aa", "1234-77bb"] {
-            std::fs::write(dir.path().join(name), b"").unwrap();
+        assert!(!canceler_notice_stands(&dir.path().join("missing")));
+        take_canceler_notices(&dir.path().join("missing"));
+        assert!(!canceler_notice_stands(dir.path()));
+        let gone = dir.path().join(format!("{}-55aa", u32::MAX));
+        std::fs::write(&gone, b"").unwrap();
+        assert!(!canceler_notice_stands(dir.path()));
+        assert!(!gone.exists());
+        for name in ["55aa", "77bb"] {
+            std::fs::write(
+                dir.path().join(format!("{}-{name}", std::process::id())),
+                b"",
+            )
+            .unwrap();
         }
-        assert!(take_canceler_notices(dir.path()));
+        assert!(canceler_notice_stands(dir.path()));
+        take_canceler_notices(dir.path());
         assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 0);
-        assert!(!take_canceler_notices(dir.path()));
     }
 
     #[test]

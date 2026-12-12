@@ -120,7 +120,8 @@ impl Told {
 ///
 /// # Errors
 ///
-/// Without `XDG_RUNTIME_DIR`, a watch on the fault folder or a session bus.
+/// Without `XDG_RUNTIME_DIR`, a watch on a folder that exists or a session
+/// bus.
 pub fn run(identity: Identity) -> Result<()> {
     let dir = faults::dir().context("no XDG_RUNTIME_DIR, so no fault files to watch")?;
     let canceler = faults::canceler_dir().context("no XDG_RUNTIME_DIR")?;
@@ -302,8 +303,9 @@ fn restart_due(written: &Entries, now: u128) -> Result<(), u128> {
         .get(CANCELER_RESTART)
         .and_then(|value| value.parse::<u128>().ok());
     match last {
-        Some(last) if now.saturating_sub(last) < RESTART_EVERY_MS => {
-            Err(RESTART_EVERY_MS - now.saturating_sub(last))
+        // A restart written ahead of a clock set back is no reason to wait.
+        Some(last) if last <= now && now - last < RESTART_EVERY_MS => {
+            Err(RESTART_EVERY_MS - (now - last))
         }
         _ => Ok(()),
     }
@@ -340,13 +342,13 @@ fn tell(conn: &zbus::Connection, shown: &AtomicU32, newly: &[String]) {
 }
 
 /// Send [`Event::Folder`] to `events` whenever a file in one of `dirs`
-/// comes or goes, each made first; the thread that sends them runs until
-/// the process ends.
+/// comes or goes; the thread that sends them runs until the process ends.
+/// A folder missing is left unwatched: a path unit reloaded in the session
+/// has not made it, and its own watch starts this service again.
 fn watch(dirs: &[&Path], events: mpsc::Sender<Event>) -> Result<()> {
     use std::io::Read;
     use std::os::fd::FromRawFd;
     use std::os::unix::ffi::OsStrExt;
-    use std::os::unix::fs::DirBuilderExt;
     // SAFETY: inotify_init1 returns a new descriptor or -1; on success the
     // File owns it and closes it on drop.
     let fd = unsafe { libc::inotify_init1(libc::IN_CLOEXEC) };
@@ -357,12 +359,9 @@ fn watch(dirs: &[&Path], events: mpsc::Sender<Event>) -> Result<()> {
     let mut inotify = unsafe { std::fs::File::from_raw_fd(fd) };
     let mask = libc::IN_CLOSE_WRITE | libc::IN_DELETE | libc::IN_MOVED_TO | libc::IN_MOVED_FROM;
     for dir in dirs {
-        // A path unit loaded before it watched a folder has not made it.
-        std::fs::DirBuilder::new()
-            .recursive(true)
-            .mode(0o700)
-            .create(dir)
-            .with_context(|| format!("making {}", dir.display()))?;
+        if !dir.is_dir() {
+            continue;
+        }
         let path = std::ffi::CString::new(dir.as_os_str().as_bytes())?;
         // SAFETY: `fd` is open and `path` a NUL-terminated string.
         if unsafe { libc::inotify_add_watch(fd, path.as_ptr(), mask) } < 0 {
@@ -627,6 +626,7 @@ mod tests {
             restart_due(&at(&(now - RESTART_EVERY_MS).to_string()), now),
             Ok(())
         );
+        assert_eq!(restart_due(&at(&(now + 60_000).to_string()), now), Ok(()));
     }
 
     /// A fault Try again reset is not marked again while its file stands as

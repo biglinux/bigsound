@@ -376,12 +376,7 @@ def missing_device(gui):
         names = [node.get_name(), node.get_parent().get_name()] if node else []
         return any(name.startswith('Modo de Fone Bluetooth') for name in names)
 
-    try:
-        wait_for(on_mode, 'the focus on the headphones\' mode')
-    except AssertionError:
-        node = focused()
-        print('focused:', node and (node.get_role_name(), node.get_name(), node.get_parent().get_name()), flush=True)
-        raise
+    wait_for(on_mode, 'the focus on the headphones\' mode')
     # The focus scrolls the cards; the note stays above them.
     frame = next(accessibles(None, 'frame')).get_extents(Atspi.CoordType.WINDOW)
     box = note.get_extents(Atspi.CoordType.WINDOW)

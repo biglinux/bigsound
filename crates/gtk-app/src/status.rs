@@ -290,7 +290,7 @@ mod tests {
         assert_eq!(Situation::Running.sentence(), None);
     }
 
-    /// The brief's rule: three departures within a minute start the loop,
+    /// Three departures within a minute start the loop,
     /// which ends once WirePlumber has run for a minute, and turns into
     /// "keeps going down after restarting" when it leaves after a restart.
     #[test]

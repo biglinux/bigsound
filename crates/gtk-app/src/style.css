@@ -96,10 +96,6 @@ button.mute { min-width: 30px; min-height: 30px; padding: 0; }
 list.strip-details { background-color: alpha(currentColor, 0.03); border-top: 1px solid alpha(currentColor, 0.08); }
 list.strip-details > row { padding-left: 78px; background: none; }
 list.strip-details .formats, list.strip-details .channels-section { padding: 10px 12px; }
-/* On Listen the details stand alone under the device's card: no strip to
- * line up with. */
-/* One output shows; the hidden rows after it would leave its separator. */
-list.mixer.in-use > row { border-bottom: none; }
 list.mixer > label.placeholder { padding: 14px 12px; }
 /* Cards to check: the card, why it gives no sound, and Use under it. */
 .notice-row { padding: 12px; }

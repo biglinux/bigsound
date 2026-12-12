@@ -484,6 +484,8 @@ pub(super) fn watch_route_settings(
     let Ok(metadata) = registry.bind::<pw::metadata::Metadata, _>(global) else {
         return;
     };
+    // A new object, as after WirePlumber restarted, echoes no older write.
+    building.system_sounds_written.replace(None);
     let listener = metadata
         .add_listener_local()
         .property({
@@ -534,8 +536,18 @@ pub(super) fn write_system_sounds(building: &Building, level: Option<crate::Volu
         log::info!("audio: the server keeps no level for notification sounds");
         return;
     };
+    let stored = level.stored();
+    // The server echoes only a change: an equal write would wait forever.
+    if building
+        .graph
+        .borrow()
+        .system_sounds()
+        .map(|now| now.stored())
+        == Some(stored.clone())
+    {
+        return;
+    }
     with_metadata(building, "route-settings", |metadata| {
-        let stored = level.stored();
         metadata.set_property(0, SYSTEM_SOUNDS, Some("Spa:String:JSON"), Some(&stored));
         // The whole level is written: a change sent before the server's echo
         // comes back starts from this one, not from the level before it.

@@ -301,8 +301,7 @@ pub fn hearing_bands(gains: &[f64; 6]) -> [Band; 6] {
         q: HEARING_Q as f32,
         gain_db: gains[band] as f32,
     });
-    let start = points.map(|point| point.gain_db);
-    big_eq::sections::solve(HEARING_RATE, &points, &start).bands
+    big_eq::sections::solve(HEARING_RATE, &points).bands
 }
 
 /// `x` moved toward 0 by `zone`, and 0 within it.

@@ -48,14 +48,10 @@ pub struct Sections<const N: usize> {
 }
 
 /// The sections whose summed curve at `sample_rate` passes through each of
-/// `points` at its gain, starting the solve from the section gains `start`
-/// (the last solution, or the points' own gains). A point off, or past the
+/// `points` at its gain, the solve starting from the points' own gains, so
+/// the same points always give the same sections. A point off, or past the
 /// filters' reach, takes no part and its section stays at 0 dB.
-pub fn solve<const N: usize>(
-    sample_rate: f32,
-    points: &[Band; N],
-    start: &[f32; N],
-) -> Sections<N> {
+pub fn solve<const N: usize>(sample_rate: f32, points: &[Band; N]) -> Sections<N> {
     let taking = |point: &Band| {
         point.kind != Kind::Off
             && point.freq_hz.is_finite()
@@ -74,7 +70,7 @@ pub fn solve<const N: usize>(
     });
     let mut gains: [f32; N] = std::array::from_fn(|index| {
         if part[index] {
-            start[index].clamp(-SECTION_DB, SECTION_DB)
+            points[index].gain_db.clamp(-SECTION_DB, SECTION_DB)
         } else {
             0.0
         }
@@ -99,8 +95,10 @@ pub fn solve<const N: usize>(
         table[j] = levels(j, gains[j]);
     }
     let mut miss = misses(&table);
+    // A step can miss more than the one before it: the best gains found go.
+    let mut best = (worst(&miss), gains);
     for _ in 0..STEPS {
-        if worst(&miss) <= TOLERANCE_DB / 100.0 {
+        if best.0 <= TOLERANCE_DB / 100.0 {
             break;
         }
         // The slope of each section's level at every point, as a column.
@@ -119,10 +117,14 @@ pub fn solve<const N: usize>(
             table[j] = levels(j, gains[j]);
         }
         miss = misses(&table);
+        if worst(&miss) < best.0 {
+            best = (worst(&miss), gains);
+        }
     }
+    let (missed, gains) = best;
     Sections {
         bands: std::array::from_fn(|index| section(points[index], gains[index])),
-        reached: worst(&miss) <= TOLERANCE_DB,
+        reached: missed <= TOLERANCE_DB,
     }
 }
 
@@ -205,7 +207,7 @@ mod tests {
     }
 
     fn solved(points: &[Band; POINTS]) -> Sections<POINTS> {
-        solve(RATE, points, &points.map(|point| point.gain_db))
+        solve(RATE, points)
     }
 
     /// The largest distance in dB between the solved curve and a point.
@@ -215,6 +217,24 @@ mod tests {
             .iter()
             .map(|point| (curve.db_at(point.freq_hz) - f64::from(point.gain_db)).abs())
             .fold(0.0, f64::max)
+    }
+
+    /// Guards: regression: a solve whose steps miss more than where they
+    /// began keeps the best curve found. Oracle: the points' own gains as
+    /// sections miss by `start`, measured by [`Response`] apart from it.
+    #[test]
+    fn solve_keeps_its_best_curve() {
+        let mut points = with_gains(LISTEN_POINTS, [0.0; POINTS]);
+        points[7].freq_hz = 1030.0;
+        points[6].gain_db = 10.0;
+        points[7].gain_db = -10.0;
+        let start = Sections {
+            bands: points.map(|point| section(point, point.gain_db)),
+            reached: false,
+        };
+        let begun = largest_miss(&points, &start);
+        let found = largest_miss(&points, &solved(&points));
+        assert!(found <= begun + 1e-6, "{found} dB after the solve, {begun} dB at its start");
     }
 
     /// Oracle: the curve is the product of the RBJ sections' magnitudes,
@@ -273,7 +293,7 @@ mod tests {
     fn points_past_reach_leave_solve() {
         let mut points = with_gains(LISTEN_POINTS, [3.0; POINTS]);
         points[11].gain_db = 20.0;
-        let sections = solve(16000.0, &points, &points.map(|point| point.gain_db));
+        let sections = solve(16000.0, &points);
         assert!(sections.reached);
         assert_eq!(sections.bands[10].gain_db, 0.0);
         assert_eq!(sections.bands[11].gain_db, 0.0);

@@ -394,9 +394,11 @@ impl Pages {
                 _ => {}
             },
         );
-        let speak = self.speak.clone();
-        self.audio
-            .connect_spectrum(move |node, bands| speak.spectrum(node, bands));
+        let (speak, inputs) = (self.speak.clone(), self.inputs.clone());
+        self.audio.connect_spectrum(move |node, bands| {
+            speak.spectrum(node, bands);
+            inputs.spectrum(node, bands);
+        });
     }
 
     /// Each reading of the graph reaches the mixer pages and the sidebar's

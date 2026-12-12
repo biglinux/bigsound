@@ -24,7 +24,7 @@ use crate::naming::{naming, show_icon};
 use crate::running;
 use crate::silence::{self, ProgramName};
 use crate::tr;
-use bigsound_audio::{AudioCommand, ClipMarks, GlobalId, Graph, Node, NodeKind};
+use bigsound_audio::{AudioCommand, ClipMarks, GlobalId, Graph, Node, NodeKind, SPECTRUM_BANDS};
 use bigsound_core::state::State;
 use device::{Device, send};
 use gtk::prelude::*;
@@ -599,6 +599,9 @@ impl Devices {
         for device in self.devices.borrow().iter() {
             if device.node.get() == node {
                 device.strip.level(peak);
+                if let Some(chain) = device.chain() {
+                    chain.level(peak);
+                }
                 if device.clips() {
                     device.show_clip(self.marks.borrow_mut().observe(node, peak));
                 }
@@ -611,6 +614,26 @@ impl Devices {
                 }
             }
         }
+    }
+
+    /// A reading of the spectrum of `node`, for its equalizer while open.
+    pub fn spectrum(&self, node: GlobalId, bands: &[f32; SPECTRUM_BANDS]) {
+        for device in self.devices.borrow().iter() {
+            if device.node.get() == node
+                && let Some(chain) = device.chain()
+            {
+                chain.spectrum(bands);
+            }
+        }
+    }
+
+    /// The microphone whose equalizer is open, while something records
+    /// from it.
+    pub fn equalized(&self, graph: &Graph) -> Option<GlobalId> {
+        self.devices
+            .borrow()
+            .iter()
+            .find_map(|device| device.chain()?.equalized(Some(graph)))
     }
 
     /// Clear the "Reached full scale" mark of `node`, as the person clicking it

@@ -411,7 +411,7 @@ impl Device {
         if let Some(listen_back) = &listen_back {
             list.append(&listen_back.row);
         }
-        let chain = (!output).then(|| Chain::of_microphone(&page.client));
+        let chain = (!output).then(|| Chain::of_microphone(&page.client, &page.audio));
         for row in chain.iter().flat_map(|chain| &chain.rows) {
             list.append(row);
         }
@@ -672,6 +672,11 @@ impl Device {
     /// Whether this is the device in use, as its radio shows.
     pub(super) fn in_use(&self) -> bool {
         self.radio.is_active()
+    }
+
+    /// The filters of an input.
+    pub(super) fn chain(&self) -> Option<&Rc<Chain>> {
+        self.chain.as_ref()
     }
 
     /// Whether the device takes the "Reached full scale" mark.

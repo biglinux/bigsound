@@ -63,6 +63,9 @@ impl Seen {
 
 /// What the row says of `hearing`.
 fn summary(hearing: &Hearing) -> String {
+    if hearing.off {
+        return tr("Hearing adjustment kept, turned off");
+    }
     let [left, right] = hearing
         .boosts()
         .map(|boosts| boosts.iter().copied().fold(0.0_f64, f64::max));
@@ -203,12 +206,15 @@ struct Run {
 pub(super) struct HearingTest {
     pub(super) row: adw::ActionRow,
     start: gtk::Button,
+    /// Plays the adjustment kept, or keeps it silent to hear the difference.
+    switch: gtk::Switch,
     remove: gtk::Button,
     client: Weak<Client>,
     audio: Weak<Audio>,
     /// The output in use as the last graph showed it.
     seen: RefCell<Option<Seen>>,
     run: RefCell<Option<Rc<Run>>>,
+    updating: Cell<bool>,
 }
 
 impl HearingTest {
@@ -228,21 +234,35 @@ impl HearingTest {
             .label(tr("Start…"))
             .valign(gtk::Align::Center)
             .build();
+        let switch = gtk::Switch::builder().valign(gtk::Align::Center).build();
         row.add_suffix(&start);
         row.add_suffix(&remove);
+        row.add_suffix(&switch);
         let test = Rc::new(HearingTest {
             row,
             start,
+            switch,
             remove,
             client: client.clone(),
             audio: audio.clone(),
             seen: RefCell::default(),
             run: RefCell::default(),
+            updating: Cell::new(false),
         });
         let weak = Rc::downgrade(&test);
         test.start.connect_clicked(move |_| {
             if let Some(test) = weak.upgrade() {
                 test.begin();
+            }
+        });
+        let weak = Rc::downgrade(&test);
+        test.switch.connect_active_notify(move |switch| {
+            let Some(test) = weak.upgrade() else {
+                return;
+            };
+            if !test.updating.get() {
+                let command = Command::Correct(None, Correction::PlayHearing(switch.is_active()));
+                crate::client::send(&test.client, switch, command);
             }
         });
         let weak = Rc::downgrade(&test);
@@ -297,6 +317,18 @@ impl HearingTest {
             .update_property(&[gtk::accessible::Property::Label(
                 &tr("Test my hearing with {device}").replace("{device}", device),
             )]);
+        self.updating.set(true);
+        self.switch.set_visible(state.hearing.is_some());
+        self.switch.set_sensitive(!original);
+        big_gtk_kit::switch::set_active(
+            &self.switch,
+            state.hearing.as_ref().is_some_and(|hearing| !hearing.off),
+        );
+        self.switch
+            .update_property(&[gtk::accessible::Property::Label(
+                &tr("Play the hearing adjustment on {device}").replace("{device}", device),
+            )]);
+        self.updating.set(false);
         self.remove.set_visible(state.hearing.is_some());
         // Under Original sound it rests with Start, which its click focuses.
         self.remove.set_sensitive(!original);
@@ -461,7 +493,11 @@ impl HearingTest {
             return;
         }
         let [left_db, right_db] = *run.thresholds.borrow();
-        let hearing = Hearing { left_db, right_db };
+        let hearing = Hearing {
+            left_db,
+            right_db,
+            off: false,
+        };
         run.over.set(true);
         run.dialog.close();
         let Some(client) = self.client.upgrade() else {

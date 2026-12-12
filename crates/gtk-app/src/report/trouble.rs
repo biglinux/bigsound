@@ -15,7 +15,7 @@ use crate::client::Client;
 use crate::devices::calibration;
 use crate::devices::listen_back::ListenBack;
 use crate::naming::naming;
-use crate::silence::{self, FOCUS_VOLUME, ProgramName};
+use crate::silence::{self, FOCUS_SETTINGS, FOCUS_VOLUME, ProgramName};
 use crate::tr;
 use big_gtk_kit::dialog::Dialog;
 use bigsound_audio::{AudioCommand, GlobalId, Graph};
@@ -53,8 +53,20 @@ struct Symptom {
     answers: Vec<Answer>,
 }
 
-/// The symptoms, in order: the nine a person most often has, then two more
-/// with the sentence that saves a search.
+/// How many of the symptoms Home lists, the first ones.
+const ON_HOME: usize = 7;
+
+/// The symptoms Home lists, in the person's words.
+pub fn common_symptoms() -> Vec<String> {
+    symptoms()
+        .into_iter()
+        .take(ON_HOME)
+        .map(|symptom| symptom.says)
+        .collect()
+}
+
+/// The symptoms, in order: the seven Home lists, then the others a person
+/// often has, the last two with the sentence that saves a search.
 fn symptoms() -> Vec<Symptom> {
     let cards = || Doing::Silence(silence::Fix::Cards);
     let volume = || Doing::Silence(silence::Fix::Output(FOCUS_VOLUME));
@@ -77,6 +89,58 @@ fn symptoms() -> Vec<Symptom> {
             ],
         ),
         symptom(
+            tr("My voice is too low on a call, or it distorts"),
+            Some(Question::Gain),
+            vec![Answer::AdjustVolume],
+        ),
+        symptom(
+            tr("The other person hears an echo"),
+            None,
+            vec![Answer::Leads(
+                tr("Reduce the echo, in Speak"),
+                tr("Turn it on if the person you talk to hears their own voice back"),
+                Doing::View("app.input-view"),
+            )],
+        ),
+        symptom(
+            tr("The volume changes a lot from one video to the next"),
+            None,
+            vec![Answer::Leads(
+                tr("Make the volume even, in Listen"),
+                tr("Quiet speech and loud scenes come to a similar volume"),
+                Doing::View("app.listen-view"),
+            )],
+        ),
+        symptom(
+            tr("I cannot make out what people say"),
+            None,
+            vec![Answer::Leads(
+                tr("Make voices clearer, in Listen"),
+                tr("Voices stand out from music and effects"),
+                Doing::View("app.listen-view"),
+            )],
+        ),
+        symptom(
+            tr("The voices do not match the lips"),
+            None,
+            vec![Answer::Leads(
+                tr("Sync with the picture"),
+                tr(
+                    "Opens the settings of the output in use, where the sound can wait for the picture",
+                ),
+                Doing::Silence(silence::Fix::Output(FOCUS_SETTINGS)),
+            )],
+        ),
+        symptom(
+            tr("The Bluetooth headphones sound muffled"),
+            None,
+            vec![Answer::Leads(
+                tr("See the headphones' mode in Devices"),
+                tr("Listening only has the best sound"),
+                cards(),
+            )],
+        ),
+        symptom(
             tr("My microphone does not work"),
             Some(Question::Microphone),
             vec![
@@ -87,11 +151,6 @@ fn symptoms() -> Vec<Symptom> {
                 ),
                 Answer::ListenBack,
             ],
-        ),
-        symptom(
-            tr("My microphone is too quiet, or it distorts"),
-            Some(Question::Gain),
-            vec![Answer::AdjustVolume],
         ),
         symptom(
             tr("The sound stutters or takes a moment to start"),
@@ -114,15 +173,6 @@ fn symptoms() -> Vec<Symptom> {
                 tr("See the program in Programs"),
                 tr("Opens its row, with the volume and where it plays"),
                 Doing::View("app.programs-view"),
-            )],
-        ),
-        symptom(
-            tr("The Bluetooth headphones sound bad"),
-            None,
-            vec![Answer::Leads(
-                tr("See the headphones' mode in Devices"),
-                tr("Listening only has the best sound"),
-                cards(),
             )],
         ),
         symptom(
@@ -540,9 +590,14 @@ fn content(symptoms: &adw::PreferencesGroup, footer: &gtk::Box) -> adw::ToolbarV
 }
 
 impl Trouble {
-    /// The dialog's content over `audio`'s reading; its buttons act through
-    /// `client`.
-    fn new(client: &Weak<Client>, audio: &Weak<Audio>, program_name: &ProgramName) -> Rc<Self> {
+    /// The dialog's content over `audio`'s reading, the symptom `open`
+    /// opened; its buttons act through `client`.
+    fn new(
+        client: &Weak<Client>,
+        audio: &Weak<Audio>,
+        program_name: &ProgramName,
+        open: Option<&str>,
+    ) -> Rc<Self> {
         let in_use = InUse::new(audio, client);
         let group = adw::PreferencesGroup::new();
         let (mut checked, mut measured, mut expanders) = (Vec::new(), None, Vec::new());
@@ -578,10 +633,16 @@ impl Trouble {
             group.add(&expander);
             expanders.push(expander);
         }
-        let open = Rc::new(RefCell::new(None));
-        one_open(&expanders, &open);
+        let opened = Rc::new(RefCell::new(None));
+        one_open(&expanders, &opened);
+        if let Some(expander) = expanders
+            .iter()
+            .find(|expander| Some(expander.title().as_str()) == open)
+        {
+            expander.set_expanded(true);
+        }
         Rc::new(Trouble {
-            content: content(&group, &footer(audio, &open)),
+            content: content(&group, &footer(audio, &opened)),
             checked,
             in_use,
             measured,
@@ -708,17 +769,17 @@ fn insert_after(expander: &adw::ExpanderRow, row: &adw::ActionRow, sibling: &adw
     }
 }
 
-/// Open "What is happening?" over `parent`: its findings follow
-/// `audio`'s reading, naming a program as `program_name` does, and its
-/// buttons act through `client`. Closing it stops a measurement or a
-/// playback it started.
+/// Open "What is happening?" over `parent`, the symptom `open` opened:
+/// its findings follow `audio`'s reading, naming a program as
+/// `program_name` does, and its buttons act through `client`. Closing it
+/// stops a measurement or a playback it started.
 pub fn open(
     parent: &impl IsA<gtk::Widget>,
     client: &Weak<Client>,
-    audio: &Weak<Audio>,
-    program_name: &ProgramName,
+    (audio, program_name): (&Weak<Audio>, &ProgramName),
+    open: Option<&str>,
 ) {
-    let trouble = Trouble::new(client, audio, program_name);
+    let trouble = Trouble::new(client, audio, program_name, open);
     let dialog = Dialog::builder(Some(parent))
         .title(tr("What is happening?"))
         .content_width(500)
@@ -734,9 +795,8 @@ pub fn open(
 mod tests {
     use super::*;
 
-    /// The nine symptoms of the approved design come first, in its order,
-    /// then the two kept from the report this dialog replaces; each has an
-    /// answer, and one measures.
+    /// The seven symptoms of the approved Home come first, in its order,
+    /// then the others; each has an answer, and one measures.
     #[test]
     fn symptoms_in_order_with_answers() {
         let all = symptoms();
@@ -745,18 +805,23 @@ mod tests {
             says,
             [
                 "I cannot hear any sound",
+                "My voice is too low on a call, or it distorts",
+                "The other person hears an echo",
+                "The volume changes a lot from one video to the next",
+                "I cannot make out what people say",
+                "The voices do not match the lips",
+                "The Bluetooth headphones sound muffled",
                 "My microphone does not work",
-                "My microphone is too quiet, or it distorts",
                 "The sound stutters or takes a moment to start",
                 "I hear from one side only",
                 "One program has no sound",
-                "The Bluetooth headphones sound bad",
                 "The TV or the monitor (HDMI) does not appear",
                 "The sound stopped after suspending the computer",
                 "The sound comes out of the wrong place",
                 "The volume is too low even at 100%",
             ]
         );
+        assert_eq!(common_symptoms(), says[..ON_HOME]);
         assert!(all.iter().all(|symptom| !symptom.answers.is_empty()));
         let every: Vec<&Answer> = all.iter().flat_map(|symptom| &symptom.answers).collect();
         for once in [Answer::Measure, Answer::Restart, Answer::TestSound] {

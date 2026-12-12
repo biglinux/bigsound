@@ -1,18 +1,15 @@
-//! What "Optimized for" offers: the five device targets, each a bundled
+//! What "Type of device" offers: the five device targets, each a bundled
 //! profile of BigSound, and Original sound, which plays without
 //! BigSound's graph; and how a profile name reads on screen.
-use crate::naming::{BLUETOOTH_ICONS, HEADPHONE_ICONS, LAPTOP_ICONS, SCREEN_ICONS, SPEAKER_ICONS};
 use crate::{n, tr};
 pub use bigsound_core::profiles::ORIGINAL;
 use bigsound_core::profiles::Target as Bundled;
 use gtk::gio;
 
-/// One target: the profile behind it, its icon (with the Adwaita fallback
-/// for themes without the first) and the words of its tile, which can
-/// differ on a Bluetooth device.
+/// One target: the profile behind it and the words of its choice, which
+/// can differ on a Bluetooth device.
 pub struct Target {
     pub profile: &'static str,
-    icons: &'static [&'static str],
     title: &'static str,
     subtitle: &'static str,
     /// What the Listen card of Home says while Automatic picks it.
@@ -20,11 +17,10 @@ pub struct Target {
     bluetooth_subtitle: Option<&'static str>,
 }
 
-/// The tiles in the order they show.
+/// The targets in the order they show.
 pub const TARGETS: [Target; 6] = [
     Target {
         profile: Bundled::Notebook.bundled_profile(),
-        icons: LAPTOP_ICONS,
         title: n("Laptop speakers"),
         subtitle: n("Stronger bass and steady volume for small speakers"),
         automatic: n("Automatic: tuned for laptop speakers"),
@@ -32,7 +28,6 @@ pub const TARGETS: [Target; 6] = [
     },
     Target {
         profile: Bundled::Headphones.bundled_profile(),
-        icons: HEADPHONE_ICONS,
         title: n("Headphones"),
         subtitle: n("Sound in front of you, as from speakers"),
         automatic: n("Automatic: tuned for headphones"),
@@ -40,7 +35,6 @@ pub const TARGETS: [Target; 6] = [
     },
     Target {
         profile: Bundled::Bluetooth.bundled_profile(),
-        icons: BLUETOOTH_ICONS,
         title: n("Bluetooth speaker"),
         subtitle: n("More bass and treble, without distortion at full volume"),
         automatic: n("Automatic: tuned for a Bluetooth speaker"),
@@ -48,7 +42,6 @@ pub const TARGETS: [Target; 6] = [
     },
     Target {
         profile: Bundled::Tv.bundled_profile(),
-        icons: SCREEN_ICONS,
         title: n("TV or monitor"),
         subtitle: n("Light enhancement that leaves a soundbar or receiver alone"),
         automatic: n("Automatic: tuned for a TV or monitor"),
@@ -56,7 +49,6 @@ pub const TARGETS: [Target; 6] = [
     },
     Target {
         profile: Bundled::Speakers.bundled_profile(),
-        icons: SPEAKER_ICONS,
         title: n("Speakers"),
         subtitle: n("Balanced enhancement for desktop, USB and other speakers"),
         automatic: n("Automatic: tuned for speakers"),
@@ -64,7 +56,6 @@ pub const TARGETS: [Target; 6] = [
     },
     Target {
         profile: ORIGINAL,
-        icons: &["media-optical-cd-audio-symbolic", "media-optical-symbolic"],
         title: n("Original sound (no enhancements)"),
         subtitle: n("BigSound leaves the sound of this device alone; no delay"),
         automatic: n("Automatic: original sound"),
@@ -91,10 +82,6 @@ impl Target {
 
     pub fn automatic(&self) -> String {
         tr(self.automatic)
-    }
-
-    pub fn icon(&self) -> gio::ThemedIcon {
-        gio::ThemedIcon::from_names(self.icons)
     }
 }
 

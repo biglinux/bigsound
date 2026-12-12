@@ -10,34 +10,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "Bass frequency"
-msgstr "Честота на баса"
-
-msgid ""
-"Where the speaker stops playing bass; below it the bass is recreated from "
-"harmonics"
-msgstr ""
-"Където високоговорителят спира да възпроизвежда бас; под нея басът се "
-"пресъздава от хармоници"
-
-msgid "Clarity frequency"
-msgstr "Честота на яснотата"
-
-msgid "From here up, treble harmonics add brightness"
-msgstr "Оттук нагоре високите хармоници добавят блясък"
-
 msgid "Stereo width"
 msgstr "Стерео ширина"
-
-msgid "Opens the sides; 1.0 leaves it as it is. Raise it with care."
-msgstr ""
-"Разширява страните; 1,0 оставя звука както е. Увеличавайте внимателно."
-
-msgid "Bass center"
-msgstr "Център на баса"
-
-msgid "Below this frequency the bass stays in the center, without widening"
-msgstr "Под тази честота басът остава в центъра, без разширяване"
 
 msgid "Input gain"
 msgstr "Входно усилване"
@@ -68,14 +42,6 @@ msgstr "Запазване като профил…"
 
 msgid "Bass boost"
 msgstr "Усилване на баса"
-
-msgid "Filter original bass"
-msgstr "Филтриране на оригиналния бас"
-
-msgid "Removes the bass the speaker cannot play, after recreating it"
-msgstr ""
-"Премахва баса, който високоговорителят не може да възпроизведе, след като го"
-" пресъздаде"
 
 msgid "Clarity"
 msgstr "Яснота"
@@ -121,9 +87,6 @@ msgstr ""
 "Измервания, използвани при „Меко“, „Естествено“ и „Силно“. Промяната спира "
 "звука за момент."
 
-msgid "Neumann KU100 (default)"
-msgstr "Neumann KU100 (стандартно)"
-
 msgid "Speaker angle"
 msgstr "Ъгъл на тонколоните"
 
@@ -133,22 +96,6 @@ msgid ""
 msgstr ""
 "Колко встрани от предната посока стоят виртуалните тонколони: по-широкият "
 "ъгъл разширява сцената. Промяната спира звука за момент."
-
-msgid "Speaker height"
-msgstr "Височина на тонколоните"
-
-msgid ""
-"How far above or below your ears the virtual speakers stand. Changing it "
-"pauses the sound for a moment."
-msgstr ""
-"Колко над или под ушите ви стоят виртуалните тонколони. Промяната спира "
-"звука за момент."
-
-msgid ""
-"Amount, speaker angle and height apply with Soft, Natural or Intense depth"
-msgstr ""
-"Силата на ефекта, ъгълът и височината на тонколоните важат при дълбочина "
-"„Меко“, „Естествено“ или „Силно“"
 
 msgid "Loading the sound at the new angle"
 msgstr "Зареждане на звука под новия ъгъл"

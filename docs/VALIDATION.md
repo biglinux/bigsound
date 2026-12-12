@@ -509,11 +509,12 @@ microphone app's command line is the built one beside the window, never the
 installed one.
 
 It captures its GTK views per theme at 2× scale through the application's
-actions: Listen, Type of sound and Adjust to my taste, Listen playing a tone
-loud, its Equalizer drawing what plays and quieter, Listen with Original sound chosen, with
-the speakers muted and asking whether a USB output records, Advanced
-settings, Equalizer, Type of sound after a profile is chosen, Advanced
-settings with Amount changed and with the angles moved, Sound outputs,
+actions: Listen, the page of the output in use and Adjust to my taste,
+Listen playing a tone loud, its Equalizer drawing what plays and quieter,
+Listen with Original sound chosen, with the speakers muted and asking
+whether a USB output records, Equalizer, Listen after a profile is chosen,
+Adjust to my taste with Amount changed and with the angles moved, Sound
+outputs,
 Sound outputs with the HDMI device's More settings open, Devices, with the
 headphones in Listening and speaking, with the receiver's mode unavailable
 and with no sound card,
@@ -521,11 +522,11 @@ Sound outputs with the 5.1 channels and a test tone playing, with the
 internal card off and answering No to Test the sound, Listen's Change where
 the sound plays with the check boxes of several places and Listen playing on
 two, Microphones with the headphone microphone kept off, Microphones, Speak,
-its "?", its Change the microphone, Voice sound in Custom
-and More options, Programs with nothing playing, with two
+its "?", its Change microphone, Voice sound in Custom
+and Adjust to my taste, Programs with nothing playing, with two
 programs playing and one recording, with a program sent to the TV and its card open, and with the voice
 highlighted, the
-diagnostic report with its technical details open, Adjust to my taste
+diagnostic report with its technical details open, Saved profiles
 with a preset saved in the window, and the alert of a change refused while
 another program holds the files' lock.
 
@@ -533,14 +534,18 @@ A 1 kHz tone near full scale plays on the speakers: at 100 % the meters of
 Home and Listen say "Too loud" or "Almost too loud", at 30 % "Good
 level", and muted "Muted", so they read the sound after the output's
 volume. On Listen, the first card names the output in use as `pactl` has
-it, the meter rests with "Nothing playing", Equalizer opens the
-equalizer, and Tab from Change where the sound plays reaches Equalizer, the
-volume and its number, Test the sound,
-Improve the sound, Type of sound, Enveloping sound and Adjust to my taste in
-that order. Original sound applied from the command line selects its tile,
-says itself under Improve the sound and in the Sound outputs tag, and leaves
-Enveloping sound, Bass, Clarity, Even volume and the way to Advanced
-settings insensitive, until BigSound is applied again. The speakers muted
+it, the meter rests with "Nothing playing", the two amounts say "A
+little" and "Medium" for the BigSound profile, Configure opens the page of
+the output in use with Type of device, and Tab from Change where the sound
+plays reaches Configure, the volume and its number, Test the sound, Improve
+the sound, Night mode, Make voices clearer, Make the volume even, the
+status row and Adjust to my taste in that order. Adjust to my taste names
+the output as Listen does and holds Enveloping sound, read with the line
+of the value chosen, and the way to the equalizer. Original sound applied
+from the command line names itself in Type of device, says itself under
+Improve the sound and in the Sound outputs tag, and leaves Night mode, the
+two amounts, Bass and Enveloping sound insensitive, until BigSound is
+applied again. The speakers muted
 with `pactl` make the card say why, with Test the sound, and its Unmute
 unmutes them in PipeWire; at 0 % its Show the volume gives the focus
 to their volume. In Sound outputs, Test the sound links a `bigsound.test-tone`
@@ -556,38 +561,41 @@ which strips take the mark, and `bigsound-audio`'s test checks the latch.
 
 On Speak, opened by `input-view` and by `bigsound-app --input` on a window
 already open and on a new one, the first card names the microphone in use
-as `pactl` has it, with "You speak through this microphone" and the model,
-the meter rests with "Microphone not in use now", and Tab from Change the
-microphone reaches Equalizer, the mute, the volume and its number, Adjust
-volume for my voice, Hear my voice, Remove background noise, Light or High
-quality, the "?", the intensity, Remove echo, Voice sound and More
-options in that order. A test
+as `pactl` has it, under "You speak through" and over the model, the
+meter rests with "Microphone not in use now", and Tab from Change
+microphone reaches the mute, the volume and its number, Adjust volume for
+my voice, Hear my voice, Remove background noise, Light or High quality,
+the "?", the intensity, Reduce the echo and Adjust to my taste in that
+order. A test
 source a recorder records, at 50 % (−18 dBFS), is offered by Change the
 microphone with Adjust each microphone…; choosing it makes it `pactl`'s
 default source, its meter says "Good level", and Adjust each microphone… opens Microphones with both. The noise
 switch, Light and High quality, the intensity (by drag in the shared
-capture entry first) and Remove echo reach the microphone app's
-settings.json and its `show`, and Remove echo then reads what
+capture entry first) and Reduce the echo reach the microphone app's
+settings.json and its `show`, and Reduce the echo then reads what
 `processing.lua` tells of the canceler; Adjust volume for my voice opens
 the calibration, and Hear my voice links the listen-back nodes
-in `pw-dump` until pressed again. In the Voice sound card, Podcast writes the podcast
-curve to the settings and the shared entry, Custom shows the bands,
-and Natural turns the equalizer off; in More options, Even out loud and
+in `pw-dump` until pressed again. In Voice sound, Podcast writes the
+podcast curve to the settings and the shared entry, Custom shows the
+bands, and Natural turns the equalizer off; Adjust to my taste opens the
+voice equalizer, where a point moved from the keyboard is the person's
+curve, and there Even out loud and
 quiet speech and Microphone filters reach the settings and the shared entry,
 Silence when I'm not speaking and Voice detection wait while Remove
 background noise is off, a DFN3 tuning set on the command line shows its
 note until Back to default, and Microphones opens the list of microphones.
 
-On Listen, Change where the sound plays ends in Play on more than one place
-at once…, which shows check boxes, the speakers checked, writes nothing yet
-and puts the focus on an output not in use; Space checks it and Play on 2
-writes both outputs to `device-controls.json` and links the player that
-follows the output in use to both in `pw-dump`. The card then says "Playing
-on 2 places", with a volume for each and Fix the sync, whose +40 ms
-reaches the file, and the sidebar says "2 places"; Back to one place only
-plays on the speakers alone again and keeps the sync. With the check boxes
-open, the output in use changing outside the window keeps the speakers
-checked beside the new one, and nothing plays until asked.
+On Listen, Change where the sound plays ends in Play on several places…,
+which shows check boxes, the speakers checked, writes nothing yet and puts
+the focus on an output not in use; Space checks it, which at once writes
+both outputs to `device-controls.json` and links the player that follows
+the output in use to both in `pw-dump`. The card then says "2 places",
+with a volume for each and Adjust the sync, which shows Fix the sync,
+whose +40 ms reaches the file, and the sidebar says "2 places";
+unchecking the other output plays on the speakers alone again and keeps
+the sync. With the check boxes open, the output in use changing outside
+the window keeps the speakers checked beside the new one, and nothing
+plays anywhere new.
 
 On the mixer pages it acts through AT-SPI, as a screen reader does, and
 checks each effect in `pw-dump`: the volume of a socket at 120 % and the

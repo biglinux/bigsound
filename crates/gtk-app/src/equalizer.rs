@@ -56,31 +56,6 @@ fn band_center(index: usize) -> f32 {
     (low * high).sqrt()
 }
 
-/// A card's `meter` with "Equalizer" at the end of its line, the way to
-/// `page`, the equalizer page of the card's navigation.
-pub(crate) fn meter_line(meter: &impl IsA<gtk::Widget>, page: &str) -> gtk::Box {
-    let content = gtk::Box::builder().spacing(6).build();
-    content.append(
-        &gtk::Image::builder()
-            .gicon(&crate::targets::equalizer_icon())
-            .accessible_role(gtk::AccessibleRole::Presentation)
-            .build(),
-    );
-    content.append(&gtk::Label::new(Some(&tr("Equalizer"))));
-    let door = gtk::Button::builder()
-        .child(&content)
-        .valign(gtk::Align::Center)
-        .css_classes(["meter-door"])
-        .action_name("navigation.push")
-        .action_target(&page.to_variant())
-        .build();
-    meter.set_hexpand(true);
-    let line = gtk::Box::builder().spacing(8).build();
-    line.append(meter);
-    line.append(&door);
-    line
-}
-
 /// `band`'s frequency, Q and gain at the precision the panel shows them,
 /// as they are kept: a drag's float noise is no change.
 pub(crate) fn kept(band: &Band) -> (f64, f64, f64) {

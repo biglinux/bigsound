@@ -161,6 +161,8 @@ word there before it reaches the screen. The terms specific to BigSound:
 |---|---|---|---|
 | Profile of a card in PipeWire | Sound card mode | Modo da placa de som | "Perfil" is the ready-made sound setting |
 | Turn processing on | Improve the sound | Melhorar o som | |
+| Lower bursts, keep dialogue in front | Night mode | Modo noite | |
+| Loudness leveler (EBU R128) | Make the volume even | Deixar o volume parecido | |
 | What BigSound does to the sound | Enhancements | Melhorias | "Processamento" only for processor use and latency |
 | Play without processing | Original sound (no enhancements) | Som original (sem melhorias) | |
 | Depth of the virtual speakers | Enveloping sound | Som envolvente | |
@@ -168,7 +170,7 @@ word there before it reaches the screen. The terms specific to BigSound:
 | SOFA file | Your head measurements (SOFA) | Medições da sua cabeça (SOFA) | |
 | Microphone noise filter | Remove background noise | Tirar ruído de fundo | Light / High quality |
 | VoxLock | Only my voice | Só a minha voz | Removes other voices, not the noise; runs after Remove background noise when both are on |
-| Echo cancellation | Remove echo | Remover eco | "Remover" in the sense of taking away |
+| Echo cancellation | Reduce the echo | Reduzir o eco | |
 | Microphone voice gate | Silence when I'm not speaking | Silenciar quando não falo | "Silenciar" only here; the volume uses "Mudo" |
 
 ## Documentation language

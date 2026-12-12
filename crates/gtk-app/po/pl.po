@@ -10,33 +10,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-msgid "Bass frequency"
-msgstr "Częstotliwość basu"
-
-msgid ""
-"Where the speaker stops playing bass; below it the bass is recreated from "
-"harmonics"
-msgstr ""
-"Poniżej tej częstotliwości głośnik przestaje grać bas; bas jest wtedy "
-"odtwarzany z harmonicznych"
-
-msgid "Clarity frequency"
-msgstr "Częstotliwość klarowności"
-
-msgid "From here up, treble harmonics add brightness"
-msgstr "Od tej częstotliwości w górę harmoniczne sopranów dodają jasności"
-
 msgid "Stereo width"
 msgstr "Szerokość stereo"
-
-msgid "Opens the sides; 1.0 leaves it as it is. Raise it with care."
-msgstr "Poszerza boki; 1,0 pozostawia dźwięk bez zmian. Zwiększaj ostrożnie."
-
-msgid "Bass center"
-msgstr "Centrowanie basu"
-
-msgid "Below this frequency the bass stays in the center, without widening"
-msgstr "Poniżej tej częstotliwości bas pozostaje na środku, bez poszerzania"
 
 msgid "Input gain"
 msgstr "Wzmocnienie wejścia"
@@ -67,14 +42,6 @@ msgstr "Zapisz jako profil…"
 
 msgid "Bass boost"
 msgstr "Wzmocnienie basu"
-
-msgid "Filter original bass"
-msgstr "Filtruj oryginalny bas"
-
-msgid "Removes the bass the speaker cannot play, after recreating it"
-msgstr ""
-"Usuwa bas, którego głośnik nie potrafi zagrać, po jego odtworzeniu z "
-"harmonicznych"
 
 msgid "Clarity"
 msgstr "Klarowność"
@@ -120,9 +87,6 @@ msgstr ""
 "Pomiary używane w ustawieniach „Łagodne”, „Naturalne” i „Silne”. Zmiana na "
 "chwilę wstrzymuje dźwięk."
 
-msgid "Neumann KU100 (default)"
-msgstr "Neumann KU100 (domyślne)"
-
 msgid "Speaker angle"
 msgstr "Kąt głośników"
 
@@ -132,22 +96,6 @@ msgid ""
 msgstr ""
 "Jak daleko na boki od środka stoją wirtualne głośniki: szerzej znaczy "
 "bardziej otwarta scena. Zmiana na chwilę wstrzymuje dźwięk."
-
-msgid "Speaker height"
-msgstr "Wysokość głośników"
-
-msgid ""
-"How far above or below your ears the virtual speakers stand. Changing it "
-"pauses the sound for a moment."
-msgstr ""
-"Jak wysoko nad uszami lub nisko pod nimi stoją wirtualne głośniki. Zmiana na"
-" chwilę wstrzymuje dźwięk."
-
-msgid ""
-"Amount, speaker angle and height apply with Soft, Natural or Intense depth"
-msgstr ""
-"Natężenie oraz kąt i wysokość głośników działają przy głębi „Łagodne”, "
-"„Naturalne” lub „Silne”"
 
 msgid "Loading the sound at the new angle"
 msgstr "Wczytywanie dźwięku pod nowym kątem"

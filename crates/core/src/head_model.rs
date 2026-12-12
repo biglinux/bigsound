@@ -21,7 +21,7 @@ pub enum Bundled {
 
 impl Bundled {
     /// Every bundled model, in the order the list shows them.
-    pub const ALL: [Bundled; 2] = [Bundled::Ku100, Bundled::Kemar];
+    pub const ALL: [Bundled; 2] = [Bundled::Kemar, Bundled::Ku100];
 
     /// The name profiles, D-Bus and the WirePlumber configuration use.
     pub fn name(self) -> &'static str {
@@ -50,7 +50,7 @@ pub enum HeadModel {
 
 impl Default for HeadModel {
     fn default() -> Self {
-        HeadModel::Bundled(Bundled::Ku100)
+        HeadModel::Bundled(Bundled::Kemar)
     }
 }
 

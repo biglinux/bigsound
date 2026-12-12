@@ -10,33 +10,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
 
-msgid "Bass frequency"
-msgstr "Frekvence basů"
-
-msgid ""
-"Where the speaker stops playing bass; below it the bass is recreated from "
-"harmonics"
-msgstr ""
-"Kde reproduktor přestává hrát basy; pod touto hranicí se basy znovu "
-"vytvářejí z harmonických složek"
-
-msgid "Clarity frequency"
-msgstr "Frekvence jasnosti"
-
-msgid "From here up, treble harmonics add brightness"
-msgstr "Od této frekvence výše dodávají harmonické složky výšek zvuku jas"
-
 msgid "Stereo width"
 msgstr "Šířka sterea"
-
-msgid "Opens the sides; 1.0 leaves it as it is. Raise it with care."
-msgstr "Rozevírá strany; 1,0 ponechá zvuk beze změny. Zvyšujte opatrně."
-
-msgid "Bass center"
-msgstr "Basy uprostřed"
-
-msgid "Below this frequency the bass stays in the center, without widening"
-msgstr "Pod touto frekvencí zůstávají basy ve středu, bez rozšíření"
 
 msgid "Input gain"
 msgstr "Vstupní zesílení"
@@ -67,13 +42,6 @@ msgstr "Uložit jako profil…"
 
 msgid "Bass boost"
 msgstr "Zesílení basů"
-
-msgid "Filter original bass"
-msgstr "Odfiltrovat původní basy"
-
-msgid "Removes the bass the speaker cannot play, after recreating it"
-msgstr ""
-"Po jejich znovuvytvoření odstraní basy, které reproduktor nedokáže zahrát"
 
 msgid "Clarity"
 msgstr "Jasnost"
@@ -119,9 +87,6 @@ msgstr ""
 "Měření použité v režimech Jemný, Přirozený a Silný. Změna na okamžik "
 "pozastaví zvuk."
 
-msgid "Neumann KU100 (default)"
-msgstr "Neumann KU100 (výchozí)"
-
 msgid "Speaker angle"
 msgstr "Úhel reproduktorů"
 
@@ -131,22 +96,6 @@ msgid ""
 msgstr ""
 "Jak daleko od středu do stran stojí virtuální reproduktory: větší úhel "
 "rozšíří scénu. Změna na okamžik pozastaví zvuk."
-
-msgid "Speaker height"
-msgstr "Výška reproduktorů"
-
-msgid ""
-"How far above or below your ears the virtual speakers stand. Changing it "
-"pauses the sound for a moment."
-msgstr ""
-"Jak vysoko nad vašima ušima nebo pod nimi stojí virtuální reproduktory. "
-"Změna na okamžik pozastaví zvuk."
-
-msgid ""
-"Amount, speaker angle and height apply with Soft, Natural or Intense depth"
-msgstr ""
-"Míra hloubky, úhel a výška reproduktorů se uplatní v režimech hloubky Jemný,"
-" Přirozený a Silný"
 
 msgid "Loading the sound at the new angle"
 msgstr "Načítá se zvuk s novým úhlem"

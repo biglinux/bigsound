@@ -10,33 +10,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n%10!=1 || n%100==11);\n"
 
-msgid "Bass frequency"
-msgstr "Bassatíðni"
-
-msgid ""
-"Where the speaker stops playing bass; below it the bass is recreated from "
-"harmonics"
-msgstr ""
-"Þar sem hátalarinn hættir að spila bassa; fyrir neðan hana er bassinn "
-"endurskapaður úr yfirtónum"
-
-msgid "Clarity frequency"
-msgstr "Skýrleikatíðni"
-
-msgid "From here up, treble harmonics add brightness"
-msgstr "Héðan og upp gefa yfirtónar í diskantinum hljóðinu birtu"
-
 msgid "Stereo width"
 msgstr "Steríóbreidd"
-
-msgid "Opens the sides; 1.0 leaves it as it is. Raise it with care."
-msgstr "Opnar hliðarnar; 1,0 heldur hljóðinu óbreyttu. Hækkaðu varlega."
-
-msgid "Bass center"
-msgstr "Bassi í miðju"
-
-msgid "Below this frequency the bass stays in the center, without widening"
-msgstr "Undir þessari tíðni helst bassinn í miðjunni, án breikkunar"
 
 msgid "Input gain"
 msgstr "Inntaksmögnun"
@@ -67,14 +42,6 @@ msgstr "Vista sem prófíl…"
 
 msgid "Bass boost"
 msgstr "Bassaaukning"
-
-msgid "Filter original bass"
-msgstr "Sía burt upprunalega bassann"
-
-msgid "Removes the bass the speaker cannot play, after recreating it"
-msgstr ""
-"Fjarlægir bassann sem hátalarinn getur ekki spilað, eftir að hann hefur "
-"verið endurskapaður"
 
 msgid "Clarity"
 msgstr "Skýrleiki"
@@ -120,9 +87,6 @@ msgstr ""
 "Mælingarnar sem eru notaðar í Mjúkt, Náttúrulegt og Ákaft. Ef þeim er breytt"
 " gerir hljóðið hlé í smástund."
 
-msgid "Neumann KU100 (default)"
-msgstr "Neumann KU100 (sjálfgefið)"
-
 msgid "Speaker angle"
 msgstr "Hátalarahorn"
 
@@ -132,21 +96,6 @@ msgid ""
 msgstr ""
 "Hve langt til hvorrar hliðar fyrir framan þig sýndarhátalararnir standa: "
 "breiðara opnar hljóðsviðið. Ef þessu er breytt gerir hljóðið hlé í smástund."
-
-msgid "Speaker height"
-msgstr "Hátalarahæð"
-
-msgid ""
-"How far above or below your ears the virtual speakers stand. Changing it "
-"pauses the sound for a moment."
-msgstr ""
-"Hve hátt fyrir ofan eða neðan eyrun á þér sýndarhátalararnir standa. Ef "
-"þessu er breytt gerir hljóðið hlé í smástund."
-
-msgid ""
-"Amount, speaker angle and height apply with Soft, Natural or Intense depth"
-msgstr ""
-"Magn, hátalarahorn og hæð gilda með dýptinni Mjúkt, Náttúrulegt eða Ákaft"
 
 msgid "Loading the sound at the new angle"
 msgstr "Hleð inn hljóði fyrir nýja hátalarahornið"

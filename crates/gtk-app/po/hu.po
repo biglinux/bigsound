@@ -10,35 +10,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "Bass frequency"
-msgstr "Basszusfrekvencia"
-
-msgid ""
-"Where the speaker stops playing bass; below it the bass is recreated from "
-"harmonics"
-msgstr ""
-"Ahol a hangszóró már nem szólaltat meg basszust; ez alatt a basszust "
-"felharmonikusokból állítja elő újra"
-
-msgid "Clarity frequency"
-msgstr "Tisztasági frekvencia"
-
-msgid "From here up, treble harmonics add brightness"
-msgstr "Innen felfelé a magas felharmonikusok fényességet adnak"
-
 msgid "Stereo width"
 msgstr "Sztereó szélesség"
-
-msgid "Opens the sides; 1.0 leaves it as it is. Raise it with care."
-msgstr ""
-"Kinyitja az oldalakat; az 1,0 változatlanul hagyja a hangot. Óvatosan "
-"növelje."
-
-msgid "Bass center"
-msgstr "Basszus középen"
-
-msgid "Below this frequency the bass stays in the center, without widening"
-msgstr "E frekvencia alatt a basszus középen marad, szélesítés nélkül"
 
 msgid "Input gain"
 msgstr "Bemeneti erősítés"
@@ -69,14 +42,6 @@ msgstr "Mentés profilként…"
 
 msgid "Bass boost"
 msgstr "Basszuskiemelés"
-
-msgid "Filter original bass"
-msgstr "Eredeti basszus szűrése"
-
-msgid "Removes the bass the speaker cannot play, after recreating it"
-msgstr ""
-"Eltávolítja a basszust, amelyet a hangszóró nem tud megszólaltatni, miután "
-"újra előállította"
 
 msgid "Clarity"
 msgstr "Tisztaság"
@@ -122,9 +87,6 @@ msgstr ""
 "A Lágy, a Természetes és az Intenzív mód által használt mérések. Módosításuk"
 " egy pillanatra megállítja a hangot."
 
-msgid "Neumann KU100 (default)"
-msgstr "Neumann KU100 (alapértelmezett)"
-
 msgid "Speaker angle"
 msgstr "Hangszórók szöge"
 
@@ -135,22 +97,6 @@ msgstr ""
 "Milyen messze állnak a virtuális hangszórók elölről mindkét oldalra: a "
 "nagyobb szög kitágítja a hangképet. Módosítása egy pillanatra megállítja a "
 "hangot."
-
-msgid "Speaker height"
-msgstr "Hangszórók magassága"
-
-msgid ""
-"How far above or below your ears the virtual speakers stand. Changing it "
-"pauses the sound for a moment."
-msgstr ""
-"Milyen magasan a füle felett vagy alatt állnak a virtuális hangszórók. "
-"Módosítása egy pillanatra megállítja a hangot."
-
-msgid ""
-"Amount, speaker angle and height apply with Soft, Natural or Intense depth"
-msgstr ""
-"A mérték, valamint a hangszórók szöge és magassága a Lágy, Természetes vagy "
-"Intenzív mélységnél érvényes"
 
 msgid "Loading the sound at the new angle"
 msgstr "Hang betöltése az új szögben"

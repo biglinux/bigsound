@@ -9,6 +9,8 @@ Fuller, clearer sound on any BigLinux speaker or headphones, and a noise-free mi
 - On headphones, the sound comes from two speakers in front of you, not from
   inside your head.
 - Even volume across music, videos and calls, without clipping.
+- A night mode that lowers explosions and sudden bursts and keeps voices in
+  front.
 - The microphone without background noise or echo before any program records
   the voice, and the voice of a class or call without noise, in that program
   only.

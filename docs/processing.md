@@ -11,7 +11,7 @@ this document says what you hear and which numbers matter when you tune it.
 | BigSpace | Mid/Side stereo width above a cutoff frequency, with the bass in the center | [big-space](../crates/big-space/src/lib.rs) |
 | BigCross | First-order crossfeed for headphones, with a flat mono sum | [big-cross](../crates/big-cross/src/lib.rs) |
 | HRTF | Two speakers in front, heard through headphones, with the SADIE II responses (KU100 or KEMAR) or those of a SOFA file, mixed with the direct sound | PipeWire's convolver, delay and mixer, [VALIDATION.md](VALIDATION.md#hrtf-impulse-responses) |
-| BigEq | Twelve-point parametric equalizer: each point's frequency, width and gain, ±12 dB | [big-eq](../crates/big-eq/src/lib.rs) |
+| BigEq | Twelve-point parametric equalizer: each point's frequency, width and gain, ±20 dB, the curve passing through the points | [big-eq](../crates/big-eq/src/lib.rs) |
 | BigLoud | Stereo compressor and true-peak limiter | [big-loud](../crates/big-loud/src/lib.rs) |
 
 Compare effects at a moderate volume and at the same loudness: a louder

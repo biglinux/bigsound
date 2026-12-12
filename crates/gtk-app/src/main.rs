@@ -48,7 +48,7 @@
 //!   chain, the optimizations offered, and saving, importing and exporting
 //!   presets;
 //! - `head_models`, `angle`: in the advanced settings' depth group, the
-//!   head model row with loading a SOFA file, and Speaker angle and Speaker height, the
+//!   head model row with loading a SOFA file, and Speaker angle, the
 //!   angle of the virtual speakers;
 //! - `audio`, `mixer`, `naming`, `choices`: the PipeWire graph on the main
 //!   loop, the mixer strip every volume is drawn with, how devices read,
@@ -73,7 +73,6 @@ use std::cell::Cell;
 use std::ops::ControlFlow;
 use std::rc::Rc;
 
-mod advanced;
 mod angle;
 mod assistant;
 mod audio;
@@ -104,6 +103,7 @@ mod running;
 mod silence;
 mod speak;
 mod targets;
+mod taste;
 mod voice;
 mod volume_line;
 mod window;
@@ -361,7 +361,7 @@ fn voice_filter_credits() -> Vec<String> {
         ),
         credit(
             "GTCRN-AEC (LocalVQE)",
-            &tr("Remove echo"),
+            &tr("Reduce the echo"),
             &tr("localai-org; GTCRN architecture by Xiaobin Rong and colleagues"),
             "https://github.com/localai-org/LocalVQE",
         ),

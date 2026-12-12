@@ -1253,65 +1253,65 @@ def check_head_models(s):
     RR from the right one half a second later."""
     cli = s.cli
     s.neutral_modules()
-    s.check_impulses('d1')
+    s.check_impulses('d2')
     check_amount_crossfade(s)
     # Another angle: the graph loads the files of that angle, plays them,
     # and takes its controls back.
     before = s.live_controls(PIPE)
     cli('set', 'bighrtf:azimuth', '60')
     cli('set', 'bighrtf:elevation', '15')
-    wait_for(lambda: s.head_model_loaded('Neumann KU100', 60, 15), 'KU100 at 60°, 15°')
+    wait_for(lambda: s.head_model_loaded('KEMAR', 60, 15), 'KEMAR at 60°, 15°')
     assert s.live_controls(PIPE) == before, (before, s.live_controls(PIPE))
-    s.check_impulses('d1', angle='az60-el15')
-    s.check_blend('d1', 'az60-el15')
+    s.check_impulses('d2', angle='az60-el15')
+    s.check_blend('d2', 'az60-el15')
     cli('set', 'bighrtf:azimuth', '47')
     cli('set', 'bighrtf:elevation', '0')
-    wait_for(lambda: s.head_model_loaded('Neumann KU100'), 'KU100 at 47°, 0°')
-    # KEMAR: the device's graph loads again with the D2 responses and
+    wait_for(lambda: s.head_model_loaded('KEMAR'), 'KEMAR at 47°, 0°')
+    # The KU100: the device's graph loads again with the D1 responses and
     # the controls of its entry, which the graph's text does not hold.
-    assert cli('head-model') == 'Neumann KU100'
-    before = s.live_controls(PIPE)
-    cli('head-model', 'KEMAR')
     assert cli('head-model') == 'KEMAR'
-    wait_for(lambda: s.head_model_loaded('KEMAR'), 'KEMAR with the controls of its entry')
+    before = s.live_controls(PIPE)
+    cli('head-model', 'Neumann KU100')
+    assert cli('head-model') == 'Neumann KU100'
+    wait_for(lambda: s.head_model_loaded('Neumann KU100'), 'KU100 with the controls of its entry')
     assert s.live_controls(PIPE) == before, (before, s.live_controls(PIPE))
     cli('head-model', 'Mine', ok=False)
-    s.check_impulses('d2')
+    s.check_impulses('d1')
     # The pipe device comes back with no BigSound program running: what WirePlumber
-    # keeps gives the new node KEMAR's whole separated path, the mode
+    # keeps gives the new node the KU100's whole separated path, the mode
     # check_impulses leaves.
     s.set_on_pipe('bighrtf:amount', 1)
-    wait_for(lambda: s.adjusted.exists() and 'KEMAR' in s.adjusted.read_text(), 'head model remembered')
+    wait_for(lambda: s.adjusted.exists() and 'Neumann KU100' in s.adjusted.read_text(), 'head model remembered')
     s.reconnect_pipe()
-    wait_for(lambda: s.listening().get('graph') == 'KEMAR@47,0/separated', 'KEMAR on the pipe device back')
-    errors = s.impulse_errors('hrtf-kemar-alone', 'separated', [('d2', 'az47-el0'), ('d1', 'az47-el0')])
-    assert errors['d2', 'az47-el0'] < -40 and errors['d1', 'az47-el0'] > -20, errors
-    wait_for(lambda: s.head_model_loaded('KEMAR'), 'the controls of its entry on the new node')
-    print(f'Head model: the pipe device comes back playing KEMAR within '
-          f'{errors["d2", "az47-el0"]:.0f} dB (KU100: {errors["d1", "az47-el0"]:.0f} dB)')
+    wait_for(lambda: s.listening().get('graph') == 'Neumann KU100@47,0/separated', 'KU100 on the pipe device back')
+    errors = s.impulse_errors('hrtf-ku100-alone', 'separated', [('d1', 'az47-el0'), ('d2', 'az47-el0')])
+    assert errors['d1', 'az47-el0'] < -40 and errors['d2', 'az47-el0'] > -20, errors
+    wait_for(lambda: s.head_model_loaded('Neumann KU100'), 'the controls of its entry on the new node')
+    print(f'Head model: the pipe device comes back playing the KU100 within '
+          f'{errors["d1", "az47-el0"]:.0f} dB (KEMAR: {errors["d2", "az47-el0"]:.0f} dB)')
     wait_for(lambda: f'[{PIPE}]' in cli('status'), 'pipe device in use')
-    assert cli('head-model') == 'KEMAR' and s.head_model_loaded('KEMAR'), s.metadata()
-    # A preset keeps it: applying one saved with KEMAR loads KEMAR.
-    cli('profile', 'save', 'QA KEMAR')
-    saved = s.profiles / '99-user-qa-kemar.json'
-    assert json.loads(saved.read_text())['hrtf'] == {'model': 'KEMAR'}
-    cli('head-model', 'Neumann KU100')
-    wait_for(lambda: s.head_model_loaded('Neumann KU100'), 'KU100 again')
-    cli('profile', 'apply', 'QA KEMAR')
-    assert cli('head-model') == 'KEMAR'
-    wait_for(lambda: s.head_model_loaded('KEMAR'), 'KEMAR from the preset')
-    s.check_impulses('d2')
-    cli('profile', 'apply', 'BigSound')
+    assert cli('head-model') == 'Neumann KU100' and s.head_model_loaded('Neumann KU100'), s.metadata()
+    # A preset keeps it: applying one saved with the KU100 loads the KU100.
+    cli('profile', 'save', 'QA KU100')
+    saved = s.profiles / '99-user-qa-ku100.json'
+    assert json.loads(saved.read_text())['hrtf'] == {'model': 'Neumann KU100'}
+    cli('head-model', 'KEMAR')
+    wait_for(lambda: s.head_model_loaded('KEMAR'), 'KEMAR again')
+    cli('profile', 'apply', 'QA KU100')
     assert cli('head-model') == 'Neumann KU100'
-    wait_for(lambda: s.head_model_loaded('Neumann KU100'), 'KU100 from BigSound')
+    wait_for(lambda: s.head_model_loaded('Neumann KU100'), 'KU100 from the preset')
+    s.check_impulses('d1')
+    cli('profile', 'apply', 'BigSound')
+    assert cli('head-model') == 'KEMAR'
+    wait_for(lambda: s.head_model_loaded('KEMAR'), 'KEMAR from BigSound')
     # Another head model is a change to the profile, like a control.
     assert '(adjusted)' not in cli('status')
-    cli('head-model', 'KEMAR')
-    assert '(adjusted)' in cli('status')
     cli('head-model', 'Neumann KU100')
+    assert '(adjusted)' in cli('status')
+    cli('head-model', 'KEMAR')
     assert '(adjusted)' not in cli('status')
-    cli('profile', 'delete', 'QA KEMAR')
-    print('Head model: KEMAR loads the D2 responses, keeps the controls, comes back with the device and travels in a preset')
+    cli('profile', 'delete', 'QA KU100')
+    print('Head model: the KU100 loads the D1 responses, keeps the controls, comes back with the device and travels in a preset')
     s.neutral_modules()
 
 
@@ -1380,10 +1380,10 @@ def check_sofa_kept(s, mine, sofa, model):
     exported_file = s.tmp / 'qa-sofa.bigsound.json'
     exported_file.write_text(json.dumps(exported))
     cli('profile', 'delete', 'QA SOFA')
-    cli('head-model', 'Neumann KU100')
+    cli('head-model', 'KEMAR')
     store.rename(s.tmp / 'hrtf-before-import')
     wait_for(lambda: f'[{PIPE}]' in s.cli('status'), 'pipe device in use')
-    assert cli('head-model') == 'Neumann KU100'
+    assert cli('head-model') == 'KEMAR'
     cli('head-model', model, ok=False)
     assert cli('profile', 'import', str(exported_file)) == 'QA SOFA'
     assert (store / sha / 'head.sofa').read_bytes() == sofa
@@ -1394,7 +1394,7 @@ def check_sofa_kept(s, mine, sofa, model):
     cli('profile', 'delete', 'QA SOFA')
     # A model stored before the grid holds one natural and one intense set:
     # choosing it builds its grid from the stored file.
-    cli('head-model', 'Neumann KU100')
+    cli('head-model', 'KEMAR')
     for path in (store / sha).glob('hrir-az*'):
         path.unlink()
     for former in ('hrir-natural.wav', 'hrir-intense.wav'):
@@ -1427,7 +1427,7 @@ def check_sofa_kept(s, mine, sofa, model):
     assert errors['d2', 'az47-el0'] < -40, errors
     wait_for(lambda: s.head_model_loaded(model), 'the SOFA model loaded with the controls of its entry')
     s.set_on_pipe('bighrtf:amount', amount)
-    cli('head-model', 'Neumann KU100')
+    cli('head-model', 'KEMAR')
     print('SOFA head model: the device plays the responses built from the file, damaged files are refused, '
           'it survives a restart and an export imported on a clean data folder, and a model stored '
           'before the grid, or without a voicing a package added, gets its sets once chosen or synced')

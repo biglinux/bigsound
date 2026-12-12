@@ -10,34 +10,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=4; plural=n==1 ? 3 : n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
 
-msgid "Bass frequency"
-msgstr "Частота басу"
-
-msgid ""
-"Where the speaker stops playing bass; below it the bass is recreated from "
-"harmonics"
-msgstr ""
-"Де колонка перестає відтворювати бас; нижче цієї частоти бас відновлюється з"
-" гармонік"
-
-msgid "Clarity frequency"
-msgstr "Частота чіткості"
-
-msgid "From here up, treble harmonics add brightness"
-msgstr ""
-"Починаючи з цієї частоти, гармоніки високих частот додають звуку яскравості"
-
 msgid "Stereo width"
 msgstr "Ширина стерео"
-
-msgid "Opens the sides; 1.0 leaves it as it is. Raise it with care."
-msgstr "Розсуває сторони; 1,0 залишає як є. Збільшуйте обережно."
-
-msgid "Bass center"
-msgstr "Центр басу"
-
-msgid "Below this frequency the bass stays in the center, without widening"
-msgstr "Нижче цієї частоти бас залишається в центрі, без розширення"
 
 msgid "Input gain"
 msgstr "Вхідне підсилення"
@@ -68,13 +42,6 @@ msgstr "Зберегти як профіль…"
 
 msgid "Bass boost"
 msgstr "Підсилення басу"
-
-msgid "Filter original bass"
-msgstr "Фільтрувати початковий бас"
-
-msgid "Removes the bass the speaker cannot play, after recreating it"
-msgstr ""
-"Прибирає бас, який колонка не може відтворити, після того як відновлює його"
 
 msgid "Clarity"
 msgstr "Чіткість"
@@ -120,9 +87,6 @@ msgstr ""
 "Вимірювання для режимів «М'яке», «Живе» та «Сильне». Під час зміни звук на "
 "мить переривається."
 
-msgid "Neumann KU100 (default)"
-msgstr "Neumann KU100 (типово)"
-
 msgid "Speaker angle"
 msgstr "Кут колонок"
 
@@ -132,22 +96,6 @@ msgid ""
 msgstr ""
 "Наскільки далеко в кожен бік від центру стоять віртуальні колонки: що ширше,"
 " то просторіша сцена. Під час зміни звук на мить переривається."
-
-msgid "Speaker height"
-msgstr "Висота колонок"
-
-msgid ""
-"How far above or below your ears the virtual speakers stand. Changing it "
-"pauses the sound for a moment."
-msgstr ""
-"Наскільки вище чи нижче ваших вух стоять віртуальні колонки. Під час зміни "
-"звук на мить переривається."
-
-msgid ""
-"Amount, speaker angle and height apply with Soft, Natural or Intense depth"
-msgstr ""
-"Сила ефекту, кут і висота колонок діють у режимах глибини «М'яке», «Живе» "
-"або «Сильне»"
 
 msgid "Loading the sound at the new angle"
 msgstr "Завантаження звуку під новим кутом"

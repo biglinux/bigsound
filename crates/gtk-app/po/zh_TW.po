@@ -10,31 +10,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-msgid "Bass frequency"
-msgstr "低音頻率"
-
-msgid ""
-"Where the speaker stops playing bass; below it the bass is recreated from "
-"harmonics"
-msgstr "喇叭在此處不再播放低音；低於此頻率的低音會透過諧波重建"
-
-msgid "Clarity frequency"
-msgstr "清晰度頻率"
-
-msgid "From here up, treble harmonics add brightness"
-msgstr "從這裡往上，高音諧波會增加明亮感"
-
 msgid "Stereo width"
 msgstr "立體聲寬度"
-
-msgid "Opens the sides; 1.0 leaves it as it is. Raise it with care."
-msgstr "展開左右兩側；1.0 表示維持原樣。請謹慎調高。"
-
-msgid "Bass center"
-msgstr "低音置中"
-
-msgid "Below this frequency the bass stays in the center, without widening"
-msgstr "低於此頻率的低音維持置中，不做展寬"
 
 msgid "Input gain"
 msgstr "輸入增益"
@@ -65,12 +42,6 @@ msgstr "另存為設定檔…"
 
 msgid "Bass boost"
 msgstr "低音增強"
-
-msgid "Filter original bass"
-msgstr "濾除原始低音"
-
-msgid "Removes the bass the speaker cannot play, after recreating it"
-msgstr "在重建低音後，濾除喇叭無法播放的低音"
 
 msgid "Clarity"
 msgstr "清晰度"
@@ -112,9 +83,6 @@ msgid ""
 " for a moment."
 msgstr "用於「柔和」、「自然」與「強烈」的量測資料。變更時聲音會短暫暫停。"
 
-msgid "Neumann KU100 (default)"
-msgstr "Neumann KU100（預設）"
-
 msgid "Speaker angle"
 msgstr "喇叭角度"
 
@@ -122,18 +90,6 @@ msgid ""
 "How far to each side of the front the virtual speakers stand: wider opens "
 "the stage. Changing it pauses the sound for a moment."
 msgstr "虛擬喇叭偏離正前方左右兩側的角度：越寬，音場越開闊。變更時聲音會短暫暫停。"
-
-msgid "Speaker height"
-msgstr "喇叭高度"
-
-msgid ""
-"How far above or below your ears the virtual speakers stand. Changing it "
-"pauses the sound for a moment."
-msgstr "虛擬喇叭高於或低於您耳朵的程度。變更時聲音會短暫暫停。"
-
-msgid ""
-"Amount, speaker angle and height apply with Soft, Natural or Intense depth"
-msgstr "強度、喇叭角度與高度僅在深度為「柔和」、「自然」或「強烈」時生效"
 
 msgid "Loading the sound at the new angle"
 msgstr "正在以新角度載入聲音"

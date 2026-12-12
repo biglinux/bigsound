@@ -88,6 +88,8 @@ pub fn silence(graph: &Graph) -> Option<Silence> {
 pub const FOCUS_VOLUME: &str = "volume";
 pub const FOCUS_DEVICES: &str = "devices";
 pub const FOCUS_CARDS: &str = "cards";
+/// The further settings of the output in use, in Sound outputs.
+pub const FOCUS_SETTINGS: &str = "settings";
 
 /// What fixes a silence.
 #[derive(Clone, Debug, PartialEq, Eq)]

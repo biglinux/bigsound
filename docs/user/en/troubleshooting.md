@@ -219,20 +219,26 @@ statuses.
 
 ## What is happening?
 
-**What is happening?…**, in the main menu, and the **Something wrong with
-the sound?** line on Home open a dialog for what only you notice; what
+**What is happening?…**, in the main menu, and the rows of **Something
+wrong with the sound?** on Home open a dialog for what only you notice; a
+row of Home opens it on that symptom, and **Something else…** opens it
+whole; what
 BigSound detects by itself already shows on Home. It lists symptoms in the
 words of the person who has them, one open at a time:
 
 | Symptom | What it opens |
 |---|---|
 | I cannot hear any sound | what applies now (whether there is an output, whether it is muted or at 0%), **See where the sound plays and the volume**, which opens Listen, and **Test**, which plays a short sound on the output in use |
+| My voice is too low on a call, or it distorts | the microphone level compared with the card level, and **Adjust volume for my voice** |
+| The other person hears an echo | **Reduce the echo, in Speak** |
+| The volume changes a lot from one video to the next | **Make the volume even, in Listen** |
+| I cannot make out what people say | **Make voices clearer, in Listen** |
+| The voices do not match the lips | **Sync with the picture**, which opens the page of the output in use |
+| The Bluetooth headphones sound muffled | **See the headphones' mode in Devices** |
 | My microphone does not work | what applies now (whether there is a microphone, whether it is muted or at 0%), **See the microphone in Speak** and **Hear my voice** |
-| My microphone is too quiet, or it distorts | the microphone level compared with the card level, and **Adjust volume for my voice** |
 | The sound stutters or takes a moment to start | **Measure 5 seconds** (see below) |
 | I hear from one side only | **Play the same sound on both sides**, which opens Devices at "All outputs in mono" |
 | One program has no sound | **See the program in Programs** |
-| The Bluetooth headphones sound bad | **See the headphones' mode in Devices** |
 | The TV or the monitor (HDMI) does not appear | **See the card's mode in Devices** |
 | The sound stopped after suspending the computer | **Restart the sound service**, which restarts PipeWire, pipewire-pulse and WirePlumber: programs stop playing for a moment |
 | The sound comes out of the wrong place | the explanation and the way to Programs |

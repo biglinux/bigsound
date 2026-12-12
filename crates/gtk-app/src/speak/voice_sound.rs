@@ -1,18 +1,19 @@
-//! Speak's card Voice sound: Natural, Podcast or Custom, a line that says
+//! Speak's group Voice sound: Natural, Podcast or Custom, a line that says
 //! what the one chosen does, and Cut excess bass. The voice's equalizer
-//! ([`crate::equalizer::voice`]) opens from the microphone's card. Each sound is a preset of
-//! the microphone app's equalizer on the chain the microphone in use
-//! plays.
+//! ([`crate::equalizer::voice`]) opens from Adjust to my taste. Each sound
+//! is a preset of the microphone app's equalizer on the chain the
+//! microphone in use plays.
 use super::{MicrophoneChain, Writer};
+use crate::controls::titled_row;
 use crate::equalizer::voice::{
     CUSTOM, NATURAL, PODCAST, rumble_row, sound_sets, sound_toggles, voice_sound,
 };
 use crate::home::text;
-use crate::processing::way_list;
 use crate::tr;
 use bigsound_core::microphone_chains::CUT_RUMBLE;
 use gtk::prelude::*;
 use libadwaita as adw;
+use libadwaita::prelude::*;
 use std::rc::Rc;
 
 /// What the sound `name` does.
@@ -26,7 +27,7 @@ fn about(name: &str) -> String {
 }
 
 pub(super) struct VoiceSound {
-    pub(super) root: gtk::Box,
+    pub(super) root: adw::PreferencesGroup,
     sound: adw::ToggleGroup,
     about: gtk::Label,
     rumble: adw::SwitchRow,
@@ -36,22 +37,18 @@ impl VoiceSound {
     pub(super) fn new(writer: &Rc<Writer>) -> Rc<Self> {
         let title = tr("Voice sound");
         let sound = sound_toggles();
-        let heading = text(&["heading"]);
-        heading.set_text(&title);
         let about = text(&["caption", "dim-label"]);
-        let rumble = rumble_row();
-        let rows = way_list(&[rumble.upcast_ref()]);
-        let root = gtk::Box::builder()
+        let choice = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
-            .spacing(10)
-            .accessible_role(gtk::AccessibleRole::Group)
-            .css_classes(["card", "listen-block"])
+            .spacing(8)
+            .css_classes(["slider-row"])
             .build();
-        root.update_property(&[gtk::accessible::Property::Label(&title)]);
-        root.append(&heading);
-        root.append(&sound);
-        root.append(&about);
-        root.append(&rows);
+        choice.append(&sound);
+        choice.append(&about);
+        let rumble = rumble_row();
+        let root = adw::PreferencesGroup::builder().title(&title).build();
+        root.add(&titled_row(&title, &choice));
+        root.add(&rumble);
         let voice = Rc::new(VoiceSound {
             root,
             sound,

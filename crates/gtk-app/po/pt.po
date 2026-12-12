@@ -10,33 +10,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "Bass frequency"
-msgstr "Frequência dos graves"
-
-msgid ""
-"Where the speaker stops playing bass; below it the bass is recreated from "
-"harmonics"
-msgstr ""
-"Onde o altifalante deixa de reproduzir graves; abaixo disso, os graves são "
-"recriados a partir de harmónicos"
-
-msgid "Clarity frequency"
-msgstr "Frequência da clareza"
-
-msgid "From here up, treble harmonics add brightness"
-msgstr "A partir daqui, os harmónicos agudos acrescentam brilho"
-
 msgid "Stereo width"
 msgstr "Largura estéreo"
-
-msgid "Opens the sides; 1.0 leaves it as it is. Raise it with care."
-msgstr "Abre os lados; 1,0 deixa como está. Aumente com cuidado."
-
-msgid "Bass center"
-msgstr "Centro dos graves"
-
-msgid "Below this frequency the bass stays in the center, without widening"
-msgstr "Abaixo desta frequência, os graves ficam no centro, sem alargar"
 
 msgid "Input gain"
 msgstr "Ganho de entrada"
@@ -67,14 +42,6 @@ msgstr "Guardar como perfil…"
 
 msgid "Bass boost"
 msgstr "Reforço de graves"
-
-msgid "Filter original bass"
-msgstr "Filtrar os graves originais"
-
-msgid "Removes the bass the speaker cannot play, after recreating it"
-msgstr ""
-"Retira os graves que o altifalante não consegue reproduzir, depois de os "
-"recriar"
 
 msgid "Clarity"
 msgstr "Clareza"
@@ -120,9 +87,6 @@ msgstr ""
 "Medições usadas em Suave, Natural e Intensa. Ao alterá-las, o som faz uma "
 "breve pausa."
 
-msgid "Neumann KU100 (default)"
-msgstr "Neumann KU100 (predefinição)"
-
 msgid "Speaker angle"
 msgstr "Ângulo dos altifalantes"
 
@@ -132,22 +96,6 @@ msgid ""
 msgstr ""
 "Quanto os altifalantes virtuais se afastam para cada lado da frente: mais "
 "afastados, mais amplo o palco. Ao alterá-lo, o som faz uma breve pausa."
-
-msgid "Speaker height"
-msgstr "Altura dos altifalantes"
-
-msgid ""
-"How far above or below your ears the virtual speakers stand. Changing it "
-"pauses the sound for a moment."
-msgstr ""
-"Quanto acima ou abaixo dos seus ouvidos ficam os altifalantes virtuais. Ao "
-"alterá-la, o som faz uma breve pausa."
-
-msgid ""
-"Amount, speaker angle and height apply with Soft, Natural or Intense depth"
-msgstr ""
-"A quantidade, o ângulo dos altifalantes e a sua altura aplicam-se com a "
-"profundidade Suave, Natural ou Intensa"
 
 msgid "Loading the sound at the new angle"
 msgstr "A carregar o som no novo ângulo"

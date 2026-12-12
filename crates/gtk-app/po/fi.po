@@ -10,33 +10,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "Bass frequency"
-msgstr "Bassotaajuus"
-
-msgid ""
-"Where the speaker stops playing bass; below it the bass is recreated from "
-"harmonics"
-msgstr ""
-"Kohta, jossa kaiutin lakkaa toistamasta bassoa; sen alapuolella basso "
-"luodaan uudelleen yläsävelistä"
-
-msgid "Clarity frequency"
-msgstr "Selkeystaajuus"
-
-msgid "From here up, treble harmonics add brightness"
-msgstr "Tästä ylöspäin diskantin yläsävelet lisäävät kirkkautta"
-
 msgid "Stereo width"
 msgstr "Stereoleveys"
-
-msgid "Opens the sides; 1.0 leaves it as it is. Raise it with care."
-msgstr "Levittää ääntä sivuille; 1,0 jättää sen ennalleen. Nosta varoen."
-
-msgid "Bass center"
-msgstr "Basson keskitys"
-
-msgid "Below this frequency the bass stays in the center, without widening"
-msgstr "Tämän taajuuden alapuolella basso pysyy keskellä eikä levene"
 
 msgid "Input gain"
 msgstr "Tulovahvistus"
@@ -67,14 +42,6 @@ msgstr "Tallenna profiiliksi…"
 
 msgid "Bass boost"
 msgstr "Bassonkorostus"
-
-msgid "Filter original bass"
-msgstr "Suodata alkuperäinen basso"
-
-msgid "Removes the bass the speaker cannot play, after recreating it"
-msgstr ""
-"Poistaa basson, jota kaiutin ei pysty toistamaan, kun se on ensin luotu "
-"uudelleen"
 
 msgid "Clarity"
 msgstr "Selkeys"
@@ -120,9 +87,6 @@ msgstr ""
 "Mittaukset, joita Kevyt, Luonnollinen ja Vahva käyttävät. Vaihtaminen "
 "keskeyttää äänen hetkeksi."
 
-msgid "Neumann KU100 (default)"
-msgstr "Neumann KU100 (oletus)"
-
 msgid "Speaker angle"
 msgstr "Kaiuttimien kulma"
 
@@ -132,22 +96,6 @@ msgid ""
 msgstr ""
 "Kuinka kauas edestä kummallekin sivulle virtuaalikaiuttimet sijoittuvat: "
 "leveämpi kulma avaa äänikuvaa. Vaihtaminen keskeyttää äänen hetkeksi."
-
-msgid "Speaker height"
-msgstr "Kaiuttimien korkeus"
-
-msgid ""
-"How far above or below your ears the virtual speakers stand. Changing it "
-"pauses the sound for a moment."
-msgstr ""
-"Kuinka paljon korviesi ylä- tai alapuolella virtuaalikaiuttimet ovat. "
-"Vaihtaminen keskeyttää äänen hetkeksi."
-
-msgid ""
-"Amount, speaker angle and height apply with Soft, Natural or Intense depth"
-msgstr ""
-"Määrä, kaiuttimien kulma ja korkeus ovat käytössä syvyyksillä Kevyt, "
-"Luonnollinen ja Vahva"
 
 msgid "Loading the sound at the new angle"
 msgstr "Ladataan ääntä uudessa kulmassa"

@@ -10,7 +10,7 @@ use crate::adjustments::{Output, SYNC_MS, TOGETHER_LIMIT, valid_output_name};
 use crate::controls::{
     AZIMUTH, DEPTH, ELEVATION, POINT_CONTROLS, control_value, depth_controls, with_defaults,
 };
-use crate::correction::{Corrections, Headphone};
+use crate::correction::{Corrections, Headphone, Hearing};
 use crate::head_model::{HeadModel, Hrtf};
 use crate::metadata::{Entries, Listening, choice_entry, entry_key};
 use crate::presets::{
@@ -485,6 +485,18 @@ pub fn headphone_of(corrections: &mut Corrections) -> Result<&mut Headphone, Err
         .ok_or_else(|| Error::Refused("there is no headphone correction; import one first".into()))
 }
 
+/// The hearing correction of `corrections`, refused when there is none.
+///
+/// # Errors
+///
+/// [`Error::Refused`] when the hearing test has not run on the output.
+pub fn hearing_of(corrections: &mut Corrections) -> Result<&mut Hearing, Error> {
+    corrections
+        .hearing
+        .as_mut()
+        .ok_or_else(|| Error::Refused("there is no hearing adjustment; take the test first".into()))
+}
+
 /// Record what the person said of output `device`.
 ///
 /// # Errors
@@ -923,6 +935,7 @@ mod tests {
             corrections.hearing = Some(crate::correction::Hearing {
                 left_db: [-60.0; 6],
                 right_db: [-40.0, -60.0, -60.0, -60.0, -60.0, -60.0],
+                off: false,
             });
             Ok(())
         })

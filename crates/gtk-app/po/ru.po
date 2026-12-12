@@ -10,34 +10,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-msgid "Bass frequency"
-msgstr "Частота баса"
-
-msgid ""
-"Where the speaker stops playing bass; below it the bass is recreated from "
-"harmonics"
-msgstr ""
-"Где колонка перестаёт воспроизводить бас; ниже этой частоты бас воссоздаётся"
-" из гармоник"
-
-msgid "Clarity frequency"
-msgstr "Частота чёткости"
-
-msgid "From here up, treble harmonics add brightness"
-msgstr ""
-"Начиная с этой частоты, гармоники высоких частот добавляют звуку яркости"
-
 msgid "Stereo width"
 msgstr "Ширина стерео"
-
-msgid "Opens the sides; 1.0 leaves it as it is. Raise it with care."
-msgstr "Раздвигает стороны; 1,0 оставляет как есть. Увеличивайте осторожно."
-
-msgid "Bass center"
-msgstr "Центр баса"
-
-msgid "Below this frequency the bass stays in the center, without widening"
-msgstr "Ниже этой частоты бас остаётся в центре, без расширения"
 
 msgid "Input gain"
 msgstr "Входное усиление"
@@ -68,14 +42,6 @@ msgstr "Сохранить как профиль…"
 
 msgid "Bass boost"
 msgstr "Усиление баса"
-
-msgid "Filter original bass"
-msgstr "Фильтровать исходный бас"
-
-msgid "Removes the bass the speaker cannot play, after recreating it"
-msgstr ""
-"Убирает бас, который колонка не может воспроизвести, после того как "
-"воссоздаёт его"
 
 msgid "Clarity"
 msgstr "Чёткость"
@@ -121,9 +87,6 @@ msgstr ""
 "Измерения для режимов «Мягкий», «Живой» и «Сильный». При смене звук на "
 "мгновение прерывается."
 
-msgid "Neumann KU100 (default)"
-msgstr "Neumann KU100 (по умолчанию)"
-
 msgid "Speaker angle"
 msgstr "Угол колонок"
 
@@ -133,22 +96,6 @@ msgid ""
 msgstr ""
 "Насколько далеко в каждую сторону от центра стоят виртуальные колонки: чем "
 "шире, тем просторнее сцена. При изменении звук на мгновение прерывается."
-
-msgid "Speaker height"
-msgstr "Высота колонок"
-
-msgid ""
-"How far above or below your ears the virtual speakers stand. Changing it "
-"pauses the sound for a moment."
-msgstr ""
-"Насколько выше или ниже ваших ушей стоят виртуальные колонки. При изменении "
-"звук на мгновение прерывается."
-
-msgid ""
-"Amount, speaker angle and height apply with Soft, Natural or Intense depth"
-msgstr ""
-"Сила эффекта, угол и высота колонок действуют в режимах глубины «Мягкий», "
-"«Живой» или «Сильный»"
 
 msgid "Loading the sound at the new angle"
 msgstr "Загрузка звука под новым углом"

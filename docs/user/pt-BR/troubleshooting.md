@@ -214,20 +214,26 @@ lista os códigos.
 
 ## O que está acontecendo?
 
-**O que está acontecendo?…**, no menu principal, e a linha **Algo errado
-com o som?** do Início abrem um diálogo para o que só você percebe; o que o
+**O que está acontecendo?…**, no menu principal, e as linhas de **Algo
+errado com o som?** no Início abrem um diálogo para o que só você percebe;
+uma linha do Início o abre naquele sintoma, e **Outra coisa…** o abre
+inteiro; o que o
 BigSound detecta sozinho já aparece no Início. Ele lista sintomas com as
 palavras de quem os sente, um aberto por vez:
 
 | Sintoma | O que ele abre |
 |---|---|
 | Não ouço som nenhum | o que vale agora (se há saída, se está no mudo ou em 0 %), **Ver onde o som toca e o volume**, que abre Ouvir, e **Testar**, que toca um som curto na saída em uso |
+| Minha voz está baixa numa chamada, ou distorce | o nível do microfone comparado ao nível da placa, e **Ajustar volume para minha voz** |
+| A outra pessoa ouve eco | **Reduzir o eco, em Falar** |
+| O volume muda muito de um vídeo para outro | **Deixar o volume parecido, em Ouvir** |
+| Não entendo bem as falas | **Deixar as vozes mais claras, em Ouvir** |
+| As falas não acompanham a boca | **Sincronizar com a imagem**, que abre a página da saída em uso |
+| O fone Bluetooth ficou com som abafado | **Ver o modo do fone em Dispositivos** |
 | Meu microfone não funciona | o que vale agora (se há microfone, se está no mudo ou em 0 %), **Ver o microfone em Falar** e **Ouvir minha voz** |
-| Meu microfone está baixo ou distorce | o nível do microfone comparado ao nível da placa, e **Ajustar volume para minha voz** |
 | O som picota ou demora a começar | **Medir 5 segundos** (veja abaixo) |
 | Ouço de um lado só | **Tocar o mesmo som nos dois lados**, que abre Dispositivos em "Todas as saídas em mono" |
 | Um programa está sem som | **Ver o programa em Programas** |
-| O fone Bluetooth soa mal | **Ver o modo do fone em Dispositivos** |
 | A TV ou o monitor (HDMI) não aparece | **Ver o modo da placa em Dispositivos** |
 | O som parou depois de suspender o computador | **Reiniciar o serviço de som**, que reinicia o PipeWire, o pipewire-pulse e o WirePlumber: os programas param de tocar por um instante |
 | O som sai no lugar errado | a explicação e o caminho para Programas |

@@ -10,33 +10,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
 
-msgid "Bass frequency"
-msgstr "Frekvencija basa"
-
-msgid ""
-"Where the speaker stops playing bass; below it the bass is recreated from "
-"harmonics"
-msgstr ""
-"Ispod ove frekvencije zvučnik prestaje svirati bas; ispod nje bas se "
-"rekonstruira iz harmonika"
-
-msgid "Clarity frequency"
-msgstr "Frekvencija jasnoće"
-
-msgid "From here up, treble harmonics add brightness"
-msgstr "Od ove frekvencije naviše harmonici visokih tonova dodaju svjetlinu"
-
 msgid "Stereo width"
 msgstr "Širina stereo slike"
-
-msgid "Opens the sides; 1.0 leaves it as it is. Raise it with care."
-msgstr "Širi bočne strane; 1,0 ostavlja zvuk kakav jest. Povećavajte oprezno."
-
-msgid "Bass center"
-msgstr "Centriranje basa"
-
-msgid "Below this frequency the bass stays in the center, without widening"
-msgstr "Ispod ove frekvencije bas ostaje u sredini, bez širenja"
 
 msgid "Input gain"
 msgstr "Pojačanje ulaza"
@@ -67,12 +42,6 @@ msgstr "Spremi kao profil…"
 
 msgid "Bass boost"
 msgstr "Pojačanje basa"
-
-msgid "Filter original bass"
-msgstr "Filtriraj izvorni bas"
-
-msgid "Removes the bass the speaker cannot play, after recreating it"
-msgstr "Uklanja bas koji zvučnik ne može svirati, nakon što ga rekonstruira"
 
 msgid "Clarity"
 msgstr "Jasnoća"
@@ -118,9 +87,6 @@ msgstr ""
 "Mjere koje se koriste uz „Blago“, „Prirodno“ i „Jako“. Promjena na trenutak "
 "pauzira zvuk."
 
-msgid "Neumann KU100 (default)"
-msgstr "Neumann KU100 (zadano)"
-
 msgid "Speaker angle"
 msgstr "Kut zvučnika"
 
@@ -130,22 +96,6 @@ msgid ""
 msgstr ""
 "Koliko su virtualni zvučnici udaljeni od sredine prema stranama: šire otvara"
 " zvučnu pozornicu. Promjena na trenutak pauzira zvuk."
-
-msgid "Speaker height"
-msgstr "Visina zvučnika"
-
-msgid ""
-"How far above or below your ears the virtual speakers stand. Changing it "
-"pauses the sound for a moment."
-msgstr ""
-"Koliko su virtualni zvučnici iznad ili ispod vaših ušiju. Promjena na "
-"trenutak pauzira zvuk."
-
-msgid ""
-"Amount, speaker angle and height apply with Soft, Natural or Intense depth"
-msgstr ""
-"Jačina te kut i visina zvučnika primjenjuju se uz dubinu „Blago“, „Prirodno“"
-" ili „Jako“"
 
 msgid "Loading the sound at the new angle"
 msgstr "Učitavanje zvuka pod novim kutom"

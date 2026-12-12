@@ -43,14 +43,15 @@ o perfil recusam.
 | `bigsound head-model load <arquivo.sofa>` | Guarda um arquivo SOFA (até 64 MiB), monta os conjuntos dele num processo à parte e confinado e o toca no dispositivo em uso; mostra o modelo, `sofa:` seguido do SHA-256. Um arquivo que não serve é recusado e nada dele fica guardado. Veja [Medições da sua cabeça](profiles.md#medições-da-sua-cabeça-sofa). |
 
 ```sh
-bigsound set bigloud:amount 0.5
+bigsound set bigloud:level 0.5
+bigsound set bigloud:night 1
 bigsound set depth 1
 bigsound set bigeq:7_gain 3
 bigsound head-model KEMAR
 ```
 
 `depth` vai de 0 a 3 (Desligado, Suave, Natural, Intensa). O equalizador
-tem doze pontos, `bigeq:1_gain` a `bigeq:12_gain` de −12 a 12 dB, cada um
+tem doze pontos, `bigeq:1_gain` a `bigeq:12_gain` de −20 a 20 dB, cada um
 com sua frequência (`bigeq:1_freq`, 20 a 20000 Hz) e largura
 (`bigeq:1_q`, 0,3 a 8); `bigeq:auto_volume` 1 abaixa o volume o quanto os
 pontos o elevam. [Perfis](profiles.md#profundidade) explica cada
@@ -239,7 +240,7 @@ entre versões:
 | `device.fault` | Um plugin marcado como falho tira o grafo do dispositivo em uso até `bigsound reset-faults` (só aparece como problema, no lugar de `device.graph`) | `device`, `plugin` |
 | `microphone.capturing` | O que cada microfone ALSA grava enquanto o interruptor do microfone está ligado: problema quando um plugin marcado tira os filtros; sem Só a minha voz, que a pessoa ligou, o texto diz por quê | `microphone` (a chave `<node.name>::<Route>`), `graph` (`voice` ou `original`), `model` (ou `null`), `fault` (o plugin, ou `null`), `fallback` (`voxlock-plugin-missing`, `voxlock-voice-missing` ou `null`) |
 | `microphone.in-use` | O microfone em uso pelo filtro de microfone, o modelo de ruído escolhido, o que roda e a latência estimada do processamento (nunca é problema) | `microphone` (o `node.name`, ou `null`), `description` (ou `null`), `chosen_model` (`dfn3` ou `dpdfnet`), `model` (o que roda, ou `null` com o filtro parado), `latency_ms` (ou `null`) |
-| `microphone.echo-canceler` | O cancelamento de eco que o WirePlumber carrega para Remover eco: problema quando um plugin marcado o recusa ou o módulo não carregou | `loaded`, `reason` (`on`, `speakers`, `off`, `headphones`, `no-microphone`, `fault` ou `failed`), `fault` (o plugin, ou `null`) |
+| `microphone.echo-canceler` | O cancelamento de eco que o WirePlumber carrega para Reduzir o eco: problema quando um plugin marcado o recusa ou o módulo não carregou | `loaded`, `reason` (`on`, `speakers`, `off`, `headphones`, `no-microphone`, `fault` ou `failed`), `fault` (o plugin, ou `null`) |
 | `voice.filter` | O filtro de voz que o WirePlumber carrega: problema quando um plugin marcado o recusa ou o módulo não carregou | `loaded`, `reason` (`chosen`, `none`, `off`, `fault` ou `failed`), `fault` (o plugin, ou `null`) |
 | `device.graph` | O grafo do dispositivo em uso, e o de outro dispositivo processado quando difere da sua entrada | `device`, `description`, `profile`, `adjusted` e `graph`, veja abaixo; com `mismatched` e `unjudged`, também `controls`; com `unjudged`, também `automatic` e `picked`; outro dispositivo traz só `device`, `graph`, `controls`, `automatic` e `picked` |
 | `device.measurement` | O `pw-top` mediu (só aparece como problema) | `error` |

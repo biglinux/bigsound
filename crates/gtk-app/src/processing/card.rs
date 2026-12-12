@@ -1,9 +1,55 @@
-//! Listen's "Improve the sound": the switch that turns processing on and off,
-//! what it does now under its title, the command that brings it back when
-//! WirePlumber did not load it, and "Type of sound", which opens the targets.
+//! Listen's feature cards, side by side: "Improve the sound", the switch
+//! that turns processing on and off with what it does now under its title
+//! and the command that brings it back when WirePlumber did not load it,
+//! and "Night mode".
 use crate::home::{text, titled};
 use crate::tr;
 use gtk::prelude::*;
+
+/// A card of a feature turned on and off by `switch`: its icon in a tile
+/// that takes the accent while the feature is on, `title` over `note`, and
+/// the switch; the card and the note.
+pub(super) fn feature_card(
+    icon: &str,
+    title: &str,
+    note: &str,
+    switch: &gtk::Switch,
+) -> (gtk::Box, gtk::Label) {
+    let tile = gtk::Image::builder()
+        .icon_name(icon)
+        .pixel_size(22)
+        .valign(gtk::Align::Center)
+        .css_classes(["icon-tile"])
+        .accessible_role(gtk::AccessibleRole::Presentation)
+        .build();
+    let heading = text(&["heading"]);
+    heading.set_text(title);
+    let said = text(&["dim-label", "caption"]);
+    said.set_text(note);
+    switch.set_valign(gtk::Align::Center);
+    switch.update_property(&[
+        gtk::accessible::Property::Label(title),
+        gtk::accessible::Property::Description(note),
+    ]);
+    let head = gtk::Box::builder().spacing(12).build();
+    head.append(&tile);
+    head.append(&titled(&heading, &said));
+    head.append(switch);
+    let tinted = tile.downgrade();
+    switch.connect_active_notify(move |switch| {
+        if let Some(tile) = tinted.upgrade() {
+            crate::processing::set_class(&tile, "accent-tile", switch.is_active());
+        }
+    });
+    let root = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .spacing(12)
+        .hexpand(true)
+        .css_classes(["card", "listen-feature"])
+        .build();
+    root.append(&head);
+    (root, said)
+}
 
 pub(super) struct EnhanceCard {
     pub(super) root: gtk::Box,
@@ -13,65 +59,21 @@ pub(super) struct EnhanceCard {
     /// What keeps processing from running, as text to copy: the command
     /// that restarts WirePlumber.
     pub(super) detail: gtk::Label,
-    /// "Type of sound", which opens the targets, and what it plays.
-    pub(super) kind: gtk::Button,
-    pub(super) kind_note: gtk::Label,
-}
-
-/// The line of "Type of sound": its title over what it plays, and the arrow.
-fn kind_line() -> (gtk::Button, gtk::Label) {
-    let title = text(&[]);
-    title.set_text(&tr("Type of sound"));
-    let note = text(&["dim-label", "caption"]);
-    let line = gtk::Box::builder().spacing(12).build();
-    line.append(&titled(&title, &note));
-    line.append(
-        &gtk::Image::builder()
-            .icon_name("go-next-symbolic")
-            .accessible_role(gtk::AccessibleRole::Presentation)
-            .build(),
-    );
-    let kind = gtk::Button::builder()
-        .child(&line)
-        .action_name("navigation.push")
-        .action_target(&"kind".to_variant())
-        .tooltip_text(tr("Choose the type: speakers, headphones, TV…"))
-        .css_classes(["flat", "listen-line"])
-        .build();
-    kind.update_property(&[gtk::accessible::Property::Label(&tr("Type of sound"))]);
-    (kind, note)
 }
 
 impl EnhanceCard {
     pub(super) fn new() -> Self {
-        let title = text(&["heading"]);
-        title.set_text(&tr("Improve the sound"));
-        let note = text(&["dim-label", "caption"]);
-        let switch = gtk::Switch::builder().valign(gtk::Align::Start).build();
-        switch.update_property(&[gtk::accessible::Property::Label(&tr("Improve the sound"))]);
-        let head = gtk::Box::builder().spacing(12).build();
-        head.append(&titled(&title, &note));
-        head.append(&switch);
+        let switch = gtk::Switch::new();
+        let (root, note) = feature_card("starred-symbolic", &tr("Improve the sound"), "", &switch);
         let detail = text(&["monospace"]);
         detail.set_selectable(true);
         detail.set_visible(false);
-        let (kind, kind_note) = kind_line();
-        let root = gtk::Box::builder()
-            .orientation(gtk::Orientation::Vertical)
-            .spacing(10)
-            .hexpand(true)
-            .css_classes(["card", "listen-block"])
-            .build();
-        root.append(&head);
         root.append(&detail);
-        root.append(&kind);
         EnhanceCard {
             root,
             switch,
             note,
             detail,
-            kind,
-            kind_note,
         }
     }
 

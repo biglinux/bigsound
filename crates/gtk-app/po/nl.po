@@ -10,34 +10,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "Bass frequency"
-msgstr "Basfrequentie"
-
-msgid ""
-"Where the speaker stops playing bass; below it the bass is recreated from "
-"harmonics"
-msgstr ""
-"Waar de luidspreker geen bas meer weergeeft; daaronder wordt de bas "
-"nagebootst met boventonen"
-
-msgid "Clarity frequency"
-msgstr "Helderheidsfrequentie"
-
-msgid "From here up, treble harmonics add brightness"
-msgstr "Vanaf hier zorgen boventonen in het hoog voor glans"
-
 msgid "Stereo width"
 msgstr "Stereobreedte"
-
-msgid "Opens the sides; 1.0 leaves it as it is. Raise it with care."
-msgstr ""
-"Opent de zijkanten; 1,0 laat het geluid zoals het is. Verhoog voorzichtig."
-
-msgid "Bass center"
-msgstr "Bascentrering"
-
-msgid "Below this frequency the bass stays in the center, without widening"
-msgstr "Onder deze frequentie blijft de bas in het midden, zonder verbreding"
 
 msgid "Input gain"
 msgstr "Ingangsversterking"
@@ -68,14 +42,6 @@ msgstr "Opslaan als profiel…"
 
 msgid "Bass boost"
 msgstr "Basversterking"
-
-msgid "Filter original bass"
-msgstr "Originele bas filteren"
-
-msgid "Removes the bass the speaker cannot play, after recreating it"
-msgstr ""
-"Verwijdert de bas die de luidspreker niet kan weergeven, nadat die is "
-"nagebootst"
 
 msgid "Clarity"
 msgstr "Helderheid"
@@ -121,9 +87,6 @@ msgstr ""
 "Metingen die worden gebruikt bij Zacht, Natuurlijk en Intens. Wijzigen "
 "onderbreekt het geluid even."
 
-msgid "Neumann KU100 (default)"
-msgstr "Neumann KU100 (standaard)"
-
 msgid "Speaker angle"
 msgstr "Luidsprekerhoek"
 
@@ -133,22 +96,6 @@ msgid ""
 msgstr ""
 "Hoe ver links en rechts van voren de virtuele luidsprekers staan: breder "
 "opent het geluidsbeeld. Wijzigen onderbreekt het geluid even."
-
-msgid "Speaker height"
-msgstr "Luidsprekerhoogte"
-
-msgid ""
-"How far above or below your ears the virtual speakers stand. Changing it "
-"pauses the sound for a moment."
-msgstr ""
-"Hoe ver boven of onder uw oren de virtuele luidsprekers staan. Wijzigen "
-"onderbreekt het geluid even."
-
-msgid ""
-"Amount, speaker angle and height apply with Soft, Natural or Intense depth"
-msgstr ""
-"Sterkte, luidsprekerhoek en -hoogte gelden bij de diepte Zacht, Natuurlijk "
-"of Intens"
 
 msgid "Loading the sound at the new angle"
 msgstr "Geluid laden in de nieuwe hoek"

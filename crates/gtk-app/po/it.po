@@ -10,33 +10,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "Bass frequency"
-msgstr "Frequenza dei bassi"
-
-msgid ""
-"Where the speaker stops playing bass; below it the bass is recreated from "
-"harmonics"
-msgstr ""
-"Dove l'altoparlante smette di riprodurre i bassi; al di sotto, i bassi "
-"vengono ricreati dalle armoniche"
-
-msgid "Clarity frequency"
-msgstr "Frequenza della chiarezza"
-
-msgid "From here up, treble harmonics add brightness"
-msgstr "Da qui in su, le armoniche acute aggiungono brillantezza"
-
 msgid "Stereo width"
 msgstr "Ampiezza stereo"
-
-msgid "Opens the sides; 1.0 leaves it as it is. Raise it with care."
-msgstr "Apre i lati; 1,0 lascia tutto com'è. Aumentala con cautela."
-
-msgid "Bass center"
-msgstr "Bassi al centro"
-
-msgid "Below this frequency the bass stays in the center, without widening"
-msgstr "Sotto questa frequenza i bassi restano al centro, senza allargarsi"
 
 msgid "Input gain"
 msgstr "Guadagno in ingresso"
@@ -67,14 +42,6 @@ msgstr "Salva come profilo…"
 
 msgid "Bass boost"
 msgstr "Potenziamento dei bassi"
-
-msgid "Filter original bass"
-msgstr "Filtra i bassi originali"
-
-msgid "Removes the bass the speaker cannot play, after recreating it"
-msgstr ""
-"Rimuove i bassi che l'altoparlante non riesce a riprodurre, dopo averli "
-"ricreati"
 
 msgid "Clarity"
 msgstr "Chiarezza"
@@ -120,9 +87,6 @@ msgstr ""
 "Misure usate in “Lieve”, “Naturale” e “Forte”. Cambiarle interrompe l'audio "
 "per un istante."
 
-msgid "Neumann KU100 (default)"
-msgstr "Neumann KU100 (predefinito)"
-
 msgid "Speaker angle"
 msgstr "Angolo degli altoparlanti"
 
@@ -132,22 +96,6 @@ msgid ""
 msgstr ""
 "Quanto si allontanano dal centro, ai due lati, gli altoparlanti virtuali: "
 "più ampio apre la scena. Cambiarlo interrompe l'audio per un istante."
-
-msgid "Speaker height"
-msgstr "Altezza degli altoparlanti"
-
-msgid ""
-"How far above or below your ears the virtual speakers stand. Changing it "
-"pauses the sound for a moment."
-msgstr ""
-"Quanto sopra o sotto le orecchie stanno gli altoparlanti virtuali. Cambiarla"
-" interrompe l'audio per un istante."
-
-msgid ""
-"Amount, speaker angle and height apply with Soft, Natural or Intense depth"
-msgstr ""
-"La quantità dell'effetto, l'angolo e l'altezza degli altoparlanti si "
-"applicano con la profondità “Lieve”, “Naturale” o “Forte”"
 
 msgid "Loading the sound at the new angle"
 msgstr "Caricamento dell'audio con il nuovo angolo"

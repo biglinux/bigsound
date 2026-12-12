@@ -121,14 +121,14 @@ real speakers.
 
 With Soft, Natural or Intense, three controls adjust the HRTF:
 
-- **Amount** (in Advanced settings, in the Depth group), from 0 to 100%:
-  mixes the direct sound with the sound of the virtual speakers. At 100%
+- **Amount** (in Adjust to my taste, in Enveloping sound's fine
+  settings), from 0 to 100%: mixes the direct sound with the sound of the virtual speakers. At 100%
   only the speakers play and the sound comes more from inside the head;
   below that the direct sound comes back little by little, and the stage
   moves closer to the ears, with less coloration. It changes at once,
   without a pause.
-- **Speaker angle** (in Advanced settings, in the Depth group): the angle of
-  the virtual speakers to each side of the front, from 15° to 90°. The
+- **Speaker angle** (in Adjust to my taste, in Enveloping sound's fine
+  settings): the angle of the virtual speakers to each side of the front, from 15° to 90°. The
   slider stops only at the measured points: 15°, 20°, 25°, 30°, 35°, 40°,
   45°, 47° and in steps of 5° up to 90°. Wider, the stage gets wider;
   narrower, the sound gathers in the center. Intense brings the timbre to
@@ -150,7 +150,7 @@ and Speaker height are unavailable, with a line that explains why.
 
 The HRTF simulates the speakers with measurements made on an artificial
 head. There are two, from the SADIE II database: the Neumann KU100 (the
-default) and the KEMAR. Choose in Advanced settings or with
+default) and the KEMAR. Choose in Adjust to my taste or with
 `bigsound head-model KEMAR`.
 
 Changing the model loads the device's graph again, so the sound pauses for
@@ -283,4 +283,8 @@ earlier version loads converted to the current format:
   the equalizer flat.
 - Without `bigloud:release_ms`, the release is 50 ms; without
   `bigloud:limiter`, the limiter stays on.
+- One saved before version 9 has its equalizer sampled into points the
+  curve passes through, its compressor amount (`bigloud:amount`) as
+  `bigloud:level`, the leveler's amount, unless it has one, and the
+  loudness target of −16 LUFS.
 - Without `base`, the profile counts as `caixas`.

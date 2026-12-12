@@ -122,13 +122,13 @@ de verdade.
 
 Com Suave, Natural ou Intensa, três controles ajustam a HRTF:
 
-- **Quantidade** (em Configurações avançadas, no grupo Profundidade), de 0 a
-  100 %: mistura o som direto com o das caixas virtuais. Em 100 % só as
+- **Quantidade** (em Ajustar ao meu gosto, nos ajustes finos do som
+  envolvente), de 0 a 100 %: mistura o som direto com o das caixas virtuais. Em 100 % só as
   caixas tocam e o som sai mais de dentro da cabeça; abaixo disso o som
   direto volta aos poucos, e o palco fica mais perto dos ouvidos, com
   menos coloração. Muda na hora, sem pausa.
-- **Abertura** (em Configurações avançadas, no grupo Profundidade): o ângulo das
-  caixas virtuais para cada lado da frente, de 15° a 90°. A barra para só
+- **Abertura** (em Ajustar ao meu gosto, nos ajustes finos do som
+  envolvente): o ângulo das caixas virtuais para cada lado da frente, de 15° a 90°. A barra para só
   nos pontos medidos: 15°, 20°, 25°, 30°, 35°, 40°, 45°, 47° e de 5 em 5
   até 90°. Mais aberto, o palco fica mais largo; mais fechado, o som se
   junta no centro. A Intensa leva o timbre às mesmas curvas em todos os
@@ -148,8 +148,8 @@ indisponíveis, com uma linha que explica por quê.
 ## Simulação de profundidade (HRTF)
 
 A HRTF simula as caixas com medições feitas numa cabeça artificial. Há duas,
-do banco SADIE II: a Neumann KU100 (o padrão) e a KEMAR. Escolha em Configurações
-avançadas ou com `bigsound head-model KEMAR`.
+do banco SADIE II: a Neumann KU100 (o padrão) e a KEMAR. Escolha em Ajustar
+ao meu gosto ou com `bigsound head-model KEMAR`.
 
 Trocar de modelo carrega de novo o grafo do dispositivo, então o som pausa
 por um instante. O modelo faz parte do perfil: um perfil seu o guarda pelo
@@ -277,4 +277,8 @@ anterior carrega convertido para o formato atual:
   equalizador plano.
 - Sem `bigloud:release_ms`, a recuperação é 50 ms; sem `bigloud:limiter`, o
   limitador fica ligado.
+- Um salvo antes da versão 9 tem o equalizador amostrado em pontos por onde
+  a curva passa, a quantidade do compressor (`bigloud:amount`) como
+  `bigloud:level`, a quantidade do nivelador, se ele não tiver uma, e o alvo
+  de volume de −16 LUFS.
 - Sem `base`, o perfil conta como `caixas`.

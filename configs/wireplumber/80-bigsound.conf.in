@@ -121,14 +121,14 @@ wireplumber.profiles = {
 
 # Head models of the HRTF stage, by the name BigSound gives each graph:
 # the prefix of their impulse responses, which go on with the angle and
-# the voicing (sadie-d2-az30-el15-intense.wav). The graph below holds the
+# the voicing (sadie-d1-az30-el15-intense.wav). The graph below holds the
 # first one's at the angle below in the separated voicing; processing.lua
 # swaps in another's files, those BigSound built from a SOFA file the
 # person loaded, or with the HRTF off a silent response the convolvers
 # skip.
 bigsound.hrtf-models = [
-    { name = "Neumann KU100", hrir = "__BIGSOUND_HRIR_DIR__/sadie-d1" }
     { name = "KEMAR",         hrir = "__BIGSOUND_HRIR_DIR__/sadie-d2" }
+    { name = "Neumann KU100", hrir = "__BIGSOUND_HRIR_DIR__/sadie-d1" }
 ]
 
 # The speaker angles every head model has impulse responses for, in
@@ -194,7 +194,7 @@ bigsound.filter-graph = {
             name   = hrtf_ll
             label  = convolver
             config = {
-                filename = "__BIGSOUND_HRIR_DIR__/sadie-d1-az47-el0-separated.wav"
+                filename = "__BIGSOUND_HRIR_DIR__/sadie-d2-az47-el0-separated.wav"
                 channel  = 0
             }
         }
@@ -203,7 +203,7 @@ bigsound.filter-graph = {
             name   = hrtf_rl
             label  = convolver
             config = {
-                filename = "__BIGSOUND_HRIR_DIR__/sadie-d1-az47-el0-separated.wav"
+                filename = "__BIGSOUND_HRIR_DIR__/sadie-d2-az47-el0-separated.wav"
                 channel  = 1
             }
         }
@@ -212,7 +212,7 @@ bigsound.filter-graph = {
             name   = hrtf_lr
             label  = convolver
             config = {
-                filename = "__BIGSOUND_HRIR_DIR__/sadie-d1-az47-el0-separated.wav"
+                filename = "__BIGSOUND_HRIR_DIR__/sadie-d2-az47-el0-separated.wav"
                 channel  = 2
             }
         }
@@ -221,7 +221,7 @@ bigsound.filter-graph = {
             name   = hrtf_rr
             label  = convolver
             config = {
-                filename = "__BIGSOUND_HRIR_DIR__/sadie-d1-az47-el0-separated.wav"
+                filename = "__BIGSOUND_HRIR_DIR__/sadie-d2-az47-el0-separated.wav"
                 channel  = 3
             }
         }
@@ -386,7 +386,7 @@ bigsound.filter-graph = {
                 "ceiling_db"  = -1.0
                 "mix"         = 1.0
                 "release_ms"  = 10.0
-                "limiter"     = 1.0
+                "limiter"     = 0.0
             }
         }
     ]
@@ -1422,7 +1422,7 @@ bigsound.profiles = {
         "azimuth": 47.0,
         "elevation": 0.0,
         "graph": "chain",
-        "model": "Neumann KU100",
+        "model": "KEMAR",
         "params": {
             "bigbass:boost_db": 8.0,
             "bigbass:cut_dry_lows": 0.0,
@@ -1476,7 +1476,7 @@ bigsound.profiles = {
             "bigloud:amount": 0.0,
             "bigloud:ceiling_db": -1.0,
             "bigloud:level": 0.4,
-            "bigloud:limiter": 1.0,
+            "bigloud:limiter": 0.0,
             "bigloud:mix": 1.0,
             "bigloud:night": 0.0,
             "bigloud:release_ms": 10.0,
@@ -1531,7 +1531,7 @@ bigsound.profiles = {
         "azimuth": 47.0,
         "elevation": 0.0,
         "graph": "chain",
-        "model": "Neumann KU100",
+        "model": "KEMAR",
         "params": {
             "bigbass:boost_db": 6.0,
             "bigbass:cut_dry_lows": 0.0,
@@ -1640,7 +1640,7 @@ bigsound.profiles = {
         "azimuth": 47.0,
         "elevation": 0.0,
         "graph": "chain",
-        "model": "Neumann KU100",
+        "model": "KEMAR",
         "params": {
             "bigbass:boost_db": 5.0,
             "bigbass:cut_dry_lows": 0.0,
@@ -1694,7 +1694,7 @@ bigsound.profiles = {
             "bigloud:amount": 0.0,
             "bigloud:ceiling_db": -1.5,
             "bigloud:level": 0.4,
-            "bigloud:limiter": 1.0,
+            "bigloud:limiter": 0.0,
             "bigloud:mix": 1.0,
             "bigloud:night": 0.0,
             "bigloud:release_ms": 10.0,
@@ -1749,7 +1749,7 @@ bigsound.profiles = {
         "azimuth": 47.0,
         "elevation": 0.0,
         "graph": "chain",
-        "model": "Neumann KU100",
+        "model": "KEMAR",
         "params": {
             "bigbass:boost_db": 10.0,
             "bigbass:cut_dry_lows": 0.0,
@@ -1803,7 +1803,7 @@ bigsound.profiles = {
             "bigloud:amount": 0.0,
             "bigloud:ceiling_db": 0.0,
             "bigloud:level": 0.0,
-            "bigloud:limiter": 1.0,
+            "bigloud:limiter": 0.0,
             "bigloud:mix": 1.0,
             "bigloud:night": 0.0,
             "bigloud:release_ms": 10.0,
@@ -1858,7 +1858,7 @@ bigsound.profiles = {
         "azimuth": 47.0,
         "elevation": 0.0,
         "graph": "chain",
-        "model": "Neumann KU100",
+        "model": "KEMAR",
         "params": {
             "bigbass:boost_db": 0.0,
             "bigbass:cut_dry_lows": 1.0,
@@ -1912,7 +1912,7 @@ bigsound.profiles = {
             "bigloud:amount": 0.0,
             "bigloud:ceiling_db": -1.0,
             "bigloud:level": 0.8,
-            "bigloud:limiter": 1.0,
+            "bigloud:limiter": 0.0,
             "bigloud:mix": 1.0,
             "bigloud:night": 0.0,
             "bigloud:release_ms": 10.0,
@@ -1967,7 +1967,7 @@ bigsound.profiles = {
         "azimuth": 47.0,
         "elevation": 0.0,
         "graph": "chain",
-        "model": "Neumann KU100",
+        "model": "KEMAR",
         "params": {
             "bigbass:boost_db": 0.0,
             "bigbass:cut_dry_lows": 0.0,

@@ -24,6 +24,7 @@ use bigsound_audio::{
     AudioCommand, AudioFormat, GlobalId, Graph, Iec958Codec, Node, NodeKind, PortDirection, Route,
     Volume,
 };
+use bigsound_core::controls::LIMITER;
 use bigsound_core::state::State;
 use gtk::glib;
 use gtk::prelude::*;
@@ -109,7 +110,7 @@ pub(super) struct Device {
     more_icon: gtk::Image,
     pub(super) node: Rc<Cell<GlobalId>>,
     /// The node's name, which BigSound's question names.
-    node_name: RefCell<String>,
+    pub(super) node_name: RefCell<String>,
     /// The card and the socket in use, for the writes of ⌄.
     socket: Cell<Option<(GlobalId, i32)>>,
     port: adw::ComboRow,
@@ -144,9 +145,7 @@ pub(super) struct Device {
     hearing_test: Option<Rc<HearingTest>>,
     /// "Too loud", latched while the page's mark of this device is set.
     clip: gtk::Button,
-    /// Whether the device takes the mark: an input, or the output in use
-    /// playing Original sound. After BigSound's limiter nothing reaches full
-    /// scale, so a processed output never would.
+    /// Whether the device takes the mark (see [`takes_clip_mark`]).
     clips: Cell<bool>,
     updating: Cell<bool>,
 }
@@ -278,10 +277,13 @@ fn plays_original(node: &Node, in_use: bool, state: &State) -> bool {
 }
 
 /// Whether `node` takes the "Too loud" mark: an input, or the output in
-/// use playing Original sound. A processed output never reaches full scale:
-/// BigSound's limiter holds it under its ceiling.
+/// use playing Original sound or with Clipping protection off. With the
+/// protection on, BigSound's limiter holds the output under its ceiling.
 fn takes_clip_mark(node: &Node, in_use: bool, state: &State) -> bool {
-    node.kind == NodeKind::Source || plays_original(node, in_use, state)
+    let unprotected = in_use
+        && state.device == node.name
+        && state.parameters.get(LIMITER).is_some_and(|on| *on < 0.5);
+    node.kind == NodeKind::Source || plays_original(node, in_use, state) || unprotected
 }
 
 /// "Reached full scale", hidden until the sound does, and its word: it
@@ -666,6 +668,11 @@ impl Device {
         self.radio.grab_focus();
     }
 
+    /// Put this device in use, as its radio does.
+    pub(super) fn use_it(&self) {
+        self.radio.set_active(true);
+    }
+
     /// Whether this is the device in use, as its radio shows.
     pub(super) fn in_use(&self) -> bool {
         self.radio.is_active()
@@ -895,11 +902,10 @@ mod tests {
         );
     }
 
-    /// Which strips take "Too loud". Oracle: plan v2, inputs and Original
-    /// sound outputs only, the state's profile being that of the device
-    /// in use.
+    /// Which strips take "Too loud": inputs, and the output in use while
+    /// nothing holds its peaks, the state being that of the device in use.
     #[test]
-    fn clip_mark_on_inputs_and_original() {
+    fn clip_mark_where_peaks_pass() {
         let device = |kind, name: &str| Node {
             kind,
             name: name.into(),
@@ -908,23 +914,27 @@ mod tests {
         let speakers = device(NodeKind::Sink, "alsa_output.speakers");
         let tv = device(NodeKind::Sink, "alsa_output.tv");
         let microphone = device(NodeKind::Source, "alsa_input.microphone");
-        let state = |profile: &str| State {
+        let state = |profile: &str, limiter: f64| State {
             profile: profile.into(),
             device: "alsa_output.speakers".into(),
+            parameters: [(LIMITER.to_string(), limiter)].into(),
             ..State::default()
         };
         let cases = [
-            (&microphone, false, "BigSound", true),
-            (&speakers, true, "BigSound", false),
-            (&speakers, true, ORIGINAL, true),
-            (&speakers, false, ORIGINAL, false),
-            (&tv, true, ORIGINAL, false),
+            (&microphone, false, "BigSound", 1.0, true),
+            (&speakers, true, "BigSound", 1.0, false),
+            (&speakers, true, "BigSound", 0.0, true),
+            (&speakers, false, "BigSound", 0.0, false),
+            (&tv, true, "BigSound", 0.0, false),
+            (&speakers, true, ORIGINAL, 0.0, true),
+            (&speakers, false, ORIGINAL, 0.0, false),
+            (&tv, true, ORIGINAL, 0.0, false),
         ];
-        for (node, in_use, profile, marked) in cases {
+        for (node, in_use, profile, limiter, marked) in cases {
             assert_eq!(
-                takes_clip_mark(node, in_use, &state(profile)),
+                takes_clip_mark(node, in_use, &state(profile, limiter)),
                 marked,
-                "{} in use {in_use} with {profile}",
+                "{} in use {in_use} with {profile}, limiter {limiter}",
                 node.name
             );
         }

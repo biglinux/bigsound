@@ -1,8 +1,8 @@
 //! The head of a device card: its tile, the device in use with its
 //! product, and the device menu with the list it opens. The list of outputs ends in
-//! "Play on more than one place at once…", which turns it into check
-//! boxes and plays on every output checked once there are two; the list of
-//! microphones in "Adjust each microphone…", which opens Microphones.
+//! "Play on several places…", which turns it into check boxes, each
+//! applied as it is checked; the list of microphones in "Adjust each
+//! microphone…", which opens Microphones.
 //! Home's cards, Listen and Speak hold one.
 use crate::audio::Audio;
 use crate::client::{self, Client, Command};
@@ -13,6 +13,7 @@ use crate::tr;
 use bigsound_audio::{AudioCommand, GlobalId, Graph, NodeKind};
 use bigsound_core::state::State;
 use gtk::prelude::*;
+use libadwaita as adw;
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 
@@ -101,14 +102,11 @@ fn consequence(listed: &Listed) -> String {
     }
 }
 
-/// "Choose 2 places or more": the check boxes, the note, "Back to one
-/// place only" and "Play on N".
+/// "Play on several places": the check boxes and the note.
 struct Several {
     page: gtk::Box,
     list: gtk::Box,
     checks: RefCell<Vec<(Listed, gtk::CheckButton)>>,
-    single: gtk::Button,
-    play: gtk::Button,
 }
 
 impl Several {
@@ -130,33 +128,16 @@ impl Several {
         let said = text(&["caption"]);
         said.set_text(&tr("The sound may be a little out of sync between them."));
         note.append(&said);
-        let single = gtk::Button::builder()
-            .label(tr("Back to one place only"))
-            .css_classes(["flat"])
-            .build();
-        let play = gtk::Button::builder()
-            .css_classes(["suggested-action"])
-            .build();
-        let actions = gtk::Box::builder()
-            .spacing(6)
-            .halign(gtk::Align::End)
-            .css_classes(["picker-actions"])
-            .build();
-        actions.append(&single);
-        actions.append(&play);
         let page = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .build();
-        page.append(&heading(&tr("Choose 2 places or more")));
+        page.append(&heading(&tr("Play on several places")));
         page.append(&list);
         page.append(&note);
-        page.append(&actions);
         Several {
             page,
             list,
             checks: RefCell::default(),
-            single,
-            play,
         }
     }
 
@@ -169,66 +150,71 @@ impl Several {
             .map(|(listed, _)| (listed.node, listed.node_name.clone()))
             .collect()
     }
-
-    /// "Play on N", which plays on two places or more.
-    fn count(&self) {
-        let checked = self.checked().len();
-        let count = u32::try_from(checked).unwrap_or(u32::MAX);
-        let label = if checked >= 2 {
-            gettextrs::ngettext("Play on {count}", "Play on {count}", count)
-                .replace("{count}", &checked.to_string())
-        } else {
-            tr("Choose at least two places")
-        };
-        self.play.set_label(&label);
-        self.play.set_sensitive(checked >= 2);
-    }
 }
 
-/// The words of the head: `overline` over the device, or on an output
-/// "Playing on:" before it, and its product under it; the box, the prefix,
-/// the name and the product.
-fn names(
-    overline: Option<&str>,
-    output: bool,
-) -> (gtk::Box, Option<gtk::Label>, gtk::Label, gtk::Label) {
-    let prefix = (overline.is_none() && output).then(|| {
-        gtk::Label::builder()
-            .label(tr("Playing on:"))
-            .css_classes(["home-device", "device-prefix"])
-            .build()
-    });
-    let name = text(&["home-device"]);
+/// The words of the head: `overline` over the device and its product
+/// under it, a page's title in a `hero`; the box, the name and the product.
+fn names(overline: &str, hero: bool) -> (gtk::Box, gtk::Label, gtk::Label) {
+    let (overline_classes, name_classes, model_classes): (&[&str], &[&str], &[&str]) = if hero {
+        (&["caption", "dim-label"], &["title-2"], &["dim-label"])
+    } else {
+        (
+            &["home-overline"],
+            &["home-device"],
+            &["dim-label", "home-model"],
+        )
+    };
+    let label = text(overline_classes);
+    label.set_text(overline);
+    let name = text(name_classes);
     // A name breaks between words only, so its column is never narrower
     // than its longest word.
     name.set_wrap_mode(gtk::pango::WrapMode::Word);
-    let model = text(&["dim-label", "home-model"]);
-    let title = gtk::Box::builder().spacing(6).build();
-    if let Some(prefix) = &prefix {
-        title.append(prefix);
-    }
-    title.append(&name);
+    let model = text(model_classes);
     let names = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .hexpand(true)
         .valign(gtk::Align::Center)
         .build();
-    if let Some(overline) = overline {
-        let label = text(&["home-overline"]);
-        label.set_text(overline);
-        names.append(&label);
-    }
-    names.append(&title);
+    names.append(&label);
+    names.append(&name);
     names.append(&model);
-    (names, prefix, name, model)
+    (names, name, model)
 }
 
-/// The device's names as one large dropdown, `names` and an arrow, and the
-/// list it opens: its pages, the page of one place and, for outputs, the
-/// check boxes of several.
+/// What the button that changes the device shows: in a `hero`, "Change
+/// output" or "Change microphone" beside the device's `names`; on Home,
+/// `names` and an arrow as one large dropdown.
+fn picker_face(output: bool, hero: bool, names: &gtk::Box) -> gtk::Widget {
+    if hero {
+        return adw::ButtonContent::builder()
+            .icon_name("pan-down-symbolic")
+            .label(if output {
+                tr("Change output")
+            } else {
+                tr("Change microphone")
+            })
+            .build()
+            .upcast();
+    }
+    let face = gtk::Box::builder().spacing(8).build();
+    face.append(names);
+    face.append(
+        &gtk::Image::builder()
+            .icon_name("pan-down-symbolic")
+            .valign(gtk::Align::Center)
+            .accessible_role(gtk::AccessibleRole::Presentation)
+            .build(),
+    );
+    face.upcast()
+}
+
+/// The button that changes the device, showing `face`, and the list it
+/// opens: its pages, the page of one place and, for outputs, the check
+/// boxes of several.
 fn picker(
     output: bool,
-    names: &gtk::Box,
+    face: &gtk::Widget,
 ) -> (
     gtk::MenuButton,
     gtk::Popover,
@@ -253,22 +239,16 @@ fn picker(
         .has_arrow(false)
         .css_classes(["device-picker"])
         .build();
-    let face = gtk::Box::builder().spacing(8).build();
-    face.append(names);
-    face.append(
-        &gtk::Image::builder()
-            .icon_name("pan-down-symbolic")
-            .valign(gtk::Align::Center)
-            .accessible_role(gtk::AccessibleRole::Presentation)
-            .build(),
-    );
+    let dropdown = face.is::<gtk::Box>();
     let change = gtk::MenuButton::builder()
-        .child(&face)
+        .child(face)
         .popover(&popover)
-        .hexpand(true)
+        .hexpand(dropdown)
         .valign(gtk::Align::Center)
-        .css_classes(["device-select"])
         .build();
+    if dropdown {
+        change.add_css_class("device-select");
+    }
     change.update_property(&[gtk::accessible::Property::Label(&if output {
         tr("Change where the sound plays")
     } else {
@@ -280,11 +260,6 @@ fn picker(
 pub struct DeviceHead {
     pub root: gtk::Box,
     tile: gtk::Image,
-    /// "Playing on:", before the name on Listen.
-    prefix: Option<gtk::Label>,
-    /// Speak's head, which says the microphone is the one you speak
-    /// through.
-    speaks: bool,
     name: gtk::Label,
     model: gtk::Label,
     pub change: gtk::MenuButton,
@@ -300,14 +275,17 @@ pub struct DeviceHead {
     /// Whether the head shows the device in use; Listen shows several places
     /// in its stead while the sound plays on them.
     own_title: Cell<bool>,
+    /// The check boxes are being set to what plays, not by the person.
+    checking: Cell<bool>,
     audio: Weak<Audio>,
     client: Weak<Client>,
 }
 
 impl DeviceHead {
     /// The head of the output in use for `NodeKind::Sink`, else of the
-    /// microphone in use; `overline` names the card above the device, else
-    /// "Playing on:" goes before it. Writes go to `audio` and `client`.
+    /// microphone in use; `overline` names Home's card above the device,
+    /// else the head leads a page with "Playing on" or "You speak through"
+    /// over a large name. Writes go to `audio` and `client`.
     pub fn new(
         kind: NodeKind,
         overline: Option<&str>,
@@ -320,16 +298,24 @@ impl DeviceHead {
             .css_classes(["icon-tile", "accent-tile"])
             .accessible_role(gtk::AccessibleRole::Presentation)
             .build();
-        let (names, prefix, name, model) = names(overline, output);
-        let (change, popover, pages, choices, several) = picker(output, &names);
+        let hero = overline.is_none();
+        let own = if output {
+            tr("Playing on")
+        } else {
+            tr("You speak through")
+        };
+        let (names, name, model) = names(overline.unwrap_or(&own), hero);
+        let face = picker_face(output, hero, &names);
+        let (change, popover, pages, choices, several) = picker(output, &face);
         let root = gtk::Box::builder().spacing(12).build();
         root.append(&tile);
+        if hero {
+            root.append(&names);
+        }
         root.append(&change);
         let head = Rc::new(DeviceHead {
             root,
             tile,
-            prefix,
-            speaks: !output && overline.is_none(),
             name,
             model,
             change,
@@ -341,6 +327,7 @@ impl DeviceHead {
             together: RefCell::default(),
             kind,
             own_title: Cell::new(true),
+            checking: Cell::new(false),
             audio: audio.clone(),
             client: client.clone(),
         });
@@ -358,47 +345,34 @@ impl DeviceHead {
                 head.open_page(if several { SEVERAL } else { ONE });
             }
         });
-        let Some(several) = &self.several else {
-            return;
-        };
-        let weak = Rc::downgrade(self);
-        several.single.connect_clicked(move |button| {
-            let Some(head) = weak.upgrade() else {
-                return;
-            };
-            head.popover.popdown();
-            if !head.together.borrow().is_empty() {
-                client::send(&head.client, button, Command::PlayTogether(Vec::new()));
-            }
-        });
-        let weak = Rc::downgrade(self);
-        several.play.connect_clicked(move |button| {
-            if let Some(head) = weak.upgrade() {
-                head.popover.popdown();
-                head.play_together(button);
-            }
-        });
     }
 
     /// Show `page` of the list, the check boxes as the sound plays now.
     fn open_page(&self, page: &str) {
         if let Some(several) = self.several.as_ref().filter(|_| page == SEVERAL) {
             let together = self.together.borrow();
+            let applying = self.checking.replace(true);
             for (listed, check) in several.checks.borrow().iter() {
                 check.set_active(listed.in_use || together.contains(&listed.node_name));
             }
-            several.count();
+            self.checking.set(applying);
         }
         self.pages.set_visible_child_name(page);
     }
 
     /// Play on every output checked, the first of them in use when the one
-    /// in use is not.
-    fn play_together(&self, button: &gtk::Button) {
+    /// in use is not, as soon as `check` changes; the last one checked stays.
+    fn play_checked(&self, check: &gtk::CheckButton) {
         let Some(several) = &self.several else {
             return;
         };
         let checked = several.checked();
+        if checked.is_empty() {
+            self.checking.set(true);
+            check.set_active(true);
+            self.checking.set(false);
+            return;
+        }
         let in_use = self
             .listed
             .borrow()
@@ -412,8 +386,12 @@ impl DeviceHead {
         {
             audio.send(AudioCommand::SetDefaultSink { node: *first });
         }
-        let names = checked.into_iter().map(|(_, name)| name).collect();
-        client::send(&self.client, button, Command::PlayTogether(names));
+        let names = if checked.len() >= 2 {
+            checked.into_iter().map(|(_, name)| name).collect()
+        } else {
+            Vec::new()
+        };
+        client::send(&self.client, check, Command::PlayTogether(names));
     }
 
     /// The outputs BigSound's `state` plays on together.
@@ -460,13 +438,7 @@ impl DeviceHead {
         match named {
             Some(named) => {
                 self.name.set_text(&named.name);
-                self.model
-                    .set_text(&match (self.speaks, named.detail.is_empty()) {
-                        (false, _) => named.detail.clone(),
-                        (true, true) => tr("You speak through this microphone"),
-                        (true, false) => tr("You speak through this microphone · {model}")
-                            .replace("{model}", &named.detail),
-                    });
+                self.model.set_text(&named.detail);
                 show_icon(&self.tile, named.icons);
             }
             None => {
@@ -491,9 +463,6 @@ impl DeviceHead {
     /// shows the device in use again from the next reading.
     pub fn show_title(&self, title: Option<(&str, &str, &[&str])>) {
         self.own_title.set(title.is_none());
-        if let Some(prefix) = &self.prefix {
-            prefix.set_visible(title.is_none());
-        }
         if let Some((name, detail, icons)) = title {
             self.name.set_text(name);
             self.model.set_text(detail);
@@ -568,7 +537,7 @@ impl DeviceHead {
     /// microphone…", which opens Microphones.
     fn several_entry(self: &Rc<Self>) -> gtk::Button {
         let label = if self.kind == NodeKind::Sink {
-            tr("Play on more than one place at once…")
+            tr("Play on several places…")
         } else {
             tr("Adjust each microphone…")
         };
@@ -628,6 +597,13 @@ impl DeviceHead {
             .filter(|(_, check)| check.is_active())
             .map(|(listed, _)| listed.node_name.clone())
             .collect();
+        // The check with the focus keeps it as the list comes anew.
+        let focused = several
+            .checks
+            .borrow()
+            .iter()
+            .find(|(_, check)| check.has_focus())
+            .map(|(listed, _)| listed.node_name.clone());
         while let Some(child) = several.list.first_child() {
             several.list.remove(&child);
         }
@@ -648,19 +624,17 @@ impl DeviceHead {
                 gtk::accessible::Property::Description(&each.detail),
             ]);
             let weak = Rc::downgrade(self);
-            check.connect_toggled(move |_| {
-                if let Some(several) = weak
-                    .upgrade()
-                    .as_ref()
-                    .and_then(|head| head.several.as_ref())
-                {
-                    several.count();
+            check.connect_toggled(move |check| {
+                if let Some(head) = weak.upgrade().filter(|head| !head.checking.get()) {
+                    head.play_checked(check);
                 }
             });
             several.list.append(&check);
+            if focused.as_ref() == Some(&each.node_name) {
+                check.grab_focus();
+            }
             checks.push((each.clone(), check));
         }
         several.checks.replace(checks);
-        several.count();
     }
 }

@@ -147,6 +147,9 @@ pub struct Hearing {
     pub left_db: [f64; 6],
     /// The right ear's thresholds.
     pub right_db: [f64; 6],
+    /// Kept but not played: the person turned it off.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub off: bool,
 }
 
 impl Hearing {
@@ -226,6 +229,11 @@ impl Corrections {
         self.headphone.as_ref().filter(|headphone| !headphone.off)
     }
 
+    /// The hearing correction while it plays: not turned off.
+    fn hearing_playing(&self) -> Option<&Hearing> {
+        self.hearing.as_ref().filter(|hearing| !hearing.off)
+    }
+
     /// The corrections whose values the label plays; any other is dropped.
     pub(crate) fn valid_only(self) -> Self {
         Self {
@@ -238,7 +246,8 @@ impl Corrections {
     /// both, then each ear's hearing correction; `None` while flat.
     pub fn channels(&self) -> Option<[Channel; 2]> {
         let headphone = self.headphone_playing();
-        if headphone.is_none() && self.hearing.is_none() {
+        let hearing = self.hearing_playing();
+        if headphone.is_none() && hearing.is_none() {
             return None;
         }
         let mut channels: [Channel; 2] = Default::default();
@@ -248,7 +257,7 @@ impl Corrections {
                 channel.filters.clone_from(&headphone.filters);
             }
         }
-        if let Some(hearing) = &self.hearing {
+        if let Some(hearing) = hearing {
             let headroom = hearing.headroom_db();
             for (channel, filters) in channels.iter_mut().zip(hearing.filters()) {
                 channel.preamp_db -= headroom;
@@ -307,6 +316,7 @@ mod tests {
         Hearing {
             left_db: [-60.0, -60.0, -60.0, -50.0, -40.0, -60.0],
             right_db: [-70.0, -64.0, -66.0, -70.0, -70.0, -30.0],
+            off: false,
         }
     }
 
@@ -324,6 +334,7 @@ mod tests {
         let flat = Hearing {
             left_db: [-50.0; 6],
             right_db: [-20.0; 6],
+            off: false,
         };
         assert_eq!(flat.boosts(), [[0.0; 6]; 2]);
         assert_eq!(flat.headroom_db(), 0.0);
@@ -366,8 +377,8 @@ mod tests {
     }
 
     /// The headphone correction plays first on both ears, the hearing
-    /// bands after it, and the preamps add up; turned off, only the
-    /// hearing correction plays.
+    /// bands after it, and the preamps add up; each turned off leaves the
+    /// other playing, and both off play nothing while kept.
     #[test]
     fn headphone_and_hearing_play_together() {
         let mut corrections = Corrections {
@@ -378,9 +389,15 @@ mod tests {
         assert_eq!(left.filters.len(), FILTERS_LIMIT + HEARING_HZ.len());
         assert!(left.filters.len() <= big_eq::correction::BANDS);
         assert!((left.preamp_db - (-6.0 - 6.922)).abs() < 0.02);
+        corrections.hearing.as_mut().unwrap().off = true;
+        let [left, _] = corrections.channels().unwrap();
+        assert_eq!((left.preamp_db, left.filters.len()), (-6.0, FILTERS_LIMIT));
+        corrections.hearing.as_mut().unwrap().off = false;
         corrections.headphone.as_mut().unwrap().off = true;
         let [left, _] = corrections.channels().unwrap();
         assert_eq!(left.filters.len(), HEARING_HZ.len());
+        corrections.hearing.as_mut().unwrap().off = true;
+        assert!(corrections.channels().is_none());
         corrections.hearing = None;
         assert!(corrections.channels().is_none());
         assert!(!corrections.is_empty());

@@ -10,35 +10,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "Bass frequency"
-msgstr "Συχνότητα μπάσων"
-
-msgid ""
-"Where the speaker stops playing bass; below it the bass is recreated from "
-"harmonics"
-msgstr ""
-"Το σημείο όπου το ηχείο σταματά να αποδίδει μπάσα· κάτω από αυτό τα μπάσα "
-"αναδημιουργούνται από αρμονικές"
-
-msgid "Clarity frequency"
-msgstr "Συχνότητα καθαρότητας"
-
-msgid "From here up, treble harmonics add brightness"
-msgstr "Από εδώ και πάνω, οι αρμονικές των πρίμων προσθέτουν λάμψη"
-
 msgid "Stereo width"
 msgstr "Στερεοφωνικό εύρος"
-
-msgid "Opens the sides; 1.0 leaves it as it is. Raise it with care."
-msgstr ""
-"Ανοίγει τις πλευρές· το 1,0 το αφήνει όπως είναι. Αυξήστε το με προσοχή."
-
-msgid "Bass center"
-msgstr "Κέντρο μπάσων"
-
-msgid "Below this frequency the bass stays in the center, without widening"
-msgstr ""
-"Κάτω από αυτή τη συχνότητα τα μπάσα μένουν στο κέντρο, χωρίς διεύρυνση"
 
 msgid "Input gain"
 msgstr "Ενίσχυση εισόδου"
@@ -69,14 +42,6 @@ msgstr "Αποθήκευση ως προφίλ…"
 
 msgid "Bass boost"
 msgstr "Ενίσχυση μπάσων"
-
-msgid "Filter original bass"
-msgstr "Φιλτράρισμα αρχικών μπάσων"
-
-msgid "Removes the bass the speaker cannot play, after recreating it"
-msgstr ""
-"Αφαιρεί τα μπάσα που δεν μπορεί να αποδώσει το ηχείο, αφού τα "
-"αναδημιουργήσει"
 
 msgid "Clarity"
 msgstr "Καθαρότητα"
@@ -122,9 +87,6 @@ msgstr ""
 "Μετρήσεις που χρησιμοποιούνται στα «Ήπιο», «Φυσικό» και «Έντονο». Η αλλαγή "
 "τους διακόπτει τον ήχο για λίγο."
 
-msgid "Neumann KU100 (default)"
-msgstr "Neumann KU100 (προεπιλογή)"
-
 msgid "Speaker angle"
 msgstr "Γωνία ηχείων"
 
@@ -135,22 +97,6 @@ msgstr ""
 "Πόσο προς τα πλάγια, από το σημείο ακριβώς μπροστά σας, στέκονται τα "
 "εικονικά ηχεία: μεγαλύτερη γωνία ανοίγει τη σκηνή. Η αλλαγή της διακόπτει "
 "τον ήχο για λίγο."
-
-msgid "Speaker height"
-msgstr "Ύψος ηχείων"
-
-msgid ""
-"How far above or below your ears the virtual speakers stand. Changing it "
-"pauses the sound for a moment."
-msgstr ""
-"Πόσο πάνω ή κάτω από τα αυτιά σας στέκονται τα εικονικά ηχεία. Η αλλαγή του "
-"διακόπτει τον ήχο για λίγο."
-
-msgid ""
-"Amount, speaker angle and height apply with Soft, Natural or Intense depth"
-msgstr ""
-"Η ποσότητα του εφέ, η γωνία και το ύψος των ηχείων ισχύουν με βάθος «Ήπιο», "
-"«Φυσικό» ή «Έντονο»"
 
 msgid "Loading the sound at the new angle"
 msgstr "Φόρτωση του ήχου στη νέα γωνία"

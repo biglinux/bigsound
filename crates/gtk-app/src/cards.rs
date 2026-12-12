@@ -128,7 +128,7 @@ pub struct Cards {
     mono: adw::SwitchRow,
     audio: Weak<Audio>,
     updating: Cell<bool>,
-    /// Open the further settings of a card's output in Sound outputs.
+    /// Open the page of a card's output.
     open_output: Box<dyn Fn(GlobalId)>,
 }
 

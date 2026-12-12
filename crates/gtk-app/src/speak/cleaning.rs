@@ -25,7 +25,7 @@ use bigsound_core::state::State;
 use gtk::glib;
 use gtk::prelude::*;
 use libadwaita as adw;
-use std::cell::{Cell, RefCell};
+use std::cell::RefCell;
 use std::rc::Rc;
 
 /// The noise filter's choices, in the dropdown's order: off, then each
@@ -305,9 +305,6 @@ pub(super) struct Cleaning {
     asked: Rc<voice_print::Asked>,
     /// The microphone in use: its node and `node.name`.
     pub(super) microphone: RefCell<Option<(GlobalId, String)>>,
-    /// Whether the noise filter the menu shows runs: a choice is written
-    /// when it differs from the one before, whose write may still be queued.
-    noise_shown: Cell<bool>,
 }
 
 impl Cleaning {
@@ -431,7 +428,6 @@ impl Cleaning {
             writer: writer.clone(),
             asked: Rc::default(),
             microphone: RefCell::default(),
-            noise_shown: Cell::new(false),
         });
         cleaning.show_standing();
         cleaning.connect();
@@ -531,9 +527,9 @@ impl Cleaning {
         if let Some(model) = choice {
             writer.chain(menu, vec![(MODEL, (*model).to_owned())]);
         }
-        if self.noise_shown.replace(choice.is_some()) != choice.is_some() {
-            chain.write_noise(&writer.client, menu, choice.is_some());
-        }
+        // Each choice carries the filter's state: an earlier choice's write
+        // may still be queued, or fail.
+        chain.write_noise(&writer.client, menu, choice.is_some());
     }
 
     /// The person turned Only my voice on or off with `switch`. On, it
@@ -650,7 +646,6 @@ impl Cleaning {
                 .unwrap_or_default();
             self.model
                 .set_selected(u32::try_from(chosen).unwrap_or_default());
-            self.noise_shown.set(noise_on);
             let scale = &self.intensity.scale;
             if fresh && !crate::mixer::held(scale) {
                 scale.set_value(f64::from(chain.view.mic_intensity));

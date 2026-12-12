@@ -212,15 +212,16 @@ impl MicrophoneCard {
         self.head.sync(state);
     }
 
-    /// Even out as `chain` has it, moved when the settings are `fresh`.
-    pub(super) fn show_chain(&self, chain: Option<&MicrophoneChain>, fresh: bool) {
+    /// Even out as `chain` has it, moved when the settings are `fresh`; a
+    /// `settled` state, read once every write ended, is what compresses.
+    pub(super) fn show_chain(&self, chain: Option<&MicrophoneChain>, fresh: bool, settled: bool) {
         self.even_out.offer(chain.is_some());
         let Some(chain) = chain else {
             return;
         };
-        // Whether it compresses follows the slider: a refresh that leaves the
+        // Whether it compresses follows the slider: a reading that leaves the
         // slider keeps the intent of a move whose write is on its way, unless
-        // the chain is another microphone's.
+        // the chain is another microphone's or every write ended.
         let compressing = chain.filters_on && chain.view.compressor;
         let other = self
             .compressing_of
@@ -228,7 +229,7 @@ impl MicrophoneCard {
             .as_ref()
             != Some(&chain.owner);
         let moved = fresh && !crate::mixer::held(&self.even_out.scale);
-        if moved || other {
+        if moved || other || settled {
             self.compressing.set(compressing);
         }
         if moved {

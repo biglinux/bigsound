@@ -117,6 +117,9 @@ pub struct ListenEqualizer {
     panel: Rc<EqPanel>,
     /// The curves Standard and Custom play, as the state last said.
     curves: RefCell<(Vec<Band>, Option<Vec<Band>>)>,
+    /// The points last shown or sent: an edit sends only the fields that
+    /// differ, so one it leaves alone keeps what another writer set since.
+    sent: RefCell<Vec<Band>>,
     client: Weak<Client>,
     audio: Weak<Audio>,
     tap: RefCell<Option<Tap>>,
@@ -172,6 +175,7 @@ impl ListenEqualizer {
             curve,
             panel,
             curves: RefCell::new((LISTEN_POINTS.to_vec(), None)),
+            sent: RefCell::new(LISTEN_POINTS.to_vec()),
             client: client.clone(),
             audio: Rc::downgrade(audio),
             tap: RefCell::new(None),
@@ -263,14 +267,25 @@ impl ListenEqualizer {
     fn shaped(&self, shaped: Shaped) {
         match shaped {
             Shaped::Moving(points) | Shaped::Settled(points) => {
+                let before = self.sent.replace(points.clone());
                 let mut values = Vec::new();
-                for (point, [freq, q, gain]) in points.iter().zip(POINT_CONTROLS) {
+                for ((point, old), names) in points.iter().zip(&before).zip(POINT_CONTROLS) {
                     let (freq_hz, width, gain_db) = kept(point);
-                    values.push((freq, freq_hz));
-                    values.push((q, width));
-                    values.push((gain, gain_db));
+                    let (old_freq_hz, old_width, old_gain_db) = kept(old);
+                    let fields = [
+                        (freq_hz, old_freq_hz),
+                        (width, old_width),
+                        (gain_db, old_gain_db),
+                    ];
+                    for (name, (value, old)) in names.into_iter().zip(fields) {
+                        if value != old {
+                            values.push((name, value));
+                        }
+                    }
                 }
-                drag_all(&self.client, &values);
+                if !values.is_empty() {
+                    drag_all(&self.client, &values);
+                }
                 self.show_curve(&points);
             }
             Shaped::AutoVolume(on) => send(
@@ -310,6 +325,7 @@ impl ListenEqualizer {
             .get(AUTO_VOLUME)
             .is_some_and(|on| *on > 0.5);
         self.panel.show(&points, auto_volume);
+        self.sent.replace(self.panel.graph.points());
         self.show_curve(&self.panel.graph.points());
         let original = state.profile == targets::ORIGINAL;
         self.notes.0.set_visible(original);

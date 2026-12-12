@@ -328,7 +328,9 @@ pub struct Advanced {
     save: gtk::Button,
     /// Why the settings are unavailable while the device plays Original sound.
     original_note: gtk::Box,
-    /// The groups of settings under the head, unavailable then.
+    /// Why nothing here is heard while processing is off.
+    off_note: gtk::Box,
+    /// The groups of settings under the head, unavailable in either case.
     groups: Vec<adw::PreferencesGroup>,
     equalizer: gtk::Label,
     /// Ceiling and release, which apply with the protection on: each row
@@ -352,6 +354,8 @@ impl Advanced {
     ) -> Self {
         let page = adw::PreferencesPage::new();
         let (top, intro, save, original_note) = intro_group(presets);
+        let off_note = crate::processing::off_line();
+        top.add(&off_note);
         page.add(&top);
         let group = |title: &str| adw::PreferencesGroup::builder().title(title).build();
 
@@ -388,6 +392,7 @@ impl Advanced {
             intro,
             save,
             original_note,
+            off_note,
             groups: vec![
                 bass,
                 clarity,
@@ -418,12 +423,15 @@ impl Advanced {
     /// Show `state`, whose optimization sets `reference`; called with the
     /// shared `updating` flag set.
     pub fn sync(&self, state: &State, reference: Option<&HashMap<String, f64>>) {
-        // BigSound refuses every write while the device plays Original sound.
+        // BigSound refuses every write while the device plays Original
+        // sound, and nothing here is heard while processing is off.
         let original = state.profile == targets::ORIGINAL;
         self.original_note.set_visible(original);
-        self.save.set_sensitive(!original);
+        self.off_note.set_visible(!state.enabled && !original);
+        let settings = state.enabled && !original;
+        self.save.set_sensitive(settings);
         for group in &self.groups {
-            group.set_sensitive(!original);
+            group.set_sensitive(settings);
         }
         self.equalizer.set_text(&equalizer_summary(
             bands(state),

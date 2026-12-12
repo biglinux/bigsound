@@ -107,8 +107,11 @@ impl Header {
         self.phrase.set_text(phrase);
         self.meaning.set_text(meaning);
         self.meaning.set_visible(!meaning.is_empty());
-        self.ask
-            .set_visible(*situation == Situation::StillRestarting);
+        // Once restarting did not help, asking for help is the next step.
+        let still = *situation == Situation::StillRestarting;
+        self.ask.set_visible(still);
+        set_class(&self.ask, "suggested-action", still);
+        set_class(&self.repair, "suggested-action", !still);
         let repair = situation.repair();
         self.repair.set_visible(repair.is_some());
         if let Some((repair, label)) = repair {

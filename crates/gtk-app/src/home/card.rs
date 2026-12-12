@@ -47,7 +47,11 @@ impl Card {
         } else {
             tr("Microphone not in use now")
         };
-        let meter = Meter::new(Size::Card, &rest);
+        let meter = if output {
+            Meter::of_played(Size::Card, &rest)
+        } else {
+            Meter::new(Size::Card, &rest)
+        };
         let volume = VolumeLine::new(output, audio);
         let (feature, switch, note) = feature_line(feature, note);
         let actions = gtk::Box::builder()

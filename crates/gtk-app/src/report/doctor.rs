@@ -167,22 +167,36 @@ fn file_point(check: &Check) -> String {
         .values
         .get("path")
         .is_some_and(serde_json::Value::is_null);
+    // The copy in use, which hides the package's, with the home folder as ~.
+    let copy = text_value(check, "path");
+    let home = gtk::glib::home_dir();
+    let copy = match std::path::Path::new(copy).strip_prefix(&home) {
+        Ok(inside) if !home.as_os_str().is_empty() => format!("~/{}", inside.display()),
+        _ => copy.to_owned(),
+    };
     match check.id.as_str() {
         "files.home" => tr(
             "Your home folder is not set, so your own copies of the configuration were not checked.",
         ),
         "files.drop-in" if missing => tr("BigSound's configuration is not installed."),
-        "files.drop-in" => tr("An old copy of BigSound's configuration hides the current one."),
+        "files.drop-in" => {
+            tr("A copy of BigSound's configuration in {path} replaces the one the package installs.")
+                .replace("{path}", &copy)
+        }
         "files.script" if missing => tr("BigSound's script {file} is not installed.")
             .replace("{file}", text_value(check, "file")),
-        "files.script" => tr("An old copy of BigSound's script {file} hides the current one.")
-            .replace("{file}", text_value(check, "file")),
+        "files.script" => {
+            tr("A copy of BigSound's script {file} in {path} replaces the one the package installs.")
+                .replace("{file}", text_value(check, "file"))
+                .replace("{path}", &copy)
+        }
         "files.voice-script" if missing => {
             tr("The script that highlights the voice is not installed.")
         }
-        "files.voice-script" => {
-            tr("An old copy of the script that highlights the voice hides the current one.")
-        }
+        "files.voice-script" => tr(
+            "A copy of the script that highlights the voice in {path} replaces the one the package installs.",
+        )
+        .replace("{path}", &copy),
         _ => check.text.clone(),
     }
 }
@@ -518,7 +532,7 @@ mod tests {
                 json!({"file": "reopen-chosen.lua",
                     "path": "/home/ana/.local/share/wireplumber/scripts/bigsound/reopen-chosen.lua",
                     "shadowed": ["/usr/share/wireplumber/scripts/bigsound/reopen-chosen.lua"]}),
-                "An old copy of BigSound's script reopen-chosen.lua hides the current one.",
+                "A copy of BigSound's script reopen-chosen.lua in /home/ana/.local/share/wireplumber/scripts/bigsound/reopen-chosen.lua replaces the one the package installs.",
                 None,
             ),
             (
@@ -530,7 +544,7 @@ mod tests {
             (
                 "files.voice-script",
                 json!({"path": "/usr/x", "shadowed": ["~/x"]}),
-                "An old copy of the script that highlights the voice hides the current one.",
+                "A copy of the script that highlights the voice in /usr/x replaces the one the package installs.",
                 None,
             ),
             (

@@ -361,6 +361,9 @@ pub struct Strip {
     over: gtk::Box,
     channels: gtk::Grid,
     lines: RefCell<Vec<Line>>,
+    /// Tools the page adds at the end of the volume line, such as "Test the
+    /// sound", which leave the first line's room to the name.
+    pub volume_tools: gtk::Box,
     /// A line the page adds under the strip, such as "Looks like headphones?".
     pub below: gtk::Box,
     /// Lines the page adds under the strip's own, such as the answer to
@@ -431,6 +434,7 @@ impl Strip {
             over: over_line(),
             channels: channels_grid(),
             lines: RefCell::default(),
+            volume_tools: gtk::Box::builder().valign(gtk::Align::Center).build(),
             below: page_line(),
             after: gtk::Box::new(gtk::Orientation::Vertical, 0),
             details: gtk::Revealer::builder()
@@ -466,6 +470,7 @@ impl Strip {
         line.append(&self.together);
         line.append(&self.main.value);
         line.append(&self.automatic);
+        line.append(&self.volume_tools);
         let grid = gtk::Grid::builder()
             .column_spacing(12)
             .css_classes(["strip-grid"])
@@ -726,9 +731,12 @@ impl Strip {
             self.channels.attach(&fader.value, 2, row, 1, 1);
             self.channels.attach(&fader.hint, 1, row + 1, 2, 1);
             let test = self.testable.then(|| {
+                // The stack is as wide as its longer word: each starts beside
+                // the icon.
+                let word = |text: &str| gtk::Label::builder().label(text).xalign(0.0).build();
                 let words = gtk::Stack::new();
-                words.add_named(&gtk::Label::new(Some(&tr("Test"))), Some("idle"));
-                words.add_named(&gtk::Label::new(Some(&tr("Playing…"))), Some("playing"));
+                words.add_named(&word(&tr("Test")), Some("idle"));
+                words.add_named(&word(&tr("Playing…")), Some("playing"));
                 // A narrow window keeps the icon, so the volume has the room.
                 words.set_visible(self.words_shown.get());
                 let content = gtk::Box::builder().spacing(4).build();

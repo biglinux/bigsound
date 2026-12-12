@@ -174,10 +174,13 @@ impl Several {
     fn count(&self) {
         let checked = self.checked().len();
         let count = u32::try_from(checked).unwrap_or(u32::MAX);
-        self.play.set_label(
-            &gettextrs::ngettext("Play on {count}", "Play on {count}", count)
-                .replace("{count}", &checked.to_string()),
-        );
+        let label = if checked >= 2 {
+            gettextrs::ngettext("Play on {count}", "Play on {count}", count)
+                .replace("{count}", &checked.to_string())
+        } else {
+            tr("Choose at least two places")
+        };
+        self.play.set_label(&label);
         self.play.set_sensitive(checked >= 2);
     }
 }

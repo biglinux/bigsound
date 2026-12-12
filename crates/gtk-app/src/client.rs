@@ -1066,12 +1066,12 @@ impl Client {
     fn offer_publish(self: &Rc<Self>, error: Error) {
         use adw::prelude::*;
         let window = self.ui().window.clone();
-        let detail = error.to_string();
-        let alert = crate::error_alert(
-            &window,
-            &tr("Could not apply the change"),
+        // The command line's words name its arguments and paths: the log's.
+        eprintln!("bigsound-app: {error}");
+        let alert = big_gtk_kit::alert::Alert::new(
+            Some(&window),
+            Some(&tr("Could not apply the change")),
             Some(&crate::cause(&Failure::State(error))),
-            &detail,
         );
         alert.add_response("close", &tr("Close"));
         alert.add_response("again", &tr("Try again"));

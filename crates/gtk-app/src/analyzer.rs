@@ -48,6 +48,9 @@ fn frequency_fraction(hz: f32) -> f32 {
     (hz / SPECTRUM_LOW_HZ).ln() / (SPECTRUM_HIGH_HZ / SPECTRUM_LOW_HZ).ln()
 }
 
+/// The shortest time between two descriptions for a screen reader.
+const DESCRIBED_EVERY: std::time::Duration = std::time::Duration::from_secs(1);
+
 /// How far a band falls at each reading, in dB: about 25 a second.
 const FALL_DB: f32 = 2.5;
 
@@ -78,6 +81,8 @@ mod imp {
         pub(super) level: Cell<Option<Reading>>,
         pub(super) bands: Cell<Option<[f32; SPECTRUM_BANDS]>>,
         pub(super) peaks: RefCell<Vec<Reading>>,
+        /// When the screen reader's numbers last changed.
+        pub(super) described_at: Cell<Option<Instant>>,
     }
 
     #[glib::object_subclass]
@@ -413,11 +418,22 @@ impl Analyzer {
         }
     }
 
-    /// The numbers a screen reader reads.
+    /// The numbers a screen reader reads, in whole dB and at most once a
+    /// second: each change is an event the reader may speak.
     fn describe(&self, level: Shown) {
+        let now = Instant::now();
+        let imp = self.imp();
+        if imp
+            .described_at
+            .get()
+            .is_some_and(|at| now.duration_since(at) < DESCRIBED_EVERY)
+        {
+            return;
+        }
+        imp.described_at.set(Some(now));
         let said = tr("Now {now} dB, peak {peak} dB")
-            .replace("{now}", &decimal(level.level_db, 1))
-            .replace("{peak}", &decimal(level.held_db, 1));
+            .replace("{now}", &decimal(level.level_db.round(), 0))
+            .replace("{peak}", &decimal(level.held_db.round(), 0));
         self.update_property(&[gtk::accessible::Property::Description(&said)]);
     }
 }

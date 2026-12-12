@@ -21,7 +21,7 @@ const GAP: i32 = 10;
 
 /// A program's level meter, which rests saying "Silent".
 pub(super) fn level_meter() -> Meter {
-    Meter::new(Size::Row, &tr("Silent"))
+    Meter::of_played(Size::Row, &tr("Silent"))
 }
 
 /// Show the reading `peak` on `meter`, or rest it while `volume` is muted

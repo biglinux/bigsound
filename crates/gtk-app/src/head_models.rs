@@ -158,10 +158,12 @@ impl HeadModels {
                 &tr("Your head measurements “{file}” in use").replace("{file}", &shown),
             ),
             Err(error) if error.refused() => {
+                // The reader's reason is in English, for the log.
+                eprintln!("bigsound-app: head model refused: {}", crate::cause(&error));
                 self.refuse(
                     &tr("“{file}” is not a head measurements file (SOFA) BigSound can use.")
                         .replace("{file}", &shown),
-                    &crate::cause(&error),
+                    &tr("Choose another SOFA file of head measurements."),
                 );
             }
             Err(error) => crate::show_error(

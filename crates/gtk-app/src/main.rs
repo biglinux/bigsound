@@ -179,15 +179,13 @@ fn cause(error: &client::Failure) -> String {
 /// The command line's other words go to the log, never its arguments or
 /// paths to the alert.
 fn failed_cause(said: &str) -> String {
-    let unavailable = speak::voice_print::unavailable_line;
+    use speak::voice_print::{Lack, unavailable_line};
     if said.contains("voxlock-not-installed") {
-        unavailable(&tr("Not installed"))
+        unavailable_line(&Lack::NotInstalled.said())
     } else if said.contains("voxlock-not-realtime") {
-        unavailable(&tr(
-            "This computer cannot use this without delaying the sound",
-        ))
+        unavailable_line(&Lack::TooSlow.said())
     } else if said.contains("voxlock-no-voice") {
-        unavailable(&tr("No voice is recorded"))
+        unavailable_line(&Lack::NoVoice.said())
     } else if let Some(damaged) = damaged_file(said) {
         damaged
     } else if said.starts_with(bigsound_core::tool::MICROPHONE_CLI) {
@@ -352,13 +350,13 @@ fn voice_filter_credits() -> Vec<String> {
     vec![
         credit(
             "DeepFilterNet3",
-            &tr("Remove noise, Light"),
+            &tr("Remove background noise (Light)"),
             "Hendrik Schröter, Tobias Rosenkranz, Alberto N. Escalante-B., Andreas Maier",
             "https://github.com/Rikorose/DeepFilterNet",
         ),
         credit(
             "DPDFNet-2 48 kHz HR",
-            &tr("Remove noise, High quality"),
+            &tr("Remove background noise (High quality)"),
             "Daniel Rika, Nino Sapir, Ido Gus (Ceva)",
             "https://github.com/ceva-ip/DPDFNet",
         ),
@@ -585,7 +583,7 @@ mod tests {
         let set = "biglinux-microphone-cli microphone set alsa_input.pci::analog-input-mic";
         assert_eq!(
             failed(&format!("{set} only-my-voice on: error: voxlock-no-voice")),
-            "Only my voice: No voice is recorded."
+            "Only my voice is unavailable. Record your voice first."
         );
         assert_eq!(
             failed(&format!(

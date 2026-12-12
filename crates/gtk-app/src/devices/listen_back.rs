@@ -142,15 +142,20 @@ impl ListenBack {
         }
     }
 
-    /// Why playing back stopped, or `None` for the row's warning.
+    /// Why playing back stopped, or `None` for the warning: the row's
+    /// subtitle, and the button's line while it plays, when the sound may
+    /// come back into the microphone.
     fn say(&self, said: Option<&str>) {
         match &self.control {
             Control::Switch(_) => self
                 .row
                 .set_subtitle(&said.map_or_else(warning, str::to_owned)),
-            Control::Button(_, line, _) => {
-                line.set_visible(said.is_some());
-                line.set_text(said.unwrap_or_default());
+            Control::Button(button, line, _) => {
+                let shown = said
+                    .map(str::to_owned)
+                    .or_else(|| button.is_active().then(warning));
+                line.set_visible(shown.is_some());
+                line.set_text(shown.as_deref().unwrap_or_default());
             }
         }
     }

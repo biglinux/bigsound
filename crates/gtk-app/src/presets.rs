@@ -63,7 +63,8 @@ pub fn tile_menu() -> gtk::Popover {
     ])
 }
 
-/// The window's primary menu: the presets, the two ways to get help, About.
+/// The window's primary menu: the presets, the two ways to get help, the
+/// keyboard shortcuts and About.
 pub fn main_menu() -> gtk::Popover {
     menu(&[
         &[
@@ -72,10 +73,13 @@ pub fn main_menu() -> gtk::Popover {
             (tr("Export profile…"), "win.export-preset"),
         ],
         &[
-            (tr("What is happening?…"), "win.troubleshoot"),
+            (tr("Something wrong with the sound?"), "win.troubleshoot"),
             (tr("Support report…"), "win.diagnostic-report"),
         ],
-        &[(tr("About BigSound"), "win.about")],
+        &[
+            (tr("Keyboard Shortcuts"), "win.shortcuts"),
+            (tr("About BigSound"), "win.about"),
+        ],
     ])
 }
 

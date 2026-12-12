@@ -32,6 +32,9 @@ struct Place {
     root: gtk::Box,
     tile: gtk::Image,
     name: gtk::Label,
+    /// "In use" under the name of the output in use, which the sync's
+    /// negative values play later.
+    in_use: gtk::Label,
     volume: Rc<VolumeLine>,
 }
 
@@ -227,7 +230,7 @@ impl Hero {
     pub fn new(audio: &Rc<Audio>, client: &Weak<Client>, program_name: &ProgramName) -> Rc<Self> {
         let weak_audio = Rc::downgrade(audio);
         let head = DeviceHead::new(NodeKind::Sink, None, (&weak_audio, client));
-        let meter = Meter::new(Size::Page, &tr("Nothing playing"));
+        let meter = Meter::of_played(Size::Page, &tr("Nothing playing"));
         let details = Details::new(&tr("Analyzer of the sound that plays"));
         let (problem, problem_text, fix) = problem_line();
         let volume = VolumeLine::new(true, &weak_audio);
@@ -440,7 +443,7 @@ impl Hero {
         .replace("{count}", &names.len().to_string());
         let detail = tr("{places}, at the same time").replace("{places}", &joined(&names));
         self.head
-            .show_title(Some((&title, &detail, &["view-app-grid-symbolic"])));
+            .show_title(Some((&title, &detail, &["audio-speakers-symbolic"])));
         let ids: Vec<GlobalId> = playing.iter().map(|node| node.id).collect();
         let mut places = self.places.borrow_mut();
         if places
@@ -460,6 +463,7 @@ impl Hero {
         for (place, node) in places.iter().zip(&playing) {
             let named = naming(graph, node);
             place.name.set_text(&named.name);
+            place.in_use.set_visible(Some(node.id) == in_use);
             show_icon(&place.tile, named.icons);
             place.volume.name(Some(&named.name));
             place.volume.show(Some(node.id), graph.volume_of(node.id));
@@ -479,16 +483,28 @@ impl Hero {
             .ellipsize(gtk::pango::EllipsizeMode::End)
             .css_classes(["heading"])
             .build();
+        let in_use = gtk::Label::builder()
+            .label(tr("In use"))
+            .xalign(0.0)
+            .css_classes(["caption", "dim-label"])
+            .build();
+        let names = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .valign(gtk::Align::Center)
+            .build();
+        names.append(&name);
+        names.append(&in_use);
         let volume = VolumeLine::new(true, &self.audio);
         let root = gtk::Box::builder().spacing(10).build();
         root.append(&tile);
-        root.append(&name);
+        root.append(&names);
         root.append(&volume.root);
         Place {
             node,
             root,
             tile,
             name,
+            in_use,
             volume,
         }
     }

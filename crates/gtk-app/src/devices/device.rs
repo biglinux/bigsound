@@ -17,7 +17,7 @@ use crate::client::{Command, HEADPHONE};
 use crate::controls::{self, Unit, number_label, typed_number};
 use crate::hearing::{Hearing, tone_on};
 use crate::mixer::{self, Strip, Write};
-use crate::naming::{Naming, naming, show_icon};
+use crate::naming::{LAPTOP_ICONS, Naming, SCREEN_ICONS, naming, show_icon};
 use crate::targets::ORIGINAL;
 use crate::tr;
 use bigsound_audio::{
@@ -65,10 +65,15 @@ pub(super) fn send(audio: &Weak<Audio>, command: AudioCommand) {
 
 /// The format a device runs at, as ⌄ shows it: "2 canais, 48 kHz, S32LE",
 /// the rate left out when the node leaves it to the graph. A device
-/// suspended while nothing uses it has no format: "none, nothing playing".
-fn format_text(format: Option<&AudioFormat>) -> String {
+/// suspended while nothing uses it has no format: "none, nothing playing",
+/// or on an input "none, nothing recording".
+fn format_text(format: Option<&AudioFormat>, kind: NodeKind) -> String {
     let Some(format) = format else {
-        return tr("none, nothing playing");
+        return if kind == NodeKind::Source {
+            tr("none, nothing recording")
+        } else {
+            tr("none, nothing playing")
+        };
     };
     let mut parts = vec![
         gettextrs::ngettext("{count} channel", "{count} channels", format.channels)
@@ -279,9 +284,10 @@ fn takes_clip_mark(node: &Node, in_use: bool, state: &State) -> bool {
     node.kind == NodeKind::Source || plays_original(node, in_use, state)
 }
 
-/// "Too loud", hidden until the sound reaches full scale, and its word.
+/// "Reached full scale", hidden until the sound does, and its word: it
+/// stays until clicked, so it says what happened, not what plays now.
 fn clip_mark() -> (gtk::Button, gtk::Label) {
-    let word = gtk::Label::new(Some(&tr("Too loud")));
+    let word = gtk::Label::new(Some(&tr("Reached full scale")));
     let content = gtk::Box::builder().spacing(4).build();
     content.append(&gtk::Image::from_icon_name("dialog-warning-symbolic"));
     content.append(&word);
@@ -289,15 +295,17 @@ fn clip_mark() -> (gtk::Button, gtk::Label) {
         .child(&content)
         .valign(gtk::Align::Center)
         .visible(false)
-        .tooltip_text(tr("The sound is distorting; turn the volume down"))
+        .tooltip_text(tr(
+            "The sound reached full scale and distorted. Turn the volume down; click to clear this.",
+        ))
         .css_classes(["flat", "tool", "clip-mark"])
         .build();
     (button, word)
 }
 
-/// The tools before ⌄ on the strip of a device of `page`: "Too loud",
-/// and on an output "Test the sound", shown on the one in use, with its
-/// question and reply under the strip.
+/// The tools of the strip of a device of `page`: "Reached full scale" before ⌄,
+/// and on an output "Test the sound" after the volume, shown on the one in
+/// use, with its question and reply under the strip.
 fn mark_and_test(strip: &Strip, page: &Devices) -> (gtk::Button, Option<Rc<Hearing>>) {
     let (clip, clip_word) = clip_mark();
     strip.tools.append(&clip);
@@ -305,7 +313,7 @@ fn mark_and_test(strip: &Strip, page: &Devices) -> (gtk::Button, Option<Rc<Heari
     let hearing = (page.kind == NodeKind::Sink).then(|| {
         let hearing = Hearing::new(&page.audio, &page.program_name);
         hearing.test.set_visible(false);
-        strip.tools.append(&hearing.test);
+        strip.volume_tools.append(&hearing.test);
         strip.add_word(&hearing.word);
         strip.after.append(&hearing.answer);
         hearing
@@ -489,8 +497,7 @@ impl Device {
                 more.update_state(&[gtk::accessible::State::Expanded(Some(open))]);
             }
         });
-        // A click clears "Too loud" until the sound reaches full scale
-        // again.
+        // A click clears the mark until the sound reaches full scale again.
         let (weak, page_weak) = (Rc::downgrade(self), Rc::downgrade(page));
         self.clip.connect_clicked(move |_| {
             let (Some(device), Some(page)) = (weak.upgrade(), page_weak.upgrade()) else {
@@ -741,11 +748,16 @@ impl Device {
         if let Some(chain) = &self.chain {
             chain.show((node.id, &node.name), &naming.name, state);
         }
+        // A headphone's corrections and the test of each ear mean nothing
+        // on a laptop's speakers or a screen; any other output, a desktop's
+        // line out among them, may have headphones on it.
+        let speaker = [LAPTOP_ICONS, SCREEN_ICONS].contains(&naming.icons);
+        let for_ears = in_use && !speaker;
         if let Some(correction) = &self.correction {
-            correction.show(in_use, &naming.name, state);
+            correction.show(for_ears, &naming.name, state);
         }
         if let Some(hearing_test) = &self.hearing_test {
-            hearing_test.show(graph, node, in_use, &naming.name, state);
+            hearing_test.show(graph, node, for_ears, &naming.name, state);
         }
         self.show_format(node, &naming.name);
         self.show_more(&naming.name);
@@ -809,7 +821,7 @@ impl Device {
 
     /// The format `node`, named `name`, runs at, in ⌄.
     fn show_format(&self, node: &Node, name: &str) {
-        let format = format_text(node.format.as_ref());
+        let format = format_text(node.format.as_ref(), node.kind);
         self.sound_format.set_text(&format);
         self.sound_format
             .update_property(&[gtk::accessible::Property::Label(
@@ -874,9 +886,13 @@ mod tests {
             (format(6, None, "F32P"), "6 channels, F32P"),
         ];
         for (format, expected) in cases {
-            assert_eq!(format_text(Some(&format)), expected);
+            assert_eq!(format_text(Some(&format), NodeKind::Sink), expected);
         }
-        assert_eq!(format_text(None), "none, nothing playing");
+        assert_eq!(format_text(None, NodeKind::Sink), "none, nothing playing");
+        assert_eq!(
+            format_text(None, NodeKind::Source),
+            "none, nothing recording"
+        );
     }
 
     /// Which strips take "Too loud". Oracle: plan v2, inputs and Original

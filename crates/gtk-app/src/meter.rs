@@ -80,6 +80,19 @@ impl Zone {
         }
     }
 
+    /// What the held level means for sound that plays: loud mastered
+    /// music peaks close to full scale, which BigSound's limiter holds, so it
+    /// is too loud only once it clips.
+    fn of_played(held_db: f64, clipped: bool) -> Self {
+        if clipped {
+            Zone::TooLoud
+        } else if held_db < -42.0 {
+            Zone::Low
+        } else {
+            Zone::Good
+        }
+    }
+
     pub(crate) fn word(self) -> String {
         tr(match self {
             Zone::Low => "Low",
@@ -189,6 +202,8 @@ mod imp {
         pub(super) shown: Cell<Option<Shown>>,
         /// The word at rest.
         pub(super) rest: RefCell<String>,
+        /// It meters sound that plays, not a microphone.
+        pub(super) played: Cell<bool>,
     }
 
     #[glib::object_subclass]
@@ -389,6 +404,15 @@ impl Meter {
         meter
     }
 
+    /// A meter of sound that plays (see [`Zone::of_played`]), of `size`
+    /// at rest, saying `rest`.
+    pub fn of_played(size: Size, rest: &str) -> Self {
+        let meter = Self::new(size, rest);
+        meter.imp().played.set(true);
+        meter.add_css_class("played");
+        meter
+    }
+
     /// No sound to show: the track empty and `word`, which says why.
     pub fn rest(&self, word: &str) {
         let imp = self.imp();
@@ -422,7 +446,10 @@ impl Meter {
             None => Reading::first(peak, now),
         };
         imp.reading.set(Some(reading));
-        let shown = reading.shown(now);
+        let mut shown = reading.shown(now);
+        if imp.played.get() {
+            shown.zone = Zone::of_played(shown.held_db, shown.clipped);
+        }
         let before = imp.shown.replace(Some(shown));
         if before == Some(shown) {
             return;
@@ -489,6 +516,20 @@ mod tests {
         ];
         for (db, zone) in cases {
             assert_eq!(Zone::of(db), zone, "{db} dB");
+        }
+        // What plays: loud is no warning until it clips.
+        let played = [
+            (-60.0, false, Zone::Low),
+            (-6.0, false, Zone::Good),
+            (-0.5, false, Zone::Good),
+            (0.0, true, Zone::TooLoud),
+        ];
+        for (db, clipped, zone) in played {
+            assert_eq!(
+                Zone::of_played(db, clipped),
+                zone,
+                "{db} dB, clipped {clipped}"
+            );
         }
     }
 

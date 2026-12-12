@@ -92,8 +92,10 @@ pub(super) struct Program {
     pub(super) card: Rc<Card>,
     pub(super) node: Rc<Cell<GlobalId>>,
     icon: gtk::Image,
-    /// "Playing on: Alto-falantes", the dropdown of where it can play.
+    /// Where it plays, by icon and name, on the dropdown of where it can
+    /// play.
     place: gtk::Label,
+    place_icon: gtk::Image,
     change: Rc<RouteMenu>,
     /// Why the dropdown waits while the voice filter plays the stream.
     filtered_note: gtk::Label,
@@ -135,13 +137,17 @@ fn lead_images(lead: &gtk::Box) -> (gtk::Image, gtk::Image) {
     (icon, cover)
 }
 
-/// The line under a program's row: "Playing on: …" as a dropdown of where
-/// it can play, its words, and then its toggles.
-fn place_line() -> (gtk::Box, gtk::Label, gtk::MenuButton) {
+/// The line under a program's row: where it plays, by icon and name, as a
+/// dropdown of where it can play, and then its toggles.
+fn place_line() -> (gtk::Box, gtk::Label, gtk::Image, gtk::MenuButton) {
     let place = text(&[]);
     place.set_wrap(false);
     place.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    let icon = gtk::Image::builder()
+        .accessible_role(gtk::AccessibleRole::Presentation)
+        .build();
     let face = gtk::Box::builder().spacing(6).build();
+    face.append(&icon);
     face.append(&place);
     face.append(
         &gtk::Image::builder()
@@ -158,7 +164,7 @@ fn place_line() -> (gtk::Box, gtk::Label, gtk::MenuButton) {
         .build();
     let line = gtk::Box::builder().spacing(8).build();
     line.append(&change);
-    (line, place, change)
+    (line, place, icon, change)
 }
 
 /// The menu `button` opens, of where the stream held in `node` can play.
@@ -186,7 +192,7 @@ impl Program {
         let (icon, cover) = lead_images(&card.lead);
 
         let transport = Transport::new();
-        let (where_line, place, change) = place_line();
+        let (where_line, place, place_icon, change) = place_line();
         // The media buttons share the line whose words can shorten, so the
         // card fits the narrowest window.
         where_line.append(&transport.line);
@@ -215,6 +221,7 @@ impl Program {
             node,
             icon,
             place,
+            place_icon,
             filtered_note,
             transport,
             voice,
@@ -422,12 +429,17 @@ impl Program {
         let device = place
             .as_ref()
             .map_or_else(|| tr("None"), |place| place.naming.name.clone());
-        let said = glib::markup_escape_text(&tr("Playing on: {device}")).replace(
-            "{device}",
-            &format!("<b>{}</b>", glib::markup_escape_text(&device)),
-        );
-        if self.place.label() != said {
-            self.place.set_markup(&said);
+        // The device's icon says "Playing on", which the tooltip spells out,
+        // so a long name keeps its room beside the media buttons.
+        if self.place.text() != device {
+            self.place.set_text(&device);
+            self.change.button.set_tooltip_text(Some(
+                &tr("Playing on: {device}").replace("{device}", &device),
+            ));
+        }
+        self.place_icon.set_visible(place.is_some());
+        if let Some(place) = &place {
+            show_icon(&self.place_icon, place.naming.icons);
         }
         self.change.set_usable(!filtered && place.is_some());
         self.change

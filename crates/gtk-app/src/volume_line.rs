@@ -65,6 +65,8 @@ impl VolumeLine {
         scale.set_hexpand(true);
         scale.set_draw_value(false);
         scale.add_css_class("volume");
+        // Where the volume stops amplifying, as each strip's fader marks it.
+        scale.add_mark(100.0, gtk::PositionType::Top, None);
         let hint = gtk::Revealer::builder().halign(gtk::Align::End).build();
         let percent = mixer::volume_number(&hint, &scale.adjustment(), &scale);
         let line = gtk::Box::builder().spacing(10).build();

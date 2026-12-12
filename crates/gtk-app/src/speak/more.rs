@@ -74,6 +74,9 @@ impl VoiceGate {
             &detection,
             None,
         );
+        // A word, not a number to type: the accent is the typed numbers'.
+        level.remove_css_class("control-value");
+        level.add_css_class("heading");
         VoiceGate {
             switch,
             row,
@@ -101,10 +104,10 @@ impl VoiceGate {
         self.detection.set_sensitive(offered);
     }
 
-    /// Show the gate of `shared`, offered while the noise filter of every
-    /// microphone is on.
+    /// Show the gate of `shared`, offered while the microphone filters and
+    /// the noise filter of every microphone are on.
     fn show(&self, shared: Option<&SharedView>) {
-        let offered = shared.is_some_and(|shared| shared.chain.denoiser);
+        let offered = shared.is_some_and(|shared| shared.mic && shared.chain.denoiser);
         self.row.set_sensitive(offered);
         self.switch.set_sensitive(offered);
         if let Some(shared) = shared {
@@ -199,7 +202,7 @@ fn echo_row() -> adw::ComboRow {
 fn tuned_row() -> (adw::ActionRow, gtk::Button) {
     let tuned = adw::ActionRow::builder()
         .title(tr(
-            "Values set on the command line replace the recommended ones for DFN3.",
+            "Values set on the command line replace the recommended ones for the Light noise filter.",
         ))
         .title_lines(0)
         .activatable(false)

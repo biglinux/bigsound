@@ -32,7 +32,7 @@
 use anyhow::{Context, Result};
 use bigsound_audio::Identity;
 use bigsound_core::faults;
-use bigsound_core::metadata::CANCELER_RESTART;
+use bigsound_core::metadata::{CANCELER_RESTART, Entries};
 use bigsound_core::redact;
 use bigsound_core::sound::Sound;
 use std::collections::HashMap;
@@ -243,21 +243,38 @@ fn gone(e: &zbus::Error) -> bool {
 /// at the next change.
 /// Have `processing.lua` load the echo canceler again when its plugin left
 /// a notice in `dir` that PipeWire hands it the reference late: a new value
-/// of [`CANCELER_RESTART`] in the mirror.
+/// of [`CANCELER_RESTART`] in the mirror, the time in milliseconds, at most
+/// once per [`RESTART_EVERY_MS`].
 fn restart_canceler(identity: Identity, dir: &Path) {
     if !faults::take_canceler_notices(dir) {
         return;
     }
-    let token = std::time::SystemTime::now()
+    let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
-        .map(|since| since.as_millis().to_string())
-        .unwrap_or_default();
-    let done = Sound::connect(identity).and_then(|mut sound| {
-        sound.change_mirror(|_, _| Ok(vec![(CANCELER_RESTART.to_owned(), Some(token))]))
-    });
+        .map_or(0, |since| since.as_millis());
+    let done = Sound::connect(identity)
+        .and_then(|mut sound| sound.change_mirror(|_, written| Ok(restart_writes(written, now))));
     if let Err(e) = done {
         redact::warn(&format!("restarting the echo canceler failed: {e}"));
     }
+}
+
+/// The least time between two restarts of the echo canceler: a microphone
+/// played back, or a voice the far end returns, can look like a late
+/// reference, and each restart drops a moment of the microphone.
+const RESTART_EVERY_MS: u128 = 10 * 60 * 1000;
+
+/// The write that restarts the echo canceler at `now`, in milliseconds,
+/// unless `written`, the mirror's entries, holds a restart less than
+/// [`RESTART_EVERY_MS`] before it.
+fn restart_writes(written: &Entries, now: u128) -> Vec<(String, Option<String>)> {
+    let last = written
+        .get(CANCELER_RESTART)
+        .and_then(|value| value.parse::<u128>().ok());
+    if last.is_some_and(|last| now.saturating_sub(last) < RESTART_EVERY_MS) {
+        return Vec::new();
+    }
+    vec![(CANCELER_RESTART.to_owned(), Some(now.to_string()))]
 }
 
 fn mark(identity: Identity, labels: &[String]) {
@@ -556,6 +573,22 @@ fn open_window(token: Option<String>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A notice restarts the canceler, unless it restarted within ten
+    /// minutes; an unreadable earlier value does not hold it back.
+    #[test]
+    fn canceler_restarts_ten_minutes_apart() {
+        let at = |value: &str| Entries::from([(CANCELER_RESTART.to_owned(), value.to_owned())]);
+        let now = 1_700_000_000_000_u128;
+        let restart = vec![(CANCELER_RESTART.to_owned(), Some(now.to_string()))];
+        assert_eq!(restart_writes(&Entries::new(), now), restart);
+        assert_eq!(restart_writes(&at("garbage"), now), restart);
+        assert!(restart_writes(&at(&(now - 60_000).to_string()), now).is_empty());
+        assert_eq!(
+            restart_writes(&at(&(now - RESTART_EVERY_MS).to_string()), now),
+            restart
+        );
+    }
 
     /// A fault Try again reset is not marked again while its file stands as
     /// it was; written anew, by an instance failing again, it is.

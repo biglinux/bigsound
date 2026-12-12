@@ -603,7 +603,7 @@ def programs_page(gui, work):
     nothing = 'Os programas aparecem aqui quando tocam ou gravam som, cada um com seu volume e onde ele toca.'
     wait_for(lambda: accessible(nothing, 'label'), 'the empty card')
     wait_for(lambda: subtitle() == 'Nada tocando', 'the programs row with nothing playing')
-    assert accessible('Tocando', 'label') is None and accessible('Gravando', 'label') is None, 'a section with no program'
+    assert accessible('Tocando', 'label') is None and accessible('Usando o microfone', 'label') is None, 'a section with no program'
     assert accessible('Volume de Notificações do computador', 'slider'), 'the alerts with nothing playing'
     captures = [shot('programs-empty')]
 
@@ -624,7 +624,7 @@ def programs_page(gui, work):
              and accessible('Volume de gravação do Gravador', 'slider'), 'program cards')
     assert accessible(nothing, 'label') is None, 'the empty card with programs playing'
     # Recording names its section and marks the recording's card.
-    assert accessible('Tocando', 'label') and len(list(accessibles('Gravando', 'label'))) == 2
+    assert accessible('Tocando', 'label') and len(list(accessibles('Usando o microfone', 'label'))) == 2
     # What plays beside the name, and the local cover in place of the icon.
     wait_for(lambda: accessible('Rádio · Faixa de teste — Banda · Álbum de teste', 'label'), 'what the player plays')
     wait_for(lambda: accessible('Capa de Álbum de teste', 'image'), 'the local cover')
@@ -636,7 +636,7 @@ def programs_page(gui, work):
     wait_for(lambda: accessible('Ouvindo o Microfone interno', 'label'), 'what the recorder listens to')
     assert not any('/dev/null' in (label.get_name() or '') for label in accessibles(None, 'label'))
     assert accessible('Volume desta gravação · Quanto o Gravador ouve de você', 'label'), 'what the recording volume is for'
-    wait_for(lambda: subtitle() == '2 tocando · 1 gravando', 'the programs row counts who plays and who records')
+    wait_for(lambda: subtitle() == '2 tocando · 1 usando o microfone', 'the programs row counts who plays and who records')
     captures.append(shot('programs'))
 
     # A card's meter: silence at rest, a tone near full scale, which plays
@@ -647,12 +647,12 @@ def programs_page(gui, work):
     write_tone(tone)
     bell = start(['pw-cat', '--playback', '-P', '{ application.name = "Sino" }', str(tone)], 'bell')
     wait_for(lambda: level('Sino') == 'Bom nível', 'the tone on its card\'s meter')
-    wait_for(lambda: subtitle() == '3 tocando · 1 gravando', 'the programs row counts the third')
+    wait_for(lambda: subtitle() == '3 tocando · 1 usando o microfone', 'the programs row counts the third')
     press('Mudo de Sino', 'toggle button')
     wait_for(lambda: level('Sino') == 'Mudo', 'a muted program\'s meter')
     bell.terminate()
     bell.wait(timeout=5)
-    wait_for(lambda: accessible('Volume de Sino', 'slider') is None and subtitle() == '2 tocando · 1 gravando',
+    wait_for(lambda: accessible('Volume de Sino', 'slider') is None and subtitle() == '2 tocando · 1 usando o microfone',
              'the card gone with its program')
 
     # A program's volume and mute land on its stream.
@@ -706,7 +706,7 @@ def programs_page(gui, work):
              'the recording\'s card follows')
     accessible('Volume de gravação do Gravador', 'slider').get_value_iface().set_current_value(50)
     wait_for(lambda: all(abs(each - 0.125) < 0.01 for each in levels('Gravador')), 'the recording at 50%')
-    assert subtitle() == '2 tocando · 1 gravando', subtitle()
+    assert subtitle() == '2 tocando · 1 usando o microfone', subtitle()
     captures.append(one_card_per_recorder(gui, objects, choose, subtitle, zero))
 
     media_player_controls(calls)
@@ -746,7 +746,7 @@ def one_card_per_recorder(gui, objects, choose, subtitle, zero):
     wait_for(lambda: any(accessible(text, 'label') for text in both), 'the call\'s card says both inputs')
     assert len(list(accessibles('Volume de gravação do Chamada', 'slider'))) == 1, 'one card for the call'
     assert accessible('Volume de gravação do Chamada input', 'slider') is None, 'the card named as the call plays'
-    wait_for(lambda: subtitle() == '3 tocando · 2 gravando', 'the programs row counts the call once')
+    wait_for(lambda: subtitle() == '3 tocando · 2 usando o microfone', 'the programs row counts the call once')
     scroll_to(accessible('gravação do Chamada', 'grouping'))
     capture = gui.shot('programs-one-call')
     accessible('Volume de gravação do Chamada', 'slider').get_value_iface().set_current_value(50)
@@ -762,7 +762,7 @@ def one_card_per_recorder(gui, objects, choose, subtitle, zero):
     for process in started:
         process.terminate()
         process.wait(timeout=5)
-    wait_for(lambda: subtitle() == '2 tocando · 1 gravando', 'the call\'s card gone with it')
+    wait_for(lambda: subtitle() == '2 tocando · 1 usando o microfone', 'the call\'s card gone with it')
     return capture
 
 

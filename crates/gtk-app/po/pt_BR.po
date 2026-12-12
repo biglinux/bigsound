@@ -2136,7 +2136,7 @@ msgid "Playing"
 msgstr "Tocando"
 
 msgid "Recording"
-msgstr "Gravando"
+msgstr "Usando o microfone"
 
 msgid "Silent"
 msgstr "Em silêncio"
@@ -2183,8 +2183,8 @@ msgstr "Os programas aparecem aqui quando tocam ou gravam som, cada um com seu v
 #, rust-format
 msgid "{count} recording"
 msgid_plural "{count} recording"
-msgstr[0] "{count} gravando"
-msgstr[1] "{count} gravando"
+msgstr[0] "{count} usando o microfone"
+msgstr[1] "{count} usando o microfone"
 
 msgid "Only my voice"
 msgstr "Só a minha voz"

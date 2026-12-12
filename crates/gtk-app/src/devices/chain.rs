@@ -69,6 +69,9 @@ pub(super) struct Chain {
     equalizer_row: adw::ActionRow,
     /// The equalizer's dialog while it is open.
     equalizer: RefCell<Option<(Dialog, Rc<VoiceEqualizer>)>>,
+    /// Whether the microphone app's limiter holds the voice's peaks, which
+    /// the equalizer's warning names.
+    limiter: Cell<bool>,
     /// The microphone's name, for the dialog's title.
     device: RefCell<String>,
     /// The microphone's key while `processing.lua` tells of it.
@@ -295,6 +298,7 @@ impl Chain {
                 amounts,
                 equalizer_row,
                 equalizer: RefCell::new(None),
+                limiter: Cell::new(true),
                 device: RefCell::default(),
                 owner: RefCell::new(None),
                 microphone: RefCell::default(),
@@ -438,6 +442,7 @@ impl Chain {
             }),
         });
         equalizer.show(self.shown.borrow().as_ref());
+        equalizer.set_limiter(self.limiter.get());
         let view = adw::ToolbarView::new();
         view.add_top_bar(&big_gtk_kit::window_handle::header_bar(
             adw::HeaderBar::builder(),
@@ -535,6 +540,12 @@ impl Chain {
     pub(super) fn show(&self, (node, name): (GlobalId, &str), device: &str, state: &State) {
         self.microphone.replace(Some((node, name.to_owned())));
         device.clone_into(&mut self.device.borrow_mut());
+        // Unread settings are the app's defaults, the limiter on.
+        let limiter = state.shared.as_ref().is_none_or(|shared| shared.limiter);
+        self.limiter.set(limiter);
+        if let Some((_, equalizer)) = self.equalizer.borrow().as_ref() {
+            equalizer.set_limiter(limiter);
+        }
         let heading = &self.heading;
         let told = Capturing::of(&state.microphones, name);
         let key = told.map(|(key, _)| key.clone());

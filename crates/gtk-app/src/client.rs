@@ -86,6 +86,9 @@ pub enum Command {
     /// each a word of the app's `set` and its value (see
     /// [`microphone_chains::set`]).
     Chain(Owner, Vec<(&'static str, String)>),
+    /// Several chains' settings in one change, in order, stopping at the
+    /// first that fails.
+    Chains(Vec<(Owner, Vec<(&'static str, String)>)>),
     /// The microphone, by its key, follows the microphone app's settings
     /// again.
     ChainDefault(String),
@@ -330,6 +333,9 @@ fn apply_one(sound: &mut Sound, command: Command) -> Result<(), Error> {
                 eprintln!("bigsound-app: {entry} plays what was dragged: {e}");
             }
         }),
+        Command::Chains(chains) => chains
+            .iter()
+            .try_for_each(|(owner, sets)| microphone_chains::set(owner, sets)),
         Command::ChainDefault(key) => microphone_chains::reset(&key),
         Command::PublishMicrophones => microphone_chains::publish_again(),
         Command::LevelRange(microphone, range) => {

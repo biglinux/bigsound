@@ -475,23 +475,13 @@ impl<'de> Deserialize<'de> for Corrections {
                     serde_json::from_value(value).map_err(serde::de::Error::custom)?;
                 if legacy && let Some(headphone) = stored.headphone.as_ref().filter(|h| !h.off) {
                     let bands = headphone.bands();
-                    for (band, freq) in HEARING_HZ.iter().enumerate() {
-                        let lifted = response(headphone.preamp_db, &bands, *freq);
-                        let heard = |answer: &Answer| match answer {
-                            Answer::Heard(db) => Some(*db + lifted),
-                            _ => None,
-                        };
-                        // A band brought under the range moves both ears up
-                        // alike, keeping the difference the test measured.
-                        let lowest = hearing
-                            .results
-                            .iter()
-                            .filter_map(|ear| heard(&ear[band]))
-                            .fold(f64::INFINITY, f64::min);
-                        let up = (THRESHOLD_DB.min - lowest).max(0.0);
-                        for ear in &mut hearing.results {
-                            if let Answer::Heard(db) = &mut ear[band] {
-                                *db = (*db + lifted + up).clamp(THRESHOLD_DB.min, THRESHOLD_DB.max);
+                    for ear in &mut hearing.results {
+                        for (band, answer) in ear.iter_mut().enumerate() {
+                            if let Answer::Heard(db) = answer {
+                                *db += response(headphone.preamp_db, &bands, HEARING_HZ[band]);
+                                // Past the range reads as its end, as a new
+                                // test's answer there does: no boost made up.
+                                *db = db.clamp(THRESHOLD_DB.min, THRESHOLD_DB.max);
                             }
                         }
                     }
@@ -872,26 +862,6 @@ mod tests {
         };
         retested.keep_hand_changes(&edited);
         assert_eq!(retested.hearing.unwrap().offset_db[0][2], 0.0);
-    }
-
-    /// Guards: persisted data: thresholds a quiet headphone correction
-    /// brings under the range keep the difference between the ears.
-    #[test]
-    fn migrated_thresholds_keep_the_ears_apart() {
-        let stored = serde_json::json!({
-            "headphone": {"name": "Quiet", "preamp_db": -30.0, "filters": []},
-            "hearing": {"left_db": [-75.0, -60.0, -60.0, -60.0, -60.0, -60.0],
-                        "right_db": [-65.0, -60.0, -60.0, -60.0, -60.0, -60.0]}
-        });
-        let corrections: Corrections = serde_json::from_value(stored).unwrap();
-        let results = corrections.hearing.unwrap().results;
-        let db = |answer: Answer| match answer {
-            Answer::Heard(db) => db,
-            other => panic!("{other:?}"),
-        };
-        assert_eq!(db(results[0][0]), THRESHOLD_DB.min);
-        assert_eq!(db(results[1][0]) - db(results[0][0]), 10.0);
-        assert_eq!(db(results[0][1]), -80.0);
     }
 
     #[test]

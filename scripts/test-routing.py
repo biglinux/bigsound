@@ -652,6 +652,20 @@ class Machine(AudioSession):
         print(f'ok - {why} ({level:.1f} dBFS, tone at {TONE_DB} dBFS)')
         return level
 
+    def settled_level(self):
+        """The laptop pipe's level once two readings a second apart agree."""
+        last = self.pipes[LAPTOP].level()
+
+        def settled():
+            nonlocal last
+            time.sleep(1)
+            level = self.pipes[LAPTOP].level()
+            steady, last = abs(level - last) < .05, level
+            return steady
+
+        wait_for(settled, 'the laptop level settled', seconds=30)
+        return last
+
     def dump_logs(self):
         print(self.run('pw-link', '-l', ok=False), file=sys.stderr)
         print(self.run('pactl', 'list', 'short', 'sinks', ok=False), file=sys.stderr)
@@ -694,8 +708,11 @@ def check_default_device(m):
     m.cli('profile', 'apply', PROFILE[LAPTOP])
 
     # The device applies its volume; the graph must not apply it again.
+    # Even volume still raises the quiet tone for a while: the level it
+    # settled at is the one the volume lowers.
+    full = m.settled_level()
     m.run('pactl', 'set-sink-volume', LAPTOP, '50%')
-    wait_for(lambda: abs(m.pipes[LAPTOP].level() - (processed - 18.06)) < .3,
+    wait_for(lambda: abs(m.pipes[LAPTOP].level() - (full - 18.06)) < .3,
              'half volume lowers the processed tone by 18 dB, once')
     assert m.graph_controls(LAPTOP).get('bigloud:volume_l', 1.0) == 1.0, m.graph_controls(LAPTOP)
     print('ok - the sink volume is applied once, outside the BigSound graph')

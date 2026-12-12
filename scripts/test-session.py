@@ -868,6 +868,9 @@ def check_automatic(s):
             wait_for(lambda name=name, params=params: all(
                 abs(s.live_controls(name).get(internal, math.nan) - value) <= 1e-5 * max(1, abs(value))
                 for internal, value in routing.internal_controls(params).items()), f'{expected} on {name}')
+            model = 'Neumann KU100' if expected == 'Headphones' else 'KEMAR'
+            wait_for(lambda model=model: s.listening().get('graph', '').startswith(model + '@'),
+                     f'{model} on {name}')
     for player in players:
         player.terminate()
         player.wait(timeout=5)

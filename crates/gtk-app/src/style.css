@@ -75,7 +75,6 @@ editablelabel.numeric > stack > label {
 }
 editablelabel.numeric:hover > stack > label { background-color: alpha(currentColor, 0.08); }
 
-
 /* The mixer strip: the lead (radio, icon) beside its lines, the name and
    the tools on the first, then mute, volume and number. */
 .strip-grid { padding: 4px 12px 6px; }

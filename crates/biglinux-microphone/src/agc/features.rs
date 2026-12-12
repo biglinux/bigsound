@@ -78,14 +78,11 @@ impl FeatureExtractor {
     /// away, while an actual voice reaches its level inside a second.
     const ATTACK_TAU_S: f64 = 0.3;
     const RELEASE_TAU_S: f64 = 5.0;
-    /// The settled level rises with a voice that stays louder for seconds, so
-    /// a slammed door barely moves it, and falls with one that stays quieter
-    /// for a minute. Quieter speech for seconds is mostly somebody else: a
-    /// conversation behind the person or a television, which the syllable
-    /// test cannot tell from them and which, followed at the envelope's pace,
-    /// raised the capture to the top of its window in seconds. The daemon
-    /// reports the louder of the two levels, so a raised voice still lowers
-    /// the volume at the envelope's pace.
+    /// The settled level rises with a voice that stays louder for seconds and
+    /// falls with one that stays quieter for a minute: quieter speech for
+    /// seconds is mostly somebody else, a conversation or a television behind
+    /// the person. The daemon reports the louder of the two levels, so a
+    /// raised voice still lowers the volume at the envelope's pace.
     const SETTLED_ATTACK_TAU_S: f64 = 2.0;
     const SETTLED_RELEASE_TAU_S: f64 = 60.0;
     const HOLD_S: f64 = 0.5;

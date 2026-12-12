@@ -126,6 +126,7 @@ fn parse(text: &str) -> Option<f64> {
 
 /// One control of the chain as a slider: BigSound's parameter and the
 /// range shown, `factor` times the parameter's value.
+#[derive(Clone)]
 pub struct Spec {
     pub param: &'static str,
     pub title: String,
@@ -596,14 +597,17 @@ fn amount_word(value: f64) -> String {
 /// where the word changes.
 /// `slider` is unmarked: a mark would say the value as a number.
 pub fn worded_row(slider: &Slider, tooltip: Option<&str>) -> adw::PreferencesRow {
-    let word = gtk::Label::new(Some(&amount_word(slider.scale.value())));
+    // The word of the value the slider sends, which snaps to its step: a
+    // tick at a third would say Medium over the 33 it applies.
+    let word = gtk::Label::new(Some(&amount_word(slider.spec.snap(slider.scale.value()))));
     for tick in [0.0, 100.0 / 3.0, 200.0 / 3.0, 100.0] {
         slider.scale.add_mark(tick, gtk::PositionType::Bottom, None);
     }
     // After the slider's own handler, whose value text this replaces.
     let said = word.downgrade();
+    let spec = slider.spec.clone();
     slider.scale.connect_value_changed(move |scale| {
-        let shown = amount_word(scale.value());
+        let shown = amount_word(spec.snap(scale.value()));
         scale.update_property(&[gtk::accessible::Property::ValueText(&shown)]);
         if let Some(word) = said.upgrade() {
             word.set_text(&shown);

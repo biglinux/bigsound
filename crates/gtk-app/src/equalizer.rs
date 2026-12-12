@@ -192,12 +192,25 @@ impl Status {
     }
 
     /// Show the line `name`; a screen reader hears a warning or what Lower
-    /// did once, when it appears.
-    fn show(&self, name: &str) {
+    /// did once, when it appears. The keyboard focus on the line going away
+    /// moves to the new line's button, or to `graph` when it has none.
+    fn show(&self, name: &str, graph: &EqGraph) {
         if self.stack.visible_child_name().as_deref() == Some(name) {
             return;
         }
+        let focused = self
+            .stack
+            .root()
+            .and_then(|root| root.focus())
+            .is_some_and(|focus| focus.is_ancestor(&self.stack));
         self.stack.set_visible_child_name(name);
+        if focused {
+            match name {
+                "hot" => self.lower.grab_focus(),
+                "fixed" => self.undo.grab_focus(),
+                _ => graph.grab_focus(),
+            };
+        }
         let said = match name {
             "hot" => self.hot.text(),
             "fixed" => self.fixed.text(),
@@ -240,6 +253,18 @@ fn spin(title: &str, range: (f64, f64), step: f64, digits: u32) -> adw::SpinRow 
     row.set_title(title);
     row.set_digits(digits);
     row
+}
+
+/// What `row` holds, or `exact` while the row shows `exact` at its digits: a
+/// row that loses focus sets its rounded text as its value, which is no
+/// change of the point.
+fn typed_or(row: &adw::SpinRow, exact: f32) -> f32 {
+    let scale = 10f64.powi(row.digits() as i32);
+    if (row.value() * scale).round() == (f64::from(exact) * scale).round() {
+        exact
+    } else {
+        row.value() as f32
+    }
 }
 
 impl EqPanel {
@@ -432,9 +457,9 @@ impl EqPanel {
             return;
         };
         let typed = Band {
-            freq_hz: self.frequency.value() as f32,
-            gain_db: self.gain.value() as f32,
-            q: self.width.value() as f32,
+            freq_hz: typed_or(&self.frequency, point.freq_hz),
+            gain_db: typed_or(&self.gain, point.gain_db),
+            q: typed_or(&self.width, point.q),
             ..point
         };
         if self.graph.change(index, typed) {
@@ -546,13 +571,13 @@ impl EqPanel {
             .as_ref()
             .is_some_and(|(_, at)| now.duration_since(*at) < FIXED_HELD);
         if fixed {
-            self.status.show("fixed");
+            self.status.show("fixed", &self.graph);
             self.graph.set_hot(false);
             return;
         }
         self.undo.replace(None);
         let Some((_, loud, freq)) = self.loud.get() else {
-            self.status.show("quiet");
+            self.status.show("quiet", &self.graph);
             self.graph.set_hot(false);
             return;
         };
@@ -576,7 +601,7 @@ impl EqPanel {
             }
         };
         self.status.hot.set_text(&said);
-        self.status.show("hot");
+        self.status.show("hot", &self.graph);
         // Whole bands turn red only where the sound distorts: the protection
         // lowers the volume and cuts nothing.
         self.graph.set_hot(loud == Loud::Distorting);
@@ -680,8 +705,10 @@ mod tests {
         assert!((after[6].gain_db - 3.0).abs() < 0.2, "{}", after[6].gain_db);
         assert_eq!((after[7].gain_db, after[10].gain_db), (3.0, 4.0));
         assert_eq!(after[1].gain_db, -4.0);
-        assert!(after.iter().all(|point| point.gain_db >= -4.0));
         for (was, now) in points.iter().zip(&after) {
+            if was.gain_db >= 0.0 {
+                assert!(now.gain_db >= 0.0, "{} -> {}", was.gain_db, now.gain_db);
+            }
             assert_eq!(
                 (was.freq_hz, was.q, was.kind),
                 (now.freq_hz, now.q, now.kind)

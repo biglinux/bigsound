@@ -71,10 +71,11 @@ pub(crate) fn kept(band: &Band) -> (f64, f64, f64) {
         let scale = 10f64.powi(digits);
         (f64::from(value) * scale).round() / scale
     };
+    let (freq_digits, q_digits, gain_digits) = crate::eq_graph::KEPT_DIGITS;
     (
-        round(band.freq_hz, 0),
-        round(band.q, 2),
-        round(band.gain_db, 1),
+        round(band.freq_hz, freq_digits),
+        round(band.q, q_digits),
+        round(band.gain_db, gain_digits),
     )
 }
 
@@ -394,8 +395,11 @@ impl EqPanel {
         self.graph.connect_limited(move |limited| {
             if let Some(panel) = weak.upgrade() {
                 panel.describe();
-                // A key that moves nothing is otherwise silent.
-                if limited.is_some() {
+                // A key that moves nothing is otherwise silent; a warning
+                // shown in the line's place speaks for itself.
+                if limited.is_some()
+                    && panel.status.stack.visible_child_name().as_deref() == Some("quiet")
+                {
                     crate::announce(&panel.status.stack, &panel.status.legend.text());
                 }
             }

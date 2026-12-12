@@ -59,9 +59,12 @@ type Limited = Box<dyn Fn(Option<usize>)>;
 /// twelfth of an octave, so no two points meet or cross.
 const NEIGHBOR_SPACING: f32 = 1.059_463_1;
 
-/// Halvings that find where a move stops short: eight leave it within
-/// half a percent of the way.
-const REACH_HALVINGS: usize = 8;
+/// Halvings that find where a move stops short: nine leave a step under a
+/// tenth of a dB across the whole ±20 dB.
+const REACH_HALVINGS: usize = 9;
+
+/// Decimal digits kept of a point's frequency in Hz, width and gain in dB.
+pub const KEPT_DIGITS: (i32, i32, i32) = (0, 2, 1);
 
 /// Frequencies the axis samples the summed curve at, a log step apart, to
 /// fit its range to it.
@@ -389,20 +392,32 @@ fn farthest_reached(
     from: Band,
     to: Band,
 ) -> Band {
-    let toward = |share: f32| {
-        let gain = from.gain_db + (to.gain_db - from.gain_db) * share;
-        // A tenth of a dB, as gains are kept, rounded back toward `from`.
-        let gain_db = if to.gain_db > from.gain_db {
-            ((gain * 10.0).floor() / 10.0).max(from.gain_db)
+    // Each value at the precision it is kept (see [`KEPT_DIGITS`]), rounded
+    // back toward `from`, so the band saved is the band solved.
+    let kept = |value: f32, start: f32, end: f32, digits: i32| {
+        let scale = 10f32.powi(digits);
+        if end > start {
+            ((value * scale).floor() / scale).max(start)
         } else {
-            ((gain * 10.0).ceil() / 10.0).min(from.gain_db)
-        };
-        Band {
-            kind: to.kind,
-            freq_hz: from.freq_hz * (to.freq_hz / from.freq_hz).powf(share),
-            gain_db,
-            q: from.q * (to.q / from.q).powf(share),
+            ((value * scale).ceil() / scale).min(start)
         }
+    };
+    let (freq_digits, q_digits, gain_digits) = KEPT_DIGITS;
+    let toward = |share: f32| Band {
+        kind: to.kind,
+        freq_hz: kept(
+            from.freq_hz * (to.freq_hz / from.freq_hz).powf(share),
+            from.freq_hz,
+            to.freq_hz,
+            freq_digits,
+        ),
+        gain_db: kept(
+            from.gain_db + (to.gain_db - from.gain_db) * share,
+            from.gain_db,
+            to.gain_db,
+            gain_digits,
+        ),
+        q: kept(from.q * (to.q / from.q).powf(share), from.q, to.q, q_digits),
     };
     let (mut reached, mut missed) = (0.0, 1.0);
     for _ in 0..REACH_HALVINGS {
@@ -1490,29 +1505,62 @@ mod tests {
         assert_eq!(nearest(&centers, (160.0, 50.0), 0), None);
     }
 
-    /// A raise past what the curve reaches between two lowered neighbors
-    /// stops where it still passes through all three, a step short of the
-    /// first miss, and goes nowhere once there.
+    /// A move past what the curve reaches stops at the last value, at the
+    /// precision kept, where it still passes through every point: a tenth
+    /// of a dB more misses, and a move from there goes nowhere. Cases: a
+    /// raise between neighbors at -12 dB and at -4 dB, and a boosted low
+    /// point moved down toward its neighbor.
     #[test]
     fn move_stops_where_curve_reaches() {
         let rate = 48_000.0;
-        let mut points = big_eq::VOICE_POINTS;
-        points[6].gain_db = -12.0;
-        points[8].gain_db = -12.0;
-        let from = points[7];
-        let to = Band {
-            gain_db: 30.0,
-            ..from
+        let raise = |neighbors: f32, start: f32| {
+            let mut points = big_eq::VOICE_POINTS;
+            points[6].gain_db = neighbors;
+            points[8].gain_db = neighbors;
+            points[7].gain_db = start;
+            (
+                points,
+                7,
+                Band {
+                    gain_db: 20.0,
+                    ..points[7]
+                },
+            )
         };
-        let stop = farthest_reached(rate, &mut points.clone(), 7, from, to);
-        assert!(stop.gain_db > 5.0 && stop.gain_db < 30.0, "{stop:?}");
-        let mut at = points;
-        at[7] = stop;
-        assert!(big_eq::sections::solve(rate, &at).reached);
-        at[7].gain_db = stop.gain_db + 0.2;
-        assert!(!big_eq::sections::solve(rate, &at).reached);
-        points[7] = stop;
-        assert_eq!(farthest_reached(rate, &mut points, 7, stop, to), stop);
+        let mut low = big_eq::VOICE_POINTS;
+        low[2].gain_db = 10.0;
+        let cases = [
+            raise(-12.0, 0.0),
+            raise(-4.0, -20.0),
+            (
+                low,
+                2,
+                Band {
+                    freq_hz: 67.0,
+                    ..low[2]
+                },
+            ),
+        ];
+        for (points, index, to) in cases {
+            let from = points[index];
+            let stop = farthest_reached(rate, &mut points.clone(), index, from, to);
+            assert_ne!(stop, from, "{to:?}");
+            assert_eq!(stop.freq_hz, stop.freq_hz.round(), "{stop:?}");
+            assert_eq!(
+                stop.gain_db,
+                (stop.gain_db * 10.0).round() / 10.0,
+                "{stop:?}"
+            );
+            let mut at = points;
+            at[index] = stop;
+            assert!(big_eq::sections::solve(rate, &at).reached, "{stop:?}");
+            if to.gain_db != from.gain_db {
+                at[index].gain_db = stop.gain_db + 0.1;
+                assert!(!big_eq::sections::solve(rate, &at).reached, "{stop:?}");
+            }
+            at[index] = stop;
+            assert_eq!(farthest_reached(rate, &mut at, index, stop, to), stop);
+        }
     }
 
     #[test]

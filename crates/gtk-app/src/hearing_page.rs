@@ -712,10 +712,9 @@ fn taken_title(hearing: &Hearing, device: &str) -> String {
     }
 }
 
-/// The correction and the volume the test was taken with, and a note when
-/// the correction changed since.
+/// The correction and the volume the test was taken with; empty for a test
+/// from before they were recorded.
 fn taken_subtitle(hearing: &Hearing) -> String {
-    // A test from before this record says nothing of how it was taken.
     if hearing.taken == Taken::default() {
         return String::new();
     }

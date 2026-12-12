@@ -417,7 +417,7 @@ impl Cards {
             let bus = match card.bus.as_deref() {
                 Some("usb") => 1,
                 Some("bluetooth") => 2,
-                // pci, and none on a SoC's platform card.
+                // Any other bus, and none on a SoC's platform card.
                 _ => 0,
             };
             (bus, card.description.clone(), card.id)

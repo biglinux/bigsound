@@ -111,7 +111,7 @@ The guides describe each part in detail:
 
 ## Help
 
-When the sound fails, open **What is happening?…** in the main menu (☰):
+When the sound fails, open **Something wrong with the sound?** in the main menu (☰):
 pick what you notice and see what to do. **Copy for an AI assistant** prepares a summary of the system,
 with no personal data, to paste into an AI site. The
 [diagnosis guide](docs/user/en/troubleshooting.md) explains each case.

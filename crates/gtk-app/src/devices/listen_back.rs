@@ -254,7 +254,6 @@ impl ListenBack {
             Ok(command) => command,
             Err(cause) => return self.give_up(&cause),
         };
-        self.say(None);
         let weak = Rc::downgrade(self);
         let task = glib::spawn_future_local({
             let command = command.clone();
@@ -308,14 +307,16 @@ impl ListenBack {
         eprintln!("bigsound-app: hear my voice starts again: {cause}");
         // It stays on, so the line says why nothing plays until it starts.
         let said = tr("Stopped: {cause}").replace("{cause}", cause);
-        if self.ends.get() == 0 {
+        let steady = since.elapsed() >= STEADY;
+        // The first stop of a run of them; the restarts after it go unsaid.
+        if self.ends.get() == 0 || steady {
             crate::announce(self.control(), &said);
         }
         self.say(Some(&said));
-        let ends = if since.elapsed() < STEADY {
-            self.ends.get().saturating_add(1)
-        } else {
+        let ends = if steady {
             1
+        } else {
+            self.ends.get().saturating_add(1)
         };
         self.ends.set(ends);
         let wait = Duration::from_secs(1u64 << ends.saturating_sub(1).min(4)).min(LONGEST_WAIT);

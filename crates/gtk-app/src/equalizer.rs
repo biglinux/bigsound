@@ -692,6 +692,7 @@ impl EqPanel {
         };
         self.undo.replace(None);
         self.set_points(&before);
+        self.show_status();
     }
 
     /// Play `points`, a change the panel made.

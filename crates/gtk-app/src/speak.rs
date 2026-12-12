@@ -103,7 +103,9 @@ impl MicrophoneChain {
 
     /// Turn the app's filters on for `word` alone, echo removal in `echo`
     /// mode when it is `word`: while they were off every switch showed off,
-    /// so the others stay off whatever they held.
+    /// so every other switch, of every microphone, stays off whatever it
+    /// held. The shared chain goes first: a refused second command leaves
+    /// the filters on with nothing chosen, never a choice without filters.
     pub(crate) fn wake(
         &self,
         client: &Weak<Client>,
@@ -112,17 +114,19 @@ impl MicrophoneChain {
         echo: &str,
     ) {
         let echo = if word == ECHO { echo } else { ECHO_OFF };
+        let shared = self.owner == Owner::Every;
+        let chosen = |owned: bool| {
+            [DENOISER, ONLY_MY_VOICE]
+                .into_iter()
+                .map(move |each| (each, switch_word(owned && each == word)))
+        };
         let mut every = vec![(SWITCH, switch_word(true)), (ECHO, echo.to_owned())];
-        let own: Vec<_> = [DENOISER, ONLY_MY_VOICE]
-            .into_iter()
-            .map(|each| (each, switch_word(each == word)))
-            .collect();
-        if self.owner == Owner::Every {
-            every.extend(own);
-        } else {
+        every.extend(chosen(shared));
+        send(client, widget, Command::Chain(Owner::Every, every));
+        if !shared {
+            let own = chosen(true).collect();
             send(client, widget, Command::Chain(self.owner.clone(), own));
         }
-        send(client, widget, Command::Chain(Owner::Every, every));
     }
 
     /// Whether Only my voice plays.

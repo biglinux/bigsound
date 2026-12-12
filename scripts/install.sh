@@ -76,6 +76,8 @@ install -d -m 755 "$LADSPA_DIR" "$HRIR_DIR" "$WP_CONF_DIR" "$WP_SCRIPT_DIR" "$EN
 for name in bass clarity space cross eq loud; do
     install -m 755 "$TARGET_DIR/release/libbig_$name.so" "$LADSPA_DIR/big_$name.so"
 done
+# The microphone's de-esser, which no graph names any more.
+rm -f "$LADSPA_DIR/big_deesser.so"
 install -m 644 "$BIGSOUND_DIR"/data/hrir/*.wav "$BIGSOUND_DIR/data/hrir/NOTICE" \
     "$BIGSOUND_DIR/data/hrir/LICENSE" "$HRIR_DIR/"
 sed -e "s|__BIG_BASS_SO_PATH__|$LADSPA_DIR/big_bass.so|g" \

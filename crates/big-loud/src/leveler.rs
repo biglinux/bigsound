@@ -104,6 +104,8 @@ pub(crate) struct Leveler {
     aim_db: f32,
     /// This block's step toward the aim, in dB per sample.
     step_db: f32,
+    /// The share or the target changed since the gain last aimed.
+    retarget: bool,
     raise_step: f32,
     lower_step: f32,
     jump_step: f32,
@@ -129,6 +131,7 @@ impl Leveler {
             gain_db: 0.0,
             aim_db: 0.0,
             step_db: 0.0,
+            retarget: false,
             raise_step: RAISE_DB_PER_S / sample_rate,
             lower_step: LOWER_DB_PER_S / sample_rate,
             jump_step: JUMP_DB_PER_S / sample_rate,
@@ -141,6 +144,9 @@ impl Leveler {
         // An idle leveler measured nothing: its window starts again.
         if self.idle() && amount > 0.0 {
             self.reset();
+        }
+        if amount != self.amount || target_lufs != self.target_lufs {
+            self.retarget = true;
         }
         self.amount = amount;
         self.target_lufs = target_lufs;
@@ -197,8 +203,13 @@ impl Leveler {
             (self.aim_db.min(self.gain_db), self.lower_step)
         } else {
             let error = self.target_lufs - self.short_term();
-            let mut aim = if error.abs() <= DEAD_ZONE_LU {
+            // The dead zone holds the aim the settings made; new ones aim
+            // again, as a leveler started with them would.
+            let retarget = std::mem::take(&mut self.retarget);
+            let mut aim = if error.abs() <= DEAD_ZONE_LU && !retarget {
                 self.aim_db
+            } else if error.abs() <= DEAD_ZONE_LU {
+                0.0
             } else {
                 let wanted = error - DEAD_ZONE_LU.copysign(error);
                 self.amount * wanted.clamp(-MOST_LOWER_DB, MOST_RAISE_DB)
@@ -251,6 +262,7 @@ impl Leveler {
         self.count = 0;
         self.gain_db = 0.0;
         self.aim_db = 0.0;
+        self.retarget = false;
         self.playing = false;
         self.silent_blocks = LONG_SILENCE_BLOCKS;
     }
@@ -289,6 +301,26 @@ mod tests {
             gain = leveler.process(x, x, 0.0);
         }
         gain
+    }
+
+    /// Guards: regression: a target moved to where the sound already plays
+    /// brings the gain back to unity, as a leveler started there would,
+    /// rather than holding the raise the old target made.
+    #[test]
+    fn new_target_aims_again() {
+        let mut leveler = Leveler::new(RATE);
+        leveler.set(1.0, -16.0);
+        let amplitude = 10f32.powf(-30.0 / 20.0);
+        let mut gain = 0.0;
+        for n in 0..(RATE as usize * 60) {
+            if n == RATE as usize * 30 {
+                assert!(gain > 9.0, "{gain} dB before the target moved");
+                leveler.set(1.0, -30.0);
+            }
+            let x = amplitude * (TAU * 1000.0 * n as f32 / RATE).sin();
+            gain = leveler.process(x, x, 0.0);
+        }
+        assert!(gain.abs() < DEAD_ZONE_LU, "{gain} dB after the target moved to the sound's loudness");
     }
 
     /// Quiet passages come up and loud ones go down toward the target, by

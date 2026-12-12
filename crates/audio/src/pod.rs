@@ -68,7 +68,19 @@ fn well_formed(bytes: &[u8], depth: u32) -> bool {
     }
     match kind {
         spa::sys::SPA_TYPE_String => !body.is_empty(),
-        spa::sys::SPA_TYPE_Pointer => body.len() >= 8,
+        // A type, padding and a 32- or 64-bit address: libspa panics on others.
+        spa::sys::SPA_TYPE_Pointer => body.len() == 12 || body.len() == 16,
+        // libspa reads these at their own width, whatever the pod declares.
+        spa::sys::SPA_TYPE_None => body.is_empty(),
+        spa::sys::SPA_TYPE_Bool
+        | spa::sys::SPA_TYPE_Id
+        | spa::sys::SPA_TYPE_Int
+        | spa::sys::SPA_TYPE_Float => body.len() == 4,
+        spa::sys::SPA_TYPE_Long
+        | spa::sys::SPA_TYPE_Double
+        | spa::sys::SPA_TYPE_Fd
+        | spa::sys::SPA_TYPE_Rectangle
+        | spa::sys::SPA_TYPE_Fraction => body.len() == 8,
         spa::sys::SPA_TYPE_Array => {
             body.len() >= 8 && (body.len() == 8 || word(body, 0).is_some_and(|child| child > 0))
         }
@@ -77,9 +89,9 @@ fn well_formed(bytes: &[u8], depth: u32) -> bool {
         }
         spa::sys::SPA_TYPE_Struct => children_well_formed(body, 0, 0, depth),
         // An object's type and id, then each property's key and flags.
-        spa::sys::SPA_TYPE_Object => children_well_formed(body, 8, 8, depth),
+        spa::sys::SPA_TYPE_Object => body.len() >= 8 && children_well_formed(body, 8, 8, depth),
         // A sequence's unit and padding, then each control's offset and type.
-        spa::sys::SPA_TYPE_Sequence => children_well_formed(body, 8, 8, depth),
+        spa::sys::SPA_TYPE_Sequence => body.len() >= 8 && children_well_formed(body, 8, 8, depth),
         _ => true,
     }
 }
@@ -211,5 +223,27 @@ mod tests {
             assert!(pod_value(&whole[..cut]).is_none(), "{cut} bytes read");
         }
         assert!(pod_value(&whole).is_some());
+    }
+
+    /// Guards: regression: sizes libspa does not check but trusts. A pointer
+    /// of another width panics it, a fixed-size value it reads at its own
+    /// width whatever the pod declares, and an object or sequence shorter
+    /// than its header makes it subtract past zero.
+    #[test]
+    fn sizes_libspa_trusts_are_refused() {
+        let refused = [
+            props_with(&pod(spa::sys::SPA_TYPE_Pointer, &words(&[0, 0]))),
+            props_with(&pod(spa::sys::SPA_TYPE_Pointer, &words(&[0, 0, 0, 0, 0]))),
+            props_with(&pod(spa::sys::SPA_TYPE_Int, &words(&[7, 0, 0, 0, 0, 0]))),
+            props_with(&pod(spa::sys::SPA_TYPE_Bool, &[])),
+            props_with(&pod(spa::sys::SPA_TYPE_Long, &words(&[7]))),
+            pod(spa::sys::SPA_TYPE_Object, &words(&[0])),
+            pod(spa::sys::SPA_TYPE_Sequence, &[]),
+        ];
+        for bytes in refused {
+            assert!(pod_value(&bytes).is_none(), "{bytes:?} read");
+        }
+        let pointer = pod(spa::sys::SPA_TYPE_Pointer, &words(&[0, 0, 0, 0]));
+        assert!(pod_value(&props_with(&pointer)).is_some());
     }
 }

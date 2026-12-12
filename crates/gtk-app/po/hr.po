@@ -161,14 +161,8 @@ msgstr "Način rada kartice {card}"
 msgid "Wireless sound quality of {card}"
 msgstr "Kvaliteta bežičnog zvuka uređaja {card}"
 
-msgid "Sound card mode"
-msgstr "Način rada zvučne kartice"
-
 msgid "The mode decides which outputs and inputs the card offers"
 msgstr "Način rada određuje koje izlaze i ulaze kartica nudi"
-
-msgid "Best sound, no microphone"
-msgstr "Najbolji zvuk, bez mikrofona"
 
 msgid ""
 "This mode is not available now. Turn on the TV or the receiver and check the"
@@ -376,11 +370,6 @@ msgstr ""
 
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr "Uklanjanje jeke prestalo je raditi: mikrofon snima zajedno s jekom."
-
-msgid ""
-"Softening harsh S sounds stopped working: the microphone records without it."
-msgstr ""
-"Ublažavanje oštrih glasova S prestalo je raditi: mikrofon snima bez njega."
 
 msgid "Noise filter"
 msgstr "Filtar buke"
@@ -651,9 +640,6 @@ msgstr "Nema izlaza"
 
 msgid "No input"
 msgstr "Nema ulaza"
-
-msgid "{device} · muted"
-msgstr "{device} · utišano"
 
 msgid "Programs"
 msgstr "Programi"
@@ -998,11 +984,6 @@ msgstr ""
 msgid "Recognized as a Bluetooth speaker"
 msgstr "Prepoznat kao Bluetooth zvučnik"
 
-msgid ""
-"Turn on Improve the sound to choose the optimization and the other settings."
-msgstr ""
-"Uključite „Poboljšaj zvuk“ da biste odabrali optimizaciju i ostale postavke."
-
 msgid "Automatic"
 msgstr "Automatski"
 
@@ -1095,9 +1076,6 @@ msgstr "BigSound ne dira zvuk ovog uređaja; bez kašnjenja"
 
 msgid "No enhancements; only Bluetooth's protection against distortion stays"
 msgstr "Bez poboljšanja; ostaje samo Bluetooth zaštita od izobličenja"
-
-msgid "No enhancements on this device, by your choice."
-msgstr "Na ovom uređaju nema poboljšanja, po vašem izboru."
 
 msgid "This device plays the original sound."
 msgstr "Ovaj uređaj reproducira izvorni zvuk."
@@ -1611,72 +1589,23 @@ msgstr "Uklanja buku oko vašeg glasa"
 msgid "More filters"
 msgstr "Više filtara"
 
-msgid "Even out speech, soften harsh S sounds and equalizer"
-msgstr "Ujednačavanje govora, ublažavanje oštrih glasova S i ekvilizator"
-
 msgid "Compressor"
 msgstr "Kompresor"
 
 msgid "How much to even out (compressor)"
 msgstr "Koliko ujednačiti (kompresor)"
 
-msgid "Soften harsh S sounds"
-msgstr "Ublažavanje oštrih glasova S"
-
-msgid "De-esser"
-msgstr "De-esser"
-
-msgid "How much to soften (de-esser)"
-msgstr "Koliko ublažiti (de-esser)"
-
-msgid "Microphones without filters of their own follow these"
-msgstr "Mikrofoni bez vlastitih filtara slijede ove"
-
-msgid "No microphone follows these filters now."
-msgstr "Nijedan mikrofon sada ne slijedi ove filtre."
-
-msgid "{count} microphone follows these filters now."
-msgid_plural "{count} microphones follow these filters now."
-msgstr[0] "{count} mikrofon sada slijedi ove filtre."
-msgstr[1] "{count} mikrofona sada slijede ove filtre."
-msgstr[2] "{count} mikrofona sada slijedi ove filtre."
-
-msgid "{count} microphone has filters of its own."
-msgid_plural "{count} microphones have filters of their own."
-msgstr[0] "{count} mikrofon ima vlastite filtre."
-msgstr[1] "{count} mikrofona imaju vlastite filtre."
-msgstr[2] "{count} mikrofona ima vlastite filtre."
-
 msgid "Voice sound"
 msgstr "Zvuk glasa"
 
-msgid "Mutes leftover noise while you are not talking."
-msgstr "Utišava preostalu buku kad ne govorite."
-
 msgid "Voice detection"
 msgstr "Otkrivanje glasa"
-
-msgid ""
-"Sensitive keeps quiet voices and lets more noise through; strict mutes more "
-"noise and may cut faint words."
-msgstr ""
-"„Osjetljivo“ zadržava tihe glasove i propušta više buke; „Strogo“ utišava "
-"više buke i može odrezati tihe riječi."
-
-msgid "Very sensitive"
-msgstr "Vrlo osjetljivo"
-
-msgid "Sensitive"
-msgstr "Osjetljivo"
 
 msgid "Normal"
 msgstr "Normalno"
 
 msgid "Strict"
 msgstr "Strogo"
-
-msgid "Very strict"
-msgstr "Vrlo strogo"
 
 msgid "Podcast"
 msgstr "Podcast"
@@ -1711,13 +1640,6 @@ msgstr "Isključeno"
 
 msgid "Microphone filters"
 msgstr "Filtri mikrofona"
-
-msgid ""
-"Turns the filters of every microphone on or off, their own and echo "
-"cancellation included"
-msgstr ""
-"Uključuje ili isključuje filtre svih mikrofona, uključujući njihove vlastite"
-" filtre i uklanjanje jeke"
 
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
@@ -2377,9 +2299,6 @@ msgstr "Prilagođeno vašem sluhu"
 msgid "The hearing test stopped"
 msgstr "Test sluha je zaustavljen"
 
-msgid "Play on more than one place at once…"
-msgstr "Reproduciraj na više mjesta odjednom…"
-
 msgid "Fix the sync"
 msgstr "Ispravi sinkronizaciju"
 
@@ -2403,7 +2322,6 @@ msgstr ""
 msgid "Choose 2 places or more"
 msgstr "Odaberi 2 ili više mjesta"
 
-
 msgid "Low"
 msgstr "Niska"
 
@@ -2413,36 +2331,11 @@ msgstr "Gotovo preglasno"
 msgid "Home"
 msgstr "Početna"
 
-msgid "Sound service stopped"
-msgstr "Usluga zvuka zaustavljena"
-
-msgid "Enhancements not loaded"
-msgstr "Poboljšanja nisu učitana"
-
-msgid "Voice enhancements stopped"
-msgstr "Poboljšanja glasa zaustavljena"
-
-msgid "Enhancements stopped"
-msgstr "Poboljšanja zaustavljena"
-
-msgid "No sound: muted"
-msgstr "Nema zvuka: utišano"
-
 msgid "All good"
 msgstr "Sve je u redu"
 
-msgid "{program} is playing, but nothing comes out"
-msgstr "Program {program} svira, ali ništa ne izlazi"
-
 msgid "The sound service stopped"
 msgstr "Usluga zvuka se zaustavila"
-
-msgid ""
-"Nothing carries the sound from programs to the speakers and headphones now, "
-"so nothing plays or records."
-msgstr ""
-"Ništa sada ne prenosi zvuk iz programa do zvučnika i slušalica, pa ništa ne "
-"svira i ne snima."
 
 msgid "Restart the sound service"
 msgstr "Ponovno pokreni uslugu zvuka"
@@ -2456,77 +2349,14 @@ msgstr "Nije moguće ponovno pokrenuti uslugu zvuka"
 msgid "systemd did not finish within {seconds} seconds"
 msgstr "systemd nije završio u roku od {seconds} s"
 
-msgid "Restart again"
-msgstr "Ponovno pokreni još jednom"
-
-msgid "Sound service unstable"
-msgstr "Usluga zvuka nestabilna"
-
-msgid "The sound service keeps restarting"
-msgstr "Usluga zvuka stalno se ponovno pokreće"
-
-msgid ""
-"The sound service went down {count} time in the last minute. The sound may "
-"cut out or disappear."
-msgid_plural ""
-"The sound service went down {count} times in the last minute. The sound may "
-"cut out or disappear."
-msgstr[0] ""
-"Usluga zvuka pala je {count} put u zadnjoj minuti. Zvuk se može prekidati "
-"ili nestati."
-msgstr[1] ""
-"Usluga zvuka pala je {count} puta u zadnjoj minuti. Zvuk se može prekidati "
-"ili nestati."
-msgstr[2] ""
-"Usluga zvuka pala je {count} puta u zadnjoj minuti. Zvuk se može prekidati "
-"ili nestati."
-
-msgid "Restarting did not help"
-msgstr "Ponovno pokretanje nije pomoglo"
-
-msgid ""
-"The sound service keeps going down after restarting. Ask for help: BigSound "
-"prepares a summary without personal data."
-msgstr ""
-"Usluga zvuka i dalje pada nakon ponovnog pokretanja. Zatražite pomoć: "
-"BigSound priprema sažetak bez osobnih podataka."
-
 msgid "Unstable"
 msgstr "Nestabilno"
-
-msgid "{device} · unstable"
-msgstr "{device} · nestabilno"
-
-msgid "The enhancements were not loaded"
-msgstr "Poboljšanja nisu učitana"
-
-msgid ""
-"The sound service started without BigSound's configuration. The sound plays "
-"without enhancements and voices cannot be highlighted."
-msgstr ""
-"Usluga zvuka pokrenula se bez konfiguracije BigSounda. Zvuk svira bez "
-"poboljšanja, a glasovi se ne mogu istaknuti."
-
-msgid "The sound enhancements stopped"
-msgstr "Poboljšanja zvuka su se zaustavila"
-
-msgid "The sound goes on without them"
-msgstr "Zvuk svira dalje bez njih"
-
-msgid "The voice enhancements stopped"
-msgstr "Poboljšanja glasa su se zaustavila"
-
-msgid "Your microphone keeps working without them"
-msgstr "Vaš mikrofon nastavlja raditi bez njih"
 
 msgid "Listen"
 msgstr "Slušaj"
 
 msgid "Speak"
 msgstr "Govori"
-
-msgid "Change where the sound plays"
-msgstr "Promijeni gdje zvuk svira"
 
 msgid "Change the microphone"
 msgstr "Promijeni mikrofon"
@@ -2548,9 +2378,6 @@ msgstr "Nema usluge zvuka"
 
 msgid "Sound level of {device}"
 msgstr "Razina zvuka uređaja {device}"
-
-msgid "Improve the sound"
-msgstr "Poboljšaj zvuk"
 
 msgid "Automatic: tuned for laptop speakers"
 msgstr "Automatski: prilagođeno zvučnicima prijenosnika"
@@ -2716,18 +2543,6 @@ msgstr "Čišćenje glasa"
 msgid "Noise filter quality"
 msgstr "Kvaliteta filtra buke"
 
-msgid "Noise filter intensity"
-msgstr "Intenzitet filtra buke"
-
-msgid "Which to choose?"
-msgstr "Što odabrati?"
-
-msgid "fast, removes common noise."
-msgstr "brz, uklanja uobičajenu buku."
-
-msgid "removes more, uses more of the computer."
-msgstr "uklanja više, više opterećuje računalo."
-
 msgid "Technical details"
 msgstr "Tehničke pojedinosti"
 
@@ -2744,34 +2559,14 @@ msgstr ""
 "Kada ukloniti jeku, tišina kad ne govorim, ujednačavanje glasnog i tihog "
 "govora te svaki mikrofon"
 
-msgid "Your voice as it is"
-msgstr "Vaš glas kakav jest"
-
 msgid "Even out loud and quiet speech"
 msgstr "Ujednačavanje glasnog i tihog govora"
-
-msgid "Silence when I'm not speaking"
-msgstr "Tišina kad ne govorim"
 
 msgid "When to remove the echo"
 msgstr "Kada ukloniti jeku"
 
-msgid ""
-"Automatic removes it when the microphone can hear the speakers, not with "
-"headphones"
-msgstr ""
-"„Automatski“ uklanja jeku kad mikrofon može čuti zvučnike, ali ne sa "
-"slušalicama"
-
 msgid "Every microphone"
 msgstr "Svi mikrofoni"
-
-msgid ""
-"Each microphone's volume, connector, volume for your voice and own filters, "
-"and the sound that plays, for recording"
-msgstr ""
-"Glasnoća svakog mikrofona, priključak, glasnoća za vaš glas i vlastiti "
-"filtri te zvuk koji svira, za snimanje"
 
 msgid "Playing"
 msgstr "Reprodukcija"
@@ -3373,16 +3168,6 @@ msgstr "Ispravi sinkronizaciju, u milisekundama"
 msgid "degrees"
 msgstr "stupnjevi"
 
-msgid "What Light and High quality are"
-msgstr "Što su „Lagani“ i „Visoka kvaliteta“"
-
-msgid ""
-"Light uses DeepFilterNet3 (about 40 ms of delay). High quality uses "
-"DPDFNet-2 at 48 kHz (about 60 ms; some 5 times the processing)."
-msgstr ""
-"„Lagani“ koristi DeepFilterNet3 (oko 40 ms kašnjenja). „Visoka kvaliteta“ "
-"koristi DPDFNet-2 na 48 kHz (oko 60 ms; otprilike 5 puta više obrade)."
-
 msgid "{program} is running"
 msgstr "Program {program} je pokrenut"
 
@@ -3410,157 +3195,6 @@ msgstr "Ne upozoravaj ponovno"
 
 msgid "Remove {program}"
 msgstr "Deinstaliraj program {program}"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Enhance the sound of your speakers and headphones"
-msgstr "Poboljšajte zvuk svojih zvučnika i slušalica"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"BigSound improves the sound of the speakers or headphones chosen in the "
-"system sound menu and cleans the microphone: richer bass on small speakers, "
-"clearer treble, a wider or more natural stereo image, steadier playback, and"
-" a voice without background noise or echo before any program records it. "
-"Each kind of output device gets a profile tuned for it when you switch to "
-"it."
-msgstr ""
-"BigSound poboljšava zvuk zvučnika ili slušalica odabranih u izborniku zvuka "
-"sustava i čisti mikrofon: bogatiji bas na malim zvučnicima, jasniji visoki "
-"tonovi, šira ili prirodnija stereo slika, stabilnija reprodukcija te glas "
-"bez pozadinske buke i jeke prije nego što ga bilo koji program snimi. Svaka "
-"vrsta izlaznog uređaja dobiva profil prilagođen njoj kad se prebacite na "
-"nju."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Features:"
-msgstr "Značajke:"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it "
-"does not"
-msgstr ""
-"Početna stranica koja pokazuje radi li zvuk i nudi rješenje kad ne radi"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Psychoacoustic bass, a treble exciter, stereo widening, headphone crossfeed "
-"and HRTF spatialization"
-msgstr ""
-"Psihoakustični bas, eksciter visokih tonova, širenje stereo slike, crossfeed"
-" za slušalice i HRTF prostorni zvuk"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"An automatic profile for laptop speakers, headphones, Bluetooth, TV and "
-"desktop speakers, or one you choose per device, and presets of your own"
-msgstr ""
-"Automatski profil za zvučnike prijenosnika, slušalice, Bluetooth, televizore"
-" i stolne zvučnike ili profil koji odaberete za svaki uređaj, kao i vlastiti"
-" profili"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Microphone noise removal and echo cancellation, and an optional filter that "
-"lets through only your recorded voice"
-msgstr ""
-"Uklanjanje buke i jeke s mikrofona te neobavezni filtar koji propušta samo "
-"vaš snimljeni glas"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Volume, output and voice cleanup for each program and browser tab"
-msgstr ""
-"Glasnoća, izlaz i čišćenje glasa za svaki program i karticu preglednika"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A symptom guide and a summary without personal data to paste into an AI "
-"assistant"
-msgstr ""
-"Vodič kroz simptome i sažetak bez osobnih podataka za lijepljenje u AI "
-"asistenta"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Whether the sound works, with the output and the microphone in use"
-msgstr "Radi li zvuk, s izlazom i mikrofonom u upotrebi"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Listening: the output in use, its profile and quick adjustments"
-msgstr "Slušanje: izlaz u upotrebi, njegov profil i brze prilagodbe"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Speaking: the microphone, its noise removal and echo cancellation"
-msgstr "Govor: mikrofon, uklanjanje buke i uklanjanje jeke"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Programs playing and recording, each with its volume, device and voice "
-"highlighting"
-msgstr ""
-"Programi koji reproduciraju i snimaju, svaki sa svojom glasnoćom, uređajem i"
-" isticanjem glasa"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A new window and a new icon, and no service of its own: WirePlumber loads "
-"the processing into each output."
-msgstr ""
-"Novi prozor i nova ikona, bez vlastite usluge: WirePlumber učitava obradu u "
-"svaki izlaz."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Pages for listening, speaking, programs and devices, with a status card that"
-" says why there is no sound and how to fix it."
-msgstr ""
-"Stranice za slušanje, govor, programe i uređaje, s karticom stanja koja kaže"
-" zašto nema zvuka i kako to popraviti."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Natural depth places the sound in front while keeping each side in its "
-"place; it is the default."
-msgstr ""
-"Dubina „Prirodno“ smješta zvuk ispred vas i zadržava svaku stranu na njezinu"
-" mjestu; ona je zadana."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Each microphone runs its own filters: noise reduction, a voice print that "
-"keeps only your voice, a de-esser and echo cancellation."
-msgstr ""
-"Svaki mikrofon ima vlastite filtre: uklanjanje buke, glasovni otisak koji "
-"zadržava samo vaš glas, de-esser i uklanjanje jeke."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Headphone correction adjusted to each ear, or imported from an Equalizer APO"
-" file."
-msgstr ""
-"Korekcija slušalica prilagođena svakom uhu ili uvezena iz datoteke Equalizer"
-" APO."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Head models loaded from SOFA files, and sound played on several outputs at "
-"once."
-msgstr "Mjere glave učitane iz SOFA datoteka i zvuk na više izlaza odjednom."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A support report in plain words, with fixes and a text ready for an AI "
-"assistant."
-msgstr ""
-"Izvješće za podršku jednostavnim riječima, s rješenjima i tekstom spremnim "
-"za AI asistenta."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Processing follows the system when it switches outputs, and the daemon "
-"starts at login and on demand."
-msgstr ""
-"Obrada prati sustav kad promijeni izlaz, a pozadinski proces pokreće se pri "
-"prijavi i po potrebi."
 
 #. Times: a number followed by the multiplication sign, as in 1.5×
 #, rust-format
@@ -3633,17 +3267,11 @@ msgstr "Dosegnuta maksimalna razina"
 msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
 msgstr "Zvuk je dosegnuo maksimum i izobličio se. Smanjite glasnoću; kliknite da biste ovo uklonili."
 
-msgid "Values set on the command line replace the recommended ones for the Light noise filter."
-msgstr "Vrijednosti zadane naredbenim retkom zamjenjuju preporučene za filtar buke „Lagani“."
-
 msgid "{count} path leads here"
 msgid_plural "{count} paths lead here"
 msgstr[0] "{count} putanja vodi ovamo"
 msgstr[1] "{count} putanje vode ovamo"
 msgstr[2] "{count} putanja vodi ovamo"
-
-msgid "Removes fan, keyboard and other noises"
-msgstr "Uklanja buku ventilatora, tipkovnice i ostalo"
 
 msgid "Choose at least two places"
 msgstr "Odaberi barem dva mjesta"
@@ -3744,17 +3372,11 @@ msgstr "Stišava glasnoću koliko je točke podižu, pa pojačanje mijenja boju 
 msgid "Lower these points"
 msgstr "Spusti ove točke"
 
-msgid "More body and presence, as on the radio"
-msgstr "Više punoće i prisutnosti, kao na radiju"
-
 msgid "Point {number}"
 msgstr "Točka {number}"
 
 msgid "Removes the low hum of a desk, a fan or traffic under the voice"
 msgstr "Uklanja niski šum stola, ventilatora ili prometa ispod glasa"
-
-msgid "Shaped by you in the equalizer"
-msgstr "Oblikovano u ekvilizatoru prema vašim postavkama"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Zvuk se izobličuje blizu {frequency}, gdje ga točke podižu."
@@ -3770,7 +3392,3 @@ msgstr "Dvanaest točaka, rezanje viška basa i automatska glasnoća"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Podiže ili spušta svaki dio glasa"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
-msgstr "Parametarski ekvilizator s dvanaest točaka nad živim spektrom, korekcija slušalica i kompresor s limiterom pravog vrha"

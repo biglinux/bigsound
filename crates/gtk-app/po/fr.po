@@ -163,14 +163,8 @@ msgstr "Mode de {card}"
 msgid "Wireless sound quality of {card}"
 msgstr "Qualité audio sans fil de {card}"
 
-msgid "Sound card mode"
-msgstr "Mode de la carte son"
-
 msgid "The mode decides which outputs and inputs the card offers"
 msgstr "Le mode détermine les sorties et les entrées proposées par la carte"
-
-msgid "Best sound, no microphone"
-msgstr "Meilleur son, sans microphone"
 
 msgid ""
 "This mode is not available now. Turn on the TV or the receiver and check the"
@@ -389,12 +383,6 @@ msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr ""
 "La suppression de l'écho ne fonctionne plus : le microphone enregistre avec "
 "son écho."
-
-msgid ""
-"Softening harsh S sounds stopped working: the microphone records without it."
-msgstr ""
-"L'atténuation des sifflantes ne fonctionne plus : le microphone enregistre "
-"sans elle."
 
 msgid "Noise filter"
 msgstr "Filtre antibruit"
@@ -665,9 +653,6 @@ msgstr "Aucune sortie"
 
 msgid "No input"
 msgstr "Aucune entrée"
-
-msgid "{device} · muted"
-msgstr "{device} · son coupé"
 
 msgid "Programs"
 msgstr "Programmes"
@@ -1014,11 +999,6 @@ msgstr ""
 msgid "Recognized as a Bluetooth speaker"
 msgstr "Reconnu comme une enceinte Bluetooth"
 
-msgid ""
-"Turn on Improve the sound to choose the optimization and the other settings."
-msgstr ""
-"Activez Améliorer le son pour choisir l'optimisation et les autres réglages."
-
 msgid "Automatic"
 msgstr "Automatique"
 
@@ -1115,9 +1095,6 @@ msgid "No enhancements; only Bluetooth's protection against distortion stays"
 msgstr ""
 "Sans améliorations ; seule la protection du Bluetooth contre la distorsion "
 "reste active"
-
-msgid "No enhancements on this device, by your choice."
-msgstr "Aucune amélioration sur ce périphérique, à votre demande."
 
 msgid "This device plays the original sound."
 msgstr "Ce périphérique diffuse le son d'origine."
@@ -1643,70 +1620,23 @@ msgstr "Retire le bruit autour de votre voix"
 msgid "More filters"
 msgstr "Plus de filtres"
 
-msgid "Even out speech, soften harsh S sounds and equalizer"
-msgstr "Uniformiser la parole, atténuer les sifflantes et égaliseur"
-
 msgid "Compressor"
 msgstr "Compresseur"
 
 msgid "How much to even out (compressor)"
 msgstr "Degré d'uniformisation (compresseur)"
 
-msgid "Soften harsh S sounds"
-msgstr "Atténuer les sifflantes"
-
-msgid "De-esser"
-msgstr "Dé-esseur"
-
-msgid "How much to soften (de-esser)"
-msgstr "Degré d'atténuation (dé-esseur)"
-
-msgid "Microphones without filters of their own follow these"
-msgstr "Les microphones sans filtres propres suivent ceux-ci"
-
-msgid "No microphone follows these filters now."
-msgstr "Aucun microphone ne suit ces filtres pour le moment."
-
-msgid "{count} microphone follows these filters now."
-msgid_plural "{count} microphones follow these filters now."
-msgstr[0] "{count} microphone suit ces filtres pour le moment."
-msgstr[1] "{count} microphones suivent ces filtres pour le moment."
-
-msgid "{count} microphone has filters of its own."
-msgid_plural "{count} microphones have filters of their own."
-msgstr[0] "{count} microphone a ses propres filtres."
-msgstr[1] "{count} microphones ont leurs propres filtres."
-
 msgid "Voice sound"
 msgstr "Son de la voix"
 
-msgid "Mutes leftover noise while you are not talking."
-msgstr "Coupe le bruit résiduel quand vous ne parlez pas."
-
 msgid "Voice detection"
 msgstr "Détection de la voix"
-
-msgid ""
-"Sensitive keeps quiet voices and lets more noise through; strict mutes more "
-"noise and may cut faint words."
-msgstr ""
-"Sensible conserve les voix faibles et laisse passer plus de bruit ; strict "
-"coupe davantage le bruit et peut supprimer les mots prononcés faiblement."
-
-msgid "Very sensitive"
-msgstr "Très sensible"
-
-msgid "Sensitive"
-msgstr "Sensible"
 
 msgid "Normal"
 msgstr "Normal"
 
 msgid "Strict"
 msgstr "Strict"
-
-msgid "Very strict"
-msgstr "Très strict"
 
 msgid "Podcast"
 msgstr "Podcast"
@@ -1741,13 +1671,6 @@ msgstr "Désactivée"
 
 msgid "Microphone filters"
 msgstr "Filtres du microphone"
-
-msgid ""
-"Turns the filters of every microphone on or off, their own and echo "
-"cancellation included"
-msgstr ""
-"Active ou désactive les filtres de tous les microphones, y compris leurs "
-"filtres propres et la suppression de l'écho"
 
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
@@ -2410,9 +2333,6 @@ msgstr "Adapté à votre audition"
 msgid "The hearing test stopped"
 msgstr "Le test auditif s'est arrêté"
 
-msgid "Play on more than one place at once…"
-msgstr "Diffuser à plusieurs endroits à la fois…"
-
 msgid "Fix the sync"
 msgstr "Corriger la synchronisation"
 
@@ -2435,7 +2355,6 @@ msgstr ""
 msgid "Choose 2 places or more"
 msgstr "Choisissez 2 endroits ou plus"
 
-
 msgid "Low"
 msgstr "Faible"
 
@@ -2445,36 +2364,11 @@ msgstr "Presque trop fort"
 msgid "Home"
 msgstr "Accueil"
 
-msgid "Sound service stopped"
-msgstr "Service audio arrêté"
-
-msgid "Enhancements not loaded"
-msgstr "Améliorations non chargées"
-
-msgid "Voice enhancements stopped"
-msgstr "Améliorations de la voix arrêtées"
-
-msgid "Enhancements stopped"
-msgstr "Améliorations arrêtées"
-
-msgid "No sound: muted"
-msgstr "Pas de son : son coupé"
-
 msgid "All good"
 msgstr "Tout va bien"
 
-msgid "{program} is playing, but nothing comes out"
-msgstr "{program} est en lecture, mais rien ne sort"
-
 msgid "The sound service stopped"
 msgstr "Le service audio s'est arrêté"
-
-msgid ""
-"Nothing carries the sound from programs to the speakers and headphones now, "
-"so nothing plays or records."
-msgstr ""
-"Plus rien n'achemine le son des programmes vers les haut-parleurs et les "
-"casques, donc rien n'est diffusé ni enregistré."
 
 msgid "Restart the sound service"
 msgstr "Redémarrer le service audio"
@@ -2488,74 +2382,14 @@ msgstr "Impossible de redémarrer le service audio"
 msgid "systemd did not finish within {seconds} seconds"
 msgstr "systemd n'a pas terminé en {seconds} secondes"
 
-msgid "Restart again"
-msgstr "Redémarrer à nouveau"
-
-msgid "Sound service unstable"
-msgstr "Service audio instable"
-
-msgid "The sound service keeps restarting"
-msgstr "Le service audio redémarre sans cesse"
-
-msgid ""
-"The sound service went down {count} time in the last minute. The sound may "
-"cut out or disappear."
-msgid_plural ""
-"The sound service went down {count} times in the last minute. The sound may "
-"cut out or disappear."
-msgstr[0] ""
-"Le service audio est tombé {count} fois au cours de la dernière minute. Le "
-"son peut se couper ou disparaître."
-msgstr[1] ""
-"Le service audio est tombé {count} fois au cours de la dernière minute. Le "
-"son peut se couper ou disparaître."
-
-msgid "Restarting did not help"
-msgstr "Le redémarrage n'a pas aidé"
-
-msgid ""
-"The sound service keeps going down after restarting. Ask for help: BigSound "
-"prepares a summary without personal data."
-msgstr ""
-"Le service audio continue de tomber après le redémarrage. Demandez de "
-"l'aide : BigSound prépare un résumé sans données personnelles."
-
 msgid "Unstable"
 msgstr "Instable"
-
-msgid "{device} · unstable"
-msgstr "{device} · instable"
-
-msgid "The enhancements were not loaded"
-msgstr "Les améliorations n'ont pas été chargées"
-
-msgid ""
-"The sound service started without BigSound's configuration. The sound plays "
-"without enhancements and voices cannot be highlighted."
-msgstr ""
-"Le service audio a démarré sans la configuration de BigSound. Le son est "
-"diffusé sans améliorations et les voix ne peuvent pas être mises en avant."
-
-msgid "The sound enhancements stopped"
-msgstr "Les améliorations du son se sont arrêtées"
-
-msgid "The sound goes on without them"
-msgstr "Le son continue sans elles"
-
-msgid "The voice enhancements stopped"
-msgstr "Les améliorations de la voix se sont arrêtées"
-
-msgid "Your microphone keeps working without them"
-msgstr "Votre microphone continue de fonctionner sans elles"
 
 msgid "Listen"
 msgstr "Écouter"
 
 msgid "Speak"
 msgstr "Parler"
-
-msgid "Change where the sound plays"
-msgstr "Changer l'endroit où le son est diffusé"
 
 msgid "Change the microphone"
 msgstr "Changer de microphone"
@@ -2577,9 +2411,6 @@ msgstr "Aucun service audio"
 
 msgid "Sound level of {device}"
 msgstr "Niveau sonore de {device}"
-
-msgid "Improve the sound"
-msgstr "Améliorer le son"
 
 msgid "Automatic: tuned for laptop speakers"
 msgstr "Automatique : réglé pour les haut-parleurs du portable"
@@ -2745,18 +2576,6 @@ msgstr "Nettoyage de la voix"
 msgid "Noise filter quality"
 msgstr "Qualité du filtre antibruit"
 
-msgid "Noise filter intensity"
-msgstr "Intensité du filtre antibruit"
-
-msgid "Which to choose?"
-msgstr "Lequel choisir ?"
-
-msgid "fast, removes common noise."
-msgstr "rapide, supprime les bruits courants."
-
-msgid "removes more, uses more of the computer."
-msgstr "supprime davantage, sollicite plus l'ordinateur."
-
 msgid "Technical details"
 msgstr "Détails techniques"
 
@@ -2773,34 +2592,14 @@ msgstr ""
 "Quand supprimer l'écho, silence quand je ne parle pas, uniformiser les voix "
 "fortes et faibles, et chaque microphone"
 
-msgid "Your voice as it is"
-msgstr "Votre voix telle qu'elle est"
-
 msgid "Even out loud and quiet speech"
 msgstr "Uniformiser les voix fortes et faibles"
-
-msgid "Silence when I'm not speaking"
-msgstr "Silence quand je ne parle pas"
 
 msgid "When to remove the echo"
 msgstr "Quand supprimer l'écho"
 
-msgid ""
-"Automatic removes it when the microphone can hear the speakers, not with "
-"headphones"
-msgstr ""
-"Automatique le supprime quand le microphone peut entendre les haut-parleurs,"
-" pas avec un casque"
-
 msgid "Every microphone"
 msgstr "Tous les microphones"
-
-msgid ""
-"Each microphone's volume, connector, volume for your voice and own filters, "
-"and the sound that plays, for recording"
-msgstr ""
-"Volume de chaque microphone, connecteur, volume pour votre voix et filtres "
-"propres, ainsi que le son diffusé, pour l'enregistrer"
 
 msgid "Playing"
 msgstr "En lecture"
@@ -3408,16 +3207,6 @@ msgstr "Corriger la synchronisation, en millisecondes"
 msgid "degrees"
 msgstr "degrés"
 
-msgid "What Light and High quality are"
-msgstr "Ce que sont Léger et Haute qualité"
-
-msgid ""
-"Light uses DeepFilterNet3 (about 40 ms of delay). High quality uses "
-"DPDFNet-2 at 48 kHz (about 60 ms; some 5 times the processing)."
-msgstr ""
-"Léger utilise DeepFilterNet3 (environ 40 ms de retard). Haute qualité "
-"utilise DPDFNet-2 à 48 kHz (environ 60 ms ; environ 5 fois plus de calcul)."
-
 msgid "{program} is running"
 msgstr "{program} est en cours d'exécution"
 
@@ -3445,164 +3234,6 @@ msgstr "Ne plus avertir"
 
 msgid "Remove {program}"
 msgstr "Désinstaller {program}"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Enhance the sound of your speakers and headphones"
-msgstr "Améliorez le son de vos haut-parleurs et de votre casque"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"BigSound improves the sound of the speakers or headphones chosen in the "
-"system sound menu and cleans the microphone: richer bass on small speakers, "
-"clearer treble, a wider or more natural stereo image, steadier playback, and"
-" a voice without background noise or echo before any program records it. "
-"Each kind of output device gets a profile tuned for it when you switch to "
-"it."
-msgstr ""
-"BigSound améliore le son des haut-parleurs ou du casque choisis dans le menu"
-" audio du système et nettoie le microphone : des graves plus riches sur les "
-"petits haut-parleurs, des aigus plus clairs, une image stéréo plus large ou "
-"plus naturelle, une lecture plus stable et une voix sans bruit de fond ni "
-"écho avant que le moindre programme ne l'enregistre. Chaque type de "
-"périphérique de sortie reçoit un profil adapté dès que vous le sélectionnez."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Features:"
-msgstr "Fonctionnalités :"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it "
-"does not"
-msgstr ""
-"Une page d'accueil qui indique si le son fonctionne et propose la solution "
-"dans le cas contraire"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Psychoacoustic bass, a treble exciter, stereo widening, headphone crossfeed "
-"and HRTF spatialization"
-msgstr ""
-"Graves psychoacoustiques, excitateur d'aigus, élargissement stéréo, "
-"crossfeed pour casque et spatialisation HRTF"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"An automatic profile for laptop speakers, headphones, Bluetooth, TV and "
-"desktop speakers, or one you choose per device, and presets of your own"
-msgstr ""
-"Un profil automatique pour les haut-parleurs de portable, les casques, le "
-"Bluetooth, la TV et les enceintes de bureau, ou celui que vous choisissez "
-"pour chaque périphérique, ainsi que vos propres profils"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Microphone noise removal and echo cancellation, and an optional filter that "
-"lets through only your recorded voice"
-msgstr ""
-"La suppression du bruit et de l'écho du microphone, et un filtre optionnel "
-"qui ne laisse passer que votre voix enregistrée"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Volume, output and voice cleanup for each program and browser tab"
-msgstr ""
-"Volume, sortie et nettoyage de la voix pour chaque programme et chaque "
-"onglet du navigateur"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A symptom guide and a summary without personal data to paste into an AI "
-"assistant"
-msgstr ""
-"Un guide des symptômes et un résumé sans données personnelles à coller dans "
-"un assistant IA"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Whether the sound works, with the output and the microphone in use"
-msgstr "L'état du son, avec la sortie et le microphone utilisés"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Listening: the output in use, its profile and quick adjustments"
-msgstr "Écouter : la sortie utilisée, son profil et les réglages rapides"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Speaking: the microphone, its noise removal and echo cancellation"
-msgstr ""
-"Parler : le microphone, la suppression du bruit et la suppression de l'écho"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Programs playing and recording, each with its volume, device and voice "
-"highlighting"
-msgstr ""
-"Les programmes qui diffusent et enregistrent, chacun avec son volume, son "
-"périphérique et la mise en avant de la voix"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A new window and a new icon, and no service of its own: WirePlumber loads "
-"the processing into each output."
-msgstr ""
-"Une nouvelle fenêtre et une nouvelle icône, sans service propre : "
-"WirePlumber charge le traitement dans chaque sortie."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Pages for listening, speaking, programs and devices, with a status card that"
-" says why there is no sound and how to fix it."
-msgstr ""
-"Des pages pour écouter, parler, les programmes et les périphériques, avec "
-"une carte d'état qui explique pourquoi il n'y a pas de son et comment y "
-"remédier."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Natural depth places the sound in front while keeping each side in its "
-"place; it is the default."
-msgstr ""
-"La profondeur « Naturel » place le son devant vous en gardant chaque côté à "
-"sa place ; c'est le réglage par défaut."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Each microphone runs its own filters: noise reduction, a voice print that "
-"keeps only your voice, a de-esser and echo cancellation."
-msgstr ""
-"Chaque microphone a ses propres filtres : la suppression du bruit, une "
-"empreinte vocale qui ne garde que votre voix, un dé-esseur et la suppression"
-" de l'écho."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Headphone correction adjusted to each ear, or imported from an Equalizer APO"
-" file."
-msgstr ""
-"Une correction de casque ajustée à chaque oreille, ou importée d'un fichier "
-"Equalizer APO."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Head models loaded from SOFA files, and sound played on several outputs at "
-"once."
-msgstr ""
-"Des mesures de tête chargées depuis des fichiers SOFA, et le son diffusé sur"
-" plusieurs sorties à la fois."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A support report in plain words, with fixes and a text ready for an AI "
-"assistant."
-msgstr ""
-"Un rapport d'assistance en termes simples, avec des solutions et un texte "
-"prêt pour un assistant IA."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Processing follows the system when it switches outputs, and the daemon "
-"starts at login and on demand."
-msgstr ""
-"Le traitement suit le système quand il change de sortie, et le processus "
-"d'arrière-plan démarre à l'ouverture de session et à la demande."
 
 #. Times: a number followed by the multiplication sign, as in 1.5×
 #, rust-format
@@ -3675,16 +3306,10 @@ msgstr "Pleine échelle atteinte"
 msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
 msgstr "Le son a atteint la pleine échelle et a saturé. Baissez le volume ; cliquez pour effacer cet avis."
 
-msgid "Values set on the command line replace the recommended ones for the Light noise filter."
-msgstr "Les valeurs définies en ligne de commande remplacent celles recommandées pour le filtre de bruit Léger."
-
 msgid "{count} path leads here"
 msgid_plural "{count} paths lead here"
 msgstr[0] "{count} chemin mène ici"
 msgstr[1] "{count} chemins mènent ici"
-
-msgid "Removes fan, keyboard and other noises"
-msgstr "Supprime les bruits de ventilateur, de clavier et autres"
 
 msgid "Choose at least two places"
 msgstr "Choisissez au moins deux endroits"
@@ -3785,17 +3410,11 @@ msgstr "Baisse le volume autant que les points l'augmentent, pour qu'une accentu
 msgid "Lower these points"
 msgstr "Abaisser ces points"
 
-msgid "More body and presence, as on the radio"
-msgstr "Plus de corps et de présence, comme à la radio"
-
 msgid "Point {number}"
 msgstr "Point {number}"
 
 msgid "Removes the low hum of a desk, a fan or traffic under the voice"
 msgstr "Retire le grondement grave d'un bureau, d'un ventilateur ou de la circulation sous la voix"
-
-msgid "Shaped by you in the equalizer"
-msgstr "Façonné par vous dans l'égaliseur"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Le son sature près de {frequency}, là où les points l'augmentent."
@@ -3811,7 +3430,3 @@ msgstr "Douze points, Couper l'excès de graves et volume automatique"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Augmente ou diminue chaque partie de la voix"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
-msgstr "Un égaliseur paramétrique à douze points sur le spectre en direct, la correction des casques et un compresseur avec limiteur de crête réelle"

@@ -161,14 +161,8 @@ msgstr "Laitteen {card} tila"
 msgid "Wireless sound quality of {card}"
 msgstr "Laitteen {card} langattoman äänen laatu"
 
-msgid "Sound card mode"
-msgstr "Äänikortin tila"
-
 msgid "The mode decides which outputs and inputs the card offers"
 msgstr "Tila määrää, mitä ulostuloja ja sisääntuloja kortti tarjoaa"
-
-msgid "Best sound, no microphone"
-msgstr "Paras ääni, ei mikrofonia"
 
 msgid ""
 "This mode is not available now. Turn on the TV or the receiver and check the"
@@ -378,12 +372,6 @@ msgstr ""
 
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr "Kaiunpoisto lakkasi toimimasta: mikrofoni nauhoittaa kaikuineen."
-
-msgid ""
-"Softening harsh S sounds stopped working: the microphone records without it."
-msgstr ""
-"Terävien S-äänten pehmennys lakkasi toimimasta: mikrofoni nauhoittaa ilman "
-"sitä."
 
 msgid "Noise filter"
 msgstr "Kohinasuodatin"
@@ -654,9 +642,6 @@ msgstr "Ei ulostuloa"
 
 msgid "No input"
 msgstr "Ei sisääntuloa"
-
-msgid "{device} · muted"
-msgstr "{device} · mykistetty"
 
 msgid "Programs"
 msgstr "Ohjelmat"
@@ -999,11 +984,6 @@ msgstr ""
 msgid "Recognized as a Bluetooth speaker"
 msgstr "Tunnistettu Bluetooth-kaiuttimeksi"
 
-msgid ""
-"Turn on Improve the sound to choose the optimization and the other settings."
-msgstr ""
-"Ota Paranna ääntä käyttöön, niin voit valita optimoinnin ja muut asetukset."
-
 msgid "Automatic"
 msgstr "Automaattinen"
 
@@ -1096,9 +1076,6 @@ msgstr "BigSound jättää tämän laitteen äänen ennalleen; ei viivettä"
 
 msgid "No enhancements; only Bluetooth's protection against distortion stays"
 msgstr "Ei parannuksia; vain Bluetoothin suojaus säröltä jää käyttöön"
-
-msgid "No enhancements on this device, by your choice."
-msgstr "Ei parannuksia tässä laitteessa, valintasi mukaan."
 
 msgid "This device plays the original sound."
 msgstr "Tämä laite toistaa alkuperäistä ääntä."
@@ -1613,70 +1590,23 @@ msgstr "Poistaa puheesi ympäriltä kuuluvan kohinan"
 msgid "More filters"
 msgstr "Lisää suodattimia"
 
-msgid "Even out speech, soften harsh S sounds and equalizer"
-msgstr "Puheen tasoitus, terävien S-äänten pehmennys ja taajuuskorjain"
-
 msgid "Compressor"
 msgstr "Kompressori"
 
 msgid "How much to even out (compressor)"
 msgstr "Tasoituksen määrä (kompressori)"
 
-msgid "Soften harsh S sounds"
-msgstr "Pehmennä teräviä S-ääniä"
-
-msgid "De-esser"
-msgstr "De-esser"
-
-msgid "How much to soften (de-esser)"
-msgstr "Pehmennyksen määrä (de-esser)"
-
-msgid "Microphones without filters of their own follow these"
-msgstr "Mikrofonit, joilla ei ole omia suodattimia, noudattavat näitä"
-
-msgid "No microphone follows these filters now."
-msgstr "Mikään mikrofoni ei nyt noudata näitä suodattimia."
-
-msgid "{count} microphone follows these filters now."
-msgid_plural "{count} microphones follow these filters now."
-msgstr[0] "{count} mikrofoni noudattaa nyt näitä suodattimia."
-msgstr[1] "{count} mikrofonia noudattaa nyt näitä suodattimia."
-
-msgid "{count} microphone has filters of its own."
-msgid_plural "{count} microphones have filters of their own."
-msgstr[0] "{count} mikrofonilla on omat suodattimet."
-msgstr[1] "{count} mikrofonilla on omat suodattimet."
-
 msgid "Voice sound"
 msgstr "Puheen sointi"
 
-msgid "Mutes leftover noise while you are not talking."
-msgstr "Vaimentaa jäljelle jääneen kohinan, kun et puhu."
-
 msgid "Voice detection"
 msgstr "Puheen havaitseminen"
-
-msgid ""
-"Sensitive keeps quiet voices and lets more noise through; strict mutes more "
-"noise and may cut faint words."
-msgstr ""
-"Herkkä säilyttää hiljaisen puheen ja päästää läpi enemmän kohinaa; tiukka "
-"vaimentaa enemmän kohinaa ja voi katkaista heikkoja sanoja."
-
-msgid "Very sensitive"
-msgstr "Erittäin herkkä"
-
-msgid "Sensitive"
-msgstr "Herkkä"
 
 msgid "Normal"
 msgstr "Normaali"
 
 msgid "Strict"
 msgstr "Tiukka"
-
-msgid "Very strict"
-msgstr "Erittäin tiukka"
 
 msgid "Podcast"
 msgstr "Podcast"
@@ -1711,13 +1641,6 @@ msgstr "Pois päältä"
 
 msgid "Microphone filters"
 msgstr "Mikrofonisuodattimet"
-
-msgid ""
-"Turns the filters of every microphone on or off, their own and echo "
-"cancellation included"
-msgstr ""
-"Kytkee kaikkien mikrofonien suodattimet päälle tai pois, myös niiden omat "
-"suodattimet ja kaiunpoiston"
 
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
@@ -2361,9 +2284,6 @@ msgstr "Mukautettu kuuloosi"
 msgid "The hearing test stopped"
 msgstr "Kuulotesti pysähtyi"
 
-msgid "Play on more than one place at once…"
-msgstr "Toista useassa paikassa samanaikaisesti…"
-
 msgid "Fix the sync"
 msgstr "Korjaa tahdistus"
 
@@ -2387,7 +2307,6 @@ msgstr ""
 msgid "Choose 2 places or more"
 msgstr "Valitse vähintään 2 paikkaa"
 
-
 msgid "Low"
 msgstr "Hiljainen"
 
@@ -2397,36 +2316,11 @@ msgstr "Lähes liian kova"
 msgid "Home"
 msgstr "Etusivu"
 
-msgid "Sound service stopped"
-msgstr "Äänipalvelu pysähtynyt"
-
-msgid "Enhancements not loaded"
-msgstr "Parannuksia ei ladattu"
-
-msgid "Voice enhancements stopped"
-msgstr "Puheen parannukset pysähtyneet"
-
-msgid "Enhancements stopped"
-msgstr "Parannukset pysähtyneet"
-
-msgid "No sound: muted"
-msgstr "Ei ääntä: mykistetty"
-
 msgid "All good"
 msgstr "Kaikki kunnossa"
 
-msgid "{program} is playing, but nothing comes out"
-msgstr "{program} soi, mutta mitään ei kuulu"
-
 msgid "The sound service stopped"
 msgstr "Äänipalvelu pysähtyi"
-
-msgid ""
-"Nothing carries the sound from programs to the speakers and headphones now, "
-"so nothing plays or records."
-msgstr ""
-"Mikään ei nyt vie ääntä ohjelmista kaiuttimiin ja kuulokkeisiin, joten "
-"mikään ei soi eikä nauhoitu."
 
 msgid "Restart the sound service"
 msgstr "Käynnistä äänipalvelu uudelleen"
@@ -2440,74 +2334,14 @@ msgstr "Äänipalvelua ei voitu käynnistää uudelleen"
 msgid "systemd did not finish within {seconds} seconds"
 msgstr "systemd ei valmistunut {seconds} sekunnissa"
 
-msgid "Restart again"
-msgstr "Yritä käynnistystä uudelleen"
-
-msgid "Sound service unstable"
-msgstr "Äänipalvelu epävakaa"
-
-msgid "The sound service keeps restarting"
-msgstr "Äänipalvelu käynnistyy jatkuvasti uudelleen"
-
-msgid ""
-"The sound service went down {count} time in the last minute. The sound may "
-"cut out or disappear."
-msgid_plural ""
-"The sound service went down {count} times in the last minute. The sound may "
-"cut out or disappear."
-msgstr[0] ""
-"Äänipalvelu kaatui {count} kerran viimeisen minuutin aikana. Ääni voi "
-"katkeilla tai kadota."
-msgstr[1] ""
-"Äänipalvelu kaatui {count} kertaa viimeisen minuutin aikana. Ääni voi "
-"katkeilla tai kadota."
-
-msgid "Restarting did not help"
-msgstr "Uudelleenkäynnistys ei auttanut"
-
-msgid ""
-"The sound service keeps going down after restarting. Ask for help: BigSound "
-"prepares a summary without personal data."
-msgstr ""
-"Äänipalvelu kaatuu yhä uudelleenkäynnistyksen jälkeen. Pyydä apua: BigSound "
-"laatii yhteenvedon ilman henkilötietoja."
-
 msgid "Unstable"
 msgstr "Epävakaa"
-
-msgid "{device} · unstable"
-msgstr "{device} · epävakaa"
-
-msgid "The enhancements were not loaded"
-msgstr "Parannuksia ei ladattu"
-
-msgid ""
-"The sound service started without BigSound's configuration. The sound plays "
-"without enhancements and voices cannot be highlighted."
-msgstr ""
-"Äänipalvelu käynnistyi ilman BigSoundin määrityksiä. Ääni soi ilman "
-"parannuksia, eikä puhetta voi korostaa."
-
-msgid "The sound enhancements stopped"
-msgstr "Äänen parannukset pysähtyivät"
-
-msgid "The sound goes on without them"
-msgstr "Ääni soi edelleen ilman niitä"
-
-msgid "The voice enhancements stopped"
-msgstr "Puheen parannukset pysähtyivät"
-
-msgid "Your microphone keeps working without them"
-msgstr "Mikrofonisi toimii edelleen ilman niitä"
 
 msgid "Listen"
 msgstr "Kuuntele"
 
 msgid "Speak"
 msgstr "Puhu"
-
-msgid "Change where the sound plays"
-msgstr "Vaihda, missä ääni soi"
 
 msgid "Change the microphone"
 msgstr "Vaihda mikrofoni"
@@ -2529,9 +2363,6 @@ msgstr "Ei äänipalvelua"
 
 msgid "Sound level of {device}"
 msgstr "Laitteen {device} äänitaso"
-
-msgid "Improve the sound"
-msgstr "Paranna ääntä"
 
 msgid "Automatic: tuned for laptop speakers"
 msgstr "Automaattinen: viritetty kannettavan kaiuttimille"
@@ -2697,18 +2528,6 @@ msgstr "Puheen puhdistus"
 msgid "Noise filter quality"
 msgstr "Kohinasuodattimen laatu"
 
-msgid "Noise filter intensity"
-msgstr "Kohinasuodattimen voimakkuus"
-
-msgid "Which to choose?"
-msgstr "Kumpi valita?"
-
-msgid "fast, removes common noise."
-msgstr "nopea, poistaa tavallisen kohinan."
-
-msgid "removes more, uses more of the computer."
-msgstr "poistaa enemmän, kuormittaa tietokonetta enemmän."
-
 msgid "Technical details"
 msgstr "Tekniset tiedot"
 
@@ -2725,34 +2544,14 @@ msgstr ""
 "Milloin kaiku poistetaan, hiljaisuus kun en puhu, kovan ja hiljaisen puheen "
 "tasoitus sekä kukin mikrofoni"
 
-msgid "Your voice as it is"
-msgstr "Äänesi sellaisenaan"
-
 msgid "Even out loud and quiet speech"
 msgstr "Tasoita kova ja hiljainen puhe"
-
-msgid "Silence when I'm not speaking"
-msgstr "Hiljaisuus, kun en puhu"
 
 msgid "When to remove the echo"
 msgstr "Milloin kaiku poistetaan"
 
-msgid ""
-"Automatic removes it when the microphone can hear the speakers, not with "
-"headphones"
-msgstr ""
-"Automaattinen poistaa sen, kun mikrofoni kuulee kaiuttimet, mutta ei "
-"kuulokkeilla"
-
 msgid "Every microphone"
 msgstr "Kaikki mikrofonit"
-
-msgid ""
-"Each microphone's volume, connector, volume for your voice and own filters, "
-"and the sound that plays, for recording"
-msgstr ""
-"Kunkin mikrofonin äänenvoimakkuus, liitäntä, äänenvoimakkuus äänellesi ja "
-"omat suodattimet sekä soiva ääni nauhoitettavaksi"
 
 msgid "Playing"
 msgstr "Soi"
@@ -3360,17 +3159,6 @@ msgstr "Korjaa tahdistus millisekunteina"
 msgid "degrees"
 msgstr "asteina"
 
-msgid "What Light and High quality are"
-msgstr "Mitä Kevyt ja Korkea laatu tarkoittavat"
-
-msgid ""
-"Light uses DeepFilterNet3 (about 40 ms of delay). High quality uses "
-"DPDFNet-2 at 48 kHz (about 60 ms; some 5 times the processing)."
-msgstr ""
-"Kevyt käyttää DeepFilterNet3:a (noin 40 ms viivettä). Korkea laatu käyttää "
-"DPDFNet-2:ta 48 kHz:n taajuudella (noin 60 ms; noin viisinkertainen "
-"laskenta)."
-
 msgid "{program} is running"
 msgstr "{program} on käynnissä"
 
@@ -3398,159 +3186,6 @@ msgstr "Älä varoita uudelleen"
 
 msgid "Remove {program}"
 msgstr "Poista asennus: {program}"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Enhance the sound of your speakers and headphones"
-msgstr "Paranna kaiuttimiesi ja kuulokkeidesi ääntä"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"BigSound improves the sound of the speakers or headphones chosen in the "
-"system sound menu and cleans the microphone: richer bass on small speakers, "
-"clearer treble, a wider or more natural stereo image, steadier playback, and"
-" a voice without background noise or echo before any program records it. "
-"Each kind of output device gets a profile tuned for it when you switch to "
-"it."
-msgstr ""
-"BigSound parantaa järjestelmän äänivalikosta valittujen kaiuttimien tai "
-"kuulokkeiden ääntä ja puhdistaa mikrofonin: täyteläisempi basso pienistä "
-"kaiuttimista, selkeämpi diskantti, leveämpi tai luonnollisempi stereokuva, "
-"tasaisempi toisto sekä puhe ilman taustamelua tai kaikua ennen kuin mikään "
-"ohjelma nauhoittaa sen. Kukin ulostulolaitetyyppi saa sille viritetyn "
-"profiilin, kun vaihdat siihen."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Features:"
-msgstr "Ominaisuudet:"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it "
-"does not"
-msgstr ""
-"Etusivu, joka kertoo, toimiiko ääni, ja tarjoaa korjauksen, kun se ei toimi"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Psychoacoustic bass, a treble exciter, stereo widening, headphone crossfeed "
-"and HRTF spatialization"
-msgstr ""
-"Psykoakustinen basso, diskantin exciter, stereon levennys, kuulokkeiden "
-"ristisyöttö ja HRTF-pohjainen tilaääni"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"An automatic profile for laptop speakers, headphones, Bluetooth, TV and "
-"desktop speakers, or one you choose per device, and presets of your own"
-msgstr ""
-"Automaattinen profiili kannettavan kaiuttimille, kuulokkeille, "
-"Bluetoothille, televisiolle ja pöytäkaiuttimille tai laitekohtaisesti "
-"valitsemasi profiili sekä omat profiilisi"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Microphone noise removal and echo cancellation, and an optional filter that "
-"lets through only your recorded voice"
-msgstr ""
-"Mikrofonin kohinanpoisto ja kaiunpoisto sekä valinnainen suodatin, joka "
-"päästää läpi vain oman, etukäteen nauhoitetun äänesi"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Volume, output and voice cleanup for each program and browser tab"
-msgstr ""
-"Äänenvoimakkuus, ulostulo ja puheen puhdistus jokaiselle ohjelmalle ja "
-"selaimen välilehdelle"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A symptom guide and a summary without personal data to paste into an AI "
-"assistant"
-msgstr ""
-"Oireopas ja yhteenveto ilman henkilötietoja liitettäväksi tekoälyavustajaan"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Whether the sound works, with the output and the microphone in use"
-msgstr "Toimiiko ääni, sekä käytössä oleva ulostulo ja mikrofoni"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Listening: the output in use, its profile and quick adjustments"
-msgstr "Kuuntelu: käytössä oleva ulostulo, sen profiili ja pikasäädöt"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Speaking: the microphone, its noise removal and echo cancellation"
-msgstr "Puhuminen: mikrofoni, sen kohinanpoisto ja kaiunpoisto"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Programs playing and recording, each with its volume, device and voice "
-"highlighting"
-msgstr ""
-"Soivat ja nauhoittavat ohjelmat, kukin äänenvoimakkuutensa, laitteensa ja "
-"puheen korostuksensa kanssa"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A new window and a new icon, and no service of its own: WirePlumber loads "
-"the processing into each output."
-msgstr ""
-"Uusi ikkuna ja uusi kuvake, eikä omaa palvelua: WirePlumber lataa käsittelyn"
-" jokaiseen ulostuloon."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Pages for listening, speaking, programs and devices, with a status card that"
-" says why there is no sound and how to fix it."
-msgstr ""
-"Sivut kuuntelulle, puhumiselle, ohjelmille ja laitteille sekä tilakortti, "
-"joka kertoo, miksi ääntä ei kuulu ja miten sen saa korjattua."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Natural depth places the sound in front while keeping each side in its "
-"place; it is the default."
-msgstr ""
-"Syvyys Luonnollinen sijoittaa äänen eteesi ja pitää kummankin puolen "
-"paikallaan; se on oletus."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Each microphone runs its own filters: noise reduction, a voice print that "
-"keeps only your voice, a de-esser and echo cancellation."
-msgstr ""
-"Jokaisella mikrofonilla on omat suodattimensa: kohinanpoisto, äänitunniste, "
-"joka säilyttää vain äänesi, de-esser ja kaiunpoisto."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Headphone correction adjusted to each ear, or imported from an Equalizer APO"
-" file."
-msgstr ""
-"Kuulokekorjaus säädettynä kummallekin korvalle tai tuotuna Equalizer APO "
-"-tiedostosta."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Head models loaded from SOFA files, and sound played on several outputs at "
-"once."
-msgstr ""
-"Pään mittaukset SOFA-tiedostoista ja äänen toisto useassa ulostulossa "
-"samanaikaisesti."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A support report in plain words, with fixes and a text ready for an AI "
-"assistant."
-msgstr ""
-"Selkokielinen tukiraportti, jossa on korjauksia ja valmis teksti "
-"tekoälyavustajalle."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Processing follows the system when it switches outputs, and the daemon "
-"starts at login and on demand."
-msgstr ""
-"Käsittely seuraa järjestelmää, kun se vaihtaa ulostuloa, ja taustaprosessi "
-"käynnistyy kirjautuessa ja tarvittaessa."
 
 #. Times: a number followed by the multiplication sign, as in 1.5×
 #, rust-format
@@ -3623,16 +3258,10 @@ msgstr "Täysi taso saavutettu"
 msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
 msgstr "Ääni saavutti täyden tason ja säröytyi. Laske äänenvoimakkuutta; tyhjennä tämä ilmoitus napsauttamalla."
 
-msgid "Values set on the command line replace the recommended ones for the Light noise filter."
-msgstr "Komentorivillä annetut arvot korvaavat Kevyt-kohinasuodattimen suositellut arvot."
-
 msgid "{count} path leads here"
 msgid_plural "{count} paths lead here"
 msgstr[0] "{count} reitti johtaa tänne"
 msgstr[1] "{count} reittiä johtaa tänne"
-
-msgid "Removes fan, keyboard and other noises"
-msgstr "Poistaa tuulettimen, näppäimistön ja muita ääniä"
 
 msgid "Choose at least two places"
 msgstr "Valitse vähintään kaksi paikkaa"
@@ -3733,17 +3362,11 @@ msgstr "Laskee äänenvoimakkuutta yhtä paljon kuin pisteet nostavat sitä, jol
 msgid "Lower these points"
 msgstr "Laske näitä pisteitä"
 
-msgid "More body and presence, as on the radio"
-msgstr "Lisää runkoa ja läsnäoloa, kuten radiossa"
-
 msgid "Point {number}"
 msgstr "Piste {number}"
 
 msgid "Removes the low hum of a desk, a fan or traffic under the voice"
 msgstr "Poistaa pöydän, tuulettimen tai liikenteen matalan hurinan äänen alta"
-
-msgid "Shaped by you in the equalizer"
-msgstr "Muotoilit itse taajuuskorjaimessa"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Ääni säröytyy lähellä taajuutta {frequency}, jossa pisteet nostavat sitä."
@@ -3759,7 +3382,3 @@ msgstr "Kaksitoista pistettä, Leikkaa ylimääräinen basso ja automaattinen ä
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Nostaa tai laskee äänen jokaista osaa"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
-msgstr "Kahdentoista pisteen parametrinen taajuuskorjain reaaliaikaisen spektrin päällä, kuulokekorjaus sekä kompressori todellisten huippujen rajoittimella"

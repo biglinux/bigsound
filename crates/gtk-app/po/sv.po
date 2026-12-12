@@ -161,14 +161,8 @@ msgstr "Läge för {card}"
 msgid "Wireless sound quality of {card}"
 msgstr "Trådlös ljudkvalitet för {card}"
 
-msgid "Sound card mode"
-msgstr "Ljudkortsläge"
-
 msgid "The mode decides which outputs and inputs the card offers"
 msgstr "Läget avgör vilka utgångar och ingångar kortet erbjuder"
-
-msgid "Best sound, no microphone"
-msgstr "Bästa ljud, ingen mikrofon"
 
 msgid ""
 "This mode is not available now. Turn on the TV or the receiver and check the"
@@ -373,11 +367,6 @@ msgstr ""
 
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr "Ekosläckningen slutade fungera: mikrofonen spelar in med sitt eko."
-
-msgid ""
-"Softening harsh S sounds stopped working: the microphone records without it."
-msgstr ""
-"Dämpningen av vassa s-ljud slutade fungera: mikrofonen spelar in utan den."
 
 msgid "Noise filter"
 msgstr "Brusfilter"
@@ -648,9 +637,6 @@ msgstr "Ingen utgång"
 
 msgid "No input"
 msgstr "Ingen ingång"
-
-msgid "{device} · muted"
-msgstr "{device} · tystad"
 
 msgid "Programs"
 msgstr "Program"
@@ -996,11 +982,6 @@ msgstr ""
 msgid "Recognized as a Bluetooth speaker"
 msgstr "Identifierad som Bluetooth-högtalare"
 
-msgid ""
-"Turn on Improve the sound to choose the optimization and the other settings."
-msgstr ""
-"Slå på Förbättra ljudet för att välja optimering och övriga inställningar."
-
 msgid "Automatic"
 msgstr "Automatiskt"
 
@@ -1095,9 +1076,6 @@ msgstr "BigSound låter ljudet från den här enheten vara; ingen fördröjning"
 
 msgid "No enhancements; only Bluetooth's protection against distortion stays"
 msgstr "Inga förbättringar; bara Bluetooths skydd mot distorsion finns kvar"
-
-msgid "No enhancements on this device, by your choice."
-msgstr "Inga förbättringar på den här enheten, enligt ditt val."
 
 msgid "This device plays the original sound."
 msgstr "Den här enheten spelar originalljudet."
@@ -1610,70 +1588,23 @@ msgstr "Tar bort bruset runt din röst"
 msgid "More filters"
 msgstr "Fler filter"
 
-msgid "Even out speech, soften harsh S sounds and equalizer"
-msgstr "Jämna ut tal, dämpa vassa s-ljud och equalizer"
-
 msgid "Compressor"
 msgstr "Kompressor"
 
 msgid "How much to even out (compressor)"
 msgstr "Hur mycket som ska jämnas ut (kompressor)"
 
-msgid "Soften harsh S sounds"
-msgstr "Dämpa vassa s-ljud"
-
-msgid "De-esser"
-msgstr "De-esser"
-
-msgid "How much to soften (de-esser)"
-msgstr "Hur mycket som ska dämpas (de-esser)"
-
-msgid "Microphones without filters of their own follow these"
-msgstr "Mikrofoner utan egna filter följer dessa"
-
-msgid "No microphone follows these filters now."
-msgstr "Ingen mikrofon följer dessa filter nu."
-
-msgid "{count} microphone follows these filters now."
-msgid_plural "{count} microphones follow these filters now."
-msgstr[0] "{count} mikrofon följer dessa filter nu."
-msgstr[1] "{count} mikrofoner följer dessa filter nu."
-
-msgid "{count} microphone has filters of its own."
-msgid_plural "{count} microphones have filters of their own."
-msgstr[0] "{count} mikrofon har egna filter."
-msgstr[1] "{count} mikrofoner har egna filter."
-
 msgid "Voice sound"
 msgstr "Röstklang"
 
-msgid "Mutes leftover noise while you are not talking."
-msgstr "Tystar kvarvarande brus medan du inte pratar."
-
 msgid "Voice detection"
 msgstr "Röstavkänning"
-
-msgid ""
-"Sensitive keeps quiet voices and lets more noise through; strict mutes more "
-"noise and may cut faint words."
-msgstr ""
-"Känslig behåller tysta röster och släpper igenom mer brus; strikt tystar mer"
-" brus och kan klippa bort svaga ord."
-
-msgid "Very sensitive"
-msgstr "Mycket känslig"
-
-msgid "Sensitive"
-msgstr "Känslig"
 
 msgid "Normal"
 msgstr "Normal"
 
 msgid "Strict"
 msgstr "Strikt"
-
-msgid "Very strict"
-msgstr "Mycket strikt"
 
 msgid "Podcast"
 msgstr "Podd"
@@ -1708,13 +1639,6 @@ msgstr "Av"
 
 msgid "Microphone filters"
 msgstr "Mikrofonfilter"
-
-msgid ""
-"Turns the filters of every microphone on or off, their own and echo "
-"cancellation included"
-msgstr ""
-"Slår på eller av filtren för alla mikrofoner, inklusive deras egna filter "
-"och ekosläckningen"
 
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
@@ -2357,9 +2281,6 @@ msgstr "Anpassad till din hörsel"
 msgid "The hearing test stopped"
 msgstr "Hörseltestet avbröts"
 
-msgid "Play on more than one place at once…"
-msgstr "Spela på mer än ett ställe samtidigt…"
-
 msgid "Fix the sync"
 msgstr "Korrigera synken"
 
@@ -2382,7 +2303,6 @@ msgstr ""
 msgid "Choose 2 places or more"
 msgstr "Välj 2 ställen eller fler"
 
-
 msgid "Low"
 msgstr "Låg"
 
@@ -2392,36 +2312,11 @@ msgstr "Nästan för högt"
 msgid "Home"
 msgstr "Hem"
 
-msgid "Sound service stopped"
-msgstr "Ljudtjänsten stoppad"
-
-msgid "Enhancements not loaded"
-msgstr "Förbättringar inte inlästa"
-
-msgid "Voice enhancements stopped"
-msgstr "Röstförbättringar stoppade"
-
-msgid "Enhancements stopped"
-msgstr "Förbättringar stoppade"
-
-msgid "No sound: muted"
-msgstr "Inget ljud: tystat"
-
 msgid "All good"
 msgstr "Allt är bra"
 
-msgid "{program} is playing, but nothing comes out"
-msgstr "{program} spelar, men inget kommer ut"
-
 msgid "The sound service stopped"
 msgstr "Ljudtjänsten har stoppat"
-
-msgid ""
-"Nothing carries the sound from programs to the speakers and headphones now, "
-"so nothing plays or records."
-msgstr ""
-"Just nu leder inget ljudet från programmen till högtalarna och hörlurarna, "
-"så inget spelas upp eller in."
 
 msgid "Restart the sound service"
 msgstr "Starta om ljudtjänsten"
@@ -2435,74 +2330,14 @@ msgstr "Det gick inte att starta om ljudtjänsten"
 msgid "systemd did not finish within {seconds} seconds"
 msgstr "systemd blev inte klar inom {seconds} sekunder"
 
-msgid "Restart again"
-msgstr "Starta om igen"
-
-msgid "Sound service unstable"
-msgstr "Ljudtjänsten instabil"
-
-msgid "The sound service keeps restarting"
-msgstr "Ljudtjänsten startar om hela tiden"
-
-msgid ""
-"The sound service went down {count} time in the last minute. The sound may "
-"cut out or disappear."
-msgid_plural ""
-"The sound service went down {count} times in the last minute. The sound may "
-"cut out or disappear."
-msgstr[0] ""
-"Ljudtjänsten gick ner {count} gång den senaste minuten. Ljudet kan avbrytas "
-"eller försvinna."
-msgstr[1] ""
-"Ljudtjänsten gick ner {count} gånger den senaste minuten. Ljudet kan "
-"avbrytas eller försvinna."
-
-msgid "Restarting did not help"
-msgstr "Omstarten hjälpte inte"
-
-msgid ""
-"The sound service keeps going down after restarting. Ask for help: BigSound "
-"prepares a summary without personal data."
-msgstr ""
-"Ljudtjänsten fortsätter att gå ner efter omstart. Be om hjälp: BigSound "
-"förbereder en sammanfattning utan personuppgifter."
-
 msgid "Unstable"
 msgstr "Instabil"
-
-msgid "{device} · unstable"
-msgstr "{device} · instabil"
-
-msgid "The enhancements were not loaded"
-msgstr "Förbättringarna lästes inte in"
-
-msgid ""
-"The sound service started without BigSound's configuration. The sound plays "
-"without enhancements and voices cannot be highlighted."
-msgstr ""
-"Ljudtjänsten startade utan BigSounds konfiguration. Ljudet spelas utan "
-"förbättringar och röster kan inte framhävas."
-
-msgid "The sound enhancements stopped"
-msgstr "Ljudförbättringarna stoppade"
-
-msgid "The sound goes on without them"
-msgstr "Ljudet fortsätter utan dem"
-
-msgid "The voice enhancements stopped"
-msgstr "Röstförbättringarna stoppade"
-
-msgid "Your microphone keeps working without them"
-msgstr "Din mikrofon fortsätter att fungera utan dem"
 
 msgid "Listen"
 msgstr "Lyssna"
 
 msgid "Speak"
 msgstr "Tala"
-
-msgid "Change where the sound plays"
-msgstr "Ändra var ljudet spelas"
 
 msgid "Change the microphone"
 msgstr "Byt mikrofon"
@@ -2524,9 +2359,6 @@ msgstr "Ingen ljudtjänst"
 
 msgid "Sound level of {device}"
 msgstr "Ljudnivå för {device}"
-
-msgid "Improve the sound"
-msgstr "Förbättra ljudet"
 
 msgid "Automatic: tuned for laptop speakers"
 msgstr "Automatiskt: anpassat för högtalare i bärbar dator"
@@ -2689,18 +2521,6 @@ msgstr "Röstrensning"
 msgid "Noise filter quality"
 msgstr "Brusfiltrets kvalitet"
 
-msgid "Noise filter intensity"
-msgstr "Brusfiltrets intensitet"
-
-msgid "Which to choose?"
-msgstr "Vilken ska jag välja?"
-
-msgid "fast, removes common noise."
-msgstr "snabb, tar bort vanligt brus."
-
-msgid "removes more, uses more of the computer."
-msgstr "tar bort mer, använder mer av datorn."
-
 msgid "Technical details"
 msgstr "Tekniska detaljer"
 
@@ -2717,34 +2537,14 @@ msgstr ""
 "När ekot ska tas bort, tystnad när jag inte talar, utjämning av högt och "
 "tyst tal, och varje mikrofon"
 
-msgid "Your voice as it is"
-msgstr "Din röst som den är"
-
 msgid "Even out loud and quiet speech"
 msgstr "Jämna ut högt och tyst tal"
-
-msgid "Silence when I'm not speaking"
-msgstr "Tystnad när jag inte talar"
 
 msgid "When to remove the echo"
 msgstr "När ekot ska tas bort"
 
-msgid ""
-"Automatic removes it when the microphone can hear the speakers, not with "
-"headphones"
-msgstr ""
-"Med Automatiskt tas det bort när mikrofonen kan höra högtalarna, men inte "
-"med hörlurar"
-
 msgid "Every microphone"
 msgstr "Alla mikrofoner"
-
-msgid ""
-"Each microphone's volume, connector, volume for your voice and own filters, "
-"and the sound that plays, for recording"
-msgstr ""
-"Varje mikrofons volym, anslutning, volym för din röst och egna filter, samt "
-"ljudet som spelas, för inspelning"
 
 msgid "Playing"
 msgstr "Spelar"
@@ -3337,17 +3137,6 @@ msgstr "Korrigera synken, i millisekunder"
 msgid "degrees"
 msgstr "grader"
 
-msgid "What Light and High quality are"
-msgstr "Vad Lätt och Hög kvalitet är"
-
-msgid ""
-"Light uses DeepFilterNet3 (about 40 ms of delay). High quality uses "
-"DPDFNet-2 at 48 kHz (about 60 ms; some 5 times the processing)."
-msgstr ""
-"Lätt använder DeepFilterNet3 (cirka 40 ms fördröjning). Hög kvalitet "
-"använder DPDFNet-2 vid 48 kHz (cirka 60 ms; ungefär 5 gånger så mycket "
-"beräkningskraft)."
-
 msgid "{program} is running"
 msgstr "{program} körs"
 
@@ -3374,160 +3163,6 @@ msgstr "Varna inte igen"
 
 msgid "Remove {program}"
 msgstr "Avinstallera {program}"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Enhance the sound of your speakers and headphones"
-msgstr "Förbättra ljudet i dina högtalare och hörlurar"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"BigSound improves the sound of the speakers or headphones chosen in the "
-"system sound menu and cleans the microphone: richer bass on small speakers, "
-"clearer treble, a wider or more natural stereo image, steadier playback, and"
-" a voice without background noise or echo before any program records it. "
-"Each kind of output device gets a profile tuned for it when you switch to "
-"it."
-msgstr ""
-"BigSound förbättrar ljudet i de högtalare eller hörlurar som har valts i "
-"systemets ljudmeny och rensar mikrofonen: fylligare bas i små högtalare, "
-"klarare diskant, en bredare eller mer naturlig stereobild, stabilare "
-"uppspelning och en röst utan bakgrundsbrus eller eko innan något program "
-"spelar in den. Varje typ av utgångsenhet får en profil anpassad för den när "
-"du byter till den."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Features:"
-msgstr "Funktioner:"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it "
-"does not"
-msgstr ""
-"En startsida som visar om ljudet fungerar och erbjuder lösningen när det "
-"inte gör det"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Psychoacoustic bass, a treble exciter, stereo widening, headphone crossfeed "
-"and HRTF spatialization"
-msgstr ""
-"Psykoakustisk bas, diskantexciter, stereobreddning, crossfeed för hörlurar "
-"och rumsligt ljud med HRTF"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"An automatic profile for laptop speakers, headphones, Bluetooth, TV and "
-"desktop speakers, or one you choose per device, and presets of your own"
-msgstr ""
-"En automatisk profil för högtalare i bärbara datorer, hörlurar, Bluetooth, "
-"TV och skrivbordshögtalare, eller en som du väljer per enhet, samt dina egna"
-" profiler"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Microphone noise removal and echo cancellation, and an optional filter that "
-"lets through only your recorded voice"
-msgstr ""
-"Brusreducering och ekosläckning för mikrofonen, och ett valfritt filter som "
-"bara släpper igenom din inspelade röst"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Volume, output and voice cleanup for each program and browser tab"
-msgstr "Volym, utgång och röstrensning för varje program och webbläsarflik"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A symptom guide and a summary without personal data to paste into an AI "
-"assistant"
-msgstr ""
-"En symptomguide och en sammanfattning utan personuppgifter att klistra in i "
-"en AI-assistent"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Whether the sound works, with the output and the microphone in use"
-msgstr "Om ljudet fungerar, med utgången och mikrofonen som används"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Listening: the output in use, its profile and quick adjustments"
-msgstr "Lyssna: utgången som används, dess profil och snabbjusteringar"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Speaking: the microphone, its noise removal and echo cancellation"
-msgstr "Tala: mikrofonen, dess brusreducering och ekosläckning"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Programs playing and recording, each with its volume, device and voice "
-"highlighting"
-msgstr ""
-"Program som spelar upp och spelar in, vart och ett med sin volym, enhet och "
-"röstframhävning"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A new window and a new icon, and no service of its own: WirePlumber loads "
-"the processing into each output."
-msgstr ""
-"Ett nytt fönster och en ny ikon, och ingen egen tjänst: WirePlumber läser in"
-" behandlingen i varje utgång."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Pages for listening, speaking, programs and devices, with a status card that"
-" says why there is no sound and how to fix it."
-msgstr ""
-"Sidor för att lyssna och tala och för program och enheter, med ett "
-"statuskort som berättar varför det inte hörs något ljud och hur du åtgärdar "
-"det."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Natural depth places the sound in front while keeping each side in its "
-"place; it is the default."
-msgstr ""
-"Djupet Naturligt placerar ljudet framför dig och håller varje sida på sin "
-"plats; det är standard."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Each microphone runs its own filters: noise reduction, a voice print that "
-"keeps only your voice, a de-esser and echo cancellation."
-msgstr ""
-"Varje mikrofon har sina egna filter: brusreducering, ett röstavtryck som "
-"bara behåller din röst, en de-esser och ekosläckning."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Headphone correction adjusted to each ear, or imported from an Equalizer APO"
-" file."
-msgstr ""
-"Hörlurskorrigering anpassad till varje öra, eller importerad från en "
-"Equalizer APO-fil."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Head models loaded from SOFA files, and sound played on several outputs at "
-"once."
-msgstr ""
-"Huvudmätningar inlästa från SOFA-filer, och ljud uppspelat på flera utgångar"
-" samtidigt."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A support report in plain words, with fixes and a text ready for an AI "
-"assistant."
-msgstr ""
-"En supportrapport med enkla ord, med lösningar och en text färdig för en AI-"
-"assistent."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Processing follows the system when it switches outputs, and the daemon "
-"starts at login and on demand."
-msgstr ""
-"Behandlingen följer systemet när det byter utgång, och bakgrundsprocessen "
-"startar vid inloggning och vid behov."
 
 #. Times: a number followed by the multiplication sign, as in 1.5×
 #, rust-format
@@ -3600,16 +3235,10 @@ msgstr "Nådde maxnivå"
 msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
 msgstr "Ljudet nådde maxnivå och förvrängdes. Sänk volymen; klicka för att rensa detta."
 
-msgid "Values set on the command line replace the recommended ones for the Light noise filter."
-msgstr "Värden som anges på kommandoraden ersätter de rekommenderade för brusfiltret Lätt."
-
 msgid "{count} path leads here"
 msgid_plural "{count} paths lead here"
 msgstr[0] "{count} väg leder hit"
 msgstr[1] "{count} vägar leder hit"
-
-msgid "Removes fan, keyboard and other noises"
-msgstr "Tar bort brus från fläkt, tangentbord och annat"
 
 msgid "Choose at least two places"
 msgstr "Välj minst två ställen"
@@ -3710,17 +3339,11 @@ msgstr "Sänker volymen lika mycket som punkterna höjer den, så att en först�
 msgid "Lower these points"
 msgstr "Sänk de här punkterna"
 
-msgid "More body and presence, as on the radio"
-msgstr "Mer kropp och närvaro, som i radio"
-
 msgid "Point {number}"
 msgstr "Punkt {number}"
 
 msgid "Removes the low hum of a desk, a fan or traffic under the voice"
 msgstr "Tar bort det låga dånet från ett skrivbord, en fläkt eller trafik under rösten"
-
-msgid "Shaped by you in the equalizer"
-msgstr "Formad av dig i equalizern"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Ljudet förvrängs nära {frequency}, där punkterna höjer det."
@@ -3736,7 +3359,3 @@ msgstr "Tolv punkter, Skär bort överflödig bas och automatisk volym"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Höjer eller sänker varje del av rösten"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
-msgstr "En parametrisk equalizer med tolv punkter över spektrumet i realtid, hörlurskorrektion och en kompressor med true-peak-limiter"

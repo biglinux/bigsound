@@ -154,14 +154,8 @@ msgstr "{card}のモード"
 msgid "Wireless sound quality of {card}"
 msgstr "{card}のワイヤレス音質"
 
-msgid "Sound card mode"
-msgstr "サウンドカードのモード"
-
 msgid "The mode decides which outputs and inputs the card offers"
 msgstr "モードによって、カードが提供する出力と入力が決まります"
-
-msgid "Best sound, no microphone"
-msgstr "最高音質、マイクなし"
 
 msgid ""
 "This mode is not available now. Turn on the TV or the receiver and check the"
@@ -329,10 +323,6 @@ msgstr "マイクのクリッピング保護が動作を停止しました。マ
 
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr "エコー除去が動作を停止しました。マイクはエコーを含んだまま録音します。"
-
-msgid ""
-"Softening harsh S sounds stopped working: the microphone records without it."
-msgstr "歯擦音の軽減が動作を停止しました。マイクはこの機能なしで録音します。"
 
 msgid "Noise filter"
 msgstr "ノイズフィルター"
@@ -589,9 +579,6 @@ msgstr "出力なし"
 
 msgid "No input"
 msgstr "入力なし"
-
-msgid "{device} · muted"
-msgstr "{device} · ミュート中"
 
 msgid "Programs"
 msgstr "プログラム"
@@ -919,10 +906,6 @@ msgstr "Bluetooth：最大音量が制限され、音が少し遅れて届きま
 msgid "Recognized as a Bluetooth speaker"
 msgstr "Bluetoothスピーカーとして認識"
 
-msgid ""
-"Turn on Improve the sound to choose the optimization and the other settings."
-msgstr "最適化やその他の設定を選ぶには、「音質を向上」をオンにしてください。"
-
 msgid "Automatic"
 msgstr "自動"
 
@@ -1011,9 +994,6 @@ msgstr "BigSoundはこのデバイスの音に手を加えません。遅延も�
 
 msgid "No enhancements; only Bluetooth's protection against distortion stays"
 msgstr "音質向上なし。Bluetoothの歪み防止だけは残ります"
-
-msgid "No enhancements on this device, by your choice."
-msgstr "選択により、このデバイスでは音質向上を行いません。"
 
 msgid "This device plays the original sound."
 msgstr "このデバイスは原音を再生します。"
@@ -1513,66 +1493,23 @@ msgstr "声の周りのノイズを取り除きます"
 msgid "More filters"
 msgstr "その他のフィルター"
 
-msgid "Even out speech, soften harsh S sounds and equalizer"
-msgstr "話し声の均一化、歯擦音の軽減、イコライザー"
-
 msgid "Compressor"
 msgstr "コンプレッサー"
 
 msgid "How much to even out (compressor)"
 msgstr "均一化の強さ（コンプレッサー）"
 
-msgid "Soften harsh S sounds"
-msgstr "歯擦音を和らげる"
-
-msgid "De-esser"
-msgstr "ディエッサー"
-
-msgid "How much to soften (de-esser)"
-msgstr "和らげる強さ（ディエッサー）"
-
-msgid "Microphones without filters of their own follow these"
-msgstr "独自のフィルターがないマイクは、これらに従います"
-
-msgid "No microphone follows these filters now."
-msgstr "現在これらのフィルターに従っているマイクはありません。"
-
-msgid "{count} microphone follows these filters now."
-msgid_plural "{count} microphones follow these filters now."
-msgstr[0] "現在{count}台のマイクがこれらのフィルターに従っています。"
-
-msgid "{count} microphone has filters of its own."
-msgid_plural "{count} microphones have filters of their own."
-msgstr[0] "{count}台のマイクに独自のフィルターがあります。"
-
 msgid "Voice sound"
 msgstr "声の音質"
 
-msgid "Mutes leftover noise while you are not talking."
-msgstr "話していない間は、残ったノイズをミュートします。"
-
 msgid "Voice detection"
 msgstr "音声検出"
-
-msgid ""
-"Sensitive keeps quiet voices and lets more noise through; strict mutes more "
-"noise and may cut faint words."
-msgstr "「敏感」は小さな声を残しますがノイズも通しやすく、「厳格」はノイズをより多くミュートしますが、かすかな言葉が途切れることがあります。"
-
-msgid "Very sensitive"
-msgstr "非常に敏感"
-
-msgid "Sensitive"
-msgstr "敏感"
 
 msgid "Normal"
 msgstr "標準"
 
 msgid "Strict"
 msgstr "厳格"
-
-msgid "Very strict"
-msgstr "非常に厳格"
 
 msgid "Podcast"
 msgstr "ポッドキャスト"
@@ -1607,11 +1544,6 @@ msgstr "オフ"
 
 msgid "Microphone filters"
 msgstr "マイクのフィルター"
-
-msgid ""
-"Turns the filters of every microphone on or off, their own and echo "
-"cancellation included"
-msgstr "すべてのマイクのフィルター（独自のフィルターとエコー除去を含む）をオンまたはオフにします"
 
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
@@ -2179,9 +2111,6 @@ msgstr "聴力に合わせて調整済み"
 msgid "The hearing test stopped"
 msgstr "聴力テストが停止しました"
 
-msgid "Play on more than one place at once…"
-msgstr "複数の場所で同時に再生…"
-
 msgid "Fix the sync"
 msgstr "同期を補正"
 
@@ -2201,7 +2130,6 @@ msgstr "場所によって音が少しずれることがあります。「同期
 msgid "Choose 2 places or more"
 msgstr "2か所以上を選択してください"
 
-
 msgid "Low"
 msgstr "小さい"
 
@@ -2211,34 +2139,11 @@ msgstr "やや大きすぎ"
 msgid "Home"
 msgstr "ホーム"
 
-msgid "Sound service stopped"
-msgstr "サウンドサービス停止"
-
-msgid "Enhancements not loaded"
-msgstr "音質向上が読み込まれていません"
-
-msgid "Voice enhancements stopped"
-msgstr "音声補正が停止"
-
-msgid "Enhancements stopped"
-msgstr "音質向上が停止"
-
-msgid "No sound: muted"
-msgstr "音が出ません：ミュート中"
-
 msgid "All good"
 msgstr "問題なし"
 
-msgid "{program} is playing, but nothing comes out"
-msgstr "{program}が再生中ですが、音が出ていません"
-
 msgid "The sound service stopped"
 msgstr "サウンドサービスが停止しました"
-
-msgid ""
-"Nothing carries the sound from programs to the speakers and headphones now, "
-"so nothing plays or records."
-msgstr "現在、プログラムからスピーカーやヘッドホンへ音を届けるものがないため、何も再生も録音もされません。"
 
 msgid "Restart the sound service"
 msgstr "サウンドサービスを再起動"
@@ -2252,65 +2157,14 @@ msgstr "サウンドサービスを再起動できませんでした"
 msgid "systemd did not finish within {seconds} seconds"
 msgstr "systemdが{seconds}秒以内に完了しませんでした"
 
-msgid "Restart again"
-msgstr "もう一度再起動"
-
-msgid "Sound service unstable"
-msgstr "サウンドサービスが不安定"
-
-msgid "The sound service keeps restarting"
-msgstr "サウンドサービスが再起動を繰り返しています"
-
-msgid ""
-"The sound service went down {count} time in the last minute. The sound may "
-"cut out or disappear."
-msgid_plural ""
-"The sound service went down {count} times in the last minute. The sound may "
-"cut out or disappear."
-msgstr[0] "直近1分間にサウンドサービスが{count}回停止しました。音が途切れたり、消えたりすることがあります。"
-
-msgid "Restarting did not help"
-msgstr "再起動しても解決しませんでした"
-
-msgid ""
-"The sound service keeps going down after restarting. Ask for help: BigSound "
-"prepares a summary without personal data."
-msgstr "再起動してもサウンドサービスが停止し続けます。サポートを求めてください：BigSoundが個人データを含まない概要を用意します。"
-
 msgid "Unstable"
 msgstr "不安定"
-
-msgid "{device} · unstable"
-msgstr "{device} · 不安定"
-
-msgid "The enhancements were not loaded"
-msgstr "音質向上機能が読み込まれませんでした"
-
-msgid ""
-"The sound service started without BigSound's configuration. The sound plays "
-"without enhancements and voices cannot be highlighted."
-msgstr "サウンドサービスがBigSoundの構成なしで起動しました。音は音質向上なしで再生され、声を強調することもできません。"
-
-msgid "The sound enhancements stopped"
-msgstr "音質向上機能が停止しました"
-
-msgid "The sound goes on without them"
-msgstr "音はそれらの機能なしで再生され続けます"
-
-msgid "The voice enhancements stopped"
-msgstr "音声補正機能が停止しました"
-
-msgid "Your microphone keeps working without them"
-msgstr "マイクはそれらの機能なしで動作し続けます"
 
 msgid "Listen"
 msgstr "聴く"
 
 msgid "Speak"
 msgstr "話す"
-
-msgid "Change where the sound plays"
-msgstr "音の再生先を変更"
 
 msgid "Change the microphone"
 msgstr "マイクを変更"
@@ -2332,9 +2186,6 @@ msgstr "サウンドサービスなし"
 
 msgid "Sound level of {device}"
 msgstr "{device}のサウンドレベル"
-
-msgid "Improve the sound"
-msgstr "音質を向上"
 
 msgid "Automatic: tuned for laptop speakers"
 msgstr "自動：ノートパソコンのスピーカー向けに調整"
@@ -2487,18 +2338,6 @@ msgstr "声のクリーニング"
 msgid "Noise filter quality"
 msgstr "ノイズフィルターの品質"
 
-msgid "Noise filter intensity"
-msgstr "ノイズフィルターの強度"
-
-msgid "Which to choose?"
-msgstr "どちらを選べばよいですか？"
-
-msgid "fast, removes common noise."
-msgstr "高速で、一般的なノイズを除去します。"
-
-msgid "removes more, uses more of the computer."
-msgstr "より多く除去しますが、コンピューターの負荷が増えます。"
-
 msgid "Technical details"
 msgstr "技術的な詳細"
 
@@ -2513,30 +2352,14 @@ msgid ""
 "quiet speech, and each microphone"
 msgstr "エコーを除去するタイミング、話していないときの無音化、話し声の大小の均一化、マイクごとの設定"
 
-msgid "Your voice as it is"
-msgstr "ありのままの声"
-
 msgid "Even out loud and quiet speech"
 msgstr "話し声の大小を均一化"
-
-msgid "Silence when I'm not speaking"
-msgstr "話していないときは無音にする"
 
 msgid "When to remove the echo"
 msgstr "エコーを除去するタイミング"
 
-msgid ""
-"Automatic removes it when the microphone can hear the speakers, not with "
-"headphones"
-msgstr "「自動」では、マイクにスピーカーの音が聞こえるときに除去し、ヘッドホンでは除去しません"
-
 msgid "Every microphone"
 msgstr "すべてのマイク"
-
-msgid ""
-"Each microphone's volume, connector, volume for your voice and own filters, "
-"and the sound that plays, for recording"
-msgstr "各マイクの音量、コネクター、声に合わせた音量、独自のフィルター、録音用の再生音"
 
 msgid "Playing"
 msgstr "再生中"
@@ -3095,16 +2918,6 @@ msgstr "同期の補正（ミリ秒）"
 msgid "degrees"
 msgstr "度"
 
-msgid "What Light and High quality are"
-msgstr "「軽量」と「高品質」とは"
-
-msgid ""
-"Light uses DeepFilterNet3 (about 40 ms of delay). High quality uses "
-"DPDFNet-2 at 48 kHz (about 60 ms; some 5 times the processing)."
-msgstr ""
-"「軽量」はDeepFilterNet3を使用します（遅延は約40 ms）。「高品質」は48 kHzでDPDFNet-2を使用します（約60 "
-"ms、処理量は約5倍）。"
-
 msgid "{program} is running"
 msgstr "{program}が実行中です"
 
@@ -3127,126 +2940,6 @@ msgstr "今後は警告しない"
 
 msgid "Remove {program}"
 msgstr "{program}をアンインストール"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Enhance the sound of your speakers and headphones"
-msgstr "スピーカーとヘッドホンの音質を向上"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"BigSound improves the sound of the speakers or headphones chosen in the "
-"system sound menu and cleans the microphone: richer bass on small speakers, "
-"clearer treble, a wider or more natural stereo image, steadier playback, and"
-" a voice without background noise or echo before any program records it. "
-"Each kind of output device gets a profile tuned for it when you switch to "
-"it."
-msgstr ""
-"BigSoundは、システムのサウンドメニューで選択したスピーカーやヘッドホンの音質を向上させ、マイクの音をクリーンにします。小型スピーカーでも豊かな低音、よりクリアな高音、より広く、またはより自然なステレオ音像、安定した再生を実現し、プログラムが録音する前に声から背景ノイズやエコーを取り除きます。出力デバイスの種類ごとに、そのデバイスに切り替えると、それに合わせて調整されたプロファイルが適用されます。"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Features:"
-msgstr "機能："
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it "
-"does not"
-msgstr "音が正常に出ているかを示し、出ていないときは解決策を提示するホーム画面"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Psychoacoustic bass, a treble exciter, stereo widening, headphone crossfeed "
-"and HRTF spatialization"
-msgstr "心理音響的な低音、高音エキサイター、ステレオ拡張、ヘッドホンクロスフィード、HRTFによる立体音響"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"An automatic profile for laptop speakers, headphones, Bluetooth, TV and "
-"desktop speakers, or one you choose per device, and presets of your own"
-msgstr ""
-"ノートパソコンのスピーカー、ヘッドホン、Bluetooth、テレビ、デスクトップスピーカー向けの自動プロファイル、またはデバイスごとに選べるプロファイル、そして独自のプリセット"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Microphone noise removal and echo cancellation, and an optional filter that "
-"lets through only your recorded voice"
-msgstr "マイクのノイズ除去とエコー除去、そして録音した自分の声だけを通すオプションのフィルター"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Volume, output and voice cleanup for each program and browser tab"
-msgstr "プログラムやブラウザーのタブごとの音量、出力、声のクリーニング"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A symptom guide and a summary without personal data to paste into an AI "
-"assistant"
-msgstr "症状別ガイドと、AIアシスタントに貼り付けられる個人データを含まない概要"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Whether the sound works, with the output and the microphone in use"
-msgstr "音が正常に出ているかどうか、使用中の出力とマイク"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Listening: the output in use, its profile and quick adjustments"
-msgstr "聴く：使用中の出力、そのプロファイル、クイック調整"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Speaking: the microphone, its noise removal and echo cancellation"
-msgstr "話す：マイク、そのノイズ除去とエコー除去"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Programs playing and recording, each with its volume, device and voice "
-"highlighting"
-msgstr "再生中・録音中のプログラムと、それぞれの音量、デバイス、音声強調"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A new window and a new icon, and no service of its own: WirePlumber loads "
-"the processing into each output."
-msgstr "新しいウィンドウと新しいアイコン。専用のサービスはなく、WirePlumberが各出力に処理を読み込みます。"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Pages for listening, speaking, programs and devices, with a status card that"
-" says why there is no sound and how to fix it."
-msgstr "「聴く」「話す」「プログラム」「デバイス」の各ページと、音が出ない理由とその直し方を伝えるステータスカード。"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Natural depth places the sound in front while keeping each side in its "
-"place; it is the default."
-msgstr "奥行き「自然」は、左右それぞれの位置を保ったまま音を前方に配置します。これがデフォルトです。"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Each microphone runs its own filters: noise reduction, a voice print that "
-"keeps only your voice, a de-esser and echo cancellation."
-msgstr "マイクごとに専用のフィルターが動作します：ノイズ除去、自分の声だけを残す声紋、ディエッサー、エコー除去。"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Headphone correction adjusted to each ear, or imported from an Equalizer APO"
-" file."
-msgstr "左右の耳それぞれに合わせて調整したヘッドホン補正、またはEqualizer APOファイルからインポートした補正。"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Head models loaded from SOFA files, and sound played on several outputs at "
-"once."
-msgstr "SOFAファイルから読み込む頭部測定データと、複数の出力での同時再生。"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A support report in plain words, with fixes and a text ready for an AI "
-"assistant."
-msgstr "わかりやすい言葉で書かれたサポートレポート。解決策と、AIアシスタントにそのまま渡せるテキスト付き。"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Processing follows the system when it switches outputs, and the daemon "
-"starts at login and on demand."
-msgstr "システムが出力を切り替えると処理も追従し、バックグラウンドプロセスはログイン時と必要なときに起動します。"
 
 #. Times: a number followed by the multiplication sign, as in 1.5×
 #, rust-format
@@ -3319,15 +3012,9 @@ msgstr "最大レベルに到達"
 msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
 msgstr "音が最大レベルに達して歪みました。音量を下げてください。クリックするとこの表示を消します。"
 
-msgid "Values set on the command line replace the recommended ones for the Light noise filter."
-msgstr "コマンドラインで指定した値は、ノイズフィルター「軽量」の推奨値より優先されます。"
-
 msgid "{count} path leads here"
 msgid_plural "{count} paths lead here"
 msgstr[0] "{count}個の経路がここにつながっています"
-
-msgid "Removes fan, keyboard and other noises"
-msgstr "ファン、キーボードなどの音を除去します"
 
 msgid "Choose at least two places"
 msgstr "2か所以上選択してください"
@@ -3428,17 +3115,11 @@ msgstr "ポイントが上げた分だけ音量を下げるため、強調して
 msgid "Lower these points"
 msgstr "これらのポイントを下げる"
 
-msgid "More body and presence, as on the radio"
-msgstr "ラジオのような、より厚みと存在感のある声"
-
 msgid "Point {number}"
 msgstr "ポイント{number}"
 
 msgid "Removes the low hum of a desk, a fan or traffic under the voice"
 msgstr "声の下にある、机や扇風機、交通による低いうなりを除去します"
-
-msgid "Shaped by you in the equalizer"
-msgstr "イコライザーで自分で調整した音色"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "{frequency}付近で音が歪みます。ポイントがこの付近を上げているためです。"
@@ -3454,7 +3135,3 @@ msgstr "12個のポイント、余分な低音のカット、自動音量"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "声の各部分を強めたり弱めたりします"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
-msgstr "ライブスペクトラム上の12ポイントのパラメトリックイコライザー、ヘッドホン補正、トゥルーピークリミッター付きコンプレッサー"

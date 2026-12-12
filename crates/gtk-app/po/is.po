@@ -161,14 +161,8 @@ msgstr "Hamur fyrir {card}"
 msgid "Wireless sound quality of {card}"
 msgstr "Gæði þráðlauss hljóðs fyrir {card}"
 
-msgid "Sound card mode"
-msgstr "Hamur hljóðkorts"
-
 msgid "The mode decides which outputs and inputs the card offers"
 msgstr "Hamurinn ræður hvaða úttök og inntök kortið býður upp á"
-
-msgid "Best sound, no microphone"
-msgstr "Besta hljóð, enginn hljóðnemi"
 
 msgid ""
 "This mode is not available now. Turn on the TV or the receiver and check the"
@@ -369,11 +363,6 @@ msgstr ""
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr ""
 "Bergmálseyðingin hætti að virka: hljóðneminn tekur upp með bergmálinu."
-
-msgid ""
-"Softening harsh S sounds stopped working: the microphone records without it."
-msgstr ""
-"Mýking hvassra S-hljóða hætti að virka: hljóðneminn tekur upp án hennar."
 
 msgid "Noise filter"
 msgstr "Suðsía"
@@ -641,9 +630,6 @@ msgstr "Ekkert úttak"
 
 msgid "No input"
 msgstr "Ekkert inntak"
-
-msgid "{device} · muted"
-msgstr "{device} · þaggað"
 
 msgid "Programs"
 msgstr "Forrit"
@@ -987,10 +973,6 @@ msgstr ""
 msgid "Recognized as a Bluetooth speaker"
 msgstr "Greint sem Bluetooth-hátalari"
 
-msgid ""
-"Turn on Improve the sound to choose the optimization and the other settings."
-msgstr "Kveiktu á Bæta hljóðið til að velja bestunina og hinar stillingarnar."
-
 msgid "Automatic"
 msgstr "Sjálfvirkt"
 
@@ -1083,9 +1065,6 @@ msgstr "BigSound lætur hljóð þessa tækis í friði; engin seinkun"
 
 msgid "No enhancements; only Bluetooth's protection against distortion stays"
 msgstr "Engar endurbætur; aðeins bjögunarvörn Bluetooth er eftir"
-
-msgid "No enhancements on this device, by your choice."
-msgstr "Engar endurbætur á þessu tæki, samkvæmt þínu vali."
 
 msgid "This device plays the original sound."
 msgstr "Þetta tæki spilar upprunalega hljóðið."
@@ -1598,70 +1577,23 @@ msgstr "Fjarlægir suðið í kringum röddina þína"
 msgid "More filters"
 msgstr "Fleiri síur"
 
-msgid "Even out speech, soften harsh S sounds and equalizer"
-msgstr "Jafna tal, mýkja hvöss S-hljóð og tónjafnari"
-
 msgid "Compressor"
 msgstr "Þjappa"
 
 msgid "How much to even out (compressor)"
 msgstr "Hve mikið á að jafna (þjappa)"
 
-msgid "Soften harsh S sounds"
-msgstr "Mýkja hvöss S-hljóð"
-
-msgid "De-esser"
-msgstr "S-deyfir"
-
-msgid "How much to soften (de-esser)"
-msgstr "Hve mikið á að mýkja (S-deyfir)"
-
-msgid "Microphones without filters of their own follow these"
-msgstr "Hljóðnemar án eigin sía fylgja þessum"
-
-msgid "No microphone follows these filters now."
-msgstr "Enginn hljóðnemi fylgir þessum síum núna."
-
-msgid "{count} microphone follows these filters now."
-msgid_plural "{count} microphones follow these filters now."
-msgstr[0] "{count} hljóðnemi fylgir þessum síum núna."
-msgstr[1] "{count} hljóðnemar fylgja þessum síum núna."
-
-msgid "{count} microphone has filters of its own."
-msgid_plural "{count} microphones have filters of their own."
-msgstr[0] "{count} hljóðnemi er með eigin síur."
-msgstr[1] "{count} hljóðnemar eru með eigin síur."
-
 msgid "Voice sound"
 msgstr "Raddhljómur"
 
-msgid "Mutes leftover noise while you are not talking."
-msgstr "Þaggar suð sem eftir er á meðan þú talar ekki."
-
 msgid "Voice detection"
 msgstr "Raddgreining"
-
-msgid ""
-"Sensitive keeps quiet voices and lets more noise through; strict mutes more "
-"noise and may cut faint words."
-msgstr ""
-"Næm heldur lágværum röddum og hleypir meira suði í gegn; ströng þaggar meira"
-" suð og getur klippt burt dauf orð."
-
-msgid "Very sensitive"
-msgstr "Mjög næm"
-
-msgid "Sensitive"
-msgstr "Næm"
 
 msgid "Normal"
 msgstr "Venjuleg"
 
 msgid "Strict"
 msgstr "Ströng"
-
-msgid "Very strict"
-msgstr "Mjög ströng"
 
 msgid "Podcast"
 msgstr "Hlaðvarp"
@@ -1696,13 +1628,6 @@ msgstr "Slökkt"
 
 msgid "Microphone filters"
 msgstr "Hljóðnemasíur"
-
-msgid ""
-"Turns the filters of every microphone on or off, their own and echo "
-"cancellation included"
-msgstr ""
-"Kveikir eða slekkur á síum allra hljóðnema, að meðtöldum eigin síum þeirra "
-"og bergmálseyðingu"
 
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
@@ -2352,9 +2277,6 @@ msgstr "Lagað að heyrn þinni"
 msgid "The hearing test stopped"
 msgstr "Heyrnarprófið stöðvaðist"
 
-msgid "Play on more than one place at once…"
-msgstr "Spila á fleiri en einum stað í einu…"
-
 msgid "Fix the sync"
 msgstr "Lagfæra samstillingu"
 
@@ -2378,7 +2300,6 @@ msgstr ""
 msgid "Choose 2 places or more"
 msgstr "Veldu 2 staði eða fleiri"
 
-
 msgid "Low"
 msgstr "Lágt"
 
@@ -2388,36 +2309,11 @@ msgstr "Næstum of hátt"
 msgid "Home"
 msgstr "Heim"
 
-msgid "Sound service stopped"
-msgstr "Hljóðþjónustan stöðvuð"
-
-msgid "Enhancements not loaded"
-msgstr "Endurbætur ekki hlaðnar"
-
-msgid "Voice enhancements stopped"
-msgstr "Raddendurbætur stöðvaðar"
-
-msgid "Enhancements stopped"
-msgstr "Endurbætur stöðvaðar"
-
-msgid "No sound: muted"
-msgstr "Ekkert hljóð: þaggað"
-
 msgid "All good"
 msgstr "Allt í lagi"
 
-msgid "{program} is playing, but nothing comes out"
-msgstr "{program} spilar, en ekkert kemur út"
-
 msgid "The sound service stopped"
 msgstr "Hljóðþjónustan stöðvaðist"
-
-msgid ""
-"Nothing carries the sound from programs to the speakers and headphones now, "
-"so nothing plays or records."
-msgstr ""
-"Ekkert flytur hljóðið frá forritum til hátalara og heyrnartóla núna, svo "
-"ekkert er spilað eða tekið upp."
 
 msgid "Restart the sound service"
 msgstr "Endurræsa hljóðþjónustuna"
@@ -2431,74 +2327,14 @@ msgstr "Ekki tókst að endurræsa hljóðþjónustuna"
 msgid "systemd did not finish within {seconds} seconds"
 msgstr "systemd lauk ekki innan {seconds} sekúndna"
 
-msgid "Restart again"
-msgstr "Endurræsa aftur"
-
-msgid "Sound service unstable"
-msgstr "Hljóðþjónustan óstöðug"
-
-msgid "The sound service keeps restarting"
-msgstr "Hljóðþjónustan endurræsist í sífellu"
-
-msgid ""
-"The sound service went down {count} time in the last minute. The sound may "
-"cut out or disappear."
-msgid_plural ""
-"The sound service went down {count} times in the last minute. The sound may "
-"cut out or disappear."
-msgstr[0] ""
-"Hljóðþjónustan hrundi {count} sinni á síðustu mínútu. Hljóðið getur rofnað "
-"eða horfið."
-msgstr[1] ""
-"Hljóðþjónustan hrundi {count} sinnum á síðustu mínútu. Hljóðið getur rofnað "
-"eða horfið."
-
-msgid "Restarting did not help"
-msgstr "Endurræsing hjálpaði ekki"
-
-msgid ""
-"The sound service keeps going down after restarting. Ask for help: BigSound "
-"prepares a summary without personal data."
-msgstr ""
-"Hljóðþjónustan heldur áfram að hrynja eftir endurræsingu. Biddu um hjálp: "
-"BigSound útbýr samantekt án persónuupplýsinga."
-
 msgid "Unstable"
 msgstr "Óstöðugt"
-
-msgid "{device} · unstable"
-msgstr "{device} · óstöðugt"
-
-msgid "The enhancements were not loaded"
-msgstr "Endurbæturnar voru ekki hlaðnar"
-
-msgid ""
-"The sound service started without BigSound's configuration. The sound plays "
-"without enhancements and voices cannot be highlighted."
-msgstr ""
-"Hljóðþjónustan ræstist án uppsetningar BigSound. Hljóðið spilast án "
-"endurbóta og ekki er hægt að draga raddir fram."
-
-msgid "The sound enhancements stopped"
-msgstr "Hljóðendurbæturnar stöðvuðust"
-
-msgid "The sound goes on without them"
-msgstr "Hljóðið heldur áfram án þeirra"
-
-msgid "The voice enhancements stopped"
-msgstr "Raddendurbæturnar stöðvuðust"
-
-msgid "Your microphone keeps working without them"
-msgstr "Hljóðneminn þinn virkar áfram án þeirra"
 
 msgid "Listen"
 msgstr "Hlusta"
 
 msgid "Speak"
 msgstr "Tala"
-
-msgid "Change where the sound plays"
-msgstr "Breyta hvar hljóðið spilast"
 
 msgid "Change the microphone"
 msgstr "Skipta um hljóðnema"
@@ -2520,9 +2356,6 @@ msgstr "Engin hljóðþjónusta"
 
 msgid "Sound level of {device}"
 msgstr "Hljóðstig fyrir {device}"
-
-msgid "Improve the sound"
-msgstr "Bæta hljóðið"
 
 msgid "Automatic: tuned for laptop speakers"
 msgstr "Sjálfvirkt: stillt fyrir fartölvuhátalara"
@@ -2685,18 +2518,6 @@ msgstr "Raddhreinsun"
 msgid "Noise filter quality"
 msgstr "Gæði suðsíu"
 
-msgid "Noise filter intensity"
-msgstr "Styrkleiki suðsíu"
-
-msgid "Which to choose?"
-msgstr "Hvort á að velja?"
-
-msgid "fast, removes common noise."
-msgstr "hraðvirkt, fjarlægir algengt suð."
-
-msgid "removes more, uses more of the computer."
-msgstr "fjarlægir meira, notar meira af tölvunni."
-
 msgid "Technical details"
 msgstr "Tæknilegar upplýsingar"
 
@@ -2713,34 +2534,14 @@ msgstr ""
 "Hvenær á að fjarlægja bergmál, þögn þegar ég tala ekki, jöfnun á háværu og "
 "lágu tali, og hver hljóðnemi"
 
-msgid "Your voice as it is"
-msgstr "Röddin þín eins og hún er"
-
 msgid "Even out loud and quiet speech"
 msgstr "Jafna hávært og lágt tal"
-
-msgid "Silence when I'm not speaking"
-msgstr "Þögn þegar ég tala ekki"
 
 msgid "When to remove the echo"
 msgstr "Hvenær á að fjarlægja bergmál"
 
-msgid ""
-"Automatic removes it when the microphone can hear the speakers, not with "
-"headphones"
-msgstr ""
-"Með Sjálfvirkt er það fjarlægt þegar hljóðneminn heyrir í hátölurunum, en "
-"ekki með heyrnartólum"
-
 msgid "Every microphone"
 msgstr "Allir hljóðnemar"
-
-msgid ""
-"Each microphone's volume, connector, volume for your voice and own filters, "
-"and the sound that plays, for recording"
-msgstr ""
-"Hljóðstyrkur hvers hljóðnema, tengi, hljóðstyrkur fyrir röddina þína og "
-"eigin síur, og hljóðið sem spilast, til upptöku"
 
 msgid "Playing"
 msgstr "Spilar"
@@ -3340,16 +3141,6 @@ msgstr "Lagfæra samstillingu, í millisekúndum"
 msgid "degrees"
 msgstr "gráður"
 
-msgid "What Light and High quality are"
-msgstr "Hvað Létt og Mikil gæði eru"
-
-msgid ""
-"Light uses DeepFilterNet3 (about 40 ms of delay). High quality uses "
-"DPDFNet-2 at 48 kHz (about 60 ms; some 5 times the processing)."
-msgstr ""
-"Létt notar DeepFilterNet3 (um 40 ms seinkun). Mikil gæði nota DPDFNet-2 við "
-"48 kHz (um 60 ms; um 5 sinnum meiri vinnsla)."
-
 msgid "{program} is running"
 msgstr "{program} er í gangi"
 
@@ -3376,158 +3167,6 @@ msgstr "Ekki vara við aftur"
 
 msgid "Remove {program}"
 msgstr "Fjarlægja {program}"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Enhance the sound of your speakers and headphones"
-msgstr "Bætir hljóðið í hátölurum og heyrnartólum"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"BigSound improves the sound of the speakers or headphones chosen in the "
-"system sound menu and cleans the microphone: richer bass on small speakers, "
-"clearer treble, a wider or more natural stereo image, steadier playback, and"
-" a voice without background noise or echo before any program records it. "
-"Each kind of output device gets a profile tuned for it when you switch to "
-"it."
-msgstr ""
-"BigSound bætir hljóðið í hátölurunum eða heyrnartólunum sem eru valin í "
-"hljóðvalmynd kerfisins og hreinsar hljóðnemann: fyllri bassi í litlum "
-"hátölurum, skýrari diskant, breiðari eða eðlilegri steríómynd, stöðugri "
-"afspilun og rödd án bakgrunnssuðs eða bergmáls áður en nokkurt forrit tekur "
-"hana upp. Hver tegund úttakstækis fær prófíl sem er sniðinn að henni þegar "
-"þú skiptir yfir í hana."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Features:"
-msgstr "Eiginleikar:"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it "
-"does not"
-msgstr ""
-"Upphafssíða sem segir hvort hljóðið virkar og býður lausnina þegar það gerir"
-" það ekki"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Psychoacoustic bass, a treble exciter, stereo widening, headphone crossfeed "
-"and HRTF spatialization"
-msgstr ""
-"Sálhljóðfræðilegur bassi, diskantörvun, steríóbreikkun, krossblöndun fyrir "
-"heyrnartól og HRTF-rýmishljóð"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"An automatic profile for laptop speakers, headphones, Bluetooth, TV and "
-"desktop speakers, or one you choose per device, and presets of your own"
-msgstr ""
-"Sjálfvirkur prófíll fyrir fartölvuhátalara, heyrnartól, Bluetooth, sjónvörp "
-"og borðhátalara, eða einn sem þú velur fyrir hvert tæki, auk þinna eigin "
-"forstillinga"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Microphone noise removal and echo cancellation, and an optional filter that "
-"lets through only your recorded voice"
-msgstr ""
-"Suðeyðing og bergmálseyðing fyrir hljóðnemann, og valfrjáls sía sem hleypir "
-"aðeins hljóðritaðri rödd þinni í gegn"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Volume, output and voice cleanup for each program and browser tab"
-msgstr ""
-"Hljóðstyrkur, úttak og raddhreinsun fyrir hvert forrit og hvern vafraflipa"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A symptom guide and a summary without personal data to paste into an AI "
-"assistant"
-msgstr ""
-"Leiðarvísir eftir einkennum og samantekt án persónuupplýsinga til að líma "
-"inn í gervigreindaraðstoð"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Whether the sound works, with the output and the microphone in use"
-msgstr "Hvort hljóðið virkar, með úttakinu og hljóðnemanum í notkun"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Listening: the output in use, its profile and quick adjustments"
-msgstr "Hlusta: úttakið í notkun, prófíll þess og flýtistillingar"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Speaking: the microphone, its noise removal and echo cancellation"
-msgstr "Tala: hljóðneminn, suðeyðing hans og bergmálseyðing"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Programs playing and recording, each with its volume, device and voice "
-"highlighting"
-msgstr ""
-"Forrit sem spila og taka upp, hvert með sinn hljóðstyrk, tæki og raddáherslu"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A new window and a new icon, and no service of its own: WirePlumber loads "
-"the processing into each output."
-msgstr ""
-"Nýr gluggi og nýtt tákn, og engin sérstök þjónusta: WirePlumber hleður "
-"vinnslunni inn í hvert úttak."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Pages for listening, speaking, programs and devices, with a status card that"
-" says why there is no sound and how to fix it."
-msgstr ""
-"Síður til að hlusta og tala og fyrir forrit og tæki, með stöðuspjaldi sem "
-"segir hvers vegna ekkert hljóð heyrist og hvernig á að laga það."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Natural depth places the sound in front while keeping each side in its "
-"place; it is the default."
-msgstr ""
-"Dýptin Náttúrulegt setur hljóðið fyrir framan þig en heldur hvorri hlið á "
-"sínum stað; hún er sjálfgefin."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Each microphone runs its own filters: noise reduction, a voice print that "
-"keeps only your voice, a de-esser and echo cancellation."
-msgstr ""
-"Hver hljóðnemi keyrir sínar eigin síur: suðeyðingu, raddfar sem heldur "
-"aðeins eftir röddinni þinni, s-deyfi og bergmálseyðingu."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Headphone correction adjusted to each ear, or imported from an Equalizer APO"
-" file."
-msgstr ""
-"Heyrnartólaleiðrétting stillt fyrir hvort eyra eða flutt inn úr Equalizer "
-"APO-skrá."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Head models loaded from SOFA files, and sound played on several outputs at "
-"once."
-msgstr ""
-"Höfuðmælingar hlaðnar úr SOFA-skrám og hljóð spilað á mörgum úttökum í einu."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A support report in plain words, with fixes and a text ready for an AI "
-"assistant."
-msgstr ""
-"Stuðningsskýrsla á einföldu máli, með lagfæringum og texta tilbúnum fyrir "
-"gervigreindaraðstoð."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Processing follows the system when it switches outputs, and the daemon "
-"starts at login and on demand."
-msgstr ""
-"Vinnslan fylgir kerfinu þegar það skiptir um úttak og bakgrunnsferlið ræsist"
-" við innskráningu og eftir þörfum."
 
 #. Times: a number followed by the multiplication sign, as in 1.5×
 #, rust-format
@@ -3600,16 +3239,10 @@ msgstr "Náði hámarki"
 msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
 msgstr "Hljóðið náði hámarki og bjagaðist. Lækkaðu hljóðstyrkinn; smelltu til að hreinsa þetta."
 
-msgid "Values set on the command line replace the recommended ones for the Light noise filter."
-msgstr "Gildi sem sett eru á skipanalínunni koma í stað ráðlögðu gildanna fyrir suðsíuna Létt."
-
 msgid "{count} path leads here"
 msgid_plural "{count} paths lead here"
 msgstr[0] "{count} leið liggur hingað"
 msgstr[1] "{count} leiðir liggja hingað"
-
-msgid "Removes fan, keyboard and other noises"
-msgstr "Fjarlægir suð frá viftu, lyklaborði og fleiru"
 
 msgid "Choose at least two places"
 msgstr "Veldu að minnsta kosti tvo staði"
@@ -3710,17 +3343,11 @@ msgstr "Lækkar hljóðstyrkinn jafn mikið og punktarnir hækka hann, svo aukni
 msgid "Lower these points"
 msgstr "Lækka þessa punkta"
 
-msgid "More body and presence, as on the radio"
-msgstr "Meiri fylling og nærvera, eins og í útvarpi"
-
 msgid "Point {number}"
 msgstr "Punktur {number}"
 
 msgid "Removes the low hum of a desk, a fan or traffic under the voice"
 msgstr "Fjarlægir djúpa suðið frá borði, viftu eða umferð undir röddinni"
-
-msgid "Shaped by you in the equalizer"
-msgstr "Mótað af þér í tónjafnaranum"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Hljóðið bjagast nálægt {frequency}, þar sem punktarnir hækka það."
@@ -3736,7 +3363,3 @@ msgstr "Tólf punktar, Skera umframbassa og sjálfvirkur hljóðstyrkur"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Hækkar eða lækkar hvern hluta raddarinnar"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
-msgstr "Tólf punkta stikaður tónjafnari yfir lifandi tíðnisviði, leiðrétting fyrir heyrnartól og þjappa með true-peak-takmarkara"

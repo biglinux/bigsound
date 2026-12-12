@@ -154,14 +154,8 @@ msgstr "{card} 모드"
 msgid "Wireless sound quality of {card}"
 msgstr "{card}의 무선 음질"
 
-msgid "Sound card mode"
-msgstr "사운드 카드 모드"
-
 msgid "The mode decides which outputs and inputs the card offers"
 msgstr "모드에 따라 카드가 제공하는 출력과 입력이 정해집니다"
-
-msgid "Best sound, no microphone"
-msgstr "최고 음질, 마이크 없음"
 
 msgid ""
 "This mode is not available now. Turn on the TV or the receiver and check the"
@@ -331,10 +325,6 @@ msgstr "마이크 클리핑 방지가 작동을 멈췄습니다. 마이크가 �
 
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr "에코 제거가 작동을 멈췄습니다. 마이크에 에코가 그대로 녹음됩니다."
-
-msgid ""
-"Softening harsh S sounds stopped working: the microphone records without it."
-msgstr "치찰음 완화가 작동을 멈췄습니다. 마이크가 이 기능 없이 녹음합니다."
 
 msgid "Noise filter"
 msgstr "잡음 필터"
@@ -591,9 +581,6 @@ msgstr "출력 없음"
 
 msgid "No input"
 msgstr "입력 없음"
-
-msgid "{device} · muted"
-msgstr "{device} · 음소거됨"
 
 msgid "Programs"
 msgstr "프로그램"
@@ -923,10 +910,6 @@ msgstr "Bluetooth: 최대 음량이 제한되고 소리가 조금 늦게 전달�
 msgid "Recognized as a Bluetooth speaker"
 msgstr "Bluetooth 스피커로 인식됨"
 
-msgid ""
-"Turn on Improve the sound to choose the optimization and the other settings."
-msgstr "최적화와 기타 설정을 고르려면 ‘음질 향상’을 켜세요."
-
 msgid "Automatic"
 msgstr "자동"
 
@@ -1015,9 +998,6 @@ msgstr "BigSound가 이 장치의 소리를 건드리지 않습니다. 지연도
 
 msgid "No enhancements; only Bluetooth's protection against distortion stays"
 msgstr "음질 향상 없음. Bluetooth의 왜곡 방지만 유지됩니다"
-
-msgid "No enhancements on this device, by your choice."
-msgstr "선택에 따라 이 장치에서는 음질 향상을 하지 않습니다."
 
 msgid "This device plays the original sound."
 msgstr "이 장치는 원음을 재생합니다."
@@ -1518,67 +1498,23 @@ msgstr "목소리 주변의 잡음을 없앱니다"
 msgid "More filters"
 msgstr "추가 필터"
 
-msgid "Even out speech, soften harsh S sounds and equalizer"
-msgstr "말소리 평준화, 치찰음 완화, 이퀄라이저"
-
 msgid "Compressor"
 msgstr "컴프레서"
 
 msgid "How much to even out (compressor)"
 msgstr "평준화 정도(컴프레서)"
 
-msgid "Soften harsh S sounds"
-msgstr "치찰음 완화"
-
-msgid "De-esser"
-msgstr "디에서"
-
-msgid "How much to soften (de-esser)"
-msgstr "완화 정도(디에서)"
-
-msgid "Microphones without filters of their own follow these"
-msgstr "전용 필터가 없는 마이크는 이 필터를 따릅니다"
-
-msgid "No microphone follows these filters now."
-msgstr "지금 이 필터를 따르는 마이크가 없습니다."
-
-msgid "{count} microphone follows these filters now."
-msgid_plural "{count} microphones follow these filters now."
-msgstr[0] "지금 마이크 {count}개가 이 필터를 따릅니다."
-
-msgid "{count} microphone has filters of its own."
-msgid_plural "{count} microphones have filters of their own."
-msgstr[0] "마이크 {count}개에 전용 필터가 있습니다."
-
 msgid "Voice sound"
 msgstr "목소리 음색"
 
-msgid "Mutes leftover noise while you are not talking."
-msgstr "말하지 않는 동안 남은 잡음을 음소거합니다."
-
 msgid "Voice detection"
 msgstr "음성 감지"
-
-msgid ""
-"Sensitive keeps quiet voices and lets more noise through; strict mutes more "
-"noise and may cut faint words."
-msgstr ""
-"‘민감’은 작은 목소리를 살리지만 잡음이 더 많이 통과하고, ‘엄격’은 잡음을 더 많이 음소거하지만 희미한 말이 잘릴 수 있습니다."
-
-msgid "Very sensitive"
-msgstr "매우 민감"
-
-msgid "Sensitive"
-msgstr "민감"
 
 msgid "Normal"
 msgstr "보통"
 
 msgid "Strict"
 msgstr "엄격"
-
-msgid "Very strict"
-msgstr "매우 엄격"
 
 msgid "Podcast"
 msgstr "팟캐스트"
@@ -1613,11 +1549,6 @@ msgstr "끔"
 
 msgid "Microphone filters"
 msgstr "마이크 필터"
-
-msgid ""
-"Turns the filters of every microphone on or off, their own and echo "
-"cancellation included"
-msgstr "모든 마이크의 필터(전용 필터와 에코 제거 포함)를 켜거나 끕니다"
 
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
@@ -2196,9 +2127,6 @@ msgstr "청력에 맞게 조정됨"
 msgid "The hearing test stopped"
 msgstr "청력 테스트가 중지되었습니다"
 
-msgid "Play on more than one place at once…"
-msgstr "여러 곳에서 동시에 재생…"
-
 msgid "Fix the sync"
 msgstr "동기화 맞추기"
 
@@ -2218,7 +2146,6 @@ msgstr "재생하는 곳끼리 소리가 조금 어긋날 수 있습니다. ‘�
 msgid "Choose 2 places or more"
 msgstr "두 곳 이상을 선택하세요"
 
-
 msgid "Low"
 msgstr "낮음"
 
@@ -2228,34 +2155,11 @@ msgstr "다소 큼"
 msgid "Home"
 msgstr "홈"
 
-msgid "Sound service stopped"
-msgstr "사운드 서비스 중지됨"
-
-msgid "Enhancements not loaded"
-msgstr "음질 향상을 불러오지 못함"
-
-msgid "Voice enhancements stopped"
-msgstr "음성 향상 중지됨"
-
-msgid "Enhancements stopped"
-msgstr "음질 향상 중지됨"
-
-msgid "No sound: muted"
-msgstr "소리 없음: 음소거됨"
-
 msgid "All good"
 msgstr "문제 없음"
 
-msgid "{program} is playing, but nothing comes out"
-msgstr "{program}에서 재생 중이지만 아무 소리도 나오지 않습니다"
-
 msgid "The sound service stopped"
 msgstr "사운드 서비스가 중지되었습니다"
-
-msgid ""
-"Nothing carries the sound from programs to the speakers and headphones now, "
-"so nothing plays or records."
-msgstr "지금은 프로그램의 소리를 스피커와 헤드폰으로 전달하는 것이 없어 아무것도 재생하거나 녹음할 수 없습니다."
 
 msgid "Restart the sound service"
 msgstr "사운드 서비스 다시 시작"
@@ -2269,66 +2173,14 @@ msgstr "사운드 서비스를 다시 시작할 수 없습니다"
 msgid "systemd did not finish within {seconds} seconds"
 msgstr "systemd가 {seconds}초 안에 끝나지 않았습니다"
 
-msgid "Restart again"
-msgstr "한 번 더 다시 시작"
-
-msgid "Sound service unstable"
-msgstr "사운드 서비스 불안정"
-
-msgid "The sound service keeps restarting"
-msgstr "사운드 서비스가 계속 다시 시작되고 있습니다"
-
-msgid ""
-"The sound service went down {count} time in the last minute. The sound may "
-"cut out or disappear."
-msgid_plural ""
-"The sound service went down {count} times in the last minute. The sound may "
-"cut out or disappear."
-msgstr[0] "지난 1분 동안 사운드 서비스가 {count}번 중단되었습니다. 소리가 끊기거나 사라질 수 있습니다."
-
-msgid "Restarting did not help"
-msgstr "다시 시작해도 해결되지 않았습니다"
-
-msgid ""
-"The sound service keeps going down after restarting. Ask for help: BigSound "
-"prepares a summary without personal data."
-msgstr ""
-"다시 시작한 뒤에도 사운드 서비스가 계속 중단됩니다. 도움을 요청하세요. BigSound가 개인 정보가 없는 요약을 준비합니다."
-
 msgid "Unstable"
 msgstr "불안정"
-
-msgid "{device} · unstable"
-msgstr "{device} · 불안정"
-
-msgid "The enhancements were not loaded"
-msgstr "음질 향상 기능을 불러오지 못했습니다"
-
-msgid ""
-"The sound service started without BigSound's configuration. The sound plays "
-"without enhancements and voices cannot be highlighted."
-msgstr "사운드 서비스가 BigSound 구성 없이 시작되었습니다. 소리가 음질 향상 없이 재생되며 목소리를 강조할 수 없습니다."
-
-msgid "The sound enhancements stopped"
-msgstr "음질 향상 기능이 중지되었습니다"
-
-msgid "The sound goes on without them"
-msgstr "소리는 이 기능 없이 계속 재생됩니다"
-
-msgid "The voice enhancements stopped"
-msgstr "음성 향상 기능이 중지되었습니다"
-
-msgid "Your microphone keeps working without them"
-msgstr "마이크는 이 기능 없이 계속 작동합니다"
 
 msgid "Listen"
 msgstr "듣기"
 
 msgid "Speak"
 msgstr "말하기"
-
-msgid "Change where the sound plays"
-msgstr "소리 재생 위치 변경"
 
 msgid "Change the microphone"
 msgstr "마이크 변경"
@@ -2350,9 +2202,6 @@ msgstr "사운드 서비스 없음"
 
 msgid "Sound level of {device}"
 msgstr "{device}의 사운드 레벨"
-
-msgid "Improve the sound"
-msgstr "음질 향상"
 
 msgid "Automatic: tuned for laptop speakers"
 msgstr "자동: 노트북 스피커에 맞게 조정"
@@ -2507,18 +2356,6 @@ msgstr "목소리 다듬기"
 msgid "Noise filter quality"
 msgstr "잡음 필터 품질"
 
-msgid "Noise filter intensity"
-msgstr "잡음 필터 강도"
-
-msgid "Which to choose?"
-msgstr "무엇을 골라야 하나요?"
-
-msgid "fast, removes common noise."
-msgstr "빠르며 일반적인 잡음을 제거합니다."
-
-msgid "removes more, uses more of the computer."
-msgstr "더 많이 제거하지만 컴퓨터를 더 많이 사용합니다."
-
 msgid "Technical details"
 msgstr "기술 세부 정보"
 
@@ -2533,30 +2370,14 @@ msgid ""
 "quiet speech, and each microphone"
 msgstr "에코 제거 시점, 말하지 않을 때 무음, 크고 작은 말소리 평준화, 마이크별 설정"
 
-msgid "Your voice as it is"
-msgstr "있는 그대로의 목소리"
-
 msgid "Even out loud and quiet speech"
 msgstr "크고 작은 말소리 평준화"
-
-msgid "Silence when I'm not speaking"
-msgstr "말하지 않을 때 무음"
 
 msgid "When to remove the echo"
 msgstr "에코 제거 시점"
 
-msgid ""
-"Automatic removes it when the microphone can hear the speakers, not with "
-"headphones"
-msgstr "‘자동’은 마이크에 스피커 소리가 들릴 때 제거하며, 헤드폰을 쓸 때는 제거하지 않습니다"
-
 msgid "Every microphone"
 msgstr "모든 마이크"
-
-msgid ""
-"Each microphone's volume, connector, volume for your voice and own filters, "
-"and the sound that plays, for recording"
-msgstr "각 마이크의 음량, 커넥터, 목소리에 맞춘 음량, 전용 필터, 녹음용 재생 소리"
 
 msgid "Playing"
 msgstr "재생 중"
@@ -3116,16 +2937,6 @@ msgstr "동기화 맞추기(밀리초)"
 msgid "degrees"
 msgstr "도"
 
-msgid "What Light and High quality are"
-msgstr "‘경량’과 ‘고품질’이란"
-
-msgid ""
-"Light uses DeepFilterNet3 (about 40 ms of delay). High quality uses "
-"DPDFNet-2 at 48 kHz (about 60 ms; some 5 times the processing)."
-msgstr ""
-"‘경량’은 DeepFilterNet3를 사용합니다(약 40 ms 지연). ‘고품질’은 48 kHz에서 DPDFNet-2를 사용합니다(약 "
-"60 ms, 처리량은 약 5배)."
-
 msgid "{program} is running"
 msgstr "{program}이(가) 실행 중입니다"
 
@@ -3150,128 +2961,6 @@ msgstr "다시 경고하지 않기"
 
 msgid "Remove {program}"
 msgstr "{program} 제거"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Enhance the sound of your speakers and headphones"
-msgstr "스피커와 헤드폰의 음질 향상"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"BigSound improves the sound of the speakers or headphones chosen in the "
-"system sound menu and cleans the microphone: richer bass on small speakers, "
-"clearer treble, a wider or more natural stereo image, steadier playback, and"
-" a voice without background noise or echo before any program records it. "
-"Each kind of output device gets a profile tuned for it when you switch to "
-"it."
-msgstr ""
-"BigSound는 시스템 사운드 메뉴에서 선택한 스피커나 헤드폰의 소리를 개선하고 마이크 소리를 깨끗하게 다듬습니다. 작은 스피커에서도 "
-"풍성한 저음, 더 선명한 고음, 더 넓거나 더 자연스러운 스테레오 이미지, 안정적인 재생을 제공하며, 프로그램이 녹음하기 전에 목소리에서"
-" 배경 잡음과 에코를 없앱니다. 출력 장치 종류마다 해당 장치로 전환하면 그에 맞게 조정된 프로필이 적용됩니다."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Features:"
-msgstr "기능:"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it "
-"does not"
-msgstr "소리가 제대로 나오는지 알려 주고, 그렇지 않으면 해결 방법을 제시하는 홈 화면"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Psychoacoustic bass, a treble exciter, stereo widening, headphone crossfeed "
-"and HRTF spatialization"
-msgstr "심리음향 저음, 고음 익사이터, 스테레오 확장, 헤드폰 크로스피드, HRTF 공간화"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"An automatic profile for laptop speakers, headphones, Bluetooth, TV and "
-"desktop speakers, or one you choose per device, and presets of your own"
-msgstr ""
-"노트북 스피커, 헤드폰, Bluetooth, TV, 데스크톱 스피커용 자동 프로필 또는 장치별로 고르는 프로필, 그리고 나만의 프리셋"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Microphone noise removal and echo cancellation, and an optional filter that "
-"lets through only your recorded voice"
-msgstr "마이크 잡음 제거와 에코 제거, 그리고 녹음해 둔 내 목소리만 통과시키는 선택 필터"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Volume, output and voice cleanup for each program and browser tab"
-msgstr "프로그램과 브라우저 탭별 음량, 출력, 목소리 다듬기"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A symptom guide and a summary without personal data to paste into an AI "
-"assistant"
-msgstr "증상별 안내와 AI 도우미에 붙여 넣을 수 있는 개인 정보 없는 요약"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Whether the sound works, with the output and the microphone in use"
-msgstr "소리가 제대로 나오는지 여부와 사용 중인 출력 및 마이크"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Listening: the output in use, its profile and quick adjustments"
-msgstr "듣기: 사용 중인 출력, 해당 프로필, 빠른 조정"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Speaking: the microphone, its noise removal and echo cancellation"
-msgstr "말하기: 마이크, 잡음 제거와 에코 제거"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Programs playing and recording, each with its volume, device and voice "
-"highlighting"
-msgstr "재생 및 녹음 중인 프로그램과 각각의 음량, 장치, 음성 강조"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A new window and a new icon, and no service of its own: WirePlumber loads "
-"the processing into each output."
-msgstr "새 창과 새 아이콘을 갖추었고 별도 서비스는 없습니다. WirePlumber가 각 출력에 처리를 불러옵니다."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Pages for listening, speaking, programs and devices, with a status card that"
-" says why there is no sound and how to fix it."
-msgstr "‘듣기’, ‘말하기’, ‘프로그램’, ‘장치’ 페이지와, 소리가 나지 않는 이유와 해결 방법을 알려 주는 상태 카드."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Natural depth places the sound in front while keeping each side in its "
-"place; it is the default."
-msgstr "‘자연스러움’ 깊이는 좌우 각 방향을 제자리에 유지하면서 소리를 앞쪽에 배치하며, 기본값입니다."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Each microphone runs its own filters: noise reduction, a voice print that "
-"keeps only your voice, a de-esser and echo cancellation."
-msgstr "마이크마다 자체 필터가 동작합니다: 잡음 제거, 내 목소리만 남기는 음성 지문, 디에서, 에코 제거."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Headphone correction adjusted to each ear, or imported from an Equalizer APO"
-" file."
-msgstr "양쪽 귀에 각각 맞춘 헤드폰 보정, 또는 Equalizer APO 파일에서 가져온 보정."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Head models loaded from SOFA files, and sound played on several outputs at "
-"once."
-msgstr "SOFA 파일에서 불러온 머리 측정 데이터와 여러 출력에서의 동시 재생."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A support report in plain words, with fixes and a text ready for an AI "
-"assistant."
-msgstr "해결 방법과 AI 도우미에 바로 넣을 수 있는 텍스트가 담긴, 쉬운 말로 쓴 지원 보고서."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Processing follows the system when it switches outputs, and the daemon "
-"starts at login and on demand."
-msgstr "시스템이 출력을 바꾸면 처리도 따라가며, 백그라운드 프로세스는 로그인할 때와 필요할 때 시작됩니다."
 
 #. Times: a number followed by the multiplication sign, as in 1.5×
 #, rust-format
@@ -3344,15 +3033,9 @@ msgstr "최대치에 도달함"
 msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
 msgstr "소리가 최대치에 도달해 왜곡되었습니다. 음량을 낮추세요. 이 알림을 지우려면 클릭하세요."
 
-msgid "Values set on the command line replace the recommended ones for the Light noise filter."
-msgstr "명령줄에서 지정한 값이 잡음 필터 '경량'의 권장 값을 대체합니다."
-
 msgid "{count} path leads here"
 msgid_plural "{count} paths lead here"
 msgstr[0] "이 항목으로 이어지는 경로 {count}개"
-
-msgid "Removes fan, keyboard and other noises"
-msgstr "팬, 키보드 및 기타 소음을 제거합니다"
 
 msgid "Choose at least two places"
 msgstr "두 곳 이상 선택하세요"
@@ -3453,17 +3136,11 @@ msgstr "포인트가 올린 만큼 음량을 낮추므로, 강조해도 음량�
 msgid "Lower these points"
 msgstr "이 포인트 낮추기"
 
-msgid "More body and presence, as on the radio"
-msgstr "라디오처럼 더 풍성하고 존재감 있는 소리"
-
 msgid "Point {number}"
 msgstr "포인트 {number}"
 
 msgid "Removes the low hum of a desk, a fan or traffic under the voice"
 msgstr "목소리 아래에 깔리는 책상, 팬, 교통 소음의 낮은 웅웅거림을 제거합니다"
-
-msgid "Shaped by you in the equalizer"
-msgstr "이퀄라이저에서 직접 조정함"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "{frequency} 근처에서 소리가 왜곡됩니다. 포인트가 이 대역을 높이고 있습니다."
@@ -3479,7 +3156,3 @@ msgstr "12개 포인트, 과도한 저음 차단, 자동 음량"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "목소리의 각 부분을 높이거나 낮춥니다"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
-msgstr "라이브 스펙트럼 위의 12포인트 파라메트릭 이퀄라이저, 헤드폰 보정, 트루 피크 리미터가 있는 컴프레서"

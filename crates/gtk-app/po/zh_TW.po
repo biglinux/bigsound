@@ -153,14 +153,8 @@ msgstr "{card} 的模式"
 msgid "Wireless sound quality of {card}"
 msgstr "{card} 的無線音質"
 
-msgid "Sound card mode"
-msgstr "音效卡模式"
-
 msgid "The mode decides which outputs and inputs the card offers"
 msgstr "模式決定音效卡提供哪些輸出與輸入"
-
-msgid "Best sound, no microphone"
-msgstr "最佳音質，無麥克風"
 
 msgid ""
 "This mode is not available now. Turn on the TV or the receiver and check the"
@@ -327,10 +321,6 @@ msgstr "麥克風的削波保護停止運作：麥克風錄音時沒有保護。
 
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr "回音消除停止運作：麥克風錄音時會帶有回音。"
-
-msgid ""
-"Softening harsh S sounds stopped working: the microphone records without it."
-msgstr "刺耳「S」音柔化停止運作：麥克風錄音時不再柔化。"
 
 msgid "Noise filter"
 msgstr "降噪"
@@ -586,9 +576,6 @@ msgstr "無輸出"
 
 msgid "No input"
 msgstr "無輸入"
-
-msgid "{device} · muted"
-msgstr "{device} · 已靜音"
 
 msgid "Programs"
 msgstr "程式"
@@ -917,10 +904,6 @@ msgstr "藍牙：最大音量受到限制，且聲音會稍有延遲。如需現
 msgid "Recognized as a Bluetooth speaker"
 msgstr "已辨識為藍牙喇叭"
 
-msgid ""
-"Turn on Improve the sound to choose the optimization and the other settings."
-msgstr "開啟「改善聲音」以選擇最佳化與其他設定。"
-
 msgid "Automatic"
 msgstr "自動"
 
@@ -1009,9 +992,6 @@ msgstr "BigSound 不處理此裝置的聲音；無延遲"
 
 msgid "No enhancements; only Bluetooth's protection against distortion stays"
 msgstr "無增強；僅保留藍牙的防失真保護"
-
-msgid "No enhancements on this device, by your choice."
-msgstr "依照您的選擇，此裝置不使用增強。"
 
 msgid "This device plays the original sound."
 msgstr "此裝置播放原始聲音。"
@@ -1510,66 +1490,23 @@ msgstr "去除您聲音周圍的雜訊"
 msgid "More filters"
 msgstr "更多濾鏡"
 
-msgid "Even out speech, soften harsh S sounds and equalizer"
-msgstr "平衡語音音量、柔化刺耳的「S」音以及等化器"
-
 msgid "Compressor"
 msgstr "壓縮器"
 
 msgid "How much to even out (compressor)"
 msgstr "平衡程度（壓縮器）"
 
-msgid "Soften harsh S sounds"
-msgstr "柔化刺耳的「S」音"
-
-msgid "De-esser"
-msgstr "齒音消除器"
-
-msgid "How much to soften (de-esser)"
-msgstr "柔化程度（齒音消除器）"
-
-msgid "Microphones without filters of their own follow these"
-msgstr "沒有獨立濾鏡的麥克風會跟隨這些設定"
-
-msgid "No microphone follows these filters now."
-msgstr "目前沒有麥克風跟隨這些濾鏡。"
-
-msgid "{count} microphone follows these filters now."
-msgid_plural "{count} microphones follow these filters now."
-msgstr[0] "目前有 {count} 個麥克風跟隨這些濾鏡。"
-
-msgid "{count} microphone has filters of its own."
-msgid_plural "{count} microphones have filters of their own."
-msgstr[0] "有 {count} 個麥克風使用獨立濾鏡。"
-
 msgid "Voice sound"
 msgstr "人聲音色"
 
-msgid "Mutes leftover noise while you are not talking."
-msgstr "在您不說話時，將殘留的雜訊靜音。"
-
 msgid "Voice detection"
 msgstr "人聲偵測"
-
-msgid ""
-"Sensitive keeps quiet voices and lets more noise through; strict mutes more "
-"noise and may cut faint words."
-msgstr "「靈敏」會保留輕柔的人聲，但會放過更多雜訊；「嚴格」會濾除更多雜訊，但可能切掉微弱的字詞。"
-
-msgid "Very sensitive"
-msgstr "非常靈敏"
-
-msgid "Sensitive"
-msgstr "靈敏"
 
 msgid "Normal"
 msgstr "正常"
 
 msgid "Strict"
 msgstr "嚴格"
-
-msgid "Very strict"
-msgstr "非常嚴格"
 
 msgid "Podcast"
 msgstr "Podcast"
@@ -1604,11 +1541,6 @@ msgstr "關閉"
 
 msgid "Microphone filters"
 msgstr "麥克風濾鏡"
-
-msgid ""
-"Turns the filters of every microphone on or off, their own and echo "
-"cancellation included"
-msgstr "開啟或關閉所有麥克風的濾鏡，包括其獨立濾鏡與回音消除"
 
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
@@ -2170,9 +2102,6 @@ msgstr "已依照您的聽力調整"
 msgid "The hearing test stopped"
 msgstr "聽力測試已停止"
 
-msgid "Play on more than one place at once…"
-msgstr "同時在多個位置播放…"
-
 msgid "Fix the sync"
 msgstr "修正同步"
 
@@ -2192,7 +2121,6 @@ msgstr "它們之間的聲音可能稍有不同步；請在「修正同步」中
 msgid "Choose 2 places or more"
 msgstr "請選擇 2 個或更多位置"
 
-
 msgid "Low"
 msgstr "低"
 
@@ -2202,34 +2130,11 @@ msgstr "音量接近過大"
 msgid "Home"
 msgstr "首頁"
 
-msgid "Sound service stopped"
-msgstr "音訊服務已停止"
-
-msgid "Enhancements not loaded"
-msgstr "增強未載入"
-
-msgid "Voice enhancements stopped"
-msgstr "人聲增強已停止"
-
-msgid "Enhancements stopped"
-msgstr "增強已停止"
-
-msgid "No sound: muted"
-msgstr "沒有聲音：已靜音"
-
 msgid "All good"
 msgstr "一切正常"
 
-msgid "{program} is playing, but nothing comes out"
-msgstr "{program} 正在播放，但沒有聲音輸出"
-
 msgid "The sound service stopped"
 msgstr "音訊服務已停止"
-
-msgid ""
-"Nothing carries the sound from programs to the speakers and headphones now, "
-"so nothing plays or records."
-msgstr "目前沒有任何元件將聲音從程式傳送到喇叭與耳機，因此無法播放或錄音。"
 
 msgid "Restart the sound service"
 msgstr "重新啟動音訊服務"
@@ -2243,65 +2148,14 @@ msgstr "無法重新啟動音訊服務"
 msgid "systemd did not finish within {seconds} seconds"
 msgstr "systemd 未在 {seconds} 秒內完成"
 
-msgid "Restart again"
-msgstr "再次重新啟動"
-
-msgid "Sound service unstable"
-msgstr "音訊服務不穩定"
-
-msgid "The sound service keeps restarting"
-msgstr "音訊服務不斷重新啟動"
-
-msgid ""
-"The sound service went down {count} time in the last minute. The sound may "
-"cut out or disappear."
-msgid_plural ""
-"The sound service went down {count} times in the last minute. The sound may "
-"cut out or disappear."
-msgstr[0] "音訊服務在過去一分鐘內中斷了 {count} 次。聲音可能會斷斷續續或消失。"
-
-msgid "Restarting did not help"
-msgstr "重新啟動沒有解決問題"
-
-msgid ""
-"The sound service keeps going down after restarting. Ask for help: BigSound "
-"prepares a summary without personal data."
-msgstr "音訊服務在重新啟動後仍不斷中斷。請尋求協助：BigSound 會準備一份不含個人資料的摘要。"
-
 msgid "Unstable"
 msgstr "不穩定"
-
-msgid "{device} · unstable"
-msgstr "{device} · 不穩定"
-
-msgid "The enhancements were not loaded"
-msgstr "增強未載入"
-
-msgid ""
-"The sound service started without BigSound's configuration. The sound plays "
-"without enhancements and voices cannot be highlighted."
-msgstr "音訊服務在啟動時未載入 BigSound 的組態。聲音在沒有增強的情況下播放，且無法突顯人聲。"
-
-msgid "The sound enhancements stopped"
-msgstr "聲音增強已停止"
-
-msgid "The sound goes on without them"
-msgstr "聲音在沒有增強的情況下繼續播放"
-
-msgid "The voice enhancements stopped"
-msgstr "人聲增強已停止"
-
-msgid "Your microphone keeps working without them"
-msgstr "您的麥克風在沒有增強的情況下繼續運作"
 
 msgid "Listen"
 msgstr "聆聽"
 
 msgid "Speak"
 msgstr "說話"
-
-msgid "Change where the sound plays"
-msgstr "變更聲音播放位置"
 
 msgid "Change the microphone"
 msgstr "更換麥克風"
@@ -2323,9 +2177,6 @@ msgstr "沒有音訊服務"
 
 msgid "Sound level of {device}"
 msgstr "{device} 的聲音準位"
-
-msgid "Improve the sound"
-msgstr "改善聲音"
 
 msgid "Automatic: tuned for laptop speakers"
 msgstr "自動：已針對筆電喇叭調校"
@@ -2477,18 +2328,6 @@ msgstr "人聲淨化"
 msgid "Noise filter quality"
 msgstr "降噪品質"
 
-msgid "Noise filter intensity"
-msgstr "降噪強度"
-
-msgid "Which to choose?"
-msgstr "該選哪個？"
-
-msgid "fast, removes common noise."
-msgstr "速度快，去除常見雜訊。"
-
-msgid "removes more, uses more of the computer."
-msgstr "去除更多雜訊，佔用更多電腦資源。"
-
 msgid "Technical details"
 msgstr "技術細節"
 
@@ -2503,30 +2342,14 @@ msgid ""
 "quiet speech, and each microphone"
 msgstr "何時消除回音、不說話時靜音、平衡大聲與小聲的說話，以及每個麥克風"
 
-msgid "Your voice as it is"
-msgstr "維持您的原聲"
-
 msgid "Even out loud and quiet speech"
 msgstr "平衡大聲與小聲的說話"
-
-msgid "Silence when I'm not speaking"
-msgstr "不說話時靜音"
 
 msgid "When to remove the echo"
 msgstr "何時消除回音"
 
-msgid ""
-"Automatic removes it when the microphone can hear the speakers, not with "
-"headphones"
-msgstr "「自動」會在麥克風能聽到喇叭時消除回音，使用耳機時則不消除"
-
 msgid "Every microphone"
 msgstr "所有麥克風"
-
-msgid ""
-"Each microphone's volume, connector, volume for your voice and own filters, "
-"and the sound that plays, for recording"
-msgstr "每個麥克風的音量、接頭、適合您聲音的音量、獨立濾鏡，以及正在播放的聲音（供錄製使用）"
 
 msgid "Playing"
 msgstr "播放中"
@@ -3085,16 +2908,6 @@ msgstr "修正同步，單位為毫秒"
 msgid "degrees"
 msgstr "度"
 
-msgid "What Light and High quality are"
-msgstr "「輕量」與「高品質」是什麼"
-
-msgid ""
-"Light uses DeepFilterNet3 (about 40 ms of delay). High quality uses "
-"DPDFNet-2 at 48 kHz (about 60 ms; some 5 times the processing)."
-msgstr ""
-"「輕量」使用 DeepFilterNet3（約 40 ms 延遲）。「高品質」使用 48 kHz 的 DPDFNet-2（約 60 ms；處理量約為 5"
-" 倍）。"
-
 msgid "{program} is running"
 msgstr "{program} 正在執行"
 
@@ -3119,126 +2932,6 @@ msgstr "不再提醒"
 
 msgid "Remove {program}"
 msgstr "解除安裝 {program}"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Enhance the sound of your speakers and headphones"
-msgstr "改善喇叭與耳機的音質"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"BigSound improves the sound of the speakers or headphones chosen in the "
-"system sound menu and cleans the microphone: richer bass on small speakers, "
-"clearer treble, a wider or more natural stereo image, steadier playback, and"
-" a voice without background noise or echo before any program records it. "
-"Each kind of output device gets a profile tuned for it when you switch to "
-"it."
-msgstr ""
-"BigSound "
-"可以改善在系統聲音選單中所選喇叭或耳機的聲音，並淨化麥克風：讓小喇叭的低音更豐富、高音更清晰、立體聲像更寬廣或更自然、播放音量更平穩，並在任何程式錄音之前去除人聲中的背景雜訊與回音。每種輸出裝置在您切換到它時，都會取得專為其調校的設定檔。"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Features:"
-msgstr "功能："
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it "
-"does not"
-msgstr "首頁會告訴您聲音是否正常，並在出現問題時提供解決方法"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Psychoacoustic bass, a treble exciter, stereo widening, headphone crossfeed "
-"and HRTF spatialization"
-msgstr "心理聲學低音、高音激勵器、立體聲展寬、耳機交叉饋送與 HRTF 空間化"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"An automatic profile for laptop speakers, headphones, Bluetooth, TV and "
-"desktop speakers, or one you choose per device, and presets of your own"
-msgstr "為筆電喇叭、耳機、藍牙、電視與桌上型喇叭提供自動設定檔，也可以為每個裝置自行選擇，還能使用您自己的設定檔"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Microphone noise removal and echo cancellation, and an optional filter that "
-"lets through only your recorded voice"
-msgstr "麥克風降噪與回音消除，以及一個選用濾鏡，只讓與您錄製的聲音相符的人聲通過"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Volume, output and voice cleanup for each program and browser tab"
-msgstr "為每個程式與瀏覽器分頁分別設定音量、輸出與人聲淨化"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A symptom guide and a summary without personal data to paste into an AI "
-"assistant"
-msgstr "症狀指南，以及一份可貼到 AI 助理中、不含個人資料的摘要"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Whether the sound works, with the output and the microphone in use"
-msgstr "聲音是否正常，以及正在使用的輸出與麥克風"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Listening: the output in use, its profile and quick adjustments"
-msgstr "聆聽：正在使用的輸出、其設定檔與快速調整"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Speaking: the microphone, its noise removal and echo cancellation"
-msgstr "說話：麥克風、其降噪與回音消除"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Programs playing and recording, each with its volume, device and voice "
-"highlighting"
-msgstr "正在播放與錄音的程式，每個程式都有各自的音量、裝置與人聲突顯"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A new window and a new icon, and no service of its own: WirePlumber loads "
-"the processing into each output."
-msgstr "全新的視窗與圖示，沒有獨立的服務：由 WirePlumber 將處理載入每個輸出。"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Pages for listening, speaking, programs and devices, with a status card that"
-" says why there is no sound and how to fix it."
-msgstr "「聆聽」、「說話」、「程式」與「裝置」頁面，以及一張狀態卡片，說明為何沒有聲音以及如何修正。"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Natural depth places the sound in front while keeping each side in its "
-"place; it is the default."
-msgstr "「自然」深度將聲音置於前方，同時讓左右兩側維持原位；這是預設值。"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Each microphone runs its own filters: noise reduction, a voice print that "
-"keeps only your voice, a de-esser and echo cancellation."
-msgstr "每個麥克風各自執行濾鏡：降噪、僅保留您聲音的聲紋、齒音消除器與回音消除。"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Headphone correction adjusted to each ear, or imported from an Equalizer APO"
-" file."
-msgstr "依每隻耳朵分別調整的耳機校正，也可從 Equalizer APO 檔案匯入。"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Head models loaded from SOFA files, and sound played on several outputs at "
-"once."
-msgstr "從 SOFA 檔案載入頭部量測資料，並可同時在多個輸出上播放聲音。"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A support report in plain words, with fixes and a text ready for an AI "
-"assistant."
-msgstr "以淺白文字撰寫的技術支援報告，附有解決方法與可直接交給 AI 助理的文字。"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Processing follows the system when it switches outputs, and the daemon "
-"starts at login and on demand."
-msgstr "系統切換輸出時，處理會隨之切換；背景程序會在登入時與需要時啟動。"
 
 #. Times: a number followed by the multiplication sign, as in 1.5×
 #, rust-format
@@ -3311,15 +3004,9 @@ msgstr "已達到最大電平"
 msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
 msgstr "聲音已達到最大電平並出現失真。請調低音量；點擊以清除此提示。"
 
-msgid "Values set on the command line replace the recommended ones for the Light noise filter."
-msgstr "在命令列中設定的值將取代「輕量」降噪的建議值。"
-
 msgid "{count} path leads here"
 msgid_plural "{count} paths lead here"
 msgstr[0] "有 {count} 條路徑通往這裡"
-
-msgid "Removes fan, keyboard and other noises"
-msgstr "去除風扇、鍵盤及其他雜訊"
 
 msgid "Choose at least two places"
 msgstr "請至少選擇兩個位置"
@@ -3420,17 +3107,11 @@ msgstr "節點提升多少，就把音量降低多少，因此增強只改變音
 msgid "Lower these points"
 msgstr "降低這些節點"
 
-msgid "More body and presence, as on the radio"
-msgstr "更豐滿、更有臨場感，就像廣播裡的聲音"
-
 msgid "Point {number}"
 msgstr "節點 {number}"
 
 msgid "Removes the low hum of a desk, a fan or traffic under the voice"
 msgstr "去除人聲下方由桌面、風扇或交通造成的低頻嗡嗡聲"
-
-msgid "Shaped by you in the equalizer"
-msgstr "由您在等化器中調整"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "聲音在 {frequency} 附近失真，節點在此處提升了聲音。"
@@ -3446,7 +3127,3 @@ msgstr "十二個節點、削減過多低音和自動音量"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "提升或降低人聲的每個部分"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
-msgstr "以即時頻譜為基礎的十二節點參數等化器、耳機校正，以及帶真峰值限制器的壓縮器"

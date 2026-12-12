@@ -161,14 +161,8 @@ msgstr "Режим {card}"
 msgid "Wireless sound quality of {card}"
 msgstr "Якість бездротового звуку {card}"
 
-msgid "Sound card mode"
-msgstr "Режим звукової карти"
-
 msgid "The mode decides which outputs and inputs the card offers"
 msgstr "Режим визначає, які виходи та входи пропонує карта"
-
-msgid "Best sound, no microphone"
-msgstr "Найкращий звук, без мікрофона"
 
 msgid ""
 "This mode is not available now. Turn on the TV or the receiver and check the"
@@ -384,11 +378,6 @@ msgstr ""
 
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr "Видалення відлуння перестало працювати: мікрофон записує з відлунням."
-
-msgid ""
-"Softening harsh S sounds stopped working: the microphone records without it."
-msgstr ""
-"Пом'якшення свистячих перестало працювати: мікрофон записує без нього."
 
 msgid "Noise filter"
 msgstr "Фільтр шуму"
@@ -659,9 +648,6 @@ msgstr "Немає виходу"
 
 msgid "No input"
 msgstr "Немає входу"
-
-msgid "{device} · muted"
-msgstr "{device} · звук вимкнено"
 
 msgid "Programs"
 msgstr "Програми"
@@ -1008,11 +994,6 @@ msgstr ""
 msgid "Recognized as a Bluetooth speaker"
 msgstr "Розпізнано як Bluetooth-колонку"
 
-msgid ""
-"Turn on Improve the sound to choose the optimization and the other settings."
-msgstr ""
-"Увімкніть «Покращувати звук», щоб вибрати оптимізацію та інші налаштування."
-
 msgid "Automatic"
 msgstr "Автоматично"
 
@@ -1105,9 +1086,6 @@ msgstr "BigSound не змінює звук цього пристрою; без 
 
 msgid "No enhancements; only Bluetooth's protection against distortion stays"
 msgstr "Без покращень; залишається лише захист Bluetooth від спотворень"
-
-msgid "No enhancements on this device, by your choice."
-msgstr "Без покращень на цьому пристрої, за вашим вибором."
 
 msgid "This device plays the original sound."
 msgstr "Цей пристрій відтворює оригінальний звук."
@@ -1626,74 +1604,23 @@ msgstr "Прибирає шум навколо вашого голосу"
 msgid "More filters"
 msgstr "Інші фільтри"
 
-msgid "Even out speech, soften harsh S sounds and equalizer"
-msgstr "Вирівнювання мовлення, пом'якшення свистячих і еквалайзер"
-
 msgid "Compressor"
 msgstr "Компресор"
 
 msgid "How much to even out (compressor)"
 msgstr "Міра вирівнювання (компресор)"
 
-msgid "Soften harsh S sounds"
-msgstr "Пом'якшувати свистячі"
-
-msgid "De-esser"
-msgstr "Деесер"
-
-msgid "How much to soften (de-esser)"
-msgstr "Міра пом'якшення (деесер)"
-
-msgid "Microphones without filters of their own follow these"
-msgstr "Мікрофони без власних фільтрів використовують ці"
-
-msgid "No microphone follows these filters now."
-msgstr "Зараз жоден мікрофон не використовує ці фільтри."
-
-msgid "{count} microphone follows these filters now."
-msgid_plural "{count} microphones follow these filters now."
-msgstr[0] "Зараз ці фільтри використовує {count} мікрофон."
-msgstr[1] "Зараз ці фільтри використовують {count} мікрофони."
-msgstr[2] "Зараз ці фільтри використовують {count} мікрофонів."
-msgstr[3] "Зараз ці фільтри використовує {count} мікрофон."
-
-msgid "{count} microphone has filters of its own."
-msgid_plural "{count} microphones have filters of their own."
-msgstr[0] "{count} мікрофон має власні фільтри."
-msgstr[1] "{count} мікрофони мають власні фільтри."
-msgstr[2] "{count} мікрофонів мають власні фільтри."
-msgstr[3] "{count} мікрофон має власні фільтри."
-
 msgid "Voice sound"
 msgstr "Звучання голосу"
 
-msgid "Mutes leftover noise while you are not talking."
-msgstr "Приглушує залишковий шум, поки ви не говорите."
-
 msgid "Voice detection"
 msgstr "Виявлення голосу"
-
-msgid ""
-"Sensitive keeps quiet voices and lets more noise through; strict mutes more "
-"noise and may cut faint words."
-msgstr ""
-"«Чутливий» зберігає тихі голоси й пропускає більше шуму; «Суворий» приглушує"
-" більше шуму і може обрізати тихі слова."
-
-msgid "Very sensitive"
-msgstr "Дуже чутливий"
-
-msgid "Sensitive"
-msgstr "Чутливий"
 
 msgid "Normal"
 msgstr "Звичайний"
 
 msgid "Strict"
 msgstr "Суворий"
-
-msgid "Very strict"
-msgstr "Дуже суворий"
 
 msgid "Podcast"
 msgstr "Подкаст"
@@ -1728,13 +1655,6 @@ msgstr "Вимкнено"
 
 msgid "Microphone filters"
 msgstr "Фільтри мікрофонів"
-
-msgid ""
-"Turns the filters of every microphone on or off, their own and echo "
-"cancellation included"
-msgstr ""
-"Вмикає або вимикає фільтри всіх мікрофонів, зокрема їхні власні та видалення"
-" відлуння"
 
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
@@ -2417,9 +2337,6 @@ msgstr "Підлаштовано під ваш слух"
 msgid "The hearing test stopped"
 msgstr "Тест слуху зупинено"
 
-msgid "Play on more than one place at once…"
-msgstr "Відтворювати в кількох місцях одночасно…"
-
 msgid "Fix the sync"
 msgstr "Виправити синхронізацію"
 
@@ -2441,7 +2358,6 @@ msgstr ""
 msgid "Choose 2 places or more"
 msgstr "Виберіть 2 місця або більше"
 
-
 msgid "Low"
 msgstr "Тихо"
 
@@ -2451,36 +2367,11 @@ msgstr "Майже надто гучно"
 msgid "Home"
 msgstr "Головна"
 
-msgid "Sound service stopped"
-msgstr "Звукову службу зупинено"
-
-msgid "Enhancements not loaded"
-msgstr "Покращення не завантажено"
-
-msgid "Voice enhancements stopped"
-msgstr "Покращення голосу зупинено"
-
-msgid "Enhancements stopped"
-msgstr "Покращення зупинено"
-
-msgid "No sound: muted"
-msgstr "Немає звуку: звук вимкнено"
-
 msgid "All good"
 msgstr "Усе гаразд"
 
-msgid "{program} is playing, but nothing comes out"
-msgstr "{program} відтворює звук, але нічого не чути"
-
 msgid "The sound service stopped"
 msgstr "Звукова служба зупинилася"
-
-msgid ""
-"Nothing carries the sound from programs to the speakers and headphones now, "
-"so nothing plays or records."
-msgstr ""
-"Зараз ніщо не передає звук від програм до колонок і навушників, тому нічого "
-"не відтворюється й не записується."
 
 msgid "Restart the sound service"
 msgstr "Перезапустити звукову службу"
@@ -2494,80 +2385,14 @@ msgstr "Не вдалося перезапустити звукову служб
 msgid "systemd did not finish within {seconds} seconds"
 msgstr "systemd не завершив роботу за {seconds} с"
 
-msgid "Restart again"
-msgstr "Перезапустити знову"
-
-msgid "Sound service unstable"
-msgstr "Звукова служба нестабільна"
-
-msgid "The sound service keeps restarting"
-msgstr "Звукова служба постійно перезапускається"
-
-msgid ""
-"The sound service went down {count} time in the last minute. The sound may "
-"cut out or disappear."
-msgid_plural ""
-"The sound service went down {count} times in the last minute. The sound may "
-"cut out or disappear."
-msgstr[0] ""
-"За останню хвилину звукова служба падала {count} раз. Звук може перериватися"
-" або зникати."
-msgstr[1] ""
-"За останню хвилину звукова служба падала {count} рази. Звук може "
-"перериватися або зникати."
-msgstr[2] ""
-"За останню хвилину звукова служба падала {count} разів. Звук може "
-"перериватися або зникати."
-msgstr[3] ""
-"За останню хвилину звукова служба падала {count} раз. Звук може перериватися"
-" або зникати."
-
-msgid "Restarting did not help"
-msgstr "Перезапуск не допоміг"
-
-msgid ""
-"The sound service keeps going down after restarting. Ask for help: BigSound "
-"prepares a summary without personal data."
-msgstr ""
-"Звукова служба й далі падає після перезапуску. Попросіть допомоги: BigSound "
-"підготує зведення без особистих даних."
-
 msgid "Unstable"
 msgstr "Нестабільно"
-
-msgid "{device} · unstable"
-msgstr "{device} · нестабільно"
-
-msgid "The enhancements were not loaded"
-msgstr "Покращення не було завантажено"
-
-msgid ""
-"The sound service started without BigSound's configuration. The sound plays "
-"without enhancements and voices cannot be highlighted."
-msgstr ""
-"Звукова служба запустилася без конфігурації BigSound. Звук відтворюється без"
-" покращень, а виділити голоси неможливо."
-
-msgid "The sound enhancements stopped"
-msgstr "Покращення звуку зупинилися"
-
-msgid "The sound goes on without them"
-msgstr "Звук відтворюється без них"
-
-msgid "The voice enhancements stopped"
-msgstr "Покращення голосу зупинилися"
-
-msgid "Your microphone keeps working without them"
-msgstr "Ваш мікрофон і далі працює без них"
 
 msgid "Listen"
 msgstr "Слухати"
 
 msgid "Speak"
 msgstr "Говорити"
-
-msgid "Change where the sound plays"
-msgstr "Змінити, де відтворюється звук"
 
 msgid "Change the microphone"
 msgstr "Змінити мікрофон"
@@ -2589,9 +2414,6 @@ msgstr "Немає звукової служби"
 
 msgid "Sound level of {device}"
 msgstr "Рівень звуку {device}"
-
-msgid "Improve the sound"
-msgstr "Покращувати звук"
 
 msgid "Automatic: tuned for laptop speakers"
 msgstr "Автоматично: налаштовано для динаміків ноутбука"
@@ -2762,18 +2584,6 @@ msgstr "Очищення голосу"
 msgid "Noise filter quality"
 msgstr "Якість фільтра шуму"
 
-msgid "Noise filter intensity"
-msgstr "Інтенсивність фільтра шуму"
-
-msgid "Which to choose?"
-msgstr "Що вибрати?"
-
-msgid "fast, removes common noise."
-msgstr "швидкий, прибирає звичайний шум."
-
-msgid "removes more, uses more of the computer."
-msgstr "прибирає більше, сильніше навантажує комп'ютер."
-
 msgid "Technical details"
 msgstr "Технічні подробиці"
 
@@ -2790,34 +2600,14 @@ msgstr ""
 "Коли видаляти відлуння, приглушення, поки я не говорю, вирівнювання гучного "
 "й тихого мовлення та налаштування кожного мікрофона"
 
-msgid "Your voice as it is"
-msgstr "Ваш голос як є"
-
 msgid "Even out loud and quiet speech"
 msgstr "Вирівнювати гучне й тихе мовлення"
-
-msgid "Silence when I'm not speaking"
-msgstr "Приглушувати, поки я не говорю"
 
 msgid "When to remove the echo"
 msgstr "Коли видаляти відлуння"
 
-msgid ""
-"Automatic removes it when the microphone can hear the speakers, not with "
-"headphones"
-msgstr ""
-"«Автоматично» видаляє відлуння, коли мікрофон може чути колонки, але не з "
-"навушниками"
-
 msgid "Every microphone"
 msgstr "Усі мікрофони"
-
-msgid ""
-"Each microphone's volume, connector, volume for your voice and own filters, "
-"and the sound that plays, for recording"
-msgstr ""
-"Гучність, роз'єм, гучність для вашого голосу та власні фільтри кожного "
-"мікрофона, а також звук, що відтворюється, для запису"
 
 msgid "Playing"
 msgstr "Відтворення"
@@ -3431,17 +3221,6 @@ msgstr "Виправити синхронізацію, у мілісекунда
 msgid "degrees"
 msgstr "градусах"
 
-msgid "What Light and High quality are"
-msgstr "Що таке «Легкий» і «Висока якість»"
-
-msgid ""
-"Light uses DeepFilterNet3 (about 40 ms of delay). High quality uses "
-"DPDFNet-2 at 48 kHz (about 60 ms; some 5 times the processing)."
-msgstr ""
-"«Легкий» використовує DeepFilterNet3 (затримка близько 40 мс). «Висока "
-"якість» використовує DPDFNet-2 на 48 кГц (близько 60 мс; приблизно в 5 разів"
-" більше обчислень)."
-
 msgid "{program} is running"
 msgstr "Запущено програму {program}"
 
@@ -3468,160 +3247,6 @@ msgstr "Більше не попереджати"
 
 msgid "Remove {program}"
 msgstr "Видалити {program}"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Enhance the sound of your speakers and headphones"
-msgstr "Покращення звуку ваших колонок і навушників"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"BigSound improves the sound of the speakers or headphones chosen in the "
-"system sound menu and cleans the microphone: richer bass on small speakers, "
-"clearer treble, a wider or more natural stereo image, steadier playback, and"
-" a voice without background noise or echo before any program records it. "
-"Each kind of output device gets a profile tuned for it when you switch to "
-"it."
-msgstr ""
-"BigSound покращує звук колонок або навушників, вибраних у системному меню "
-"звуку, і очищає мікрофон: насиченіший бас на маленьких колонках, чіткіші "
-"високі частоти, ширша або природніша стереокартина, стабільніше відтворення "
-"та голос без фонового шуму й відлуння ще до того, як його запише будь-яка "
-"програма. Кожен тип пристрою виведення отримує налаштований для нього "
-"профіль, коли ви на нього перемикаєтеся."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Features:"
-msgstr "Можливості:"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it "
-"does not"
-msgstr ""
-"Головна сторінка, яка повідомляє, чи працює звук, і пропонує рішення, якщо "
-"ні"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Psychoacoustic bass, a treble exciter, stereo widening, headphone crossfeed "
-"and HRTF spatialization"
-msgstr ""
-"Психоакустичний бас, ексайтер високих частот, розширення стерео, кросфід для"
-" навушників і просторовий звук HRTF"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"An automatic profile for laptop speakers, headphones, Bluetooth, TV and "
-"desktop speakers, or one you choose per device, and presets of your own"
-msgstr ""
-"Автоматичний профіль для динаміків ноутбука, навушників, Bluetooth, "
-"телевізора й настільних колонок або вибраний вами для кожного пристрою, а "
-"також власні профілі"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Microphone noise removal and echo cancellation, and an optional filter that "
-"lets through only your recorded voice"
-msgstr ""
-"Видалення шуму й відлуння для мікрофона, а також додатковий фільтр, який "
-"пропускає лише ваш записаний голос"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Volume, output and voice cleanup for each program and browser tab"
-msgstr ""
-"Гучність, вихід і очищення голосу для кожної програми та вкладки браузера"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A symptom guide and a summary without personal data to paste into an AI "
-"assistant"
-msgstr ""
-"Посібник із симптомів і зведення без особистих даних, яке можна вставити в "
-"ШІ-помічника"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Whether the sound works, with the output and the microphone in use"
-msgstr "Чи працює звук, із поточними виходом і мікрофоном"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Listening: the output in use, its profile and quick adjustments"
-msgstr "Прослуховування: поточний вихід, його профіль і швидкі налаштування"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Speaking: the microphone, its noise removal and echo cancellation"
-msgstr "Мовлення: мікрофон із видаленням шуму й відлуння"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Programs playing and recording, each with its volume, device and voice "
-"highlighting"
-msgstr ""
-"Програми, що відтворюють і записують звук, кожна зі своєю гучністю, "
-"пристроєм і виділенням голосу"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A new window and a new icon, and no service of its own: WirePlumber loads "
-"the processing into each output."
-msgstr ""
-"Нове вікно та новий значок, без власної служби: WirePlumber завантажує "
-"обробку в кожен вихід."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Pages for listening, speaking, programs and devices, with a status card that"
-" says why there is no sound and how to fix it."
-msgstr ""
-"Сторінки «Слухати», «Говорити», «Програми» і «Пристрої» з карткою стану, яка"
-" пояснює, чому немає звуку і як це виправити."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Natural depth places the sound in front while keeping each side in its "
-"place; it is the default."
-msgstr ""
-"Режим глибини «Живе» розміщує звук перед вами, зберігаючи кожен бік на "
-"своєму місці; його вибрано типово."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Each microphone runs its own filters: noise reduction, a voice print that "
-"keeps only your voice, a de-esser and echo cancellation."
-msgstr ""
-"Кожен мікрофон має власні фільтри: видалення шуму, голосовий відбиток, що "
-"залишає лише ваш голос, деесер і видалення відлуння."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Headphone correction adjusted to each ear, or imported from an Equalizer APO"
-" file."
-msgstr ""
-"Корекція навушників, налаштована для кожного вуха або імпортована з файлу "
-"Equalizer APO."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Head models loaded from SOFA files, and sound played on several outputs at "
-"once."
-msgstr ""
-"Вимірювання голови з файлів SOFA і відтворення звуку на кількох виходах "
-"одночасно."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A support report in plain words, with fixes and a text ready for an AI "
-"assistant."
-msgstr ""
-"Звіт для підтримки простими словами, з рішеннями та текстом, готовим для ШІ-"
-"помічника."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Processing follows the system when it switches outputs, and the daemon "
-"starts at login and on demand."
-msgstr ""
-"Обробка перемикається разом із системою, коли та змінює вихід, а фоновий "
-"процес запускається під час входу в систему і на вимогу."
 
 #. Times: a number followed by the multiplication sign, as in 1.5×
 #, rust-format
@@ -3694,18 +3319,12 @@ msgstr "Досягнуто максимуму"
 msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
 msgstr "Звук досяг максимуму і спотворився. Зменште гучність; натисніть, щоб прибрати це сповіщення."
 
-msgid "Values set on the command line replace the recommended ones for the Light noise filter."
-msgstr "Значення, задані в командному рядку, замінюють рекомендовані для фільтра шуму «Легкий»."
-
 msgid "{count} path leads here"
 msgid_plural "{count} paths lead here"
 msgstr[0] "{count} шлях веде сюди"
 msgstr[1] "{count} шляхи ведуть сюди"
 msgstr[2] "{count} шляхів веде сюди"
 msgstr[3] "{count} шлях веде сюди"
-
-msgid "Removes fan, keyboard and other noises"
-msgstr "Прибирає шум вентилятора, клавіатури та інший"
 
 msgid "Choose at least two places"
 msgstr "Виберіть принаймні два місця"
@@ -3806,17 +3425,11 @@ msgstr "Знижує гучність настільки, наскільки ї�
 msgid "Lower these points"
 msgstr "Знизити ці точки"
 
-msgid "More body and presence, as on the radio"
-msgstr "Більше щільності та присутності, як на радіо"
-
 msgid "Point {number}"
 msgstr "Точка {number}"
 
 msgid "Removes the low hum of a desk, a fan or traffic under the voice"
 msgstr "Прибирає низьке гудіння столу, вентилятора чи дороги під голосом"
-
-msgid "Shaped by you in the equalizer"
-msgstr "Налаштовано вами в еквалайзері"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Звук спотворюється поблизу {frequency}, де його підіймають точки."
@@ -3832,7 +3445,3 @@ msgstr "Дванадцять точок, зрізання зайвого бас�
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Підіймає або знижує кожну частину голосу"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
-msgstr "Дванадцятиточковий параметричний еквалайзер поверх живого спектра, корекція навушників і компресор із лімітером справжніх піків"

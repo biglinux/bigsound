@@ -162,14 +162,8 @@ msgstr "Modul pentru {card}"
 msgid "Wireless sound quality of {card}"
 msgstr "Calitatea sunetului fără fir pentru {card}"
 
-msgid "Sound card mode"
-msgstr "Modul plăcii de sunet"
-
 msgid "The mode decides which outputs and inputs the card offers"
 msgstr "Modul decide ce ieșiri și intrări oferă placa"
-
-msgid "Best sound, no microphone"
-msgstr "Cel mai bun sunet, fără microfon"
 
 msgid ""
 "This mode is not available now. Turn on the TV or the receiver and check the"
@@ -384,11 +378,6 @@ msgstr ""
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr ""
 "Eliminarea ecoului nu mai funcționează: microfonul înregistrează cu ecou."
-
-msgid ""
-"Softening harsh S sounds stopped working: the microphone records without it."
-msgstr ""
-"Atenuarea sâsâitului nu mai funcționează: microfonul înregistrează fără ea."
 
 msgid "Noise filter"
 msgstr "Filtru de zgomot"
@@ -659,9 +648,6 @@ msgstr "Nicio ieșire"
 
 msgid "No input"
 msgstr "Nicio intrare"
-
-msgid "{device} · muted"
-msgstr "{device} · fără sonor"
 
 msgid "Programs"
 msgstr "Programe"
@@ -1009,12 +995,6 @@ msgstr ""
 msgid "Recognized as a Bluetooth speaker"
 msgstr "Recunoscut ca boxă Bluetooth"
 
-msgid ""
-"Turn on Improve the sound to choose the optimization and the other settings."
-msgstr ""
-"Activați „Îmbunătățește sunetul” pentru a alege optimizarea și celelalte "
-"setări."
-
 msgid "Automatic"
 msgstr "Automat"
 
@@ -1108,9 +1088,6 @@ msgstr "BigSound nu modifică sunetul acestui dispozitiv; fără întârziere"
 msgid "No enhancements; only Bluetooth's protection against distortion stays"
 msgstr ""
 "Fără îmbunătățiri; rămâne doar protecția Bluetooth împotriva distorsiunii"
-
-msgid "No enhancements on this device, by your choice."
-msgstr "Fără îmbunătățiri pe acest dispozitiv, la alegerea dumneavoastră."
 
 msgid "This device plays the original sound."
 msgstr "Acest dispozitiv redă sunetul original."
@@ -1627,73 +1604,23 @@ msgstr "Elimină zgomotul din jurul vocii dumneavoastră"
 msgid "More filters"
 msgstr "Mai multe filtre"
 
-msgid "Even out speech, soften harsh S sounds and equalizer"
-msgstr "Uniformizarea vorbirii, atenuarea sâsâitului și egalizator"
-
 msgid "Compressor"
 msgstr "Compresor"
 
 msgid "How much to even out (compressor)"
 msgstr "Cât de mult se uniformizează (compresor)"
 
-msgid "Soften harsh S sounds"
-msgstr "Atenuarea sâsâitului"
-
-msgid "De-esser"
-msgstr "De-esser"
-
-msgid "How much to soften (de-esser)"
-msgstr "Cât de mult se atenuează (de-esser)"
-
-msgid "Microphones without filters of their own follow these"
-msgstr "Microfoanele fără filtre proprii le urmează pe acestea"
-
-msgid "No microphone follows these filters now."
-msgstr "Niciun microfon nu urmează acum aceste filtre."
-
-msgid "{count} microphone follows these filters now."
-msgid_plural "{count} microphones follow these filters now."
-msgstr[0] "{count} microfon urmează acum aceste filtre."
-msgstr[1] "{count} microfoane urmează acum aceste filtre."
-msgstr[2] "{count} de microfoane urmează acum aceste filtre."
-
-msgid "{count} microphone has filters of its own."
-msgid_plural "{count} microphones have filters of their own."
-msgstr[0] "{count} microfon are filtre proprii."
-msgstr[1] "{count} microfoane au filtre proprii."
-msgstr[2] "{count} de microfoane au filtre proprii."
-
 msgid "Voice sound"
 msgstr "Sunetul vocii"
 
-msgid "Mutes leftover noise while you are not talking."
-msgstr "Reduce la tăcere zgomotul rămas cât timp nu vorbiți."
-
 msgid "Voice detection"
 msgstr "Detectarea vocii"
-
-msgid ""
-"Sensitive keeps quiet voices and lets more noise through; strict mutes more "
-"noise and may cut faint words."
-msgstr ""
-"„Sensibil” păstrează vocile încete și lasă să treacă mai mult zgomot; "
-"„Strict” reduce la tăcere mai mult zgomot și poate tăia cuvintele rostite "
-"încet."
-
-msgid "Very sensitive"
-msgstr "Foarte sensibil"
-
-msgid "Sensitive"
-msgstr "Sensibil"
 
 msgid "Normal"
 msgstr "Normal"
 
 msgid "Strict"
 msgstr "Strict"
-
-msgid "Very strict"
-msgstr "Foarte strict"
 
 msgid "Podcast"
 msgstr "Podcast"
@@ -1728,13 +1655,6 @@ msgstr "Dezactivată"
 
 msgid "Microphone filters"
 msgstr "Filtrele microfonului"
-
-msgid ""
-"Turns the filters of every microphone on or off, their own and echo "
-"cancellation included"
-msgstr ""
-"Pornește sau oprește filtrele tuturor microfoanelor, inclusiv filtrele "
-"proprii și eliminarea ecoului"
 
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
@@ -2407,9 +2327,6 @@ msgstr "Ajustat după auzul dumneavoastră"
 msgid "The hearing test stopped"
 msgstr "Testul de auz s-a oprit"
 
-msgid "Play on more than one place at once…"
-msgstr "Redă în mai multe locuri deodată…"
-
 msgid "Fix the sync"
 msgstr "Corectează sincronizarea"
 
@@ -2433,7 +2350,6 @@ msgstr ""
 msgid "Choose 2 places or more"
 msgstr "Alegeți 2 sau mai multe locuri"
 
-
 msgid "Low"
 msgstr "Scăzut"
 
@@ -2443,36 +2359,11 @@ msgstr "Aproape prea tare"
 msgid "Home"
 msgstr "Acasă"
 
-msgid "Sound service stopped"
-msgstr "Serviciu de sunet oprit"
-
-msgid "Enhancements not loaded"
-msgstr "Îmbunătățiri neîncărcate"
-
-msgid "Voice enhancements stopped"
-msgstr "Îmbunătățirile vocii oprite"
-
-msgid "Enhancements stopped"
-msgstr "Îmbunătățiri oprite"
-
-msgid "No sound: muted"
-msgstr "Fără sunet: sonor dezactivat"
-
 msgid "All good"
 msgstr "Totul este în regulă"
 
-msgid "{program} is playing, but nothing comes out"
-msgstr "{program} redă, dar nu se aude nimic"
-
 msgid "The sound service stopped"
 msgstr "Serviciul de sunet s-a oprit"
-
-msgid ""
-"Nothing carries the sound from programs to the speakers and headphones now, "
-"so nothing plays or records."
-msgstr ""
-"Acum nimic nu mai duce sunetul de la programe la difuzoare și căști, deci nu"
-" se redă și nu se înregistrează nimic."
 
 msgid "Restart the sound service"
 msgstr "Repornește serviciul de sunet"
@@ -2486,77 +2377,14 @@ msgstr "Serviciul de sunet nu a putut fi repornit"
 msgid "systemd did not finish within {seconds} seconds"
 msgstr "systemd nu a terminat în {seconds} secunde"
 
-msgid "Restart again"
-msgstr "Repornește din nou"
-
-msgid "Sound service unstable"
-msgstr "Serviciu de sunet instabil"
-
-msgid "The sound service keeps restarting"
-msgstr "Serviciul de sunet tot repornește"
-
-msgid ""
-"The sound service went down {count} time in the last minute. The sound may "
-"cut out or disappear."
-msgid_plural ""
-"The sound service went down {count} times in the last minute. The sound may "
-"cut out or disappear."
-msgstr[0] ""
-"În ultimul minut a avut loc {count} cădere a serviciului de sunet. Sunetul "
-"se poate întrerupe sau poate dispărea."
-msgstr[1] ""
-"În ultimul minut au avut loc {count} căderi ale serviciului de sunet. "
-"Sunetul se poate întrerupe sau poate dispărea."
-msgstr[2] ""
-"În ultimul minut au avut loc {count} de căderi ale serviciului de sunet. "
-"Sunetul se poate întrerupe sau poate dispărea."
-
-msgid "Restarting did not help"
-msgstr "Repornirea nu a ajutat"
-
-msgid ""
-"The sound service keeps going down after restarting. Ask for help: BigSound "
-"prepares a summary without personal data."
-msgstr ""
-"Serviciul de sunet continuă să cadă după repornire. Cereți ajutor: BigSound "
-"pregătește un rezumat fără date personale."
-
 msgid "Unstable"
 msgstr "Instabil"
-
-msgid "{device} · unstable"
-msgstr "{device} · instabil"
-
-msgid "The enhancements were not loaded"
-msgstr "Îmbunătățirile nu au fost încărcate"
-
-msgid ""
-"The sound service started without BigSound's configuration. The sound plays "
-"without enhancements and voices cannot be highlighted."
-msgstr ""
-"Serviciul de sunet a pornit fără configurația BigSound. Sunetul se redă fără"
-" îmbunătățiri, iar vocile nu pot fi evidențiate."
-
-msgid "The sound enhancements stopped"
-msgstr "Îmbunătățirile sunetului s-au oprit"
-
-msgid "The sound goes on without them"
-msgstr "Sunetul continuă fără ele"
-
-msgid "The voice enhancements stopped"
-msgstr "Îmbunătățirile vocii s-au oprit"
-
-msgid "Your microphone keeps working without them"
-msgstr "Microfonul dumneavoastră continuă să funcționeze fără ele"
 
 msgid "Listen"
 msgstr "Ascultare"
 
 msgid "Speak"
 msgstr "Vorbire"
-
-msgid "Change where the sound plays"
-msgstr "Schimbă unde se redă sunetul"
 
 msgid "Change the microphone"
 msgstr "Schimbă microfonul"
@@ -2578,9 +2406,6 @@ msgstr "Niciun serviciu de sunet"
 
 msgid "Sound level of {device}"
 msgstr "Nivelul sunetului pentru {device}"
-
-msgid "Improve the sound"
-msgstr "Îmbunătățește sunetul"
 
 msgid "Automatic: tuned for laptop speakers"
 msgstr "Automat: reglat pentru difuzoarele laptopului"
@@ -2748,18 +2573,6 @@ msgstr "Curățarea vocii"
 msgid "Noise filter quality"
 msgstr "Calitatea filtrului de zgomot"
 
-msgid "Noise filter intensity"
-msgstr "Intensitatea filtrului de zgomot"
-
-msgid "Which to choose?"
-msgstr "Pe care să-l alegeți?"
-
-msgid "fast, removes common noise."
-msgstr "rapid, elimină zgomotul obișnuit."
-
-msgid "removes more, uses more of the computer."
-msgstr "elimină mai mult, folosește mai mult din calculator."
-
 msgid "Technical details"
 msgstr "Detalii tehnice"
 
@@ -2776,33 +2589,14 @@ msgstr ""
 "Când se elimină ecoul, liniște când nu vorbesc, uniformizarea vorbirii tari "
 "și încete și fiecare microfon"
 
-msgid "Your voice as it is"
-msgstr "Vocea dumneavoastră așa cum este"
-
 msgid "Even out loud and quiet speech"
 msgstr "Uniformizează vorbirea tare și încetă"
-
-msgid "Silence when I'm not speaking"
-msgstr "Liniște când nu vorbesc"
 
 msgid "When to remove the echo"
 msgstr "Când se elimină ecoul"
 
-msgid ""
-"Automatic removes it when the microphone can hear the speakers, not with "
-"headphones"
-msgstr ""
-"„Automat” îl elimină când microfonul poate auzi difuzoarele, nu și cu căști"
-
 msgid "Every microphone"
 msgstr "Toate microfoanele"
-
-msgid ""
-"Each microphone's volume, connector, volume for your voice and own filters, "
-"and the sound that plays, for recording"
-msgstr ""
-"Volumul fiecărui microfon, conectorul, volumul pentru vocea dumneavoastră și"
-" filtrele proprii, plus sunetul redat, pentru înregistrare"
 
 msgid "Playing"
 msgstr "Redare"
@@ -3407,17 +3201,6 @@ msgstr "Corectează sincronizarea, în milisecunde"
 msgid "degrees"
 msgstr "grade"
 
-msgid "What Light and High quality are"
-msgstr "Ce înseamnă „Ușor” și „Calitate înaltă”"
-
-msgid ""
-"Light uses DeepFilterNet3 (about 40 ms of delay). High quality uses "
-"DPDFNet-2 at 48 kHz (about 60 ms; some 5 times the processing)."
-msgstr ""
-"„Ușor” folosește DeepFilterNet3 (circa 40 ms de întârziere). „Calitate "
-"înaltă” folosește DPDFNet-2 la 48 kHz (circa 60 ms; de circa 5 ori mai multă"
-" procesare)."
-
 msgid "{program} is running"
 msgstr "{program} rulează"
 
@@ -3444,161 +3227,6 @@ msgstr "Nu mai avertiza"
 
 msgid "Remove {program}"
 msgstr "Dezinstalează {program}"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Enhance the sound of your speakers and headphones"
-msgstr "Îmbunătățește sunetul difuzoarelor și căștilor dumneavoastră"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"BigSound improves the sound of the speakers or headphones chosen in the "
-"system sound menu and cleans the microphone: richer bass on small speakers, "
-"clearer treble, a wider or more natural stereo image, steadier playback, and"
-" a voice without background noise or echo before any program records it. "
-"Each kind of output device gets a profile tuned for it when you switch to "
-"it."
-msgstr ""
-"BigSound îmbunătățește sunetul difuzoarelor sau căștilor alese în meniul de "
-"sunet al sistemului și curăță microfonul: bas mai bogat pe difuzoarele mici,"
-" înalte mai clare, o imagine stereo mai largă sau mai naturală, o redare mai"
-" stabilă și o voce fără zgomot de fundal sau ecou înainte ca vreun program "
-"să o înregistreze. Fiecare tip de dispozitiv de ieșire primește un profil "
-"reglat pentru el atunci când treceți la acesta."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Features:"
-msgstr "Funcționalități:"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it "
-"does not"
-msgstr ""
-"O pagină principală care arată dacă sunetul funcționează și oferă soluția "
-"atunci când nu funcționează"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Psychoacoustic bass, a treble exciter, stereo widening, headphone crossfeed "
-"and HRTF spatialization"
-msgstr ""
-"Bas psihoacustic, exciter pentru înalte, lărgire stereo, crossfeed pentru "
-"căști și spațializare HRTF"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"An automatic profile for laptop speakers, headphones, Bluetooth, TV and "
-"desktop speakers, or one you choose per device, and presets of your own"
-msgstr ""
-"Un profil automat pentru difuzoarele laptopului, căști, Bluetooth, televizor"
-" și difuzoare de birou, sau unul ales de dumneavoastră pentru fiecare "
-"dispozitiv, plus profiluri proprii"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Microphone noise removal and echo cancellation, and an optional filter that "
-"lets through only your recorded voice"
-msgstr ""
-"Eliminarea zgomotului și a ecoului la microfon, plus un filtru opțional care"
-" lasă să treacă doar vocea dumneavoastră înregistrată"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Volume, output and voice cleanup for each program and browser tab"
-msgstr ""
-"Volum, ieșire și curățarea vocii pentru fiecare program și filă de browser"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A symptom guide and a summary without personal data to paste into an AI "
-"assistant"
-msgstr ""
-"Un ghid al simptomelor și un rezumat fără date personale, de lipit într-un "
-"asistent AI"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Whether the sound works, with the output and the microphone in use"
-msgstr "Dacă sunetul funcționează, cu ieșirea și microfonul folosite"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Listening: the output in use, its profile and quick adjustments"
-msgstr "Ascultare: ieșirea folosită, profilul ei și ajustări rapide"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Speaking: the microphone, its noise removal and echo cancellation"
-msgstr "Vorbire: microfonul, cu eliminarea zgomotului și a ecoului"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Programs playing and recording, each with its volume, device and voice "
-"highlighting"
-msgstr ""
-"Programele care redau și înregistrează, fiecare cu volumul, dispozitivul și "
-"evidențierea vocii"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A new window and a new icon, and no service of its own: WirePlumber loads "
-"the processing into each output."
-msgstr ""
-"O fereastră nouă și o pictogramă nouă, fără un serviciu propriu: WirePlumber"
-" încarcă procesarea în fiecare ieșire."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Pages for listening, speaking, programs and devices, with a status card that"
-" says why there is no sound and how to fix it."
-msgstr ""
-"Pagini pentru ascultare, vorbire, programe și dispozitive, cu un card de "
-"stare care spune de ce nu există sunet și cum se rezolvă."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Natural depth places the sound in front while keeping each side in its "
-"place; it is the default."
-msgstr ""
-"Profunzimea „Natural” plasează sunetul în fața dumneavoastră, păstrând "
-"fiecare parte la locul ei; este cea implicită."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Each microphone runs its own filters: noise reduction, a voice print that "
-"keeps only your voice, a de-esser and echo cancellation."
-msgstr ""
-"Fiecare microfon are propriile filtre: eliminarea zgomotului, o amprentă "
-"vocală care păstrează doar vocea dumneavoastră, un de-esser și eliminarea "
-"ecoului."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Headphone correction adjusted to each ear, or imported from an Equalizer APO"
-" file."
-msgstr ""
-"Corecție pentru căști ajustată pentru fiecare ureche sau importată dintr-un "
-"fișier Equalizer APO."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Head models loaded from SOFA files, and sound played on several outputs at "
-"once."
-msgstr ""
-"Măsurători ale capului încărcate din fișiere SOFA și sunet redat pe mai "
-"multe ieșiri deodată."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A support report in plain words, with fixes and a text ready for an AI "
-"assistant."
-msgstr ""
-"Un raport pentru asistență în cuvinte simple, cu soluții și un text gata "
-"pentru un asistent AI."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Processing follows the system when it switches outputs, and the daemon "
-"starts at login and on demand."
-msgstr ""
-"Procesarea urmează sistemul atunci când acesta schimbă ieșirea, iar procesul"
-" de fundal pornește la autentificare și la nevoie."
 
 #. Times: a number followed by the multiplication sign, as in 1.5×
 #, rust-format
@@ -3671,17 +3299,11 @@ msgstr "S-a atins nivelul maxim"
 msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
 msgstr "Sunetul a atins nivelul maxim și s-a distorsionat. Reduceți volumul; faceți clic pentru a șterge acest avertisment."
 
-msgid "Values set on the command line replace the recommended ones for the Light noise filter."
-msgstr "Valorile stabilite în linia de comandă le înlocuiesc pe cele recomandate pentru filtrul de zgomot Ușor."
-
 msgid "{count} path leads here"
 msgid_plural "{count} paths lead here"
 msgstr[0] "{count} cale duce aici"
 msgstr[1] "{count} căi duc aici"
 msgstr[2] "{count} de căi duc aici"
-
-msgid "Removes fan, keyboard and other noises"
-msgstr "Elimină zgomotul ventilatorului, al tastaturii și altele"
 
 msgid "Choose at least two places"
 msgstr "Alege cel puțin două locuri"
@@ -3782,17 +3404,11 @@ msgstr "Reduce volumul cât îl ridică punctele, astfel încât o accentuare s�
 msgid "Lower these points"
 msgstr "Coboară aceste puncte"
 
-msgid "More body and presence, as on the radio"
-msgstr "Mai multă consistență și prezență, ca la radio"
-
 msgid "Point {number}"
 msgstr "Punctul {number}"
 
 msgid "Removes the low hum of a desk, a fan or traffic under the voice"
 msgstr "Elimină huruitul grav al unui birou, al unui ventilator sau al traficului de sub voce"
-
-msgid "Shaped by you in the equalizer"
-msgstr "Modelat de dumneavoastră în egalizator"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Sunetul se distorsionează în jurul valorii de {frequency}, unde punctele îl ridică."
@@ -3808,7 +3424,3 @@ msgstr "Douăsprezece puncte, Taie excesul de bas și volum automat"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Ridică sau coboară fiecare parte a vocii"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
-msgstr "Un egalizator parametric cu douăsprezece puncte peste spectrul în timp real, corecția căștilor și un compresor cu limitator de vârf real"

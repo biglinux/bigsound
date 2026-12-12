@@ -161,14 +161,8 @@ msgstr "Režim karty {card}"
 msgid "Wireless sound quality of {card}"
 msgstr "Kvalita bezdrôtového zvuku zariadenia {card}"
 
-msgid "Sound card mode"
-msgstr "Režim zvukovej karty"
-
 msgid "The mode decides which outputs and inputs the card offers"
 msgstr "Režim určuje, aké výstupy a vstupy karta ponúka"
-
-msgid "Best sound, no microphone"
-msgstr "Najlepší zvuk, bez mikrofónu"
 
 msgid ""
 "This mode is not available now. Turn on the TV or the receiver and check the"
@@ -380,11 +374,6 @@ msgstr ""
 
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr "Odstránenie ozveny prestalo fungovať: mikrofón nahráva aj s ozvenou."
-
-msgid ""
-"Softening harsh S sounds stopped working: the microphone records without it."
-msgstr ""
-"Zjemnenie ostrých sykaviek prestalo fungovať: mikrofón nahráva bez neho."
 
 msgid "Noise filter"
 msgstr "Filter šumu"
@@ -655,9 +644,6 @@ msgstr "Žiadny výstup"
 
 msgid "No input"
 msgstr "Žiadny vstup"
-
-msgid "{device} · muted"
-msgstr "{device} · stlmené"
 
 msgid "Programs"
 msgstr "Programy"
@@ -1003,12 +989,6 @@ msgstr ""
 msgid "Recognized as a Bluetooth speaker"
 msgstr "Rozpoznané ako reproduktor Bluetooth"
 
-msgid ""
-"Turn on Improve the sound to choose the optimization and the other settings."
-msgstr ""
-"Ak chcete vybrať optimalizáciu a ďalšie nastavenia, zapnite voľbu Vylepšiť "
-"zvuk."
-
 msgid "Automatic"
 msgstr "Automaticky"
 
@@ -1101,9 +1081,6 @@ msgstr "BigSound nechá zvuk tohto zariadenia bez zmeny; žiadne oneskorenie"
 
 msgid "No enhancements; only Bluetooth's protection against distortion stays"
 msgstr "Bez vylepšení; zostáva len ochrana proti skresleniu pre Bluetooth"
-
-msgid "No enhancements on this device, by your choice."
-msgstr "Na tomto zariadení sú podľa vašej voľby vylepšenia vypnuté."
 
 msgid "This device plays the original sound."
 msgstr "Toto zariadenie hrá pôvodný zvuk."
@@ -1618,72 +1595,23 @@ msgstr "Odstráni šum okolo vášho hlasu"
 msgid "More filters"
 msgstr "Ďalšie filtre"
 
-msgid "Even out speech, soften harsh S sounds and equalizer"
-msgstr "Vyrovnanie reči, zjemnenie ostrých sykaviek a ekvalizér"
-
 msgid "Compressor"
 msgstr "Kompresor"
 
 msgid "How much to even out (compressor)"
 msgstr "Miera vyrovnania (kompresor)"
 
-msgid "Soften harsh S sounds"
-msgstr "Zjemniť ostré sykavky"
-
-msgid "De-esser"
-msgstr "De-esser"
-
-msgid "How much to soften (de-esser)"
-msgstr "Miera zjemnenia (de-esser)"
-
-msgid "Microphones without filters of their own follow these"
-msgstr "Mikrofóny bez vlastných filtrov sa riadia týmito"
-
-msgid "No microphone follows these filters now."
-msgstr "Týmito filtrami sa teraz neriadi žiadny mikrofón."
-
-msgid "{count} microphone follows these filters now."
-msgid_plural "{count} microphones follow these filters now."
-msgstr[0] "Týmito filtrami sa teraz riadi {count} mikrofón."
-msgstr[1] "Týmito filtrami sa teraz riadia {count} mikrofóny."
-msgstr[2] "Týmito filtrami sa teraz riadi {count} mikrofónov."
-
-msgid "{count} microphone has filters of its own."
-msgid_plural "{count} microphones have filters of their own."
-msgstr[0] "{count} mikrofón má vlastné filtre."
-msgstr[1] "{count} mikrofóny majú vlastné filtre."
-msgstr[2] "{count} mikrofónov má vlastné filtre."
-
 msgid "Voice sound"
 msgstr "Zvuk hlasu"
 
-msgid "Mutes leftover noise while you are not talking."
-msgstr "Stlmí zvyšný šum, keď nehovoríte."
-
 msgid "Voice detection"
 msgstr "Detekcia hlasu"
-
-msgid ""
-"Sensitive keeps quiet voices and lets more noise through; strict mutes more "
-"noise and may cut faint words."
-msgstr ""
-"Citlivá zachová aj tiché hlasy a prepustí viac šumu; prísna stlmí viac šumu "
-"a môže odrezať slabo vyslovené slová."
-
-msgid "Very sensitive"
-msgstr "Veľmi citlivá"
-
-msgid "Sensitive"
-msgstr "Citlivá"
 
 msgid "Normal"
 msgstr "Normálna"
 
 msgid "Strict"
 msgstr "Prísna"
-
-msgid "Very strict"
-msgstr "Veľmi prísna"
 
 msgid "Podcast"
 msgstr "Podcast"
@@ -1718,13 +1646,6 @@ msgstr "Vypnuté"
 
 msgid "Microphone filters"
 msgstr "Filtre mikrofónu"
-
-msgid ""
-"Turns the filters of every microphone on or off, their own and echo "
-"cancellation included"
-msgstr ""
-"Zapína alebo vypína filtre všetkých mikrofónov vrátane ich vlastných filtrov"
-" a potlačenia ozveny"
 
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
@@ -2384,9 +2305,6 @@ msgstr "Prispôsobené vášmu sluchu"
 msgid "The hearing test stopped"
 msgstr "Test sluchu sa zastavil"
 
-msgid "Play on more than one place at once…"
-msgstr "Prehrávať na viacerých miestach naraz…"
-
 msgid "Fix the sync"
 msgstr "Upraviť synchronizáciu"
 
@@ -2409,7 +2327,6 @@ msgstr ""
 msgid "Choose 2 places or more"
 msgstr "Vyberte 2 alebo viac miest"
 
-
 msgid "Low"
 msgstr "Nízka"
 
@@ -2419,36 +2336,11 @@ msgstr "Takmer príliš hlasné"
 msgid "Home"
 msgstr "Domov"
 
-msgid "Sound service stopped"
-msgstr "Zvuková služba zastavená"
-
-msgid "Enhancements not loaded"
-msgstr "Vylepšenia nenačítané"
-
-msgid "Voice enhancements stopped"
-msgstr "Vylepšenia hlasu zastavené"
-
-msgid "Enhancements stopped"
-msgstr "Vylepšenia zastavené"
-
-msgid "No sound: muted"
-msgstr "Žiadny zvuk: stlmené"
-
 msgid "All good"
 msgstr "Všetko v poriadku"
 
-msgid "{program} is playing, but nothing comes out"
-msgstr "{program} hrá, ale nič nie je počuť"
-
 msgid "The sound service stopped"
 msgstr "Zvuková služba sa zastavila"
-
-msgid ""
-"Nothing carries the sound from programs to the speakers and headphones now, "
-"so nothing plays or records."
-msgstr ""
-"Zvuk z programov teraz nič neprenáša do reproduktorov a slúchadiel, takže "
-"nič nehrá ani nenahráva."
 
 msgid "Restart the sound service"
 msgstr "Reštartovať zvukovú službu"
@@ -2462,77 +2354,14 @@ msgstr "Zvukovú službu sa nepodarilo reštartovať"
 msgid "systemd did not finish within {seconds} seconds"
 msgstr "systemd nedokončil prácu do {seconds} s"
 
-msgid "Restart again"
-msgstr "Znova reštartovať"
-
-msgid "Sound service unstable"
-msgstr "Zvuková služba je nestabilná"
-
-msgid "The sound service keeps restarting"
-msgstr "Zvuková služba sa stále reštartuje"
-
-msgid ""
-"The sound service went down {count} time in the last minute. The sound may "
-"cut out or disappear."
-msgid_plural ""
-"The sound service went down {count} times in the last minute. The sound may "
-"cut out or disappear."
-msgstr[0] ""
-"Zvuková služba za poslednú minútu {count}-krát spadla. Zvuk môže vypadávať "
-"alebo zmiznúť."
-msgstr[1] ""
-"Zvuková služba za poslednú minútu {count}-krát spadla. Zvuk môže vypadávať "
-"alebo zmiznúť."
-msgstr[2] ""
-"Zvuková služba za poslednú minútu {count}-krát spadla. Zvuk môže vypadávať "
-"alebo zmiznúť."
-
-msgid "Restarting did not help"
-msgstr "Reštart nepomohol"
-
-msgid ""
-"The sound service keeps going down after restarting. Ask for help: BigSound "
-"prepares a summary without personal data."
-msgstr ""
-"Zvuková služba aj po reštarte stále padá. Požiadajte o pomoc: BigSound "
-"pripraví súhrn bez osobných údajov."
-
 msgid "Unstable"
 msgstr "Nestabilné"
-
-msgid "{device} · unstable"
-msgstr "{device} · nestabilné"
-
-msgid "The enhancements were not loaded"
-msgstr "Vylepšenia neboli načítané"
-
-msgid ""
-"The sound service started without BigSound's configuration. The sound plays "
-"without enhancements and voices cannot be highlighted."
-msgstr ""
-"Zvuková služba sa spustila bez konfigurácie BigSound. Zvuk hrá bez vylepšení"
-" a hlasy nemožno zvýrazniť."
-
-msgid "The sound enhancements stopped"
-msgstr "Vylepšenia zvuku sa zastavili"
-
-msgid "The sound goes on without them"
-msgstr "Zvuk hrá ďalej bez nich"
-
-msgid "The voice enhancements stopped"
-msgstr "Vylepšenia hlasu sa zastavili"
-
-msgid "Your microphone keeps working without them"
-msgstr "Váš mikrofón funguje ďalej aj bez nich"
 
 msgid "Listen"
 msgstr "Počúvanie"
 
 msgid "Speak"
 msgstr "Hovorenie"
-
-msgid "Change where the sound plays"
-msgstr "Zmeniť, kde zvuk hrá"
 
 msgid "Change the microphone"
 msgstr "Zmeniť mikrofón"
@@ -2554,9 +2383,6 @@ msgstr "Žiadna zvuková služba"
 
 msgid "Sound level of {device}"
 msgstr "Úroveň zvuku zariadenia {device}"
-
-msgid "Improve the sound"
-msgstr "Vylepšiť zvuk"
 
 msgid "Automatic: tuned for laptop speakers"
 msgstr "Automaticky: vyladené pre reproduktory notebooku"
@@ -2725,18 +2551,6 @@ msgstr "Čistenie hlasu"
 msgid "Noise filter quality"
 msgstr "Kvalita filtra šumu"
 
-msgid "Noise filter intensity"
-msgstr "Intenzita filtra šumu"
-
-msgid "Which to choose?"
-msgstr "Ktorú vybrať?"
-
-msgid "fast, removes common noise."
-msgstr "rýchla, odstraňuje bežný šum."
-
-msgid "removes more, uses more of the computer."
-msgstr "odstráni viac, viac zaťažuje počítač."
-
 msgid "Technical details"
 msgstr "Technické podrobnosti"
 
@@ -2753,34 +2567,14 @@ msgstr ""
 "Kedy odstraňovať ozvenu, ticho, keď nehovorím, vyrovnanie hlasnej a tichej "
 "reči a jednotlivé mikrofóny"
 
-msgid "Your voice as it is"
-msgstr "Váš hlas taký, aký je"
-
 msgid "Even out loud and quiet speech"
 msgstr "Vyrovnať hlasnú a tichú reč"
-
-msgid "Silence when I'm not speaking"
-msgstr "Ticho, keď nehovorím"
 
 msgid "When to remove the echo"
 msgstr "Kedy odstraňovať ozvenu"
 
-msgid ""
-"Automatic removes it when the microphone can hear the speakers, not with "
-"headphones"
-msgstr ""
-"Voľba Automaticky ju odstraňuje, keď mikrofón počuje reproduktory, nie pri "
-"použití slúchadiel"
-
 msgid "Every microphone"
 msgstr "Všetky mikrofóny"
-
-msgid ""
-"Each microphone's volume, connector, volume for your voice and own filters, "
-"and the sound that plays, for recording"
-msgstr ""
-"Hlasitosť, konektor, hlasitosť pre váš hlas a vlastné filtre každého "
-"mikrofónu a prehrávaný zvuk na nahrávanie"
 
 msgid "Playing"
 msgstr "Prehrávanie"
@@ -3385,16 +3179,6 @@ msgstr "Upraviť synchronizáciu, v milisekundách"
 msgid "degrees"
 msgstr "stupňoch"
 
-msgid "What Light and High quality are"
-msgstr "Čo znamenajú voľby Úsporná a Vysoká kvalita"
-
-msgid ""
-"Light uses DeepFilterNet3 (about 40 ms of delay). High quality uses "
-"DPDFNet-2 at 48 kHz (about 60 ms; some 5 times the processing)."
-msgstr ""
-"Úsporná používa DeepFilterNet3 (oneskorenie asi 40 ms). Vysoká kvalita "
-"používa DPDFNet-2 pri 48 kHz (asi 60 ms; zhruba 5× väčšia výpočtová záťaž)."
-
 msgid "{program} is running"
 msgstr "Program {program} beží"
 
@@ -3421,159 +3205,6 @@ msgstr "Znova neupozorňovať"
 
 msgid "Remove {program}"
 msgstr "Odinštalovať {program}"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Enhance the sound of your speakers and headphones"
-msgstr "Vylepšite zvuk svojich reproduktorov a slúchadiel"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"BigSound improves the sound of the speakers or headphones chosen in the "
-"system sound menu and cleans the microphone: richer bass on small speakers, "
-"clearer treble, a wider or more natural stereo image, steadier playback, and"
-" a voice without background noise or echo before any program records it. "
-"Each kind of output device gets a profile tuned for it when you switch to "
-"it."
-msgstr ""
-"BigSound vylepšuje zvuk reproduktorov alebo slúchadiel vybraných v "
-"systémovej ponuke zvuku a čistí mikrofón: bohatšie basy na malých "
-"reproduktoroch, zreteľnejšie výšky, širší alebo prirodzenejší stereofónny "
-"obraz, stabilnejšie prehrávanie a hlas bez šumu v pozadí a ozveny skôr, než "
-"ho akýkoľvek program nahrá. Každý druh výstupného zariadenia dostane pri "
-"prepnutí profil vyladený priamo preň."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Features:"
-msgstr "Funkcie:"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it "
-"does not"
-msgstr ""
-"Domovská stránka, ktorá ukáže, či zvuk funguje, a ak nie, ponúkne riešenie"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Psychoacoustic bass, a treble exciter, stereo widening, headphone crossfeed "
-"and HRTF spatialization"
-msgstr ""
-"Psychoakustické basy, excitér výšok, rozšírenie sterea, prelínanie kanálov v"
-" slúchadlách a priestorový zvuk HRTF"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"An automatic profile for laptop speakers, headphones, Bluetooth, TV and "
-"desktop speakers, or one you choose per device, and presets of your own"
-msgstr ""
-"Automatický profil pre reproduktory notebooku, slúchadlá, Bluetooth, "
-"televízor a stolové reproduktory alebo profil vybraný pre každé zariadenie "
-"zvlášť a vaše vlastné profily"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Microphone noise removal and echo cancellation, and an optional filter that "
-"lets through only your recorded voice"
-msgstr ""
-"Odstránenie šumu a potlačenie ozveny mikrofónu a voliteľný filter, ktorý "
-"prepustí len váš nahraný hlas"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Volume, output and voice cleanup for each program and browser tab"
-msgstr ""
-"Hlasitosť, výstup a čistenie hlasu pre každý program a kartu prehliadača"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A symptom guide and a summary without personal data to paste into an AI "
-"assistant"
-msgstr ""
-"Sprievodca podľa príznakov a súhrn bez osobných údajov na vloženie do "
-"asistenta AI"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Whether the sound works, with the output and the microphone in use"
-msgstr "Či zvuk funguje, s používaným výstupom a mikrofónom"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Listening: the output in use, its profile and quick adjustments"
-msgstr "Počúvanie: používaný výstup, jeho profil a rýchle úpravy"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Speaking: the microphone, its noise removal and echo cancellation"
-msgstr "Hovorenie: mikrofón, jeho odstránenie šumu a potlačenie ozveny"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Programs playing and recording, each with its volume, device and voice "
-"highlighting"
-msgstr ""
-"Programy, ktoré prehrávajú a nahrávajú, každý so svojou hlasitosťou, "
-"zariadením a zvýraznením hlasu"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A new window and a new icon, and no service of its own: WirePlumber loads "
-"the processing into each output."
-msgstr ""
-"Nové okno, nová ikona a žiadna vlastná služba: WirePlumber načítava "
-"spracovanie do každého výstupu."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Pages for listening, speaking, programs and devices, with a status card that"
-" says why there is no sound and how to fix it."
-msgstr ""
-"Stránky na počúvanie, hovorenie, programy a zariadenia so stavovou kartou, "
-"ktorá povie, prečo nie je počuť zvuk a ako to napraviť."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Natural depth places the sound in front while keeping each side in its "
-"place; it is the default."
-msgstr ""
-"Režim hĺbky Prirodzený umiestni zvuk pred vás a každú stranu ponechá na jej "
-"mieste; je to predvolená voľba."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Each microphone runs its own filters: noise reduction, a voice print that "
-"keeps only your voice, a de-esser and echo cancellation."
-msgstr ""
-"Každý mikrofón má vlastné filtre: odstránenie šumu, hlasový odtlačok, ktorý "
-"ponechá len váš hlas, de-esser a potlačenie ozveny."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Headphone correction adjusted to each ear, or imported from an Equalizer APO"
-" file."
-msgstr ""
-"Korekcia slúchadiel nastavená pre každé ucho zvlášť alebo importovaná zo "
-"súboru Equalizer APO."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Head models loaded from SOFA files, and sound played on several outputs at "
-"once."
-msgstr ""
-"Merania hlavy načítané zo súborov SOFA a prehrávanie zvuku na viacerých "
-"výstupoch naraz."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A support report in plain words, with fixes and a text ready for an AI "
-"assistant."
-msgstr ""
-"Správa pre podporu zrozumiteľnými slovami, s riešeniami a textom pripraveným"
-" pre asistenta AI."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Processing follows the system when it switches outputs, and the daemon "
-"starts at login and on demand."
-msgstr ""
-"Keď systém prepne výstup, spracovanie sa prepne s ním; proces na pozadí sa "
-"spúšťa pri prihlásení a podľa potreby."
 
 #. Times: a number followed by the multiplication sign, as in 1.5×
 #, rust-format
@@ -3646,17 +3277,11 @@ msgstr "Dosiahnutá maximálna úroveň"
 msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
 msgstr "Zvuk dosiahol maximálnu úroveň a skreslil sa. Znížte hlasitosť; kliknutím toto upozornenie zrušíte."
 
-msgid "Values set on the command line replace the recommended ones for the Light noise filter."
-msgstr "Hodnoty zadané v príkazovom riadku nahrádzajú odporúčané hodnoty filtra šumu „Úsporná“."
-
 msgid "{count} path leads here"
 msgid_plural "{count} paths lead here"
 msgstr[0] "{count} cesta sem vedie"
 msgstr[1] "{count} cesty sem vedú"
 msgstr[2] "{count} ciest sem vedie"
-
-msgid "Removes fan, keyboard and other noises"
-msgstr "Odstraňuje hluk ventilátora, klávesnice a ďalšie"
 
 msgid "Choose at least two places"
 msgstr "Vyberte aspoň dve miesta"
@@ -3757,17 +3382,11 @@ msgstr "Znižuje hlasitosť o toľko, o koľko ju body zvyšujú, takže zvýraz
 msgid "Lower these points"
 msgstr "Znížiť tieto body"
 
-msgid "More body and presence, as on the radio"
-msgstr "Viac plnosti a prítomnosti, podobne ako v rádiu"
-
 msgid "Point {number}"
 msgstr "Bod {number}"
 
 msgid "Removes the low hum of a desk, a fan or traffic under the voice"
 msgstr "Odstraňuje hlboké hučanie stola, ventilátora alebo dopravy pod hlasom"
-
-msgid "Shaped by you in the equalizer"
-msgstr "Vytvarované vami v ekvalizéri"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Zvuk sa skresľuje okolo {frequency}, kde ho body zosilňujú."
@@ -3783,7 +3402,3 @@ msgstr "Dvanásť bodov, potlačenie nadbytočných basov a automatická hlasito
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Zvyšuje alebo znižuje jednotlivé časti hlasu"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
-msgstr "Dvanásťbodový parametrický ekvalizér nad živým spektrom, korekcia slúchadiel a kompresor s limiterom skutočných špičiek"

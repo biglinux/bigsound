@@ -161,15 +161,9 @@ msgstr "Üzemmód: {card}"
 msgid "Wireless sound quality of {card}"
 msgstr "Vezeték nélküli hangminőség: {card}"
 
-msgid "Sound card mode"
-msgstr "Hangkártya üzemmódja"
-
 msgid "The mode decides which outputs and inputs the card offers"
 msgstr ""
 "Az üzemmód határozza meg, milyen kimeneteket és bemeneteket kínál a kártya"
-
-msgid "Best sound, no microphone"
-msgstr "Legjobb hang, mikrofon nélkül"
 
 msgid ""
 "This mode is not available now. Turn on the TV or the receiver and check the"
@@ -372,10 +366,6 @@ msgstr ""
 
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr "Leállt a visszhangszűrés: a mikrofon a visszhanggal együtt rögzít."
-
-msgid ""
-"Softening harsh S sounds stopped working: the microphone records without it."
-msgstr "Leállt a sziszegő hangok lágyítása: a mikrofon nélküle rögzít."
 
 msgid "Noise filter"
 msgstr "Zajszűrő"
@@ -645,9 +635,6 @@ msgstr "Nincs kimenet"
 
 msgid "No input"
 msgstr "Nincs bemenet"
-
-msgid "{device} · muted"
-msgstr "{device} · némítva"
 
 msgid "Programs"
 msgstr "Programok"
@@ -994,12 +981,6 @@ msgstr ""
 msgid "Recognized as a Bluetooth speaker"
 msgstr "Bluetooth-hangszóróként felismerve"
 
-msgid ""
-"Turn on Improve the sound to choose the optimization and the other settings."
-msgstr ""
-"Az optimalizálás és a többi beállítás kiválasztásához kapcsolja be a Hangzás"
-" javítása lehetőséget."
-
 msgid "Automatic"
 msgstr "Automatikus"
 
@@ -1094,9 +1075,6 @@ msgstr "A BigSound nem nyúl ennek az eszköznek a hangjához; nincs késleltet�
 
 msgid "No enhancements; only Bluetooth's protection against distortion stays"
 msgstr "Hangjavítások nélkül; csak a Bluetooth torzítás elleni védelme marad"
-
-msgid "No enhancements on this device, by your choice."
-msgstr "Ezen az eszközön nincsenek hangjavítások, az Ön választása szerint."
 
 msgid "This device plays the original sound."
 msgstr "Ez az eszköz az eredeti hangot szólaltatja meg."
@@ -1614,70 +1592,23 @@ msgstr "Eltávolítja a zajt a hangja körül"
 msgid "More filters"
 msgstr "További szűrők"
 
-msgid "Even out speech, soften harsh S sounds and equalizer"
-msgstr "Beszéd kiegyenlítése, sziszegő hangok lágyítása és hangszínszabályzó"
-
 msgid "Compressor"
 msgstr "Kompresszor"
 
 msgid "How much to even out (compressor)"
 msgstr "Kiegyenlítés mértéke (kompresszor)"
 
-msgid "Soften harsh S sounds"
-msgstr "Sziszegő hangok lágyítása"
-
-msgid "De-esser"
-msgstr "Sziszegésszűrő"
-
-msgid "How much to soften (de-esser)"
-msgstr "Lágyítás mértéke (sziszegésszűrő)"
-
-msgid "Microphones without filters of their own follow these"
-msgstr "A saját szűrő nélküli mikrofonok ezeket követik"
-
-msgid "No microphone follows these filters now."
-msgstr "Most egyetlen mikrofon sem követi ezeket a szűrőket."
-
-msgid "{count} microphone follows these filters now."
-msgid_plural "{count} microphones follow these filters now."
-msgstr[0] "{count} mikrofon követi most ezeket a szűrőket."
-msgstr[1] "{count} mikrofon követi most ezeket a szűrőket."
-
-msgid "{count} microphone has filters of its own."
-msgid_plural "{count} microphones have filters of their own."
-msgstr[0] "{count} mikrofonnak saját szűrői vannak."
-msgstr[1] "{count} mikrofonnak saját szűrői vannak."
-
 msgid "Voice sound"
 msgstr "Hangszín"
 
-msgid "Mutes leftover noise while you are not talking."
-msgstr "Elnémítja a maradék zajt, amíg nem beszél."
-
 msgid "Voice detection"
 msgstr "Beszédérzékelés"
-
-msgid ""
-"Sensitive keeps quiet voices and lets more noise through; strict mutes more "
-"noise and may cut faint words."
-msgstr ""
-"Az Érzékeny megtartja a halk hangokat, és több zajt enged át; a Szigorú több"
-" zajt némít el, és elnyelheti a halkan kimondott szavakat."
-
-msgid "Very sensitive"
-msgstr "Nagyon érzékeny"
-
-msgid "Sensitive"
-msgstr "Érzékeny"
 
 msgid "Normal"
 msgstr "Normál"
 
 msgid "Strict"
 msgstr "Szigorú"
-
-msgid "Very strict"
-msgstr "Nagyon szigorú"
 
 msgid "Podcast"
 msgstr "Podcast"
@@ -1712,13 +1643,6 @@ msgstr "Ki"
 
 msgid "Microphone filters"
 msgstr "Mikrofonszűrők"
-
-msgid ""
-"Turns the filters of every microphone on or off, their own and echo "
-"cancellation included"
-msgstr ""
-"Be- vagy kikapcsolja az összes mikrofon szűrőit, a saját szűrőiket és a "
-"visszhangszűrést is"
 
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
@@ -2375,9 +2299,6 @@ msgstr "Az Ön hallásához igazítva"
 msgid "The hearing test stopped"
 msgstr "A hallásteszt leállt"
 
-msgid "Play on more than one place at once…"
-msgstr "Lejátszás egyszerre több helyen…"
-
 msgid "Fix the sync"
 msgstr "Szinkron javítása"
 
@@ -2400,7 +2321,6 @@ msgstr ""
 msgid "Choose 2 places or more"
 msgstr "Válasszon legalább 2 helyet"
 
-
 msgid "Low"
 msgstr "Halk"
 
@@ -2410,36 +2330,11 @@ msgstr "Majdnem túl hangos"
 msgid "Home"
 msgstr "Kezdőlap"
 
-msgid "Sound service stopped"
-msgstr "Hangszolgáltatás leállítva"
-
-msgid "Enhancements not loaded"
-msgstr "Hangjavítások nincsenek betöltve"
-
-msgid "Voice enhancements stopped"
-msgstr "Beszédjavítások leállítva"
-
-msgid "Enhancements stopped"
-msgstr "Hangjavítások leállítva"
-
-msgid "No sound: muted"
-msgstr "Nincs hang: némítva"
-
 msgid "All good"
 msgstr "Minden rendben"
 
-msgid "{program} is playing, but nothing comes out"
-msgstr "{program} lejátszik, de semmi sem hallatszik"
-
 msgid "The sound service stopped"
 msgstr "A hangszolgáltatás leállt"
-
-msgid ""
-"Nothing carries the sound from programs to the speakers and headphones now, "
-"so nothing plays or records."
-msgstr ""
-"Most semmi sem viszi el a hangot a programoktól a hangszórókig és a "
-"fejhallgatókig, így semmi sem szól, és semmi sem rögzít."
 
 msgid "Restart the sound service"
 msgstr "Hangszolgáltatás újraindítása"
@@ -2453,74 +2348,14 @@ msgstr "Nem sikerült újraindítani a hangszolgáltatást"
 msgid "systemd did not finish within {seconds} seconds"
 msgstr "A systemd nem végzett {seconds} másodpercen belül"
 
-msgid "Restart again"
-msgstr "Újraindítás ismét"
-
-msgid "Sound service unstable"
-msgstr "Instabil hangszolgáltatás"
-
-msgid "The sound service keeps restarting"
-msgstr "A hangszolgáltatás folyamatosan újraindul"
-
-msgid ""
-"The sound service went down {count} time in the last minute. The sound may "
-"cut out or disappear."
-msgid_plural ""
-"The sound service went down {count} times in the last minute. The sound may "
-"cut out or disappear."
-msgstr[0] ""
-"A hangszolgáltatás az elmúlt percben {count} alkalommal leállt. A hang "
-"kihagyhat vagy eltűnhet."
-msgstr[1] ""
-"A hangszolgáltatás az elmúlt percben {count} alkalommal leállt. A hang "
-"kihagyhat vagy eltűnhet."
-
-msgid "Restarting did not help"
-msgstr "Az újraindítás nem segített"
-
-msgid ""
-"The sound service keeps going down after restarting. Ask for help: BigSound "
-"prepares a summary without personal data."
-msgstr ""
-"A hangszolgáltatás újraindítás után is folyamatosan leáll. Kérjen "
-"segítséget: a BigSound személyes adatok nélküli összefoglalót készít."
-
 msgid "Unstable"
 msgstr "Instabil"
-
-msgid "{device} · unstable"
-msgstr "{device} · instabil"
-
-msgid "The enhancements were not loaded"
-msgstr "A hangjavítások nem töltődtek be"
-
-msgid ""
-"The sound service started without BigSound's configuration. The sound plays "
-"without enhancements and voices cannot be highlighted."
-msgstr ""
-"A hangszolgáltatás a BigSound konfigurációja nélkül indult el. A hang "
-"hangjavítások nélkül szól, és a beszéd nem emelhető ki."
-
-msgid "The sound enhancements stopped"
-msgstr "A hangjavítások leálltak"
-
-msgid "The sound goes on without them"
-msgstr "A hang nélkülük szól tovább"
-
-msgid "The voice enhancements stopped"
-msgstr "A beszédjavítások leálltak"
-
-msgid "Your microphone keeps working without them"
-msgstr "A mikrofonja nélkülük is tovább működik"
 
 msgid "Listen"
 msgstr "Hallgatás"
 
 msgid "Speak"
 msgstr "Beszéd"
-
-msgid "Change where the sound plays"
-msgstr "Lejátszás helyének módosítása"
 
 msgid "Change the microphone"
 msgstr "Mikrofon váltása"
@@ -2542,9 +2377,6 @@ msgstr "Nincs hangszolgáltatás"
 
 msgid "Sound level of {device}"
 msgstr "{device} hangszintje"
-
-msgid "Improve the sound"
-msgstr "Hangzás javítása"
 
 msgid "Automatic: tuned for laptop speakers"
 msgstr "Automatikus: laptophangszórókhoz hangolva"
@@ -2709,18 +2541,6 @@ msgstr "Hangtisztítás"
 msgid "Noise filter quality"
 msgstr "Zajszűrő minősége"
 
-msgid "Noise filter intensity"
-msgstr "Zajszűrő erőssége"
-
-msgid "Which to choose?"
-msgstr "Melyiket válassza?"
-
-msgid "fast, removes common noise."
-msgstr "gyors, eltávolítja a gyakori zajokat."
-
-msgid "removes more, uses more of the computer."
-msgstr "többet távolít el, jobban igénybe veszi a számítógépet."
-
 msgid "Technical details"
 msgstr "Műszaki részletek"
 
@@ -2737,34 +2557,14 @@ msgstr ""
 "Mikor szűrje a visszhangot, csend, amikor nem beszélek, a hangos és halk "
 "beszéd kiegyenlítése, valamint az egyes mikrofonok"
 
-msgid "Your voice as it is"
-msgstr "Az Ön hangja, ahogy van"
-
 msgid "Even out loud and quiet speech"
 msgstr "Hangos és halk beszéd kiegyenlítése"
-
-msgid "Silence when I'm not speaking"
-msgstr "Csend, amikor nem beszélek"
 
 msgid "When to remove the echo"
 msgstr "Mikor szűrje a visszhangot"
 
-msgid ""
-"Automatic removes it when the microphone can hear the speakers, not with "
-"headphones"
-msgstr ""
-"Az Automatikus akkor szűri, amikor a mikrofon hallja a hangszórókat, "
-"fejhallgatóval nem"
-
 msgid "Every microphone"
 msgstr "Minden mikrofon"
-
-msgid ""
-"Each microphone's volume, connector, volume for your voice and own filters, "
-"and the sound that plays, for recording"
-msgstr ""
-"Mikrofononkénti hangerő, csatlakozó, hangerő az Ön hangjához és saját "
-"szűrők, valamint a lejátszott hang, felvételhez"
 
 msgid "Playing"
 msgstr "Lejátszás"
@@ -3370,17 +3170,6 @@ msgstr "Szinkron javítása, milliszekundumban"
 msgid "degrees"
 msgstr "fok"
 
-msgid "What Light and High quality are"
-msgstr "Mit jelent a Könnyű és a Magas minőség"
-
-msgid ""
-"Light uses DeepFilterNet3 (about 40 ms of delay). High quality uses "
-"DPDFNet-2 at 48 kHz (about 60 ms; some 5 times the processing)."
-msgstr ""
-"A Könnyű a DeepFilterNet3-at használja (kb. 40 ms késleltetés). A Magas "
-"minőség a DPDFNet-2-t használja 48 kHz-en (kb. 60 ms; nagyjából 5-ször annyi"
-" számítással)."
-
 msgid "{program} is running"
 msgstr "{program} fut"
 
@@ -3408,159 +3197,6 @@ msgstr "Ne figyelmeztessen újra"
 
 msgid "Remove {program}"
 msgstr "{program} eltávolítása"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Enhance the sound of your speakers and headphones"
-msgstr "Hangszórók és fejhallgatók hangzásának javítása"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"BigSound improves the sound of the speakers or headphones chosen in the "
-"system sound menu and cleans the microphone: richer bass on small speakers, "
-"clearer treble, a wider or more natural stereo image, steadier playback, and"
-" a voice without background noise or echo before any program records it. "
-"Each kind of output device gets a profile tuned for it when you switch to "
-"it."
-msgstr ""
-"A BigSound javítja a rendszer hangmenüjében kiválasztott hangszórók vagy "
-"fejhallgató hangzását, és megtisztítja a mikrofon hangját: gazdagabb basszus"
-" kis hangszórókon, tisztább magas hangok, szélesebb vagy természetesebb "
-"sztereó kép, egyenletesebb lejátszás, valamint zaj- és visszhangmentes "
-"beszéd, mielőtt bármely program rögzítené. Minden kimeneti eszköztípus "
-"saját, hozzá hangolt profilt kap, amikor átvált rá."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Features:"
-msgstr "Funkciók:"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it "
-"does not"
-msgstr ""
-"Kezdőlap, amely megmutatja, hogy működik-e a hang, és ha nem, felkínálja a "
-"megoldást"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Psychoacoustic bass, a treble exciter, stereo widening, headphone crossfeed "
-"and HRTF spatialization"
-msgstr ""
-"Pszichoakusztikus basszus, magashang-exciter, sztereó szélesítés, crossfeed "
-"fejhallgatóhoz és HRTF térbeli hangzás"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"An automatic profile for laptop speakers, headphones, Bluetooth, TV and "
-"desktop speakers, or one you choose per device, and presets of your own"
-msgstr ""
-"Automatikus profil laptophangszórókhoz, fejhallgatókhoz, Bluetooth-"
-"eszközökhöz, tévékhez és asztali hangszórókhoz, vagy eszközönként saját "
-"választás, valamint saját profilok"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Microphone noise removal and echo cancellation, and an optional filter that "
-"lets through only your recorded voice"
-msgstr ""
-"Mikrofonos zajeltávolítás és visszhangszűrés, valamint egy opcionális szűrő,"
-" amely csak az Ön rögzített hangját engedi át"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Volume, output and voice cleanup for each program and browser tab"
-msgstr "Hangerő, kimenet és hangtisztítás minden programhoz és böngészőlaphoz"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A symptom guide and a summary without personal data to paste into an AI "
-"assistant"
-msgstr ""
-"Hibaelhárítási útmutató tünetek alapján, és személyes adatok nélküli "
-"összefoglaló, amely beilleszthető egy MI-asszisztensbe"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Whether the sound works, with the output and the microphone in use"
-msgstr "Működik-e a hang, a használt kimenettel és mikrofonnal együtt"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Listening: the output in use, its profile and quick adjustments"
-msgstr "Hallgatás: a használt kimenet, a profilja és a gyors beállítások"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Speaking: the microphone, its noise removal and echo cancellation"
-msgstr "Beszéd: a mikrofon, a zajeltávolítása és a visszhangszűrése"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Programs playing and recording, each with its volume, device and voice "
-"highlighting"
-msgstr ""
-"A lejátszó és rögzítő programok, mindegyik a saját hangerejével, eszközével "
-"és beszédkiemelésével"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A new window and a new icon, and no service of its own: WirePlumber loads "
-"the processing into each output."
-msgstr ""
-"Új ablak és új ikon, saját szolgáltatás nélkül: a WirePlumber minden "
-"kimenetbe betölti a feldolgozást."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Pages for listening, speaking, programs and devices, with a status card that"
-" says why there is no sound and how to fix it."
-msgstr ""
-"Oldalak a hallgatáshoz, a beszédhez, a programokhoz és az eszközökhöz, egy "
-"állapotkártyával, amely megmondja, miért nincs hang, és hogyan javítható."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Natural depth places the sound in front while keeping each side in its "
-"place; it is the default."
-msgstr ""
-"A Természetes mélység Ön elé helyezi a hangot, miközben minden oldal a "
-"helyén marad; ez az alapértelmezés."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Each microphone runs its own filters: noise reduction, a voice print that "
-"keeps only your voice, a de-esser and echo cancellation."
-msgstr ""
-"Minden mikrofon saját szűrőket használ: zajeltávolítást, hangmintát, amely "
-"csak az Ön hangját tartja meg, sziszegésszűrőt és visszhangszűrést."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Headphone correction adjusted to each ear, or imported from an Equalizer APO"
-" file."
-msgstr ""
-"Fejhallgató-korrekció mindkét fülre külön beállítva, vagy Equalizer APO-"
-"fájlból importálva."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Head models loaded from SOFA files, and sound played on several outputs at "
-"once."
-msgstr ""
-"SOFA-fájlokból betöltött fejmérési adatok, és lejátszás egyszerre több "
-"kimeneten."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A support report in plain words, with fixes and a text ready for an AI "
-"assistant."
-msgstr ""
-"Közérthető támogatási jelentés javításokkal és egy MI-asszisztensnek szánt "
-"kész szöveggel."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Processing follows the system when it switches outputs, and the daemon "
-"starts at login and on demand."
-msgstr ""
-"A feldolgozás követi a rendszert, amikor az kimenetet vált, a háttérfolyamat"
-" pedig bejelentkezéskor és szükség szerint indul."
 
 #. Times: a number followed by the multiplication sign, as in 1.5×
 #, rust-format
@@ -3633,16 +3269,10 @@ msgstr "Elérte a maximumot"
 msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
 msgstr "A hang elérte a maximumot, és torzult. Csökkentse a hangerőt; kattintson az üzenet törléséhez."
 
-msgid "Values set on the command line replace the recommended ones for the Light noise filter."
-msgstr "A parancssorban megadott értékek felülírják a Könnyű zajszűrő ajánlott értékeit."
-
 msgid "{count} path leads here"
 msgid_plural "{count} paths lead here"
 msgstr[0] "{count} útvonal vezet ide"
 msgstr[1] "{count} útvonal vezet ide"
-
-msgid "Removes fan, keyboard and other noises"
-msgstr "Eltávolítja a ventilátor, a billentyűzet és más zajokat"
 
 msgid "Choose at least two places"
 msgstr "Válasszon legalább két helyet"
@@ -3743,17 +3373,11 @@ msgstr "Annyival csökkenti a hangerőt, amennyivel a pontok emelik, így a kiem
 msgid "Lower these points"
 msgstr "Ezen pontok csökkentése"
 
-msgid "More body and presence, as on the radio"
-msgstr "Több testesség és jelenlét, akárcsak a rádióban"
-
 msgid "Point {number}"
 msgstr "{number}. pont"
 
 msgid "Removes the low hum of a desk, a fan or traffic under the voice"
 msgstr "Eltávolítja az asztal, a ventilátor vagy a forgalom mély zúgását a hang alól"
-
-msgid "Shaped by you in the equalizer"
-msgstr "Ön alakította ki a hangszínszabályzóban"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "A hang torzul {frequency} körül, ahol a pontok emelik."
@@ -3769,7 +3393,3 @@ msgstr "Tizenkét pont, Felesleges basszus levágása és automatikus hangerő"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Emeli vagy csökkenti a hang minden részét"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
-msgstr "Tizenkét pontos parametrikus hangszínszabályzó az élő spektrum fölött, fejhallgató-korrekció és kompresszor valódi csúcsértékű limiterrel"

@@ -161,14 +161,8 @@ msgstr "Modus van {card}"
 msgid "Wireless sound quality of {card}"
 msgstr "Draadloze geluidskwaliteit van {card}"
 
-msgid "Sound card mode"
-msgstr "Modus van de geluidskaart"
-
 msgid "The mode decides which outputs and inputs the card offers"
 msgstr "De modus bepaalt welke uitgangen en ingangen de kaart biedt"
-
-msgid "Best sound, no microphone"
-msgstr "Beste geluid, geen microfoon"
 
 msgid ""
 "This mode is not available now. Turn on the TV or the receiver and check the"
@@ -383,12 +377,6 @@ msgstr ""
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr ""
 "Echo-onderdrukking werkt niet meer: de microfoon neemt op met zijn echo."
-
-msgid ""
-"Softening harsh S sounds stopped working: the microphone records without it."
-msgstr ""
-"Het verzachten van scherpe S-klanken werkt niet meer: de microfoon neemt op "
-"zonder deze functie."
 
 msgid "Noise filter"
 msgstr "Ruisfilter"
@@ -659,9 +647,6 @@ msgstr "Geen uitvoer"
 
 msgid "No input"
 msgstr "Geen invoer"
-
-msgid "{device} · muted"
-msgstr "{device} · gedempt"
 
 msgid "Programs"
 msgstr "Programma's"
@@ -1006,12 +991,6 @@ msgstr ""
 msgid "Recognized as a Bluetooth speaker"
 msgstr "Herkend als Bluetooth-luidspreker"
 
-msgid ""
-"Turn on Improve the sound to choose the optimization and the other settings."
-msgstr ""
-"Schakel ‘Geluid verbeteren’ in om de optimalisatie en de overige "
-"instellingen te kiezen."
-
 msgid "Automatic"
 msgstr "Automatisch"
 
@@ -1105,9 +1084,6 @@ msgstr "BigSound laat het geluid van dit apparaat met rust; geen vertraging"
 msgid "No enhancements; only Bluetooth's protection against distortion stays"
 msgstr ""
 "Geen verbeteringen; alleen de Bluetooth-beveiliging tegen vervorming blijft"
-
-msgid "No enhancements on this device, by your choice."
-msgstr "Geen verbeteringen op dit apparaat, op uw verzoek."
 
 msgid "This device plays the original sound."
 msgstr "Dit apparaat speelt het originele geluid af."
@@ -1626,70 +1602,23 @@ msgstr "Haalt de ruis rond uw stem weg"
 msgid "More filters"
 msgstr "Meer filters"
 
-msgid "Even out speech, soften harsh S sounds and equalizer"
-msgstr "Spraak gelijkmatig maken, scherpe S-klanken verzachten en equalizer"
-
 msgid "Compressor"
 msgstr "Compressor"
 
 msgid "How much to even out (compressor)"
 msgstr "Hoeveel gelijkmatiger (compressor)"
 
-msgid "Soften harsh S sounds"
-msgstr "Scherpe S-klanken verzachten"
-
-msgid "De-esser"
-msgstr "De-esser"
-
-msgid "How much to soften (de-esser)"
-msgstr "Hoeveel verzachten (de-esser)"
-
-msgid "Microphones without filters of their own follow these"
-msgstr "Microfoons zonder eigen filters volgen deze"
-
-msgid "No microphone follows these filters now."
-msgstr "Er volgt nu geen microfoon deze filters."
-
-msgid "{count} microphone follows these filters now."
-msgid_plural "{count} microphones follow these filters now."
-msgstr[0] "{count} microfoon volgt nu deze filters."
-msgstr[1] "{count} microfoons volgen nu deze filters."
-
-msgid "{count} microphone has filters of its own."
-msgid_plural "{count} microphones have filters of their own."
-msgstr[0] "{count} microfoon heeft eigen filters."
-msgstr[1] "{count} microfoons hebben eigen filters."
-
 msgid "Voice sound"
 msgstr "Stemgeluid"
 
-msgid "Mutes leftover noise while you are not talking."
-msgstr "Dempt overgebleven ruis terwijl u niet praat."
-
 msgid "Voice detection"
 msgstr "Stemdetectie"
-
-msgid ""
-"Sensitive keeps quiet voices and lets more noise through; strict mutes more "
-"noise and may cut faint words."
-msgstr ""
-"‘Gevoelig’ behoudt zachte stemmen en laat meer ruis door; ‘Streng’ dempt "
-"meer ruis en kan zachte woorden afkappen."
-
-msgid "Very sensitive"
-msgstr "Zeer gevoelig"
-
-msgid "Sensitive"
-msgstr "Gevoelig"
 
 msgid "Normal"
 msgstr "Normaal"
 
 msgid "Strict"
 msgstr "Streng"
-
-msgid "Very strict"
-msgstr "Zeer streng"
 
 msgid "Podcast"
 msgstr "Podcast"
@@ -1724,13 +1653,6 @@ msgstr "Uit"
 
 msgid "Microphone filters"
 msgstr "Microfoonfilters"
-
-msgid ""
-"Turns the filters of every microphone on or off, their own and echo "
-"cancellation included"
-msgstr ""
-"Schakelt de filters van alle microfoons in of uit, inclusief hun eigen "
-"filters en echo-onderdrukking"
 
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
@@ -2383,9 +2305,6 @@ msgstr "Aangepast aan uw gehoor"
 msgid "The hearing test stopped"
 msgstr "De gehoortest is gestopt"
 
-msgid "Play on more than one place at once…"
-msgstr "Op meer dan één plek tegelijk afspelen…"
-
 msgid "Fix the sync"
 msgstr "De synchronisatie corrigeren"
 
@@ -2409,7 +2328,6 @@ msgstr ""
 msgid "Choose 2 places or more"
 msgstr "Kies 2 of meer plekken"
 
-
 msgid "Low"
 msgstr "Laag"
 
@@ -2419,36 +2337,11 @@ msgstr "Bijna te luid"
 msgid "Home"
 msgstr "Start"
 
-msgid "Sound service stopped"
-msgstr "Geluidsdienst gestopt"
-
-msgid "Enhancements not loaded"
-msgstr "Verbeteringen niet geladen"
-
-msgid "Voice enhancements stopped"
-msgstr "Stemverbeteringen gestopt"
-
-msgid "Enhancements stopped"
-msgstr "Verbeteringen gestopt"
-
-msgid "No sound: muted"
-msgstr "Geen geluid: gedempt"
-
 msgid "All good"
 msgstr "Alles in orde"
 
-msgid "{program} is playing, but nothing comes out"
-msgstr "{program} speelt af, maar er komt niets uit"
-
 msgid "The sound service stopped"
 msgstr "De geluidsdienst is gestopt"
-
-msgid ""
-"Nothing carries the sound from programs to the speakers and headphones now, "
-"so nothing plays or records."
-msgstr ""
-"Niets brengt nu het geluid van programma's naar de luidsprekers en "
-"koptelefoons, dus er wordt niets afgespeeld of opgenomen."
 
 msgid "Restart the sound service"
 msgstr "De geluidsdienst herstarten"
@@ -2462,74 +2355,14 @@ msgstr "Kon de geluidsdienst niet herstarten"
 msgid "systemd did not finish within {seconds} seconds"
 msgstr "systemd was niet klaar binnen {seconds} seconden"
 
-msgid "Restart again"
-msgstr "Nogmaals herstarten"
-
-msgid "Sound service unstable"
-msgstr "Geluidsdienst onstabiel"
-
-msgid "The sound service keeps restarting"
-msgstr "De geluidsdienst blijft herstarten"
-
-msgid ""
-"The sound service went down {count} time in the last minute. The sound may "
-"cut out or disappear."
-msgid_plural ""
-"The sound service went down {count} times in the last minute. The sound may "
-"cut out or disappear."
-msgstr[0] ""
-"De geluidsdienst is in de laatste minuut {count} keer uitgevallen. Het "
-"geluid kan haperen of verdwijnen."
-msgstr[1] ""
-"De geluidsdienst is in de laatste minuut {count} keer uitgevallen. Het "
-"geluid kan haperen of verdwijnen."
-
-msgid "Restarting did not help"
-msgstr "Herstarten hielp niet"
-
-msgid ""
-"The sound service keeps going down after restarting. Ask for help: BigSound "
-"prepares a summary without personal data."
-msgstr ""
-"De geluidsdienst blijft na het herstarten uitvallen. Vraag om hulp: BigSound"
-" maakt een samenvatting zonder persoonlijke gegevens."
-
 msgid "Unstable"
 msgstr "Onstabiel"
-
-msgid "{device} · unstable"
-msgstr "{device} · onstabiel"
-
-msgid "The enhancements were not loaded"
-msgstr "De verbeteringen zijn niet geladen"
-
-msgid ""
-"The sound service started without BigSound's configuration. The sound plays "
-"without enhancements and voices cannot be highlighted."
-msgstr ""
-"De geluidsdienst is gestart zonder de configuratie van BigSound. Het geluid "
-"speelt af zonder verbeteringen en stemmen kunnen niet worden benadrukt."
-
-msgid "The sound enhancements stopped"
-msgstr "De geluidsverbeteringen werken niet meer"
-
-msgid "The sound goes on without them"
-msgstr "Het geluid gaat zonder ze door"
-
-msgid "The voice enhancements stopped"
-msgstr "De stemverbeteringen werken niet meer"
-
-msgid "Your microphone keeps working without them"
-msgstr "Uw microfoon blijft zonder ze werken"
 
 msgid "Listen"
 msgstr "Luisteren"
 
 msgid "Speak"
 msgstr "Spreken"
-
-msgid "Change where the sound plays"
-msgstr "Wijzigen waar het geluid speelt"
 
 msgid "Change the microphone"
 msgstr "Microfoon wijzigen"
@@ -2551,9 +2384,6 @@ msgstr "Geen geluidsdienst"
 
 msgid "Sound level of {device}"
 msgstr "Geluidsniveau van {device}"
-
-msgid "Improve the sound"
-msgstr "Geluid verbeteren"
 
 msgid "Automatic: tuned for laptop speakers"
 msgstr "Automatisch: afgestemd op laptopluidsprekers"
@@ -2717,18 +2547,6 @@ msgstr "Stemreiniging"
 msgid "Noise filter quality"
 msgstr "Kwaliteit van het ruisfilter"
 
-msgid "Noise filter intensity"
-msgstr "Intensiteit van het ruisfilter"
-
-msgid "Which to choose?"
-msgstr "Welke kiezen?"
-
-msgid "fast, removes common noise."
-msgstr "snel, verwijdert veelvoorkomende ruis."
-
-msgid "removes more, uses more of the computer."
-msgstr "verwijdert meer, vraagt meer van de computer."
-
 msgid "Technical details"
 msgstr "Technische details"
 
@@ -2745,34 +2563,14 @@ msgstr ""
 "Wanneer de echo wordt verwijderd, stilte als ik niet spreek, luide en zachte"
 " spraak gelijkmatig maken, en elke microfoon"
 
-msgid "Your voice as it is"
-msgstr "Uw stem zoals die is"
-
 msgid "Even out loud and quiet speech"
 msgstr "Luide en zachte spraak gelijkmatig maken"
-
-msgid "Silence when I'm not speaking"
-msgstr "Stilte als ik niet spreek"
 
 msgid "When to remove the echo"
 msgstr "Wanneer de echo wordt verwijderd"
 
-msgid ""
-"Automatic removes it when the microphone can hear the speakers, not with "
-"headphones"
-msgstr ""
-"‘Automatisch’ verwijdert hem als de microfoon de luidsprekers kan horen, "
-"niet met een koptelefoon"
-
 msgid "Every microphone"
 msgstr "Alle microfoons"
-
-msgid ""
-"Each microphone's volume, connector, volume for your voice and own filters, "
-"and the sound that plays, for recording"
-msgstr ""
-"Volume, aansluiting, volume voor uw stem en eigen filters van elke "
-"microfoon, en het geluid dat speelt, om op te nemen"
 
 msgid "Playing"
 msgstr "Afspelen"
@@ -3372,17 +3170,6 @@ msgstr "De synchronisatie corrigeren, in milliseconden"
 msgid "degrees"
 msgstr "graden"
 
-msgid "What Light and High quality are"
-msgstr "Wat ‘Licht’ en ‘Hoge kwaliteit’ zijn"
-
-msgid ""
-"Light uses DeepFilterNet3 (about 40 ms of delay). High quality uses "
-"DPDFNet-2 at 48 kHz (about 60 ms; some 5 times the processing)."
-msgstr ""
-"‘Licht’ gebruikt DeepFilterNet3 (ongeveer 40 ms vertraging). ‘Hoge "
-"kwaliteit’ gebruikt DPDFNet-2 op 48 kHz (ongeveer 60 ms; zo'n 5 keer zoveel "
-"rekenkracht)."
-
 msgid "{program} is running"
 msgstr "{program} draait"
 
@@ -3410,162 +3197,6 @@ msgstr "Niet meer waarschuwen"
 
 msgid "Remove {program}"
 msgstr "{program} verwijderen"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Enhance the sound of your speakers and headphones"
-msgstr "Verbeter het geluid van uw luidsprekers en koptelefoon"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"BigSound improves the sound of the speakers or headphones chosen in the "
-"system sound menu and cleans the microphone: richer bass on small speakers, "
-"clearer treble, a wider or more natural stereo image, steadier playback, and"
-" a voice without background noise or echo before any program records it. "
-"Each kind of output device gets a profile tuned for it when you switch to "
-"it."
-msgstr ""
-"BigSound verbetert het geluid van de luidsprekers of koptelefoon die in het "
-"geluidsmenu van het systeem zijn gekozen en reinigt de microfoon: vollere "
-"bas op kleine luidsprekers, helderder hoog, een breder of natuurlijker "
-"stereobeeld, stabielere weergave en een stem zonder achtergrondgeluid of "
-"echo voordat een programma die opneemt. Elk soort uitvoerapparaat krijgt een"
-" profiel dat erop is afgestemd zodra u ernaar overschakelt."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Features:"
-msgstr "Functies:"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it "
-"does not"
-msgstr ""
-"Een startpagina die laat zien of het geluid werkt en de oplossing biedt als "
-"dat niet zo is"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Psychoacoustic bass, a treble exciter, stereo widening, headphone crossfeed "
-"and HRTF spatialization"
-msgstr ""
-"Psychoakoestische bas, een exciter voor het hoog, stereoverbreding, "
-"crossfeed voor koptelefoons en HRTF-ruimtelijk geluid"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"An automatic profile for laptop speakers, headphones, Bluetooth, TV and "
-"desktop speakers, or one you choose per device, and presets of your own"
-msgstr ""
-"Een automatisch profiel voor laptopluidsprekers, koptelefoons, Bluetooth, "
-"tv's en desktopluidsprekers, of een profiel dat u per apparaat kiest, en uw "
-"eigen profielen"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Microphone noise removal and echo cancellation, and an optional filter that "
-"lets through only your recorded voice"
-msgstr ""
-"Ruisonderdrukking en echo-onderdrukking voor de microfoon, en een optioneel "
-"filter dat alleen uw opgenomen stem doorlaat"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Volume, output and voice cleanup for each program and browser tab"
-msgstr ""
-"Volume, uitvoer en stemreiniging voor elk programma en elk browsertabblad"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A symptom guide and a summary without personal data to paste into an AI "
-"assistant"
-msgstr ""
-"Een gids op basis van symptomen en een samenvatting zonder persoonlijke "
-"gegevens om in een AI-assistent te plakken"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Whether the sound works, with the output and the microphone in use"
-msgstr "Of het geluid werkt, met de gebruikte uitvoer en microfoon"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Listening: the output in use, its profile and quick adjustments"
-msgstr ""
-"Luisteren: de gebruikte uitvoer, het profiel ervan en snelle aanpassingen"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "Speaking: the microphone, its noise removal and echo cancellation"
-msgstr ""
-"Spreken: de microfoon, de ruisonderdrukking en de echo-onderdrukking ervan"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Programs playing and recording, each with its volume, device and voice "
-"highlighting"
-msgstr ""
-"Programma's die afspelen en opnemen, elk met hun volume, apparaat en "
-"stemaccentuering"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A new window and a new icon, and no service of its own: WirePlumber loads "
-"the processing into each output."
-msgstr ""
-"Een nieuw venster en een nieuw pictogram, zonder eigen dienst: WirePlumber "
-"laadt de verwerking in elke uitvoer."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Pages for listening, speaking, programs and devices, with a status card that"
-" says why there is no sound and how to fix it."
-msgstr ""
-"Pagina's voor luisteren, spreken, programma's en apparaten, met een "
-"statuskaart die zegt waarom er geen geluid is en hoe u dat oplost."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Natural depth places the sound in front while keeping each side in its "
-"place; it is the default."
-msgstr ""
-"De diepte Natuurlijk plaatst het geluid voor u en houdt elke kant op zijn "
-"plaats; dit is de standaard."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Each microphone runs its own filters: noise reduction, a voice print that "
-"keeps only your voice, a de-esser and echo cancellation."
-msgstr ""
-"Elke microfoon heeft eigen filters: ruisonderdrukking, een stemafdruk die "
-"alleen uw stem behoudt, een de-esser en echo-onderdrukking."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Headphone correction adjusted to each ear, or imported from an Equalizer APO"
-" file."
-msgstr ""
-"Koptelefooncorrectie afgestemd op elk oor, of geïmporteerd uit een Equalizer"
-" APO-bestand."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Head models loaded from SOFA files, and sound played on several outputs at "
-"once."
-msgstr ""
-"Metingen van het hoofd geladen uit SOFA-bestanden, en geluid op meer dan één"
-" uitvoer tegelijk."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A support report in plain words, with fixes and a text ready for an AI "
-"assistant."
-msgstr ""
-"Een ondersteuningsrapport in begrijpelijke taal, met oplossingen en een "
-"tekst klaar voor een AI-assistent."
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"Processing follows the system when it switches outputs, and the daemon "
-"starts at login and on demand."
-msgstr ""
-"De verwerking volgt het systeem wanneer het van uitvoer wisselt, en het "
-"achtergrondproces start bij het aanmelden en wanneer nodig."
 
 #. Times: a number followed by the multiplication sign, as in 1.5×
 #, rust-format
@@ -3638,16 +3269,10 @@ msgstr "Volledige uitsturing bereikt"
 msgid "The sound reached full scale and distorted. Turn the volume down; click to clear this."
 msgstr "Het geluid bereikte volledige uitsturing en vervormde. Zet het volume lager; klik om dit te wissen."
 
-msgid "Values set on the command line replace the recommended ones for the Light noise filter."
-msgstr "Waarden die op de opdrachtregel zijn ingesteld, vervangen de aanbevolen waarden voor het ruisfilter Licht."
-
 msgid "{count} path leads here"
 msgid_plural "{count} paths lead here"
 msgstr[0] "{count} pad leidt hierheen"
 msgstr[1] "{count} paden leiden hierheen"
-
-msgid "Removes fan, keyboard and other noises"
-msgstr "Verwijdert geluiden van ventilator, toetsenbord en meer"
 
 msgid "Choose at least two places"
 msgstr "Kies ten minste twee plekken"
@@ -3748,17 +3373,11 @@ msgstr "Verlaagt het volume evenveel als de punten het verhogen, zodat een verst
 msgid "Lower these points"
 msgstr "Deze punten verlagen"
 
-msgid "More body and presence, as on the radio"
-msgstr "Meer volheid en aanwezigheid, zoals op de radio"
-
 msgid "Point {number}"
 msgstr "Punt {number}"
 
 msgid "Removes the low hum of a desk, a fan or traffic under the voice"
 msgstr "Verwijdert het lage gebrom van een bureau, een ventilator of verkeer onder de stem"
-
-msgid "Shaped by you in the equalizer"
-msgstr "Door u gevormd in de equalizer"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Het geluid vervormt rond {frequency}, waar de punten het verhogen."
@@ -3774,7 +3393,3 @@ msgstr "Twaalf punten, Overtollige bas afsnijden en automatisch volume"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Verhoogt of verlaagt elk deel van de stem"
-
-#. AppStream listing: com.bigcommunity.BigSound.metainfo.xml
-msgid "A twelve-point parametric equalizer over the live spectrum, headphone correction and a compressor with a true-peak limiter"
-msgstr "Een parametrische equalizer met twaalf punten over het spectrum in realtime, koptelefooncorrectie en een compressor met true-peak-limiter"

@@ -58,8 +58,8 @@ pub enum Kind {
 }
 
 impl Kind {
-    /// The kind a control value names, rounded; off for one outside
-    /// [`KIND`] or not finite.
+    /// The kind a control value names, clamped into [`KIND`] and rounded;
+    /// off for one not finite.
     pub fn from_control(value: f32) -> Self {
         let value = KIND.sanitize(value).round();
         if value == 1.0 {

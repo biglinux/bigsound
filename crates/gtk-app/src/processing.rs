@@ -337,8 +337,6 @@ impl Processing {
         let weak = Rc::downgrade(self);
         self.turn_on.connect_clicked(move |button| {
             if let Some(page) = weak.upgrade() {
-                // The notice goes once they are on: the focus stays nearby.
-                page.listen_kind.row.grab_focus();
                 send(&page.client, button, Command::Enabled(true));
             }
         });
@@ -512,7 +510,22 @@ impl Processing {
     fn show_enhance(&self, state: &State) {
         let running = Running::of(state, crate::client::away(&self.client));
         self.show_banner(state);
+        let focused = self
+            .off_notice
+            .root()
+            .and_then(|root| root.focus())
+            .is_some_and(|focus| focus.is_ancestor(&self.off_notice));
         self.off_notice.set_visible(running == Running::Off);
+        // The notice goes once they are on, with the focus on its button:
+        // the focus moves to the type of device, usable once this state is shown.
+        if focused && running != Running::Off {
+            let row = self.listen_kind.row.downgrade();
+            glib::idle_add_local_once(move || {
+                if let Some(row) = row.upgrade() {
+                    row.grab_focus();
+                }
+            });
+        }
         self.no_device.set_visible(running == Running::NoDevice);
     }
 

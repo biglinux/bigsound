@@ -448,7 +448,7 @@ impl Program {
                 &tr("Change where {program} plays").replace("{program}", name),
             )]);
         self.filtered_note.set_visible(filtered);
-        self.change.show(sections, &chosen);
+        self.change.show(sections, Some(&chosen));
     }
 
     /// "Clearer voice" of the stream, as `voice` says, and "Turn on every

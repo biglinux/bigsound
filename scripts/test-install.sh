@@ -100,7 +100,7 @@ printf 'Install: %d links of retired units removed, %d others and a plain file k
 # unset, and runs the next cargo or systemctl it finds.
 home=$root/home built=$root/target/release
 mkdir -p "$home" "$built"
-for name in bass clarity space cross eq loud deesser; do
+for name in bass clarity space cross eq loud; do
     : >"$built/libbig_$name.so"
 done
 for program in bigsound bigsound-app biglinux-microphone-cli biglinux-microphone-probe; do
@@ -137,9 +137,9 @@ if [[ $(<"$stubs_log") != *'systemctl --user enable bigsound-sync.service biglin
     echo 'install.sh did not enable biglinux-microphone.service' >&2
     exit 1
 fi
-# BigSound's own part: the seven plugins, the head models, the graph with
+# BigSound's own part: the six plugins, the head models, the graph with
 # every path filled in, the search path, and its units on the copy.
-for name in bass clarity space cross eq loud deesser; do
+for name in bass clarity space cross eq loud; do
     if [[ ! -f $home/.local/lib/ladspa/big_$name.so ]]; then
         printf 'install.sh left out big_%s.so\n' "$name" >&2
         exit 1

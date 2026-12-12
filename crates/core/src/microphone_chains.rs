@@ -142,10 +142,6 @@ pub const INTENSITY: &str = "mic-intensity";
 pub const COMPRESSOR: &str = "compressor";
 /// The compressor's intensity, 0 to 100.
 pub const COMPRESSOR_INTENSITY: &str = "compressor-intensity";
-/// The de-esser, which softens the "s" of a voice, on or off.
-pub const DEESSER: &str = "deesser";
-/// The de-esser's intensity, 0 to 100.
-pub const DEESSER_INTENSITY: &str = "deesser-intensity";
 /// The equalizer, on or off.
 pub const EQUALIZER: &str = "mic-equalizer";
 /// The equalizer's preset, by a name of the engine's `eq_preset_ids`;
@@ -318,10 +314,6 @@ pub struct ChainView {
     pub compressor: bool,
     /// [`COMPRESSOR_INTENSITY`].
     pub compressor_intensity: u8,
-    /// [`DEESSER`].
-    pub deesser: bool,
-    /// [`DEESSER_INTENSITY`].
-    pub deesser_intensity: u8,
     /// [`EQUALIZER`].
     pub mic_equalizer: bool,
     /// [`EQUALIZER_PRESET`]; `custom` for points the person shaped.
@@ -652,8 +644,6 @@ mod tests {
             ONLY_MY_VOICE,
             COMPRESSOR,
             COMPRESSOR_INTENSITY,
-            DEESSER,
-            DEESSER_INTENSITY,
             EQUALIZER,
             EQUALIZER_PRESET,
             EQUALIZER_POINTS,

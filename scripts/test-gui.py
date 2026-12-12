@@ -672,9 +672,63 @@ def programs_page(gui, work):
     accessible('Volume de gravação do Gravador', 'slider').get_value_iface().set_current_value(50)
     wait_for(lambda: all(abs(each - 0.125) < 0.01 for each in levels('Gravador')), 'the recording at 50%')
     assert subtitle() == '2 tocando · 1 gravando', subtitle()
+    captures.append(one_card_per_recorder(gui, objects, choose, subtitle, zero))
 
     media_player_controls(calls)
     return captures
+
+
+def one_card_per_recorder(gui, objects, choose, subtitle, zero):
+    """A call in a browser plays and records twice from one process, as
+    Chrome names it ("Google Chrome input"): one card, named as the call
+    plays, that says both inputs and moves both recordings. Returns the
+    capture."""
+    start = gui.session.start
+    call = 'application.name = "Chamada" application.process.id = 424242'
+    heard = '{ application.name = "Chamada input" application.process.id = 424242 %s}'
+    started = [start(['pw-cat', '--playback', '-P', '{ ' + call + ' }', *zero], 'call'),
+               start(['pw-cat', '--record', '--raw', '--target', SOURCE, '-P', heard % '', '/dev/null'],
+                     'call-microphone'),
+               start(['pw-cat', '--record', '--raw', '--target', SINK, '-P', heard % 'stream.capture.sink = true ',
+                      '/dev/null'], 'call-speakers')]
+
+    def recordings():
+        """The call's recordings, by node id, with their levels and where
+        they record from (oracle: pw-dump)."""
+        found = objects()
+        names = {o['id']: o['info']['props'] for o in found if o['type'].endswith('Node')}
+        sources = {o['info']['input-node-id']: names.get(o['info']['output-node-id'], {}).get('node.name')
+                   for o in found if o['type'].endswith('Link')}
+        return {o['id']: (o['info']['params']['Props'][0]['channelVolumes'], sources.get(o['id']))
+                for o in found if o['type'].endswith('Node')
+                and o['info']['props'].get('application.name') == 'Chamada input'}
+
+    wait_for(lambda: len(recordings()) == 2 and all(source for _, source in recordings().values()),
+             'the call recording the microphone and the speakers')
+    # The inputs in the order their recordings started, which the session decides.
+    both = [f'Gravando de mais de uma entrada: {first}, {second}' for first, second in
+            (('Microfone interno', 'O que toca em Alto-falantes'), ('O que toca em Alto-falantes', 'Microfone interno'))]
+    wait_for(lambda: any(accessible(text, 'label') for text in both), 'the call\'s card says both inputs')
+    assert len(list(accessibles('Volume de gravação do Chamada', 'slider'))) == 1, 'one card for the call'
+    assert accessible('Volume de gravação do Chamada input', 'slider') is None, 'the card named as the call plays'
+    wait_for(lambda: subtitle() == '3 tocando · 2 gravando', 'the programs row counts the call once')
+    scroll_to(accessible('gravação do Chamada', 'grouping'))
+    capture = gui.shot('programs-one-call')
+    accessible('Volume de gravação do Chamada', 'slider').get_value_iface().set_current_value(50)
+    wait_for(lambda: all(abs(each - 0.125) < 0.01 for levels, _ in recordings().values() for each in levels),
+             'both recordings at 50%')
+    choose('Gravar de: Mais de uma entrada', 'Microfone interno')
+    # While the echo canceler holds the microphone, its recorders record
+    # the canceler's source.
+    heard = (SOURCE, 'echo-cancel-source')
+    wait_for(lambda: all(source in heard for _, source in recordings().values()), 'both on the microphone')
+    wait_for(lambda: accessible('Ouvindo o Microfone interno', 'label')
+             and accessible('Gravar de: Microfone interno', 'toggle button'), 'the card names the one input')
+    for process in started:
+        process.terminate()
+        process.wait(timeout=5)
+    wait_for(lambda: subtitle() == '2 tocando · 1 gravando', 'the call\'s card gone with it')
+    return capture
 
 
 def programs_tab_order(radio_levels):
@@ -923,20 +977,6 @@ def microphone_chain(gui, work):
     wait_for(lambda: accessible('Configurações próprias deste microfone', 'label'), 'its own settings')
     assert kept() == {key}, kept()
     wait_for(lambda: entry()['params']['bigloud:amount'] > 0, 'the compressor in its entry')
-    # The de-esser's 50 % is -30 dBFS at 5.5:1 and its 100 % -40 dBFS at
-    # 8:1 (biglinux-microphone's pipeline::capture).
-    scroll_to(wait_for(lambda: topmost('Suavizar o chiado do S', 'switch', showing=False), 'the de-esser'))
-    press('Suavizar o chiado do S', 'switch')
-    wait_for(lambda: entry()['params']['deesser:ratio'] == 5.5, 'the de-esser in its entry')
-    deesser = wait_for(lambda: topmost('Quanto suavizar (de-esser)', 'slider'), 'the de-esser intensity')
-    for percent in (70, 100):
-        deesser.get_value_iface().set_current_value(percent)
-    wait_for(lambda: (entry()['params']['deesser:threshold_db'], entry()['params']['deesser:ratio']) == (-40, 8),
-             'the de-esser drag in its entry')
-    wait_for(lambda: json.loads(chains.read_text())['microphones'][key]['deesser'] == {'enabled': True,
-                                                                                       'intensity': 1.0},
-             'the de-esser in the file once it rests')
-    captures.append(shot('microphone-chain-deesser'))
     scroll_to(wait_for(lambda: topmost('Intensidade', 'slider', showing=False), 'the noise filter intensity'))
     slider = wait_for(lambda: topmost('Intensidade', 'slider'), 'the noise filter intensity')
     for percent in (80, 60, 40):
@@ -951,13 +991,12 @@ def microphone_chain(gui, work):
         press('Voltar ao padrão de Microfone interno', 'button')
         wait_for(lambda: accessible('Segue os filtros de todos os microfones', 'label'), 'following the app again')
         assert kept() == set() and entry() is None, (kept(), entry())
-        # The default chain has the compressor and the de-esser off: their amounts rest, as on Speak.
-        wait_for(lambda: not sensitive('Quanto igualar (compressor)', 'slider')
-                 and not sensitive('Quanto suavizar (de-esser)', 'slider'), 'the amounts resting with their filters')
+        # The default chain has the compressor off: its amount rests, as on Speak.
+        wait_for(lambda: not sensitive('Quanto igualar (compressor)', 'slider'), 'the amount resting with its filter')
         reached = focused_controls(keys, 44)
     print(f'ok - Tab reached {len(reached)} controls in the microphone\'s filters: {reached}', flush=True)
     for control in [('switch', 'Filtro de ruído'), ('slider', 'Intensidade'), ('switch', 'Igualar voz alta e baixa'),
-                    ('switch', 'Suavizar o chiado do S'), ('switch', 'Equalizador')]:
+                    ('switch', 'Equalizador')]:
         assert control in reached, (control, reached)
     assert any(name in ('Leve', 'Alta qualidade') for _, name in reached), reached
     # The noise filter off rests its quality and intensity.
@@ -1932,16 +1971,25 @@ def play_together(gui, work):
     wait_for(lambda: linked_to(gui.run, 'radio', SINK) and not linked_to(gui.run, 'radio', other),
              'the radio on the speakers alone')
     assert kept().get('sync_ms') == 40, 'the sync kept for the next time'
-    # The output in use changing outside the window, as a headset that
-    # connects does, keeps the boxes checked and checks the new one, and
-    # plays nowhere new by itself.
+    # The boxes say where the sound plays: the output in use changing
+    # outside the window, as a headset that connects does, moves the check
+    # and plays nowhere new; playing together from the command line checks
+    # both; unchecking the output in use plays on the other alone.
     press('Trocar saída', 'toggle button')
     press('Tocar em vários lugares…', 'button')
     wait_for(lambda: checked('Alto-falantes'), 'the speakers checked')
     gui.run(['pactl', 'set-default-sink', other])
-    wait_for(lambda: checked('Alto-falantes') and checked(name), 'the speakers still checked beside the new output in use')
+    wait_for(lambda: checked(name) and not checked('Alto-falantes'), 'the check moved to the new output in use')
     assert not kept().get('outputs'), 'a reading plays nowhere new'
     gui.run(['pactl', 'set-default-sink', SINK])
+    wait_for(lambda: checked('Alto-falantes') and not checked(name), 'the check back on the speakers')
+    gui.cli('outputs', SINK, other)
+    wait_for(lambda: checked('Alto-falantes') and checked(name), 'both checked as both play')
+    click(accessible('Alto-falantes', 'check box'))
+    wait_for(lambda: gui.run(['pactl', 'get-default-sink']) == other and not kept().get('outputs')
+             and checked(name) and not checked('Alto-falantes'), 'the other output alone, checked')
+    gui.run(['pactl', 'set-default-sink', SINK])
+    wait_for(lambda: checked('Alto-falantes') and not checked(name), 'the speakers alone again')
     with eis_input().Keyboard() as keys:
         keys.press('Escape')
     wait_for(lambda: accessible('Tocar em vários lugares', 'label') is None, 'the list closed')
@@ -2522,6 +2570,22 @@ def listen_pages(gui):
     with eis_input().Keyboard() as keys:
         keys.click(*on_screen(accessible('Ponto 7', 'slider'), keys), times=2)
     wait_for(lambda: float(cli('get', 'bigeq:7_gain')) == 0.0, 'a double click back to 0 dB')
+    # Points closer than their handles: a press beside point 11 takes it,
+    # though point 12 is drawn over it. AT-SPI places the points up and to
+    # the left of where they are drawn, by the card's padding, which only
+    # moves this press further from point 12.
+    cli('set', 'bigeq:11_freq', '14500')
+    with eis_input().Keyboard() as keys:
+        def across():
+            return on_screen(accessible('Ponto 12', 'slider'), keys)[0] - on_screen(accessible('Ponto 11', 'slider'), keys)[0]
+
+        wait_for(lambda: 0 < across() < 18, 'points 11 and 12 overlap')
+        x, y = on_screen(accessible('Ponto 11', 'slider'), keys)
+        keys.click(x + across() // 3, y)
+        wait_for(lambda: accessible('Ponto 11', 'slider').get_state_set().contains(Atspi.StateType.FOCUSED),
+                 'a press nearer point 11 takes it')
+    captures.append(shot('equalizer-close-points'))
+    cli('set', 'bigeq:11_freq', '12000')
     cli('set', 'bigeq:7_freq', '1000')
     view('listen-view')
     cli('profile', 'apply', 'Laptop Speaker')

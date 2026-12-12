@@ -1351,6 +1351,12 @@ msgstr "Sluša: {microphone}"
 msgid "Recording what plays on {device}"
 msgstr "Snima ono što svira na uređaju {device}"
 
+msgid "Recording from more than one input: {inputs}"
+msgstr ""
+
+msgid "More than one input"
+msgstr ""
+
 msgid "What plays on {device} (without BigSound's enhancements)"
 msgstr "Zvuk koji svira na uređaju {device} (bez poboljšanja BigSounda)"
 

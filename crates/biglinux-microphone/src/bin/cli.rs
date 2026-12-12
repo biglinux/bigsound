@@ -263,9 +263,9 @@ COMMANDS:
                     Change the microphone's own chain, starting from these
                     settings when it has none, and apply. Settings: denoiser,
                     model, mic-intensity, only-my-voice, compressor,
-                    compressor-intensity, deesser, deesser-intensity,
-                    mic-equalizer, mic-eq-preset, mic-eq-points,
-                    mic-eq-auto-volume, cut-rumble, as set takes them
+                    compressor-intensity, mic-equalizer, mic-eq-preset,
+                    mic-eq-points, mic-eq-auto-volume, cut-rumble, as set
+                    takes them
     microphone reset <key>
                     The microphone follows these settings again
     voice-print show
@@ -296,7 +296,7 @@ COMMANDS:
                     Set named settings and apply, all or none. On/off keys: mic,
                     denoiser, only-my-voice, output-voices, equalizer. echo
                     takes auto, on or off. Percentage keys, 0 to 100: mic-intensity,
-                    silence-gate, compressor-intensity, deesser-intensity. model takes dfn3 or dpdfnet.
+                    silence-gate, compressor-intensity. model takes dfn3 or dpdfnet.
                     only-my-voice on runs VoxLock, which keeps the one voice
                     recorded for it and removes other voices, after the noise
                     filter or alone while it is off; refused with exit code 10
@@ -308,11 +308,9 @@ COMMANDS:
                     silence-curve takes 10 dB values separated by commas,
                     or off. DFN3's tuning: dfn-post-filter 0 to 1,
                     dfn-snr-gate -40 to 0 dB or auto, dfn-startup-mute
-                    0 to 1000 ms. On/off keys: compressor, deesser,
+                    0 to 1000 ms. On/off keys: compressor,
                     mic-equalizer, mic-eq-auto-volume, cut-rumble (an
-                    80 Hz high-pass), the echo canceler's experimental
-                    echo-async-delay, echo-track-delay, echo-hb-guard and
-                    echo-reference-bypass, and output-filter-notice.
+                    80 Hz high-pass) and output-filter-notice.
                     mic-eq-preset (mic) takes a preset's name, or custom
                     for the curve shaped last, and eq-preset (output) a
                     preset's name; another word is refused with the names.

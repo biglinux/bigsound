@@ -451,13 +451,12 @@ impl InUse {
         let microphone = graph
             .and_then(Graph::default_source)
             .and_then(|node| Some((node.name.clone(), named(node)?)));
-        if let Some((name, device)) = &microphone {
-            self.listen.show(name, device);
-        }
+        self.listen.show(
+            microphone
+                .as_ref()
+                .map(|(name, device)| (name.as_str(), device.as_str())),
+        );
         self.adjust.set_sensitive(microphone.is_some());
-        if let Some((listen, _)) = self.listen.button_parts() {
-            listen.set_sensitive(microphone.is_some());
-        }
         self.microphone.replace(microphone);
     }
 }

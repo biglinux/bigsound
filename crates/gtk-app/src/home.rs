@@ -498,9 +498,15 @@ impl Home {
                     .any(|output| output.id == node.id)
             });
             self.hearing.show(graph, in_use);
-            if let Some(node) = self.input.in_use(graph) {
-                self.listen.show(&node.name, &naming(graph, node).name);
-            }
+            let microphone = self
+                .input
+                .in_use(graph)
+                .map(|node| (node.name.as_str(), naming(graph, node).name));
+            self.listen.show(
+                microphone
+                    .as_ref()
+                    .map(|(name, device)| (*name, device.as_str())),
+            );
         } else {
             self.hearing.reset();
         }

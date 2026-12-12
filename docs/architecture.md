@@ -434,9 +434,8 @@ chain on the outputs. `processing.lua` acts while the `microphone` key of
 of the `bigsound.capture-graphs` section for the chosen noise model, with
 VoxLock after it for Only my voice (on a mono microphone; on a stereo one,
 both channels are summed, filtered once and copied back). It carries the
-whole chain of the microphone app: noise model, Only my voice, equalizer,
-BigDeEsser (which compresses only the 5 to 9 kHz band of the S hiss), and
-BigLoud as compressor and limiter. The two high-pass filters and PipeWire's
+whole chain of the microphone app: noise model, Only my voice, equalizer
+and BigLoud as compressor and limiter. The two high-pass filters and PipeWire's
 own `noisegate`, which the graph shares with the Clearer voice filter, stay
 open on the microphone. Then come the controls of the microphone's
 `capture.<key>` entry, with the key built like that of the outputs, or of
@@ -464,12 +463,12 @@ BigSound's lock, so whoever publishes last has read the newest file.
 in return; `bigsound-cli` reaches the renderer through it.
 
 A microphone can have its own chain: noise filter, model, intensity,
-equalizer, compressor and de-esser. Echo cancellation and the main switch
-still belong to the app. `microphone-chains.json` in `~/.config/bigsound`
+equalizer and compressor. Echo cancellation, the voice gate and the main
+switch still belong to the app. `microphone-chains.json` in `~/.config/bigsound`
 holds, by microphone key, the whole chain of each microphone that has one,
-in the sections of `settings.json` (`noise_reduction`, `compressor`,
-`deesser` and `equalizer`). A microphone without one follows the app, and
-the `gate` and `hpf` sections of an older file are ignored. The file
+in the sections of `settings.json` (`noise_reduction`, `compressor` and
+`equalizer`). A microphone without one follows the app, and the `gate`,
+`hpf` and `deesser` sections of an older file are ignored. The file
 belongs to BigSound (version, lock, atomic replacement), and its content to
 the microphone app. The app builds one `capture.<key>` entry per stored
 chain and deletes the others, whether the microphones are on or not.

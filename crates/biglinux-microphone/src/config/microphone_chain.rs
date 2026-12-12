@@ -1,13 +1,13 @@
 //! One microphone's own chain: the sections of the settings that make up
 //! the filters of a microphone's graph, which BigSound keeps for each
 //! microphone tuned apart (see [`bigsound_core::microphone_chains`]). The
-//! rest of the settings, echo cancellation and the master switch among
-//! them, stay the app's for every microphone.
+//! rest of the settings, echo cancellation, the voice gate and the master
+//! switch among them, stay the app's for every microphone.
 
 use bigsound_core::microphone_chains::{Chain, ChainView, SharedView};
 use serde::{Deserialize, Serialize};
 
-use super::{AppSettings, CompressorConfig, DeEsserConfig, EqualizerConfig, NoiseReductionConfig};
+use super::{AppSettings, CompressorConfig, EqualizerConfig, NoiseReductionConfig};
 
 /// The chain's sections, as the settings name them.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -15,7 +15,6 @@ use super::{AppSettings, CompressorConfig, DeEsserConfig, EqualizerConfig, Noise
 pub struct MicrophoneChain {
     pub noise_reduction: NoiseReductionConfig,
     pub compressor: CompressorConfig,
-    pub deesser: DeEsserConfig,
     pub equalizer: EqualizerConfig,
 }
 
@@ -26,18 +25,26 @@ impl MicrophoneChain {
         Self {
             noise_reduction: settings.noise_reduction.clone(),
             compressor: settings.compressor,
-            deesser: settings.deesser,
             equalizer: settings.equalizer.clone(),
         }
     }
 
-    /// `settings` with this chain in place of theirs.
+    /// `settings` with this chain in place of theirs. The voice gate stays
+    /// every microphone's: on for this chain's model while `settings` run it
+    /// for theirs, at their depth and sensitivity.
     #[must_use]
     pub fn over(&self, settings: &AppSettings) -> AppSettings {
+        let shared = &settings.noise_reduction;
+        let gate = shared.voice_gate_for(shared.model);
         AppSettings {
-            noise_reduction: self.noise_reduction.clone(),
+            noise_reduction: NoiseReductionConfig {
+                voice_gate: gate,
+                dpdfnet_voice_gate: gate,
+                voice_gate_depth_db: shared.voice_gate_depth_db,
+                voice_sensitivity: shared.voice_sensitivity,
+                ..self.noise_reduction.clone()
+            },
             compressor: self.compressor,
-            deesser: self.deesser,
             equalizer: self.equalizer.clone(),
             ..settings.clone()
         }
@@ -75,8 +82,6 @@ impl MicrophoneChain {
             only_my_voice: self.noise_reduction.only_my_voice,
             compressor: self.compressor.enabled,
             compressor_intensity: percent(self.compressor.intensity),
-            deesser: self.deesser.enabled,
-            deesser_intensity: percent(self.deesser.intensity),
             mic_equalizer: self.equalizer.enabled,
             mic_eq_preset: self.equalizer.preset.clone(),
             mic_eq_points: self.equalizer.points.clone(),
@@ -133,6 +138,32 @@ mod tests {
         assert_eq!(over.equalizer.points[3].gain, 4.0);
     }
 
+    /// "Silence when I'm not speaking" is every microphone's: a chain kept
+    /// before it was turned on, on another model, runs it too.
+    #[test]
+    fn own_chain_runs_the_shared_voice_gate() {
+        let mut own = AppSettings::default();
+        own.noise_reduction.model = crate::config::NoiseModel::Dfn3;
+        own.noise_reduction.voice_gate = false;
+        own.noise_reduction.dpdfnet_voice_gate = false;
+        let chain = MicrophoneChain::of(&own);
+        let mut every = AppSettings::default();
+        every.noise_reduction.model = crate::config::NoiseModel::Dpdfnet;
+        every.noise_reduction.dpdfnet_voice_gate = true;
+        every.noise_reduction.voice_sensitivity = 5;
+        let over = chain.over(&every).noise_reduction;
+        assert_eq!(over.model, crate::config::NoiseModel::Dfn3);
+        assert!(over.voice_gate_for(over.model));
+        assert_eq!(over.voice_sensitivity, 5);
+        every.noise_reduction.dpdfnet_voice_gate = false;
+        assert!(
+            !chain
+                .over(&every)
+                .noise_reduction
+                .voice_gate_for(crate::config::NoiseModel::Dfn3)
+        );
+    }
+
     #[test]
     fn parse_refuses_mistyped_fills_missing() {
         let chain = |value: serde_json::Value| value.as_object().unwrap().clone();
@@ -150,8 +181,8 @@ mod tests {
         assert_eq!(short.equalizer.points, voice_points());
     }
 
-    /// A chain saved while the microphone had a high-pass and a volume gate
-    /// reads as the same chain without them.
+    /// A chain saved while the microphone had a high-pass, a volume gate and
+    /// a de-esser reads as the same chain without them.
     #[test]
     fn parse_drops_retired_sections() {
         let compressor = json!({ "enabled": true, "intensity": 0.5 });
@@ -160,6 +191,7 @@ mod tests {
             "gate": { "enabled": true, "intensity": 40 },
             "compressor": compressor,
             "hpf": { "enabled": true, "frequency": 120.0 },
+            "deesser": { "enabled": true, "intensity": 0.5 },
         });
         let without = json!({ "noise_reduction": { "strength": 0.4 }, "compressor": compressor });
         let parse =
@@ -167,16 +199,19 @@ mod tests {
         let chain = parse(saved);
         assert_eq!(chain, parse(without));
         let kept = chain.to_chain();
-        assert!(!kept.contains_key("gate") && !kept.contains_key("hpf"));
+        assert!(
+            ["gate", "hpf", "deesser"]
+                .iter()
+                .all(|section| !kept.contains_key(*section))
+        );
     }
 
     /// The view's percentages are what `set` took: compressor 0.25 reads
-    /// 25, strength 0.4 reads 40, the de-esser's 0.2 reads 20.
+    /// 25, strength 0.4 reads 40.
     #[test]
     fn view_reads_in_set_words() {
         let mut chain = MicrophoneChain::default();
         chain.compressor.intensity = 0.25;
-        chain.deesser.intensity = 0.2;
         chain.noise_reduction.strength = 0.4;
         chain.noise_reduction.model = crate::config::NoiseModel::Dpdfnet;
         let view = chain.view(true);
@@ -189,7 +224,6 @@ mod tests {
             ),
             (25, 40, "dpdfnet")
         );
-        assert_eq!((view.deesser, view.deesser_intensity), (false, 20));
         assert_eq!(view.mic_eq_points, voice_points());
     }
 

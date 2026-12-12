@@ -51,8 +51,7 @@ pub struct Profile {
 /// Read one entry of `EnumProfile`, or the active `Profile`.
 #[must_use]
 pub(crate) fn profile_from_pod(pod: &Pod) -> Option<Profile> {
-    let (_, value) =
-        spa::pod::deserialize::PodDeserializer::deserialize_any_from(pod.as_bytes()).ok()?;
+    let value = crate::pod::pod_value(pod.as_bytes())?;
     let Value::Object(object) = value else {
         return None;
     };

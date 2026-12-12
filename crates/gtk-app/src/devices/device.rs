@@ -753,7 +753,7 @@ impl Device {
             );
         }
         if let Some(listen_back) = &self.listen_back {
-            listen_back.show(&node.name, &naming.name);
+            listen_back.show(Some((&node.name, &naming.name)));
         }
         if let Some(chain) = &self.chain {
             chain.show((node.id, &node.name), &naming.name, state);

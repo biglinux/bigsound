@@ -77,11 +77,8 @@ field of `settings.json`; `microphone set` takes the chain keys only (marked
 | `dfn-snr-gate` | `noise_reduction.min_snr_override_db` | -40 to 0 dB, or `auto` |
 | `dfn-startup-mute` | `noise_reduction.startup_mute_ms` | 0 to 1000 ms |
 | `echo` | `echo_cancel.mode`; other than `off` clears `mic_bypass` | `auto`, `on`, `off` |
-| `echo-async-delay`, `echo-track-delay`, `echo-hb-guard`, `echo-reference-bypass` | `echo_cancel.gtcrn_async_delay`, `gtcrn_track_delay`, `gtcrn_hb_guard`, `gtcrn_reference_bypass`: experimental switches of the echo canceler | switch |
 | `compressor` *chain* | `compressor.enabled` | switch |
 | `compressor-intensity` *chain* | `compressor.intensity` | percentage |
-| `deesser` *chain* | `deesser.enabled` | switch |
-| `deesser-intensity` *chain* | `deesser.intensity` | percentage |
 | `mic-equalizer` *chain* | `equalizer.enabled`; on also clears `mic_bypass` | switch |
 | `mic-eq-preset` *chain* | `equalizer.preset` and its points; `custom` plays `equalizer.custom` | a preset's name, or `custom` |
 | `mic-eq-points` *chain* | `equalizer.points` and `equalizer.custom`, preset `custom` | twelve points separated by commas, each `frequency/width/gain` (Hz, Q, dB) |

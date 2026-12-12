@@ -1387,6 +1387,12 @@ msgstr "Ακρόαση: {microphone}"
 msgid "Recording what plays on {device}"
 msgstr "Ηχογράφηση όσων παίζουν στη συσκευή {device}"
 
+msgid "Recording from more than one input: {inputs}"
+msgstr ""
+
+msgid "More than one input"
+msgstr ""
+
 msgid "What plays on {device} (without BigSound's enhancements)"
 msgstr "Τι παίζει στη συσκευή {device} (χωρίς τις βελτιώσεις του BigSound)"
 

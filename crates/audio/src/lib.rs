@@ -81,6 +81,7 @@ pub use health::{
 };
 pub use meter::{CLIP_LEVEL, ClipMarks, peak_dbfs};
 pub use named_metadata::{metadata_name, read_metadata};
+pub use pod::pod_value;
 pub use profile::{Profile, profile_pod};
 pub use route::{Availability, Iec958Codec, Route, Volume, channel_abbreviation};
 pub use runtime::{AudioCommand, AudioEvent, Connected, GraphExtension};

@@ -1354,6 +1354,12 @@ msgstr "Ezt hallgatja: {microphone}"
 msgid "Recording what plays on {device}"
 msgstr "Rögzíti, ami itt szól: {device}"
 
+msgid "Recording from more than one input: {inputs}"
+msgstr ""
+
+msgid "More than one input"
+msgstr ""
+
 msgid "What plays on {device} (without BigSound's enhancements)"
 msgstr "Ami itt szól: {device} (a BigSound hangjavításai nélkül)"
 

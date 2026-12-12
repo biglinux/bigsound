@@ -54,7 +54,7 @@ struct Cycle {
 /// driver, or a bare object. Empty for anything that is not one, which
 /// [`summarize`] never reads as a healthy cycle.
 fn cycles_from(bytes: &[u8]) -> Vec<Cycle> {
-    let Ok((_, value)) = spa::pod::deserialize::PodDeserializer::deserialize_any_from(bytes) else {
+    let Some(value) = crate::pod::pod_value(bytes) else {
         return Vec::new();
     };
     let objects = match value {

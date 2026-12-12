@@ -316,8 +316,8 @@ trânsito sob a voz.
 
 - **Voz**: **Equalizador da voz**, os doze pontos da voz, de −20 a +20 dB,
   sobre o espectro do que o microfone grava, com as mesmas regras do
-  [Equalizador](#equalizador); **Igualar voz alta e baixa** (um compressor) e **Suavizar o
-  chiado do S** (um de-esser), cada um com a sua intensidade. A descrição
+  [Equalizador](#equalizador); **Igualar voz alta e baixa** (um
+  compressor), com a sua intensidade. A descrição
   do grupo diz de quem são os filtros: quantos microfones seguem os de
   todos, ou que só valem para o microfone em uso.
 - **Todos os microfones**: **Quando reduzir o eco** (**Automático**, que o
@@ -675,7 +675,7 @@ Depois do conector, o ⌄ de um microfone tem:
 - **Filtros deste microfone**: **Filtro de ruído**, **Qualidade** (Leve ou
   Alta qualidade), **Intensidade**, **Só a minha voz**, que pergunta e grava
   a voz como em [Falar](#só-a-minha-voz), e **Mais filtros**, com o
-  **Igualar voz alta e baixa**, o **Suavizar o chiado do S** e o **Equalizador** com
+  **Igualar voz alta e baixa** e o **Equalizador** com
   **Ajustar o equalizador**. O microfone segue os filtros de todos os
   microfones até você mudar um filtro aqui: a mudança dá a ele filtros
   próprios, que partem dos de todos, e Falar passa a mudar os dele. A linha diz qual vale ("Segue os filtros de todos os microfones"

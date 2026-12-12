@@ -48,7 +48,7 @@ pub use output_filter::{OutputChannelMode, OutputFilterSettings};
 pub use paths::{
     APP_ID, GETTEXT_PACKAGE, app_id, app_version, config_dir, gettext_package, settings_file,
 };
-pub use processing::{CompressorConfig, DeEsserConfig};
+pub use processing::CompressorConfig;
 pub use profiles::{Profile, ProfileAudio, ProfilesConfig};
 pub use ui::UiConfig;
 
@@ -66,7 +66,6 @@ pub struct AppSettings {
     #[serde(skip)]
     pub gate: GateConfig,
     pub compressor: CompressorConfig,
-    pub deesser: DeEsserConfig,
     /// The graph's high-pass, as [`Self::gate`]: the microphone's stays off.
     #[serde(skip)]
     pub hpf: HpfConfig,
@@ -456,6 +455,26 @@ mod tests {
         assert_eq!(s.equalizer.points, points);
         let scenario = &s.profiles.profiles["live"].audio.equalizer;
         assert_eq!(scenario.points[5].gain, 7.0);
+    }
+
+    /// The points the ten bands lacked, 3 and 6 kHz, carry a preset's curve
+    /// on: each between its neighbors, never a dip to 0 dB beside them.
+    /// Podcast, shaped on twelve points, peaks at 3 kHz by design.
+    #[test]
+    fn presets_fill_the_new_points() {
+        for id in eq_preset_ids() {
+            let Some(points) = eq_preset_points(id).filter(|_| id != "podcast") else {
+                continue;
+            };
+            for new in [7, 9] {
+                let (below, above) = (points[new - 1].gain, points[new + 1].gain);
+                let gain = points[new].gain;
+                assert!(
+                    below.min(above) <= gain && gain <= below.max(above),
+                    "{id} point {new}: {gain} between {below} and {above}"
+                );
+            }
+        }
     }
 
     /// Podcast saved with ten bands keeps the sound they played, as Custom:

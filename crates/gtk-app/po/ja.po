@@ -1255,6 +1255,12 @@ msgstr "{microphone}を聞いています"
 msgid "Recording what plays on {device}"
 msgstr "{device}で再生される音を録音中"
 
+msgid "Recording from more than one input: {inputs}"
+msgstr ""
+
+msgid "More than one input"
+msgstr ""
+
 msgid "What plays on {device} (without BigSound's enhancements)"
 msgstr "{device}で再生される音（BigSoundの音質向上なし）"
 

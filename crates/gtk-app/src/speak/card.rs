@@ -121,13 +121,8 @@ impl MicrophoneCard {
             in_use.map(|(_, node)| node.id),
             in_use.and_then(|(graph, node)| graph.volume_of(node.id)),
         );
-        if in_use.is_some() {
-            self.listen.show(&name, &device);
-        }
-        // No microphone to hear: the button keeps the last one's name, unused.
-        if let Some((listen, _)) = self.listen.button_parts() {
-            listen.set_sensitive(in_use.is_some());
-        }
+        self.listen
+            .show(in_use.is_some().then_some((name.as_str(), device.as_str())));
         self.adjust
             .set_sensitive(in_use.is_some() && !self.volume.muted());
         self.adjust.set_tooltip_text(

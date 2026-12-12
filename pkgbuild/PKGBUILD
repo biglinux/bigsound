@@ -25,13 +25,14 @@ depends=(
     'libpipewire'
     # speech-enhancement-native ships the microphone filter's denoisers and
     # the echo canceler. The graphs load their `<label>_deferred` plugins and
-    # take VoxLock's Raw from the denoisers' `Input (delayed)` port.
-    'deepfilternet3-native>=26.12.02-1654'
-    'dpdfnet-native>=26.12.02-1654'
-    'gtcrn-aec-native>=26.12.02-1654'
+    # take VoxLock's Raw from the denoisers' `Input (delayed)` port; the
+    # canceler leaves the notice of a late reference that reloads it.
+    'deepfilternet3-native>=26.12.12'
+    'dpdfnet-native>=26.12.12'
+    'gtcrn-aec-native>=26.12.12'
 )
 optdepends=(
-    'voxlock-native>=26.12.02-1654: Only my voice, which keeps the recorded voice of its owner and removes other voices from the microphone'
+    'voxlock-native>=26.12.12: Only my voice, which keeps the recorded voice of its owner and removes other voices from the microphone'
     'pipewire-jack: replace JACK with PipeWire-JACK for compatibility'
     'inotify-tools: the Plasma applet follows at once a change made in BigSound or on the command line'
     'plasma-workspace: Plasma 6 system tray applet'

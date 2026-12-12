@@ -1972,7 +1972,7 @@ def hearing_test(gui, work):
     captures.append(gui.shot('hearing-result'))
     # Raised by hand until it boosts, unless the answers already do: the
     # boost reaches the graph, and the limiter holds while it does.
-    click(accessible('Ouvido esquerdo, Agudos (4 kHz)', 'slider'))
+    click(wait_for(lambda: accessible('Ouvido esquerdo, Agudos (4 kHz)', 'slider'), 'the 4 kHz point'))
     for _ in range(6):
         if accessible('Mais forte: Agudos (4 kHz)', 'button'):
             break

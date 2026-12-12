@@ -2,7 +2,7 @@
 //! accent, then whether it is ready with what its level means and the level
 //! in blocks, its volume with mute, Even out (the compressor, off at 0 %),
 //! and the tiles "Hear my voice", "Adjust volume" and "Equalizer".
-use super::{MicrophoneChain, Writer, switch_word};
+use super::{ECHO_OFF, MicrophoneChain, Writer, switch_word};
 use crate::audio::Audio;
 use crate::client::Client;
 use crate::controls::{Slider, Spec, Unit};
@@ -190,6 +190,17 @@ impl MicrophoneCard {
         if writer.owner().is_some() {
             self.compressing.set(on);
         }
+        // With the app's filters off it showed 0: moving it turns them on,
+        // as the other filters do.
+        let asleep = writer
+            .chain
+            .borrow()
+            .as_ref()
+            .filter(|chain| on && !chain.filters_on && writer.owner().is_some())
+            .cloned();
+        if let Some(chain) = asleep {
+            chain.wake(&writer.client, &slider.scale, COMPRESSOR, ECHO_OFF);
+        }
         writer.chain(&slider.scale, sets);
     }
 
@@ -205,8 +216,9 @@ impl MicrophoneCard {
         let Some(chain) = chain else {
             return;
         };
-        self.compressing.set(chain.view.compressor);
-        let value = if chain.view.compressor {
+        let compressing = chain.filters_on && chain.view.compressor;
+        self.compressing.set(compressing);
+        let value = if compressing {
             f64::from(chain.view.compressor_intensity)
         } else {
             0.0

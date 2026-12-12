@@ -483,7 +483,7 @@ impl Hero {
         let (Some(call), Some(audio)) = (self.call.borrow().clone(), self.audio.upgrade()) else {
             return;
         };
-        self.volume.scale.grab_focus();
+        self.focus_volume();
         audio.send(AudioCommand::SetDefaultSource { node: call.other });
         for stream in call.streams {
             audio.send(AudioCommand::RecordFrom {

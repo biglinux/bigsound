@@ -21,7 +21,8 @@ use crate::tr;
 use bigsound_audio::{GlobalId, Graph, SPECTRUM_BANDS};
 use bigsound_core::metadata::{Capturing, Hosted};
 use bigsound_core::microphone_chains::{
-    COMPRESSOR, ChainView, DENOISER, ECHO, EQUALIZER, ONLY_MY_VOICE, Owner, SWITCH, SharedView,
+    COMPRESSOR, CUT_RUMBLE, ChainView, DENOISER, ECHO, EQUALIZER, ONLY_MY_VOICE, Owner, SWITCH,
+    SharedView,
 };
 use bigsound_core::state::State;
 use card::MicrophoneCard;
@@ -39,6 +40,8 @@ pub(crate) struct MicrophoneChain {
     owner: Owner,
     view: ChainView,
     filters_on: bool,
+    /// The other microphones with a chain of their own.
+    others: Vec<Owner>,
 }
 
 impl MicrophoneChain {
@@ -51,10 +54,18 @@ impl MicrophoneChain {
             Some((Owner::Microphone(key.clone()), view.clone()))
         });
         let (owner, view) = own.unwrap_or_else(|| (Owner::Every, shared.chain.clone()));
+        let others = state
+            .chains
+            .iter()
+            .filter(|(_, view)| view.own)
+            .map(|(key, _)| Owner::Microphone(key.clone()))
+            .filter(|other| *other != owner)
+            .collect();
         Some(MicrophoneChain {
             owner,
             view,
             filters_on: shared.mic,
+            others,
         })
     }
 
@@ -104,8 +115,9 @@ impl MicrophoneChain {
     /// Turn the app's filters on for `word` alone, echo removal in `echo`
     /// mode when it is `word`: while they were off every switch showed off,
     /// so every other switch, of every microphone, stays off whatever it
-    /// held. The shared chain goes first: a refused second command leaves
-    /// the filters on with nothing chosen, never a choice without filters.
+    /// held. The chains of their own go first, while the filters are still
+    /// off: a refused command stops before they go on, never playing a
+    /// microphone's old choice.
     pub(crate) fn wake(
         &self,
         client: &Weak<Client>,
@@ -116,17 +128,20 @@ impl MicrophoneChain {
         let echo = if word == ECHO { echo } else { ECHO_OFF };
         let shared = self.owner == Owner::Every;
         let chosen = |owned: bool| {
-            [DENOISER, COMPRESSOR, EQUALIZER, ONLY_MY_VOICE]
+            [DENOISER, COMPRESSOR, EQUALIZER, ONLY_MY_VOICE, CUT_RUMBLE]
                 .into_iter()
                 .map(move |each| (each, switch_word(owned && each == word)))
         };
+        let own = (!shared).then_some(&self.owner);
+        for owner in self.others.iter().chain(own) {
+            let sets = chosen(*owner == self.owner).collect();
+            if !send(client, widget, Command::Chain(owner.clone(), sets)) {
+                return;
+            }
+        }
         let mut every = vec![(SWITCH, switch_word(true)), (ECHO, echo.to_owned())];
         every.extend(chosen(shared));
         send(client, widget, Command::Chain(Owner::Every, every));
-        if !shared {
-            let own = chosen(true).collect();
-            send(client, widget, Command::Chain(self.owner.clone(), own));
-        }
     }
 
     /// Whether Only my voice plays.
@@ -278,7 +293,9 @@ impl Speak {
             ],
         );
         let try_again = client.clone();
-        banner.connect_button_clicked(move |banner| send(&try_again, banner, Command::ResetFaults));
+        banner.connect_button_clicked(move |banner| {
+            send(&try_again, banner, Command::ResetFaults);
+        });
         let speak = Rc::new(Speak {
             page,
             banner,

@@ -288,11 +288,13 @@ impl ListenEqualizer {
                 }
                 self.show_curve(&points);
             }
-            Shaped::AutoVolume(on) => send(
-                &self.client,
-                &self.page,
-                Command::Set(AUTO_VOLUME, if on { 1.0 } else { 0.0 }),
-            ),
+            Shaped::AutoVolume(on) => {
+                send(
+                    &self.client,
+                    &self.page,
+                    Command::Set(AUTO_VOLUME, if on { 1.0 } else { 0.0 }),
+                );
+            }
         }
     }
 

@@ -1342,10 +1342,10 @@ fn import(path: &std::path::Path) -> Result<String, Failure> {
 }
 
 /// Queue `command` through `client`; a failure shows over `widget`.
-pub fn send(client: &Weak<Client>, widget: &impl IsA<gtk::Widget>, command: Command) {
-    if let Some(client) = client.upgrade() {
-        client.send(widget, command);
-    }
+pub fn send(client: &Weak<Client>, widget: &impl IsA<gtk::Widget>, command: Command) -> bool {
+    client
+        .upgrade()
+        .is_some_and(|client| client.send(widget, command))
 }
 
 /// Read the state again, as something the state does not follow changed

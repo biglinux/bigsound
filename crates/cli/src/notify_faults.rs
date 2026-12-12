@@ -252,7 +252,7 @@ fn gone(e: &zbus::Error) -> bool {
 
 /// Have `processing.lua` load the echo canceler again when its plugin left
 /// a notice in `dir` that PipeWire hands it the reference late: a new value
-/// of [`CANCELER_RESTART`] in the mirror, the time in milliseconds, at most
+/// of [`CANCELER_RESTART`] in the mirror, the milliseconds since boot, at most
 /// once per [`RESTART_EVERY_MS`]. A notice that comes sooner, or whose
 /// restart could not be written, stays, and the time until it is tried again
 /// is returned.
@@ -260,9 +260,13 @@ fn restart_canceler(identity: Identity, dir: &Path) -> Option<Duration> {
     if !faults::canceler_notice_stands(dir) {
         return None;
     }
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |since| since.as_millis());
+    let now = match boot_millis() {
+        Ok(now) => now,
+        Err(e) => {
+            redact::warn(&format!("reading the boot clock: {e}"));
+            return Some(Duration::from_millis(RETRY_MS as u64));
+        }
+    };
     let mut wait = None;
     let done = Sound::connect(identity).and_then(|mut sound| {
         match restart_due(&sound.device_entries()?, now) {
@@ -291,6 +295,24 @@ fn restart_canceler(identity: Identity, dir: &Path) -> Option<Duration> {
         Ok(()) => {}
     }
     wait.map(|left| Duration::from_millis(u64::try_from(left).unwrap_or(u64::MAX)))
+}
+
+/// The milliseconds since boot, suspend included: a clock no one sets, so
+/// a step of the wall clock neither holds nor hastens a restart. A restart
+/// written in an earlier boot reads as ahead of it, which [`restart_due`]
+/// takes as due.
+fn boot_millis() -> std::io::Result<u128> {
+    let mut now = libc::timespec {
+        tv_sec: 0,
+        tv_nsec: 0,
+    };
+    // SAFETY: `now` is a live timespec the call writes and nothing else holds.
+    if unsafe { libc::clock_gettime(libc::CLOCK_BOOTTIME, &mut now) } != 0 {
+        return Err(std::io::Error::last_os_error());
+    }
+    let seconds = u128::try_from(now.tv_sec).unwrap_or(0);
+    let nanos = u128::try_from(now.tv_nsec).unwrap_or(0);
+    Ok(seconds * 1000 + nanos / 1_000_000)
 }
 
 /// How long a notice waits after a restart that could not reach PipeWire.

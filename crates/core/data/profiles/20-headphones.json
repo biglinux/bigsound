@@ -2,6 +2,7 @@
   "name": "Headphones",
   "description": "HRTF spatialization and an equalizer voiced for headphones, with no compression or synthesized harmonics. Spatialization plays stereo as two speakers in front of you, each side in its place; Soft is subtler, Intense more open, Off plays the original stereo.",
   "base": "fones",
+  "hrtf": { "model": "Neumann KU100" },
   "params": {
     "bigbass:target_freq":   60.0,
     "bigbass:drive":          0.3,

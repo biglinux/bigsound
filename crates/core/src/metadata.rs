@@ -660,10 +660,16 @@ mod tests {
                     66 + 34,
                     "{name}"
                 );
+                // Headphones wear the KU100's flatter sets; speakers keep the KEMAR.
+                let model = if name == "Headphones" {
+                    "Neumann KU100"
+                } else {
+                    "KEMAR"
+                };
                 assert_eq!(
                     (&entry["model"], &entry["azimuth"], &entry["elevation"]),
                     (
-                        &serde_json::json!("KEMAR"),
+                        &serde_json::json!(model),
                         &serde_json::json!(47.0),
                         &serde_json::json!(0.0)
                     ),

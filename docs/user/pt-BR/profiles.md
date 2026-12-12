@@ -148,12 +148,13 @@ indisponíveis, com uma linha que explica por quê.
 ## Simulação de profundidade (HRTF)
 
 A HRTF simula as caixas com medições feitas numa cabeça artificial. Há duas,
-do banco SADIE II: a Neumann KU100 (o padrão) e a KEMAR. Escolha em Ajustar
+do banco SADIE II: a Neumann KU100, padrão nos fones, com fio ou Bluetooth,
+por soar mais plana neles, e a KEMAR, padrão nas caixas. Escolha em Ajustar
 ao meu gosto ou com `bigsound head-model KEMAR`.
 
 Trocar de modelo carrega de novo o grafo do dispositivo, então o som pausa
 por um instante. O modelo faz parte do perfil: um perfil seu o guarda pelo
-nome, e um perfil sem modelo toca a KU100.
+nome, e um perfil sem modelo toca a KEMAR.
 
 ## Medições da sua cabeça (SOFA)
 
@@ -175,7 +176,7 @@ aviso que traz o motivo e oferece escolher outro, e nada dele fica guardado.
 
 Um modelo guardado por uma versão antiga do BigSound, sem todos os
 conjuntos que esta versão toca, ganha esses conjuntos quando a sessão começa
-ou quando você o escolhe de novo; até lá, o dispositivo toca o Neumann KU100.
+ou quando você o escolhe de novo; até lá, o dispositivo toca a KEMAR.
 
 O perfil guarda o modelo como `"hrtf": {"sofa": {"name", "sha256"}}`. Um
 perfil exportado leva o próprio arquivo SOFA dentro dele, em base64. Ao

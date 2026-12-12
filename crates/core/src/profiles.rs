@@ -101,7 +101,7 @@ pub struct Profile {
     pub base: Option<Target>,
     /// The value of each public control, by name.
     pub params: HashMap<String, f64>,
-    /// Absent in bundled profiles: the default model.
+    /// The default model when absent; Headphones names the KU100.
     #[serde(default)]
     pub hrtf: Hrtf,
     /// The format a preset was saved in; read as [`PROFILE_VERSION`] for

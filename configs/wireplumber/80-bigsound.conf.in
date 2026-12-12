@@ -1667,7 +1667,7 @@ bigsound.profiles = {
         "azimuth": 47.0,
         "elevation": 0.0,
         "graph": "chain",
-        "model": "KEMAR",
+        "model": "Neumann KU100",
         "params": {
             "bigbass:boost_db": 10.0,
             "bigbass:cut_dry_lows": 0.0,

@@ -213,8 +213,8 @@ impl Recorder {
             let Some(owner) = audio.upgrade() else {
                 return;
             };
-            // Each recording's own channel at the side's position moves by
-            // the shown one's share; its other channels stay.
+            // Each recording's own channel at the side's position takes the
+            // shown level; its other channels stay.
             let writes: Vec<(GlobalId, Vec<f32>)> = {
                 let graph = owner.graph();
                 balanced
@@ -224,11 +224,7 @@ impl Recorder {
                         let volume = graph.as_ref()?.volume_of(*stream)?;
                         let at = side_of(volume, channels.len(), moved)?;
                         let mut own = volume.channels.clone();
-                        own[at] = if moved.before > 0.0 {
-                            own[at] * moved.level / moved.before
-                        } else {
-                            moved.level
-                        };
+                        own[at] = moved.level;
                         Some((*stream, own))
                     })
                     .collect()
@@ -497,7 +493,6 @@ mod tests {
         let left = Moved {
             index: 0,
             position: fl,
-            before: 1.0,
             level: 0.5,
         };
         assert_eq!(side_of(&volume(vec![fl, fr]), 2, left), Some(0));

@@ -26,12 +26,11 @@ pub(super) struct Sides {
 }
 
 /// The side a line moved: its channel's index and position among the levels
-/// shown, and its linear level before and now.
+/// shown, and its linear level now.
 #[derive(Clone, Copy)]
 pub(super) struct Moved {
     pub(super) index: usize,
     pub(super) position: u32,
-    pub(super) before: f32,
     pub(super) level: f32,
 }
 
@@ -152,7 +151,6 @@ impl Sides {
                 let moved = Moved {
                     index,
                     position,
-                    before: *level,
                     level: Volume::level_of_percent(slider.scale.value()),
                 };
                 *level = moved.level;

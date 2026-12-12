@@ -2,7 +2,7 @@
 
 Fuller, clearer sound on any BigLinux speaker or headphones, and a noise-free microphone, without switching outputs.
 
-![BigSound window on Listen: playing on Speakers, the meter, the volume with Test the sound, Improve the sound, Enveloping sound and Adjust to my taste](assets/screenshots/main-light.png)
+![BigSound window on Listen: Speakers with Choose another, the level, the volume, Adjust to my hearing and Equalizer, Type of device and Night mode, and Adjust to my taste](assets/screenshots/main-light.png)
 
 - Bass that small speakers can play and crisper treble, tuned to the kind of
   device: laptop, headphones, Bluetooth, TV or loudspeakers.
@@ -57,7 +57,7 @@ To build and install from source, see
    the volume at 0 %, Listen's first card says why and offers the button
    that fixes it; a stopped sound service is said at the top of every page.
 3. Switch speakers or headphones in the system's sound menu, or with
-   **Change output** in Listen. BigSound applies the new device's profile at
+   **Choose another** in Listen. BigSound applies the new device's profile at
    once.
 4. In **Listen**, adjust the result, the equalizer and your headphones'
    correction, and keep it all with **Save as profile…** in the main menu.
@@ -69,10 +69,9 @@ To build and install from source, see
 7. In **Devices**, see the sound cards and the Bluetooth headphones, with
    their profiles and codecs.
 
-To record or stream with a device, choose **Original sound (no
-enhancements)** in **Optimized for**, in Listen: BigSound leaves that
-device's sound as it is, with no delay. To listen without processing, turn
-off **Improve the sound**.
+To record or stream with a device, or to listen without processing, choose
+**Original sound (no enhancements)** in **Type of device**, in Listen:
+BigSound leaves that device's sound as it is, with no delay.
 
 | Shortcut | Opens |
 |---|---|

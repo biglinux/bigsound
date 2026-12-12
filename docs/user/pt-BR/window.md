@@ -176,7 +176,7 @@ Por fim vêm **Ajustar ao meu gosto**, que abre a página descrita abaixo, e
 
 ## Ajustar ao meu gosto
 
-![Ajustar ao meu gosto: a saída em uso, Grave, Som envolvente com os ajustes finos, Equalizador, Estéreo e proteção e Meus perfis](../../../assets/screenshots/advanced-light.png)
+![Ajustar ao meu gosto: a saída em uso, Vozes e volume, Grave, e Som envolvente com os ajustes finos](../../../assets/screenshots/advanced-light.png)
 
 A página é da saída em uso, com o nome dela no alto sobre **Tudo no
 normal** ou o que você mudou, com **Voltar ao normal**. Cada som aparece
@@ -566,7 +566,7 @@ minimizada, ou em outra página, nada é medido.
 
 ## Dispositivos
 
-![Página Dispositivos: os cartões de Fone Bluetooth com o codec e a chave do microfone, Áudio interno, TV ou monitor e Conectar um fone Bluetooth, e Todas as saídas em mono](../../../assets/screenshots/devices-light.png)
+![Página Dispositivos: os cartões de TV ou monitor, Áudio interno, Fone Bluetooth com o codec e a chave do microfone e Conectar um fone Bluetooth](../../../assets/screenshots/devices-light.png)
 
 Quem chega por **Não achou seu aparelho?**, no fim da lista de **Escolher
 outro** de Ouvir ou de Falar, vê no alto, acima dos cartões, **Procurando um

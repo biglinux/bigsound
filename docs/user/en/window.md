@@ -178,7 +178,7 @@ Last come **Adjust to my taste**, which opens the page described below, and
 
 ## Adjust to my taste
 
-![Adjust to my taste: the output in use, Bass, Enveloping sound with its fine settings, Equalizer, Stereo and protection, and My profiles](../../../assets/screenshots/advanced-light.png)
+![Adjust to my taste: the output in use, Voices and volume, Bass, and Enveloping sound with its fine settings](../../../assets/screenshots/advanced-light.png)
 
 The page is for the output in use, named at the top over **Everything at
 normal** or what you changed, with **Back to normal**. Each sound appears
@@ -571,7 +571,7 @@ or minimized, or on another page, nothing is measured.
 
 ## Devices
 
-![Devices page: the cards of Bluetooth headphones with the codec and the microphone switch, internal audio, TV or monitor and Connect Bluetooth headphones, and All outputs in mono](../../../assets/screenshots/devices-light.png)
+![Devices page: the cards of TV or monitor, internal audio, Bluetooth headphones with the codec and the microphone switch, and Connect Bluetooth headphones](../../../assets/screenshots/devices-light.png)
 
 Whoever arrives from **Didn't find your device?**, at the end of the list
 of **Choose another** on Listen or Speak, sees at the top, above the cards,

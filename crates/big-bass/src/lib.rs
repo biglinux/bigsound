@@ -312,10 +312,16 @@ impl<const N: usize> BassEnhancerChannels<N> {
         for f in &mut self.dry_hp {
             cut = f.process(cut);
         }
+        let mut dry = input;
+        for lane in 0..N {
+            dry[lane] += controls.cut_dry_lows * (cut[lane] - input[lane]);
+        }
         // The boost raises the bass by what is asked, as much as the bass
         // alone stays under the headroom: a parallel low shelf, `x + (g - 1)
-        // * bass`, whose gain moves without new coefficients.
-        let mut bass = input;
+        // * bass`, whose gain moves without new coefficients. It takes the
+        // bass the dry cut left, so the cut keeps what the speaker cannot
+        // play out.
+        let mut bass = dry;
         for f in &mut self.boost_band {
             bass = f.process(bass);
         }
@@ -336,8 +342,7 @@ impl<const N: usize> BassEnhancerChannels<N> {
         let raise = self.boost_now - 1.0;
         let mut out = [0.0; N];
         for lane in 0..N {
-            let dry = input[lane] + controls.cut_dry_lows * (cut[lane] - input[lane]);
-            let boosted = dry + raise * bass[lane];
+            let boosted = dry[lane] + raise * bass[lane];
             out[lane] = (boosted + controls.harmonic_gain * harm[lane]) * controls.makeup_gain;
         }
         out
@@ -488,6 +493,30 @@ mod tests {
         assert_eq!(
             out_r,
             process_mono(&mut BassEnhancer::new(SR, params), &right)
+        );
+    }
+
+    /// Guards: regression: with the dry cut on, the boost raises only the
+    /// bass the cut left, so a fundamental under the cut stays out; the
+    /// harmonics it makes are the same with the boost and without.
+    #[test]
+    fn boost_keeps_the_cut_bass_out() {
+        let rms = |boost_db: f32| {
+            let params = BassEnhancerParams {
+                target_freq: 180.0,
+                mix: 0.35,
+                cut_dry_lows: 1.0,
+                boost_db,
+                ..Default::default()
+            };
+            let out = process_mono(&mut BassEnhancer::new(SR, params), &sine(50.0, 48_000, SR));
+            let tail = &out[24_000..];
+            (tail.iter().map(|x| x * x).sum::<f32>() / tail.len() as f32).sqrt()
+        };
+        let (cut, boosted) = (rms(0.0), rms(8.0));
+        assert!(
+            boosted < 1.5 * cut,
+            "{boosted} with the boost, {cut} without"
         );
     }
 

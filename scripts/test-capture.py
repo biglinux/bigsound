@@ -730,7 +730,10 @@ def check_canceler_reprime(s):
     print(f'Re-prime: {reloads} reload for 3 changes of the default output')
     assert reloads == 1 and canceler_serial(s) != first, (reloads, first, canceler_serial(s))
     wait_for(lambda: links_into(s, CANCELER_REFERENCE) == {OUTPUT}, 'the reference on the new output')
+    moved = canceler_serial(s)
     s.run('pactl', 'set-default-sink', CARD_SINK)
+    # The reload back to the card, not the status it already tells.
+    wait_for(lambda: canceler_serial(s) not in (None, moved), 'the canceler loaded back on the card')
     told_canceler(s, True, 'speakers', 'the canceler back on the card')
 
 

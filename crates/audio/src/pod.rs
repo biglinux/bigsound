@@ -119,7 +119,9 @@ fn values_fit(body: &[u8], child: usize, values: usize) -> bool {
 }
 
 /// Whether each pod in `body`, after `skip` leading bytes and with `prefix`
-/// bytes before each one, is well formed; pods are padded to 8 bytes.
+/// bytes before each one, is well formed and ends with its padding to 8
+/// bytes inside `body`: libspa takes the padding with each one, and SPA's
+/// builder counts it in every container's size.
 fn children_well_formed(body: &[u8], skip: usize, prefix: usize, depth: u32) -> bool {
     let mut at = skip;
     while at < body.len() {
@@ -139,6 +141,9 @@ fn children_well_formed(body: &[u8], skip: usize, prefix: usize, depth: u32) -> 
         else {
             return false;
         };
+        if next > body.len() {
+            return false;
+        }
         at = next;
     }
     true
@@ -302,5 +307,28 @@ mod tests {
             &words(&[4, spa::sys::SPA_TYPE_Int, 1, 2, 3]),
         );
         assert!(pod_value(&props_with(&ints)).is_some());
+    }
+
+    /// Guards: regression: libspa takes each child of a struct with its
+    /// padding, so a struct whose size leaves out its last child's padding
+    /// ends past it, and it reads the next property as a pod and panics.
+    #[test]
+    fn container_short_of_padding_is_refused() {
+        let mut body = words(&[
+            12,
+            spa::sys::SPA_TYPE_Struct,
+            4,
+            spa::sys::SPA_TYPE_Int,
+            7,
+            0,
+        ]);
+        body.extend_from_slice(&words(&[0, spa::sys::SPA_TYPE_Pointer]));
+        body.extend_from_slice(&pod(spa::sys::SPA_TYPE_Int, &words(&[7])));
+        assert!(pod_value(&props_with(&body)).is_none());
+        let whole = pod(
+            spa::sys::SPA_TYPE_Struct,
+            &pod(spa::sys::SPA_TYPE_Int, &words(&[7])),
+        );
+        assert!(pod_value(&props_with(&whole)).is_some());
     }
 }

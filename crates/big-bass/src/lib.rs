@@ -355,10 +355,13 @@ impl<const N: usize> BassEnhancerChannels<N> {
         } else {
             self.boost_return
         };
-        self.boost_now = wanted + coef * (self.boost_now - wanted);
-        if (self.boost_now - wanted).abs() < 1e-6 {
-            self.boost_now = wanted;
-        }
+        // A ramp that float rounding stops short lands on what it aims at.
+        let next = wanted + coef * (self.boost_now - wanted);
+        self.boost_now = if next == self.boost_now || (next - wanted).abs() < 1e-6 {
+            wanted
+        } else {
+            next
+        };
         let lift = self.shelf_lift(dry);
         let mut out = [0.0; N];
         for lane in 0..N {
@@ -599,6 +602,27 @@ mod tests {
                 "{freq} Hz: {got:.2} dB, {wanted} wanted"
             );
         }
+    }
+
+    /// Guards: regression: a boost taken back to 0 dB lands on unity and the
+    /// shelf rests, however float rounding ends the ramp.
+    #[test]
+    fn boost_back_to_zero_rests() {
+        let boosted = BassEnhancerParams {
+            mix: 1.0,
+            boost_db: 6.0,
+            ..Default::default()
+        };
+        let mut enh = BassEnhancer::<1>::new(SR, boosted);
+        let input: Vec<f32> = sine(60.0, 48_000, SR).iter().map(|x| 0.2 * x).collect();
+        process_mono(&mut enh, &input);
+        enh.set_params(BassEnhancerParams {
+            boost_db: 0.0,
+            ..boosted
+        });
+        process_mono(&mut enh, &vec![0.0; 10 * 48_000]);
+        assert_eq!(enh.channels.boost_now, 1.0);
+        assert!(enh.channels.shelf_idle, "the shelf still runs");
     }
 
     #[test]

@@ -733,6 +733,17 @@ def check_canceler_reprime(s):
     told_canceler(s, True, 'speakers', 'the canceler back on the card')
 
 
+def check_canceler_restart(s):
+    """A new canceller-restart, which bigsound notify-faults writes on the
+    plugin's notice of a late reference, loads the canceler again, once."""
+    first = canceler_serial(s)
+    reloads = reloads_while(s, lambda: s.run('pw-metadata', '-n', DEVICES, '0', 'canceller-restart', '1700000000000'),
+                            first)
+    print(f'Restart: {reloads} reload for a new canceller-restart')
+    assert reloads == 1 and canceler_serial(s) != first, (reloads, first, canceler_serial(s))
+    told_canceler(s, True, 'speakers', 'the canceler loaded again')
+
+
 def check_canceler_refuses_text(s):
     """The mirror is text from a file: a mode that is no word of the three
     loads nothing, and an entry that is no object neither."""
@@ -1545,6 +1556,7 @@ def scenario(s):
     check_canceler_follows_default(s)
     check_canceler_auto(s)
     check_canceler_reprime(s)
+    check_canceler_restart(s)
     check_canceler_refuses_text(s)
     check_canceler_fault(s)
     check_canceler_canary(s)

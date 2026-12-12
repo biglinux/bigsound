@@ -144,7 +144,10 @@
 -- microphone it captures is the default source, else the configured one:
 -- WirePlumber passes over a configured device with nothing plugged in, and
 -- recorders get the default. Another output, Route or microphone reloads
--- it, so it estimates the echo's delay on the new path. It loads, unloads
+-- it, so it estimates the echo's delay on the new path, and so does a new
+-- value of "canceller-restart" in "bigsound-devices": its plugin's notice
+-- that the module hands it the reference late, its ring read past what was
+-- written, which only loading the module again realigns. It loads, unloads
 -- or reloads once what it should be has held still SETTLE_MS. While it is
 -- loaded its `echo-cancel-source` is the smart filter of that microphone
 -- (filter.smart.target names it): every recorder of the microphone
@@ -376,6 +379,8 @@ local voxlock_judged = false
 
 local ECHO_CANCEL = "echo-cancel"
 local CANCELER = "canceller"
+-- A new value loads the canceler again (see the top).
+local CANCELER_RESTART = "canceller-restart"
 -- How long what the canceler or the Clearer voice filter should be must hold still
 -- before it loads, unloads or reloads: a burst of changes reloads it once.
 local SETTLE_MS = 500
@@ -1270,7 +1275,8 @@ local function canceler_plan (source)
   local reason = mode == "on" and "on" or "speakers"
   -- The reference path is part of what it is loaded for: another output
   -- or Route reloads it, to estimate the delay of the new path again.
-  local identity = { reason, microphone.name, output and output.key or "" }
+  local identity = { reason, microphone.name, output and output.key or "",
+                     devices:get (CANCELER_RESTART) or "" }
   return { reason = reason, args = json_of (args):to_string (), identity = table.concat (identity, "\n") }
 end
 

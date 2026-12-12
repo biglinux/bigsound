@@ -10,6 +10,10 @@ ConditionUser=!@system
 # when bigsound-faults.service exits, so a fault that comes as it exits
 # starts it again.
 DirectoryNotEmpty=%t/bigsound/faults
+# The echo canceler's plugin leaves a notice here when PipeWire hands it the
+# reference late; bigsound-faults.service takes it and has the canceler
+# loaded again.
+DirectoryNotEmpty=%t/bigsound/canceler
 # The folder the plugins and the window make, with the same mode, so the
 # watch is on it from the start.
 MakeDirectory=yes

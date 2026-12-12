@@ -436,11 +436,40 @@ mod tests {
         assert!((tone_gain(0.01, 3000.0) - MIX_FLOOR * PRESENCE_DB).abs() < 0.4);
     }
 
-    /// An "s" alone, the sibilance band leading, gets back almost nothing
-    /// of the treble the mix adds.
+    /// What Clarity adds at 7 kHz, at full mix and the exciter off, to a
+    /// 7 kHz sine at -20 dBFS over `bed`, a 200 Hz sine of that amplitude,
+    /// measured over the last second.
+    fn added_at_7k(bed: f32) -> f64 {
+        let mut p = ClarityProcessor::<1>::new(
+            SR,
+            ClarityParams {
+                mix: 1.0,
+                drive: 0.0,
+                ..ClarityParams::default()
+            },
+        );
+        let n = 2 * SR as usize;
+        let sine = |freq: f32, i: usize| (std::f32::consts::TAU * freq * i as f32 / SR).sin();
+        let input: Vec<f32> = (0..n)
+            .map(|i| 0.1 * sine(7000.0, i) + bed * sine(200.0, i))
+            .collect();
+        let output = process_mono(&mut p, &input);
+        let (mut re, mut im) = (0.0_f64, 0.0_f64);
+        for i in SR as usize..n {
+            let added = f64::from(output[i] - input[i]);
+            let w = std::f64::consts::TAU * 7000.0 * i as f64 / f64::from(SR);
+            re += added * w.cos();
+            im += added * w.sin();
+        }
+        re.hypot(im)
+    }
+
+    /// An "s" alone, the sibilance band leading, keeps under 40 % of the
+    /// treble the mix adds to the same "s" under a loud bed, which leaves
+    /// the band under [`SIBILANCE_SHARE`] of the power.
     #[test]
     fn sibilance_takes_the_boost_back() {
-        let held = tone_gain(1.0, 7000.0);
-        assert!(held < 1.0, "{held} dB");
+        let (alone, bedded) = (added_at_7k(0.0), added_at_7k(0.5));
+        assert!(alone < 0.4 * bedded, "{alone} of {bedded}");
     }
 }

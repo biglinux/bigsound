@@ -1,4 +1,5 @@
-//! "Type of device", first on the page of the output in use: Automatic,
+//! "Type of device", first on the page of the output in use and under
+//! Listen's first card: Automatic,
 //! named after what it picked, each type BigSound tunes for with what it
 //! does in the list, and the saved profile that plays, while one does.
 use crate::choices::{Choice, choices_factory, replace_strings};

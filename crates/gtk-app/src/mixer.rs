@@ -873,6 +873,19 @@ impl Strip {
         row
     }
 
+    /// Show the details alone, open, without the name and volume lines:
+    /// the settings of a device another card names and sets the volume of.
+    pub fn details_only(&self) {
+        if let Some(lines) = self.row.child().and_then(|body| body.first_child()) {
+            lines.set_visible(false);
+        }
+        self.details.set_reveal_child(true);
+        if let Some(list) = self.details.child().and_downcast::<gtk::ListBox>() {
+            list.add_css_class("in-use");
+            list.set_show_separators(true);
+        }
+    }
+
     fn weak(&self) -> Weak<Strip> {
         self.this.clone()
     }

@@ -19,22 +19,15 @@ fn tile_titles(title: &str, subtitle: &str) -> gtk::Box {
         .hexpand(true)
         .valign(gtk::Align::Center)
         .build();
-    titles.append(
-        &gtk::Label::builder()
-            .label(title)
-            .xalign(0.0)
-            .wrap(true)
-            .css_classes(["heading"])
-            .build(),
-    );
-    titles.append(
-        &gtk::Label::builder()
-            .label(subtitle)
-            .xalign(0.0)
-            .wrap(true)
-            .css_classes(["caption", "dim-label"])
-            .build(),
-    );
+    // Wrapped inside a word too: a name of one long word fits the tile.
+    for (words, classes) in [
+        (title, &["heading"][..]),
+        (subtitle, &["caption", "dim-label"]),
+    ] {
+        let label = crate::home::text(classes);
+        label.set_label(words);
+        titles.append(&label);
+    }
     titles
 }
 

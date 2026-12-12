@@ -39,7 +39,7 @@ pub const POINT_CONTROLS: [[&str; 3]; POINTS] = [
 ];
 
 /// The plugin's ranges. The voice equalizer's gains reach ±40 dB; an
-/// output's stay within [`LISTEN_GAIN_DB`].
+/// output's stay within [`POINT_GAIN_DB`].
 pub const RANGES: Ranges = Ranges {
     freq_hz: Control::new(20.0, 20000.0, 1000.0),
     q: Control::new(0.1, 10.0, 1.0),
@@ -108,10 +108,15 @@ pub fn curve(sample_rate: f32, preamp_db: f32, points: &[Band; POINTS]) -> Respo
     Response::new(sample_rate, preamp_db, &sections.bands)
 }
 
-/// The loudness in dB that `points` add to pink noise, as BS.1770 weighs
-/// it: the power of each 1/12 octave from 20 Hz to 20 kHz passed through
-/// the K-weighting filter, with and without the points.
+/// The loudness in dB that `points` add to pink noise (see [`loudness_db`]).
 pub fn loudness_added_db(points: &[Band; POINTS]) -> f64 {
+    loudness_db(&curve(48000.0, 0.0, points))
+}
+
+/// The loudness in dB that `response` adds to pink noise, as BS.1770 weighs
+/// it: the power of each 1/12 octave from 20 Hz to 20 kHz passed through the
+/// K-weighting filter, with and without it.
+pub fn loudness_db(response: &Response) -> f64 {
     // ITU-R BS.1770-5, the K-weighting's two stages at 48 kHz.
     const SHELF: WideCoeffs = WideCoeffs {
         b0: 1.535_124_859_586_97,
@@ -128,7 +133,6 @@ pub fn loudness_added_db(points: &[Band; POINTS]) -> f64 {
         a2: 0.990_072_250_366_21,
     };
     const RATE: f32 = 48000.0;
-    let response = curve(RATE, 0.0, points);
     let (mut flat, mut shaped) = (0.0, 0.0);
     // Ten octaves in twelfths: pink noise has the same power in each.
     for step in 0..=120 {

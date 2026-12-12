@@ -588,7 +588,8 @@ fn write_param(device: &pw::device::Device, kind: ParamType, built: Result<Vec<u
     }
 }
 
-/// Name the default output or input.
+/// Name `node` the default output or input; whether it was written, which
+/// takes a node with a name and the server's default metadata bound.
 ///
 /// **The configured key, not the current one.** `default.audio.sink` is
 /// WirePlumber's own answer, recomputed whenever devices come and go; writing
@@ -598,7 +599,6 @@ fn write_param(device: &pw::device::Device, kind: ParamType, built: Result<Vec<u
 ///
 /// A node its card has to publish again is reopened first; the configured name
 /// then applies to the node that replaces it.
-/// Name `node` the default of `kind`; whether the write went to the server.
 pub(super) fn write_default(building: &Building, node: GlobalId, kind: &str) -> bool {
     let (name, card) = {
         let graph = building.graph.borrow();

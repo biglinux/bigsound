@@ -53,20 +53,8 @@ struct Symptom {
     answers: Vec<Answer>,
 }
 
-/// How many of the symptoms Home lists, the first ones.
-const ON_HOME: usize = 7;
-
-/// The symptoms Home lists, in the person's words.
-pub fn common_symptoms() -> Vec<String> {
-    symptoms()
-        .into_iter()
-        .take(ON_HOME)
-        .map(|symptom| symptom.says)
-        .collect()
-}
-
-/// The symptoms, in order: the seven Home lists, then the others a person
-/// often has, the last two with the sentence that saves a search.
+/// The symptoms, in order: the most common first, the last two with the
+/// sentence that saves a search.
 fn symptoms() -> Vec<Symptom> {
     let cards = || Doing::Silence(silence::Fix::Cards);
     let volume = || Doing::Silence(silence::Fix::Output(FOCUS_VOLUME));
@@ -243,6 +231,18 @@ fn carry_out(doing: &Doing, audio: &Weak<Audio>, widget: &gtk::Widget) {
             .ancestor(adw::Dialog::static_type())
             .and_downcast::<adw::Dialog>()
     {
+        // The focus goes back to the button that opened the report, which a
+        // page opened since may hide: the page's first control takes it then.
+        if let Some(window) = widget.root().and_downcast::<gtk::Window>() {
+            dialog.connect_closed(move |_| {
+                let window = window.clone();
+                glib::idle_add_local_once(move || {
+                    if GtkWindowExt::focus(&window).is_none_or(|focus| !focus.is_drawable()) {
+                        window.child_focus(gtk::DirectionType::TabForward);
+                    }
+                });
+            });
+        }
         dialog.close();
     }
 }
@@ -590,14 +590,9 @@ fn content(symptoms: &adw::PreferencesGroup, footer: &gtk::Box) -> adw::ToolbarV
 }
 
 impl Trouble {
-    /// The dialog's content over `audio`'s reading, the symptom `open`
-    /// opened; its buttons act through `client`.
-    fn new(
-        client: &Weak<Client>,
-        audio: &Weak<Audio>,
-        program_name: &ProgramName,
-        open: Option<&str>,
-    ) -> Rc<Self> {
+    /// The dialog's content over `audio`'s reading; its buttons act
+    /// through `client`.
+    fn new(client: &Weak<Client>, audio: &Weak<Audio>, program_name: &ProgramName) -> Rc<Self> {
         let in_use = InUse::new(audio, client);
         let group = adw::PreferencesGroup::new();
         let (mut checked, mut measured, mut expanders) = (Vec::new(), None, Vec::new());
@@ -635,12 +630,6 @@ impl Trouble {
         }
         let opened = Rc::new(RefCell::new(None));
         one_open(&expanders, &opened);
-        if let Some(expander) = expanders
-            .iter()
-            .find(|expander| Some(expander.title().as_str()) == open)
-        {
-            expander.set_expanded(true);
-        }
         Rc::new(Trouble {
             content: content(&group, &footer(audio, &opened)),
             checked,
@@ -769,17 +758,15 @@ fn insert_after(expander: &adw::ExpanderRow, row: &adw::ActionRow, sibling: &adw
     }
 }
 
-/// Open "What is happening?" over `parent`, the symptom `open` opened:
-/// its findings follow `audio`'s reading, naming a program as
+/// Open "What is happening?" over `parent`: its findings follow `audio`'s reading, naming a program as
 /// `program_name` does, and its buttons act through `client`. Closing it
 /// stops a measurement or a playback it started.
 pub fn open(
     parent: &impl IsA<gtk::Widget>,
     client: &Weak<Client>,
     (audio, program_name): (&Weak<Audio>, &ProgramName),
-    open: Option<&str>,
 ) {
-    let trouble = Trouble::new(client, audio, program_name, open);
+    let trouble = Trouble::new(client, audio, program_name);
     let dialog = Dialog::builder(Some(parent))
         .title(tr("What is happening?"))
         .content_width(500)
@@ -795,8 +782,7 @@ pub fn open(
 mod tests {
     use super::*;
 
-    /// The seven symptoms of the approved Home come first, in its order,
-    /// then the others; each has an answer, and one measures.
+    /// The symptoms in their order; each has an answer, and one measures.
     #[test]
     fn symptoms_in_order_with_answers() {
         let all = symptoms();
@@ -821,7 +807,6 @@ mod tests {
                 "The volume is too low even at 100%",
             ]
         );
-        assert_eq!(common_symptoms(), says[..ON_HOME]);
         assert!(all.iter().all(|symptom| !symptom.answers.is_empty()));
         let every: Vec<&Answer> = all.iter().flat_map(|symptom| &symptom.answers).collect();
         for once in [Answer::Measure, Answer::Restart, Answer::TestSound] {

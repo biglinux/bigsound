@@ -204,6 +204,7 @@ fn core_survives_pipewire_restart() {
     extension_undoes_on_leaving(&audio, player, speakers, hdmi);
     let (_recorder, recorder, microphone) = recorder_named(&audio, &graph);
     recorder_moved(&audio, recorder, speakers, microphone);
+    end_takes_only_streams(&audio, recorder, speakers);
     tone_on_one_channel(&audio, hdmi);
     meters_close(&audio);
 
@@ -830,6 +831,23 @@ fn recorder_moved(audio: &AudioConnection, recorder: u32, speakers: u32, microph
             .is_some_and(|link| link.output_node == microphone)
     });
     assert_eq!(graph.pinned_to(recorder), None);
+}
+
+/// Guards: security refusal: End takes a stream off the server and leaves a
+/// device named in its place as it is.
+fn end_takes_only_streams(audio: &AudioConnection, recorder: u32, speakers: u32) {
+    audio.send(AudioCommand::End { node: speakers });
+    audio.send(AudioCommand::Roundtrip);
+    wait_for(audio, "the end of the speakers to be answered", |event| {
+        matches!(event, AudioEvent::RoundtripDone).then_some(())
+    });
+    let sinks = witness(&["pactl", "list", "short", "sinks"]);
+    assert!(sinks.contains("test_speakers"), "a device ended: {sinks}");
+
+    audio.send(AudioCommand::End { node: recorder });
+    wait_for_graph(audio, "the recorder to end", |graph| {
+        graph.node(recorder).is_none()
+    });
 }
 
 /// A tone on the right channel of the default output, heard by its meter and

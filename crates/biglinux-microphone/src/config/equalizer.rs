@@ -107,9 +107,9 @@ impl EqualizerConfig {
         {
             self.points = from_bands(&bands);
             // The bands played whatever the preset said: a sound that is not
-            // its preset's curve of today is the person's own.
+            // its preset's curve of today is the person's own, on or off.
             let preset_today = eq_preset_points(&self.preset);
-            if self.enabled && preset_today.as_ref() != Some(&self.points) {
+            if preset_today.as_ref() != Some(&self.points) {
                 CUSTOM_PRESET.clone_into(&mut self.preset);
             }
             if self.preset == CUSTOM_PRESET {

@@ -506,7 +506,6 @@ impl Presets {
         }
         let alert = Alert::new(Some(opener), Some(&tr("Export profile")), None);
         let (field, choices) = export_choices(&names);
-        let first = choices.first().map(|(_, check)| check.clone());
         alert.set_extra_child(Some(&field));
         alert.add_response("cancel", &tr("Cancel"));
         alert.add_response("export", &tr("Export"));
@@ -529,12 +528,6 @@ impl Presets {
                 .and_then(|(name, _)| name);
             presets.export(chosen, &opener);
         });
-        // The focus opens on "What to export".
-        if let Some(first) = &first {
-            first.connect_map(|check| {
-                check.grab_focus();
-            });
-        }
     }
 
     /// Choose where preset `name` (the settings in use for `None`) goes,

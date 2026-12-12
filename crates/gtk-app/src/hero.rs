@@ -12,7 +12,7 @@ use crate::home::text;
 use crate::meter::{Meter, Size};
 use crate::naming::{naming, show_icon};
 use crate::running::Running;
-use crate::silence::{self, FOCUS_SETTINGS, ProgramName, Said};
+use crate::silence::{self, ProgramName, Said};
 use crate::tr;
 use crate::volume_line::VolumeLine;
 use bigsound_audio::{AudioCommand, GlobalId, Graph, NodeKind};
@@ -304,19 +304,6 @@ fn card(parts: &[&gtk::Widget]) -> gtk::Box {
     root
 }
 
-/// "Configure", which opens the settings of the output in use.
-fn configure_button() -> gtk::Button {
-    gtk::Button::builder()
-        .label(tr("Configure"))
-        .valign(gtk::Align::Center)
-        .action_name("app.output-focus")
-        .action_target(&FOCUS_SETTINGS.to_variant())
-        .tooltip_text(tr(
-            "Type of device, each side's volume, sync with the picture and more",
-        ))
-        .build()
-}
-
 /// The meter and, while it reads, the program that plays.
 fn meter_line(meter: &Meter) -> (gtk::Box, gtk::Label) {
     meter.set_hexpand(true);
@@ -332,8 +319,6 @@ fn meter_line(meter: &Meter) -> (gtk::Box, gtk::Label) {
 pub struct Hero {
     pub root: gtk::Box,
     head: Rc<DeviceHead>,
-    /// "Configure", hidden while the sound plays on several places.
-    configure: gtk::Button,
     meter: Meter,
     /// The program that plays into the output in use, beside the meter.
     source: gtk::Label,
@@ -355,6 +340,8 @@ pub struct Hero {
     sync_value: gtk::EditableLabel,
     /// Reveals the sync's slider.
     adjust_sync: gtk::ToggleButton,
+    /// The sync of the last state reading, in ms; `None` before the first.
+    sync_ms: Cell<Option<i32>>,
     /// What Bluetooth does to the sound.
     held: gtk::Label,
     /// The headset's microphone in a call, and the way out of it.
@@ -383,8 +370,6 @@ impl Hero {
         let head = DeviceHead::new(NodeKind::Sink, None, (&weak_audio, client));
         let meter = Meter::of_played(Size::Page, &tr("Nothing playing"));
         let (meter_line, source) = meter_line(&meter);
-        let configure = configure_button();
-        head.root.append(&configure);
         let (problem, problem_text, fix) = problem_line();
         let volume = VolumeLine::new(true, &weak_audio);
         let hearing = Hearing::new(&weak_audio, program_name);
@@ -412,7 +397,6 @@ impl Hero {
         let hero = Rc::new(Hero {
             root,
             head,
-            configure,
             meter,
             source,
             playing: RefCell::default(),
@@ -429,6 +413,7 @@ impl Hero {
             sync_scale,
             sync_value,
             adjust_sync,
+            sync_ms: Cell::new(None),
             held,
             call_line,
             call_use,
@@ -530,8 +515,10 @@ impl Hero {
         self.head.sync(state);
         self.together.replace(state.multi_output.outputs.clone());
         let ms = state.multi_output.sync_ms;
-        // A sync already set shows its slider.
-        if ms != 0 {
+        // A sync set, when first read or as it moves from 0, shows its
+        // slider; one the person hid stays hidden through other changes.
+        let before = self.sync_ms.replace(Some(ms));
+        if ms != 0 && before.is_none_or(|before| before == 0) {
             self.adjust_sync.set_active(true);
         }
         self.updating.set(true);
@@ -633,7 +620,6 @@ impl Hero {
         drop(together);
         self.places_count
             .set(if several { playing.len() } else { 1 });
-        self.configure.set_visible(!several);
         self.single.set_visible(!several);
         self.several.set_visible(several);
         if !several {

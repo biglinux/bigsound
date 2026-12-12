@@ -2368,97 +2368,14 @@ msgstr "‘{file}’ is geen Equalizer APO-correctie die BigSound kan toepassen.
 msgid "Adjust to my hearing"
 msgstr "Aanpassen aan mijn gehoor"
 
-msgid "Remove the hearing adjustment"
-msgstr "De gehooraanpassing verwijderen"
-
-msgid "Start…"
-msgstr "Starten…"
-
-msgid ""
-"The volume, the output or its socket changed, so the levels found no longer "
-"compare. Start again with them as they are."
-msgstr ""
-"Het volume, de uitvoer of de aansluiting ervan is gewijzigd, dus de gevonden"
-" niveaus zijn niet meer vergelijkbaar. Begin opnieuw met de huidige "
-"situatie."
-
-msgid "The test needs an output with a left and a right channel"
-msgstr "De test heeft een uitvoer met een linker- en een rechterkanaal nodig"
-
-msgid ""
-"With headphones, find the quietest tone each ear hears; BigSound evens out "
-"the rest"
-msgstr ""
-"Zoek met een koptelefoon de zachtste toon die elk oor hoort; BigSound brengt"
-" de rest in balans"
-
-msgid "Test again…"
-msgstr "Opnieuw testen…"
-
-msgid "Test my hearing with {device}"
-msgstr "Mijn gehoor testen met {device}"
-
-msgid "Remove the hearing adjustment of {device}"
-msgstr "De gehooraanpassing van {device} verwijderen"
-
-msgid ""
-"Put on the headphones and pause other sound. Keep the volume, the output and"
-" its socket as they are: changing them stops the test. Each tone starts "
-"quiet; raise it until you just hear it."
-msgstr ""
-"Zet de koptelefoon op en pauzeer ander geluid. Laat het volume, de uitvoer "
-"en de aansluiting ervan zoals ze zijn: als u ze wijzigt, stopt de test. Elke"
-" toon begint zacht; zet hem harder tot u hem net hoort."
-
 msgid "Start the test"
 msgstr "De test starten"
-
-msgid ""
-"This is the loudest the test plays. If you do not hear it, cancel the test."
-msgstr ""
-"Harder speelt de test niet. Als u deze toon niet hoort, annuleer dan de "
-"test."
-
-msgid "Quieter"
-msgstr "Zachter"
-
-msgid "Louder"
-msgstr "Harder"
-
-msgid "Play again"
-msgstr "Opnieuw afspelen"
-
-msgid "I hear it"
-msgstr "Ik hoor hem"
-
-msgid ""
-"This is not a medical exam: it evens out what each ear hears through these "
-"headphones, and does not measure your hearing."
-msgstr ""
-"Dit is geen medisch onderzoek: het brengt in balans wat elk oor via deze "
-"koptelefoon hoort en meet uw gehoor niet."
-
-msgid "Left ear · {frequency}"
-msgstr "Linkeroor · {frequency}"
-
-msgid "Right ear · {frequency}"
-msgstr "Rechteroor · {frequency}"
-
-msgid "Tone {number} of {count}"
-msgstr "Toon {number} van {count}"
-
-msgid "Tone level: {level}"
-msgstr "Toonniveau: {level}"
 
 msgid "Adjusted to your hearing"
 msgstr "Aangepast aan uw gehoor"
 
 msgid "The hearing test stopped"
 msgstr "De gehoortest is gestopt"
-
-msgid ""
-"Adjusted to your hearing · up to {left} on the left, {right} on the right"
-msgstr "Aangepast aan uw gehoor · tot {left} links, {right} rechts"
 
 msgid "Play on more than one place at once…"
 msgstr "Op meer dan één plek tegelijk afspelen…"

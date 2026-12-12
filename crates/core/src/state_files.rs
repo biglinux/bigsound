@@ -407,7 +407,7 @@ fn lock() -> Result<std::fs::File, Error> {
     }
 }
 
-/// Why [`write`] runs its `publish`.
+/// Why [`write()`] runs its `publish`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Publishing {
     /// The files as the change left them.

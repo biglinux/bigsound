@@ -1777,6 +1777,11 @@ msgid_plural "{count} paths lead here"
 msgstr[0] "{count} caminho chega aqui"
 msgstr[1] "{count} caminhos chegam aqui"
 
+msgid "{count} path starts here"
+msgid_plural "{count} paths start here"
+msgstr[0] "{count} caminho sai daqui"
+msgstr[1] "{count} caminhos saem daqui"
+
 msgid "Nothing is listening"
 msgstr "Nada está ouvindo"
 
@@ -2013,74 +2018,14 @@ msgstr "“{file}” não é uma correção do Equalizer APO que o BigSound cons
 msgid "Adjust to my hearing"
 msgstr "Ajustar à minha audição"
 
-msgid "Remove the hearing adjustment"
-msgstr "Remover o ajuste à audição"
-
-msgid "Start…"
-msgstr "Começar…"
-
-msgid "The volume, the output or its socket changed, so the levels found no longer compare. Start again with them as they are."
-msgstr "O volume, a saída ou o conector mudou, e os níveis encontrados já não se comparam. Comece de novo com eles como estão."
-
-msgid "The test needs an output with a left and a right channel"
-msgstr "O teste precisa de uma saída com canal esquerdo e direito"
-
-msgid "With headphones, find the quietest tone each ear hears; BigSound evens out the rest"
-msgstr "Com fones, encontre o tom mais baixo que cada ouvido escuta; o BigSound equilibra o resto"
-
-msgid "Test again…"
-msgstr "Testar de novo…"
-
-msgid "Test my hearing with {device}"
-msgstr "Testar minha audição com {device}"
-
-msgid "Remove the hearing adjustment of {device}"
-msgstr "Remover o ajuste à audição de {device}"
-
-msgid "Put on the headphones and pause other sound. Keep the volume, the output and its socket as they are: changing them stops the test. Each tone starts quiet; raise it until you just hear it."
-msgstr "Coloque os fones e pause outros sons. Mantenha o volume, a saída e o conector como estão: mudar algum deles interrompe o teste. Cada tom começa baixo; aumente até mal conseguir ouvi-lo."
-
 msgid "Start the test"
 msgstr "Começar o teste"
-
-msgid "This is the loudest the test plays. If you do not hear it, cancel the test."
-msgstr "Este é o mais alto que o teste toca. Se não ouvir, cancele o teste."
-
-msgid "Quieter"
-msgstr "Mais baixo"
-
-msgid "Louder"
-msgstr "Mais alto"
-
-msgid "Play again"
-msgstr "Tocar de novo"
-
-msgid "I hear it"
-msgstr "Estou ouvindo"
-
-msgid "This is not a medical exam: it evens out what each ear hears through these headphones, and does not measure your hearing."
-msgstr "Isto não é um exame médico: equilibra o que cada ouvido escuta com estes fones e não mede sua audição."
-
-msgid "Left ear · {frequency}"
-msgstr "Ouvido esquerdo · {frequency}"
-
-msgid "Right ear · {frequency}"
-msgstr "Ouvido direito · {frequency}"
-
-msgid "Tone {number} of {count}"
-msgstr "Tom {number} de {count}"
-
-msgid "Tone level: {level}"
-msgstr "Nível do tom: {level}"
 
 msgid "Adjusted to your hearing"
 msgstr "Ajustado à sua audição"
 
 msgid "The hearing test stopped"
 msgstr "O teste de audição parou"
-
-msgid "Adjusted to your hearing · up to {left} on the left, {right} on the right"
-msgstr "Ajustado à sua audição · até {left} à esquerda, {right} à direita"
 
 msgid "Play on more than one place at once…"
 msgstr "Tocar em mais de um lugar ao mesmo tempo…"
@@ -3113,8 +3058,10 @@ msgstr "Cortar excesso de graves"
 msgid "Equalizer of {device}"
 msgstr "Equalizador de {device}"
 
-msgid "Lowered points {points} by up to {amount}."
-msgstr "Pontos {points} abaixados em até {amount}."
+msgid "Lowered point {points} by up to {amount}."
+msgid_plural "Lowered points {points} by up to {amount}."
+msgstr[0] "Ponto {points} abaixado em até {amount}."
+msgstr[1] "Pontos {points} abaixados em até {amount}."
 
 msgid "Lowers the voice as much as the points raise it, so a boost changes the tone and not the loudness"
 msgstr "Abaixa a voz o quanto os pontos a elevam, para que um reforço mude o timbre e não o volume"
@@ -3211,20 +3158,8 @@ msgstr "Os lugares podem tocar um pouco fora de sincronia"
 msgid "Adjust it if one of them sounds ahead of the other"
 msgstr "Ajuste se um deles soar adiantado em relação ao outro"
 
-msgid "Configure"
-msgstr "Configurar"
-
-msgid "Type of device, each side's volume, sync with the picture and more"
-msgstr "Tipo de aparelho, volume de cada lado, sincronia com a imagem e mais"
-
 msgid "Use {microphone}"
 msgstr "Usar {microphone}"
-
-msgid "Choose what happens and BigSound takes you to the right setting"
-msgstr "Escolha o que acontece e o BigSound leva você ao ajuste certo"
-
-msgid "Something else…"
-msgstr "Outra coisa…"
 
 msgid "Type of device"
 msgstr "Tipo de aparelho"
@@ -3379,8 +3314,369 @@ msgstr "Quantidade e abertura valem com a profundidade Suave, Natural ou Intensa
 msgid "Ceiling, recovery and input gain"
 msgstr "Teto, recuperação e ganho de entrada"
 
-msgid "Hearing adjustment kept, turned off"
-msgstr "Ajuste à audição guardado, desligado"
+msgid "Settings of {device}"
+msgstr "Ajustes de {device}"
 
-msgid "Play the hearing adjustment on {device}"
-msgstr "Tocar o ajuste à audição em {device}"
+msgid "Same (0 dB)"
+msgstr "Igual (0 dB)"
+
+msgid "A little stronger"
+msgstr "Um pouco mais forte"
+
+msgid "Stronger"
+msgstr "Mais forte"
+
+msgid "Much stronger"
+msgstr "Bem mais forte"
+
+msgid "A little weaker"
+msgstr "Um pouco mais fraco"
+
+msgid "Weaker"
+msgstr "Mais fraco"
+
+msgid "Much weaker"
+msgstr "Bem mais fraco"
+
+msgid "stronger"
+msgstr "mais forte"
+
+msgid "same"
+msgstr "igual"
+
+msgid "weaker"
+msgstr "mais fraco"
+
+msgctxt "ear graph"
+msgid "bass"
+msgstr "graves"
+
+msgctxt "ear graph"
+msgid "voice"
+msgstr "voz"
+
+msgctxt "ear graph"
+msgid "treble"
+msgstr "agudos"
+
+msgid "Barely any change"
+msgstr "Quase sem mudança"
+
+msgid "Bass stronger · up to {gain}"
+msgstr "Graves mais fortes · até {gain}"
+
+msgid "Voice stronger · up to {gain}"
+msgstr "Voz mais forte · até {gain}"
+
+msgid "Treble stronger · up to {gain}"
+msgstr "Agudos mais fortes · até {gain}"
+
+msgid "It takes about 4 minutes. It is not a medical exam."
+msgstr "Leva uns 4 minutos. Não é um exame médico."
+
+msgid "Adjust the sound to your hearing"
+msgstr "Ajuste o som à sua audição"
+
+msgid "You hear some beeps through the headphones and press a button when you hear them. In the end, BigSound strengthens the sounds each ear hears less. This changes only the sound of these headphones, and you can turn it off whenever you like."
+msgstr "Você ouve alguns bipes com os fones e aperta um botão quando escutar. No fim, o BigSound deixa mais fortes os sons que cada ouvido ouve menos. Isto muda só o som destes fones, e você pode desligar quando quiser."
+
+msgid "Use the adjustment to my hearing"
+msgstr "Usar o ajuste à minha audição"
+
+msgid "With adjustment"
+msgstr "Com ajuste"
+
+msgid "Without adjustment"
+msgstr "Sem ajuste"
+
+msgid "Leave something playing and switch"
+msgstr "Deixe algo tocando e troque"
+
+msgid "Compare"
+msgstr "Comparar"
+
+msgid "Touch a point to change it"
+msgstr "Toque em um ponto para mudar"
+
+msgid "Back to the test's value"
+msgstr "Voltar ao valor do teste"
+
+msgid "Test this sound again"
+msgstr "Testar este som de novo"
+
+msgid "Take the whole test again"
+msgstr "Fazer o teste todo de novo"
+
+msgid "Remove the adjustment"
+msgstr "Remover o ajuste"
+
+msgid "About this adjustment"
+msgstr "Sobre este ajuste"
+
+msgid "This is not a medical exam. If you feel you hear less, see a health professional."
+msgstr "Isto não é um exame médico. Se você sente que ouve menos, procure um profissional de saúde."
+
+msgid "Remove the adjustment?"
+msgstr "Remover o ajuste?"
+
+msgid "The sound goes back to how it was, and the test is deleted."
+msgstr "O som volta a ser como antes e o teste é apagado."
+
+msgid "The sound is as it was before this adjustment. Your test stays kept."
+msgstr "O som volta a ser como antes deste ajuste. Seu teste fica guardado."
+
+msgid "Nothing gets louder than these headphones already played; the sound may seem a little quieter."
+msgstr "Nada fica mais alto do que estes fones já tocavam; o som pode parecer um pouco mais baixo."
+
+msgid "● changed by you · – the test's value"
+msgstr "● mudado por você · – valor do teste"
+
+msgid "◌ no sure answer in the test"
+msgstr "◌ sem resposta certa no teste"
+
+msgid "you changed this point"
+msgstr "você mudou este ponto"
+
+msgid "1 dB per press"
+msgstr "1 dB por toque"
+
+msgid "Weaker: {sound}"
+msgstr "Mais fraco: {sound}"
+
+msgid "Stronger: {sound}"
+msgstr "Mais forte: {sound}"
+
+msgid "{sound} ({ear}): not heard in the test"
+msgstr "{sound} ({ear}): não foi ouvido no teste"
+
+msgid "{sound} ({ear}): the answers differed"
+msgstr "{sound} ({ear}): as respostas não bateram"
+
+msgid "It may be the volume or how the headphone sits"
+msgstr "Pode ser o volume ou a posição do fone"
+
+msgid "Test again"
+msgstr "Testar de novo"
+
+msgid "%-d %B"
+msgstr "%-d de %B"
+
+msgid "Made on {date} with {device}"
+msgstr "Feito em {date} com {device}"
+
+msgid "Made with {device}"
+msgstr "Feito com {device}"
+
+msgid "Headphone correction: {name}"
+msgstr "Correção de fone: {name}"
+
+msgid "No headphone correction"
+msgstr "Sem correção de fone"
+
+msgid "test volume {volume}"
+msgstr "volume do teste {volume}"
+
+msgid "made with another headphone correction: take the test again for a better result"
+msgstr "feito com outra correção de fone: faça o teste de novo para um resultado melhor"
+
+msgid "Bass (250 Hz)"
+msgstr "Graves (250 Hz)"
+
+msgid "Low mids (500 Hz)"
+msgstr "Graves médios (500 Hz)"
+
+msgid "Voice (1 kHz)"
+msgstr "Voz (1 kHz)"
+
+msgid "Clear voice (2 kHz)"
+msgstr "Voz clara (2 kHz)"
+
+msgid "Treble (4 kHz)"
+msgstr "Agudos (4 kHz)"
+
+msgid "Fine treble (8 kHz)"
+msgstr "Agudos finos (8 kHz)"
+
+msgid "Left ear"
+msgstr "Ouvido esquerdo"
+
+msgid "Right ear"
+msgstr "Ouvido direito"
+
+msgid "Headphone volume"
+msgstr "Volume dos fones"
+
+msgid "Pause"
+msgstr "Pausar"
+
+msgid "Continue"
+msgstr "Continuar"
+
+msgid "After this, do not touch the volume until the test ends."
+msgstr "Depois disso, não mexa mais no volume até o teste acabar."
+
+msgid "Ready, start"
+msgstr "Pronto, começar"
+
+msgid "Heard"
+msgstr "Ouvi"
+
+msgid "Stop the test"
+msgstr "Parar o teste"
+
+msgid "Go on anyway"
+msgstr "Continuar assim mesmo"
+
+msgid "Check and try again"
+msgstr "Conferir e tentar de novo"
+
+msgid "Nothing is kept before you choose."
+msgstr "Nada é guardado antes de você escolher."
+
+msgid "Discard"
+msgstr "Descartar"
+
+msgid "Use this adjustment"
+msgstr "Usar este ajuste"
+
+msgid "Or press the space bar"
+msgstr "Ou aperte a barra de espaço do teclado"
+
+msgid "Put on the headphones: the side marked L on the left ear, R on the right. Stay somewhere quiet and pause music and videos."
+msgstr "Coloque os fones: o lado marcado L no ouvido esquerdo, o R no direito. Fique em um lugar silencioso e pause músicas e vídeos."
+
+msgid "You are hearing beeps on both sides. Change the volume until the beep is quiet, but easy to hear."
+msgstr "Você está ouvindo bipes nos dois lados. Mexa no volume até o bipe ficar baixo, mas fácil de ouvir."
+
+msgid "Left ear noted. Now the right ear."
+msgstr "Ouvido esquerdo anotado. Agora o ouvido direito."
+
+msgid "You did not mark the first two sounds on this side"
+msgstr "Você não marcou os dois primeiros sons deste lado"
+
+msgid "Check that the headphone is on and well placed. If you already know you hear little on this side, you can go on: for the sounds you do not hear, the adjustment strengthens this side with care, without overdoing it."
+msgstr "Confira se o fone está ligado e bem encaixado. Se você já sabe que ouve pouco deste lado, pode continuar: para os sons que você não ouvir, o ajuste reforça esse lado com cuidado, sem exagerar."
+
+msgid "Nothing gets louder than these headphones already played: the adjustment lowers the rest to make room."
+msgstr "Nada fica mais alto do que estes fones já tocavam: o ajuste abaixa o resto para dar espaço."
+
+msgid "Both sides answered alike. The adjustment barely changes the sound."
+msgstr "Os dois lados responderam parecido. O ajuste quase não muda o som."
+
+msgid "The adjustment will make the bass stronger on the left side"
+msgstr "O ajuste vai deixar os graves mais fortes no lado esquerdo"
+
+msgid "The adjustment will make the voice stronger on the left side"
+msgstr "O ajuste vai deixar a voz mais forte no lado esquerdo"
+
+msgid "The adjustment will make the treble stronger on the left side"
+msgstr "O ajuste vai deixar os agudos mais fortes no lado esquerdo"
+
+msgid "The adjustment will make the bass stronger on the right side"
+msgstr "O ajuste vai deixar os graves mais fortes no lado direito"
+
+msgid "The adjustment will make the voice stronger on the right side"
+msgstr "O ajuste vai deixar a voz mais forte no lado direito"
+
+msgid "The adjustment will make the treble stronger on the right side"
+msgstr "O ajuste vai deixar os agudos mais fortes no lado direito"
+
+msgid "One sound was not heard on the left side ({sound}). It may be the volume or how the headphone sits. You can test only that sound again."
+msgstr "Um som não foi ouvido no lado esquerdo ({sound}). Pode ser o volume ou a posição do fone. Você pode testar só esse som de novo."
+
+msgid "One sound was not heard on the right side ({sound}). It may be the volume or how the headphone sits. You can test only that sound again."
+msgstr "Um som não foi ouvido no lado direito ({sound}). Pode ser o volume ou a posição do fone. Você pode testar só esse som de novo."
+
+msgid "Hearing test"
+msgstr "Teste da audição"
+
+msgid "Testing again: {sound}"
+msgstr "Testando de novo: {sound}"
+
+msgid "Your answers are kept. Go on when you like."
+msgstr "Suas respostas estão guardadas. Continue quando quiser."
+
+msgid "The test needs an output with a left and a right channel."
+msgstr "O teste precisa de uma saída com canal esquerdo e direito."
+
+msgid "The test uses the volume of {volume}. When you leave, the volume goes back to what it was."
+msgstr "O teste usa o volume de {volume}. Ao sair, o volume volta ao que estava."
+
+msgid "The beeps start faint and get stronger. Press Heard as soon as you hear the beep."
+msgstr "Os bipes começam fracos e vão ficando mais fortes. Aperte Ouvi assim que escutar o bipe."
+
+msgid "Almost done"
+msgstr "Quase no fim"
+
+msgid "One more sound on this side, to check"
+msgstr "Mais um som deste lado, para conferir"
+
+msgid "Sound {number} of {count}"
+msgstr "Som {number} de {count}"
+
+msgid "The beep did not play. Check that the output is still connected, then try again."
+msgstr "O bipe não tocou. Confira se a saída ainda está conectada e tente de novo."
+
+msgid "Right. Once more, to confirm."
+msgstr "Certo. Mais uma vez, para confirmar."
+
+msgid "Wait to hear the beep before pressing Heard."
+msgstr "Espere ouvir o bipe para apertar Ouvi."
+
+msgid "The volume is high for the test. Lower it a little."
+msgstr "O volume está alto para o teste. Abaixe um pouco."
+
+msgid "Test done"
+msgstr "Teste concluído"
+
+msgid "In the earlier test: {before} (you changed it to {changed}). In this test: {now}."
+msgstr "No teste anterior: {before} (você mudou para {changed}). No teste de agora: {now}."
+
+msgid "In the earlier test: {before}. In this test: {now}."
+msgstr "No teste anterior: {before}. No teste de agora: {now}."
+
+msgid "If you use this one, your change at this point goes."
+msgstr "Se usar o de agora, a sua mudança neste ponto sai."
+
+msgid "Keep as it was"
+msgstr "Ficar como estava"
+
+msgid "Use this one"
+msgstr "Usar o de agora"
+
+msgid "Stop the test?"
+msgstr "Parar o teste?"
+
+msgid "The answers of this test will be discarded."
+msgstr "As respostas deste teste serão descartadas."
+
+msgid "Continue the test"
+msgstr "Continuar o teste"
+
+msgid "Discard the test"
+msgstr "Descartar teste"
+
+msgid "The output or its socket changed, so the levels found no longer compare. Start again with them as they are."
+msgstr "A saída ou a conexão mudou, então os níveis encontrados não se comparam mais. Comece de novo com elas como estão."
+
+msgid "The volume changed. It is back to the test's volume ({volume})."
+msgstr "O volume mudou. Voltamos ao volume do teste ({volume})."
+
+msgid "A 4-minute test · changes only the sound of these headphones"
+msgstr "Um teste de 4 minutos · muda só o som destes fones"
+
+msgid "Off · your test is kept"
+msgstr "Desligado · seu teste está guardado"
+
+msgid "On · only on these headphones"
+msgstr "Ligado · só nestes fones"
+
+msgid "{count} sound was not heard. It may be the volume or how the headphone sits. You can test only those sounds again."
+msgid_plural "{count} sounds were not heard. It may be the volume or how the headphone sits. You can test only those sounds again."
+msgstr[0] "{count} som não foi ouvido. Pode ser o volume ou a posição do fone. Você pode testar só esses sons de novo."
+msgstr[1] "{count} sons não foram ouvidos. Pode ser o volume ou a posição do fone. Você pode testar só esses sons de novo."
+
+msgid "About {count} minute left"
+msgid_plural "About {count} minutes left"
+msgstr[0] "Falta cerca de {count} minuto"
+msgstr[1] "Faltam cerca de {count} minutos"

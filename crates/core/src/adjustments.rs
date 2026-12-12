@@ -66,7 +66,8 @@ const HEADPHONES_LEGACY: [(&str, f64); 4] = [
 /// profile's bands with the person's changes over them) at its point; they
 /// are also the person's own curve, which Custom brings back once another
 /// curve played. A saved profile's own bands are not known here: they count
-/// as 0 dB.
+/// as 0 dB, as every profile's do while a headphone correction plays (see
+/// `corrected_base`).
 fn migrate_equalizer_changes(entry: &mut Adjustment) {
     use crate::controls::{LEGACY_EQUALIZER, legacy_points};
     let changed: Vec<(&str, f64)> = LEGACY_EQUALIZER
@@ -76,8 +77,9 @@ fn migrate_equalizer_changes(entry: &mut Adjustment) {
     if changed.is_empty() {
         return;
     }
+    let corrected = entry.corrections.headphone_playing().is_some();
     let profile = |old: &str| {
-        (entry.profile == "Headphones")
+        (entry.profile == "Headphones" && !corrected)
             .then(|| HEADPHONES_LEGACY.iter().find(|(name, _)| *name == old))
             .flatten()
             .map(|(_, gain)| *gain)
@@ -458,6 +460,41 @@ mod tests {
         let custom: BTreeMap<String, f64> =
             (0..12).map(|index| (gain(index), played[index])).collect();
         assert_eq!(parsed.get("sink0").unwrap().custom_curve, custom);
+    }
+
+    /// Guards: persisted data: a stored hearing correction out of its ranges
+    /// is dropped on reading, never played; the headphone one stays.
+    #[test]
+    fn invalid_hearing_dropped() {
+        let old = br#"{"version": 4, "devices": [{"device": "sink0", "profile": "Headphones",
+            "corrections": {"headphone": {"name": "HD 600", "preamp_db": -3.0, "filters": []},
+            "hearing": {"results": [
+                [{"heard": -10.0}, {"heard": -60.0}, {"heard": -60.0}, {"heard": -60.0}, {"heard": -60.0}, {"heard": -60.0}],
+                [{"heard": -60.0}, {"heard": -60.0}, {"heard": -60.0}, {"heard": -60.0}, {"heard": -60.0}, {"heard": -60.0}]]}}}]}"#;
+        let parsed = Adjustments::parse(old).unwrap();
+        let corrections = &parsed.get("sink0").unwrap().corrections;
+        assert!(corrections.hearing.is_none());
+        assert!(corrections.headphone.is_some());
+    }
+
+    /// Guards: persisted format: while its headphone correction played, a
+    /// Headphones device played the person's bands over 0 dB, as a flat
+    /// profile's device does, so both migrate alike.
+    #[test]
+    fn corrected_headphones_migrate_flat() {
+        let old = br#"{"version": 3, "devices": [
+            {"device": "corrected", "profile": "Headphones", "changes": {"bigeq:1k": -2.0},
+             "corrections": {"headphone": {"name": "HD 600", "preamp_db": -3.0, "filters": []}}},
+            {"device": "flat", "profile": "Studio Reference", "changes": {"bigeq:1k": -2.0}}]}"#;
+        let parsed = Adjustments::parse(old).unwrap();
+        let (corrected, flat) = (
+            parsed.get("corrected").unwrap(),
+            parsed.get("flat").unwrap(),
+        );
+        assert!(corrected.corrections.headphone_playing().is_some());
+        assert_eq!(corrected.changes, flat.changes);
+        assert_eq!(corrected.custom_curve, flat.custom_curve);
+        assert_eq!(corrected.changes["bigeq:7_gain"], -2.0);
     }
 
     /// A device whose voicing the person changed before the angle was a

@@ -241,6 +241,8 @@ pub struct Devices {
     /// the mark: inputs, and the output in use playing Original sound.
     marks: RefCell<ClipMarks>,
     words: Cell<bool>,
+    /// The settings of the output in use alone, for Listen.
+    in_use_only: Cell<bool>,
 }
 
 impl Devices {
@@ -301,10 +303,33 @@ impl Devices {
             state: RefCell::default(),
             marks: RefCell::default(),
             words: Cell::new(true),
+            in_use_only: Cell::new(false),
         });
         devices.connect_unused();
         devices.show(audio.graph().as_ref());
         devices
+    }
+
+    /// The settings of the output in use alone, which Listen shows under its
+    /// first card: the ones of Sound outputs' ⌄, in a group of their own.
+    pub fn in_use_settings(
+        (audio, program_name): (&Rc<Audio>, &ProgramName),
+        client: &Weak<Client>,
+    ) -> Rc<Self> {
+        let devices = Self::new(NodeKind::Sink, (audio, program_name), client);
+        devices.page.remove(&devices.group);
+        devices.in_use_only.set(true);
+        devices.list.add_css_class("in-use");
+        for device in devices.devices.borrow().iter() {
+            device.strip.details_only();
+        }
+        devices.show(audio.graph().as_ref());
+        devices
+    }
+
+    /// The group that holds the devices.
+    pub fn group(&self) -> &adw::PreferencesGroup {
+        &self.group
     }
 
     /// "Use this output" puts the output shown alone in use.
@@ -323,6 +348,9 @@ impl Devices {
                 .iter()
                 .find(|device| Some(&*device.node_name.borrow()) == single.as_ref())
             {
+                // The button's group hides once the output is in use: its
+                // volume takes the focus, as on opening the page.
+                device.strip.focus_volume();
                 device.use_it();
             }
         });
@@ -436,6 +464,19 @@ impl Devices {
             device.show_clip(marks.is_marked(node.id));
         }
         drop((state, marks));
+        if self.in_use_only.get() {
+            // A virtual output in use is none of the outputs listed: no
+            // settings show for it.
+            let in_use = graph.default_sink().filter(|node| ids.contains(&node.id));
+            self.single.replace(in_use.map(|node| node.name.clone()));
+            self.show_single();
+            self.group
+                .set_title(&in_use.map_or_else(String::new, |node| {
+                    tr("Settings of {device}").replace("{device}", &naming(graph, node).name)
+                }));
+            self.group.set_visible(in_use.is_some());
+            return;
+        }
         self.show_single();
         self.show_notices(graph);
         self.show_monitors(graph);

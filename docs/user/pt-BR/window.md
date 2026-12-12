@@ -475,7 +475,7 @@ uma delas sozinha, como a página dela:
   Ouvir); se ela não vê nenhum, diz que o computador está tocando naquela
   saída e em que volume, e pede para conferir se a TV, a caixa ou o fone
   está ligado e com o volume aberto, com **Tentar outro aparelho**,
-  que abre Trocar em Ouvir.
+  que abre **Trocar saída** em Ouvir.
 - **Mais configurações** abre, primeiro, **Volume de cada lado** (num aparelho
   de dois canais) ou **Volume de cada caixa** (num de mais canais, como um
   5.1); um aparelho de um canal só não tem essa parte. Ligada, ela dá um
@@ -514,21 +514,40 @@ equalizador nesta saída: a curva do perfil Headphones é para fones em
 geral, e o arquivo já corrige este. As faixas que você mudou nesta saída
 continuam valendo. Desligada ou removida, a curva volta.
 
-**Ajustar à minha audição** acerta o som para cada ouvido. Com o fone na
-cabeça, o teste toca seis tons (250 Hz, 500 Hz, 1 kHz, 2 kHz, 4 kHz e
-8 kHz) num ouvido e depois no outro. Cada tom começa baixo; **Mais alto**
-e **Mais baixo** o mudam de 2 em 2 dB, de −80 a −20 dBFS, e **Estou
-ouvindo** guarda o nível em que você mal o ouve. No fim, cada faixa de
-cada ouvido sobe metade da distância até o tom que aquele ouvido melhor
-ouviu, até 6 dB, e o volume dos dois ouvidos desce o quanto as faixas
-juntas sobem no ponto mais alto, para nada estourar.
+**Ajustar à minha audição** abre uma página que acerta o som da saída em uso
+para cada ouvido. Antes de um teste ela diz o que o teste faz, e **Começar o
+teste** o abre. Com o fone na cabeça, você primeiro muda o volume até um bipe
+nos dois ouvidos ficar baixo, mas fácil de ouvir, e depois não mexe mais no
+volume. Bipes de três pulsos curtos então sobem num ouvido e depois no outro,
+em seis tons (1, 2, 4 e 8 kHz, depois 500 e 250 Hz); aperte **Ouvi**, ou a
+barra de espaço, assim que ouvir um. Cada tom é achado duas vezes: o bipe
+sobe de 5 em 5 dB até você apertar, desce 10 dB e sobe de novo de 2 em 2 dB,
+e quando as duas respostas diferem uma terceira decide. O primeiro ouvido
+repete o tom de 1 kHz no fim, para conferir. Os bipes tocam de −80 a
+−20 dBFS, e nada fica guardado antes de **Usar este ajuste**.
 
-Durante o teste a saída toca sem os efeitos do BigSound (só a correção do
-fone, se houver), para cada tom chegar a um ouvido só. Mudar o volume, a
-saída em uso ou o conector interrompe o teste, porque os níveis já não se
-comparam; fechar a janela do teste também. O resultado fica guardado para
-aquela saída e conector. Isto não é um exame médico: o teste equilibra o
-que cada ouvido escuta com este fone e não mede a audição.
+As seis faixas de cada ouvido seguem então como cada tom se compara com o que
+um ouvido normal ouve ali e com o outro ouvido, nas inclinações do NAL-R, uma
+regra com que se ajustam aparelhos auditivos: o ouvido que ouve menos um tom
+recebe mais dele, e dois ouvidos que ouvem como um ouvido normal não recebem
+nada. Um tom que um ouvido não ouviu, ou cujas respostas diferiram, aparece
+pelo nome, e dá para testar só aquele tom de novo. Os dois ouvidos descem
+juntos para nada tocar mais alto do que o fone tocava antes, e enquanto o
+ajuste sobe alguma faixa, o limitador segura os picos 1 dB abaixo do máximo.
+
+A página tem então um interruptor que toca o ajuste ou o guarda sem tocar;
+**Comparar**, que alterna o som com e sem o ajuste no mesmo volume
+percebido; e um gráfico por ouvido, em que tocar num ponto o sobe ou desce
+1 dB por toque, dentro de ±20 dB, e **Voltar ao valor do teste** desfaz isso.
+**Testar este som de novo**, **Fazer o teste todo de novo** e **Remover o
+ajuste** vêm por último.
+
+Durante o teste a saída toca sem os efeitos do BigSound e sem a correção do
+fone, para cada bipe chegar a um ouvido só, como o fone o toca. Mudar o volume
+pausa o teste e põe de volta o volume do teste; mudar a saída em uso ou o
+conector o interrompe, porque os níveis já não se comparam. O resultado fica
+guardado para aquela saída e conector. Isto não é um exame médico: o teste
+equilibra o que cada ouvido escuta com este fone e não mede a audição.
 
 Nenhuma correção toca no Som original nem com o processamento desligado.
 

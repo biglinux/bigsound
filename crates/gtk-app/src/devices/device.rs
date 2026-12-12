@@ -142,7 +142,7 @@ pub(super) struct Device {
     /// "Correct my headphones", on outputs, shown on the one in use.
     correction: Option<Rc<HeadphoneCorrection>>,
     /// "Adjust to my hearing", on outputs, shown on the one in use.
-    hearing_test: Option<Rc<HearingTest>>,
+    hearing_test: Option<HearingTest>,
     /// "Too loud", latched while the page's mark of this device is set.
     clip: gtk::Button,
     /// Whether the device takes the mark (see [`takes_clip_mark`]).
@@ -418,7 +418,7 @@ impl Device {
         if let Some(correction) = &correction {
             list.append(&correction.row);
         }
-        let hearing_test = output.then(|| HearingTest::new(&page.client, &page.audio));
+        let hearing_test = output.then(HearingTest::new);
         if let Some(hearing_test) = &hearing_test {
             list.append(&hearing_test.row);
         }
@@ -427,6 +427,9 @@ impl Device {
         let (format_row, sound_format) = sound_format_row();
         list.append(&format_row);
         strip.details.set_child(Some(&list));
+        if page.in_use_only.get() {
+            strip.details_only();
+        }
         let prompt = output.then(|| headphone_prompt(&strip));
 
         let device = Rc::new(Device {
@@ -764,7 +767,7 @@ impl Device {
             correction.show(for_ears, &naming.name, state);
         }
         if let Some(hearing_test) = &self.hearing_test {
-            hearing_test.show(graph, node, for_ears, &naming.name, state);
+            hearing_test.show(for_ears, state);
         }
         self.show_format(node, &naming.name);
         self.show_more(&naming.name);

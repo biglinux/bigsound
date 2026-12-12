@@ -2402,94 +2402,14 @@ msgstr "«{file}» — не корекція Equalizer APO, яку може за
 msgid "Adjust to my hearing"
 msgstr "Підлаштувати під мій слух"
 
-msgid "Remove the hearing adjustment"
-msgstr "Видалити підлаштування під слух"
-
-msgid "Start…"
-msgstr "Почати…"
-
-msgid ""
-"The volume, the output or its socket changed, so the levels found no longer "
-"compare. Start again with them as they are."
-msgstr ""
-"Гучність, вихід або його роз'єм змінилися, тому знайдені рівні більше не "
-"можна порівнювати. Почніть знову з поточними параметрами."
-
-msgid "The test needs an output with a left and a right channel"
-msgstr "Для тесту потрібен вихід із лівим і правим каналами"
-
-msgid ""
-"With headphones, find the quietest tone each ear hears; BigSound evens out "
-"the rest"
-msgstr ""
-"У навушниках знайдіть найтихіший тон, який чує кожне вухо; BigSound вирівняє"
-" решту"
-
-msgid "Test again…"
-msgstr "Пройти тест знову…"
-
-msgid "Test my hearing with {device}"
-msgstr "Перевірити мій слух на {device}"
-
-msgid "Remove the hearing adjustment of {device}"
-msgstr "Видалити підлаштування під слух для {device}"
-
-msgid ""
-"Put on the headphones and pause other sound. Keep the volume, the output and"
-" its socket as they are: changing them stops the test. Each tone starts "
-"quiet; raise it until you just hear it."
-msgstr ""
-"Надягніть навушники й призупиніть інші звуки. Не змінюйте гучність, вихід і "
-"його роз'єм: їхня зміна перериває тест. Кожен тон починається тихо; "
-"додавайте гучність, доки він не стане ледь чутним."
-
 msgid "Start the test"
 msgstr "Почати тест"
-
-msgid ""
-"This is the loudest the test plays. If you do not hear it, cancel the test."
-msgstr "Це максимальна гучність тесту. Якщо ви її не чуєте, скасуйте тест."
-
-msgid "Quieter"
-msgstr "Тихіше"
-
-msgid "Louder"
-msgstr "Гучніше"
-
-msgid "Play again"
-msgstr "Відтворити знову"
-
-msgid "I hear it"
-msgstr "Я чую"
-
-msgid ""
-"This is not a medical exam: it evens out what each ear hears through these "
-"headphones, and does not measure your hearing."
-msgstr ""
-"Це не медичне обстеження: тест вирівнює те, що кожне вухо чує в цих "
-"навушниках, і не вимірює ваш слух."
-
-msgid "Left ear · {frequency}"
-msgstr "Ліве вухо · {frequency}"
-
-msgid "Right ear · {frequency}"
-msgstr "Праве вухо · {frequency}"
-
-msgid "Tone {number} of {count}"
-msgstr "Тон {number} із {count}"
-
-msgid "Tone level: {level}"
-msgstr "Рівень тону: {level}"
 
 msgid "Adjusted to your hearing"
 msgstr "Підлаштовано під ваш слух"
 
 msgid "The hearing test stopped"
 msgstr "Тест слуху зупинено"
-
-msgid ""
-"Adjusted to your hearing · up to {left} on the left, {right} on the right"
-msgstr "Підлаштовано під ваш слух · до {left} ліворуч, {right} праворуч"
 
 msgid "Play on more than one place at once…"
 msgstr "Відтворювати в кількох місцях одночасно…"

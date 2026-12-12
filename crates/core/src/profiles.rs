@@ -3,8 +3,8 @@
 
 use crate::adjustments;
 use crate::controls::{
-    AZIMUTH, ELEVATION, FIXED_RELEASE, HRTF_AMOUNT, HRTF_MODE, LEGACY_EQUALIZER, LEGACY_LEVEL,
-    LEVEL, LIMITER, PARAMS, TARGET_LUFS, control_value, legacy_points,
+    AZIMUTH, BASS_BOOST, ELEVATION, FIXED_RELEASE, HRTF_AMOUNT, HRTF_MODE, LEGACY_EQUALIZER,
+    LEGACY_LEVEL, LEVEL, LIMITER, NIGHT, PARAMS, TARGET_LUFS, control_value, legacy_points,
 };
 use crate::correction::Corrections;
 use crate::head_model::{Bundled, HeadModel, Hrtf};
@@ -124,7 +124,8 @@ pub struct Profile {
 /// Version 7: the head model may be a SOFA file, `hrtf.sofa`.
 /// Version 8: profiles hold the HRTF amount and the speakers' angle.
 /// Version 9: the equalizer has twelve points; the six gains it had are
-/// the gains of six of them.
+/// the gains of six of them. Profiles hold Even volume as a leveler, the
+/// bass shelf and night mode.
 pub const PROFILE_VERSION: u32 = 9;
 
 /// The azimuth HRTF `mode` played at before the angle was a control:
@@ -243,6 +244,10 @@ pub(crate) fn migrate_saved_profile(profile: &mut Profile) {
         }
         let (target, lufs) = TARGET_LUFS;
         profile.params.entry(target.to_string()).or_insert(lufs);
+        // Neither the bass shelf nor night mode played then.
+        for name in [BASS_BOOST, NIGHT] {
+            profile.params.entry(name.to_string()).or_insert(0.0);
+        }
     }
     profile.version = PROFILE_VERSION;
 }
@@ -339,7 +344,15 @@ pub fn load_profiles() -> HashMap<String, Profile> {
                 migrate_saved_profile(&mut p);
                 p.preset = Some(path.clone());
             } else {
-                // A copy made by hand may still name the six gains.
+                // A copy made by hand takes the steps a saved profile of its
+                // version does; one with no version is a bundled profile's,
+                // of version 8 while it lacks the bass shelf.
+                if p.version == 0 && !p.params.contains_key(BASS_BOOST) {
+                    p.version = 8;
+                }
+                if p.version != 0 {
+                    migrate_saved_profile(&mut p);
+                }
                 migrate_equalizer_points(&mut p);
                 p.version = PROFILE_VERSION;
             }

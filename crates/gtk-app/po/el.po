@@ -2406,96 +2406,14 @@ msgstr ""
 msgid "Adjust to my hearing"
 msgstr "Προσαρμογή στην ακοή μου"
 
-msgid "Remove the hearing adjustment"
-msgstr "Αφαίρεση της προσαρμογής ακοής"
-
-msgid "Start…"
-msgstr "Έναρξη…"
-
-msgid ""
-"The volume, the output or its socket changed, so the levels found no longer "
-"compare. Start again with them as they are."
-msgstr ""
-"Η ένταση, η έξοδος ή η υποδοχή της άλλαξαν, οπότε τα επίπεδα που βρέθηκαν "
-"δεν συγκρίνονται πλέον. Ξεκινήστε ξανά με αυτά όπως είναι τώρα."
-
-msgid "The test needs an output with a left and a right channel"
-msgstr "Η δοκιμή χρειάζεται μια έξοδο με αριστερό και δεξί κανάλι"
-
-msgid ""
-"With headphones, find the quietest tone each ear hears; BigSound evens out "
-"the rest"
-msgstr ""
-"Με ακουστικά, βρείτε τον πιο σιγανό τόνο που ακούει κάθε αυτί· το BigSound "
-"εξισορροπεί τα υπόλοιπα"
-
-msgid "Test again…"
-msgstr "Νέα δοκιμή…"
-
-msgid "Test my hearing with {device}"
-msgstr "Δοκιμή της ακοής μου με τη συσκευή {device}"
-
-msgid "Remove the hearing adjustment of {device}"
-msgstr "Αφαίρεση της προσαρμογής ακοής από τη συσκευή {device}"
-
-msgid ""
-"Put on the headphones and pause other sound. Keep the volume, the output and"
-" its socket as they are: changing them stops the test. Each tone starts "
-"quiet; raise it until you just hear it."
-msgstr ""
-"Φορέστε τα ακουστικά και σταματήστε άλλους ήχους. Αφήστε την ένταση, την "
-"έξοδο και την υποδοχή της όπως είναι: αν τις αλλάξετε, η δοκιμή σταματά. "
-"Κάθε τόνος ξεκινά σιγανά· ανεβάστε τον μέχρι μόλις να τον ακούτε."
-
 msgid "Start the test"
 msgstr "Έναρξη της δοκιμής"
-
-msgid ""
-"This is the loudest the test plays. If you do not hear it, cancel the test."
-msgstr ""
-"Αυτό είναι το πιο δυνατό που παίζει η δοκιμή. Αν δεν το ακούτε, ακυρώστε τη "
-"δοκιμή."
-
-msgid "Quieter"
-msgstr "Πιο χαμηλά"
-
-msgid "Louder"
-msgstr "Πιο δυνατά"
-
-msgid "Play again"
-msgstr "Αναπαραγωγή ξανά"
-
-msgid "I hear it"
-msgstr "Το ακούω"
-
-msgid ""
-"This is not a medical exam: it evens out what each ear hears through these "
-"headphones, and does not measure your hearing."
-msgstr ""
-"Δεν πρόκειται για ιατρική εξέταση: εξισορροπεί ό,τι ακούει κάθε αυτί μέσα "
-"από αυτά τα ακουστικά και δεν μετρά την ακοή σας."
-
-msgid "Left ear · {frequency}"
-msgstr "Αριστερό αυτί · {frequency}"
-
-msgid "Right ear · {frequency}"
-msgstr "Δεξί αυτί · {frequency}"
-
-msgid "Tone {number} of {count}"
-msgstr "Τόνος {number} από {count}"
-
-msgid "Tone level: {level}"
-msgstr "Επίπεδο τόνου: {level}"
 
 msgid "Adjusted to your hearing"
 msgstr "Προσαρμοσμένο στην ακοή σας"
 
 msgid "The hearing test stopped"
 msgstr "Η δοκιμή ακοής σταμάτησε"
-
-msgid ""
-"Adjusted to your hearing · up to {left} on the left, {right} on the right"
-msgstr "Προσαρμοσμένο στην ακοή σας · έως {left} αριστερά, {right} δεξιά"
 
 msgid "Play on more than one place at once…"
 msgstr "Αναπαραγωγή σε περισσότερα από ένα σημεία ταυτόχρονα…"

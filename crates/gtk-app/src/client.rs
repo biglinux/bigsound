@@ -121,7 +121,7 @@ pub enum Correction {
     /// Forget the headphone correction.
     Remove,
     /// Keep what the hearing test found, or forget it with `None`.
-    Hearing(Option<Hearing>),
+    Hearing(Option<Box<Hearing>>),
     /// Play the hearing adjustment kept, or keep it without playing it.
     PlayHearing(bool),
 }
@@ -349,7 +349,9 @@ fn apply_one(sound: &mut Sound, command: Command) -> Result<(), Error> {
                             Correction::Import(_) => corrections.headphone = imported,
                             Correction::Play(on) => change::headphone_of(corrections)?.off = !on,
                             Correction::Remove => corrections.headphone = None,
-                            Correction::Hearing(hearing) => corrections.hearing = hearing,
+                            Correction::Hearing(hearing) => {
+                                corrections.hearing = hearing.map(|hearing| *hearing);
+                            }
                             Correction::PlayHearing(on) => {
                                 change::hearing_of(corrections)?.off = !on
                             }
@@ -984,6 +986,29 @@ impl Client {
         }
         self.hearing.borrow_mut().output = None;
         Ok(())
+    }
+
+    /// Play the device in use's hearing adjustment level-matched without
+    /// its bands, for a comparison, or with `false` as its files hold it
+    /// again (see [`Reading::compared_entry`]).
+    pub fn compare_hearing(&self, comparing: bool) {
+        let reading = self.reading.borrow();
+        let Some(reading) = reading.as_ref() else {
+            return;
+        };
+        let entry = if comparing {
+            reading.compared_entry()
+        } else {
+            reading.tuned_entry(&self.unwritten.borrow())
+        };
+        let (Ok((key, entry)), Some(audio)) = (entry, self.audio.upgrade()) else {
+            return;
+        };
+        audio.send(AudioCommand::SetMetadata {
+            name: DEVICES.to_owned(),
+            key,
+            value: Some(entry),
+        });
     }
 
     /// Write the device in use's entry, as the files hold it with the

@@ -2346,95 +2346,14 @@ msgstr "”{file}” ei ole Equalizer APO -korjaus, jota BigSound voi käyttää
 msgid "Adjust to my hearing"
 msgstr "Mukauta kuulooni"
 
-msgid "Remove the hearing adjustment"
-msgstr "Poista kuulomukautus"
-
-msgid "Start…"
-msgstr "Aloita…"
-
-msgid ""
-"The volume, the output or its socket changed, so the levels found no longer "
-"compare. Start again with them as they are."
-msgstr ""
-"Äänenvoimakkuus, ulostulo tai sen liitäntä muuttui, joten löydetyt tasot "
-"eivät ole enää vertailukelpoisia. Aloita alusta niillä sellaisina kuin ne "
-"nyt ovat."
-
-msgid "The test needs an output with a left and a right channel"
-msgstr "Testi vaatii ulostulon, jossa on vasen ja oikea kanava"
-
-msgid ""
-"With headphones, find the quietest tone each ear hears; BigSound evens out "
-"the rest"
-msgstr ""
-"Etsi kuulokkeilla hiljaisin ääni, jonka kumpikin korva kuulee; BigSound "
-"tasoittaa loput"
-
-msgid "Test again…"
-msgstr "Testaa uudelleen…"
-
-msgid "Test my hearing with {device}"
-msgstr "Testaa kuuloni laitteella {device}"
-
-msgid "Remove the hearing adjustment of {device}"
-msgstr "Poista laitteen {device} kuulomukautus"
-
-msgid ""
-"Put on the headphones and pause other sound. Keep the volume, the output and"
-" its socket as they are: changing them stops the test. Each tone starts "
-"quiet; raise it until you just hear it."
-msgstr ""
-"Laita kuulokkeet päähän ja keskeytä muut äänet. Pidä äänenvoimakkuus, "
-"ulostulo ja sen liitäntä ennallaan: niiden muuttaminen keskeyttää testin. "
-"Jokainen ääni alkaa hiljaa; nosta sitä, kunnes juuri ja juuri kuulet sen."
-
 msgid "Start the test"
 msgstr "Aloita testi"
-
-msgid ""
-"This is the loudest the test plays. If you do not hear it, cancel the test."
-msgstr "Tämä on testin kovin ääni. Jos et kuule sitä, peru testi."
-
-msgid "Quieter"
-msgstr "Hiljaisemmin"
-
-msgid "Louder"
-msgstr "Kovemmin"
-
-msgid "Play again"
-msgstr "Toista uudelleen"
-
-msgid "I hear it"
-msgstr "Kuulen sen"
-
-msgid ""
-"This is not a medical exam: it evens out what each ear hears through these "
-"headphones, and does not measure your hearing."
-msgstr ""
-"Tämä ei ole lääketieteellinen tutkimus: se tasoittaa sitä, mitä kumpikin "
-"korva kuulee näiden kuulokkeiden kautta, eikä mittaa kuuloasi."
-
-msgid "Left ear · {frequency}"
-msgstr "Vasen korva · {frequency}"
-
-msgid "Right ear · {frequency}"
-msgstr "Oikea korva · {frequency}"
-
-msgid "Tone {number} of {count}"
-msgstr "Ääni {number}/{count}"
-
-msgid "Tone level: {level}"
-msgstr "Äänen taso: {level}"
 
 msgid "Adjusted to your hearing"
 msgstr "Mukautettu kuuloosi"
 
 msgid "The hearing test stopped"
 msgstr "Kuulotesti pysähtyi"
-
-msgid ""
-"Adjusted to your hearing · up to {left} on the left, {right} on the right"
-msgstr "Mukautettu kuuloosi · enintään {left} vasemmalla, {right} oikealla"
 
 msgid "Play on more than one place at once…"
 msgstr "Toista useassa paikassa samanaikaisesti…"

@@ -255,6 +255,8 @@ mod handle {
         const NAME: &'static str = "BigSoundEqHandle";
         type Type = super::Handle;
         type ParentType = gtk::Widget;
+        // GTK exposes a value to AT-SPI only from an accessible range.
+        type Interfaces = (gtk::AccessibleRange,);
 
         fn class_init(class: &mut Self::Class) {
             class.set_css_name("eqhandle");
@@ -308,8 +310,35 @@ mod handle {
                 (center.x(), center.y()),
                 &(self.index.get() + 1).to_string(),
                 &number,
-                true,
+                Align::Center,
             );
+        }
+    }
+
+    impl AccessibleImpl for Handle {}
+
+    impl AccessibleRangeImpl for Handle {
+        /// Assistive technology sets the point's gain, as the arrows do.
+        fn set_current_value(&self, value: f64) -> bool {
+            let Some(graph) = self.obj().parent().and_downcast::<super::EqGraph>() else {
+                return false;
+            };
+            let index = self.index.get();
+            let Some(point) = graph.imp().points.borrow().get(index).copied() else {
+                return false;
+            };
+            if graph.change(
+                index,
+                Band {
+                    gain_db: value as f32,
+                    ..point
+                },
+            ) {
+                graph.released();
+            }
+            // A refusal is answered as done, the value left as it was: GTK's
+            // bridge sends no reply for false, which aborts a client.
+            true
         }
     }
 }
@@ -317,28 +346,42 @@ mod handle {
 glib::wrapper! {
     pub(crate) struct Handle(ObjectSubclass<handle::Handle>)
         @extends gtk::Widget,
-        @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget;
+        @implements gtk::Accessible, gtk::AccessibleRange, gtk::Buildable, gtk::ConstraintTarget;
 }
 
-/// `text` at `at` in `color`, a caption's size; centered on `at.0` when
-/// `centered`, else ending at it.
-fn write(
+/// Where a text stands against the point it is written at.
+#[derive(Clone, Copy)]
+pub(crate) enum Align {
+    Start,
+    Center,
+    End,
+}
+
+/// `text` laid out at a caption's size, as the graphs write it.
+pub(crate) fn caption(widget: &impl IsA<gtk::Widget>, text: &str) -> gtk::pango::Layout {
+    let layout = widget.create_pango_layout(Some(text));
+    let mut font = layout.context().font_description().unwrap_or_default();
+    font.set_size(font.size() * 4 / 5);
+    layout.set_font_description(Some(&font));
+    layout
+}
+
+/// `text` at `at` in `color`, a caption's size, placed by `align` across
+/// and centered up and down.
+pub(crate) fn write(
     widget: &impl IsA<gtk::Widget>,
     snapshot: &gtk::Snapshot,
     at: (f32, f32),
     text: &str,
     color: &RGBA,
-    centered: bool,
+    align: Align,
 ) {
-    let layout = widget.create_pango_layout(Some(text));
-    let mut font = layout.context().font_description().unwrap_or_default();
-    font.set_size(font.size() * 4 / 5);
-    layout.set_font_description(Some(&font));
+    let layout = caption(widget, text);
     let (width, height) = layout.pixel_size();
-    let x = if centered {
-        at.0 - width as f32 / 2.0
-    } else {
-        at.0 - width as f32
+    let x = match align {
+        Align::Start => at.0,
+        Align::Center => at.0 - width as f32 / 2.0,
+        Align::End => at.0 - width as f32,
     };
     snapshot.save();
     snapshot.translate(&graphene::Point::new(x, at.1 - height as f32 / 2.0));
@@ -346,7 +389,7 @@ fn write(
     snapshot.restore();
 }
 
-fn line(snapshot: &gtk::Snapshot, from: (f32, f32), to: (f32, f32), color: &RGBA) {
+pub(crate) fn line(snapshot: &gtk::Snapshot, from: (f32, f32), to: (f32, f32), color: &RGBA) {
     let builder = gsk::PathBuilder::new();
     builder.move_to(from.0, from.1);
     builder.line_to(to.0, to.1);
@@ -379,8 +422,9 @@ mod imp {
         pub(super) on_changed: RefCell<Option<Changed>>,
         pub(super) on_chosen: RefCell<Option<Chosen>>,
         pub(super) on_released: RefCell<Option<Released>>,
-        /// The style manager's handler that redraws on a change of theme.
-        pub(super) theme: RefCell<Option<glib::SignalHandlerId>>,
+        /// The style manager's handlers that redraw on a change of theme or
+        /// accent.
+        pub(super) theme: RefCell<Vec<glib::SignalHandlerId>>,
     }
 
     #[glib::object_subclass]
@@ -397,7 +441,7 @@ mod imp {
 
     impl ObjectImpl for EqGraph {
         fn dispose(&self) {
-            if let Some(theme) = self.theme.take() {
+            for theme in self.theme.take() {
                 adw::StyleManager::default().disconnect(theme);
             }
             for layer in [&self.grid, &self.spectrum_layer, &self.curve_layer] {
@@ -477,14 +521,21 @@ impl EqGraph {
         imp.handles.replace(handles);
         graph.connect_pinch();
         graph.show_handles();
-        // The theme's colors change the grid's ink and the accent.
-        let weak = graph.downgrade();
-        let theme = adw::StyleManager::default().connect_dark_notify(move |_| {
-            if let Some(graph) = weak.upgrade() {
-                graph.redraw_all();
+        // The theme's colors change the grid's ink, the accent the curve and
+        // the handles.
+        let styles = adw::StyleManager::default();
+        let redraw = |graph: &Self| {
+            let weak = graph.downgrade();
+            move |_: &adw::StyleManager| {
+                if let Some(graph) = weak.upgrade() {
+                    graph.redraw_all();
+                }
             }
-        });
-        imp.theme.replace(Some(theme));
+        };
+        imp.theme.replace(vec![
+            styles.connect_dark_notify(redraw(&graph)),
+            styles.connect_accent_color_rgba_notify(redraw(&graph)),
+        ]);
         graph
     }
 
@@ -511,6 +562,13 @@ impl EqGraph {
 
     pub fn chosen(&self) -> usize {
         self.imp().chosen.get()
+    }
+
+    /// Give the keyboard focus to the chosen point's handle.
+    pub fn focus_chosen(&self) {
+        if let Some(handle) = self.imp().handles.borrow().get(self.chosen()) {
+            handle.grab_focus();
+        }
     }
 
     /// Choose point `index`, whose numbers the owner shows.
@@ -629,9 +687,10 @@ impl EqGraph {
 
     /// Set point `index` to `point`, kept within the limits and between its
     /// neighbors, and tell the owner, as a move of the person's; whether the
-    /// point moved. A move the curve cannot pass through every point after
-    /// (see [`big_eq::sections::solve`]) is refused: the point stays where
-    /// the curve still reaches it.
+    /// point moved. A value that is not a number is refused, and so is a
+    /// move the curve cannot pass through every point after (see
+    /// [`big_eq::sections::solve`]): the point stays where the curve still
+    /// reaches it.
     pub fn change(&self, index: usize, point: Band) -> bool {
         let Some(limits) = self.imp().limits.get() else {
             return false;
@@ -658,7 +717,10 @@ impl EqGraph {
             gain_db: ((point.gain_db * 10.0).round() / 10.0).clamp(-limits.gain, limits.gain),
             q: point.q.clamp(limits.q.0, limits.q.1),
         };
-        if slot == point {
+        let finite = [point.freq_hz, point.gain_db, point.q]
+            .iter()
+            .all(|value| value.is_finite());
+        if !finite || slot == point {
             return false;
         }
         points[index] = point;
@@ -854,9 +916,10 @@ impl EqGraph {
                 }
             }
         ));
-        handle.add_controller(drag);
+        handle.add_controller(drag.clone());
 
         let click = gtk::GestureClick::new();
+
         click.connect_pressed(glib::clone!(
             #[weak(rename_to = graph)]
             self,
@@ -875,7 +938,10 @@ impl EqGraph {
                 }
             }
         ));
-        handle.add_controller(click);
+        handle.add_controller(click.clone());
+        // One group, so the drag's claim of a press leaves the click
+        // counting a double one.
+        click.group_with(&drag);
 
         let motion = gtk::EventControllerMotion::new();
         motion.connect_enter(glib::clone!(
@@ -1121,7 +1187,14 @@ impl EqGraph {
             } else {
                 decimal(f64::from(db), 0)
             };
-            write(self, snapshot, (plot.x - 6.0, y), &number, &label, false);
+            write(
+                self,
+                snapshot,
+                (plot.x - 6.0, y),
+                &number,
+                &label,
+                Align::End,
+            );
             db += step;
         }
         for hz in GRID_HZ {
@@ -1135,7 +1208,7 @@ impl EqGraph {
                     (x, bottom),
                     &frequency_text(hz),
                     &label,
-                    true,
+                    Align::Center,
                 );
             }
         }

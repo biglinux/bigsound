@@ -13,7 +13,6 @@ use crate::tr;
 use bigsound_audio::{AudioCommand, GlobalId, Graph, NodeKind};
 use bigsound_core::state::State;
 use gtk::prelude::*;
-use libadwaita as adw;
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 
@@ -182,21 +181,10 @@ fn names(overline: &str, hero: bool) -> (gtk::Box, gtk::Label, gtk::Label) {
     (names, name, model)
 }
 
-/// What the button that changes the device shows: in a `hero`, "Change
-/// output" or "Change microphone" beside the device's `names`; on Home,
-/// `names` and an arrow as one large dropdown.
-fn picker_face(output: bool, hero: bool, names: &gtk::Box) -> gtk::Widget {
-    if hero {
-        return adw::ButtonContent::builder()
-            .icon_name("pan-down-symbolic")
-            .label(if output {
-                tr("Change output")
-            } else {
-                tr("Change microphone")
-            })
-            .build()
-            .upcast();
-    }
+/// What Home's button that changes the device shows: the device's `names`
+/// and an arrow as one large dropdown. In a hero the button is a menu
+/// button's own label beside the names (see [`picker`]).
+fn picker_face(names: &gtk::Box) -> gtk::Widget {
     let face = gtk::Box::builder().spacing(8).build();
     face.append(names);
     face.append(
@@ -209,12 +197,13 @@ fn picker_face(output: bool, hero: bool, names: &gtk::Box) -> gtk::Widget {
     face.upcast()
 }
 
-/// The button that changes the device, showing `face`, and the list it
-/// opens: its pages, the page of one place and, for outputs, the check
-/// boxes of several.
+/// The button that changes the device, showing Home's dropdown `face`, or
+/// in a hero "Change output" or "Change microphone" with its arrow after
+/// it, the words it is named by; and the list it opens: its pages, the page
+/// of one place and, for outputs, the check boxes of several.
 fn picker(
     output: bool,
-    face: &gtk::Widget,
+    face: Option<&gtk::Widget>,
 ) -> (
     gtk::MenuButton,
     gtk::Popover,
@@ -239,21 +228,34 @@ fn picker(
         .has_arrow(false)
         .css_classes(["device-picker"])
         .build();
-    let dropdown = face.is::<gtk::Box>();
     let change = gtk::MenuButton::builder()
-        .child(face)
         .popover(&popover)
-        .hexpand(dropdown)
         .valign(gtk::Align::Center)
         .build();
-    if dropdown {
-        change.add_css_class("device-select");
+    match face {
+        Some(face) => {
+            change.set_child(Some(face));
+            change.set_hexpand(true);
+            change.add_css_class("device-select");
+            change.update_property(&[gtk::accessible::Property::Label(&if output {
+                tr("Change where the sound plays")
+            } else {
+                tr("Change the microphone")
+            })]);
+        }
+        None => {
+            let words = if output {
+                tr("Change output")
+            } else {
+                tr("Change microphone")
+            };
+            change.set_label(&words);
+            change.set_always_show_arrow(true);
+            // Named by its words alone: without a label of its own, an open
+            // list's contents would name it.
+            change.update_property(&[gtk::accessible::Property::Label(&words)]);
+        }
     }
-    change.update_property(&[gtk::accessible::Property::Label(&if output {
-        tr("Change where the sound plays")
-    } else {
-        tr("Change the microphone")
-    })]);
     (change, popover, pages, choices, several)
 }
 
@@ -305,8 +307,8 @@ impl DeviceHead {
             tr("You speak through")
         };
         let (names, name, model) = names(overline.unwrap_or(&own), hero);
-        let face = picker_face(output, hero, &names);
-        let (change, popover, pages, choices, several) = picker(output, &face);
+        let face = (!hero).then(|| picker_face(&names));
+        let (change, popover, pages, choices, several) = picker(output, face.as_ref());
         let root = gtk::Box::builder().spacing(12).build();
         root.append(&tile);
         if hero {
@@ -533,7 +535,7 @@ impl DeviceHead {
         button
     }
 
-    /// "Play on more than one place at once…", or "Adjust each
+    /// "Play on several places…", or "Adjust each
     /// microphone…", which opens Microphones.
     fn several_entry(self: &Rc<Self>) -> gtk::Button {
         let label = if self.kind == NodeKind::Sink {

@@ -2181,87 +2181,14 @@ msgstr "‘{file}’은(는) BigSound에서 재생할 수 있는 Equalizer APO �
 msgid "Adjust to my hearing"
 msgstr "내 청력에 맞게 조정"
 
-msgid "Remove the hearing adjustment"
-msgstr "청력 맞춤 조정 제거"
-
-msgid "Start…"
-msgstr "시작…"
-
-msgid ""
-"The volume, the output or its socket changed, so the levels found no longer "
-"compare. Start again with them as they are."
-msgstr "음량, 출력 또는 단자가 바뀌어 지금까지 찾은 레벨을 비교할 수 없습니다. 지금 상태 그대로 다시 시작하세요."
-
-msgid "The test needs an output with a left and a right channel"
-msgstr "이 테스트에는 왼쪽과 오른쪽 채널이 있는 출력이 필요합니다"
-
-msgid ""
-"With headphones, find the quietest tone each ear hears; BigSound evens out "
-"the rest"
-msgstr "헤드폰으로 각 귀에 들리는 가장 작은 소리를 찾습니다. 나머지는 BigSound가 고르게 맞춥니다"
-
-msgid "Test again…"
-msgstr "다시 테스트…"
-
-msgid "Test my hearing with {device}"
-msgstr "{device}에서 내 청력 테스트"
-
-msgid "Remove the hearing adjustment of {device}"
-msgstr "{device}의 청력 맞춤 조정 제거"
-
-msgid ""
-"Put on the headphones and pause other sound. Keep the volume, the output and"
-" its socket as they are: changing them stops the test. Each tone starts "
-"quiet; raise it until you just hear it."
-msgstr ""
-"헤드폰을 쓰고 다른 소리를 일시 정지하세요. 음량, 출력, 단자는 그대로 두세요. 바꾸면 테스트가 멈춥니다. 각 음은 작게 시작합니다. "
-"겨우 들릴 때까지 올리세요."
-
 msgid "Start the test"
 msgstr "테스트 시작"
-
-msgid ""
-"This is the loudest the test plays. If you do not hear it, cancel the test."
-msgstr "이것이 테스트에서 재생하는 가장 큰 소리입니다. 들리지 않으면 테스트를 취소하세요."
-
-msgid "Quieter"
-msgstr "작게"
-
-msgid "Louder"
-msgstr "크게"
-
-msgid "Play again"
-msgstr "다시 재생"
-
-msgid "I hear it"
-msgstr "들립니다"
-
-msgid ""
-"This is not a medical exam: it evens out what each ear hears through these "
-"headphones, and does not measure your hearing."
-msgstr "이것은 의학적 검사가 아닙니다. 이 헤드폰으로 각 귀에 들리는 소리를 고르게 맞추는 것이며, 청력을 측정하지 않습니다."
-
-msgid "Left ear · {frequency}"
-msgstr "왼쪽 귀 · {frequency}"
-
-msgid "Right ear · {frequency}"
-msgstr "오른쪽 귀 · {frequency}"
-
-msgid "Tone {number} of {count}"
-msgstr "{count}개 중 {number}번째 음"
-
-msgid "Tone level: {level}"
-msgstr "음 레벨: {level}"
 
 msgid "Adjusted to your hearing"
 msgstr "청력에 맞게 조정됨"
 
 msgid "The hearing test stopped"
 msgstr "청력 테스트가 중지되었습니다"
-
-msgid ""
-"Adjusted to your hearing · up to {left} on the left, {right} on the right"
-msgstr "청력에 맞게 조정됨 · 왼쪽 최대 {left}, 오른쪽 최대 {right}"
 
 msgid "Play on more than one place at once…"
 msgstr "여러 곳에서 동시에 재생…"

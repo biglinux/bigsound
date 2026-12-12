@@ -2379,96 +2379,14 @@ msgstr ""
 msgid "Adjust to my hearing"
 msgstr "Adatta al mio udito"
 
-msgid "Remove the hearing adjustment"
-msgstr "Rimuovi l'adattamento all'udito"
-
-msgid "Start…"
-msgstr "Inizia…"
-
-msgid ""
-"The volume, the output or its socket changed, so the levels found no longer "
-"compare. Start again with them as they are."
-msgstr ""
-"Il volume, l'uscita o la sua presa sono cambiati, quindi i livelli trovati "
-"non sono più confrontabili. Ricomincia con le impostazioni attuali."
-
-msgid "The test needs an output with a left and a right channel"
-msgstr "Il test richiede un'uscita con un canale sinistro e uno destro"
-
-msgid ""
-"With headphones, find the quietest tone each ear hears; BigSound evens out "
-"the rest"
-msgstr ""
-"Con le cuffie, trova il tono più debole che ogni orecchio sente; BigSound "
-"bilancia il resto"
-
-msgid "Test again…"
-msgstr "Ripeti il test…"
-
-msgid "Test my hearing with {device}"
-msgstr "Verifica il mio udito con {device}"
-
-msgid "Remove the hearing adjustment of {device}"
-msgstr "Rimuovi l'adattamento all'udito di {device}"
-
-msgid ""
-"Put on the headphones and pause other sound. Keep the volume, the output and"
-" its socket as they are: changing them stops the test. Each tone starts "
-"quiet; raise it until you just hear it."
-msgstr ""
-"Indossa le cuffie e metti in pausa gli altri suoni. Lascia il volume, "
-"l'uscita e la sua presa come sono: cambiarli interrompe il test. Ogni tono "
-"parte debole; alzalo finché non lo senti appena."
-
 msgid "Start the test"
 msgstr "Inizia il test"
-
-msgid ""
-"This is the loudest the test plays. If you do not hear it, cancel the test."
-msgstr ""
-"Questo è il volume più alto che il test riproduce. Se non lo senti, annulla "
-"il test."
-
-msgid "Quieter"
-msgstr "Più basso"
-
-msgid "Louder"
-msgstr "Più alto"
-
-msgid "Play again"
-msgstr "Riproduci di nuovo"
-
-msgid "I hear it"
-msgstr "Lo sento"
-
-msgid ""
-"This is not a medical exam: it evens out what each ear hears through these "
-"headphones, and does not measure your hearing."
-msgstr ""
-"Non è un esame medico: bilancia ciò che ogni orecchio sente con queste "
-"cuffie e non misura il tuo udito."
-
-msgid "Left ear · {frequency}"
-msgstr "Orecchio sinistro · {frequency}"
-
-msgid "Right ear · {frequency}"
-msgstr "Orecchio destro · {frequency}"
-
-msgid "Tone {number} of {count}"
-msgstr "Tono {number} di {count}"
-
-msgid "Tone level: {level}"
-msgstr "Livello del tono: {level}"
 
 msgid "Adjusted to your hearing"
 msgstr "Adattato al tuo udito"
 
 msgid "The hearing test stopped"
 msgstr "Il test dell'udito si è interrotto"
-
-msgid ""
-"Adjusted to your hearing · up to {left} on the left, {right} on the right"
-msgstr "Adattato al tuo udito · fino a {left} a sinistra, {right} a destra"
 
 msgid "Play on more than one place at once…"
 msgstr "Riproduci in più posti contemporaneamente…"

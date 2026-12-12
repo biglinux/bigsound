@@ -226,6 +226,11 @@ impl VoiceEqualizer {
         }
     }
 
+    /// Give the keyboard focus to the voice's sounds, the page's first choice.
+    pub(crate) fn focus_sound(&self) {
+        self.sound.grab_focus();
+    }
+
     /// Show the chain `view`, the one the microphone plays; `None` while
     /// unread.
     pub(crate) fn show(&self, view: Option<&ChainView>) {

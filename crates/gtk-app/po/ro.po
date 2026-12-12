@@ -2392,98 +2392,14 @@ msgstr ""
 msgid "Adjust to my hearing"
 msgstr "Ajustare după auzul meu"
 
-msgid "Remove the hearing adjustment"
-msgstr "Elimină ajustarea după auz"
-
-msgid "Start…"
-msgstr "Începe…"
-
-msgid ""
-"The volume, the output or its socket changed, so the levels found no longer "
-"compare. Start again with them as they are."
-msgstr ""
-"Volumul, ieșirea sau mufa ei s-au schimbat, deci nivelurile găsite nu mai "
-"pot fi comparate. Începeți din nou cu ele așa cum sunt acum."
-
-msgid "The test needs an output with a left and a right channel"
-msgstr "Testul are nevoie de o ieșire cu un canal stâng și unul drept"
-
-msgid ""
-"With headphones, find the quietest tone each ear hears; BigSound evens out "
-"the rest"
-msgstr ""
-"Cu căștile, găsiți cel mai încet ton pe care îl aude fiecare ureche; "
-"BigSound egalizează restul"
-
-msgid "Test again…"
-msgstr "Testează din nou…"
-
-msgid "Test my hearing with {device}"
-msgstr "Testează-mi auzul cu {device}"
-
-msgid "Remove the hearing adjustment of {device}"
-msgstr "Elimină ajustarea după auz pentru {device}"
-
-msgid ""
-"Put on the headphones and pause other sound. Keep the volume, the output and"
-" its socket as they are: changing them stops the test. Each tone starts "
-"quiet; raise it until you just hear it."
-msgstr ""
-"Puneți-vă căștile și opriți alte sunete. Păstrați volumul, ieșirea și mufa "
-"ei așa cum sunt: schimbarea lor oprește testul. Fiecare ton începe la volum "
-"mic; dați-l mai tare până abia îl auziți."
-
 msgid "Start the test"
 msgstr "Începe testul"
-
-msgid ""
-"This is the loudest the test plays. If you do not hear it, cancel the test."
-msgstr ""
-"Acesta este cel mai tare sunet pe care îl redă testul. Dacă nu îl auziți, "
-"anulați testul."
-
-msgid "Quieter"
-msgstr "Mai încet"
-
-msgid "Louder"
-msgstr "Mai tare"
-
-msgid "Play again"
-msgstr "Redă din nou"
-
-msgid "I hear it"
-msgstr "Îl aud"
-
-msgid ""
-"This is not a medical exam: it evens out what each ear hears through these "
-"headphones, and does not measure your hearing."
-msgstr ""
-"Acesta nu este un examen medical: egalizează ce aude fiecare ureche prin "
-"aceste căști și nu vă măsoară auzul."
-
-msgid "Left ear · {frequency}"
-msgstr "Urechea stângă · {frequency}"
-
-msgid "Right ear · {frequency}"
-msgstr "Urechea dreaptă · {frequency}"
-
-msgid "Tone {number} of {count}"
-msgstr "Tonul {number} din {count}"
-
-msgid "Tone level: {level}"
-msgstr "Nivelul tonului: {level}"
 
 msgid "Adjusted to your hearing"
 msgstr "Ajustat după auzul dumneavoastră"
 
 msgid "The hearing test stopped"
 msgstr "Testul de auz s-a oprit"
-
-msgid ""
-"Adjusted to your hearing · up to {left} on the left, {right} on the right"
-msgstr ""
-"Ajustat după auzul dumneavoastră · până la {left} în stânga, {right} în "
-"dreapta"
 
 msgid "Play on more than one place at once…"
 msgstr "Redă în mai multe locuri deodată…"

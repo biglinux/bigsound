@@ -731,7 +731,8 @@ fn headphone_correction(cmd: HeadphoneCorrectionCmd) -> Result<()> {
                 None => println!("headphone correction: none"),
             }
             if let Some(hearing) = &state.hearing {
-                let [left, right] = hearing.boosts();
+                let playing = state.headphone.as_ref().filter(|headphone| !headphone.off);
+                let [left, right] = hearing.gains(playing);
                 let off = if hearing.off { " (off)" } else { "" };
                 println!("hearing correction{off}: left {left:?} dB, right {right:?} dB");
             }

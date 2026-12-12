@@ -264,9 +264,10 @@ mod imp {
     impl AccessibleImpl for Meter {}
 
     impl AccessibleRangeImpl for Meter {
-        /// A meter shows a level; nobody sets one.
+        /// A meter shows a level; nobody sets one. A refusal is answered as
+        /// done: GTK's bridge sends no reply for false, which aborts a client.
         fn set_current_value(&self, _value: f64) -> bool {
-            false
+            true
         }
     }
 

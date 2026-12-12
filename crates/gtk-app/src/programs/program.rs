@@ -1,6 +1,6 @@
 //! One playing program in Programs, as a card. Its lead is the program's
 //! icon, or the cover of what its media player plays when the player names
-//! a local file for it. Under it, "Playing on:" opens where else it can
+//! a local file for it. Under it, "Playing on: …" opens where else it can
 //! play, the media player's previous, play/pause and next follow, "Clearer
 //! voice" sends it through the voice filter, and "Volume of each side" opens
 //! a volume per channel; "Turn on every time in this program", which remembers the

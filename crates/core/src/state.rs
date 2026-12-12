@@ -128,6 +128,25 @@ impl Reading {
     ///
     /// Those of [`in_use`] and [`tuned`].
     pub fn tuned_entry(&self, controls: &[(&str, f64)]) -> Result<(String, String), Error> {
+        self.entry_playing(controls, false)
+    }
+
+    /// The entry of the device in use as the files hold it, its hearing
+    /// correction played level-matched without its bands, for a comparison
+    /// (see [`crate::correction::Corrections::channels`]).
+    ///
+    /// # Errors
+    ///
+    /// Those of [`in_use`].
+    pub fn compared_entry(&self) -> Result<(String, String), Error> {
+        self.entry_playing(&[], true)
+    }
+
+    fn entry_playing(
+        &self,
+        controls: &[(&str, f64)],
+        comparing: bool,
+    ) -> Result<(String, String), Error> {
         let mut now: Playing = in_use(&self.files, &self.profiles, self.runtime.as_ref())?;
         for (name, value) in controls {
             now.profile = tuned(&now, name, *value)?;
@@ -136,12 +155,15 @@ impl Reading {
             .played_model
             .clone()
             .unwrap_or_else(|| now.profile.hrtf.model.clone());
-        let corrections = self
+        let mut corrections = self
             .files
             .adjustments
             .get(&now.key)
             .map(|entry| entry.corrections.clone())
             .unwrap_or_default();
+        if let Some(hearing) = corrections.hearing.as_mut() {
+            hearing.comparing = comparing;
+        }
         let entry = choice_entry(
             &now.profile.name,
             now.chosen,

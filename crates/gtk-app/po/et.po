@@ -2341,94 +2341,14 @@ msgstr ""
 msgid "Adjust to my hearing"
 msgstr "Kohanda minu kuulmisele"
 
-msgid "Remove the hearing adjustment"
-msgstr "Eemalda kuulmiskohandus"
-
-msgid "Start…"
-msgstr "Alusta…"
-
-msgid ""
-"The volume, the output or its socket changed, so the levels found no longer "
-"compare. Start again with them as they are."
-msgstr ""
-"Helitugevus, väljund või selle pesa muutus, seega leitud tasemed pole enam "
-"võrreldavad. Alusta uuesti nendega sellistena, nagu need praegu on."
-
-msgid "The test needs an output with a left and a right channel"
-msgstr "Test vajab vasaku ja parema kanaliga väljundit"
-
-msgid ""
-"With headphones, find the quietest tone each ear hears; BigSound evens out "
-"the rest"
-msgstr ""
-"Leia kõrvaklappidega kummagi kõrva jaoks vaikseim toon, mida see kuuleb; "
-"BigSound ühtlustab ülejäänu"
-
-msgid "Test again…"
-msgstr "Testi uuesti…"
-
-msgid "Test my hearing with {device}"
-msgstr "Testi minu kuulmist seadmega {device}"
-
-msgid "Remove the hearing adjustment of {device}"
-msgstr "Eemalda seadme {device} kuulmiskohandus"
-
-msgid ""
-"Put on the headphones and pause other sound. Keep the volume, the output and"
-" its socket as they are: changing them stops the test. Each tone starts "
-"quiet; raise it until you just hear it."
-msgstr ""
-"Pane kõrvaklapid pähe ja peata muud helid. Jäta helitugevus, väljund ja "
-"selle pesa samaks: nende muutmine peatab testi. Iga toon algab vaikselt; "
-"suurenda seda, kuni hakkad seda vaevu kuulma."
-
 msgid "Start the test"
 msgstr "Alusta testi"
-
-msgid ""
-"This is the loudest the test plays. If you do not hear it, cancel the test."
-msgstr "See on testi valjeim toon. Kui sa seda ei kuule, katkesta test."
-
-msgid "Quieter"
-msgstr "Vaiksemalt"
-
-msgid "Louder"
-msgstr "Valjemalt"
-
-msgid "Play again"
-msgstr "Esita uuesti"
-
-msgid "I hear it"
-msgstr "Ma kuulen seda"
-
-msgid ""
-"This is not a medical exam: it evens out what each ear hears through these "
-"headphones, and does not measure your hearing."
-msgstr ""
-"See ei ole meditsiiniline uuring: see ühtlustab seda, mida kumbki kõrv nende"
-" kõrvaklappide kaudu kuuleb, ega mõõda sinu kuulmist."
-
-msgid "Left ear · {frequency}"
-msgstr "Vasak kõrv · {frequency}"
-
-msgid "Right ear · {frequency}"
-msgstr "Parem kõrv · {frequency}"
-
-msgid "Tone {number} of {count}"
-msgstr "Toon {number}/{count}"
-
-msgid "Tone level: {level}"
-msgstr "Tooni tase: {level}"
 
 msgid "Adjusted to your hearing"
 msgstr "Kohandatud sinu kuulmisele"
 
 msgid "The hearing test stopped"
 msgstr "Kuulmistest peatus"
-
-msgid ""
-"Adjusted to your hearing · up to {left} on the left, {right} on the right"
-msgstr "Kohandatud sinu kuulmisele · kuni {left} vasakul, {right} paremal"
 
 msgid "Play on more than one place at once…"
 msgstr "Esita korraga mitmes kohas…"

@@ -2164,86 +2164,14 @@ msgstr "「{file}」はBigSoundで再生できるEqualizer APOの補正ではあ
 msgid "Adjust to my hearing"
 msgstr "聴力に合わせて調整"
 
-msgid "Remove the hearing adjustment"
-msgstr "聴力に合わせた調整を削除"
-
-msgid "Start…"
-msgstr "開始…"
-
-msgid ""
-"The volume, the output or its socket changed, so the levels found no longer "
-"compare. Start again with them as they are."
-msgstr "音量、出力、または端子が変わったため、これまでに測定したレベルは比較できなくなりました。現在の状態でもう一度始めてください。"
-
-msgid "The test needs an output with a left and a right channel"
-msgstr "このテストには左右のチャンネルがある出力が必要です"
-
-msgid ""
-"With headphones, find the quietest tone each ear hears; BigSound evens out "
-"the rest"
-msgstr "ヘッドホンで、それぞれの耳に聞こえる最も小さな音を探します。残りはBigSoundが均等にそろえます"
-
-msgid "Test again…"
-msgstr "再テスト…"
-
-msgid "Test my hearing with {device}"
-msgstr "{device}で聴力をテスト"
-
-msgid "Remove the hearing adjustment of {device}"
-msgstr "{device}の聴力に合わせた調整を削除"
-
-msgid ""
-"Put on the headphones and pause other sound. Keep the volume, the output and"
-" its socket as they are: changing them stops the test. Each tone starts "
-"quiet; raise it until you just hear it."
-msgstr ""
-"ヘッドホンを着けて、ほかの音を一時停止してください。音量、出力、端子はそのままにしてください。変更するとテストが止まります。各音は小さく始まります。ちょうど聞こえるところまで上げてください。"
-
 msgid "Start the test"
 msgstr "テストを開始"
-
-msgid ""
-"This is the loudest the test plays. If you do not hear it, cancel the test."
-msgstr "これがテストで再生される最大の音量です。聞こえない場合は、テストをキャンセルしてください。"
-
-msgid "Quieter"
-msgstr "小さく"
-
-msgid "Louder"
-msgstr "大きく"
-
-msgid "Play again"
-msgstr "もう一度再生"
-
-msgid "I hear it"
-msgstr "聞こえる"
-
-msgid ""
-"This is not a medical exam: it evens out what each ear hears through these "
-"headphones, and does not measure your hearing."
-msgstr "これは医学的な検査ではありません。このヘッドホンで各耳に聞こえる音を均等にそろえるもので、聴力を測定するものではありません。"
-
-msgid "Left ear · {frequency}"
-msgstr "左耳 · {frequency}"
-
-msgid "Right ear · {frequency}"
-msgstr "右耳 · {frequency}"
-
-msgid "Tone {number} of {count}"
-msgstr "音{number}/{count}"
-
-msgid "Tone level: {level}"
-msgstr "音のレベル：{level}"
 
 msgid "Adjusted to your hearing"
 msgstr "聴力に合わせて調整済み"
 
 msgid "The hearing test stopped"
 msgstr "聴力テストが停止しました"
-
-msgid ""
-"Adjusted to your hearing · up to {left} on the left, {right} on the right"
-msgstr "聴力に合わせて調整済み · 左は最大{left}、右は最大{right}"
 
 msgid "Play on more than one place at once…"
 msgstr "複数の場所で同時に再生…"

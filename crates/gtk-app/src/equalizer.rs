@@ -375,6 +375,9 @@ impl EqPanel {
         let weak = Rc::downgrade(self);
         self.reset.connect_clicked(move |_| {
             if let Some(panel) = weak.upgrade() {
+                // The button turns insensitive under the focus: the point
+                // shaped takes it.
+                panel.graph.focus_chosen();
                 let index = panel.graph.chosen();
                 if let Some(point) = panel.graph.points().get(index).copied()
                     && panel.graph.change(
@@ -406,6 +409,8 @@ impl EqPanel {
         let weak = Rc::downgrade(self);
         self.status.undo.connect_clicked(move |_| {
             if let Some(panel) = weak.upgrade() {
+                // Undo hides itself under the focus: the point shaped takes it.
+                panel.graph.focus_chosen();
                 panel.take_back();
             }
         });
@@ -608,9 +613,13 @@ impl EqPanel {
         self.set_points(&after);
         self.loud.set(None);
         self.status.fixed.set_text(
-            &tr("Lowered points {points} by up to {amount}.")
-                .replace("{points}", &changed.join(", "))
-                .replace("{amount}", &with_unit(&decimal(most, 1), Unit::Db)),
+            &gettextrs::ngettext(
+                "Lowered point {points} by up to {amount}.",
+                "Lowered points {points} by up to {amount}.",
+                u32::try_from(changed.len()).unwrap_or(u32::MAX),
+            )
+            .replace("{points}", &changed.join(", "))
+            .replace("{amount}", &with_unit(&decimal(most, 1), Unit::Db)),
         );
         self.undo.replace(Some((before.to_vec(), Instant::now())));
         self.show_status();

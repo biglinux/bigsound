@@ -27,7 +27,7 @@ mod trouble;
 
 pub use doctor::Fix;
 use doctor::{Check, Outcome, doctor_outcome, microphone_facts, point, start_doctor};
-pub use trouble::{common_symptoms, open as open_trouble};
+pub use trouble::open as open_trouble;
 
 /// What the dialog shows while the doctor runs.
 fn checking_page() -> gtk::Box {

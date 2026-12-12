@@ -389,8 +389,9 @@ pub fn use_automatic(
 ///
 /// Those of [`in_use`] without `device`, and of `change`;
 /// [`Error::Refused`] for a device that is neither in use nor remembered,
-/// and for a correction left playing on a device in Original sound, which
-/// plays none.
+/// for a correction left playing on a device in Original sound, which
+/// plays none, and for a hearing adjustment out of its ranges (see
+/// [`Hearing::valid`]); then nothing changes.
 pub fn correct(
     files: &mut Files,
     profiles: &Profiles,
@@ -414,6 +415,16 @@ pub fn correct(
         .map(|entry| entry.corrections.clone())
         .unwrap_or_default();
     change(&mut corrections)?;
+    // Never stored where the reader would drop it, test included.
+    if corrections
+        .hearing
+        .as_ref()
+        .is_some_and(|hearing| !hearing.valid())
+    {
+        return Err(Error::Refused(
+            "the hearing adjustment is out of its range".into(),
+        ));
+    }
     if let Some(now) = &now {
         if corrections.channels().is_some() {
             check_tunable(now, "no correction")?;
@@ -437,8 +448,8 @@ pub fn correct(
 /// The key of the device in use and the entry it plays while the hearing
 /// test plays its tones: every module neutral, as in Original sound, at the
 /// angle and with the head model `model` it plays, so its graph stays
-/// loaded; its headphone correction as it plays and no hearing correction,
-/// so each tone reaches one ear as the headphones play it.
+/// loaded; no correction, so each tone reaches one ear as the headphones
+/// play it, whatever correction file they keep or change to later.
 ///
 /// # Errors
 ///
@@ -457,18 +468,12 @@ pub fn hearing_test_entry(
         controls.insert(name.to_string(), now.profile.params[name]);
     }
     let model = model.unwrap_or_else(|| now.profile.hrtf.model.clone());
-    let mut corrections = files
-        .adjustments
-        .get(&now.key)
-        .map(|entry| entry.corrections.clone())
-        .unwrap_or_default();
-    corrections.hearing = None;
     let entry = choice_entry(
         &now.profile.name,
         now.chosen,
         &model,
         &controls,
-        &corrections,
+        &Corrections::default(),
     );
     Ok((entry_key(&now.key), entry))
 }
@@ -920,9 +925,40 @@ mod tests {
         assert!(matches!(original, Err(Error::Refused(_))));
     }
 
+    /// Guards: persisted data: a hearing adjustment out of its ranges, which
+    /// the reader would drop, is never stored; removing one is.
+    #[test]
+    fn hearing_out_of_range_refused() {
+        let profiles = crate::profiles::bundled_profiles();
+        let runtime = runtime();
+        let empty = (true, Adjustments::default());
+        let mut files = Files::changed_to(empty.clone(), empty);
+        let mut hearing = crate::correction::Hearing::tested(
+            [[-60.0; 6]; 2].map(|ear| ear.map(crate::correction::Answer::Heard)),
+            crate::correction::Taken::default(),
+        );
+        correct(&mut files, &profiles, Some(&runtime), None, |corrections| {
+            corrections.hearing = Some(hearing.clone());
+            Ok(())
+        })
+        .unwrap();
+        hearing.offset_db[0][2] = 40.5;
+        let refused = correct(&mut files, &profiles, Some(&runtime), None, |corrections| {
+            corrections.hearing = Some(hearing.clone());
+            Ok(())
+        });
+        assert!(matches!(refused, Err(Error::Refused(_))), "{refused:?}");
+        let kept = &files.adjustments.get(KEY).unwrap().corrections;
+        assert_eq!(kept.hearing.as_ref().unwrap().offset_db[0][2], 0.0);
+        correct(&mut files, &profiles, Some(&runtime), None, |corrections| {
+            corrections.hearing = None;
+            Ok(())
+        })
+        .unwrap();
+    }
+
     /// The tones of the hearing test play through a neutral chain at the
-    /// device's angle, with its headphone correction and without its
-    /// hearing correction.
+    /// device's angle, with no correction.
     #[test]
     fn hearing_test_plays_neutral_chain() {
         let profiles = crate::profiles::bundled_profiles();
@@ -932,11 +968,11 @@ mod tests {
         set_controls(&mut files, &profiles, Some(&runtime), &[(AZIMUTH, 60.0)]).unwrap();
         correct(&mut files, &profiles, Some(&runtime), None, |corrections| {
             corrections.headphone = Some(headphone());
-            corrections.hearing = Some(crate::correction::Hearing {
-                left_db: [-60.0; 6],
-                right_db: [-40.0, -60.0, -60.0, -60.0, -60.0, -60.0],
-                off: false,
-            });
+            corrections.hearing = Some(crate::correction::Hearing::tested(
+                [[-60.0; 6], [-40.0, -60.0, -60.0, -60.0, -60.0, -60.0]]
+                    .map(|ear| ear.map(crate::correction::Answer::Heard)),
+                crate::correction::Taken::default(),
+            ));
             Ok(())
         })
         .unwrap();
@@ -952,12 +988,12 @@ mod tests {
             ("bigbass:mix", 0.0),
             ("bigeq:3 gain", 0.0),
             ("bigloud:amount", 0.0),
-            ("correction_l:preamp", -6.2),
-            ("correction_r:1 kind", 2.0),
-            ("correction_r:2 kind", 0.0),
+            ("correction_l:preamp", 0.0),
+            ("correction_r:1 gain", 0.0),
         ] {
             assert_eq!(params[name], neutral, "{name}");
         }
+        assert!(params.get("correction_r:1 kind").is_none());
         apply_profile(&mut files, &profiles, Some(&runtime), ORIGINAL).unwrap();
         let original = hearing_test_entry(&files, &profiles, Some(&runtime), None);
         assert!(matches!(original, Err(Error::Refused(_))));

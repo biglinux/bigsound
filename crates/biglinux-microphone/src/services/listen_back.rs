@@ -9,7 +9,8 @@
 //! lets them drift a period apart.
 //!
 //! It runs until its standard input closes, which the window's exit does
-//! too, a crash included, or SIGTERM arrives; then it stops both streams.
+//! too, a crash included, or SIGTERM or SIGINT arrives; then it stops both
+//! streams.
 //! Speakers feed the microphone back into itself: the window asks for
 //! headphones.
 

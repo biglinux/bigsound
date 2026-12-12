@@ -97,7 +97,7 @@ impl MicrophoneChains {
     ///
     /// [`Error::Refused`] for a key no microphone has;
     /// [`Error::LimitsExceeded`] for a new one past [`LIMIT`], or for one the
-    /// file could not hold within [`FILE_LIMIT`], which its reader refuses.
+    /// file could not hold within its reader's size limit, which refuses it.
     pub fn set(&mut self, key: &str, chain: Chain) -> Result<(), Error> {
         if !valid_key(key) {
             return Err(Error::Refused(
@@ -428,7 +428,9 @@ pub(crate) fn run(args: &[&str], timeout: Duration) -> Result<Vec<u8>, Error> {
 ///
 /// # Errors
 ///
-/// As [`run`].
+/// [`Error::Busy`] while another program holds the microphone app's
+/// settings, [`Error::Unpublished`] when it still cannot publish them; else
+/// [`Error::Failed`] with what its command said.
 pub fn publish_again() -> Result<(), Error> {
     run(&["apply"], CHANGE_TIMEOUT).map(drop)
 }

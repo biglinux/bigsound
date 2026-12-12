@@ -42,6 +42,8 @@
 //!   Voice sound and More options;
 //! - `silence`, `hearing`: why there is no sound, read from the graph, and
 //!   its fix; "Test the sound" and "Did you hear the sound?";
+//! - `hearing_page`, `hearing_test`, `ear_graph`: "Adjust to my hearing" under
+//!   Listen, its test's dialog and procedure, and the graph of each ear;
 //! - `processing`, `running`, `advanced`, `controls`, `targets`,
 //!   `presets`: the rest of Listen and its subpages, what processing does now,
 //!   its advanced settings and equalizer, the sliders and switches of the
@@ -84,10 +86,13 @@ mod controls;
 mod desktop_app;
 mod device_head;
 mod devices;
+mod ear_graph;
 mod eq_graph;
 mod equalizer;
 mod head_models;
 mod hearing;
+mod hearing_page;
+mod hearing_test;
 mod hero;
 mod home;
 mod meter;

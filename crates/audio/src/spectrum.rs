@@ -125,7 +125,7 @@ impl Spectrum {
         }
     }
 
-    /// The bands of the last [`WINDOW`] samples, heard at `rate` Hz.
+    /// The bands of the last 4096 samples, heard at `rate` Hz.
     pub fn bands(&mut self, rate: u32) -> [f32; BANDS] {
         if rate != self.rate && rate > 0 {
             self.rate = rate;

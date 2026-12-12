@@ -21,7 +21,7 @@ use crate::tr;
 use bigsound_audio::{GlobalId, Graph, SPECTRUM_BANDS};
 use bigsound_core::metadata::{Capturing, Hosted};
 use bigsound_core::microphone_chains::{
-    ChainView, DENOISER, ECHO, ONLY_MY_VOICE, Owner, SWITCH, SharedView,
+    COMPRESSOR, ChainView, DENOISER, ECHO, EQUALIZER, ONLY_MY_VOICE, Owner, SWITCH, SharedView,
 };
 use bigsound_core::state::State;
 use card::MicrophoneCard;
@@ -116,7 +116,7 @@ impl MicrophoneChain {
         let echo = if word == ECHO { echo } else { ECHO_OFF };
         let shared = self.owner == Owner::Every;
         let chosen = |owned: bool| {
-            [DENOISER, ONLY_MY_VOICE]
+            [DENOISER, COMPRESSOR, EQUALIZER, ONLY_MY_VOICE]
                 .into_iter()
                 .map(move |each| (each, switch_word(owned && each == word)))
         };

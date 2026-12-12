@@ -19,8 +19,11 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::time::Duration;
 
-/// The format's version: 1, an object of `version` and `microphones`.
-pub const VERSION: u32 = 1;
+/// The format's version: an object of `version` and `microphones`.
+/// Version 2: a chain's voice sensitivity is its own; before, the app's
+/// applied to every chain, so a chain of version 1 keeps none and follows
+/// the app's.
+pub const VERSION: u32 = 2;
 
 /// Most microphones remembered.
 pub const LIMIT: usize = 64;
@@ -64,7 +67,15 @@ impl MicrophoneChains {
         if file.microphones.len() > LIMIT {
             return Err(format!("more than {LIMIT} microphones"));
         }
-        Ok(Self(file.microphones))
+        let mut microphones = file.microphones;
+        if file.version < 2 {
+            for chain in microphones.values_mut() {
+                if let Some(serde_json::Value::Object(noise)) = chain.get_mut("noise_reduction") {
+                    noise.remove("voice_sensitivity");
+                }
+            }
+        }
+        Ok(Self(microphones))
     }
 
     /// The file's contents.
@@ -578,6 +589,27 @@ mod tests {
         assert_eq!(chains.iter().count(), 1);
         let empty = MicrophoneChains::default();
         assert_eq!(MicrophoneChains::parse(&empty.to_json()).unwrap(), empty);
+    }
+
+    /// Guards: persisted data: a chain written before its sensitivity was its
+    /// own keeps none, so it follows the app's as it did; one written since
+    /// keeps its own.
+    #[test]
+    fn version_one_chains_drop_sensitivity() {
+        let file = |version: u32| {
+            json!({ "version": version, "microphones": { "mic": {
+                "noise_reduction": { "voice_sensitivity": 5, "enabled": true } } } })
+            .to_string()
+        };
+        let read = |version| {
+            MicrophoneChains::parse(file(version).as_bytes())
+                .unwrap()
+                .get("mic")
+                .unwrap()["noise_reduction"]
+                .clone()
+        };
+        assert_eq!(read(1), json!({ "enabled": true }));
+        assert_eq!(read(2), json!({ "voice_sensitivity": 5, "enabled": true }));
     }
 
     /// What no writer of this build leaves is refused whole, never read in

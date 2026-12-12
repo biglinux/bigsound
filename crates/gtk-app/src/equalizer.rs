@@ -29,6 +29,14 @@ const FIXED_HELD: Duration = Duration::from_secs(12);
 /// protection took, at least this much.
 const LEAST_LOWERING_DB: f64 = 1.0;
 
+/// The points before Lower and after it, and when: Undo brings the first
+/// back while the curve is still the second.
+struct Lowering {
+    before: Vec<Band>,
+    after: Vec<Band>,
+    at: Instant,
+}
+
 /// Why the sound is too loud now.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum Loud {
@@ -235,8 +243,8 @@ pub(crate) struct EqPanel {
     /// When the sound was last too loud where a point boosts it, how, and
     /// near which frequency in Hz.
     loud: Cell<Option<(Instant, Loud, f32)>>,
-    /// The points before Lower, while Undo can bring them back, and when.
-    undo: RefCell<Option<(Vec<Band>, Instant)>>,
+    /// What Lower did, while Undo can take it back.
+    undo: RefCell<Option<Lowering>>,
     /// The rate the filters run at.
     rate: Cell<f32>,
     /// Set while the panel shows a value, which it then does not tell.
@@ -353,8 +361,13 @@ impl EqPanel {
     }
 
     fn tell(&self, shaped: Shaped) {
+        let edit = !matches!(shaped, Shaped::AutoVolume(_));
         if let Some(on_shaped) = self.on_shaped.borrow().as_ref() {
             on_shaped(shaped);
+        }
+        // An edit after Lower ends its Undo, also while no reading comes.
+        if edit && self.undo.borrow().is_some() {
+            self.show_status();
         }
     }
 
@@ -541,13 +554,17 @@ impl EqPanel {
     /// points cause it, which stays [`HOT_HELD`] after it was last.
     pub(crate) fn loudness(&self, loud: Option<Loud>) {
         let now = Instant::now();
-        match loud.zip(self.cause()) {
+        let cause = self.cause();
+        match loud.zip(cause) {
             Some((loud, freq)) => self.loud.set(Some((now, loud, freq))),
             None => {
-                if self
-                    .loud
-                    .get()
-                    .is_some_and(|(at, _, _)| now.duration_since(at) > HOT_HELD)
+                // Held only while the points still boost where it was loud:
+                // Lower has nothing to take back otherwise.
+                if cause.is_none()
+                    || self
+                        .loud
+                        .get()
+                        .is_some_and(|(at, _, _)| now.duration_since(at) > HOT_HELD)
                 {
                     self.loud.set(None);
                 }
@@ -564,13 +581,7 @@ impl EqPanel {
     /// The status line as things are: what Lower did while Undo holds,
     /// else the warning while the sound is too loud, else the legend.
     fn show_status(&self) {
-        let now = Instant::now();
-        let fixed = self
-            .undo
-            .borrow()
-            .as_ref()
-            .is_some_and(|(_, at)| now.duration_since(*at) < FIXED_HELD);
-        if fixed {
+        if self.undoable().is_some() {
             self.status.show("fixed", &self.graph);
             self.graph.set_hot(false);
             return;
@@ -607,9 +618,23 @@ impl EqPanel {
         self.graph.set_hot(loud == Loud::Distorting);
     }
 
+    /// The points before Lower, while Undo can bring them back: for
+    /// [`FIXED_HELD`], and only while the curve is still what Lower made.
+    fn undoable(&self) -> Option<Vec<Band>> {
+        let undo = self.undo.borrow();
+        let Lowering { before, after, at } = undo.as_ref()?;
+        let unchanged = self
+            .graph
+            .points()
+            .iter()
+            .map(kept)
+            .eq(after.iter().map(kept));
+        (unchanged && at.elapsed() < FIXED_HELD).then(|| before.clone())
+    }
+
     /// Lower the points that boost where the sound is too loud, by what
     /// the protection took there, and offer to undo it.
-    fn lower(&self) {
+    fn lower(self: &Rc<Self>) {
         let Some(held) = self.graph.held_spectrum() else {
             return;
         };
@@ -646,17 +671,27 @@ impl EqPanel {
             .replace("{points}", &changed.join(", "))
             .replace("{amount}", &with_unit(&decimal(most, 1), Unit::Db)),
         );
-        self.undo.replace(Some((before.to_vec(), Instant::now())));
+        self.undo.replace(Some(Lowering {
+            before: before.to_vec(),
+            after: after.to_vec(),
+            at: Instant::now(),
+        }));
         self.show_status();
+        let weak = Rc::downgrade(self);
+        gtk::glib::timeout_add_local_once(FIXED_HELD, move || {
+            if let Some(panel) = weak.upgrade() {
+                panel.show_status();
+            }
+        });
     }
 
     /// Bring back the points Lower changed.
     fn take_back(&self) {
-        let Some((before, _)) = self.undo.take() else {
+        let Some(before) = self.undoable() else {
             return;
         };
+        self.undo.replace(None);
         self.set_points(&before);
-        self.show_status();
     }
 
     /// Play `points`, a change the panel made.

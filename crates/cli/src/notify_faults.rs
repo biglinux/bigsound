@@ -249,15 +249,12 @@ fn gone(e: &zbus::Error) -> bool {
     }
 }
 
-/// Mark each of `labels` the mirror does not mark: a reset made from the
-/// window removes marks this process made, and a plugin failing again after
-/// it is marked again. A mark that fails is told on stderr and tried again
-/// at the next change.
 /// Have `processing.lua` load the echo canceler again when its plugin left
 /// a notice in `dir` that PipeWire hands it the reference late: a new value
 /// of [`CANCELER_RESTART`] in the mirror, the time in milliseconds, at most
-/// once per [`RESTART_EVERY_MS`]. A notice that comes sooner stays, and the
-/// time left until the restart it waits for is returned.
+/// once per [`RESTART_EVERY_MS`]. A notice that comes sooner, or whose
+/// restart could not be written, stays, and the time until it is tried again
+/// is returned.
 fn restart_canceler(identity: Identity, dir: &Path) -> Option<Duration> {
     if !faults::canceler_notice_stands(dir) {
         return None;
@@ -276,7 +273,11 @@ fn restart_canceler(identity: Identity, dir: &Path) -> Option<Duration> {
         })
     });
     match done {
-        Err(e) => redact::warn(&format!("restarting the echo canceler failed: {e}")),
+        // PipeWire may be restarting: the notice stays and is tried again.
+        Err(e) => {
+            redact::warn(&format!("restarting the echo canceler failed: {e}"));
+            wait = Some(RETRY_MS);
+        }
         Ok(()) if wait.is_none() => {
             faults::take_canceler_notices(dir);
         }
@@ -284,6 +285,9 @@ fn restart_canceler(identity: Identity, dir: &Path) -> Option<Duration> {
     }
     wait.map(|left| Duration::from_millis(u64::try_from(left).unwrap_or(u64::MAX)))
 }
+
+/// How long a notice waits after a restart that could not reach PipeWire.
+const RETRY_MS: u128 = 5000;
 
 /// The least time between two restarts of the echo canceler: a microphone
 /// played back, or a voice the far end returns, can look like a late
@@ -305,6 +309,10 @@ fn restart_due(written: &Entries, now: u128) -> Result<(), u128> {
     }
 }
 
+/// Mark each of `labels` the mirror does not mark: a reset made from the
+/// window removes marks this process made, and a plugin failing again after
+/// it is marked again. A mark that fails is told on stderr and tried again
+/// at the next change.
 fn mark(identity: Identity, labels: &[String]) {
     if labels.is_empty() {
         return;

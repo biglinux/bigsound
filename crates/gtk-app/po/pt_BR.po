@@ -3839,14 +3839,20 @@ msgstr "Som melhor; o microfone do fone fica desligado"
 msgid "Looking for a microphone?"
 msgstr "Procurando um microfone?"
 
-msgid "On Bluetooth headphones, choose “{talk}”. The music keeps playing, a little worse; to go back, choose “{listen}”."
-msgstr "No fone Bluetooth, escolha “{talk}”. A música continua, com som um pouco pior; para voltar, escolha “{listen}”."
+msgid "On “{card}”, choose “{mode}” in Mode of this device."
+msgstr "Em “{card}”, escolha “{mode}” em Modo deste aparelho."
+
+msgid "The music plays a little worse; to go back, choose “{mode}”."
+msgstr "A música toca um pouco pior; para voltar, escolha “{mode}”."
+
+msgid "Plug in the microphone and check its cable. Bluetooth headphones must be on and connected."
+msgstr "Conecte o microfone e confira o cabo. O fone Bluetooth precisa estar ligado e conectado."
 
 msgid "Looking for where the sound plays?"
 msgstr "Procurando onde o som sai?"
 
-msgid "Turn on the TV or the monitor and check its cable. Then choose a mode in its card, such as “{mode}”."
-msgstr "Ligue a TV ou o monitor e confira o cabo. Depois escolha um modo no cartão dele, como “{mode}”."
+msgid "Turn on the TV, the monitor or the speakers and check the cable. Bluetooth headphones must be on and connected."
+msgstr "Ligue a TV, o monitor ou as caixas e confira o cabo. O fone Bluetooth precisa estar ligado e conectado."
 
 msgid "Didn't find your device?"
 msgstr "Não achou seu aparelho?"
@@ -3856,6 +3862,3 @@ msgstr "Ver todos em Dispositivos"
 
 msgid "Draw the sound's curve or correct your headphones' sound"
 msgstr "Desenhe a curva do som ou corrija o som do seu fone"
-
-msgid "Close this note"
-msgstr "Fechar este aviso"

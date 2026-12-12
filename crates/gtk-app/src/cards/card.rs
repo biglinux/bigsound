@@ -296,8 +296,9 @@ impl Card {
     /// Show `card` as `graph` has it; `headsets` is how many cards show the
     /// switch of the Bluetooth microphone, which one setting moves on all.
     /// Put the focus on the card's mode.
-    pub(super) fn focus_mode(&self) {
-        self.profile.grab_focus();
+    /// The "Mode of this device" selector.
+    pub(super) fn mode_selector(&self) -> gtk::Widget {
+        self.profile.clone().upcast()
     }
 
     pub(super) fn show(&self, graph: &Graph, card: &Device, headsets: usize) {

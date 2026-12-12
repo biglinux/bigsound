@@ -148,13 +148,14 @@ fn joined(places: &[String]) -> String {
     }
 }
 
-/// A tinted notice inside a card, of `kind` (`note` or `caution`): its
-/// icon, `title` over `detail`, and `action` at the end.
+/// A tinted notice of `kind` (`note` or `caution`): its icon, `title` over
+/// `detail`, and `action`, if any, at the end. The notice is named by
+/// `title`, whatever text it is given later.
 pub(crate) fn notice(
     kind: &str,
     icon: &str,
     (title, detail): (&gtk::Label, &gtk::Label),
-    action: &impl IsA<gtk::Widget>,
+    action: Option<&gtk::Widget>,
 ) -> gtk::Box {
     let line = gtk::Box::builder()
         .spacing(12)
@@ -168,10 +169,16 @@ pub(crate) fn notice(
             .accessible_role(gtk::AccessibleRole::Presentation)
             .build(),
     );
-    line.update_property(&[gtk::accessible::Property::Label(&title.text())]);
+    big_gtk_kit::accessible::relate(
+        &line,
+        gtk::AccessibleRelation::LabelledBy,
+        &[title.upcast_ref()],
+    );
     line.append(&crate::layout::titled(title, detail));
-    action.set_valign(gtk::Align::Center);
-    line.append(action);
+    if let Some(action) = action {
+        action.set_valign(gtk::Align::Center);
+        line.append(action);
+    }
     line
 }
 
@@ -238,7 +245,7 @@ fn call_notice() -> (gtk::Box, gtk::Button) {
         "caution",
         "dialog-warning-symbolic",
         (&title, &detail),
-        &button,
+        Some(button.upcast_ref()),
     );
     line.set_visible(false);
     (line, button)
@@ -271,7 +278,7 @@ fn several_places() -> (
         "note",
         "dialog-information-symbolic",
         (&title, &detail),
-        &adjust,
+        Some(adjust.upcast_ref()),
     );
     let revealer = gtk::Revealer::builder().child(&sync).build();
     adjust

@@ -574,11 +574,14 @@ or minimized, or on another page, nothing is measured.
 ![Devices page: the cards of Bluetooth headphones with the codec and the microphone switch, internal audio, TV or monitor and Connect Bluetooth headphones, and All outputs in mono](../../../assets/screenshots/devices-light.png)
 
 Whoever arrives from **Didn't find your device?**, at the end of the list
-of **Choose another** on Listen or Speak, sees at the top what to look for,
-with the focus on the mode of the device most likely to hold it: from Speak,
-**Looking for a microphone?** ("On Bluetooth headphones, choose “Listening
-and speaking”…"); from Listen, **Looking for where the sound plays?** ("Turn
-on the TV or the monitor and check its cable…"). The note closes on its ✕.
+of **Choose another** on Listen or Speak, sees at the top, above the cards,
+**Looking for a microphone?** or **Looking for where the sound plays?**. When
+a card has a mode that would give the device, the note names the card and
+the mode ("On “Bluetooth headphones”, choose “Listening and speaking” in Mode
+of this device.") and the focus goes to that card's mode. With none, it says
+to plug the device in or turn it on, and the focus goes to **Connect
+Bluetooth headphones…**. A screen reader reads the note on arrival, and the
+note goes away when you leave Devices.
 
 Devices shows one card for each sound card and each Bluetooth headphone or
 speaker, in two columns, or in one with the window below 840 px. The

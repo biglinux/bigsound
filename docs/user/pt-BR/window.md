@@ -570,11 +570,13 @@ minimizada, ou em outra página, nada é medido.
 ![Página Dispositivos: os cartões de Fone Bluetooth com o codec e a chave do microfone, Áudio interno, TV ou monitor e Conectar um fone Bluetooth, e Todas as saídas em mono](../../../assets/screenshots/devices-light.png)
 
 Quem chega por **Não achou seu aparelho?**, no fim da lista de **Escolher
-outro** de Ouvir ou de Falar, vê no alto o que procurar, com o foco no modo
-do aparelho que mais provavelmente o tem: vindo de Falar, **Procurando um
-microfone?** ("No fone Bluetooth, escolha “Ouvir e falar”…"); vindo de
-Ouvir, **Procurando onde o som sai?** ("Ligue a TV ou o monitor e confira o
-cabo…"). O aviso fecha no ✕.
+outro** de Ouvir ou de Falar, vê no alto, acima dos cartões, **Procurando um
+microfone?** ou **Procurando onde o som sai?**. Quando um cartão tem um modo
+que daria o aparelho, o aviso diz o cartão e o modo ("Em “Fone Bluetooth”,
+escolha “Ouvir e falar” em Modo deste aparelho.") e o foco vai para o modo
+desse cartão. Sem nenhum, ele diz para conectar ou ligar o aparelho, e o foco
+vai para **Conectar um fone Bluetooth…**. O leitor de tela lê o aviso na
+chegada, e o aviso some quando você sai de Dispositivos.
 
 Dispositivos mostra um cartão para cada placa de som e cada fone ou caixa
 Bluetooth, em duas colunas, ou numa só com a janela abaixo de 840 px. O

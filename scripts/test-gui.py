@@ -354,14 +354,17 @@ def devices_tab_order():
 
 
 def missing_device(gui):
-    """Didn't find your device? in Speak's device menu opens Devices saying
-    what to look for, the focus on the mode of the Bluetooth headphones,
-    whose Listening only gives no microphone; its close button closes it.
-    Returns the capture."""
+    """Didn't find your device? in Speak's device menu opens Devices with a
+    note in view that names the Bluetooth headphones, whose Listening only
+    gives no microphone, and the mode that gives one, the focus on that
+    card's mode; the note is gone once the person leaves Devices. Returns
+    the capture."""
     gui.view('input-view')
     press('Escolher outro microfone', 'toggle button')
     press('Não achou seu aparelho?', 'button')
-    wait_for(lambda: accessible('Procurando um microfone?', 'label'), 'what to look for, said')
+    detail = ('Em “Fone Bluetooth”, escolha “Ouvir e falar” em Modo deste aparelho. '
+              'A música toca um pouco pior; para voltar, escolha “Só para ouvir”.')
+    note = wait_for(lambda: accessible(detail, 'label'), 'the card and the mode to choose, named')
     assert accessible('Dispositivos', 'list item').get_state_set().contains(Atspi.StateType.SELECTED), 'Devices open'
     def focused():
         return next((node for role in ('combo box', 'toggle button', 'button') for node in accessibles(None, role)
@@ -379,9 +382,14 @@ def missing_device(gui):
         node = focused()
         print('focused:', node and (node.get_role_name(), node.get_name(), node.get_parent().get_name()), flush=True)
         raise
+    # The focus scrolls the cards; the note stays above them.
+    frame = next(accessibles(None, 'frame')).get_extents(Atspi.CoordType.WINDOW)
+    box = note.get_extents(Atspi.CoordType.WINDOW)
+    assert box.y >= 0 and box.y + box.height <= frame.height, ('the note out of view', box.y, frame.height)
     captures = [gui.shot('devices-missing-microphone')]
-    press('Fechar este aviso', 'button')
-    wait_for(lambda: accessible('Procurando um microfone?', 'label') is None, 'the note closed')
+    gui.view('listen-view')
+    gui.view('cards-view')
+    assert accessible('Procurando um microfone?', 'label', showing=False) is None, 'the note left behind'
     return captures
 
 

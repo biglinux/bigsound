@@ -8,7 +8,9 @@ mod card;
 
 use crate::audio::Audio;
 use crate::desktop_app;
+use crate::devices::{Cause, silent_cards};
 use crate::layout::{centered, empty_card, scrolled_column};
+use crate::naming::{card_naming, profile_naming};
 use crate::tr;
 use bigsound_audio::{AudioCommand, GlobalId, Graph, NodeKind};
 use card::{Card, has_microphone};
@@ -110,28 +112,68 @@ fn mono_row() -> (gtk::ListBox, adw::SwitchRow) {
     (list, mono)
 }
 
-/// What to look for, hidden: the note, its title, its words and the button
-/// that dismisses it.
-fn arrival_note() -> (gtk::Box, gtk::Label, gtk::Label, gtk::Button) {
+/// What to look for, hidden, above the scrolled cards so that no scroll
+/// position hides it: the note, its title and its words.
+fn arrival_note() -> (adw::Clamp, gtk::Label, gtk::Label) {
     let title = crate::layout::text(&["heading"]);
-    let detail = crate::layout::text(&["caption"]);
-    let dismiss = gtk::Button::builder()
-        .icon_name("window-close-symbolic")
-        .css_classes(["flat", "circular"])
-        .build();
-    big_gtk_kit::tooltip::name_control(&dismiss, &tr("Close this note"));
+    let detail = crate::layout::text(&["body"]);
     let note = crate::hero::notice(
         "note",
         "dialog-information-symbolic",
         (&title, &detail),
-        &dismiss,
+        None,
     );
-    note.set_visible(false);
-    (note, title, detail, dismiss)
+    let clamp = adw::Clamp::builder()
+        .maximum_size(880)
+        .tightening_threshold(880)
+        .margin_top(crate::layout::PAGE_TOP)
+        .margin_start(24)
+        .margin_end(24)
+        .child(&note)
+        .visible(false)
+        .build();
+    (clamp, title, detail)
+}
+
+/// The card to switch for a device of one kind the person did not find.
+struct Switch {
+    card: GlobalId,
+    card_name: String,
+    /// The mode that gives the device, as the mode selector names it.
+    mode: String,
+    /// The mode in use, for going back, when switching costs the music.
+    back: Option<String>,
+}
+
+/// The first card that "Cards to check" would offer another mode for, a
+/// card in a call mode aside: its output is already in the menu.
+fn switch_for(graph: &Graph, kind: NodeKind) -> Option<Switch> {
+    silent_cards(graph, kind).into_iter().find_map(|silent| {
+        if silent.cause == Cause::CallQuality {
+            return None;
+        }
+        let (_, mode) = silent.fix?;
+        let card = graph.card(silent.card)?;
+        let back = (silent.cause == Cause::MicrophoneOff)
+            .then(|| {
+                let active = graph.active_profile(card.id)?;
+                let profile = graph
+                    .profiles_of(card.id)
+                    .find(|profile| profile.index == active)?;
+                Some(profile_naming(card, profile).usage)
+            })
+            .flatten();
+        Some(Switch {
+            card: card.id,
+            card_name: card_naming(graph, card).name,
+            mode,
+            back,
+        })
+    })
 }
 
 pub struct Cards {
-    pub page: gtk::ScrolledWindow,
+    pub page: gtk::Box,
     grid: gtk::Grid,
     cards: RefCell<Vec<Rc<Card>>>,
     /// "Connect Bluetooth headphones…"; none without a program that opens the
@@ -148,8 +190,9 @@ pub struct Cards {
     mono_list: gtk::ListBox,
     mono: adw::SwitchRow,
     /// What to look for, for a person who did not find an output or a
-    /// microphone in the device menu; hidden until one did.
-    arrival: gtk::Box,
+    /// microphone in the device menu; shown from their arrival until they
+    /// leave the page.
+    arrival: adw::Clamp,
     arrival_title: gtk::Label,
     arrival_detail: gtk::Label,
     audio: Weak<Audio>,
@@ -174,16 +217,25 @@ impl Cards {
             empty.append(button);
         }
         let (mono_list, mono) = mono_row();
-        let (arrival, arrival_title, arrival_detail, dismiss) = arrival_note();
-        let page = scrolled_column(
+        let (arrival, arrival_title, arrival_detail) = arrival_note();
+        let page = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        page.append(&arrival);
+        page.append(&scrolled_column(
             crate::layout::PAGE_TOP,
             &[
-                arrival.upcast_ref(),
                 grid.upcast_ref(),
                 empty.upcast_ref(),
                 mono_list.upcast_ref(),
             ],
-        );
+        ));
+        // `arrive` runs once the page is shown, so this hides only a note
+        // the person has left behind.
+        let note = arrival.downgrade();
+        page.connect_unmap(move |_| {
+            if let Some(note) = note.upgrade() {
+                note.set_visible(false);
+            }
+        });
         let cards = Rc::new(Cards {
             page,
             grid,
@@ -211,63 +263,76 @@ impl Cards {
                 cards.write_setting(MONO, row.is_active());
             }
         });
-        let note = cards.arrival.downgrade();
-        dismiss.connect_clicked(move |_| {
-            if let Some(note) = note.upgrade() {
-                note.set_visible(false);
-            }
-        });
         cards.show(audio.graph().as_ref());
         cards
     }
 
     /// What to look for, for a person who did not find a device of `kind` in
-    /// the device menu, and the focus on the mode of the card that most
-    /// likely holds it: one whose mode gives no device of that kind while
-    /// another of its modes does, else the first card.
+    /// the device menu. A card whose mode gives no such device while another
+    /// of its modes does is named, with that mode, and its mode selector
+    /// takes the focus; with none, the note says to plug the device in or
+    /// turn it on, and the focus goes to connecting Bluetooth headphones.
     pub fn arrive(&self, kind: NodeKind) {
-        let (title, detail) = if kind == NodeKind::Source {
-            (
-                tr("Looking for a microphone?"),
-                tr("On Bluetooth headphones, choose “{talk}”. The music keeps playing, a little worse; to go back, choose “{listen}”.")
-                    .replace("{talk}", &tr("Listening and speaking"))
-                    .replace("{listen}", &tr("Listening only")),
-            )
-        } else {
-            (
-                tr("Looking for where the sound plays?"),
-                tr("Turn on the TV or the monitor and check its cable. Then choose a mode in its card, such as “{mode}”.")
-                    .replace("{mode}", &tr("Stereo")),
-            )
-        };
-        self.arrival_title.set_text(&title);
-        self.arrival_detail.set_text(&detail);
-        self.arrival.set_visible(true);
         let Some(audio) = self.audio.upgrade() else {
             return;
         };
         let graph = audio.graph();
-        let gives = |profile: &bigsound_audio::Profile| {
-            if kind == NodeKind::Source {
-                profile.sources > 0
-            } else {
-                profile.sinks > 0
-            }
+        let found = graph.as_ref().and_then(|graph| switch_for(graph, kind));
+        let title = if kind == NodeKind::Source {
+            tr("Looking for a microphone?")
+        } else {
+            tr("Looking for where the sound plays?")
         };
-        let cards = self.cards.borrow();
-        let lacking = graph.as_ref().and_then(|graph| {
-            cards.iter().find(|card| {
-                let id = card.id.get();
-                let active = graph.active_profile(id);
-                let now = graph
-                    .profiles_of(id)
-                    .find(|profile| Some(profile.index) == active);
-                now.is_some_and(|now| !gives(now)) && graph.profiles_of(id).any(gives)
-            })
+        let detail = match &found {
+            Some(found) => {
+                let choose = tr("On “{card}”, choose “{mode}” in Mode of this device.")
+                    .replace("{card}", &found.card_name)
+                    .replace("{mode}", &found.mode);
+                match &found.back {
+                    Some(back) => format!(
+                        "{choose} {}",
+                        tr("The music plays a little worse; to go back, choose “{mode}”.")
+                            .replace("{mode}", back)
+                    ),
+                    None => choose,
+                }
+            }
+            None if kind == NodeKind::Source => tr(
+                "Plug in the microphone and check its cable. Bluetooth headphones must be on and connected.",
+            ),
+            None => tr(
+                "Turn on the TV, the monitor or the speakers and check the cable. Bluetooth headphones must be on and connected.",
+            ),
+        };
+        self.arrival_title.set_text(&title);
+        self.arrival_detail.set_text(&detail);
+        self.arrival.set_visible(true);
+        let target: Option<gtk::Widget> = match &found {
+            Some(found) => self
+                .cards
+                .borrow()
+                .iter()
+                .find(|card| card.id.get() == found.card)
+                .map(|card| card.mode_selector()),
+            None => self
+                .connect
+                .iter()
+                .chain(&self.empty_connect)
+                .find(|button| button.is_mapped())
+                .map(|button| button.clone().upcast()),
+        };
+        // Focus moves into the page either way: the menu that led here is
+        // on the page just hidden.
+        let focused = match target {
+            Some(target) => target.grab_focus().then_some(target),
+            None => None,
+        };
+        let focused = focused.unwrap_or_else(|| {
+            self.page.child_focus(gtk::DirectionType::TabForward);
+            self.page.upcast_ref::<gtk::Widget>().clone()
         });
-        if let Some(card) = lacking.or(cards.first()) {
-            card.focus_mode();
-        }
+        // The note sits before the focus, so Orca would never read it.
+        crate::announce(&focused, &format!("{title} {detail}"));
     }
 
     /// Write WirePlumber's setting `key`.

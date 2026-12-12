@@ -118,7 +118,7 @@ fn off_notice() -> (gtk::Box, gtk::Button) {
         "note",
         "dialog-information-symbolic",
         (&title, &detail),
-        &button,
+        Some(button.upcast_ref()),
     );
     line.set_visible(false);
     (line, button)

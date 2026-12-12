@@ -213,11 +213,15 @@ impl ListenEqualizer {
         }
     }
 
-    /// "Correct my headphones" for the output in use, as the state last said.
+    /// "Correct my headphones" for the output in use, as the state last said:
+    /// offered on what is worn, and kept wherever one is saved, so it can be
+    /// removed.
     fn show_correction(&self) {
         let (name, for_ears) = &*self.output.borrow();
-        self.correction_group.set_visible(*for_ears);
-        self.correction.show(*for_ears, name, &self.state.borrow());
+        let state = self.state.borrow();
+        let shown = *for_ears || state.headphone.is_some();
+        self.correction_group.set_visible(shown);
+        self.correction.show(shown, name, &state);
     }
 
     fn connect(self: &Rc<Self>) {

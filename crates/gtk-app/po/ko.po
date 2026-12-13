@@ -2248,8 +2248,8 @@ msgstr "모든 마이크"
 msgid "Playing"
 msgstr "재생 중"
 
-msgid "Recording"
-msgstr "녹음 중"
+msgid "Using the microphone"
+msgstr "마이크 사용 중"
 
 msgid "Silent"
 msgstr "무음"
@@ -2296,9 +2296,9 @@ msgid ""
 msgstr "소리를 재생하거나 녹음하는 프로그램이 각각의 음량과 재생 위치와 함께 여기에 표시됩니다."
 
 #, rust-format
-msgid "{count} recording"
-msgid_plural "{count} recording"
-msgstr[0] "{count}개 녹음 중"
+msgid "{count} using the microphone"
+msgid_plural "{count} using the microphone"
+msgstr[0] "{count}개가 마이크 사용 중"
 
 msgid "Only my voice"
 msgstr "내 목소리만"
@@ -2968,9 +2968,6 @@ msgstr "자동 음량"
 msgid "Curve"
 msgstr "곡선"
 
-msgid "Cut excess bass"
-msgstr "과도한 저음 차단"
-
 msgid "Equalizer of {device}"
 msgstr "{device}의 이퀄라이저"
 
@@ -2986,8 +2983,8 @@ msgstr "이 포인트 낮추기"
 msgid "Point {number}"
 msgstr "포인트 {number}"
 
-msgid "Removes the low hum of a desk, a fan or traffic under the voice"
-msgstr "목소리 아래에 깔리는 책상, 팬, 교통 소음의 낮은 웅웅거림을 제거합니다"
+msgid "Point {number} is limited by the points beside it: move them too to take it further."
+msgstr "포인트 {number}은(는) 이웃 포인트에 의해 제한됩니다. 더 움직이려면 이웃 포인트도 함께 옮기세요."
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "{frequency} 근처에서 소리가 왜곡됩니다. 포인트가 이 대역을 높이고 있습니다."
@@ -2998,8 +2995,8 @@ msgstr "{frequency} 근처에서 소리가 너무 큽니다. 왜곡되지 않도
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "{frequency} 근처에서 소리가 너무 큽니다. 왜곡되지 않도록 보호 기능이 음량을 {amount} 낮춥니다."
 
-msgid "Twelve points, Cut excess bass and automatic volume"
-msgstr "12개 포인트, 과도한 저음 차단, 자동 음량"
+msgid "Twelve points and automatic volume"
+msgstr "12개 포인트와 자동 음량"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "목소리의 각 부분을 높이거나 낮춥니다"
@@ -3794,10 +3791,8 @@ msgid "Features:"
 msgstr "기능:"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it does"
-" not"
-msgstr "소리가 제대로 나오는지 알려 주고, 그렇지 않으면 해결 방법을 제시하는 홈 화면"
+msgid "Listen and Speak say why there is no sound and offer the fix"
+msgstr "듣기와 말하기가 소리가 나지 않는 이유를 알려 주고 해결 방법을 제시합니다"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
 msgid ""
@@ -3897,3 +3892,16 @@ msgid ""
 "Processing follows the system when it switches outputs, and the daemon starts"
 " at login and on demand."
 msgstr "시스템이 출력을 바꾸면 처리도 따라가며, 백그라운드 프로세스는 로그인할 때와 필요할 때 시작됩니다."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "A hearing test that adjusts headphones to each ear"
+msgstr "헤드폰을 양쪽 귀에 각각 맞춰 주는 청력 테스트"
+
+#: crates/gtk-app/src/programs/recorder.rs
+msgid "Recording sound"
+msgstr "소리 녹음 중"
+
+#: crates/gtk-app/src/programs.rs
+msgid "{count} recording sound"
+msgid_plural "{count} recording sound"
+msgstr[0] "{count}개가 소리 녹음 중"

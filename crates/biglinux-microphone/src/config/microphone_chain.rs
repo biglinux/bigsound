@@ -16,6 +16,10 @@ pub struct MicrophoneChain {
     pub noise_reduction: NoiseReductionConfig,
     pub compressor: CompressorConfig,
     pub equalizer: EqualizerConfig,
+    /// The chain keeps no voice sensitivity, as one written before it had
+    /// its own: the app's applies.
+    #[serde(skip)]
+    pub shared_sensitivity: bool,
 }
 
 impl MicrophoneChain {
@@ -26,16 +30,25 @@ impl MicrophoneChain {
             noise_reduction: settings.noise_reduction.clone(),
             compressor: settings.compressor,
             equalizer: settings.equalizer.clone(),
+            shared_sensitivity: false,
         }
     }
 
     /// `settings` with this chain in place of theirs; the voice gate's
-    /// depth, which only the command line sets, stays theirs.
+    /// depth, which only the command line sets, stays theirs, and so does
+    /// the sensitivity of a chain that keeps none.
     #[must_use]
     pub fn over(&self, settings: &AppSettings) -> AppSettings {
+        let shared = &settings.noise_reduction;
+        let voice_sensitivity = if self.shared_sensitivity {
+            shared.voice_sensitivity
+        } else {
+            self.noise_reduction.voice_sensitivity
+        };
         AppSettings {
             noise_reduction: NoiseReductionConfig {
-                voice_gate_depth_db: settings.noise_reduction.voice_gate_depth_db,
+                voice_gate_depth_db: shared.voice_gate_depth_db,
+                voice_sensitivity,
                 ..self.noise_reduction.clone()
             },
             compressor: self.compressor,
@@ -53,6 +66,10 @@ impl MicrophoneChain {
         let mut parsed: Self = serde_json::from_value(serde_json::Value::Object(chain.clone()))
             .map_err(|e| e.to_string())?;
         parsed.equalizer.normalize();
+        parsed.shared_sensitivity = chain
+            .get("noise_reduction")
+            .and_then(serde_json::Value::as_object)
+            .is_none_or(|noise| !noise.contains_key("voice_sensitivity"));
         Ok(parsed)
     }
 
@@ -82,7 +99,6 @@ impl MicrophoneChain {
             mic_eq_points: self.equalizer.points.clone(),
             mic_eq_custom: self.equalizer.custom.clone(),
             mic_eq_auto_volume: self.equalizer.auto_volume,
-            cut_rumble: self.equalizer.cut_rumble,
         }
     }
 }
@@ -127,6 +143,30 @@ mod tests {
         assert!(over.compressor.enabled && over.mic_bypass);
         assert_eq!(over.echo_cancel.mode, crate::config::EchoMode::Always);
         assert_eq!(over.equalizer.points[3].gain, 4.0);
+    }
+
+    /// Guards: persisted data: a chain that keeps no voice sensitivity, as
+    /// one written before it had its own, plays the app's; one written since
+    /// plays its own.
+    #[test]
+    fn chain_without_sensitivity_follows_the_app() {
+        let mut every = AppSettings::default();
+        every.noise_reduction.voice_sensitivity = 5;
+        let kept = MicrophoneChain::of(&AppSettings::default()).to_chain();
+        let mut legacy = kept.clone();
+        legacy["noise_reduction"]
+            .as_object_mut()
+            .unwrap()
+            .remove("voice_sensitivity");
+        let sensitivity = |chain: &Chain| {
+            MicrophoneChain::parse(chain)
+                .unwrap()
+                .over(&every)
+                .noise_reduction
+                .voice_sensitivity
+        };
+        assert_eq!(sensitivity(&legacy), 5);
+        assert_eq!(sensitivity(&kept), 3);
     }
 
     /// A chain plays its own model and voice detection, and the gate's depth

@@ -53,10 +53,24 @@ type Drawn = (f32, f32, Vec<(f32, f32)>);
 type Changed = Box<dyn Fn(usize, Band)>;
 type Chosen = Box<dyn Fn(usize)>;
 type Released = Box<dyn Fn()>;
+type Limited = Box<dyn Fn(Option<usize>)>;
 
 /// The least ratio between a point's frequency and its neighbors': a
 /// twelfth of an octave, so no two points meet or cross.
 const NEIGHBOR_SPACING: f32 = 1.059_463_1;
+
+/// Halvings that find where a move stops short: nine leave a step under a
+/// tenth of a dB across the whole ±20 dB.
+const REACH_HALVINGS: usize = 9;
+
+/// Decimal digits kept of a point's frequency in Hz, width and gain in dB.
+pub const KEPT_DIGITS: (i32, i32, i32) = (0, 2, 1);
+
+/// `value` to `digits` decimal digits.
+fn round_to(value: f32, digits: i32) -> f32 {
+    let scale = 10f32.powi(digits);
+    (value * scale).round() / scale
+}
 
 /// Frequencies the axis samples the summed curve at, a log step apart, to
 /// fit its range to it.
@@ -359,6 +373,8 @@ mod handle {
                 },
             ) {
                 graph.released();
+            } else {
+                graph.limited_again(index);
             }
             // A refusal is answered as done, the value left as it was: GTK's
             // bridge sends no reply for false, which aborts a client.
@@ -371,6 +387,57 @@ glib::wrapper! {
     pub(crate) struct Handle(ObjectSubclass<handle::Handle>)
         @extends gtk::Widget,
         @implements gtk::Accessible, gtk::AccessibleRange, gtk::Buildable, gtk::ConstraintTarget;
+}
+
+/// The farthest band on the way from `from` to `to` (gain in a line,
+/// frequency and width in steps of octaves) at which the curve still
+/// passes through every one of `points` with point `index` there; `from`
+/// when none past it does. Assumes the curve misses at `to`.
+fn farthest_reached(
+    rate: f32,
+    mut points: [Band; POINTS],
+    index: usize,
+    from: Band,
+    to: Band,
+) -> Band {
+    // Each value at the precision it is kept (see [`KEPT_DIGITS`]), rounded
+    // back toward `from`, so the band saved is the band solved.
+    let kept = |value: f32, start: f32, end: f32, digits: i32| {
+        let scale = 10f32.powi(digits);
+        if end > start {
+            ((value * scale).floor() / scale).max(start)
+        } else {
+            ((value * scale).ceil() / scale).min(start)
+        }
+    };
+    let (freq_digits, q_digits, gain_digits) = KEPT_DIGITS;
+    let toward = |share: f32| Band {
+        kind: to.kind,
+        freq_hz: kept(
+            from.freq_hz * (to.freq_hz / from.freq_hz).powf(share),
+            from.freq_hz,
+            to.freq_hz,
+            freq_digits,
+        ),
+        gain_db: kept(
+            from.gain_db + (to.gain_db - from.gain_db) * share,
+            from.gain_db,
+            to.gain_db,
+            gain_digits,
+        ),
+        q: kept(from.q * (to.q / from.q).powf(share), from.q, to.q, q_digits),
+    };
+    let (mut reached, mut missed) = (0.0, 1.0);
+    for _ in 0..REACH_HALVINGS {
+        let share = (reached + missed) / 2.0;
+        points[index] = toward(share);
+        if big_eq::sections::solve(rate, &points).reached {
+            reached = share;
+        } else {
+            missed = share;
+        }
+    }
+    toward(reached)
 }
 
 /// The point whose center at `centers` is nearest `at` within a handle's
@@ -466,6 +533,10 @@ mod imp {
         pub(super) on_changed: RefCell<Option<Changed>>,
         pub(super) on_chosen: RefCell<Option<Chosen>>,
         pub(super) on_released: RefCell<Option<Released>>,
+        /// The point whose last move stopped short where its neighbors hold
+        /// the curve.
+        pub(super) limited: Cell<Option<usize>>,
+        pub(super) on_limited: RefCell<Option<Limited>>,
         /// The style manager's handlers that redraw on a change of theme or
         /// accent.
         pub(super) theme: RefCell<Vec<glib::SignalHandlerId>>,
@@ -597,6 +668,7 @@ impl EqGraph {
             return;
         }
         self.imp().points.replace(points.to_vec());
+        self.set_limited(None);
         self.curve_changed();
     }
 
@@ -729,12 +801,41 @@ impl EqGraph {
         self.imp().on_released.replace(Some(Box::new(released)));
     }
 
+    /// Run `limited` with the point whose move stops short where its
+    /// neighbors hold the curve, and with `None` once a move goes where asked.
+    pub fn connect_limited(&self, limited: impl Fn(Option<usize>) + 'static) {
+        self.imp().on_limited.replace(Some(Box::new(limited)));
+    }
+
+    /// The point whose last move stopped short (see [`Self::connect_limited`]).
+    pub fn limited(&self) -> Option<usize> {
+        self.imp().limited.get()
+    }
+
+    /// Tell the owner again that point `index` is limited, for a key that
+    /// moved nothing: a drag stays quiet past the first time.
+    fn limited_again(&self, index: usize) {
+        if self.limited() == Some(index)
+            && let Some(on_limited) = self.imp().on_limited.borrow().as_ref()
+        {
+            on_limited(Some(index));
+        }
+    }
+
+    fn set_limited(&self, limited: Option<usize>) {
+        if self.imp().limited.replace(limited) != limited
+            && let Some(on_limited) = self.imp().on_limited.borrow().as_ref()
+        {
+            on_limited(limited);
+        }
+    }
+
     /// Set point `index` to `point`, kept within the limits and between its
     /// neighbors, and tell the owner, as a move of the person's; whether the
-    /// point moved. A value that is not a number is refused, and so is a
-    /// move the curve cannot pass through every point after (see
-    /// [`big_eq::sections::solve`]): the point stays where the curve still
-    /// reaches it.
+    /// point moved. A value that is not a number is refused. A move the curve
+    /// cannot pass through every point after (see [`big_eq::sections::solve`])
+    /// goes as far toward `point` as the curve still reaches, and the point
+    /// counts as limited.
     pub fn change(&self, index: usize, point: Band) -> bool {
         let Some(limits) = self.imp().limits.get() else {
             return false;
@@ -752,15 +853,19 @@ impl EqGraph {
         let highest = points
             .get(index + 1)
             .map_or(limits.freq.1, |above| above.freq_hz / NEIGHBOR_SPACING);
+        let (freq_digits, q_digits, gain_digits) = KEPT_DIGITS;
         let point = Band {
             kind: point.kind,
-            freq_hz: point
-                .freq_hz
-                .clamp(lowest, highest.max(lowest))
-                // The limits outrank neighbors that leave no room within them.
-                .clamp(limits.freq.0, limits.freq.1),
-            gain_db: ((point.gain_db * 10.0).round() / 10.0).clamp(-limits.gain, limits.gain),
-            q: point.q.clamp(limits.q.0, limits.q.1),
+            freq_hz: round_to(
+                point
+                    .freq_hz
+                    .clamp(lowest, highest.max(lowest))
+                    // The limits outrank neighbors that leave no room within them.
+                    .clamp(limits.freq.0, limits.freq.1),
+                freq_digits,
+            ),
+            gain_db: round_to(point.gain_db, gain_digits).clamp(-limits.gain, limits.gain),
+            q: round_to(point.q, q_digits).clamp(limits.q.0, limits.q.1),
         };
         let finite = [point.freq_hz, point.gain_db, point.q]
             .iter()
@@ -770,9 +875,17 @@ impl EqGraph {
         }
         points[index] = point;
         let rate = self.imp().sample_rate.get();
-        if !big_eq::sections::solve(rate, &points).reached {
-            return false;
-        }
+        let point = if big_eq::sections::solve(rate, &points).reached {
+            self.set_limited(None);
+            point
+        } else {
+            self.set_limited(Some(index));
+            let reached = farthest_reached(rate, points, index, slot, point);
+            if reached == slot {
+                return false;
+            }
+            reached
+        };
         if let Some(slot) = self.imp().points.borrow_mut().get_mut(index) {
             *slot = point;
         }
@@ -1106,12 +1219,14 @@ impl EqGraph {
         let step = if fine { 0.1 } else { 0.5 };
         let width = if fine { 1.02 } else { 1.1 };
         let moved = match key {
+            // At least a hertz, the step a frequency is kept at, so a fine
+            // step low down still moves.
             Key::Left => Band {
-                freq_hz: point.freq_hz / across,
+                freq_hz: (point.freq_hz / across).min(point.freq_hz - 1.0),
                 ..point
             },
             Key::Right => Band {
-                freq_hz: point.freq_hz * across,
+                freq_hz: (point.freq_hz * across).max(point.freq_hz + 1.0),
                 ..point
             },
             Key::Up => Band {
@@ -1138,6 +1253,8 @@ impl EqGraph {
         };
         if self.change(index, moved) {
             self.released();
+        } else {
+            self.limited_again(index);
         }
         glib::Propagation::Stop
     }
@@ -1408,6 +1525,64 @@ mod tests {
         assert_eq!(nearest(&centers, (110.0, 50.0), 2), Some(0));
         assert_eq!(nearest(&centers, (120.0, 67.0), 0), Some(1));
         assert_eq!(nearest(&centers, (160.0, 50.0), 0), None);
+    }
+
+    /// A move past what the curve reaches stops at the last value, at the
+    /// precision kept, where it still passes through every point: a tenth
+    /// of a dB more misses, and a move from there goes nowhere. Cases: a
+    /// raise between neighbors at -12 dB and at -4 dB, and a boosted low
+    /// point moved down toward its neighbor.
+    #[test]
+    fn move_stops_where_curve_reaches() {
+        let rate = 48_000.0;
+        let raise = |neighbors: f32, start: f32| {
+            let mut points = big_eq::VOICE_POINTS;
+            points[6].gain_db = neighbors;
+            points[8].gain_db = neighbors;
+            points[7].gain_db = start;
+            (
+                points,
+                7,
+                Band {
+                    gain_db: 20.0,
+                    ..points[7]
+                },
+            )
+        };
+        let mut low = big_eq::VOICE_POINTS;
+        low[2].gain_db = 10.0;
+        let cases = [
+            raise(-12.0, 0.0),
+            raise(-4.0, -20.0),
+            (
+                low,
+                2,
+                Band {
+                    freq_hz: 67.0,
+                    ..low[2]
+                },
+            ),
+        ];
+        for (points, index, to) in cases {
+            let from = points[index];
+            let stop = farthest_reached(rate, points, index, from, to);
+            assert_ne!(stop, from, "{to:?}");
+            assert_eq!(stop.freq_hz, stop.freq_hz.round(), "{stop:?}");
+            assert_eq!(
+                stop.gain_db,
+                (stop.gain_db * 10.0).round() / 10.0,
+                "{stop:?}"
+            );
+            let mut at = points;
+            at[index] = stop;
+            assert!(big_eq::sections::solve(rate, &at).reached, "{stop:?}");
+            if to.gain_db != from.gain_db {
+                at[index].gain_db = stop.gain_db + 0.1;
+                assert!(!big_eq::sections::solve(rate, &at).reached, "{stop:?}");
+            }
+            at[index] = stop;
+            assert_eq!(farthest_reached(rate, at, index, stop, to), stop);
+        }
     }
 
     #[test]

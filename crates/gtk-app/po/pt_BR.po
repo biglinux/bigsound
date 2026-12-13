@@ -2135,7 +2135,7 @@ msgstr "Todos os microfones"
 msgid "Playing"
 msgstr "Tocando"
 
-msgid "Recording"
+msgid "Using the microphone"
 msgstr "Usando o microfone"
 
 msgid "Silent"
@@ -2181,8 +2181,8 @@ msgid "Programs show here when they play or record sound, each with its volume a
 msgstr "Os programas aparecem aqui quando tocam ou gravam som, cada um com seu volume e onde ele toca."
 
 #, rust-format
-msgid "{count} recording"
-msgid_plural "{count} recording"
+msgid "{count} using the microphone"
+msgid_plural "{count} using the microphone"
 msgstr[0] "{count} usando o microfone"
 msgstr[1] "{count} usando o microfone"
 
@@ -2789,9 +2789,6 @@ msgstr "Volume automático"
 msgid "Curve"
 msgstr "Curva"
 
-msgid "Cut excess bass"
-msgstr "Cortar excesso de graves"
-
 msgid "Equalizer of {device}"
 msgstr "Equalizador de {device}"
 
@@ -2812,8 +2809,8 @@ msgstr "Abaixar esses pontos"
 msgid "Point {number}"
 msgstr "Ponto {number}"
 
-msgid "Removes the low hum of a desk, a fan or traffic under the voice"
-msgstr "Tira o ronco grave de mesa, ventilador ou trânsito por baixo da voz"
+msgid "Point {number} is limited by the points beside it: move them too to take it further."
+msgstr "O ponto {number} está limitado pelos pontos vizinhos: mova-os também para levá-lo além."
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "O som distorce perto de {frequency}, onde os pontos o elevam."
@@ -2824,8 +2821,8 @@ msgstr "Alto demais perto de {frequency}: a proteção o segura no limite para n
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "Alto demais perto de {frequency}: a proteção abaixa o volume em {amount} para não distorcer."
 
-msgid "Twelve points, Cut excess bass and automatic volume"
-msgstr "Doze pontos, Cortar excesso de graves e volume automático"
+msgid "Twelve points and automatic volume"
+msgstr "Doze pontos e volume automático"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Aumenta ou diminui cada parte da voz"
@@ -3555,12 +3552,8 @@ msgid "Features:"
 msgstr "Recursos:"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it does"
-" not"
-msgstr ""
-"Uma página inicial que diz se o som funciona e oferece a correção quando não "
-"funciona"
+msgid "Listen and Speak say why there is no sound and offer the fix"
+msgstr "Ouvir e Falar dizem por que não há som e oferecem a correção"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
 msgid ""
@@ -3688,3 +3681,17 @@ msgid ""
 msgstr ""
 "O processamento acompanha o sistema quando ele troca de saída, e o processo "
 "em segundo plano inicia no login e quando é preciso."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "A hearing test that adjusts headphones to each ear"
+msgstr "Um teste de audição que ajusta os fones a cada ouvido"
+
+#: crates/gtk-app/src/programs/recorder.rs
+msgid "Recording sound"
+msgstr "Gravando o som"
+
+#: crates/gtk-app/src/programs.rs
+msgid "{count} recording sound"
+msgid_plural "{count} recording sound"
+msgstr[0] "{count} gravando o som"
+msgstr[1] "{count} gravando o som"

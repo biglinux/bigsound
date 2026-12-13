@@ -2425,8 +2425,8 @@ msgstr "Всички микрофони"
 msgid "Playing"
 msgstr "Възпроизвеждане"
 
-msgid "Recording"
-msgstr "Запис"
+msgid "Using the microphone"
+msgstr "Използва микрофона"
 
 msgid "Silent"
 msgstr "Тихо"
@@ -2476,10 +2476,10 @@ msgstr ""
 "със своята сила на звука и мястото, където възпроизвежда."
 
 #, rust-format
-msgid "{count} recording"
-msgid_plural "{count} recording"
-msgstr[0] "{count} записва"
-msgstr[1] "{count} записват"
+msgid "{count} using the microphone"
+msgid_plural "{count} using the microphone"
+msgstr[0] "{count} използва микрофона"
+msgstr[1] "{count} използват микрофона"
 
 msgid "Only my voice"
 msgstr "Само моят глас"
@@ -3188,9 +3188,6 @@ msgstr "Автоматична сила на звука"
 msgid "Curve"
 msgstr "Крива"
 
-msgid "Cut excess bass"
-msgstr "Срязване на излишния бас"
-
 msgid "Equalizer of {device}"
 msgstr "Еквалайзер на {device}"
 
@@ -3206,8 +3203,8 @@ msgstr "Намаляване на тези точки"
 msgid "Point {number}"
 msgstr "Точка {number}"
 
-msgid "Removes the low hum of a desk, a fan or traffic under the voice"
-msgstr "Премахва ниското бръмчене на бюро, вентилатор или трафик под гласа"
+msgid "Point {number} is limited by the points beside it: move them too to take it further."
+msgstr "Точка {number} е ограничена от съседните точки: преместете и тях, за да я отведете по-далеч."
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Звукът се изкривява около {frequency}, където точките го повишават."
@@ -3218,8 +3215,8 @@ msgstr "Твърде силно около {frequency}: защитата го з
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "Твърде силно около {frequency}: защитата намалява силата на звука с {amount}, за да не се изкриви."
 
-msgid "Twelve points, Cut excess bass and automatic volume"
-msgstr "Дванадесет точки, срязване на излишния бас и автоматична сила на звука"
+msgid "Twelve points and automatic volume"
+msgstr "Дванадесет точки и автоматична сила на звука"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Повишава или понижава всяка част от гласа"
@@ -4074,12 +4071,8 @@ msgid "Features:"
 msgstr "Възможности:"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it does"
-" not"
-msgstr ""
-"Начална страница, която показва дали звукът работи, и предлага решение, "
-"когато не работи"
+msgid "Listen and Speak say why there is no sound and offer the fix"
+msgstr "„Слушане“ и „Говор“ казват защо няма звук и предлагат решение"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
 msgid ""
@@ -4212,3 +4205,17 @@ msgid ""
 msgstr ""
 "Обработката следва системата, когато тя превключва изхода, а фоновият процес "
 "се стартира при влизане и при нужда."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "A hearing test that adjusts headphones to each ear"
+msgstr "Тест на слуха, който настройва слушалките за всяко ухо"
+
+#: crates/gtk-app/src/programs/recorder.rs
+msgid "Recording sound"
+msgstr "Записва звук"
+
+#: crates/gtk-app/src/programs.rs
+msgid "{count} recording sound"
+msgid_plural "{count} recording sound"
+msgstr[0] "{count} записва звук"
+msgstr[1] "{count} записват звук"

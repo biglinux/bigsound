@@ -2455,8 +2455,8 @@ msgstr "Toate microfoanele"
 msgid "Playing"
 msgstr "Redare"
 
-msgid "Recording"
-msgstr "Înregistrare"
+msgid "Using the microphone"
+msgstr "Folosește microfonul"
 
 msgid "Silent"
 msgstr "Liniște"
@@ -2505,11 +2505,11 @@ msgstr ""
 "său și locul unde redă."
 
 #, rust-format
-msgid "{count} recording"
-msgid_plural "{count} recording"
-msgstr[0] "{count} înregistrează"
-msgstr[1] "{count} înregistrează"
-msgstr[2] "{count} înregistrează"
+msgid "{count} using the microphone"
+msgid_plural "{count} using the microphone"
+msgstr[0] "{count} folosește microfonul"
+msgstr[1] "{count} folosesc microfonul"
+msgstr[2] "{count} folosesc microfonul"
 
 msgid "Only my voice"
 msgstr "Doar vocea mea"
@@ -3223,9 +3223,6 @@ msgstr "Volum automat"
 msgid "Curve"
 msgstr "Curbă"
 
-msgid "Cut excess bass"
-msgstr "Taie excesul de bas"
-
 msgid "Equalizer of {device}"
 msgstr "Egalizatorul pentru {device}"
 
@@ -3241,8 +3238,8 @@ msgstr "Coboară aceste puncte"
 msgid "Point {number}"
 msgstr "Punctul {number}"
 
-msgid "Removes the low hum of a desk, a fan or traffic under the voice"
-msgstr "Elimină huruitul grav al unui birou, al unui ventilator sau al traficului de sub voce"
+msgid "Point {number} is limited by the points beside it: move them too to take it further."
+msgstr "Punctul {number} este limitat de punctele vecine: mutați-le și pe ele pentru a merge mai departe."
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Sunetul se distorsionează în jurul valorii de {frequency}, unde punctele îl ridică."
@@ -3253,8 +3250,8 @@ msgstr "Prea tare în jurul valorii de {frequency}: protecția îl ține la limi
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "Prea tare în jurul valorii de {frequency}: protecția reduce volumul cu {amount} pentru a evita distorsiunea."
 
-msgid "Twelve points, Cut excess bass and automatic volume"
-msgstr "Douăsprezece puncte, Taie excesul de bas și volum automat"
+msgid "Twelve points and automatic volume"
+msgstr "Douăsprezece puncte și volum automat"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Ridică sau coboară fiecare parte a vocii"
@@ -4116,12 +4113,8 @@ msgid "Features:"
 msgstr "Funcționalități:"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it does"
-" not"
-msgstr ""
-"O pagină principală care arată dacă sunetul funcționează și oferă soluția "
-"atunci când nu funcționează"
+msgid "Listen and Speak say why there is no sound and offer the fix"
+msgstr "Ascultare și Vorbire spun de ce nu se aude sunetul și oferă soluția"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
 msgid ""
@@ -4251,3 +4244,18 @@ msgid ""
 msgstr ""
 "Procesarea urmează sistemul atunci când acesta schimbă ieșirea, iar procesul "
 "de fundal pornește la autentificare și la nevoie."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "A hearing test that adjusts headphones to each ear"
+msgstr "Un test de auz care potrivește căștile pentru fiecare ureche"
+
+#: crates/gtk-app/src/programs/recorder.rs
+msgid "Recording sound"
+msgstr "Înregistrează sunetul"
+
+#: crates/gtk-app/src/programs.rs
+msgid "{count} recording sound"
+msgid_plural "{count} recording sound"
+msgstr[0] "{count} înregistrează sunetul"
+msgstr[1] "{count} înregistrează sunetul"
+msgstr[2] "{count} înregistrează sunetul"

@@ -2230,8 +2230,8 @@ msgstr "すべてのマイク"
 msgid "Playing"
 msgstr "再生中"
 
-msgid "Recording"
-msgstr "録音中"
+msgid "Using the microphone"
+msgstr "マイクを使用中"
 
 msgid "Silent"
 msgstr "無音"
@@ -2278,9 +2278,9 @@ msgid ""
 msgstr "音を再生または録音しているプログラムが、それぞれの音量と再生先とともにここに表示されます。"
 
 #, rust-format
-msgid "{count} recording"
-msgid_plural "{count} recording"
-msgstr[0] "{count}件録音中"
+msgid "{count} using the microphone"
+msgid_plural "{count} using the microphone"
+msgstr[0] "{count}件がマイクを使用中"
 
 msgid "Only my voice"
 msgstr "自分の声だけ"
@@ -2947,9 +2947,6 @@ msgstr "自動音量"
 msgid "Curve"
 msgstr "カーブ"
 
-msgid "Cut excess bass"
-msgstr "余分な低音をカット"
-
 msgid "Equalizer of {device}"
 msgstr "{device}のイコライザー"
 
@@ -2965,8 +2962,8 @@ msgstr "これらのポイントを下げる"
 msgid "Point {number}"
 msgstr "ポイント{number}"
 
-msgid "Removes the low hum of a desk, a fan or traffic under the voice"
-msgstr "声の下にある、机や扇風機、交通による低いうなりを除去します"
+msgid "Point {number} is limited by the points beside it: move them too to take it further."
+msgstr "ポイント{number}は両隣のポイントによって制限されています。さらに動かすには両隣のポイントも動かしてください。"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "{frequency}付近で音が歪みます。ポイントがこの付近を上げているためです。"
@@ -2977,8 +2974,8 @@ msgstr "{frequency}付近で音が大きすぎます。歪まないよう、保�
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "{frequency}付近で音が大きすぎます。歪まないよう、保護が音量を{amount}下げています。"
 
-msgid "Twelve points, Cut excess bass and automatic volume"
-msgstr "12個のポイント、余分な低音のカット、自動音量"
+msgid "Twelve points and automatic volume"
+msgstr "12個のポイントと自動音量"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "声の各部分を強めたり弱めたりします"
@@ -3766,10 +3763,8 @@ msgid "Features:"
 msgstr "機能："
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it does"
-" not"
-msgstr "音が正常に出ているかを示し、出ていないときは解決策を提示するホーム画面"
+msgid "Listen and Speak say why there is no sound and offer the fix"
+msgstr "「聴く」と「話す」が音の出ない理由を示し、解決策を提示します"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
 msgid ""
@@ -3869,3 +3864,16 @@ msgid ""
 "Processing follows the system when it switches outputs, and the daemon starts"
 " at login and on demand."
 msgstr "システムが出力を切り替えると処理も追従し、バックグラウンドプロセスはログイン時と必要なときに起動します。"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "A hearing test that adjusts headphones to each ear"
+msgstr "ヘッドホンを左右の耳ごとに合わせる聴力テスト"
+
+#: crates/gtk-app/src/programs/recorder.rs
+msgid "Recording sound"
+msgstr "音を録音中"
+
+#: crates/gtk-app/src/programs.rs
+msgid "{count} recording sound"
+msgid_plural "{count} recording sound"
+msgstr[0] "{count}件が音を録音中"

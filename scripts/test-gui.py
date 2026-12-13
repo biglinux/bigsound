@@ -706,7 +706,9 @@ def programs_page(gui, work):
              'the recording\'s card follows')
     accessible('Volume de gravação do Gravador', 'slider').get_value_iface().set_current_value(50)
     wait_for(lambda: all(abs(each - 0.125) < 0.01 for each in levels('Gravador')), 'the recording at 50%')
-    assert subtitle() == '2 tocando · 1 usando o microfone', subtitle()
+    # Recording what plays is told apart from using the microphone.
+    assert subtitle() == '2 tocando · 1 gravando o som', subtitle()
+    assert len(list(accessibles('Gravando o som', 'label'))) == 2, 'the card and the section say it'
     captures.append(one_card_per_recorder(gui, objects, choose, subtitle, zero))
 
     media_player_controls(calls)
@@ -750,7 +752,9 @@ def one_card_per_recorder(gui, objects, choose, subtitle, zero):
     wait_for(lambda: any(accessible(text, 'label') for text in both), 'the call\'s card says both inputs')
     assert len(list(accessibles('Volume de gravação do Chamada', 'slider'))) == 1, 'one card for the call'
     assert accessible('Volume de gravação do Chamada input', 'slider') is None, 'the card named as the call plays'
-    wait_for(lambda: subtitle() == '3 tocando · 2 usando o microfone', 'the programs row counts the call once')
+    # The call uses the microphone; the recorder still records what plays.
+    wait_for(lambda: subtitle() == '3 tocando · 1 usando o microfone · 1 gravando o som',
+             'the programs row counts the call once')
     scroll_to(accessible('gravação do Chamada', 'grouping'))
     capture = gui.shot('programs-one-call')
     accessible('Volume de gravação do Chamada', 'slider').get_value_iface().set_current_value(50)
@@ -766,7 +770,7 @@ def one_card_per_recorder(gui, objects, choose, subtitle, zero):
     for process in started:
         process.terminate()
         process.wait(timeout=5)
-    wait_for(lambda: subtitle() == '2 tocando · 1 usando o microfone', 'the call\'s card gone with it')
+    wait_for(lambda: subtitle() == '2 tocando · 1 gravando o som', 'the call\'s card gone with it')
     return capture
 
 
@@ -1497,16 +1501,22 @@ def speak_page(gui, work):
     wait_for(lambda: saved('equalizer', 'preset') == 'custom', 'the shaped curve in the settings')
     wait_for(lambda: saved('equalizer', 'points')[0]['gain'] == 0.5, 'point 1 raised half a dB')
     assert saved('equalizer', 'custom')[0]['gain'] == 0.5, 'the shaped curve kept as Custom'
+    # A point raised past what its lowered neighbors let the curve reach
+    # stops at the farthest it reaches, and the line under the graph says why.
+    for name in ('Ponto 7', 'Ponto 9'):
+        accessible(name, 'slider').get_value_iface().set_current_value(-12)
+    wait_for(lambda: [point['gain'] for point in saved('equalizer', 'points')[6:9:2]] == [-12, -12],
+             'points 7 and 9 lowered')
+    accessible('Ponto 8', 'slider').get_value_iface().set_current_value(20)
+    wait_for(lambda: any(node.get_name().startswith('O ponto 8 está limitado pelos pontos vizinhos')
+                         for node in accessibles(None, 'label')), 'the line on the held point')
+    wait_for(lambda: 13 <= saved('equalizer', 'points')[7]['gain'] < 20, 'point 8 raised short of 20 dB')
+    captures.append(shot('voice-equalizer-limited'))
     press('Podcast', 'radio button')
     wait_for(lambda: (saved('equalizer', 'preset'), saved('equalizer', 'enabled')) == ('podcast', True),
              'Podcast in the settings')
     # The engine's podcast curve gives the 3 kHz point 3 dB.
     wait_for(lambda: every()['params']['voiceeq:8 gain'] == 3, 'the podcast curve in the shared entry')
-    press('Cortar excesso de graves', 'switch')
-    wait_for(lambda: saved('equalizer', 'cut_rumble') is True, 'Cut excess bass in the settings')
-    wait_for(lambda: every()['params']['hpf:Freq'] == 80, 'the high-pass at 80 Hz in the shared entry')
-    press('Cortar excesso de graves', 'switch')
-    wait_for(lambda: saved('equalizer', 'cut_rumble') is False, 'Cut excess bass off')
     press('Natural', 'radio button')
     wait_for(lambda: (saved('equalizer', 'preset'), saved('equalizer', 'enabled')) == ('flat', False),
              'Natural in the settings')
@@ -1980,14 +1990,23 @@ def hearing_test(gui, work):
             keys.press('Right')
         time.sleep(.3)
     def boosts():
-        return any(entry()['params'].get(f'correction_l:{band} gain', 0) > 0 for band in range(1, 17))
+        # A point above 0 dB, as the limiter's rule reads the correction: the
+        # filters solved through points at or under 0 dB can still hold a
+        # section a little above it.
+        return any(node.get_value_iface().get_current_value() > 0
+                   for node in accessibles(None, 'slider', showing=False)
+                   if node.get_name().startswith(('Ouvido esquerdo, ', 'Ouvido direito, ')))
+
+    def in_graph():
+        return any(entry()['params'].get(f'correction_{side}:{band} gain', 0) > 0
+                   for side in 'lr' for band in range(1, 17))
 
     for step in range(1, 21):
         if boosts():
             break
         press('Mais forte: Agudos (4 kHz)', 'button')
         wait_for(lambda step=step: abs(kept()['offset_db'][0][4] - step) < 1e-9, f'{step} dB by hand kept')
-    wait_for(lambda: boosts() and entry()['params']['bigloud:limiter'] == 1, 'the boost in the graph with the limiter')
+    wait_for(lambda: in_graph() and entry()['params']['bigloud:limiter'] == 1, 'the boost in the graph with the limiter')
     raised = kept()['offset_db'][0][4]
     # Another program holds the files' lock as a retaken tone is kept: the
     # write is refused and the output plays as its files hold it again.

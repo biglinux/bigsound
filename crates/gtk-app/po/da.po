@@ -2410,8 +2410,8 @@ msgstr "Alle mikrofoner"
 msgid "Playing"
 msgstr "Spiller"
 
-msgid "Recording"
-msgstr "Optager"
+msgid "Using the microphone"
+msgstr "Bruger mikrofonen"
 
 msgid "Silent"
 msgstr "Stille"
@@ -2462,10 +2462,10 @@ msgstr ""
 "lydstyrke og det sted, hvor det spiller."
 
 #, rust-format
-msgid "{count} recording"
-msgid_plural "{count} recording"
-msgstr[0] "{count} optager"
-msgstr[1] "{count} optager"
+msgid "{count} using the microphone"
+msgid_plural "{count} using the microphone"
+msgstr[0] "{count} bruger mikrofonen"
+msgstr[1] "{count} bruger mikrofonen"
 
 msgid "Only my voice"
 msgstr "Kun min stemme"
@@ -3172,9 +3172,6 @@ msgstr "Automatisk lydstyrke"
 msgid "Curve"
 msgstr "Kurve"
 
-msgid "Cut excess bass"
-msgstr "Fjern overskydende bas"
-
 msgid "Equalizer of {device}"
 msgstr "Equalizer for {device}"
 
@@ -3190,8 +3187,8 @@ msgstr "Sænk disse punkter"
 msgid "Point {number}"
 msgstr "Punkt {number}"
 
-msgid "Removes the low hum of a desk, a fan or traffic under the voice"
-msgstr "Fjerner den lave brummen fra et skrivebord, en blæser eller trafik under stemmen"
+msgid "Point {number} is limited by the points beside it: move them too to take it further."
+msgstr "Punkt {number} begrænses af punkterne ved siden af: flyt dem også for at komme længere."
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Lyden forvrænges omkring {frequency}, hvor punkterne hæver den."
@@ -3202,8 +3199,8 @@ msgstr "For høj lyd omkring {frequency}: beskyttelsen holder den på grænsen, 
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "For høj lyd omkring {frequency}: beskyttelsen sænker lydstyrken med {amount}, så den ikke forvrænges."
 
-msgid "Twelve points, Cut excess bass and automatic volume"
-msgstr "Tolv punkter, Fjern overskydende bas og automatisk lydstyrke"
+msgid "Twelve points and automatic volume"
+msgstr "Tolv punkter og automatisk lydstyrke"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Hæver eller sænker hver del af stemmen"
@@ -4054,12 +4051,9 @@ msgid "Features:"
 msgstr "Funktioner:"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it does"
-" not"
+msgid "Listen and Speak say why there is no sound and offer the fix"
 msgstr ""
-"En startside, der fortæller, om lyden virker, og tilbyder løsningen, når den "
-"ikke gør"
+"Lytning og Tale fortæller, hvorfor der ikke er lyd, og tilbyder løsningen"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
 msgid ""
@@ -4190,3 +4184,17 @@ msgid ""
 msgstr ""
 "Behandlingen følger systemet, når det skifter udgang, og baggrundsprocessen "
 "starter ved login og efter behov."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "A hearing test that adjusts headphones to each ear"
+msgstr "En høretest, der tilpasser hovedtelefonerne til hvert øre"
+
+#: crates/gtk-app/src/programs/recorder.rs
+msgid "Recording sound"
+msgstr "Optager lyd"
+
+#: crates/gtk-app/src/programs.rs
+msgid "{count} recording sound"
+msgid_plural "{count} recording sound"
+msgstr[0] "{count} optager lyd"
+msgstr[1] "{count} optager lyd"

@@ -2426,8 +2426,8 @@ msgstr "Minden mikrofon"
 msgid "Playing"
 msgstr "Lejátszás"
 
-msgid "Recording"
-msgstr "Felvétel"
+msgid "Using the microphone"
+msgstr "Használja a mikrofont"
 
 msgid "Silent"
 msgstr "Csend"
@@ -2476,10 +2476,10 @@ msgstr ""
 "mindegyik a saját hangerejével és lejátszási helyével."
 
 #, rust-format
-msgid "{count} recording"
-msgid_plural "{count} recording"
-msgstr[0] "{count} felvétel"
-msgstr[1] "{count} felvétel"
+msgid "{count} using the microphone"
+msgid_plural "{count} using the microphone"
+msgstr[0] "{count} használja a mikrofont"
+msgstr[1] "{count} használja a mikrofont"
 
 msgid "Only my voice"
 msgstr "Csak a saját hangom"
@@ -3194,9 +3194,6 @@ msgstr "Automatikus hangerő"
 msgid "Curve"
 msgstr "Görbe"
 
-msgid "Cut excess bass"
-msgstr "Felesleges basszus levágása"
-
 msgid "Equalizer of {device}"
 msgstr "{device} hangszínszabályzója"
 
@@ -3212,8 +3209,8 @@ msgstr "Ezen pontok csökkentése"
 msgid "Point {number}"
 msgstr "{number}. pont"
 
-msgid "Removes the low hum of a desk, a fan or traffic under the voice"
-msgstr "Eltávolítja az asztal, a ventilátor vagy a forgalom mély zúgását a hang alól"
+msgid "Point {number} is limited by the points beside it: move them too to take it further."
+msgstr "A(z) {number}. pontot a szomszédos pontok korlátozzák: mozgassa azokat is, hogy tovább vihesse."
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "A hang torzul {frequency} körül, ahol a pontok emelik."
@@ -3224,8 +3221,8 @@ msgstr "Túl hangos {frequency} körül: a védelem a határán tartja, hogy ne 
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "Túl hangos {frequency} körül: a védelem {amount} értékkel csökkenti a hangerőt, hogy ne torzuljon."
 
-msgid "Twelve points, Cut excess bass and automatic volume"
-msgstr "Tizenkét pont, Felesleges basszus levágása és automatikus hangerő"
+msgid "Twelve points and automatic volume"
+msgstr "Tizenkét pont és automatikus hangerő"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Emeli vagy csökkenti a hang minden részét"
@@ -4086,11 +4083,9 @@ msgid "Features:"
 msgstr "Funkciók:"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it does"
-" not"
+msgid "Listen and Speak say why there is no sound and offer the fix"
 msgstr ""
-"Kezdőlap, amely megmutatja, hogy működik-e a hang, és ha nem, felkínálja a "
+"A Hallgatás és a Beszéd megmondja, miért nincs hang, és felkínálja a "
 "megoldást"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
@@ -4221,3 +4216,17 @@ msgid ""
 msgstr ""
 "A feldolgozás követi a rendszert, amikor az kimenetet vált, a háttérfolyamat "
 "pedig bejelentkezéskor és szükség szerint indul."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "A hearing test that adjusts headphones to each ear"
+msgstr "Hallásteszt, amely a fejhallgatót mindkét fülhöz külön igazítja"
+
+#: crates/gtk-app/src/programs/recorder.rs
+msgid "Recording sound"
+msgstr "Hangot vesz fel"
+
+#: crates/gtk-app/src/programs.rs
+msgid "{count} recording sound"
+msgid_plural "{count} recording sound"
+msgstr[0] "{count} hangot vesz fel"
+msgstr[1] "{count} hangot vesz fel"

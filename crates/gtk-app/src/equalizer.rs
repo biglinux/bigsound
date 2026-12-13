@@ -71,10 +71,11 @@ pub(crate) fn kept(band: &Band) -> (f64, f64, f64) {
         let scale = 10f64.powi(digits);
         (f64::from(value) * scale).round() / scale
     };
+    let (freq_digits, q_digits, gain_digits) = crate::eq_graph::KEPT_DIGITS;
     (
-        round(band.freq_hz, 0),
-        round(band.q, 2),
-        round(band.gain_db, 1),
+        round(band.freq_hz, freq_digits),
+        round(band.q, q_digits),
+        round(band.gain_db, gain_digits),
     )
 }
 
@@ -391,6 +392,17 @@ impl EqPanel {
             }
         });
         let weak = Rc::downgrade(self);
+        self.graph.connect_limited(move |limited| {
+            if let Some(panel) = weak.upgrade() {
+                panel.describe();
+                // A key that moves nothing is otherwise silent, and a
+                // loudness warning may hold the line's place on screen.
+                if limited.is_some() {
+                    crate::announce(&panel.status.stack, &panel.status.legend.text());
+                }
+            }
+        });
+        let weak = Rc::downgrade(self);
         self.graph.connect_chosen(move |_| {
             if let Some(panel) = weak.upgrade() {
                 panel.show_point();
@@ -504,8 +516,16 @@ impl EqPanel {
         self.updating.set(updating);
     }
 
-    /// How far the curve goes up and down.
+    /// How far the curve goes up and down, or which point its neighbors
+    /// hold back.
     fn describe(&self) {
+        if let Some(index) = self.graph.limited() {
+            self.status.legend.set_text(
+                &tr("Point {number} is limited by the points beside it: move them too to take it further.")
+                    .replace("{number}", &(index + 1).to_string()),
+            );
+            return;
+        }
         let response = self.graph.response();
         let (mut low, mut high) = (f64::MAX, f64::MIN);
         for step in 0..=200 {
@@ -531,7 +551,14 @@ impl EqPanel {
     /// back.
     pub(crate) fn show(&self, points: &[Band], auto_volume: bool) {
         let updating = self.updating.replace(true);
-        if self.graph.points() != points && !self.graph.is_held() {
+        // Compared as kept: a reading of the points just saved is no change.
+        let shown = self.graph.points();
+        let same = shown.len() == points.len()
+            && shown
+                .iter()
+                .zip(points)
+                .all(|(shown, point)| shown.kind == point.kind && kept(shown) == kept(point));
+        if !same && !self.graph.is_held() {
             self.graph.set_points(points);
             self.show_point();
             self.describe();

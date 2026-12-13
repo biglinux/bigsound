@@ -252,7 +252,7 @@ fn gone(e: &zbus::Error) -> bool {
 
 /// Have `processing.lua` load the echo canceler again when its plugin left
 /// a notice in `dir` that PipeWire hands it the reference late: a new value
-/// of [`CANCELER_RESTART`] in the mirror, the time in milliseconds, at most
+/// of [`CANCELER_RESTART`] in the mirror, this boot's id and its milliseconds, at most
 /// once per [`RESTART_EVERY_MS`]. A notice that comes sooner, or whose
 /// restart could not be written, stays, and the time until it is tried again
 /// is returned.
@@ -260,13 +260,17 @@ fn restart_canceler(identity: Identity, dir: &Path) -> Option<Duration> {
     if !faults::canceler_notice_stands(dir) {
         return None;
     }
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |since| since.as_millis());
+    let (boot, now) = match boot_now() {
+        Ok(now) => now,
+        Err(e) => {
+            redact::warn(&format!("reading the boot clock: {e}"));
+            return Some(Duration::from_millis(RETRY_MS as u64));
+        }
+    };
     let mut wait = None;
     let done = Sound::connect(identity).and_then(|mut sound| {
-        match restart_due(&sound.device_entries()?, now) {
-            Ok(()) => sound.set_device_entry(CANCELER_RESTART, &now.to_string()),
+        match restart_due(&sound.device_entries()?, (&boot, now)) {
+            Ok(()) => sound.set_device_entry(CANCELER_RESTART, &format!("{boot}:{now}")),
             Err(left) => {
                 wait = Some(left);
                 Ok(())
@@ -293,6 +297,27 @@ fn restart_canceler(identity: Identity, dir: &Path) -> Option<Duration> {
     wait.map(|left| Duration::from_millis(u64::try_from(left).unwrap_or(u64::MAX)))
 }
 
+/// This boot's id and the milliseconds since it, suspend included: a clock
+/// no one sets, so a step of the wall clock neither holds nor hastens a
+/// restart, and the id tells a restart of an earlier boot, which the mirror
+/// keeps across it, from one of this boot.
+fn boot_now() -> std::io::Result<(String, u128)> {
+    let boot = big_os_kit::file_io::read_bounded(Path::new("/proc/sys/kernel/random/boot_id"), 64)
+        .map_err(|e| std::io::Error::other(e.to_string()))?;
+    let boot = String::from_utf8_lossy(&boot);
+    let mut now = libc::timespec {
+        tv_sec: 0,
+        tv_nsec: 0,
+    };
+    // SAFETY: `now` is a live timespec the call writes and nothing else holds.
+    if unsafe { libc::clock_gettime(libc::CLOCK_BOOTTIME, &mut now) } != 0 {
+        return Err(std::io::Error::last_os_error());
+    }
+    let seconds = u128::try_from(now.tv_sec).unwrap_or(0);
+    let nanos = u128::try_from(now.tv_nsec).unwrap_or(0);
+    Ok((boot.trim().to_owned(), seconds * 1000 + nanos / 1_000_000))
+}
+
 /// How long a notice waits after a restart that could not reach PipeWire.
 const RETRY_MS: u128 = 5000;
 
@@ -304,14 +329,15 @@ const RESTART_EVERY_MS: u128 = 10 * 60 * 1000;
 /// Whether the echo canceler may restart at `now`, in milliseconds, after
 /// the last restart `written`, the mirror's entries, holds; else the
 /// milliseconds left.
-fn restart_due(written: &Entries, now: u128) -> Result<(), u128> {
+fn restart_due(written: &Entries, (boot, now): (&str, u128)) -> Result<(), u128> {
     let last = written
         .get(CANCELER_RESTART)
-        .and_then(|value| value.parse::<u128>().ok());
+        .and_then(|value| value.split_once(':'))
+        .filter(|(written_in, _)| *written_in == boot)
+        .and_then(|(_, millis)| millis.parse::<u128>().ok());
     match last {
-        // A restart written ahead of a clock set back is no reason to wait.
-        Some(last) if last <= now && now - last < RESTART_EVERY_MS => {
-            Err(RESTART_EVERY_MS - (now - last))
+        Some(last) if now.saturating_sub(last) < RESTART_EVERY_MS => {
+            Err(RESTART_EVERY_MS - now.saturating_sub(last))
         }
         _ => Ok(()),
     }
@@ -622,20 +648,33 @@ mod tests {
     /// minutes, which says how long is left; an unreadable earlier value
     /// does not hold it back.
     #[test]
+    fn boot_clock_reads() {
+        let (boot, millis) = boot_now().unwrap();
+        assert_eq!(boot.len(), 36, "{boot}");
+        assert!(millis > 0);
+    }
+
+    #[test]
     fn canceler_restarts_ten_minutes_apart() {
-        let at = |value: &str| Entries::from([(CANCELER_RESTART.to_owned(), value.to_owned())]);
-        let now = 1_700_000_000_000_u128;
+        let at = |value: String| Entries::from([(CANCELER_RESTART.to_owned(), value)]);
+        let now = ("b0", 3_660_000_u128);
         assert_eq!(restart_due(&Entries::new(), now), Ok(()));
-        assert_eq!(restart_due(&at("garbage"), now), Ok(()));
+        assert_eq!(restart_due(&at("garbage".into()), now), Ok(()));
         assert_eq!(
-            restart_due(&at(&(now - 60_000).to_string()), now),
+            restart_due(&at(format!("b0:{}", now.1 - 60_000)), now),
             Err(RESTART_EVERY_MS - 60_000)
         );
         assert_eq!(
-            restart_due(&at(&(now - RESTART_EVERY_MS).to_string()), now),
+            restart_due(&at(format!("b0:{}", now.1 - RESTART_EVERY_MS)), now),
             Ok(())
         );
-        assert_eq!(restart_due(&at(&(now + 60_000).to_string()), now), Ok(()));
+        // A restart of an earlier boot, at a nearby uptime, is no reason to wait.
+        assert_eq!(
+            restart_due(&at(format!("a9:{}", now.1 - 60_000)), now),
+            Ok(())
+        );
+        // An older build's wall-clock time, without a boot, neither.
+        assert_eq!(restart_due(&at("1700000000000".into()), now), Ok(()));
     }
 
     /// A fault Try again reset is not marked again while its file stands as

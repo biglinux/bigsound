@@ -68,7 +68,7 @@ configurations by DNSMOS OVRL across every sample found.
 | | Covered | Notes |
 |---|---|---|
 | HPF biquad cascade | Yes (exact) | Same RBJ math as PipeWire `bq_highpass` |
-| EQ peaking biquads | Yes (exact) | Matches BigEq's voice points at q=1.41 |
+| EQ peaking biquads | Approximate | A peak at each point's gain and width; BigEq solves the section gains so the curve passes through the points, and its end points are shelves |
 | GTCRN denoiser     | Yes (exact) | Calls the live ONNX model |
 | Compressor / gate  | No | Use the packaged LADSPA path for those stages |
 | Pitch shifter      | No | Use the packaged LADSPA path for that stage |

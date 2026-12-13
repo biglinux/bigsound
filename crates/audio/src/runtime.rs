@@ -493,6 +493,9 @@ struct Building {
     click: RefCell<Option<(u64, crate::tone::Tone)>>,
     /// The number of the last tone started.
     tones: Cell<u64>,
+    /// The Computer alerts level written last, as stored, until its echo
+    /// comes back: an older write's echo then leaves the level alone.
+    system_sounds_written: RefCell<Option<String>>,
     /// How this program names itself on the connection and on what it makes.
     identity: crate::Identity,
     /// Where a tone reports that it is over. The tone cannot drop its own
@@ -660,6 +663,7 @@ impl Building {
             tone: RefCell::new(None),
             click: RefCell::new(None),
             tones: Cell::new(0),
+            system_sounds_written: RefCell::default(),
             identity,
             tone_done,
             choosing: Cell::new(None),

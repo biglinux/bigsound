@@ -2406,8 +2406,8 @@ msgstr "Iga mikrofon"
 msgid "Playing"
 msgstr "Mängib"
 
-msgid "Recording"
-msgstr "Salvestab"
+msgid "Using the microphone"
+msgstr "Kasutab mikrofoni"
 
 msgid "Silent"
 msgstr "Vaikne"
@@ -2457,10 +2457,10 @@ msgstr ""
 "helitugevuse ja esituskohaga."
 
 #, rust-format
-msgid "{count} recording"
-msgid_plural "{count} recording"
-msgstr[0] "{count} salvestab"
-msgstr[1] "{count} salvestavad"
+msgid "{count} using the microphone"
+msgid_plural "{count} using the microphone"
+msgstr[0] "{count} kasutab mikrofoni"
+msgstr[1] "{count} kasutavad mikrofoni"
 
 msgid "Only my voice"
 msgstr "Ainult minu hääl"
@@ -3169,9 +3169,6 @@ msgstr "Automaatne helitugevus"
 msgid "Curve"
 msgstr "Kõver"
 
-msgid "Cut excess bass"
-msgstr "Lõika liigne bass"
-
 msgid "Equalizer of {device}"
 msgstr "Seadme {device} ekvalaiser"
 
@@ -3187,8 +3184,8 @@ msgstr "Alanda need punktid"
 msgid "Point {number}"
 msgstr "Punkt {number}"
 
-msgid "Removes the low hum of a desk, a fan or traffic under the voice"
-msgstr "Eemaldab hääle alt laua, ventilaatori või liikluse madala mürina"
+msgid "Point {number} is limited by the points beside it: move them too to take it further."
+msgstr "Punkti {number} piiravad naaberpunktid: kaugemale minekuks liigutage ka neid."
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Heli moondub umbes {frequency} juures, kus punktid seda tõstavad."
@@ -3199,8 +3196,8 @@ msgstr "Liiga vali umbes {frequency} juures: kaitse hoiab selle piiril, et see e
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "Liiga vali umbes {frequency} juures: kaitse alandab helitugevust {amount} võrra, et heli ei moonduks."
 
-msgid "Twelve points, Cut excess bass and automatic volume"
-msgstr "Kaksteist punkti, liigse bassi lõikamine ja automaatne helitugevus"
+msgid "Twelve points and automatic volume"
+msgstr "Kaksteist punkti ja automaatne helitugevus"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Tõstab või alandab hääle iga osa"
@@ -4044,11 +4041,8 @@ msgid "Features:"
 msgstr "Funktsioonid:"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it does"
-" not"
-msgstr ""
-"Avaleht, mis ütleb, kas heli töötab, ja pakub parandust, kui see ei tööta"
+msgid "Listen and Speak say why there is no sound and offer the fix"
+msgstr "Kuula ja Räägi ütlevad, miks heli pole, ja pakuvad parandust"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
 msgid ""
@@ -4179,3 +4173,17 @@ msgid ""
 msgstr ""
 "Töötlus järgib süsteemi, kui see väljundit vahetab, ja taustaprotsess "
 "käivitub sisselogimisel ning vajaduse korral."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "A hearing test that adjusts headphones to each ear"
+msgstr "Kuulmistest, mis kohandab kõrvaklapid kummalegi kõrvale"
+
+#: crates/gtk-app/src/programs/recorder.rs
+msgid "Recording sound"
+msgstr "Salvestab heli"
+
+#: crates/gtk-app/src/programs.rs
+msgid "{count} recording sound"
+msgid_plural "{count} recording sound"
+msgstr[0] "{count} salvestab heli"
+msgstr[1] "{count} salvestavad heli"

@@ -318,9 +318,7 @@ when I'm not speaking are every microphone's.
 
 **Equalizer**, on Speak, opens the voice's: **Natural** ("Your voice as it
 is", the equalizer off), **Podcast** ("More body and presence, as on the
-radio") or **Custom** ("Shaped by you in the equalizer"), **Cut excess
-bass**, which removes the low hum of a desk, a fan or traffic under the
-voice, and twelve points from −20 to +20 dB over the spectrum of what the
+radio") or **Custom** ("Shaped by you in the equalizer"), and twelve points from −20 to +20 dB over the spectrum of what the
 microphone records, with the same rules as the [Equalizer](#equalizer).
 
 ### Enveloping sound's fine settings
@@ -344,8 +342,10 @@ or Intense. What each one does to the sound is in
 live spectrum of the sound that comes out, already equalized. The curve
 passes through each point: neighbors do not add up, and the lowest and the
 highest points are shelves. Drag a point to move its frequency and gain, or
-choose it and type its frequency, gain and width; a move the curve cannot
-reach is refused. The curve is computed with the same filters that play the
+choose it and type its frequency, gain and width. A point moved past what
+the curve can reach with its neighbors where they are stops at the farthest
+it reaches, and the caption says the neighbors limit it: move them too to
+take it further. The curve is computed with the same filters that play the
 sound, and the caption says its range.
 
 **Curve** plays **Standard**, the profile's, **Flat**, or **Custom**, the

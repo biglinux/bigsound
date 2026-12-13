@@ -39,7 +39,6 @@ pub(super) enum Key {
     MicEqPreset,
     MicEqPoints,
     MicEqAutoVolume,
-    CutRumble,
     EqualizerPreset,
 }
 
@@ -71,7 +70,6 @@ impl Key {
             chain::EQUALIZER_PRESET => Self::MicEqPreset,
             chain::EQUALIZER_POINTS => Self::MicEqPoints,
             chain::EQUALIZER_AUTO_VOLUME => Self::MicEqAutoVolume,
-            chain::CUT_RUMBLE => Self::CutRumble,
             "eq-preset" => Self::EqualizerPreset,
             _ => return None,
         })
@@ -94,13 +92,12 @@ impl Key {
                 | Self::MicEqPreset
                 | Self::MicEqPoints
                 | Self::MicEqAutoVolume
-                | Self::CutRumble
         )
     }
 
     pub(super) const NAMES: &'static str = "mic, denoiser, silence-gate, silence-curve, dfn-post-filter, dfn-snr-gate, dfn-startup-mute, mic-intensity, only-my-voice, voice-gate-depth, voice-sensitivity, echo, output-model, output-intensity, output-channels, output-filter-notice, output-voices, \
                                  equalizer, model, compressor, compressor-intensity, mic-equalizer, \
-                                 mic-eq-preset, mic-eq-points, mic-eq-auto-volume, cut-rumble, eq-preset";
+                                 mic-eq-preset, mic-eq-points, mic-eq-auto-volume, eq-preset";
 }
 
 /// What one group of `set` keys did with the value it was handed.
@@ -494,17 +491,6 @@ fn set_mic_equalizer(key: Key, name: &str, value: &str, settings: &mut AppSettin
         },
         Key::MicEqAutoVolume => match on_or_off(value) {
             Some(on) => settings.equalizer.auto_volume = on,
-            None => return Set::Rejected(not_a_switch(name, value)),
-        },
-        // Like the switch above, the only key that turns the high-pass on, and
-        // it lifts a master bypass.
-        Key::CutRumble => match on_or_off(value) {
-            Some(on) => {
-                settings.equalizer.cut_rumble = on;
-                if on {
-                    settings.mic_bypass = false;
-                }
-            }
             None => return Set::Rejected(not_a_switch(name, value)),
         },
         _ => return Set::Other,

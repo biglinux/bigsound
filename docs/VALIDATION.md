@@ -586,9 +586,10 @@ and its `show`, and the echo card's tag then reads what `processing.lua`
 tells of the canceler; Adjust volume opens the calibration, and Hear my
 voice links the listen-back nodes in `pw-dump` until pressed again.
 Equalizer opens the voice's equalizer, where Podcast writes the podcast
-curve to the settings and the shared entry, Cut excess bass the 80 Hz
-high-pass, Natural turns the equalizer off, and a point moved from the
-keyboard is the person's curve. The voice gate runs with the noise filter
+curve to the settings and the shared entry, Natural turns the equalizer
+off, a point moved from the keyboard is the person's curve, and a point
+raised past what its lowered neighbors let the curve reach stops there
+with a line that says so. The voice gate runs with the noise filter
 and has no switch; Voice detection, said as its number, reaches the
 settings and the shared entry and goes while the noise filter is off, and
 a DFN3 tuning set on the command

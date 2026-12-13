@@ -35,6 +35,7 @@ use recorder::Recorder;
 use route::route_sections;
 use sides::Sides;
 use std::cell::{Cell, RefCell};
+use std::collections::HashSet;
 use std::rc::{Rc, Weak};
 use titles::{attributed, numbered, program_icons, program_name, titles};
 use voice_card::VoiceCard;
@@ -128,15 +129,29 @@ pub(crate) fn playing(graph: &Graph) -> Vec<&Node> {
     found
 }
 
-/// The programs recording, each with its recordings, oldest first.
-fn recording(graph: &Graph) -> Vec<Vec<&Node>> {
-    let mut found: Vec<&Node> = graph
-        .recordings(&crate::audio::BIGSOUND)
+/// The programs recording, each with its recordings, oldest first, and the
+/// recordings the graph shows taking a microphone.
+fn recording(graph: &Graph) -> (Vec<Vec<&Node>>, HashSet<GlobalId>) {
+    let recordings = graph.recordings(&crate::audio::BIGSOUND);
+    let microphones = recordings
+        .iter()
+        .filter(|recording| recording.origin.is_a_microphone())
+        .map(|recording| recording.id)
+        .collect();
+    let mut found: Vec<&Node> = recordings
         .iter()
         .filter_map(|recording| graph.node(recording.id))
         .collect();
     found.sort_by_key(|node| (node.serial.unwrap_or(u64::MAX), node.id));
-    recorder::by_process(&found)
+    (recorder::by_process(&found), microphones)
+}
+
+/// Whether no recording of `streams` takes a microphone: sound that plays,
+/// or nothing the graph shows yet.
+fn records_sound(streams: &[&Node], microphones: &HashSet<GlobalId>) -> bool {
+    !streams
+        .iter()
+        .any(|stream| microphones.contains(&stream.id))
 }
 
 /// The page's width, in logical pixels, under which a card's volume takes
@@ -348,7 +363,7 @@ impl Programs {
         let playing = card_list();
         playing.append(&system.root);
         let voice_card = VoiceCard::new(link);
-        let recording_head = section_head(&tr("Recording"));
+        let recording_head = section_head(&recorder::recording_word(false));
         let recording = card_list();
         let scrolled = crate::layout::scrolled_column(
             crate::layout::PAGE_TOP,
@@ -460,9 +475,9 @@ impl Programs {
     /// Show a reading of the graph, or that there is none.
     pub fn show(self: &Rc<Self>, graph: Option<&Graph>) {
         let state = self.state.borrow().clone();
-        let (playing, recording) = match graph {
+        let (playing, (recording, plays)) = match graph {
             Some(graph) => (playing(graph), recording(graph)),
-            None => (Vec::new(), Vec::new()),
+            None => (Vec::new(), (Vec::new(), HashSet::new())),
         };
         rebuild(&self.programs, &self.playing, &playing, || {
             Program::new(self)
@@ -537,7 +552,13 @@ impl Programs {
                 &sections,
             );
         }
-        self.show_recorders(graph, &state, &recording, &playing);
+        // A microphone in use is the news: the head says it while any is.
+        let output = recording
+            .iter()
+            .all(|streams| records_sound(streams, &plays));
+        self.recording_head
+            .set_text(&recorder::recording_word(output));
+        self.show_recorders(graph, &state, (&recording, &plays), &playing);
         self.show_system(graph.system_sounds().as_ref());
     }
 
@@ -549,7 +570,7 @@ impl Programs {
         self: &Rc<Self>,
         graph: &Graph,
         state: &State,
-        recording: &[Vec<&Node>],
+        (recording, plays): (&[Vec<&Node>], &HashSet<GlobalId>),
         playing: &[&Node],
     ) {
         let named_by: Vec<&Node> = recording
@@ -581,7 +602,8 @@ impl Programs {
             .zip(&named)
         {
             let icons = program_icons(node, player.as_ref());
-            recorder.show(graph, streams, (name, &icons), &sections);
+            let output = records_sound(streams, plays);
+            recorder.show(graph, (streams, output), (name, &icons), &sections);
         }
     }
 
@@ -749,7 +771,8 @@ impl Programs {
         }
     }
 
-    /// What the sidebar says: "2 playing · 1 recording", or "Nothing playing".
+    /// What the sidebar says: "2 playing · 1 using the microphone · 1
+    /// recording sound", the last of sound that plays, or "Nothing playing".
     pub fn summary(graph: &Graph) -> String {
         let counted = |count: usize, one: &str, many: &str| {
             let forms = u32::try_from(count).unwrap_or(u32::MAX);
@@ -760,9 +783,23 @@ impl Programs {
         if playing > 0 {
             parts.push(counted(playing, "{count} playing", "{count} playing"));
         }
-        let recording = recording(graph).len();
-        if recording > 0 {
-            parts.push(counted(recording, "{count} recording", "{count} recording"));
+        let (recording, plays) = recording(graph);
+        let (outputs, microphones): (Vec<_>, Vec<_>) = recording
+            .into_iter()
+            .partition(|streams| records_sound(streams, &plays));
+        if !microphones.is_empty() {
+            parts.push(counted(
+                microphones.len(),
+                "{count} using the microphone",
+                "{count} using the microphone",
+            ));
+        }
+        if !outputs.is_empty() {
+            parts.push(counted(
+                outputs.len(),
+                "{count} recording sound",
+                "{count} recording sound",
+            ));
         }
         if parts.is_empty() {
             tr("Nothing playing")

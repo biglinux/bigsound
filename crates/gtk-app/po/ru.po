@@ -2460,8 +2460,8 @@ msgstr "Все микрофоны"
 msgid "Playing"
 msgstr "Воспроизведение"
 
-msgid "Recording"
-msgstr "Запись"
+msgid "Using the microphone"
+msgstr "Использует микрофон"
 
 msgid "Silent"
 msgstr "Тишина"
@@ -2511,11 +2511,11 @@ msgstr ""
 "каждой видны громкость и место воспроизведения."
 
 #, rust-format
-msgid "{count} recording"
-msgid_plural "{count} recording"
-msgstr[0] "Записывает: {count}"
-msgstr[1] "Записывают: {count}"
-msgstr[2] "Записывают: {count}"
+msgid "{count} using the microphone"
+msgid_plural "{count} using the microphone"
+msgstr[0] "Использует микрофон: {count}"
+msgstr[1] "Используют микрофон: {count}"
+msgstr[2] "Используют микрофон: {count}"
 
 msgid "Only my voice"
 msgstr "Только мой голос"
@@ -3229,9 +3229,6 @@ msgstr "Автоматическая громкость"
 msgid "Curve"
 msgstr "Кривая"
 
-msgid "Cut excess bass"
-msgstr "Срезать лишний бас"
-
 msgid "Equalizer of {device}"
 msgstr "Эквалайзер: {device}"
 
@@ -3247,8 +3244,8 @@ msgstr "Понизить эти точки"
 msgid "Point {number}"
 msgstr "Точка {number}"
 
-msgid "Removes the low hum of a desk, a fan or traffic under the voice"
-msgstr "Убирает низкий гул стола, вентилятора или дороги под голосом"
+msgid "Point {number} is limited by the points beside it: move them too to take it further."
+msgstr "Точку {number} ограничивают соседние точки: сдвиньте и их, чтобы продвинуться дальше."
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Звук искажается около {frequency}, где его поднимают точки."
@@ -3259,8 +3256,8 @@ msgstr "Слишком громко около {frequency}: защита уде�
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "Слишком громко около {frequency}: защита снижает громкость на {amount}, чтобы звук не искажался."
 
-msgid "Twelve points, Cut excess bass and automatic volume"
-msgstr "Двенадцать точек, срезание лишнего баса и автоматическая громкость"
+msgid "Twelve points and automatic volume"
+msgstr "Двенадцать точек и автоматическая громкость"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Повышает или понижает каждую часть голоса"
@@ -4116,12 +4113,9 @@ msgid "Features:"
 msgstr "Возможности:"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it does"
-" not"
+msgid "Listen and Speak say why there is no sound and offer the fix"
 msgstr ""
-"Главная страница, которая сообщает, работает ли звук, и предлагает решение, "
-"если нет"
+"«Слушать» и «Говорить» сообщают, почему нет звука, и предлагают решение"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
 msgid ""
@@ -4252,3 +4246,18 @@ msgid ""
 msgstr ""
 "Обработка следует за системой, когда та переключает выход, а фоновый процесс "
 "запускается при входе в систему и по требованию."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "A hearing test that adjusts headphones to each ear"
+msgstr "Проверка слуха, которая настраивает наушники под каждое ухо"
+
+#: crates/gtk-app/src/programs/recorder.rs
+msgid "Recording sound"
+msgstr "Записывает звук"
+
+#: crates/gtk-app/src/programs.rs
+msgid "{count} recording sound"
+msgid_plural "{count} recording sound"
+msgstr[0] "Записывает звук: {count}"
+msgstr[1] "Записывают звук: {count}"
+msgstr[2] "Записывают звук: {count}"

@@ -315,9 +315,7 @@ quando não falo são de todos os microfones.
 
 O **Equalizador**, em Falar, abre o da voz: **Natural** ("Sua voz como ela
 é", o equalizador desligado), **Podcast** ("Mais corpo e presença, como no
-rádio") ou **Personalizado** ("Moldado por você no equalizador"), **Cortar
-excesso de graves**, que tira o ronco baixo de uma mesa, um ventilador ou
-do trânsito sob a voz, e doze pontos de −20 a +20 dB sobre o espectro do
+rádio") ou **Personalizado** ("Moldado por você no equalizador"), e doze pontos de −20 a +20 dB sobre o espectro do
 que o microfone grava, com as mesmas regras do [Equalizador](#equalizador).
 
 ### Os ajustes finos do som envolvente
@@ -342,8 +340,10 @@ de 32 Hz a 16 kHz, cada um de −20 a +20 dB, sobre a curva que eles formam e
 o espectro ao vivo do som que sai, já equalizado. A curva passa por cada
 ponto: vizinhos não se somam, e o ponto mais grave e o mais agudo são
 prateleiras. Arraste um ponto para mudar a frequência e o ganho, ou
-escolha-o e digite a frequência, o ganho e a largura; um movimento que a
-curva não alcança é recusado. A curva é calculada com os mesmos filtros que tocam o som, e a
+escolha-o e digite a frequência, o ganho e a largura. Um ponto levado além
+do que a curva alcança com os vizinhos onde estão para no mais longe que
+ela alcança, e a legenda diz que os vizinhos o limitam: mova-os também para
+levá-lo além. A curva é calculada com os mesmos filtros que tocam o som, e a
 legenda diz de quanto a quanto ela vai.
 
 **Curva** toca a **Padrão**, a do perfil, a **Plano** ou a

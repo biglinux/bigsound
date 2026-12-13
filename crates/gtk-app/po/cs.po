@@ -2422,8 +2422,8 @@ msgstr "Všechny mikrofony"
 msgid "Playing"
 msgstr "Přehrávání"
 
-msgid "Recording"
-msgstr "Nahrávání"
+msgid "Using the microphone"
+msgstr "Používá mikrofon"
 
 msgid "Silent"
 msgstr "Ticho"
@@ -2473,11 +2473,11 @@ msgstr ""
 "hlasitostí a místem přehrávání."
 
 #, rust-format
-msgid "{count} recording"
-msgid_plural "{count} recording"
-msgstr[0] "{count} nahrává"
-msgstr[1] "{count} nahrávají"
-msgstr[2] "{count} nahrává"
+msgid "{count} using the microphone"
+msgid_plural "{count} using the microphone"
+msgstr[0] "{count} používá mikrofon"
+msgstr[1] "{count} používají mikrofon"
+msgstr[2] "{count} používá mikrofon"
 
 msgid "Only my voice"
 msgstr "Jen můj hlas"
@@ -3187,9 +3187,6 @@ msgstr "Automatická hlasitost"
 msgid "Curve"
 msgstr "Křivka"
 
-msgid "Cut excess bass"
-msgstr "Potlačit nadbytečné basy"
-
 msgid "Equalizer of {device}"
 msgstr "Ekvalizér zařízení {device}"
 
@@ -3205,8 +3202,8 @@ msgstr "Snížit tyto body"
 msgid "Point {number}"
 msgstr "Bod {number}"
 
-msgid "Removes the low hum of a desk, a fan or traffic under the voice"
-msgstr "Odstraňuje hluboké hučení stolu, ventilátoru nebo dopravy pod hlasem"
+msgid "Point {number} is limited by the points beside it: move them too to take it further."
+msgstr "Bod {number} je omezen sousedními body: posuňte i je, abyste se dostali dál."
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Zvuk se zkresluje kolem {frequency}, kde ho body zesilují."
@@ -3217,8 +3214,8 @@ msgstr "Příliš hlasité kolem {frequency}: ochrana to drží na limitu, aby n
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "Příliš hlasité kolem {frequency}: ochrana snižuje hlasitost o {amount}, aby nedošlo ke zkreslení."
 
-msgid "Twelve points, Cut excess bass and automatic volume"
-msgstr "Dvanáct bodů, potlačení nadbytečných basů a automatická hlasitost"
+msgid "Twelve points and automatic volume"
+msgstr "Dvanáct bodů a automatická hlasitost"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Zvyšuje nebo snižuje jednotlivé části hlasu"
@@ -4069,11 +4066,8 @@ msgid "Features:"
 msgstr "Funkce:"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it does"
-" not"
-msgstr ""
-"Domovská stránka, která ukáže, zda zvuk funguje, a pokud ne, nabídne řešení"
+msgid "Listen and Speak say why there is no sound and offer the fix"
+msgstr "Poslech a Mluvení řeknou, proč není slyšet zvuk, a nabídnou řešení"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
 msgid ""
@@ -4202,3 +4196,18 @@ msgid ""
 msgstr ""
 "Když systém přepne výstup, zpracování se přepne s ním; proces na pozadí se "
 "spouští při přihlášení a podle potřeby."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "A hearing test that adjusts headphones to each ear"
+msgstr "Test sluchu, který sluchátka přizpůsobí každému uchu"
+
+#: crates/gtk-app/src/programs/recorder.rs
+msgid "Recording sound"
+msgstr "Nahrává zvuk"
+
+#: crates/gtk-app/src/programs.rs
+msgid "{count} recording sound"
+msgid_plural "{count} recording sound"
+msgstr[0] "{count} nahrává zvuk"
+msgstr[1] "{count} nahrávají zvuk"
+msgstr[2] "{count} nahrává zvuk"

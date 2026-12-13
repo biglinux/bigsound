@@ -544,12 +544,12 @@ mod tests {
         std::fs::write(&path, saved.to_json()).unwrap();
         assert_eq!(read_microphone_chains(&path, false).unwrap().0, saved);
 
-        std::fs::write(&path, br#"{"version":2,"microphones":{}}"#).unwrap();
+        std::fs::write(&path, br#"{"version":3,"microphones":{}}"#).unwrap();
         assert!(matches!(
             read_microphone_chains(&path, false),
             Err(Error::Newer {
-                version: 2,
-                newest: 1,
+                version: 3,
+                newest: 2,
                 ..
             })
         ));

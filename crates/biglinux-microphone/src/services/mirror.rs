@@ -148,11 +148,14 @@ fn measured(mut played: AppSettings) -> AppSettings {
 }
 
 /// Each chain of `chains` with Only my voice on turns it off, the rest of
-/// it as it was.
-fn without_voxlock(chains: &mut MicrophoneChains) -> Result<(), Error> {
+/// it as it plays over `settings`.
+fn without_voxlock(chains: &mut MicrophoneChains, settings: &AppSettings) -> Result<(), Error> {
     let mut changed = Vec::new();
     for (key, chain) in chains.iter() {
         let mut chain = chain_of(key, chain)?;
+        if chain.shared_sensitivity {
+            chain.noise_reduction.voice_sensitivity = settings.noise_reduction.voice_sensitivity;
+        }
         if std::mem::take(&mut chain.noise_reduction.only_my_voice) {
             changed.push((key.clone(), chain.to_chain()));
         }
@@ -172,7 +175,7 @@ fn without_voxlock(chains: &mut MicrophoneChains) -> Result<(), Error> {
 /// then.
 pub fn chains_without_voxlock() -> Result<(), Error> {
     Sound::connect(IDENTITY)?.change_with(
-        |files, _, _| without_voxlock(&mut files.microphone_chains),
+        |files, _, _| without_voxlock(&mut files.microphone_chains, &load_settings()?),
         published,
     )
 }
@@ -312,7 +315,7 @@ mod tests {
         chains.set("alsa_input.a::mic", voxlock.to_chain()).unwrap();
         chains.set("alsa_input.b", dpdfnet.to_chain()).unwrap();
 
-        without_voxlock(&mut chains).unwrap();
+        without_voxlock(&mut chains, &settings).unwrap();
         for (key, chain) in chains.iter() {
             assert_eq!(chain_of(key, chain).unwrap(), dpdfnet, "{key}");
         }

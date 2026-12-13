@@ -2400,8 +2400,8 @@ msgstr "Tüm mikrofonlar"
 msgid "Playing"
 msgstr "Çalıyor"
 
-msgid "Recording"
-msgstr "Kaydediyor"
+msgid "Using the microphone"
+msgstr "Mikrofonu kullanıyor"
 
 msgid "Silent"
 msgstr "Sessiz"
@@ -2451,9 +2451,9 @@ msgstr ""
 "çaldığı yerle burada görünür."
 
 #, rust-format
-msgid "{count} recording"
-msgid_plural "{count} recording"
-msgstr[0] "{count} kaydediyor"
+msgid "{count} using the microphone"
+msgid_plural "{count} using the microphone"
+msgstr[0] "{count} mikrofonu kullanıyor"
 
 msgid "Only my voice"
 msgstr "Yalnızca benim sesim"
@@ -3152,9 +3152,6 @@ msgstr "Otomatik ses düzeyi"
 msgid "Curve"
 msgstr "Eğri"
 
-msgid "Cut excess bass"
-msgstr "Fazla bası kes"
-
 msgid "Equalizer of {device}"
 msgstr "{device} ekolayzırı"
 
@@ -3170,8 +3167,8 @@ msgstr "Bu noktaları düşür"
 msgid "Point {number}"
 msgstr "Nokta {number}"
 
-msgid "Removes the low hum of a desk, a fan or traffic under the voice"
-msgstr "Sesin altındaki masa, fan veya trafik kaynaklı alçak uğultuyu kaldırır"
+msgid "Point {number} is limited by the points beside it: move them too to take it further."
+msgstr "Nokta {number}, komşu noktalar tarafından sınırlanıyor: daha ileri götürmek için onları da taşıyın."
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Ses, noktaların yükselttiği {frequency} civarında bozuluyor."
@@ -3182,8 +3179,8 @@ msgstr "{frequency} civarında fazla yüksek: koruma, bozulmaması için sesi s�
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "{frequency} civarında fazla yüksek: koruma, bozulmaması için ses düzeyini {amount} düşürüyor."
 
-msgid "Twelve points, Cut excess bass and automatic volume"
-msgstr "On iki nokta, Fazla bası kes ve otomatik ses düzeyi"
+msgid "Twelve points and automatic volume"
+msgstr "On iki nokta ve otomatik ses düzeyi"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Sesin her bölümünü yükseltir veya alçaltır"
@@ -4022,12 +4019,8 @@ msgid "Features:"
 msgstr "Özellikler:"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it does"
-" not"
-msgstr ""
-"Sesin çalışıp çalışmadığını söyleyen ve çalışmadığında çözümü sunan bir ana "
-"sayfa"
+msgid "Listen and Speak say why there is no sound and offer the fix"
+msgstr "Dinle ve Konuş, neden ses olmadığını söyler ve çözümü sunar"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
 msgid ""
@@ -4157,3 +4150,16 @@ msgid ""
 msgstr ""
 "Sistem çıkış değiştirdiğinde işleme de onu izler; arka plan süreci oturum "
 "açılışında ve gerektiğinde başlar."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "A hearing test that adjusts headphones to each ear"
+msgstr "Kulaklığı her kulağa göre ayarlayan bir işitme testi"
+
+#: crates/gtk-app/src/programs/recorder.rs
+msgid "Recording sound"
+msgstr "Ses kaydediyor"
+
+#: crates/gtk-app/src/programs.rs
+msgid "{count} recording sound"
+msgid_plural "{count} recording sound"
+msgstr[0] "{count} ses kaydediyor"

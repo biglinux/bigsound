@@ -85,7 +85,10 @@ pub const LISTEN_POINTS: [Band; POINTS] = [
 
 /// A microphone's points as they start: the ten octave bands of the voice
 /// equalizer before it had points, and two more where a voice's presence and
-/// its "s" sit; the lowest a low shelf and the highest a high shelf.
+/// its "s" sit; the lowest a low shelf and the highest a high shelf. The
+/// points half an octave apart from 2 to 8 kHz are narrower, so one reaches
+/// +13 dB between neighbors at -12 dB, while a flat boost across them sags
+/// 1.4 dB between points.
 pub const VOICE_POINTS: [Band; POINTS] = [
     point(Kind::LowShelf, 31.0, 0.707),
     point(Kind::Peaking, 63.0, 1.41),
@@ -93,11 +96,11 @@ pub const VOICE_POINTS: [Band; POINTS] = [
     point(Kind::Peaking, 250.0, 1.41),
     point(Kind::Peaking, 500.0, 1.41),
     point(Kind::Peaking, 1000.0, 1.41),
-    point(Kind::Peaking, 2000.0, 1.41),
-    point(Kind::Peaking, 3000.0, 1.41),
-    point(Kind::Peaking, 4000.0, 1.41),
-    point(Kind::Peaking, 6000.0, 1.41),
-    point(Kind::Peaking, 8000.0, 1.41),
+    point(Kind::Peaking, 2000.0, 1.6),
+    point(Kind::Peaking, 3000.0, 2.0),
+    point(Kind::Peaking, 4000.0, 2.0),
+    point(Kind::Peaking, 6000.0, 2.0),
+    point(Kind::Peaking, 8000.0, 1.6),
     point(Kind::HighShelf, 16000.0, 0.707),
 ];
 

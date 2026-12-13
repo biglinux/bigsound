@@ -19,8 +19,11 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::time::Duration;
 
-/// The format's version: 1, an object of `version` and `microphones`.
-pub const VERSION: u32 = 1;
+/// The format's version: an object of `version` and `microphones`.
+/// Version 2: a chain's voice sensitivity is its own; before, the app's
+/// applied to every chain, so a chain of version 1 keeps none and follows
+/// the app's.
+pub const VERSION: u32 = 2;
 
 /// Most microphones remembered.
 pub const LIMIT: usize = 64;
@@ -64,7 +67,15 @@ impl MicrophoneChains {
         if file.microphones.len() > LIMIT {
             return Err(format!("more than {LIMIT} microphones"));
         }
-        Ok(Self(file.microphones))
+        let mut microphones = file.microphones;
+        if file.version < 2 {
+            for chain in microphones.values_mut() {
+                if let Some(serde_json::Value::Object(noise)) = chain.get_mut("noise_reduction") {
+                    noise.remove("voice_sensitivity");
+                }
+            }
+        }
+        Ok(Self(microphones))
     }
 
     /// The file's contents.
@@ -156,9 +167,6 @@ pub const EQUALIZER_CUSTOM: &str = "mic-eq-custom";
 /// Whether the equalizer's preamp takes back the loudness its points add
 /// (see [`big_eq::loudness_added_db`]), on or off.
 pub const EQUALIZER_AUTO_VOLUME: &str = "mic-eq-auto-volume";
-/// The high-pass at [`RUMBLE_HZ`] that cuts the rumble of a desk, a fan or
-/// traffic under a voice, on or off.
-pub const CUT_RUMBLE: &str = "cut-rumble";
 
 /// The microphone app's master switch, on or off: off, no microphone
 /// plays a filter, its own chain's included, and echo cancellation stops.
@@ -193,9 +201,6 @@ pub const EQUALIZER_LIMIT_DB: f64 = 20.0;
 /// dBFS: one decibel under full scale, so the int16 conversion of most
 /// recorders never clips on rounding.
 pub const LIMIT_CEILING_DB: f64 = -1.0;
-
-/// Where [`CUT_RUMBLE`] cuts: below a voice's lowest fundamental.
-pub const RUMBLE_HZ: f32 = 80.0;
 
 /// One point of the voice equalizer: the level of its curve at a frequency,
 /// and how wide the curve turns there (see [`voice_bands`]).
@@ -323,8 +328,6 @@ pub struct ChainView {
     pub mic_eq_custom: Vec<EqPoint>,
     /// [`EQUALIZER_AUTO_VOLUME`].
     pub mic_eq_auto_volume: bool,
-    /// [`CUT_RUMBLE`].
-    pub cut_rumble: bool,
 }
 
 /// The microphone app's settings every microphone without a chain of its
@@ -580,6 +583,27 @@ mod tests {
         assert_eq!(MicrophoneChains::parse(&empty.to_json()).unwrap(), empty);
     }
 
+    /// Guards: persisted data: a chain written before its sensitivity was its
+    /// own keeps none, so it follows the app's as it did; one written since
+    /// keeps its own.
+    #[test]
+    fn version_one_chains_drop_sensitivity() {
+        let file = |version: u32| {
+            json!({ "version": version, "microphones": { "mic": {
+                "noise_reduction": { "voice_sensitivity": 5, "enabled": true } } } })
+            .to_string()
+        };
+        let read = |version| {
+            MicrophoneChains::parse(file(version).as_bytes())
+                .unwrap()
+                .get("mic")
+                .unwrap()["noise_reduction"]
+                .clone()
+        };
+        assert_eq!(read(1), json!({ "enabled": true }));
+        assert_eq!(read(2), json!({ "voice_sensitivity": 5, "enabled": true }));
+    }
+
     /// What no writer of this build leaves is refused whole, never read in
     /// part.
     #[test]
@@ -644,7 +668,6 @@ mod tests {
             EQUALIZER_POINTS,
             EQUALIZER_CUSTOM,
             EQUALIZER_AUTO_VOLUME,
-            CUT_RUMBLE,
         ] {
             assert!(view.get(word).is_some(), "{word}");
         }

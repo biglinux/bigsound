@@ -2461,8 +2461,8 @@ msgstr "Alle Mikrofone"
 msgid "Playing"
 msgstr "Wiedergabe"
 
-msgid "Recording"
-msgstr "Aufnahme"
+msgid "Using the microphone"
+msgstr "Verwendet das Mikrofon"
 
 msgid "Silent"
 msgstr "Still"
@@ -2512,10 +2512,10 @@ msgstr ""
 "mit ihrer Lautstärke und ihrem Wiedergabeort."
 
 #, rust-format
-msgid "{count} recording"
-msgid_plural "{count} recording"
-msgstr[0] "{count} nimmt auf"
-msgstr[1] "{count} nehmen auf"
+msgid "{count} using the microphone"
+msgid_plural "{count} using the microphone"
+msgstr[0] "{count} verwendet das Mikrofon"
+msgstr[1] "{count} verwenden das Mikrofon"
 
 msgid "Only my voice"
 msgstr "Nur meine Stimme"
@@ -3235,9 +3235,6 @@ msgstr "Automatische Lautstärke"
 msgid "Curve"
 msgstr "Kurve"
 
-msgid "Cut excess bass"
-msgstr "Überschüssigen Bass abschneiden"
-
 msgid "Equalizer of {device}"
 msgstr "Equalizer von {device}"
 
@@ -3253,8 +3250,8 @@ msgstr "Diese Punkte absenken"
 msgid "Point {number}"
 msgstr "Punkt {number}"
 
-msgid "Removes the low hum of a desk, a fan or traffic under the voice"
-msgstr "Entfernt das tiefe Brummen von Tisch, Lüfter oder Verkehr unter der Stimme"
+msgid "Point {number} is limited by the points beside it: move them too to take it further."
+msgstr "Punkt {number} wird von den Nachbarpunkten begrenzt: Verschieben Sie auch diese, um weiterzukommen."
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Der Ton verzerrt bei etwa {frequency}, wo die Punkte ihn anheben."
@@ -3265,8 +3262,8 @@ msgstr "Zu laut bei etwa {frequency}: Der Schutz hält ihn an der Grenze, damit 
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "Zu laut bei etwa {frequency}: Der Schutz senkt die Lautstärke um {amount}, damit der Ton nicht verzerrt."
 
-msgid "Twelve points, Cut excess bass and automatic volume"
-msgstr "Zwölf Punkte, Überschüssigen Bass abschneiden und automatische Lautstärke"
+msgid "Twelve points and automatic volume"
+msgstr "Zwölf Punkte und automatische Lautstärke"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Hebt oder senkt jeden Teil der Stimme"
@@ -4136,12 +4133,10 @@ msgid "Features:"
 msgstr "Funktionen:"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it does"
-" not"
+msgid "Listen and Speak say why there is no sound and offer the fix"
 msgstr ""
-"Eine Startseite, die anzeigt, ob der Ton funktioniert, und die Lösung "
-"anbietet, wenn nicht"
+"„Hören“ und „Sprechen“ sagen, warum kein Ton zu hören ist, und bieten die "
+"Lösung an"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
 msgid ""
@@ -4274,3 +4269,17 @@ msgid ""
 msgstr ""
 "Die Verarbeitung folgt dem System, wenn es die Ausgabe wechselt, und der "
 "Hintergrundprozess startet bei der Anmeldung und bei Bedarf."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "A hearing test that adjusts headphones to each ear"
+msgstr "Ein Hörtest, der Kopfhörer an jedes Ohr anpasst"
+
+#: crates/gtk-app/src/programs/recorder.rs
+msgid "Recording sound"
+msgstr "Nimmt Ton auf"
+
+#: crates/gtk-app/src/programs.rs
+msgid "{count} recording sound"
+msgid_plural "{count} recording sound"
+msgstr[0] "{count} nimmt Ton auf"
+msgstr[1] "{count} nehmen Ton auf"

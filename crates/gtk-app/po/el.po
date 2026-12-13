@@ -2468,8 +2468,8 @@ msgstr "Όλα τα μικρόφωνα"
 msgid "Playing"
 msgstr "Αναπαραγωγή"
 
-msgid "Recording"
-msgstr "Ηχογράφηση"
+msgid "Using the microphone"
+msgstr "Χρησιμοποιεί το μικρόφωνο"
 
 msgid "Silent"
 msgstr "Σιωπηλό"
@@ -2519,10 +2519,10 @@ msgstr ""
 "την έντασή του και το σημείο όπου παίζει."
 
 #, rust-format
-msgid "{count} recording"
-msgid_plural "{count} recording"
-msgstr[0] "{count} σε ηχογράφηση"
-msgstr[1] "{count} σε ηχογράφηση"
+msgid "{count} using the microphone"
+msgid_plural "{count} using the microphone"
+msgstr[0] "{count} χρησιμοποιεί το μικρόφωνο"
+msgstr[1] "{count} χρησιμοποιούν το μικρόφωνο"
 
 msgid "Only my voice"
 msgstr "Μόνο η φωνή μου"
@@ -3239,9 +3239,6 @@ msgstr "Αυτόματη ένταση"
 msgid "Curve"
 msgstr "Καμπύλη"
 
-msgid "Cut excess bass"
-msgstr "Αποκοπή περίσσειας μπάσων"
-
 msgid "Equalizer of {device}"
 msgstr "Ισοσταθμιστής για {device}"
 
@@ -3257,8 +3254,8 @@ msgstr "Χαμήλωμα αυτών των σημείων"
 msgid "Point {number}"
 msgstr "Σημείο {number}"
 
-msgid "Removes the low hum of a desk, a fan or traffic under the voice"
-msgstr "Αφαιρεί το χαμηλό βουητό γραφείου, ανεμιστήρα ή κυκλοφορίας κάτω από τη φωνή"
+msgid "Point {number} is limited by the points beside it: move them too to take it further."
+msgstr "Το σημείο {number} περιορίζεται από τα γειτονικά σημεία: μετακινήστε και αυτά για να πάτε πιο μακριά."
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Ο ήχος παραμορφώνεται κοντά στα {frequency}, όπου τα σημεία τον ανεβάζουν."
@@ -3269,8 +3266,8 @@ msgstr "Πολύ δυνατά κοντά στα {frequency}: η προστασί
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "Πολύ δυνατά κοντά στα {frequency}: η προστασία χαμηλώνει την ένταση κατά {amount} για να μην παραμορφωθεί."
 
-msgid "Twelve points, Cut excess bass and automatic volume"
-msgstr "Δώδεκα σημεία, Αποκοπή περίσσειας μπάσων και αυτόματη ένταση"
+msgid "Twelve points and automatic volume"
+msgstr "Δώδεκα σημεία και αυτόματη ένταση"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Ανεβάζει ή χαμηλώνει κάθε μέρος της φωνής"
@@ -4132,12 +4129,9 @@ msgid "Features:"
 msgstr "Χαρακτηριστικά:"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it does"
-" not"
+msgid "Listen and Speak say why there is no sound and offer the fix"
 msgstr ""
-"Μια αρχική σελίδα που δείχνει αν ο ήχος λειτουργεί και προτείνει τη λύση όταν"
-" δεν λειτουργεί"
+"Η Ακρόαση και η Ομιλία λένε γιατί δεν ακούγεται ήχος και προτείνουν τη λύση"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
 msgid ""
@@ -4269,3 +4263,17 @@ msgid ""
 msgstr ""
 "Η επεξεργασία ακολουθεί το σύστημα όταν αλλάζει έξοδο, και η διεργασία "
 "παρασκηνίου ξεκινά κατά τη σύνδεση και όποτε χρειάζεται."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "A hearing test that adjusts headphones to each ear"
+msgstr "Ένα τεστ ακοής που προσαρμόζει τα ακουστικά σε κάθε αυτί"
+
+#: crates/gtk-app/src/programs/recorder.rs
+msgid "Recording sound"
+msgstr "Ηχογραφεί ήχο"
+
+#: crates/gtk-app/src/programs.rs
+msgid "{count} recording sound"
+msgid_plural "{count} recording sound"
+msgstr[0] "{count} ηχογραφεί ήχο"
+msgstr[1] "{count} ηχογραφούν ήχο"

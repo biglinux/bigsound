@@ -2371,8 +2371,8 @@ msgstr "כל המיקרופונים"
 msgid "Playing"
 msgstr "מנגנות"
 
-msgid "Recording"
-msgstr "מקליטות"
+msgid "Using the microphone"
+msgstr "משתמשת במיקרופון"
 
 msgid "Silent"
 msgstr "שקט"
@@ -2421,12 +2421,12 @@ msgstr ""
 "והמקום שבו היא מנגנת."
 
 #, rust-format
-msgid "{count} recording"
-msgid_plural "{count} recording"
-msgstr[0] "{count} מקליטה"
-msgstr[1] "{count} מקליטות"
-msgstr[2] "{count} מקליטות"
-msgstr[3] "{count} מקליטות"
+msgid "{count} using the microphone"
+msgid_plural "{count} using the microphone"
+msgstr[0] "{count} משתמשת במיקרופון"
+msgstr[1] "{count} משתמשות במיקרופון"
+msgstr[2] "{count} משתמשות במיקרופון"
+msgstr[3] "{count} משתמשות במיקרופון"
 
 msgid "Only my voice"
 msgstr "רק הקול שלי"
@@ -3130,9 +3130,6 @@ msgstr "עוצמת שמע אוטומטית"
 msgid "Curve"
 msgstr "עקומה"
 
-msgid "Cut excess bass"
-msgstr "חיתוך עודף בס"
-
 msgid "Equalizer of {device}"
 msgstr "האקולייזר של {device}"
 
@@ -3148,8 +3145,8 @@ msgstr "הנמכת הנקודות האלה"
 msgid "Point {number}"
 msgstr "נקודה {number}"
 
-msgid "Removes the low hum of a desk, a fan or traffic under the voice"
-msgstr "מסיר את זמזום הבס של שולחן, מאוורר או תנועה מתחת לקול"
+msgid "Point {number} is limited by the points beside it: move them too to take it further."
+msgstr "נקודה {number} מוגבלת על ידי הנקודות הסמוכות: הזיזו גם אותן כדי להגיע רחוק יותר."
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "הצליל מתעוות ליד {frequency}, שם הנקודות מגביהות אותו."
@@ -3160,8 +3157,8 @@ msgstr "חזק מדי ליד {frequency}: ההגנה מחזיקה אותו בג�
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "חזק מדי ליד {frequency}: ההגנה מנמיכה את עוצמת השמע ב-{amount} כדי שלא יתעוות."
 
-msgid "Twelve points, Cut excess bass and automatic volume"
-msgstr "שתים עשרה נקודות, חיתוך עודף בס ועוצמת שמע אוטומטית"
+msgid "Twelve points and automatic volume"
+msgstr "שתים עשרה נקודות ועוצמת שמע אוטומטית"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "מגביה או מנמיך כל חלק של הקול"
@@ -4006,10 +4003,8 @@ msgid "Features:"
 msgstr "תכונות:"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it does"
-" not"
-msgstr "עמוד בית שמראה אם הצליל עובד ומציע תיקון כשהוא לא עובד"
+msgid "Listen and Speak say why there is no sound and offer the fix"
+msgstr "האזנה ודיבור אומרים למה אין צליל ומציעים תיקון"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
 msgid ""
@@ -4121,3 +4116,19 @@ msgid ""
 msgstr ""
 "העיבוד עוקב אחרי המערכת כשהיא מחליפה פלט, ותהליך הרקע מופעל בכניסה למערכת "
 "ולפי הצורך."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "A hearing test that adjusts headphones to each ear"
+msgstr "בדיקת שמיעה שמתאימה את האוזניות לכל אוזן"
+
+#: crates/gtk-app/src/programs/recorder.rs
+msgid "Recording sound"
+msgstr "מקליטה צליל"
+
+#: crates/gtk-app/src/programs.rs
+msgid "{count} recording sound"
+msgid_plural "{count} recording sound"
+msgstr[0] "{count} מקליטה צליל"
+msgstr[1] "{count} מקליטות צליל"
+msgstr[2] "{count} מקליטות צליל"
+msgstr[3] "{count} מקליטות צליל"

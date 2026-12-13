@@ -103,9 +103,10 @@ impl MicrophoneChain {
 
     /// Turn the app's filters on for `word` alone, echo removal in `echo`
     /// mode when it is `word`: while they were off every switch showed off,
-    /// so every other switch, of every microphone, stays off whatever it
-    /// held. The shared chain goes first: a refused second command leaves
-    /// the filters on with nothing chosen, never a choice without filters.
+    /// so every other switch of this microphone's chain stays off whatever it
+    /// held. A chain of its own changes first, then the shared one, which a
+    /// failure of the first never reaches: the filters never go on with its
+    /// old choices.
     pub(crate) fn wake(
         &self,
         client: &Weak<Client>,
@@ -120,13 +121,14 @@ impl MicrophoneChain {
                 .into_iter()
                 .map(move |each| (each, switch_word(owned && each == word)))
         };
+        let mut chains = Vec::new();
+        if !shared {
+            chains.push((self.owner.clone(), chosen(true).collect()));
+        }
         let mut every = vec![(SWITCH, switch_word(true)), (ECHO, echo.to_owned())];
         every.extend(chosen(shared));
-        send(client, widget, Command::Chain(Owner::Every, every));
-        if !shared {
-            let own = chosen(true).collect();
-            send(client, widget, Command::Chain(self.owner.clone(), own));
-        }
+        chains.push((Owner::Every, every));
+        send(client, widget, Command::Chains(chains));
     }
 
     /// Whether Only my voice plays.

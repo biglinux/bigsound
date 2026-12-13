@@ -264,7 +264,7 @@ COMMANDS:
                     model, mic-intensity, only-my-voice,
                     voice-sensitivity, compressor, compressor-intensity,
                     mic-equalizer, mic-eq-preset, mic-eq-points,
-                    mic-eq-auto-volume, cut-rumble, as set takes them
+                    mic-eq-auto-volume, as set takes them
     microphone reset <key>
                     The microphone follows these settings again
     voice-print show
@@ -309,8 +309,8 @@ COMMANDS:
                     or off. DFN3's tuning: dfn-post-filter 0 to 1,
                     dfn-snr-gate -40 to 0 dB or auto, dfn-startup-mute
                     0 to 1000 ms. On/off keys: compressor,
-                    mic-equalizer, mic-eq-auto-volume, cut-rumble (an
-                    80 Hz high-pass) and output-filter-notice.
+                    mic-equalizer, mic-eq-auto-volume and
+                    output-filter-notice.
                     mic-eq-preset (mic) takes a preset's name, or custom
                     for the curve shaped last, and eq-preset (output) a
                     preset's name; another word is refused with the names.

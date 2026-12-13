@@ -2220,8 +2220,8 @@ msgstr "所有麦克风"
 msgid "Playing"
 msgstr "正在播放"
 
-msgid "Recording"
-msgstr "正在录音"
+msgid "Using the microphone"
+msgstr "正在使用麦克风"
 
 msgid "Silent"
 msgstr "无声"
@@ -2268,9 +2268,9 @@ msgid ""
 msgstr "程序播放或录制声音时会显示在这里，并附带各自的音量和播放位置。"
 
 #, rust-format
-msgid "{count} recording"
-msgid_plural "{count} recording"
-msgstr[0] "{count} 个正在录音"
+msgid "{count} using the microphone"
+msgid_plural "{count} using the microphone"
+msgstr[0] "{count} 个正在使用麦克风"
 
 msgid "Only my voice"
 msgstr "仅限我的声音"
@@ -2939,9 +2939,6 @@ msgstr "自动音量"
 msgid "Curve"
 msgstr "曲线"
 
-msgid "Cut excess bass"
-msgstr "削减过多低音"
-
 msgid "Equalizer of {device}"
 msgstr "{device} 的均衡器"
 
@@ -2957,8 +2954,8 @@ msgstr "降低这些节点"
 msgid "Point {number}"
 msgstr "节点 {number}"
 
-msgid "Removes the low hum of a desk, a fan or traffic under the voice"
-msgstr "去除人声下方由桌面、风扇或交通造成的低频嗡嗡声"
+msgid "Point {number} is limited by the points beside it: move them too to take it further."
+msgstr "节点 {number} 受相邻节点限制：同时移动相邻节点才能继续调整。"
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "声音在 {frequency} 附近失真，节点在此处提升了声音。"
@@ -2969,8 +2966,8 @@ msgstr "{frequency} 附近音量过大：保护功能将其限制在上限，以
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "{frequency} 附近音量过大：保护功能将音量降低 {amount}，以免失真。"
 
-msgid "Twelve points, Cut excess bass and automatic volume"
-msgstr "十二个节点、削减过多低音和自动音量"
+msgid "Twelve points and automatic volume"
+msgstr "十二个节点和自动音量"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "提升或降低人声的每个部分"
@@ -3755,10 +3752,8 @@ msgid "Features:"
 msgstr "功能："
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it does"
-" not"
-msgstr "主页会告诉您声音是否正常，并在出现问题时提供解决方法"
+msgid "Listen and Speak say why there is no sound and offer the fix"
+msgstr "“聆听”和“说话”会说明为什么没有声音，并提供解决方法"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
 msgid ""
@@ -3857,3 +3852,16 @@ msgid ""
 "Processing follows the system when it switches outputs, and the daemon starts"
 " at login and on demand."
 msgstr "系统切换输出时，处理会随之切换；后台进程在登录时和需要时启动。"
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "A hearing test that adjusts headphones to each ear"
+msgstr "为每只耳朵调整耳机的听力测试"
+
+#: crates/gtk-app/src/programs/recorder.rs
+msgid "Recording sound"
+msgstr "正在录制声音"
+
+#: crates/gtk-app/src/programs.rs
+msgid "{count} recording sound"
+msgid_plural "{count} recording sound"
+msgstr[0] "{count} 个正在录制声音"

@@ -82,7 +82,6 @@ field of `settings.json`; `microphone set` takes the chain keys only (marked
 | `mic-eq-preset` *chain* | `equalizer.preset` and its points; `custom` plays `equalizer.custom` | a preset's name, or `custom` |
 | `mic-eq-points` *chain* | `equalizer.points` and `equalizer.custom`, preset `custom` | twelve points separated by commas, each `frequency/width/gain` (Hz, Q, dB) |
 | `mic-eq-auto-volume` *chain* | `equalizer.auto_volume`: the preamp takes back the loudness the points add | switch |
-| `cut-rumble` *chain* | `equalizer.cut_rumble`: an 80 Hz high-pass; on also clears `mic_bypass` | switch |
 | `output-voices` | `output_filter.noise_reduction.enabled`: the voice filter of the sound you hear | switch |
 | `output-model` | `output_filter.noise_reduction.model` | `dfn3`, `dpdfnet` |
 | `output-intensity` | `output_filter.noise_reduction.strength` | percentage |

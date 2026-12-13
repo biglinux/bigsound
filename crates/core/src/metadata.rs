@@ -470,8 +470,8 @@ pub fn describe_fallback(word: &str) -> String {
 /// `on` or `off`, and its experimental GTCRN switches.
 pub const ECHO_CANCEL: &str = "echo-cancel";
 
-/// The [`DEVICES`] entry `bigsound notify-faults` writes anew, the time in
-/// milliseconds and at most once in ten minutes, when the echo canceler left
+/// The [`DEVICES`] entry `bigsound notify-faults` writes anew, `<boot
+/// id>:<milliseconds since boot>` and at most once in ten minutes, when the echo canceler left
 /// its notice that the host hands its reference late (see
 /// [`crate::faults::take_canceler_notices`]): `processing.lua` loads the
 /// canceler again on each new value, which realigns the host's buffers.

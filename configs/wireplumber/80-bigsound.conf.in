@@ -502,11 +502,10 @@ bigsound.device-caps = {
 # while the high-pass is off; voice is the noise model; gate is PipeWire's
 # builtin noisegate, its thresholds at 0 (always open) while the gate is
 # off. The Clearer voice filter, which plays these graphs too, sets the
-# high-pass and the gate; a microphone keeps the gate open and sets the
-# high-pass only to cut rumble, at 80 Hz. voiceeq is BigEq's twelve points
-# on one channel, at 0 dB while the equalizer is off; bigloud is BigLoud
-# as the compressor (amount 0 is unity) and the peak limiter of the
-# microphone app's gain safety. The microphone app renders the controls of
+# high-pass and the gate; a microphone keeps both open. voiceeq is BigEq's
+# twelve points on one channel, at 0 dB while the equalizer is off; bigloud
+# is BigLoud as the compressor (amount 0 is unity) and the peak limiter of
+# the microphone app's gain safety. The microphone app renders the controls of
 # what its settings ask (biglinux-microphone's pipeline::capture), and the
 # controls here are what it renders for its defaults, which a microphone
 # plays before it published anything. Each
@@ -575,11 +574,11 @@ bigsound.capture-graphs = {
                             "4 kind"  = 1.0  "4 freq"  = 250.0    "4 q"  = 1.41  "4 gain"  = 0.0
                             "5 kind"  = 1.0  "5 freq"  = 500.0    "5 q"  = 1.41  "5 gain"  = 0.0
                             "6 kind"  = 1.0  "6 freq"  = 1000.0   "6 q"  = 1.41  "6 gain"  = 0.0
-                            "7 kind"  = 1.0  "7 freq"  = 2000.0   "7 q"  = 1.41  "7 gain"  = 0.0
-                            "8 kind"  = 1.0  "8 freq"  = 3000.0   "8 q"  = 1.41  "8 gain"  = 0.0
-                            "9 kind"  = 1.0  "9 freq"  = 4000.0   "9 q"  = 1.41  "9 gain"  = 0.0
-                            "10 kind" = 1.0  "10 freq" = 6000.0   "10 q" = 1.41  "10 gain" = 0.0
-                            "11 kind" = 1.0  "11 freq" = 8000.0   "11 q" = 1.41  "11 gain" = 0.0
+                            "7 kind"  = 1.0  "7 freq"  = 2000.0   "7 q"  = 1.6  "7 gain"  = 0.0
+                            "8 kind"  = 1.0  "8 freq"  = 3000.0   "8 q"  = 2.0  "8 gain"  = 0.0
+                            "9 kind"  = 1.0  "9 freq"  = 4000.0   "9 q"  = 2.0  "9 gain"  = 0.0
+                            "10 kind" = 1.0  "10 freq" = 6000.0   "10 q" = 2.0  "10 gain" = 0.0
+                            "11 kind" = 1.0  "11 freq" = 8000.0   "11 q" = 1.6  "11 gain" = 0.0
                             "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
@@ -640,11 +639,11 @@ bigsound.capture-graphs = {
                             "4 kind"  = 1.0  "4 freq"  = 250.0    "4 q"  = 1.41  "4 gain"  = 0.0
                             "5 kind"  = 1.0  "5 freq"  = 500.0    "5 q"  = 1.41  "5 gain"  = 0.0
                             "6 kind"  = 1.0  "6 freq"  = 1000.0   "6 q"  = 1.41  "6 gain"  = 0.0
-                            "7 kind"  = 1.0  "7 freq"  = 2000.0   "7 q"  = 1.41  "7 gain"  = 0.0
-                            "8 kind"  = 1.0  "8 freq"  = 3000.0   "8 q"  = 1.41  "8 gain"  = 0.0
-                            "9 kind"  = 1.0  "9 freq"  = 4000.0   "9 q"  = 1.41  "9 gain"  = 0.0
-                            "10 kind" = 1.0  "10 freq" = 6000.0   "10 q" = 1.41  "10 gain" = 0.0
-                            "11 kind" = 1.0  "11 freq" = 8000.0   "11 q" = 1.41  "11 gain" = 0.0
+                            "7 kind"  = 1.0  "7 freq"  = 2000.0   "7 q"  = 1.6  "7 gain"  = 0.0
+                            "8 kind"  = 1.0  "8 freq"  = 3000.0   "8 q"  = 2.0  "8 gain"  = 0.0
+                            "9 kind"  = 1.0  "9 freq"  = 4000.0   "9 q"  = 2.0  "9 gain"  = 0.0
+                            "10 kind" = 1.0  "10 freq" = 6000.0   "10 q" = 2.0  "10 gain" = 0.0
+                            "11 kind" = 1.0  "11 freq" = 8000.0   "11 q" = 1.6  "11 gain" = 0.0
                             "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
@@ -693,11 +692,11 @@ bigsound.capture-graphs = {
                             "4 kind"  = 1.0  "4 freq"  = 250.0    "4 q"  = 1.41  "4 gain"  = 0.0
                             "5 kind"  = 1.0  "5 freq"  = 500.0    "5 q"  = 1.41  "5 gain"  = 0.0
                             "6 kind"  = 1.0  "6 freq"  = 1000.0   "6 q"  = 1.41  "6 gain"  = 0.0
-                            "7 kind"  = 1.0  "7 freq"  = 2000.0   "7 q"  = 1.41  "7 gain"  = 0.0
-                            "8 kind"  = 1.0  "8 freq"  = 3000.0   "8 q"  = 1.41  "8 gain"  = 0.0
-                            "9 kind"  = 1.0  "9 freq"  = 4000.0   "9 q"  = 1.41  "9 gain"  = 0.0
-                            "10 kind" = 1.0  "10 freq" = 6000.0   "10 q" = 1.41  "10 gain" = 0.0
-                            "11 kind" = 1.0  "11 freq" = 8000.0   "11 q" = 1.41  "11 gain" = 0.0
+                            "7 kind"  = 1.0  "7 freq"  = 2000.0   "7 q"  = 1.6  "7 gain"  = 0.0
+                            "8 kind"  = 1.0  "8 freq"  = 3000.0   "8 q"  = 2.0  "8 gain"  = 0.0
+                            "9 kind"  = 1.0  "9 freq"  = 4000.0   "9 q"  = 2.0  "9 gain"  = 0.0
+                            "10 kind" = 1.0  "10 freq" = 6000.0   "10 q" = 2.0  "10 gain" = 0.0
+                            "11 kind" = 1.0  "11 freq" = 8000.0   "11 q" = 1.6  "11 gain" = 0.0
                             "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
@@ -744,11 +743,11 @@ bigsound.capture-graphs = {
                             "4 kind"  = 1.0  "4 freq"  = 250.0    "4 q"  = 1.41  "4 gain"  = 0.0
                             "5 kind"  = 1.0  "5 freq"  = 500.0    "5 q"  = 1.41  "5 gain"  = 0.0
                             "6 kind"  = 1.0  "6 freq"  = 1000.0   "6 q"  = 1.41  "6 gain"  = 0.0
-                            "7 kind"  = 1.0  "7 freq"  = 2000.0   "7 q"  = 1.41  "7 gain"  = 0.0
-                            "8 kind"  = 1.0  "8 freq"  = 3000.0   "8 q"  = 1.41  "8 gain"  = 0.0
-                            "9 kind"  = 1.0  "9 freq"  = 4000.0   "9 q"  = 1.41  "9 gain"  = 0.0
-                            "10 kind" = 1.0  "10 freq" = 6000.0   "10 q" = 1.41  "10 gain" = 0.0
-                            "11 kind" = 1.0  "11 freq" = 8000.0   "11 q" = 1.41  "11 gain" = 0.0
+                            "7 kind"  = 1.0  "7 freq"  = 2000.0   "7 q"  = 1.6  "7 gain"  = 0.0
+                            "8 kind"  = 1.0  "8 freq"  = 3000.0   "8 q"  = 2.0  "8 gain"  = 0.0
+                            "9 kind"  = 1.0  "9 freq"  = 4000.0   "9 q"  = 2.0  "9 gain"  = 0.0
+                            "10 kind" = 1.0  "10 freq" = 6000.0   "10 q" = 2.0  "10 gain" = 0.0
+                            "11 kind" = 1.0  "11 freq" = 8000.0   "11 q" = 1.6  "11 gain" = 0.0
                             "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
@@ -798,11 +797,11 @@ bigsound.capture-graphs = {
                             "4 kind"  = 1.0  "4 freq"  = 250.0    "4 q"  = 1.41  "4 gain"  = 0.0
                             "5 kind"  = 1.0  "5 freq"  = 500.0    "5 q"  = 1.41  "5 gain"  = 0.0
                             "6 kind"  = 1.0  "6 freq"  = 1000.0   "6 q"  = 1.41  "6 gain"  = 0.0
-                            "7 kind"  = 1.0  "7 freq"  = 2000.0   "7 q"  = 1.41  "7 gain"  = 0.0
-                            "8 kind"  = 1.0  "8 freq"  = 3000.0   "8 q"  = 1.41  "8 gain"  = 0.0
-                            "9 kind"  = 1.0  "9 freq"  = 4000.0   "9 q"  = 1.41  "9 gain"  = 0.0
-                            "10 kind" = 1.0  "10 freq" = 6000.0   "10 q" = 1.41  "10 gain" = 0.0
-                            "11 kind" = 1.0  "11 freq" = 8000.0   "11 q" = 1.41  "11 gain" = 0.0
+                            "7 kind"  = 1.0  "7 freq"  = 2000.0   "7 q"  = 1.6  "7 gain"  = 0.0
+                            "8 kind"  = 1.0  "8 freq"  = 3000.0   "8 q"  = 2.0  "8 gain"  = 0.0
+                            "9 kind"  = 1.0  "9 freq"  = 4000.0   "9 q"  = 2.0  "9 gain"  = 0.0
+                            "10 kind" = 1.0  "10 freq" = 6000.0   "10 q" = 2.0  "10 gain" = 0.0
+                            "11 kind" = 1.0  "11 freq" = 8000.0   "11 q" = 1.6  "11 gain" = 0.0
                             "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
@@ -851,11 +850,11 @@ bigsound.capture-graphs = {
                             "4 kind"  = 1.0  "4 freq"  = 250.0    "4 q"  = 1.41  "4 gain"  = 0.0
                             "5 kind"  = 1.0  "5 freq"  = 500.0    "5 q"  = 1.41  "5 gain"  = 0.0
                             "6 kind"  = 1.0  "6 freq"  = 1000.0   "6 q"  = 1.41  "6 gain"  = 0.0
-                            "7 kind"  = 1.0  "7 freq"  = 2000.0   "7 q"  = 1.41  "7 gain"  = 0.0
-                            "8 kind"  = 1.0  "8 freq"  = 3000.0   "8 q"  = 1.41  "8 gain"  = 0.0
-                            "9 kind"  = 1.0  "9 freq"  = 4000.0   "9 q"  = 1.41  "9 gain"  = 0.0
-                            "10 kind" = 1.0  "10 freq" = 6000.0   "10 q" = 1.41  "10 gain" = 0.0
-                            "11 kind" = 1.0  "11 freq" = 8000.0   "11 q" = 1.41  "11 gain" = 0.0
+                            "7 kind"  = 1.0  "7 freq"  = 2000.0   "7 q"  = 1.6  "7 gain"  = 0.0
+                            "8 kind"  = 1.0  "8 freq"  = 3000.0   "8 q"  = 2.0  "8 gain"  = 0.0
+                            "9 kind"  = 1.0  "9 freq"  = 4000.0   "9 q"  = 2.0  "9 gain"  = 0.0
+                            "10 kind" = 1.0  "10 freq" = 6000.0   "10 q" = 2.0  "10 gain" = 0.0
+                            "11 kind" = 1.0  "11 freq" = 8000.0   "11 q" = 1.6  "11 gain" = 0.0
                             "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
@@ -931,11 +930,11 @@ bigsound.capture-graphs = {
                             "4 kind"  = 1.0  "4 freq"  = 250.0    "4 q"  = 1.41  "4 gain"  = 0.0
                             "5 kind"  = 1.0  "5 freq"  = 500.0    "5 q"  = 1.41  "5 gain"  = 0.0
                             "6 kind"  = 1.0  "6 freq"  = 1000.0   "6 q"  = 1.41  "6 gain"  = 0.0
-                            "7 kind"  = 1.0  "7 freq"  = 2000.0   "7 q"  = 1.41  "7 gain"  = 0.0
-                            "8 kind"  = 1.0  "8 freq"  = 3000.0   "8 q"  = 1.41  "8 gain"  = 0.0
-                            "9 kind"  = 1.0  "9 freq"  = 4000.0   "9 q"  = 1.41  "9 gain"  = 0.0
-                            "10 kind" = 1.0  "10 freq" = 6000.0   "10 q" = 1.41  "10 gain" = 0.0
-                            "11 kind" = 1.0  "11 freq" = 8000.0   "11 q" = 1.41  "11 gain" = 0.0
+                            "7 kind"  = 1.0  "7 freq"  = 2000.0   "7 q"  = 1.6  "7 gain"  = 0.0
+                            "8 kind"  = 1.0  "8 freq"  = 3000.0   "8 q"  = 2.0  "8 gain"  = 0.0
+                            "9 kind"  = 1.0  "9 freq"  = 4000.0   "9 q"  = 2.0  "9 gain"  = 0.0
+                            "10 kind" = 1.0  "10 freq" = 6000.0   "10 q" = 2.0  "10 gain" = 0.0
+                            "11 kind" = 1.0  "11 freq" = 8000.0   "11 q" = 1.6  "11 gain" = 0.0
                             "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
@@ -1010,11 +1009,11 @@ bigsound.capture-graphs = {
                             "4 kind"  = 1.0  "4 freq"  = 250.0    "4 q"  = 1.41  "4 gain"  = 0.0
                             "5 kind"  = 1.0  "5 freq"  = 500.0    "5 q"  = 1.41  "5 gain"  = 0.0
                             "6 kind"  = 1.0  "6 freq"  = 1000.0   "6 q"  = 1.41  "6 gain"  = 0.0
-                            "7 kind"  = 1.0  "7 freq"  = 2000.0   "7 q"  = 1.41  "7 gain"  = 0.0
-                            "8 kind"  = 1.0  "8 freq"  = 3000.0   "8 q"  = 1.41  "8 gain"  = 0.0
-                            "9 kind"  = 1.0  "9 freq"  = 4000.0   "9 q"  = 1.41  "9 gain"  = 0.0
-                            "10 kind" = 1.0  "10 freq" = 6000.0   "10 q" = 1.41  "10 gain" = 0.0
-                            "11 kind" = 1.0  "11 freq" = 8000.0   "11 q" = 1.41  "11 gain" = 0.0
+                            "7 kind"  = 1.0  "7 freq"  = 2000.0   "7 q"  = 1.6  "7 gain"  = 0.0
+                            "8 kind"  = 1.0  "8 freq"  = 3000.0   "8 q"  = 2.0  "8 gain"  = 0.0
+                            "9 kind"  = 1.0  "9 freq"  = 4000.0   "9 q"  = 2.0  "9 gain"  = 0.0
+                            "10 kind" = 1.0  "10 freq" = 6000.0   "10 q" = 2.0  "10 gain" = 0.0
+                            "11 kind" = 1.0  "11 freq" = 8000.0   "11 q" = 1.6  "11 gain" = 0.0
                             "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
@@ -1077,11 +1076,11 @@ bigsound.capture-graphs = {
                             "4 kind"  = 1.0  "4 freq"  = 250.0    "4 q"  = 1.41  "4 gain"  = 0.0
                             "5 kind"  = 1.0  "5 freq"  = 500.0    "5 q"  = 1.41  "5 gain"  = 0.0
                             "6 kind"  = 1.0  "6 freq"  = 1000.0   "6 q"  = 1.41  "6 gain"  = 0.0
-                            "7 kind"  = 1.0  "7 freq"  = 2000.0   "7 q"  = 1.41  "7 gain"  = 0.0
-                            "8 kind"  = 1.0  "8 freq"  = 3000.0   "8 q"  = 1.41  "8 gain"  = 0.0
-                            "9 kind"  = 1.0  "9 freq"  = 4000.0   "9 q"  = 1.41  "9 gain"  = 0.0
-                            "10 kind" = 1.0  "10 freq" = 6000.0   "10 q" = 1.41  "10 gain" = 0.0
-                            "11 kind" = 1.0  "11 freq" = 8000.0   "11 q" = 1.41  "11 gain" = 0.0
+                            "7 kind"  = 1.0  "7 freq"  = 2000.0   "7 q"  = 1.6  "7 gain"  = 0.0
+                            "8 kind"  = 1.0  "8 freq"  = 3000.0   "8 q"  = 2.0  "8 gain"  = 0.0
+                            "9 kind"  = 1.0  "9 freq"  = 4000.0   "9 q"  = 2.0  "9 gain"  = 0.0
+                            "10 kind" = 1.0  "10 freq" = 6000.0   "10 q" = 2.0  "10 gain" = 0.0
+                            "11 kind" = 1.0  "11 freq" = 8000.0   "11 q" = 1.6  "11 gain" = 0.0
                             "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
@@ -1142,11 +1141,11 @@ bigsound.capture-graphs = {
                             "4 kind"  = 1.0  "4 freq"  = 250.0    "4 q"  = 1.41  "4 gain"  = 0.0
                             "5 kind"  = 1.0  "5 freq"  = 500.0    "5 q"  = 1.41  "5 gain"  = 0.0
                             "6 kind"  = 1.0  "6 freq"  = 1000.0   "6 q"  = 1.41  "6 gain"  = 0.0
-                            "7 kind"  = 1.0  "7 freq"  = 2000.0   "7 q"  = 1.41  "7 gain"  = 0.0
-                            "8 kind"  = 1.0  "8 freq"  = 3000.0   "8 q"  = 1.41  "8 gain"  = 0.0
-                            "9 kind"  = 1.0  "9 freq"  = 4000.0   "9 q"  = 1.41  "9 gain"  = 0.0
-                            "10 kind" = 1.0  "10 freq" = 6000.0   "10 q" = 1.41  "10 gain" = 0.0
-                            "11 kind" = 1.0  "11 freq" = 8000.0   "11 q" = 1.41  "11 gain" = 0.0
+                            "7 kind"  = 1.0  "7 freq"  = 2000.0   "7 q"  = 1.6  "7 gain"  = 0.0
+                            "8 kind"  = 1.0  "8 freq"  = 3000.0   "8 q"  = 2.0  "8 gain"  = 0.0
+                            "9 kind"  = 1.0  "9 freq"  = 4000.0   "9 q"  = 2.0  "9 gain"  = 0.0
+                            "10 kind" = 1.0  "10 freq" = 6000.0   "10 q" = 2.0  "10 gain" = 0.0
+                            "11 kind" = 1.0  "11 freq" = 8000.0   "11 q" = 1.6  "11 gain" = 0.0
                             "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }

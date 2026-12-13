@@ -2411,8 +2411,8 @@ msgstr "Kaikki mikrofonit"
 msgid "Playing"
 msgstr "Soi"
 
-msgid "Recording"
-msgstr "Nauhoittaa"
+msgid "Using the microphone"
+msgstr "Käyttää mikrofonia"
 
 msgid "Silent"
 msgstr "Hiljaa"
@@ -2464,10 +2464,10 @@ msgstr ""
 "äänenvoimakkuutensa ja toistokohteensa kanssa."
 
 #, rust-format
-msgid "{count} recording"
-msgid_plural "{count} recording"
-msgstr[0] "{count} nauhoittaa"
-msgstr[1] "{count} nauhoittaa"
+msgid "{count} using the microphone"
+msgid_plural "{count} using the microphone"
+msgstr[0] "{count} käyttää mikrofonia"
+msgstr[1] "{count} käyttää mikrofonia"
 
 msgid "Only my voice"
 msgstr "Vain oma ääneni"
@@ -3181,9 +3181,6 @@ msgstr "Automaattinen äänenvoimakkuus"
 msgid "Curve"
 msgstr "Käyrä"
 
-msgid "Cut excess bass"
-msgstr "Leikkaa ylimääräinen basso"
-
 msgid "Equalizer of {device}"
 msgstr "Laitteen {device} taajuuskorjain"
 
@@ -3199,8 +3196,8 @@ msgstr "Laske näitä pisteitä"
 msgid "Point {number}"
 msgstr "Piste {number}"
 
-msgid "Removes the low hum of a desk, a fan or traffic under the voice"
-msgstr "Poistaa pöydän, tuulettimen tai liikenteen matalan hurinan äänen alta"
+msgid "Point {number} is limited by the points beside it: move them too to take it further."
+msgstr "Viereiset pisteet rajoittavat pistettä {number}: siirrä myös niitä, niin pääset pidemmälle."
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Ääni säröytyy lähellä taajuutta {frequency}, jossa pisteet nostavat sitä."
@@ -3211,8 +3208,8 @@ msgstr "Liian kova lähellä taajuutta {frequency}: suojaus pitää äänen raja
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "Liian kova lähellä taajuutta {frequency}: suojaus laskee äänenvoimakkuutta {amount} verran, jotta ääni ei säröydy."
 
-msgid "Twelve points, Cut excess bass and automatic volume"
-msgstr "Kaksitoista pistettä, Leikkaa ylimääräinen basso ja automaattinen äänenvoimakkuus"
+msgid "Twelve points and automatic volume"
+msgstr "Kaksitoista pistettä ja automaattinen äänenvoimakkuus"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Nostaa tai laskee äänen jokaista osaa"
@@ -4066,11 +4063,9 @@ msgid "Features:"
 msgstr "Ominaisuudet:"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it does"
-" not"
+msgid "Listen and Speak say why there is no sound and offer the fix"
 msgstr ""
-"Etusivu, joka kertoo, toimiiko ääni, ja tarjoaa korjauksen, kun se ei toimi"
+"Kuuntele ja Puhu kertovat, miksi ääntä ei kuulu, ja tarjoavat korjauksen"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
 msgid ""
@@ -4201,3 +4196,17 @@ msgid ""
 msgstr ""
 "Käsittely seuraa järjestelmää, kun se vaihtaa ulostuloa, ja taustaprosessi "
 "käynnistyy kirjautuessa ja tarvittaessa."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "A hearing test that adjusts headphones to each ear"
+msgstr "Kuulotesti, joka sovittaa kuulokkeet kumpaankin korvaan"
+
+#: crates/gtk-app/src/programs/recorder.rs
+msgid "Recording sound"
+msgstr "Nauhoittaa ääntä"
+
+#: crates/gtk-app/src/programs.rs
+msgid "{count} recording sound"
+msgid_plural "{count} recording sound"
+msgstr[0] "{count} nauhoittaa ääntä"
+msgstr[1] "{count} nauhoittaa ääntä"

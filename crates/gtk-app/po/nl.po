@@ -2431,8 +2431,8 @@ msgstr "Alle microfoons"
 msgid "Playing"
 msgstr "Afspelen"
 
-msgid "Recording"
-msgstr "Opnemen"
+msgid "Using the microphone"
+msgstr "Gebruikt de microfoon"
 
 msgid "Silent"
 msgstr "Stil"
@@ -2481,10 +2481,10 @@ msgstr ""
 " volume en waar het afspeelt."
 
 #, rust-format
-msgid "{count} recording"
-msgid_plural "{count} recording"
-msgstr[0] "{count} neemt op"
-msgstr[1] "{count} nemen op"
+msgid "{count} using the microphone"
+msgid_plural "{count} using the microphone"
+msgstr[0] "{count} gebruikt de microfoon"
+msgstr[1] "{count} gebruiken de microfoon"
 
 msgid "Only my voice"
 msgstr "Alleen mijn stem"
@@ -3194,9 +3194,6 @@ msgstr "Automatisch volume"
 msgid "Curve"
 msgstr "Curve"
 
-msgid "Cut excess bass"
-msgstr "Overtollige bas afsnijden"
-
 msgid "Equalizer of {device}"
 msgstr "Equalizer van {device}"
 
@@ -3212,8 +3209,8 @@ msgstr "Deze punten verlagen"
 msgid "Point {number}"
 msgstr "Punt {number}"
 
-msgid "Removes the low hum of a desk, a fan or traffic under the voice"
-msgstr "Verwijdert het lage gebrom van een bureau, een ventilator of verkeer onder de stem"
+msgid "Point {number} is limited by the points beside it: move them too to take it further."
+msgstr "Punt {number} wordt begrensd door de punten ernaast: verplaats die ook om verder te gaan."
 
 msgid "The sound distorts near {frequency}, where the points raise it."
 msgstr "Het geluid vervormt rond {frequency}, waar de punten het verhogen."
@@ -3224,8 +3221,8 @@ msgstr "Te luid rond {frequency}: de beveiliging houdt het op de limiet om vervo
 msgid "Too loud near {frequency}: the protection lowers the volume by {amount} to keep it from distorting."
 msgstr "Te luid rond {frequency}: de beveiliging verlaagt het volume met {amount} om vervorming te voorkomen."
 
-msgid "Twelve points, Cut excess bass and automatic volume"
-msgstr "Twaalf punten, Overtollige bas afsnijden en automatisch volume"
+msgid "Twelve points and automatic volume"
+msgstr "Twaalf punten en automatisch volume"
 
 msgid "Raises or lowers each part of the voice"
 msgstr "Verhoogt of verlaagt elk deel van de stem"
@@ -4083,12 +4080,9 @@ msgid "Features:"
 msgstr "Functies:"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
-msgid ""
-"A home page that says whether the sound works and offers the fix when it does"
-" not"
+msgid "Listen and Speak say why there is no sound and offer the fix"
 msgstr ""
-"Een startpagina die laat zien of het geluid werkt en de oplossing biedt als "
-"dat niet zo is"
+"Luisteren en Spreken zeggen waarom er geen geluid is en bieden de oplossing"
 
 #: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
 msgid ""
@@ -4220,3 +4214,17 @@ msgid ""
 msgstr ""
 "De verwerking volgt het systeem wanneer het van uitvoer wisselt, en het "
 "achtergrondproces start bij het aanmelden en wanneer nodig."
+
+#: crates/gtk-app/data/com.bigcommunity.BigSound.metainfo.xml
+msgid "A hearing test that adjusts headphones to each ear"
+msgstr "Een gehoortest die de koptelefoon op elk oor afstemt"
+
+#: crates/gtk-app/src/programs/recorder.rs
+msgid "Recording sound"
+msgstr "Neemt geluid op"
+
+#: crates/gtk-app/src/programs.rs
+msgid "{count} recording sound"
+msgid_plural "{count} recording sound"
+msgstr[0] "{count} neemt geluid op"
+msgstr[1] "{count} nemen geluid op"

@@ -11,7 +11,6 @@ pub mod voice_filter;
 
 use big_os_kit::subprocess::{BigSubprocessOutputMode, BigSubprocessSpec};
 use std::fs;
-use std::io;
 use std::path::{Path, PathBuf};
 
 use big_os_kit::storage::atomic_write_private;
@@ -77,7 +76,7 @@ pub fn purge_legacy_files() {
         let _ = fs::remove_file(&path);
     }
     for name in RETIRED_ARGS {
-        let _ = remove_file_if_exists(&args_dir().join(name));
+        let _ = big_os_kit::file_io::remove_file_if_exists(&args_dir().join(name));
     }
     purge_legacy_services();
     retire_user_units(&config);
@@ -160,13 +159,6 @@ fn unlink_retired_units(config: &Path) {
                 log::warn!("pipeline: leaving {}: {error}", link.display());
             }
         }
-    }
-}
-
-pub(crate) fn remove_file_if_exists(path: &Path) -> io::Result<()> {
-    match fs::remove_file(path) {
-        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(()),
-        result => result,
     }
 }
 

@@ -58,6 +58,16 @@ jobs:
           Server = https://packages.biglinux.com.br/$repo/$arch
           EOF
           pacman -Sy --noconfirm deepfilternet3-native dpdfnet-native gtcrn-aec-native
+          # The suite measures these filters; older ones than the package
+          # requires measure another voice, so say that instead.
+          for package in deepfilternet3-native dpdfnet-native gtcrn-aec-native; do
+            floor=$(grep -oP "'$package>=\K[^':]+" pkgbuild/PKGBUILD)
+            installed=$(pacman -Q "$package" | cut -d' ' -f2)
+            if (( $(vercmp "$installed" "$floor") < 0 )); then
+              echo "::error::biglinux-stable has $package $installed; BigSound requires $floor or newer"
+              exit 1
+            fi
+          done
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
       - name: Validation suite
         env:

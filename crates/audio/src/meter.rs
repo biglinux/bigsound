@@ -57,6 +57,8 @@ struct Tap {
 pub(crate) struct Meter {
     /// Whether the tap tells its spectrum too.
     analyzes: bool,
+    /// Whether the tap keeps its node running (see [`Meters::wake`]).
+    wakes: bool,
     // The listeners before the stream: their hooks point into it. `StreamRc`
     // rather than the borrowed box, because a tap outlives the call that
     // started it and shares the connection's core.
@@ -73,7 +75,8 @@ impl Meter {
     ///
     /// `of_a_sink` says which end to take: an output is metered on what it is
     /// playing, which is its monitor, and an input on what it is hearing.
-    /// `analyzes` has it tell the spectrum of what it hears too.
+    /// `analyzes` has it tell the spectrum of what it hears too, and `wakes`
+    /// keeps the node running while nothing else uses it.
     ///
     /// # Errors
     /// PipeWire's own words if the stream cannot be created or connected.
@@ -81,10 +84,10 @@ impl Meter {
         core: &pw::core::CoreRc,
         identity: crate::Identity,
         (node, target): (GlobalId, &str),
-        (of_a_sink, analyzes): (bool, bool),
+        (of_a_sink, analyzes, wakes): (bool, bool, bool),
         levels: flume::Sender<crate::AudioEvent>,
     ) -> Result<Self, pw::Error> {
-        let props = tap_properties(identity, target, of_a_sink);
+        let props = tap_properties(identity, target, of_a_sink, wakes);
         let stream = pw::stream::StreamRc::new(core.clone(), identity.meter_name, props)?;
 
         #[cfg(feature = "spectrum")]
@@ -133,6 +136,7 @@ impl Meter {
 
         Ok(Self {
             analyzes,
+            wakes,
             _listener: listener,
             #[cfg(feature = "spectrum")]
             _format: format,
@@ -184,11 +188,12 @@ impl Tap {
 }
 
 /// What a tap says about itself, on `target`, from its sink's monitor when
-/// `of_a_sink`.
+/// `of_a_sink`; passive unless it `wakes` its node.
 fn tap_properties(
     identity: crate::Identity,
     target: &str,
     of_a_sink: bool,
+    wakes: bool,
 ) -> pw::properties::PropertiesBox {
     let mut props = pw::properties::properties! {
         *pw::keys::MEDIA_TYPE => "Audio",
@@ -218,8 +223,9 @@ fn tap_properties(
         *pw::keys::APP_ID => identity.app_id,
         *pw::keys::APP_NAME => identity.app_name,
         *pw::keys::NODE_NAME => identity.meter_name,
-        // Never the reason a device stays awake or a graph keeps running.
-        "node.passive" => "true",
+        // Never the reason a device stays awake or a graph keeps running,
+        // unless asked to.
+        "node.passive" => if wakes { "false" } else { "true" },
         "stream.dont-remix" => "true",
         // That node or none, as pavucontrol's peak streams ask for it
         // (`PA_STREAM_DONT_MOVE`). Without these WirePlumber moves the tap
@@ -347,6 +353,8 @@ pub(crate) struct Meters {
     wanted: RefCell<Vec<(GlobalId, bool)>>,
     /// The node whose tap tells its spectrum too.
     spectrum: Cell<Option<GlobalId>>,
+    /// The node whose tap keeps it running.
+    waking: Cell<Option<GlobalId>>,
 }
 
 impl Meters {
@@ -367,9 +375,12 @@ impl Meters {
     ) {
         self.wanted.replace(wanted.to_vec());
         let spectrum = self.spectrum.get();
+        let waking = self.waking.get();
         let mut open = self.open.borrow_mut();
         open.retain(|(node, meter)| {
-            wanted.iter().any(|(id, _)| id == node) && meter.analyzes == (spectrum == Some(*node))
+            wanted.iter().any(|(id, _)| id == node)
+                && meter.analyzes == (spectrum == Some(*node))
+                && meter.wakes == (waking == Some(*node))
         });
         for (node, of_a_sink) in wanted {
             if open.iter().any(|(id, _)| id == node) {
@@ -396,7 +407,7 @@ impl Meters {
                 core,
                 identity,
                 (*node, &target),
-                (*of_a_sink, analyzes),
+                (*of_a_sink, analyzes, waking == Some(*node)),
                 levels.clone(),
             ) {
                 Ok(meter) => open.push((*node, meter)),
@@ -418,6 +429,23 @@ impl Meters {
         levels: &flume::Sender<crate::AudioEvent>,
     ) {
         if self.spectrum.replace(node) != node {
+            let wanted = self.wanted.borrow().clone();
+            self.keep(core, identity, graph, &wanted, levels);
+        }
+    }
+
+    /// Have the tap of `node` keep it running, so it reads the level of a
+    /// microphone nothing records, and no other; the tap opens again with or
+    /// without it. A node not metered is woken once it is.
+    pub(crate) fn wake(
+        &self,
+        core: &pw::core::CoreRc,
+        identity: crate::Identity,
+        graph: &crate::Graph,
+        node: Option<GlobalId>,
+        levels: &flume::Sender<crate::AudioEvent>,
+    ) {
+        if self.waking.replace(node) != node {
             let wanted = self.wanted.borrow().clone();
             self.keep(core, identity, graph, &wanted, levels);
         }

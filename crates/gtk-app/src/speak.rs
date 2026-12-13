@@ -386,10 +386,10 @@ impl Speak {
         }
     }
 
-    /// The microphone worth metering while Speak shows: the one in use while
-    /// a program records it, not muted.
-    pub fn metered(&self, graph: &Graph) -> Option<GlobalId> {
-        self.card.metered(graph)
+    /// The microphone worth metering while Speak shows: the one in use, not
+    /// muted.
+    pub fn metered(&self) -> Option<GlobalId> {
+        self.card.metered()
     }
 
     /// The meter rests unless `node` is metered.

@@ -59,7 +59,7 @@ impl Meters {
         let spoken = graph
             .as_ref()
             .filter(|_| view.speak_shows("speak") || voice_equalized)
-            .and_then(|graph| self.speak.metered(graph));
+            .and_then(|_| self.speak.metered());
         // A microphone's equalizer opened over Microphones draws its own.
         let microphone_equalized = graph
             .as_ref()
@@ -91,6 +91,8 @@ impl Meters {
         self.programs.silence_except(only(programs_shown));
         self.programs.follow_players(programs_shown);
         audio.watch(nodes);
+        // Speak reads its microphone also while nothing records it.
+        audio.wake(spoken);
         self.equalizer.analyzed(equalized);
         if !voice_equalized || spoken.is_none() {
             self.speak.voice_equalizer.spectrum(None);

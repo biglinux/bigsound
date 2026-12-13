@@ -223,9 +223,10 @@ microphone…**, which opens **Microphones**, where each one has its own
 volume and settings (see [Microphones](#sound-outputs-and-microphones)).
 
 Below the name, a pill says **Ready** with what the level means: "Good
-level", "Low", "Almost too loud" or "Too loud" while a program records the
-microphone, else "Not in use now"; or "Muted", "No input" or "No sound
-service". Beside it the level lights up in blocks over a scale from −30 to
+level", "Low", "Almost too loud" or "Too loud", also while no program
+records the microphone: Speak keeps it open to read it, and the system's
+microphone indicator shows BigSound using it; or "Muted", "No input" or "No
+sound service". Beside it the level lights up in blocks over a scale from −30 to
 0 dB. Then come:
 - **Volume**, the microphone's volume.
 - **Even out** (ⓘ): brings loud and quiet speech closer together, as a

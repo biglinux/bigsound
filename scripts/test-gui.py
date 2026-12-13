@@ -1404,9 +1404,10 @@ def speak_page(gui, work):
              'the Speak row names the microphone in use and its volume')
     for name in ('Microfone interno', 'Realtek ALC257'):
         assert accessible(name, 'label'), name
+    # Nothing records the microphone, and Speak reads its level all the same.
     meter = accessible('Nível do som de Microfone interno', 'level bar')
-    assert meter.get_description() == 'Não está em uso', meter.get_description()
-    assert accessible('Pronto, Não está em uso', 'status bar'), 'the pill says ready'
+    wait_for(lambda: meter.get_description() not in ('', 'Não está em uso'), 'the idle microphone metered')
+    wait_for(lambda: accessible(f'Pronto, {meter.get_description()}', 'status bar'), 'the pill says the level')
     captures = [shot('speak')]
     speak_tab_order()
 
@@ -1422,6 +1423,12 @@ def speak_page(gui, work):
     wait_for(lambda: accessible('Nível do som de Microfone de teste', 'level bar').get_description() == 'Bom nível',
              'the recorded tone metered')
     wait_for(lambda: accessible('Pronto, Bom nível', 'status bar'), 'the pill says the level')
+    # With nothing recording it, Speak keeps reading the microphone.
+    recorder.terminate()
+    recorder.wait(timeout=5)
+    time.sleep(2)
+    meter = accessible('Nível do som de Microfone de teste', 'level bar')
+    assert meter.get_description() == 'Bom nível', meter.get_description()
     press('Escolher outro microfone', 'toggle button')
     press('Ajustar cada microfone…', 'button')
     wait_for(lambda: accessible('Usar Microfone de teste', 'radio button')

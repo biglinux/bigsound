@@ -206,6 +206,7 @@ fn core_survives_pipewire_restart() {
     recorder_moved(&audio, recorder, speakers, microphone);
     end_takes_only_streams(&audio, recorder, speakers);
     tone_on_one_channel(&audio, hdmi);
+    idle_microphone_woken(&audio);
     meters_close(&audio);
 
     // Scenario J: the server goes away and comes back. The old ids are handed
@@ -908,6 +909,43 @@ fn tone_on_one_channel(audio: &AudioConnection, hdmi: u32) {
     wait_for_graph(audio, "the tone to stop by itself", |graph| {
         named(graph, bigsound_audio::TEST_TONE_NODE).is_none()
     });
+}
+
+/// A microphone nothing records stays asleep under a passive tap, which
+/// then reads no level; a woken tap runs it and reads its tone.
+fn idle_microphone_woken(audio: &AudioConnection) {
+    witness(&[
+        "pw-cli",
+        "create-node",
+        "adapter",
+        "{ factory.name=audiotestsrc library.name=audiotestsrc/libspa-audiotestsrc \
+         node.name=test_idle_mic media.class=Audio/Source \
+         node.driver=true audio.position=[ MONO ] object.linger=true }",
+    ]);
+    let graph = wait_for_graph(audio, "the idle microphone", |graph| {
+        named(graph, "test_idle_mic").is_some()
+    });
+    let microphone = named(&graph, "test_idle_mic").expect("waited for it").id;
+    let heard = |event: AudioEvent| {
+        matches!(event, AudioEvent::Level { node, peak } if node == microphone && peak > 0.1)
+            .then_some(())
+    };
+    audio.send(AudioCommand::WatchLevels {
+        nodes: vec![(microphone, false)],
+    });
+    let deadline = Instant::now() + Duration::from_secs(2);
+    while let Some(left) = deadline.checked_duration_since(Instant::now()) {
+        if let Ok(event) = audio.events.recv_timeout(left) {
+            assert!(heard(event).is_none(), "a passive tap woke the microphone");
+        }
+    }
+    audio.send(AudioCommand::WakeLevel {
+        node: Some(microphone),
+    });
+    wait_for(audio, "the woken tap to read the tone", heard);
+    audio.send(AudioCommand::WakeLevel { node: None });
+    audio.send(AudioCommand::WatchLevels { nodes: Vec::new() });
+    witness(&["pw-cli", "destroy", "test_idle_mic"]);
 }
 
 /// An empty list closes every tap, and a meter whose output is unplugged goes

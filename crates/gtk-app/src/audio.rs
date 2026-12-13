@@ -103,6 +103,8 @@ pub struct Audio {
     watching: RefCell<Vec<(GlobalId, bool)>>,
     /// The node analyzed, as last asked.
     spectrum: Cell<Option<GlobalId>>,
+    /// The node its tap keeps running, as last asked.
+    waking: Cell<Option<GlobalId>>,
     /// What runs once the server answered a roundtrip, oldest first.
     roundtrips: RefCell<VecDeque<Box<dyn FnOnce()>>>,
 }
@@ -120,6 +122,7 @@ impl Audio {
             on_spectrum: RefCell::default(),
             watching: RefCell::default(),
             spectrum: Cell::new(None),
+            waking: Cell::new(None),
             roundtrips: RefCell::default(),
         });
         let events = audio.connection.events.clone();
@@ -293,6 +296,14 @@ impl Audio {
     pub fn watch_spectrum(&self, node: Option<GlobalId>) {
         if self.spectrum.replace(node) != node {
             self.send(AudioCommand::WatchSpectrum { node });
+        }
+    }
+
+    /// Keep `node`, one of the nodes [`Audio::watch`] meters, running for
+    /// its tap while nothing records it, and no other; `None` wakes none.
+    pub fn wake(&self, node: Option<GlobalId>) {
+        if self.waking.replace(node) != node {
+            self.send(AudioCommand::WakeLevel { node });
         }
     }
 

@@ -146,6 +146,12 @@ pub enum AudioCommand {
         nodes: Vec<(GlobalId, bool)>,
     },
     /// Have the level tap of `node`, which [`AudioCommand::WatchLevels`] asks
+    /// for, keep it running while nothing else does; `None` wakes none.
+    WakeLevel {
+        /// The metered node to keep running, or `None`.
+        node: Option<GlobalId>,
+    },
+    /// Have the level tap of `node`, which [`AudioCommand::WatchLevels`] asks
     /// for, tell its spectrum too ([`AudioEvent::Spectrum`]); `None` stops it.
     #[cfg(feature = "spectrum")]
     WatchSpectrum {
@@ -397,6 +403,7 @@ impl AudioCommand {
             // A meter on an id gone shows nothing, and the reader asks again
             // with each reading.
             Self::WatchLevels { .. }
+            | Self::WakeLevel { .. }
             | Self::SetSetting { .. }
             | Self::SetSystemSoundsVolume { .. }
             | Self::SetSystemSoundsMuted { .. }

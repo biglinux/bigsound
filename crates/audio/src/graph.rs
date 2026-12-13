@@ -192,6 +192,17 @@ pub struct Node {
 }
 
 impl Node {
+    /// What to call the program behind this node: its application name, else
+    /// its binary, else the node's own label.
+    #[must_use]
+    pub fn program_name(&self) -> String {
+        self.app_name
+            .clone()
+            .or_else(|| self.app_binary.clone())
+            .filter(|name| !name.is_empty())
+            .unwrap_or_else(|| self.label.clone())
+    }
+
     /// Whether this node belongs to the program that is `ours`: one of its
     /// meters or its test tone.
     ///

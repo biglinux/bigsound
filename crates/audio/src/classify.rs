@@ -124,10 +124,10 @@ impl Graph {
             })
             .map(|node| {
                 let (origin, mut chain, from) = self.walk_back(node);
-                chain.push(recorder_name(node));
+                chain.push(node.program_name());
                 Recording {
                     id: node.id,
-                    who: recorder_name(node),
+                    who: node.program_name(),
                     origin,
                     chain,
                     from,
@@ -300,15 +300,6 @@ fn enter(entered: &mut Vec<(GlobalId, usize)>, node: GlobalId, depth: usize) -> 
             true
         }
     }
-}
-
-/// What to call the program doing the recording.
-fn recorder_name(node: &Node) -> String {
-    node.app_name
-        .clone()
-        .or_else(|| node.app_binary.clone())
-        .filter(|name| !name.is_empty())
-        .unwrap_or_else(|| node.label.clone())
 }
 
 #[cfg(test)]

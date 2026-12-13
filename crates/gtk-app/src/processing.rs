@@ -139,6 +139,7 @@ pub(crate) fn way_row(
     subtitle: &str,
 ) -> adw::ActionRow {
     let row = adw::ActionRow::builder()
+        .use_markup(false)
         .title(title)
         .subtitle(subtitle)
         .activatable(true)

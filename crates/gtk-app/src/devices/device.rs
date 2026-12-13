@@ -94,6 +94,7 @@ fn format_text(format: Option<&AudioFormat>, kind: NodeKind) -> String {
 /// A row of a device's further settings.
 fn detail_row(title: &str) -> adw::ActionRow {
     adw::ActionRow::builder()
+        .use_markup(false)
         .title(title)
         .activatable(false)
         .build()

@@ -52,6 +52,7 @@ fn limit_row(title: &str, lower: f64, upper: f64) -> (adw::ActionRow, gtk::SpinB
     spin.set_valign(gtk::Align::Center);
     spin.update_property(&[gtk::accessible::Property::Label(title)]);
     let row = adw::ActionRow::builder()
+        .use_markup(false)
         .title(title)
         .visible(false)
         .build();

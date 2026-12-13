@@ -101,6 +101,7 @@ fn value_row(slider: &Slider) -> adw::PreferencesRow {
 /// The finer settings of a sound, closed: `title` over `subtitle`.
 fn fine_settings(title: &str, subtitle: &str) -> adw::ExpanderRow {
     let row = adw::ExpanderRow::builder()
+        .use_markup(false)
         .title(title)
         .subtitle(subtitle)
         .build();

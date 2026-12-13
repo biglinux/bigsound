@@ -574,6 +574,44 @@ mod tests {
         }
     }
 
+    /// The harmonic distortion of a held 50 Hz tone 6 dB over the ceiling:
+    /// the limiter's gain moves within each cycle, and a longer release
+    /// moves it less. The outputs' profiles release at 50 ms for this.
+    #[test]
+    fn long_release_cleans_held_bass() {
+        let thd = |release_ms: f32| {
+            let mut p = LoudnessProcessor::new(
+                SR,
+                LoudnessParams {
+                    amount: 0.0,
+                    level: 0.0,
+                    ceiling_db: -1.0,
+                    release_ms,
+                    limiter: true,
+                    ..Default::default()
+                },
+            );
+            let output = process(&mut p, &sine_pair(50.0, 2 * SR as usize, SR, 2.0));
+            // The last second: 50 whole cycles, the gain settled.
+            let held = &output[SR as usize..];
+            let amplitude = |harmonic: f64| {
+                let w = 2.0 * std::f64::consts::PI * 50.0 * harmonic / f64::from(SR);
+                let (re, im) = held
+                    .iter()
+                    .enumerate()
+                    .fold((0.0, 0.0), |(re, im), (i, s)| {
+                        let x = f64::from(s.0);
+                        (re + x * (w * i as f64).cos(), im + x * (w * i as f64).sin())
+                    });
+                re.hypot(im)
+            };
+            let harmonics: f64 = (2..=10).map(|k| amplitude(f64::from(k)).powi(2)).sum();
+            harmonics.sqrt() / amplitude(1.0)
+        };
+        let (fast, slow) = (thd(10.0), thd(50.0));
+        assert!(fast > 2.0 * slow, "THD at 10 ms {fast}, at 50 ms {slow}");
+    }
+
     #[test]
     fn silence_stays_exactly_silent() {
         for release_ms in RELEASES {

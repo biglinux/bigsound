@@ -115,7 +115,7 @@ pub const PARAMS: &[(&str, &[&str], Control)] = &[
     (
         "bigloud:release_ms",
         &["bigloud:release_ms"],
-        big_loud::RELEASE_MS,
+        OUTPUT_RELEASE,
     ),
     (LIMITER, &[LIMITER], OUTPUT_LIMITER),
 ];
@@ -253,9 +253,13 @@ pub(crate) const AZIMUTH: &str = "bighrtf:azimuth";
 pub(crate) const ELEVATION: &str = "bighrtf:elevation";
 /// Whether BigLoud's limiter is on: 1 on, 0 off.
 pub const LIMITER: &str = "bigloud:limiter";
-/// BigLoud's limiter on an output: off unless set by hand, so the sound
-/// keeps its peaks; a Bluetooth output holds it on (see `bigsound.device-caps`).
-const OUTPUT_LIMITER: Control = Control::new(big_loud::LIMITER.min, big_loud::LIMITER.max, 0.0);
+/// BigLoud's limiter on an output: on, since a limited peak distorts far
+/// less than the converter clipping it; Studio Reference turns it off.
+const OUTPUT_LIMITER: Control = Control::new(big_loud::LIMITER.min, big_loud::LIMITER.max, 1.0);
+/// The limiter release on an output: at 50 ms a sustained bass that keeps
+/// the limiter working distorts less than half as much as at 10 ms.
+const OUTPUT_RELEASE: Control =
+    Control::new(big_loud::RELEASE_MS.min, big_loud::RELEASE_MS.max, 50.0);
 /// Whether BigBass cuts the lows of the dry signal: 1 on, 0 off.
 pub(crate) const CUT_DRY_LOWS: &str = "bigbass:cut_dry_lows";
 pub(crate) const HRTF_GAINS: [&str; 6] = [

@@ -120,10 +120,9 @@ the HRTF off without touching the angle or the amount.
 The Headphones profile uses the separated voice (the Natural depth) with
 the equalizer on the reference curve, tuned for the center timbre the
 separated and intense voices share. It turns off the synthetic bass, the
-treble enhancement, the crossfeed and the compression. The limiter stays on as protection, with
-a 0 dBTP ceiling and a 10 ms release. The other device profiles also use
-the separated voice, with a flat equalizer; Studio Reference leaves
-spatialization off.
+treble enhancement, the crossfeed and the compression. The other device
+profiles also use the separated voice, with a flat equalizer; Studio
+Reference leaves spatialization off.
 All bundled profiles use half HRTF and half direct sound (amount 0.5), at
 47° and at height 0°. A profile saved before these controls existed plays
 as it did: the natural voice at 30°, intense at 47°, at height 0° and with
@@ -187,12 +186,15 @@ and the limiter adds about 1.6 ms of latency (77 samples at 48 kHz).
 
 The limiter's release (5 to 200 ms) is the time the gain takes to come back
 after a peak. Shorter, the music sounds denser and louder, with the quiet
-instruments further forward. Longer, it sounds cleaner. The profiles use
-10 ms. A limiter that works on heavy bass needs about 25 ms to keep from
-distorting the bass.
+instruments further forward. Longer, it sounds cleaner: a held bass 6 dB
+over the ceiling distorts 2.4 times less at 50 ms than at 10 ms (4.5 % THD
+against 11 %). Every profile but Studio Reference plays the limiter at
+−1 dBTP, −1.5 dBTP on Bluetooth, with a 50 ms release: a peak the limiter
+takes distorts far less than one the converter clips at 0 dBFS.
 
 With the limiter off, as in the Studio Reference profile, the sound is only
-delayed, and it goes past 0 dBFS when the source does.
+delayed, by the same 77 samples, and it goes past 0 dBFS when the source
+does.
 
 ## Original sound
 

@@ -642,8 +642,8 @@ mod tests {
         for (name, graph, limiter, voicing) in [
             (ORIGINAL, "original", None, None),
             ("Studio Reference", "chain", Some((0.0, 0.0)), None),
-            ("BigSound", "chain", Some((0.0, -1.0)), Some("separated")),
-            ("Headphones", "chain", Some((0.0, 0.0)), Some("separated")),
+            ("BigSound", "chain", Some((1.0, -1.0)), Some("separated")),
+            ("Headphones", "chain", Some((1.0, -1.0)), Some("separated")),
         ] {
             let profile = &profiles[name];
             let controls = with_defaults(&profile.params);
@@ -879,6 +879,7 @@ mod tests {
         let profile = &crate::profiles::bundled_profiles()["BigSound"];
         let mut controls = with_defaults(&profile.params);
         controls.insert("bigloud:ceiling_db".into(), 0.0);
+        controls.insert(LIMITER.into(), 0.0);
         let render = |left: f64, offset: f64| {
             let mut hearing = Hearing::tested(
                 [[left; 6], [-70.0; 6]].map(|ear| ear.map(Answer::Heard)),

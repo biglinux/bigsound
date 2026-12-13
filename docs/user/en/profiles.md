@@ -22,7 +22,7 @@ them is the default output, the window and `bigsound status` say so.
 
 On a Bluetooth device the limiter always stays on, with a ceiling of
 −1.5 dB at most: the codecs (SBC, aptX, AAC) distort a louder signal. If the
-profile asks for more, such as Headphones with 0 dB or Studio Reference with
+profile asks for more, such as Headphones with −1 dB or Studio Reference with
 the limiter off, the window and `bigsound status` show the ceiling kept.
 
 Processing does not recover what the Bluetooth codec threw away.

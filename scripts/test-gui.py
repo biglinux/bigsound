@@ -1990,14 +1990,23 @@ def hearing_test(gui, work):
             keys.press('Right')
         time.sleep(.3)
     def boosts():
-        return any(entry()['params'].get(f'correction_l:{band} gain', 0) > 0 for band in range(1, 17))
+        # A point above 0 dB, as the limiter's rule reads the correction: the
+        # filters solved through points at or under 0 dB can still hold a
+        # section a little above it.
+        return any(node.get_value_iface().get_current_value() > 0
+                   for node in accessibles(None, 'slider', showing=False)
+                   if node.get_name().startswith(('Ouvido esquerdo, ', 'Ouvido direito, ')))
+
+    def in_graph():
+        return any(entry()['params'].get(f'correction_{side}:{band} gain', 0) > 0
+                   for side in 'lr' for band in range(1, 17))
 
     for step in range(1, 21):
         if boosts():
             break
         press('Mais forte: Agudos (4 kHz)', 'button')
         wait_for(lambda step=step: abs(kept()['offset_db'][0][4] - step) < 1e-9, f'{step} dB by hand kept')
-    wait_for(lambda: boosts() and entry()['params']['bigloud:limiter'] == 1, 'the boost in the graph with the limiter')
+    wait_for(lambda: in_graph() and entry()['params']['bigloud:limiter'] == 1, 'the boost in the graph with the limiter')
     raised = kept()['offset_db'][0][4]
     # Another program holds the files' lock as a retaken tone is kept: the
     # write is refused and the output plays as its files hold it again.

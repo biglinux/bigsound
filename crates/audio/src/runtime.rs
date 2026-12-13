@@ -144,6 +144,10 @@ pub enum AudioCommand {
         /// The node, and whether it is an output (metered on what it plays)
         /// rather than an input (metered on what it hears).
         nodes: Vec<(GlobalId, bool)>,
+        /// The one of `nodes` whose tap keeps it running, so it reads the
+        /// level of a microphone nothing records; every other tap is
+        /// passive and never the reason a device stays awake.
+        waking: Option<GlobalId>,
     },
     /// Have the level tap of `node`, which [`AudioCommand::WatchLevels`] asks
     /// for, tell its spectrum too ([`AudioEvent::Spectrum`]); `None` stops it.

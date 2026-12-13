@@ -10,6 +10,13 @@
 /// PipeWire's recorder, which the services run by this path alone.
 const PW_CAT: &str = "/usr/bin/pw-cat";
 
+/// Whose stream a `pw-cat` of these services is: the name and icon on the
+/// stream, which a sound applet reading the stream shows in place of
+/// "pw-cat"; the client keeps pw-cat's name. No `application.id`: BigSound's
+/// window would take the stream for one of its own meters and stop counting
+/// it as a recording.
+const BIGSOUND: &str = "application.name=BigSound application.icon-name=com.bigcommunity.BigSound";
+
 /// The node properties that keep a recording on the microphone it names:
 /// never another when that one goes, and never moved by the session.
 const PINNED: &str = "node.dont-fallback=true node.dont-reconnect=true node.dont-move=true";
@@ -29,7 +36,7 @@ fn recording(microphone: &str, rate: u32, name: &str) -> big_os_kit::subprocess:
             "--target",
             microphone,
             "-P",
-            &format!("{{ node.name={name} {PINNED} }}"),
+            &format!("{{ node.name={name} {BIGSOUND} {PINNED} }}"),
             "-",
         ])
         .stdout(BigSubprocessOutputMode::Capture)

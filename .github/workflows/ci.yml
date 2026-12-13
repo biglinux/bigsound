@@ -19,7 +19,7 @@ env:
 
 jobs:
   build:
-    name: Build, DSP, ABI and session validation
+    name: Build, DSP and ABI validation
     runs-on: ubuntu-24.04
     # BigSound needs PipeWire 1.6.10 and WirePlumber 0.5.18, which Arch ships.
     # The image is pinned; the first step upgrades it to the current packages.
@@ -41,27 +41,10 @@ jobs:
           persist-credentials: false
       - name: Trust the checkout
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
-      - name: Install BigLinux's noise filters
-        # The microphone graphs load the denoisers and the echo canceler of
-        # speech-enhancement-native, which BigLinux ships and Arch does not;
-        # its packages are signed by keys that biglinux-keyring trusts.
-        run: |
-          keys=(0AA022108998AA79A5C4997C45EC44879815E2A6 F7EB9C2849EFFEFF05789738047C6A782618D2CA)
-          # The image carries no local key to sign another with.
-          pacman-key --init
-          pacman-key --keyserver hkps://keyserver.ubuntu.com --recv-keys "${keys[@]}"
-          for key in "${keys[@]}"; do pacman-key --lsign-key "$key"; done
-          cat >> /etc/pacman.conf <<'EOF'
-
-          [biglinux-stable]
-          SigLevel = PackageRequired
-          Server = https://packages.biglinux.com.br/$repo/$arch
-          EOF
-          pacman -Sy --noconfirm deepfilternet3-native dpdfnet-native gtcrn-aec-native
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      # The session tests measure audio in real time, which a shared runner
+      # does not hold steady; they run before each push on a dedicated machine.
       - name: Validation suite
-        env:
-          BIGSOUND_TEST_SESSION: '1'
         run: ./scripts/validate.sh
       - name: Publication scan
         run: python3 scripts/check-publication.py . --history

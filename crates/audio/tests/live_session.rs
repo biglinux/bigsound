@@ -206,6 +206,7 @@ fn core_survives_pipewire_restart() {
     recorder_moved(&audio, recorder, speakers, microphone);
     end_takes_only_streams(&audio, recorder, speakers);
     tone_on_one_channel(&audio, hdmi);
+    idle_microphone_woken(&audio);
     meters_close(&audio);
 
     // Scenario J: the server goes away and comes back. The old ids are handed
@@ -857,6 +858,7 @@ fn end_takes_only_streams(audio: &AudioConnection, recorder: u32, speakers: u32)
 fn tone_on_one_channel(audio: &AudioConnection, hdmi: u32) {
     audio.send(AudioCommand::WatchLevels {
         nodes: vec![(hdmi, true)],
+        waking: None,
     });
     #[cfg(feature = "spectrum")]
     audio.send(AudioCommand::WatchSpectrum { node: Some(hdmi) });
@@ -910,11 +912,55 @@ fn tone_on_one_channel(audio: &AudioConnection, hdmi: u32) {
     });
 }
 
+/// A microphone nothing records stays asleep under a passive tap, which
+/// then reads no level; a woken tap runs it and reads its tone.
+fn idle_microphone_woken(audio: &AudioConnection) {
+    witness(&[
+        "pw-cli",
+        "create-node",
+        "adapter",
+        "{ factory.name=audiotestsrc library.name=audiotestsrc/libspa-audiotestsrc \
+         node.name=test_idle_mic media.class=Audio/Source \
+         node.driver=true audio.position=[ MONO ] object.linger=true }",
+    ]);
+    let graph = wait_for_graph(audio, "the idle microphone", |graph| {
+        named(graph, "test_idle_mic").is_some()
+    });
+    let microphone = named(&graph, "test_idle_mic").expect("waited for it").id;
+    let heard = |event: AudioEvent| {
+        matches!(event, AudioEvent::Level { node, peak } if node == microphone && peak > 0.1)
+            .then_some(())
+    };
+    audio.send(AudioCommand::WatchLevels {
+        nodes: vec![(microphone, false)],
+        waking: None,
+    });
+    let deadline = Instant::now() + Duration::from_secs(2);
+    while let Some(left) = deadline.checked_duration_since(Instant::now()) {
+        if let Ok(event) = audio.events.recv_timeout(left) {
+            assert!(heard(event).is_none(), "a passive tap woke the microphone");
+        }
+    }
+    audio.send(AudioCommand::WatchLevels {
+        nodes: vec![(microphone, false)],
+        waking: Some(microphone),
+    });
+    wait_for(audio, "the woken tap to read the tone", heard);
+    audio.send(AudioCommand::WatchLevels {
+        nodes: Vec::new(),
+        waking: None,
+    });
+    witness(&["pw-cli", "destroy", "test_idle_mic"]);
+}
+
 /// An empty list closes every tap, and a meter whose output is unplugged goes
 /// with it. Moved to the default output instead, it would report that output's
 /// level under the old node.
 fn meters_close(audio: &AudioConnection) {
-    audio.send(AudioCommand::WatchLevels { nodes: Vec::new() });
+    audio.send(AudioCommand::WatchLevels {
+        nodes: Vec::new(),
+        waking: None,
+    });
     wait_for_graph(audio, "the meter to close", |graph| {
         named(graph, TESTED.meter_name).is_none()
     });
@@ -930,6 +976,7 @@ fn meters_close(audio: &AudioConnection) {
     let output = named(&graph, "test_unplugged").expect("waited for it").id;
     audio.send(AudioCommand::WatchLevels {
         nodes: vec![(output, true)],
+        waking: None,
     });
     wait_for_graph(audio, "its meter to be linked", |graph| {
         named(graph, TESTED.meter_name).is_some_and(|meter| {
@@ -942,7 +989,10 @@ fn meters_close(audio: &AudioConnection) {
     wait_for_graph(audio, "the meter to go with its output", |graph| {
         named(graph, "test_unplugged").is_none() && named(graph, TESTED.meter_name).is_none()
     });
-    audio.send(AudioCommand::WatchLevels { nodes: Vec::new() });
+    audio.send(AudioCommand::WatchLevels {
+        nodes: Vec::new(),
+        waking: None,
+    });
 }
 
 /// A setting is written where WirePlumber keeps it and read back from where its

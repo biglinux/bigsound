@@ -8,7 +8,7 @@ use crate::client::Client;
 use crate::controls::{Slider, Spec, Unit};
 use crate::device_card::{Pill, Readiness, in_use_card, line, line_title, tile, tiles};
 use crate::device_head::DeviceHead;
-use crate::devices::{self, calibration, listen_back::ListenBack};
+use crate::devices::{calibration, listen_back::ListenBack};
 use crate::layout::text;
 use crate::meter::{Meter, Size};
 use crate::naming::naming;
@@ -284,12 +284,10 @@ impl MicrophoneCard {
         }
     }
 
-    /// The microphone worth metering: the one in use while a program
-    /// records it, not muted.
-    pub(super) fn metered(&self, graph: &Graph) -> Option<GlobalId> {
-        self.volume
-            .node()
-            .filter(|node| devices::recorded(graph, *node) && !self.volume.muted())
+    /// The microphone worth metering: the one in use, not muted, which
+    /// its tap keeps running while nothing records it.
+    pub(super) fn metered(&self) -> Option<GlobalId> {
+        self.volume.node().filter(|_| !self.volume.muted())
     }
 
     /// The meter rests unless `node` is metered, saying why.

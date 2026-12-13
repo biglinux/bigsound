@@ -41,7 +41,10 @@ fn main() {
                 None => println!("no node named {name}"),
             }
         }
-        audio.send(bigsound_audio::AudioCommand::WatchLevels { nodes });
+        audio.send(bigsound_audio::AudioCommand::WatchLevels {
+            nodes,
+            waking: None,
+        });
     }
     for event in audio.events.iter() {
         match event {

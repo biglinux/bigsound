@@ -569,31 +569,32 @@ which strips take the mark, and `bigsound-audio`'s test checks the latch.
 On Speak, opened by `input-view`, by `bigsound-app --input` on a window
 already open and on a new one, and by `--page speak`, the first card names
 the microphone in use as `pactl` has it, over the model, its pill says
-"Ready, Not in use now", the meter rests with "Not in use now", and Tab
-from Choose another reaches the volume and its number, Even out's ⓘ and
-slider, Hear my voice, Adjust volume, Equalizer, Reduce background noise,
-Intensity, Voice detection, Reduce room echo and Only my voice in that
-order. `--page devices` turns the window to Devices, and
-a page it does not know is refused with exit status 2. A test source a
+"Ready" with the level, which the meter reads while nothing records the
+microphone, and Tab from Choose another reaches the volume and its number,
+Even out's ⓘ and slider, Hear my voice, Adjust volume, Equalizer, Reduce
+background noise, Intensity, Voice detection, Reduce room echo and Only my
+voice in that order. `--page devices` turns the window to Devices, and a
+page it does not know is refused with exit status 2. A test source a
 recorder records, at 50 % (−18 dBFS), is offered by Change the microphone
 with Adjust each microphone…; choosing it makes it `pactl`'s default
-source, its meter and the pill say "Good level", and Adjust each
-microphone… opens Microphones with both. Even out off 0 turns the
-compressor on at that intensity and at 0 off; the noise filter's Off,
-Economical and High quality, the intensity (by drag in the shared capture
-entry first) and Reduce room echo reach the microphone app's settings.json
-and its `show`, and the echo card's tag then reads what `processing.lua`
-tells of the canceler; Adjust volume opens the calibration, and Hear my
-voice links the listen-back nodes in `pw-dump` until pressed again.
-Equalizer opens the voice's equalizer, where Podcast writes the podcast
-curve to the settings and the shared entry, Natural turns the equalizer
-off, a point moved from the keyboard is the person's curve, and a point
-raised past what its lowered neighbors let the curve reach stops there
-with a line that says so. The voice gate runs with the noise filter
-and has no switch; Voice detection, said as its number, reaches the
-settings and the shared entry and goes while the noise filter is off, and
-a DFN3 tuning set on the command
-line shows its note in the noise filter's card until Back to default.
+source, its meter and the pill say "Good level", and with its recorder
+stopped the meter still follows it down to "Low"; Adjust each microphone…
+opens Microphones with both. Even out off 0 turns the compressor on at
+that intensity and at 0 off; the noise filter's Off, Economical and High
+quality, the intensity (by drag in the shared capture entry first) and
+Reduce room echo reach the microphone app's settings.json and its `show`,
+and the echo card's tag then reads what `processing.lua` tells of the
+canceler; Adjust volume opens the calibration, and Hear my voice links the
+listen-back nodes in `pw-dump` until pressed again. Equalizer opens the
+voice's equalizer, where Podcast writes the podcast curve to the settings
+and the shared entry, Natural turns the equalizer off, a point moved from
+the keyboard is the person's curve, and a point raised past what its
+lowered neighbors let the curve reach stops there with a line that says
+so. The voice gate runs with the noise filter and has no switch; Voice
+detection, said as its number, reaches the settings and the shared entry
+and goes while the noise filter is off, and a DFN3 tuning set on the
+command line shows its note in the noise filter's card until Back to
+default.
 
 On Listen, Choose another ends in Play on several places…,
 which shows check boxes, the speakers checked, writes nothing yet and puts

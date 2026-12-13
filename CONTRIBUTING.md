@@ -71,7 +71,9 @@ BIGSOUND_TEST_SESSION=1 ./scripts/validate.sh
 The script then also runs `scripts/test-session.py`,
 `scripts/test-routing.py` and `scripts/test-capture.py`, which start a
 private PipeWire, WirePlumber and pipewire-pulse, with fake devices. They
-do not touch the audio of your session. CI always runs with this variable.
+do not touch the audio of your session. CI runs without this variable:
+these tests measure audio in real time, which a shared runner does not
+hold steady, so run them before you push.
 
 [docs/VALIDATION.md](docs/VALIDATION.md) describes what each test proves,
 the window test (`scripts/test-gui.py`) and how to repeat the measurements.

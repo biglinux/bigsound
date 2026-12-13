@@ -229,18 +229,10 @@ fn more_filters(
 
 /// The row that opens a microphone's equalizer.
 fn equalizer_row() -> adw::ActionRow {
-    let row = adw::ActionRow::builder()
-        .title(tr("Adjust equalizer"))
-        .subtitle(tr("Twelve points and automatic volume"))
-        .activatable(true)
-        .build();
-    row.add_suffix(
-        &gtk::Image::builder()
-            .icon_name("go-next-symbolic")
-            .accessible_role(gtk::AccessibleRole::Presentation)
-            .build(),
-    );
-    row
+    crate::layout::leading_row(
+        &tr("Adjust equalizer"),
+        &tr("Twelve points and automatic volume"),
+    )
 }
 
 impl Chain {

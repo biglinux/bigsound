@@ -13,18 +13,8 @@ pub(super) struct HearingTest {
 
 impl HearingTest {
     pub(super) fn new() -> Self {
-        let row = adw::ActionRow::builder()
-            .title(tr("Adjust to my hearing"))
-            .activatable(true)
-            .action_name("app.hearing-view")
-            .use_markup(false)
-            .build();
-        row.add_suffix(
-            &gtk::Image::builder()
-                .icon_name("go-next-symbolic")
-                .accessible_role(gtk::AccessibleRole::Presentation)
-                .build(),
-        );
+        let row = crate::layout::leading_row(&tr("Adjust to my hearing"), "");
+        row.set_action_name(Some("app.hearing-view"));
         HearingTest { row }
     }
 

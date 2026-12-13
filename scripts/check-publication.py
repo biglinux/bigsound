@@ -15,8 +15,8 @@ RULES = {
     'cloud-access-key': rb'\b(?:AKIA|ASIA)[A-Z0-9]{16}\b',
     'api-secret': rb'\bsk-(?:proj-)?[A-Za-z0-9_-]{32,}',
     # The tests and the guides write their examples for the made-up people
-    # ana, anabela and tester; any other name may be a real one.
-    'personal-absolute-path': rb'/(?:home|Users)/(?!(?:ana|anabela|tester)/)[A-Za-z0-9_.-]+/',
+    # ana, anabel, anabela and tester; any other name may be a real one.
+    'personal-absolute-path': rb'/(?:home|Users)/(?!(?:ana|anabel|anabela|tester)/)[A-Za-z0-9_.-]+/',
     'ai-coauthor': (rb'(?im)^co' + rb'-authored-by:\s*[^\n]*(?:clau' + rb'de|anthro' + rb'pic|openai|codex)'),
     'legal-case-number': rb'\b\d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}\b',
     'brazilian-person-id': rb'\b\d{3}\.\d{3}\.\d{3}-\d{2}\b',

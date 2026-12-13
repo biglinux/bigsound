@@ -177,8 +177,8 @@ impl Session {
     }
 
     fn extra_recheck(&self) -> bool {
-        let first = self.results[self.first][RECHECK].and_then(threshold);
-        let again = self.rechecks.first().copied().and_then(threshold);
+        let first = self.results[self.first][RECHECK].and_then(Answer::threshold);
+        let again = self.rechecks.first().copied().and_then(Answer::threshold);
         matches!((first, again), (Some(a), Some(b)) if (a - b).abs() >= RECHECK_DB)
     }
 
@@ -225,7 +225,7 @@ impl Session {
         let last = ear_done
             .checked_sub(1)
             .and_then(|at| self.results[ear][ORDER[at]])
-            .and_then(threshold);
+            .and_then(Answer::threshold);
         last.map_or(THRESHOLD_DB.min, |last| last - START_BELOW_DB)
     }
 
@@ -302,21 +302,11 @@ impl Session {
     }
 }
 
-/// The threshold of an answer, `None` when unconfirmed.
-fn threshold(answer: Answer) -> Option<f64> {
-    match answer {
-        Answer::Heard(db) => Some(db),
-        Answer::AtOrBelowFloor => Some(THRESHOLD_DB.min),
-        Answer::AboveCeiling => Some(THRESHOLD_DB.max),
-        Answer::Unconfirmed => None,
-    }
-}
-
 /// One answer from a tone heard two or three times.
 fn combine(answers: &[Answer]) -> Answer {
     let mut levels: Vec<f64> = answers
         .iter()
-        .filter_map(|answer| threshold(*answer))
+        .filter_map(|answer| answer.threshold())
         .collect();
     levels.sort_by(f64::total_cmp);
     match levels.as_slice() {

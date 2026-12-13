@@ -197,26 +197,6 @@ fn tap_properties(
 ) -> pw::properties::PropertiesBox {
     let mut props = pw::properties::properties! {
         *pw::keys::MEDIA_TYPE => "Audio",
-        // **Every mark upstream documents for "this is monitoring", because
-        // the readers are not all ours.** Our own classifier is satisfied by
-        // `media.role=monitor` and the application id, and that was all this
-        // carried, so every other tool on the machine counted these taps as
-        // an application recording. Measured through the PulseAudio
-        // compatibility layer with a card open: `pactl list source-outputs`
-        // reported three streams named after the application, with
-        // `media.category = Capture`, which is exactly what pavucontrol's
-        // Recording tab, plasma-pa and GNOME's microphone indicator read. A
-        // mixer whose own level bar makes it look like a recorder is the
-        // recording list problem from the other side.
-        //
-        // `stream.monitor` is the key PipeWire documents for it and the one
-        // the Pulse layer forwards; `Monitor` is a documented value of
-        // `media.category` beside Playback and Capture. The direction is
-        // passed to `connect` explicitly below, so naming the category
-        // Monitor does not decide which way this stream runs.
-        *pw::keys::MEDIA_CATEGORY => "Monitor",
-        *pw::keys::MEDIA_ROLE => "monitor",
-        "stream.monitor" => "true",
         // No hardware behind it, which is what the lists that separate
         // devices from plumbing read.
         "node.virtual" => "true",
@@ -241,6 +221,33 @@ fn tap_properties(
         // never moved.
         *pw::keys::TARGET_OBJECT => target,
     };
+    if wakes {
+        // A tap that keeps a microphone running records it, and says so: the
+        // echo canceler links only for a recorder, and the system's
+        // microphone indicator shows who has the microphone open.
+        props.insert(*pw::keys::MEDIA_CATEGORY, "Capture");
+    } else {
+        // **Every mark upstream documents for "this is monitoring", because
+        // the readers are not all ours.** Our own classifier is satisfied by
+        // `media.role=monitor` and the application id, and that was all this
+        // carried, so every other tool on the machine counted these taps as
+        // an application recording. Measured through the PulseAudio
+        // compatibility layer with a card open: `pactl list source-outputs`
+        // reported three streams named after the application, with
+        // `media.category = Capture`, which is exactly what pavucontrol's
+        // Recording tab, plasma-pa and GNOME's microphone indicator read. A
+        // mixer whose own level bar makes it look like a recorder is the
+        // recording list problem from the other side.
+        //
+        // `stream.monitor` is the key PipeWire documents for it and the one
+        // the Pulse layer forwards; `Monitor` is a documented value of
+        // `media.category` beside Playback and Capture. The direction is
+        // passed to `connect` explicitly below, so naming the category
+        // Monitor does not decide which way this stream runs.
+        props.insert(*pw::keys::MEDIA_CATEGORY, "Monitor");
+        props.insert(*pw::keys::MEDIA_ROLE, "monitor");
+        props.insert("stream.monitor", "true");
+    }
     if of_a_sink {
         // The sink's own output rather than something playing into it.
         props.insert("stream.capture.sink", "true");
@@ -351,15 +358,16 @@ pub(crate) struct Meters {
     open: RefCell<Vec<(GlobalId, Meter)>>,
     /// The nodes asked for last, kept for a change of `spectrum`.
     wanted: RefCell<Vec<(GlobalId, bool)>>,
+    /// The node asked for last whose tap keeps it running.
+    waking: Cell<Option<GlobalId>>,
     /// The node whose tap tells its spectrum too.
     spectrum: Cell<Option<GlobalId>>,
-    /// The node whose tap keeps it running.
-    waking: Cell<Option<GlobalId>>,
 }
 
 impl Meters {
     /// Keep exactly these nodes metered: open what is missing, drop what is not
-    /// wanted any more.
+    /// wanted any more. The tap of `waking` keeps its node running (see
+    /// [`AudioCommand::WatchLevels`](crate::AudioCommand::WatchLevels)).
     ///
     /// One call per change rather than an add and a remove, because the caller's
     /// question is always "these rows are on screen" and computing the
@@ -370,12 +378,12 @@ impl Meters {
         core: &pw::core::CoreRc,
         identity: crate::Identity,
         graph: &crate::Graph,
-        wanted: &[(GlobalId, bool)],
+        (wanted, waking): (&[(GlobalId, bool)], Option<GlobalId>),
         levels: &flume::Sender<crate::AudioEvent>,
     ) {
         self.wanted.replace(wanted.to_vec());
+        self.waking.set(waking);
         let spectrum = self.spectrum.get();
-        let waking = self.waking.get();
         let mut open = self.open.borrow_mut();
         open.retain(|(node, meter)| {
             wanted.iter().any(|(id, _)| id == node)
@@ -430,24 +438,7 @@ impl Meters {
     ) {
         if self.spectrum.replace(node) != node {
             let wanted = self.wanted.borrow().clone();
-            self.keep(core, identity, graph, &wanted, levels);
-        }
-    }
-
-    /// Have the tap of `node` keep it running, so it reads the level of a
-    /// microphone nothing records, and no other; the tap opens again with or
-    /// without it. A node not metered is woken once it is.
-    pub(crate) fn wake(
-        &self,
-        core: &pw::core::CoreRc,
-        identity: crate::Identity,
-        graph: &crate::Graph,
-        node: Option<GlobalId>,
-        levels: &flume::Sender<crate::AudioEvent>,
-    ) {
-        if self.waking.replace(node) != node {
-            let wanted = self.wanted.borrow().clone();
-            self.keep(core, identity, graph, &wanted, levels);
+            self.keep(core, identity, graph, (&wanted, self.waking.get()), levels);
         }
     }
 
@@ -456,6 +447,8 @@ impl Meters {
     pub(crate) fn clear(&self) {
         self.open.borrow_mut().clear();
         self.wanted.borrow_mut().clear();
+        self.waking.set(None);
+        self.spectrum.set(None);
     }
 }
 

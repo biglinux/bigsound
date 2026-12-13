@@ -225,8 +225,8 @@ Embaixo do nome, uma pílula diz **Pronto** com o que o nível quer dizer:
 "Bom nível", "Baixo", "Quase alto demais" ou "Alto demais", também quando
 nenhum programa grava o microfone: Falar o mantém aberto para lê-lo, e o
 indicador de microfone do sistema mostra o BigSound usando-o; ou "Mudo",
-"Sem entrada" ou "Sem serviço de som". Ao lado, o nível acende em blocos sobre
-uma escala de −30 a 0 dB. Depois vêm:
+"Sem entrada" ou "Sem serviço de som". Ao lado, o nível acende em blocos
+sobre uma escala de −30 a 0 dB. Depois vêm:
 - **Volume**, o volume do microfone.
 - **Nivelar** (ⓘ): aproxima a fala alta da fala baixa, como um compressor;
   em 0 % fica desligado.

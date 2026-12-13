@@ -90,9 +90,8 @@ impl Meters {
             .silence_except(only(view.speak_shows("microphones")));
         self.programs.silence_except(only(programs_shown));
         self.programs.follow_players(programs_shown);
-        audio.watch(nodes);
         // Speak reads its microphone also while nothing records it.
-        audio.wake(spoken);
+        audio.watch(nodes, spoken);
         self.equalizer.analyzed(equalized);
         if !voice_equalized || spoken.is_none() {
             self.speak.voice_equalizer.spectrum(None);

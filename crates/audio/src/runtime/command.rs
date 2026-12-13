@@ -45,8 +45,7 @@ pub(super) fn apply(building: &Rc<Building>, command: &AudioCommand) {
                 &[NodeKind::Source, NodeKind::Sink],
             );
         }
-        AudioCommand::WatchLevels { nodes } => watch_levels(building, nodes),
-        AudioCommand::WakeLevel { node } => wake_level(building, *node),
+        AudioCommand::WatchLevels { nodes, waking } => watch_levels(building, nodes, *waking),
         #[cfg(feature = "spectrum")]
         AudioCommand::WatchSpectrum { node } => watch_spectrum(building, *node),
         AudioCommand::ChooseOutput {
@@ -187,7 +186,6 @@ fn level_change(command: &AudioCommand) -> Option<(Level, LevelChange<'_>)> {
         | AudioCommand::PlayOn { .. }
         | AudioCommand::RecordFrom { .. }
         | AudioCommand::WatchLevels { .. }
-        | AudioCommand::WakeLevel { .. }
         | AudioCommand::ChooseOutput { .. }
         | AudioCommand::ChooseProfile { .. }
         | AudioCommand::SetLatencyOffset { .. }
@@ -240,30 +238,19 @@ fn change_level(building: &Rc<Building>, level: Level, change: &LevelChange) {
     }
 }
 
-/// Meter exactly `nodes`, on the live connection; with none, nothing.
-fn watch_levels(building: &Building, nodes: &[(GlobalId, bool)]) {
+/// Meter exactly `nodes`, the tap of `waking` keeping it running, on the
+/// live connection; with none, nothing.
+fn watch_levels(building: &Building, nodes: &[(GlobalId, bool)], waking: Option<GlobalId>) {
     let core = building.core.borrow().clone();
     match core {
         Some(core) => building.meters.keep(
             &core,
             building.identity,
             &building.graph.borrow(),
-            nodes,
+            (nodes, waking),
             &building.events,
         ),
         None => building.meters.clear(),
-    }
-}
-
-fn wake_level(building: &Building, node: Option<GlobalId>) {
-    if let Some(core) = building.core.borrow().clone() {
-        building.meters.wake(
-            &core,
-            building.identity,
-            &building.graph.borrow(),
-            node,
-            &building.events,
-        );
     }
 }
 

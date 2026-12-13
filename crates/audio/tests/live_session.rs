@@ -858,6 +858,7 @@ fn end_takes_only_streams(audio: &AudioConnection, recorder: u32, speakers: u32)
 fn tone_on_one_channel(audio: &AudioConnection, hdmi: u32) {
     audio.send(AudioCommand::WatchLevels {
         nodes: vec![(hdmi, true)],
+        waking: None,
     });
     #[cfg(feature = "spectrum")]
     audio.send(AudioCommand::WatchSpectrum { node: Some(hdmi) });
@@ -932,6 +933,7 @@ fn idle_microphone_woken(audio: &AudioConnection) {
     };
     audio.send(AudioCommand::WatchLevels {
         nodes: vec![(microphone, false)],
+        waking: None,
     });
     let deadline = Instant::now() + Duration::from_secs(2);
     while let Some(left) = deadline.checked_duration_since(Instant::now()) {
@@ -939,12 +941,15 @@ fn idle_microphone_woken(audio: &AudioConnection) {
             assert!(heard(event).is_none(), "a passive tap woke the microphone");
         }
     }
-    audio.send(AudioCommand::WakeLevel {
-        node: Some(microphone),
+    audio.send(AudioCommand::WatchLevels {
+        nodes: vec![(microphone, false)],
+        waking: Some(microphone),
     });
     wait_for(audio, "the woken tap to read the tone", heard);
-    audio.send(AudioCommand::WakeLevel { node: None });
-    audio.send(AudioCommand::WatchLevels { nodes: Vec::new() });
+    audio.send(AudioCommand::WatchLevels {
+        nodes: Vec::new(),
+        waking: None,
+    });
     witness(&["pw-cli", "destroy", "test_idle_mic"]);
 }
 
@@ -952,7 +957,10 @@ fn idle_microphone_woken(audio: &AudioConnection) {
 /// with it. Moved to the default output instead, it would report that output's
 /// level under the old node.
 fn meters_close(audio: &AudioConnection) {
-    audio.send(AudioCommand::WatchLevels { nodes: Vec::new() });
+    audio.send(AudioCommand::WatchLevels {
+        nodes: Vec::new(),
+        waking: None,
+    });
     wait_for_graph(audio, "the meter to close", |graph| {
         named(graph, TESTED.meter_name).is_none()
     });
@@ -968,6 +976,7 @@ fn meters_close(audio: &AudioConnection) {
     let output = named(&graph, "test_unplugged").expect("waited for it").id;
     audio.send(AudioCommand::WatchLevels {
         nodes: vec![(output, true)],
+        waking: None,
     });
     wait_for_graph(audio, "its meter to be linked", |graph| {
         named(graph, TESTED.meter_name).is_some_and(|meter| {
@@ -980,7 +989,10 @@ fn meters_close(audio: &AudioConnection) {
     wait_for_graph(audio, "the meter to go with its output", |graph| {
         named(graph, "test_unplugged").is_none() && named(graph, TESTED.meter_name).is_none()
     });
-    audio.send(AudioCommand::WatchLevels { nodes: Vec::new() });
+    audio.send(AudioCommand::WatchLevels {
+        nodes: Vec::new(),
+        waking: None,
+    });
 }
 
 /// A setting is written where WirePlumber keeps it and read back from where its

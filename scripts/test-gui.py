@@ -1426,9 +1426,10 @@ def speak_page(gui, work):
     # With nothing recording it, Speak keeps reading the microphone.
     recorder.terminate()
     recorder.wait(timeout=5)
-    time.sleep(2)
+    run(['pactl', 'set-source-volume', TONE, '5%'])
     meter = accessible('Nível do som de Microfone de teste', 'level bar')
-    assert meter.get_description() == 'Bom nível', meter.get_description()
+    wait_for(lambda: meter.get_description() == 'Baixo', 'the unrecorded microphone metered lower')
+    run(['pactl', 'set-source-volume', TONE, '50%'])
     press('Escolher outro microfone', 'toggle button')
     press('Ajustar cada microfone…', 'button')
     wait_for(lambda: accessible('Usar Microfone de teste', 'radio button')

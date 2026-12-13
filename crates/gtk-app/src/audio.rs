@@ -101,10 +101,10 @@ pub struct Audio {
     on_spectrum: RefCell<Option<SpectrumListener>>,
     /// The nodes being metered, as last asked.
     watching: RefCell<Vec<(GlobalId, bool)>>,
+    /// The metered node woken, as last asked.
+    waking: Cell<Option<GlobalId>>,
     /// The node analyzed, as last asked.
     spectrum: Cell<Option<GlobalId>>,
-    /// The node its tap keeps running, as last asked.
-    waking: Cell<Option<GlobalId>>,
     /// What runs once the server answered a roundtrip, oldest first.
     roundtrips: RefCell<VecDeque<Box<dyn FnOnce()>>>,
 }
@@ -121,8 +121,8 @@ impl Audio {
             on_level: RefCell::default(),
             on_spectrum: RefCell::default(),
             watching: RefCell::default(),
-            spectrum: Cell::new(None),
             waking: Cell::new(None),
+            spectrum: Cell::new(None),
             roundtrips: RefCell::default(),
         });
         let events = audio.connection.events.clone();
@@ -148,6 +148,7 @@ impl Audio {
                         audio.heard.set(true);
                         audio.graph.replace(None);
                         audio.watching.borrow_mut().clear();
+                        audio.waking.set(None);
                         audio.spectrum.set(None);
                         audio.announce();
                     }
@@ -299,22 +300,16 @@ impl Audio {
         }
     }
 
-    /// Keep `node`, one of the nodes [`Audio::watch`] meters, running for
-    /// its tap while nothing records it, and no other; `None` wakes none.
-    pub fn wake(&self, node: Option<GlobalId>) {
-        if self.waking.replace(node) != node {
-            self.send(AudioCommand::WakeLevel { node });
-        }
-    }
-
-    /// Meter exactly `nodes`, and nothing when it is empty. A list equal to
-    /// the one asked last is not sent again.
-    pub fn watch(&self, nodes: Vec<(GlobalId, bool)>) {
-        if *self.watching.borrow() == nodes {
+    /// Meter exactly `nodes`, and nothing when it is empty; the tap of
+    /// `waking`, one of them, keeps it running while nothing records it. A
+    /// request equal to the one asked last is not sent again.
+    pub fn watch(&self, nodes: Vec<(GlobalId, bool)>, waking: Option<GlobalId>) {
+        if *self.watching.borrow() == nodes && self.waking.get() == waking {
             return;
         }
         self.watching.replace(nodes.clone());
-        self.send(AudioCommand::WatchLevels { nodes });
+        self.waking.set(waking);
+        self.send(AudioCommand::WatchLevels { nodes, waking });
     }
 }
 

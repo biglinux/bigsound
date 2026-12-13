@@ -7,6 +7,7 @@
 # big-gtk-kit skip libadwaita::builders::ComboRowBuilder::build: factories of its own, see above
 # big-gtk-kit skip gtk4::builders::DropDownBuilder::build: factories of its own, see above
 disallowed-methods = [
+    { path = "glib::find_program_in_path", reason = "also searches relative PATH entries, the working directory included; ask `big_os_kit::subprocess::program_on_path` or `find_program`" },
     # >>> big-gtk-kit bans, written from the kit revision Cargo.lock pins
     { path = "relm4::set_global_css", reason = "a provider made by relm4 answers prefers-color-scheme, prefers-contrast and prefers-reduced-motion from its own properties, light and no preference; use `big_gtk_kit::css::install`", allow-invalid = true },
     { path = "relm4::set_global_css_with_priority", reason = "a provider made by relm4 answers prefers-color-scheme, prefers-contrast and prefers-reduced-motion from its own properties, light and no preference; use `big_gtk_kit::css::install`", allow-invalid = true },

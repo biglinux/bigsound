@@ -20,7 +20,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::Duration;
 
-use super::PW_CAT;
+use super::{BIGSOUND, PW_CAT};
 use big_os_kit::subprocess::{BigSubprocessChild, BigSubprocessOutputMode, BigSubprocessSpec};
 
 /// How often the streams are checked while the input stays open.
@@ -52,7 +52,7 @@ fn player() -> BigSubprocessSpec {
             "--channels=1",
             "--format=f32",
             "-P",
-            "{ node.name=biglinux-mic-monitor media.name=\"Listen back\" }",
+            &format!("{{ node.name=biglinux-mic-monitor media.name=\"Listen back\" {BIGSOUND} }}"),
             "-",
         ])
         .stdin(Vec::new())
@@ -221,6 +221,7 @@ mod tests {
         let argv = recorder("alsa_input.usb").resolved().argv;
         let at = argv.iter().position(|arg| arg == "-P").unwrap();
         assert!(argv[at + 1].contains(super::super::PINNED), "{argv:?}");
+        assert!(argv[at + 1].contains(super::BIGSOUND), "{argv:?}");
         assert!(argv.contains(&String::from("alsa_input.usb")), "{argv:?}");
         let argv = player().resolved().argv;
         assert!(

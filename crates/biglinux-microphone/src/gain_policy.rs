@@ -154,6 +154,9 @@ pub struct GainPolicy {
     settle_until: f64,
 }
 
+/// How far over the noise floor, in dB, a voice the controller follows sits.
+pub(crate) const TRUSTED_SNR_DB: f64 = 10.0;
+
 /// How far under the reachable level a voice may still sit before the
 /// controller stops treating it as one. See `reachable` in `update`.
 ///
@@ -436,7 +439,7 @@ impl GainPolicy {
             >= self.config.target_speech_dbfs - (self.evidence_max_boost_db + UNREACHABLE_SLACK_DB);
         reachable
             && features.speech_probability >= 0.8
-            && features.snr_db >= 10.0
+            && features.snr_db >= TRUSTED_SNR_DB
             && !features.far_end_only
             && !features.unreliable_double_talk
     }

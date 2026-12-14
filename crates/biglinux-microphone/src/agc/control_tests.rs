@@ -528,3 +528,25 @@ fn farther_voice_followed_in_minutes() {
     let output = -36.0 + drift_under(-36.0, 120).1;
     assert!((-16.6..=-7.4).contains(&output), "{output}");
 }
+
+/// Guards: regression: the volume moves only while a voice is heard. A pass
+/// lifting a weak microphone holds still through a pause, where the voice
+/// gate leaves the meter at its floor, instead of walking on toward the
+/// target.
+#[test]
+fn pauses_hold_the_volume() {
+    let mut c = SourceController::for_calibration(0.3, -18.0, Some(-50.0)).unwrap();
+    background(&mut c, -95.0);
+    for i in 0..60 {
+        tick(&mut c, peak(i, -45.0));
+    }
+    let before = c.applied_db();
+    for _ in 0..60 {
+        tick(&mut c, -95.0);
+    }
+    assert!(
+        (c.applied_db() - before).abs() < 1e-9,
+        "{before} -> {}",
+        c.applied_db()
+    );
+}

@@ -1,7 +1,7 @@
 //! Pure source-volume adapter. Kept independent of PipeWire/configuration I/O so
 //! normalization, readback reconciliation and manual ownership can be unit-tested.
 
-use crate::gain_policy::{Config, Decision, Features, GainPolicy};
+use crate::gain_policy::{Config, Decision, Features, GainPolicy, TRUSTED_SNR_DB};
 
 use super::features::FeatureExtractor;
 
@@ -43,6 +43,9 @@ fn agc_config(target_dbfs: f64, base_db: f64, noise_ceiling_dbfs: Option<f64>) -
         // The extractor already requires 1.2 seconds of modulated evidence.
         // This short extra guard must not exclude ordinary short syllables.
         speech_hold_s: 0.1,
+        // The volume moves only while a voice is heard: a pause, which the
+        // voice gate leaves at the meter's floor, freezes it at once.
+        track_release_s: 0.0,
         ..Config::default()
     }
 }
@@ -354,12 +357,18 @@ impl SourceController {
         if !admissible {
             self.policy.interrupt_tracking();
         }
-        let features = if muted || self.applied_volume == 0.0 {
+        let mut features = if muted || self.applied_volume == 0.0 {
             self.extractor.source_muted()
         } else {
             self.extractor
                 .observe(peak_dbfs, applied_gain, dt, admissible)
         };
+        // A frame no louder than the noise floor by the margin of trusted
+        // speech is a pause, whatever the speech window still holds: the
+        // volume waits for the voice to come back.
+        if peak_dbfs - applied_gain < features.noise_dbfs + TRUSTED_SNR_DB {
+            features.speech_probability = 0.0;
+        }
         let mut decision = self.decide(&features, peak_dbfs, applied_gain, dt)?;
         let (lower, upper) = self.window_bounds();
         let mut target_db = (self.base_db + decision.digital_gain_db).clamp(lower, upper);

@@ -159,6 +159,7 @@ fn pass_config(base_db: f64, noise_ceiling_dbfs: Option<f64>) -> crate::gain_pol
         max_boost_db: (control::MAX_VOL_DB - base_db).max(0.0),
         min_digital_db: (control::MIN_VOL_DB - base_db).min(0.0),
         rise_ceil_db_per_s: 8.0,
+        track_release_s: 0.0,
         ..crate::gain_policy::Config::default()
     }
 }

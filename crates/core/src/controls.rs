@@ -391,7 +391,7 @@ const DEPTH_MODES: [f64; 4] = [0.0, 1.0, 3.0, 2.0];
 const CROSSFEED: &str = "bigcross:amount";
 
 /// The HRTF amount of the Soft depth: the separated voicing with more of
-/// the direct sound, chosen by ear over the natural voicing it replaced.
+/// the direct sound.
 const SOFT_AMOUNT: f64 = 0.3;
 
 /// The controls that set the depth to `value`, or `None` outside 0..=3. The

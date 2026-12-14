@@ -141,9 +141,8 @@ Right under it, a card says what BigSound optimizes the output for:
 "Chosen by you") and what the type does. **Change** opens the list of
 types: **Automatic** (named after the type it picks), Laptop speakers,
 Headphones, Bluetooth speaker, TV or monitor, Speakers and **Original sound
-(no enhancements)**, and the profile of yours that plays, while one does.
-While you chose the type, **Back to automatic** gives the output
-Automatic's pick again. What each type does is in [Profiles](profiles.md).
+(no enhancements)**, and the profiles you saved. While you chose the
+type, **Back to automatic** gives the output Automatic's pick again. What each type does is in [Profiles](profiles.md).
 
 An output BigSound does not recognize plays the original sound, and the
 card asks **Speaker or headphones?** instead, with **Speaker**,

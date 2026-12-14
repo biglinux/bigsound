@@ -115,7 +115,9 @@ pub fn valid_output_name(name: &str) -> bool {
 /// What the person said about an output on one Route, by its key.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Output {
-    /// The output's key, as a device's (see [`Adjustment::device`]).
+    /// The output's key, as a device's (see [`Adjustment::device`]). Files
+    /// keep it as `name`, the field that held the `node.name` before outputs
+    /// had keys; on an output without a Route the two are the same.
     #[serde(rename = "name")]
     pub key: String,
     /// Automatic takes it for a headphone.

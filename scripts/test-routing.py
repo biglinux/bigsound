@@ -843,14 +843,17 @@ def check_device_finite_controls(m):
     m.run('pw-metadata', '-n', 'bigsound-devices', '0', key, written, 'Spa:String:JSON')
     wait_for(lambda: m.graph_controls(LAPTOP) == before, 'the graph back on its entry')
     # An entry Automatic no longer picks, as Restore defaults leaves one a
-    # profile chosen before: the output plays Automatic's pick with the
-    # entry's corrections, which belong to the device.
-    stale = dict(entry, automatic='BigSound',
-                 params=dict(entry['params'], **{'bigbass:mix': 0.25, 'correction_l:1 gain': 3.0}))
+    # profile chosen before: the output plays Automatic's pick with what the
+    # entry's corrections carry, which belongs to the device.
+    carried = {'correction_l:1 gain': 3.0, 'bigloud:limiter': 1.0}
+    stale = dict(entry, automatic='BigSound', carried=carried,
+                 params=dict(entry['params'], **{'bigbass:mix': 0.25}))
     m.run('pw-metadata', '-n', 'bigsound-devices', '0', key, json.dumps(stale), 'Spa:String:JSON')
     wait_for(lambda: (m.graph_controls(LAPTOP) or {}).get('correction_l:1 gain') == 3.0,
              'the correction of a stale entry over the pick')
-    assert m.graph_controls(LAPTOP)['bigbass:mix'] != 0.25, 'the pick, not the stale profile'
+    controls = m.graph_controls(LAPTOP)
+    assert controls['bigloud:limiter'] == 1.0, controls
+    assert controls['bigbass:mix'] != 0.25, 'the pick, not the stale profile'
     m.run('pw-metadata', '-n', 'bigsound-devices', '0', key, written, 'Spa:String:JSON')
     wait_for(lambda: m.graph_controls(LAPTOP) == before, 'the graph back on its entry')
     print("ok - an output keeps the graph's value for an infinite control in its entry, and a stale "

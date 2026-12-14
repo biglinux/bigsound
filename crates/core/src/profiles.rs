@@ -4,7 +4,7 @@
 use crate::adjustments;
 use crate::controls::{
     AZIMUTH, BASS_BOOST, ELEVATION, FIXED_RELEASE, HRTF_AMOUNT, HRTF_MODE, LEGACY_EQUALIZER,
-    LEGACY_LEVEL, LEVEL, LIMITER, NIGHT, PARAMS, TARGET_LUFS, control_value, legacy_points,
+    LEGACY_LEVEL, LEVEL, LIMITER, NIGHT, PARAMS, TARGET_LUFS, VOICE, control_value, legacy_points,
 };
 use crate::correction::Corrections;
 use crate::head_model::{Bundled, HeadModel, Hrtf};
@@ -394,14 +394,14 @@ fn profile_files(dir: &Path) -> Vec<PathBuf> {
 }
 
 /// `base` as a device with `corrections` plays it: while a headphone
-/// correction is on, without the profile's own equalizer curve, so the
-/// headphones are not corrected twice. The controls the person changed on
-/// the device go over it.
+/// correction is on, without the profile's own equalizer curve and
+/// headphone voicing, so the headphones are not corrected twice. The
+/// controls the person changed on the device go over it.
 pub(crate) fn corrected_base(base: &Profile, corrections: &Corrections) -> Profile {
     let mut profile = base.clone();
     if corrections.headphone_playing().is_some() {
         for (name, _, control) in PARAMS {
-            if name.starts_with("bigeq:") {
+            if name.starts_with("bigeq:") || *name == VOICE {
                 profile.params.insert((*name).to_string(), control.default);
             }
         }
@@ -666,7 +666,8 @@ mod tests {
     }
 
     /// While a headphone correction is on, the profile plays without its
-    /// equalizer curve; a band the person set on the device still plays.
+    /// headphone voicing and equalizer curve; a band the person set on the
+    /// device still plays.
     #[test]
     fn headphone_correction_turns_curve_off() {
         use crate::correction::{Corrections, Headphone};
@@ -699,6 +700,7 @@ mod tests {
         };
         let (curve, _) = restore(&profiles, Some(&entry), headphones);
         assert_eq!(bands(&curve), [-1.2, 2.4, -2.0, 2.0]);
+        assert_eq!(curve.params[VOICE], 1.0);
         entry.corrections = Corrections {
             headphone: Some(Headphone {
                 name: "HD 600".into(),
@@ -710,6 +712,7 @@ mod tests {
         };
         let (corrected, _) = restore(&profiles, Some(&entry), headphones);
         assert_eq!(bands(&corrected), [0.0, 0.0, -2.0, 0.0]);
+        assert_eq!(corrected.params[VOICE], 0.0);
         // What the device remembers from what it plays keeps only the
         // person's band.
         let base = corrected_base(headphones, &entry.corrections);

@@ -129,7 +129,34 @@ pub fn device_entry(
     if let Some((voicing, _)) = hrtf_voicing(controls[HRTF_MODE]) {
         entry["voicing"] = voicing.into();
     }
+    if !corrections.is_empty() {
+        entry["carried"] = serde_json::json!(carried_values(corrections));
+    }
     entry
+}
+
+/// The values `corrections` set over whichever profile plays: the
+/// correction nodes, the equalizer curve and headphone voicing off under a
+/// headphone correction (see `crate::profiles::corrected_base`), and the
+/// limiter on while they hold peaks. `processing.lua` lays them over
+/// Automatic's pick when it is another profile than the entry plays; the
+/// ceiling stays the pick's, at or below [`HELD_CEILING_DB`] in each.
+fn carried_values(corrections: &Corrections) -> BTreeMap<String, f64> {
+    let mut carried: BTreeMap<String, f64> = correction_values(corrections.channels().as_ref())
+        .into_iter()
+        .collect();
+    if corrections.headphone_playing().is_some() {
+        let flat = with_defaults(&HashMap::new());
+        for (name, value) in all_values(&flat) {
+            if name.starts_with("bigeq:") || name.starts_with("bigvoice:") {
+                carried.insert(name.to_string(), value);
+            }
+        }
+    }
+    if corrections.holds_peaks() {
+        carried.insert(crate::controls::LIMITER.to_string(), 1.0);
+    }
+    carried
 }
 
 /// The [`device_entry`] of a device that plays `profile`, marked for
@@ -943,6 +970,39 @@ mod tests {
         );
         assert_eq!(flat["params"]["correction_r:16 gain"].as_f64(), Some(0.0));
         assert!(flat["params"].get("correction_r:16 kind").is_none());
+        assert!(flat.get("carried").is_none());
+        // What Automatic's pick plays instead of Headphones keeps the
+        // correction, without a curve or voicing of its own.
+        let carried = |name: &str| entry["carried"][name].as_f64();
+        assert_eq!(carried("correction_l:1 gain"), Some(-2.5));
+        assert_eq!(carried("bigeq:5 gain"), Some(0.0));
+        assert_eq!(carried("bigvoice:5 gain"), Some(0.0));
+        assert_eq!(carried(crate::controls::LIMITER), None);
+    }
+
+    /// `processing.lua` carries the limiter of a correction that holds peaks
+    /// over Automatic's pick and keeps the pick's ceiling, so each profile a
+    /// rule of the configuration picks has one no higher than
+    /// [`device_entry`] holds.
+    #[test]
+    fn picked_profiles_hold_peaks_low() {
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../configs/wireplumber/80-bigsound.conf.in"
+        );
+        let config = std::fs::read_to_string(path).unwrap();
+        let profiles = crate::profiles::bundled_profiles();
+        let picked: BTreeSet<&str> = config
+            .split("profile = \"")
+            .skip(1)
+            .filter_map(|rest| rest.split('"').next())
+            .filter(|name| *name != ORIGINAL && profiles.contains_key(*name))
+            .collect();
+        assert_eq!(picked.len(), 5, "{picked:?}");
+        for name in picked {
+            let ceiling = with_defaults(&profiles[name].params)[CEILING];
+            assert!(ceiling <= HELD_CEILING_DB, "{name}: {ceiling} dB");
+        }
     }
 
     /// processing.lua plays a profile Automatic picks from the section

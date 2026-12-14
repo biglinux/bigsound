@@ -680,8 +680,9 @@ end
 
 -- What `output` plays: its entry while it has no `automatic` (the person
 -- chose it) or Automatic still picks the profile it names, else
--- Automatic's pick as "bigsound.profiles" holds it, with the corrections
--- of the entry, which belong to the device and not to a pick.
+-- Automatic's pick as "bigsound.profiles" holds it, with the values the
+-- entry's corrections set over any profile ("carried"), which belong to
+-- the device and not to a pick.
 local function entry_of (output)
   local automatic = automatic_of (output)
   local value = devices:get (ENTRY .. output.key)
@@ -691,7 +692,7 @@ local function entry_of (output)
   end
   local pick = automatic and bundled [automatic]
   if not pick or automatic == ORIGINAL or type (entry) ~= "table"
-      or type (entry.params) ~= "table" then
+      or type (entry.carried) ~= "table" then
     return pick
   end
   local corrected = {}
@@ -702,8 +703,8 @@ local function entry_of (output)
   for name, held in pairs (pick.params or {}) do
     corrected.params [name] = held
   end
-  for name, held in pairs (entry.params) do
-    if type (name) == "string" and name:find ("^correction_[lr]:") then
+  for name, held in pairs (entry.carried) do
+    if type (name) == "string" and type (held) == "number" then
       corrected.params [name] = held
     end
   end

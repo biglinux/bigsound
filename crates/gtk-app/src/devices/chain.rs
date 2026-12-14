@@ -133,14 +133,6 @@ fn voice_about() -> String {
     tr("Keeps only your voice: other voices near you and the TV are removed.")
 }
 
-/// Name `expander` after its title: libadwaita names its header, and a
-/// screen reader reaches the row itself without one.
-fn named(expander: &adw::ExpanderRow) {
-    expander
-        .upcast_ref::<gtk::Widget>()
-        .update_property(&[gtk::accessible::Property::Label(&expander.title())]);
-}
-
 impl Heading {
     fn new() -> Self {
         let state = adw::ActionRow::builder()
@@ -204,11 +196,7 @@ fn more_filters(
     compressor: &adw::PreferencesRow,
     equalizer: &adw::ActionRow,
 ) -> adw::ExpanderRow {
-    let more = adw::ExpanderRow::builder()
-        .title(tr("More filters"))
-        .subtitle(tr("Even out speech and equalizer"))
-        .build();
-    named(&more);
+    let more = crate::layout::expander(&tr("More filters"), &tr("Even out speech and equalizer"));
     let switch = |toggle: &Toggle, title: &str, subtitle: &str| {
         switch_row(&toggle.switch, &tr(title), &tr(subtitle))
     };

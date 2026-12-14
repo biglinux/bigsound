@@ -100,7 +100,7 @@ ligada, não aparece: não há o que oferecer.
 processing: on
 device: Áudio interno Estéreo analógico [alsa_output.pci-0000_00_1f.3.analog-stereo]
 graph: live
-limiter: on, ceiling -1.0 dB
+limiter: off
 profile: Headphones
 choice: automatic
 ```

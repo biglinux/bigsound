@@ -235,7 +235,7 @@ pub struct Devices {
     pub(super) program_name: ProgramName,
     client: Weak<Client>,
     /// BigSound's state as the page last showed it: the output asked
-    /// "Looks like headphones?" about, and what recorders of each output hear.
+    /// "Speaker or headphones?" about, and what recorders of each output hear.
     state: RefCell<State>,
     /// The devices whose sound reached full scale, until the person clears
     /// the mark: inputs, and the output in use playing Original sound.
@@ -548,7 +548,7 @@ impl Devices {
         }
     }
 
-    /// BigSound's state: which output it asks "Looks like headphones?" about,
+    /// BigSound's state: which output it asks "Speaker or headphones?" about,
     /// which plays Original sound, what recorders hear, each microphone's
     /// volume for the voice and own filters, and the corrections of the
     /// output in use.

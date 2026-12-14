@@ -60,6 +60,7 @@ pub const PARAMS: &[(&str, &[&str], Control)] = &[
     ),
     (HRTF_MODE, &HRTF_GAINS, HRTF),
     (HRTF_AMOUNT, &HRTF_GAINS, hrtf::AMOUNT),
+    (VOICE, &VOICE_PORTS, VOICE_SHARE),
     // The angle chooses the impulse responses a graph loads, not a graph
     // control (see `reconcile::device_entry`).
     (AZIMUTH, &[], hrtf::AZIMUTH),
@@ -239,8 +240,9 @@ pub fn auto_preamp(points: &[Band; POINTS]) -> f64 {
 /// saved before then keeps it.
 pub(crate) const FIXED_RELEASE: (&str, f64) = ("bigloud:release_ms", 50.0);
 
-/// 0 off, 1 natural, 2 intense, 3 separated: the voicing of the HRTF path,
-/// whose set the graph loads (see [`hrtf_voicing`]).
+/// 0 off, 1 and 3 separated, 2 intense: the voicing of the HRTF path,
+/// whose set the graph loads (see [`hrtf_voicing`]). 1 is the Soft depth,
+/// which plays the separated set with less of it (see [`SOFT_AMOUNT`]).
 pub(crate) const HRTF_MODE: &str = "bighrtf:mode";
 /// The range of [`HRTF_MODE`]; the BigSound profile plays separated, the
 /// Natural depth.
@@ -253,15 +255,43 @@ pub(crate) const AZIMUTH: &str = "bighrtf:azimuth";
 pub(crate) const ELEVATION: &str = "bighrtf:elevation";
 /// Whether BigLoud's limiter is on: 1 on, 0 off.
 pub const LIMITER: &str = "bigloud:limiter";
-/// BigLoud's limiter on an output: on, since a limited peak distorts far
-/// less than the converter clipping it; Studio Reference turns it off.
-const OUTPUT_LIMITER: Control = Control::new(big_loud::LIMITER.min, big_loud::LIMITER.max, 1.0);
+/// BigLoud's limiter on an output: off unless set by hand, since holding
+/// the peaks took the impact out of loud tracks; a Bluetooth output holds it
+/// on (see `bigsound.device-caps`).
+const OUTPUT_LIMITER: Control = Control::new(big_loud::LIMITER.min, big_loud::LIMITER.max, 0.0);
 /// The limiter release on an output: at 50 ms a sustained bass that keeps
 /// the limiter working distorts less than half as much as at 10 ms.
 const OUTPUT_RELEASE: Control =
     Control::new(big_loud::RELEASE_MS.min, big_loud::RELEASE_MS.max, 50.0);
 /// Whether BigBass cuts the lows of the dry signal: 1 on, 0 off.
 pub(crate) const CUT_DRY_LOWS: &str = "bigbass:cut_dry_lows";
+/// How much of the headphone voicing's own curve plays, 0 to 1, while the
+/// HRTF plays the intense or the separated set (see [`voice_values`]).
+pub(crate) const VOICE: &str = "bighrtf:voice";
+const VOICE_SHARE: Control = Control::new(0.0, 1.0, 0.0);
+/// The headphone voicing's curve at the points of [`LISTEN_POINTS`]: the
+/// part of the reference timbre that `scripts/make-hrir.py` (`MONO_DB`)
+/// leaves out of the intense and separated sets, played after the blend.
+const VOICE_CURVE_DB: [f64; POINTS] = [
+    -2.9, -2.5, -1.2, 1.2, 2.4, 2.5, 4.4, 2.1, 2.0, 0.5, 0.1, 0.0,
+];
+/// The gain of each point of `bigvoice`, BigEq's instance that plays that
+/// curve. Its preamp stays at 0 dB: taking back the loudness the curve adds
+/// made the voicing sound less immersive, and the limiter holds the peaks.
+const VOICE_PORTS: [&str; POINTS] = [
+    "bigvoice:1 gain",
+    "bigvoice:2 gain",
+    "bigvoice:3 gain",
+    "bigvoice:4 gain",
+    "bigvoice:5 gain",
+    "bigvoice:6 gain",
+    "bigvoice:7 gain",
+    "bigvoice:8 gain",
+    "bigvoice:9 gain",
+    "bigvoice:10 gain",
+    "bigvoice:11 gain",
+    "bigvoice:12 gain",
+];
 pub(crate) const HRTF_GAINS: [&str; 6] = [
     "hrtf_l:Gain 1",
     "hrtf_l:Gain 2",
@@ -275,9 +305,8 @@ pub(crate) const HRTF_GAINS: [&str; 6] = [
 /// blend constants; `None` when the mode plays none.
 pub(crate) fn hrtf_voicing(mode: f64) -> Option<(&'static str, &'static hrtf::Voicing)> {
     match mode {
-        1.0 => Some((VOICINGS[0], &hrtf::NATURAL)),
-        2.0 => Some((VOICINGS[1], &hrtf::INTENSE)),
-        3.0 => Some((VOICINGS[2], &hrtf::SEPARATED)),
+        2.0 => Some((VOICINGS[0], &hrtf::INTENSE)),
+        1.0 | 3.0 => Some((VOICINGS[1], &hrtf::SEPARATED)),
         _ => None,
     }
 }
@@ -309,6 +338,8 @@ pub(crate) fn internal_values(
             0.0
         };
         vec![(PREAMP, preamp)]
+    } else if public == VOICE {
+        voice_values(controls)
     } else if public == HRTF_MODE || public == HRTF_AMOUNT {
         let gains = hrtf_gains(controls[HRTF_MODE], controls[HRTF_AMOUNT]);
         internals
@@ -324,6 +355,19 @@ pub(crate) fn internal_values(
     }
 }
 
+/// `bigvoice`'s gains for `controls`: [`VOICE`]'s share of the headphone
+/// curve while the HRTF plays a voicing, none while it is off.
+fn voice_values(controls: &HashMap<String, f64>) -> Vec<(&'static str, f64)> {
+    let share = if hrtf_voicing(controls[HRTF_MODE]).is_some() {
+        controls[VOICE]
+    } else {
+        0.0
+    };
+    // Adding 0 turns the -0 of a cut times no share into 0.
+    let gains = VOICE_CURVE_DB.iter().map(|gain| gain * share + 0.0);
+    VOICE_PORTS.iter().copied().zip(gains).collect()
+}
+
 /// The internal LADSPA controls public control `name` sets; `None` for a
 /// name that is no control.
 pub fn resolve_internal(name: &str) -> Option<&'static [&'static str]> {
@@ -333,28 +377,30 @@ pub fn resolve_internal(name: &str) -> Option<&'static [&'static str]> {
         .map(|(_, internals, _)| *internals)
 }
 
-/// Public alias over the HRTF mode: 0 Off, 1 Soft, 2 Natural, 3 Intense,
-/// which play the natural, separated and intense voicings (see
-/// `DEPTH_MODES`). Profiles hold the controls it sets, never the alias.
+/// Public alias over the HRTF mode: 0 Off, 1 Soft, 2 Natural, 3 Intense;
+/// Soft and Natural play the separated voicing, Intense the intense one
+/// (see `DEPTH_MODES`). Profiles hold the controls it sets, never the alias.
 pub const DEPTH: &str = "depth";
 
-/// The [`HRTF_MODE`] of each depth. The window names the separated voicing
-/// Natural and the natural voicing Soft; the modes keep their numbers, which
+/// The [`HRTF_MODE`] of each depth. The modes keep their numbers, which
 /// saved profiles hold.
 const DEPTH_MODES: [f64; 4] = [0.0, 1.0, 3.0, 2.0];
 
-/// The crossfeed, which no depth plays: Soft played it before it played the
-/// natural voicing.
+/// The crossfeed, which no depth plays: Soft played it before it played a
+/// voicing.
 const CROSSFEED: &str = "bigcross:amount";
 
-/// The controls that set the depth to `value` over `controls`, or `None`
-/// outside 0..=3. The value rounds to a whole depth, as the HRTF mode does.
-/// Every depth turns the crossfeed off. Soft, Natural and Intense are
-/// presets of the HRTF stage: their voicing with the speakers at
-/// [`hrtf::NATURAL_AZIMUTH`] for Soft and [`hrtf::INTENSE_AZIMUTH`] for the
-/// other two, the elevation kept, and the default amount when the amount
-/// was 0.
-pub fn depth_controls(value: f64, controls: &HashMap<String, f64>) -> Option<HashMap<String, f64>> {
+/// The HRTF amount of the Soft depth: the separated voicing with more of
+/// the direct sound, chosen by ear over the natural voicing it replaced.
+const SOFT_AMOUNT: f64 = 0.3;
+
+/// The controls that set the depth to `value`, or `None` outside 0..=3. The
+/// value rounds to a whole depth, as the HRTF mode does. Every depth turns
+/// the crossfeed off. Soft, Natural and Intense are presets of the HRTF
+/// stage: their voicing with the speakers at [`hrtf::INTENSE_AZIMUTH`], the
+/// elevation kept, and their amount, 0.3 for Soft and the default for the
+/// other two.
+pub fn depth_controls(value: f64) -> Option<HashMap<String, f64>> {
     let rounded = value.round();
     if !(0.0..=3.0).contains(&rounded) {
         return None;
@@ -362,15 +408,13 @@ pub fn depth_controls(value: f64, controls: &HashMap<String, f64>) -> Option<Has
     let mode = DEPTH_MODES[rounded as usize];
     let mut set = HashMap::from([(CROSSFEED.to_string(), 0.0), (HRTF_MODE.to_string(), mode)]);
     if mode > 0.0 {
-        let azimuth = if mode == 1.0 {
-            hrtf::NATURAL_AZIMUTH
+        let amount = if mode == 1.0 {
+            SOFT_AMOUNT
         } else {
-            hrtf::INTENSE_AZIMUTH
+            hrtf::AMOUNT.default
         };
-        set.insert(AZIMUTH.to_string(), azimuth);
-        if controls[HRTF_AMOUNT] == 0.0 {
-            set.insert(HRTF_AMOUNT.to_string(), hrtf::AMOUNT.default);
-        }
+        set.insert(AZIMUTH.to_string(), hrtf::INTENSE_AZIMUTH);
+        set.insert(HRTF_AMOUNT.to_string(), amount);
     }
     Some(set)
 }
@@ -500,31 +544,57 @@ mod tests {
     )]
     use super::*;
 
+    /// Guards: regression: the Headphones profile plays, in its voicing's
+    /// own equalizer, the curve its equalizer held before (oracle: that
+    /// profile's points as the release before shipped them), with its own
+    /// equalizer flat and the voicing's preamp at 0 dB, as that release's
+    /// was; Soft plays it too, and Off plays it flat.
+    #[test]
+    fn headphone_voicing_holds_its_curve() {
+        const BEFORE: [f64; POINTS] = [
+            -2.9, -2.5, -1.2, 1.2, 2.4, 2.5, 4.4, 2.1, 2.0, 0.5, 0.1, 0.0,
+        ];
+        let profile = &crate::profiles::bundled_profiles()["Headphones"];
+        let mut controls = with_defaults(&profile.params);
+        let values = |controls: &HashMap<String, f64>| -> HashMap<&str, f64> {
+            all_values(controls).into_iter().collect()
+        };
+        let played = values(&controls);
+        for (index, before) in BEFORE.iter().enumerate() {
+            let number = index + 1;
+            assert_eq!(played[format!("bigvoice:{number} gain").as_str()], *before);
+            assert_eq!(played[format!("bigeq:{number} gain").as_str()], 0.0);
+        }
+        assert_eq!(played.get("bigvoice:preamp"), None);
+        controls.insert(HRTF_MODE.into(), 1.0);
+        assert_eq!(values(&controls), played, "Soft plays the curve too");
+        controls.insert(HRTF_MODE.into(), 0.0);
+        let flat = values(&controls);
+        assert!(VOICE_PORTS.iter().all(|port| flat[port] == 0.0));
+    }
+
     /// The depth alias, from the specification: Off turns the HRTF stage
-    /// off; Soft, Natural and Intense set the natural, separated and
-    /// intense voicings at 30°, 47° and 47°, keep the elevation, and bring
-    /// the amount to its default only from 0. Every depth turns the
-    /// crossfeed off.
+    /// off; Soft, Natural and Intense set the separated, separated and
+    /// intense voicings at 47°, keep the elevation, and set the amount to
+    /// 0.3, 0.5 and 0.5. Every depth turns the crossfeed off.
     #[test]
     fn depth_presets_set_voicing_and_angle() {
         let mut from = with_defaults(&HashMap::new());
         from.insert(AZIMUTH.into(), 60.0);
         from.insert(ELEVATION.into(), 15.0);
         from.insert("bigcross:amount".into(), 0.4);
-        let (off, half, default) = (0.0, 0.75, Some(hrtf::AMOUNT.default));
         // (depth, amount before, mode, azimuth, amount set)
         let table = [
-            (0.0, off, 0.0, None, None),
-            (1.0, off, 1.0, Some(30.0), default),
-            (1.0, half, 1.0, Some(30.0), None),
-            (2.0, off, 3.0, Some(47.0), default),
-            (2.0, half, 3.0, Some(47.0), None),
-            (3.0, off, 2.0, Some(47.0), default),
-            (3.0, half, 2.0, Some(47.0), None),
+            (0.0, 0.75, 0.0, None, None),
+            (1.0, 0.0, 1.0, Some(47.0), Some(0.3)),
+            (1.0, 0.75, 1.0, Some(47.0), Some(0.3)),
+            (2.0, 0.0, 3.0, Some(47.0), Some(0.5)),
+            (2.0, 0.75, 3.0, Some(47.0), Some(0.5)),
+            (3.0, 0.3, 2.0, Some(47.0), Some(0.5)),
         ];
         for (value, amount, mode, azimuth, amount_set) in table {
             from.insert(HRTF_AMOUNT.into(), amount);
-            let set = depth_controls(value, &from).unwrap();
+            let set = depth_controls(value).unwrap();
             let row = format!("depth {value} from amount {amount}");
             assert_eq!(set[HRTF_MODE], mode, "{row}");
             assert_eq!(set["bigcross:amount"], 0.0, "{row}");
@@ -535,15 +605,15 @@ mod tests {
             after.extend(set);
             assert_eq!(depth(&after), value, "{row}");
         }
-        assert_eq!(depth_controls(2.6, &from).unwrap()[HRTF_MODE], 2.0);
+        assert_eq!(depth_controls(2.6).unwrap()[HRTF_MODE], 2.0);
         // The crossfeed Soft played before: Soft until Off turns it off.
         let mut crossfeed = from.clone();
         crossfeed.insert(HRTF_MODE.into(), 0.0);
         assert_eq!(depth(&crossfeed), 1.0);
-        crossfeed.extend(depth_controls(0.0, &crossfeed).unwrap());
+        crossfeed.extend(depth_controls(0.0).unwrap());
         assert_eq!(depth(&crossfeed), 0.0);
         for value in [f64::NAN, f64::INFINITY, -0.6, 3.5] {
-            assert!(depth_controls(value, &from).is_none(), "{value}");
+            assert!(depth_controls(value).is_none(), "{value}");
         }
     }
 
@@ -615,7 +685,7 @@ mod tests {
         // graph loads for it.
         for (mode, playing, voicing) in [
             (0.0, "1", None),
-            (1.0, "23", Some("natural")),
+            (1.0, "23", Some("separated")),
             (2.0, "23", Some("intense")),
             (3.0, "23", Some("separated")),
         ] {
@@ -730,9 +800,16 @@ mod tests {
         for node in ["hrtf_dry_l", "hrtf_dry_r"] {
             wanted.push((format!("{node}:Delay (s)"), dry_delay));
         }
-        // The kind of each equalizer point, which no entry sets.
+        // The kind of each equalizer point, which no entry sets, the
+        // places of the voicing's points, which stay those of an output,
+        // and the voicing's preamp at 0 dB.
+        wanted.push(("bigvoice:preamp".to_string(), 0.0));
         for (index, point) in LISTEN_POINTS.iter().enumerate() {
-            wanted.push((format!("bigeq:{} kind", index + 1), point.kind.control()));
+            let number = index + 1;
+            wanted.push((format!("bigeq:{number} kind"), point.kind.control()));
+            wanted.push((format!("bigvoice:{number} kind"), point.kind.control()));
+            wanted.push((format!("bigvoice:{number} freq"), point_freq(index).default));
+            wanted.push((format!("bigvoice:{number} q"), point_q(index).default));
         }
         // The correction starts flat, as a device without one renders it.
         wanted.extend(correction_values(None));

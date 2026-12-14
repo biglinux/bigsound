@@ -231,7 +231,8 @@ class Session(routing.AudioSession):
     def null_sink(self):
         self.run('pw-cli', 'create-node', 'adapter',
                  '{ factory.name = support.null-audio-sink node.name = ' + NULL + ' media.class = Audio/Sink '
-                 'audio.position = [ FL FR ] object.linger = true device.api = alsa priority.driver = 1000 }')
+                 'audio.position = [ FL FR ] object.linger = true device.api = alsa device.form-factor = speaker '
+                 'priority.driver = 1000 }')
         wait_for(lambda: self.node(NULL), 'null device')
 
     def silence(self, seconds):
@@ -245,7 +246,7 @@ class Session(routing.AudioSession):
         fifo = self.tmp / 'device.fifo'
         self.pipe_module = self.run('pactl', 'load-module', 'module-pipe-sink', f'file={fifo}', f'sink_name={PIPE}',
                                     'format=float32le', 'rate=48000', 'channels=2',
-                                    'sink_properties=device.api=alsa').strip()
+                                    'sink_properties="device.api=alsa device.form-factor=speaker"').strip()
         self.pipe = Pipe(fifo)
         wait_for(lambda: self.node(PIPE), 'pipe device')
 
@@ -348,7 +349,7 @@ class Session(routing.AudioSession):
         self.set_on_pipe('bighrtf:amount', 1)
         others = {'d1': 'd2', 'd2': 'd1'}
         unlike = [(others[subject], angle)] + ([(subject, 'az47-el0')] if angle != 'az47-el0' else [])
-        for mode, name in ((0, None), (1, 'natural'), (2, 'intense'), (3, 'separated')):
+        for mode, name in ((0, None), (1, 'separated'), (2, 'intense'), (3, 'separated')):
             self.set_on_pipe('bighrtf:mode', mode)
             # Each mode loads the graph again with its voicing's set, none
             # for 0; at the whole amount every voicing has the same gains.
@@ -652,7 +653,7 @@ def check_changed_profile_synced(s, manager):
     headphones = next(p for p in s.profiles.glob('*.json') if json.loads(p.read_text())['name'] == 'Headphones')
     shipped = headphones.read_text()
     profile = json.loads(shipped)
-    assert profile['params']['bigeq:7_gain'] == 4.4, profile['params']
+    assert profile['params']['bigeq:7_gain'] == 0, profile['params']
     profile['params']['bigeq:7_gain'] = 5
     headphones.write_text(json.dumps(profile))
     first = manager.show('bigsound-sync.service', 'InvocationID')['InvocationID']
@@ -665,7 +666,7 @@ def check_changed_profile_synced(s, manager):
     wait_for(lambda: s.live_controls(NULL).get('bigeq:7 gain') == 5, 'the changed profile in the null device')
     headphones.write_text(shipped)
     s.cli('sync')
-    assert s.entry(NULL)['params']['bigeq:7 gain'] == 4.4
+    assert s.entry(NULL)['params']['bigeq:7 gain'] == 0
     print('Units: a WirePlumber restart runs bigsound-sync.service again, which publishes a bundled profile '
           'the package changed, its revision one up, and the graph plays it')
 
@@ -777,7 +778,7 @@ def check_controls_and_depth(s):
     cli = s.cli
     # 27 controls, the equalizer's 12 points of three each and its
     # automatic volume, and the depth alias.
-    assert len(cli('list').splitlines()) == 65
+    assert len(cli('list').splitlines()) == 66
     # Profiles installed on the host (/usr/share/bigsound/profiles)
     # are listed too.
     bundle = {json.loads(p.read_text())['name'] for p in (s.root / 'crates/core/data/profiles').glob('*.json')}
@@ -791,22 +792,20 @@ def check_controls_and_depth(s):
     for name in (' ', ' lead', 'x' * 65, 'tab\there'):
         cli('profile', 'save', name, ok=False)
 
-    # Depth: Soft, Natural and Intense are the natural, separated and intense
-    # voicings at 30°, 47° and 47°; every depth turns the crossfeed off, the
-    # elevation stays, and an amount of 0 becomes the default, 0.5.
+    # Depth: Soft, Natural and Intense are the separated, separated and
+    # intense voicings at 47°, with 0.3, 0.5 and 0.5 of the HRTF; every depth
+    # turns the crossfeed off, the elevation stays, and Off keeps the amount.
     assert float(cli('get', 'depth')) == 2
     cli('set', 'bighrtf:elevation', '15')
+    cli('set', 'bighrtf:azimuth', '60')
     cli('set', 'bighrtf:amount', '0')
     cli('set', 'bigcross:amount', '0.4')
-    for depth, controls, azimuth in ((1, {'bigcross:amount': 0, 'bighrtf:mode': 1}, 30),
-                                     (2, {'bigcross:amount': 0, 'bighrtf:mode': 3}, 47),
-                                     (3, {'bigcross:amount': 0, 'bighrtf:mode': 2}, 47),
-                                     (0, {'bigcross:amount': 0, 'bighrtf:mode': 0}, 47)):
+    for depth, mode, amount in ((1, 1, .3), (2, 3, .5), (3, 2, .5), (0, 0, .5)):
         cli('set', 'depth', str(depth))
         assert float(cli('get', 'depth')) == depth
-        assert (float(cli('get', 'bighrtf:azimuth')), float(cli('get', 'bighrtf:elevation'))) == (azimuth, 15)
-        # Soft brings the amount from 0 to 0.5, which stays.
-        assert float(cli('get', 'bighrtf:amount')) == .5
+        assert (float(cli('get', 'bighrtf:azimuth')), float(cli('get', 'bighrtf:elevation'))) == (47, 15)
+        assert float(cli('get', 'bighrtf:amount')) == amount, depth
+        controls = {'bigcross:amount': 0, 'bighrtf:mode': mode, 'bighrtf:amount': amount}
         wait_for(lambda: s.profile_is_live(controls), f'depth {depth} live')
     for value in ('4', '-1', 'nan'):
         cli('set', 'depth', value, ok=False)
@@ -825,19 +824,30 @@ def check_controls_and_depth(s):
 
 # Outputs as PipeWire 1.6 names them, what else their node says, and the
 # profile Automatic plays on them, from the specification of each bundled
-# profile's devices. USB_RECORDING is answered "recording" first.
-USB_RECORDING = 'alsa_output.usb-Generic_USB_Microphone-00.analog-stereo'
+# profile's devices: an output no rule knows plays Original sound, and
+# BigSound asks what it is. USB_UNKNOWN is answered "speaker" first.
+USB_UNKNOWN = 'alsa_output.usb-Generic_USB_Audio-00.analog-stereo'
+BLUETOOTH_UNKNOWN = 'bluez_output.00_1C_77_D4_E5_F6.1'
+PLATFORM_UNKNOWN = 'alsa_output.platform-qa.analog-stereo'
 AUTOMATIC = (
     ('alsa_output.pci-0000_00_1f.3-platform-skl_hda_dsp_generic.HiFi__Speaker__sink', 'device.api = alsa',
      'Laptop Speaker'),
     ('alsa_output.pci-0000_01_00.1.hdmi-stereo', 'device.api = alsa', 'HDMI / TV'),
     ('bluez_output.00_1A_7D_DA_71_13.1', 'device.api = bluez5 device.form-factor = speaker', 'Bluetooth'),
     ('bluez_output.00_1B_66_A1_B2_C3.1', 'device.api = bluez5 device.form-factor = headphone', 'Headphones'),
+    (BLUETOOTH_UNKNOWN, 'device.api = bluez5', ORIGINAL),
+    ('bluez_output.00_1D_88_A1_B2_C3.0',
+     'device.api = bluez5 device.form-factor = headset api.bluez5.profile = headset-head-unit', ORIGINAL),
     ('alsa_output.usb-Focusrite_Scarlett_2i2_USB-00.pro-output-0',
      'device.api = alsa device.bus = usb device.profile.name = pro-output-0 device.profile.pro = true', ORIGINAL),
-    (USB_RECORDING, 'device.api = alsa device.bus = usb', ORIGINAL),
-    ('alsa_output.platform-qa.analog-stereo', 'device.api = alsa', 'BigSound'),
+    ('alsa_output.usb-Generic_USB_Speaker-00.analog-stereo',
+     'device.api = alsa device.bus = usb device.form-factor = speaker', 'BigSound'),
+    (USB_UNKNOWN, 'device.api = alsa device.bus = usb', 'BigSound'),
+    (PLATFORM_UNKNOWN, 'device.api = alsa', ORIGINAL),
+    # Tuned by a node.software-dsp.rules filter: Original sound, not asked about.
+    ('alsa_output.qa-platform-dsp', 'device.api = alsa device.form-factor = speaker', ORIGINAL),
 )
+UNKNOWN = {BLUETOOTH_UNKNOWN, PLATFORM_UNKNOWN}
 
 
 def check_automatic(s):
@@ -854,8 +864,8 @@ def check_automatic(s):
               'audio.position = [ FL FR ] object.linger = true ' + props + ' }')
         wait_for(lambda name=name: name in s.run('pactl', 'list', 'short', 'sinks'), name)
         players.append(s.start(['pw-cat', '--playback', '--target', name, str(s.silence(600))], 'automatic-player'))
-    cli('device', 'recording', USB_RECORDING)
-    wait_for(lambda: s.entry(USB_RECORDING, 'output.') == {'headphone': False, 'recording': True},
+    cli('device', 'speaker', USB_UNKNOWN)
+    wait_for(lambda: s.entry(USB_UNKNOWN, 'output.') == {'headphone': False, 'speaker': True},
              'the answer written for processing.lua')
     # The card with two sockets plays through its ALSA headphone socket
     # since check_socket_entries.
@@ -863,10 +873,14 @@ def check_automatic(s):
         s.run('pactl', 'set-default-sink', name)
         wait_for(lambda name=name, expected=expected: s.listening().get('key', '').split('::')[0] == name
                  and s.listening().get('automatic') == expected, f'Automatic picks {expected} for {name}')
+        assert s.listening().get('unknown', False) == (name in UNKNOWN), s.listening()
+        assert ('kind: not known' in cli('status')) == (name in UNKNOWN), cli('status')
         if expected == ORIGINAL:
             # PipeWire 1.6 reports the controls of a graph taken out of a
-            # converter until its next Props change.
-            assert s.listening().get('graph') == ORIGINAL, s.listening()
+            # converter until its next Props change. A Bluetooth output
+            # keeps the limiter alone.
+            graph = 'limiter' if 'bluez5' in props else ORIGINAL
+            wait_for(lambda graph=graph: s.listening().get('graph') == graph, f'{graph} on {name}')
         elif name != PORTS:
             params = json.loads(bundled[expected].read_text())['params']
             if 'bluez5' in props:
@@ -877,20 +891,19 @@ def check_automatic(s):
             wait_for(lambda name=name, params=params: all(
                 abs(s.live_controls(name).get(internal, math.nan) - value) <= 1e-5 * max(1, abs(value))
                 for internal, value in routing.internal_controls(params).items()), f'{expected} on {name}')
-            model = 'Neumann KU100' if expected == 'Headphones' else 'KEMAR'
-            wait_for(lambda model=model: s.listening().get('graph', '').startswith(model + '@'),
-                     f'{model} on {name}')
+            wait_for(lambda: s.listening().get('graph', '').startswith('KEMAR@'), f'the KEMAR on {name}')
     for player in players:
         player.terminate()
         player.wait(timeout=5)
     s.run('pactl', 'set-default-sink', NULL)
     wait_for(lambda: f'[{NULL}]' in cli('status'), 'null device in use')
-    print(f'Automatic: {len(AUTOMATIC) + 1} outputs (laptop speaker, HDMI, Bluetooth speaker '
-          'and headphone, pro-audio interface, an output answered "recording", an unknown one, a headphone '
-          'socket) play the profile the rules pick')
+    print(f'Automatic: {len(AUTOMATIC) + 1} outputs (laptop speaker, HDMI, Bluetooth speaker, headphone, '
+          'unknown and in a call, pro-audio interface, a USB speaker, an output answered "speaker", an unknown '
+          'one, one a platform filter tunes, a headphone socket) play the profile the rules pick, and the unknown '
+          'ones are asked about')
 
-    # Automatic and the person's choice; the null device declares no
-    # form factor, so Automatic plays BigSound on it.
+    # Automatic and the person's choice; the null device is a speaker, so
+    # Automatic plays BigSound on it.
     assert 'choice: automatic' in cli('status')
     cli('profile', 'apply', 'Headphones')
     assert 'choice: chosen; automatic would play BigSound' in cli('status')
@@ -903,7 +916,7 @@ def check_automatic(s):
     wait_for(lambda: cli('profile', 'active') == 'BigSound', 'BigSound once the answer is gone')
     for args in (('headphone', 'a\nb'), ('dismiss', '')):
         cli('device', *args, ok=False)
-    cli('device', 'unset', USB_RECORDING)
+    cli('device', 'unset', USB_UNKNOWN)
     for name, _, _ in AUTOMATIC:
         s.run('pw-cli', 'destroy', str(s.node(name)))
     print('Automatic: a chosen profile, back to automatic, and an output taken for a headphone')
@@ -922,8 +935,8 @@ def check_bluetooth_caps(s):
 
     def held():
         live = s.live_controls(BLUETOOTH_HEADPHONE)
-        # The Headphones profile's equalizer at 1 kHz.
-        return (abs(live.get('bigeq:7 gain', 0) - 4.4) < 1e-3 and live.get('bigloud:ceiling_db') == -1.5
+        # The headphone voicing's curve at 1 kHz.
+        return (abs(live.get('bigvoice:7 gain', 0) - 4.4) < 1e-3 and live.get('bigloud:ceiling_db') == -1.5
                 and live.get('bigloud:limiter') == 1)
     wait_for(held, 'Headphones on the Bluetooth headphone, its limiter on at -1.5 dB')
     player.terminate()
@@ -1226,12 +1239,16 @@ def check_processed_audio(s):
     output = s.pipe.since(mark)
     assert len(output) > 48000 and all(math.isfinite(x) for x in output)
     assert max(abs(x) for x in output) > .01
-    # BigSound's limiter holds the true peak within 0.1 dB of its -1 dB ceiling.
+    # The limiter is off by default; on, it holds the true peak within 0.1 dB
+    # of BigSound's -1 dB ceiling.
+    s.cli('set', 'bigloud:limiter', '1')
+    time.sleep(1)
     mark = s.pipe.mark()
     time.sleep(2)
     source.terminate()
     source.wait(timeout=5)
     held = s.pipe.since(mark)
+    s.cli('set', 'bigloud:limiter', '0')
     peak = max(abs(x) for x in held)
     assert len(held) > 48000 and .01 < peak <= 10 ** (-0.9 / 20), peak
     print(f'Device graph audio: {len(output)//2} stereo frames captured, finite samples across changing profiles, '
@@ -1338,7 +1355,7 @@ def check_head_models(s):
 SOFA_MODEL_FILES = {'head.sofa', 'name'} | {
     f'hrir-az{azimuth}-el{elevation}-{voicing}.wav'
     for azimuth in (15, 20, 25, 30, 35, 40, 45, 47, 50, 55, 60, 65, 70, 75, 80, 85, 90)
-    for elevation in (-15, 0, 15, 30) for voicing in ('natural', 'intense', 'separated')}
+    for elevation in (-15, 0, 15, 30) for voicing in ('intense', 'separated')}
 
 
 def check_sofa_loaded(s, d2):
@@ -1719,6 +1736,33 @@ def check_gtk_smoke(s):
     print('GTK/Broadway: application starts and remains alive without critical errors (smoke test)')
 
 
+def check_restore_defaults(s):
+    """`bigsound reset` asks first and refuses without a terminal; with
+    --yes it brings the device in use back to Automatic with nothing
+    changed, forgets what was said of an output, and puts the microphone
+    app's settings back where a first start has them."""
+    cli = s.cli
+    microphone = str(s.target / 'biglinux-microphone-cli')
+    first = s.run(microphone, 'show')
+    s.run('pactl', 'set-default-sink', PIPE)
+    wait_for(lambda: f'[{PIPE}]' in cli('status'), 'pipe device in use')
+    cli('profile', 'apply', 'Headphones')
+    cli('set', 'bigbass:mix', '0.12')
+    cli('device', 'speaker', NULL)
+    flipped = 'off' if json.loads(first)['chain']['compressor'] else 'on'
+    s.run(microphone, 'set', 'compressor', flipped)
+    assert s.run(microphone, 'show') != first
+    cli('reset', ok=False)
+    assert 'choice: chosen' in cli('status')
+    assert cli('reset', '--yes') == 'defaults restored'
+    status = cli('status')
+    assert 'choice: automatic' in status and '(adjusted)' not in status, status
+    assert s.entry(NULL, 'output.') is None
+    assert s.run(microphone, 'show') == first
+    print('Restore defaults: asked first, then the device in use back to Automatic unchanged, the answer '
+          'forgotten and the microphone settings at their first start')
+
+
 def scenario(s):
     """Every check of the command and the WirePlumber script, with no
     BigSound program running in between."""
@@ -1752,6 +1796,7 @@ def scenario(s):
     check_tap(s)
     check_headphone_correction(s)
     check_original(s)
+    check_restore_defaults(s)
     # Last: WirePlumber starts again with another output chosen, and the
     # players that follow the default output go there.
     check_reopen_chosen(s)

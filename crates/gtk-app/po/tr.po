@@ -537,12 +537,6 @@ msgstr "Alıcının çözdüğü biçimler"
 msgid "They pass straight to the receiver, without conversion"
 msgstr "Dönüştürülmeden doğrudan alıcıya geçerler"
 
-msgid "Looks like headphones?"
-msgstr "Kulaklık gibi mi görünüyor?"
-
-msgid "Optimize for headphones"
-msgstr "Kulaklık için optimize et"
-
 msgid "{device}: optimized for headphones"
 msgstr "{device}: kulaklık için optimize edildi"
 
@@ -560,15 +554,6 @@ msgstr "{device} aygıtının çözdüğü biçimler"
 
 msgid "More settings of {device}"
 msgstr "{device} için diğer ayarlar"
-
-msgid "{device} was recognized as a Bluetooth speaker."
-msgstr "{device}, Bluetooth hoparlör olarak tanındı."
-
-msgid "Optimize {device} for headphones"
-msgstr "{device} aygıtını kulaklık için optimize et"
-
-msgid "Dismiss: {device} is not headphones"
-msgstr "Yoksay: {device} bir kulaklık değil"
 
 msgid "Choose it as the input of a program in Programs"
 msgstr "Bunu “Programlar” sayfasında bir programın girişi olarak seçin"
@@ -936,9 +921,6 @@ msgstr "Yumuşak"
 msgid "Natural"
 msgstr "Doğal"
 
-msgid "Like two speakers in front of you"
-msgstr "Önünüzde iki hoparlör varmış gibi"
-
 msgid "Intense"
 msgstr "Yoğun"
 
@@ -957,9 +939,6 @@ msgid ""
 msgstr ""
 "Bluetooth: en yüksek ses düzeyi sınırlıdır ve ses biraz gecikmeli gelir. "
 "Canlı çalmak ya da kaydetmek için kablo kullanın."
-
-msgid "Recognized as a Bluetooth speaker"
-msgstr "Bluetooth hoparlör olarak tanındı"
 
 msgid "Automatic"
 msgstr "Otomatik"
@@ -1063,21 +1042,12 @@ msgstr "Yüksek kalite"
 msgid "Cleans the voice better"
 msgstr "Konuşmayı daha iyi temizler"
 
-msgid "Quality of the voice highlighting of the programs"
-msgstr "Programlardaki konuşmayı öne çıkarma kalitesi"
-
 msgid "Joins both sides into one and uses half the processing"
 msgstr ""
 "İki tarafı tek bir tarafta birleştirir ve işlem gücünün yarısını kullanır"
 
 msgid "Join both sides in the filter"
 msgstr "Filtrede iki tarafı birleştir"
-
-msgid "Intensity of the voice highlighting of the programs"
-msgstr "Programlardaki konuşmayı öne çıkarma yoğunluğu"
-
-msgid "Settings of the voice highlighting of the programs"
-msgstr "Programlardaki konuşmayı öne çıkarma ayarları"
 
 msgid "Unknown program"
 msgstr "Bilinmeyen program"
@@ -1122,19 +1092,10 @@ msgstr "{media} kapağı"
 msgid "Play {program}"
 msgstr "Oynat: {program}"
 
-msgid "Clearer voice in {program}"
-msgstr "{program} içinde konuşma netliği"
-
-msgid "Turn on the clearer voice every time in every tab of {program}"
-msgstr "{program} programının her sekmesinde konuşma netliğini her zaman aç"
-
 msgid "Clears the voice in every tab of {program}, now and next time"
 msgstr ""
 "{program} programının her sekmesinde konuşmayı şimdi ve sonraki seferlerde "
 "netleştirir"
-
-msgid "Turn on the clearer voice every time in {program}"
-msgstr "{program} içinde konuşma netliğini her zaman aç"
 
 msgid "None"
 msgstr "Hiçbiri"
@@ -1384,30 +1345,6 @@ msgstr "{device} mikrofonunu kullan"
 
 msgid "Join both sides"
 msgstr "İki tarafı birleştir"
-
-msgid "With the clearer voice, it plays on the device in use"
-msgstr "Konuşma netliği açıkken kullanımdaki aygıtta çalar"
-
-msgid "Do you record or stream with this device?"
-msgstr "Bu aygıtla kayıt ya da canlı yayın yapıyor musunuz?"
-
-msgid "Recognized as a USB device"
-msgstr "USB aygıtı olarak tanındı"
-
-msgid "Use the original sound"
-msgstr "Özgün sesi kullan"
-
-msgid "Use the original sound on {device}"
-msgstr "{device} üzerinde özgün sesi kullan"
-
-msgid "Dismiss: {device} is not for recording or streaming"
-msgstr "Yoksay: {device} kayıt ya da canlı yayın için değil"
-
-msgid "{device}: plays the original sound"
-msgstr "{device}: özgün sesi çalıyor"
-
-msgid "Could not use the original sound"
-msgstr "Özgün ses kullanılamadı"
 
 msgid "Unmute"
 msgstr "Sesi aç"
@@ -3850,25 +3787,8 @@ msgstr "Hazır"
 msgid "Removes the voices of other people"
 msgstr "Başka insanların seslerini kaldırır"
 
-msgid ""
-"Values set on the command line replace the recommended ones for the "
-"Economical noise filter."
-msgstr ""
-"Komut satırında ayarlanan değerler, Ekonomik gürültü filtresi için "
-"önerilenlerin yerini alır."
-
 msgid "Reduce background noise"
 msgstr "Arka plan gürültüsünü azalt"
-
-msgctxt "noise filter"
-msgid "Off"
-msgstr "Kapalı"
-
-msgid "Economical (DFN3)"
-msgstr "Ekonomik (DFN3)"
-
-msgid "High quality (DPDFNet)"
-msgstr "Yüksek kalite (DPDFNet)"
 
 msgid "Removes fan, keyboard, traffic and room noise"
 msgstr "Fan, klavye, trafik ve oda gürültüsünü kaldırır"
@@ -3881,12 +3801,8 @@ msgid ""
 "computer"
 msgstr "Bilgisayara bağlı hoparlörlerden duyduğunuz sesi kayıttan kaldırır"
 
-msgid ""
-"1 keeps quiet voices and lets more noise through; 5 mutes more noise and may "
-"cut faint words."
-msgstr ""
-"1 sessiz sesleri korur ve daha fazla gürültüyü geçirir; 5 daha fazla "
-"gürültüyü susturur ve alçak sesle söylenen kelimeleri kesebilir."
+msgid "Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and may cut faint words."
+msgstr "Kimse konuşmazken sesi kapatır. 1 alçak sesli konuşmaları korur; 5 daha fazlasını kapatır ve zor duyulan sözcükleri kesebilir."
 
 msgid "Back"
 msgstr "Geri"
@@ -4163,3 +4079,110 @@ msgstr "Ses kaydediyor"
 msgid "{count} recording sound"
 msgid_plural "{count} recording sound"
 msgstr[0] "{count} ses kaydediyor"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model DFN3: light on the processor"
+msgstr "Yapay zekâ modeli DFN3: işlemciyi az yorar"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model DPDFNet: removes more noise, using about 5 times the processor"
+msgstr "Yapay zekâ modeli DPDFNet: daha çok gürültü giderir, işlemciyi yaklaşık 5 kat kullanır"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Back to automatic"
+msgstr "Otomatiğe dön"
+
+msgid "BigSound does not recognize {device}: it plays the original sound until you say what it is."
+msgstr "BigSound {device} aygıtını tanımıyor: ne olduğunu söyleyene kadar özgün sesi çalar."
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Change"
+msgstr "Değiştir"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Chosen by BigSound · {what}"
+msgstr "BigSound'un seçimi · {what}"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Chosen by you · {what}"
+msgstr "Sizin seçiminiz · {what}"
+
+msgid "Could not optimize for speakers"
+msgstr "Hoparlörler için optimize edilemedi"
+
+msgid "Could not restore the defaults"
+msgstr "Varsayılanlar geri yüklenemedi"
+
+msgid "Dismiss: keep the original sound on {device}"
+msgstr "Kapat: {device} aygıtında özgün ses kalsın"
+
+msgid "Every device goes back to Automatic, without the changes you made or what you said it is, and the microphones' settings go back to their defaults. Headphone corrections, hearing adjustments, saved profiles and microphone calibrations stay."
+msgstr "Tüm aygıtlar Otomatik'e döner; yaptığınız değişiklikler ve onlar hakkında söyledikleriniz silinir, mikrofonların ayarları da varsayılana döner. Kulaklık düzeltmeleri, işitmeye göre ayarlar, kayıtlı profiller ve mikrofon kalibrasyonları kalır."
+
+msgid "Intensity of Voice in the programs"
+msgstr "Programlardaki Konuşma özelliğinin yoğunluğu"
+
+#: crates/gtk-app/src/taste.rs
+msgid "Natural, lighter: more of the sound as it was recorded"
+msgstr "Doğal, daha hafif: sesin kaydedildiği hâlinden daha fazlası"
+
+msgid "Not recognized: it plays the original sound until you say"
+msgstr "Tanınmadı: siz söyleyene kadar özgün sesi çalar"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Off: the microphone records everything as it comes, good for music"
+msgstr "Kapalı: mikrofon her şeyi geldiği gibi kaydeder, müzik için iyidir"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Optimized for"
+msgstr "Şunun için optimize edildi"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Other…"
+msgstr "Diğer…"
+
+msgid "Quality of Voice in the programs"
+msgstr "Programlardaki Konuşma özelliğinin kalitesi"
+
+msgid "Restore"
+msgstr "Geri yükle"
+
+msgid "Restore defaults…"
+msgstr "Varsayılanları geri yükle…"
+
+msgid "Restore the defaults?"
+msgstr "Varsayılanlar geri yüklensin mi?"
+
+msgid "Settings of Voice in the programs"
+msgstr "Programlardaki Konuşma özelliğinin ayarları"
+
+msgid "Speaker"
+msgstr "Hoparlör"
+
+msgid "Speaker or headphones?"
+msgstr "Hoparlör mü, kulaklık mı?"
+
+msgid "Turn on Voice every time in every tab of {program}"
+msgstr "{program} uygulamasının tüm sekmelerinde Konuşma'yı her zaman aç"
+
+msgid "Turn on Voice every time in {program}"
+msgstr "{program} uygulamasında Konuşma'yı her zaman aç"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Values set on the command line replace the recommended ones for the DFN3 model."
+msgstr "Komut satırında ayarlanan değerler DFN3 modeli için önerilenlerin yerini alır."
+
+msgid "Voice in {program}"
+msgstr "{program} uygulamasında Konuşma"
+
+msgid "With Voice on, it plays on the device in use"
+msgstr "Konuşma açıkken kullanılan aygıtta çalar"
+
+msgid "{device} is a speaker"
+msgstr "{device} bir hoparlör"
+
+msgid "{device} is headphones"
+msgstr "{device} bir kulaklık"
+
+msgid "{device}: optimized for speakers"
+msgstr "{device}: hoparlörler için optimize edildi"

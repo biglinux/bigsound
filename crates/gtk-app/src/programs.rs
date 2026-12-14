@@ -47,7 +47,7 @@ fn voice_usable(readiness: &Readiness) -> bool {
     *readiness != Readiness::NotLoaded
 }
 
-/// "Clearer voice" of one playing stream, as its card shows it.
+/// "Voice" of one playing stream, as its card shows it.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct StreamVoice {
     /// The voice can be highlighted (see [`voice_usable`]).

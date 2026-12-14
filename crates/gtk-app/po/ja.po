@@ -480,12 +480,6 @@ msgstr "レシーバーがデコードする形式"
 msgid "They pass straight to the receiver, without conversion"
 msgstr "変換せずにそのままレシーバーへ送られます"
 
-msgid "Looks like headphones?"
-msgstr "ヘッドホンですか？"
-
-msgid "Optimize for headphones"
-msgstr "ヘッドホン向けに最適化"
-
 msgid "{device}: optimized for headphones"
 msgstr "{device}：ヘッドホン向けに最適化済み"
 
@@ -503,15 +497,6 @@ msgstr "{device}がデコードする形式"
 
 msgid "More settings of {device}"
 msgstr "{device}のその他の設定"
-
-msgid "{device} was recognized as a Bluetooth speaker."
-msgstr "{device}はBluetoothスピーカーとして認識されました。"
-
-msgid "Optimize {device} for headphones"
-msgstr "{device}をヘッドホン向けに最適化"
-
-msgid "Dismiss: {device} is not headphones"
-msgstr "閉じる：{device}はヘッドホンではありません"
 
 msgid "Choose it as the input of a program in Programs"
 msgstr "「プログラム」で、プログラムの入力として選択してください"
@@ -860,9 +845,6 @@ msgstr "控えめ"
 msgid "Natural"
 msgstr "自然"
 
-msgid "Like two speakers in front of you"
-msgstr "目の前に2台のスピーカーがあるように"
-
 msgid "Intense"
 msgstr "強め"
 
@@ -879,9 +861,6 @@ msgid ""
 "Bluetooth: the maximum volume is limited and the sound arrives a little "
 "late. To play or record live, use a cable."
 msgstr "Bluetooth：最大音量が制限され、音が少し遅れて届きます。ライブで再生または録音するには、ケーブルを使用してください。"
-
-msgid "Recognized as a Bluetooth speaker"
-msgstr "Bluetoothスピーカーとして認識"
 
 msgid "Automatic"
 msgstr "自動"
@@ -981,20 +960,11 @@ msgstr "高品質"
 msgid "Cleans the voice better"
 msgstr "声をよりきれいにします"
 
-msgid "Quality of the voice highlighting of the programs"
-msgstr "プログラムの音声強調の品質"
-
 msgid "Joins both sides into one and uses half the processing"
 msgstr "左右を1つにまとめ、処理を半分に抑えます"
 
 msgid "Join both sides in the filter"
 msgstr "フィルターで左右をまとめる"
-
-msgid "Intensity of the voice highlighting of the programs"
-msgstr "プログラムの音声強調の強度"
-
-msgid "Settings of the voice highlighting of the programs"
-msgstr "プログラムの音声強調の設定"
 
 msgid "Unknown program"
 msgstr "不明なプログラム"
@@ -1038,17 +1008,8 @@ msgstr "{media}のカバー"
 msgid "Play {program}"
 msgstr "{program}を再生"
 
-msgid "Clearer voice in {program}"
-msgstr "{program}の声をクリアに"
-
-msgid "Turn on the clearer voice every time in every tab of {program}"
-msgstr "{program}のすべてのタブで毎回「声をクリアに」をオンにする"
-
 msgid "Clears the voice in every tab of {program}, now and next time"
 msgstr "{program}のすべてのタブで、今回も次回以降も声をクリアにします"
-
-msgid "Turn on the clearer voice every time in {program}"
-msgstr "{program}で毎回「声をクリアに」をオンにする"
 
 msgid "None"
 msgstr "なし"
@@ -1289,30 +1250,6 @@ msgstr "{device}のマイクを使用"
 
 msgid "Join both sides"
 msgstr "左右をまとめる"
-
-msgid "With the clearer voice, it plays on the device in use"
-msgstr "「声をクリアに」がオンの間は、使用中のデバイスで再生されます"
-
-msgid "Do you record or stream with this device?"
-msgstr "このデバイスで録音や配信をしますか？"
-
-msgid "Recognized as a USB device"
-msgstr "USBデバイスとして認識"
-
-msgid "Use the original sound"
-msgstr "原音を使用"
-
-msgid "Use the original sound on {device}"
-msgstr "{device}で原音を使用"
-
-msgid "Dismiss: {device} is not for recording or streaming"
-msgstr "閉じる：{device}は録音や配信には使いません"
-
-msgid "{device}: plays the original sound"
-msgstr "{device}：原音を再生"
-
-msgid "Could not use the original sound"
-msgstr "原音を使用できませんでした"
 
 msgid "Unmute"
 msgstr "ミュート解除"
@@ -3608,23 +3545,8 @@ msgstr "準備完了"
 msgid "Removes the voices of other people"
 msgstr "ほかの人の声を取り除きます"
 
-msgid ""
-"Values set on the command line replace the recommended ones for the "
-"Economical noise filter."
-msgstr "コマンドラインで設定した値が、エコノミーのノイズフィルターの推奨値に代わって使われます。"
-
 msgid "Reduce background noise"
 msgstr "背景のノイズを減らす"
-
-msgctxt "noise filter"
-msgid "Off"
-msgstr "オフ"
-
-msgid "Economical (DFN3)"
-msgstr "エコノミー（DFN3）"
-
-msgid "High quality (DPDFNet)"
-msgstr "高品質（DPDFNet）"
 
 msgid "Removes fan, keyboard, traffic and room noise"
 msgstr "ファン、キーボード、交通、部屋のノイズを取り除きます"
@@ -3637,10 +3559,8 @@ msgid ""
 "computer"
 msgstr "パソコンにつないだスピーカーから聞こえる音を録音から取り除きます"
 
-msgid ""
-"1 keeps quiet voices and lets more noise through; 5 mutes more noise and may "
-"cut faint words."
-msgstr "1 は小さな声を残してノイズを多めに通し、5 はノイズを多く消しますが小声の言葉が途切れることがあります。"
+msgid "Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and may cut faint words."
+msgstr "誰も話していない間は消音します。1 は小さな声を残し、5 はより多く消音しますが、かすかな言葉が途切れることがあります。"
 
 msgid "Back"
 msgstr "戻る"
@@ -3877,3 +3797,110 @@ msgstr "音を録音中"
 msgid "{count} recording sound"
 msgid_plural "{count} recording sound"
 msgstr[0] "{count}件が音を録音中"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model DFN3: light on the processor"
+msgstr "AI モデル DFN3：プロセッサーへの負荷が軽い"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model DPDFNet: removes more noise, using about 5 times the processor"
+msgstr "AI モデル DPDFNet：より多くのノイズを除去し、プロセッサーを約 5 倍使う"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Back to automatic"
+msgstr "自動に戻す"
+
+msgid "BigSound does not recognize {device}: it plays the original sound until you say what it is."
+msgstr "BigSound は {device} を認識していません：種類を指定するまで原音を再生します。"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Change"
+msgstr "変更"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Chosen by BigSound · {what}"
+msgstr "BigSound が選択 · {what}"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Chosen by you · {what}"
+msgstr "あなたが選択 · {what}"
+
+msgid "Could not optimize for speakers"
+msgstr "スピーカー向けに最適化できませんでした"
+
+msgid "Could not restore the defaults"
+msgstr "デフォルトに戻せませんでした"
+
+msgid "Dismiss: keep the original sound on {device}"
+msgstr "閉じる：{device} は原音のまま"
+
+msgid "Every device goes back to Automatic, without the changes you made or what you said it is, and the microphones' settings go back to their defaults. Headphone corrections, hearing adjustments, saved profiles and microphone calibrations stay."
+msgstr "すべての機器が自動に戻り、あなたの変更や機器の種類の指定はなくなり、マイクの設定もデフォルトに戻ります。ヘッドホンの補正、聴力に合わせた調整、保存したプロファイル、マイクのキャリブレーションは残ります。"
+
+msgid "Intensity of Voice in the programs"
+msgstr "プログラムの「声」の強さ"
+
+#: crates/gtk-app/src/taste.rs
+msgid "Natural, lighter: more of the sound as it was recorded"
+msgstr "「自然」より軽め：録音されたままの音をより多く"
+
+msgid "Not recognized: it plays the original sound until you say"
+msgstr "認識されていません：指定するまで原音を再生します"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Off: the microphone records everything as it comes, good for music"
+msgstr "オフ：マイクは入ってくる音をそのまま録音します。音楽向き"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Optimized for"
+msgstr "最適化の対象"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Other…"
+msgstr "その他…"
+
+msgid "Quality of Voice in the programs"
+msgstr "プログラムの「声」の品質"
+
+msgid "Restore"
+msgstr "戻す"
+
+msgid "Restore defaults…"
+msgstr "デフォルトに戻す…"
+
+msgid "Restore the defaults?"
+msgstr "デフォルトに戻しますか？"
+
+msgid "Settings of Voice in the programs"
+msgstr "プログラムの「声」の設定"
+
+msgid "Speaker"
+msgstr "スピーカー"
+
+msgid "Speaker or headphones?"
+msgstr "スピーカーですか、ヘッドホンですか？"
+
+msgid "Turn on Voice every time in every tab of {program}"
+msgstr "{program} のすべてのタブで毎回「声」をオンにする"
+
+msgid "Turn on Voice every time in {program}"
+msgstr "{program} で毎回「声」をオンにする"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Values set on the command line replace the recommended ones for the DFN3 model."
+msgstr "コマンドラインで設定した値が、モデル DFN3 の推奨値の代わりに使われます。"
+
+msgid "Voice in {program}"
+msgstr "{program} の声"
+
+msgid "With Voice on, it plays on the device in use"
+msgstr "「声」がオンのときは、使用中のデバイスで再生されます"
+
+msgid "{device} is a speaker"
+msgstr "{device} はスピーカーです"
+
+msgid "{device} is headphones"
+msgstr "{device} はヘッドホンです"
+
+msgid "{device}: optimized for speakers"
+msgstr "{device}：スピーカー向けに最適化済み"

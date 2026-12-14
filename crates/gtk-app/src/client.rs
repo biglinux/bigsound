@@ -54,10 +54,9 @@ const QUEUE_LIMIT: usize = 64;
 const SETTLE: Duration = Duration::from_millis(300);
 
 /// The kinds `DeviceKind` takes: an output Automatic treats as a
-/// headphone, or as one the person records or streams with, which plays
-/// Original sound.
+/// headphone, or as a speaker.
 pub const HEADPHONE: &str = "headphone";
-pub const RECORDING: &str = "recording";
+pub const SPEAKER: &str = "speaker";
 
 /// A change of BigSound's state, as `bigsound` makes it.
 #[derive(Clone, Debug, PartialEq)]
@@ -75,13 +74,15 @@ pub enum Command {
     SaveProfile(String),
     RenameProfile(String, String),
     DeleteProfile(String),
-    /// An output's `node.name`, and what Automatic takes it for:
-    /// [`HEADPHONE`] or [`RECORDING`].
+    /// An output's key, and what Automatic takes it for on that Route:
+    /// [`HEADPHONE`] or [`SPEAKER`].
     DeviceKind(String, &'static str),
     DismissKindPrompt(String),
     Enabled(bool),
     /// Remove every plugin's fault mark, as `bigsound reset-faults` does.
     ResetFaults,
+    /// The settings of a first start, as `bigsound reset` restores them.
+    RestoreDefaults,
     /// Settings of the microphone app's chain or of a microphone's own,
     /// each a word of the app's `set` and its value (see
     /// [`microphone_chains::set`]).
@@ -304,7 +305,7 @@ fn apply_one(sound: &mut Sound, command: Command) -> Result<(), Error> {
         Command::DeviceKind(device, kind) => sound.change(|files, _, _| {
             change::answer(files, &device, |output| {
                 output.headphone = kind == HEADPHONE;
-                output.recording = kind == RECORDING;
+                output.speaker = kind == SPEAKER;
             })
         }),
         Command::DismissKindPrompt(device) => sound
@@ -314,6 +315,12 @@ fn apply_one(sound: &mut Sound, command: Command) -> Result<(), Error> {
             Ok(())
         }),
         Command::ResetFaults => faults::reset(sound).map(drop),
+        Command::RestoreDefaults => sound
+            .change(|files, _, _| {
+                change::reset_to_defaults(files);
+                Ok(())
+            })
+            .and_then(|()| microphone_chains::reset_preferences()),
         Command::Chain(owner, sets) => microphone_chains::set(&owner, &sets).inspect_err(|_| {
             // The mirror holds what was dragged: back to the files.
             let restored = sound.change_mirror(|files, _| {
@@ -963,9 +970,10 @@ impl Client {
             let reading = self.reading.borrow();
             let reading = reading.as_ref().ok_or(Error::NotLoaded)?;
             let (key, entry) = if testing {
-                reading.hearing_test_entry()?
+                let (key, entry) = reading.hearing_test_entry()?;
+                (key, Some(entry))
             } else {
-                reading.tuned_entry(&[])?
+                reading.held_entry()?
             };
             (
                 key,
@@ -990,7 +998,7 @@ impl Client {
             audio.send(AudioCommand::SetMetadata {
                 name: DEVICES.to_owned(),
                 key,
-                value: Some(entry),
+                value: entry,
             });
         }
         if testing {
@@ -1016,16 +1024,16 @@ impl Client {
     /// its bands, for a comparison, or with `false` as its files hold it
     /// again (see [`Reading::compared_entry`]).
     pub fn compare_hearing(&self, comparing: bool) {
+        if !comparing {
+            self.publish_entry();
+            return;
+        }
         let reading = self.reading.borrow();
         let Some(reading) = reading.as_ref() else {
             return;
         };
-        let entry = if comparing {
-            reading.compared_entry()
-        } else {
-            reading.tuned_entry(&self.unwritten.borrow())
-        };
-        let (Ok((key, entry)), Some(audio)) = (entry, self.audio.upgrade()) else {
+        let (Ok((key, entry)), Some(audio)) = (reading.compared_entry(), self.audio.upgrade())
+        else {
             return;
         };
         audio.send(AudioCommand::SetMetadata {
@@ -1036,21 +1044,30 @@ impl Client {
     }
 
     /// Write the device in use's entry, as the files hold it with the
-    /// slider values not written yet, into the mirror. Nothing while the
+    /// slider values not written yet, into the mirror; with none, the
+    /// files' own, none for a device they do not remember. Nothing while the
     /// state refuses them: the write that follows says why.
     fn publish_entry(&self) {
         let reading = self.reading.borrow();
         let Some(reading) = reading.as_ref() else {
             return;
         };
-        let Ok((key, entry)) = reading.tuned_entry(&self.unwritten.borrow()) else {
+        let unwritten = self.unwritten.borrow();
+        let entry = if unwritten.is_empty() {
+            reading.held_entry()
+        } else {
+            reading
+                .tuned_entry(&unwritten)
+                .map(|(key, entry)| (key, Some(entry)))
+        };
+        let Ok((key, entry)) = entry else {
             return;
         };
         if let Some(audio) = self.audio.upgrade() {
             audio.send(AudioCommand::SetMetadata {
                 name: DEVICES.to_owned(),
                 key,
-                value: Some(entry),
+                value: entry,
             });
         }
     }

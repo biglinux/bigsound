@@ -117,7 +117,7 @@ impl HeadphoneCorrection {
         self.updating.set(true);
         self.row.set_visible(in_use);
         device.clone_into(&mut self.device.borrow_mut());
-        let original = state.profile == crate::targets::ORIGINAL;
+        let original = !state.takes_corrections();
         let headphone = state.headphone.as_ref();
         self.row.set_subtitle(&match (headphone, original) {
             (_, true) => {

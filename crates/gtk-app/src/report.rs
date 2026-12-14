@@ -7,7 +7,7 @@
 //! person or the machine taken out, as the text for an AI assistant has it.
 use crate::audio::Audio;
 use crate::client::Client;
-use crate::layout::leading_row;
+use crate::layout::{icon_button, leading_row};
 use crate::tr;
 use big_gtk_kit::dialog::Dialog;
 use bigsound_core::redact::{Identity, redact};
@@ -158,26 +158,6 @@ fn column() -> gtk::Box {
         .margin_start(12)
         .margin_end(12)
         .build()
-}
-
-/// A button showing `icon` before `label`, and the label, for a button the
-/// caller names for a screen reader: an `AdwButtonContent` names its button
-/// after its own label again each time it enters a window.
-fn icon_button(icon: &str, label: &str) -> (gtk::Button, gtk::Label) {
-    let word = gtk::Label::new(Some(label));
-    let content = gtk::Box::builder().spacing(6).build();
-    content.append(
-        &gtk::Image::builder()
-            .icon_name(icon)
-            .accessible_role(gtk::AccessibleRole::Presentation)
-            .build(),
-    );
-    content.append(&word);
-    let button = gtk::Button::builder()
-        .child(&content)
-        .valign(gtk::Align::Center)
-        .build();
-    (button, word)
 }
 
 /// A page of the report under its own header, with the way back.

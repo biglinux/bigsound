@@ -529,12 +529,6 @@ msgstr "Az erősítő által dekódolt formátumok"
 msgid "They pass straight to the receiver, without conversion"
 msgstr "Átalakítás nélkül, közvetlenül az erősítőhöz jutnak"
 
-msgid "Looks like headphones?"
-msgstr "Fejhallgatónak tűnik?"
-
-msgid "Optimize for headphones"
-msgstr "Optimalizálás fejhallgatóhoz"
-
 msgid "{device}: optimized for headphones"
 msgstr "{device}: fejhallgatóhoz optimalizálva"
 
@@ -552,15 +546,6 @@ msgstr "{device} által dekódolt formátumok"
 
 msgid "More settings of {device}"
 msgstr "{device} további beállításai"
-
-msgid "{device} was recognized as a Bluetooth speaker."
-msgstr "{device} Bluetooth-hangszóróként lett felismerve."
-
-msgid "Optimize {device} for headphones"
-msgstr "{device} optimalizálása fejhallgatóhoz"
-
-msgid "Dismiss: {device} is not headphones"
-msgstr "Elvetés: {device} nem fejhallgató"
 
 msgid "Choose it as the input of a program in Programs"
 msgstr "Válassza ki egy program bemeneteként a Programok oldalon"
@@ -932,9 +917,6 @@ msgstr "Lágy"
 msgid "Natural"
 msgstr "Természetes"
 
-msgid "Like two speakers in front of you"
-msgstr "Mint két hangszóró Ön előtt"
-
 msgid "Intense"
 msgstr "Intenzív"
 
@@ -953,9 +935,6 @@ msgid ""
 msgstr ""
 "Bluetooth: a maximális hangerő korlátozott, és a hang kis késéssel érkezik. "
 "Élő lejátszáshoz vagy felvételhez használjon kábelt."
-
-msgid "Recognized as a Bluetooth speaker"
-msgstr "Bluetooth-hangszóróként felismerve"
 
 msgid "Automatic"
 msgstr "Automatikus"
@@ -1060,20 +1039,11 @@ msgstr "Magas minőség"
 msgid "Cleans the voice better"
 msgstr "Jobban megtisztítja a beszédet"
 
-msgid "Quality of the voice highlighting of the programs"
-msgstr "A programok beszédkiemelésének minősége"
-
 msgid "Joins both sides into one and uses half the processing"
 msgstr "A két oldalt egybe vonja, és fele annyi számítást igényel"
 
 msgid "Join both sides in the filter"
 msgstr "Mindkét oldal összevonása a szűrőben"
-
-msgid "Intensity of the voice highlighting of the programs"
-msgstr "A programok beszédkiemelésének erőssége"
-
-msgid "Settings of the voice highlighting of the programs"
-msgstr "A programok beszédkiemelésének beállításai"
 
 msgid "Unknown program"
 msgstr "Ismeretlen program"
@@ -1117,18 +1087,9 @@ msgstr "{media} borítója"
 msgid "Play {program}"
 msgstr "{program} lejátszása"
 
-msgid "Clearer voice in {program}"
-msgstr "Tisztább beszéd: {program}"
-
-msgid "Turn on the clearer voice every time in every tab of {program}"
-msgstr "Tisztább beszéd bekapcsolása mindig, minden lapon: {program}"
-
 msgid "Clears the voice in every tab of {program}, now and next time"
 msgstr ""
 "Megtisztítja a beszédet minden lapon, most és legközelebb is: {program}"
-
-msgid "Turn on the clearer voice every time in {program}"
-msgstr "Tisztább beszéd bekapcsolása mindig: {program}"
 
 msgid "None"
 msgstr "Nincs"
@@ -1384,30 +1345,6 @@ msgstr "{device} mikrofonjának használata"
 
 msgid "Join both sides"
 msgstr "Mindkét oldal összevonása"
-
-msgid "With the clearer voice, it plays on the device in use"
-msgstr "Tisztább beszéddel a használt eszközön szól"
-
-msgid "Do you record or stream with this device?"
-msgstr "Rögzít vagy közvetít ezzel az eszközzel?"
-
-msgid "Recognized as a USB device"
-msgstr "USB-eszközként felismerve"
-
-msgid "Use the original sound"
-msgstr "Az eredeti hang használata"
-
-msgid "Use the original sound on {device}"
-msgstr "Az eredeti hang használata itt: {device}"
-
-msgid "Dismiss: {device} is not for recording or streaming"
-msgstr "Elvetés: {device} nem felvételhez vagy közvetítéshez való"
-
-msgid "{device}: plays the original sound"
-msgstr "{device}: az eredeti hangot szólaltatja meg"
-
-msgid "Could not use the original sound"
-msgstr "Nem sikerült az eredeti hangot használni"
 
 msgid "Unmute"
 msgstr "Némítás feloldása"
@@ -3906,25 +3843,8 @@ msgstr "Kész"
 msgid "Removes the voices of other people"
 msgstr "Eltávolítja más emberek hangját"
 
-msgid ""
-"Values set on the command line replace the recommended ones for the "
-"Economical noise filter."
-msgstr ""
-"A parancssorban megadott értékek felülírják a takarékos zajszűrő ajánlott "
-"értékeit."
-
 msgid "Reduce background noise"
 msgstr "Háttérzaj csökkentése"
-
-msgctxt "noise filter"
-msgid "Off"
-msgstr "Ki"
-
-msgid "Economical (DFN3)"
-msgstr "Takarékos (DFN3)"
-
-msgid "High quality (DPDFNet)"
-msgstr "Kiváló minőség (DPDFNet)"
 
 msgid "Removes fan, keyboard, traffic and room noise"
 msgstr "Eltávolítja a ventilátor, a billentyűzet, a forgalom és a szoba zaját"
@@ -3939,12 +3859,8 @@ msgstr ""
 "Eltávolítja a felvételből azt a hangot, amelyet a számítógéphez "
 "csatlakoztatott hangszórókból hall"
 
-msgid ""
-"1 keeps quiet voices and lets more noise through; 5 mutes more noise and may "
-"cut faint words."
-msgstr ""
-"Az 1 megtartja a halk hangokat és több zajt enged át; az 5 több zajt némít, "
-"és levághatja a halkan kimondott szavakat."
+msgid "Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and may cut faint words."
+msgstr "Elnémítja a hangot, amíg senki sem beszél. Az 1 megtartja a halk beszédet; az 5 többet némít, és levághatja a halk szavakat."
 
 msgid "Back"
 msgstr "Vissza"
@@ -4230,3 +4146,110 @@ msgid "{count} recording sound"
 msgid_plural "{count} recording sound"
 msgstr[0] "{count} hangot vesz fel"
 msgstr[1] "{count} hangot vesz fel"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model DFN3: light on the processor"
+msgstr "DFN3 MI-modell: kíméli a processzort"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model DPDFNet: removes more noise, using about 5 times the processor"
+msgstr "DPDFNet MI-modell: több zajt távolít el, és nagyjából 5-ször jobban terheli a processzort"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Back to automatic"
+msgstr "Vissza az automatikusra"
+
+msgid "BigSound does not recognize {device}: it plays the original sound until you say what it is."
+msgstr "A BigSound nem ismeri fel ezt: {device}. Az eredeti hangot játssza, amíg meg nem mondja, mi az."
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Change"
+msgstr "Módosítás"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Chosen by BigSound · {what}"
+msgstr "A BigSound választása · {what}"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Chosen by you · {what}"
+msgstr "Az Ön választása · {what}"
+
+msgid "Could not optimize for speakers"
+msgstr "Nem sikerült hangszórókhoz optimalizálni"
+
+msgid "Could not restore the defaults"
+msgstr "Nem sikerült visszaállítani az alapértelmezéseket"
+
+msgid "Dismiss: keep the original sound on {device}"
+msgstr "Elvetés: az eredeti hang marad ezen: {device}"
+
+msgid "Every device goes back to Automatic, without the changes you made or what you said it is, and the microphones' settings go back to their defaults. Headphone corrections, hearing adjustments, saved profiles and microphone calibrations stay."
+msgstr "Minden eszköz visszaáll az Automatikus beállításra: elvesznek az Ön módosításai és az, amit az eszközökről megadott, a mikrofonok beállításai pedig visszaállnak az alapértelmezésre. A fejhallgató-korrekciók, a halláshoz igazítások, a mentett profilok és a mikrofonkalibrációk megmaradnak."
+
+msgid "Intensity of Voice in the programs"
+msgstr "A Beszédhang erőssége a programokban"
+
+#: crates/gtk-app/src/taste.rs
+msgid "Natural, lighter: more of the sound as it was recorded"
+msgstr "Természetes, könnyedebb: több a hangból úgy, ahogy felvették"
+
+msgid "Not recognized: it plays the original sound until you say"
+msgstr "Nem felismert: az eredeti hangot játssza, amíg meg nem mondja"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Off: the microphone records everything as it comes, good for music"
+msgstr "Ki: a mikrofon mindent úgy rögzít, ahogy jön, zenéhez jó"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Optimized for"
+msgstr "Optimalizálva ehhez:"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Other…"
+msgstr "Más…"
+
+msgid "Quality of Voice in the programs"
+msgstr "A Beszédhang minősége a programokban"
+
+msgid "Restore"
+msgstr "Visszaállítás"
+
+msgid "Restore defaults…"
+msgstr "Alapértelmezések visszaállítása…"
+
+msgid "Restore the defaults?"
+msgstr "Visszaállítja az alapértelmezéseket?"
+
+msgid "Settings of Voice in the programs"
+msgstr "A Beszédhang beállításai a programokban"
+
+msgid "Speaker"
+msgstr "Hangszóró"
+
+msgid "Speaker or headphones?"
+msgstr "Hangszóró vagy fejhallgató?"
+
+msgid "Turn on Voice every time in every tab of {program}"
+msgstr "A Beszédhang mindig legyen bekapcsolva a(z) {program} minden lapján"
+
+msgid "Turn on Voice every time in {program}"
+msgstr "A Beszédhang mindig legyen bekapcsolva itt: {program}"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Values set on the command line replace the recommended ones for the DFN3 model."
+msgstr "A parancssorban megadott értékek felülírják a DFN3 modellhez ajánlottakat."
+
+msgid "Voice in {program}"
+msgstr "Beszédhang itt: {program}"
+
+msgid "With Voice on, it plays on the device in use"
+msgstr "Bekapcsolt Beszédhanggal a használt eszközön szól"
+
+msgid "{device} is a speaker"
+msgstr "{device}: hangszóró"
+
+msgid "{device} is headphones"
+msgstr "{device}: fejhallgató"
+
+msgid "{device}: optimized for speakers"
+msgstr "{device}: hangszórókhoz optimalizálva"

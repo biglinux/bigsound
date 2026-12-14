@@ -22,6 +22,7 @@
     "bighrtf:amount":         0.5,
     "bighrtf:azimuth":       47.0,
     "bighrtf:elevation":      0.0,
+    "bighrtf:voice":          0.0,
     "bigeq:1_freq":          32.0,
     "bigeq:1_q":              0.707,
     "bigeq:1_gain":           0.0,

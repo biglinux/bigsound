@@ -533,12 +533,6 @@ msgstr "Formati koje prijemnik dekodira"
 msgid "They pass straight to the receiver, without conversion"
 msgstr "Prolaze izravno do prijemnika, bez pretvorbe"
 
-msgid "Looks like headphones?"
-msgstr "Jesu li to slušalice?"
-
-msgid "Optimize for headphones"
-msgstr "Optimiziraj za slušalice"
-
 msgid "{device}: optimized for headphones"
 msgstr "{device}: optimizirano za slušalice"
 
@@ -556,15 +550,6 @@ msgstr "Formati koje uređaj {device} dekodira"
 
 msgid "More settings of {device}"
 msgstr "Više postavki uređaja {device}"
-
-msgid "{device} was recognized as a Bluetooth speaker."
-msgstr "Uređaj {device} prepoznat je kao Bluetooth zvučnik."
-
-msgid "Optimize {device} for headphones"
-msgstr "Optimiziraj uređaj {device} za slušalice"
-
-msgid "Dismiss: {device} is not headphones"
-msgstr "Odbaci: {device} – to nisu slušalice"
 
 msgid "Choose it as the input of a program in Programs"
 msgstr "Odaberite ga kao ulaz programa na stranici „Programi“"
@@ -934,9 +919,6 @@ msgstr "Blago"
 msgid "Natural"
 msgstr "Prirodno"
 
-msgid "Like two speakers in front of you"
-msgstr "Kao dva zvučnika ispred vas"
-
 msgid "Intense"
 msgstr "Jako"
 
@@ -955,9 +937,6 @@ msgid ""
 msgstr ""
 "Bluetooth: najveća glasnoća je ograničena, a zvuk stiže s malim "
 "zakašnjenjem. Za sviranje ili snimanje uživo koristite kabel."
-
-msgid "Recognized as a Bluetooth speaker"
-msgstr "Prepoznat kao Bluetooth zvučnik"
 
 msgid "Automatic"
 msgstr "Automatski"
@@ -1061,20 +1040,11 @@ msgstr "Visoka kvaliteta"
 msgid "Cleans the voice better"
 msgstr "Bolje čisti glas"
 
-msgid "Quality of the voice highlighting of the programs"
-msgstr "Kvaliteta isticanja glasa u programima"
-
 msgid "Joins both sides into one and uses half the processing"
 msgstr "Spaja obje strane u jednu i koristi upola manje obrade"
 
 msgid "Join both sides in the filter"
 msgstr "Spoji obje strane u filtru"
-
-msgid "Intensity of the voice highlighting of the programs"
-msgstr "Intenzitet isticanja glasa u programima"
-
-msgid "Settings of the voice highlighting of the programs"
-msgstr "Postavke isticanja glasa u programima"
 
 msgid "Unknown program"
 msgstr "Nepoznat program"
@@ -1118,17 +1088,8 @@ msgstr "Omot: {media}"
 msgid "Play {program}"
 msgstr "Reproduciraj: {program}"
 
-msgid "Clearer voice in {program}"
-msgstr "Jasniji glas u programu {program}"
-
-msgid "Turn on the clearer voice every time in every tab of {program}"
-msgstr "Uključuj jasniji glas svaki put u svim karticama programa {program}"
-
 msgid "Clears the voice in every tab of {program}, now and next time"
 msgstr "Čisti glas u svim karticama programa {program}, sada i ubuduće"
-
-msgid "Turn on the clearer voice every time in {program}"
-msgstr "Uključuj jasniji glas svaki put u programu {program}"
 
 msgid "None"
 msgstr "Ništa"
@@ -1381,30 +1342,6 @@ msgstr "Koristi mikrofon uređaja {device}"
 
 msgid "Join both sides"
 msgstr "Spoji obje strane"
-
-msgid "With the clearer voice, it plays on the device in use"
-msgstr "S jasnijim glasom svira na uređaju u upotrebi"
-
-msgid "Do you record or stream with this device?"
-msgstr "Snimate li ili prenosite uživo ovim uređajem?"
-
-msgid "Recognized as a USB device"
-msgstr "Prepoznat kao USB uređaj"
-
-msgid "Use the original sound"
-msgstr "Koristi izvorni zvuk"
-
-msgid "Use the original sound on {device}"
-msgstr "Koristi izvorni zvuk na uređaju {device}"
-
-msgid "Dismiss: {device} is not for recording or streaming"
-msgstr "Odbaci: {device} nije za snimanje ni prijenos uživo"
-
-msgid "{device}: plays the original sound"
-msgstr "{device}: reproducira izvorni zvuk"
-
-msgid "Could not use the original sound"
-msgstr "Nije moguće koristiti izvorni zvuk"
 
 msgid "Unmute"
 msgstr "Uključi zvuk"
@@ -3900,25 +3837,8 @@ msgstr "Spremno"
 msgid "Removes the voices of other people"
 msgstr "Uklanja glasove drugih ljudi"
 
-msgid ""
-"Values set on the command line replace the recommended ones for the "
-"Economical noise filter."
-msgstr ""
-"Vrijednosti postavljene u naredbenom retku zamjenjuju preporučene za "
-"štedljivi filtar šuma."
-
 msgid "Reduce background noise"
 msgstr "Smanji pozadinski šum"
-
-msgctxt "noise filter"
-msgid "Off"
-msgstr "Isključeno"
-
-msgid "Economical (DFN3)"
-msgstr "Štedljivi (DFN3)"
-
-msgid "High quality (DPDFNet)"
-msgstr "Visoka kvaliteta (DPDFNet)"
 
 msgid "Removes fan, keyboard, traffic and room noise"
 msgstr "Uklanja šum ventilatora, tipkovnice, prometa i prostorije"
@@ -3931,12 +3851,8 @@ msgid ""
 "computer"
 msgstr "Uklanja iz snimke zvuk koji čujete na zvučnicima spojenima na računalo"
 
-msgid ""
-"1 keeps quiet voices and lets more noise through; 5 mutes more noise and may "
-"cut faint words."
-msgstr ""
-"1 zadržava tihe glasove i propušta više šuma; 5 utišava više šuma i može "
-"odrezati tiho izgovorene riječi."
+msgid "Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and may cut faint words."
+msgstr "Isključuje zvuk dok nitko ne govori. 1 zadržava tihe glasove; 5 isključuje više i može odrezati tihe riječi."
 
 msgid "Back"
 msgstr "Natrag"
@@ -4211,3 +4127,110 @@ msgid_plural "{count} recording sound"
 msgstr[0] "{count} snima zvuk"
 msgstr[1] "{count} snimaju zvuk"
 msgstr[2] "{count} snima zvuk"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model DFN3: light on the processor"
+msgstr "AI model DFN3: štedi procesor"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model DPDFNet: removes more noise, using about 5 times the processor"
+msgstr "AI model DPDFNet: uklanja više šuma, uz oko 5 puta veće opterećenje procesora"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Back to automatic"
+msgstr "Natrag na automatski"
+
+msgid "BigSound does not recognize {device}: it plays the original sound until you say what it is."
+msgstr "BigSound ne prepoznaje {device}: reproducira izvorni zvuk dok ne kažete što je to."
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Change"
+msgstr "Promijeni"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Chosen by BigSound · {what}"
+msgstr "Odabrao BigSound · {what}"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Chosen by you · {what}"
+msgstr "Odabrali ste vi · {what}"
+
+msgid "Could not optimize for speakers"
+msgstr "Nije moguće optimizirati za zvučnike"
+
+msgid "Could not restore the defaults"
+msgstr "Nije moguće vratiti zadane postavke"
+
+msgid "Dismiss: keep the original sound on {device}"
+msgstr "Odbaci: zadrži izvorni zvuk na {device}"
+
+msgid "Every device goes back to Automatic, without the changes you made or what you said it is, and the microphones' settings go back to their defaults. Headphone corrections, hearing adjustments, saved profiles and microphone calibrations stay."
+msgstr "Svi se uređaji vraćaju na Automatski, bez promjena koje ste napravili i bez onoga što ste rekli da jesu, a postavke mikrofona vraćaju se na zadane. Korekcije slušalica, prilagodbe sluhu, spremljeni profili i kalibracije mikrofona ostaju."
+
+msgid "Intensity of Voice in the programs"
+msgstr "Jačina funkcije Glas u programima"
+
+#: crates/gtk-app/src/taste.rs
+msgid "Natural, lighter: more of the sound as it was recorded"
+msgstr "Prirodno, lakše: više zvuka onakvog kakav je snimljen"
+
+msgid "Not recognized: it plays the original sound until you say"
+msgstr "Nije prepoznato: reproducira izvorni zvuk dok ne kažete"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Off: the microphone records everything as it comes, good for music"
+msgstr "Isključeno: mikrofon snima sve kako dolazi, dobro za glazbu"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Optimized for"
+msgstr "Optimizirano za"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Other…"
+msgstr "Drugo…"
+
+msgid "Quality of Voice in the programs"
+msgstr "Kvaliteta funkcije Glas u programima"
+
+msgid "Restore"
+msgstr "Vrati"
+
+msgid "Restore defaults…"
+msgstr "Vrati zadano…"
+
+msgid "Restore the defaults?"
+msgstr "Vratiti zadane postavke?"
+
+msgid "Settings of Voice in the programs"
+msgstr "Postavke funkcije Glas u programima"
+
+msgid "Speaker"
+msgstr "Zvučnik"
+
+msgid "Speaker or headphones?"
+msgstr "Zvučnik ili slušalice?"
+
+msgid "Turn on Voice every time in every tab of {program}"
+msgstr "Uvijek uključi Glas u svim karticama programa {program}"
+
+msgid "Turn on Voice every time in {program}"
+msgstr "Uvijek uključi Glas u programu {program}"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Values set on the command line replace the recommended ones for the DFN3 model."
+msgstr "Vrijednosti postavljene u naredbenom retku zamjenjuju preporučene za model DFN3."
+
+msgid "Voice in {program}"
+msgstr "Glas u programu {program}"
+
+msgid "With Voice on, it plays on the device in use"
+msgstr "Uz uključen Glas zvuk se reproducira na uređaju koji se koristi"
+
+msgid "{device} is a speaker"
+msgstr "{device} je zvučnik"
+
+msgid "{device} is headphones"
+msgstr "{device} su slušalice"
+
+msgid "{device}: optimized for speakers"
+msgstr "{device}: optimizirano za zvučnike"

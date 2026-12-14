@@ -513,12 +513,13 @@ impl Hero {
     /// Bluetooth does to the sound of the output in use.
     pub fn sync(&self, state: &State) {
         self.head.sync(state);
-        // Adjust to my hearing and Equalizer change nothing while the output in
-        // use plays Original sound or the enhancements are off.
-        let offered = state.enabled && state.profile != crate::targets::ORIGINAL;
-        for tile in &self.adjustments {
-            tile.set_sensitive(offered);
-        }
+        // Adjust to my hearing and Equalizer change nothing while the enhancements
+        // are off or the output in use plays Original sound, but for the
+        // hearing test on an output Automatic does not know, which taking it
+        // makes a headphone.
+        let [hearing, equalizer] = &self.adjustments;
+        hearing.set_sensitive(state.enabled && state.takes_corrections());
+        equalizer.set_sensitive(state.enabled && state.profile != crate::targets::ORIGINAL);
         self.together.replace(state.multi_output.outputs.clone());
         let ms = state.multi_output.sync_ms;
         // A sync set, when first read or as it moves from 0, shows its

@@ -1225,11 +1225,6 @@ fn read_node(id: u32, props: &DictRef) -> Node {
         format: None,
         device_api: props.get(*pw::keys::DEVICE_API).map(str::to_owned),
         form_factor: props.get("device.form-factor").map(str::to_owned),
-        bus: props.get(*pw::keys::DEVICE_BUS).map(str::to_owned),
-        pro_audio: props.get("device.profile.pro") == Some("true")
-            || props.get("device.profile.name").is_some_and(|name| {
-                name.starts_with("pro-output-") || name.starts_with("pro-input-")
-            }),
     }
 }
 

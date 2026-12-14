@@ -209,3 +209,36 @@ pub(crate) fn back_with_word(header: &adw::HeaderBar) {
         .build();
     header.pack_start(&back);
 }
+
+/// A button showing `icon` before `label`, and the label, for a button the
+/// caller names for a screen reader: an `AdwButtonContent` names its button
+/// after its own label again each time it enters a window.
+pub(crate) fn icon_button(icon: &str, label: &str) -> (gtk::Button, gtk::Label) {
+    let word = gtk::Label::new(Some(label));
+    let content = gtk::Box::builder().spacing(6).build();
+    content.append(
+        &gtk::Image::builder()
+            .icon_name(icon)
+            .accessible_role(gtk::AccessibleRole::Presentation)
+            .build(),
+    );
+    content.append(&word);
+    let button = gtk::Button::builder()
+        .child(&content)
+        .valign(gtk::Align::Center)
+        .build();
+    (button, word)
+}
+
+/// A closed expander row of `title` over `subtitle`, named after its title:
+/// AdwExpanderRow (libadwaita 1.10) names its header, not the list item a
+/// screen reader reaches.
+pub(crate) fn expander(title: &str, subtitle: &str) -> adw::ExpanderRow {
+    let row = adw::ExpanderRow::builder()
+        .use_markup(false)
+        .title(title)
+        .subtitle(subtitle)
+        .build();
+    row.update_property(&[gtk::accessible::Property::Label(title)]);
+    row
+}

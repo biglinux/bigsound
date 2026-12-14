@@ -68,9 +68,11 @@ through the chain.
 - **Automatic** is decided by the script, also with no BigSound program
   running. Each output plays the profile of the last rule in the
   `bigsound.rules` section that matches it, by the node's properties, by
-  the active route and by what the person said about it (headphones, or a
-  device to record or stream with: the `output.<node.name>` entry of
-  `bigsound-devices`). The profile comes from the `bigsound.profiles`
+  the active route and by what the person said about it (headphones or a
+  speaker: the `output.<key>` entry of `bigsound-devices`). An output no
+  rule matches plays Original sound, and `listening` says it is `unknown`,
+  so the window asks about it; one that a `node.software-dsp.rules` filter
+  of WirePlumber processes plays Original sound too. The profile comes from the `bigsound.profiles`
   section, which holds each bundled profile as `bigsound-core` builds it
   into an entry; a cargo test checks that both match. An entry the person
   chose (`chosen`) always applies. An entry written for the Automatic
@@ -220,8 +222,8 @@ when it comes back with no BigSound program running.
 The command line and the window refuse to change the controls while the
 device in use is in Original sound. The Automatic rules pick Original sound
 for a card in the pro-audio profile (`device.profile.pro` on the node),
-unless the person said it is a pair of headphones, and for an output the
-person said they use to record or stream.
+unless the person said what it is, for a Bluetooth device in a call, and
+for an output no rule knows.
 
 ## Several outputs at once
 

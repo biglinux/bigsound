@@ -61,16 +61,16 @@ To build and install from source, see
    once.
 4. In **Listen**, adjust the result, the equalizer and your headphones'
    correction, and keep it all with **Save as profile…** in the main menu.
-5. In **Speak**, pick the microphone and the noise filter, **Economical** or
-   **High quality**, and turn on **Only my voice**, which records your voice
+5. In **Speak**, pick the microphone, turn on **Reduce background noise**
+   with its AI model, **Light** (DFN3) or **High quality** (DPDFNet), and turn on **Only my voice**, which records your voice
    once and keeps other voices out.
 6. In **Programs**, change each program's volume and device, and turn on
-   **Clearer voice** to clean up the voice of a program or tab.
+   **Voice** to clean up the voice of a program or tab.
 7. In **Devices**, see the sound cards and the Bluetooth headphones, with
    their profiles and codecs.
 
 To record or stream with a device, or to listen without processing, choose
-**Original sound (no enhancements)** in **Type of device**, in Listen:
+**Original sound (no enhancements)** with **Change**, under the first card of Listen:
 BigSound leaves that device's sound as it is, with no delay.
 
 | Shortcut | Opens |
@@ -105,7 +105,7 @@ The guides describe each part in detail:
 - [The window, page by page](docs/user/en/window.md)
 - [Profiles](docs/user/en/profiles.md): optimization per device, depth, head
   model, SOFA files and your own profiles
-- [Clearer voice](docs/user/en/clearer-voice.md)
+- [Voice in programs](docs/user/en/clearer-voice.md)
 - [Diagnosis](docs/user/en/troubleshooting.md): when the sound fails
 - [The microphone filter](docs/microphone/README.md), inside
 

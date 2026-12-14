@@ -535,12 +535,6 @@ msgstr "Formaatit, jotka vastaanotin purkaa"
 msgid "They pass straight to the receiver, without conversion"
 msgstr "Ne kulkevat suoraan vastaanottimeen ilman muunnosta"
 
-msgid "Looks like headphones?"
-msgstr "Ovatko nämä kuulokkeet?"
-
-msgid "Optimize for headphones"
-msgstr "Optimoi kuulokkeille"
-
 msgid "{device}: optimized for headphones"
 msgstr "{device}: optimoitu kuulokkeille"
 
@@ -558,15 +552,6 @@ msgstr "Formaatit, jotka {device} purkaa"
 
 msgid "More settings of {device}"
 msgstr "Laitteen {device} lisäasetukset"
-
-msgid "{device} was recognized as a Bluetooth speaker."
-msgstr "{device} tunnistettiin Bluetooth-kaiuttimeksi."
-
-msgid "Optimize {device} for headphones"
-msgstr "Optimoi {device} kuulokkeille"
-
-msgid "Dismiss: {device} is not headphones"
-msgstr "Ohita: {device} ei ole kuulokkeet"
 
 msgid "Choose it as the input of a program in Programs"
 msgstr "Valitse se ohjelman sisääntuloksi Ohjelmat-sivulla"
@@ -934,9 +919,6 @@ msgstr "Kevyt"
 msgid "Natural"
 msgstr "Luonnollinen"
 
-msgid "Like two speakers in front of you"
-msgstr "Kuin kaksi kaiutinta edessäsi"
-
 msgid "Intense"
 msgstr "Vahva"
 
@@ -955,9 +937,6 @@ msgid ""
 msgstr ""
 "Bluetooth: enimmäisäänenvoimakkuus on rajoitettu ja ääni tulee hieman "
 "viiveellä. Käytä kaapelia, kun soitat tai nauhoitat livenä."
-
-msgid "Recognized as a Bluetooth speaker"
-msgstr "Tunnistettu Bluetooth-kaiuttimeksi"
 
 msgid "Automatic"
 msgstr "Automaattinen"
@@ -1061,20 +1040,11 @@ msgstr "Korkea laatu"
 msgid "Cleans the voice better"
 msgstr "Puhdistaa puheen paremmin"
 
-msgid "Quality of the voice highlighting of the programs"
-msgstr "Ohjelmien puheen korostuksen laatu"
-
 msgid "Joins both sides into one and uses half the processing"
 msgstr "Yhdistää molemmat puolet yhdeksi ja käyttää puolet laskentatehosta"
 
 msgid "Join both sides in the filter"
 msgstr "Yhdistä molemmat puolet suodattimessa"
-
-msgid "Intensity of the voice highlighting of the programs"
-msgstr "Ohjelmien puheen korostuksen voimakkuus"
-
-msgid "Settings of the voice highlighting of the programs"
-msgstr "Ohjelmien puheen korostuksen asetukset"
 
 msgid "Unknown program"
 msgstr "Tuntematon ohjelma"
@@ -1118,19 +1088,9 @@ msgstr "Kansikuva: {media}"
 msgid "Play {program}"
 msgstr "Toista {program}"
 
-msgid "Clearer voice in {program}"
-msgstr "Selkeämpi puhe: {program}"
-
-msgid "Turn on the clearer voice every time in every tab of {program}"
-msgstr ""
-"Ota selkeämpi puhe aina käyttöön ohjelman {program} kaikissa välilehdissä"
-
 msgid "Clears the voice in every tab of {program}, now and next time"
 msgstr ""
 "Selkeyttää puhetta ohjelman {program} kaikissa välilehdissä, nyt ja jatkossa"
-
-msgid "Turn on the clearer voice every time in {program}"
-msgstr "Ota selkeämpi puhe aina käyttöön ohjelmassa {program}"
 
 msgid "None"
 msgstr "Ei mitään"
@@ -1381,30 +1341,6 @@ msgstr "Käytä laitteen {device} mikrofonia"
 
 msgid "Join both sides"
 msgstr "Yhdistä molemmat puolet"
-
-msgid "With the clearer voice, it plays on the device in use"
-msgstr "Selkeämmän puheen kanssa se soi käytössä olevalla laitteella"
-
-msgid "Do you record or stream with this device?"
-msgstr "Nauhoitatko tai suoratoistatko tällä laitteella?"
-
-msgid "Recognized as a USB device"
-msgstr "Tunnistettu USB-laitteeksi"
-
-msgid "Use the original sound"
-msgstr "Käytä alkuperäistä ääntä"
-
-msgid "Use the original sound on {device}"
-msgstr "Käytä alkuperäistä ääntä laitteessa {device}"
-
-msgid "Dismiss: {device} is not for recording or streaming"
-msgstr "Ohita: {device} ei ole nauhoitusta tai suoratoistoa varten"
-
-msgid "{device}: plays the original sound"
-msgstr "{device}: toistaa alkuperäistä ääntä"
-
-msgid "Could not use the original sound"
-msgstr "Alkuperäistä ääntä ei voitu ottaa käyttöön"
 
 msgid "Unmute"
 msgstr "Poista mykistys"
@@ -3893,25 +3829,8 @@ msgstr "Valmis"
 msgid "Removes the voices of other people"
 msgstr "Poistaa muiden ihmisten äänet"
 
-msgid ""
-"Values set on the command line replace the recommended ones for the "
-"Economical noise filter."
-msgstr ""
-"Komentorivillä asetetut arvot korvaavat taloudellisen kohinasuodattimen "
-"suositellut arvot."
-
 msgid "Reduce background noise"
 msgstr "Vähennä taustakohinaa"
-
-msgctxt "noise filter"
-msgid "Off"
-msgstr "Pois"
-
-msgid "Economical (DFN3)"
-msgstr "Taloudellinen (DFN3)"
-
-msgid "High quality (DPDFNet)"
-msgstr "Korkea laatu (DPDFNet)"
 
 msgid "Removes fan, keyboard, traffic and room noise"
 msgstr "Poistaa tuulettimen, näppäimistön, liikenteen ja huoneen äänet"
@@ -3926,12 +3845,8 @@ msgstr ""
 "Poistaa nauhoitteesta äänen, jonka kuulet tietokoneeseen liitetyistä "
 "kaiuttimista"
 
-msgid ""
-"1 keeps quiet voices and lets more noise through; 5 mutes more noise and may "
-"cut faint words."
-msgstr ""
-"1 säilyttää hiljaiset äänet ja päästää läpi enemmän kohinaa; 5 vaimentaa "
-"enemmän kohinaa ja voi katkaista hiljaa lausuttuja sanoja."
+msgid "Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and may cut faint words."
+msgstr "Mykistää äänen, kun kukaan ei puhu. 1 säilyttää hiljaisen puheen; 5 mykistää enemmän ja voi katkaista hiljaisia sanoja."
 
 msgid "Back"
 msgstr "Takaisin"
@@ -4210,3 +4125,110 @@ msgid "{count} recording sound"
 msgid_plural "{count} recording sound"
 msgstr[0] "{count} nauhoittaa ääntä"
 msgstr[1] "{count} nauhoittaa ääntä"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model DFN3: light on the processor"
+msgstr "Tekoälymalli DFN3: kevyt suorittimelle"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model DPDFNet: removes more noise, using about 5 times the processor"
+msgstr "Tekoälymalli DPDFNet: poistaa enemmän kohinaa ja käyttää noin 5 kertaa enemmän suoritinta"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Back to automatic"
+msgstr "Takaisin automaattiseen"
+
+msgid "BigSound does not recognize {device}: it plays the original sound until you say what it is."
+msgstr "BigSound ei tunnista laitetta {device}: se toistaa alkuperäistä ääntä, kunnes kerrot, mikä se on."
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Change"
+msgstr "Vaihda"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Chosen by BigSound · {what}"
+msgstr "BigSoundin valitsema · {what}"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Chosen by you · {what}"
+msgstr "Itse valitsemasi · {what}"
+
+msgid "Could not optimize for speakers"
+msgstr "Kaiuttimille ei voitu optimoida"
+
+msgid "Could not restore the defaults"
+msgstr "Oletuksia ei voitu palauttaa"
+
+msgid "Dismiss: keep the original sound on {device}"
+msgstr "Hylkää: pidä alkuperäinen ääni laitteessa {device}"
+
+msgid "Every device goes back to Automatic, without the changes you made or what you said it is, and the microphones' settings go back to their defaults. Headphone corrections, hearing adjustments, saved profiles and microphone calibrations stay."
+msgstr "Kaikki laitteet palaavat Automaattiseen ilman tekemiäsi muutoksia ja ilman sitä, mitä kerroit niiden olevan, ja mikrofonien asetukset palaavat oletuksiin. Kuulokkeiden korjaukset, kuulon mukaiset säädöt, tallennetut profiilit ja mikrofonien kalibroinnit säilyvät."
+
+msgid "Intensity of Voice in the programs"
+msgstr "Ohjelmien Puhe-toiminnon voimakkuus"
+
+#: crates/gtk-app/src/taste.rs
+msgid "Natural, lighter: more of the sound as it was recorded"
+msgstr "Luonnollinen, kevyempi: enemmän ääntä sellaisena kuin se tallennettiin"
+
+msgid "Not recognized: it plays the original sound until you say"
+msgstr "Ei tunnistettu: toistaa alkuperäistä ääntä, kunnes kerrot"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Off: the microphone records everything as it comes, good for music"
+msgstr "Pois: mikrofoni tallentaa kaiken sellaisenaan, sopii musiikille"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Optimized for"
+msgstr "Optimoitu kohteelle"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Other…"
+msgstr "Muu…"
+
+msgid "Quality of Voice in the programs"
+msgstr "Ohjelmien Puhe-toiminnon laatu"
+
+msgid "Restore"
+msgstr "Palauta"
+
+msgid "Restore defaults…"
+msgstr "Palauta oletukset…"
+
+msgid "Restore the defaults?"
+msgstr "Palautetaanko oletukset?"
+
+msgid "Settings of Voice in the programs"
+msgstr "Ohjelmien Puhe-toiminnon asetukset"
+
+msgid "Speaker"
+msgstr "Kaiutin"
+
+msgid "Speaker or headphones?"
+msgstr "Kaiutin vai kuulokkeet?"
+
+msgid "Turn on Voice every time in every tab of {program}"
+msgstr "Ota Puhe aina käyttöön ohjelman {program} kaikissa välilehdissä"
+
+msgid "Turn on Voice every time in {program}"
+msgstr "Ota Puhe aina käyttöön ohjelmassa {program}"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Values set on the command line replace the recommended ones for the DFN3 model."
+msgstr "Komentoriviltä asetetut arvot korvaavat mallille DFN3 suositellut arvot."
+
+msgid "Voice in {program}"
+msgstr "Puhe ohjelmassa {program}"
+
+msgid "With Voice on, it plays on the device in use"
+msgstr "Kun Puhe on käytössä, ääni toistuu käytössä olevassa laitteessa"
+
+msgid "{device} is a speaker"
+msgstr "{device} on kaiutin"
+
+msgid "{device} is headphones"
+msgstr "{device} on kuulokkeet"
+
+msgid "{device}: optimized for speakers"
+msgstr "{device}: optimoitu kaiuttimille"

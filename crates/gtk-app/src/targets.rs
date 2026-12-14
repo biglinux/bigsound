@@ -1,7 +1,7 @@
 //! What "Type of device" offers: the five device targets, each a bundled
 //! profile of BigSound, and Original sound, which plays without
 //! BigSound's graph; and how a profile name reads on screen.
-use crate::{n, tr};
+use crate::{n, naming, tr};
 pub use bigsound_core::profiles::ORIGINAL;
 use bigsound_core::profiles::Target as Bundled;
 use gtk::gio;
@@ -14,6 +14,8 @@ pub struct Target {
     subtitle: &'static str,
     /// What the Listen card of Home says while Automatic picks it.
     automatic: &'static str,
+    /// The icon of its card on Listen, then fallbacks.
+    pub icons: &'static [&'static str],
     bluetooth_subtitle: Option<&'static str>,
 }
 
@@ -24,6 +26,7 @@ pub const TARGETS: [Target; 6] = [
         title: n("Laptop speakers"),
         subtitle: n("Stronger bass and steady volume for small speakers"),
         automatic: n("Automatic: tuned for laptop speakers"),
+        icons: naming::LAPTOP_ICONS,
         bluetooth_subtitle: None,
     },
     Target {
@@ -31,6 +34,7 @@ pub const TARGETS: [Target; 6] = [
         title: n("Headphones"),
         subtitle: n("Sound in front of you, as from speakers"),
         automatic: n("Automatic: tuned for headphones"),
+        icons: naming::HEADPHONE_ICONS,
         bluetooth_subtitle: None,
     },
     Target {
@@ -38,6 +42,7 @@ pub const TARGETS: [Target; 6] = [
         title: n("Bluetooth speaker"),
         subtitle: n("More bass and treble, without distortion at full volume"),
         automatic: n("Automatic: tuned for a Bluetooth speaker"),
+        icons: naming::BLUETOOTH_ICONS,
         bluetooth_subtitle: None,
     },
     Target {
@@ -45,6 +50,7 @@ pub const TARGETS: [Target; 6] = [
         title: n("TV or monitor"),
         subtitle: n("Light enhancement that leaves a soundbar or receiver alone"),
         automatic: n("Automatic: tuned for a TV or monitor"),
+        icons: naming::SCREEN_ICONS,
         bluetooth_subtitle: None,
     },
     Target {
@@ -52,6 +58,7 @@ pub const TARGETS: [Target; 6] = [
         title: n("Speakers"),
         subtitle: n("Balanced enhancement for desktop, USB and other speakers"),
         automatic: n("Automatic: tuned for speakers"),
+        icons: naming::SPEAKER_ICONS,
         bluetooth_subtitle: None,
     },
     Target {
@@ -59,6 +66,7 @@ pub const TARGETS: [Target; 6] = [
         title: n("Original sound (no enhancements)"),
         subtitle: n("BigSound leaves the sound of this device alone; no delay"),
         automatic: n("Automatic: original sound"),
+        icons: &["audio-card-symbolic"],
         // BigSound's configuration keeps the limiter on Bluetooth, which distorts at full
         // volume without it.
         bluetooth_subtitle: Some(n(

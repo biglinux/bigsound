@@ -209,7 +209,7 @@ pub fn tool(icon: &str, word: &str, word_first: bool) -> (gtk::ToggleButton, gtk
     (button, label)
 }
 
-/// The line a page adds under the strip, such as "Looks like headphones?": hidden
+/// The line a page adds under the strip, such as "Speaker or headphones?": hidden
 /// until the page fills it.
 fn page_line() -> gtk::Box {
     gtk::Box::builder()
@@ -364,7 +364,7 @@ pub struct Strip {
     /// Tools the page adds at the end of the volume line, such as "Test the
     /// sound", which leave the first line's room to the name.
     pub volume_tools: gtk::Box,
-    /// A line the page adds under the strip, such as "Looks like headphones?".
+    /// A line the page adds under the strip, such as "Speaker or headphones?".
     pub below: gtk::Box,
     /// Lines the page adds under the strip's own, such as the answer to
     /// "Test the sound".

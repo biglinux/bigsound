@@ -39,9 +39,6 @@ pub fn sink_in_use<'a>(graph: &'a Graph, listening: &Listening) -> Option<Sink<'
     Some(Sink {
         name: &node.name,
         api: node.device_api.as_deref(),
-        form_factor: node.form_factor.as_deref(),
-        bus: node.bus.as_deref(),
-        pro_audio: node.pro_audio,
         running: node.state == NodeState::Running,
     })
 }

@@ -157,7 +157,7 @@ def without_identity(text):
 
 def open_from_menu(item, shows):
     press('Menu principal', 'toggle button')
-    press(item, 'button')
+    press(item, 'menu item')
     wait_for(lambda: accessible(shows, 'label'), shows)
 
 
@@ -167,12 +167,12 @@ def main_menu(gui):
     press('Menu principal', 'toggle button')
     items = ['Salvar como perfil…', 'Importar perfil…', 'Exportar perfil…', 'Algo errado com o som?',
              'Relatório para o suporte…', 'Atalhos de teclado', 'Sobre o BigSound']
-    found = [wait_for(lambda item=item: accessible(item, 'button'), item) for item in items]
+    found = [wait_for(lambda item=item: accessible(item, 'menu item'), item) for item in items]
     assert [box(node).y for node in found] == sorted(box(node).y for node in found), 'the menu in order'
-    assert accessible('Relatório de diagnóstico…', 'button') is None, 'the old name of the report'
+    assert accessible('Relatório de diagnóstico…', 'menu item') is None, 'the old name of the report'
     capture = gui.shot('help-menu')
     press('Menu principal', 'toggle button')
-    wait_for(lambda: accessible('Sobre o BigSound', 'button') is None, 'the main menu closed')
+    wait_for(lambda: accessible('Sobre o BigSound', 'menu item') is None, 'the main menu closed')
     return [capture]
 
 
@@ -466,7 +466,7 @@ def support_report(gui, app, rule):
 def about(gui):
     """About credits the projects behind the filters."""
     press('Menu principal', 'toggle button')
-    press('Sobre o BigSound', 'button')
+    press('Sobre o BigSound', 'menu item')
     open_row('Créditos')
     for project in ('DeepFilterNet3', 'DPDFNet-2 48 kHz HR', 'GTCRN-AEC (LocalVQE)', 'Silero VAD 6.2.3', 'VoxLock',
                     'speech-enhancement-native', 'SADIE II'):

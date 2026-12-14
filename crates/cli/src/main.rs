@@ -137,6 +137,16 @@ enum Cmd {
     /// Load again the plugins that failed: forget the faults marked, so the
     /// devices get their graphs back; prints each plugin forgotten
     ResetFaults,
+    /// Bring the settings back to a first start's, after asking: every
+    /// device in Automatic with nothing changed and nothing said of it, the
+    /// microphones' settings at their defaults. Headphone corrections,
+    /// hearing adjustments, saved profiles, head models and microphone
+    /// calibrations stay
+    Reset {
+        /// Restore without asking
+        #[arg(long)]
+        yes: bool,
+    },
     /// Publish the saved settings to WirePlumber again, as each start of
     /// WirePlumber does
     Sync,
@@ -268,25 +278,24 @@ enum ProfileCmd {
 
 #[derive(Subcommand, Debug)]
 enum DeviceCmd {
-    /// Automatic takes the output for a headphone
+    /// Automatic takes the output, on its current port, for a headphone
     Headphone {
-        /// The output's node.name, as `bigsound status` prints it in brackets
+        /// The output's key, as the kind line of `bigsound status` prints it
         device: String,
     },
-    /// Automatic takes the output for one you record or stream with, and
-    /// plays the original sound on it, without BigSound
-    Recording {
-        /// The output's node.name, as `bigsound status` prints it in brackets
+    /// Automatic takes the output, on its current port, for a speaker
+    Speaker {
+        /// The output's key, as the kind line of `bigsound status` prints it
         device: String,
     },
     /// Automatic takes the output for what it declares
     Unset {
-        /// The output's node.name, as `bigsound status` prints it in brackets
+        /// The output's key, as the kind line of `bigsound status` prints it
         device: String,
     },
-    /// Stop asking what the output is (a headphone, or used to record)
+    /// Stop asking whether the output is a speaker or a headphone
     Dismiss {
-        /// The output's node.name, as `bigsound status` prints it in brackets
+        /// The output's key, as the kind line of `bigsound status` prints it
         device: String,
     },
 }
@@ -384,6 +393,7 @@ fn run(cmd: Cmd) -> Result<ExitCode> {
         }
         Cmd::NotifyFaults => notify_faults::run(CLI)?,
         Cmd::ResetFaults => reset_faults()?,
+        Cmd::Reset { yes } => reset(yes)?,
         Cmd::List => {
             for name in PARAMS.iter().map(|(name, _, _)| *name).chain([DEPTH]) {
                 println!("{name}");
@@ -547,20 +557,12 @@ fn print_status(out: &mut impl Write, state: &State) -> std::io::Result<()> {
             writeln!(out, "choice: automatic")?;
         }
     }
-    if state.asks_headphones {
+    if state.asks_kind {
         writeln!(
             out,
-            "kind: taken for a speaker; if it is a headphone, run \
-             bigsound device headphone {}",
-            state.device
-        )?;
-    }
-    if state.asks_recording {
-        writeln!(
-            out,
-            "kind: if you record or stream with it, run bigsound device recording {} \
-             to play its original sound",
-            state.device
+            "kind: not known, so it plays the original sound; run bigsound device \
+             speaker {key} or bigsound device headphone {key}",
+            key = state.device_key
         )?;
     }
     Ok(())
@@ -606,6 +608,36 @@ fn print_graph(out: &mut impl Write, state: &State) -> std::io::Result<()> {
             ""
         }
     )?;
+    Ok(())
+}
+
+/// `reset`: the defaults of a first start, once the person confirms on the
+/// terminal or passed `--yes`.
+fn reset(yes: bool) -> Result<()> {
+    use std::io::IsTerminal;
+    if !yes {
+        anyhow::ensure!(
+            std::io::stdin().is_terminal(),
+            "bigsound reset asks first: run it in a terminal, or pass --yes"
+        );
+        print!(
+            "Restore the defaults on every device and the microphones? Headphone \
+             corrections, hearing adjustments, saved profiles and calibrations stay. [y/N] "
+        );
+        std::io::stdout().flush()?;
+        let mut answer = String::new();
+        std::io::stdin().read_line(&mut answer)?;
+        if !matches!(answer.trim(), "y" | "Y" | "yes") {
+            println!("nothing changed");
+            return Ok(());
+        }
+    }
+    connect()?.change(|files, _, _| {
+        change::reset_to_defaults(files);
+        Ok(())
+    })?;
+    bigsound_core::microphone_chains::reset_preferences()?;
+    println!("defaults restored");
     Ok(())
 }
 
@@ -671,15 +703,15 @@ fn device(cmd: DeviceCmd) -> Result<()> {
     let (device, answer): (String, fn(&mut bigsound_core::adjustments::Output)) = match cmd {
         DeviceCmd::Headphone { device } => (device, |output| {
             output.headphone = true;
-            output.recording = false;
+            output.speaker = false;
         }),
-        DeviceCmd::Recording { device } => (device, |output| {
+        DeviceCmd::Speaker { device } => (device, |output| {
             output.headphone = false;
-            output.recording = true;
+            output.speaker = true;
         }),
         DeviceCmd::Unset { device } => (device, |output| {
             output.headphone = false;
-            output.recording = false;
+            output.speaker = false;
         }),
         DeviceCmd::Dismiss { device } => (device, |output| output.dismissed = true),
     };

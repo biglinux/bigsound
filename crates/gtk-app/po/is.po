@@ -526,12 +526,6 @@ msgstr "Snið sem magnarinn afkóðar"
 msgid "They pass straight to the receiver, without conversion"
 msgstr "Þau fara beint til magnarans, án umbreytingar"
 
-msgid "Looks like headphones?"
-msgstr "Eru þetta heyrnartól?"
-
-msgid "Optimize for headphones"
-msgstr "Besta fyrir heyrnartól"
-
 msgid "{device}: optimized for headphones"
 msgstr "{device}: bestað fyrir heyrnartól"
 
@@ -549,15 +543,6 @@ msgstr "Snið sem {device} afkóðar"
 
 msgid "More settings of {device}"
 msgstr "Fleiri stillingar fyrir {device}"
-
-msgid "{device} was recognized as a Bluetooth speaker."
-msgstr "{device} var greint sem Bluetooth-hátalari."
-
-msgid "Optimize {device} for headphones"
-msgstr "Besta {device} fyrir heyrnartól"
-
-msgid "Dismiss: {device} is not headphones"
-msgstr "Hunsa: {device} er ekki heyrnartól"
 
 msgid "Choose it as the input of a program in Programs"
 msgstr "Veldu það sem inntak forrits á síðunni Forrit"
@@ -923,9 +908,6 @@ msgstr "Mjúkt"
 msgid "Natural"
 msgstr "Náttúrulegt"
 
-msgid "Like two speakers in front of you"
-msgstr "Eins og tveir hátalarar fyrir framan þig"
-
 msgid "Intense"
 msgstr "Ákaft"
 
@@ -944,9 +926,6 @@ msgid ""
 msgstr ""
 "Bluetooth: hámarkshljóðstyrkur er takmarkaður og hljóðið berst aðeins seint."
 " Notaðu snúru til að spila eða taka upp í beinni."
-
-msgid "Recognized as a Bluetooth speaker"
-msgstr "Greint sem Bluetooth-hátalari"
 
 msgid "Automatic"
 msgstr "Sjálfvirkt"
@@ -1050,20 +1029,11 @@ msgstr "Mikil gæði"
 msgid "Cleans the voice better"
 msgstr "Hreinsar röddina betur"
 
-msgid "Quality of the voice highlighting of the programs"
-msgstr "Gæði raddáherslu forritanna"
-
 msgid "Joins both sides into one and uses half the processing"
 msgstr "Sameinar báðar hliðar í eina og notar helming reiknigetunnar"
 
 msgid "Join both sides in the filter"
 msgstr "Sameina báðar hliðar í síunni"
-
-msgid "Intensity of the voice highlighting of the programs"
-msgstr "Styrkleiki raddáherslu forritanna"
-
-msgid "Settings of the voice highlighting of the programs"
-msgstr "Stillingar raddáherslu forritanna"
 
 msgid "Unknown program"
 msgstr "Óþekkt forrit"
@@ -1107,17 +1077,8 @@ msgstr "Umslagsmynd fyrir {media}"
 msgid "Play {program}"
 msgstr "Spila {program}"
 
-msgid "Clearer voice in {program}"
-msgstr "Skýrari rödd í {program}"
-
-msgid "Turn on the clearer voice every time in every tab of {program}"
-msgstr "Kveikja á skýrari rödd í hvert skipti í öllum flipum {program}"
-
 msgid "Clears the voice in every tab of {program}, now and next time"
 msgstr "Skýrir röddina í öllum flipum {program}, núna og næst"
-
-msgid "Turn on the clearer voice every time in {program}"
-msgstr "Kveikja á skýrari rödd í hvert skipti í {program}"
 
 msgid "None"
 msgstr "Ekkert"
@@ -1369,30 +1330,6 @@ msgstr "Nota hljóðnemann í {device}"
 
 msgid "Join both sides"
 msgstr "Sameina báðar hliðar"
-
-msgid "With the clearer voice, it plays on the device in use"
-msgstr "Með skýrari rödd spilast það á tækinu í notkun"
-
-msgid "Do you record or stream with this device?"
-msgstr "Tekur þú upp eða streymir með þessu tæki?"
-
-msgid "Recognized as a USB device"
-msgstr "Greint sem USB-tæki"
-
-msgid "Use the original sound"
-msgstr "Nota upprunalega hljóðið"
-
-msgid "Use the original sound on {device}"
-msgstr "Nota upprunalega hljóðið á {device}"
-
-msgid "Dismiss: {device} is not for recording or streaming"
-msgstr "Hunsa: {device} er ekki notað til upptöku eða streymis"
-
-msgid "{device}: plays the original sound"
-msgstr "{device}: spilar upprunalega hljóðið"
-
-msgid "Could not use the original sound"
-msgstr "Ekki tókst að nota upprunalega hljóðið"
 
 msgid "Unmute"
 msgstr "Afþagga"
@@ -3875,25 +3812,8 @@ msgstr "Tilbúið"
 msgid "Removes the voices of other people"
 msgstr "Fjarlægir raddir annarra"
 
-msgid ""
-"Values set on the command line replace the recommended ones for the "
-"Economical noise filter."
-msgstr ""
-"Gildi sem eru stillt á skipanalínu koma í stað ráðlagðra gilda fyrir "
-"sparneytnu suðsíuna."
-
 msgid "Reduce background noise"
 msgstr "Draga úr bakgrunnssuði"
-
-msgctxt "noise filter"
-msgid "Off"
-msgstr "Slökkt"
-
-msgid "Economical (DFN3)"
-msgstr "Sparneytin (DFN3)"
-
-msgid "High quality (DPDFNet)"
-msgstr "Mikil gæði (DPDFNet)"
 
 msgid "Removes fan, keyboard, traffic and room noise"
 msgstr "Fjarlægir suð frá viftu, lyklaborði, umferð og herbergi"
@@ -3907,12 +3827,8 @@ msgid ""
 msgstr ""
 "Fjarlægir úr upptökunni hljóðið sem þú heyrir í hátölurum tengdum tölvunni"
 
-msgid ""
-"1 keeps quiet voices and lets more noise through; 5 mutes more noise and may "
-"cut faint words."
-msgstr ""
-"1 heldur lágum röddum og hleypir meira suði í gegn; 5 þaggar meira suð og "
-"getur klippt orð sem eru sögð lágt."
+msgid "Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and may cut faint words."
+msgstr "Þaggar hljóðið á meðan enginn talar. 1 heldur lágum röddum; 5 þaggar meira og getur klippt af veik orð."
 
 msgid "Back"
 msgstr "Til baka"
@@ -4188,3 +4104,110 @@ msgid "{count} recording sound"
 msgid_plural "{count} recording sound"
 msgstr[0] "{count} tekur upp hljóð"
 msgstr[1] "{count} taka upp hljóð"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model DFN3: light on the processor"
+msgstr "Gervigreindarlíkanið DFN3: létt fyrir örgjörvann"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model DPDFNet: removes more noise, using about 5 times the processor"
+msgstr "Gervigreindarlíkanið DPDFNet: fjarlægir meira suð og notar um 5 sinnum meiri örgjörva"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Back to automatic"
+msgstr "Aftur í sjálfvirkt"
+
+msgid "BigSound does not recognize {device}: it plays the original sound until you say what it is."
+msgstr "BigSound þekkir ekki {device}: það spilar upprunalega hljóðið þar til þú segir hvað það er."
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Change"
+msgstr "Breyta"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Chosen by BigSound · {what}"
+msgstr "Valið af BigSound · {what}"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Chosen by you · {what}"
+msgstr "Valið af þér · {what}"
+
+msgid "Could not optimize for speakers"
+msgstr "Ekki tókst að besta fyrir hátalara"
+
+msgid "Could not restore the defaults"
+msgstr "Ekki tókst að endurheimta sjálfgefin gildi"
+
+msgid "Dismiss: keep the original sound on {device}"
+msgstr "Hunsa: halda upprunalega hljóðinu á {device}"
+
+msgid "Every device goes back to Automatic, without the changes you made or what you said it is, and the microphones' settings go back to their defaults. Headphone corrections, hearing adjustments, saved profiles and microphone calibrations stay."
+msgstr "Öll tæki fara aftur í Sjálfvirkt, án breytinganna sem þú gerðir og án þess sem þú sagðir að þau væru, og stillingar hljóðnemanna fara aftur í sjálfgefin gildi. Leiðréttingar heyrnartóla, aðlaganir að heyrn, vistaðir prófílar og kvörðun hljóðnema haldast."
+
+msgid "Intensity of Voice in the programs"
+msgstr "Styrkur Raddar í forritunum"
+
+#: crates/gtk-app/src/taste.rs
+msgid "Natural, lighter: more of the sound as it was recorded"
+msgstr "Náttúrulegt, léttara: meira af hljóðinu eins og það var tekið upp"
+
+msgid "Not recognized: it plays the original sound until you say"
+msgstr "Ekki þekkt: spilar upprunalega hljóðið þar til þú segir"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Off: the microphone records everything as it comes, good for music"
+msgstr "Slökkt: hljóðneminn tekur allt upp eins og það kemur, gott fyrir tónlist"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Optimized for"
+msgstr "Bestað fyrir"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Other…"
+msgstr "Annað…"
+
+msgid "Quality of Voice in the programs"
+msgstr "Gæði Raddar í forritunum"
+
+msgid "Restore"
+msgstr "Endurheimta"
+
+msgid "Restore defaults…"
+msgstr "Endurheimta sjálfgefið…"
+
+msgid "Restore the defaults?"
+msgstr "Endurheimta sjálfgefin gildi?"
+
+msgid "Settings of Voice in the programs"
+msgstr "Stillingar Raddar í forritunum"
+
+msgid "Speaker"
+msgstr "Hátalari"
+
+msgid "Speaker or headphones?"
+msgstr "Hátalari eða heyrnartól?"
+
+msgid "Turn on Voice every time in every tab of {program}"
+msgstr "Kveikja alltaf á Rödd í öllum flipum {program}"
+
+msgid "Turn on Voice every time in {program}"
+msgstr "Kveikja alltaf á Rödd í {program}"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Values set on the command line replace the recommended ones for the DFN3 model."
+msgstr "Gildi sett á skipanalínunni koma í stað þeirra sem mælt er með fyrir líkanið DFN3."
+
+msgid "Voice in {program}"
+msgstr "Rödd í {program}"
+
+msgid "With Voice on, it plays on the device in use"
+msgstr "Með kveikt á Rödd spilast það á tækinu sem er í notkun"
+
+msgid "{device} is a speaker"
+msgstr "{device} er hátalari"
+
+msgid "{device} is headphones"
+msgstr "{device} eru heyrnartól"
+
+msgid "{device}: optimized for speakers"
+msgstr "{device}: bestað fyrir hátalara"

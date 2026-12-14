@@ -18,9 +18,9 @@
 #                      ├─→ bigbass → bigclarity → bigspace → bigcross ─┐
 #   device input (FR) ─┘                                               │
 #   ┌──────────────────────────────────────────────────────────────────┘
-#   ├─→ hrtf_l: dry L + LL + RL ─┐         ┌─→ correction_l ─┐
-#   │                            ├─→ bigeq ┤                 ├─→ bigloud → device
-#   └─→ hrtf_r: dry R + LR + RR ─┘         └─→ correction_r ─┘
+#   ├─→ hrtf_l: dry L + LL + RL ─┐                    ┌─→ correction_l ─┐
+#   │                            ├─→ bigvoice → bigeq ┤                 ├─→ bigloud → device
+#   └─→ hrtf_r: dry R + LR + RR ─┘                    └─→ correction_r ─┘
 #   (LR: left speaker to right ear, one convolver per path, all four from
 #   the set of the voicing playing; the dry paths are delayed to where the
 #   sets align, so they blend)
@@ -33,10 +33,12 @@
 #   BigSpace:   stereo widening (Mid/Side) with bass-keep-mono safety
 #   BigCross:   Bauer crossfeed (out-of-head soundstage on headphones)
 #   HRTF:       a speaker pair to both ears, from the SADIE II HRIRs of
-#               one head model at one angle: natural (neutral center),
-#               intense (headphone voicing) or separated (the headphone
-#               voicing in the center, the head's own crosstalk at the
-#               sides), blended with the dry sound
+#               one head model at one angle: intense (headphone voicing)
+#               or separated (the headphone voicing in the center, the
+#               head's own crosstalk at the sides), blended with the dry
+#               sound
+#   BigVoice:   BigEq's points as the headphone voicing's own curve: flat
+#               but on headphones
 #   BigEq:      twelve points the curve passes through, ahead of the limiter
 #   Correction: the device's headphone correction, one instance per ear
 #               (big_correction, in BigEq's library): flat without one
@@ -268,6 +270,63 @@ bigsound.filter-graph = {
         }
         {
             type    = ladspa
+            name    = bigvoice
+            plugin  = "__BIG_EQ_SO_PATH__"
+            label   = big_eq
+            control = {
+                "preamp"  = 0.0
+                "1 kind"  = 2.0
+                "1 freq"  = 32.0
+                "1 q"     = 0.707
+                "1 gain"  = 0.0
+                "2 kind"  = 1.0
+                "2 freq"  = 64.0
+                "2 q"     = 1.0
+                "2 gain"  = 0.0
+                "3 kind"  = 1.0
+                "3 freq"  = 100.0
+                "3 q"     = 1.4
+                "3 gain"  = 0.0
+                "4 kind"  = 1.0
+                "4 freq"  = 200.0
+                "4 q"     = 1.0
+                "4 gain"  = 0.0
+                "5 kind"  = 1.0
+                "5 freq"  = 300.0
+                "5 q"     = 1.8
+                "5 gain"  = 0.0
+                "6 kind"  = 1.0
+                "6 freq"  = 600.0
+                "6 q"     = 1.0
+                "6 gain"  = 0.0
+                "7 kind"  = 1.0
+                "7 freq"  = 1000.0
+                "7 q"     = 1.4
+                "7 gain"  = 0.0
+                "8 kind"  = 1.0
+                "8 freq"  = 2000.0
+                "8 q"     = 1.0
+                "8 gain"  = 0.0
+                "9 kind"  = 1.0
+                "9 freq"  = 3000.0
+                "9 q"     = 1.8
+                "9 gain"  = 0.0
+                "10 kind" = 1.0
+                "10 freq" = 6000.0
+                "10 q"    = 1.0
+                "10 gain" = 0.0
+                "11 kind" = 1.0
+                "11 freq" = 12000.0
+                "11 q"    = 1.0
+                "11 gain" = 0.0
+                "12 kind" = 3.0
+                "12 freq" = 16000.0
+                "12 q"    = 0.707
+                "12 gain" = 0.0
+            }
+        }
+        {
+            type    = ladspa
             name    = bigeq
             plugin  = "__BIG_EQ_SO_PATH__"
             label   = big_eq
@@ -386,7 +445,7 @@ bigsound.filter-graph = {
                 "ceiling_db"  = -1.0
                 "mix"         = 1.0
                 "release_ms"  = 50.0
-                "limiter"     = 1.0
+                "limiter"     = 0.0
             }
         }
     ]
@@ -410,8 +469,10 @@ bigsound.filter-graph = {
         { output = "hrtf_rl:Out"            input = "hrtf_l:In 3"        }
         { output = "hrtf_lr:Out"            input = "hrtf_r:In 2"        }
         { output = "hrtf_rr:Out"            input = "hrtf_r:In 3"        }
-        { output = "hrtf_l:Out"             input = "bigeq:Input_L"      }
-        { output = "hrtf_r:Out"             input = "bigeq:Input_R"      }
+        { output = "hrtf_l:Out"             input = "bigvoice:Input_L"   }
+        { output = "bigvoice:Output_L"      input = "bigeq:Input_L"      }
+        { output = "hrtf_r:Out"             input = "bigvoice:Input_R"   }
+        { output = "bigvoice:Output_R"      input = "bigeq:Input_R"      }
         { output = "bigeq:Output_L"         input = "correction_l:Input" }
         { output = "bigeq:Output_R"         input = "correction_r:Input" }
         { output = "correction_l:Output"    input = "bigloud:Input_L"    }
@@ -1268,22 +1329,37 @@ bigsound.voice-filter = {
 }
 
 # What Automatic plays on an output: the profile of the last rule that
-# matches it. A rule matches the output node's properties, and two of
-# processing.lua: "route.name", the Route its card plays it through (the
-# port pipewire-pulse reports), and "bigsound.answer", "headphone" or
-# "recording" once the person said it is a headphone or a device they
-# record or stream with. A value that starts with "~" is a POSIX extended
-# regular expression; null matches an absent property. A drop-in's rules
-# come after these, so they win where both match.
+# matches it, or Original sound while none does, which the window then
+# asks about (whether it is a speaker or a headphone). A rule matches the
+# output node's properties, and three of processing.lua:
+# "device.form-factor", the node's or else its device's; "route.name", the
+# Route its card plays it through (the port pipewire-pulse reports); and
+# "bigsound.answer", "headphone" or "speaker" once the person said what
+# the output is on that Route. A value that starts with "~" is a POSIX
+# extended regular expression; null matches an absent property. A drop-in's
+# rules come after these, so they win where both match. An output a
+# "node.software-dsp.rules" filter already processes plays Original sound,
+# whatever these say.
 bigsound.rules = [
+    # Speakers: a PC's line-out jack, a UCM line output, and a USB device
+    # whose name says it is a speaker. udev calls a PC's own card, PCI or
+    # platform, "internal".
     {
-        matches = [ { media.class = "Audio/Sink" } ]
+        matches = [
+            { node.name = "~^alsa_output\\.pci-", route.name = "analog-output-lineout" }
+            { node.name = "~^alsa_output\\.", device.form-factor = "internal", route.name = "analog-output-lineout" }
+            { node.name = "~^alsa_output\\..*\\.HiFi__Line[_0-9]*__sink" }
+            { node.name = "~^alsa_output\\.", route.name = "~^\\[Out\\] Line[0-9]*$" }
+            { node.name = "~^alsa_output\\.", device.form-factor = "speaker" }
+        ]
         actions = { profile = "BigSound" }
     }
     {
         matches = [
             { node.name = "~^alsa_output\\.pci-", route.name = "analog-output-speaker" }
+            { node.name = "~^alsa_output\\.", device.form-factor = "internal", route.name = "analog-output-speaker" }
             { node.name = "~^alsa_output\\..*\\.HiFi__Speaker[_0-9]*__sink" }
+            { node.name = "~^alsa_output\\.", route.name = "~^\\[Out\\] Speaker[0-9]*$" }
         ]
         actions = { profile = "Laptop Speaker" }
     }
@@ -1292,15 +1368,15 @@ bigsound.rules = [
             { node.name = "~^alsa_output\\..*\\.hdmi-" }
             { node.name = "~^alsa_output\\.", route.name = "~^hdmi-output-" }
             { node.name = "~^alsa_output\\..*\\.HiFi__HDMI[_0-9]*__sink" }
+            { node.name = "~^alsa_output\\.", route.name = "~^\\[Out\\] HDMI[0-9]*$" }
         ]
         actions = { profile = "HDMI / TV" }
     }
     {
         matches = [
-            { node.name = "~^bluez_output\\.", device.form-factor = null }
             {
                 node.name = "~^bluez_output\\."
-                device.form-factor = "~^(speaker|portable|hifi|car|hands-free|phone|unknown)$"
+                device.form-factor = "~^(speaker|portable|hifi|car)$"
             }
         ]
         actions = { profile = "Bluetooth" }
@@ -1308,9 +1384,9 @@ bigsound.rules = [
     {
         matches = [
             { device.form-factor = "~^(headphone|headset)$" }
-            { bigsound.answer = "headphone" }
             { node.name = "~^alsa_output\\.", route.name = "~^analog-output-headphones(-2)?$" }
             { node.name = "~^alsa_output\\..*\\.HiFi__(Headphones|Headset)[_0-9]*__sink" }
+            { node.name = "~^alsa_output\\.", route.name = "~^\\[Out\\] (Headphones|Headset)[0-9]*$" }
             {
                 node.name = "~^alsa_output\\.usb-"
                 route.name = "~^(usb-gaming-headset|steelseries-arctis)-output-"
@@ -1318,13 +1394,27 @@ bigsound.rules = [
         ]
         actions = { profile = "Headphones" }
     }
+    # What the person said of the output on its Route.
+    {
+        matches = [ { bigsound.answer = "headphone" } ]
+        actions = { profile = "Headphones" }
+    }
+    {
+        matches = [ { node.name = "~^alsa_output\\.", bigsound.answer = "speaker" } ]
+        actions = { profile = "BigSound" }
+    }
+    {
+        matches = [ { node.name = "~^bluez_output\\.", bigsound.answer = "speaker" } ]
+        actions = { profile = "Bluetooth" }
+    }
     # Original sound: a card in its pro-audio profile is set up for
-    # recording, unless the person said it is a headphone.
+    # recording, unless the person said what it is, and a Bluetooth
+    # device in a call plays the voice as the call sends it.
     {
         matches = [
             { device.profile.pro = "true", bigsound.answer = null }
             { device.profile.name = "~^pro-output-", bigsound.answer = null }
-            { bigsound.answer = "recording" }
+            { node.name = "~^bluez_output\\.", api.bluez5.profile = "headset-head-unit" }
         ]
         actions = { profile = "original" }
     }
@@ -1393,7 +1483,7 @@ bigsound.profiles = {
             "bigloud:amount": 0.0,
             "bigloud:ceiling_db": -1.0,
             "bigloud:level": 0.4,
-            "bigloud:limiter": 1.0,
+            "bigloud:limiter": 0.0,
             "bigloud:mix": 1.0,
             "bigloud:night": 0.0,
             "bigloud:release_ms": 50.0,
@@ -1401,6 +1491,18 @@ bigsound.profiles = {
             "bigspace:bass_keep_hz": 150.0,
             "bigspace:mix": 1.0,
             "bigspace:width": 1.2,
+            "bigvoice:1 gain": 0.0,
+            "bigvoice:10 gain": 0.0,
+            "bigvoice:11 gain": 0.0,
+            "bigvoice:12 gain": 0.0,
+            "bigvoice:2 gain": 0.0,
+            "bigvoice:3 gain": 0.0,
+            "bigvoice:4 gain": 0.0,
+            "bigvoice:5 gain": 0.0,
+            "bigvoice:6 gain": 0.0,
+            "bigvoice:7 gain": 0.0,
+            "bigvoice:8 gain": 0.0,
+            "bigvoice:9 gain": 0.0,
             "correction_l:1 gain": 0.0,
             "correction_l:10 gain": 0.0,
             "correction_l:11 gain": 0.0,
@@ -1510,6 +1612,18 @@ bigsound.profiles = {
             "bigspace:bass_keep_hz": 150.0,
             "bigspace:mix": 1.0,
             "bigspace:width": 1.15,
+            "bigvoice:1 gain": 0.0,
+            "bigvoice:10 gain": 0.0,
+            "bigvoice:11 gain": 0.0,
+            "bigvoice:12 gain": 0.0,
+            "bigvoice:2 gain": 0.0,
+            "bigvoice:3 gain": 0.0,
+            "bigvoice:4 gain": 0.0,
+            "bigvoice:5 gain": 0.0,
+            "bigvoice:6 gain": 0.0,
+            "bigvoice:7 gain": 0.0,
+            "bigvoice:8 gain": 0.0,
+            "bigvoice:9 gain": 0.0,
             "correction_l:1 gain": 0.0,
             "correction_l:10 gain": 0.0,
             "correction_l:11 gain": 0.0,
@@ -1611,7 +1725,7 @@ bigsound.profiles = {
             "bigloud:amount": 0.0,
             "bigloud:ceiling_db": -1.0,
             "bigloud:level": 0.4,
-            "bigloud:limiter": 1.0,
+            "bigloud:limiter": 0.0,
             "bigloud:mix": 1.0,
             "bigloud:night": 0.0,
             "bigloud:release_ms": 50.0,
@@ -1619,6 +1733,18 @@ bigsound.profiles = {
             "bigspace:bass_keep_hz": 150.0,
             "bigspace:mix": 1.0,
             "bigspace:width": 1.0,
+            "bigvoice:1 gain": 0.0,
+            "bigvoice:10 gain": 0.0,
+            "bigvoice:11 gain": 0.0,
+            "bigvoice:12 gain": 0.0,
+            "bigvoice:2 gain": 0.0,
+            "bigvoice:3 gain": 0.0,
+            "bigvoice:4 gain": 0.0,
+            "bigvoice:5 gain": 0.0,
+            "bigvoice:6 gain": 0.0,
+            "bigvoice:7 gain": 0.0,
+            "bigvoice:8 gain": 0.0,
+            "bigvoice:9 gain": 0.0,
             "correction_l:1 gain": 0.0,
             "correction_l:10 gain": 0.0,
             "correction_l:11 gain": 0.0,
@@ -1666,61 +1792,61 @@ bigsound.profiles = {
         "azimuth": 47.0,
         "elevation": 0.0,
         "graph": "chain",
-        "model": "Neumann KU100",
+        "model": "KEMAR",
         "params": {
             "bigbass:boost_db": 10.0,
             "bigbass:cut_dry_lows": 0.0,
             "bigbass:drive": 0.3,
             "bigbass:loudness_db": 0.0,
-            "bigbass:mix": 0.0,
+            "bigbass:mix": 0.67,
             "bigbass:target_freq": 60.0,
             "bigclarity:drive": 0.25,
-            "bigclarity:mix": 0.0,
+            "bigclarity:mix": 0.33,
             "bigclarity:target_freq": 4000.0,
             "bigcross:amount": 0.0,
             "bigcross:cutoff_hz": 700.0,
             "bigcross:delay_us": 53.0,
             "bigeq:1 freq": 32.0,
-            "bigeq:1 gain": -2.9,
+            "bigeq:1 gain": 0.0,
             "bigeq:1 q": 0.707,
             "bigeq:10 freq": 6000.0,
-            "bigeq:10 gain": 0.5,
+            "bigeq:10 gain": 0.0,
             "bigeq:10 q": 1.0,
             "bigeq:11 freq": 12000.0,
-            "bigeq:11 gain": 0.1,
+            "bigeq:11 gain": 0.0,
             "bigeq:11 q": 1.0,
             "bigeq:12 freq": 16000.0,
             "bigeq:12 gain": 0.0,
             "bigeq:12 q": 0.707,
             "bigeq:2 freq": 64.0,
-            "bigeq:2 gain": -2.5,
+            "bigeq:2 gain": 0.0,
             "bigeq:2 q": 1.0,
             "bigeq:3 freq": 100.0,
-            "bigeq:3 gain": -1.2,
+            "bigeq:3 gain": 0.0,
             "bigeq:3 q": 1.4,
             "bigeq:4 freq": 200.0,
-            "bigeq:4 gain": 1.2,
+            "bigeq:4 gain": 0.0,
             "bigeq:4 q": 1.0,
             "bigeq:5 freq": 300.0,
-            "bigeq:5 gain": 2.4,
+            "bigeq:5 gain": 0.0,
             "bigeq:5 q": 1.8,
             "bigeq:6 freq": 600.0,
-            "bigeq:6 gain": 2.5,
+            "bigeq:6 gain": 0.0,
             "bigeq:6 q": 1.0,
             "bigeq:7 freq": 1000.0,
-            "bigeq:7 gain": 4.4,
+            "bigeq:7 gain": 0.0,
             "bigeq:7 q": 1.4,
             "bigeq:8 freq": 2000.0,
-            "bigeq:8 gain": 2.1,
+            "bigeq:8 gain": 0.0,
             "bigeq:8 q": 1.0,
             "bigeq:9 freq": 3000.0,
-            "bigeq:9 gain": 2.0,
+            "bigeq:9 gain": 0.0,
             "bigeq:9 q": 1.8,
             "bigeq:preamp": 0.0,
             "bigloud:amount": 0.0,
             "bigloud:ceiling_db": -1.0,
             "bigloud:level": 0.0,
-            "bigloud:limiter": 1.0,
+            "bigloud:limiter": 0.0,
             "bigloud:mix": 1.0,
             "bigloud:night": 0.0,
             "bigloud:release_ms": 50.0,
@@ -1728,6 +1854,18 @@ bigsound.profiles = {
             "bigspace:bass_keep_hz": 100.0,
             "bigspace:mix": 1.0,
             "bigspace:width": 1.0,
+            "bigvoice:1 gain": -2.9,
+            "bigvoice:10 gain": 0.5,
+            "bigvoice:11 gain": 0.1,
+            "bigvoice:12 gain": 0.0,
+            "bigvoice:2 gain": -2.5,
+            "bigvoice:3 gain": -1.2,
+            "bigvoice:4 gain": 1.2,
+            "bigvoice:5 gain": 2.4,
+            "bigvoice:6 gain": 2.5,
+            "bigvoice:7 gain": 4.4,
+            "bigvoice:8 gain": 2.1,
+            "bigvoice:9 gain": 2.0,
             "correction_l:1 gain": 0.0,
             "correction_l:10 gain": 0.0,
             "correction_l:11 gain": 0.0,
@@ -1762,12 +1900,12 @@ bigsound.profiles = {
             "correction_r:8 gain": 0.0,
             "correction_r:9 gain": 0.0,
             "correction_r:preamp": 0.0,
-            "hrtf_l:Gain 1": 0.5501156049264436,
-            "hrtf_l:Gain 2": 0.5501156049264436,
-            "hrtf_l:Gain 3": 0.5501156049264436,
-            "hrtf_r:Gain 1": 0.5501156049264436,
-            "hrtf_r:Gain 2": 0.5501156049264436,
-            "hrtf_r:Gain 3": 0.5501156049264436
+            "hrtf_l:Gain 1": 0.7776693190207454,
+            "hrtf_l:Gain 2": 0.33328685100889094,
+            "hrtf_l:Gain 3": 0.33328685100889094,
+            "hrtf_r:Gain 1": 0.7776693190207454,
+            "hrtf_r:Gain 2": 0.33328685100889094,
+            "hrtf_r:Gain 3": 0.33328685100889094
         },
         "voicing": "separated"
     },
@@ -1829,7 +1967,7 @@ bigsound.profiles = {
             "bigloud:amount": 0.0,
             "bigloud:ceiling_db": -1.0,
             "bigloud:level": 0.8,
-            "bigloud:limiter": 1.0,
+            "bigloud:limiter": 0.0,
             "bigloud:mix": 1.0,
             "bigloud:night": 0.0,
             "bigloud:release_ms": 50.0,
@@ -1837,6 +1975,18 @@ bigsound.profiles = {
             "bigspace:bass_keep_hz": 200.0,
             "bigspace:mix": 1.0,
             "bigspace:width": 1.2,
+            "bigvoice:1 gain": 0.0,
+            "bigvoice:10 gain": 0.0,
+            "bigvoice:11 gain": 0.0,
+            "bigvoice:12 gain": 0.0,
+            "bigvoice:2 gain": 0.0,
+            "bigvoice:3 gain": 0.0,
+            "bigvoice:4 gain": 0.0,
+            "bigvoice:5 gain": 0.0,
+            "bigvoice:6 gain": 0.0,
+            "bigvoice:7 gain": 0.0,
+            "bigvoice:8 gain": 0.0,
+            "bigvoice:9 gain": 0.0,
             "correction_l:1 gain": 0.0,
             "correction_l:10 gain": 0.0,
             "correction_l:11 gain": 0.0,
@@ -1946,6 +2096,18 @@ bigsound.profiles = {
             "bigspace:bass_keep_hz": 200.0,
             "bigspace:mix": 0.0,
             "bigspace:width": 1.0,
+            "bigvoice:1 gain": 0.0,
+            "bigvoice:10 gain": 0.0,
+            "bigvoice:11 gain": 0.0,
+            "bigvoice:12 gain": 0.0,
+            "bigvoice:2 gain": 0.0,
+            "bigvoice:3 gain": 0.0,
+            "bigvoice:4 gain": 0.0,
+            "bigvoice:5 gain": 0.0,
+            "bigvoice:6 gain": 0.0,
+            "bigvoice:7 gain": 0.0,
+            "bigvoice:8 gain": 0.0,
+            "bigvoice:9 gain": 0.0,
             "correction_l:1 gain": 0.0,
             "correction_l:10 gain": 0.0,
             "correction_l:11 gain": 0.0,

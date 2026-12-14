@@ -541,12 +541,6 @@ msgstr "Formate pe care le decodează receiverul"
 msgid "They pass straight to the receiver, without conversion"
 msgstr "Trec direct la receiver, fără conversie"
 
-msgid "Looks like headphones?"
-msgstr "Par a fi căști?"
-
-msgid "Optimize for headphones"
-msgstr "Optimizează pentru căști"
-
 msgid "{device}: optimized for headphones"
 msgstr "{device}: optimizat pentru căști"
 
@@ -565,15 +559,6 @@ msgstr "Formate pe care le decodează {device}"
 
 msgid "More settings of {device}"
 msgstr "Mai multe setări pentru {device}"
-
-msgid "{device} was recognized as a Bluetooth speaker."
-msgstr "{device} a fost recunoscut ca boxă Bluetooth."
-
-msgid "Optimize {device} for headphones"
-msgstr "Optimizează {device} pentru căști"
-
-msgid "Dismiss: {device} is not headphones"
-msgstr "Ignoră: {device} nu este o pereche de căști"
 
 msgid "Choose it as the input of a program in Programs"
 msgstr "Alegeți-l ca intrare a unui program în Programe"
@@ -945,9 +930,6 @@ msgstr "Discret"
 msgid "Natural"
 msgstr "Natural"
 
-msgid "Like two speakers in front of you"
-msgstr "Ca două difuzoare în fața dumneavoastră"
-
 msgid "Intense"
 msgstr "Intens"
 
@@ -966,9 +948,6 @@ msgid ""
 msgstr ""
 "Bluetooth: volumul maxim este limitat, iar sunetul ajunge cu o mică "
 "întârziere. Pentru a reda sau a înregistra în direct, folosiți un cablu."
-
-msgid "Recognized as a Bluetooth speaker"
-msgstr "Recunoscut ca boxă Bluetooth"
 
 msgid "Automatic"
 msgstr "Automat"
@@ -1073,20 +1052,11 @@ msgstr "Calitate înaltă"
 msgid "Cleans the voice better"
 msgstr "Curăță vocea mai bine"
 
-msgid "Quality of the voice highlighting of the programs"
-msgstr "Calitatea evidențierii vocii în programe"
-
 msgid "Joins both sides into one and uses half the processing"
 msgstr "Unește ambele părți într-una și folosește jumătate din procesare"
 
 msgid "Join both sides in the filter"
 msgstr "Unește ambele părți în filtru"
-
-msgid "Intensity of the voice highlighting of the programs"
-msgstr "Intensitatea evidențierii vocii în programe"
-
-msgid "Settings of the voice highlighting of the programs"
-msgstr "Setările evidențierii vocii în programe"
 
 msgid "Unknown program"
 msgstr "Program necunoscut"
@@ -1131,18 +1101,8 @@ msgstr "Coperta pentru {media}"
 msgid "Play {program}"
 msgstr "Redă {program}"
 
-msgid "Clearer voice in {program}"
-msgstr "Voce mai clară în {program}"
-
-msgid "Turn on the clearer voice every time in every tab of {program}"
-msgstr ""
-"Activează vocea mai clară de fiecare dată, în fiecare filă din {program}"
-
 msgid "Clears the voice in every tab of {program}, now and next time"
 msgstr "Clarifică vocea în fiecare filă din {program}, acum și data viitoare"
-
-msgid "Turn on the clearer voice every time in {program}"
-msgstr "Activează vocea mai clară de fiecare dată în {program}"
 
 msgid "None"
 msgstr "Niciunul"
@@ -1397,30 +1357,6 @@ msgstr "Folosește microfonul dispozitivului {device}"
 
 msgid "Join both sides"
 msgstr "Unește ambele părți"
-
-msgid "With the clearer voice, it plays on the device in use"
-msgstr "Cu vocea mai clară, se redă pe dispozitivul folosit"
-
-msgid "Do you record or stream with this device?"
-msgstr "Înregistrați sau transmiteți în direct cu acest dispozitiv?"
-
-msgid "Recognized as a USB device"
-msgstr "Recunoscut ca dispozitiv USB"
-
-msgid "Use the original sound"
-msgstr "Folosește sunetul original"
-
-msgid "Use the original sound on {device}"
-msgstr "Folosește sunetul original pe {device}"
-
-msgid "Dismiss: {device} is not for recording or streaming"
-msgstr "Ignoră: {device} nu este pentru înregistrare sau transmisie în direct"
-
-msgid "{device}: plays the original sound"
-msgstr "{device}: redă sunetul original"
-
-msgid "Could not use the original sound"
-msgstr "Nu s-a putut folosi sunetul original"
 
 msgid "Unmute"
 msgstr "Activează sonorul"
@@ -3942,25 +3878,8 @@ msgstr "Pregătit"
 msgid "Removes the voices of other people"
 msgstr "Elimină vocile altor persoane"
 
-msgid ""
-"Values set on the command line replace the recommended ones for the "
-"Economical noise filter."
-msgstr ""
-"Valorile setate în linia de comandă înlocuiesc valorile recomandate pentru "
-"filtrul de zgomot Economic."
-
 msgid "Reduce background noise"
 msgstr "Reduce zgomotul de fundal"
-
-msgctxt "noise filter"
-msgid "Off"
-msgstr "Oprit"
-
-msgid "Economical (DFN3)"
-msgstr "Economic (DFN3)"
-
-msgid "High quality (DPDFNet)"
-msgstr "Calitate înaltă (DPDFNet)"
 
 msgid "Removes fan, keyboard, traffic and room noise"
 msgstr ""
@@ -3976,12 +3895,8 @@ msgstr ""
 "Elimină din înregistrare sunetul pe care îl auziți în difuzoarele conectate "
 "la calculator"
 
-msgid ""
-"1 keeps quiet voices and lets more noise through; 5 mutes more noise and may "
-"cut faint words."
-msgstr ""
-"1 păstrează vocile încete și lasă să treacă mai mult zgomot; 5 reduce mai "
-"mult zgomot și poate tăia cuvinte rostite încet."
+msgid "Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and may cut faint words."
+msgstr "Oprește sunetul cât timp nu vorbește nimeni. 1 păstrează vocile slabe; 5 oprește mai mult și poate tăia cuvintele slabe."
 
 msgid "Back"
 msgstr "Înapoi"
@@ -4259,3 +4174,110 @@ msgid_plural "{count} recording sound"
 msgstr[0] "{count} înregistrează sunetul"
 msgstr[1] "{count} înregistrează sunetul"
 msgstr[2] "{count} înregistrează sunetul"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model DFN3: light on the processor"
+msgstr "Modelul AI DFN3: ușor pentru procesor"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model DPDFNet: removes more noise, using about 5 times the processor"
+msgstr "Modelul AI DPDFNet: elimină mai mult zgomot, folosind de aproximativ 5 ori mai mult procesor"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Back to automatic"
+msgstr "Înapoi la automat"
+
+msgid "BigSound does not recognize {device}: it plays the original sound until you say what it is."
+msgstr "BigSound nu recunoaște {device}: redă sunetul original până când spuneți ce este."
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Change"
+msgstr "Schimbă"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Chosen by BigSound · {what}"
+msgstr "Ales de BigSound · {what}"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Chosen by you · {what}"
+msgstr "Ales de dumneavoastră · {what}"
+
+msgid "Could not optimize for speakers"
+msgstr "Nu s-a putut optimiza pentru difuzoare"
+
+msgid "Could not restore the defaults"
+msgstr "Valorile implicite nu au putut fi restabilite"
+
+msgid "Dismiss: keep the original sound on {device}"
+msgstr "Renunță: păstrează sunetul original pe {device}"
+
+msgid "Every device goes back to Automatic, without the changes you made or what you said it is, and the microphones' settings go back to their defaults. Headphone corrections, hearing adjustments, saved profiles and microphone calibrations stay."
+msgstr "Toate aparatele revin la Automat, fără modificările făcute de dumneavoastră și fără ce ați spus că sunt, iar setările microfoanelor revin la valorile implicite. Corecțiile pentru căști, ajustările după auz, profilurile salvate și calibrările microfoanelor rămân."
+
+msgid "Intensity of Voice in the programs"
+msgstr "Intensitatea funcției Voce în programe"
+
+#: crates/gtk-app/src/taste.rs
+msgid "Natural, lighter: more of the sound as it was recorded"
+msgstr "Natural, mai ușor: mai mult din sunet așa cum a fost înregistrat"
+
+msgid "Not recognized: it plays the original sound until you say"
+msgstr "Nerecunoscut: redă sunetul original până când spuneți"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Off: the microphone records everything as it comes, good for music"
+msgstr "Oprit: microfonul înregistrează totul așa cum vine, bun pentru muzică"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Optimized for"
+msgstr "Optimizat pentru"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Other…"
+msgstr "Altceva…"
+
+msgid "Quality of Voice in the programs"
+msgstr "Calitatea funcției Voce în programe"
+
+msgid "Restore"
+msgstr "Restabilește"
+
+msgid "Restore defaults…"
+msgstr "Restabilește valorile implicite…"
+
+msgid "Restore the defaults?"
+msgstr "Restabiliți valorile implicite?"
+
+msgid "Settings of Voice in the programs"
+msgstr "Setările funcției Voce în programe"
+
+msgid "Speaker"
+msgstr "Difuzor"
+
+msgid "Speaker or headphones?"
+msgstr "Difuzor sau căști?"
+
+msgid "Turn on Voice every time in every tab of {program}"
+msgstr "Pornește întotdeauna Voce în toate filele din {program}"
+
+msgid "Turn on Voice every time in {program}"
+msgstr "Pornește întotdeauna Voce în {program}"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Values set on the command line replace the recommended ones for the DFN3 model."
+msgstr "Valorile setate din linia de comandă înlocuiesc valorile recomandate pentru modelul DFN3."
+
+msgid "Voice in {program}"
+msgstr "Voce în {program}"
+
+msgid "With Voice on, it plays on the device in use"
+msgstr "Cu Voce pornită, sunetul se aude pe dispozitivul folosit"
+
+msgid "{device} is a speaker"
+msgstr "{device} este un difuzor"
+
+msgid "{device} is headphones"
+msgstr "{device} sunt căști"
+
+msgid "{device}: optimized for speakers"
+msgstr "{device}: optimizat pentru difuzoare"

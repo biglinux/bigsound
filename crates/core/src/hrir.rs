@@ -1,13 +1,12 @@
-//! The Natural, Intense and Separated impulse responses of the HRTF stage, built from
+//! The Intense and Separated impulse responses of the HRTF stage, built from
 //! the measurements of a head: the processing of `scripts/make-hrir.py`,
 //! which builds the bundled sets, on FFTW's double-precision transforms.
 //!
 //! A set is four paths from a speaker pair to both ears, LL RL LR RR (first
-//! letter the speaker, second the ear), at [`RATE`]. Natural is the pair
-//! equalized for a neutral center and scaled to 0 dB mono at 1 kHz; Intense
-//! is the pair with its mono (L=R) and side (L=-R) responses equalized to
-//! [`MONO_DB`] and [`SIDE_DB`]; Separated is the pair under one equalizer
-//! that brings its mono response to [`MONO_DB`]. All are then moved so that the graph's dry
+//! letter the speaker, second the ear), at [`RATE`]. Intense is the pair
+//! with its mono (L=R) and side (L=-R) responses equalized to [`MONO_DB`]
+//! and [`SIDE_DB`]; Separated is the pair under one equalizer that brings
+//! its mono response to [`MONO_DB`]. Both are then moved so that the graph's dry
 //! path, delayed by [`DRY_DELAY`] samples, blends with them without combing
 //! (see [`Builder::blend_delay`]).
 use std::f64::consts::FRAC_PI_2;
@@ -21,7 +20,8 @@ pub const RATE: u32 = 48000;
 /// The transform length; also the longest measurement used.
 pub const FFT: usize = 1 << 14;
 const BINS: usize = FFT / 2 + 1;
-const NATURAL_TAPS: usize = 256;
+/// The dry delays [`Builder::blend_delay`] tries.
+const BLEND_DELAYS: usize = 256;
 const FADE: usize = 32;
 const INTENSE_KEEP_MS: f64 = 1.0;
 const INTENSE_FADE_MS: f64 = 4.0;
@@ -33,9 +33,8 @@ const INTENSE_TAPS: usize = 1024;
 const BLEND_SHARES: [f64; 3] = [0.25, 0.5, 0.75];
 const BLEND_LOW_HZ: f64 = 100.0;
 const BLEND_HIGH_HZ: f64 = 10000.0;
-/// Natural keeps [`NATURAL_TAPS`] from the start of the measurement: a
-/// measurement whose first arrival comes later is moved to start this many
-/// samples before it.
+/// A measurement whose first arrival comes later than this many samples is
+/// moved to start this many samples before it.
 const ONSET_LEAD: usize = 48;
 /// The first arrival: the first sample within 40 dB of the pair's peak.
 const ONSET: f64 = 0.01;
@@ -322,15 +321,6 @@ impl Builder {
         out
     }
 
-    /// The bin nearest `frequency`.
-    fn bin(&self, frequency: f64) -> usize {
-        self.freqs
-            .iter()
-            .enumerate()
-            .min_by(|a, b| (a.1 - frequency).abs().total_cmp(&(b.1 - frequency).abs()))
-            .map_or(0, |(k, _)| k)
-    }
-
     /// Mean power over the 1/3-octave band centered on each bin.
     fn third_octave(&self, power: &[f64]) -> Vec<f64> {
         self.band_mean(power, 1.0 / 3.0)
@@ -358,10 +348,6 @@ impl Builder {
                 (low, high)
             })
             .collect()
-    }
-
-    fn band_db(&self, power: &[f64], frequency: f64) -> f64 {
-        10.0 * self.third_octave(power)[self.bin(frequency)].log10()
     }
 
     /// Power of L=R (mono) and L=-R (side) input at the ears, both ears
@@ -393,31 +379,6 @@ impl Builder {
         fold[FFT / 2] = cepstrum[FFT / 2];
         let spectrum: Vec<Complex> = self.spectrum(&fold).into_iter().map(Complex::exp).collect();
         faded(&self.fft.inverse(&spectrum), taps)
-    }
-
-    /// Regularized inverse of the smoothed mono response, ±6 dB, 100 Hz–16
-    /// kHz: held below 100 Hz, where the head is acoustically transparent,
-    /// and faded to 0 dB at 20 kHz.
-    fn center_equalizer(&mut self, paths: &Paths) -> Vec<f64> {
-        let (mono, _) = self.mono_side(paths);
-        let mut mono = self.third_octave(&mono);
-        let reference = mono[self.bin(1000.0)];
-        mono.iter_mut().for_each(|m| *m /= reference);
-        // Kirkeby regularization, 30 dB below the 1 kHz level.
-        let mut correction: Vec<f64> = mono
-            .iter()
-            .map(|m| (20.0 * (m.sqrt() / (m + 1e-3)).log10()).clamp(-6.0, 6.0))
-            .collect();
-        let held = correction[self.bin(100.0)];
-        for (c, f) in correction.iter_mut().zip(&self.freqs) {
-            if *f < 100.0 {
-                *c = held;
-            }
-            let top = ((f - 16000.0) / 4000.0).clamp(0.0, 1.0);
-            *c *= (top * FRAC_PI_2).cos().powi(2);
-        }
-        let gain: Vec<f64> = correction.iter().map(|c| 10f64.powf(c / 20.0)).collect();
-        self.minimum_phase(&gain, NATURAL_TAPS)
     }
 
     /// 1/3-octave levels interpolated over the bins, flat beyond the ends.
@@ -452,37 +413,13 @@ impl Builder {
             .collect()
     }
 
-    /// The Natural set of a measured pair: one minimum-phase equalizer for
-    /// a flat mono response, [`NATURAL_TAPS`] long, 0 dB mono at 1 kHz.
-    pub fn natural(&mut self, measured: &Paths) -> Paths {
-        let equalizer = self.center_equalizer(measured);
-        let full = measured.each_ref().map(|x| self.convolve(x, &equalizer));
-        self.finished(&full, NATURAL_TAPS, true)
-    }
-
-    /// `paths` scaled to 0 dB mono at 1 kHz.
-    fn normalized(&mut self, paths: Paths) -> Paths {
-        let (mono, _) = self.mono_side(&paths);
-        let gain = 10f64.powf(-self.band_db(&mono, 1000.0) / 20.0);
-        paths.map(|x| x.into_iter().map(|v| v * gain).collect())
-    }
-
     /// `full` cut to `taps` and moved so that its [`Self::blend_delay`] is
-    /// [`DRY_DELAY`]; `scaled` brings it to 0 dB mono at 1 kHz after the
-    /// cut.
-    fn finished(&mut self, full: &Paths, taps: usize, scaled: bool) -> Paths {
-        let cut = |builder: &mut Self, samples: isize| {
-            let paths = full.each_ref().map(|x| faded(&shifted(x, samples), taps));
-            if scaled {
-                builder.normalized(paths)
-            } else {
-                paths
-            }
-        };
-        let unmoved = cut(self, 0);
-        let delay = isize::try_from(self.blend_delay(&unmoved)).expect("a delay under the taps");
+    /// [`DRY_DELAY`].
+    fn finished(&mut self, full: &Paths, taps: usize) -> Paths {
+        let cut = |samples: isize| full.each_ref().map(|x| faded(&shifted(x, samples), taps));
+        let delay = isize::try_from(self.blend_delay(&cut(0))).expect("a delay under the taps");
         let target = isize::try_from(DRY_DELAY).expect("the dry delay is a few samples");
-        cut(self, target - delay)
+        cut(target - delay)
     }
 
     /// The delay, in samples, of a dry path that blends with `paths` with
@@ -490,7 +427,7 @@ impl Builder {
     /// response to mono input in each of [`BLEND_SHARES`], and a blend
     /// cancels where its power, smoothed to 1/3 octave, falls below the
     /// power of its two parts. The delay chosen, among the first
-    /// [`NATURAL_TAPS`], is the one whose worst blend keeps the most of it
+    /// [`BLEND_DELAYS`], is the one whose worst blend keeps the most of it
     /// between [`BLEND_LOW_HZ`] and [`BLEND_HIGH_HZ`].
     pub fn blend_delay(&mut self, paths: &Paths) -> usize {
         let [ll, rl, lr, rr] = paths.each_ref().map(|x| self.spectrum(x));
@@ -529,7 +466,7 @@ impl Builder {
         let mut dry = vec![Complex::real(1.0); used];
         let (mut best, mut best_kept) = (0, f64::NEG_INFINITY);
         let mut power = vec![0.0; used];
-        for delay in 0..NATURAL_TAPS {
+        for delay in 0..BLEND_DELAYS {
             let mut kept = f64::INFINITY;
             for (&(share, ear), part) in blends.iter().zip(&parts) {
                 for (k, p) in power.iter_mut().enumerate() {
@@ -626,7 +563,6 @@ impl Builder {
         self.finished(
             &[direct.clone(), cross.clone(), cross, direct],
             INTENSE_TAPS,
-            false,
         )
     }
 
@@ -640,7 +576,7 @@ impl Builder {
         let gain = self.power_gain_to(&mono, &self.target_power(&MONO_DB));
         let equalizer = self.minimum_phase(&gain, FFT);
         let full = measured.each_ref().map(|x| self.convolve(x, &equalizer));
-        self.finished(&full, INTENSE_TAPS, false)
+        self.finished(&full, INTENSE_TAPS)
     }
 
     /// The worst deviation, in dB, of the smoothed mono and side levels of
@@ -799,28 +735,6 @@ mod tests {
         let energy: f64 = filter.iter().map(|x| x * x).sum();
         let early: f64 = filter[..32].iter().map(|x| x * x).sum();
         assert!(early / energy > 0.99);
-    }
-
-    #[test]
-    fn natural_flat_pair_keeps_mono_level() {
-        let mut builder = Builder::new();
-        // Each ear hears its own speaker alone, flat: the mono power is 1
-        // in every band, so the equalizer is the regularization's flat
-        // 1/(1 + 1e-3) (-0.009 dB), undone by the 0 dB scaling at 1 kHz,
-        // and only its fade to 0 dB above 16 kHz is left: within 0.1 %.
-        // A dry path blends with an impulse best when it lands on it, so
-        // the set moves from sample 10 to the dry delay.
-        let natural = builder.natural(&[
-            impulse(10, 256),
-            vec![0.0; 256],
-            vec![0.0; 256],
-            impulse(10, 256),
-        ]);
-        let at = DRY_DELAY;
-        assert!((natural[0][at] - 1.0).abs() < 1e-3, "{}", natural[0][at]);
-        let rest: f64 = natural[0].iter().map(|x| x * x).sum::<f64>() - natural[0][at].powi(2);
-        assert!(rest < 1e-6, "{rest}");
-        assert!(natural[1].iter().all(|x| x.abs() < 1e-12));
     }
 
     #[test]

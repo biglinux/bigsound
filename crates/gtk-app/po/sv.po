@@ -530,12 +530,6 @@ msgstr "Format som receivern avkodar"
 msgid "They pass straight to the receiver, without conversion"
 msgstr "De skickas direkt till receivern, utan konvertering"
 
-msgid "Looks like headphones?"
-msgstr "Är det här hörlurar?"
-
-msgid "Optimize for headphones"
-msgstr "Optimera för hörlurar"
-
 msgid "{device}: optimized for headphones"
 msgstr "{device}: optimerad för hörlurar"
 
@@ -553,15 +547,6 @@ msgstr "Format som {device} avkodar"
 
 msgid "More settings of {device}"
 msgstr "Fler inställningar för {device}"
-
-msgid "{device} was recognized as a Bluetooth speaker."
-msgstr "{device} identifierades som en Bluetooth-högtalare."
-
-msgid "Optimize {device} for headphones"
-msgstr "Optimera {device} för hörlurar"
-
-msgid "Dismiss: {device} is not headphones"
-msgstr "Avvisa: {device} är inte hörlurar"
 
 msgid "Choose it as the input of a program in Programs"
 msgstr "Välj den som ingång för ett program under Program"
@@ -932,9 +917,6 @@ msgstr "Mjukt"
 msgid "Natural"
 msgstr "Naturligt"
 
-msgid "Like two speakers in front of you"
-msgstr "Som två högtalare framför dig"
-
 msgid "Intense"
 msgstr "Intensivt"
 
@@ -953,9 +935,6 @@ msgid ""
 msgstr ""
 "Bluetooth: den högsta volymen är begränsad och ljudet kommer lite sent. "
 "Använd kabel för att spela eller spela in live."
-
-msgid "Recognized as a Bluetooth speaker"
-msgstr "Identifierad som Bluetooth-högtalare"
 
 msgid "Automatic"
 msgstr "Automatiskt"
@@ -1061,21 +1040,12 @@ msgstr "Hög kvalitet"
 msgid "Cleans the voice better"
 msgstr "Rensar rösten bättre"
 
-msgid "Quality of the voice highlighting of the programs"
-msgstr "Kvalitet på programmens röstframhävning"
-
 msgid "Joins both sides into one and uses half the processing"
 msgstr ""
 "Slår ihop båda sidorna till en och använder hälften av beräkningskraften"
 
 msgid "Join both sides in the filter"
 msgstr "Slå ihop båda sidorna i filtret"
-
-msgid "Intensity of the voice highlighting of the programs"
-msgstr "Intensitet på programmens röstframhävning"
-
-msgid "Settings of the voice highlighting of the programs"
-msgstr "Inställningar för programmens röstframhävning"
 
 msgid "Unknown program"
 msgstr "Okänt program"
@@ -1119,17 +1089,8 @@ msgstr "Omslag för {media}"
 msgid "Play {program}"
 msgstr "Spela upp {program}"
 
-msgid "Clearer voice in {program}"
-msgstr "Tydligare röst i {program}"
-
-msgid "Turn on the clearer voice every time in every tab of {program}"
-msgstr "Slå på tydligare röst varje gång i alla flikar i {program}"
-
 msgid "Clears the voice in every tab of {program}, now and next time"
 msgstr "Gör rösten tydligare i alla flikar i {program}, nu och nästa gång"
-
-msgid "Turn on the clearer voice every time in {program}"
-msgstr "Slå på tydligare röst varje gång i {program}"
 
 msgid "None"
 msgstr "Ingen"
@@ -1381,30 +1342,6 @@ msgstr "Använd mikrofonen i {device}"
 
 msgid "Join both sides"
 msgstr "Slå ihop båda sidorna"
-
-msgid "With the clearer voice, it plays on the device in use"
-msgstr "Med tydligare röst spelas det på enheten som används"
-
-msgid "Do you record or stream with this device?"
-msgstr "Spelar du in eller streamar med den här enheten?"
-
-msgid "Recognized as a USB device"
-msgstr "Identifierad som USB-enhet"
-
-msgid "Use the original sound"
-msgstr "Använd originalljudet"
-
-msgid "Use the original sound on {device}"
-msgstr "Använd originalljudet på {device}"
-
-msgid "Dismiss: {device} is not for recording or streaming"
-msgstr "Avvisa: {device} används inte för inspelning eller streaming"
-
-msgid "{device}: plays the original sound"
-msgstr "{device}: spelar originalljudet"
-
-msgid "Could not use the original sound"
-msgstr "Det gick inte att använda originalljudet"
 
 msgid "Unmute"
 msgstr "Slå på ljudet"
@@ -3869,25 +3806,8 @@ msgstr "Redo"
 msgid "Removes the voices of other people"
 msgstr "Tar bort andra personers röster"
 
-msgid ""
-"Values set on the command line replace the recommended ones for the "
-"Economical noise filter."
-msgstr ""
-"Värden som anges på kommandoraden ersätter de rekommenderade för det "
-"sparsamma brusfiltret."
-
 msgid "Reduce background noise"
 msgstr "Minska bakgrundsljud"
-
-msgctxt "noise filter"
-msgid "Off"
-msgstr "Av"
-
-msgid "Economical (DFN3)"
-msgstr "Sparsamt (DFN3)"
-
-msgid "High quality (DPDFNet)"
-msgstr "Hög kvalitet (DPDFNet)"
 
 msgid "Removes fan, keyboard, traffic and room noise"
 msgstr "Tar bort ljud från fläkt, tangentbord, trafik och rum"
@@ -3901,12 +3821,8 @@ msgid ""
 msgstr ""
 "Tar bort ljudet du hör i högtalare anslutna till datorn från inspelningen"
 
-msgid ""
-"1 keeps quiet voices and lets more noise through; 5 mutes more noise and may "
-"cut faint words."
-msgstr ""
-"1 behåller svaga röster och släpper igenom mer brus; 5 dämpar mer brus och "
-"kan klippa bort svagt uttalade ord."
+msgid "Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and may cut faint words."
+msgstr "Tystar ljudet medan ingen talar. 1 behåller svaga röster; 5 tystar mer och kan klippa bort svaga ord."
 
 msgid "Back"
 msgstr "Tillbaka"
@@ -4184,3 +4100,110 @@ msgid "{count} recording sound"
 msgid_plural "{count} recording sound"
 msgstr[0] "{count} spelar in ljud"
 msgstr[1] "{count} spelar in ljud"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model DFN3: light on the processor"
+msgstr "AI-modellen DFN3: snål med processorn"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model DPDFNet: removes more noise, using about 5 times the processor"
+msgstr "AI-modellen DPDFNet: tar bort mer brus och använder ungefär 5 gånger så mycket processor"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Back to automatic"
+msgstr "Tillbaka till automatiskt"
+
+msgid "BigSound does not recognize {device}: it plays the original sound until you say what it is."
+msgstr "BigSound känner inte igen {device}: den spelar originalljudet tills du säger vad den är."
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Change"
+msgstr "Ändra"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Chosen by BigSound · {what}"
+msgstr "Valt av BigSound · {what}"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Chosen by you · {what}"
+msgstr "Valt av dig · {what}"
+
+msgid "Could not optimize for speakers"
+msgstr "Det gick inte att optimera för högtalare"
+
+msgid "Could not restore the defaults"
+msgstr "Det gick inte att återställa standardinställningarna"
+
+msgid "Dismiss: keep the original sound on {device}"
+msgstr "Avfärda: behåll originalljudet på {device}"
+
+msgid "Every device goes back to Automatic, without the changes you made or what you said it is, and the microphones' settings go back to their defaults. Headphone corrections, hearing adjustments, saved profiles and microphone calibrations stay."
+msgstr "Alla apparater går tillbaka till Automatiskt, utan ändringarna du har gjort och utan det du har sagt att de är, och mikrofonernas inställningar går tillbaka till standard. Hörlurskorrigeringar, hörselanpassningar, sparade profiler och mikrofonkalibreringar finns kvar."
+
+msgid "Intensity of Voice in the programs"
+msgstr "Styrka för Röst i programmen"
+
+#: crates/gtk-app/src/taste.rs
+msgid "Natural, lighter: more of the sound as it was recorded"
+msgstr "Naturligt, lättare: mer av ljudet som det spelades in"
+
+msgid "Not recognized: it plays the original sound until you say"
+msgstr "Inte igenkänd: spelar originalljudet tills du säger det"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Off: the microphone records everything as it comes, good for music"
+msgstr "Av: mikrofonen spelar in allt som det kommer, bra för musik"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Optimized for"
+msgstr "Optimerad för"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Other…"
+msgstr "Annat…"
+
+msgid "Quality of Voice in the programs"
+msgstr "Kvalitet för Röst i programmen"
+
+msgid "Restore"
+msgstr "Återställ"
+
+msgid "Restore defaults…"
+msgstr "Återställ standard…"
+
+msgid "Restore the defaults?"
+msgstr "Återställa standardinställningarna?"
+
+msgid "Settings of Voice in the programs"
+msgstr "Inställningar för Röst i programmen"
+
+msgid "Speaker"
+msgstr "Högtalare"
+
+msgid "Speaker or headphones?"
+msgstr "Högtalare eller hörlurar?"
+
+msgid "Turn on Voice every time in every tab of {program}"
+msgstr "Slå alltid på Röst i alla flikar i {program}"
+
+msgid "Turn on Voice every time in {program}"
+msgstr "Slå alltid på Röst i {program}"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Values set on the command line replace the recommended ones for the DFN3 model."
+msgstr "Värden som ställs in på kommandoraden ersätter de rekommenderade för modellen DFN3."
+
+msgid "Voice in {program}"
+msgstr "Röst i {program}"
+
+msgid "With Voice on, it plays on the device in use"
+msgstr "Med Röst på spelas det upp på enheten som används"
+
+msgid "{device} is a speaker"
+msgstr "{device} är en högtalare"
+
+msgid "{device} is headphones"
+msgstr "{device} är hörlurar"
+
+msgid "{device}: optimized for speakers"
+msgstr "{device}: optimerad för högtalare"

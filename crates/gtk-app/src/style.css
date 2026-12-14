@@ -164,6 +164,8 @@ list.speak-filter { border-radius: 18px; }
 list.speak-filter .slider-row { padding: 12px 18px 8px; }
 
 /* Listen: the cards under its first one. */
+/* The type of the output in use, shaped as the first card. */
+.kind-card { border-radius: 18px; padding: 16px 20px; }
 .advice {
   padding: 8px 12px;
   border-radius: 8px;

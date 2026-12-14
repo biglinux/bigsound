@@ -122,13 +122,29 @@ impl Reading {
     /// The entry of the device in use in `bigsound-devices`, by its
     /// [`entry_key`], once each control of `controls` is set on it in
     /// order: what a slider being dragged publishes before the files
-    /// change. With no control, the entry the files hold for it.
+    /// change.
     ///
     /// # Errors
     ///
     /// Those of [`in_use`] and [`tuned`].
     pub fn tuned_entry(&self, controls: &[(&str, f64)]) -> Result<(String, String), Error> {
         self.entry_playing(controls, false)
+    }
+
+    /// The entry the files hold for the device in use, by its
+    /// [`entry_key`]: none for a device they do not remember, of which the
+    /// mirror holds no entry either (see
+    /// [`crate::metadata::entry_writes`]).
+    ///
+    /// # Errors
+    ///
+    /// Those of [`in_use`].
+    pub fn held_entry(&self) -> Result<(String, Option<String>), Error> {
+        let (key, entry) = self.entry_playing(&[], false)?;
+        let remembered = self
+            .listening()
+            .is_some_and(|listening| self.files.adjustments.get(&listening.key).is_some());
+        Ok((key, remembered.then_some(entry)))
     }
 
     /// The entry of the device in use as the files hold it, its hearing
@@ -182,12 +198,6 @@ pub struct Sink<'a> {
     pub name: &'a str,
     /// `device.api`: `alsa`, `bluez5`...
     pub api: Option<&'a str>,
-    /// `device.form-factor`.
-    pub form_factor: Option<&'a str>,
-    /// `device.bus`.
-    pub bus: Option<&'a str>,
-    /// Its card is in a pro-audio profile.
-    pub pro_audio: bool,
     /// A stream plays on it.
     pub running: bool,
 }
@@ -227,14 +237,15 @@ pub struct State {
     pub device_description: String,
     /// It is a Bluetooth device.
     pub device_bluetooth: bool,
-    /// The device in use is Bluetooth, declares no headphone or headset, and
-    /// the person neither said what it is nor dismissed the question.
-    pub asks_headphones: bool,
-    /// The device in use is a USB output outside a pro-audio profile that
-    /// declares no headphone, headset or speaker, plays BigSound in
-    /// Automatic, and the person neither said what it is nor dismissed the
+    /// The key of the device in use: its `node.name`, `::` and its Route.
+    pub device_key: String,
+    /// Automatic plays Original sound on the device in use because no rule
+    /// knows what it is.
+    pub device_unknown: bool,
+    /// BigSound asks whether the device in use is a speaker or a headphone:
+    /// Automatic does not know it, and the person did not dismiss the
     /// question.
-    pub asks_recording: bool,
+    pub asks_kind: bool,
     /// BigSound's graph runs on the device: processing is on, the device
     /// holds a graph and a stream plays on it.
     pub live: bool,
@@ -352,6 +363,13 @@ fn profile_names(profiles: &Profiles) -> (Vec<String>, Vec<String>) {
 }
 
 impl State {
+    /// Whether a headphone correction or the hearing adjustment can play on
+    /// the device in use: not in Original sound, except on an output
+    /// Automatic does not know, which taking one makes a headphone.
+    pub fn takes_corrections(&self) -> bool {
+        self.profile != crate::profiles::ORIGINAL || (self.device_unknown && !self.chosen)
+    }
+
     /// The state `reading` and `sink`, the node of the device in use, give.
     ///
     /// # Errors
@@ -452,8 +470,6 @@ impl State {
     ) -> Caps {
         let sink = sink.unwrap_or_default();
         let api = sink.api.unwrap_or_default();
-        let form_factor = sink.form_factor;
-        let usb = sink.bus == Some("usb");
         self.device = if sink.name.is_empty() {
             listening
                 .key
@@ -468,17 +484,10 @@ impl State {
         self.device_bluetooth = api == "bluez5";
         self.auto_profile = listening.automatic.clone().unwrap_or_default();
         self.live = self.enabled && listening.graph != ORIGINAL_GRAPH && sink.running;
-        let said = reading.files.adjustments.output(&self.device);
-        let unanswered = !said.headphone && !said.recording && !said.dismissed;
-        let headphone = form_factor.is_some_and(worn_on_head);
-        let listening_kind = headphone || form_factor == Some("speaker");
-        let undeclared_usb = usb
-            && !self.device_bluetooth
-            && !sink.pro_audio
-            && !listening_kind
-            && self.auto_profile == Target::Speakers.bundled_profile();
-        self.asks_headphones = self.device_bluetooth && !headphone && unanswered;
-        self.asks_recording = undeclared_usb && unanswered;
+        listening.key.clone_into(&mut self.device_key);
+        self.device_unknown = listening.unknown;
+        let dismissed = reading.files.adjustments.output(&listening.key).dismissed;
+        self.asks_kind = listening.unknown && !dismissed;
         match &reading.runtime {
             Some(runtime) if self.enabled => Caps::told(runtime, api),
             _ => Caps::default(),
@@ -488,7 +497,49 @@ impl State {
 
 #[cfg(test)]
 mod tests {
-    use super::worn_on_head;
+    use super::{BTreeMap, Reading, worn_on_head};
+    use crate::adjustments::Adjustments;
+    use crate::state_files::Files;
+
+    /// Guards: regression: the files' entry of a device they do not remember
+    /// is none, as the mirror holds none for it, so putting the files back
+    /// after a refused change adds nothing; a device they remember has its
+    /// own.
+    #[test]
+    fn held_entry_only_for_remembered_devices() {
+        const KEY: &str = "alsa_output.pci::analog-output-speaker";
+        let listening =
+            serde_json::json!({ "key": KEY, "automatic": "Laptop Speaker", "graph": "chain" });
+        let runtime = [(
+            crate::metadata::LISTENING.to_string(),
+            listening.to_string(),
+        )]
+        .into();
+        let empty = (true, Adjustments::default());
+        let mut reading = Reading {
+            files: Files::changed_to(empty.clone(), empty),
+            profiles: crate::profiles::bundled_profiles(),
+            runtime: Some(runtime),
+            faults: Vec::new(),
+            sofas: Vec::new(),
+            played_model: None,
+            chains: Ok(BTreeMap::new()),
+            shared: Ok(None),
+            levels: Ok(BTreeMap::new()),
+        };
+        let (key, entry) = reading.held_entry().unwrap();
+        assert_eq!(key, crate::metadata::entry_key(KEY));
+        assert!(entry.is_none());
+        let Reading {
+            files,
+            profiles,
+            runtime,
+            ..
+        } = &mut reading;
+        crate::change::set_controls(files, profiles, runtime.as_ref(), &[("bigbass:mix", 0.2)])
+            .unwrap();
+        assert!(reading.held_entry().unwrap().1.is_some());
+    }
 
     /// The `device.form-factor` values of PipeWire's ALSA and libspa-bluez5
     /// devices: only those worn on the head ask no headphone question.

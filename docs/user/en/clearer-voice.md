@@ -1,6 +1,6 @@
-# Clearer voice
+# Voice in programs
 
-**Clearer voice**, on a program's card in **Programs**, removes the
+**Voice**, on a program's card in **Programs**, removes the
 background noise from voices in that program or browser tab only: a class,
 a call, a podcast. The rest of the sound plays as it is.
 
@@ -16,7 +16,7 @@ without cleanup on the device in use until the filter comes back.
 
 ## One sound or a whole program
 
-When on, the **Clearer voice** button applies to that sound while it plays
+When on, the **Voice** button applies to that sound while it plays
 and the BigSound window is open. The other tabs of the same browser stay as
 they are. Closing the window undoes the choices per sound.
 
@@ -24,17 +24,17 @@ With it on, the **Turn on every time in this program** switch appears. It
 remembers the program; in a browser, it applies to every tab. All of its
 sounds go through the filter, now and every time it plays, also after you
 restart the computer. Turning the switch off forgets the program. The
-switch is available while the voice is clearer or the program is
+switch is available while Voice is on or the program is
 remembered. The remembered programs are in
 `~/.config/bigsound/voice-programs.json`.
 
-With the clearer voice, the program plays through the filter on the output
-in use, and **Playing on:** is unavailable until you turn the button off;
-the card says "With the clearer voice, it plays on the device in use".
+With Voice on, the program plays through the filter on the output in use,
+and **Playing on:** is unavailable until you turn the button off; the card
+says "With Voice on, it plays on the device in use".
 
 ## Filter settings
 
-While a program uses the filter, the **Clearer voice** card, after the
+While a program uses the filter, the **Voice** card, after the
 Playing cards, says which programs and shows the filter settings, which
 apply to all of them:
 

@@ -61,8 +61,9 @@ A espacialização (HRTF) tem quatro controles:
 
 | Controle | Valores | O que faz |
 |---|---|---|
-| `bighrtf:mode` | 0 a 3 | A voz da HRTF: 0 desligada, 1 natural (centro neutro, a profundidade Suave), 2 intensa (timbre de referência para fones, a profundidade Intensa), 3 separada (esse timbre no centro, cada lado no seu lugar, a profundidade Natural). |
+| `bighrtf:mode` | 0 a 3 | A voz da HRTF: 0 desligada, 2 intensa (timbre de referência para fones, a profundidade Intensa), 1 e 3 separada (esse timbre no centro, cada lado no seu lugar; 1 é a profundidade Suave, 3 a Natural). |
 | `bighrtf:amount` | 0 a 1 (padrão 0,5) | Quanto da HRTF toca junto com o som sem ela: 0 só o som direto, 1 só a HRTF. |
+| `bighrtf:voice` | 0 a 1 (padrão 0; 1 no Headphones) | Quanto da curva própria da voz para fones toca nas profundidades Suave, Natural e Intensa; o equalizador continua seu. |
 | `bighrtf:azimuth` | 15 a 90 (padrão 47) | O ângulo das caixas virtuais para cada lado da frente, em graus: 15, 20, 25, 30, 35, 40, 45, 47, 50 e de 5 em 5 até 90. |
 | `bighrtf:elevation` | −15 a 30 (padrão 0) | A altura das caixas virtuais acima do horizonte, em graus: −15, 0, 15 ou 30. |
 
@@ -70,9 +71,9 @@ A espacialização (HRTF) tem quatro controles:
 o menor): `bigsound set bighrtf:azimuth 46` toca 45°, e `bigsound get`
 mostra 45. Mudar o ângulo ou a altura carrega o grafo de novo, e o som pausa
 por um instante, como ao trocar o modelo de cabeça. `depth 1` (Suave) põe
-a voz natural a 30°, `depth 2` (Natural) a voz separada a 47° e `depth 3`
-(Intensa) a voz intensa a 47°; os três mantêm a altura e, se a quantidade
-estava em 0, a põem em 0,5 (50 %).
+a voz separada a 47° com quantidade 0,3 (30 %), `depth 2` (Natural) a voz
+separada a 47° com 0,5 e `depth 3` (Intensa) a voz intensa a 47° com 0,5;
+os três mantêm a altura.
 
 ```sh
 bigsound set bighrtf:amount 0.5
@@ -109,15 +110,15 @@ bigsound profile export --current --name "Meu som" ~/meu-som.bigsound.json --for
 
 ## Dispositivos
 
-`<saída>` é o `node.name` da saída, como `bigsound status` o mostra entre
-colchetes.
+`<saída>` é a chave da saída, o `node.name` e o conector em uso, como a
+linha `kind:` de `bigsound status` a mostra.
 
 | Comando | O que faz |
 |---|---|
 | `bigsound device headphone <saída>` | O Automático passa a tratar a saída como fone. |
-| `bigsound device recording <saída>` | O Automático passa a tratar a saída como um aparelho para gravar ou transmitir, e toca nela o Som original, sem o BigSound. |
+| `bigsound device speaker <saída>` | O Automático passa a tratar a saída como caixa de som. |
 | `bigsound device unset <saída>` | O Automático volta a tratar a saída pelo que ela declara. |
-| `bigsound device dismiss <saída>` | Para de perguntar o que a saída é: se um Bluetooth é fone, se uma saída USB é para gravar. |
+| `bigsound device dismiss <saída>` | Para de perguntar se uma saída que o BigSound não reconhece é caixa de som ou fone. |
 
 ## Tocar em mais de um lugar ao mesmo tempo
 
@@ -156,7 +157,7 @@ precisa ser uma que o BigSound já guardou.
 O que o arquivo pode ter está em [A janela](window.md#saídas-de-som-e-microfones).
 Um arquivo recusado sai com o código 1 e a linha que o recusou.
 
-## Voz mais clara
+## Voz nos programas
 
 Lembrar ou esquecer um programa liga ou desliga, no mesmo comando, o filtro
 de voz: ele fica ligado enquanto algum programa é
@@ -170,7 +171,7 @@ na janela, e vale enquanto ela está aberta.
 | `bigsound voice forget <programa>` | Esquece o programa; o WirePlumber descarrega o filtro se nada mais o quer. |
 | `bigsound voice set <ajuste> <valor>` | Muda um ajuste do filtro: `model dfn3\|dpdfnet`, `intensity 0..100` ou `channels stereo\|mono`. |
 
-[Voz mais clara](clearer-voice.md) explica o filtro.
+[Voz nos programas](clearer-voice.md) explica o filtro.
 
 ## Só a minha voz
 

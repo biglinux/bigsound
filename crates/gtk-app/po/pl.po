@@ -539,12 +539,6 @@ msgstr "Formaty dekodowane przez amplituner"
 msgid "They pass straight to the receiver, without conversion"
 msgstr "Trafiają prosto do amplitunera, bez konwersji"
 
-msgid "Looks like headphones?"
-msgstr "To słuchawki?"
-
-msgid "Optimize for headphones"
-msgstr "Optymalizuj dla słuchawek"
-
 msgid "{device}: optimized for headphones"
 msgstr "{device}: zoptymalizowano dla słuchawek"
 
@@ -563,15 +557,6 @@ msgstr "Formaty dekodowane przez urządzenie {device}"
 
 msgid "More settings of {device}"
 msgstr "Więcej ustawień urządzenia {device}"
-
-msgid "{device} was recognized as a Bluetooth speaker."
-msgstr "Urządzenie {device} rozpoznano jako głośnik Bluetooth."
-
-msgid "Optimize {device} for headphones"
-msgstr "Optymalizuj urządzenie {device} dla słuchawek"
-
-msgid "Dismiss: {device} is not headphones"
-msgstr "Odrzuć: {device} to nie słuchawki"
 
 msgid "Choose it as the input of a program in Programs"
 msgstr "Wybierz je jako wejście programu na stronie „Programy”"
@@ -941,9 +926,6 @@ msgstr "Łagodne"
 msgid "Natural"
 msgstr "Naturalne"
 
-msgid "Like two speakers in front of you"
-msgstr "Jak dwa głośniki przed tobą"
-
 msgid "Intense"
 msgstr "Silne"
 
@@ -962,9 +944,6 @@ msgid ""
 msgstr ""
 "Bluetooth: maksymalna głośność jest ograniczona, a dźwięk dociera z lekkim "
 "opóźnieniem. Aby grać lub nagrywać na żywo, użyj kabla."
-
-msgid "Recognized as a Bluetooth speaker"
-msgstr "Rozpoznano jako głośnik Bluetooth"
 
 msgid "Automatic"
 msgstr "Automatycznie"
@@ -1070,20 +1049,11 @@ msgstr "Wysoka jakość"
 msgid "Cleans the voice better"
 msgstr "Lepiej oczyszcza głos"
 
-msgid "Quality of the voice highlighting of the programs"
-msgstr "Jakość wyróżniania głosu w programach"
-
 msgid "Joins both sides into one and uses half the processing"
 msgstr "Łączy obie strony w jedną i zużywa o połowę mniej mocy obliczeniowej"
 
 msgid "Join both sides in the filter"
 msgstr "Łącz obie strony w filtrze"
-
-msgid "Intensity of the voice highlighting of the programs"
-msgstr "Intensywność wyróżniania głosu w programach"
-
-msgid "Settings of the voice highlighting of the programs"
-msgstr "Ustawienia wyróżniania głosu w programach"
 
 msgid "Unknown program"
 msgstr "Nieznany program"
@@ -1127,21 +1097,10 @@ msgstr "Okładka: {media}"
 msgid "Play {program}"
 msgstr "Odtwarzaj: {program}"
 
-msgid "Clearer voice in {program}"
-msgstr "Wyraźniejszy głos w programie {program}"
-
-msgid "Turn on the clearer voice every time in every tab of {program}"
-msgstr ""
-"Włączaj wyraźniejszy głos za każdym razem we wszystkich kartach programu "
-"{program}"
-
 msgid "Clears the voice in every tab of {program}, now and next time"
 msgstr ""
 "Poprawia wyrazistość głosu we wszystkich kartach programu {program}, teraz i"
 " w przyszłości"
-
-msgid "Turn on the clearer voice every time in {program}"
-msgstr "Włączaj wyraźniejszy głos za każdym razem w programie {program}"
 
 msgid "None"
 msgstr "Brak"
@@ -1398,32 +1357,6 @@ msgstr "Użyj mikrofonu urządzenia {device}"
 
 msgid "Join both sides"
 msgstr "Łącz obie strony"
-
-msgid "With the clearer voice, it plays on the device in use"
-msgstr ""
-"Przy wyraźniejszym głosie program odtwarza dźwięk na używanym urządzeniu"
-
-msgid "Do you record or stream with this device?"
-msgstr ""
-"Czy nagrywasz albo prowadzisz transmisje na żywo z użyciem tego urządzenia?"
-
-msgid "Recognized as a USB device"
-msgstr "Rozpoznano jako urządzenie USB"
-
-msgid "Use the original sound"
-msgstr "Użyj oryginalnego dźwięku"
-
-msgid "Use the original sound on {device}"
-msgstr "Użyj oryginalnego dźwięku na urządzeniu {device}"
-
-msgid "Dismiss: {device} is not for recording or streaming"
-msgstr "Odrzuć: {device} nie służy do nagrywania ani transmisji na żywo"
-
-msgid "{device}: plays the original sound"
-msgstr "{device}: odtwarza oryginalny dźwięk"
-
-msgid "Could not use the original sound"
-msgstr "Nie udało się użyć oryginalnego dźwięku"
 
 msgid "Unmute"
 msgstr "Wyłącz wyciszenie"
@@ -3945,25 +3878,8 @@ msgstr "Gotowe"
 msgid "Removes the voices of other people"
 msgstr "Usuwa głosy innych osób"
 
-msgid ""
-"Values set on the command line replace the recommended ones for the "
-"Economical noise filter."
-msgstr ""
-"Wartości ustawione w wierszu poleceń zastępują zalecane dla oszczędnego "
-"filtra szumów."
-
 msgid "Reduce background noise"
 msgstr "Ogranicz szum tła"
-
-msgctxt "noise filter"
-msgid "Off"
-msgstr "Wyłączone"
-
-msgid "Economical (DFN3)"
-msgstr "Oszczędny (DFN3)"
-
-msgid "High quality (DPDFNet)"
-msgstr "Wysoka jakość (DPDFNet)"
 
 msgid "Removes fan, keyboard, traffic and room noise"
 msgstr "Usuwa szum wentylatora, klawiatury, ruchu ulicznego i pomieszczenia"
@@ -3977,12 +3893,8 @@ msgid ""
 msgstr ""
 "Usuwa z nagrania dźwięk, który słyszysz z głośników podłączonych do komputera"
 
-msgid ""
-"1 keeps quiet voices and lets more noise through; 5 mutes more noise and may "
-"cut faint words."
-msgstr ""
-"1 zachowuje ciche głosy i przepuszcza więcej szumu; 5 wycisza więcej szumu i "
-"może ucinać cicho wypowiadane słowa."
+msgid "Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and may cut faint words."
+msgstr "Wycisza dźwięk, gdy nikt nie mówi. 1 zachowuje ciche głosy; 5 wycisza więcej i może ucinać słabe słowa."
 
 msgid "Back"
 msgstr "Wstecz"
@@ -4260,3 +4172,110 @@ msgid_plural "{count} recording sound"
 msgstr[0] "{count} nagrywa dźwięk"
 msgstr[1] "{count} nagrywają dźwięk"
 msgstr[2] "{count} nagrywa dźwięk"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model DFN3: light on the processor"
+msgstr "Model AI DFN3: lekki dla procesora"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model DPDFNet: removes more noise, using about 5 times the processor"
+msgstr "Model AI DPDFNet: usuwa więcej szumu, zużywając około 5 razy więcej procesora"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Back to automatic"
+msgstr "Wróć do automatycznego"
+
+msgid "BigSound does not recognize {device}: it plays the original sound until you say what it is."
+msgstr "BigSound nie rozpoznaje urządzenia {device}: odtwarza oryginalny dźwięk, dopóki nie powiesz, czym ono jest."
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Change"
+msgstr "Zmień"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Chosen by BigSound · {what}"
+msgstr "Wybrane przez BigSound · {what}"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Chosen by you · {what}"
+msgstr "Wybrane przez ciebie · {what}"
+
+msgid "Could not optimize for speakers"
+msgstr "Nie udało się zoptymalizować dla głośników"
+
+msgid "Could not restore the defaults"
+msgstr "Nie udało się przywrócić ustawień domyślnych"
+
+msgid "Dismiss: keep the original sound on {device}"
+msgstr "Odrzuć: zachowaj oryginalny dźwięk na {device}"
+
+msgid "Every device goes back to Automatic, without the changes you made or what you said it is, and the microphones' settings go back to their defaults. Headphone corrections, hearing adjustments, saved profiles and microphone calibrations stay."
+msgstr "Wszystkie urządzenia wracają do ustawienia Automatycznie, bez twoich zmian i bez wskazanych przez ciebie typów, a ustawienia mikrofonów wracają do domyślnych. Korekcje słuchawek, dopasowania do słuchu, zapisane profile i kalibracje mikrofonów pozostają."
+
+msgid "Intensity of Voice in the programs"
+msgstr "Intensywność funkcji Głos w programach"
+
+#: crates/gtk-app/src/taste.rs
+msgid "Natural, lighter: more of the sound as it was recorded"
+msgstr "Naturalne, lżejsze: więcej dźwięku takiego, jak został nagrany"
+
+msgid "Not recognized: it plays the original sound until you say"
+msgstr "Nie rozpoznano: odtwarza oryginalny dźwięk, dopóki nie powiesz"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Off: the microphone records everything as it comes, good for music"
+msgstr "Wyłączone: mikrofon nagrywa wszystko tak, jak przychodzi, dobre do muzyki"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Optimized for"
+msgstr "Zoptymalizowano dla"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Other…"
+msgstr "Inne…"
+
+msgid "Quality of Voice in the programs"
+msgstr "Jakość funkcji Głos w programach"
+
+msgid "Restore"
+msgstr "Przywróć"
+
+msgid "Restore defaults…"
+msgstr "Przywróć domyślne…"
+
+msgid "Restore the defaults?"
+msgstr "Przywrócić ustawienia domyślne?"
+
+msgid "Settings of Voice in the programs"
+msgstr "Ustawienia funkcji Głos w programach"
+
+msgid "Speaker"
+msgstr "Głośnik"
+
+msgid "Speaker or headphones?"
+msgstr "Głośnik czy słuchawki?"
+
+msgid "Turn on Voice every time in every tab of {program}"
+msgstr "Zawsze włączaj Głos we wszystkich kartach programu {program}"
+
+msgid "Turn on Voice every time in {program}"
+msgstr "Zawsze włączaj Głos w programie {program}"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Values set on the command line replace the recommended ones for the DFN3 model."
+msgstr "Wartości ustawione w wierszu poleceń zastępują zalecane dla modelu DFN3."
+
+msgid "Voice in {program}"
+msgstr "Głos w programie {program}"
+
+msgid "With Voice on, it plays on the device in use"
+msgstr "Z włączonym Głosem dźwięk gra na używanym urządzeniu"
+
+msgid "{device} is a speaker"
+msgstr "{device} to głośnik"
+
+msgid "{device} is headphones"
+msgstr "{device} to słuchawki"
+
+msgid "{device}: optimized for speakers"
+msgstr "{device}: zoptymalizowano dla głośników"

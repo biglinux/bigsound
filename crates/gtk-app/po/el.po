@@ -545,12 +545,6 @@ msgstr "Μορφές που αποκωδικοποιεί ο δέκτης"
 msgid "They pass straight to the receiver, without conversion"
 msgstr "Περνούν απευθείας στον δέκτη, χωρίς μετατροπή"
 
-msgid "Looks like headphones?"
-msgstr "Μοιάζει με ακουστικά;"
-
-msgid "Optimize for headphones"
-msgstr "Βελτιστοποίηση για ακουστικά"
-
 msgid "{device}: optimized for headphones"
 msgstr "{device}: βελτιστοποιήθηκε για ακουστικά"
 
@@ -569,15 +563,6 @@ msgstr "Μορφές που αποκωδικοποιεί η συσκευή {devi
 
 msgid "More settings of {device}"
 msgstr "Περισσότερες ρυθμίσεις της συσκευής {device}"
-
-msgid "{device} was recognized as a Bluetooth speaker."
-msgstr "Η συσκευή {device} αναγνωρίστηκε ως ηχείο Bluetooth."
-
-msgid "Optimize {device} for headphones"
-msgstr "Βελτιστοποίηση της συσκευής {device} για ακουστικά"
-
-msgid "Dismiss: {device} is not headphones"
-msgstr "Απόρριψη: η συσκευή {device} δεν είναι ακουστικά"
 
 msgid "Choose it as the input of a program in Programs"
 msgstr "Επιλέξτε τη ως είσοδο ενός προγράμματος στα «Προγράμματα»"
@@ -954,9 +939,6 @@ msgstr "Ήπιο"
 msgid "Natural"
 msgstr "Φυσικό"
 
-msgid "Like two speakers in front of you"
-msgstr "Σαν δύο ηχεία μπροστά σας"
-
 msgid "Intense"
 msgstr "Έντονο"
 
@@ -975,9 +957,6 @@ msgid ""
 msgstr ""
 "Bluetooth: η μέγιστη ένταση είναι περιορισμένη και ο ήχος φτάνει με μικρή "
 "καθυστέρηση. Για ζωντανή αναπαραγωγή ή ηχογράφηση, χρησιμοποιήστε καλώδιο."
-
-msgid "Recognized as a Bluetooth speaker"
-msgstr "Αναγνωρίστηκε ως ηχείο Bluetooth"
 
 msgid "Automatic"
 msgstr "Αυτόματο"
@@ -1083,21 +1062,12 @@ msgstr "Υψηλή ποιότητα"
 msgid "Cleans the voice better"
 msgstr "Καθαρίζει καλύτερα τη φωνή"
 
-msgid "Quality of the voice highlighting of the programs"
-msgstr "Ποιότητα της ανάδειξης φωνής στα προγράμματα"
-
 msgid "Joins both sides into one and uses half the processing"
 msgstr ""
 "Ενώνει τις δύο πλευρές σε μία και χρησιμοποιεί τη μισή επεξεργαστική ισχύ"
 
 msgid "Join both sides in the filter"
 msgstr "Ένωση των δύο πλευρών στο φίλτρο"
-
-msgid "Intensity of the voice highlighting of the programs"
-msgstr "Ισχύς της ανάδειξης φωνής στα προγράμματα"
-
-msgid "Settings of the voice highlighting of the programs"
-msgstr "Ρυθμίσεις της ανάδειξης φωνής στα προγράμματα"
 
 msgid "Unknown program"
 msgstr "Άγνωστο πρόγραμμα"
@@ -1144,21 +1114,10 @@ msgstr "Εξώφυλλο: {media}"
 msgid "Play {program}"
 msgstr "Αναπαραγωγή: {program}"
 
-msgid "Clearer voice in {program}"
-msgstr "Πιο καθαρή φωνή: {program}"
-
-msgid "Turn on the clearer voice every time in every tab of {program}"
-msgstr ""
-"Ενεργοποίηση της πιο καθαρής φωνής κάθε φορά σε όλες τις καρτέλες του "
-"{program}"
-
 msgid "Clears the voice in every tab of {program}, now and next time"
 msgstr ""
 "Καθαρίζει τη φωνή σε όλες τις καρτέλες του {program}, τώρα και την επόμενη "
 "φορά"
-
-msgid "Turn on the clearer voice every time in {program}"
-msgstr "Ενεργοποίηση της πιο καθαρής φωνής κάθε φορά στο {program}"
 
 msgid "None"
 msgstr "Καμία"
@@ -1414,30 +1373,6 @@ msgstr "Χρήση του μικροφώνου της συσκευής {device}"
 
 msgid "Join both sides"
 msgstr "Ένωση των δύο πλευρών"
-
-msgid "With the clearer voice, it plays on the device in use"
-msgstr "Με την πιο καθαρή φωνή, παίζει στη συσκευή σε χρήση"
-
-msgid "Do you record or stream with this device?"
-msgstr "Ηχογραφείτε ή μεταδίδετε με αυτή τη συσκευή;"
-
-msgid "Recognized as a USB device"
-msgstr "Αναγνωρίστηκε ως συσκευή USB"
-
-msgid "Use the original sound"
-msgstr "Χρήση του αρχικού ήχου"
-
-msgid "Use the original sound on {device}"
-msgstr "Χρήση του αρχικού ήχου στη συσκευή {device}"
-
-msgid "Dismiss: {device} is not for recording or streaming"
-msgstr "Απόρριψη: η συσκευή {device} δεν είναι για ηχογράφηση ή μετάδοση"
-
-msgid "{device}: plays the original sound"
-msgstr "{device}: παίζει τον αρχικό ήχο"
-
-msgid "Could not use the original sound"
-msgstr "Δεν ήταν δυνατή η χρήση του αρχικού ήχου"
 
 msgid "Unmute"
 msgstr "Κατάργηση σίγασης"
@@ -3955,25 +3890,8 @@ msgstr "Έτοιμο"
 msgid "Removes the voices of other people"
 msgstr "Αφαιρεί τις φωνές άλλων ανθρώπων"
 
-msgid ""
-"Values set on the command line replace the recommended ones for the "
-"Economical noise filter."
-msgstr ""
-"Οι τιμές που ορίζονται από τη γραμμή εντολών αντικαθιστούν τις προτεινόμενες "
-"για το οικονομικό φίλτρο θορύβου."
-
 msgid "Reduce background noise"
 msgstr "Μείωση θορύβου φόντου"
-
-msgctxt "noise filter"
-msgid "Off"
-msgstr "Ανενεργό"
-
-msgid "Economical (DFN3)"
-msgstr "Οικονομικό (DFN3)"
-
-msgid "High quality (DPDFNet)"
-msgstr "Υψηλή ποιότητα (DPDFNet)"
 
 msgid "Removes fan, keyboard, traffic and room noise"
 msgstr "Αφαιρεί τον θόρυβο από ανεμιστήρα, πληκτρολόγιο, κίνηση και δωμάτιο"
@@ -3988,12 +3906,8 @@ msgstr ""
 "Αφαιρεί από την ηχογράφηση τον ήχο που ακούτε από ηχεία συνδεδεμένα στον "
 "υπολογιστή"
 
-msgid ""
-"1 keeps quiet voices and lets more noise through; 5 mutes more noise and may "
-"cut faint words."
-msgstr ""
-"Το 1 κρατά τις σιγανές φωνές και αφήνει να περνά περισσότερος θόρυβος· το 5 "
-"σιγάζει περισσότερο θόρυβο και μπορεί να κόψει λέξεις που λέγονται σιγανά."
+msgid "Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and may cut faint words."
+msgstr "Κάνει σίγαση όσο δεν μιλά κανείς. Το 1 κρατά τις σιγανές φωνές· το 5 κάνει σίγαση σε περισσότερα και μπορεί να κόψει αδύναμες λέξεις."
 
 msgid "Back"
 msgstr "Πίσω"
@@ -4277,3 +4191,110 @@ msgid "{count} recording sound"
 msgid_plural "{count} recording sound"
 msgstr[0] "{count} ηχογραφεί ήχο"
 msgstr[1] "{count} ηχογραφούν ήχο"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model DFN3: light on the processor"
+msgstr "Μοντέλο AI DFN3: ελαφρύ για τον επεξεργαστή"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model DPDFNet: removes more noise, using about 5 times the processor"
+msgstr "Μοντέλο AI DPDFNet: αφαιρεί περισσότερο θόρυβο, με περίπου 5 φορές μεγαλύτερο φόρτο επεξεργαστή"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Back to automatic"
+msgstr "Επιστροφή στο αυτόματο"
+
+msgid "BigSound does not recognize {device}: it plays the original sound until you say what it is."
+msgstr "Το BigSound δεν αναγνωρίζει τη συσκευή {device}: παίζει τον αρχικό ήχο μέχρι να πείτε τι είναι."
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Change"
+msgstr "Αλλαγή"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Chosen by BigSound · {what}"
+msgstr "Επιλογή του BigSound · {what}"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Chosen by you · {what}"
+msgstr "Δική σας επιλογή · {what}"
+
+msgid "Could not optimize for speakers"
+msgstr "Δεν ήταν δυνατή η βελτιστοποίηση για ηχεία"
+
+msgid "Could not restore the defaults"
+msgstr "Δεν ήταν δυνατή η επαναφορά των προεπιλογών"
+
+msgid "Dismiss: keep the original sound on {device}"
+msgstr "Απόρριψη: διατήρηση του αρχικού ήχου στη συσκευή {device}"
+
+msgid "Every device goes back to Automatic, without the changes you made or what you said it is, and the microphones' settings go back to their defaults. Headphone corrections, hearing adjustments, saved profiles and microphone calibrations stay."
+msgstr "Όλες οι συσκευές επιστρέφουν στο Αυτόματο, χωρίς τις αλλαγές σας και χωρίς όσα είπατε ότι είναι, και οι ρυθμίσεις των μικροφώνων επιστρέφουν στις προεπιλογές. Οι διορθώσεις ακουστικών, οι προσαρμογές ακοής, τα αποθηκευμένα προφίλ και οι βαθμονομήσεις μικροφώνων παραμένουν."
+
+msgid "Intensity of Voice in the programs"
+msgstr "Ένταση της Φωνής στα προγράμματα"
+
+#: crates/gtk-app/src/taste.rs
+msgid "Natural, lighter: more of the sound as it was recorded"
+msgstr "Φυσικό, πιο ελαφρύ: περισσότερος ήχος όπως ηχογραφήθηκε"
+
+msgid "Not recognized: it plays the original sound until you say"
+msgstr "Δεν αναγνωρίστηκε: παίζει τον αρχικό ήχο μέχρι να πείτε"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Off: the microphone records everything as it comes, good for music"
+msgstr "Ανενεργό: το μικρόφωνο ηχογραφεί τα πάντα όπως έρχονται, καλό για μουσική"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Optimized for"
+msgstr "Βελτιστοποιημένο για"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Other…"
+msgstr "Άλλο…"
+
+msgid "Quality of Voice in the programs"
+msgstr "Ποιότητα της Φωνής στα προγράμματα"
+
+msgid "Restore"
+msgstr "Επαναφορά"
+
+msgid "Restore defaults…"
+msgstr "Επαναφορά προεπιλογών…"
+
+msgid "Restore the defaults?"
+msgstr "Επαναφορά των προεπιλογών;"
+
+msgid "Settings of Voice in the programs"
+msgstr "Ρυθμίσεις της Φωνής στα προγράμματα"
+
+msgid "Speaker"
+msgstr "Ηχείο"
+
+msgid "Speaker or headphones?"
+msgstr "Ηχείο ή ακουστικά;"
+
+msgid "Turn on Voice every time in every tab of {program}"
+msgstr "Ενεργοποίηση της Φωνής κάθε φορά σε όλες τις καρτέλες του {program}"
+
+msgid "Turn on Voice every time in {program}"
+msgstr "Ενεργοποίηση της Φωνής κάθε φορά στο {program}"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Values set on the command line replace the recommended ones for the DFN3 model."
+msgstr "Οι τιμές που ορίζονται από τη γραμμή εντολών αντικαθιστούν τις προτεινόμενες για το μοντέλο DFN3."
+
+msgid "Voice in {program}"
+msgstr "Φωνή στο {program}"
+
+msgid "With Voice on, it plays on the device in use"
+msgstr "Με τη Φωνή ενεργή, παίζει στη συσκευή που χρησιμοποιείται"
+
+msgid "{device} is a speaker"
+msgstr "Η συσκευή {device} είναι ηχείο"
+
+msgid "{device} is headphones"
+msgstr "Η συσκευή {device} είναι ακουστικά"
+
+msgid "{device}: optimized for speakers"
+msgstr "{device}: βελτιστοποιήθηκε για ηχεία"

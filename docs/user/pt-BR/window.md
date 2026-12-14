@@ -126,12 +126,6 @@ já lê do serviço de som:
 Uma saída padrão que não é placa de som nem Bluetooth, como um filtro, não
 é conferida. A linha some assim que o motivo deixa de valer.
 
-Um Bluetooth que não se declara fone pergunta **Parece um fone?**, com
-**Otimizar para fones de ouvido** e um botão para dispensar a pergunta. Uma
-saída USB que não se declara fone nem caixa pergunta **Você usa este
-dispositivo para gravar ou transmitir?**, com **Usar som original** e um
-botão para dispensar a pergunta; as duas respostas ficam lembradas para o
-dispositivo.
 
 Enquanto um fone Bluetooth é a saída em uso e um programa grava o
 microfone dele, o fone fica no modo de chamada, que toca a música abafada.
@@ -140,14 +134,22 @@ com o nome de outro microfone: ele passa a ser o microfone em uso, os
 programas que gravam o fone passam para ele, e o fone volta ao modo de
 música.
 
-Embaixo do cartão ficam **Tipo de aparelho** e **Modo noite**. **Tipo de
-aparelho** fica em **Automático** (com o tipo que ele escolheu) ou num
-destes: Alto-falantes do notebook, Fones de ouvido, Caixa Bluetooth, TV ou
-monitor, Caixas de som e **Som original (sem melhorias)**, cada um com o que
-faz na lista, e o perfil seu que toca, enquanto um toca. O que cada tipo
-faz está em [Perfis](profiles.md).
+Logo abaixo, um cartão diz para o que o BigSound otimiza a saída:
+"Otimizado para Alto-falantes do notebook", quem escolheu ("Escolhido pelo
+BigSound" ou "Escolhido por você") e o que o tipo faz. **Trocar** abre a
+lista de tipos: **Automático** (com o tipo que ele escolhe), Alto-falantes
+do notebook, Fones de ouvido, Caixa Bluetooth, TV ou monitor, Caixas de som
+e **Som original (sem melhorias)**, e o perfil seu que toca, enquanto um
+toca. Enquanto o tipo é escolha sua, **Voltar ao automático** devolve a
+escolha do Automático. O que cada tipo faz está em [Perfis](profiles.md).
 
-**Modo noite** abaixa explosões e outros estouros repentinos e deixa as
+Uma saída que o BigSound não reconhece toca o som original, e o cartão
+pergunta **Caixa de som ou fone?** no lugar, com **Caixa de som**, **Fones
+de ouvido** e **Outro…**, que abre a mesma lista; a resposta fica lembrada
+para o dispositivo naquele conector. A faixa dela em Dispositivos também
+pode dispensar a pergunta.
+
+Depois do cartão, **Modo noite** abaixa explosões e outros estouros repentinos e deixa as
 vozes em destaque: um estágio de picos de 4:1 acima de −12 dBFS, sem ganho
 de compensação; enquanto ele está ligado, o volume fica estável como se
 **Volume estável** estivesse em Bastante ou mais.
@@ -155,7 +157,7 @@ de compensação; enquanto ele está ligado, o volume fica estável como se
 **Som original (sem melhorias)** é como se desligam as melhorias de um
 aparelho: "O BigSound não mexe no som deste dispositivo; sem atraso". Num
 Bluetooth ele diz "Sem melhorias; fica só a proteção do Bluetooth contra
-distorção". Escolhido, a linha do tipo diz "Sem melhorias: modo noite,
+distorção". Escolhido, o cartão diz "Sem melhorias: modo noite,
 equalizador e ajustes ficam desligados", Saídas de som marca a faixa dele
 com **Em uso · Som original**, e Modo noite, **Ajustar à minha audição**, o
 **Equalizador** e Ajustar ao meu gosto ficam indisponíveis: o BigSound
@@ -237,22 +239,23 @@ sobre uma escala de −30 a 0 dB. Depois vêm:
 - **Equalizador**, que abre o [equalizador da voz](#equalizador-da-voz).
 
 Embaixo do cartão, um cartão por filtro:
-- **Reduzir ruído de fundo**: "Elimina ventilador, teclado, trânsito e
-  ruídos do ambiente". O menu tem **Desligado**, **Econômico (DFN3)**, o
-  DeepFilterNet3, leve para o processador, e **Alta qualidade (DPDFNet)**,
-  o DPDFNet-2 de 48 kHz, que tira mais por umas 5 vezes o processador.
-  Os dois também silenciam o microfone enquanto você não fala, com cerca
-  de 66 ms de atraso no total; com Desligado o microfone passa sem
-  mudança, para música ou som que você quer gravar. Escolher um filtro
-  liga os filtros do microfone, se estavam desligados. A **Intensidade**,
-  enquanto um filtro roda, diz quanto do ruído sai; menos deixa a voz mais
-  natural. A **Detecção de voz**, enquanto um filtro roda, vai de 1, que
-  mantém vozes baixas e deixa passar mais ruído, a 5, que silencia mais
-  ruído e pode cortar palavras ditas em voz baixa.
-  Com o Econômico e um ajuste dele feito pela linha de comando
-  (`dfn-snr-gate`, `dfn-post-filter` ou `dfn-startup-mute`), uma linha diz
-  "Valores definidos pela linha de comando substituem os recomendados do
-  filtro de ruído Econômico.", com **Voltar ao padrão**.
+- **Reduzir ruído de fundo**, com um interruptor: ligado, "Elimina
+  ventilador, teclado, trânsito e ruídos do ambiente", e o ícone ganha a
+  cor de destaque; desligado, o microfone passa sem mudança, para música
+  ou som que você quer gravar. Enquanto ele roda, **Qualidade** escolhe o
+  modelo de IA: **Leve**, o DeepFilterNet3 ("Modelo de IA DFN3: usa pouco o
+  processador"), ou **Alta qualidade**, o DPDFNet-2 de 48 kHz, que tira
+  mais por umas 5 vezes o processador. Os dois também silenciam o
+  microfone enquanto você não fala, com cerca de 66 ms de atraso no total.
+  Ligá-lo liga os filtros do microfone, se estavam desligados. A
+  **Intensidade** diz quanto do ruído sai; menos deixa a voz mais natural.
+  A **Detecção de voz**: "Deixa mudo enquanto
+  ninguém fala. 1 mantém vozes baixas; 5 silencia mais e pode cortar
+  palavras fracas". Com o Leve e um ajuste dele feito
+  pela linha de comando (`dfn-snr-gate`, `dfn-post-filter` ou
+  `dfn-startup-mute`), uma linha diz "Valores definidos pela linha de
+  comando substituem os recomendados do modelo DFN3.", com **Voltar ao
+  padrão**.
 - **Reduzir eco do ambiente**: "Remove da captura de áudio os sons que você
   estiver ouvindo em caixas de som ligadas no computador". O menu tem
   **Automático**, que o reduz quando o microfone pode ouvir as caixas de
@@ -262,12 +265,12 @@ Embaixo do cartão, um cartão por filtro:
 - **Só a minha voz** (experimental), "Remove a voz de outras pessoas". Usa
   o VoxLock (aprende com 3 s da sua voz; cerca de 36 ms de atraso, um
   núcleo inteiro do processador), que tira as outras vozes, mas não o
-  ruído. É independente do filtro de ruído: com um filtro escolhido, o
-  filtro limpa o som primeiro e o VoxLock deixa passar só a sua voz; com
-  Desligado, o VoxLock roda sozinho.
+  ruído. É independente do filtro de ruído: com o filtro de ruído ligado,
+  ele limpa o som primeiro e o VoxLock deixa passar só a sua voz;
+  desligado, o VoxLock roda sozinho.
 
 Sem nenhuma configuração sua, Nivelar começa em 30%, Reduzir ruído de
-fundo no Econômico com a intensidade em 90%, e Reduzir eco do ambiente no
+fundo no Leve com a intensidade em 90%, e Reduzir eco do ambiente no
 Automático.
 
 ### Só a minha voz
@@ -349,7 +352,8 @@ legenda diz de quanto a quanto ela vai.
 
 **Curva** toca a **Padrão**, a do perfil, a **Plano** ou a
 **Personalizado**, a última que você moldou, que fica guardada enquanto
-outra toca. **Volume automático** abaixa o som o quanto os pontos o
+outra toca. Plano só aparece quando a Padrão ainda não é plana, como
+num perfil seu. **Volume automático** abaixa o som o quanto os pontos o
 levantam, para que um reforço mude o timbre e não o volume.
 
 Quando o som fica alto demais numa frequência que os pontos levantam, uma
@@ -402,9 +406,9 @@ E na segunda:
   O menu começa por "Sempre o dispositivo em uso", o padrão.
 - Os botões do player de mídia, quando um combina com o programa (veja
   abaixo).
-- **Voz mais clara**, que liga o filtro de voz só naquele programa; com
+- **Voz**, que liga o filtro de voz só naquele programa; com
   ele ligado aparece **Ligar sempre neste programa** (veja
-  [Voz mais clara](clearer-voice.md)).
+  [Voz nos programas](clearer-voice.md)).
 - **Volume de cada lado** (ou **de cada canal**), num som de dois lados ou
   mais: mostra um volume para cada lado, com a porcentagem que aceita
   digitação. O volume do cartão mantém a diferença entre os lados.
@@ -496,7 +500,7 @@ uma delas sozinha, como a página dela:
   "nenhum, nada tocando". Microfones tem a mesma linha.
 - Na saída em uso, **Mais configurações** tem também **Ajustar à minha
   audição**, descrito abaixo.
-- Um Bluetooth reconhecido como caixa pergunta "Parece um fone?".
+- Uma saída que o BigSound não reconhece pergunta "Caixa de som ou fone?".
 - Tocar em vários lugares fica em Escolher outro, em
   [Ouvir](#ouvir).
 

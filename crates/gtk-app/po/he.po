@@ -499,12 +499,6 @@ msgstr "תבניות שהמקלט מפענח"
 msgid "They pass straight to the receiver, without conversion"
 msgstr "הן עוברות ישירות למקלט, בלי המרה"
 
-msgid "Looks like headphones?"
-msgstr "נראה כמו אוזניות?"
-
-msgid "Optimize for headphones"
-msgstr "מיטוב לאוזניות"
-
 msgid "{device}: optimized for headphones"
 msgstr "{device}: ממוטב לאוזניות"
 
@@ -522,15 +516,6 @@ msgstr "תבניות ש-{device} מפענח"
 
 msgid "More settings of {device}"
 msgstr "הגדרות נוספות של {device}"
-
-msgid "{device} was recognized as a Bluetooth speaker."
-msgstr "{device} זוהה כרמקול Bluetooth."
-
-msgid "Optimize {device} for headphones"
-msgstr "מיטוב {device} לאוזניות"
-
-msgid "Dismiss: {device} is not headphones"
-msgstr "התעלמות: {device} אינו אוזניות"
 
 msgid "Choose it as the input of a program in Programs"
 msgstr "בחרו בו כקלט של תוכנית בעמוד \"תוכניות\""
@@ -892,9 +877,6 @@ msgstr "עדין"
 msgid "Natural"
 msgstr "טבעי"
 
-msgid "Like two speakers in front of you"
-msgstr "כמו שני רמקולים מולכם"
-
 msgid "Intense"
 msgstr "עוצמתי"
 
@@ -913,9 +895,6 @@ msgid ""
 msgstr ""
 "Bluetooth: עוצמת השמע המרבית מוגבלת והצליל מגיע באיחור קל. כדי לנגן או "
 "להקליט בזמן אמת, השתמשו בכבל."
-
-msgid "Recognized as a Bluetooth speaker"
-msgstr "זוהה כרמקול Bluetooth"
 
 msgid "Automatic"
 msgstr "אוטומטי"
@@ -1019,20 +998,11 @@ msgstr "איכות גבוהה"
 msgid "Cleans the voice better"
 msgstr "מנקה את הקול טוב יותר"
 
-msgid "Quality of the voice highlighting of the programs"
-msgstr "איכות הבלטת הקול בתוכניות"
-
 msgid "Joins both sides into one and uses half the processing"
 msgstr "מאחד את שני הצדדים לאחד ומשתמש בחצי מהעיבוד"
 
 msgid "Join both sides in the filter"
 msgstr "איחוד שני הצדדים במסנן"
-
-msgid "Intensity of the voice highlighting of the programs"
-msgstr "עצימות הבלטת הקול בתוכניות"
-
-msgid "Settings of the voice highlighting of the programs"
-msgstr "הגדרות הבלטת הקול בתוכניות"
 
 msgid "Unknown program"
 msgstr "תוכנית לא ידועה"
@@ -1076,17 +1046,8 @@ msgstr "העטיפה של {media}"
 msgid "Play {program}"
 msgstr "ניגון {program}"
 
-msgid "Clearer voice in {program}"
-msgstr "קול ברור יותר ב-{program}"
-
-msgid "Turn on the clearer voice every time in every tab of {program}"
-msgstr "הפעלת הקול הברור יותר בכל פעם, בכל לשונית של {program}"
-
 msgid "Clears the voice in every tab of {program}, now and next time"
 msgstr "מבהיר את הקול בכל לשונית של {program}, עכשיו ובפעמים הבאות"
-
-msgid "Turn on the clearer voice every time in {program}"
-msgstr "הפעלת הקול הברור יותר בכל פעם ב-{program}"
 
 msgid "None"
 msgstr "אין"
@@ -1337,30 +1298,6 @@ msgstr "שימוש במיקרופון של {device}"
 
 msgid "Join both sides"
 msgstr "איחוד שני הצדדים"
-
-msgid "With the clearer voice, it plays on the device in use"
-msgstr "עם הקול הברור יותר, מתנגן בהתקן שבשימוש"
-
-msgid "Do you record or stream with this device?"
-msgstr "האם אתם מקליטים או משדרים עם ההתקן הזה?"
-
-msgid "Recognized as a USB device"
-msgstr "זוהה כהתקן USB"
-
-msgid "Use the original sound"
-msgstr "שימוש בצליל המקורי"
-
-msgid "Use the original sound on {device}"
-msgstr "שימוש בצליל המקורי ב-{device}"
-
-msgid "Dismiss: {device} is not for recording or streaming"
-msgstr "התעלמות: {device} אינו מיועד להקלטה או לשידור"
-
-msgid "{device}: plays the original sound"
-msgstr "{device}: מנגן את הצליל המקורי"
-
-msgid "Could not use the original sound"
-msgstr "לא ניתן היה להשתמש בצליל המקורי"
 
 msgid "Unmute"
 msgstr "ביטול השתקה"
@@ -3838,24 +3775,8 @@ msgstr "מוכן"
 msgid "Removes the voices of other people"
 msgstr "מסיר קולות של אנשים אחרים"
 
-msgid ""
-"Values set on the command line replace the recommended ones for the "
-"Economical noise filter."
-msgstr ""
-"ערכים שהוגדרו בשורת הפקודה מחליפים את הערכים המומלצים למסנן הרעש החסכוני."
-
 msgid "Reduce background noise"
 msgstr "הפחתת רעשי רקע"
-
-msgctxt "noise filter"
-msgid "Off"
-msgstr "כבוי"
-
-msgid "Economical (DFN3)"
-msgstr "חסכוני (DFN3)"
-
-msgid "High quality (DPDFNet)"
-msgstr "איכות גבוהה (DPDFNet)"
 
 msgid "Removes fan, keyboard, traffic and room noise"
 msgstr "מסיר רעש של מאוורר, מקלדת, תנועה וחדר"
@@ -3868,12 +3789,8 @@ msgid ""
 "computer"
 msgstr "מסיר מההקלטה את הצליל שאתם שומעים ברמקולים המחוברים למחשב"
 
-msgid ""
-"1 keeps quiet voices and lets more noise through; 5 mutes more noise and may "
-"cut faint words."
-msgstr ""
-"1 שומר קולות שקטים ומעביר יותר רעש; 5 משתיק יותר רעש ועלול לקטוע מילים "
-"שנאמרות בשקט."
+msgid "Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and may cut faint words."
+msgstr "משתיק את הצליל כל עוד אף אחד לא מדבר. 1 שומר על קולות שקטים; 5 משתיק יותר ועלול לקטוע מילים חלשות."
 
 msgid "Back"
 msgstr "חזרה"
@@ -4132,3 +4049,110 @@ msgstr[0] "{count} מקליטה צליל"
 msgstr[1] "{count} מקליטות צליל"
 msgstr[2] "{count} מקליטות צליל"
 msgstr[3] "{count} מקליטות צליל"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model DFN3: light on the processor"
+msgstr "מודל AI ‏DFN3: חסכוני במעבד"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model DPDFNet: removes more noise, using about 5 times the processor"
+msgstr "מודל AI ‏DPDFNet: מסיר יותר רעש, בצריכת מעבד גבוהה פי 5 בערך"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Back to automatic"
+msgstr "חזרה לאוטומטי"
+
+msgid "BigSound does not recognize {device}: it plays the original sound until you say what it is."
+msgstr "BigSound לא מזהה את {device}: הוא מנגן את הצליל המקורי עד שתגידו מה זה."
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Change"
+msgstr "שינוי"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Chosen by BigSound · {what}"
+msgstr "נבחר על ידי BigSound · {what}"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Chosen by you · {what}"
+msgstr "נבחר על ידיכם · {what}"
+
+msgid "Could not optimize for speakers"
+msgstr "לא ניתן היה למטב לרמקולים"
+
+msgid "Could not restore the defaults"
+msgstr "לא ניתן היה לשחזר את ברירות המחדל"
+
+msgid "Dismiss: keep the original sound on {device}"
+msgstr "ביטול: להשאיר את הצליל המקורי ב־{device}"
+
+msgid "Every device goes back to Automatic, without the changes you made or what you said it is, and the microphones' settings go back to their defaults. Headphone corrections, hearing adjustments, saved profiles and microphone calibrations stay."
+msgstr "כל המכשירים חוזרים לאוטומטי, בלי השינויים שעשיתם ובלי מה שאמרתם שהם, והגדרות המיקרופונים חוזרות לברירת המחדל. תיקוני האוזניות, התאמות השמיעה, הפרופילים השמורים וכיולי המיקרופונים נשארים."
+
+msgid "Intensity of Voice in the programs"
+msgstr "עוצמת \"קול\" בתוכניות"
+
+#: crates/gtk-app/src/taste.rs
+msgid "Natural, lighter: more of the sound as it was recorded"
+msgstr "טבעי, קל יותר: יותר מהצליל כפי שהוקלט"
+
+msgid "Not recognized: it plays the original sound until you say"
+msgstr "לא זוהה: מנגן את הצליל המקורי עד שתגידו"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Off: the microphone records everything as it comes, good for music"
+msgstr "כבוי: המיקרופון מקליט הכול כפי שזה מגיע, טוב למוזיקה"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Optimized for"
+msgstr "ממוטב עבור"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Other…"
+msgstr "אחר…"
+
+msgid "Quality of Voice in the programs"
+msgstr "איכות \"קול\" בתוכניות"
+
+msgid "Restore"
+msgstr "שחזור"
+
+msgid "Restore defaults…"
+msgstr "שחזור ברירות המחדל…"
+
+msgid "Restore the defaults?"
+msgstr "לשחזר את ברירות המחדל?"
+
+msgid "Settings of Voice in the programs"
+msgstr "הגדרות \"קול\" בתוכניות"
+
+msgid "Speaker"
+msgstr "רמקול"
+
+msgid "Speaker or headphones?"
+msgstr "רמקול או אוזניות?"
+
+msgid "Turn on Voice every time in every tab of {program}"
+msgstr "להפעיל תמיד את \"קול\" בכל הלשוניות של {program}"
+
+msgid "Turn on Voice every time in {program}"
+msgstr "להפעיל תמיד את \"קול\" ב־{program}"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Values set on the command line replace the recommended ones for the DFN3 model."
+msgstr "ערכים שהוגדרו בשורת הפקודה מחליפים את הערכים המומלצים למודל DFN3."
+
+msgid "Voice in {program}"
+msgstr "קול ב־{program}"
+
+msgid "With Voice on, it plays on the device in use"
+msgstr "כש\"קול\" מופעל, הצליל מתנגן בהתקן שבשימוש"
+
+msgid "{device} is a speaker"
+msgstr "{device} הוא רמקול"
+
+msgid "{device} is headphones"
+msgstr "{device} הוא אוזניות"
+
+msgid "{device}: optimized for speakers"
+msgstr "{device}: ממוטב לרמקולים"

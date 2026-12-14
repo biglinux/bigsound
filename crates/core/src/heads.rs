@@ -5,9 +5,9 @@
 //!   head.sofa                      the file as loaded
 //!   name                           its file name, as the head model list
 //!                                  shows it
-//!   hrir-az47-el0-natural.wav ...  the set of each of [`VOICINGS`] at
-//!   hrir-az47-el0-intense.wav ...  every angle of the grid (see `hrir.rs`),
-//!   hrir-az47-el0-separated.wav    which `processing.lua` loads for a
+//!   hrir-az47-el0-intense.wav ...  the set of each of [`VOICINGS`] at
+//!   hrir-az47-el0-separated.wav    every angle of the grid (see `hrir.rs`),
+//!                                  which `processing.lua` loads for a
 //!                                  model named `sofa:<sha256>`
 //!
 //! A model's directory is complete or absent: it is built beside and renamed
@@ -239,7 +239,7 @@ pub fn build(sofa: &Path, out: &Path) -> i32 {
 
 /// The voicings of the sets, in the order they are built; `processing.lua`
 /// repeats them and loads no other.
-pub const VOICINGS: [&str; 3] = ["natural", "intense", "separated"];
+pub const VOICINGS: [&str; 2] = ["intense", "separated"];
 
 /// The file of a model's `voicing` set at `angle`, as `processing.lua`
 /// names it: `hrir-az47-el0-intense.wav`.
@@ -457,7 +457,7 @@ fn build_in_child(builder: &Path, sofa: &Path, out: &Path, timeout: Duration) ->
 ///
 /// Why the file gives no usable sets: libmysofa refuses it, it lacks
 /// measurements near an angle, or they are silent or not finite.
-pub(crate) fn sets(bytes: &[u8], angles: &[Angle]) -> Result<Vec<[hrir::Paths; 3]>, String> {
+pub(crate) fn sets(bytes: &[u8], angles: &[Angle]) -> Result<Vec<[hrir::Paths; 2]>, String> {
     let sofa = sofa::Sofa::open(bytes)?;
     let pair = |angle: Angle| -> Result<hrir::Paths, String> {
         let [left_ll, left_lr] = sofa.ears(angle.azimuth, angle.elevation)?;
@@ -473,15 +473,9 @@ pub(crate) fn sets(bytes: &[u8], angles: &[Angle]) -> Result<Vec<[hrir::Paths; 3
         return Err("the file's measurements in front of the head are silent".into());
     }
     let mut builder = hrir::Builder::new();
-    let sets: Vec<[hrir::Paths; 3]> = measured
+    let sets: Vec<[hrir::Paths; 2]> = measured
         .iter()
-        .map(|pair| {
-            [
-                builder.natural(pair),
-                builder.intense(pair),
-                builder.separated(pair),
-            ]
-        })
+        .map(|pair| [builder.intense(pair), builder.separated(pair)])
         .collect();
     if sets
         .iter()
@@ -735,7 +729,7 @@ mod tests {
     const STALL_TIMEOUT: Duration = Duration::from_secs(2);
     const BYTES: &[u8] = b"a SOFA file";
     /// What a stand-in builder writes before it ends: part of a set.
-    const PARTIAL: &str = r#"printf part > "$3/hrir-az47-el0-natural.wav""#;
+    const PARTIAL: &str = r#"printf part > "$3/hrir-az47-el0-intense.wav""#;
 
     /// Stand-in builders, made one after the other in one test: a script
     /// written while another thread forks can be busy when it runs.
@@ -825,7 +819,7 @@ mod tests {
         let model = models.join(&sofa.sha256);
         assert_eq!(
             entries(&model),
-            ["head.sofa", "hrir-az47-el0-natural.wav", "name"]
+            ["head.sofa", "hrir-az47-el0-intense.wav", "name"]
         );
         assert_eq!(std::fs::read(model.join("head.sofa")).unwrap(), BYTES);
         // Stored once: the same content again runs no builder.
@@ -836,7 +830,7 @@ mod tests {
 
         // A model stored before the grid: its sets are built beside and
         // moved in, the former ones go.
-        std::fs::remove_file(model.join("hrir-az47-el0-natural.wav")).unwrap();
+        std::fs::remove_file(model.join("hrir-az47-el0-intense.wav")).unwrap();
         for former in ["hrir-natural.wav", "hrir-intense.wav"] {
             std::fs::write(model.join(former), b"RIFF").unwrap();
         }

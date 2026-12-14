@@ -5,11 +5,11 @@
 //! device's own settings, and the profiles the person saved. "Original
 //! sound", a type of device, is how a person turns the enhancements off.
 mod device_kind;
-mod kind_prompt;
+pub(crate) mod kind_card;
 mod profile_tiles;
 
 use device_kind::DeviceKind;
-use kind_prompt::KindPrompt;
+use kind_card::KindCard;
 use profile_tiles::{Tile, tile, tile_box};
 
 use crate::client::{Client, Command, send};
@@ -40,14 +40,12 @@ pub struct Processing {
     /// That the system output is no device BigSound processes.
     pub no_device: gtk::Box,
     night: gtk::Switch,
-    /// "Looks like headphones?" and "Do you record or stream with this
-    /// device?", which Listen shows under its first card.
-    pub prompts: gtk::Box,
-    questions: [KindPrompt; 2],
-    /// Type of device, on the page of the output in use and on Listen,
-    /// where Night mode follows it in its group.
+    /// Night mode's group on Listen.
+    pub night_group: adw::PreferencesGroup,
+    /// The type of the output in use on Listen, or the question about it.
+    pub(crate) kind_card: Rc<KindCard>,
+    /// Type of device on the page of the output in use.
     pub device_kind: Rc<DeviceKind>,
-    pub listen_kind: Rc<DeviceKind>,
     /// The rows of Listen that open Adjust to my taste and Sound outputs.
     pub taste_row: gtk::ListBox,
     /// Saved profiles: their tiles, what the page says without any, and
@@ -272,7 +270,6 @@ impl Processing {
         updating: &Rc<Cell<bool>>,
     ) -> Rc<Self> {
         let night = controls.switch(bigsound_core::controls::NIGHT);
-        let listen_kind = DeviceKind::new(client, updating);
         let night_row = switch_row(
             &night,
             &tr("Night mode"),
@@ -280,18 +277,13 @@ impl Processing {
         );
         // One stop for Tab, the switch, which a screen reader hears named.
         night_row.set_focusable(false);
-        listen_kind.group.add(&night_row);
+        let night_group = adw::PreferencesGroup::new();
+        night_group.add(&night_row);
         let (off_notice, turn_on) = off_notice();
         let no_device = info_note(&tr(
             "The system output is not a sound card or Bluetooth device. Choose one in the system sound menu.",
         ));
         no_device.set_visible(false);
-        let prompts = gtk::Box::builder()
-            .orientation(gtk::Orientation::Vertical)
-            .spacing(12)
-            .build();
-        // An answer gives the focus to the type, as the question goes.
-        let questions = KindPrompt::both(&prompts, client, state, listen_kind.row.upcast_ref());
         let (profiles_page, profiles_box, profiles_empty, import) = profiles_page();
         let banner = fault_banner();
         let fix_action = gio::SimpleAction::new("fix", None);
@@ -307,10 +299,9 @@ impl Processing {
             turn_on,
             no_device,
             night,
-            prompts,
-            questions,
+            night_group,
+            kind_card: KindCard::new(client, state),
             device_kind: DeviceKind::new(client, updating),
-            listen_kind,
             taste_row: taste_row(),
             profiles_page,
             profiles_box,
@@ -415,7 +406,7 @@ impl Processing {
             let options = tr("Options of {preset}").replace("{preset}", name);
             let menu = gtk::MenuButton::builder()
                 .icon_name("view-more-symbolic")
-                .popover(&crate::presets::tile_menu())
+                .menu_model(&crate::presets::tile_menu())
                 .css_classes(["flat", "circular"])
                 .build();
             big_gtk_kit::tooltip::name_control(&menu, &options);
@@ -462,13 +453,7 @@ impl Processing {
         self.device_line.replace(device_line);
         self.show_enhance(state);
         self.device_kind.sync(state);
-        self.listen_kind.sync(state);
-        for question in &self.questions {
-            question.show(state);
-        }
-        // An empty box would still take the column's spacing twice.
-        self.prompts
-            .set_visible(self.questions.iter().any(KindPrompt::shown));
+        self.kind_card.sync(state);
         let settings = state.enabled && device_known;
         self.profiles_box.set_sensitive(settings);
         // BigSound refuses every write but the choice of profile while the
@@ -520,10 +505,10 @@ impl Processing {
         // The notice goes once they are on, with the focus on its button:
         // the focus moves to the type of device, usable once this state is shown.
         if focused && running != Running::Off {
-            let row = self.listen_kind.row.downgrade();
+            let change = self.kind_card.change.downgrade();
             glib::idle_add_local_once(move || {
-                if let Some(row) = row.upgrade() {
-                    row.grab_focus();
+                if let Some(change) = change.upgrade() {
+                    change.grab_focus();
                 }
             });
         }

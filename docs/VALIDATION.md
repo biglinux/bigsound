@@ -287,9 +287,9 @@ from automated validation and must be recorded honestly.
 ## HRTF impulse responses
 
 `data/hrir/` holds the impulse responses of the spatialization stage, one
-natural and one intense set per head model and speaker angle (azimuth 15 to
-90° in steps of 5 and 47°, elevation -15, 0, 15 and 30°: 272 files, 2.8 MB,
-about 1.4 MB compressed), generated from the SADIE II D1 (Neumann KU100) and
+intense and one separated set per head model and speaker angle (azimuth 15
+to 90° in steps of 5 and 47°, elevation -15, 0, 15 and 30°: 272 files,
+4.5 MB, about 3.2 MB compressed), generated from the SADIE II D1 (Neumann KU100) and
 D2 (KEMAR) HRIRs; `data/hrir/NOTICE` lists the source, license and
 modifications. SADIE II measures no elevation of -20, -10, 10, 20 or 40°, so
 the grid takes the measured ones in that range rather than interpolating. To
@@ -305,9 +305,9 @@ python3 -I scripts/make-hrir.py D1_HRIR_SOFA/D1_48K_24bit_256tap_FIR_SOFA.sofa \
 The script checks each file's sha256, prints the mono and side responses
 (1/3-octave; the source relative to its mono response at 1 kHz, both sets in
 dB re input) and the interaural delay of the source and of the sets at 30°
-and 47° on the horizon, how far it moved the sets to the dry delay, the
-range of the natural sets' mono response and the worst deviation of the
-intense sets from their mono and side targets, and writes byte-identical
+on the horizon, how far it moved the sets to the dry delay, and the worst
+deviation of the intense sets from their mono and side targets and of the
+separated sets from their mono target, and writes byte-identical
 files for the same input: `--check` builds them again and fails unless the
 files in `data/hrir/` are the same, byte for byte.
 
@@ -315,17 +315,15 @@ Every set is moved, its four paths together, so that the graph's dry path,
 delayed by 99 samples, cancels least against it when the two are mixed
 (`bighrtf:amount`; see [processing.md](processing.md#spatialization-hrtf)).
 The KU100's intense set at 47° on the horizon already sat there and is
-byte-identical to the set shipped before the grid. The others moved: the
-KU100's natural set at 30° by -3 samples, the KEMAR's intense set at 47° by
--4 and its natural set at 30° by -8, each losing that many samples of its
-faded tail and keeping its 1/3-octave mono response within 0.01 dB (KU100
-natural), 0.02 dB and 0.11 dB, its side response within 0.06, 0.79 and
-0.53 dB, the larger differences below 100 Hz, where the side response is
-17 dB and more below the mono one. `crates/qa/tests/hrtf_blend.rs`
-measures the blend on every shipped set at 25, 50 and 75 %: its pink-noise
-level stays between the dry path's and the set's, within 0.3 dB, and it
-cancels at most 3.3 dB (natural) and 2.8 dB (intense) with mono input, never
-deeper than the set's own direct and cross paths do.
+byte-identical to the set shipped before the grid. The KEMAR's intense set
+at 47° moved by -4 samples, losing that many samples of its faded tail and
+keeping its 1/3-octave mono response within 0.02 dB and its side response
+within 0.79 dB, the larger differences below 100 Hz, where the side
+response is 17 dB and more below the mono one.
+`crates/qa/tests/hrtf_blend.rs` measures the blend on every shipped set at
+25, 50 and 75 %: its pink-noise level stays between the dry path's and the
+set's, and it cancels at most 2.8 dB (intense) and 2.5 dB (separated) with
+mono input, never deeper than the set's own direct and cross paths do.
 
 Above 250 Hz the intense set ends
 5 ms after its direct peak: the reference preset's paths keep under -43 dB of
@@ -338,12 +336,8 @@ response to the graph rate when it loads it.
 
 The same method gives the KEMAR sets. Its intense set at 47° comes within
 4.4 dB of the targets from 30 Hz to 16 kHz (KU100: 4.1 dB), with a 530 µs
-interaural delay. Its natural set at 30° is flat from 100 Hz to 12 kHz
-within -3.1 to +0.3 dB (KU100: -1.0 to +0.3 dB): the two speakers at ±30°
-cancel 8.5 dB deep around 1.7 kHz at the KEMAR's ears (KU100: 4.9 dB), and
-the center equalizer lifts at most 6 dB. Over the whole grid the natural
-sets stay within -6.5 to +2.8 dB (KU100) and -7.9 to +5.1 dB (KEMAR), and
-the intense sets within 5.2 dB (KU100) and 8.2 dB (KEMAR) of the targets,
+interaural delay. Over the whole grid the intense sets stay within 5.2 dB
+(KU100) and 8.2 dB (KEMAR) of the targets,
 the extremes at the widest angles and the lowest and highest elevations.
 
 The private session test sends an impulse through each channel of a device
@@ -354,14 +348,13 @@ and at 60° and 15° up, after setting `bighrtf:azimuth` and
 `bighrtf:elevation` loads that angle's files. At an amount of 0.5 it
 requires the capture to be the set plus the dry impulse 99 samples in, with
 the gains the graph reports, within -40 dB, and to miss with the impulse a
-sample earlier or later; off, natural and intense
-came within -96 dB with the KU100 and -107 dB with the KEMAR, and the other
-head's files missed by +3 to +5 dB. The natural set has a 304 µs interaural delay below
-1.5 kHz, the intense set 525 µs.
+sample earlier or later; off and intense came within -96 dB with the KU100
+and -107 dB with the KEMAR, and the other head's files missed by +3 to
++5 dB. The intense set has a 525 µs interaural delay below 1.5 kHz.
 
 ## Head models from SOFA files
 
-BigSound builds the natural and intense sets of every angle of the grid
+BigSound builds the intense and separated sets of every angle of the grid
 from a SOFA file the person loads with the processing of `make-hrir.py`, ported to Rust on FFTW's double
 precision transforms (`crates/core/src/hrir.rs`), with libmysofa reading
 the file (`sofa.rs`). libmysofa checks the file, resamples it to 48 kHz and
@@ -370,7 +363,7 @@ rates outside 8 to 384 kHz, measurements longer than 65536 samples, more than
 100000 directions, delay arrays that do not match the measurements, values
 that are not numbers, negative delays or delays over 50 ms, and files over
 64 MiB. A measurement whose first arrival comes more than 1 ms in is moved
-earlier, all four paths together, so the natural set's 256 taps hold it. The
+earlier, all four paths together, so the sets' taps hold it. The
 file is read in a child process, the `bigsound` beside the program that
 loads it run with the internal `build-head-model`, limited to 2 GiB of
 address space and 60 s of CPU, confined by Landlock to writing in the new
@@ -580,7 +573,7 @@ with Adjust each microphone…; choosing it makes it `pactl`'s default
 source, its meter and the pill say "Good level", and with its recorder
 stopped the meter still follows it down to "Low"; Adjust each microphone…
 opens Microphones with both. Even out off 0 turns the compressor on at
-that intensity and at 0 off; the noise filter's Off, Economical and High
+that intensity and at 0 off; the noise filter's switch, its Light and High
 quality, the intensity (by drag in the shared capture entry first) and
 Reduce room echo reach the microphone app's settings.json and its `show`,
 and the echo card's tag then reads what `processing.lua` tells of the

@@ -658,7 +658,8 @@ local function automatic_of (output)
   end
   properties ["device.form-factor"] = properties ["device.form-factor"] or output.form_factor
   properties ["route.name"] = output.route
-  local value = devices and devices:get (ANSWER .. output.key)
+  -- An answer saved before outputs had keys names the node alone.
+  local value = devices and (devices:get (ANSWER .. output.key) or devices:get (ANSWER .. output.name))
   local said = value and Json.Raw (value):parse ()
   if type (said) == "table" and said.headphone == true then
     properties ["bigsound.answer"] = "headphone"

@@ -317,6 +317,7 @@ impl SourceController {
         peak_dbfs: f64,
         applied_gain: f64,
         dt: f64,
+        paused: bool,
     ) -> Result<Decision, String> {
         // Peak safety refers to the actual volume, not an as-yet-unrealized
         // boost waiting for a coarse hardware step. Preserve pending downward
@@ -330,7 +331,12 @@ impl SourceController {
         {
             self.policy.synchronize_external_gain(applied_gain)?;
         }
-        let mut decision = if peak_dbfs.is_finite() {
+        let mut decision = if paused {
+            let guard = peak_dbfs
+                .is_finite()
+                .then_some((peak_dbfs - applied_gain, PEAK_CEILING_DBFS));
+            self.policy.pause(features, dt, guard)?
+        } else if peak_dbfs.is_finite() {
             self.policy.update_with_peak_guard(
                 features,
                 dt,
@@ -357,7 +363,7 @@ impl SourceController {
         if !admissible {
             self.policy.interrupt_tracking();
         }
-        let mut features = if muted || self.applied_volume == 0.0 {
+        let features = if muted || self.applied_volume == 0.0 {
             self.extractor.source_muted()
         } else {
             self.extractor
@@ -366,10 +372,8 @@ impl SourceController {
         // A frame no louder than the noise floor by the margin of trusted
         // speech is a pause, whatever the speech window still holds: the
         // volume waits for the voice to come back.
-        if peak_dbfs - applied_gain < features.noise_dbfs + TRUSTED_SNR_DB {
-            features.speech_probability = 0.0;
-        }
-        let mut decision = self.decide(&features, peak_dbfs, applied_gain, dt)?;
+        let paused = peak_dbfs - applied_gain < features.noise_dbfs + TRUSTED_SNR_DB;
+        let mut decision = self.decide(&features, peak_dbfs, applied_gain, dt, paused)?;
         let (lower, upper) = self.window_bounds();
         let mut target_db = (self.base_db + decision.digital_gain_db).clamp(lower, upper);
         // Peak safety only ever lowers the volume: a boost still pending in

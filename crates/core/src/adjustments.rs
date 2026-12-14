@@ -212,11 +212,17 @@ impl Adjustments {
     /// Forget what the person chose and changed on each device, what they
     /// said of each output and the outputs playing together, as on first
     /// use. A device's corrections, measured for it, stay, in Automatic on
-    /// the profile it played.
+    /// the profile it played, and so does the answer that it is a headphone,
+    /// without which an output Automatic does not know plays none of them.
     pub fn reset_keeping_corrections(&mut self) {
-        self.outputs.clear();
         self.multi_output = MultiOutput::default();
         self.devices.retain(|entry| !entry.corrections.is_empty());
+        self.outputs.retain(|output| {
+            output.headphone && self.devices.iter().any(|entry| entry.device == output.key)
+        });
+        for output in &mut self.outputs {
+            output.dismissed = false;
+        }
         for entry in &mut self.devices {
             entry.changes.clear();
             entry.head_model = None;
@@ -647,7 +653,8 @@ mod tests {
 
     /// Guards: persisted data: restoring the defaults forgets the choices
     /// and answers of every device and output, and keeps each device's
-    /// corrections, in Automatic with nothing changed.
+    /// corrections, in Automatic with nothing changed, with the answer that
+    /// it is a headphone.
     #[test]
     fn reset_keeps_only_corrections() {
         let mut adjustments = Adjustments::default();
@@ -662,8 +669,17 @@ mod tests {
         adjustments.remember(measured);
         adjustments.set_output(Output {
             key: "plain".into(),
-            speaker: true,
+            headphone: true,
             ..Output::default()
+        });
+        let headphone = Output {
+            key: "measured".into(),
+            headphone: true,
+            ..Output::default()
+        };
+        adjustments.set_output(Output {
+            dismissed: true,
+            ..headphone.clone()
         });
         adjustments.multi_output.outputs = vec!["a".into(), "b".into()];
         adjustments.reset_keeping_corrections();
@@ -672,7 +688,7 @@ mod tests {
         assert_eq!(kept.corrections, corrected());
         assert!(kept.changes.is_empty() && kept.custom_curve.is_empty());
         assert_eq!((kept.chosen, &kept.head_model), (Some(false), &None));
-        assert!(adjustments.outputs().is_empty());
+        assert_eq!(adjustments.outputs(), [headphone]);
         assert_eq!(adjustments.multi_output, MultiOutput::default());
     }
 

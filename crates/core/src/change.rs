@@ -170,8 +170,9 @@ pub fn set_enabled(files: &mut Files, enabled: bool) {
 /// Bring BigSound's settings back to a first start's: processing on, every
 /// device in Automatic with nothing changed and nothing said of it, no
 /// outputs playing together, no program in voice cleanup and no microphone
-/// with a chain of its own. Headphone corrections, hearing adjustments,
-/// presets and head models stay; the microphone app's own settings are
+/// with a chain of its own. Headphone corrections, hearing adjustments (with
+/// the answer that their output is a headphone), presets and head models
+/// stay; the microphone app's own settings are
 /// [`crate::microphone_chains::reset_preferences`]'s.
 pub fn reset_to_defaults(files: &mut Files) {
     files.enabled = true;

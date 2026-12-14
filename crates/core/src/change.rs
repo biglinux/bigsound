@@ -107,16 +107,20 @@ fn remember(
     let base = profiles
         .get(&played.name)
         .ok_or_else(|| Error::Failed(format!("profile '{}' is gone", played.name)))?;
-    let corrections = files
-        .adjustments
-        .get(key)
-        .map(|entry| entry.corrections.clone())
-        .unwrap_or_default();
-    let base = corrected_base(base, &corrections);
+    let base = corrected_base(base, &corrections_of(files, key));
     files
         .adjustments
         .remember(adjustment(key, played, &base, chosen));
     Ok(())
+}
+
+/// The corrections of device `key`; none while it is not remembered.
+fn corrections_of(files: &Files, key: &str) -> Corrections {
+    files
+        .adjustments
+        .get(key)
+        .map(|entry| entry.corrections.clone())
+        .unwrap_or_default()
 }
 
 /// Whether `now` plays Original sound only because Automatic does not know
@@ -397,6 +401,8 @@ pub fn apply_profile(
         .cloned()
         .ok_or_else(|| Error::Refused(format!("no such profile '{name}'")))?;
     played.params = with_defaults(&played.params);
+    // Played as the device's corrections have it: its curve is no change.
+    let played = corrected_base(&played, &corrections_of(files, &now.key));
     remember(files, profiles, &now.key, &played, true)
 }
 
@@ -426,6 +432,7 @@ pub fn use_automatic(
         .cloned()
         .ok_or_else(|| Error::Failed(format!("profile '{automatic}' is gone")))?;
     played.params = with_defaults(&played.params);
+    let played = corrected_base(&played, &corrections_of(files, &now.key));
     remember(files, profiles, &now.key, &played, false)
 }
 
@@ -971,6 +978,10 @@ mod tests {
         let entry = files.adjustments.get(KEY).unwrap();
         assert_eq!(entry.corrections.headphone, Some(headphone()));
         assert!(entry.changes.is_empty());
+        assert_eq!(curve(&files), (0.0, 0.0));
+        // Choosing the profile again keeps its curve and voicing off.
+        apply_profile(&mut files, &profiles, Some(&runtime), "Headphones").unwrap();
+        assert!(files.adjustments.get(KEY).unwrap().changes.is_empty());
         assert_eq!(curve(&files), (0.0, 0.0));
         let switch = |files: &mut Files, on: bool| {
             correct(files, &profiles, Some(&runtime), None, |corrections| {

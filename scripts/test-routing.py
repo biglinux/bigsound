@@ -842,7 +842,19 @@ def check_device_finite_controls(m):
     assert controls['bigloud:amount'] == before['bigloud:amount'], (before, controls)
     m.run('pw-metadata', '-n', 'bigsound-devices', '0', key, written, 'Spa:String:JSON')
     wait_for(lambda: m.graph_controls(LAPTOP) == before, 'the graph back on its entry')
-    print("ok - an output keeps the graph's value for an infinite control in its entry")
+    # An entry Automatic no longer picks, as Restore defaults leaves one a
+    # profile chosen before: the output plays Automatic's pick with the
+    # entry's corrections, which belong to the device.
+    stale = dict(entry, automatic='BigSound',
+                 params=dict(entry['params'], **{'bigbass:mix': 0.25, 'correction_l:1 gain': 3.0}))
+    m.run('pw-metadata', '-n', 'bigsound-devices', '0', key, json.dumps(stale), 'Spa:String:JSON')
+    wait_for(lambda: (m.graph_controls(LAPTOP) or {}).get('correction_l:1 gain') == 3.0,
+             'the correction of a stale entry over the pick')
+    assert m.graph_controls(LAPTOP)['bigbass:mix'] != 0.25, 'the pick, not the stale profile'
+    m.run('pw-metadata', '-n', 'bigsound-devices', '0', key, written, 'Spa:String:JSON')
+    wait_for(lambda: m.graph_controls(LAPTOP) == before, 'the graph back on its entry')
+    print("ok - an output keeps the graph's value for an infinite control in its entry, and a stale "
+          "entry's corrections over Automatic's pick")
 
 
 def check_unknown_voicing(m):

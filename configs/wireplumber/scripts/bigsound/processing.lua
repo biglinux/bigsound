@@ -680,7 +680,8 @@ end
 
 -- What `output` plays: its entry while it has no `automatic` (the person
 -- chose it) or Automatic still picks the profile it names, else
--- Automatic's pick as "bigsound.profiles" holds it.
+-- Automatic's pick as "bigsound.profiles" holds it, with the corrections
+-- of the entry, which belong to the device and not to a pick.
 local function entry_of (output)
   local automatic = automatic_of (output)
   local value = devices:get (ENTRY .. output.key)
@@ -688,7 +689,25 @@ local function entry_of (output)
   if type (entry) == "table" and (entry.automatic == nil or entry.automatic == automatic) then
     return entry
   end
-  return automatic and bundled [automatic]
+  local pick = automatic and bundled [automatic]
+  if not pick or automatic == ORIGINAL or type (entry) ~= "table"
+      or type (entry.params) ~= "table" then
+    return pick
+  end
+  local corrected = {}
+  for field, held in pairs (pick) do
+    corrected [field] = held
+  end
+  corrected.params = {}
+  for name, held in pairs (pick.params or {}) do
+    corrected.params [name] = held
+  end
+  for name, held in pairs (entry.params) do
+    if type (name) == "string" and name:find ("^correction_[lr]:") then
+      corrected.params [name] = held
+    end
+  end
+  return corrected
 end
 
 -- The output or microphone (`kind`) that the default metadata's `key`

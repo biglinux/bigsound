@@ -280,22 +280,26 @@ enum ProfileCmd {
 enum DeviceCmd {
     /// Automatic takes the output, on its current port, for a headphone
     Headphone {
-        /// The output's key, as the kind line of `bigsound status` prints it
+        /// The output's key, as the key line of `bigsound status` prints it,
+        /// or the `node.name` of the output in use
         device: String,
     },
     /// Automatic takes the output, on its current port, for a speaker
     Speaker {
-        /// The output's key, as the kind line of `bigsound status` prints it
+        /// The output's key, as the key line of `bigsound status` prints it,
+        /// or the `node.name` of the output in use
         device: String,
     },
     /// Automatic takes the output for what it declares
     Unset {
-        /// The output's key, as the kind line of `bigsound status` prints it
+        /// The output's key, as the key line of `bigsound status` prints it,
+        /// or the `node.name` of the output in use
         device: String,
     },
     /// Stop asking whether the output is a speaker or a headphone
     Dismiss {
-        /// The output's key, as the kind line of `bigsound status` prints it
+        /// The output's key, as the key line of `bigsound status` prints it,
+        /// or the `node.name` of the output in use
         device: String,
     },
 }
@@ -508,6 +512,9 @@ fn print_status(out: &mut impl Write, state: &State) -> std::io::Result<()> {
             "device: {} [{}]",
             state.device_description, state.device
         )?;
+        if !state.device_key.is_empty() {
+            writeln!(out, "key: {}", state.device_key)?;
+        }
     }
     if state.enabled && !state.device.is_empty() {
         print_graph(out, state)?;
@@ -715,7 +722,15 @@ fn device(cmd: DeviceCmd) -> Result<()> {
         }),
         DeviceCmd::Dismiss { device } => (device, |output| output.dismissed = true),
     };
-    connect()?.change(|files, _, _| change::answer(files, &device, answer))?;
+    let mut sound = connect()?;
+    // Answers belong to the output on its Route, which its key names.
+    let state = sound.state()?;
+    let device = if device == state.device {
+        state.device_key
+    } else {
+        device
+    };
+    sound.change(|files, _, _| change::answer(files, &device, answer))?;
     Ok(())
 }
 

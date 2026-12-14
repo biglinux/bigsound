@@ -103,6 +103,7 @@ nothing to offer.
 ```text
 processing: on
 device: Áudio interno Estéreo analógico [alsa_output.pci-0000_00_1f.3.analog-stereo]
+key: alsa_output.pci-0000_00_1f.3.analog-stereo::analog-output-headphones
 graph: live
 limiter: off
 profile: Headphones
@@ -110,7 +111,9 @@ choice: automatic
 ```
 
 - `processing` says whether processing is on.
-- `device` is the processed device, with the `node.name` in brackets.
+- `device` is the processed device, with the `node.name` in brackets;
+  `key` adds the socket in use, and names the output in `bigsound device`
+  and `bigsound headphone-correction`.
   `device: none` means the default output is neither a sound card nor a
   Bluetooth device, such as a filter or a network output; BigSound does not
   process those outputs.

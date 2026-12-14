@@ -111,7 +111,8 @@ bigsound profile export --current --name "Meu som" ~/meu-som.bigsound.json --for
 ## Dispositivos
 
 `<saída>` é a chave da saída, o `node.name` e o conector em uso, como a
-linha `kind:` de `bigsound status` a mostra.
+linha `key:` de `bigsound status` a mostra; o `node.name` da saída em uso
+também a indica.
 
 | Comando | O que faz |
 |---|---|
@@ -142,8 +143,8 @@ por um instante; acertar a sincronia não interrompe.
 
 ## Correção do fone
 
-`<saída>` é a chave da saída como `bigsound status` a mostra entre
-colchetes; sem ela, vale a saída em uso. Uma saída que não está em uso
+`<saída>` é a chave da saída como a linha `key:` de `bigsound status` a
+mostra; sem ela, vale a saída em uso. Uma saída que não está em uso
 precisa ser uma que o BigSound já guardou.
 
 | Comando | O que faz |

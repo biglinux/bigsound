@@ -150,9 +150,18 @@ pub struct GainPolicy {
     /// request the frames between syllables keep walking toward, under the
     /// noise ceiling in force now.
     trusted_levels: Option<(f64, f64)>,
+    /// Seconds of the pause in progress (see [`GainPolicy::pause`]).
+    paused: f64,
     manual_hold: bool,
     settle_until: f64,
 }
+
+/// The longest pause, in seconds, that a run of trusted speech carries
+/// across, as between words; after a longer one the voice qualifies again.
+const WORD_GAP_S: f64 = 0.3;
+
+/// How far over the noise floor, in dB, a voice the controller follows sits.
+pub(crate) const TRUSTED_SNR_DB: f64 = 10.0;
 
 /// How far under the reachable level a voice may still sit before the
 /// controller stops treating it as one. See `reachable` in `update`.
@@ -176,6 +185,7 @@ impl GainPolicy {
             speech_time: 0.0,
             since_trusted: f64::INFINITY,
             trusted_levels: None,
+            paused: 0.0,
             manual_hold: false,
             settle_until: 0.0,
         })
@@ -357,6 +367,35 @@ impl GainPolicy {
         self.steady("tracking_speech")
     }
 
+    /// A frame the caller knows no voice sounds in, such as one near the
+    /// noise floor: the gain holds, short of the cut a peak over the guard's
+    /// ceiling needs, and the speech heard before carries across a pause no
+    /// longer than [`WORD_GAP_S`]. Refuses the frames
+    /// [`GainPolicy::update_with_peak_guard`] refuses.
+    pub fn pause(
+        &mut self,
+        features: &Features,
+        dt: f64,
+        peak_guard: Option<(f64, f64)>,
+    ) -> Result<Decision, String> {
+        Self::validate(features, dt)?;
+        if peak_guard.is_some_and(|(peak, ceiling)| !peak.is_finite() || !ceiling.is_finite()) {
+            return Err("non-finite peak guard".into());
+        }
+        self.time += dt;
+        if let Some(decision) = self.halted(features) {
+            return Ok(decision);
+        }
+        self.paused += dt;
+        if self.paused > WORD_GAP_S {
+            self.interrupt_tracking();
+        }
+        if let Some(decision) = self.peak_safety(peak_guard, dt) {
+            return Ok(decision);
+        }
+        Ok(self.steady("voice_pause"))
+    }
+
     fn update_impl(
         &mut self,
         features: &Features,
@@ -368,6 +407,7 @@ impl GainPolicy {
         if let Some(decision) = self.halted(features) {
             return Ok(decision);
         }
+        self.paused = 0.0;
         if features.far_end_only || features.unreliable_double_talk {
             self.interrupt_tracking();
         }
@@ -436,7 +476,7 @@ impl GainPolicy {
             >= self.config.target_speech_dbfs - (self.evidence_max_boost_db + UNREACHABLE_SLACK_DB);
         reachable
             && features.speech_probability >= 0.8
-            && features.snr_db >= 10.0
+            && features.snr_db >= TRUSTED_SNR_DB
             && !features.far_end_only
             && !features.unreliable_double_talk
     }

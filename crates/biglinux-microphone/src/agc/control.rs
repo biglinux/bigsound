@@ -1,7 +1,7 @@
 //! Pure source-volume adapter. Kept independent of PipeWire/configuration I/O so
 //! normalization, readback reconciliation and manual ownership can be unit-tested.
 
-use crate::gain_policy::{Config, Decision, Features, GainPolicy};
+use crate::gain_policy::{Config, Decision, Features, GainPolicy, TRUSTED_SNR_DB};
 
 use super::features::FeatureExtractor;
 
@@ -43,6 +43,9 @@ fn agc_config(target_dbfs: f64, base_db: f64, noise_ceiling_dbfs: Option<f64>) -
         // The extractor already requires 1.2 seconds of modulated evidence.
         // This short extra guard must not exclude ordinary short syllables.
         speech_hold_s: 0.1,
+        // The volume moves only while a voice is heard: a pause, which the
+        // voice gate leaves at the meter's floor, freezes it at once.
+        track_release_s: 0.0,
         ..Config::default()
     }
 }
@@ -314,6 +317,7 @@ impl SourceController {
         peak_dbfs: f64,
         applied_gain: f64,
         dt: f64,
+        paused: bool,
     ) -> Result<Decision, String> {
         // Peak safety refers to the actual volume, not an as-yet-unrealized
         // boost waiting for a coarse hardware step. Preserve pending downward
@@ -327,7 +331,12 @@ impl SourceController {
         {
             self.policy.synchronize_external_gain(applied_gain)?;
         }
-        let mut decision = if peak_dbfs.is_finite() {
+        let mut decision = if paused {
+            let guard = peak_dbfs
+                .is_finite()
+                .then_some((peak_dbfs - applied_gain, PEAK_CEILING_DBFS));
+            self.policy.pause(features, dt, guard)?
+        } else if peak_dbfs.is_finite() {
             self.policy.update_with_peak_guard(
                 features,
                 dt,
@@ -360,7 +369,11 @@ impl SourceController {
             self.extractor
                 .observe(peak_dbfs, applied_gain, dt, admissible)
         };
-        let mut decision = self.decide(&features, peak_dbfs, applied_gain, dt)?;
+        // A frame no louder than the noise floor by the margin of trusted
+        // speech is a pause, whatever the speech window still holds: the
+        // volume waits for the voice to come back.
+        let paused = peak_dbfs - applied_gain < features.noise_dbfs + TRUSTED_SNR_DB;
+        let mut decision = self.decide(&features, peak_dbfs, applied_gain, dt, paused)?;
         let (lower, upper) = self.window_bounds();
         let mut target_db = (self.base_db + decision.digital_gain_db).clamp(lower, upper);
         // Peak safety only ever lowers the volume: a boost still pending in

@@ -528,3 +528,52 @@ fn farther_voice_followed_in_minutes() {
     let output = -36.0 + drift_under(-36.0, 120).1;
     assert!((-16.6..=-7.4).contains(&output), "{output}");
 }
+
+/// Guards: regression: the volume moves only while a voice is heard. A pass
+/// lifting a weak microphone holds still through a pause, where the voice
+/// gate leaves the meter at its floor, instead of walking on toward the
+/// target.
+/// Speech whose syllables are a frame long, with two frames of silence
+/// between them, still brings the volume up: a gap between words keeps the
+/// speech heard before it, and the volume moves only on the syllables.
+#[test]
+fn choppy_speech_moves_the_volume() {
+    let mut c = SourceController::for_calibration(0.3, -18.0, Some(-50.0)).unwrap();
+    background(&mut c, -95.0);
+    let before = c.applied_db();
+    for i in 0..600 {
+        let syllable = i % 3 == 0;
+        let at = c.applied_db();
+        let step = tick(&mut c, if syllable { peak(i, -45.0) } else { -95.0 });
+        if !syllable {
+            assert_eq!(step.decision.state, "voice_pause");
+            assert!(
+                (c.applied_db() - at).abs() < 1e-9,
+                "a pause moved the volume"
+            );
+        }
+    }
+    assert!(
+        c.applied_db() - before > 6.0,
+        "{before} -> {}",
+        c.applied_db()
+    );
+}
+
+#[test]
+fn pauses_hold_the_volume() {
+    let mut c = SourceController::for_calibration(0.3, -18.0, Some(-50.0)).unwrap();
+    background(&mut c, -95.0);
+    for i in 0..60 {
+        tick(&mut c, peak(i, -45.0));
+    }
+    let before = c.applied_db();
+    for _ in 0..60 {
+        tick(&mut c, -95.0);
+    }
+    assert!(
+        (c.applied_db() - before).abs() < 1e-9,
+        "{before} -> {}",
+        c.applied_db()
+    );
+}

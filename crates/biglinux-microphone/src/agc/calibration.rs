@@ -220,7 +220,9 @@ impl<'a> Pass<'a> {
             }
         }
         let wrote = self.apply(step.requested_volume)?;
-        if wrote || !trusted || step.requested_volume.is_some() {
+        // A pause between words neither adds voice nor unsettles the level.
+        let paused = step.decision.state == "voice_pause";
+        if wrote || (!trusted && !paused) || step.requested_volume.is_some() {
             self.settled_since = None;
         } else {
             self.settled_since.get_or_insert_with(Instant::now);

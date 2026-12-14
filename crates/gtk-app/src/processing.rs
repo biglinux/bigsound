@@ -505,10 +505,10 @@ impl Processing {
         // The notice goes once they are on, with the focus on its button:
         // the focus moves to the type of device, usable once this state is shown.
         if focused && running != Running::Off {
-            let change = self.kind_card.change.downgrade();
+            let card = Rc::downgrade(&self.kind_card);
             glib::idle_add_local_once(move || {
-                if let Some(change) = change.upgrade() {
-                    change.grab_focus();
+                if let Some(card) = card.upgrade() {
+                    card.grab_focus();
                 }
             });
         }

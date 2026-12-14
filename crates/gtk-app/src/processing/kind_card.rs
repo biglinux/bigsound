@@ -74,7 +74,7 @@ pub(crate) struct KindCard {
     detail: gtk::Label,
     back: gtk::Button,
     /// Change, beside a type, and Other…, beside the question's answers.
-    pub(super) change: gtk::MenuButton,
+    change: gtk::MenuButton,
     answers: gtk::Box,
     speaker: gtk::Button,
     headphone: gtk::Button,
@@ -212,6 +212,16 @@ impl KindCard {
                     button.upcast_ref(),
                 );
             });
+        }
+    }
+
+    /// Give the focus to the card's first control: Speaker while the card
+    /// asks, Change otherwise.
+    pub(super) fn grab_focus(&self) {
+        if self.answers.get_visible() {
+            self.speaker.grab_focus();
+        } else {
+            self.change.grab_focus();
         }
     }
 

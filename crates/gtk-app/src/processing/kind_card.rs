@@ -190,13 +190,12 @@ impl KindCard {
             send(&weak_client, button, Command::Automatic);
         });
         for (button, kind) in [(&self.speaker, SPEAKER), (&self.headphone, HEADPHONE)] {
-            let (client, weak_state, change) = (
-                client.clone(),
-                Rc::downgrade(state),
-                self.change.downgrade(),
-            );
+            // The card stays shown while Speaker and Headphones hide, so a
+            // screen reader hears the outcome from it.
+            let (client, weak_state, card) =
+                (client.clone(), Rc::downgrade(state), self.root.downgrade());
             button.connect_clicked(move |button| {
-                let (Some(state), Some(change)) = (weak_state.upgrade(), change.upgrade()) else {
+                let (Some(state), Some(card)) = (weak_state.upgrade(), card.upgrade()) else {
                     return;
                 };
                 let (key, device) = {
@@ -208,7 +207,7 @@ impl KindCard {
                     key,
                     kind,
                     &device,
-                    change.upcast_ref(),
+                    card.upcast_ref(),
                     button.upcast_ref(),
                 );
             });
@@ -278,13 +277,10 @@ impl KindCard {
         self.title.set_text(&title);
         self.detail.set_text(&detail);
         let device = &state.device_description;
-        // A button names itself after its label by a relation, which outranks
-        // a label, so that goes first.
         for (button, name) in [
             (&self.speaker, tr("{device} is a speaker")),
             (&self.headphone, tr("{device} is headphones")),
         ] {
-            button.reset_relation(gtk::AccessibleRelation::LabelledBy);
             button.update_property(&[gtk::accessible::Property::Label(
                 &name.replace("{device}", device),
             )]);

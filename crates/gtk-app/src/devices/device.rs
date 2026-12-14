@@ -860,10 +860,13 @@ impl Device {
             &tr("BigSound does not recognize {device}: it plays the original sound until you say what it is.")
                 .replace("{device}", &naming.detail),
         ));
+        // A button names itself after its label by a relation, which outranks
+        // a label, so that goes first.
         for (button, name) in [
             (&prompt.speaker, tr("{device} is a speaker")),
             (&prompt.headphone, tr("{device} is headphones")),
         ] {
+            button.reset_relation(gtk::AccessibleRelation::LabelledBy);
             button.update_property(&[gtk::accessible::Property::Label(
                 &name.replace("{device}", &naming.name),
             )]);

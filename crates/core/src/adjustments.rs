@@ -307,12 +307,16 @@ impl Adjustments {
 
     /// Record `output` as the newest answer. Returns whether anything changed.
     pub fn set_output(&mut self, output: Output) -> bool {
-        if self.output(&output.key) == output {
-            return false;
-        }
         // An answer for the node alone, saved before outputs had keys, gives
         // way to the one given now.
         let node = output.key.split_once("::").map(|(node, _)| node);
+        let legacy = self
+            .outputs
+            .iter()
+            .any(|entry| Some(entry.key.as_str()) == node);
+        if !legacy && self.output(&output.key) == output {
+            return false;
+        }
         self.outputs
             .retain(|entry| entry.key != output.key && Some(entry.key.as_str()) != node);
         if output.headphone || output.speaker || output.dismissed {
@@ -733,8 +737,11 @@ mod tests {
             headphone: true,
             ..Output::default()
         };
-        assert_eq!(reset.outputs(), [kept]);
+        assert_eq!(reset.outputs(), std::slice::from_ref(&kept));
         assert!(adjustments.output("sink::headphones").headphone);
+        // The same answer, given again, is kept under the key alone.
+        assert!(adjustments.set_output(kept.clone()));
+        assert_eq!(adjustments.outputs(), [kept]);
         adjustments.set_output(Output {
             key: "sink::headphones".into(),
             ..Output::default()

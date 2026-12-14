@@ -126,7 +126,7 @@ pub struct Profile {
 /// Version 9: the equalizer has twelve points; the six gains it had are
 /// the gains of six of them. Profiles hold Even volume as a leveler, the
 /// bass shelf and night mode.
-pub const PROFILE_VERSION: u32 = 9;
+pub const PROFILE_VERSION: u32 = 10;
 
 /// The azimuth HRTF `mode` played at before the angle was a control: 30°
 /// for the natural voicing mode 1 played then, Intense's 47°; `None` while
@@ -249,6 +249,10 @@ pub(crate) fn migrate_saved_profile(profile: &mut Profile) {
         for name in [BASS_BOOST, NIGHT] {
             profile.params.entry(name.to_string()).or_insert(0.0);
         }
+    }
+    // The headphone curve played in the equalizer, which the profile holds.
+    if profile.version < 10 {
+        profile.params.entry(VOICE.to_string()).or_insert(0.0);
     }
     profile.version = PROFILE_VERSION;
 }

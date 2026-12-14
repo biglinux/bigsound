@@ -25,14 +25,21 @@ def main() -> int:
     if sys.argv[1:] != ["--check"]:
         print("usage: scripts/kit_revision.py --check", file=sys.stderr)
         return 2
-    metadata = subprocess.run(
-        ["cargo", "metadata", "--format-version", "1", "--locked"],
-        cwd=ROOT,
-        capture_output=True,
-        encoding="utf-8",
-        timeout=METADATA_TIMEOUT_S,
-        check=False,
-    )
+    try:
+        metadata = subprocess.run(
+            ["cargo", "metadata", "--format-version", "1", "--locked"],
+            cwd=ROOT,
+            capture_output=True,
+            encoding="utf-8",
+            timeout=METADATA_TIMEOUT_S,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        print(
+            f"kit revision: cargo metadata did not answer in {METADATA_TIMEOUT_S} s",
+            file=sys.stderr,
+        )
+        return 1
     if metadata.returncode != 0:
         print(
             f"kit revision: cargo metadata failed:\n{metadata.stderr.strip()}",

@@ -147,8 +147,9 @@ type, **Back to automatic** gives the output Automatic's pick again. What each t
 An output BigSound does not recognize plays the original sound, and the
 card asks **Speaker or headphones?** instead, with **Speaker**,
 **Headphones** and **Other…**, which opens the same list; the answer stays
-remembered for the device on that socket. Its row in Devices can also
-dismiss the question.
+remembered for the device on that socket. Its row in
+[Sound outputs](#sound-outputs-and-microphones) can also dismiss the
+question.
 
 After the card, **Night mode** lowers explosions and other sudden bursts while dialogue
 stays in front: a peak stage at 4:1 above −12 dBFS, without makeup gain;

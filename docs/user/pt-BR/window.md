@@ -146,8 +146,9 @@ Automático. O que cada tipo faz está em [Perfis](profiles.md).
 Uma saída que o BigSound não reconhece toca o som original, e o cartão
 pergunta **Caixa de som ou fone?** no lugar, com **Caixa de som**, **Fones
 de ouvido** e **Outro…**, que abre a mesma lista; a resposta fica lembrada
-para o dispositivo naquele conector. A faixa dela em Dispositivos também
-pode dispensar a pergunta.
+para o dispositivo naquele conector. A linha dela em
+[Saídas de som](#saídas-de-som-e-microfones) também pode dispensar a
+pergunta.
 
 Depois do cartão, **Modo noite** abaixa explosões e outros estouros repentinos e deixa as
 vozes em destaque: um estágio de picos de 4:1 acima de −12 dBFS, sem ganho

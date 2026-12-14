@@ -10,7 +10,7 @@ record [12092466](https://doi.org/10.5281/zenodo.12092466)).
 - `sadie-d2-*.wav`: subject D2, the KEMAR dummy head.
 
 Each file is one speaker angle (`az`, 15° to 90°) and height (`el`, -15° to
-30°) in one voicing, `natural`, `intense` or `separated`: four channels at
+30°) in one voicing, `intense` or `separated`: four channels at
 48 kHz, the paths from the left and right speakers to each ear.
 `scripts/make-hrir.py` builds them from the two SOFA files of the database;
 [NOTICE](NOTICE) says what it changes, and [LICENSE](LICENSE) is the

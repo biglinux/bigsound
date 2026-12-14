@@ -3873,8 +3873,8 @@ msgid "Not recognized: it plays the original sound until you say"
 msgstr "인식되지 않음: 알려 줄 때까지 원음을 재생합니다"
 
 #: crates/gtk-app/src/speak/cleaning.rs
-msgid "Off: the microphone records everything as it comes, good for music"
-msgstr "끔: 마이크가 들어오는 소리를 그대로 녹음합니다. 음악에 적합"
+msgid "Off: background noise stays, good for music"
+msgstr "끔: 배경 소음이 그대로 남습니다. 음악에 적합"
 
 #: crates/gtk-app/src/processing/kind_card.rs
 msgid "Optimized for"

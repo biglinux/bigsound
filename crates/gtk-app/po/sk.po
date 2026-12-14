@@ -4193,8 +4193,8 @@ msgid "Not recognized: it plays the original sound until you say"
 msgstr "Nerozpoznané: prehráva pôvodný zvuk, kým nepoviete"
 
 #: crates/gtk-app/src/speak/cleaning.rs
-msgid "Off: the microphone records everything as it comes, good for music"
-msgstr "Vypnuté: mikrofón nahráva všetko tak, ako to prichádza, vhodné na hudbu"
+msgid "Off: background noise stays, good for music"
+msgstr "Vypnuté: šum v pozadí zostáva, vhodné na hudbu"
 
 #: crates/gtk-app/src/processing/kind_card.rs
 msgid "Optimized for"

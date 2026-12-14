@@ -3705,8 +3705,8 @@ msgid "AI model DFN3: light on the processor"
 msgstr "Modelo de IA DFN3: usa pouco o processador"
 
 #: crates/gtk-app/src/speak/cleaning.rs
-msgid "Off: the microphone records everything as it comes, good for music"
-msgstr "Desligado: o microfone grava tudo como chega, bom para música"
+msgid "Off: background noise stays, good for music"
+msgstr "Desligado: o ruído de fundo continua, bom para música"
 
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "Values set on the command line replace the recommended ones for the DFN3 model."

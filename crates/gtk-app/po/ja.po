@@ -3845,8 +3845,8 @@ msgid "Not recognized: it plays the original sound until you say"
 msgstr "認識されていません：指定するまで原音を再生します"
 
 #: crates/gtk-app/src/speak/cleaning.rs
-msgid "Off: the microphone records everything as it comes, good for music"
-msgstr "オフ：マイクは入ってくる音をそのまま録音します。音楽向き"
+msgid "Off: background noise stays, good for music"
+msgstr "オフ：背景ノイズは残ります。音楽向き"
 
 #: crates/gtk-app/src/processing/kind_card.rs
 msgid "Optimized for"

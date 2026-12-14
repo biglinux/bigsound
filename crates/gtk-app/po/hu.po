@@ -4194,8 +4194,8 @@ msgid "Not recognized: it plays the original sound until you say"
 msgstr "Nem felismert: az eredeti hangot játssza, amíg meg nem mondja"
 
 #: crates/gtk-app/src/speak/cleaning.rs
-msgid "Off: the microphone records everything as it comes, good for music"
-msgstr "Ki: a mikrofon mindent úgy rögzít, ahogy jön, zenéhez jó"
+msgid "Off: background noise stays, good for music"
+msgstr "Ki: a háttérzaj megmarad, zenéhez jó"
 
 #: crates/gtk-app/src/processing/kind_card.rs
 msgid "Optimized for"

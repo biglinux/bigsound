@@ -4192,8 +4192,8 @@ msgid "Not recognized: it plays the original sound until you say"
 msgstr "Niet herkend: speelt het originele geluid tot u het zegt"
 
 #: crates/gtk-app/src/speak/cleaning.rs
-msgid "Off: the microphone records everything as it comes, good for music"
-msgstr "Uit: de microfoon neemt alles op zoals het binnenkomt, goed voor muziek"
+msgid "Off: background noise stays, good for music"
+msgstr "Uit: achtergrondgeluid blijft, goed voor muziek"
 
 #: crates/gtk-app/src/processing/kind_card.rs
 msgid "Optimized for"

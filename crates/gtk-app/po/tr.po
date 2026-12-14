@@ -4127,8 +4127,8 @@ msgid "Not recognized: it plays the original sound until you say"
 msgstr "Tanınmadı: siz söyleyene kadar özgün sesi çalar"
 
 #: crates/gtk-app/src/speak/cleaning.rs
-msgid "Off: the microphone records everything as it comes, good for music"
-msgstr "Kapalı: mikrofon her şeyi geldiği gibi kaydeder, müzik için iyidir"
+msgid "Off: background noise stays, good for music"
+msgstr "Kapalı: arka plan gürültüsü kalır, müzik için iyidir"
 
 #: crates/gtk-app/src/processing/kind_card.rs
 msgid "Optimized for"

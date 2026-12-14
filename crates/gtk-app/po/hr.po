@@ -4175,8 +4175,8 @@ msgid "Not recognized: it plays the original sound until you say"
 msgstr "Nije prepoznato: reproducira izvorni zvuk dok ne kažete"
 
 #: crates/gtk-app/src/speak/cleaning.rs
-msgid "Off: the microphone records everything as it comes, good for music"
-msgstr "Isključeno: mikrofon snima sve kako dolazi, dobro za glazbu"
+msgid "Off: background noise stays, good for music"
+msgstr "Isključeno: pozadinska buka ostaje, dobro za glazbu"
 
 #: crates/gtk-app/src/processing/kind_card.rs
 msgid "Optimized for"

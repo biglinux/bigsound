@@ -3833,8 +3833,8 @@ msgid "Not recognized: it plays the original sound until you say"
 msgstr "无法识别：在您说明之前会播放原始声音"
 
 #: crates/gtk-app/src/speak/cleaning.rs
-msgid "Off: the microphone records everything as it comes, good for music"
-msgstr "关闭：麦克风按原样录下一切，适合音乐"
+msgid "Off: background noise stays, good for music"
+msgstr "关闭：背景噪音保留，适合音乐"
 
 #: crates/gtk-app/src/processing/kind_card.rs
 msgid "Optimized for"

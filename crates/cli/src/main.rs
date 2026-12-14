@@ -643,7 +643,8 @@ fn reset(yes: bool) -> Result<()> {
         change::reset_to_defaults(files);
         Ok(())
     })?;
-    bigsound_core::microphone_chains::reset_preferences()?;
+    bigsound_core::microphone_chains::reset_preferences()
+        .context("the sound settings are restored, the microphone settings are not")?;
     println!("defaults restored");
     Ok(())
 }

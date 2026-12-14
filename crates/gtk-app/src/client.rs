@@ -320,7 +320,14 @@ fn apply_one(sound: &mut Sound, command: Command) -> Result<(), Error> {
                 change::reset_to_defaults(files);
                 Ok(())
             })
-            .and_then(|()| microphone_chains::reset_preferences()),
+            .and_then(|()| {
+                // The sound settings are back: what failed is only that the
+                // microphones are not.
+                microphone_chains::reset_preferences().map_err(|error| {
+                    eprintln!("bigsound-app: {error}");
+                    Error::Unpublished(error.to_string())
+                })
+            }),
         Command::Chain(owner, sets) => microphone_chains::set(&owner, &sets).inspect_err(|_| {
             // The mirror holds what was dragged: back to the files.
             let restored = sound.change_mirror(|files, _| {

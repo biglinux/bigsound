@@ -4080,6 +4080,9 @@ msgstr "לא ניתן היה למטב לרמקולים"
 msgid "Could not restore the defaults"
 msgstr "לא ניתן היה לשחזר את ברירות המחדל"
 
+msgid "Could not restore the microphone settings"
+msgstr "לא ניתן היה לשחזר את הגדרות המיקרופון"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "ביטול: להשאיר את הצליל המקורי ב־{device}"
 

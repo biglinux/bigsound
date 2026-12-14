@@ -4205,6 +4205,9 @@ msgstr "Nu s-a putut optimiza pentru difuzoare"
 msgid "Could not restore the defaults"
 msgstr "Valorile implicite nu au putut fi restabilite"
 
+msgid "Could not restore the microphone settings"
+msgstr "Setările microfonului nu au putut fi restabilite"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "Renunță: păstrează sunetul original pe {device}"
 

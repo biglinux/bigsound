@@ -4203,6 +4203,9 @@ msgstr "Nie udało się zoptymalizować dla głośników"
 msgid "Could not restore the defaults"
 msgstr "Nie udało się przywrócić ustawień domyślnych"
 
+msgid "Could not restore the microphone settings"
+msgstr "Nie udało się przywrócić ustawień mikrofonu"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "Odrzuć: zachowaj oryginalny dźwięk na {device}"
 

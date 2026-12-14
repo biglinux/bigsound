@@ -4225,6 +4225,9 @@ msgstr "Не вдалося оптимізувати для колонок"
 msgid "Could not restore the defaults"
 msgstr "Не вдалося відновити типові налаштування"
 
+msgid "Could not restore the microphone settings"
+msgstr "Не вдалося відновити налаштування мікрофона"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "Сховати: залишити оригінальний звук на {device}"
 

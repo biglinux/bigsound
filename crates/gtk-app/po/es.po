@@ -4162,6 +4162,9 @@ msgstr "No se pudo optimizar para altavoces"
 msgid "Could not restore the defaults"
 msgstr "No se pudieron restablecer los valores predeterminados"
 
+msgid "Could not restore the microphone settings"
+msgstr "No se pudieron restablecer los ajustes del micrófono"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "Descartar: mantener el sonido original en {device}"
 

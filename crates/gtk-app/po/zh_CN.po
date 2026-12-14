@@ -3816,6 +3816,9 @@ msgstr "无法针对扬声器优化"
 msgid "Could not restore the defaults"
 msgstr "无法恢复默认设置"
 
+msgid "Could not restore the microphone settings"
+msgstr "无法恢复麦克风设置"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "忽略：{device} 保持原始声音"
 

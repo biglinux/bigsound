@@ -4177,6 +4177,9 @@ msgstr "Nem sikerült hangszórókhoz optimalizálni"
 msgid "Could not restore the defaults"
 msgstr "Nem sikerült visszaállítani az alapértelmezéseket"
 
+msgid "Could not restore the microphone settings"
+msgstr "Nem sikerült visszaállítani a mikrofon beállításait"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "Elvetés: az eredeti hang marad ezen: {device}"
 

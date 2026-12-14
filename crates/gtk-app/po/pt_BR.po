@@ -487,6 +487,9 @@ msgstr "Restaurar"
 msgid "Could not restore the defaults"
 msgstr "Não foi possível restaurar o padrão"
 
+msgid "Could not restore the microphone settings"
+msgstr "Não foi possível restaurar as configurações do microfone"
+
 msgid "Speaker or headphones?"
 msgstr "Caixa de som ou fone?"
 

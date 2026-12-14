@@ -4212,6 +4212,9 @@ msgstr "Impossible d'optimiser pour des enceintes"
 msgid "Could not restore the defaults"
 msgstr "Impossible de rétablir les réglages par défaut"
 
+msgid "Could not restore the microphone settings"
+msgstr "Impossible de rétablir les réglages du micro"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "Ignorer : garder le son d'origine sur {device}"
 

@@ -4166,6 +4166,9 @@ msgstr "Неуспешно оптимизиране за тонколони"
 msgid "Could not restore the defaults"
 msgstr "Стандартните настройки не можаха да бъдат възстановени"
 
+msgid "Could not restore the microphone settings"
+msgstr "Настройките на микрофона не можаха да бъдат възстановени"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "Отхвърляне: запазване на оригиналния звук на {device}"
 

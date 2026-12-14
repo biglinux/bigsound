@@ -3828,6 +3828,9 @@ msgstr "スピーカー向けに最適化できませんでした"
 msgid "Could not restore the defaults"
 msgstr "デフォルトに戻せませんでした"
 
+msgid "Could not restore the microphone settings"
+msgstr "マイクの設定を戻せませんでした"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "閉じる：{device} は原音のまま"
 

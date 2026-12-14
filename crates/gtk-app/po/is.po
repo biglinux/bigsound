@@ -4135,6 +4135,9 @@ msgstr "Ekki tókst að besta fyrir hátalara"
 msgid "Could not restore the defaults"
 msgstr "Ekki tókst að endurheimta sjálfgefin gildi"
 
+msgid "Could not restore the microphone settings"
+msgstr "Ekki tókst að endurheimta stillingar hljóðnemans"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "Hunsa: halda upprunalega hljóðinu á {device}"
 

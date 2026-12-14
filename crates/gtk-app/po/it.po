@@ -4186,6 +4186,9 @@ msgstr "Impossibile ottimizzare per casse"
 msgid "Could not restore the defaults"
 msgstr "Impossibile ripristinare i predefiniti"
 
+msgid "Could not restore the microphone settings"
+msgstr "Impossibile ripristinare le impostazioni del microfono"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "Ignora: mantieni l'audio originale su {device}"
 

@@ -4134,6 +4134,9 @@ msgstr "Kõlaritele ei õnnestunud optimeerida"
 msgid "Could not restore the defaults"
 msgstr "Vaikeväärtusi ei õnnestunud taastada"
 
+msgid "Could not restore the microphone settings"
+msgstr "Mikrofoni seadeid ei õnnestunud taastada"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "Loobu: jäta seadmele {device} algne heli"
 

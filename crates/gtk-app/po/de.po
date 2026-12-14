@@ -4230,6 +4230,9 @@ msgstr "Optimierung für Lautsprecher fehlgeschlagen"
 msgid "Could not restore the defaults"
 msgstr "Die Standardeinstellungen konnten nicht wiederhergestellt werden"
 
+msgid "Could not restore the microphone settings"
+msgstr "Die Mikrofoneinstellungen konnten nicht wiederhergestellt werden"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "Verwerfen: Originalklang auf {device} behalten"
 

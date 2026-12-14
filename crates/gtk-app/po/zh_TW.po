@@ -3816,6 +3816,9 @@ msgstr "無法針對喇叭最佳化"
 msgid "Could not restore the defaults"
 msgstr "無法還原預設值"
 
+msgid "Could not restore the microphone settings"
+msgstr "無法還原麥克風設定"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "忽略：{device} 保持原始聲音"
 

@@ -4110,6 +4110,9 @@ msgstr "Hoparlörler için optimize edilemedi"
 msgid "Could not restore the defaults"
 msgstr "Varsayılanlar geri yüklenemedi"
 
+msgid "Could not restore the microphone settings"
+msgstr "Mikrofon ayarları geri yüklenemedi"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "Kapat: {device} aygıtında özgün ses kalsın"
 

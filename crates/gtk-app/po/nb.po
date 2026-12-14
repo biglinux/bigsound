@@ -4125,6 +4125,9 @@ msgstr "Kunne ikke optimalisere for høyttalere"
 msgid "Could not restore the defaults"
 msgstr "Kunne ikke gjenopprette standarden"
 
+msgid "Could not restore the microphone settings"
+msgstr "Kunne ikke gjenopprette mikrofoninnstillingene"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "Avvis: behold originallyden på {device}"
 

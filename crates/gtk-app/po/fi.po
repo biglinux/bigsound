@@ -4156,6 +4156,9 @@ msgstr "Kaiuttimille ei voitu optimoida"
 msgid "Could not restore the defaults"
 msgstr "Oletuksia ei voitu palauttaa"
 
+msgid "Could not restore the microphone settings"
+msgstr "Mikrofonin asetuksia ei voitu palauttaa"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "Hylkää: pidä alkuperäinen ääni laitteessa {device}"
 

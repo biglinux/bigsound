@@ -4176,6 +4176,9 @@ msgstr "Nepodarilo sa optimalizovať pre reproduktory"
 msgid "Could not restore the defaults"
 msgstr "Predvolené nastavenia sa nepodarilo obnoviť"
 
+msgid "Could not restore the microphone settings"
+msgstr "Nastavenia mikrofónu sa nepodarilo obnoviť"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "Zavrieť: ponechať pôvodný zvuk na {device}"
 

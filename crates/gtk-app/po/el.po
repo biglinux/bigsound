@@ -4222,6 +4222,9 @@ msgstr "Δεν ήταν δυνατή η βελτιστοποίηση για ηχ
 msgid "Could not restore the defaults"
 msgstr "Δεν ήταν δυνατή η επαναφορά των προεπιλογών"
 
+msgid "Could not restore the microphone settings"
+msgstr "Δεν ήταν δυνατή η επαναφορά των ρυθμίσεων του μικροφώνου"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "Απόρριψη: διατήρηση του αρχικού ήχου στη συσκευή {device}"
 

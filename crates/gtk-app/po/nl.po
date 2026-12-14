@@ -4175,6 +4175,9 @@ msgstr "Kon niet optimaliseren voor luidsprekers"
 msgid "Could not restore the defaults"
 msgstr "Kon de standaardinstellingen niet herstellen"
 
+msgid "Could not restore the microphone settings"
+msgstr "Kon de microfooninstellingen niet herstellen"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "Negeren: origineel geluid behouden op {device}"
 

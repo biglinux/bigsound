@@ -4158,6 +4158,9 @@ msgstr "Nije moguće optimizirati za zvučnike"
 msgid "Could not restore the defaults"
 msgstr "Nije moguće vratiti zadane postavke"
 
+msgid "Could not restore the microphone settings"
+msgstr "Nije moguće vratiti postavke mikrofona"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "Odbaci: zadrži izvorni zvuk na {device}"
 

@@ -3856,6 +3856,9 @@ msgstr "스피커에 최적화할 수 없습니다"
 msgid "Could not restore the defaults"
 msgstr "기본값을 복원할 수 없습니다"
 
+msgid "Could not restore the microphone settings"
+msgstr "마이크 설정을 복원할 수 없습니다"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "닫기: {device}에서 원음 유지"
 

@@ -1,7 +1,6 @@
-//! "Type of device", first on the page of the output in use and under
-//! Listen's first card: Automatic,
+//! "Type of device", first on the page of the output in use: Automatic,
 //! named after what it picked, each type BigSound tunes for with what it
-//! does in the list, and the saved profile that plays, while one does.
+//! does in the list, and every profile the person saved.
 use crate::choices::{Choice, choices_factory, replace_strings};
 use crate::client::{Client, Command, send};
 use crate::targets;
@@ -77,13 +76,12 @@ impl DeviceKind {
                 Some(target.profile.to_owned()),
             )
         }));
-        if state.chosen && targets::of_profile(&state.profile).is_none() {
-            choices.push((
-                state.profile.clone(),
-                tr("Profile saved by you"),
-                Some(state.profile.clone()),
-            ));
-        }
+        choices.extend(
+            state
+                .user_profiles
+                .iter()
+                .map(|name| (name.clone(), tr("Profile saved by you"), Some(name.clone()))),
+        );
         let selected = choices
             .iter()
             .position(|(_, _, profile)| state.chosen && profile.as_deref() == Some(&state.profile))

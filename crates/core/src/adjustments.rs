@@ -1,9 +1,9 @@
 //! Per listening device: whether the person chose its profile or it plays
 //! what Automatic picks, that profile, and the controls and head model the
 //! person changed on it. Only the differences are kept, so a device follows updates of its
-//! profile in every control the person left alone. Per output: whether the
-//! person said it is a headphone or something they record or stream with,
-//! or dismissed the question.
+//! profile in every control the person left alone. Per output on one
+//! Route: whether the person said it is a headphone or a speaker, or
+//! dismissed the question.
 
 use crate::correction::Corrections;
 use serde::{Deserialize, Serialize};
@@ -106,27 +106,26 @@ fn migrate_equalizer_changes(entry: &mut Adjustment) {
     }
 }
 
-/// An output's `node.name` as what was said of it is kept: 1 to 256
-/// bytes without control characters.
+/// An output's `node.name`, or its key, as they are kept: 1 to 256 bytes
+/// without control characters.
 pub fn valid_output_name(name: &str) -> bool {
     !name.is_empty() && name.len() <= 256 && !name.chars().any(char::is_control)
 }
 
-/// What the person said about an output, by `node.name`.
+/// What the person said about an output on one Route, by its key.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Output {
-    /// The output's `node.name`.
-    pub name: String,
+    /// The output's key, as a device's (see [`Adjustment::device`]).
+    #[serde(rename = "name")]
+    pub key: String,
     /// Automatic takes it for a headphone.
     #[serde(default)]
     pub headphone: bool,
-    /// The person records or streams with it: Automatic plays Sound original
-    /// on it. Absent in files that predate the question: false.
+    /// Automatic takes it for a speaker.
     #[serde(default)]
-    pub recording: bool,
-    /// The question about its kind ("Does it look like headphones?" on a
-    /// Bluetooth output, "Do you record or stream with it?" on a USB one)
-    /// is not asked again.
+    pub speaker: bool,
+    /// "Is this a speaker or headphones?", which BigSound asks of an output
+    /// Automatic does not know, is not asked again.
     #[serde(default)]
     pub dismissed: bool,
 }
@@ -210,6 +209,22 @@ impl Adjustments {
         true
     }
 
+    /// Forget what the person chose and changed on each device, what they
+    /// said of each output and the outputs playing together, as on first
+    /// use. A device's corrections, measured for it, stay, in Automatic on
+    /// the profile it played.
+    pub fn reset_keeping_corrections(&mut self) {
+        self.outputs.clear();
+        self.multi_output = MultiOutput::default();
+        self.devices.retain(|entry| !entry.corrections.is_empty());
+        for entry in &mut self.devices {
+            entry.changes.clear();
+            entry.head_model = None;
+            entry.chosen = Some(false);
+            entry.custom_curve.clear();
+        }
+    }
+
     /// Keep `curve` as the equalizer points the person shaped on device
     /// `device`, which is remembered; nothing for a device not remembered.
     pub fn keep_curve(&mut self, device: &str, curve: BTreeMap<String, f64>) {
@@ -254,14 +269,15 @@ impl Adjustments {
         renamed
     }
 
-    /// What the person said about output `name`; nothing, until they answer.
-    pub fn output(&self, name: &str) -> Output {
+    /// What the person said about the output whose key is `key`; nothing,
+    /// until they answer.
+    pub fn output(&self, key: &str) -> Output {
         self.outputs
             .iter()
-            .find(|output| output.name == name)
+            .find(|output| output.key == key)
             .cloned()
             .unwrap_or_else(|| Output {
-                name: name.to_string(),
+                key: key.to_string(),
                 ..Output::default()
             })
     }
@@ -278,11 +294,11 @@ impl Adjustments {
 
     /// Record `output` as the newest answer. Returns whether anything changed.
     pub fn set_output(&mut self, output: Output) -> bool {
-        if self.output(&output.name) == output {
+        if self.output(&output.key) == output {
             return false;
         }
-        self.outputs.retain(|entry| entry.name != output.name);
-        if output.headphone || output.recording || output.dismissed {
+        self.outputs.retain(|entry| entry.key != output.key);
+        if output.headphone || output.speaker || output.dismissed {
             self.outputs.insert(0, output);
             self.outputs.truncate(OUTPUTS_LIMIT);
         }
@@ -410,7 +426,7 @@ mod tests {
                 .devices
                 .push(adjustment(&format!("sink{i}"), 0.1));
             adjustments.outputs.push(Output {
-                name: format!("sink{i}"),
+                key: format!("sink{i}"),
                 headphone: true,
                 ..Output::default()
             });
@@ -576,51 +592,88 @@ mod tests {
     fn output_answer_persists_until_cleared() {
         let mut adjustments = Adjustments::default();
         let headphone = Output {
-            name: "bluez_output.AA.1".into(),
+            key: "bluez_output.AA.1".into(),
             headphone: true,
             ..Output::default()
         };
-        let recording = Output {
-            name: "alsa_output.usb-Interface-00.analog-stereo".into(),
-            recording: true,
+        let speaker = Output {
+            key: "alsa_output.usb-Dac-00.analog-stereo::analog-output".into(),
+            speaker: true,
             ..Output::default()
         };
-        for answer in [&headphone, &recording] {
+        for answer in [&headphone, &speaker] {
             assert!(adjustments.set_output(answer.clone()));
             assert!(!adjustments.set_output(answer.clone()));
         }
         let parsed = Adjustments::parse(adjustments.to_json().as_bytes()).unwrap();
-        assert_eq!(parsed.output(&headphone.name), headphone);
-        assert_eq!(parsed.output(&recording.name), recording);
+        assert_eq!(parsed.output(&headphone.key), headphone);
+        assert_eq!(parsed.output(&speaker.key), speaker);
         assert!(!parsed.output("bluez_output.BB.1").headphone);
+        assert!(
+            !parsed
+                .output("alsa_output.usb-Dac-00.analog-stereo::analog-output-headphones")
+                .speaker
+        );
         assert!(adjustments.set_output(Output {
             headphone: false,
             ..headphone
         }));
         assert!(adjustments.set_output(Output {
-            recording: false,
-            ..recording
+            speaker: false,
+            ..speaker
         }));
         assert!(adjustments.outputs.is_empty());
     }
 
-    /// A file written before the recording question reads every output as
-    /// not recording, keeping what else it said.
+    /// A file written before the speaker answer reads every output as no
+    /// speaker, keeping what else it said; a recording answer, which no
+    /// output takes, reads as none.
     #[test]
-    fn output_without_recording_reads_false() {
+    fn output_without_speaker_reads_false() {
         let old = br#"{"version": 3, "outputs": [
             {"name": "bluez_output.AA.1", "headphone": true, "dismissed": false},
-            {"name": "alsa_output.usb-Mic-00.analog-stereo", "headphone": false, "dismissed": true}]}"#;
+            {"name": "alsa_output.usb-Mic-00.analog-stereo", "recording": true, "dismissed": true}]}"#;
         let parsed = Adjustments::parse(old).unwrap();
-        let said = |name| {
-            let output = parsed.output(name);
-            (output.headphone, output.recording, output.dismissed)
+        let said = |key| {
+            let output = parsed.output(key);
+            (output.headphone, output.speaker, output.dismissed)
         };
         assert_eq!(said("bluez_output.AA.1"), (true, false, false));
         assert_eq!(
             said("alsa_output.usb-Mic-00.analog-stereo"),
             (false, false, true)
         );
+    }
+
+    /// Guards: persisted data: restoring the defaults forgets the choices
+    /// and answers of every device and output, and keeps each device's
+    /// corrections, in Automatic with nothing changed.
+    #[test]
+    fn reset_keeps_only_corrections() {
+        let mut adjustments = Adjustments::default();
+        adjustments.remember(adjustment("plain", 0.2));
+        let mut measured = Adjustment {
+            chosen: Some(true),
+            head_model: Some(crate::head_model::HeadModel::default()),
+            custom_curve: [("bigeq:1_gain".to_string(), 3.0)].into(),
+            ..adjustment("measured", 0.3)
+        };
+        measured.corrections = corrected();
+        adjustments.remember(measured);
+        adjustments.set_output(Output {
+            key: "plain".into(),
+            speaker: true,
+            ..Output::default()
+        });
+        adjustments.multi_output.outputs = vec!["a".into(), "b".into()];
+        adjustments.reset_keeping_corrections();
+        assert!(adjustments.get("plain").is_none());
+        let kept = adjustments.get("measured").unwrap();
+        assert_eq!(kept.corrections, corrected());
+        assert!(kept.changes.is_empty() && kept.custom_curve.is_empty());
+        assert_eq!((kept.chosen, &kept.head_model), (Some(false), &None));
+        assert!(adjustments.outputs().is_empty());
+        assert_eq!(adjustments.multi_output, MultiOutput::default());
     }
 
     fn corrected() -> crate::correction::Corrections {

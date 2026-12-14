@@ -55,9 +55,10 @@ pub fn entry_key(key: &str) -> String {
 /// What starts the [`DEVICES`] entries of devices (see [`entry_key`]).
 pub const ENTRY_PREFIX: &str = "device.";
 
-/// The [`DEVICES`] entry of what the person said of the output whose
-/// `node.name` follows: `{"headphone": <bool>, "recording": <bool>}`, which
-/// `processing.lua` reads when it picks the output's profile in Automatic.
+/// The [`DEVICES`] entry of what the person said of the output whose key
+/// (see [`entry_key`]) follows: `{"headphone": <bool>, "speaker": <bool>}`,
+/// which `processing.lua` reads when it picks the output's profile in
+/// Automatic.
 pub const ANSWER_PREFIX: &str = "output.";
 
 /// The [`DEVICES`] entry of the outputs the sound plays on at once,
@@ -172,12 +173,12 @@ pub fn entry_writes(
     adjustments: &Adjustments,
 ) -> Vec<(String, Option<String>)> {
     for output in adjustments.outputs() {
-        if output.headphone || output.recording {
+        if output.headphone || output.speaker {
             let said = serde_json::json!({
                 "headphone": output.headphone,
-                "recording": output.recording,
+                "speaker": output.speaker,
             });
-            devices.insert(format!("{ANSWER_PREFIX}{}", output.name), said);
+            devices.insert(format!("{ANSWER_PREFIX}{}", output.key), said);
         }
     }
     let together = &adjustments.multi_output;
@@ -320,9 +321,13 @@ pub struct Listening {
     /// processing is off.
     #[serde(default)]
     pub graph: String,
-    /// The profile Automatic picks for it; absent when no rule names one.
+    /// The profile Automatic picks for it; absent without the rules.
     #[serde(default)]
     pub automatic: Option<String>,
+    /// Automatic plays Original sound on it because no rule knows what it
+    /// is: BigSound asks the person.
+    #[serde(default)]
+    pub unknown: bool,
     /// The label of a failed plugin its graph would hold, which keeps the
     /// graph out until the person resets the faults (see [`crate::faults`]).
     #[serde(default)]
@@ -642,8 +647,8 @@ mod tests {
         for (name, graph, limiter, voicing) in [
             (ORIGINAL, "original", None, None),
             ("Studio Reference", "chain", Some((0.0, 0.0)), None),
-            ("BigSound", "chain", Some((1.0, -1.0)), Some("separated")),
-            ("Headphones", "chain", Some((1.0, -1.0)), Some("separated")),
+            ("BigSound", "chain", Some((0.0, -1.0)), Some("separated")),
+            ("Headphones", "chain", Some((0.0, -1.0)), Some("separated")),
         ] {
             let profile = &profiles[name];
             let controls = with_defaults(&profile.params);
@@ -661,22 +666,17 @@ mod tests {
             if name == ORIGINAL {
                 assert_eq!(entry.as_object().unwrap().len(), 1, "{name}");
             } else {
-                // 66 chain controls and the flat correction's preamp and 16 gains per channel.
+                // 66 chain controls, the voicing's 12 gains, and the
+                // flat correction's preamp and 16 gains per channel.
                 assert_eq!(
                     entry["params"].as_object().unwrap().len(),
-                    66 + 34,
+                    66 + 12 + 34,
                     "{name}"
                 );
-                // Headphones wear the KU100's flatter sets; speakers keep the KEMAR.
-                let model = if name == "Headphones" {
-                    "Neumann KU100"
-                } else {
-                    "KEMAR"
-                };
                 assert_eq!(
                     (&entry["model"], &entry["azimuth"], &entry["elevation"]),
                     (
-                        &serde_json::json!(model),
+                        &serde_json::json!("KEMAR"),
                         &serde_json::json!(47.0),
                         &serde_json::json!(0.0)
                     ),
@@ -879,7 +879,6 @@ mod tests {
         let profile = &crate::profiles::bundled_profiles()["BigSound"];
         let mut controls = with_defaults(&profile.params);
         controls.insert("bigloud:ceiling_db".into(), 0.0);
-        controls.insert(LIMITER.into(), 0.0);
         let render = |left: f64, offset: f64| {
             let mut hearing = Hearing::tested(
                 [[left; 6], [-70.0; 6]].map(|ear| ear.map(Answer::Heard)),
@@ -935,7 +934,7 @@ mod tests {
             assert_eq!(value(&format!("{node}:2 kind")), Some(0.0));
             assert_eq!(value(&format!("{node}:16 gain")), Some(0.0));
         }
-        assert_eq!(entry["params"].as_object().unwrap().len(), 66 + 2 * 65);
+        assert_eq!(entry["params"].as_object().unwrap().len(), 66 + 12 + 2 * 65);
         let flat = device_entry(
             "Headphones",
             &profile.hrtf.model,

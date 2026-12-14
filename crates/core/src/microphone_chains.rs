@@ -507,6 +507,16 @@ pub fn reset(key: &str) -> Result<(), Error> {
     run(&[COMMAND, "reset", key], CHANGE_TIMEOUT).map(drop)
 }
 
+/// The microphone app's settings back to a first start's, published; its
+/// calibrations and scenarios stay.
+///
+/// # Errors
+///
+/// As [`publish_again`].
+pub fn reset_preferences() -> Result<(), Error> {
+    run(&["defaults"], CHANGE_TIMEOUT).map(drop)
+}
+
 /// How long `voice-print show` may take: its first call after the plugin
 /// is installed or updated measures the CPU for a few seconds.
 const VOICE_PRINT_TIMEOUT: Duration = Duration::from_secs(30);

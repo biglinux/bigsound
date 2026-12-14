@@ -1,10 +1,10 @@
 //! One playing program in Programs, as a card. Its lead is the program's
 //! icon, or the cover of what its media player plays when the player names
 //! a local file for it. Under it, "Playing on: …" opens where else it can
-//! play, the media player's previous, play/pause and next follow, "Clearer
-//! voice" sends it through the voice filter, and "Volume of each side" opens
-//! a volume per channel; "Turn on every time in this program", which remembers the
-//! clearer voice for the program, shows while it is on.
+//! play, the media player's previous, play/pause and next follow, "Voice"
+//! sends it through the voice filter, and "Volume of each side" opens a
+//! volume per channel; "Turn on every time in this program", which remembers
+//! Voice for the program, shows while it is on.
 use super::card::{Card, LEAD_SIZE};
 use super::cover::Covers;
 use super::route::{self, RouteMenu, Section};
@@ -198,7 +198,7 @@ impl Program {
         where_line.append(&transport.line);
         // A child label, so the accessible name can say which program it is.
         let voice = gtk::ToggleButton::builder()
-            .child(&gtk::Label::new(Some(&tr("Clearer voice"))))
+            .child(&gtk::Label::new(Some(&tr("Voice"))))
             .tooltip_text(tr("Removes noise and background music · Voice filter"))
             .valign(gtk::Align::Center)
             .build();
@@ -208,7 +208,7 @@ impl Program {
         where_line.append(&card.sides.toggle);
         card.set_openable(false);
         let filtered_note = text(&["caption", "dim-label"]);
-        filtered_note.set_text(&tr("With the clearer voice, it plays on the device in use"));
+        filtered_note.set_text(&tr("With Voice on, it plays on the device in use"));
         let (keep_line, keep, keep_note) =
             feature_line(&tr("Turn on every time in this program"), "");
         card.add_line(&where_line);
@@ -451,7 +451,7 @@ impl Program {
         self.change.show(sections, Some(&chosen));
     }
 
-    /// "Clearer voice" of the stream, as `voice` says, and "Turn on every
+    /// "Voice" of the stream, as `voice` says, and "Turn on every
     /// time in this program", which remembers it for the program `name`.
     fn show_voice(&self, voice: &StreamVoice, name: &str) {
         let StreamVoice {
@@ -467,17 +467,17 @@ impl Program {
         }
         self.voice
             .update_property(&[gtk::accessible::Property::Label(
-                &tr("Clearer voice in {program}").replace("{program}", name),
+                &tr("Voice in {program}").replace("{program}", name),
             )]);
         let browser = BROWSERS.contains(&program.as_str());
         let (label, note) = if browser {
             (
-                tr("Turn on the clearer voice every time in every tab of {program}"),
+                tr("Turn on Voice every time in every tab of {program}"),
                 tr("Clears the voice in every tab of {program}, now and next time"),
             )
         } else {
             (
-                tr("Turn on the clearer voice every time in {program}"),
+                tr("Turn on Voice every time in {program}"),
                 tr("Clears the voice every time it plays"),
             )
         };

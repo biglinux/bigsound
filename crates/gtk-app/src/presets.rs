@@ -18,68 +18,64 @@ use std::rc::{Rc, Weak};
 const PATTERN: &str = "*.bigsound.json";
 const EXTENSION: &str = ".bigsound.json";
 
-/// A menu of `sections`, each a list of (label, action), as a popover of
-/// buttons: GTK 4.24 gives the items of a menu model no accessible name.
-fn menu(sections: &[&[(String, &str)]]) -> gtk::Popover {
-    let items = gtk::Box::builder()
-        .orientation(gtk::Orientation::Vertical)
-        .build();
-    let popover = gtk::Popover::builder()
-        .child(&items)
-        .has_arrow(false)
-        .css_classes(["menu"])
-        .build();
-    for (index, section) in sections.iter().enumerate() {
-        if index > 0 {
-            items.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
-        }
-        for (label, action) in *section {
-            let button = gtk::Button::builder()
-                .child(&gtk::Label::builder().label(label).xalign(0.0).build())
-                .action_name(*action)
-                .css_classes(["flat", "menu-item"])
-                .build();
-            let popover = popover.downgrade();
-            button.connect_clicked(move |_| {
-                if let Some(popover) = popover.upgrade() {
-                    popover.popdown();
-                }
-            });
-            items.append(&button);
-        }
+/// A menu of `sections`, each a list of (label, action) kept under its key
+/// (see [`big_gtk_kit::menu::append_shared_section`]).
+fn menu(sections: &[(&'static str, &[(String, &str)])]) -> gio::Menu {
+    let menu = gio::Menu::new();
+    for &(key, items) in sections {
+        big_gtk_kit::menu::append_shared_section(&menu, None, key, || {
+            let section = gio::Menu::new();
+            for (label, action) in items {
+                section.append(Some(label), Some(action));
+            }
+            section
+        });
     }
-    popover
+    menu
 }
 
 /// The menu of a preset's tile, over the actions [`Presets::tile_actions`]
 /// gives the tile.
-pub fn tile_menu() -> gtk::Popover {
+pub fn tile_menu() -> gio::Menu {
     menu(&[
-        &[
-            (tr("Rename…"), "tile.rename"),
-            (tr("Export…"), "tile.export"),
-        ],
-        &[(tr("Delete"), "tile.delete")],
+        (
+            "preset-tile-file",
+            &[
+                (tr("Rename…"), "tile.rename"),
+                (tr("Export…"), "tile.export"),
+            ],
+        ),
+        ("preset-tile-delete", &[(tr("Delete"), "tile.delete")]),
     ])
 }
 
-/// The window's primary menu: the presets, the two ways to get help, the
-/// keyboard shortcuts and About.
-pub fn main_menu() -> gtk::Popover {
+/// The window's primary menu: the presets and the defaults, the two ways to
+/// get help, the keyboard shortcuts and About.
+pub fn main_menu() -> gio::Menu {
     menu(&[
-        &[
-            (tr("Save as profile…"), "win.save-preset"),
-            (tr("Import profile…"), "win.import-preset"),
-            (tr("Export profile…"), "win.export-preset"),
-        ],
-        &[
-            (tr("Something wrong with the sound?"), "win.troubleshoot"),
-            (tr("Support report…"), "win.diagnostic-report"),
-        ],
-        &[
-            (tr("Keyboard Shortcuts"), "win.shortcuts"),
-            (tr("About BigSound"), "win.about"),
-        ],
+        (
+            "main-menu-profiles",
+            &[
+                (tr("Save as profile…"), "win.save-preset"),
+                (tr("Import profile…"), "win.import-preset"),
+                (tr("Export profile…"), "win.export-preset"),
+                (tr("Restore defaults…"), "win.restore-defaults"),
+            ],
+        ),
+        (
+            "main-menu-help",
+            &[
+                (tr("Something wrong with the sound?"), "win.troubleshoot"),
+                (tr("Support report…"), "win.diagnostic-report"),
+            ],
+        ),
+        (
+            "main-menu-app",
+            &[
+                (tr("Keyboard Shortcuts"), "win.shortcuts"),
+                (tr("About BigSound"), "win.about"),
+            ],
+        ),
     ])
 }
 

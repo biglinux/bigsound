@@ -13,12 +13,14 @@ use crate::controls::{
 use crate::correction::{Corrections, Headphone, Hearing};
 use crate::head_model::{HeadModel, Hrtf};
 use crate::metadata::{Entries, Listening, choice_entry, entry_key};
+use crate::microphone_chains::MicrophoneChains;
 use crate::presets::{
     PRESETS_LIMIT, after_deleting, check_preset_name, new_preset_path, parse_preset, preset_file,
     unique_name,
 };
 use crate::profiles::{
-    ORIGINAL, PROFILE_VERSION, Profile, adjustment, corrected_base, original_profile, playing,
+    ORIGINAL, PROFILE_VERSION, Profile, Target, adjustment, corrected_base, original_profile,
+    playing,
 };
 use crate::state_files::{Files, VOICE_PROGRAMS_LIMIT, user_profiles_dir, valid_voice_program};
 use crate::{Error, heads};
@@ -117,6 +119,37 @@ fn remember(
     Ok(())
 }
 
+/// Whether `now` plays Original sound only because Automatic does not know
+/// what the output is, as `runtime` tells.
+fn unknown_original(now: &Playing, runtime: Option<&Entries>) -> bool {
+    now.profile.name == ORIGINAL
+        && !now.chosen
+        && runtime
+            .and_then(Listening::told)
+            .is_some_and(|listening| listening.unknown && listening.key == now.key)
+}
+
+/// Answer for the output of `now` that it is a headphone, as a correction
+/// for headphones says, and play what Automatic then picks for it.
+fn take_for_headphone(
+    files: &mut Files,
+    profiles: &Profiles,
+    now: &mut Playing,
+) -> Result<(), Error> {
+    answer(files, &now.key, |output| {
+        output.headphone = true;
+        output.speaker = false;
+    })?;
+    let name = Target::Headphones.bundled_profile();
+    let mut profile = profiles
+        .get(name)
+        .cloned()
+        .ok_or_else(|| Error::Failed(format!("profile '{name}' is gone")))?;
+    profile.params = with_defaults(&profile.params);
+    now.profile = profile;
+    Ok(())
+}
+
 /// Refuse a change of the controls, head model or a preset of them while
 /// `now` plays Original sound, which has nothing to adjust.
 fn check_tunable(now: &Playing, what: &str) -> Result<(), Error> {
@@ -132,6 +165,19 @@ fn check_tunable(now: &Playing, what: &str) -> Result<(), Error> {
 /// Turn processing on or off.
 pub fn set_enabled(files: &mut Files, enabled: bool) {
     files.enabled = enabled;
+}
+
+/// Bring BigSound's settings back to a first start's: processing on, every
+/// device in Automatic with nothing changed and nothing said of it, no
+/// outputs playing together, no program in voice cleanup and no microphone
+/// with a chain of its own. Headphone corrections, hearing adjustments,
+/// presets and head models stay; the microphone app's own settings are
+/// [`crate::microphone_chains::reset_preferences`]'s.
+pub fn reset_to_defaults(files: &mut Files) {
+    files.enabled = true;
+    files.adjustments.reset_keeping_corrections();
+    files.voice_programs.clear();
+    files.microphone_chains = MicrophoneChains::default();
 }
 
 /// Remember `program` for Voice, or forget it: every stream of the program
@@ -175,7 +221,7 @@ pub fn remember_voice_program(
 pub fn tuned(now: &Playing, name: &str, value: f64) -> Result<Profile, Error> {
     check_tunable(now, "nothing to adjust")?;
     let controls = if name == DEPTH {
-        depth_controls(value, &now.profile.params).ok_or_else(|| {
+        depth_controls(value).ok_or_else(|| {
             Error::Refused("depth is 0 (off), 1 (Suave), 2 (Natural) or 3 (Intensa)".into())
         })?
     } else {
@@ -390,7 +436,8 @@ pub fn use_automatic(
 /// Those of [`in_use`] without `device`, and of `change`;
 /// [`Error::Refused`] for a device that is neither in use nor remembered,
 /// for a correction left playing on a device in Original sound, which
-/// plays none, and for a hearing adjustment out of its ranges (see
+/// plays none (one Automatic does not know takes it as a headphone), and
+/// for a hearing adjustment out of its ranges (see
 /// [`Hearing::valid`]); then nothing changes.
 pub fn correct(
     files: &mut Files,
@@ -399,7 +446,7 @@ pub fn correct(
     device: Option<&str>,
     change: impl FnOnce(&mut Corrections) -> Result<(), Error>,
 ) -> Result<String, Error> {
-    let (key, now) = match device {
+    let (key, mut now) = match device {
         None => {
             let now = in_use(files, profiles, runtime)?;
             (now.key.clone(), Some(now))
@@ -425,8 +472,11 @@ pub fn correct(
             "the hearing adjustment is out of its range".into(),
         ));
     }
-    if let Some(now) = &now {
+    if let Some(now) = &mut now {
         if corrections.channels().is_some() {
+            if unknown_original(now, runtime) {
+                take_for_headphone(files, profiles, now)?;
+            }
             check_tunable(now, "no correction")?;
         }
         remember(files, profiles, &now.key, &now.profile, now.chosen)?;
@@ -454,7 +504,8 @@ pub fn correct(
 /// # Errors
 ///
 /// Those of [`in_use`]; [`Error::Refused`] in Original sound, which plays no
-/// correction.
+/// correction, but on an output Automatic does not know, whose tones play
+/// with no graph.
 pub fn hearing_test_entry(
     files: &Files,
     profiles: &Profiles,
@@ -462,6 +513,18 @@ pub fn hearing_test_entry(
     model: Option<HeadModel>,
 ) -> Result<(String, serde_json::Value), Error> {
     let now = in_use(files, profiles, runtime)?;
+    // An output Automatic does not know plays the tones as it is, with no
+    // graph; the adjustment, once taken, answers that it is a headphone.
+    if unknown_original(&now, runtime) {
+        let entry = choice_entry(
+            ORIGINAL,
+            false,
+            &now.profile.hrtf.model,
+            &now.profile.params,
+            &Corrections::default(),
+        );
+        return Ok((entry_key(&now.key), entry));
+    }
     check_tunable(&now, "no correction")?;
     let mut controls = with_defaults(&original_profile().params);
     for name in [AZIMUTH, ELEVATION] {
@@ -888,7 +951,10 @@ mod tests {
     /// plays again.
     #[test]
     fn correction_follows_the_device_in_use() {
-        let profiles = crate::profiles::bundled_profiles();
+        // A curve of the profile's own, as a preset saved with one holds.
+        let mut profiles = crate::profiles::bundled_profiles();
+        let headphones = profiles.get_mut("Headphones").unwrap();
+        headphones.params.insert("bigeq:3_gain".to_string(), -1.2);
         let runtime = runtime();
         let empty = (true, Adjustments::default());
         let mut files = Files::changed_to(empty.clone(), empty);
@@ -997,6 +1063,44 @@ mod tests {
         apply_profile(&mut files, &profiles, Some(&runtime), ORIGINAL).unwrap();
         let original = hearing_test_entry(&files, &profiles, Some(&runtime), None);
         assert!(matches!(original, Err(Error::Refused(_))));
+    }
+
+    /// An output Automatic does not know plays the hearing test's tones as it
+    /// is, and a correction taken on it answers that it is a headphone and
+    /// plays on Headphones; Original sound the person chose stays refused.
+    #[test]
+    fn unknown_output_corrected_is_headphone() {
+        const DAC: &str = "alsa_output.usb-Dac-00.analog-stereo::analog-output";
+        let profiles = crate::profiles::bundled_profiles();
+        let listening = serde_json::json!({ "key": DAC, "automatic": ORIGINAL, "unknown": true, "graph": "original" });
+        let runtime: Entries = [(
+            crate::metadata::LISTENING.to_string(),
+            listening.to_string(),
+        )]
+        .into();
+        let empty = (true, Adjustments::default());
+        let mut files = Files::changed_to(empty.clone(), empty);
+        let (key, entry) = hearing_test_entry(&files, &profiles, Some(&runtime), None).unwrap();
+        assert_eq!(key, format!("device.{DAC}"));
+        assert_eq!(entry["graph"], "original");
+        assert_eq!(entry["automatic"], ORIGINAL);
+        correct(&mut files, &profiles, Some(&runtime), None, |corrections| {
+            corrections.headphone = Some(headphone());
+            Ok(())
+        })
+        .unwrap();
+        let said = files.adjustments.output(DAC);
+        assert!(said.headphone && !said.speaker);
+        let entry = files.adjustments.get(DAC).unwrap();
+        assert_eq!(entry.profile, "Headphones");
+        assert!(entry.corrections.headphone.is_some());
+        // Chosen by the person, Original sound takes no correction.
+        apply_profile(&mut files, &profiles, Some(&runtime), ORIGINAL).unwrap();
+        let chosen = correct(&mut files, &profiles, Some(&runtime), None, |corrections| {
+            corrections.headphone = Some(headphone());
+            Ok(())
+        });
+        assert!(matches!(chosen, Err(Error::Refused(_))), "{chosen:?}");
     }
 
     /// Two outputs or more play at once, none plays the one in use alone;

@@ -76,6 +76,20 @@ fn is_flat(points: &[Band]) -> bool {
     })
 }
 
+/// Standard, Flat while it differs from Standard (`flat`), and Custom, in
+/// `curve`.
+fn add_curves(curve: &adw::ToggleGroup, flat: bool) {
+    let flat = flat.then(|| ("flat", tr("Flat")));
+    let curves = [
+        Some(("standard", tr("Standard"))),
+        flat,
+        Some(("custom", tr("Custom"))),
+    ];
+    for (name, label) in curves.into_iter().flatten() {
+        curve.add(adw::Toggle::builder().name(name).label(label).build());
+    }
+}
+
 /// The toggle of the curve `points` are, `standard` being Standard's:
 /// "standard", "flat" or "custom".
 fn curve_name(points: &[Band], standard: &[Band]) -> &'static str {
@@ -140,13 +154,7 @@ impl ListenEqualizer {
             .homogeneous(true)
             .css_classes(["round"])
             .build();
-        for (name, label) in [
-            ("standard", tr("Standard")),
-            ("flat", tr("Flat")),
-            ("custom", tr("Custom")),
-        ] {
-            curve.add(adw::Toggle::builder().name(name).label(label).build());
-        }
+        add_curves(&curve, true);
         curve
             .upcast_ref::<gtk::Widget>()
             .update_property(&[gtk::accessible::Property::Label(&tr("Curve"))]);
@@ -301,13 +309,15 @@ impl ListenEqualizer {
         let (standard, custom) = &*self.curves.borrow();
         let name = curve_name(points, standard);
         let updating = self.updating.replace(true);
+        // A flat Standard leaves Flat nothing of its own to choose: it goes.
+        let offers_flat = !is_flat(standard);
+        if self.curve.toggle_by_name("flat").is_some() != offers_flat {
+            self.curve.remove_all();
+            add_curves(&self.curve, offers_flat);
+        }
         // Enabled first: a disabled toggle refuses to become the active one.
         if let Some(toggle) = self.curve.toggle_by_name("custom") {
             toggle.set_enabled(custom.is_some() || name == "custom");
-        }
-        // A flat Standard leaves Flat nothing of its own to choose.
-        if let Some(toggle) = self.curve.toggle_by_name("flat") {
-            toggle.set_enabled(!is_flat(standard));
         }
         self.curve.set_active_name(Some(name));
         self.updating.set(updating);

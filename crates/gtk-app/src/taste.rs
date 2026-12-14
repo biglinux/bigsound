@@ -98,19 +98,6 @@ fn value_row(slider: &Slider) -> adw::PreferencesRow {
     )
 }
 
-/// The finer settings of a sound, closed: `title` over `subtitle`.
-fn fine_settings(title: &str, subtitle: &str) -> adw::ExpanderRow {
-    let row = adw::ExpanderRow::builder()
-        .use_markup(false)
-        .title(title)
-        .subtitle(subtitle)
-        .build();
-    // AdwExpanderRow (libadwaita 1.10) names its header, not the list
-    // item that holds it.
-    row.update_property(&[gtk::accessible::Property::Label(title)]);
-    row
-}
-
 /// The names and descriptions of the values 0 to 3 of Enveloping sound.
 fn depths() -> [(String, String); 4] {
     [
@@ -118,7 +105,10 @@ fn depths() -> [(String, String); 4] {
             gettextrs::pgettext("depth", "Off"),
             tr("Sound as it was recorded"),
         ),
-        (tr("Soft"), tr("Like two speakers in front of you")),
+        (
+            tr("Soft"),
+            tr("Natural, lighter: more of the sound as it was recorded"),
+        ),
         (
             tr("Natural"),
             tr("Fuller sound from the front, each side in its place"),
@@ -272,7 +262,7 @@ impl Surround {
             (
                 "bighrtf:azimuth",
                 &hrtf::AZIMUTHS,
-                &[15.0, hrtf::NATURAL_AZIMUTH, hrtf::INTENSE_AZIMUTH, 90.0],
+                &[15.0, hrtf::INTENSE_AZIMUTH, 90.0],
             ),
             &tr("Speaker angle"),
             &tr(
@@ -281,7 +271,7 @@ impl Surround {
             client,
             updating,
         );
-        let fine = fine_settings(
+        let fine = crate::layout::expander(
             &tr("Fine enveloping sound settings"),
             &tr("Head model, amount and speaker angle"),
         );
@@ -332,7 +322,7 @@ fn protection_group(
         &tr("Clipping protection"),
         &tr("Holds peaks before they distort"),
     ));
-    let fine = fine_settings(
+    let fine = crate::layout::expander(
         &tr("Fine settings"),
         &tr("Ceiling, recovery and input gain"),
     );
@@ -542,7 +532,7 @@ impl Taste {
         surround
             .depth
             .set_active_name(Some(&(depth.round().clamp(0.0, 3.0) as u32).to_string()));
-        // The angle places the speakers of a voicing: Natural or Intense.
+        // The angle places the speakers of a voicing: Soft, Natural or Intense.
         let voiced = state
             .parameters
             .get("bighrtf:mode")

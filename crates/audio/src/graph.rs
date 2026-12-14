@@ -184,11 +184,6 @@ pub struct Node {
     /// `device.form-factor` as the node carries it: `headphone`,
     /// `headset`, `speaker`...
     pub form_factor: Option<String>,
-    /// `device.bus` as the node carries it: `usb`, `pci`, `bluetooth`...
-    pub bus: Option<String>,
-    /// The card is in its pro-audio profile: `device.profile.pro`, or a
-    /// `pro-output-` or `pro-input-` mapping in `device.profile.name`.
-    pub pro_audio: bool,
 }
 
 impl Node {

@@ -35,7 +35,7 @@ Processing does not recover what the Bluetooth codec threw away.
 | Headphones | `fones` | Headphones |
 | Bluetooth speaker | `bluetooth` | Bluetooth |
 | TV or monitor | `tv` | HDMI / TV |
-| Speakers, and what no other profile recognizes | `caixas` | BigSound |
+| Speakers: a line-out jack, a USB speaker | `caixas` | BigSound |
 | Original sound (no enhancements) | `original` | original |
 
 The Profile column has the names the command line uses; the window shows
@@ -69,24 +69,27 @@ the speaker angle of another device does not touch a device on Original
 sound.
 
 In **Automatic**, a card in pro-audio mode (the mode of audio interfaces,
-in Devices) plays the Original sound. A USB output that declares itself
-neither headphones nor a speaker, and that no profile recognizes, such as
-an audio interface or a USB microphone with a headphone output, stays
-processed, and the window asks once: **Do you record or stream with this
-device?** The answer stays remembered for that output. On the command line,
-`bigsound device recording <output>` answers yes, and Automatic then
-chooses Original sound for it; `bigsound device dismiss <output>` stops the
-question.
+in Devices), a Bluetooth device in a call, and an output the system already
+tunes with a filter of its own play the Original sound. So does an output
+no profile recognizes, such as a USB adapter, a dock or a Bluetooth device
+that does not say what it is: it could be headphones, speakers or a studio
+monitor, and the window asks once: **Speaker or headphones?** The answer
+stays remembered for that output on that socket, and Automatic then
+chooses BigSound (Bluetooth on a Bluetooth device) or Headphones. On the
+command line, `bigsound device speaker <output>` and `bigsound device
+headphone <output>` answer it, and `bigsound device dismiss <output>` stops
+the question. Importing a headphone correction or taking the hearing test
+on such an output answers that it is headphones.
 
 In **Automatic**, the default, each device plays the profile for its type.
 Choosing a profile, in the window or with `bigsound profile apply`, applies
 to that device and stays remembered until you return to Automatic
 (`bigsound profile auto`).
 
-A Bluetooth output that does not declare itself headphones is taken for a
-speaker. If it is headphones, answer **Looks like headphones?** in the
-window, or run `bigsound device headphone <output>`: Automatic then chooses
-Headphones for it.
+A device that declares the wrong type, such as headphones that call
+themselves a speaker, is not asked about: choose its profile in **Type of
+device**, or run `bigsound device headphone <output>`, and Automatic then
+chooses Headphones for it.
 
 **Back to default** applies the whole profile in use again, advanced
 controls included, and keeps the mode (Automatic or your choice). It
@@ -99,17 +102,17 @@ Depth (`depth`) has four values:
 | `depth` | In the window | What it does |
 |---|---|---|
 | 0 | Off | no spatialization |
-| 1 | Soft | HRTF: two virtual speakers in front, with a neutral center |
+| 1 | Soft | HRTF: Natural, lighter, with more of the direct sound |
 | 2 | Natural | HRTF: the reference timbre for headphones in the center, each side in its place |
 | 3 | Intense | HRTF: the reference timbre for headphones in the center and at the sides |
 
-The device profiles start on Natural; Studio Reference, on Off. Switching
-between the HRTF modes pauses the sound for a moment, as BigSound loads
-the impulse responses of the new one.
+The device profiles start on Natural; Headphones, on Soft; Studio
+Reference, on Off. Switching between the HRTF modes pauses the sound for a
+moment, as BigSound loads the impulse responses of the new one.
 
-Soft, Natural and Intense are shortcuts: Soft puts the speakers at 30° to
-each side, Natural and Intense at 47°. All three keep the height and, if
-the amount was at 0, set it to 50%. Off turns the HRTF off without
+Soft, Natural and Intense are shortcuts: all three put the speakers at 47°
+to each side and keep the height; Soft sets the amount to 30%, Natural and
+Intense to 50%. Off turns the HRTF off without
 touching the amount, the angle or the height. Every depth turns off the
 crossfeed, which only the command line sets; with the HRTF off, the window
 shows it as Soft.

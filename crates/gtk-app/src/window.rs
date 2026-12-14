@@ -4,7 +4,7 @@
 //! graph reach the pages as they come.
 use crate::audio::Audio;
 use crate::cards::Cards;
-use crate::client::{Client, Ui};
+use crate::client::{Client, Command, Ui};
 use crate::controls::Controls;
 use crate::devices::Devices;
 use crate::equalizer::listen::ListenEqualizer;
@@ -68,7 +68,7 @@ const NO_SERVICE: &str = "—";
 fn content_view(content: &impl IsA<gtk::Widget>, banners: &[&adw::Banner]) -> adw::ToolbarView {
     let menu = gtk::MenuButton::builder()
         .icon_name("open-menu-symbolic")
-        .popover(&presets::main_menu())
+        .menu_model(&presets::main_menu())
         .primary(true)
         .tooltip_text(tr("Main menu"))
         .build();
@@ -199,18 +199,18 @@ impl Pages {
         }
     }
 
-    /// Listen: its first card, the questions about the device in use, that
-    /// the enhancements are off, the type of device and Night mode, and the
-    /// ways to Adjust to my taste and to each output's settings.
+    /// Listen: its first card, the type of the device in use or the
+    /// question about it, that the enhancements are off, Night mode, and
+    /// the ways to Adjust to my taste and to each output's settings.
     fn listen_page(&self) -> gtk::ScrolledWindow {
         crate::layout::scrolled_column(
             crate::layout::PAGE_TOP,
             &[
                 self.hero.root.upcast_ref(),
-                self.processing.prompts.upcast_ref(),
+                self.processing.kind_card.root.upcast_ref(),
                 self.processing.off_notice.upcast_ref(),
                 self.processing.no_device.upcast_ref(),
-                self.processing.listen_kind.group.upcast_ref(),
+                self.processing.night_group.upcast_ref(),
                 self.processing.taste_row.upcast_ref(),
             ],
         )
@@ -958,6 +958,14 @@ fn menu_actions(
         window.add_action(&action);
         actions.push(action);
     }
+    let restore = gio::SimpleAction::new("restore-defaults", None);
+    let (window_ref, client_ref) = (window.downgrade(), client.clone());
+    restore.connect_activate(move |_, _| {
+        if let Some(window) = window_ref.upgrade() {
+            confirm_restore(&opener(&window), &client_ref);
+        }
+    });
+    window.add_action(&restore);
     let about = gio::SimpleAction::new("about", None);
     let (window_ref, dialog) = (window.downgrade(), OnceCell::new());
     about.connect_activate(move |_, _| {
@@ -1004,6 +1012,49 @@ fn menu_actions(
     });
     window.add_action(&assistant);
     actions
+}
+
+/// Ask over `opener` before bringing the settings back to a first start's,
+/// which cannot be undone, then do it through `client`.
+fn confirm_restore(opener: &gtk::Widget, client: &Weak<Client>) {
+    let Some(window) = opener.root() else {
+        return;
+    };
+    let alert = big_gtk_kit::alert::Alert::new(
+        Some(opener),
+        Some(&tr("Restore the defaults?")),
+        Some(&tr(
+            "Every device goes back to Automatic, without the changes you made or what you said it is, \
+             and the microphones' settings go back to their defaults. Headphone corrections, hearing \
+             adjustments, saved profiles and microphone calibrations stay.",
+        )),
+    );
+    alert.add_response("cancel", &tr("Cancel"));
+    alert.add_response("restore", &tr("Restore"));
+    alert.set_response_appearance("restore", adw::ResponseAppearance::Destructive);
+    alert.set_default_response(Some("cancel"));
+    alert.set_close_response("cancel");
+    let (client, opener) = (client.clone(), opener.downgrade());
+    alert.choose(move |response| {
+        if response != "restore" {
+            if let Some(opener) = opener.upgrade() {
+                opener.grab_focus();
+            }
+            return;
+        }
+        let Some(client) = client.upgrade() else {
+            return;
+        };
+        glib::spawn_future_local(async move {
+            if let Err(error) = client.call(vec![Command::RestoreDefaults]).await {
+                crate::show_error(
+                    &window,
+                    &tr("Could not restore the defaults"),
+                    &crate::cause(&error),
+                );
+            }
+        });
+    });
 }
 
 /// A preset just imported: Choose, with its tile focused.

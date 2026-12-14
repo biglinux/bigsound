@@ -15,7 +15,7 @@
 --                    "elevation": <degrees>,
 --                    "params": { "<node>:<control>": <value>, ... },
 --                    "chosen": true | "automatic": <profile> }
---   output.<node.name> = { "headphone": <bool>, "recording": <bool> }
+--   output.<key> = { "headphone": <bool>, "speaker": <bool> }
 --
 -- Its voice.program.* entries are voice-cleanup.lua's; the Clearer voice filter (see
 -- below) loads while one is "1".
@@ -25,11 +25,13 @@
 --
 -- Automatic is decided here: an output plays the profile of the last
 -- rule of the "bigsound.rules" section that matches it, as the section
--- "bigsound.profiles" renders it, unless its entry was chosen by the
--- person ("chosen") or was written for the profile the rules pick now
--- ("automatic"), which it plays instead. The `output.` entry says what the
--- person told of the output: a headphone, or a device they record or
--- stream with.
+-- "bigsound.profiles" renders it, or Original sound while no rule does,
+-- unless its entry was chosen by the person ("chosen") or was written for
+-- the profile the rules pick now ("automatic"), which it plays instead. The
+-- `output.` entry says what the person told of the output on that Route: a
+-- headphone or a speaker. An output a filter of WirePlumber's
+-- "node.software-dsp.rules" processes plays Original sound: its platform
+-- already tunes it.
 --
 -- <key> names an output: its node.name, then "::" and the name of the
 -- Route its card plays it through
@@ -76,12 +78,14 @@
 --
 --   listening = { "key": <key>, "description": <node.description>,
 --                 "graph": <id>, "automatic": <profile>,
---                 "fault": <label> }
+--                 "unknown": <bool>, "fault": <label> }
 --
 -- where the id is the graph loaded, "<model>@<azimuth>,<elevation>" or
 -- "limiter", "original" for none, or "off" while processing is off, and
 -- the profile is the one Automatic picks for that output, whatever it
--- plays; "fault" names a failed plugin its graph would hold (see below).
+-- plays; "unknown" is true while that is Original sound because no rule
+-- knows the output; "fault" names a failed plugin its graph would hold
+-- (see below).
 -- The entry is absent while the default sink is no ALSA or Bluetooth
 -- output.
 --
@@ -287,7 +291,7 @@ local default_graph = string.format ("%s@%d,%d/%s", models [1].name,
 local SILENT = "/ir:48000,0"
 -- The voicings BigSound has sets of, as bigsound-core's heads::VOICINGS
 -- builds them: an entry is text any client may write.
-local VOICINGS = { natural = true, intense = true, separated = true }
+local VOICINGS = { intense = true, separated = true }
 -- id → graph, filled as graphs are asked for.
 local graphs = { [default_graph] = graph }
 
@@ -304,6 +308,8 @@ local rules = Conf.get_section_as_json ("bigsound.rules")
 if rules == nil then
   log:warning ("no bigsound.rules section: an output without an entry gets the section's graph")
 end
+-- WirePlumber's own filters for a node, which software-dsp.lua loads.
+local platform_dsp = Conf.get_section_as_json ("node.software-dsp.rules", Json.Array {})
 -- profile name → what an entry holds for it
 local bundled = Conf.get_section_as_json ("bigsound.profiles")
 bundled = bundled and bundled:parse () or {}
@@ -635,20 +641,29 @@ local function follow_route (source, node)
   node.key = node.route and (node.name .. "::" .. node.route) or node.name
 end
 
--- The profile Automatic picks for `output` (see the top); nil when no
--- rule names one.
+-- The profile Automatic picks for `output` (see the top), nil without
+-- the rules, and whether that is Original sound because no rule knows it.
 local function automatic_of (output)
   if rules == nil then
-    return nil
+    return nil, false
   end
   local properties = output.proxy.properties:parse ()
+  local filtered = false
+  JsonUtils.match_rules (platform_dsp, properties, function (action)
+    filtered = filtered or action == "create-filter"
+    return true
+  end)
+  if filtered then
+    return ORIGINAL, false
+  end
+  properties ["device.form-factor"] = properties ["device.form-factor"] or output.form_factor
   properties ["route.name"] = output.route
-  local value = devices and devices:get (ANSWER .. output.name)
+  local value = devices and devices:get (ANSWER .. output.key)
   local said = value and Json.Raw (value):parse ()
-  if type (said) == "table" and said.recording == true then
-    properties ["bigsound.answer"] = "recording"
-  elseif type (said) == "table" and said.headphone == true then
+  if type (said) == "table" and said.headphone == true then
     properties ["bigsound.answer"] = "headphone"
+  elseif type (said) == "table" and said.speaker == true then
+    properties ["bigsound.answer"] = "speaker"
   end
   local picked = nil
   JsonUtils.match_rules (rules, properties, function (action, profile)
@@ -657,7 +672,10 @@ local function automatic_of (output)
     end
     return true
   end)
-  return type (picked) == "string" and picked or nil
+  if type (picked) ~= "string" then
+    return ORIGINAL, true
+  end
+  return picked, false
 end
 
 -- What `output` plays: its entry while it has no `automatic` (the person
@@ -1162,12 +1180,13 @@ local function publish_listening (source)
       end
       graph = held [key] and held [key].graph or ORIGINAL
     end
+    local automatic, unknown = automatic_of (output)
     wanted = { key = output.key, description = output.description, graph = graph,
-               automatic = automatic_of (output), fault = key and refused [key] }
+               automatic = automatic, unknown = unknown, fault = key and refused [key] }
   end
   if wanted.key == listening.key and wanted.description == listening.description
       and wanted.graph == listening.graph and wanted.automatic == listening.automatic
-      and wanted.fault == listening.fault then
+      and wanted.unknown == listening.unknown and wanted.fault == listening.fault then
     return
   end
   listening = wanted
@@ -1643,6 +1662,9 @@ changed ("node-added", { output ("node-added"), reference ("node-added"), microp
     node.api = properties ["device.api"]
     node.device = properties ["device.id"]
     node.profile_device = tonumber (properties ["card.profile.device"])
+    -- libspa-bluez5 and the ALSA monitor put the form factor on the device.
+    local device = device_of (event:get_source (), node)
+    node.form_factor = device and device.properties ["device.form-factor"]
     -- ALSA's nodes name both; audio.position is "[ FL FR ]" or "FL,FR".
     local _, positions = (properties ["audio.position"] or ""):gsub ("%w+", "")
     node.channels = tonumber (properties ["audio.channels"]) or positions

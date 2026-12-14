@@ -550,7 +550,7 @@ impl HearingPage {
         let headphone = state.headphone.clone().filter(|headphone| !headphone.off);
         self.headphone.replace(headphone);
         self.hearing.replace(state.hearing.clone());
-        let original = state.profile == crate::targets::ORIGINAL;
+        let original = !state.takes_corrections();
         self.original.set(original);
         self.redo_all.set_sensitive(!original);
         match state.hearing.as_ref() {

@@ -12,11 +12,12 @@ use super::leveling::{Leveling, follows};
 use super::listen_back::ListenBack;
 use crate::audio::Audio;
 use crate::choices::{Choice, choices_factory, replace_strings};
-use crate::client::{Command, HEADPHONE};
+use crate::client::{Command, HEADPHONE, SPEAKER};
 use crate::controls::{self, Unit, number_label, typed_number};
 use crate::hearing::{Hearing, tone_on};
 use crate::mixer::{self, Strip, Write};
 use crate::naming::{LAPTOP_ICONS, Naming, SCREEN_ICONS, naming, show_icon};
+use crate::processing::kind_card::answer_kind;
 use crate::targets::ORIGINAL;
 use crate::tr;
 use bigsound_audio::{
@@ -24,7 +25,6 @@ use bigsound_audio::{
     Volume,
 };
 use bigsound_core::state::State;
-use gtk::glib;
 use gtk::prelude::*;
 use libadwaita as adw;
 use libadwaita::prelude::*;
@@ -128,8 +128,8 @@ pub(super) struct Device {
     formats_group: gtk::Box,
     /// The format the device runs at, read only.
     sound_format: gtk::Label,
-    /// "Looks like headphones?", on outputs.
-    prompt: Option<(gtk::Label, gtk::Button, gtk::Button)>,
+    /// "Speaker or headphones?", on outputs.
+    prompt: Option<KindPrompt>,
     /// "Test the sound", on outputs, shown on the one in use.
     hearing: Option<Rc<Hearing>>,
     /// The volume of an input for the person's voice.
@@ -325,32 +325,48 @@ fn mark_and_test(strip: &Strip, page: &Devices) -> (gtk::Button, Option<Rc<Heari
     (clip, hearing)
 }
 
-/// "Looks like headphones?" under the strip of an output: the question, Optimize
-/// for headphones and Dismiss.
-fn headphone_prompt(strip: &Strip) -> (gtk::Label, gtk::Button, gtk::Button) {
-    let ask = gtk::Label::new(Some(&tr("Looks like headphones?")));
+/// "Speaker or headphones?" under the strip of an output: the question,
+/// both answers and Dismiss.
+struct KindPrompt {
+    ask: gtk::Label,
+    speaker: gtk::Button,
+    headphone: gtk::Button,
+    dismiss: gtk::Button,
+}
+
+fn kind_prompt(strip: &Strip) -> KindPrompt {
+    let ask = gtk::Label::new(Some(&tr("Speaker or headphones?")));
     let line = gtk::Box::builder().spacing(6).hexpand(true).build();
     line.append(
         &gtk::Image::builder()
-            .icon_name("audio-headphones-symbolic")
+            .icon_name("dialog-question-symbolic")
             .accessible_role(gtk::AccessibleRole::Presentation)
             .build(),
     );
     line.append(&ask);
-    let optimize = gtk::Button::builder()
-        .label(tr("Optimize for headphones"))
-        .valign(gtk::Align::Center)
-        .css_classes(["suggested-action", "small"])
-        .build();
+    let answer = |label: String| {
+        gtk::Button::builder()
+            .label(label)
+            .valign(gtk::Align::Center)
+            .css_classes(["small"])
+            .build()
+    };
+    let (speaker, headphone) = (answer(tr("Speaker")), answer(tr("Headphones")));
     let dismiss = gtk::Button::builder()
         .icon_name("window-close-symbolic")
         .valign(gtk::Align::Center)
         .css_classes(["flat", "circular", "small"])
         .build();
     strip.below.append(&line);
-    strip.below.append(&optimize);
+    strip.below.append(&speaker);
+    strip.below.append(&headphone);
     strip.below.append(&dismiss);
-    (ask, optimize, dismiss)
+    KindPrompt {
+        ask,
+        speaker,
+        headphone,
+        dismiss,
+    }
 }
 
 /// The last row of ⌄, read only: the format the device runs at, and the
@@ -425,7 +441,7 @@ impl Device {
         let (format_row, sound_format) = sound_format_row();
         list.append(&format_row);
         strip.details.set_child(Some(&list));
-        let prompt = output.then(|| headphone_prompt(&strip));
+        let prompt = output.then(|| kind_prompt(&strip));
 
         let device = Rc::new(Device {
             strip,
@@ -599,46 +615,35 @@ impl Device {
         }
     }
 
-    /// Optimize for headphones and Dismiss answer BigSound's question.
+    /// Speaker, Headphones and Dismiss answer BigSound's question about
+    /// the output in use.
     fn connect_prompt(self: &Rc<Self>, page: &Rc<Devices>) {
-        let Some((_, optimize, dismiss)) = &self.prompt else {
+        let Some(prompt) = &self.prompt else {
             return;
         };
-        let (weak, page_weak) = (Rc::downgrade(self), Rc::downgrade(page));
-        optimize.connect_clicked(move |button| {
-            let (Some(device), Some(page)) = (weak.upgrade(), page_weak.upgrade()) else {
-                return;
-            };
-            let name = device.node_name.borrow().clone();
-            let shown = device.strip.name();
-            let (client, radio) = (page.client.clone(), device.radio.clone());
-            let widget = button.clone();
-            radio.grab_focus();
-            glib::spawn_future_local(async move {
-                let Some(client) = client.upgrade() else {
+        for (button, kind) in [(&prompt.speaker, SPEAKER), (&prompt.headphone, HEADPHONE)] {
+            let (weak, page_weak) = (Rc::downgrade(self), Rc::downgrade(page));
+            button.connect_clicked(move |button| {
+                let (Some(device), Some(page)) = (weak.upgrade(), page_weak.upgrade()) else {
                     return;
                 };
-                match client
-                    .call(vec![Command::DeviceKind(name, HEADPHONE)])
-                    .await
-                {
-                    Ok(()) => crate::announce(
-                        &radio,
-                        &tr("{device}: optimized for headphones").replace("{device}", &shown),
-                    ),
-                    Err(error) => crate::show_error(
-                        &widget,
-                        &tr("Could not optimize for headphones"),
-                        &crate::cause(&error),
-                    ),
-                }
+                let key = page.state.borrow().device_key.clone();
+                device.radio.grab_focus();
+                answer_kind(
+                    &page.client,
+                    key,
+                    kind,
+                    &device.strip.name(),
+                    device.radio.upcast_ref(),
+                    button.upcast_ref(),
+                );
             });
-        });
-        let (weak, client) = (Rc::downgrade(self), page.client.clone());
-        dismiss.connect_clicked(move |button| {
-            if let Some(device) = weak.upgrade() {
-                let name = device.node_name.borrow().clone();
-                crate::client::send(&client, button, Command::DismissKindPrompt(name));
+        }
+        let (page_weak, weak) = (Rc::downgrade(page), Rc::downgrade(self));
+        prompt.dismiss.connect_clicked(move |button| {
+            if let (Some(device), Some(page)) = (weak.upgrade(), page_weak.upgrade()) {
+                let key = page.state.borrow().device_key.clone();
+                crate::client::send(&page.client, button, Command::DismissKindPrompt(key));
                 device.radio.grab_focus();
             }
         });
@@ -693,7 +698,7 @@ impl Device {
     /// Show `node` as `graph` has it; `in_use` marks the default device,
     /// which BigSound's `state` describes.
     pub(super) fn show(&self, graph: &Graph, node: &Node, in_use: bool, state: &State) {
-        let asks = state.asks_headphones && state.device == node.name;
+        let asks = state.asks_kind && state.device == node.name;
         self.updating.set(true);
         self.node.set(node.id);
         node.name.clone_into(&mut self.node_name.borrow_mut());
@@ -845,21 +850,27 @@ impl Device {
             )]);
     }
 
-    /// "Looks like headphones?" while BigSound `asks` it about this output.
+    /// "Speaker or headphones?" while BigSound `asks` it about this output.
     fn show_prompt(&self, asks: bool, naming: &Naming) {
-        let Some((ask, optimize, dismiss)) = &self.prompt else {
+        let Some(prompt) = &self.prompt else {
             return;
         };
         self.strip.below.set_visible(asks);
-        ask.set_tooltip_text(Some(
-            &tr("{device} was recognized as a Bluetooth speaker.")
+        prompt.ask.set_tooltip_text(Some(
+            &tr("BigSound does not recognize {device}: it plays the original sound until you say what it is.")
                 .replace("{device}", &naming.detail),
         ));
-        optimize.update_property(&[gtk::accessible::Property::Label(
-            &tr("Optimize {device} for headphones").replace("{device}", &naming.name),
-        )]);
-        let dismissed = tr("Dismiss: {device} is not headphones").replace("{device}", &naming.name);
-        big_gtk_kit::tooltip::name_control(dismiss, &dismissed);
+        for (button, name) in [
+            (&prompt.speaker, tr("{device} is a speaker")),
+            (&prompt.headphone, tr("{device} is headphones")),
+        ] {
+            button.update_property(&[gtk::accessible::Property::Label(
+                &name.replace("{device}", &naming.name),
+            )]);
+        }
+        let dismissed =
+            tr("Dismiss: keep the original sound on {device}").replace("{device}", &naming.name);
+        big_gtk_kit::tooltip::name_control(&prompt.dismiss, &dismissed);
     }
 }
 

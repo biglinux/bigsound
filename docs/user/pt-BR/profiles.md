@@ -36,7 +36,7 @@ O processamento não recupera o que o codec do Bluetooth descartou.
 | Fones de ouvido | `fones` | Headphones |
 | Caixa Bluetooth | `bluetooth` | Bluetooth |
 | TV ou monitor | `tv` | HDMI / TV |
-| Caixas de som, e o que nenhum outro reconhece | `caixas` | BigSound |
+| Caixas de som: saída de linha, caixa USB | `caixas` | BigSound |
 | Som original (sem melhorias) | `original` | original |
 
 A coluna Perfil traz os nomes que a linha de comando usa; a janela mostra a
@@ -70,24 +70,27 @@ Mudar o ângulo das caixas de outro dispositivo não mexe num dispositivo em
 Som original.
 
 Em **Automático**, uma placa no modo pro-audio (o modo das interfaces
-de áudio, em Dispositivos) toca em Som original. Uma saída USB que não se
-declara fone nem caixa, e que nenhum perfil reconhece, como uma interface de
-áudio ou um microfone USB com saída de fone, continua processada, e a
-janela pergunta uma vez: **Você usa este dispositivo para gravar ou
-transmitir?** A resposta fica lembrada para a saída. Na linha de comando,
-`bigsound device recording <saída>` responde que sim, e o Automático passa
-a escolher Som original para ela; `bigsound device dismiss <saída>` para de
-perguntar.
+de áudio, em Dispositivos), um Bluetooth em chamada e uma saída que o
+sistema já afina com um filtro próprio tocam em Som original. Também toca
+assim uma saída que nenhum perfil reconhece, como um adaptador USB, uma
+dock ou um Bluetooth que não diz o que é: pode ser fone, caixa ou monitor de
+estúdio, e a janela pergunta uma vez: **Caixa de som ou fone?** A resposta
+fica lembrada para aquela saída naquele conector, e o Automático passa a
+escolher BigSound (Bluetooth num Bluetooth) ou Headphones. Na linha de
+comando, `bigsound device speaker <saída>` e `bigsound device headphone
+<saída>` respondem, e `bigsound device dismiss <saída>` para de perguntar.
+Importar uma correção de fone ou fazer o teste de audição nessa saída
+responde que ela é um fone.
 
 Em **Automático**, o padrão, cada dispositivo toca o perfil do seu tipo.
 Escolher um perfil, na janela ou com `bigsound profile apply`, vale para
 aquele dispositivo e fica lembrado até você voltar ao Automático
 (`bigsound profile auto`).
 
-Uma saída Bluetooth que não se declara fone é tomada por caixa. Se for um
-fone, responda **Parece um fone?** na janela, ou rode
-`bigsound device headphone <saída>`: o Automático passa a escolher
-Headphones para ela.
+Um dispositivo que declara o tipo errado, como um fone que se diz caixa,
+não é perguntado: escolha o perfil em **Tipo de aparelho**, ou rode
+`bigsound device headphone <saída>`, e o Automático passa a escolher
+Headphones para ele.
 
 **Voltar ao padrão** reaplica o perfil em uso inteiro, inclusive os controles
 avançados, e mantém o modo (Automático ou a sua escolha). Ele aparece quando
@@ -100,17 +103,18 @@ A profundidade (`depth`) tem quatro valores:
 | `depth` | Na janela | O que faz |
 |---|---|---|
 | 0 | Desligado | nenhuma espacialização |
-| 1 | Suave | HRTF: duas caixas virtuais à frente, com o centro neutro |
+| 1 | Suave | HRTF: o Natural mais leve, com mais do som direto |
 | 2 | Natural | HRTF: o timbre de referência para fones no centro, cada lado no seu lugar |
 | 3 | Intensa | HRTF: o timbre de referência para fones no centro e nos lados |
 
-Os perfis de dispositivo começam em Natural; Studio Reference, em Desligado.
+Os perfis de dispositivo começam em Natural; Headphones, em Suave; Studio
+Reference, em Desligado.
 Trocar entre os modos de HRTF pausa o som por um instante, enquanto o BigSound
 carrega as respostas ao impulso do novo modo.
 
-Suave, Natural e Intensa são atalhos: Suave põe as caixas a 30° para cada
-lado, Natural e Intensa a 47°. Os três mantêm a altura e, se a quantidade
-estava em 0, a põem em 50 %. Desligado desliga a HRTF sem mexer na
+Suave, Natural e Intensa são atalhos: os três põem as caixas a 47° para
+cada lado e mantêm a altura; Suave põe a quantidade em 30 %, Natural e
+Intensa em 50 %. Desligado desliga a HRTF sem mexer na
 quantidade, na abertura nem na altura. Toda profundidade desliga o
 crossfeed, que só a linha de comando liga; com a HRTF desligada, a janela
 o mostra como Suave.

@@ -68,9 +68,10 @@ FORM_FACTOR = {SPEAKER: 'speaker'}
 CARD = {USB_MICROPHONE: {'device.bus': 'usb'},
         INTERFACE: {'device.bus': 'usb', 'device.profile.name': 'pro-output-0', 'device.profile.pro': 'true'}}
 # Profiles auto-applied for these names (crates/core/data/profiles). The USB
-# name carries no port, so it falls back to the BigSound profile; the
-# pro-audio interface plays Original sound, without a graph.
-PROFILE = {LAPTOP: 'Laptop Speaker', SPEAKER: 'Bluetooth', USB_MICROPHONE: 'BigSound', INTERFACE: 'original'}
+# output declares nothing, so no rule knows it and it plays Original sound
+# until the person says what it is; the pro-audio interface plays Original
+# sound, without a graph.
+PROFILE = {LAPTOP: 'Laptop Speaker', SPEAKER: 'Bluetooth', USB_MICROPHONE: 'original', INTERFACE: 'original'}
 RATE = 48000
 TONE_DB = -23
 # Mirror keys: the microphones' switch, and the entry every microphone without
@@ -106,6 +107,11 @@ def write_dropin(config_home, data_home, target, root):
     scripts.mkdir(parents=True)
     for script in (root / 'configs/wireplumber/scripts/bigsound').glob('*.lua'):
         shutil.copy(script, scripts)
+    # A filter of WirePlumber's own on one output, as a platform's tuning
+    # ships one; with no graph it loads nothing.
+    (dropins / '85-qa-software-dsp.conf').write_text(
+        'node.software-dsp.rules = [ { matches = [ { node.name = "alsa_output.qa-platform-dsp" } ] '
+        'actions = { create-filter = { } } } ]\n')
     # CI runners have no sound hardware anyway.
     (dropins / '90-no-hardware.conf').write_text(
         'wireplumber.profiles = { main = { monitor.alsa = disabled monitor.bluez = disabled '
@@ -178,7 +184,7 @@ def hrtf_gains(mode, amount):
     by `hrtf::blend_gains` in crates/big-bass/src/control.rs with its
     voicing constants."""
     source = (Path(__file__).resolve().parents[1] / 'crates/big-bass/src/control.rs').read_text(encoding='utf-8')
-    name = {1: 'NATURAL', 2: 'INTENSE', 3: 'SEPARATED'}.get(mode)
+    name = {1: 'SEPARATED', 2: 'INTENSE', 3: 'SEPARATED'}.get(mode)
     if name is None:
         return (1, 0, 0)
     voicing = source.split(f'pub const {name}: Voicing = Voicing {{', 1)[1].split('}', 1)[0]
@@ -187,6 +193,9 @@ def hrtf_gains(mode, amount):
     dry, wet = 1 - amount, amount
     scale = math.sqrt(power ** amount / (dry * dry + wet * wet * power + 2 * dry * wet * cross))
     return (dry * scale, wet * scale, wet * scale)
+
+
+VOICE_CURVE_DB = (-2.9, -2.5, -1.2, 1.2, 2.4, 2.5, 4.4, 2.1, 2.0, 0.5, 0.1, 0.0)
 
 
 def internal_controls(params):
@@ -205,6 +214,13 @@ def internal_controls(params):
                     controls[f'hrtf_{side}:Gain {i + 1}'] = gain
         elif key in ('bighrtf:amount', 'bighrtf:azimuth', 'bighrtf:elevation'):
             continue
+        elif key == 'bighrtf:voice':
+            # The headphone voicing's curve, the Headphones points of the
+            # release before it moved, plays at every depth but Off, with no
+            # preamp of its own.
+            share = value if int(params['bighrtf:mode']) in (1, 2, 3) else 0.0
+            for i, gain in enumerate(VOICE_CURVE_DB):
+                controls[f'bigvoice:{i + 1} gain'] = gain * share
         elif key == 'bigeq:auto_volume':
             # The preamp follows the points' loudness while it is on, which
             # bigsound-core computes; off, it is 0 dB.
@@ -532,8 +548,11 @@ class Machine(AudioSession):
             if len(captured) != 1:
                 return None
             device = captured.pop()
-            wanted = self.graph_controls(device) or internal_controls(self.profiles[PROFILE[device]])
             live = self.graph_controls(REFERENCE) or {}
+            # A device in Original sound has no graph, nor has its reference.
+            if PROFILE[device] == 'original' and self.graph_controls(device) is None:
+                return not live and device
+            wanted = self.graph_controls(device) or internal_controls(self.profiles[PROFILE[device]])
             held = all(abs(live.get(name, math.nan) - value) <= 1e-5 * max(1, abs(value))
                        for name, value in wanted.items() if not name.startswith('bigloud:volume'))
             return held and device
@@ -558,12 +577,12 @@ class Machine(AudioSession):
                 f'profile {self.cli("profile", "active").strip()}, sinks {sorted(self.sinks())}, '
                 f'graphs {[(o, self.graph_controls(o)) for o in others]}')
 
-    def expect(self, device, why, others=(), settle=1):
-        """The app plays on `device` with its profile; `others` hold their own profiles."""
+    def expect(self, device, why, others=(), settle=1, profile=None):
+        """The app plays on `device` with its profile, or with `profile`; `others` hold their own profiles."""
         def matches():
             return (self.targets('test-app') == {device}
                     and self.run('pactl', 'get-default-sink', ok=False).strip() == device
-                    and self.cli('profile', 'active').strip() == PROFILE[device]
+                    and self.cli('profile', 'active').strip() == (profile or PROFILE[device])
                     and not any('bigsound' in sink.lower() for sink in self.sinks())
                     and all(self.graph_holds(other, self.profiles[PROFILE[other]]) for other in others))
         if not holds_for(matches, settle, seconds=25):
@@ -760,9 +779,10 @@ def check_bluetooth(m):
     m.cli('profile', 'apply', 'Bluetooth')
     m.expect(SPEAKER, 'the Bluetooth profile again on the speaker', others=[SPEAKER])
 
-    # A Bluetooth headphone that declares itself a speaker: the person says
-    # it is a headphone, and Automatic picks Headphones for it.
-    assert 'kind: taken for a speaker' in m.cli('status'), m.cli('status')
+    # A Bluetooth headphone that declares itself a speaker, which BigSound
+    # knows and does not ask about: the person says it is a headphone, and
+    # Automatic picks Headphones for it.
+    assert 'kind:' not in m.cli('status'), m.cli('status')
     m.cli('profile', 'auto')
     assert 'choice: automatic' in m.cli('status')
     m.cli('device', 'headphone', SPEAKER)
@@ -875,10 +895,11 @@ def check_malformed_default(m):
     print('ok - defaults that name no node fail no script')
 
 
-def check_recording_devices(m):
+def check_unknown_devices(m):
     """An interface in a pro-audio profile plays Original sound in Automatic,
-    without a graph; the USB microphone with a jack asks once whether it
-    records or streams, and the answer gives it Original sound."""
+    without a graph; the USB microphone with a jack, which declares nothing,
+    plays Original sound and is asked once whether it is a speaker or a
+    headphone, and the answer gives it that profile."""
     def plays_original(device):
         return (m.targets('test-app') == {device} and m.cli('profile', 'active').strip() == 'original'
                 and m.graph_controls(device) is None and m.node_state(device) == 'running')
@@ -891,21 +912,25 @@ def check_recording_devices(m):
     print('ok - an interface in its pro-audio profile plays Original sound in Automatic: no graph while it plays')
 
     m.sound_menu(USB_MICROPHONE)
-    m.expect(USB_MICROPHONE, 'the USB microphone with a jack plays the BigSound profile', others=[SPEAKER])
-    assert 'kind: if you record or stream with it' in m.cli('status'), m.cli('status')
-    m.cli('device', 'recording', USB_MICROPHONE)
     if not holds_for(lambda: plays_original(USB_MICROPHONE), 1, seconds=25):
-        raise AssertionError(f'recording answer\n  {m.describe([USB_MICROPHONE])}')
+        raise AssertionError(f'unknown output\n  {m.describe([USB_MICROPHONE])}')
+    assert f'kind: not known, so it plays the original sound; run bigsound device speaker {USB_MICROPHONE}' \
+        in m.cli('status'), m.cli('status')
+    m.cli('device', 'speaker', USB_MICROPHONE)
+    m.expect(USB_MICROPHONE, 'the USB output answered "speaker" plays the BigSound profile', others=[SPEAKER],
+             profile='BigSound')
     assert 'kind:' not in m.cli('status')
     m.cli('device', 'unset', USB_MICROPHONE)
-    m.expect(USB_MICROPHONE, 'unset: the BigSound profile and its graph again', others=[SPEAKER, USB_MICROPHONE])
-    assert 'kind: if you record or stream with it' in m.cli('status')
+    if not holds_for(lambda: plays_original(USB_MICROPHONE), 1, seconds=25):
+        raise AssertionError(f'unset answer\n  {m.describe([USB_MICROPHONE])}')
+    assert 'kind: not known' in m.cli('status')
     m.cli('device', 'dismiss', USB_MICROPHONE)
     assert 'kind:' not in m.cli('status')
-    print('ok - a USB output that declares nothing is asked once whether it records; the answer plays Original sound')
+    print('ok - a USB output that declares nothing plays Original sound and is asked once whether it is a '
+          'speaker or a headphone; the answer plays its profile')
     m.disconnect(INTERFACE)
     m.sound_menu(LAPTOP)
-    m.expect(LAPTOP, 'the laptop again, with its profile', others=[SPEAKER, USB_MICROPHONE])
+    m.expect(LAPTOP, 'the laptop again, with its profile', others=[SPEAKER])
 
 
 def check_off_and_on(m, processed):
@@ -944,7 +969,7 @@ def scenario(m):
     check_device_finite_controls(m)
     check_unknown_voicing(m)
     check_malformed_default(m)
-    check_recording_devices(m)
+    check_unknown_devices(m)
     check_off_and_on(m, processed)
 
 

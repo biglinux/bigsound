@@ -8,15 +8,14 @@ Needs numpy and h5py. The SOFA files come from D1_HRIR_SOFA.zip (Neumann
 KU100) and D2_HRIR_SOFA.zip (KEMAR) of Zenodo record 12092466; the file's
 sha256 names the subject. Writes, for every speaker angle of the grid
 (AZIMUTHS by ELEVATIONS), data/hrir/sadie-<subject>-az<azimuth>-el<elevation>-
-{natural,intense,separated}.wav: 4-channel float32 at 48 kHz, channels LL RL LR RR
+{intense,separated}.wav: 4-channel float32 at 48 kHz, channels LL RL LR RR
 (first letter the speaker, second the ear), so channel 0 and 1 feed the left
 ear and channel 2 and 3 the right ear. PipeWire's convolver resamples them to
 the graph rate. With --check it writes nothing and fails unless every file
 it would write is already there, byte for byte.
 
-Natural is the speaker pair equalized for a neutral center, scaled to 0 dB
-mono at 1 kHz. Intense is the pair with its mono (L=R) and side (L=-R)
-responses equalized to MONO_DB and SIDE_DB. Separated is the pair under one
+Intense is the speaker pair with its mono (L=R) and side (L=-R) responses
+equalized to MONO_DB and SIDE_DB. Separated is the pair under one
 equalizer that brings its mono response to MONO_DB, so it sounds like Intense
 in the center and keeps the head's own crosstalk at the sides. Every set is then moved so that
 a dry path delayed by DRY_DELAY samples blends with it without combing (see
@@ -41,7 +40,8 @@ SUBJECTS = {
 }
 RATE = 48000
 FFT = 1 << 14
-NATURAL_TAPS = 256
+# The dry delays `blend_delay` tries.
+BLEND_DELAYS = 256
 FADE = 32
 INTENSE_KEEP_MS = 1.0
 INTENSE_FADE_MS = 4.0
@@ -125,36 +125,11 @@ def faded(x, taps):
     return out
 
 
-def center_equalizer(paths):
-    """Regularized inverse of the smoothed mono response, ±6 dB, 100 Hz–16 kHz.
-
-    Below 100 Hz the head is acoustically transparent and the mono excess is
-    constant, so the 100 Hz correction holds down to DC; above 16 kHz the
-    correction fades to 0 dB at 20 kHz.
-    """
-    freqs = np.fft.rfftfreq(FFT, 1 / RATE)
-    mono = third_octave(mono_side(paths)[0])
-    mono /= mono[np.argmin(abs(freqs - 1000))]
-    # Kirkeby regularization, 30 dB below the 1 kHz level.
-    inverse = np.sqrt(mono) / (mono + 1e-3)
-    correction = np.clip(20 * np.log10(inverse), -6, 6)
-    correction[freqs < 100] = correction[np.argmin(abs(freqs - 100))]
-    top = np.clip((freqs - 16000) / 4000, 0, 1)
-    correction *= np.cos(top * np.pi / 2) ** 2
-    return minimum_phase(10 ** (correction / 20), NATURAL_TAPS)
-
-
 def target_power(levels_db):
     """1/3-octave levels interpolated over the FFT bins, flat beyond the ends."""
     freqs = np.fft.rfftfreq(FFT, 1 / RATE)
     centers = np.log2(1000 * 2 ** (np.arange(-17, 14) / 3))
     return 10 ** (np.interp(np.log2(np.maximum(freqs, 1)), centers, levels_db) / 10)
-
-
-def natural(measured):
-    """The center-equalized pair, before it is cut to NATURAL_TAPS."""
-    equalizer = center_equalizer(measured)
-    return tuple(np.convolve(x, equalizer) for x in measured)
 
 
 def voiced(paths):
@@ -213,11 +188,6 @@ def separated(paths):
     return tuple(np.convolve(x, equalizer)[:FFT] for x in paths)
 
 
-def normalized(paths):
-    gain = 10 ** (-band_db(mono_side(paths)[0], 1000) / 20)
-    return tuple(x * gain for x in paths)
-
-
 def blend_delay(paths):
     """The delay, in samples, of a dry path that blends with `paths` with the least
     cancellation.
@@ -225,7 +195,7 @@ def blend_delay(paths):
     Each ear hears the dry path and the set's response to mono input in each
     of BLEND_SHARES; a blend cancels where its power, smoothed to 1/3 octave,
     falls below the power of its two parts. The delay chosen, among the
-    first NATURAL_TAPS, is the one whose worst blend keeps the most of it
+    first BLEND_DELAYS, is the one whose worst blend keeps the most of it
     between BLEND_LOW_HZ and BLEND_HIGH_HZ. A sample off already costs
     several dB: at 10 kHz the set's main lobe is that narrow.
     """
@@ -235,7 +205,7 @@ def blend_delay(paths):
     blends = [(share, ear) for share in BLEND_SHARES for ear in (ll + rl, rr + lr)]
     parts = [third_octave((1 - share) ** 2 + abs(share * ear) ** 2)[band] for share, ear in blends]
     best, best_kept = 0, -np.inf
-    for delay in range(NATURAL_TAPS):
+    for delay in range(BLEND_DELAYS):
         dry = np.exp(-2j * np.pi * freqs * delay / RATE)
         kept = min(float(np.min(third_octave(abs((1 - share) * dry + share * ear) ** 2)[band] / part))
                    for (share, ear), part in zip(blends, parts))
@@ -251,13 +221,11 @@ def shifted(x, samples):
     return x[-samples:]
 
 
-def finished(full, taps, scaled):
-    """`full` cut to `taps` and moved so that its `blend_delay` is DRY_DELAY; `scaled`
-    brings it to 0 dB mono at 1 kHz after the cut."""
+def finished(full, taps):
+    """`full` cut to `taps` and moved so that its `blend_delay` is DRY_DELAY."""
 
     def cut(samples):
-        paths = tuple(faded(shifted(x, samples), taps) for x in full)
-        return normalized(paths) if scaled else paths
+        return tuple(faded(shifted(x, samples), taps) for x in full)
 
     move = DRY_DELAY - blend_delay(cut(0))
     return cut(move), move
@@ -313,14 +281,6 @@ def target_error(paths, targets=(MONO_DB, SIDE_DB)):
     return worst
 
 
-def flatness(paths):
-    """The lowest and highest smoothed mono level, 100 Hz–12 kHz."""
-    freqs = np.fft.rfftfreq(FFT, 1 / RATE)
-    band = (freqs >= 100) & (freqs <= 12000)
-    levels = 10 * np.log10(third_octave(mono_side(paths)[0])[band])
-    return levels.min(), levels.max()
-
-
 def file_name(subject, azimuth, elevation, voicing):
     return f'sadie-{subject}-az{azimuth}-el{elevation}-{voicing}.wav'
 
@@ -347,32 +307,24 @@ def build(sofa):
         # Receiver 0 is the left ear.
         return (left[0], right[0], left[1], right[1])
 
-    files, moves, flat, errors, mono_errors = {}, [], [], [], []
+    files, moves, errors, mono_errors = {}, [], [], []
     for elevation in ELEVATIONS:
         for azimuth in AZIMUTHS:
             measured = pair(azimuth, elevation)
-            calm, calm_move = finished(natural(measured), NATURAL_TAPS, True)
-            intense, intense_move = finished(voiced(measured), INTENSE_TAPS, False)
-            apart, apart_move = finished(separated(measured), INTENSE_TAPS, False)
-            files[file_name(subject, azimuth, elevation, 'natural')] = calm
+            intense, intense_move = finished(voiced(measured), INTENSE_TAPS)
+            apart, apart_move = finished(separated(measured), INTENSE_TAPS)
             files[file_name(subject, azimuth, elevation, 'intense')] = intense
             files[file_name(subject, azimuth, elevation, 'separated')] = apart
-            moves += [calm_move, intense_move, apart_move]
-            flat.append(flatness(calm))
+            moves += [intense_move, apart_move]
             errors.append(target_error(intense))
             mono_errors.append(target_error(apart, (MONO_DB,)))
-            if (azimuth, elevation) in ((30, 0), (47, 0)):
+            if (azimuth, elevation) == (47, 0):
                 reference = band_db(mono_side(measured)[0], 1000)
                 report(f'SOFA {azimuth}°', measured, reference)
-            if (azimuth, elevation) == (30, 0):
-                report('Natural 30°', calm, 0)
-            if (azimuth, elevation) == (47, 0):
                 report('Intense 47°', intense, 0)
                 report('Separated 47°', apart, 0)
-    lows, highs = zip(*flat)
     print(f'{subject}: {len(files)} sets; moved {min(moves):+d} to {max(moves):+d} samples to blend at {DRY_DELAY}')
-    print(f'{subject}: natural mono 100 Hz–12 kHz within {min(lows):+.2f} to {max(highs):+.2f} dB; '
-          f'intense mono and side within {max(errors):.2f} dB of the targets, '
+    print(f'{subject}: intense mono and side within {max(errors):.2f} dB of the targets, '
           f'separated mono within {max(mono_errors):.2f} dB, 30 Hz–16 kHz')
     return files
 
@@ -394,7 +346,7 @@ def main(arguments):
                 (out / name).write_bytes(data)
     if different:
         raise SystemExit(f'{len(different)} files differ from {out}, the first {different[0]}')
-    print(f'{"Checked" if check else "Wrote"} {out}/sadie-*-az*-el*-{{natural,intense,separated}}.wav')
+    print(f'{"Checked" if check else "Wrote"} {out}/sadie-*-az*-el*-{{intense,separated}}.wav')
 
 
 if __name__ == '__main__':

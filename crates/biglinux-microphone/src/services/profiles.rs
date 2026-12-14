@@ -188,6 +188,30 @@ pub fn apply(name: &str) -> io::Result<Applied> {
     })
 }
 
+/// Every preference back to what a first start has, in one transaction as
+/// a scenario applies: the calibrations, which are measurements, the saved
+/// scenarios and the window's layout stay.
+///
+/// # Errors
+///
+/// When the settings cannot be locked, read or written.
+pub fn reset() -> io::Result<()> {
+    let _lock = SettingsLock::acquire()?;
+    let settings = AppSettings::load_strict()?;
+    let defaults = AppSettings {
+        mic_calibration: settings.mic_calibration,
+        profiles: ProfilesConfig {
+            active: None,
+            ..settings.profiles
+        },
+        ui: settings.ui,
+        ..AppSettings::default()
+    };
+    defaults.save()?;
+    reconcile::apply(&defaults);
+    Ok(())
+}
+
 /// Point the session at the scenario's microphone, if it is here.
 fn switch_microphone(profile: &Profile) -> MicrophoneOutcome {
     let (sources, default_id) = snapshot_sources();

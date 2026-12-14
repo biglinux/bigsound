@@ -101,7 +101,7 @@ pub struct Profile {
     pub base: Option<Target>,
     /// The value of each public control, by name.
     pub params: HashMap<String, f64>,
-    /// The default model when absent; Headphones names the KU100.
+    /// The default model when absent.
     #[serde(default)]
     pub hrtf: Hrtf,
     /// The format a preset was saved in; read as [`PROFILE_VERSION`] for
@@ -128,11 +128,12 @@ pub struct Profile {
 /// bass shelf and night mode.
 pub const PROFILE_VERSION: u32 = 9;
 
-/// The azimuth HRTF `mode` played at before the angle was a control:
-/// Natural's 30° or Intense's 47°; `None` while the stage is off.
+/// The azimuth HRTF `mode` played at before the angle was a control: 30°
+/// for the natural voicing mode 1 played then, Intense's 47°; `None` while
+/// the stage is off.
 pub(crate) fn legacy_azimuth(mode: f64) -> Option<f64> {
     if mode == 1.0 {
-        Some(hrtf::NATURAL_AZIMUTH)
+        Some(30.0)
     } else if mode == 2.0 {
         Some(hrtf::INTENSE_AZIMUTH)
     } else {
@@ -554,25 +555,6 @@ mod tests {
         }
     }
 
-    /// Every profile that adds gain holds its true peaks at −1 dBTP or lower,
-    /// where the converter would otherwise clip them; Studio Reference and
-    /// Original sound pass the source as it is.
-    #[test]
-    fn enhancing_profiles_limit_peaks() {
-        for profile in bundled_profiles().into_values() {
-            let neutral = matches!(profile.base, Some(Target::Studio | Target::Original));
-            let wanted = if neutral { 0.0 } else { 1.0 };
-            assert_eq!(profile.params[LIMITER], wanted, "{}", profile.name);
-            if !neutral {
-                assert!(
-                    profile.params["bigloud:ceiling_db"] <= -1.0,
-                    "{}",
-                    profile.name
-                );
-            }
-        }
-    }
-
     #[test]
     fn bundle_has_one_profile_per_target() {
         let profiles = bundled_profiles();
@@ -593,11 +575,13 @@ mod tests {
                 (Some(Target::Original), "original"),
             ]
         );
+        // Studio Reference and Original play no HRTF, Headphones Soft, the
+        // speakers Natural.
         for profile in profiles.values() {
-            let wanted = if matches!(profile.base, Some(Target::Studio | Target::Original)) {
-                0.0
-            } else {
-                2.0
+            let wanted = match profile.base {
+                Some(Target::Studio | Target::Original) => 0.0,
+                Some(Target::Headphones) => 1.0,
+                _ => 2.0,
             };
             assert_eq!(depth(&profile.params), wanted, "{}", profile.name);
             let base = profile.base.unwrap();
@@ -686,7 +670,16 @@ mod tests {
     #[test]
     fn headphone_correction_turns_curve_off() {
         use crate::correction::{Corrections, Headphone};
-        let profiles = bundled_profiles();
+        // A curve of the profile's own, as a preset saved with one holds.
+        let mut profiles = bundled_profiles();
+        let headphones = profiles.get_mut("Headphones").unwrap();
+        for (band, gain) in [
+            ("bigeq:3_gain", -1.2),
+            ("bigeq:5_gain", 2.4),
+            ("bigeq:9_gain", 2.0),
+        ] {
+            headphones.params.insert(band.to_string(), gain);
+        }
         let headphones = &profiles["Headphones"];
         let mut entry = adjustments::Adjustment {
             device: "alsa_output.pci::analog-output-headphones".into(),

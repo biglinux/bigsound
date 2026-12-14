@@ -128,12 +128,6 @@ A default output that is neither a sound card nor a Bluetooth device, such
 as a filter, is not checked. The line goes away as soon as the reason no
 longer applies.
 
-A Bluetooth device that does not declare itself headphones asks **Looks
-like headphones?**, with **Optimize for headphones** and a button to
-dismiss the question. A USB output that declares itself neither headphones
-nor a speaker asks **Do you record or stream with this device?**, with
-**Use the original sound** and a button to dismiss the question; both
-answers stay remembered for the device.
 
 While a Bluetooth headset is the output in use and a program records its
 microphone, the headset is in its call mode, which plays music muffled. The
@@ -142,14 +136,22 @@ after another microphone: it becomes the microphone in use, the programs
 recording the headset move to it, and the headset goes back to its mode for
 music.
 
-Under the card are **Type of device** and **Night mode**. **Type of device**
-is **Automatic** (named after the type it chose) or one of Laptop speakers,
+Right under it, a card says what BigSound optimizes the output for:
+"Optimized for Laptop speakers", who chose it ("Chosen by BigSound" or
+"Chosen by you") and what the type does. **Change** opens the list of
+types: **Automatic** (named after the type it picks), Laptop speakers,
 Headphones, Bluetooth speaker, TV or monitor, Speakers and **Original sound
-(no enhancements)**, each with what it does in the list, and the profile of
-yours that plays, while one does. What each type does is in
-[Profiles](profiles.md).
+(no enhancements)**, and the profile of yours that plays, while one does.
+While you chose the type, **Back to automatic** gives the output
+Automatic's pick again. What each type does is in [Profiles](profiles.md).
 
-**Night mode** lowers explosions and other sudden bursts while dialogue
+An output BigSound does not recognize plays the original sound, and the
+card asks **Speaker or headphones?** instead, with **Speaker**,
+**Headphones** and **Other…**, which opens the same list; the answer stays
+remembered for the device on that socket. Its row in Devices can also
+dismiss the question.
+
+After the card, **Night mode** lowers explosions and other sudden bursts while dialogue
 stays in front: a peak stage at 4:1 above −12 dBFS, without makeup gain;
 while it is on, the volume holds steady as if **Steady volume** were at A
 lot or more.
@@ -157,7 +159,7 @@ lot or more.
 **Original sound (no enhancements)** is how a device's enhancements are
 turned off: "BigSound leaves the sound of this device alone; no delay". On
 a Bluetooth device it says "No enhancements; only Bluetooth's protection
-against distortion stays". Chosen, the type's line says "No enhancements:
+against distortion stays". Chosen, the card says "No enhancements:
 night mode, equalizer and adjustments are off", Sound outputs marks its row
 with **In use · Original sound**, and Night mode, **Adjust to my hearing**,
 the **Equalizer** and Adjust to my taste are unavailable: BigSound refuses
@@ -239,22 +241,22 @@ from −30 to 0 dB. Then come:
 - **Equalizer**, which opens the [voice's equalizer](#voice-equalizer).
 
 Under the card, one card per filter:
-- **Reduce background noise**: "Removes fan, keyboard, traffic and room
-  noise". Its menu holds **Off**, **Economical (DFN3)**, DeepFilterNet3,
-  light on the processor, and **High quality (DPDFNet)**, the 48 kHz
-  DPDFNet-2, which removes more for some 5 times the processor. Either
-  also silences the microphone while you do not speak, about 66 ms of
-  delay in all; with Off the microphone goes through untouched, for music
-  or sound you want to record. Choosing a filter turns the microphone
-  filters on, if they were off. **Intensity**, while a filter runs, says
-  how much of the noise goes; less keeps the voice more natural. **Voice
-  detection**, while a filter runs, goes from 1, which keeps quiet voices
-  and lets more noise through, to 5, which silences more noise and can cut
-  words said quietly. With
-  Economical and one of its settings made on the command line
-  (`dfn-snr-gate`, `dfn-post-filter` or `dfn-startup-mute`), a line says
+- **Reduce background noise**, with a switch: on, "Removes fan, keyboard,
+  traffic and room noise", and its tile takes the accent color; off, the
+  microphone goes through untouched, for music or sound you want to
+  record. While it runs, **Quality** chooses the AI model: **Light**,
+  DeepFilterNet3 ("AI model DFN3: light on the processor"), or **High
+  quality**, the 48 kHz DPDFNet-2, which removes more for some 5 times the
+  processor. Either also silences the microphone while you do not speak,
+  about 66 ms of delay in all. Turning it on turns the microphone filters
+  on, if they were off. **Intensity** says how much of the noise goes;
+  less keeps the voice more natural. **Voice
+  detection**: "Mutes the sound while no one speaks. 1 keeps quiet voices;
+  5 mutes more and may cut faint words." With Light and one of its
+  settings made on the command line (`dfn-snr-gate`, `dfn-post-filter` or
+  `dfn-startup-mute`), a line says
   "Values set on the command line replace the recommended ones for the
-  Economical noise filter.", with **Back to default**.
+  DFN3 model.", with **Back to default**.
 - **Reduce room echo**: "Removes from the recording the sound you hear on
   speakers connected to the computer". Its menu holds **Automatic**, which
   removes it when the microphone can hear the speakers and not with
@@ -264,12 +266,12 @@ Under the card, one card per filter:
 - **Only my voice** (experimental), "Removes the voices of other people".
   It uses VoxLock (it learns from 3 s of your voice; about 36 ms of delay,
   one whole processor core), which removes the other voices but not the
-  noise. It is independent of the noise filter: with a filter chosen, the
-  filter cleans the sound first and VoxLock lets only your voice through;
-  with Off, VoxLock runs alone.
+  noise. It is independent of the noise filter: with the noise filter on, it
+  cleans the sound first and VoxLock lets only your voice through; with it
+  off, VoxLock runs alone.
 
 With no settings of yours, Even out starts at 30%, Reduce background noise
-on Economical at 90% intensity, and Reduce room echo on Automatic.
+on Light at 90% intensity, and Reduce room echo on Automatic.
 
 ### Only my voice
 
@@ -350,7 +352,8 @@ take it further. The curve is computed with the same filters that play the
 sound, and the caption says its range.
 
 **Curve** plays **Standard**, the profile's, **Flat**, or **Custom**, the
-last one you shaped, which stays kept while another plays. **Automatic
+last one you shaped, which stays kept while another plays. Flat shows
+only while Standard is not flat already, as with a profile of yours. **Automatic
 volume** lowers the sound as much as the points raise it, so a boost
 changes the tone and not the loudness.
 
@@ -406,9 +409,9 @@ And on the second:
   plays. The menu starts with "Always the device in use (now …)", the
   default.
 - The media player buttons, when one matches the program (see below).
-- **Clearer voice**, which turns the voice filter on for that program only;
+- **Voice**, which turns the voice filter on for that program only;
   with it on, **Turn on every time in this program** appears (see
-  [Clearer voice](clearer-voice.md)).
+  [Voice in programs](clearer-voice.md)).
 - **Volume of each side** (or **Volume of each channel**), on a sound with
   two sides or more: shows a volume for each side, with the percentage that
   accepts typing. The card's volume keeps the difference between the sides.
@@ -500,7 +503,7 @@ one of them alone, as its page:
   "none, nothing playing". Microphones has the same line.
 - On the output in use, **More settings** also has **Adjust to my
   hearing**, described below.
-- A Bluetooth device recognized as a speaker asks "Looks like headphones?".
+- An output BigSound does not recognize asks "Speaker or headphones?".
 - Play on several places is in the output list, in [Listen](#listen).
 
 **Adjust to my hearing** opens a page that tunes the sound of the output in

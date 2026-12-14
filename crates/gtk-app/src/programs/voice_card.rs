@@ -27,7 +27,7 @@ pub(super) struct VoiceCard {
     link: Weak<VoiceLink>,
 }
 
-/// The card's tile, "Clearer voice" and, under it, the line that says
+/// The card's tile, "Voice" and, under it, the line that says
 /// which programs.
 fn head() -> (gtk::Box, gtk::Label) {
     let tile = gtk::Image::builder()
@@ -40,7 +40,7 @@ fn head() -> (gtk::Box, gtk::Label) {
         .accessible_role(gtk::AccessibleRole::Presentation)
         .build();
     let title = text(&["heading"]);
-    title.set_text(&tr("Clearer voice"));
+    title.set_text(&tr("Voice"));
     let about = text(&["dim-label", "caption"]);
     (card_head(&tile, &title, &about), about)
 }
@@ -61,9 +61,9 @@ impl VoiceCard {
     pub(super) fn new(link: &Weak<VoiceLink>) -> Rc<Self> {
         let updating = Rc::new(Cell::new(false));
         let (head, about) = head();
-        let quality = quality_group(&tr("Quality of the voice highlighting of the programs"));
+        let quality = quality_group(&tr("Quality of Voice in the programs"));
         let mut spec = Spec::new("intensity", "", "", 0.0, 100.0, 1.0, 1.0, Unit::Percent);
-        spec.title = tr("Intensity of the voice highlighting of the programs");
+        spec.title = tr("Intensity of Voice in the programs");
         let (writes, shown) = (link.clone(), updating.clone());
         let intensity = Slider::new(spec, gtk::Orientation::Horizontal, false, move |slider| {
             if !shown.get() {
@@ -86,7 +86,7 @@ impl VoiceCard {
         root.set_visible(false);
         root.set_spacing(12);
         root.update_property(&[gtk::accessible::Property::Label(&tr(
-            "Settings of the voice highlighting of the programs",
+            "Settings of Voice in the programs",
         ))]);
         root.append(&head);
         root.append(&quality_line(&quality));

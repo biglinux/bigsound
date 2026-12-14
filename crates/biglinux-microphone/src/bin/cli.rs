@@ -60,6 +60,7 @@ enum Cmd {
     LevelRange,
     ListenBack,
     Profile,
+    Defaults,
     Autostart,
     Agc,
     Set,
@@ -82,6 +83,7 @@ impl Cmd {
             "level-range" => Self::LevelRange,
             "listen-back" => Self::ListenBack,
             "profile" => Self::Profile,
+            "defaults" => Self::Defaults,
             "autostart" => Self::Autostart,
             "agc" => Self::Agc,
             "set" => Self::Set,
@@ -108,6 +110,10 @@ impl Cmd {
             Self::LevelRange => published(level_range(&args.collect::<Vec<_>>())),
             Self::ListenBack => listen_back(args.next()),
             Self::Profile => profile(args.next(), args.next()),
+            Self::Defaults => published(match biglinux_microphone::services::profiles::reset() {
+                Ok(()) => ExitCode::SUCCESS,
+                Err(error) => io_failed(&error),
+            }),
             Self::Autostart => autostart(),
             Self::Agc => biglinux_microphone::agc::run(),
             Self::Set => published(set_settings(&args.collect::<Vec<_>>())),
@@ -233,6 +239,9 @@ COMMANDS:
                     Scenarios: a whole set of preferences under a name. A
                     scenario remembers the microphone it wants but never a
                     calibration, which is a measurement rather than a choice
+    defaults        Every preference back to what a first start has, and
+                    published; the calibrations, the saved scenarios and the
+                    window's layout stay
     models          Print one JSON row per noise model: plugin, label,
                     sample rate and whether that plugin is installed
     autostart       Retire what older releases left, then apply (runs at

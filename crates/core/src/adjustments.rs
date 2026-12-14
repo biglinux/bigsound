@@ -283,7 +283,10 @@ impl Adjustments {
         // An answer saved before outputs had keys names the node alone.
         let node = key.split_once("::").map_or(key, |(node, _)| node);
         let said = |name: &str| self.outputs.iter().find(|output| output.key == name);
-        let mut output = said(key).or_else(|| said(node)).cloned().unwrap_or_default();
+        let mut output = said(key)
+            .or_else(|| said(node))
+            .cloned()
+            .unwrap_or_default();
         output.key = key.to_string();
         output
     }
@@ -646,7 +649,10 @@ mod tests {
         };
         assert_eq!(said("bluez_output.AA.1"), (true, false, false));
         // Read by the key of the node on a Route, as outputs are now.
-        assert_eq!(said("bluez_output.AA.1::headset-output"), (true, false, false));
+        assert_eq!(
+            said("bluez_output.AA.1::headset-output"),
+            (true, false, false)
+        );
         assert_eq!(
             parsed.output("bluez_output.AA.1::headset-output").key,
             "bluez_output.AA.1::headset-output"

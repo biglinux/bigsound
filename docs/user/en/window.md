@@ -141,15 +141,15 @@ Right under it, a card says what BigSound optimizes the output for:
 "Chosen by you") and what the type does. **Change** opens the list of
 types: **Automatic** (named after the type it picks), Laptop speakers,
 Headphones, Bluetooth speaker, TV or monitor, Speakers and **Original sound
-(no enhancements)**, and the profile of yours that plays, while one does.
-While you chose the type, **Back to automatic** gives the output
-Automatic's pick again. What each type does is in [Profiles](profiles.md).
+(no enhancements)**, and the profiles you saved. While you chose the
+type, **Back to automatic** gives the output Automatic's pick again. What each type does is in [Profiles](profiles.md).
 
 An output BigSound does not recognize plays the original sound, and the
 card asks **Speaker or headphones?** instead, with **Speaker**,
 **Headphones** and **Other…**, which opens the same list; the answer stays
-remembered for the device on that socket. Its row in Devices can also
-dismiss the question.
+remembered for the device on that socket. Its row in
+[Sound outputs](#sound-outputs-and-microphones) can also dismiss the
+question.
 
 After the card, **Night mode** lowers explosions and other sudden bursts while dialogue
 stays in front: a peak stage at 4:1 above −12 dBFS, without makeup gain;

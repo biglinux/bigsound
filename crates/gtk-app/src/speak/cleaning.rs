@@ -668,7 +668,7 @@ impl Cleaning {
         self.noise_about.set_text(&if on {
             tr("Removes fan, keyboard, traffic and room noise")
         } else {
-            tr("Off: the microphone records everything as it comes, good for music")
+            tr("Off: background noise stays, good for music")
         });
     }
 

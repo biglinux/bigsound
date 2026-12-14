@@ -942,9 +942,6 @@ msgstr "マイク"
 msgid "What plays"
 msgstr "再生中の音"
 
-msgid "Clearer voice"
-msgstr "声をクリアに"
-
 msgid "Quality"
 msgstr "品質"
 
@@ -3831,6 +3828,9 @@ msgstr "スピーカー向けに最適化できませんでした"
 msgid "Could not restore the defaults"
 msgstr "デフォルトに戻せませんでした"
 
+msgid "Could not restore the microphone settings"
+msgstr "マイクの設定を戻せませんでした"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "閉じる：{device} は原音のまま"
 
@@ -3848,8 +3848,8 @@ msgid "Not recognized: it plays the original sound until you say"
 msgstr "認識されていません：指定するまで原音を再生します"
 
 #: crates/gtk-app/src/speak/cleaning.rs
-msgid "Off: the microphone records everything as it comes, good for music"
-msgstr "オフ：マイクは入ってくる音をそのまま録音します。音楽向き"
+msgid "Off: background noise stays, good for music"
+msgstr "オフ：背景ノイズは残ります。音楽向き"
 
 #: crates/gtk-app/src/processing/kind_card.rs
 msgid "Optimized for"

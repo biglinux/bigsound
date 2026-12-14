@@ -286,4 +286,6 @@ earlier version loads converted to the current format:
   curve passes through, its compressor amount (`bigloud:amount`) as
   `bigloud:level`, the leveler's amount, unless it has one, and the
   loudness target of −16 LUFS.
+- Without `bighrtf:voice`, the headphone voicing stays off: the profile's
+  own equalizer holds its curve.
 - Without `base`, the profile counts as `caixas`.

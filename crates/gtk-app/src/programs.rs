@@ -1,7 +1,7 @@
 //! Programs: a card for every program playing, in the order they started,
 //! with "Computer alerts" at the end of Playing, and a card for every
 //! program recording under Recording; "Nothing playing" while there is neither.
-//! "Clearer voice" sends a playing program through the noise filter
+//! "Voice" sends a playing program through the noise filter
 //! WirePlumber hosts, whose settings show in a card of their own while a
 //! program uses it.
 mod card;

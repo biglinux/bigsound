@@ -917,3 +917,20 @@ fn screen_audio_by_profiles() {
     assert!(graph.over_a_screen(4));
     assert!(!graph.over_a_screen(9), "a card the graph does not hold");
 }
+
+/// An empty application name, as some programs set, falls to the binary.
+#[test]
+fn program_name_skips_empty_names() {
+    let program = |app_name: Option<&str>, app_binary: Option<&str>| {
+        Node {
+            app_name: app_name.map(str::to_owned),
+            app_binary: app_binary.map(str::to_owned),
+            ..node(1, NodeKind::CaptureStream, "label")
+        }
+        .program_name()
+    };
+    assert_eq!(program(Some("Firefox"), Some("firefox")), "Firefox");
+    assert_eq!(program(Some(""), Some("recorder")), "recorder");
+    assert_eq!(program(None, Some("")), "label");
+    assert_eq!(program(None, None), "label");
+}

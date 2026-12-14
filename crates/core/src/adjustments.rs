@@ -115,7 +115,9 @@ pub fn valid_output_name(name: &str) -> bool {
 /// What the person said about an output on one Route, by its key.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Output {
-    /// The output's key, as a device's (see [`Adjustment::device`]).
+    /// The output's key, as a device's (see [`Adjustment::device`]). Files
+    /// keep it as `name`, the field that held the `node.name` before outputs
+    /// had keys; on an output without a Route the two are the same.
     #[serde(rename = "name")]
     pub key: String,
     /// Automatic takes it for a headphone.
@@ -212,11 +214,21 @@ impl Adjustments {
     /// Forget what the person chose and changed on each device, what they
     /// said of each output and the outputs playing together, as on first
     /// use. A device's corrections, measured for it, stay, in Automatic on
-    /// the profile it played.
+    /// the profile it played, and so does the answer that it is a headphone,
+    /// without which an output Automatic does not know plays none of them.
     pub fn reset_keeping_corrections(&mut self) {
-        self.outputs.clear();
         self.multi_output = MultiOutput::default();
         self.devices.retain(|entry| !entry.corrections.is_empty());
+        self.outputs = self
+            .devices
+            .iter()
+            .map(|entry| self.output(&entry.device))
+            .filter(|output| output.headphone)
+            .map(|output| Output {
+                dismissed: false,
+                ..output
+            })
+            .collect();
         for entry in &mut self.devices {
             entry.changes.clear();
             entry.head_model = None;
@@ -272,14 +284,15 @@ impl Adjustments {
     /// What the person said about the output whose key is `key`; nothing,
     /// until they answer.
     pub fn output(&self, key: &str) -> Output {
-        self.outputs
-            .iter()
-            .find(|output| output.key == key)
+        // An answer saved before outputs had keys names the node alone.
+        let node = key.split_once("::").map_or(key, |(node, _)| node);
+        let said = |name: &str| self.outputs.iter().find(|output| output.key == name);
+        let mut output = said(key)
+            .or_else(|| said(node))
             .cloned()
-            .unwrap_or_else(|| Output {
-                key: key.to_string(),
-                ..Output::default()
-            })
+            .unwrap_or_default();
+        output.key = key.to_string();
+        output
     }
 
     /// The devices remembered, most recently adjusted first.
@@ -294,10 +307,18 @@ impl Adjustments {
 
     /// Record `output` as the newest answer. Returns whether anything changed.
     pub fn set_output(&mut self, output: Output) -> bool {
-        if self.output(&output.key) == output {
+        // An answer for the node alone, saved before outputs had keys, gives
+        // way to the one given now.
+        let node = output.key.split_once("::").map(|(node, _)| node);
+        let legacy = self
+            .outputs
+            .iter()
+            .any(|entry| Some(entry.key.as_str()) == node);
+        if !legacy && self.output(&output.key) == output {
             return false;
         }
-        self.outputs.retain(|entry| entry.key != output.key);
+        self.outputs
+            .retain(|entry| entry.key != output.key && Some(entry.key.as_str()) != node);
         if output.headphone || output.speaker || output.dismissed {
             self.outputs.insert(0, output);
             self.outputs.truncate(OUTPUTS_LIMIT);
@@ -639,6 +660,15 @@ mod tests {
             (output.headphone, output.speaker, output.dismissed)
         };
         assert_eq!(said("bluez_output.AA.1"), (true, false, false));
+        // Read by the key of the node on a Route, as outputs are now.
+        assert_eq!(
+            said("bluez_output.AA.1::headset-output"),
+            (true, false, false)
+        );
+        assert_eq!(
+            parsed.output("bluez_output.AA.1::headset-output").key,
+            "bluez_output.AA.1::headset-output"
+        );
         assert_eq!(
             said("alsa_output.usb-Mic-00.analog-stereo"),
             (false, false, true)
@@ -647,7 +677,8 @@ mod tests {
 
     /// Guards: persisted data: restoring the defaults forgets the choices
     /// and answers of every device and output, and keeps each device's
-    /// corrections, in Automatic with nothing changed.
+    /// corrections, in Automatic with nothing changed, with the answer that
+    /// it is a headphone.
     #[test]
     fn reset_keeps_only_corrections() {
         let mut adjustments = Adjustments::default();
@@ -662,8 +693,17 @@ mod tests {
         adjustments.remember(measured);
         adjustments.set_output(Output {
             key: "plain".into(),
-            speaker: true,
+            headphone: true,
             ..Output::default()
+        });
+        let headphone = Output {
+            key: "measured".into(),
+            headphone: true,
+            ..Output::default()
+        };
+        adjustments.set_output(Output {
+            dismissed: true,
+            ..headphone.clone()
         });
         adjustments.multi_output.outputs = vec!["a".into(), "b".into()];
         adjustments.reset_keeping_corrections();
@@ -672,8 +712,42 @@ mod tests {
         assert_eq!(kept.corrections, corrected());
         assert!(kept.changes.is_empty() && kept.custom_curve.is_empty());
         assert_eq!((kept.chosen, &kept.head_model), (Some(false), &None));
-        assert!(adjustments.outputs().is_empty());
+        assert_eq!(adjustments.outputs(), [headphone]);
         assert_eq!(adjustments.multi_output, MultiOutput::default());
+    }
+
+    /// An answer saved under the node alone, before outputs had keys, stays
+    /// with the device its Restore keeps, under the device's key, and gives
+    /// way to the next answer about that output.
+    #[test]
+    fn legacy_answers_follow_their_output() {
+        let mut adjustments = Adjustments::default();
+        let mut measured = adjustment("sink::headphones", 0.3);
+        measured.corrections = corrected();
+        adjustments.remember(measured);
+        adjustments.set_output(Output {
+            key: "sink".into(),
+            headphone: true,
+            ..Output::default()
+        });
+        let mut reset = adjustments.clone();
+        reset.reset_keeping_corrections();
+        let kept = Output {
+            key: "sink::headphones".into(),
+            headphone: true,
+            ..Output::default()
+        };
+        assert_eq!(reset.outputs(), std::slice::from_ref(&kept));
+        assert!(adjustments.output("sink::headphones").headphone);
+        // The same answer, given again, is kept under the key alone.
+        assert!(adjustments.set_output(kept.clone()));
+        assert_eq!(adjustments.outputs(), [kept]);
+        adjustments.set_output(Output {
+            key: "sink::headphones".into(),
+            ..Output::default()
+        });
+        assert!(!adjustments.output("sink::headphones").headphone);
+        assert!(adjustments.outputs().is_empty());
     }
 
     fn corrected() -> crate::correction::Corrections {

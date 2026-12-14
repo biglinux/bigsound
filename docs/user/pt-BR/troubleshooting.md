@@ -99,6 +99,7 @@ ligada, não aparece: não há o que oferecer.
 ```text
 processing: on
 device: Áudio interno Estéreo analógico [alsa_output.pci-0000_00_1f.3.analog-stereo]
+key: alsa_output.pci-0000_00_1f.3.analog-stereo::analog-output-headphones
 graph: live
 limiter: off
 profile: Headphones
@@ -106,7 +107,9 @@ choice: automatic
 ```
 
 - `processing` diz se o processamento está ligado.
-- `device` é o dispositivo processado, com o `node.name` entre colchetes.
+- `device` é o dispositivo processado, com o `node.name` entre colchetes;
+  `key` acrescenta o conector em uso e indica a saída em `bigsound device`
+  e `bigsound headphone-correction`.
   `device: none` quer dizer que a saída padrão não é uma placa de som nem um
   Bluetooth, como um filtro ou uma saída de rede; o BigSound não processa
   essas saídas.

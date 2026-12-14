@@ -182,6 +182,26 @@ pub(crate) fn notice(
     line
 }
 
+/// A [`notice`] whose words never change: `title` as a heading over the
+/// caption `detail`.
+pub(crate) fn fixed_notice(
+    kind: &str,
+    icon: &str,
+    (title, detail): (&str, &str),
+    action: &impl IsA<gtk::Widget>,
+) -> gtk::Box {
+    let title_label = text(&["heading"]);
+    title_label.set_text(title);
+    let detail_label = text(&["caption"]);
+    detail_label.set_text(detail);
+    notice(
+        kind,
+        icon,
+        (&title_label, &detail_label),
+        Some(action.upcast_ref()),
+    )
+}
+
 /// A Bluetooth headset in use whose microphone a program records from: the
 /// card is in its call mode, which plays music muffled.
 #[derive(Clone, Debug, PartialEq)]
@@ -236,16 +256,15 @@ fn call_on_headset(graph: &Graph) -> Option<Call> {
 /// "The headset's microphone is in a call", hidden, with the button that
 /// moves the call to another microphone.
 fn call_notice() -> (gtk::Box, gtk::Button) {
-    let title = text(&["heading"]);
-    title.set_text(&tr("The headset's microphone is in a call"));
-    let detail = text(&["caption"]);
-    detail.set_text(&tr("Meanwhile, music on the headset sounds muffled"));
     let button = gtk::Button::new();
-    let line = notice(
+    let line = fixed_notice(
         "caution",
         "dialog-warning-symbolic",
-        (&title, &detail),
-        Some(button.upcast_ref()),
+        (
+            &tr("The headset's microphone is in a call"),
+            &tr("Meanwhile, music on the headset sounds muffled"),
+        ),
+        &button,
     );
     line.set_visible(false);
     (line, button)
@@ -270,15 +289,14 @@ fn several_places() -> (
     let adjust = gtk::ToggleButton::builder()
         .label(tr("Adjust the sync"))
         .build();
-    let title = text(&["heading"]);
-    title.set_text(&tr("The places may play a little out of sync"));
-    let detail = text(&["caption"]);
-    detail.set_text(&tr("Adjust it if one of them sounds ahead of the other"));
-    let warned = notice(
+    let warned = fixed_notice(
         "note",
         "dialog-information-symbolic",
-        (&title, &detail),
-        Some(adjust.upcast_ref()),
+        (
+            &tr("The places may play a little out of sync"),
+            &tr("Adjust it if one of them sounds ahead of the other"),
+        ),
+        &adjust,
     );
     let revealer = gtk::Revealer::builder().child(&sync).build();
     adjust

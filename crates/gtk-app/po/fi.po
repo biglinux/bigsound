@@ -1022,9 +1022,6 @@ msgstr "Mikrofonit"
 msgid "What plays"
 msgstr "Soiva ääni"
 
-msgid "Clearer voice"
-msgstr "Selkeämpi puhe"
-
 msgid "Quality"
 msgstr "Laatu"
 
@@ -4159,6 +4156,9 @@ msgstr "Kaiuttimille ei voitu optimoida"
 msgid "Could not restore the defaults"
 msgstr "Oletuksia ei voitu palauttaa"
 
+msgid "Could not restore the microphone settings"
+msgstr "Mikrofonin asetuksia ei voitu palauttaa"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "Hylkää: pidä alkuperäinen ääni laitteessa {device}"
 
@@ -4176,8 +4176,8 @@ msgid "Not recognized: it plays the original sound until you say"
 msgstr "Ei tunnistettu: toistaa alkuperäistä ääntä, kunnes kerrot"
 
 #: crates/gtk-app/src/speak/cleaning.rs
-msgid "Off: the microphone records everything as it comes, good for music"
-msgstr "Pois: mikrofoni tallentaa kaiken sellaisenaan, sopii musiikille"
+msgid "Off: background noise stays, good for music"
+msgstr "Pois: taustamelu jää, sopii musiikille"
 
 #: crates/gtk-app/src/processing/kind_card.rs
 msgid "Optimized for"

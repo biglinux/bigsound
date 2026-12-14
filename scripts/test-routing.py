@@ -328,8 +328,10 @@ class AudioSession:
         return proc
 
     def call(self, *args, timeout=15):
-        # Callers read the exit status themselves.
-        return subprocess.run(args, check=False, env=self.env, capture_output=True, text=True, timeout=timeout)
+        # Callers read the exit status themselves. No terminal answers a
+        # command's question, as `bigsound reset` asks one.
+        return subprocess.run(args, check=False, env=self.env, stdin=subprocess.DEVNULL,
+                              capture_output=True, text=True, timeout=timeout)
 
     def run(self, *args, ok=True, timeout=15):
         """The output of `args`; with `ok`, an AssertionError when it fails."""
@@ -842,7 +844,22 @@ def check_device_finite_controls(m):
     assert controls['bigloud:amount'] == before['bigloud:amount'], (before, controls)
     m.run('pw-metadata', '-n', 'bigsound-devices', '0', key, written, 'Spa:String:JSON')
     wait_for(lambda: m.graph_controls(LAPTOP) == before, 'the graph back on its entry')
-    print("ok - an output keeps the graph's value for an infinite control in its entry")
+    # An entry Automatic no longer picks, as Restore defaults leaves one a
+    # profile chosen before: the output plays Automatic's pick with what the
+    # entry's corrections carry, which belongs to the device.
+    carried = {'correction_l:1 gain': 3.0, 'bigloud:limiter': 1.0}
+    stale = dict(entry, automatic='BigSound', carried=carried,
+                 params=dict(entry['params'], **{'bigbass:mix': 0.25}))
+    m.run('pw-metadata', '-n', 'bigsound-devices', '0', key, json.dumps(stale), 'Spa:String:JSON')
+    wait_for(lambda: (m.graph_controls(LAPTOP) or {}).get('correction_l:1 gain') == 3.0,
+             'the correction of a stale entry over the pick')
+    controls = m.graph_controls(LAPTOP)
+    assert controls['bigloud:limiter'] == 1.0, controls
+    assert controls['bigbass:mix'] != 0.25, 'the pick, not the stale profile'
+    m.run('pw-metadata', '-n', 'bigsound-devices', '0', key, written, 'Spa:String:JSON')
+    wait_for(lambda: m.graph_controls(LAPTOP) == before, 'the graph back on its entry')
+    print("ok - an output keeps the graph's value for an infinite control in its entry, and a stale "
+          "entry's corrections over Automatic's pick")
 
 
 def check_unknown_voicing(m):

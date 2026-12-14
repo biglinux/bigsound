@@ -946,9 +946,6 @@ msgstr "마이크"
 msgid "What plays"
 msgstr "재생되는 소리"
 
-msgid "Clearer voice"
-msgstr "목소리 선명하게"
-
 msgid "Quality"
 msgstr "품질"
 
@@ -3859,6 +3856,9 @@ msgstr "스피커에 최적화할 수 없습니다"
 msgid "Could not restore the defaults"
 msgstr "기본값을 복원할 수 없습니다"
 
+msgid "Could not restore the microphone settings"
+msgstr "마이크 설정을 복원할 수 없습니다"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "닫기: {device}에서 원음 유지"
 
@@ -3876,8 +3876,8 @@ msgid "Not recognized: it plays the original sound until you say"
 msgstr "인식되지 않음: 알려 줄 때까지 원음을 재생합니다"
 
 #: crates/gtk-app/src/speak/cleaning.rs
-msgid "Off: the microphone records everything as it comes, good for music"
-msgstr "끔: 마이크가 들어오는 소리를 그대로 녹음합니다. 음악에 적합"
+msgid "Off: background noise stays, good for music"
+msgstr "끔: 배경 소음이 그대로 남습니다. 음악에 적합"
 
 #: crates/gtk-app/src/processing/kind_card.rs
 msgid "Optimized for"

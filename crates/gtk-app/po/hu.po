@@ -1021,9 +1021,6 @@ msgstr "Mikrofonok"
 msgid "What plays"
 msgstr "Ami szól"
 
-msgid "Clearer voice"
-msgstr "Tisztább beszéd"
-
 msgid "Quality"
 msgstr "Minőség"
 
@@ -4180,6 +4177,9 @@ msgstr "Nem sikerült hangszórókhoz optimalizálni"
 msgid "Could not restore the defaults"
 msgstr "Nem sikerült visszaállítani az alapértelmezéseket"
 
+msgid "Could not restore the microphone settings"
+msgstr "Nem sikerült visszaállítani a mikrofon beállításait"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "Elvetés: az eredeti hang marad ezen: {device}"
 
@@ -4197,8 +4197,8 @@ msgid "Not recognized: it plays the original sound until you say"
 msgstr "Nem felismert: az eredeti hangot játssza, amíg meg nem mondja"
 
 #: crates/gtk-app/src/speak/cleaning.rs
-msgid "Off: the microphone records everything as it comes, good for music"
-msgstr "Ki: a mikrofon mindent úgy rögzít, ahogy jön, zenéhez jó"
+msgid "Off: background noise stays, good for music"
+msgstr "Ki: a háttérzaj megmarad, zenéhez jó"
 
 #: crates/gtk-app/src/processing/kind_card.rs
 msgid "Optimized for"

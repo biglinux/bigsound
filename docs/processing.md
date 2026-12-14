@@ -194,7 +194,7 @@ against 11 %). The profiles leave the limiter off, since holding the peaks
 took the impact out of loud tracks; turned on, it plays at −1 dBTP with a
 50 ms release. Bluetooth holds it on at −1.5 dBTP, where its codecs clip.
 
-With the limiter off, as in the Studio Reference profile, the sound is only
+With the limiter off, as every profile but Bluetooth plays it, the sound is only
 delayed, by the same 77 samples, and it goes past 0 dBFS when the source
 does.
 

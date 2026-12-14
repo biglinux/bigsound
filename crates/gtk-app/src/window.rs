@@ -1046,12 +1046,18 @@ fn confirm_restore(opener: &gtk::Widget, client: &Weak<Client>) {
             return;
         };
         glib::spawn_future_local(async move {
-            if let Err(error) = client.call(vec![Command::RestoreDefaults]).await {
-                crate::show_error(
-                    &window,
-                    &tr("Could not restore the defaults"),
-                    &crate::cause(&error),
-                );
+            // Each part says its own failure: the sound settings may be back
+            // while the microphone's are not.
+            let failed = match client.call(vec![Command::RestoreDefaults]).await {
+                Err(error) => Some((tr("Could not restore the defaults"), error)),
+                Ok(()) => client
+                    .call(vec![Command::RestoreMicrophoneDefaults])
+                    .await
+                    .err()
+                    .map(|error| (tr("Could not restore the microphone settings"), error)),
+            };
+            if let Some((title, error)) = failed {
+                crate::show_error(&window, &title, &crate::cause(&error));
             }
         });
     });

@@ -980,9 +980,6 @@ msgstr "מיקרופונים"
 msgid "What plays"
 msgstr "מה שמתנגן"
 
-msgid "Clearer voice"
-msgstr "קול ברור יותר"
-
 msgid "Quality"
 msgstr "איכות"
 
@@ -4083,6 +4080,9 @@ msgstr "לא ניתן היה למטב לרמקולים"
 msgid "Could not restore the defaults"
 msgstr "לא ניתן היה לשחזר את ברירות המחדל"
 
+msgid "Could not restore the microphone settings"
+msgstr "לא ניתן היה לשחזר את הגדרות המיקרופון"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "ביטול: להשאיר את הצליל המקורי ב־{device}"
 
@@ -4100,8 +4100,8 @@ msgid "Not recognized: it plays the original sound until you say"
 msgstr "לא זוהה: מנגן את הצליל המקורי עד שתגידו"
 
 #: crates/gtk-app/src/speak/cleaning.rs
-msgid "Off: the microphone records everything as it comes, good for music"
-msgstr "כבוי: המיקרופון מקליט הכול כפי שזה מגיע, טוב למוזיקה"
+msgid "Off: background noise stays, good for music"
+msgstr "כבוי: רעשי הרקע נשארים, טוב למוזיקה"
 
 #: crates/gtk-app/src/processing/kind_card.rs
 msgid "Optimized for"

@@ -1022,9 +1022,6 @@ msgstr "Mikrofoni"
 msgid "What plays"
 msgstr "Zvuk koji svira"
 
-msgid "Clearer voice"
-msgstr "Jasniji glas"
-
 msgid "Quality"
 msgstr "Kvaliteta"
 
@@ -4161,6 +4158,9 @@ msgstr "Nije moguće optimizirati za zvučnike"
 msgid "Could not restore the defaults"
 msgstr "Nije moguće vratiti zadane postavke"
 
+msgid "Could not restore the microphone settings"
+msgstr "Nije moguće vratiti postavke mikrofona"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "Odbaci: zadrži izvorni zvuk na {device}"
 
@@ -4178,8 +4178,8 @@ msgid "Not recognized: it plays the original sound until you say"
 msgstr "Nije prepoznato: reproducira izvorni zvuk dok ne kažete"
 
 #: crates/gtk-app/src/speak/cleaning.rs
-msgid "Off: the microphone records everything as it comes, good for music"
-msgstr "Isključeno: mikrofon snima sve kako dolazi, dobro za glazbu"
+msgid "Off: background noise stays, good for music"
+msgstr "Isključeno: pozadinska buka ostaje, dobro za glazbu"
 
 #: crates/gtk-app/src/processing/kind_card.rs
 msgid "Optimized for"

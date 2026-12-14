@@ -940,9 +940,6 @@ msgstr "麥克風"
 msgid "What plays"
 msgstr "播放內容"
 
-msgid "Clearer voice"
-msgstr "人聲更清晰"
-
 msgid "Quality"
 msgstr "品質"
 
@@ -3819,6 +3816,9 @@ msgstr "無法針對喇叭最佳化"
 msgid "Could not restore the defaults"
 msgstr "無法還原預設值"
 
+msgid "Could not restore the microphone settings"
+msgstr "無法還原麥克風設定"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "忽略：{device} 保持原始聲音"
 
@@ -3836,8 +3836,8 @@ msgid "Not recognized: it plays the original sound until you say"
 msgstr "無法辨識：在您說明之前會播放原始聲音"
 
 #: crates/gtk-app/src/speak/cleaning.rs
-msgid "Off: the microphone records everything as it comes, good for music"
-msgstr "關閉：麥克風照原樣錄下一切，適合音樂"
+msgid "Off: background noise stays, good for music"
+msgstr "關閉：背景噪音保留，適合音樂"
 
 #: crates/gtk-app/src/processing/kind_card.rs
 msgid "Optimized for"

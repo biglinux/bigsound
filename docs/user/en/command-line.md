@@ -110,7 +110,8 @@ bigsound profile export --current --name "Meu som" ~/meu-som.bigsound.json --for
 ## Devices
 
 `<output>` is the output's key, its `node.name` and the socket in use, as
-the `kind:` line of `bigsound status` shows it.
+the `key:` line of `bigsound status` shows it; the `node.name` of the
+output in use also names it.
 
 | Command | What it does |
 |---|---|
@@ -140,7 +141,7 @@ interrupts their sound for a moment; fixing the sync does not interrupt.
 
 ## Headphone correction
 
-`<output>` is the output's key as `bigsound status` shows it in brackets;
+`<output>` is the output's key as the `key:` line of `bigsound status` shows it;
 without it, the output in use applies. An output that is not in use must be
 one BigSound has already saved.
 

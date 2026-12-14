@@ -436,6 +436,20 @@ mod tests {
         assert_eq!(preset.params["bigloud:level"], 0.4);
     }
 
+    /// Guards: persisted format: a preset a version 9 build exported has no
+    /// headphone voicing, whose curve its equalizer held, and imports
+    /// without one.
+    #[test]
+    fn version_nine_export_imports() {
+        let mut value: serde_json::Value =
+            serde_json::from_str(&preset_json("Old", 9, Some("fones"))).unwrap();
+        let params = value["params"].as_object_mut().unwrap();
+        params.remove(crate::controls::VOICE);
+        let preset = parse_preset(&value.to_string()).unwrap().0;
+        assert_eq!(preset.params[crate::controls::VOICE], 0.0);
+        assert_eq!(preset.version, PROFILE_VERSION);
+    }
+
     #[test]
     fn head_model_travels_by_name() {
         let old = parse_preset(&preset_json("Old", 5, Some("fones")))

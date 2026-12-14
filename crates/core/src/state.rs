@@ -487,7 +487,7 @@ impl State {
         listening.key.clone_into(&mut self.device_key);
         self.device_unknown = listening.unknown;
         let dismissed = reading.files.adjustments.output(&listening.key).dismissed;
-        self.asks_kind = listening.unknown && !dismissed;
+        self.asks_kind = listening.unknown && !dismissed && !self.chosen;
         match &reading.runtime {
             Some(runtime) if self.enabled => Caps::told(runtime, api),
             _ => Caps::default(),

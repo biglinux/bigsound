@@ -487,6 +487,9 @@ msgstr "Restaurar"
 msgid "Could not restore the defaults"
 msgstr "Não foi possível restaurar o padrão"
 
+msgid "Could not restore the microphone settings"
+msgstr "Não foi possível restaurar as configurações do microfone"
+
 msgid "Speaker or headphones?"
 msgstr "Caixa de som ou fone?"
 
@@ -970,9 +973,6 @@ msgstr "Microfones"
 
 msgid "What plays"
 msgstr "O que toca"
-
-msgid "Clearer voice"
-msgstr "Voz mais clara"
 
 msgid "Quality"
 msgstr "Qualidade"
@@ -3708,8 +3708,8 @@ msgid "AI model DFN3: light on the processor"
 msgstr "Modelo de IA DFN3: usa pouco o processador"
 
 #: crates/gtk-app/src/speak/cleaning.rs
-msgid "Off: the microphone records everything as it comes, good for music"
-msgstr "Desligado: o microfone grava tudo como chega, bom para música"
+msgid "Off: background noise stays, good for music"
+msgstr "Desligado: o ruído de fundo continua, bom para música"
 
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "Values set on the command line replace the recommended ones for the DFN3 model."

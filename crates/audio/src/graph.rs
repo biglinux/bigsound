@@ -203,10 +203,9 @@ impl Node {
     /// its binary, else the node's own label.
     #[must_use]
     pub fn program_name(&self) -> String {
-        self.app_name
-            .clone()
-            .or_else(|| self.app_binary.clone())
-            .filter(|name| !name.is_empty())
+        let named = |name: &Option<String>| name.clone().filter(|name| !name.is_empty());
+        named(&self.app_name)
+            .or_else(|| named(&self.app_binary))
             .unwrap_or_else(|| self.label.clone())
     }
 

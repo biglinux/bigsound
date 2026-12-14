@@ -1044,9 +1044,6 @@ msgstr "Μικρόφωνα"
 msgid "What plays"
 msgstr "Τι παίζει"
 
-msgid "Clearer voice"
-msgstr "Πιο καθαρή φωνή"
-
 msgid "Quality"
 msgstr "Ποιότητα"
 
@@ -4225,6 +4222,9 @@ msgstr "Δεν ήταν δυνατή η βελτιστοποίηση για ηχ
 msgid "Could not restore the defaults"
 msgstr "Δεν ήταν δυνατή η επαναφορά των προεπιλογών"
 
+msgid "Could not restore the microphone settings"
+msgstr "Δεν ήταν δυνατή η επαναφορά των ρυθμίσεων του μικροφώνου"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "Απόρριψη: διατήρηση του αρχικού ήχου στη συσκευή {device}"
 
@@ -4242,8 +4242,8 @@ msgid "Not recognized: it plays the original sound until you say"
 msgstr "Δεν αναγνωρίστηκε: παίζει τον αρχικό ήχο μέχρι να πείτε"
 
 #: crates/gtk-app/src/speak/cleaning.rs
-msgid "Off: the microphone records everything as it comes, good for music"
-msgstr "Ανενεργό: το μικρόφωνο ηχογραφεί τα πάντα όπως έρχονται, καλό για μουσική"
+msgid "Off: background noise stays, good for music"
+msgstr "Ανενεργό: ο θόρυβος παρασκηνίου μένει, καλό για μουσική"
 
 #: crates/gtk-app/src/processing/kind_card.rs
 msgid "Optimized for"

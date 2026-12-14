@@ -81,8 +81,11 @@ pub enum Command {
     Enabled(bool),
     /// Remove every plugin's fault mark, as `bigsound reset-faults` does.
     ResetFaults,
-    /// The settings of a first start, as `bigsound reset` restores them.
+    /// BigSound's settings of a first start, as `bigsound reset` restores
+    /// them before the microphone app's.
     RestoreDefaults,
+    /// The microphone app's settings of a first start.
+    RestoreMicrophoneDefaults,
     /// Settings of the microphone app's chain or of a microphone's own,
     /// each a word of the app's `set` and its value (see
     /// [`microphone_chains::set`]).
@@ -315,12 +318,11 @@ fn apply_one(sound: &mut Sound, command: Command) -> Result<(), Error> {
             Ok(())
         }),
         Command::ResetFaults => faults::reset(sound).map(drop),
-        Command::RestoreDefaults => sound
-            .change(|files, _, _| {
-                change::reset_to_defaults(files);
-                Ok(())
-            })
-            .and_then(|()| microphone_chains::reset_preferences()),
+        Command::RestoreDefaults => sound.change(|files, _, _| {
+            change::reset_to_defaults(files);
+            Ok(())
+        }),
+        Command::RestoreMicrophoneDefaults => microphone_chains::reset_preferences(),
         Command::Chain(owner, sets) => microphone_chains::set(&owner, &sets).inspect_err(|_| {
             // The mirror holds what was dragged: back to the files.
             let restored = sound.change_mirror(|files, _| {

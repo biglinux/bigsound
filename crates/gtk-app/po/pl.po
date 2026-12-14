@@ -1031,9 +1031,6 @@ msgstr "Mikrofony"
 msgid "What plays"
 msgstr "Odtwarzany dźwięk"
 
-msgid "Clearer voice"
-msgstr "Wyraźniejszy głos"
-
 msgid "Quality"
 msgstr "Jakość"
 
@@ -4206,6 +4203,9 @@ msgstr "Nie udało się zoptymalizować dla głośników"
 msgid "Could not restore the defaults"
 msgstr "Nie udało się przywrócić ustawień domyślnych"
 
+msgid "Could not restore the microphone settings"
+msgstr "Nie udało się przywrócić ustawień mikrofonu"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "Odrzuć: zachowaj oryginalny dźwięk na {device}"
 
@@ -4223,8 +4223,8 @@ msgid "Not recognized: it plays the original sound until you say"
 msgstr "Nie rozpoznano: odtwarza oryginalny dźwięk, dopóki nie powiesz"
 
 #: crates/gtk-app/src/speak/cleaning.rs
-msgid "Off: the microphone records everything as it comes, good for music"
-msgstr "Wyłączone: mikrofon nagrywa wszystko tak, jak przychodzi, dobre do muzyki"
+msgid "Off: background noise stays, good for music"
+msgstr "Wyłączone: szum tła pozostaje, dobre do muzyki"
 
 #: crates/gtk-app/src/processing/kind_card.rs
 msgid "Optimized for"

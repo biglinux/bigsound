@@ -1355,6 +1355,8 @@ def check_fault_blocks_output(s):
     """A mark of BigLoud: the output in use plays Original sound and says
     why; reset-faults brings the chain back."""
     s.cli('enable')
+    # The output declares no type: told it is a speaker, it plays BigSound.
+    s.cli('device', 'speaker', OUTPUT)
     s.run('pactl', 'set-default-sink', OUTPUT)
     wait_for(lambda: 'bigloud:amount' in s.controls(OUTPUT), 'the chain in the output')
     s.set_entry('fault.big_loud', 1)
@@ -1365,6 +1367,7 @@ def check_fault_blocks_output(s):
     wait_for(lambda: 'bigloud:amount' in s.controls(OUTPUT), 'the chain back')
     assert 'fault' not in s.metadata().get('listening', {})
     s.cli('disable')
+    s.cli('device', 'unset', OUTPUT)
     print('Faults: a mark of big_loud keeps the chain out of the output, listening names it, reset-faults ends it')
 
 

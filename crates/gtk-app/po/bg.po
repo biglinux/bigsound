@@ -1027,9 +1027,6 @@ msgstr "Микрофони"
 msgid "What plays"
 msgstr "Какво звучи"
 
-msgid "Clearer voice"
-msgstr "По-ясен глас"
-
 msgid "Quality"
 msgstr "Качество"
 
@@ -4169,6 +4166,9 @@ msgstr "Неуспешно оптимизиране за тонколони"
 msgid "Could not restore the defaults"
 msgstr "Стандартните настройки не можаха да бъдат възстановени"
 
+msgid "Could not restore the microphone settings"
+msgstr "Настройките на микрофона не можаха да бъдат възстановени"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "Отхвърляне: запазване на оригиналния звук на {device}"
 
@@ -4186,8 +4186,8 @@ msgid "Not recognized: it plays the original sound until you say"
 msgstr "Неразпознато: възпроизвежда оригиналния звук, докато не кажете"
 
 #: crates/gtk-app/src/speak/cleaning.rs
-msgid "Off: the microphone records everything as it comes, good for music"
-msgstr "Изключено: микрофонът записва всичко както идва, добре за музика"
+msgid "Off: background noise stays, good for music"
+msgstr "Изключено: фоновият шум остава, добре за музика"
 
 #: crates/gtk-app/src/processing/kind_card.rs
 msgid "Optimized for"

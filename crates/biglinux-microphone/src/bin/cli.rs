@@ -112,6 +112,9 @@ impl Cmd {
             Self::Profile => profile(args.next(), args.next()),
             Self::Defaults => published(match biglinux_microphone::services::profiles::reset() {
                 Ok(()) => ExitCode::SUCCESS,
+                Err(error) if error.kind() == std::io::ErrorKind::InvalidData => {
+                    settings_unreadable(&error)
+                }
                 Err(error) => io_failed(&error),
             }),
             Self::Autostart => autostart(),
@@ -239,9 +242,10 @@ COMMANDS:
                     Scenarios: a whole set of preferences under a name. A
                     scenario remembers the microphone it wants but never a
                     calibration, which is a measurement rather than a choice
-    defaults        Every preference back to what a first start has, and
-                    published; the calibrations, the saved scenarios and the
-                    window's layout stay
+    defaults        Every shared preference back to what a first start has,
+                    and published; the calibrations, the saved scenarios,
+                    the window's layout and the chains of single microphones
+                    (bigsound reset clears those) stay
     models          Print one JSON row per noise model: plugin, label,
                     sample rate and whether that plugin is installed
     autostart       Retire what older releases left, then apply (runs at

@@ -1019,9 +1019,6 @@ msgstr "Mikrofonid"
 msgid "What plays"
 msgstr "Mis mängib"
 
-msgid "Clearer voice"
-msgstr "Selgem hääl"
-
 msgid "Quality"
 msgstr "Kvaliteet"
 
@@ -4137,6 +4134,9 @@ msgstr "Kõlaritele ei õnnestunud optimeerida"
 msgid "Could not restore the defaults"
 msgstr "Vaikeväärtusi ei õnnestunud taastada"
 
+msgid "Could not restore the microphone settings"
+msgstr "Mikrofoni seadeid ei õnnestunud taastada"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "Loobu: jäta seadmele {device} algne heli"
 
@@ -4154,8 +4154,8 @@ msgid "Not recognized: it plays the original sound until you say"
 msgstr "Ära tundmata: esitab algset heli, kuni ütled"
 
 #: crates/gtk-app/src/speak/cleaning.rs
-msgid "Off: the microphone records everything as it comes, good for music"
-msgstr "Väljas: mikrofon salvestab kõike nii, nagu see tuleb, sobib muusikale"
+msgid "Off: background noise stays, good for music"
+msgstr "Väljas: taustamüra jääb alles, sobib muusikale"
 
 #: crates/gtk-app/src/processing/kind_card.rs
 msgid "Optimized for"

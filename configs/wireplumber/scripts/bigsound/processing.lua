@@ -658,7 +658,8 @@ local function automatic_of (output)
   end
   properties ["device.form-factor"] = properties ["device.form-factor"] or output.form_factor
   properties ["route.name"] = output.route
-  local value = devices and devices:get (ANSWER .. output.key)
+  -- An answer saved before outputs had keys names the node alone.
+  local value = devices and (devices:get (ANSWER .. output.key) or devices:get (ANSWER .. output.name))
   local said = value and Json.Raw (value):parse ()
   if type (said) == "table" and said.headphone == true then
     properties ["bigsound.answer"] = "headphone"
@@ -680,7 +681,9 @@ end
 
 -- What `output` plays: its entry while it has no `automatic` (the person
 -- chose it) or Automatic still picks the profile it names, else
--- Automatic's pick as "bigsound.profiles" holds it.
+-- Automatic's pick as "bigsound.profiles" holds it, with the values the
+-- entry's corrections set over any profile ("carried"), which belong to
+-- the device and not to a pick.
 local function entry_of (output)
   local automatic = automatic_of (output)
   local value = devices:get (ENTRY .. output.key)
@@ -688,7 +691,25 @@ local function entry_of (output)
   if type (entry) == "table" and (entry.automatic == nil or entry.automatic == automatic) then
     return entry
   end
-  return automatic and bundled [automatic]
+  local pick = automatic and bundled [automatic]
+  if not pick or automatic == ORIGINAL or type (entry) ~= "table"
+      or type (entry.carried) ~= "table" then
+    return pick
+  end
+  local corrected = {}
+  for field, held in pairs (pick) do
+    corrected [field] = held
+  end
+  corrected.params = {}
+  for name, held in pairs (pick.params or {}) do
+    corrected.params [name] = held
+  end
+  for name, held in pairs (entry.carried) do
+    if type (name) == "string" and type (held) == "number" then
+      corrected.params [name] = held
+    end
+  end
+  return corrected
 end
 
 -- The output or microphone (`kind`) that the default metadata's `key`

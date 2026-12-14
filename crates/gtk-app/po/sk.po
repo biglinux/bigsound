@@ -1027,9 +1027,6 @@ msgstr "Mikrofóny"
 msgid "What plays"
 msgstr "Čo hrá"
 
-msgid "Clearer voice"
-msgstr "Zreteľnejší hlas"
-
 msgid "Quality"
 msgstr "Kvalita"
 
@@ -4179,6 +4176,9 @@ msgstr "Nepodarilo sa optimalizovať pre reproduktory"
 msgid "Could not restore the defaults"
 msgstr "Predvolené nastavenia sa nepodarilo obnoviť"
 
+msgid "Could not restore the microphone settings"
+msgstr "Nastavenia mikrofónu sa nepodarilo obnoviť"
+
 msgid "Dismiss: keep the original sound on {device}"
 msgstr "Zavrieť: ponechať pôvodný zvuk na {device}"
 
@@ -4196,8 +4196,8 @@ msgid "Not recognized: it plays the original sound until you say"
 msgstr "Nerozpoznané: prehráva pôvodný zvuk, kým nepoviete"
 
 #: crates/gtk-app/src/speak/cleaning.rs
-msgid "Off: the microphone records everything as it comes, good for music"
-msgstr "Vypnuté: mikrofón nahráva všetko tak, ako to prichádza, vhodné na hudbu"
+msgid "Off: background noise stays, good for music"
+msgstr "Vypnuté: šum v pozadí zostáva, vhodné na hudbu"
 
 #: crates/gtk-app/src/processing/kind_card.rs
 msgid "Optimized for"

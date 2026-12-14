@@ -3130,6 +3130,7 @@ def restore_defaults(gui):
     wait_for(lambda: accessible(heading, 'label'), 'the question again')
     answer_alert(heading, 'Restaurar')
     wait_for(lambda: '(adjusted)' not in cli('status'), 'the defaults restored')
+    assert 'choice: automatic' in cli('status'), "Restore leaves Automatic's pick"
 
     # The microphones' settings publish after the files: the mirror holds
     # still once they did.
@@ -3523,8 +3524,6 @@ def check_captures(gui, captures, app, work):
         assert width >= 1280 and height >= 720, (path, width, height)
         digests.append(hashlib.sha256(data).hexdigest())
     assert len(set(digests)) == len(digests), 'Pages and profiles must look different'
-    # The journeys end with the defaults restored: Automatic's pick.
-    assert 'choice: automatic' in gui.cli('status')
     assert app.poll() is None
     text = (work / 'app.log').read_text(errors='replace')
     # GDK's frame clock warns when a compositor's presentation

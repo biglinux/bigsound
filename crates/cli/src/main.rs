@@ -280,22 +280,26 @@ enum ProfileCmd {
 enum DeviceCmd {
     /// Automatic takes the output, on its current port, for a headphone
     Headphone {
-        /// The output's key, as the kind line of `bigsound status` prints it
+        /// The output's key, as the key line of `bigsound status` prints it,
+        /// or the `node.name` of the output in use
         device: String,
     },
     /// Automatic takes the output, on its current port, for a speaker
     Speaker {
-        /// The output's key, as the kind line of `bigsound status` prints it
+        /// The output's key, as the key line of `bigsound status` prints it,
+        /// or the `node.name` of the output in use
         device: String,
     },
     /// Automatic takes the output for what it declares
     Unset {
-        /// The output's key, as the kind line of `bigsound status` prints it
+        /// The output's key, as the key line of `bigsound status` prints it,
+        /// or the `node.name` of the output in use
         device: String,
     },
     /// Stop asking whether the output is a speaker or a headphone
     Dismiss {
-        /// The output's key, as the kind line of `bigsound status` prints it
+        /// The output's key, as the key line of `bigsound status` prints it,
+        /// or the `node.name` of the output in use
         device: String,
     },
 }
@@ -430,8 +434,9 @@ const RETIRED_SOURCE: &str = "mic-biglinux";
 const SYNC_PATIENCE: Duration = Duration::from_secs(30);
 
 /// `sync`, run by `bigsound-sync.service` at each start of WirePlumber:
-/// render the mirror and the microphone app's entries again, then build the
-/// sets the stored head models lack and render the mirror once more.
+/// render the mirror and the microphone app's entries again, then remove
+/// the stored head models' retired sets, build those they lack and render
+/// the mirror once more.
 fn sync() -> Result<ExitCode> {
     let mut sound = Sound::connect_within(CLI, SYNC_PATIENCE)?;
     sound.change(|_, _, _| Ok(()))?;
@@ -447,7 +452,11 @@ fn sync() -> Result<ExitCode> {
     // sets: the graph WirePlumber restored for a device playing one cannot
     // load, and the mirror above has it play the first model. Once the sets
     // are built, the mirror names the model again and its graph loads.
-    let missing: Vec<_> = heads::list()
+    let models = heads::list();
+    for sofa in &models {
+        heads::remove_retired_sets(&sofa.sha256);
+    }
+    let missing: Vec<_> = models
         .into_iter()
         .filter(|sofa| !heads::has_sets(&sofa.sha256))
         .collect();
@@ -508,6 +517,9 @@ fn print_status(out: &mut impl Write, state: &State) -> std::io::Result<()> {
             "device: {} [{}]",
             state.device_description, state.device
         )?;
+        if !state.device_key.is_empty() {
+            writeln!(out, "key: {}", state.device_key)?;
+        }
     }
     if state.enabled && !state.device.is_empty() {
         print_graph(out, state)?;
@@ -636,7 +648,8 @@ fn reset(yes: bool) -> Result<()> {
         change::reset_to_defaults(files);
         Ok(())
     })?;
-    bigsound_core::microphone_chains::reset_preferences()?;
+    bigsound_core::microphone_chains::reset_preferences()
+        .context("the sound settings are restored, the microphone settings are not")?;
     println!("defaults restored");
     Ok(())
 }
@@ -715,7 +728,15 @@ fn device(cmd: DeviceCmd) -> Result<()> {
         }),
         DeviceCmd::Dismiss { device } => (device, |output| output.dismissed = true),
     };
-    connect()?.change(|files, _, _| change::answer(files, &device, answer))?;
+    let mut sound = connect()?;
+    // Answers belong to the output on its Route, which its key names.
+    let state = sound.state()?;
+    let device = if device == state.device {
+        state.device_key
+    } else {
+        device
+    };
+    sound.change(|files, _, _| change::answer(files, &device, answer))?;
     Ok(())
 }
 

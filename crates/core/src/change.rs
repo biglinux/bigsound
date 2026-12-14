@@ -107,16 +107,20 @@ fn remember(
     let base = profiles
         .get(&played.name)
         .ok_or_else(|| Error::Failed(format!("profile '{}' is gone", played.name)))?;
-    let corrections = files
-        .adjustments
-        .get(key)
-        .map(|entry| entry.corrections.clone())
-        .unwrap_or_default();
-    let base = corrected_base(base, &corrections);
+    let base = corrected_base(base, &corrections_of(files, key));
     files
         .adjustments
         .remember(adjustment(key, played, &base, chosen));
     Ok(())
+}
+
+/// The corrections of device `key`; none while it is not remembered.
+fn corrections_of(files: &Files, key: &str) -> Corrections {
+    files
+        .adjustments
+        .get(key)
+        .map(|entry| entry.corrections.clone())
+        .unwrap_or_default()
 }
 
 /// Whether `now` plays Original sound only because Automatic does not know
@@ -170,8 +174,9 @@ pub fn set_enabled(files: &mut Files, enabled: bool) {
 /// Bring BigSound's settings back to a first start's: processing on, every
 /// device in Automatic with nothing changed and nothing said of it, no
 /// outputs playing together, no program in voice cleanup and no microphone
-/// with a chain of its own. Headphone corrections, hearing adjustments,
-/// presets and head models stay; the microphone app's own settings are
+/// with a chain of its own. Headphone corrections, hearing adjustments (with
+/// the answer that their output is a headphone), presets and head models
+/// stay; the microphone app's own settings are
 /// [`crate::microphone_chains::reset_preferences`]'s.
 pub fn reset_to_defaults(files: &mut Files) {
     files.enabled = true;
@@ -396,6 +401,8 @@ pub fn apply_profile(
         .cloned()
         .ok_or_else(|| Error::Refused(format!("no such profile '{name}'")))?;
     played.params = with_defaults(&played.params);
+    // Played as the device's corrections have it: its curve is no change.
+    let played = corrected_base(&played, &corrections_of(files, &now.key));
     remember(files, profiles, &now.key, &played, true)
 }
 
@@ -425,6 +432,7 @@ pub fn use_automatic(
         .cloned()
         .ok_or_else(|| Error::Failed(format!("profile '{automatic}' is gone")))?;
     played.params = with_defaults(&played.params);
+    let played = corrected_base(&played, &corrections_of(files, &now.key));
     remember(files, profiles, &now.key, &played, false)
 }
 
@@ -947,8 +955,8 @@ mod tests {
     }
 
     /// Importing on the device in use remembers it with the correction and
-    /// turns its profile's curve off; turned off or removed, the curve
-    /// plays again.
+    /// turns its profile's curve and voicing off; turned off or removed,
+    /// they play again.
     #[test]
     fn correction_follows_the_device_in_use() {
         // A curve of the profile's own, as a preset saved with one holds.
@@ -958,16 +966,23 @@ mod tests {
         let runtime = runtime();
         let empty = (true, Adjustments::default());
         let mut files = Files::changed_to(empty.clone(), empty);
-        let low = |files: &Files| {
-            let now = in_use(files, &profiles, Some(&runtime)).unwrap();
-            now.profile.params["bigeq:3_gain"]
+        let curve = |files: &Files| {
+            let params = in_use(files, &profiles, Some(&runtime))
+                .unwrap()
+                .profile
+                .params;
+            (params["bigeq:3_gain"], params[crate::controls::VOICE])
         };
-        assert_eq!(low(&files), -1.2);
+        assert_eq!(curve(&files), (-1.2, 1.0));
         assert_eq!(import(&mut files, None, Some(headphone())).unwrap(), KEY);
         let entry = files.adjustments.get(KEY).unwrap();
         assert_eq!(entry.corrections.headphone, Some(headphone()));
         assert!(entry.changes.is_empty());
-        assert_eq!(low(&files), 0.0);
+        assert_eq!(curve(&files), (0.0, 0.0));
+        // Choosing the profile again keeps its curve and voicing off.
+        apply_profile(&mut files, &profiles, Some(&runtime), "Headphones").unwrap();
+        assert!(files.adjustments.get(KEY).unwrap().changes.is_empty());
+        assert_eq!(curve(&files), (0.0, 0.0));
         let switch = |files: &mut Files, on: bool| {
             correct(files, &profiles, Some(&runtime), None, |corrections| {
                 headphone_of(corrections)?.off = !on;
@@ -975,12 +990,12 @@ mod tests {
             })
         };
         switch(&mut files, false).unwrap();
-        assert_eq!(low(&files), -1.2);
+        assert_eq!(curve(&files), (-1.2, 1.0));
         switch(&mut files, true).unwrap();
-        assert_eq!(low(&files), 0.0);
+        assert_eq!(curve(&files), (0.0, 0.0));
         import(&mut files, Some(KEY), None).unwrap();
         assert!(files.adjustments.get(KEY).unwrap().corrections.is_empty());
-        assert_eq!(low(&files), -1.2);
+        assert_eq!(curve(&files), (-1.2, 1.0));
         assert!(matches!(switch(&mut files, true), Err(Error::Refused(_))));
         // A device neither in use nor remembered has nothing to correct.
         let other = import(&mut files, Some("bluez_output.AA"), Some(headphone()));

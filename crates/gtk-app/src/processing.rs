@@ -14,7 +14,6 @@ use profile_tiles::{Tile, tile, tile_box};
 
 use crate::client::{Client, Command, send};
 use crate::controls::{Controls, switch_row};
-use crate::layout::text;
 use crate::presets::Presets;
 use crate::report::Fix;
 use crate::running::{Fault, Running};
@@ -107,16 +106,15 @@ pub fn original_note() -> gtk::Box {
 
 /// "Enhancements are off", with the button that turns them on; hidden.
 fn off_notice() -> (gtk::Box, gtk::Button) {
-    let title = text(&["heading"]);
-    title.set_text(&tr("Enhancements are off"));
-    let detail = text(&["caption"]);
-    detail.set_text(&tr("Every device plays the original sound"));
     let button = gtk::Button::with_label(&tr("Turn on enhancements"));
-    let line = crate::hero::notice(
+    let line = crate::hero::fixed_notice(
         "note",
         "dialog-information-symbolic",
-        (&title, &detail),
-        Some(button.upcast_ref()),
+        (
+            &tr("Enhancements are off"),
+            &tr("Every device plays the original sound"),
+        ),
+        &button,
     );
     line.set_visible(false);
     (line, button)
@@ -505,10 +503,10 @@ impl Processing {
         // The notice goes once they are on, with the focus on its button:
         // the focus moves to the type of device, usable once this state is shown.
         if focused && running != Running::Off {
-            let change = self.kind_card.change.downgrade();
+            let card = Rc::downgrade(&self.kind_card);
             glib::idle_add_local_once(move || {
-                if let Some(change) = change.upgrade() {
-                    change.grab_focus();
+                if let Some(card) = card.upgrade() {
+                    card.grab_focus();
                 }
             });
         }

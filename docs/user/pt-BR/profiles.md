@@ -282,4 +282,6 @@ anterior carrega convertido para o formato atual:
   a curva passa, a quantidade do compressor (`bigloud:amount`) como
   `bigloud:level`, a quantidade do nivelador, se ele não tiver uma, e o alvo
   de volume de −16 LUFS.
+- Sem `bighrtf:voice`, a voz para fones fica desligada: o próprio
+  equalizador do perfil guarda a curva dele.
 - Sem `base`, o perfil conta como `caixas`.

@@ -533,12 +533,6 @@ msgstr "Vormingud, mida ressiiver dekodeerib"
 msgid "They pass straight to the receiver, without conversion"
 msgstr "Need lähevad otse ressiiverisse, ilma teisendamiseta"
 
-msgid "Looks like headphones?"
-msgstr "Paistab nagu kõrvaklapid?"
-
-msgid "Optimize for headphones"
-msgstr "Optimeeri kõrvaklappidele"
-
 msgid "{device}: optimized for headphones"
 msgstr "{device}: optimeeritud kõrvaklappidele"
 
@@ -556,15 +550,6 @@ msgstr "Vormingud, mida {device} dekodeerib"
 
 msgid "More settings of {device}"
 msgstr "Seadme {device} rohkem seadeid"
-
-msgid "{device} was recognized as a Bluetooth speaker."
-msgstr "{device} tuvastati Bluetooth-kõlarina."
-
-msgid "Optimize {device} for headphones"
-msgstr "Optimeeri {device} kõrvaklappidele"
-
-msgid "Dismiss: {device} is not headphones"
-msgstr "Loobu: {device} ei ole kõrvaklapid"
 
 msgid "Choose it as the input of a program in Programs"
 msgstr "Vali see programmi sisendiks lehel Programmid"
@@ -931,9 +916,6 @@ msgstr "Pehme"
 msgid "Natural"
 msgstr "Loomulik"
 
-msgid "Like two speakers in front of you"
-msgstr "Nagu kaks kõlarit sinu ees"
-
 msgid "Intense"
 msgstr "Tugev"
 
@@ -952,9 +934,6 @@ msgid ""
 msgstr ""
 "Bluetooth: suurim helitugevus on piiratud ja heli jõuab kohale väikese "
 "viivitusega. Otse mängimiseks või salvestamiseks kasuta kaablit."
-
-msgid "Recognized as a Bluetooth speaker"
-msgstr "Tuvastatud Bluetooth-kõlarina"
 
 msgid "Automatic"
 msgstr "Automaatne"
@@ -1058,20 +1037,11 @@ msgstr "Kõrge kvaliteet"
 msgid "Cleans the voice better"
 msgstr "Puhastab häält paremini"
 
-msgid "Quality of the voice highlighting of the programs"
-msgstr "Programmide hääle esiletõstmise kvaliteet"
-
 msgid "Joins both sides into one and uses half the processing"
 msgstr "Ühendab mõlemad pooled üheks ja kasutab poole vähem arvutusvõimsust"
 
 msgid "Join both sides in the filter"
 msgstr "Ühenda filtris mõlemad pooled"
-
-msgid "Intensity of the voice highlighting of the programs"
-msgstr "Programmide hääle esiletõstmise intensiivsus"
-
-msgid "Settings of the voice highlighting of the programs"
-msgstr "Programmide hääle esiletõstmise seaded"
 
 msgid "Unknown program"
 msgstr "Tundmatu programm"
@@ -1115,19 +1085,10 @@ msgstr "Kaanepilt: {media}"
 msgid "Play {program}"
 msgstr "Esita {program}"
 
-msgid "Clearer voice in {program}"
-msgstr "Selgem hääl: {program}"
-
-msgid "Turn on the clearer voice every time in every tab of {program}"
-msgstr "Lülita selgem hääl alati sisse programmi {program} kõigil kaartidel"
-
 msgid "Clears the voice in every tab of {program}, now and next time"
 msgstr ""
 "Muudab hääle programmi {program} kõigil kaartidel selgemaks, nüüd ja "
 "edaspidi"
-
-msgid "Turn on the clearer voice every time in {program}"
-msgstr "Lülita selgem hääl programmis {program} alati sisse"
 
 msgid "None"
 msgstr "Puudub"
@@ -1379,30 +1340,6 @@ msgstr "Kasuta seadme {device} mikrofoni"
 
 msgid "Join both sides"
 msgstr "Ühenda mõlemad pooled"
-
-msgid "With the clearer voice, it plays on the device in use"
-msgstr "Selgema häälega mängib see kasutusel olevas seadmes"
-
-msgid "Do you record or stream with this device?"
-msgstr "Kas salvestad või voogedastad selle seadmega?"
-
-msgid "Recognized as a USB device"
-msgstr "Tuvastatud USB-seadmena"
-
-msgid "Use the original sound"
-msgstr "Kasuta algset heli"
-
-msgid "Use the original sound on {device}"
-msgstr "Kasuta seadmes {device} algset heli"
-
-msgid "Dismiss: {device} is not for recording or streaming"
-msgstr "Loobu: {device} ei ole salvestamiseks ega voogedastuseks"
-
-msgid "{device}: plays the original sound"
-msgstr "{device}: esitab algset heli"
-
-msgid "Could not use the original sound"
-msgstr "Algset heli ei õnnestunud kasutada"
 
 msgid "Unmute"
 msgstr "Tühista vaigistus"
@@ -3873,25 +3810,8 @@ msgstr "Valmis"
 msgid "Removes the voices of other people"
 msgstr "Eemaldab teiste inimeste hääled"
 
-msgid ""
-"Values set on the command line replace the recommended ones for the "
-"Economical noise filter."
-msgstr ""
-"Käsureal määratud väärtused asendavad säästliku mürafiltri soovitatud "
-"väärtused."
-
 msgid "Reduce background noise"
 msgstr "Vähenda taustamüra"
-
-msgctxt "noise filter"
-msgid "Off"
-msgstr "Väljas"
-
-msgid "Economical (DFN3)"
-msgstr "Säästlik (DFN3)"
-
-msgid "High quality (DPDFNet)"
-msgstr "Kõrge kvaliteet (DPDFNet)"
 
 msgid "Removes fan, keyboard, traffic and room noise"
 msgstr "Eemaldab ventilaatori, klaviatuuri, liikluse ja ruumi müra"
@@ -3904,12 +3824,8 @@ msgid ""
 "computer"
 msgstr "Eemaldab salvestisest heli, mida kuuled arvutiga ühendatud kõlaritest"
 
-msgid ""
-"1 keeps quiet voices and lets more noise through; 5 mutes more noise and may "
-"cut faint words."
-msgstr ""
-"1 säilitab vaiksed hääled ja laseb rohkem müra läbi; 5 summutab rohkem müra "
-"ja võib lõigata vaikselt öeldud sõnu."
+msgid "Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and may cut faint words."
+msgstr "Vaigistab heli, kui keegi ei räägi. 1 jätab alles vaiksed hääled; 5 vaigistab rohkem ja võib nõrku sõnu katkestada."
 
 msgid "Back"
 msgstr "Tagasi"
@@ -4187,3 +4103,110 @@ msgid "{count} recording sound"
 msgid_plural "{count} recording sound"
 msgstr[0] "{count} salvestab heli"
 msgstr[1] "{count} salvestavad heli"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model DFN3: light on the processor"
+msgstr "Tehisintellekti mudel DFN3: säästab protsessorit"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model DPDFNet: removes more noise, using about 5 times the processor"
+msgstr "Tehisintellekti mudel DPDFNet: eemaldab rohkem müra, kasutades umbes 5 korda rohkem protsessorit"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Back to automatic"
+msgstr "Tagasi automaatsele"
+
+msgid "BigSound does not recognize {device}: it plays the original sound until you say what it is."
+msgstr "BigSound ei tunne seadet {device} ära: see esitab algset heli, kuni ütled, mis see on."
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Change"
+msgstr "Muuda"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Chosen by BigSound · {what}"
+msgstr "BigSoundi valik · {what}"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Chosen by you · {what}"
+msgstr "Sinu valik · {what}"
+
+msgid "Could not optimize for speakers"
+msgstr "Kõlaritele ei õnnestunud optimeerida"
+
+msgid "Could not restore the defaults"
+msgstr "Vaikeväärtusi ei õnnestunud taastada"
+
+msgid "Dismiss: keep the original sound on {device}"
+msgstr "Loobu: jäta seadmele {device} algne heli"
+
+msgid "Every device goes back to Automatic, without the changes you made or what you said it is, and the microphones' settings go back to their defaults. Headphone corrections, hearing adjustments, saved profiles and microphone calibrations stay."
+msgstr "Kõik seadmed lähevad tagasi valikule Automaatne, ilma sinu tehtud muudatuste ja ilma selleta, mida sa nende kohta ütlesid, ning mikrofonide sätted lähevad tagasi vaikeväärtustele. Kõrvaklappide korrektsioonid, kuulmise kohandused, salvestatud profiilid ja mikrofonide kalibreeringud jäävad alles."
+
+msgid "Intensity of Voice in the programs"
+msgstr "Hääle tugevus programmides"
+
+#: crates/gtk-app/src/taste.rs
+msgid "Natural, lighter: more of the sound as it was recorded"
+msgstr "Loomulik, kergem: rohkem heli nii, nagu see salvestati"
+
+msgid "Not recognized: it plays the original sound until you say"
+msgstr "Ära tundmata: esitab algset heli, kuni ütled"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Off: the microphone records everything as it comes, good for music"
+msgstr "Väljas: mikrofon salvestab kõike nii, nagu see tuleb, sobib muusikale"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Optimized for"
+msgstr "Optimeeritud"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Other…"
+msgstr "Muu…"
+
+msgid "Quality of Voice in the programs"
+msgstr "Hääle kvaliteet programmides"
+
+msgid "Restore"
+msgstr "Taasta"
+
+msgid "Restore defaults…"
+msgstr "Taasta vaikeväärtused…"
+
+msgid "Restore the defaults?"
+msgstr "Kas taastada vaikeväärtused?"
+
+msgid "Settings of Voice in the programs"
+msgstr "Hääle sätted programmides"
+
+msgid "Speaker"
+msgstr "Kõlar"
+
+msgid "Speaker or headphones?"
+msgstr "Kõlar või kõrvaklapid?"
+
+msgid "Turn on Voice every time in every tab of {program}"
+msgstr "Lülita Hääl alati sisse programmi {program} kõigil kaartidel"
+
+msgid "Turn on Voice every time in {program}"
+msgstr "Lülita Hääl alati sisse programmis {program}"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Values set on the command line replace the recommended ones for the DFN3 model."
+msgstr "Käsurealt määratud väärtused asendavad mudeli DFN3 jaoks soovitatud väärtused."
+
+msgid "Voice in {program}"
+msgstr "Hääl programmis {program}"
+
+msgid "With Voice on, it plays on the device in use"
+msgstr "Kui Hääl on sees, kõlab see kasutusel olevas seadmes"
+
+msgid "{device} is a speaker"
+msgstr "{device} on kõlar"
+
+msgid "{device} is headphones"
+msgstr "{device} on kõrvaklapid"
+
+msgid "{device}: optimized for speakers"
+msgstr "{device}: optimeeritud kõlaritele"

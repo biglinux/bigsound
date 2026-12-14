@@ -482,12 +482,6 @@ msgstr "리시버가 디코딩하는 형식"
 msgid "They pass straight to the receiver, without conversion"
 msgstr "변환 없이 리시버로 바로 전달됩니다"
 
-msgid "Looks like headphones?"
-msgstr "헤드폰인가요?"
-
-msgid "Optimize for headphones"
-msgstr "헤드폰에 최적화"
-
 msgid "{device}: optimized for headphones"
 msgstr "{device}: 헤드폰에 최적화됨"
 
@@ -505,15 +499,6 @@ msgstr "{device}에서 디코딩하는 형식"
 
 msgid "More settings of {device}"
 msgstr "{device} 추가 설정"
-
-msgid "{device} was recognized as a Bluetooth speaker."
-msgstr "{device}을(를) Bluetooth 스피커로 인식했습니다."
-
-msgid "Optimize {device} for headphones"
-msgstr "{device}을(를) 헤드폰에 최적화"
-
-msgid "Dismiss: {device} is not headphones"
-msgstr "닫기: {device}은(는) 헤드폰이 아닙니다"
 
 msgid "Choose it as the input of a program in Programs"
 msgstr "‘프로그램’에서 프로그램의 입력으로 선택하세요"
@@ -864,9 +849,6 @@ msgstr "부드러움"
 msgid "Natural"
 msgstr "자연스러움"
 
-msgid "Like two speakers in front of you"
-msgstr "눈앞에 스피커 두 대가 있는 것처럼"
-
 msgid "Intense"
 msgstr "강렬함"
 
@@ -883,9 +865,6 @@ msgid ""
 "Bluetooth: the maximum volume is limited and the sound arrives a little "
 "late. To play or record live, use a cable."
 msgstr "Bluetooth: 최대 음량이 제한되고 소리가 조금 늦게 전달됩니다. 실시간으로 재생하거나 녹음하려면 케이블을 사용하세요."
-
-msgid "Recognized as a Bluetooth speaker"
-msgstr "Bluetooth 스피커로 인식됨"
 
 msgid "Automatic"
 msgstr "자동"
@@ -985,20 +964,11 @@ msgstr "고품질"
 msgid "Cleans the voice better"
 msgstr "목소리를 더 깨끗하게 다듬습니다"
 
-msgid "Quality of the voice highlighting of the programs"
-msgstr "프로그램 음성 강조 품질"
-
 msgid "Joins both sides into one and uses half the processing"
 msgstr "양쪽을 하나로 합쳐 처리량을 절반으로 줄입니다"
 
 msgid "Join both sides in the filter"
 msgstr "필터에서 양쪽 합치기"
-
-msgid "Intensity of the voice highlighting of the programs"
-msgstr "프로그램 음성 강조 강도"
-
-msgid "Settings of the voice highlighting of the programs"
-msgstr "프로그램 음성 강조 설정"
 
 msgid "Unknown program"
 msgstr "알 수 없는 프로그램"
@@ -1042,17 +1012,8 @@ msgstr "{media} 커버"
 msgid "Play {program}"
 msgstr "{program} 재생"
 
-msgid "Clearer voice in {program}"
-msgstr "{program} 목소리 선명하게"
-
-msgid "Turn on the clearer voice every time in every tab of {program}"
-msgstr "{program}의 모든 탭에서 매번 ‘목소리 선명하게’ 켜기"
-
 msgid "Clears the voice in every tab of {program}, now and next time"
 msgstr "{program}의 모든 탭에서 지금도, 다음에도 목소리를 선명하게 합니다"
-
-msgid "Turn on the clearer voice every time in {program}"
-msgstr "{program}에서 매번 ‘목소리 선명하게’ 켜기"
 
 msgid "None"
 msgstr "없음"
@@ -1293,30 +1254,6 @@ msgstr "{device}의 마이크 사용"
 
 msgid "Join both sides"
 msgstr "양쪽 합치기"
-
-msgid "With the clearer voice, it plays on the device in use"
-msgstr "‘목소리 선명하게’가 켜져 있으면 사용 중인 장치에서 재생됩니다"
-
-msgid "Do you record or stream with this device?"
-msgstr "이 장치로 녹음하거나 방송하나요?"
-
-msgid "Recognized as a USB device"
-msgstr "USB 장치로 인식됨"
-
-msgid "Use the original sound"
-msgstr "원음 사용"
-
-msgid "Use the original sound on {device}"
-msgstr "{device}에서 원음 사용"
-
-msgid "Dismiss: {device} is not for recording or streaming"
-msgstr "닫기: {device}은(는) 녹음이나 방송용이 아닙니다"
-
-msgid "{device}: plays the original sound"
-msgstr "{device}: 원음 재생"
-
-msgid "Could not use the original sound"
-msgstr "원음을 사용할 수 없습니다"
 
 msgid "Unmute"
 msgstr "음소거 해제"
@@ -3635,23 +3572,8 @@ msgstr "준비됨"
 msgid "Removes the voices of other people"
 msgstr "다른 사람의 목소리를 제거합니다"
 
-msgid ""
-"Values set on the command line replace the recommended ones for the "
-"Economical noise filter."
-msgstr "명령줄에서 설정한 값이 절약형 잡음 필터의 권장값을 대신합니다."
-
 msgid "Reduce background noise"
 msgstr "배경 잡음 줄이기"
-
-msgctxt "noise filter"
-msgid "Off"
-msgstr "끔"
-
-msgid "Economical (DFN3)"
-msgstr "절약형(DFN3)"
-
-msgid "High quality (DPDFNet)"
-msgstr "고품질(DPDFNet)"
 
 msgid "Removes fan, keyboard, traffic and room noise"
 msgstr "팬, 키보드, 차량, 실내 잡음을 제거합니다"
@@ -3664,10 +3586,8 @@ msgid ""
 "computer"
 msgstr "컴퓨터에 연결된 스피커에서 들리는 소리를 녹음에서 제거합니다"
 
-msgid ""
-"1 keeps quiet voices and lets more noise through; 5 mutes more noise and may "
-"cut faint words."
-msgstr "1은 작은 목소리를 지키고 잡음을 더 통과시키며, 5는 잡음을 더 줄이지만 작게 말한 단어가 끊길 수 있습니다."
+msgid "Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and may cut faint words."
+msgstr "아무도 말하지 않는 동안 소리를 끕니다. 1은 작은 목소리를 살리고, 5는 더 많이 끄지만 희미한 말이 잘릴 수 있습니다."
 
 msgid "Back"
 msgstr "뒤로"
@@ -3905,3 +3825,110 @@ msgstr "소리 녹음 중"
 msgid "{count} recording sound"
 msgid_plural "{count} recording sound"
 msgstr[0] "{count}개가 소리 녹음 중"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model DFN3: light on the processor"
+msgstr "AI 모델 DFN3: 프로세서 부담이 적음"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model DPDFNet: removes more noise, using about 5 times the processor"
+msgstr "AI 모델 DPDFNet: 소음을 더 많이 제거하며 프로세서를 약 5배 사용"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Back to automatic"
+msgstr "자동 선택으로 되돌리기"
+
+msgid "BigSound does not recognize {device}: it plays the original sound until you say what it is."
+msgstr "BigSound가 {device}을(를) 인식하지 못합니다: 무엇인지 알려 줄 때까지 원음을 재생합니다."
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Change"
+msgstr "변경"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Chosen by BigSound · {what}"
+msgstr "BigSound가 선택 · {what}"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Chosen by you · {what}"
+msgstr "직접 선택 · {what}"
+
+msgid "Could not optimize for speakers"
+msgstr "스피커에 최적화할 수 없습니다"
+
+msgid "Could not restore the defaults"
+msgstr "기본값을 복원할 수 없습니다"
+
+msgid "Dismiss: keep the original sound on {device}"
+msgstr "닫기: {device}에서 원음 유지"
+
+msgid "Every device goes back to Automatic, without the changes you made or what you said it is, and the microphones' settings go back to their defaults. Headphone corrections, hearing adjustments, saved profiles and microphone calibrations stay."
+msgstr "모든 장치가 ‘자동’으로 돌아가며, 직접 바꾼 설정과 장치 종류로 알려 준 내용이 사라지고 마이크 설정도 기본값으로 돌아갑니다. 헤드폰 보정, 청력 맞춤, 저장한 프로필, 마이크 캘리브레이션은 그대로 남습니다."
+
+msgid "Intensity of Voice in the programs"
+msgstr "프로그램의 ‘목소리’ 강도"
+
+#: crates/gtk-app/src/taste.rs
+msgid "Natural, lighter: more of the sound as it was recorded"
+msgstr "자연스러움보다 가볍게: 녹음된 그대로의 소리를 더 많이"
+
+msgid "Not recognized: it plays the original sound until you say"
+msgstr "인식되지 않음: 알려 줄 때까지 원음을 재생합니다"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Off: the microphone records everything as it comes, good for music"
+msgstr "끔: 마이크가 들어오는 소리를 그대로 녹음합니다. 음악에 적합"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Optimized for"
+msgstr "최적화 대상"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Other…"
+msgstr "기타…"
+
+msgid "Quality of Voice in the programs"
+msgstr "프로그램의 ‘목소리’ 품질"
+
+msgid "Restore"
+msgstr "복원"
+
+msgid "Restore defaults…"
+msgstr "기본값 복원…"
+
+msgid "Restore the defaults?"
+msgstr "기본값을 복원할까요?"
+
+msgid "Settings of Voice in the programs"
+msgstr "프로그램의 ‘목소리’ 설정"
+
+msgid "Speaker"
+msgstr "스피커"
+
+msgid "Speaker or headphones?"
+msgstr "스피커인가요, 헤드폰인가요?"
+
+msgid "Turn on Voice every time in every tab of {program}"
+msgstr "{program}의 모든 탭에서 항상 ‘목소리’ 켜기"
+
+msgid "Turn on Voice every time in {program}"
+msgstr "{program}에서 항상 ‘목소리’ 켜기"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Values set on the command line replace the recommended ones for the DFN3 model."
+msgstr "명령줄에서 설정한 값이 DFN3 모델의 권장 값을 대신합니다."
+
+msgid "Voice in {program}"
+msgstr "{program}의 목소리"
+
+msgid "With Voice on, it plays on the device in use"
+msgstr "‘목소리’를 켜면 사용 중인 장치에서 재생됩니다"
+
+msgid "{device} is a speaker"
+msgstr "{device}은(는) 스피커입니다"
+
+msgid "{device} is headphones"
+msgstr "{device}은(는) 헤드폰입니다"
+
+msgid "{device}: optimized for speakers"
+msgstr "{device}: 스피커에 최적화됨"

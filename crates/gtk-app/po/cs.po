@@ -534,12 +534,6 @@ msgstr "Formáty, které receiver dekóduje"
 msgid "They pass straight to the receiver, without conversion"
 msgstr "Posílají se přímo do receiveru, bez převodu"
 
-msgid "Looks like headphones?"
-msgstr "Vypadá to jako sluchátka?"
-
-msgid "Optimize for headphones"
-msgstr "Optimalizovat pro sluchátka"
-
 msgid "{device}: optimized for headphones"
 msgstr "{device}: optimalizováno pro sluchátka"
 
@@ -557,15 +551,6 @@ msgstr "Formáty, které dekóduje {device}"
 
 msgid "More settings of {device}"
 msgstr "Další nastavení zařízení {device}"
-
-msgid "{device} was recognized as a Bluetooth speaker."
-msgstr "Zařízení {device} bylo rozpoznáno jako reproduktor Bluetooth."
-
-msgid "Optimize {device} for headphones"
-msgstr "Optimalizovat zařízení {device} pro sluchátka"
-
-msgid "Dismiss: {device} is not headphones"
-msgstr "Zavřít: {device} – nejde o sluchátka"
 
 msgid "Choose it as the input of a program in Programs"
 msgstr "Zvolte ho jako vstup programu na stránce Programy"
@@ -933,9 +918,6 @@ msgstr "Jemný"
 msgid "Natural"
 msgstr "Přirozený"
 
-msgid "Like two speakers in front of you"
-msgstr "Jako dva reproduktory před vámi"
-
 msgid "Intense"
 msgstr "Silný"
 
@@ -954,9 +936,6 @@ msgid ""
 msgstr ""
 "Bluetooth: maximální hlasitost je omezená a zvuk přichází s mírným "
 "zpožděním. Pro hraní nebo nahrávání naživo použijte kabel."
-
-msgid "Recognized as a Bluetooth speaker"
-msgstr "Rozpoznáno jako reproduktor Bluetooth"
 
 msgid "Automatic"
 msgstr "Automaticky"
@@ -1060,20 +1039,11 @@ msgstr "Vysoká kvalita"
 msgid "Cleans the voice better"
 msgstr "Čistí hlas lépe"
 
-msgid "Quality of the voice highlighting of the programs"
-msgstr "Kvalita zvýraznění hlasu v programech"
-
 msgid "Joins both sides into one and uses half the processing"
 msgstr "Spojí obě strany do jedné a zabere polovinu výkonu"
 
 msgid "Join both sides in the filter"
 msgstr "Spojit obě strany ve filtru"
-
-msgid "Intensity of the voice highlighting of the programs"
-msgstr "Intenzita zvýraznění hlasu v programech"
-
-msgid "Settings of the voice highlighting of the programs"
-msgstr "Nastavení zvýraznění hlasu v programech"
 
 msgid "Unknown program"
 msgstr "Neznámý program"
@@ -1117,17 +1087,8 @@ msgstr "Obal – {media}"
 msgid "Play {program}"
 msgstr "Přehrát {program}"
 
-msgid "Clearer voice in {program}"
-msgstr "Zřetelnější hlas – {program}"
-
-msgid "Turn on the clearer voice every time in every tab of {program}"
-msgstr "Vždy zapnout zřetelnější hlas ve všech kartách programu {program}"
-
 msgid "Clears the voice in every tab of {program}, now and next time"
 msgstr "Zvýrazní hlas ve všech kartách programu {program}, nyní i příště"
-
-msgid "Turn on the clearer voice every time in {program}"
-msgstr "Vždy zapnout zřetelnější hlas v programu {program}"
 
 msgid "None"
 msgstr "Žádné"
@@ -1380,30 +1341,6 @@ msgstr "Použít mikrofon zařízení {device}"
 
 msgid "Join both sides"
 msgstr "Spojit obě strany"
-
-msgid "With the clearer voice, it plays on the device in use"
-msgstr "Se zřetelnějším hlasem hraje na používaném zařízení"
-
-msgid "Do you record or stream with this device?"
-msgstr "Nahráváte nebo streamujete s tímto zařízením?"
-
-msgid "Recognized as a USB device"
-msgstr "Rozpoznáno jako zařízení USB"
-
-msgid "Use the original sound"
-msgstr "Použít původní zvuk"
-
-msgid "Use the original sound on {device}"
-msgstr "Použít původní zvuk na zařízení {device}"
-
-msgid "Dismiss: {device} is not for recording or streaming"
-msgstr "Zavřít: {device} – neslouží k nahrávání ani streamování"
-
-msgid "{device}: plays the original sound"
-msgstr "{device}: hraje původní zvuk"
-
-msgid "Could not use the original sound"
-msgstr "Původní zvuk se nepodařilo použít"
 
 msgid "Unmute"
 msgstr "Zrušit ztlumení"
@@ -3898,25 +3835,8 @@ msgstr "Připraveno"
 msgid "Removes the voices of other people"
 msgstr "Odstraňuje hlasy jiných lidí"
 
-msgid ""
-"Values set on the command line replace the recommended ones for the "
-"Economical noise filter."
-msgstr ""
-"Hodnoty nastavené na příkazové řádce nahrazují doporučené hodnoty úsporného "
-"filtru šumu."
-
 msgid "Reduce background noise"
 msgstr "Omezit šum v pozadí"
-
-msgctxt "noise filter"
-msgid "Off"
-msgstr "Vypnuto"
-
-msgid "Economical (DFN3)"
-msgstr "Úsporný (DFN3)"
-
-msgid "High quality (DPDFNet)"
-msgstr "Vysoká kvalita (DPDFNet)"
 
 msgid "Removes fan, keyboard, traffic and room noise"
 msgstr "Odstraňuje hluk ventilátoru, klávesnice, dopravy a místnosti"
@@ -3930,12 +3850,8 @@ msgid ""
 msgstr ""
 "Odstraní z nahrávky zvuk, který slyšíte z reproduktorů připojených k počítači"
 
-msgid ""
-"1 keeps quiet voices and lets more noise through; 5 mutes more noise and may "
-"cut faint words."
-msgstr ""
-"1 zachová tiché hlasy a propustí více šumu; 5 ztlumí více šumu a může "
-"useknout potichu vyslovená slova."
+msgid "Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and may cut faint words."
+msgstr "Ztlumí zvuk, když nikdo nemluví. 1 zachová tiché hlasy; 5 ztlumí víc a může useknout slabá slova."
 
 msgid "Back"
 msgstr "Zpět"
@@ -4211,3 +4127,110 @@ msgid_plural "{count} recording sound"
 msgstr[0] "{count} nahrává zvuk"
 msgstr[1] "{count} nahrávají zvuk"
 msgstr[2] "{count} nahrává zvuk"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model DFN3: light on the processor"
+msgstr "AI model DFN3: šetří procesor"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model DPDFNet: removes more noise, using about 5 times the processor"
+msgstr "AI model DPDFNet: odstraní víc šumu, procesor zatíží asi 5krát víc"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Back to automatic"
+msgstr "Zpět na automatiku"
+
+msgid "BigSound does not recognize {device}: it plays the original sound until you say what it is."
+msgstr "BigSound nerozpoznal {device}: přehrává původní zvuk, dokud neřeknete, co to je."
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Change"
+msgstr "Změnit"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Chosen by BigSound · {what}"
+msgstr "Vybral BigSound · {what}"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Chosen by you · {what}"
+msgstr "Vybrali jste vy · {what}"
+
+msgid "Could not optimize for speakers"
+msgstr "Nepodařilo se optimalizovat pro reproduktory"
+
+msgid "Could not restore the defaults"
+msgstr "Výchozí nastavení se nepodařilo obnovit"
+
+msgid "Dismiss: keep the original sound on {device}"
+msgstr "Zavřít: ponechat původní zvuk na {device}"
+
+msgid "Every device goes back to Automatic, without the changes you made or what you said it is, and the microphones' settings go back to their defaults. Headphone corrections, hearing adjustments, saved profiles and microphone calibrations stay."
+msgstr "Všechna zařízení se vrátí na Automaticky, bez vašich změn a bez toho, co jste o nich řekli, a nastavení mikrofonů se vrátí na výchozí. Korekce sluchátek, úpravy podle sluchu, uložené profily a kalibrace mikrofonů zůstanou."
+
+msgid "Intensity of Voice in the programs"
+msgstr "Intenzita funkce Hlas v programech"
+
+#: crates/gtk-app/src/taste.rs
+msgid "Natural, lighter: more of the sound as it was recorded"
+msgstr "Přirozený, lehčí: víc zvuku tak, jak byl nahrán"
+
+msgid "Not recognized: it plays the original sound until you say"
+msgstr "Nerozpoznáno: přehrává původní zvuk, dokud neřeknete"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Off: the microphone records everything as it comes, good for music"
+msgstr "Vypnuto: mikrofon nahrává vše tak, jak to přichází, vhodné pro hudbu"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Optimized for"
+msgstr "Optimalizováno pro"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Other…"
+msgstr "Jiné…"
+
+msgid "Quality of Voice in the programs"
+msgstr "Kvalita funkce Hlas v programech"
+
+msgid "Restore"
+msgstr "Obnovit"
+
+msgid "Restore defaults…"
+msgstr "Obnovit výchozí…"
+
+msgid "Restore the defaults?"
+msgstr "Obnovit výchozí nastavení?"
+
+msgid "Settings of Voice in the programs"
+msgstr "Nastavení funkce Hlas v programech"
+
+msgid "Speaker"
+msgstr "Reproduktor"
+
+msgid "Speaker or headphones?"
+msgstr "Reproduktor, nebo sluchátka?"
+
+msgid "Turn on Voice every time in every tab of {program}"
+msgstr "Pokaždé zapnout Hlas ve všech kartách programu {program}"
+
+msgid "Turn on Voice every time in {program}"
+msgstr "Pokaždé zapnout Hlas v programu {program}"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Values set on the command line replace the recommended ones for the DFN3 model."
+msgstr "Hodnoty nastavené z příkazové řádky nahrazují doporučené hodnoty modelu DFN3."
+
+msgid "Voice in {program}"
+msgstr "Hlas v programu {program}"
+
+msgid "With Voice on, it plays on the device in use"
+msgstr "Se zapnutým Hlasem hraje na používaném zařízení"
+
+msgid "{device} is a speaker"
+msgstr "{device} je reproduktor"
+
+msgid "{device} is headphones"
+msgstr "{device} jsou sluchátka"
+
+msgid "{device}: optimized for speakers"
+msgstr "{device}: optimalizováno pro reproduktory"

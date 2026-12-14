@@ -540,12 +540,6 @@ msgstr "Formaten die de receiver decodeert"
 msgid "They pass straight to the receiver, without conversion"
 msgstr "Ze gaan rechtstreeks naar de receiver, zonder conversie"
 
-msgid "Looks like headphones?"
-msgstr "Is dit een koptelefoon?"
-
-msgid "Optimize for headphones"
-msgstr "Optimaliseren voor koptelefoon"
-
 msgid "{device}: optimized for headphones"
 msgstr "{device}: geoptimaliseerd voor koptelefoon"
 
@@ -563,15 +557,6 @@ msgstr "Formaten die {device} decodeert"
 
 msgid "More settings of {device}"
 msgstr "Meer instellingen van {device}"
-
-msgid "{device} was recognized as a Bluetooth speaker."
-msgstr "{device} is herkend als Bluetooth-luidspreker."
-
-msgid "Optimize {device} for headphones"
-msgstr "{device} optimaliseren voor koptelefoon"
-
-msgid "Dismiss: {device} is not headphones"
-msgstr "Negeren: {device} is geen koptelefoon"
 
 msgid "Choose it as the input of a program in Programs"
 msgstr "Kies het als invoer van een programma in ‘Programma's’"
@@ -941,9 +926,6 @@ msgstr "Zacht"
 msgid "Natural"
 msgstr "Natuurlijk"
 
-msgid "Like two speakers in front of you"
-msgstr "Als twee luidsprekers vóór u"
-
 msgid "Intense"
 msgstr "Intens"
 
@@ -962,9 +944,6 @@ msgid ""
 msgstr ""
 "Bluetooth: het maximale volume is beperkt en het geluid komt iets later aan."
 " Gebruik een kabel om live af te spelen of op te nemen."
-
-msgid "Recognized as a Bluetooth speaker"
-msgstr "Herkend als Bluetooth-luidspreker"
 
 msgid "Automatic"
 msgstr "Automatisch"
@@ -1069,21 +1048,12 @@ msgstr "Hoge kwaliteit"
 msgid "Cleans the voice better"
 msgstr "Reinigt de stem beter"
 
-msgid "Quality of the voice highlighting of the programs"
-msgstr "Kwaliteit van de stemaccentuering in programma's"
-
 msgid "Joins both sides into one and uses half the processing"
 msgstr ""
 "Voegt beide kanten samen tot één en gebruikt de helft van de rekenkracht"
 
 msgid "Join both sides in the filter"
 msgstr "Beide kanten samenvoegen in het filter"
-
-msgid "Intensity of the voice highlighting of the programs"
-msgstr "Intensiteit van de stemaccentuering in programma's"
-
-msgid "Settings of the voice highlighting of the programs"
-msgstr "Instellingen van de stemaccentuering in programma's"
 
 msgid "Unknown program"
 msgstr "Onbekend programma"
@@ -1129,19 +1099,10 @@ msgstr "Hoes van {media}"
 msgid "Play {program}"
 msgstr "{program} afspelen"
 
-msgid "Clearer voice in {program}"
-msgstr "Duidelijkere stem in {program}"
-
-msgid "Turn on the clearer voice every time in every tab of {program}"
-msgstr "Duidelijkere stem altijd inschakelen in elk tabblad van {program}"
-
 msgid "Clears the voice in every tab of {program}, now and next time"
 msgstr ""
 "Maakt de stem duidelijker in elk tabblad van {program}, nu en de volgende "
 "keer"
-
-msgid "Turn on the clearer voice every time in {program}"
-msgstr "Duidelijkere stem altijd inschakelen in {program}"
 
 msgid "None"
 msgstr "Geen"
@@ -1395,30 +1356,6 @@ msgstr "De microfoon van {device} gebruiken"
 
 msgid "Join both sides"
 msgstr "Beide kanten samenvoegen"
-
-msgid "With the clearer voice, it plays on the device in use"
-msgstr "Met de duidelijkere stem speelt het af op het gebruikte apparaat"
-
-msgid "Do you record or stream with this device?"
-msgstr "Neemt u op of streamt u met dit apparaat?"
-
-msgid "Recognized as a USB device"
-msgstr "Herkend als USB-apparaat"
-
-msgid "Use the original sound"
-msgstr "Het originele geluid gebruiken"
-
-msgid "Use the original sound on {device}"
-msgstr "Het originele geluid gebruiken op {device}"
-
-msgid "Dismiss: {device} is not for recording or streaming"
-msgstr "Negeren: {device} is niet voor opnemen of streamen"
-
-msgid "{device}: plays the original sound"
-msgstr "{device}: speelt het originele geluid af"
-
-msgid "Could not use the original sound"
-msgstr "Kon het originele geluid niet gebruiken"
 
 msgid "Unmute"
 msgstr "Dempen opheffen"
@@ -3910,25 +3847,8 @@ msgstr "Gereed"
 msgid "Removes the voices of other people"
 msgstr "Verwijdert de stemmen van andere mensen"
 
-msgid ""
-"Values set on the command line replace the recommended ones for the "
-"Economical noise filter."
-msgstr ""
-"Waarden die op de opdrachtregel zijn ingesteld vervangen de aanbevolen "
-"waarden voor het ruisfilter ‘Zuinig’."
-
 msgid "Reduce background noise"
 msgstr "Achtergrondgeluid verminderen"
-
-msgctxt "noise filter"
-msgid "Off"
-msgstr "Uit"
-
-msgid "Economical (DFN3)"
-msgstr "Zuinig (DFN3)"
-
-msgid "High quality (DPDFNet)"
-msgstr "Hoge kwaliteit (DPDFNet)"
 
 msgid "Removes fan, keyboard, traffic and room noise"
 msgstr "Verwijdert geluid van ventilator, toetsenbord, verkeer en ruimte"
@@ -3943,12 +3863,8 @@ msgstr ""
 "Haalt uit de opname het geluid dat u hoort via luidsprekers die op de "
 "computer zijn aangesloten"
 
-msgid ""
-"1 keeps quiet voices and lets more noise through; 5 mutes more noise and may "
-"cut faint words."
-msgstr ""
-"1 behoudt zachte stemmen en laat meer ruis door; 5 dempt meer ruis en kan "
-"zacht uitgesproken woorden afknippen."
+msgid "Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and may cut faint words."
+msgstr "Dempt het geluid zolang niemand spreekt. 1 behoudt zachte stemmen; 5 dempt meer en kan zwakke woorden afkappen."
 
 msgid "Back"
 msgstr "Terug"
@@ -4228,3 +4144,110 @@ msgid "{count} recording sound"
 msgid_plural "{count} recording sound"
 msgstr[0] "{count} neemt geluid op"
 msgstr[1] "{count} nemen geluid op"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model DFN3: light on the processor"
+msgstr "AI-model DFN3: licht voor de processor"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model DPDFNet: removes more noise, using about 5 times the processor"
+msgstr "AI-model DPDFNet: verwijdert meer ruis en gebruikt ongeveer 5 keer zoveel processor"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Back to automatic"
+msgstr "Terug naar automatisch"
+
+msgid "BigSound does not recognize {device}: it plays the original sound until you say what it is."
+msgstr "BigSound herkent {device} niet: het speelt het originele geluid tot u zegt wat het is."
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Change"
+msgstr "Wijzigen"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Chosen by BigSound · {what}"
+msgstr "Gekozen door BigSound · {what}"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Chosen by you · {what}"
+msgstr "Gekozen door u · {what}"
+
+msgid "Could not optimize for speakers"
+msgstr "Kon niet optimaliseren voor luidsprekers"
+
+msgid "Could not restore the defaults"
+msgstr "Kon de standaardinstellingen niet herstellen"
+
+msgid "Dismiss: keep the original sound on {device}"
+msgstr "Negeren: origineel geluid behouden op {device}"
+
+msgid "Every device goes back to Automatic, without the changes you made or what you said it is, and the microphones' settings go back to their defaults. Headphone corrections, hearing adjustments, saved profiles and microphone calibrations stay."
+msgstr "Alle apparaten gaan terug naar Automatisch, zonder de wijzigingen die u hebt gemaakt en zonder wat u hebt gezegd dat ze zijn, en de instellingen van de microfoons gaan terug naar de standaard. Koptelefooncorrecties, gehooraanpassingen, opgeslagen profielen en microfoonkalibraties blijven."
+
+msgid "Intensity of Voice in the programs"
+msgstr "Sterkte van Stem in de programma's"
+
+#: crates/gtk-app/src/taste.rs
+msgid "Natural, lighter: more of the sound as it was recorded"
+msgstr "Natuurlijk, lichter: meer van het geluid zoals het is opgenomen"
+
+msgid "Not recognized: it plays the original sound until you say"
+msgstr "Niet herkend: speelt het originele geluid tot u het zegt"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Off: the microphone records everything as it comes, good for music"
+msgstr "Uit: de microfoon neemt alles op zoals het binnenkomt, goed voor muziek"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Optimized for"
+msgstr "Geoptimaliseerd voor"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Other…"
+msgstr "Anders…"
+
+msgid "Quality of Voice in the programs"
+msgstr "Kwaliteit van Stem in de programma's"
+
+msgid "Restore"
+msgstr "Herstellen"
+
+msgid "Restore defaults…"
+msgstr "Standaard herstellen…"
+
+msgid "Restore the defaults?"
+msgstr "Standaardinstellingen herstellen?"
+
+msgid "Settings of Voice in the programs"
+msgstr "Instellingen van Stem in de programma's"
+
+msgid "Speaker"
+msgstr "Luidspreker"
+
+msgid "Speaker or headphones?"
+msgstr "Luidspreker of koptelefoon?"
+
+msgid "Turn on Voice every time in every tab of {program}"
+msgstr "Stem altijd inschakelen in alle tabbladen van {program}"
+
+msgid "Turn on Voice every time in {program}"
+msgstr "Stem altijd inschakelen in {program}"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Values set on the command line replace the recommended ones for the DFN3 model."
+msgstr "Waarden die op de opdrachtregel zijn ingesteld, vervangen de aanbevolen waarden voor het model DFN3."
+
+msgid "Voice in {program}"
+msgstr "Stem in {program}"
+
+msgid "With Voice on, it plays on the device in use"
+msgstr "Met Stem aan speelt het af op het apparaat dat in gebruik is"
+
+msgid "{device} is a speaker"
+msgstr "{device} is een luidspreker"
+
+msgid "{device} is headphones"
+msgstr "{device} is een koptelefoon"
+
+msgid "{device}: optimized for speakers"
+msgstr "{device}: geoptimaliseerd voor luidsprekers"

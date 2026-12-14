@@ -477,12 +477,6 @@ msgstr "擴大機可解碼的格式"
 msgid "They pass straight to the receiver, without conversion"
 msgstr "這些格式直接傳送到擴大機，不經轉換"
 
-msgid "Looks like headphones?"
-msgstr "看起來是耳機？"
-
-msgid "Optimize for headphones"
-msgstr "針對耳機最佳化"
-
 msgid "{device}: optimized for headphones"
 msgstr "{device}：已針對耳機最佳化"
 
@@ -500,15 +494,6 @@ msgstr "{device} 可解碼的格式"
 
 msgid "More settings of {device}"
 msgstr "{device} 的更多設定"
-
-msgid "{device} was recognized as a Bluetooth speaker."
-msgstr "{device} 被辨識為藍牙喇叭。"
-
-msgid "Optimize {device} for headphones"
-msgstr "針對耳機最佳化 {device}"
-
-msgid "Dismiss: {device} is not headphones"
-msgstr "忽略：{device} 不是耳機"
 
 msgid "Choose it as the input of a program in Programs"
 msgstr "在「程式」頁面中將其選為某個程式的輸入"
@@ -858,9 +843,6 @@ msgstr "柔和"
 msgid "Natural"
 msgstr "自然"
 
-msgid "Like two speakers in front of you"
-msgstr "如同面前有兩支喇叭"
-
 msgid "Intense"
 msgstr "強烈"
 
@@ -877,9 +859,6 @@ msgid ""
 "Bluetooth: the maximum volume is limited and the sound arrives a little "
 "late. To play or record live, use a cable."
 msgstr "藍牙：最大音量受到限制，且聲音會稍有延遲。如需現場演奏或錄音，請使用有線連接。"
-
-msgid "Recognized as a Bluetooth speaker"
-msgstr "已辨識為藍牙喇叭"
 
 msgid "Automatic"
 msgstr "自動"
@@ -979,20 +958,11 @@ msgstr "高品質"
 msgid "Cleans the voice better"
 msgstr "人聲淨化效果更好"
 
-msgid "Quality of the voice highlighting of the programs"
-msgstr "程式人聲突顯的品質"
-
 msgid "Joins both sides into one and uses half the processing"
 msgstr "將左右兩側合併為單一聲道，只佔用一半的處理資源"
 
 msgid "Join both sides in the filter"
 msgstr "在濾鏡中合併左右兩側"
-
-msgid "Intensity of the voice highlighting of the programs"
-msgstr "程式人聲突顯的強度"
-
-msgid "Settings of the voice highlighting of the programs"
-msgstr "程式人聲突顯的設定"
 
 msgid "Unknown program"
 msgstr "未知程式"
@@ -1036,17 +1006,8 @@ msgstr "{media} 的封面"
 msgid "Play {program}"
 msgstr "播放 {program}"
 
-msgid "Clearer voice in {program}"
-msgstr "{program} 中的人聲更清晰"
-
-msgid "Turn on the clearer voice every time in every tab of {program}"
-msgstr "每次都在 {program} 的所有分頁中開啟「人聲更清晰」"
-
 msgid "Clears the voice in every tab of {program}, now and next time"
 msgstr "在 {program} 的所有分頁中淨化人聲，現在與以後都生效"
-
-msgid "Turn on the clearer voice every time in {program}"
-msgstr "每次都在 {program} 中開啟「人聲更清晰」"
 
 msgid "None"
 msgstr "無"
@@ -1287,30 +1248,6 @@ msgstr "使用 {device} 的麥克風"
 
 msgid "Join both sides"
 msgstr "合併左右兩側"
-
-msgid "With the clearer voice, it plays on the device in use"
-msgstr "開啟「人聲更清晰」時，它會在正在使用的裝置上播放"
-
-msgid "Do you record or stream with this device?"
-msgstr "您是否使用此裝置錄音或直播？"
-
-msgid "Recognized as a USB device"
-msgstr "已辨識為 USB 裝置"
-
-msgid "Use the original sound"
-msgstr "使用原始聲音"
-
-msgid "Use the original sound on {device}"
-msgstr "在 {device} 上使用原始聲音"
-
-msgid "Dismiss: {device} is not for recording or streaming"
-msgstr "忽略：{device} 不用於錄音或直播"
-
-msgid "{device}: plays the original sound"
-msgstr "{device}：播放原始聲音"
-
-msgid "Could not use the original sound"
-msgstr "無法使用原始聲音"
 
 msgid "Unmute"
 msgstr "取消靜音"
@@ -3597,23 +3534,8 @@ msgstr "就緒"
 msgid "Removes the voices of other people"
 msgstr "去除其他人的聲音"
 
-msgid ""
-"Values set on the command line replace the recommended ones for the "
-"Economical noise filter."
-msgstr "在命令列中設定的值將取代經濟型降噪的建議值。"
-
 msgid "Reduce background noise"
 msgstr "減少背景噪音"
-
-msgctxt "noise filter"
-msgid "Off"
-msgstr "關閉"
-
-msgid "Economical (DFN3)"
-msgstr "經濟（DFN3）"
-
-msgid "High quality (DPDFNet)"
-msgstr "高品質（DPDFNet）"
 
 msgid "Removes fan, keyboard, traffic and room noise"
 msgstr "去除風扇、鍵盤、交通和房間噪音"
@@ -3626,10 +3548,8 @@ msgid ""
 "computer"
 msgstr "從錄音中去除您從電腦所接喇叭聽到的聲音"
 
-msgid ""
-"1 keeps quiet voices and lets more noise through; 5 mutes more noise and may "
-"cut faint words."
-msgstr "1 保留輕聲並讓更多噪音通過；5 消除更多噪音，但可能截斷輕聲說出的字詞。"
+msgid "Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and may cut faint words."
+msgstr "無人說話時靜音。1 保留微弱的人聲；5 靜音更多，可能截斷輕聲的字詞。"
 
 msgid "Back"
 msgstr "返回"
@@ -3865,3 +3785,110 @@ msgstr "正在錄製聲音"
 msgid "{count} recording sound"
 msgid_plural "{count} recording sound"
 msgstr[0] "{count} 個正在錄製聲音"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model DFN3: light on the processor"
+msgstr "AI 模型 DFN3：處理器負擔小"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model DPDFNet: removes more noise, using about 5 times the processor"
+msgstr "AI 模型 DPDFNet：去除更多雜訊，處理器用量約為 5 倍"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Back to automatic"
+msgstr "回到自動"
+
+msgid "BigSound does not recognize {device}: it plays the original sound until you say what it is."
+msgstr "BigSound 無法辨識 {device}：在您說明它是什麼之前，會播放原始聲音。"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Change"
+msgstr "變更"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Chosen by BigSound · {what}"
+msgstr "BigSound 選擇 · {what}"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Chosen by you · {what}"
+msgstr "您選擇 · {what}"
+
+msgid "Could not optimize for speakers"
+msgstr "無法針對喇叭最佳化"
+
+msgid "Could not restore the defaults"
+msgstr "無法還原預設值"
+
+msgid "Dismiss: keep the original sound on {device}"
+msgstr "忽略：{device} 保持原始聲音"
+
+msgid "Every device goes back to Automatic, without the changes you made or what you said it is, and the microphones' settings go back to their defaults. Headphone corrections, hearing adjustments, saved profiles and microphone calibrations stay."
+msgstr "所有裝置都會回到自動，您所做的變更和您說明的裝置類型都會清除，麥克風的設定也會還原為預設值。耳機校正、聽力調整、儲存的設定檔和麥克風校準會保留。"
+
+msgid "Intensity of Voice in the programs"
+msgstr "程式中「人聲」的強度"
+
+#: crates/gtk-app/src/taste.rs
+msgid "Natural, lighter: more of the sound as it was recorded"
+msgstr "自然，但更輕：更多保留錄製時的原聲"
+
+msgid "Not recognized: it plays the original sound until you say"
+msgstr "無法辨識：在您說明之前會播放原始聲音"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Off: the microphone records everything as it comes, good for music"
+msgstr "關閉：麥克風照原樣錄下一切，適合音樂"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Optimized for"
+msgstr "已最佳化用於"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Other…"
+msgstr "其他…"
+
+msgid "Quality of Voice in the programs"
+msgstr "程式中「人聲」的品質"
+
+msgid "Restore"
+msgstr "還原"
+
+msgid "Restore defaults…"
+msgstr "還原預設值…"
+
+msgid "Restore the defaults?"
+msgstr "要還原預設值嗎？"
+
+msgid "Settings of Voice in the programs"
+msgstr "程式中「人聲」的設定"
+
+msgid "Speaker"
+msgstr "喇叭"
+
+msgid "Speaker or headphones?"
+msgstr "喇叭還是耳機？"
+
+msgid "Turn on Voice every time in every tab of {program}"
+msgstr "在 {program} 的所有分頁中一律開啟「人聲」"
+
+msgid "Turn on Voice every time in {program}"
+msgstr "在 {program} 中一律開啟「人聲」"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Values set on the command line replace the recommended ones for the DFN3 model."
+msgstr "在命令列中設定的值會取代模型 DFN3 的建議值。"
+
+msgid "Voice in {program}"
+msgstr "{program} 中的人聲"
+
+msgid "With Voice on, it plays on the device in use"
+msgstr "開啟「人聲」時，聲音會在正在使用的裝置上播放"
+
+msgid "{device} is a speaker"
+msgstr "{device} 是喇叭"
+
+msgid "{device} is headphones"
+msgstr "{device} 是耳機"
+
+msgid "{device}: optimized for speakers"
+msgstr "{device}：已針對喇叭最佳化"

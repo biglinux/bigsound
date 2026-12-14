@@ -541,12 +541,6 @@ msgstr "Формати, які декодує ресивер"
 msgid "They pass straight to the receiver, without conversion"
 msgstr "Передаються на ресивер напряму, без перетворення"
 
-msgid "Looks like headphones?"
-msgstr "Схоже на навушники?"
-
-msgid "Optimize for headphones"
-msgstr "Оптимізувати для навушників"
-
 msgid "{device}: optimized for headphones"
 msgstr "{device}: оптимізовано для навушників"
 
@@ -564,15 +558,6 @@ msgstr "Формати, які декодує {device}"
 
 msgid "More settings of {device}"
 msgstr "Додаткові налаштування {device}"
-
-msgid "{device} was recognized as a Bluetooth speaker."
-msgstr "Пристрій {device} розпізнано як Bluetooth-колонку."
-
-msgid "Optimize {device} for headphones"
-msgstr "Оптимізувати {device} для навушників"
-
-msgid "Dismiss: {device} is not headphones"
-msgstr "Відхилити: {device} — не навушники"
 
 msgid "Choose it as the input of a program in Programs"
 msgstr "Виберіть його як вхід програми на сторінці «Програми»"
@@ -943,9 +928,6 @@ msgstr "М'яке"
 msgid "Natural"
 msgstr "Живе"
 
-msgid "Like two speakers in front of you"
-msgstr "Як дві колонки перед вами"
-
 msgid "Intense"
 msgstr "Сильне"
 
@@ -965,9 +947,6 @@ msgstr ""
 "Bluetooth: максимальну гучність обмежено, а звук надходить із невеликою "
 "затримкою. Для відтворення або запису в реальному часі використовуйте "
 "кабель."
-
-msgid "Recognized as a Bluetooth speaker"
-msgstr "Розпізнано як Bluetooth-колонку"
 
 msgid "Automatic"
 msgstr "Автоматично"
@@ -1071,20 +1050,11 @@ msgstr "Висока якість"
 msgid "Cleans the voice better"
 msgstr "Краще очищає голос"
 
-msgid "Quality of the voice highlighting of the programs"
-msgstr "Якість виділення голосу в програмах"
-
 msgid "Joins both sides into one and uses half the processing"
 msgstr "Об'єднує обидві сторони в одну та вдвічі знижує навантаження"
 
 msgid "Join both sides in the filter"
 msgstr "Об'єднувати обидві сторони у фільтрі"
-
-msgid "Intensity of the voice highlighting of the programs"
-msgstr "Інтенсивність виділення голосу в програмах"
-
-msgid "Settings of the voice highlighting of the programs"
-msgstr "Налаштування виділення голосу в програмах"
 
 msgid "Unknown program"
 msgstr "Невідома програма"
@@ -1128,19 +1098,10 @@ msgstr "Обкладинка {media}"
 msgid "Play {program}"
 msgstr "Відтворити {program}"
 
-msgid "Clearer voice in {program}"
-msgstr "Розбірливий голос у {program}"
-
-msgid "Turn on the clearer voice every time in every tab of {program}"
-msgstr "Завжди вмикати розбірливий голос у всіх вкладках {program}"
-
 msgid "Clears the voice in every tab of {program}, now and next time"
 msgstr ""
 "Робить голос розбірливішим у всіх вкладках {program}, зараз і наступного "
 "разу"
-
-msgid "Turn on the clearer voice every time in {program}"
-msgstr "Завжди вмикати розбірливий голос у {program}"
 
 msgid "None"
 msgstr "Немає"
@@ -1396,30 +1357,6 @@ msgstr "Використовувати мікрофон {device}"
 
 msgid "Join both sides"
 msgstr "Об'єднувати обидві сторони"
-
-msgid "With the clearer voice, it plays on the device in use"
-msgstr "З розбірливим голосом звук відтворюється на поточному пристрої"
-
-msgid "Do you record or stream with this device?"
-msgstr "Ви записуєте або ведете трансляції з цим пристроєм?"
-
-msgid "Recognized as a USB device"
-msgstr "Розпізнано як USB-пристрій"
-
-msgid "Use the original sound"
-msgstr "Використовувати оригінальний звук"
-
-msgid "Use the original sound on {device}"
-msgstr "Використовувати оригінальний звук на {device}"
-
-msgid "Dismiss: {device} is not for recording or streaming"
-msgstr "Відхилити: {device} — не для запису й трансляцій"
-
-msgid "{device}: plays the original sound"
-msgstr "{device}: відтворює оригінальний звук"
-
-msgid "Could not use the original sound"
-msgstr "Не вдалося увімкнути оригінальний звук"
 
 msgid "Unmute"
 msgstr "Увімкнути звук"
@@ -3961,25 +3898,8 @@ msgstr "Готово"
 msgid "Removes the voices of other people"
 msgstr "Прибирає голоси інших людей"
 
-msgid ""
-"Values set on the command line replace the recommended ones for the "
-"Economical noise filter."
-msgstr ""
-"Значення, задані в командному рядку, замінюють рекомендовані для економного "
-"фільтра шуму."
-
 msgid "Reduce background noise"
 msgstr "Приглушувати фоновий шум"
-
-msgctxt "noise filter"
-msgid "Off"
-msgstr "Вимк."
-
-msgid "Economical (DFN3)"
-msgstr "Економний (DFN3)"
-
-msgid "High quality (DPDFNet)"
-msgstr "Висока якість (DPDFNet)"
 
 msgid "Removes fan, keyboard, traffic and room noise"
 msgstr "Прибирає шум вентилятора, клавіатури, вулиці й кімнати"
@@ -3993,12 +3913,8 @@ msgid ""
 msgstr ""
 "Прибирає із запису звук, який ви чуєте з колонок, під'єднаних до комп'ютера"
 
-msgid ""
-"1 keeps quiet voices and lets more noise through; 5 mutes more noise and may "
-"cut faint words."
-msgstr ""
-"1 зберігає тихі голоси й пропускає більше шуму; 5 глушить більше шуму й може "
-"обрізати тихо сказані слова."
+msgid "Mutes the sound while no one speaks. 1 keeps quiet voices; 5 mutes more and may cut faint words."
+msgstr "Вимикає звук, коли ніхто не говорить. 1 зберігає тихі голоси; 5 вимикає більше і може обрізати тихі слова."
 
 msgid "Back"
 msgstr "Назад"
@@ -4278,3 +4194,110 @@ msgstr[0] "Записує звук: {count}"
 msgstr[1] "Записують звук: {count}"
 msgstr[2] "Записують звук: {count}"
 msgstr[3] "Записує звук: {count}"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model DFN3: light on the processor"
+msgstr "ШІ-модель DFN3: ощадлива для процесора"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model DPDFNet: removes more noise, using about 5 times the processor"
+msgstr "ШІ-модель DPDFNet: прибирає більше шуму, навантажуючи процесор приблизно в 5 разів більше"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Back to automatic"
+msgstr "Повернути автоматичний вибір"
+
+msgid "BigSound does not recognize {device}: it plays the original sound until you say what it is."
+msgstr "BigSound не розпізнає {device}: відтворюється оригінальний звук, доки ви не вкажете, що це."
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Change"
+msgstr "Змінити"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Chosen by BigSound · {what}"
+msgstr "Вибрано BigSound · {what}"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Chosen by you · {what}"
+msgstr "Вибрано вами · {what}"
+
+msgid "Could not optimize for speakers"
+msgstr "Не вдалося оптимізувати для колонок"
+
+msgid "Could not restore the defaults"
+msgstr "Не вдалося відновити типові налаштування"
+
+msgid "Dismiss: keep the original sound on {device}"
+msgstr "Сховати: залишити оригінальний звук на {device}"
+
+msgid "Every device goes back to Automatic, without the changes you made or what you said it is, and the microphones' settings go back to their defaults. Headphone corrections, hearing adjustments, saved profiles and microphone calibrations stay."
+msgstr "Усі пристрої повернуться до автоматичного вибору, без ваших змін і без того, що ви вказали про них, а налаштування мікрофонів повернуться до типових. Корекції навушників, налаштування під слух, збережені профілі та калібрування мікрофонів залишаться."
+
+msgid "Intensity of Voice in the programs"
+msgstr "Сила функції «Голос» у програмах"
+
+#: crates/gtk-app/src/taste.rs
+msgid "Natural, lighter: more of the sound as it was recorded"
+msgstr "Живе, але легше: більше звуку таким, яким його записано"
+
+msgid "Not recognized: it plays the original sound until you say"
+msgstr "Не розпізнано: відтворюється оригінальний звук, доки ви не вкажете"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Off: the microphone records everything as it comes, good for music"
+msgstr "Вимкнено: мікрофон записує все як є, підходить для музики"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Optimized for"
+msgstr "Оптимізовано для"
+
+#: crates/gtk-app/src/processing/kind_card.rs
+msgid "Other…"
+msgstr "Інше…"
+
+msgid "Quality of Voice in the programs"
+msgstr "Якість функції «Голос» у програмах"
+
+msgid "Restore"
+msgstr "Відновити"
+
+msgid "Restore defaults…"
+msgstr "Відновити типові…"
+
+msgid "Restore the defaults?"
+msgstr "Відновити типові налаштування?"
+
+msgid "Settings of Voice in the programs"
+msgstr "Налаштування функції «Голос» у програмах"
+
+msgid "Speaker"
+msgstr "Колонка"
+
+msgid "Speaker or headphones?"
+msgstr "Колонка чи навушники?"
+
+msgid "Turn on Voice every time in every tab of {program}"
+msgstr "Завжди вмикати «Голос» в усіх вкладках {program}"
+
+msgid "Turn on Voice every time in {program}"
+msgstr "Завжди вмикати «Голос» у {program}"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Values set on the command line replace the recommended ones for the DFN3 model."
+msgstr "Значення, задані в командному рядку, замінюють рекомендовані для моделі DFN3."
+
+msgid "Voice in {program}"
+msgstr "«Голос» у {program}"
+
+msgid "With Voice on, it plays on the device in use"
+msgstr "З увімкненим «Голосом» звук іде на пристрій, що використовується"
+
+msgid "{device} is a speaker"
+msgstr "{device} — колонка"
+
+msgid "{device} is headphones"
+msgstr "{device} — навушники"
+
+msgid "{device}: optimized for speakers"
+msgstr "{device}: оптимізовано для колонок"

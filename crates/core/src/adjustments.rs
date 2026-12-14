@@ -219,12 +219,16 @@ impl Adjustments {
     pub fn reset_keeping_corrections(&mut self) {
         self.multi_output = MultiOutput::default();
         self.devices.retain(|entry| !entry.corrections.is_empty());
-        self.outputs.retain(|output| {
-            output.headphone && self.devices.iter().any(|entry| entry.device == output.key)
-        });
-        for output in &mut self.outputs {
-            output.dismissed = false;
-        }
+        self.outputs = self
+            .devices
+            .iter()
+            .map(|entry| self.output(&entry.device))
+            .filter(|output| output.headphone)
+            .map(|output| Output {
+                dismissed: false,
+                ..output
+            })
+            .collect();
         for entry in &mut self.devices {
             entry.changes.clear();
             entry.head_model = None;
@@ -306,7 +310,11 @@ impl Adjustments {
         if self.output(&output.key) == output {
             return false;
         }
-        self.outputs.retain(|entry| entry.key != output.key);
+        // An answer for the node alone, saved before outputs had keys, gives
+        // way to the one given now.
+        let node = output.key.split_once("::").map(|(node, _)| node);
+        self.outputs
+            .retain(|entry| entry.key != output.key && Some(entry.key.as_str()) != node);
         if output.headphone || output.speaker || output.dismissed {
             self.outputs.insert(0, output);
             self.outputs.truncate(OUTPUTS_LIMIT);
@@ -702,6 +710,37 @@ mod tests {
         assert_eq!((kept.chosen, &kept.head_model), (Some(false), &None));
         assert_eq!(adjustments.outputs(), [headphone]);
         assert_eq!(adjustments.multi_output, MultiOutput::default());
+    }
+
+    /// An answer saved under the node alone, before outputs had keys, stays
+    /// with the device its Restore keeps, under the device's key, and gives
+    /// way to the next answer about that output.
+    #[test]
+    fn legacy_answers_follow_their_output() {
+        let mut adjustments = Adjustments::default();
+        let mut measured = adjustment("sink::headphones", 0.3);
+        measured.corrections = corrected();
+        adjustments.remember(measured);
+        adjustments.set_output(Output {
+            key: "sink".into(),
+            headphone: true,
+            ..Output::default()
+        });
+        let mut reset = adjustments.clone();
+        reset.reset_keeping_corrections();
+        let kept = Output {
+            key: "sink::headphones".into(),
+            headphone: true,
+            ..Output::default()
+        };
+        assert_eq!(reset.outputs(), [kept]);
+        assert!(adjustments.output("sink::headphones").headphone);
+        adjustments.set_output(Output {
+            key: "sink::headphones".into(),
+            ..Output::default()
+        });
+        assert!(!adjustments.output("sink::headphones").headphone);
+        assert!(adjustments.outputs().is_empty());
     }
 
     fn corrected() -> crate::correction::Corrections {

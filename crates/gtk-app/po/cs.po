@@ -1021,9 +1021,6 @@ msgstr "Mikrofony"
 msgid "What plays"
 msgstr "Co hraje"
 
-msgid "Clearer voice"
-msgstr "Zřetelnější hlas"
-
 msgid "Quality"
 msgstr "Kvalita"
 

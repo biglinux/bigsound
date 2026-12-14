@@ -1027,9 +1027,6 @@ msgstr "Микрофони"
 msgid "What plays"
 msgstr "Какво звучи"
 
-msgid "Clearer voice"
-msgstr "По-ясен глас"
-
 msgid "Quality"
 msgstr "Качество"
 

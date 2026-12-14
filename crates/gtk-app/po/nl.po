@@ -1030,9 +1030,6 @@ msgstr "Microfoons"
 msgid "What plays"
 msgstr "Wat er speelt"
 
-msgid "Clearer voice"
-msgstr "Duidelijkere stem"
-
 msgid "Quality"
 msgstr "Kwaliteit"
 

@@ -1021,9 +1021,6 @@ msgstr "Mikrofonok"
 msgid "What plays"
 msgstr "Ami szól"
 
-msgid "Clearer voice"
-msgstr "Tisztább beszéd"
-
 msgid "Quality"
 msgstr "Minőség"
 

@@ -1024,9 +1024,6 @@ msgstr "Mikrofonlar"
 msgid "What plays"
 msgstr "Çalınan ses"
 
-msgid "Clearer voice"
-msgstr "Konuşma netliği"
-
 msgid "Quality"
 msgstr "Kalite"
 

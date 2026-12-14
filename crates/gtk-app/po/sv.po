@@ -1022,9 +1022,6 @@ msgstr "Mikrofoner"
 msgid "What plays"
 msgstr "Det som spelas"
 
-msgid "Clearer voice"
-msgstr "Tydligare röst"
-
 msgid "Quality"
 msgstr "Kvalitet"
 

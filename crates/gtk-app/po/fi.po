@@ -1022,9 +1022,6 @@ msgstr "Mikrofonit"
 msgid "What plays"
 msgstr "Soiva ääni"
 
-msgid "Clearer voice"
-msgstr "Selkeämpi puhe"
-
 msgid "Quality"
 msgstr "Laatu"
 

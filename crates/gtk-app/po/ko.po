@@ -946,9 +946,6 @@ msgstr "마이크"
 msgid "What plays"
 msgstr "재생되는 소리"
 
-msgid "Clearer voice"
-msgstr "목소리 선명하게"
-
 msgid "Quality"
 msgstr "품질"
 

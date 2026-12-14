@@ -980,9 +980,6 @@ msgstr "מיקרופונים"
 msgid "What plays"
 msgstr "מה שמתנגן"
 
-msgid "Clearer voice"
-msgstr "קול ברור יותר"
-
 msgid "Quality"
 msgstr "איכות"
 

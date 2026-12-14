@@ -942,9 +942,6 @@ msgstr "マイク"
 msgid "What plays"
 msgstr "再生中の音"
 
-msgid "Clearer voice"
-msgstr "声をクリアに"
-
 msgid "Quality"
 msgstr "品質"
 

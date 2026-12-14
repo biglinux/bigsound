@@ -940,9 +940,6 @@ msgstr "麦克风"
 msgid "What plays"
 msgstr "播放内容"
 
-msgid "Clearer voice"
-msgstr "人声更清晰"
-
 msgid "Quality"
 msgstr "质量"
 

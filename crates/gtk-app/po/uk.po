@@ -1032,9 +1032,6 @@ msgstr "Мікрофони"
 msgid "What plays"
 msgstr "Що відтворюється"
 
-msgid "Clearer voice"
-msgstr "Розбірливий голос"
-
 msgid "Quality"
 msgstr "Якість"
 

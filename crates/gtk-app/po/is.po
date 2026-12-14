@@ -1011,9 +1011,6 @@ msgstr "Hljóðnemar"
 msgid "What plays"
 msgstr "Það sem spilast"
 
-msgid "Clearer voice"
-msgstr "Skýrari rödd"
-
 msgid "Quality"
 msgstr "Gæði"
 

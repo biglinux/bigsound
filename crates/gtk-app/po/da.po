@@ -1026,9 +1026,6 @@ msgstr "Mikrofoner"
 msgid "What plays"
 msgstr "Det, der spiller"
 
-msgid "Clearer voice"
-msgstr "Tydeligere stemme"
-
 msgid "Quality"
 msgstr "Kvalitet"
 

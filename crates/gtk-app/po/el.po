@@ -1044,9 +1044,6 @@ msgstr "Μικρόφωνα"
 msgid "What plays"
 msgstr "Τι παίζει"
 
-msgid "Clearer voice"
-msgstr "Πιο καθαρή φωνή"
-
 msgid "Quality"
 msgstr "Ποιότητα"
 

@@ -26,7 +26,7 @@ fn path_in_words(graph: &Graph, path: &[GlobalId], arrow: &str) -> String {
         .iter()
         .filter_map(|id| graph.node(*id))
         .map(|node| match node.name.as_str() {
-            "output-biglinux" | "output-biglinux-capture" => tr("Clearer voice"),
+            "output-biglinux" | "output-biglinux-capture" => tr("Voice"),
             "echo-cancel-source" | "echo-cancel-capture" => tr("Echo removal"),
             _ if matches!(node.kind, NodeKind::Sink | NodeKind::Source) => naming(graph, node).name,
             _ => node.label.clone(),

@@ -1040,9 +1040,6 @@ msgstr "Microphones"
 msgid "What plays"
 msgstr "Ce qui est diffusé"
 
-msgid "Clearer voice"
-msgstr "Voix plus nette"
-
 msgid "Quality"
 msgstr "Qualité"
 

@@ -1034,9 +1034,6 @@ msgstr "Microfoane"
 msgid "What plays"
 msgstr "Ce se redă"
 
-msgid "Clearer voice"
-msgstr "Voce mai clară"
-
 msgid "Quality"
 msgstr "Calitate"
 

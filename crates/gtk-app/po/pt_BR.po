@@ -971,9 +971,6 @@ msgstr "Microfones"
 msgid "What plays"
 msgstr "O que toca"
 
-msgid "Clearer voice"
-msgstr "Voz mais clara"
-
 msgid "Quality"
 msgstr "Qualidade"
 

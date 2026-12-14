@@ -1022,9 +1022,6 @@ msgstr "Mikrofoni"
 msgid "What plays"
 msgstr "Zvuk koji svira"
 
-msgid "Clearer voice"
-msgstr "Jasniji glas"
-
 msgid "Quality"
 msgstr "Kvaliteta"
 

@@ -328,8 +328,10 @@ class AudioSession:
         return proc
 
     def call(self, *args, timeout=15):
-        # Callers read the exit status themselves.
-        return subprocess.run(args, check=False, env=self.env, capture_output=True, text=True, timeout=timeout)
+        # Callers read the exit status themselves. No terminal answers a
+        # command's question, as `bigsound reset` asks one.
+        return subprocess.run(args, check=False, env=self.env, stdin=subprocess.DEVNULL,
+                              capture_output=True, text=True, timeout=timeout)
 
     def run(self, *args, ok=True, timeout=15):
         """The output of `args`; with `ok`, an AssertionError when it fails."""

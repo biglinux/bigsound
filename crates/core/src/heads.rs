@@ -255,6 +255,15 @@ pub fn grid_files() -> Vec<String> {
         .collect()
 }
 
+/// Remove from stored model `sha256` the sets of the natural voicing, which
+/// no depth plays.
+pub fn remove_retired_sets(sha256: &str) {
+    let model = dir().join(sha256);
+    for angle in Angle::grid() {
+        let _ = std::fs::remove_file(model.join(set_file(angle, "natural")));
+    }
+}
+
 /// Whether stored model `sha256` holds every file of [`grid_files`]; a
 /// model stored before the grid holds none of them.
 pub fn has_sets(sha256: &str) -> bool {

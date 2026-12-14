@@ -188,9 +188,10 @@ pub fn apply(name: &str) -> io::Result<Applied> {
     })
 }
 
-/// Every preference back to what a first start has, in one transaction as
-/// a scenario applies: the calibrations, which are measurements, the saved
-/// scenarios and the window's layout stay.
+/// Every shared preference back to what a first start has, in one
+/// transaction as a scenario applies: the calibrations, which are
+/// measurements, the saved scenarios and the window's layout stay, and so
+/// do the chains of single microphones, which BigSound's files hold.
 ///
 /// # Errors
 ///

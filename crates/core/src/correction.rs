@@ -181,7 +181,8 @@ impl Answer {
     /// The threshold it stands for, in dBFS: the floor or the ceiling for an
     /// answer at either end, a bound that keeps the gain from erring high;
     /// `None` when unconfirmed.
-    fn threshold(self) -> Option<f64> {
+    #[must_use]
+    pub fn threshold(self) -> Option<f64> {
         match self {
             Answer::Heard(db) => Some(db),
             Answer::AtOrBelowFloor => Some(THRESHOLD_DB.min),

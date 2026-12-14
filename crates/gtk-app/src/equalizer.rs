@@ -307,6 +307,7 @@ impl EqPanel {
         let gain = spin(&tr("Gain"), (-gain, gain), 0.1, 1);
         let width = spin(&tr("Width"), q, 0.01, 2);
         let auto_volume = adw::SwitchRow::builder()
+            .use_markup(false)
             .title(tr("Automatic volume"))
             .subtitle(about)
             .build();

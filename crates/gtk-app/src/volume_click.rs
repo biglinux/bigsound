@@ -50,12 +50,7 @@ pub fn click_now() -> bool {
 
 /// BigDesktop's "volume feedback" when this runs on it, else on.
 fn wanted() -> bool {
-    let on_bigdesktop = std::env::var("XDG_CURRENT_DESKTOP").is_ok_and(|desktops| {
-        desktops
-            .split(':')
-            .any(|desktop| desktop == "big-compositor")
-    });
-    if !on_bigdesktop {
+    if !big_os_kit::compositor_session::on_big_compositor() {
         return true;
     }
     // The shell writes this file; without it, or without the key, the

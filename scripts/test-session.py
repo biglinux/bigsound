@@ -914,7 +914,7 @@ BLUETOOTH_HEADPHONE = 'bluez_output.fake_bluetooth.1'
 
 
 def check_bluetooth_caps(s):
-    """A Bluetooth headphone never seen before plays Headphones, whose limiter ceiling is 0 dB, with the limiter on
+    """A Bluetooth headphone never seen before plays Headphones, whose limiter ceiling is -1 dB, with the limiter on
     and its ceiling at -1.5 dB, below where AAC clips."""
     card = s.start([str(s.tmp / 'fake-card'), 'bluetooth'], 'card-bluetooth')
     wait_for(lambda: BLUETOOTH_HEADPHONE in s.run('pactl', 'list', 'short', 'sinks'), 'the Bluetooth headphone')
@@ -1149,7 +1149,7 @@ def check_presets(s, params):
     assert json.loads(exported.read_text())['base'] == 'fones'
     assert cli('profile', 'import', str(exported)) == 'Filmes no sofá (2)'
     broken = s.tmp / 'broken.bigsound.json'
-    broken.write_text(exported.read_text().replace('"bigloud:release_ms": 10.0', '"bigloud:release_ms": 900.0'))
+    broken.write_text(exported.read_text().replace('"bigloud:release_ms": 50.0', '"bigloud:release_ms": 900.0'))
     assert broken.read_text() != exported.read_text()
     cli('profile', 'import', str(broken), ok=False)
     # The settings in use take the name the client gives them.
@@ -1226,19 +1226,16 @@ def check_processed_audio(s):
     output = s.pipe.since(mark)
     assert len(output) > 48000 and all(math.isfinite(x) for x in output)
     assert max(abs(x) for x in output) > .01
-    # The limiter is off by default, so peaks pass 0 dBFS until it is on.
-    s.cli('set', 'bigloud:limiter', '1')
-    time.sleep(1)
+    # BigSound's limiter holds the true peak within 0.1 dB of its -1 dB ceiling.
     mark = s.pipe.mark()
     time.sleep(2)
     source.terminate()
     source.wait(timeout=5)
     held = s.pipe.since(mark)
-    s.cli('set', 'bigloud:limiter', '0')
     peak = max(abs(x) for x in held)
-    assert len(held) > 48000 and .01 < peak <= 1.000002, peak
+    assert len(held) > 48000 and .01 < peak <= 10 ** (-0.9 / 20), peak
     print(f'Device graph audio: {len(output)//2} stereo frames captured, finite samples across changing profiles, '
-          f'peak {peak:.7f} <= 0 dBFS with the limiter on')
+          f'peak {peak:.7f} under the -1 dB ceiling of the limiter')
 
 
 def check_amount_crossfade(s):
@@ -1669,7 +1666,7 @@ def check_original_bluetooth(s):
     def limiter_alone(why):
         player = s.start(['pw-cat', '--playback', '--target', BLUETOOTH, str(s.silence(5))], 'bluetooth-player')
         held = {'bigloud:amount': 0, 'bigloud:level': 0, 'bigloud:ceiling_db': -1.5, 'bigloud:limiter': 1,
-                'bigloud:mix': 1, 'bigloud:release_ms': 10}
+                'bigloud:mix': 1, 'bigloud:release_ms': 50}
         wait_for(lambda: {k: v for k, v in s.live_controls(BLUETOOTH).items() if k in held} == held
                  and all(k.startswith('bigloud:') for k in s.live_controls(BLUETOOTH)), why)
         return player

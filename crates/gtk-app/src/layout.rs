@@ -1,8 +1,10 @@
 //! What every page builds itself from: its scrolled column, the labels of
 //! its cards, a card's head and its line of an enhancement, a block of
-//! advice, the card of an empty page and the way back of a subpage.
+//! advice, a row that leads to another page, the card of an empty page and the
+//! way back of a subpage.
 use gtk::prelude::*;
 use libadwaita as adw;
+use libadwaita::prelude::ActionRowExt as _;
 
 /// A label of `classes`, wrapped, at the start of its line.
 pub(crate) fn text(classes: &[&str]) -> gtk::Label {
@@ -66,6 +68,23 @@ pub(crate) fn feature_line(feature: &str, note: &str) -> (gtk::Box, gtk::Switch,
     line.append(&titled(&title, &note_label));
     line.append(&switch);
     (line, switch, note_label)
+}
+
+/// A row that leads somewhere else: `title`, what is there, and the arrow.
+pub(crate) fn leading_row(title: &str, subtitle: &str) -> adw::ActionRow {
+    let row = adw::ActionRow::builder()
+        .title(title)
+        .subtitle(subtitle)
+        .use_markup(false)
+        .activatable(true)
+        .build();
+    row.add_suffix(
+        &gtk::Image::builder()
+            .icon_name("go-next-symbolic")
+            .accessible_role(gtk::AccessibleRole::Presentation)
+            .build(),
+    );
+    row
 }
 
 /// A tinted block of advice inside a card, hidden until it applies: the

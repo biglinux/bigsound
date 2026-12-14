@@ -104,7 +104,7 @@ nothing to offer.
 processing: on
 device: Áudio interno Estéreo analógico [alsa_output.pci-0000_00_1f.3.analog-stereo]
 graph: live
-limiter: on, ceiling 0.0 dB
+limiter: on, ceiling -1.0 dB
 profile: Headphones
 choice: automatic
 ```

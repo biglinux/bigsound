@@ -63,17 +63,6 @@ pub fn on_bluetooth(graph: &Graph, node: &Node) -> bool {
         .is_some_and(|card| card.bus.as_deref() == Some("bluetooth"))
 }
 
-/// The monitor's own name, which the HDA driver writes into an HDMI node's
-/// nick from the screen's EDID; `None` for the driver's placeholder
-/// ("HDMI 1"), which no person can match to a cable.
-pub fn screen_named(node: &Node) -> Option<String> {
-    let nick = node.nick.as_deref()?.trim();
-    let placeholder = nick
-        .strip_prefix("HDMI")
-        .is_some_and(|rest| rest.trim().chars().all(char::is_numeric));
-    (!nick.is_empty() && !placeholder).then(|| nick.to_owned())
-}
-
 /// What an HDA card's chip is called; a USB card has none worth showing.
 fn chip(card: &bigsound_audio::Device) -> Option<String> {
     card.mixer_name
@@ -116,7 +105,7 @@ pub fn naming(graph: &Graph, node: &Node) -> Naming {
             .active_profile(card.id)
             .and_then(|active| graph.profiles_of(card.id).find(|p| p.index == active))
             .map(|profile| profile.description.clone());
-        let detail: Vec<String> = screen_named(node).into_iter().chain(profile).collect();
+        let detail: Vec<String> = node.screen_name().into_iter().chain(profile).collect();
         return named(
             tr("TV or monitor"),
             tr("TV"),
@@ -523,7 +512,7 @@ fn screen_played_on(graph: &Graph, card: GlobalId) -> Option<String> {
     let socket = graph
         .route_of(output.id)
         .map(|route| route.description.clone());
-    let parts: Vec<String> = screen_named(output).into_iter().chain(socket).collect();
+    let parts: Vec<String> = output.screen_name().into_iter().chain(socket).collect();
     (!parts.is_empty()).then(|| parts.join(" · "))
 }
 

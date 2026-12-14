@@ -109,7 +109,7 @@ fn warn_each(window: &adw::ApplicationWindow, mut others: Vec<Other>) {
     }
     let other = others.remove(0);
     let removable = other == Other::JamesDsp
-        && glib::find_program_in_path(PAMAC_INSTALLER).is_some()
+        && big_os_kit::subprocess::program_on_path(PAMAC_INSTALLER)
         && packaged_jamesdsp().next().is_some();
     let body = if removable {
         tr(

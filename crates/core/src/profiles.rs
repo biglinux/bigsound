@@ -554,6 +554,25 @@ mod tests {
         }
     }
 
+    /// Every profile that adds gain holds its true peaks at −1 dBTP or lower,
+    /// where the converter would otherwise clip them; Studio Reference and
+    /// Original sound pass the source as it is.
+    #[test]
+    fn enhancing_profiles_limit_peaks() {
+        for profile in bundled_profiles().into_values() {
+            let neutral = matches!(profile.base, Some(Target::Studio | Target::Original));
+            let wanted = if neutral { 0.0 } else { 1.0 };
+            assert_eq!(profile.params[LIMITER], wanted, "{}", profile.name);
+            if !neutral {
+                assert!(
+                    profile.params["bigloud:ceiling_db"] <= -1.0,
+                    "{}",
+                    profile.name
+                );
+            }
+        }
+    }
+
     #[test]
     fn bundle_has_one_profile_per_target() {
         let profiles = bundled_profiles();

@@ -23,7 +23,7 @@ for a saída padrão, a janela e `bigsound status` dizem isso.
 
 Num dispositivo Bluetooth o limitador fica sempre ligado, com teto de no
 máximo −1,5 dB: os codecs (SBC, aptX, AAC) distorcem um sinal mais alto. Se
-o perfil pede mais, como Headphones com 0 dB ou Studio Reference com o
+o perfil pede mais, como Headphones com −1 dB ou Studio Reference com o
 limitador desligado, a janela e `bigsound status` mostram o teto mantido.
 
 O processamento não recupera o que o codec do Bluetooth descartou.

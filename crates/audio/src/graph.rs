@@ -192,6 +192,29 @@ pub struct Node {
 }
 
 impl Node {
+    /// The monitor's own name, which the HDA driver writes into an HDMI
+    /// node's nick from the screen's EDID; `None` for the driver's
+    /// placeholder ("HDMI 1"), which no person can match to a cable.
+    #[must_use]
+    pub fn screen_name(&self) -> Option<String> {
+        let nick = self.nick.as_deref()?.trim();
+        let placeholder = nick
+            .strip_prefix("HDMI")
+            .is_some_and(|rest| rest.trim().chars().all(char::is_numeric));
+        (!nick.is_empty() && !placeholder).then(|| nick.to_owned())
+    }
+
+    /// What to call the program behind this node: its application name, else
+    /// its binary, else the node's own label.
+    #[must_use]
+    pub fn program_name(&self) -> String {
+        self.app_name
+            .clone()
+            .or_else(|| self.app_binary.clone())
+            .filter(|name| !name.is_empty())
+            .unwrap_or_else(|| self.label.clone())
+    }
+
     /// Whether this node belongs to the program that is `ours`: one of its
     /// meters or its test tone.
     ///

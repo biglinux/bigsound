@@ -7,6 +7,7 @@
 //! person or the machine taken out, as the text for an AI assistant has it.
 use crate::audio::Audio;
 use crate::client::Client;
+use crate::layout::leading_row;
 use crate::tr;
 use big_gtk_kit::dialog::Dialog;
 use bigsound_core::redact::{Identity, redact};
@@ -177,23 +178,6 @@ fn icon_button(icon: &str, label: &str) -> (gtk::Button, gtk::Label) {
         .valign(gtk::Align::Center)
         .build();
     (button, word)
-}
-
-/// A row that leads somewhere else: `title`, what is there, and the arrow.
-fn leading_row(title: &str, subtitle: &str) -> adw::ActionRow {
-    let row = adw::ActionRow::builder()
-        .title(title)
-        .subtitle(subtitle)
-        .use_markup(false)
-        .activatable(true)
-        .build();
-    row.add_suffix(
-        &gtk::Image::builder()
-            .icon_name("go-next-symbolic")
-            .accessible_role(gtk::AccessibleRole::Presentation)
-            .build(),
-    );
-    row
 }
 
 /// A page of the report under its own header, with the way back.

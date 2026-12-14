@@ -129,6 +129,7 @@ impl KindPrompt {
     ) -> Self {
         let (title, subtitle, icon, label) = question.words();
         let row = adw::ActionRow::builder()
+            .use_markup(false)
             .title(title)
             .subtitle(subtitle)
             .build();

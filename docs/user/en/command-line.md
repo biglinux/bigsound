@@ -22,7 +22,7 @@ use, the commands that change the controls or the profile refuse.
 | Command | What it does |
 |---|---|
 | `bigsound status` | Shows whether processing is on, the processed device, whether its graph has run, the limiter, the microphones, the voice filter, the profile and the choice (automatic or yours). |
-| `bigsound status --json` | One JSON object for a program to read: `processing`, `configuration_loaded`, `device` and `device_description` (empty when the system output is not a device BigSound processes), `profile`, `original` (the Original sound) and `adjusted` (the profile was changed). |
+| `bigsound status --json` | One JSON object for a program to read: `processing`, `configuration_loaded`, `device` and `device_description` (empty when the system output is not a device BigSound processes), `profile`, `original` (the Original sound), `adjusted` (the profile was changed) and `kept_out` (a failed filter keeps the device playing without enhancements). |
 | `bigsound enable` | Turns processing on: the device in use plays through BigSound. |
 | `bigsound disable` | Turns processing off: the device plays without BigSound. |
 | `bigsound doctor` | Checks the installation, the plugins and the processed devices without changing anything: it measures the dropouts and the load of each device that plays, and starts with the versions of BigSound, PipeWire and WirePlumber and the system. The whole output serves as a report when you ask for help: paths inside your home folder show from `~`, and network and Bluetooth addresses, serial numbers, the computer name, your login and your name are removed, with a mark in their place. It takes about 2 seconds when a device plays. See [Troubleshooting](troubleshooting.md). |

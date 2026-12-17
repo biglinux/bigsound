@@ -530,6 +530,8 @@ fn status_json(state: &State) -> serde_json::Value {
         "profile": state.profile,
         "original": state.profile == ORIGINAL,
         "adjusted": !state.profile_changes.is_empty(),
+        // A failed plugin keeps the device's graph out, though processing is on.
+        "kept_out": device && state.enabled && state.device_fault.is_some(),
     })
 }
 
@@ -1046,11 +1048,15 @@ mod tests {
         assert_eq!(json["device_description"], "Speakers");
         assert_eq!(json["original"], true);
         assert_eq!(json["adjusted"], false);
+        assert_eq!(json["kept_out"], false);
+        state.device_fault = Some("bigloud".to_owned());
+        assert_eq!(status_json(&state)["kept_out"], true);
         state.configuration_loaded = false;
         let json = status_json(&state);
         assert_eq!(json["configuration_loaded"], false);
         assert_eq!(json["device"], "");
         assert_eq!(json["device_description"], "");
+        assert_eq!(json["kept_out"], false);
     }
 
     /// While WirePlumber has not loaded BigSound's configuration, the status

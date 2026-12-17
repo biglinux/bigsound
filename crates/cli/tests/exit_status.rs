@@ -31,10 +31,12 @@ fn run(command: &mut Command) -> Output {
 
 #[test]
 fn statuses_follow_the_table() {
-    let cases: [(&[&str], i32); 6] = [
+    let cases: [(&[&str], i32); 8] = [
         (&["--help"], 0),
         (&["show"], 1),
         (&["status"], 1),
+        (&["status", "--json"], 1),
+        (&["voice", "status", "--json"], 1),
         (&["set", "bigloud:amount", "loud"], 2),
         (&["profile", "export", "out.bigsound.json"], 2),
         (

@@ -120,7 +120,11 @@ enum Cmd {
         cmd: HeadphoneCorrectionCmd,
     },
     /// Show whether processing is on, the device it processes and the profile
-    Status,
+    Status {
+        /// Print one JSON object instead of the lines, for a program to read
+        #[arg(long)]
+        json: bool,
+    },
     /// Turn processing on: the device in use plays through BigSound
     Enable,
     /// Turn processing off: the device plays without BigSound
@@ -184,7 +188,11 @@ enum HeadModelCmd {
 #[derive(Subcommand, Debug)]
 pub enum VoiceCmd {
     /// Show the filter, the programs playing and the remembered programs
-    Status,
+    Status {
+        /// Print one JSON object instead of the lines, for a program to read
+        #[arg(long)]
+        json: bool,
+    },
     /// Clean every stream of a program from now on, and turn the filter on;
     /// exits with 1 when the filter cannot follow, the program remembered
     /// all the same
@@ -404,7 +412,14 @@ fn run(cmd: Cmd) -> Result<ExitCode> {
             }
         }
         Cmd::Profile { cmd } => profile(cmd)?,
-        Cmd::Status => print_status(&mut std::io::stdout().lock(), &read_state()?)?,
+        Cmd::Status { json } => {
+            let out = &mut std::io::stdout().lock();
+            if json {
+                writeln!(out, "{}", status_json(&read_state()?))?;
+            } else {
+                print_status(out, &read_state()?)?;
+            }
+        }
         Cmd::Show => print_parameters(&read_state()?.parameters),
         Cmd::Get { name } => print_parameter(&name)?,
         Cmd::BuildHeadModel { sofa, out } => {
@@ -492,6 +507,30 @@ fn reset_faults() -> Result<()> {
 /// What the commands show, read now.
 fn read_state() -> Result<State> {
     Ok(connect()?.state()?)
+}
+
+/// `status --json`: what a program such as the Plasma applet shows of the
+/// output. `device` and `device_description` are empty when the system output
+/// is no device BigSound processes, or before WirePlumber loads its
+/// configuration (`configuration_loaded`).
+fn status_json(state: &State) -> serde_json::Value {
+    let device = state.configuration_loaded && !state.device.is_empty();
+    let shown = |text: &str| {
+        if device {
+            text.to_owned()
+        } else {
+            String::new()
+        }
+    };
+    serde_json::json!({
+        "processing": state.enabled,
+        "configuration_loaded": state.configuration_loaded,
+        "device": shown(&state.device),
+        "device_description": shown(&state.device_description),
+        "profile": state.profile,
+        "original": state.profile == ORIGINAL,
+        "adjusted": !state.profile_changes.is_empty(),
+    })
 }
 
 fn print_status(out: &mut impl Write, state: &State) -> std::io::Result<()> {
@@ -989,6 +1028,30 @@ fn save_export(file: &Path, force: bool, json: impl FnOnce() -> Result<String>) 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A device is named only while there is one to say something of.
+    #[test]
+    fn status_json_names_only_a_processed_device() {
+        let mut state = State {
+            enabled: true,
+            configuration_loaded: true,
+            device: "alsa_output.analog".to_owned(),
+            device_description: "Speakers".to_owned(),
+            profile: ORIGINAL.to_owned(),
+            ..State::default()
+        };
+        let json = status_json(&state);
+        assert_eq!(json["processing"], true);
+        assert_eq!(json["device"], "alsa_output.analog");
+        assert_eq!(json["device_description"], "Speakers");
+        assert_eq!(json["original"], true);
+        assert_eq!(json["adjusted"], false);
+        state.configuration_loaded = false;
+        let json = status_json(&state);
+        assert_eq!(json["configuration_loaded"], false);
+        assert_eq!(json["device"], "");
+        assert_eq!(json["device_description"], "");
+    }
 
     /// While WirePlumber has not loaded BigSound's configuration, the status
     /// says so and how to load it, as the doctor does, rather than blame the

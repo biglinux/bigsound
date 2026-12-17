@@ -172,6 +172,10 @@ pub struct Node {
     /// `node.virtual=true`: a node with no hardware behind it: a loopback, a
     /// filter's endpoint. Shown apart from real devices.
     pub virtual_node: bool,
+    /// `biglinux.output.destination=true`: a sink with no hardware that a
+    /// person still picks as where sound goes (a screen shared over the
+    /// network), so it is listed with the real outputs.
+    pub destination: bool,
     /// What the node runs at, from its `Format` param: for a sound card, the
     /// sample format, channels and rate it was opened with. `None` while the
     /// node is stopped (a suspended device has no format the server lets

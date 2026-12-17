@@ -1221,6 +1221,7 @@ fn read_node(id: u32, props: &DictRef) -> Node {
         target: props.get(*pw::keys::TARGET_OBJECT).map(str::to_owned),
         capture_sink: props.get("stream.capture.sink") == Some("true"),
         virtual_node: props.get("node.virtual") == Some("true"),
+        destination: props.get("biglinux.output.destination") == Some("true"),
         // Filled by the `Format` param; see `watch_node`.
         format: None,
         device_api: props.get(*pw::keys::DEVICE_API).map(str::to_owned),
@@ -1396,6 +1397,27 @@ mod tests {
                 *pw::keys::NODE_DESCRIPTION => "Dummy Output",
             };
             assert_eq!(read_node(7, props.dict()).kind, kind, "{name}");
+        }
+    }
+
+    /// A null sink marked as a destination says so; one without the mark, or
+    /// with any other value, does not.
+    #[test]
+    fn marked_sink_is_destination() {
+        for (mark, destination) in [(Some("true"), true), (Some("false"), false), (None, false)] {
+            let mut props = pw::properties::properties! {
+                *pw::keys::NODE_NAME => "bignetscreen",
+                *pw::keys::MEDIA_CLASS => "Audio/Sink",
+                *pw::keys::FACTORY_NAME => "support.null-audio-sink",
+            };
+            if let Some(mark) = mark {
+                props.insert("biglinux.output.destination", mark);
+            }
+            assert_eq!(
+                read_node(7, props.dict()).destination,
+                destination,
+                "{mark:?}"
+            );
         }
     }
 

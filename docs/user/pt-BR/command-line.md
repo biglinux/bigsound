@@ -23,7 +23,6 @@ o perfil recusam.
 | Comando | O que faz |
 |---|---|
 | `bigsound status` | Mostra se o processamento está ligado, o dispositivo processado, se o grafo dele já rodou, o limitador, os microfones, o filtro de voz, o perfil e a escolha (automática ou sua). |
-| `bigsound status --json` | Um objeto JSON para um programa ler: `processing`, `configuration_loaded`, `device` e `device_description` (vazios quando a saída do sistema não é um dispositivo que o BigSound processa), `profile`, `original` (o Som original), `adjusted` (o perfil foi alterado) e `kept_out` (um filtro com falha deixa o aparelho tocar sem as melhorias). |
 | `bigsound enable` | Liga o processamento: o dispositivo em uso toca pelo BigSound. |
 | `bigsound disable` | Desliga o processamento: o dispositivo toca sem o BigSound. |
 | `bigsound doctor` | Confere a instalação, os plugins e os dispositivos processados, sem mudar nada: mede as falhas de som e a carga de cada dispositivo que toca, e começa com as versões do BigSound, do PipeWire e do WirePlumber e o sistema. A saída inteira serve de relatório para pedir ajuda: os caminhos dentro da sua pasta pessoal aparecem a partir de `~`, e os endereços de rede e Bluetooth, os números de série, o nome do computador, o seu login e o seu nome saem, com uma marca no lugar. Leva uns 2 segundos quando algum dispositivo toca. Veja [Diagnóstico](troubleshooting.md). |
@@ -163,13 +162,15 @@ Um arquivo recusado sai com o código 1 e a linha que o recusou.
 
 Lembrar ou esquecer um programa liga ou desliga, no mesmo comando, o filtro
 de voz: ele fica ligado enquanto algum programa é
-lembrado ou algum som é escolhido na janela. Um som só, uma aba, se escolhe
-na janela, e vale enquanto ela está aberta.
+lembrado ou algum som é escolhido. Um som só, uma aba, se escolhe na janela,
+e vale enquanto ela está aberta, ou com `voice stream` e o applet da bandeja,
+e vale até o som terminar.
 
 | Comando | O que faz |
 |---|---|
 | `bigsound voice status` | Mostra o filtro (rodando, iniciando, desligado e por quê, recusado por uma falha), os ajustes dele, os sons que tocam, com o número de cada um, e os programas lembrados. |
-| `bigsound voice status --json` | Um objeto JSON para um programa ler: `filter` (`running`, `starting`, `idle`, `fault`, `failed` ou `not-loaded`) e `programs`, um por programa que toca ou é lembrado, cada um com `program`, `name`, `playing`, `cleaned`, `remembered` e `window_choice` (a janela escolheu ou recusou um dos sons, acima da escolha lembrada). |
+| `bigsound voice status --json` | Um objeto JSON para um programa ler: `filter` (`running`, `starting`, `idle`, `fault`, `failed` ou `not-loaded`) e `programs`, um por programa que toca ou é lembrado, cada um com `program`, `name`, `remembered` e `streams` (`serial`, `media`, o que ele diz tocar, e `cleaned`). |
+| `bigsound voice stream <número> on\|off` | Limpa um som que está tocando, ou o deixa como está, seja qual for a escolha do programa, até esse som terminar. O número é o que `bigsound voice status` mostra. |
 | `bigsound voice remember <programa>` | Limpa todos os sons de um programa daqui em diante; o WirePlumber carrega o filtro. |
 | `bigsound voice forget <programa>` | Esquece o programa; o WirePlumber descarrega o filtro se nada mais o quer. |
 | `bigsound voice set <ajuste> <valor>` | Muda um ajuste do filtro: `model dfn3\|dpdfnet`, `intensity 0..100` ou `channels stereo\|mono`. |

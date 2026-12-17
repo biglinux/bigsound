@@ -7,10 +7,10 @@
 //!   `voice-programs.json` (see [`Files::voice_programs`]), which
 //!   [`crate::metadata::mirror_writes`] renders under the files' lock.
 //! - `voice.stream.<object.serial>` = `1` or `0` in the [`METADATA`]
-//!   runtime metadata: one stream chosen or refused, which only the window
-//!   writes while it is open and removes when it closes. The script drops
-//!   the entry of a stream that ends, so a window that did not close
-//!   leaves none behind past its streams.
+//!   runtime metadata: one stream chosen or refused. The window writes it
+//!   while it is open and removes its own when it closes; `bigsound voice
+//!   stream` writes one that stays. The script drops the entry of a stream
+//!   that ends, so none is left behind past its stream.
 //!
 //! A stream's own entry wins over its program's. `processing.lua` loads the
 //! filter while a stream or program is chosen and the microphone app's

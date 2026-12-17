@@ -396,13 +396,11 @@ package, with its own processes and settings:
 - **The window is BigSound's.** The **Speak** page and the ⌄ of each
   microphone read and change everything through the
   `biglinux-microphone-cli` next to the program. The Plasma applet runs the
-  same command (`status`, `set` and `voice-print show`), reads and switches
-  the sound you hear with `bigsound status --json`, `enable` and `disable`,
-  removes noise from a program's sound with `bigsound voice status --json`,
-  `remember` and `forget` (turning the voice filter's noise reduction on with
-  `set output-voices on` when it was off), and its **Open settings…** runs
-  `bigsound-app --input`, which opens the window on Speak. The applet and the
-  name of the voice filter's output translate through the
+  same command (`status` and `set`), removes noise from what plays with
+  `bigsound voice status --json`, `stream`, `remember` and `forget` (turning
+  the voice filter's noise reduction on with `set output-voices on` when it was
+  off), and its settings button runs `bigsound-app`. The applet and the name of
+  the voice filter's output translate through the
   `biglinux-microphone` domain, separate from `bigsound`.
 - **Clearer voice** uses the voice filter `processing.lua` loads (see
   "Clearer voice"), whether the microphone filter's main switch is on or

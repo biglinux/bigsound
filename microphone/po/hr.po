@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biglinux-microphone\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 04:37-0300\n"
+"POT-Creation-Date: 2026-12-17 15:10-0300\n"
 "Language: hr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -28,25 +28,12 @@ msgid "Another program is changing the settings. Try again."
 msgstr "Drugi program mijenja postavke. Pokušajte ponovno."
 
 #: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:25
-msgid "It needs the voxlock-native package, which is not installed."
-msgstr "Potreban je paket voxlock-native, koji nije instaliran."
-
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:26
-msgid "This computer is too slow to use it without delaying the voice."
-msgstr "Ovo računalo je presporo da bi se koristio bez kašnjenja glasa."
-
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:27
-msgid "Record your voice first."
-msgstr "Najprije snimite svoj glas."
-
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:28
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:63
-#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:31
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:44
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:64
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:40
 msgid "Some audio filters are not ready. Open settings to check them."
 msgstr "Neki zvučni filtri nisu spremni. Otvorite postavke i provjerite ih."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:29
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:26
 msgid ""
 "The change was made, but its result could not be read. Open settings for "
 "details."
@@ -54,7 +41,7 @@ msgstr ""
 "Promjena je napravljena, ali rezultat se nije mogao pročitati. Pojedinosti "
 "su u postavkama."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:30
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:27
 msgid ""
 "The change could not be applied. Your previous choices have been kept where "
 "possible. Open settings for details."
@@ -62,21 +49,17 @@ msgstr ""
 "Promjenu nije bilo moguće primijeniti. Vaši prethodni izbori zadržani su "
 "gdje je to bilo moguće. Pojedinosti potražite u postavkama."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:67
-msgid "Open settings…"
-msgstr "Otvori postavke…"
-
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:44
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:129
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:45
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:136
 msgid "Remove noise from what you hear"
 msgstr "Ukloni šum iz onoga što čujete"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:45
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:46
 msgid ""
 "Only voices are kept: use it for calls, classes and videos, not for music."
 msgstr "Ostaju samo glasovi: za pozive, nastavu i videozapise, ne za glazbu."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:51
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:52
 msgid ""
 "Noise removal for what you hear is off. Turning a program on turns it on "
 "again, also for the programs chosen before."
@@ -84,31 +67,31 @@ msgstr ""
 "Uklanjanje šuma iz onoga što čujete je isključeno. Uključivanje programa "
 "ponovno ga uključuje, i za ranije odabrane programe."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:56
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:57
 msgid "Turn it on"
 msgstr "Uključi"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:70
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:71
 msgid "Nothing is playing now. Start a call or a video and it shows here."
 msgstr "Sada ništa ne svira. Pokrenite poziv ili video i pojavit će se ovdje."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:112
-msgid "Chosen in BigSound's window. The program stays chosen."
-msgstr "Odabrano u prozoru BigSounda. Program ostaje odabran."
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:95
+msgid "%1 – audio %2"
+msgstr "%1 – zvuk %2"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:113
-msgid "Chosen in BigSound's window"
-msgstr "Odabrano u prozoru BigSounda"
-
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:114
-msgid "Playing"
-msgstr "Reprodukcija"
-
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:115
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:121
 msgid "Not playing now"
 msgstr "Sada ne svira"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:20
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:122
+msgid "Playing"
+msgstr "Reprodukcija"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:146
+msgid "Always in %1"
+msgstr "Uvijek u programu %1"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:17
 msgid ""
 "Other voices get through: Only my voice is not installed (the voxlock-native "
 "package)."
@@ -116,113 +99,39 @@ msgstr ""
 "Ostali glasovi prolaze: „Samo moj glas“ nije instaliran (paket voxlock-"
 "native)."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:21
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:18
 msgid "Other voices get through: no voice is recorded for Only my voice."
 msgstr "Ostali glasovi prolaze: za „Samo moj glas“ nije snimljen nijedan glas."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:25
-msgid "Always"
-msgstr "Uvijek"
-
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:26
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:45
-msgid "Off"
-msgstr "Isključeno"
-
 #: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:27
-msgid "Automatic"
-msgstr "Automatski"
-
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:35
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:49
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:41
 msgid "Microphone filter"
 msgstr "Filtar mikrofona"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:50
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:42
 msgid "Turning this off pauses the effects without erasing your preferences."
 msgstr "Isključivanje pauzira efekte bez brisanja vaših postavki."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:65
-msgid "This microphone's own settings"
-msgstr "Vlastite postavke ovog mikrofona"
-
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:72
-msgid "More settings"
-msgstr "Više postavki"
-
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:90
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:97
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:104
-msgid "Reduce background noise"
-msgstr "Smanji pozadinski šum"
-
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:117
-msgid "Light"
-msgstr "Lagani"
-
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:121
-msgid "High quality"
-msgstr "Visoka kvaliteta"
-
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:129
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:138
-msgid "Intensity"
-msgstr "Intenzitet"
-
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:184
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:201
-msgid "Only my voice"
-msgstr "Samo moj glas"
-
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:210
-msgid "Reduce room echo"
-msgstr "Smanji jeku prostorije"
-
-#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:20
-msgid "Laptop speakers"
-msgstr "Zvučnici prijenosnika"
-
-#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:21
-msgid "Headphones"
-msgstr "Slušalice"
-
-#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:22
-msgid "Bluetooth speaker"
-msgstr "Bluetooth zvučnik"
-
-#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:23
-msgid "TV or monitor"
-msgstr "Televizor ili monitor"
-
-#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:24
-msgid "Speakers"
-msgstr "Zvučnici"
-
-#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:25
-msgid "Original sound (no enhancements)"
-msgstr "Izvorni zvuk (bez poboljšanja)"
-
-#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:43
-#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:71
-msgid "Turn on enhancements"
-msgstr "Uključi poboljšanja"
-
-#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:60
-msgid "One switch for all speakers and headphones."
-msgstr "Jedan prekidač za sve zvučnike i slušalice."
-
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:42
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:38
 msgid "Could not read the microphone status. Open settings for details."
 msgstr ""
 "Stanje mikrofona nije moguće pročitati. Pojedinosti potražite u postavkama."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:46
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:41
+msgid "Off"
+msgstr "Isključeno"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:42
 msgid "Records without filters"
 msgstr "Snima bez filtara"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:47
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:43
 msgid "Cleans your voice for calls and recordings"
 msgstr "Čisti vaš glas za pozive i snimke"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:253
+msgid "Open settings…"
+msgstr "Otvori postavke…"
 
 #: ../crates/biglinux-microphone/src/pipeline/voice_filter.rs:45
 msgid "Voice cleanup (BigLinux)"

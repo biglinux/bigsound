@@ -35,8 +35,8 @@ filters. The keyboard shortcuts are in the [README](../../../README.md#use).
 
 `bigsound-app --page listen`, `speak`, `programs` or `devices` opens the
 window on that page, or brings the window that is already open to it.
-`bigsound-app --input` does the same for **Speak**: this is what **Open
-settings…**, in the BigSound applet in the Plasma system tray, does.
+`bigsound-app --input` does the same for **Speak**. The settings button of the
+BigSound applet, in the Plasma system tray, opens the window.
 
 Every number next to a slider accepts typing: click it, or reach it with
 `Tab` and press `Enter`, type the value and confirm with `Enter`; `Esc`
@@ -712,15 +712,13 @@ restores the earlier volume and settings.
 
 The **BigSound** applet, in the Plasma system tray, keeps the everyday
 switches one click away. A middle click on its icon turns the microphone
-filter on or off without opening it.
+filter on or off without opening it. The settings button at the top of the
+applet opens this window, where every other setting is.
 
-- **Microphone filter**: the filter's main switch. **More settings** has
-  **Reduce background noise**, the model, the intensity, **Only my voice** and
-  shows **Reduce room echo**. A microphone with its own settings is adjusted
-  in the window.
-- **Remove noise from what you hear**: the programs that play now and the ones
-  you chose before, each with a switch. It is the same choice as on
-  **Programs**: only voices are kept, so use it for calls, classes and videos,
-  not for music or games.
-- **Turn on enhancements**: processing of the device you hear, with its
-  profile.
+- **Microphone filter**: the filter's main switch.
+- **Remove noise from what you hear**: each sound that plays now, with its own
+  switch, as on **Programs**: two tabs of a browser are two sounds, numbered
+  when the browser does not name them. A switch there lasts until the sound
+  ends; **Always in** the program keeps it for next time. Programs chosen
+  before that play nothing are listed too, to forget them. Only voices are
+  kept, so use it for calls, classes and videos, not for music or games.

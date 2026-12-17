@@ -2,10 +2,11 @@
 //! `voice`. A program remembered or forgotten goes into the files and the
 //! mirror under their lock, and WirePlumber loads or unloads the filter as
 //! it reads the mirror; the filter's settings go through the microphone
-//! app's command line. Choices per playing stream are the window's.
+//! app's command line. A choice for one playing stream goes into the runtime
+//! metadata, as the window's does, and lasts until the stream ends.
 
 use crate::{VoiceCmd, connect};
-use anyhow::Result;
+use anyhow::{Result, ensure};
 use bigsound_core::change;
 use bigsound_core::faults::describe_mark;
 use bigsound_core::metadata::{DEVICES, VoiceFilter};
@@ -29,7 +30,35 @@ pub fn run(cmd: VoiceCmd) -> Result<()> {
             .change(|files, _, _| change::remember_voice_program(files, &program, true))?,
         VoiceCmd::Forget { program } => connect()?
             .change(|files, _, _| change::remember_voice_program(files, &program, false))?,
+        VoiceCmd::Stream { serial, state } => choose(&mut connect()?, serial, state == "on")?,
         VoiceCmd::Set { name, value } => voice::set_setting(&name, &value)?,
+    }
+    Ok(())
+}
+
+/// Choose or refuse the playing stream `serial`, over its program's choice,
+/// as the window's Voice button does.
+fn choose(sound: &mut Sound, serial: u64, chosen: bool) -> Result<()> {
+    let plays = |sound: &Sound| {
+        sound.graph().nodes().any(|node| {
+            node.serial == Some(serial)
+                && !node.is_ours(&crate::CLI)
+                && voice::program(node).is_some()
+        })
+    };
+    let gone = "no program plays that stream: `bigsound voice status` lists them";
+    ensure!(plays(sound), gone);
+    let value = if chosen {
+        voice::CHOSEN
+    } else {
+        voice::REFUSED
+    };
+    let key = voice::stream_key(serial);
+    sound.set_runtime(&[(key.clone(), Some(value.to_owned()))])?;
+    // A stream that ended meanwhile drops no entry written after it did.
+    if !plays(sound) {
+        sound.set_runtime(&[(key, None)])?;
+        anyhow::bail!(gone);
     }
     Ok(())
 }
@@ -70,7 +99,8 @@ fn print_voice(sound: &Sound, files: &Files) {
 }
 
 /// `voice status --json`: what Voice can do, and each program that plays or
-/// is remembered, once, for a program such as the Plasma applet.
+/// is remembered, once, with the streams it plays, for a program such as the
+/// Plasma applet.
 fn voice_json(sound: &Sound, files: &Files) -> serde_json::Value {
     let graph = sound.graph();
     let devices = graph.metadata(DEVICES);
@@ -79,15 +109,24 @@ fn voice_json(sound: &Sound, files: &Files) -> serde_json::Value {
         // BigSound's own meters and test tone are not somebody's program.
         .filter(|node| !node.is_ours(&crate::CLI))
         .filter_map(|node| {
+            let name = node.program_name();
+            let media = node
+                .media_name
+                .as_deref()
+                .map(str::trim)
+                .unwrap_or_default();
+            // Chromium calls every tab's stream "Playback", which says nothing.
+            let media = if media == "Playback" || media == name {
+                ""
+            } else {
+                media
+            };
             Some(Stream {
+                serial: node.serial?,
                 program: voice::program(node)?.to_owned(),
-                name: node.program_name(),
+                media: media.to_owned(),
                 cleaned: voice::cleaned(node, sound.runtime_entries(), devices),
-                window_choice: node.serial.is_some_and(|serial| {
-                    sound
-                        .runtime_entries()
-                        .is_some_and(|entries| entries.contains_key(&voice::stream_key(serial)))
-                }),
+                name,
             })
         })
         .collect();
@@ -100,48 +139,49 @@ fn voice_json(sound: &Sound, files: &Files) -> serde_json::Value {
         Readiness::Fault(_) => "fault",
         Readiness::Failed => "failed",
     };
-    serde_json::json!({ "filter": filter, "programs": programs(&streams, &files.voice_programs) })
+    serde_json::json!({ "filter": filter, "programs": programs(streams, &files.voice_programs) })
 }
 
 /// A stream a program plays.
 struct Stream {
+    serial: u64,
     program: String,
     name: String,
+    /// What the stream says it plays; empty when it says nothing.
+    media: String,
     cleaned: bool,
-    /// The window chose or refused this stream, over its program's choice.
-    window_choice: bool,
 }
 
-/// One entry per program that plays or is remembered, by name.
-fn programs(streams: &[Stream], remembered: &BTreeSet<String>) -> Vec<serde_json::Value> {
-    // program -> (name, playing, cleaned, window_choice)
-    let mut found: BTreeMap<&str, (&str, bool, bool, bool)> = remembered
+/// One entry per program that plays or is remembered, by name, each with its
+/// streams from the oldest.
+fn programs(mut streams: Vec<Stream>, remembered: &BTreeSet<String>) -> Vec<serde_json::Value> {
+    streams.sort_by_key(|stream| stream.serial);
+    // program -> (name, streams)
+    let mut found: BTreeMap<&str, (&str, Vec<serde_json::Value>)> = remembered
         .iter()
-        .map(|program| (program.as_str(), (program.as_str(), false, false, false)))
+        .map(|program| (program.as_str(), (program.as_str(), Vec::new())))
         .collect();
-    for stream in streams {
-        let entry = found
+    for stream in &streams {
+        let (name, playing) = found
             .entry(&stream.program)
-            .or_insert((&stream.name, false, false, false));
-        *entry = (
-            &stream.name,
-            true,
-            entry.2 || stream.cleaned,
-            entry.3 || stream.window_choice,
-        );
+            .or_insert((&stream.name, Vec::new()));
+        *name = &stream.name;
+        playing.push(serde_json::json!({
+            "serial": stream.serial,
+            "media": stream.media,
+            "cleaned": stream.cleaned,
+        }));
     }
     let mut found: Vec<_> = found.into_iter().collect();
-    found.sort_by_key(|(program, (name, _, _, _))| (name.to_lowercase(), *program));
+    found.sort_by_key(|(program, (name, _))| (name.to_lowercase(), *program));
     found
         .into_iter()
-        .map(|(program, (name, playing, cleaned, window_choice))| {
+        .map(|(program, (name, streams))| {
             serde_json::json!({
                 "program": program,
                 "name": name,
-                "playing": playing,
-                "cleaned": cleaned,
                 "remembered": remembered.contains(program),
-                "window_choice": window_choice,
+                "streams": streams,
             })
         })
         .collect()
@@ -167,28 +207,34 @@ pub fn shown(readiness: &Readiness) -> String {
 mod tests {
     use super::*;
 
-    /// Two tabs of a browser are one program; a remembered one that plays
-    /// nothing is listed too.
+    /// Two tabs of a browser are one program with two streams; a remembered
+    /// one that plays nothing is listed too.
     #[test]
-    fn programs_are_listed_once_by_name() {
-        let stream = |program: &str, name: &str, cleaned, window_choice| Stream {
+    fn programs_are_listed_once_with_their_streams() {
+        let stream = |serial, program: &str, name: &str, media: &str, cleaned| Stream {
+            serial,
             program: program.to_owned(),
             name: name.to_owned(),
+            media: media.to_owned(),
             cleaned,
-            window_choice,
         };
-        let streams = [
-            stream("zoom", "Zoom", false, false),
-            stream("firefox", "Firefox", false, false),
-            stream("firefox", "Firefox", true, true),
+        let streams = vec![
+            stream(30, "zoom", "Zoom", "", false),
+            stream(20, "firefox", "Firefox", "Lecture", true),
+            stream(10, "firefox", "Firefox", "", false),
         ];
         let remembered = BTreeSet::from(["vlc".to_owned(), "zoom".to_owned()]);
         assert_eq!(
-            serde_json::Value::from(programs(&streams, &remembered)),
+            serde_json::Value::from(programs(streams, &remembered)),
             serde_json::json!([
-                {"program": "firefox", "name": "Firefox", "playing": true, "cleaned": true, "remembered": false, "window_choice": true},
-                {"program": "vlc", "name": "vlc", "playing": false, "cleaned": false, "remembered": true, "window_choice": false},
-                {"program": "zoom", "name": "Zoom", "playing": true, "cleaned": false, "remembered": true, "window_choice": false},
+                {"program": "firefox", "name": "Firefox", "remembered": false, "streams": [
+                    {"serial": 10, "media": "", "cleaned": false},
+                    {"serial": 20, "media": "Lecture", "cleaned": true},
+                ]},
+                {"program": "vlc", "name": "vlc", "remembered": true, "streams": []},
+                {"program": "zoom", "name": "Zoom", "remembered": true, "streams": [
+                    {"serial": 30, "media": "", "cleaned": false},
+                ]},
             ])
         );
     }

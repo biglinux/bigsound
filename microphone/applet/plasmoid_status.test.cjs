@@ -22,22 +22,9 @@ test("a status that cannot be read is told apart from one that can", () => {
   assert.equal(Status.parseMicrophone(microphone()).micEnabled, true);
 });
 
-test("the settings shown are those the status carries", () => {
-  const state = Status.parseMicrophone(microphone({
-    mic_own_settings: true,
-    model_fallback: "voxlock-voice-missing",
-    settings: {
-      noise_reduction: { enabled: true, model: 11, strength: 0.75, only_my_voice: true },
-      echo_cancel: { mode: "off" },
-    },
-  }));
+test("the status says what runs and what stands in for a model", () => {
+  const state = Status.parseMicrophone(microphone({ model_fallback: "voxlock-voice-missing" }));
   assert.equal(state.micRunning, true);
-  assert.equal(state.model, "dfn3");
-  assert.equal(state.intensity, 75);
-  assert.equal(state.denoiserEnabled, true);
-  assert.equal(state.onlyMyVoice, true);
-  assert.equal(state.ownSettings, true);
-  assert.equal(state.echo, "off");
   assert.equal(state.fallback, "voxlock-voice-missing");
 });
 
@@ -56,67 +43,66 @@ test("the applet warns on a fault, not on nothing to filter", () => {
 // The exit statuses of docs/microphone/cli.md: 16 is a change saved
 // that the microphones do not follow yet (EXIT_UNPUBLISHED).
 test("each exit status of a change has its own outcome", () => {
-  const outcomes = [0, 10, 11, 12, 15, 16, 1, 127].map((code) => Status.actionFailure(code));
-  assert.deepEqual(outcomes,
-    ["", "package", "slow", "record", "busy", "saved", "failed", "failed"]);
+  const outcomes = [0, 15, 16, 1, 127].map((code) => Status.actionFailure(code));
+  assert.deepEqual(outcomes, ["", "busy", "saved", "failed", "failed"]);
 });
 
-test("only my voice says what keeps it off", () => {
-  const show = (extra) => Status.parseVoicePrint(JSON.stringify({
-    installed: true, realtime: true, voice: true, ...extra,
-  }));
-  assert.equal(show({}), "ready");
-  assert.equal(show({ installed: false }), "package");
-  assert.equal(show({ realtime: false }), "slow");
-  assert.equal(show({ voice: false }), "record");
-  assert.equal(show({ realtime: null }), "unknown");
-  assert.equal(Status.parseVoicePrint("{broken"), "unknown");
+const heard = (programs, filter = "running") =>
+  Status.parsePrograms(JSON.stringify({ filter, programs }));
+const program = (name, streams, remembered = false) =>
+  ({ program: name.toLowerCase(), name, remembered, streams });
+const sound = (serial, cleaned = false, media = "") => ({ serial, cleaned, media });
+const rows = (parsed) => Array.from(parsed.rows, (row) => ({ ...row }));
+
+test("each sound a program plays has its own switch", () => {
+  const listed = rows(heard([program("Brave", [sound(7, true), sound(9)])]));
+  assert.deepEqual(listed.map((row) => [row.key, row.serial, row.number, row.denoised]),
+    [["s:7", 7, 1, true], ["s:9", 9, 2, false]]);
+  // "Always in Brave" is offered once, under its last sound, when one is clean.
+  assert.deepEqual(listed.map((row) => row.offerAlways), [false, true]);
+  assert.equal(rows(heard([program("Brave", [sound(7)])]))[0].offerAlways, false);
 });
 
-test("the output is shown only for a device BigSound processes", () => {
-  const output = (extra) => Status.parseOutput(JSON.stringify({
-    processing: true, device: "alsa_output.analog", device_description: "Speakers",
-    profile: "BigSound", ...extra,
-  }));
-  assert.deepEqual({ ...output({}) },
-    { processing: true, device: "Speakers", profile: "BigSound", keptOut: false });
-  assert.equal(output({ kept_out: true }).keptOut, true);
-  assert.equal(output({ device: "" }), null);
-  assert.equal(Status.parseOutput("processing: on"), null);
+test("sounds that read differently are not numbered", () => {
+  const listed = rows(heard([program("Firefox",
+    [sound(1, false, "Lecture"), sound(2, false, "Song"), sound(3, false, "Song")])]));
+  assert.deepEqual(listed.map((row) => [row.media, row.number]),
+    [["Lecture", 0], ["Song", 1], ["Song", 2]]);
 });
 
-test("a program is listed with what its switch shows", () => {
-  const listed = (entry, filter = "running") => Status.parsePrograms(JSON.stringify({
-    filter, programs: [{ program: "firefox", name: "Firefox", playing: true,
-      cleaned: false, remembered: false, window_choice: false, ...entry }],
-  }));
-  const entry = (extra) => ({ ...listed(extra).programs[0] });
-  assert.deepEqual(entry({}), { program: "firefox", name: "Firefox", playing: true,
-    remembered: false, denoised: false, byWindow: false });
-  // The saved choice, before the filter follows it and after it is forgotten.
-  assert.equal(entry({ remembered: true }).denoised, true);
-  assert.equal(entry({ cleaned: true }).denoised, false);
-  // A sound chosen or refused in the window wins, and only the window changes it.
-  assert.deepEqual(
-    [entry({ cleaned: true, window_choice: true }).denoised,
-      entry({ remembered: true, window_choice: true }).denoised,
-      entry({ remembered: true, window_choice: true }).byWindow],
-    [true, false, true]);
-  assert.equal(listed({}).broken, false);
-  assert.equal(listed({}, "fault").broken, true);
+test("a remembered program that plays nothing can be forgotten", () => {
+  const listed = rows(heard([program("Vlc", [], true), program("Zoom", [], false)]));
+  assert.deepEqual(listed.map((row) => [row.key, row.serial, row.denoised, row.offerAlways]),
+    [["p:vlc", -1, true, false]]);
+});
+
+test("what cannot be read is told apart, and only a whole number names a sound", () => {
+  assert.equal(heard([]).broken, false);
+  assert.equal(heard([], "fault").broken, true);
   assert.equal(Status.parsePrograms("filter: running"), null);
+  const listed = rows(heard([program("Brave", [sound("1; echo"), sound(-1), sound(1.5), sound(4)])]));
+  assert.deepEqual(listed.map((row) => row.serial), [4]);
 });
 
-test("a program's change tells a filter that cannot follow from a refusal", () => {
-  const on = { program: "firefox", enabled: true };
-  const kept = [{ program: "firefox", remembered: true }];
-  assert.equal(Status.programFailure(1, on, kept), "filter");
+test("a change tells a filter that cannot follow from a refusal", () => {
+  const always = { program: "firefox", serial: -1, enabled: true, always: true };
+  const kept = heard([program("Firefox", [sound(5)], true)]).programs;
+  assert.equal(Status.programFailure(1, always, kept), "filter");
   // Refused before it was saved, such as past the limit of remembered programs.
-  assert.equal(Status.programFailure(1, on, []), "failed");
-  assert.equal(Status.programFailure(1, { ...on, enabled: false }, kept), "failed");
-  assert.equal(Status.programFailure(16, on, kept), "filter");
-  assert.equal(Status.programFailure(15, on, kept), "busy");
-  assert.equal(Status.programFailure(0, on, kept), "");
+  assert.equal(Status.programFailure(1, always, []), "failed");
+  assert.equal(Status.programFailure(1, { ...always, enabled: false }, kept), "failed");
+  assert.equal(Status.programFailure(16, always, kept), "filter");
+  assert.equal(Status.programFailure(15, always, kept), "busy");
+  assert.equal(Status.programFailure(0, always, kept), "");
+});
+
+test("a sound that ended before its change is not a failure", () => {
+  const one = { program: "firefox", serial: 5, enabled: true, always: false };
+  const playing = heard([program("Firefox", [sound(5)])]).programs;
+  assert.equal(Status.programFailure(1, one, playing), "failed");
+  assert.equal(Status.programFailure(1, one, []), "");
+  // Nothing was read after it: the failure still shows.
+  assert.equal(Status.programFailure(1, one, null), "failed");
 });
 
 // A program names itself: whatever it says stays one argument of the shell.
@@ -134,19 +120,6 @@ test("the filter of what is heard says whether it takes noise out", () => {
   })).voiceDenoise;
   assert.equal(state({ enabled: true }), true);
   assert.equal(state({ enabled: false }), false);
-});
-
-// Every bundled profile reads on screen by the title BigSound's window gives it.
-test("each bundled profile has a title", () => {
-  const profiles = readFileSync(resolve(__dirname,
-    "../../crates/core/src/profiles.rs"), "utf8");
-  const bundled = profiles.match(/fn bundled_profile[\s\S]*?\n    \}\n/);
-  assert.ok(bundled, "the bundled profiles must be found");
-  const names = [...bundled[0].matchAll(/=> "([^"]+)"/g)].map((m) => m[1])
-    .filter((name) => name !== "Studio Reference");
-  const card = applet("ui/OutputCard.qml");
-  for (const name of [...names, "original"])
-    assert.ok(card.includes(`case "${name}":`), `no title for ${name}`);
 });
 
 // The watcher, run as the applet runs it, wakes for a file replaced through a

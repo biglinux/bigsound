@@ -1057,6 +1057,13 @@ def check_tab_choice(m):
                if line.startswith('Output/Audio:application.name:Browser=')]
     assert all('"target"' not in line for line in browser), browser
     print('ok - WirePlumber stored no target for the browser')
+    m.cli('voice', 'stream', str(c), 'on')
+    m.expect_voice('`voice stream` chooses one tab, as the window does',
+                   lambda: m.voice_links()['tab-c'] == FILTER_SINK and m.voice_links()['tab-b'] == LAPTOP)
+    m.cli('voice', 'stream', str(c), 'off')
+    m.expect_voice('`voice stream` refuses that tab again, the other stays chosen',
+                   lambda: m.voice_links()['tab-c'] == LAPTOP and m.voice_links()['tab-a'] == FILTER_SINK)
+    m.run('pw-metadata', '-n', 'bigsound', '-d', '0', f'voice.stream.{c}')
     m.choose_tab(a, False)
     m.expect_voice('the tab refused plays on the laptop again, and the filter goes',
                    lambda: m.voice_links() == {'test-app': LAPTOP, 'tab-a': LAPTOP, 'tab-b': LAPTOP,

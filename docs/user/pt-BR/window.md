@@ -35,9 +35,8 @@ atalhos de teclado estão no [README](../../../README.md#use).
 
 `bigsound-app --page listen`, `speak`, `programs` ou `devices` abre a
 janela nessa página, ou leva a ela a janela que já está aberta.
-`bigsound-app --input` faz o mesmo com **Falar**: é o que **Abrir
-configurações…**, no applet BigSound na bandeja do Plasma,
-faz.
+`bigsound-app --input` faz o mesmo com **Falar**. O botão de configurações
+do applet BigSound, na bandeja do Plasma, abre a janela.
 
 Todo número ao lado de uma barra aceita digitação: clique nele, ou chegue
 a ele com `Tab` e aperte `Enter`, digite o valor e confirme com `Enter`;
@@ -703,15 +702,14 @@ volume e os ajustes de antes.
 
 O applet **BigSound**, na bandeja do Plasma, deixa os botões do dia a dia a um
 clique. Um clique do meio no ícone liga ou desliga o filtro do microfone sem
-abrir o applet.
+abrir o applet. O botão de configurações no topo do applet abre esta janela,
+onde estão todos os outros ajustes.
 
-- **Filtro do microfone**: a chave principal do filtro. **Mais configurações**
-  tem **Reduzir ruído de fundo**, o modelo, a intensidade, **Só a minha voz** e
-  mostra **Reduzir eco do ambiente**. Um microfone com ajustes próprios é
-  ajustado na janela.
-- **Remover ruído do que você ouve**: os programas que tocam agora e os que
-  você escolheu antes, cada um com um botão. É a mesma escolha de
-  **Programas**: só as vozes são mantidas, então use em chamadas, aulas e
-  vídeos, não em músicas ou jogos.
-- **Ligar melhorias**: o processamento do aparelho que você ouve, com o
-  perfil dele.
+- **Filtro do microfone**: a chave principal do filtro.
+- **Remover ruído do que você ouve**: cada som que toca agora, com o seu botão,
+  como em **Programas**: duas abas de um navegador são dois sons, numerados
+  quando o navegador não diz o nome deles. O botão vale até o som terminar;
+  **Sempre no** programa guarda a escolha para as próximas vezes. Os programas
+  escolhidos antes que não tocam nada também aparecem, para esquecer. Só as
+  vozes são mantidas, então use em chamadas, aulas e vídeos, não em músicas ou
+  jogos.

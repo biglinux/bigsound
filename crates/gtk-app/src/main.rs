@@ -3,8 +3,7 @@
 //! A sidebar of pages, each with its state as the subtitle, beside the page
 //! chosen; a status page until BigSound's state is read. The window opens at
 //! once on Listen; `--page` opens it on another page, or turns the window
-//! already open to it, and `--input` on Speak, for the Plasma microphone
-//! applet's "Open settings…".
+//! already open to it, and `--input` on Speak.
 //!
 //! It reads and changes BigSound as the `bigsound` command does, through
 //! `bigsound-core` (the files under `~/.config/bigsound`, changed under

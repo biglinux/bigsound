@@ -11,18 +11,14 @@ PlasmoidItem {
     // What the last status said; null until one is read.
     property var mic: null
     property bool statusFailed: false
-    // The device BigSound plays on; null when there is nothing to say of it.
-    property var output: null
     // The programs whose noise can be removed; null until the popup reads them.
     property var hearing: null
     property string hearingText: ""
-    // "unknown", "ready" or what keeps only-my-voice off.
-    property string voiceAvailability: "unknown"
     property string failure: ""
     property bool busy: false
     // The change that runs, how it went, and the reads the controls wait for.
     property string running: ""
-    // {program, enabled} when that change is of a program's noise removal.
+    // {program, serial, enabled, always} when it is of noise removal.
     property var changedProgram: null
     property int exitCode: 0
     // A read the controls waited for never answered.
@@ -50,17 +46,14 @@ PlasmoidItem {
     readonly property string microphoneCli: "/usr/bin/biglinux-microphone-cli"
     readonly property string bigsoundCli: "/usr/bin/bigsound"
     readonly property string statusCommand: microphoneCli + " status"
-    readonly property string outputCommand: bigsoundCli + " status --json"
     readonly property string programsCommand: bigsoundCli + " voice status --json"
-    // The first answer after VoxLock is installed or updated takes seconds.
-    readonly property string voiceCommand: microphoneCli + " voice-print show"
     // kstart returns once the window started, so the source ends and the
     // next Open settings… runs again, raising the window already open.
-    readonly property string openConfigCommand: "kstart -- /usr/bin/bigsound-app --input"
+    readonly property string openConfigCommand: "kstart -- /usr/bin/bigsound-app"
     // The state is read when the applet loads, when the saved settings change,
     // when an action finishes and when the popup opens. A program that starts to
     // play and a filter that fails change none of these files: the open popup
-    // asks again for the programs and the output.
+    // asks again for the programs.
     // The files are replaced through temporary ones beside them, and the locks
     // are touched on every save, so only their names are watched. Missing
     // optional tools stop this lane; other failures back off instead of
@@ -72,19 +65,13 @@ PlasmoidItem {
     toolTipMainText: "BigSound"
     toolTipSubText: stateText
 
-    // The voice-print answer says nothing of the settings, so only an open
-    // popup asks for it.
     function read(command) {
         if (executable.connectedSources.indexOf(command) === -1) executable.exec(command)
         else readAgain[command] = true
     }
     function refresh() {
         read(statusCommand)
-        read(outputCommand)
-        if (expanded) {
-            read(programsCommand)
-            read(voiceCommand)
-        }
+        if (expanded) read(programsCommand)
     }
     // Run one change; the controls wait for it.
     function change(command, program) {
@@ -103,7 +90,7 @@ PlasmoidItem {
     function finished(code) {
         exitCode = code
         running = ""
-        const reads = expanded ? [statusCommand, outputCommand, programsCommand] : [statusCommand, outputCommand]
+        const reads = expanded ? [statusCommand, programsCommand] : [statusCommand]
         const waiting = {}
         // A read already running may have the old state: the one after counts.
         for (const command of reads) waiting[command] = executable.connectedSources.indexOf(command) === -1 ? 1 : 2
@@ -121,7 +108,7 @@ PlasmoidItem {
         stuck.stop()
         awaited = {}
         let kind = changedProgram === null ? Status.actionFailure(exitCode)
-            : Status.programFailure(exitCode, changedProgram, hearing !== null ? hearing.programs : [])
+            : Status.programFailure(exitCode, changedProgram, hearing !== null ? hearing.programs : null)
         if (kind === "" && unread) kind = "unread"
         busy = false
         failure = kind
@@ -148,8 +135,6 @@ PlasmoidItem {
         if (command === statusCommand) {
             mic = null
             statusFailed = true
-        } else if (command === outputCommand) {
-            output = null
         } else if (command === programsCommand) {
             hearing = null
             hearingText = ""
@@ -159,22 +144,39 @@ PlasmoidItem {
     function toggleMicrophone() {
         if (mic !== null && mic.audioAvailable) setMicrophone("mic", mic.micEnabled ? "off" : "on")
     }
-    function setProcessing(enabled) { change(bigsoundCli + (enabled ? " enable" : " disable")) }
     // Saved, though the filter does not follow it yet, is its exit status 16.
     function turnNoiseRemovalOn() {
-        change(microphoneCli + " set output-voices on", { program: "", enabled: true })
+        change(microphoneCli + " set output-voices on", { program: "", serial: -1, enabled: true, always: false })
     }
-    // The filter of what the person hears takes noise out of one program.
-    function setProgramNoise(program, enabled) {
+    // Turning noise removal on for something also turns the shared filter's on.
+    function withFilter(command, enabled) {
+        return enabled && !mic.voiceDenoise ? command + " && " + microphoneCli + " set output-voices on" : command
+    }
+    // One sound, until it ends, as the Voice button of BigSound's window does.
+    function setStreamNoise(program, serial, enabled) {
         // Without the microphone status it is not known whether the filter
-        // takes noise out, so nothing is turned on; forgetting needs no status.
+        // takes noise out, so nothing is turned on.
         if (enabled && mic === null) return
-        let command = bigsoundCli + " voice " + (enabled ? "remember" : "forget") + " -- " + Status.shellWord(program)
-        // The program is saved first: one that is refused, such as past the
-        // limit of remembered programs, leaves the shared filter as it was.
-        if (enabled && !mic.voiceDenoise)
-            command += " && " + microphoneCli + " set output-voices on"
-        change(command, { program: program, enabled: enabled })
+        change(withFilter(bigsoundCli + " voice stream " + Number(serial) + (enabled ? " on" : " off"), enabled),
+            { program: program, serial: serial, enabled: enabled, always: false })
+    }
+    // Every sound of a program, now and next time.
+    function setProgramNoise(program, enabled) {
+        if (enabled && mic === null) return
+        const word = Status.shellWord(program)
+        let command = ""
+        if (enabled) {
+            // The program is saved first: one that is refused, such as past the
+            // limit of remembered programs, leaves the shared filter as it was.
+            command = withFilter(bigsoundCli + " voice remember -- " + word, true)
+        } else {
+            // The sounds clean now stay so: each gets its own choice first.
+            const entry = hearing !== null ? hearing.programs.find(other => other.program === program) : undefined
+            for (const stream of entry !== undefined ? entry.streams : [])
+                if (stream.cleaned) command += bigsoundCli + " voice stream " + Number(stream.serial) + " on; "
+            command += bigsoundCli + " voice forget -- " + word
+        }
+        change(command, { program: program, serial: -1, enabled: enabled, always: true })
     }
     function openSettings() {
         executable.exec(openConfigCommand)
@@ -188,15 +190,11 @@ PlasmoidItem {
             const state = code === 0 ? Status.parseMicrophone(stdout) : null
             statusFailed = state === null
             mic = state
-        } else if (command === outputCommand) {
-            output = code === 0 ? Status.parseOutput(stdout) : null
         } else if (command === programsCommand) {
             if (code !== 0 || stdout !== hearingText) {
                 hearingText = code === 0 ? stdout : ""
                 hearing = code === 0 ? Status.parsePrograms(stdout) : null
             }
-        } else if (command === voiceCommand) {
-            voiceAvailability = code === 0 ? Status.parseVoicePrint(stdout) : "unknown"
         } else if (command === running) {
             finished(code)
             return
@@ -245,10 +243,22 @@ PlasmoidItem {
         interval: 3000
         repeat: true
         running: root.expanded
-        onTriggered: { root.read(root.outputCommand); root.read(root.programsCommand) }
+        onTriggered: root.read(root.programsCommand)
     }
     Timer { id: stuck; repeat: false; onTriggered: root.giveUp() }
-    Component.onCompleted: { refresh(); startWatch() }
+    // The gear at the top of the popup, and "configure" in the menu, open
+    // BigSound's window, where every other setting is.
+    PlasmaCore.Action {
+        id: configureAction
+        text: i18nd("biglinux-microphone", "Open settings…")
+        icon.name: "configure"
+        onTriggered: root.openSettings()
+    }
+    Component.onCompleted: {
+        Plasmoid.setInternalAction("configure", configureAction)
+        refresh()
+        startWatch()
+    }
     // A failure met while closed, such as a middle click's, shows on opening.
     onExpandedChanged: {
         if (expanded) refresh()

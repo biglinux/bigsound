@@ -9,8 +9,6 @@ function parseMicrophone(stdout) {
         if (typeof data.mic_enabled !== "boolean" || typeof data.output_enabled !== "boolean")
             return null
         var settings = data.settings || {}
-        var noise = settings.noise_reduction || {}
-        var echo = settings.echo_cancel || {}
         return {
             micEnabled: data.mic_enabled,
             outputEnabled: data.output_enabled,
@@ -19,14 +17,6 @@ function parseMicrophone(stdout) {
             outputReady: data.output_running === true,
             micRunning: data.mic_running === true,
             fallback: typeof data.model_fallback === "string" ? data.model_fallback : "",
-            // The settings below are those every microphone without its own
-            // chain follows.
-            ownSettings: data.mic_own_settings === true,
-            denoiserEnabled: noise.enabled === true,
-            model: modelWord(noise.model),
-            intensity: typeof noise.strength === "number" ? Math.round(noise.strength * 100) : 100,
-            onlyMyVoice: noise.only_my_voice === true,
-            echo: typeof echo.mode === "string" ? echo.mode : "auto",
             // Whether the filter of what the person hears takes noise out.
             voiceDenoise: ((settings.output_filter || {}).noise_reduction || {}).enabled !== false
         }
@@ -35,71 +25,76 @@ function parseMicrophone(stdout) {
     }
 }
 
-// The model ids of the settings, in the words `set model` takes.
-function modelWord(id) {
-    if (id === 11) return "dfn3"
-    if (id === 13) return "dpdfnet"
-    return ""
-}
-
-// `bigsound status --json`; null when it cannot be read, or without a device
-// to say anything about.
-function parseOutput(stdout) {
-    try {
-        var data = JSON.parse(stdout)
-        if (typeof data.processing !== "boolean" || !data.device)
-            return null
-        return {
-            processing: data.processing,
-            device: String(data.device_description || data.device),
-            profile: String(data.profile || ""),
-            keptOut: data.kept_out === true
-        }
-    } catch (error) {
-        return null
-    }
-}
-
-// `biglinux-microphone-cli voice-print show`: whether only-my-voice can be
-// turned on, or what keeps it off.
-function parseVoicePrint(stdout) {
-    try {
-        var data = JSON.parse(stdout)
-        if (data.installed !== true) return "package"
-        if (data.realtime === false) return "slow"
-        if (data.voice !== true) return "record"
-        return data.realtime === true ? "ready" : "unknown"
-    } catch (error) {
-        return "unknown"
-    }
-}
-
-// `bigsound voice status --json`: the programs whose noise can be removed;
-// null when it cannot be read.
+// `bigsound voice status --json`: the programs whose noise can be removed, and
+// one row per sound they play; null when it cannot be read.
 function parsePrograms(stdout) {
     try {
         var data = JSON.parse(stdout)
         if (typeof data.filter !== "string" || !Array.isArray(data.programs))
             return null
+        var programs = data.programs.map(function (entry) {
+            return {
+                program: String(entry.program),
+                name: String(entry.name || entry.program),
+                remembered: entry.remembered === true,
+                streams: (entry.streams || []).map(function (stream) {
+                    return {
+                        serial: Number(stream.serial),
+                        media: String(stream.media || ""),
+                        cleaned: stream.cleaned === true
+                    }
+                }).filter(function (stream) {
+                    // The number goes into a command: only a whole one does.
+                    return Number.isSafeInteger(stream.serial) && stream.serial >= 0
+                })
+            }
+        })
         return {
             broken: data.filter === "fault" || data.filter === "failed" || data.filter === "not-loaded",
-            programs: data.programs.map(function (entry) {
-                // A choice for one sound in BigSound's window wins over the
-                // program's: only the window changes it then.
-                var byWindow = entry.window_choice === true
-                return {
-                    program: String(entry.program),
-                    name: String(entry.name || entry.program),
-                    playing: entry.playing === true,
-                    remembered: entry.remembered === true,
-                    denoised: byWindow ? entry.cleaned === true : entry.remembered === true,
-                    byWindow: byWindow
-                }
-            })
+            programs: programs,
+            rows: programRows(programs)
         }
     } catch (error) {
         return null
     }
+}
+
+// One row per sound, and one for a remembered program that plays nothing.
+// Sounds that would read the same are told apart by a number counted per name,
+// as BigSound's window does with a browser's tabs.
+function programRows(programs) {
+    var alike = Object.create(null)
+    var numbers = Object.create(null)
+    function reading(program, stream) { return program.name + "\n" + stream.media }
+    programs.forEach(function (program) {
+        program.streams.forEach(function (stream) {
+            alike[reading(program, stream)] = (alike[reading(program, stream)] || 0) + 1
+        })
+    })
+    var rows = []
+    programs.forEach(function (program) {
+        var base = { program: program.program, name: program.name, remembered: program.remembered }
+        function row(extra) { rows.push(Object.assign({}, base, extra)) }
+        if (program.streams.length === 0) {
+            if (program.remembered)
+                row({ key: "p:" + program.program, serial: -1, number: 0, media: "",
+                    denoised: true, offerAlways: false })
+            return
+        }
+        var anyCleaned = program.streams.some(function (stream) { return stream.cleaned })
+        program.streams.forEach(function (stream, at) {
+            var number = 0
+            if (alike[reading(program, stream)] > 1) {
+                number = (numbers[program.name] || 0) + 1
+                numbers[program.name] = number
+            }
+            row({ key: "s:" + stream.serial, serial: stream.serial, number: number, media: stream.media,
+                denoised: stream.cleaned,
+                // Once, under the program's last sound.
+                offerAlways: at === program.streams.length - 1 && (program.remembered || anyCleaned) })
+        })
+    })
+    return rows
 }
 
 // `text` as one word of the shell the commands run in: a program names itself.
@@ -116,9 +111,6 @@ function needsAttention(mic) {
 function actionFailure(code) {
     switch (code) {
     case 0: return ""
-    case 10: return "package"
-    case 11: return "slow"
-    case 12: return "record"
     case 15: return "busy"
     // Saved, but the microphones do not follow it yet.
     case 16: return "saved"
@@ -126,16 +118,19 @@ function actionFailure(code) {
     }
 }
 
-// The same for turning noise removal of `changed.program` on or off, with the
-// programs as read after it.
+// The same for a change of noise removal. `changed` is {program, serial,
+// enabled, always}: serial is the one sound changed, or -1; `programs` is what
+// was read after it, null when nothing was.
 function programFailure(code, changed, programs) {
     // Saved, but the filter does not follow it yet.
     if (code === 16) return "filter"
+    var program = (programs || []).filter(function (entry) { return entry.program === changed.program })[0]
+    // The sound ended before the change: its row is gone, nothing to say.
+    if (programs !== null && changed.serial >= 0
+            && !(program && program.streams.some(function (stream) { return stream.serial === changed.serial })))
+        return ""
     // `voice remember` also exits 1 with the program remembered all the same,
     // when the filter cannot follow.
-    var kept = programs.some(function (entry) {
-        return entry.program === changed.program && entry.remembered
-    })
-    if (code === 1 && changed.enabled && kept) return "filter"
+    if (code === 1 && changed.enabled && changed.always && program && program.remembered) return "filter"
     return actionFailure(code)
 }

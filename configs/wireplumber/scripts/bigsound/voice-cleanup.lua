@@ -11,7 +11,8 @@
 --   ~/.config/bigsound/voice-programs.json:
 --   voice.program.<program>      = 1       every stream of the program
 --
---   in "bigsound", which only BigSound's window writes, while it is open:
+--   in "bigsound", which BigSound's window writes while it is open, and
+--   "bigsound voice stream" writes until the stream ends:
 --   voice.stream.<object.serial> = 1 | 0   this stream, chosen or refused
 --
 -- <program> is application.process.binary, else application.name. A stream's

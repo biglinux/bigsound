@@ -22,7 +22,6 @@ use, the commands that change the controls or the profile refuse.
 | Command | What it does |
 |---|---|
 | `bigsound status` | Shows whether processing is on, the processed device, whether its graph has run, the limiter, the microphones, the voice filter, the profile and the choice (automatic or yours). |
-| `bigsound status --json` | One JSON object for a program to read: `processing`, `configuration_loaded`, `device` and `device_description` (empty when the system output is not a device BigSound processes), `profile`, `original` (the Original sound), `adjusted` (the profile was changed) and `kept_out` (a failed filter keeps the device playing without enhancements). |
 | `bigsound enable` | Turns processing on: the device in use plays through BigSound. |
 | `bigsound disable` | Turns processing off: the device plays without BigSound. |
 | `bigsound doctor` | Checks the installation, the plugins and the processed devices without changing anything: it measures the dropouts and the load of each device that plays, and starts with the versions of BigSound, PipeWire and WirePlumber and the system. The whole output serves as a report when you ask for help: paths inside your home folder show from `~`, and network and Bluetooth addresses, serial numbers, the computer name, your login and your name are removed, with a mark in their place. It takes about 2 seconds when a device plays. See [Troubleshooting](troubleshooting.md). |
@@ -162,13 +161,15 @@ with status 1 and the line that caused the refusal.
 
 Remembering or forgetting a program turns the voice filter on or off in the
 same command: the filter stays on while a program is remembered or a sound
-is chosen in the window. You choose a single sound, such as one tab, in the
-window, and the choice lasts while the window is open.
+is chosen. You choose a single sound, such as one tab, in the window, where
+the choice lasts while the window is open, or with `voice stream` and the
+tray applet, where it lasts until the sound ends.
 
 | Command | What it does |
 |---|---|
 | `bigsound voice status` | Shows the filter (running, starting, off and why, refused because of a failure), its settings, the sounds that play, with the number of each one, and the remembered programs. |
-| `bigsound voice status --json` | One JSON object for a program to read: `filter` (`running`, `starting`, `idle`, `fault`, `failed` or `not-loaded`) and `programs`, one per program that plays or is remembered, each with `program`, `name`, `playing`, `cleaned`, `remembered` and `window_choice` (the window chose or refused one of its sounds, over the remembered choice). |
+| `bigsound voice status --json` | One JSON object for a program to read: `filter` (`running`, `starting`, `idle`, `fault`, `failed` or `not-loaded`) and `programs`, one per program that plays or is remembered, each with `program`, `name`, `remembered` and `streams` (`serial`, `media`, what it says it plays, and `cleaned`). |
+| `bigsound voice stream <number> on\|off` | Cleans one playing sound, or keeps it plain, whatever its program's choice, until that sound ends. The number is the one `bigsound voice status` shows. |
 | `bigsound voice remember <program>` | Cleans every sound of a program from now on; WirePlumber loads the filter. |
 | `bigsound voice forget <program>` | Forgets the program; WirePlumber unloads the filter if nothing else wants it. |
 | `bigsound voice set <setting> <value>` | Changes a filter setting: `model dfn3\|dpdfnet`, `intensity 0..100` or `channels stereo\|mono`. |

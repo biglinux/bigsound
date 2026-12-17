@@ -303,8 +303,10 @@ No BigSound process stays running for **Clearer voice**. The rules live in
   open: it deletes its entries when the stream ends and when it closes.
   `bigsound voice stream`, which the applet runs, writes
   `voice.kept.<object.serial>` and removes the window's entry; the window
-  never touches it. The script deletes both entries of each stream that
-  ends, so a window that did not close leaves none behind.
+  never touches it, and refuses to write it while the scripts loaded in
+  WirePlumber predate it (they publish `voice-kept` once they read it). The
+  script deletes both entries of each stream that ends, so a window that did
+  not close leaves none behind.
 
 The script `bigsound/voice-cleanup.lua` reads these entries when WirePlumber
 links a stream (the stream's entry outweighs the program's), and sends the

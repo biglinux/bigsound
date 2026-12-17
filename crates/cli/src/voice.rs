@@ -33,10 +33,25 @@ pub fn run(cmd: VoiceCmd) -> Result<()> {
             keep_playing,
         } => {
             let mut sound = connect()?;
-            if keep_playing {
-                keep_cleaned(&mut sound, &program)?;
+            let before = if keep_playing {
+                keep_cleaned(&mut sound, &program)?
+            } else {
+                Vec::new()
+            };
+            if let Err(error) =
+                sound.change(|files, _, _| change::remember_voice_program(files, &program, false))
+            {
+                // The program stays remembered: leave the sounds as they were.
+                let back: Vec<_> = before
+                    .into_iter()
+                    .filter(|(serial, _, _)| plays(&sound, *serial))
+                    .map(|(_, key, value)| (key, value))
+                    .collect();
+                if !back.is_empty() {
+                    let _ = sound.set_runtime(&back);
+                }
+                return Err(error.into());
             }
-            sound.change(|files, _, _| change::remember_voice_program(files, &program, false))?;
         }
         VoiceCmd::Stream { serial, state } => choose(&mut connect()?, serial, state == "on")?,
         VoiceCmd::Set { name, value } => voice::set_setting(&name, &value)?,
@@ -58,6 +73,10 @@ fn keep(sound: &mut Sound, serials: &[u64], chosen: bool) -> Result<()> {
     if serials.is_empty() {
         return Ok(());
     }
+    ensure!(
+        voice::keeps_choices(sound.runtime_entries()),
+        "the scripts WirePlumber runs do not read this choice yet: restart WirePlumber (log out and in)"
+    );
     let value = if chosen {
         voice::CHOSEN
     } else {
@@ -94,9 +113,9 @@ fn choose(sound: &mut Sound, serial: u64, chosen: bool) -> Result<()> {
 }
 
 /// Give every stream of `program` cleaned now that choice until it ends, so
-/// forgetting the program leaves it as it sounds. A stream refused, or with a
-/// kept choice already, is left as it is.
-fn keep_cleaned(sound: &mut Sound, program: &str) -> Result<()> {
+/// forgetting the program leaves it as it sounds; a stream refused is left
+/// as it is. The entries replaced, by stream, to put back.
+fn keep_cleaned(sound: &mut Sound, program: &str) -> Result<Vec<(u64, String, Option<String>)>> {
     let graph = sound.graph();
     let runtime = sound.runtime_entries();
     let devices = graph.metadata(DEVICES);
@@ -105,11 +124,18 @@ fn keep_cleaned(sound: &mut Sound, program: &str) -> Result<()> {
         .filter(|node| !node.is_ours(&crate::CLI) && voice::program(node) == Some(program))
         .filter(|node| voice::cleaned(node, runtime, devices))
         .filter_map(|node| node.serial)
-        .filter(|&serial| {
-            runtime.is_none_or(|entries| !entries.contains_key(&voice::kept_key(serial)))
+        .collect();
+    let before = serials
+        .iter()
+        .flat_map(|&serial| {
+            [voice::kept_key(serial), voice::stream_key(serial)].map(|key| {
+                let held = runtime.and_then(|entries| entries.get(&key)).cloned();
+                (serial, key, held)
+            })
         })
         .collect();
-    keep(sound, &serials, true)
+    keep(sound, &serials, true)?;
+    Ok(before)
 }
 
 fn print_voice(sound: &Sound, files: &Files) {

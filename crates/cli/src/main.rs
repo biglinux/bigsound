@@ -200,6 +200,9 @@ pub enum VoiceCmd {
     Forget {
         /// The program, as `voice status` prints it
         program: String,
+        /// Keep the sounds it cleans now cleaned until each ends
+        #[arg(long)]
+        keep_playing: bool,
     },
     /// Clean one playing stream, or keep it plain, until it ends
     Stream {

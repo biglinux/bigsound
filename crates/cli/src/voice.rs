@@ -3,7 +3,7 @@
 //! mirror under their lock, and WirePlumber loads or unloads the filter as
 //! it reads the mirror; the filter's settings go through the microphone
 //! app's command line. A choice for one playing stream goes into the runtime
-//! metadata, as the window's does, and lasts until the stream ends.
+//! metadata, apart from the window's, and lasts until the stream ends.
 
 use crate::{VoiceCmd, connect};
 use anyhow::{Result, ensure};
@@ -28,39 +28,88 @@ pub fn run(cmd: VoiceCmd) -> Result<()> {
         }
         VoiceCmd::Remember { program } => connect()?
             .change(|files, _, _| change::remember_voice_program(files, &program, true))?,
-        VoiceCmd::Forget { program } => connect()?
-            .change(|files, _, _| change::remember_voice_program(files, &program, false))?,
+        VoiceCmd::Forget {
+            program,
+            keep_playing,
+        } => {
+            let mut sound = connect()?;
+            if keep_playing {
+                keep_cleaned(&mut sound, &program)?;
+            }
+            sound.change(|files, _, _| change::remember_voice_program(files, &program, false))?;
+        }
         VoiceCmd::Stream { serial, state } => choose(&mut connect()?, serial, state == "on")?,
         VoiceCmd::Set { name, value } => voice::set_setting(&name, &value)?,
     }
     Ok(())
 }
 
-/// Choose or refuse the playing stream `serial`, over its program's choice,
-/// as the window's Voice button does.
-fn choose(sound: &mut Sound, serial: u64, chosen: bool) -> Result<()> {
-    let plays = |sound: &Sound| {
-        sound.graph().nodes().any(|node| {
-            node.serial == Some(serial)
-                && !node.is_ours(&crate::CLI)
-                && voice::program(node).is_some()
-        })
-    };
-    let gone = "no program plays that stream: `bigsound voice status` lists them";
-    ensure!(plays(sound), gone);
+/// Whether a program plays the stream `serial` now.
+fn plays(sound: &Sound, serial: u64) -> bool {
+    sound.graph().nodes().any(|node| {
+        node.serial == Some(serial) && !node.is_ours(&crate::CLI) && voice::program(node).is_some()
+    })
+}
+
+/// Choose or refuse each of `serials` until it ends, over any choice of the
+/// window's. A stream that ended meanwhile keeps no entry: the hook that
+/// drops them ran before this wrote it.
+fn keep(sound: &mut Sound, serials: &[u64], chosen: bool) -> Result<()> {
+    if serials.is_empty() {
+        return Ok(());
+    }
     let value = if chosen {
         voice::CHOSEN
     } else {
         voice::REFUSED
     };
-    let key = voice::stream_key(serial);
-    sound.set_runtime(&[(key.clone(), Some(value.to_owned()))])?;
-    // A stream that ended meanwhile drops no entry written after it did.
-    if !plays(sound) {
-        sound.set_runtime(&[(key, None)])?;
-        anyhow::bail!(gone);
+    let writes: Vec<_> = serials
+        .iter()
+        .flat_map(|&serial| {
+            [
+                (voice::kept_key(serial), Some(value.to_owned())),
+                (voice::stream_key(serial), None),
+            ]
+        })
+        .collect();
+    sound.set_runtime(&writes)?;
+    let gone: Vec<_> = serials
+        .iter()
+        .filter(|&&serial| !plays(sound, serial))
+        .map(|&serial| (voice::kept_key(serial), None))
+        .collect();
+    if !gone.is_empty() {
+        sound.set_runtime(&gone)?;
     }
     Ok(())
+}
+
+/// Choose or refuse the playing stream `serial`, over its program's choice.
+fn choose(sound: &mut Sound, serial: u64, chosen: bool) -> Result<()> {
+    let gone = "no program plays that stream: `bigsound voice status` lists them";
+    ensure!(plays(sound, serial), gone);
+    keep(sound, &[serial], chosen)?;
+    ensure!(plays(sound, serial), gone);
+    Ok(())
+}
+
+/// Give every stream of `program` cleaned now that choice until it ends, so
+/// forgetting the program leaves it as it sounds. A stream refused, or with a
+/// kept choice already, is left as it is.
+fn keep_cleaned(sound: &mut Sound, program: &str) -> Result<()> {
+    let graph = sound.graph();
+    let runtime = sound.runtime_entries();
+    let devices = graph.metadata(DEVICES);
+    let serials: Vec<u64> = graph
+        .nodes()
+        .filter(|node| !node.is_ours(&crate::CLI) && voice::program(node) == Some(program))
+        .filter(|node| voice::cleaned(node, runtime, devices))
+        .filter_map(|node| node.serial)
+        .filter(|&serial| {
+            runtime.is_none_or(|entries| !entries.contains_key(&voice::kept_key(serial)))
+        })
+        .collect();
+    keep(sound, &serials, true)
 }
 
 fn print_voice(sound: &Sound, files: &Files) {

@@ -1395,9 +1395,15 @@ local function follow (source, hosted, plan_of, settle)
 end
 
 -- Whether Clearer voice sends a stream through the filter: a `voice.program.` entry
--- of "bigsound-devices" or a `voice.stream.` entry of "bigsound" is "1".
+-- of "bigsound-devices", or a `voice.stream.` or `voice.kept.` entry of
+-- "bigsound", is "1".
 local function voice_chosen (source)
-  for name, prefix in pairs { ["bigsound-devices"] = "voice.program.", [METADATA] = "voice.stream." } do
+  for _, entry in ipairs {
+    { "bigsound-devices", "voice.program." },
+    { METADATA, "voice.stream." },
+    { METADATA, "voice.kept." },
+  } do
+    local name, prefix = entry [1], entry [2]
     local meta = metadata (source, name)
     if meta then
       for _, key, _, value in meta:iterate (0) do
@@ -1572,13 +1578,17 @@ changed ("default-changed", {
   },
 })
 
--- A stream chosen or refused in the window sends it through the Clearer voice filter
--- or not.
+-- A stream chosen or refused sends it through the Clearer voice filter or not.
 changed ("stream-chosen", {
   EventInterest {
     Constraint { "event.type", "=", "metadata-changed" },
     Constraint { "metadata.name", "=", METADATA },
     Constraint { "event.subject.key", "#", "voice.stream.*" },
+  },
+  EventInterest {
+    Constraint { "event.type", "=", "metadata-changed" },
+    Constraint { "metadata.name", "=", METADATA },
+    Constraint { "event.subject.key", "#", "voice.kept.*" },
   },
 }, function (event)
   if devices ~= nil then

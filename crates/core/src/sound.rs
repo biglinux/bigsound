@@ -293,9 +293,9 @@ impl Sound {
 
     /// Write `writes` into BigSound's runtime metadata, each `(key,
     /// value)`, a `None` value removing the key, and read it again (see
-    /// [`Sound::runtime_entries`]): every write must be there. Only the
-    /// window's Voice writes there (see [`crate::voice`]); the files are not
-    /// touched, so no lock is taken.
+    /// [`Sound::runtime_entries`]): every write must be there. The window's
+    /// Voice and `bigsound voice` write there (see [`crate::voice`]); the
+    /// files are not touched, so no lock is taken.
     ///
     /// # Errors
     ///

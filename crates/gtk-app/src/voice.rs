@@ -8,9 +8,9 @@
 //! The window's choices per playing stream live in BigSound's runtime
 //! metadata only while it is open: it removes them when their streams end and
 //! when it closes. A window that does not close leaves its choices to
-//! `voice-cleanup.lua`, which drops each one as its stream ends. A choice
-//! another writer changed (`bigsound voice stream`, the Plasma applet) is no
-//! longer the window's: it neither shows its own nor removes that one.
+//! `voice-cleanup.lua`, which drops each one as its stream ends. The choices
+//! `bigsound voice stream` and the Plasma applet make are entries of their
+//! own, which the window shows and never removes.
 use crate::audio::BIGSOUND;
 use crate::client::{Failure, coalesce};
 use crate::{show_error, tr};
@@ -54,9 +54,8 @@ impl VoiceCommand {
 #[derive(Debug, PartialEq)]
 enum Job {
     Command(VoiceCommand),
-    /// Remove the window's choices for these streams: each while it is
-    /// still the value given, or whatever it holds when none is.
-    Remove(Vec<(u64, Option<bool>)>),
+    /// Remove the window's choices for these streams.
+    Remove(Vec<u64>),
 }
 
 impl Job {
@@ -77,9 +76,9 @@ pub struct VoiceLink {
     choices: RefCell<BTreeMap<u64, bool>>,
     /// How many choices per stream are queued and not written yet.
     unwritten: RefCell<BTreeMap<u64, usize>>,
-    /// The streams whose choice the graph showed: from then on, another
-    /// value there is another writer's.
-    seen: RefCell<BTreeSet<u64>>,
+    /// The streams whose choice the graph has shown: from then on, the graph
+    /// says what they are.
+    shown: RefCell<BTreeSet<u64>>,
     /// Writes not made yet, in order.
     queue: RefCell<VecDeque<Job>>,
     writing: Cell<bool>,
@@ -96,25 +95,30 @@ impl VoiceLink {
     /// The entries of BigSound's runtime metadata in `graph`, with the
     /// choices this window made that the graph does not show yet; `None`
     /// while WirePlumber does not run BigSound's configuration.
+    ///
+    /// A choice hides the graph only until the graph has shown it, so that
+    /// one made elsewhere afterwards is seen.
     pub fn runtime(&self, graph: &Graph) -> Option<Entries> {
         let mut entries = graph.metadata(METADATA)?.clone();
+        let (shown, unwritten) = (self.shown.borrow(), self.unwritten.borrow());
         for (serial, chosen) in self.choices.borrow().iter() {
-            let value = if *chosen { CHOSEN } else { REFUSED };
-            entries.insert(voice::stream_key(*serial), value.to_owned());
+            if unwritten.contains_key(serial) || !shown.contains(serial) {
+                entries.insert(voice::stream_key(*serial), value(*chosen).to_owned());
+            }
         }
         Some(entries)
     }
 
     /// Forget the choices for streams gone from `graph`, and remove their
-    /// entries; forget those another writer changed, and leave their entries.
+    /// entries.
     pub fn follow(self: &Rc<Self>, widget: &impl IsA<gtk::Widget>, graph: &Graph) {
         if let Some(entries) = graph.metadata(METADATA) {
             let unwritten = self.unwritten.borrow();
-            let mut choices = self.choices.borrow_mut();
-            for serial in taken_over(&choices, &mut self.seen.borrow_mut(), entries, |serial| {
-                unwritten.contains_key(&serial)
-            }) {
-                choices.remove(&serial);
+            let mut shown = self.shown.borrow_mut();
+            for (&serial, &chosen) in self.choices.borrow().iter() {
+                if shows(entries, serial, chosen, unwritten.contains_key(&serial)) {
+                    shown.insert(serial);
+                }
             }
         }
         let gone: Vec<u64> = self
@@ -130,28 +134,20 @@ impl VoiceLink {
         let mut choices = self.choices.borrow_mut();
         for serial in &gone {
             choices.remove(serial);
-            self.seen.borrow_mut().remove(serial);
+            self.shown.borrow_mut().remove(serial);
         }
         drop(choices);
-        self.queue_job(
-            widget,
-            Job::Remove(gone.into_iter().map(|serial| (serial, None)).collect()),
-        );
+        self.queue_job(widget, Job::Remove(gone));
     }
 
     /// The window closes: remove its choices, holding `app` until done.
     pub fn leave(self: &Rc<Self>, app: &gio::Application, widget: &impl IsA<gtk::Widget>) {
-        let choices: Vec<(u64, Option<bool>)> = self
-            .choices
-            .take()
-            .into_iter()
-            .map(|(serial, chosen)| (serial, Some(chosen)))
-            .collect();
-        if choices.is_empty() {
+        let serials: Vec<u64> = self.choices.take().into_keys().collect();
+        if serials.is_empty() {
             return;
         }
         self.leaving.replace(Some(app.hold()));
-        self.queue_job(widget, Job::Remove(choices));
+        self.queue_job(widget, Job::Remove(serials));
     }
 
     fn queue_job(self: &Rc<Self>, widget: &impl IsA<gtk::Widget>, job: Job) {
@@ -166,7 +162,7 @@ impl VoiceLink {
         }
         if let Job::Command(VoiceCommand::Stream(serial, chosen)) = job {
             self.choices.borrow_mut().insert(serial, chosen);
-            self.seen.borrow_mut().remove(&serial);
+            self.shown.borrow_mut().remove(&serial);
             *self.unwritten.borrow_mut().entry(serial).or_default() += 1;
         }
         self.queue.borrow_mut().push_back(job);
@@ -239,64 +235,32 @@ fn value(chosen: bool) -> &'static str {
     if chosen { CHOSEN } else { REFUSED }
 }
 
-/// The `choices` whose entry, once `seen` as written, now says something
-/// else: another writer's. A choice still `queued` is not judged.
-fn taken_over(
-    choices: &BTreeMap<u64, bool>,
-    seen: &mut BTreeSet<u64>,
-    entries: &Entries,
-    queued: impl Fn(u64) -> bool,
-) -> Vec<u64> {
-    let mut taken = Vec::new();
-    for (&serial, &chosen) in choices {
-        if queued(serial) {
-            continue;
-        }
-        let entry = entries.get(&voice::stream_key(serial));
-        if entry.map(String::as_str) == Some(value(chosen)) {
-            seen.insert(serial);
-        } else if seen.remove(&serial) {
-            taken.push(serial);
-        }
+/// Whether `entries` have caught up with the window's choice for `serial`:
+/// they hold it, or, once it is written, hold a choice made elsewhere, which
+/// took the window's entry away.
+fn shows(entries: &Entries, serial: u64, chosen: bool, queued: bool) -> bool {
+    match entries.get(&voice::stream_key(serial)) {
+        Some(entry) => entry == value(chosen),
+        None => !queued && entries.contains_key(&voice::kept_key(serial)),
     }
-    taken
-}
-
-/// Which of the window's `choices` to remove from `entries`: see
-/// [`Job::Remove`].
-fn removable(choices: Vec<(u64, Option<bool>)>, entries: &Entries) -> Vec<u64> {
-    choices
-        .into_iter()
-        .filter(|(serial, chosen)| {
-            chosen.is_none_or(|chosen| {
-                entries
-                    .get(&voice::stream_key(*serial))
-                    .is_some_and(|entry| entry == value(chosen))
-            })
-        })
-        .map(|(serial, _)| serial)
-        .collect()
 }
 
 /// Make `job`. Blocks while the microphone app's command line saves a
 /// setting.
 fn run(job: Job) -> Result<(), Error> {
     match job {
-        Job::Command(VoiceCommand::Stream(serial, chosen)) => {
-            let value = if chosen { CHOSEN } else { REFUSED };
-            Sound::connect(BIGSOUND)?
-                .set_runtime(&[(voice::stream_key(serial), Some(value.to_owned()))])
-        }
+        Job::Command(VoiceCommand::Stream(serial, chosen)) => Sound::connect(BIGSOUND)?
+            .set_runtime(&[(voice::stream_key(serial), Some(value(chosen).to_owned()))]),
         Job::Command(VoiceCommand::Program(program, remembered)) => Sound::connect(BIGSOUND)?
             .change(|files, _, _| change::remember_voice_program(files, &program, remembered)),
         Job::Command(VoiceCommand::Setting(name, value)) => voice::set_setting(name, &value),
-        Job::Remove(choices) => {
+        Job::Remove(serials) => {
             let mut sound = Sound::connect(BIGSOUND)?;
             // Without the runtime metadata, the entries to remove are gone.
-            let Some(entries) = sound.runtime_entries() else {
+            if sound.runtime_entries().is_none() {
                 return Ok(());
-            };
-            let removed: Vec<(String, Option<String>)> = removable(choices, entries)
+            }
+            let removed: Vec<(String, Option<String>)> = serials
                 .into_iter()
                 .map(|serial| (voice::stream_key(serial), None))
                 .collect();
@@ -316,28 +280,21 @@ pub fn send(link: &Weak<VoiceLink>, widget: &impl IsA<gtk::Widget>, command: Voi
 mod tests {
     use super::*;
 
-    fn entries(pairs: &[(u64, &str)]) -> Entries {
-        pairs
-            .iter()
-            .map(|(serial, value)| (voice::stream_key(*serial), (*value).to_owned()))
-            .collect()
-    }
-
-    /// A choice is the window's until another writer changes what the graph
-    /// showed of it: one the graph has not shown yet is only late.
+    /// The window's choice stands in for the graph until the graph shows it,
+    /// or shows that a choice made elsewhere replaced it.
     #[test]
-    fn a_choice_changed_elsewhere_is_not_the_windows() {
-        let choices = BTreeMap::from([(1, true), (2, true), (3, false)]);
-        let mut seen = BTreeSet::new();
-        let late = entries(&[(1, CHOSEN)]);
-        assert!(taken_over(&choices, &mut seen, &late, |_| false).is_empty());
-        let changed = entries(&[(1, REFUSED), (2, CHOSEN), (3, REFUSED)]);
-        assert_eq!(
-            taken_over(&choices, &mut seen, &changed, |serial| serial == 3),
-            [1]
-        );
-
-        let closing = vec![(1, Some(true)), (2, Some(true)), (4, None)];
-        assert_eq!(removable(closing, &changed), [2, 4]);
+    fn the_graph_catches_up_with_a_choice() {
+        let entries: Entries = [
+            (voice::stream_key(1), CHOSEN.to_owned()),
+            (voice::stream_key(2), REFUSED.to_owned()),
+            (voice::kept_key(3), REFUSED.to_owned()),
+        ]
+        .into_iter()
+        .collect();
+        assert!(shows(&entries, 1, true, true));
+        assert!(!shows(&entries, 2, true, false));
+        assert!(shows(&entries, 3, true, false));
+        assert!(!shows(&entries, 3, true, true));
+        assert!(!shows(&entries, 4, true, false));
     }
 }

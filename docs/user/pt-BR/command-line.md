@@ -172,7 +172,7 @@ e vale até o som terminar.
 | `bigsound voice status --json` | Um objeto JSON para um programa ler: `filter` (`running`, `starting`, `idle`, `fault`, `failed` ou `not-loaded`) e `programs`, um por programa que toca ou é lembrado, cada um com `program`, `name`, `remembered` e `streams` (`serial`, `media`, o que ele diz tocar, e `cleaned`). |
 | `bigsound voice stream <número> on\|off` | Limpa um som que está tocando, ou o deixa como está, seja qual for a escolha do programa, até esse som terminar. O número é o que `bigsound voice status` mostra. |
 | `bigsound voice remember <programa>` | Limpa todos os sons de um programa daqui em diante; o WirePlumber carrega o filtro. |
-| `bigsound voice forget <programa>` | Esquece o programa; o WirePlumber descarrega o filtro se nada mais o quer. |
+| `bigsound voice forget <programa>` | Esquece o programa; o WirePlumber descarrega o filtro se nada mais o quer. Com `--keep-playing`, os sons do programa limpos agora seguem limpos até cada um terminar. |
 | `bigsound voice set <ajuste> <valor>` | Muda um ajuste do filtro: `model dfn3\|dpdfnet`, `intensity 0..100` ou `channels stereo\|mono`. |
 
 [Voz nos programas](clearer-voice.md) explica o filtro.

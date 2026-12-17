@@ -11,13 +11,16 @@
 --   ~/.config/bigsound/voice-programs.json:
 --   voice.program.<program>      = 1       every stream of the program
 --
---   in "bigsound", which BigSound's window writes while it is open, and
---   "bigsound voice stream" writes until the stream ends:
---   voice.stream.<object.serial> = 1 | 0   this stream, chosen or refused
+--   in "bigsound":
+--   voice.stream.<object.serial> = 1 | 0   this stream, chosen or refused in
+--                                          BigSound's window while it is open
+--   voice.kept.<object.serial>   = 1 | 0   the same until the stream ends,
+--                                          as "bigsound voice stream" writes
 --
 -- <program> is application.process.binary, else application.name. A stream's
--- own entry wins over its program's. A stream that ends takes its entry
--- with it, so a window that did not close leaves none behind.
+-- voice.stream entry wins over its voice.kept one, and either over its
+-- program's. A stream that ends takes its entries with it, so a window that
+-- did not close leaves none behind.
 --
 -- The target is chosen here, ahead of find-defined-target, instead of
 -- through target.object in the default metadata: state-stream.lua stores
@@ -43,8 +46,9 @@ end
 local function chosen (source, node)
   local props = node.properties
   local streams = metadata (source, STREAMS)
-  local stream = streams and
-      streams:find (0, "voice.stream." .. tostring (props ["object.serial"]))
+  local serial = tostring (props ["object.serial"])
+  local stream = streams and (streams:find (0, "voice.stream." .. serial) or
+      streams:find (0, "voice.kept." .. serial))
   if stream ~= nil then
     return stream == "1"
   end
@@ -113,8 +117,8 @@ SimpleEventHook {
   end
 }:register ()
 
--- A stream that ends drops its own entry: no process of BigSound's stays
--- to clear the choices of a window that did not close.
+-- A stream that ends drops its own entries: no process of BigSound's stays
+-- to clear them.
 SimpleEventHook {
   name = "bigsound/voice-cleanup-stream-removed",
   interests = {
@@ -127,9 +131,14 @@ SimpleEventHook {
     -- The node gone has no properties left; the event keeps its global's.
     local serial = event:get_properties () ["object.serial"]
     local streams = metadata (event:get_source (), STREAMS)
-    local key = "voice.stream." .. tostring (serial)
-    if serial ~= nil and streams ~= nil and streams:find (0, key) ~= nil then
-      streams:set (0, key, nil, nil)
+    if serial == nil or streams == nil then
+      return
+    end
+    for _, prefix in ipairs { "voice.stream.", "voice.kept." } do
+      local key = prefix .. tostring (serial)
+      if streams:find (0, key) ~= nil then
+        streams:set (0, key, nil, nil)
+      end
     end
   end
 }:register ()

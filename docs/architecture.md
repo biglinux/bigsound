@@ -297,16 +297,19 @@ No BigSound process stays running for **Clearer voice**. The rules live in
   `voice.program.<program>` = `1` of the `bigsound-devices` mirror, written
   with the file, under the same lock (`Sound::change`). WirePlumber keeps
   the mirror across restarts.
-- The choice for a stream (a tab) exists only while the window is open. The
-  window writes `voice.stream.<object.serial>` = `1` or `0` into the
-  `bigsound` metadata, which does not survive a WirePlumber restart, and
-  deletes its entries when the stream ends and when the window closes. A
-  window that does not close cleanly leaves the entries behind; the script
-  deletes the entry of each stream that ends.
+- A choice for a stream (a tab) goes into the `bigsound` metadata, which
+  does not survive a WirePlumber restart. The window writes
+  `voice.stream.<object.serial>` = `1` or `0`, which lasts only while it is
+  open: it deletes its entries when the stream ends and when it closes.
+  `bigsound voice stream`, which the applet runs, writes
+  `voice.kept.<object.serial>` and removes the window's entry; the window
+  never touches it. The script deletes both entries of each stream that
+  ends, so a window that did not close leaves none behind.
 
 The script `bigsound/voice-cleanup.lua` reads these entries when WirePlumber
 links a stream (the stream's entry outweighs the program's), and sends the
-chosen streams to the voice filter's `output-biglinux` output.
+chosen streams to the voice filter's `output-biglinux` output. A stream's
+`voice.stream` entry outweighs its `voice.kept` one.
 
 `processing.lua` loads the filter inside WirePlumber while a program is
 remembered or a stream is chosen, and while the `voice-filter` entry that

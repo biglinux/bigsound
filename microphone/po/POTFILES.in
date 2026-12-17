@@ -2,5 +2,10 @@
 # Paths are relative to microphone/. The tray applet is the QML plasmoid under
 # applet/; the output filter sink is named in the language of the Rust backend
 # that renders it.
+applet/br.com.biglinux.micnoise/contents/ui/CompactRepresentation.qml
+applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml
+applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml
+applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml
+applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml
 applet/br.com.biglinux.micnoise/contents/ui/main.qml
 ../crates/biglinux-microphone/src/pipeline/voice_filter.rs

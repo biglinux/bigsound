@@ -36,8 +36,7 @@ filters. The keyboard shortcuts are in the [README](../../../README.md#use).
 `bigsound-app --page listen`, `speak`, `programs` or `devices` opens the
 window on that page, or brings the window that is already open to it.
 `bigsound-app --input` does the same for **Speak**: this is what **Open
-settings…**, in the microphone filter's applet in the Plasma system tray,
-does.
+settings…**, in the BigSound applet in the Plasma system tray, does.
 
 Every number next to a slider accepts typing: click it, or reach it with
 `Tab` and press `Enter`, type the value and confirm with `Enter`; `Esc`
@@ -708,3 +707,20 @@ appears, with **Done** and **Adjust again**. If the measurement did not hear
 a voice, "I could not adjust the microphone" appears, with the reason and
 **Try again**. **Cancel**, or closing the dialog, stops the measurement and
 restores the earlier volume and settings.
+
+## The tray applet
+
+The **BigSound** applet, in the Plasma system tray, keeps the everyday
+switches one click away. A middle click on its icon turns the microphone
+filter on or off without opening it.
+
+- **Microphone filter**: the filter's main switch. **More settings** has
+  **Reduce background noise**, the model, the intensity, **Only my voice** and
+  shows **Reduce room echo**. A microphone with its own settings is adjusted
+  in the window.
+- **Remove noise from what you hear**: the programs that play now and the ones
+  you chose before, each with a switch. It is the same choice as on
+  **Programs**: only voices are kept, so use it for calls, classes and videos,
+  not for music or games.
+- **Turn on enhancements**: processing of the device you hear, with its
+  profile.

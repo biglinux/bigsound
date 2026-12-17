@@ -3,18 +3,52 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biglinux-microphone\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 04:54-0300\n"
+"POT-Creation-Date: 2026-12-17 01:20-0300\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=4; plural=n==1 ? 3 : n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
+"Plural-Forms: nplurals=4; plural=n==1 ? 3 : n%10==1 && n%100!=11 ? 0 : "
+"n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:53
+#: applet/br.com.biglinux.micnoise/contents/ui/CompactRepresentation.qml:24
+msgid "Audio needs attention. Open the controls for details."
+msgstr "Звук потребує уваги. Подробиці в елементах керування."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/CompactRepresentation.qml:25
+msgid "Open audio filter controls"
+msgstr "Відкрити керування звуковими фільтрами"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:23
 msgid "The change is saved, but the microphones do not follow it yet."
 msgstr "Зміну збережено, але мікрофони її поки не застосовують."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:54
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:24
+msgid "Another program is changing the settings. Try again."
+msgstr "Інша програма змінює налаштування. Спробуйте ще раз."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:25
+msgid "It needs the voxlock-native package, which is not installed."
+msgstr "Потрібен пакунок voxlock-native, який не встановлено."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:26
+msgid "This computer is too slow to use it without delaying the voice."
+msgstr ""
+"Цей комп'ютер надто повільний, щоб використовувати функцію без затримки "
+"голосу."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:27
+msgid "Record your voice first."
+msgstr "Спершу запишіть свій голос."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:28
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:49
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:41
+msgid "Some audio filters are not ready. Open settings to check them."
+msgstr ""
+"Деякі звукові фільтри не готові. Відкрийте налаштування, щоб перевірити їх."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:29
 msgid ""
 "The change could not be applied. Your previous choices have been kept where "
 "possible. Open settings for details."
@@ -22,60 +56,149 @@ msgstr ""
 "Не вдалося застосувати зміну. Попередній вибір збережено, де це було "
 "можливо. Подробиці в налаштуваннях."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:72
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:89
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:66
+msgid "Open settings…"
+msgstr "Відкрити налаштування…"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:44
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:109
+msgid "Remove noise from what you hear"
+msgstr "Прибрати шум із того, що ви чуєте"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:45
+msgid ""
+"Only voices are kept: use it for calls, classes and videos, not for music."
+msgstr "Залишаються лише голоси: для дзвінків, уроків і відео, не для музики."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:56
+msgid "Nothing is playing now. Start a call or a video and it shows here."
+msgstr "Зараз нічого не грає. Почніть дзвінок або відео, і воно з’явиться тут."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:95
+msgid "Chosen in BigSound's window"
+msgstr "Вибрано у вікні BigSound"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:96
+msgid "Playing"
+msgstr "Відтворення"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:97
+msgid "Not playing now"
+msgstr "Зараз не грає"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:20
+msgid ""
+"Other voices get through: Only my voice is not installed (the voxlock-native "
+"package)."
+msgstr ""
+"Інші голоси проходять: «Лише мій голос» не встановлено (пакунок voxlock-"
+"native)."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:21
+msgid "Other voices get through: no voice is recorded for Only my voice."
+msgstr "Інші голоси проходять: для «Лише мій голос» не записано голосу."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:25
+msgid "Always"
+msgstr "Завжди"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:26
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:42
+msgid "Off"
+msgstr "Вимкнено"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:27
+msgid "Automatic"
+msgstr "Автоматично"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:35
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:49
+msgid "Microphone filter"
+msgstr "Фільтр мікрофона"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:50
+msgid "Turning this off pauses the effects without erasing your preferences."
+msgstr "Вимкнення призупиняє ефекти, не видаляючи ваших уподобань."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:65
+msgid "This microphone's own settings"
+msgstr "Власні налаштування цього мікрофона"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:72
+msgid "More settings"
+msgstr "Додаткові налаштування"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:90
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:97
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:104
+msgid "Reduce background noise"
+msgstr "Приглушувати фоновий шум"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:117
+msgid "Light"
+msgstr "Легкий"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:121
+msgid "High quality"
+msgstr "Висока якість"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:129
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:138
+msgid "Intensity"
+msgstr "Інтенсивність"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:183
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:200
+msgid "Only my voice"
+msgstr "Лише мій голос"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:209
+msgid "Reduce room echo"
+msgstr "Приглушувати луну кімнати"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:20
+msgid "Laptop speakers"
+msgstr "Динаміки ноутбука"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:21
+msgid "Headphones"
+msgstr "Навушники"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:22
+msgid "Bluetooth speaker"
+msgstr "Bluetooth-колонка"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:23
+msgid "TV or monitor"
+msgstr "Телевізор або монітор"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:24
+msgid "Speakers"
+msgstr "Колонки"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:25
+msgid "Original sound (no enhancements)"
+msgstr "Оригінальний звук (без покращень)"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:36
+#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:57
+msgid "Turn on enhancements"
+msgstr "Увімкнути покращення"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:39
 msgid "Could not read the microphone status. Open settings for details."
 msgstr ""
 "Не вдалося прочитати стан мікрофона. Відкрийте налаштування, щоб дізнатися "
 "подробиці."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:123
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:146
-msgid "Microphone filter"
-msgstr "Фільтр мікрофона"
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:43
+msgid "Records without filters"
+msgstr "Записує без фільтрів"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:124
-msgid "Audio needs attention. Open the controls for details."
-msgstr "Звук потребує уваги. Подробиці в елементах керування."
-
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:124
-msgid "Open audio filter controls"
-msgstr "Відкрити керування звуковими фільтрами"
-
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:133
-msgid "Filter noise"
-msgstr "Фільтр шуму"
-
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:140
-msgid "Some audio filters are not ready. Open settings to check them."
-msgstr ""
-"Деякі звукові фільтри не готові. Відкрийте налаштування, щоб перевірити їх."
-
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:148
-msgid "Turning this off pauses the effects without erasing your preferences."
-msgstr "Вимкнення призупиняє ефекти, не видаляючи ваших уподобань."
-
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:155
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:44
 msgid "Cleans your voice for calls and recordings"
 msgstr "Очищує ваш голос для дзвінків і записів"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:160
-msgid "Sound you hear"
-msgstr "Звук, який ви чуєте"
-
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:166
-msgid "Choose the programs and browser tabs to clean in BigSound."
-msgstr "Виберіть у BigSound програми та вкладки браузера для очищення."
-
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:167
-msgid "Install BigSound to choose the programs and browser tabs to clean."
-msgstr ""
-"Установіть BigSound, щоб вибрати програми та вкладки браузера для очищення."
-
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:174
-msgid "Open settings…"
-msgstr "Відкрити налаштування…"
-
-#: ../crates/biglinux-microphone/src/pipeline/voice_filter.rs:44
+#: ../crates/biglinux-microphone/src/pipeline/voice_filter.rs:45
 msgid "Voice cleanup (BigLinux)"
 msgstr "Очищення голосу (BigLinux)"

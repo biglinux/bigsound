@@ -36,7 +36,7 @@ atalhos de teclado estão no [README](../../../README.md#use).
 `bigsound-app --page listen`, `speak`, `programs` ou `devices` abre a
 janela nessa página, ou leva a ela a janela que já está aberta.
 `bigsound-app --input` faz o mesmo com **Falar**: é o que **Abrir
-configurações…**, no applet do filtro de microfone na bandeja do Plasma,
+configurações…**, no applet BigSound na bandeja do Plasma,
 faz.
 
 Todo número ao lado de uma barra aceita digitação: clique nele, ou chegue
@@ -698,3 +698,20 @@ volta aos seus ajustes. Aparece então "Seu microfone está ajustado", com
 aparece "Não foi possível ajustar o microfone", com o motivo e **Tentar de
 novo**. **Cancelar**, ou fechar o diálogo, interrompe a medição e devolve o
 volume e os ajustes de antes.
+
+## O applet da bandeja
+
+O applet **BigSound**, na bandeja do Plasma, deixa os botões do dia a dia a um
+clique. Um clique do meio no ícone liga ou desliga o filtro do microfone sem
+abrir o applet.
+
+- **Filtro do microfone**: a chave principal do filtro. **Mais configurações**
+  tem **Reduzir ruído de fundo**, o modelo, a intensidade, **Só a minha voz** e
+  mostra **Reduzir eco do ambiente**. Um microfone com ajustes próprios é
+  ajustado na janela.
+- **Remover ruído do que você ouve**: os programas que tocam agora e os que
+  você escolheu antes, cada um com um botão. É a mesma escolha de
+  **Programas**: só as vozes são mantidas, então use em chamadas, aulas e
+  vídeos, não em músicas ou jogos.
+- **Ligar melhorias**: o processamento do aparelho que você ouve, com o
+  perfil dele.

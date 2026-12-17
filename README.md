@@ -97,8 +97,11 @@ bigsound voice status
 `bigsound --help` lists the other commands, and the
 [command line reference](docs/user/en/command-line.md) explains each one.
 The microphone filter has its own: `biglinux-microphone-cli help`. The
-**Noise filter** applet, in the Plasma system tray, turns the microphone
-filter on and off without opening the window.
+**BigSound** applet, in the Plasma system tray, works without opening the
+window: it turns the microphone filter on and off (also with a middle click
+on its icon), chooses the noise filter's model and intensity and **Only my
+voice**, removes noise from what you hear, program by program, and turns the
+enhancements of your speakers or headphones on and off.
 
 The guides describe each part in detail:
 

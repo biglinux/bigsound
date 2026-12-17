@@ -59,7 +59,8 @@ PlasmoidItem {
     readonly property string openConfigCommand: "kstart -- /usr/bin/bigsound-app --input"
     // The state is read when the applet loads, when the saved settings change,
     // when an action finishes and when the popup opens. A program that starts to
-    // play changes no file: only the open popup asks again for the programs.
+    // play and a filter that fails change none of these files: the open popup
+    // asks again for the programs and the output.
     // The files are replaced through temporary ones beside them, and the locks
     // are touched on every save, so only their names are watched. Missing
     // optional tools stop this lane; other failures back off instead of
@@ -240,7 +241,12 @@ PlasmoidItem {
     }
     // A save while the watch was away raises no event: read the state again.
     Timer { id: respawn; repeat: false; onTriggered: { root.startWatch(); root.refresh() } }
-    Timer { interval: 3000; repeat: true; running: root.expanded; onTriggered: root.read(root.programsCommand) }
+    Timer {
+        interval: 3000
+        repeat: true
+        running: root.expanded
+        onTriggered: { root.read(root.outputCommand); root.read(root.programsCommand) }
+    }
     Timer { id: stuck; repeat: false; onTriggered: root.giveUp() }
     Component.onCompleted: { refresh(); startWatch() }
     // A failure met while closed, such as a middle click's, shows on opening.

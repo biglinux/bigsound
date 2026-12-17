@@ -27,6 +27,13 @@ Card {
         return name
     }
 
+    Kirigami.InlineMessage {
+        text: i18nd("biglinux-microphone", "Some audio filters are not ready. Open settings to check them.")
+        visible: card.output !== null && card.output.keptOut
+        type: Kirigami.MessageType.Warning
+        Layout.fillWidth: true
+    }
+
     RowLayout {
         Layout.fillWidth: true
         ColumnLayout {

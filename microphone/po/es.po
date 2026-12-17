@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biglinux-microphone\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 01:37-0300\n"
+"POT-Creation-Date: 2026-12-17 02:38-0300\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -39,7 +39,8 @@ msgid "Record your voice first."
 msgstr "Primero grabe su voz."
 
 #: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:28
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:57
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:63
+#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:31
 #: applet/br.com.biglinux.micnoise/contents/ui/main.qml:44
 msgid "Some audio filters are not ready. Open settings to check them."
 msgstr ""
@@ -49,7 +50,9 @@ msgstr ""
 msgid ""
 "The change was made, but its result could not be read. Open settings for "
 "details."
-msgstr "El cambio se hizo, pero no se pudo leer el resultado. Abra la configuración para ver los detalles."
+msgstr ""
+"El cambio se hizo, pero no se pudo leer el resultado. Abra la configuración "
+"para ver los detalles."
 
 #: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:30
 msgid ""
@@ -64,7 +67,7 @@ msgid "Open settings…"
 msgstr "Abrir ajustes…"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:44
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:120
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:125
 msgid "Remove noise from what you hear"
 msgstr "Quitar el ruido de lo que oye"
 
@@ -74,25 +77,31 @@ msgid ""
 msgstr ""
 "Solo quedan las voces: úselo en llamadas, clases y vídeos, no en música."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:50
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:51
 msgid ""
 "Noise removal for what you hear is off. Turning a program on turns it on "
 "again, also for the programs chosen before."
-msgstr "La eliminación de ruido de lo que oye está desactivada. Al activar un programa se activa de nuevo, también para los elegidos antes."
+msgstr ""
+"La eliminación de ruido de lo que oye está desactivada. Al activar un "
+"programa se activa de nuevo, también para los elegidos antes."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:64
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:56
+msgid "Turn it on"
+msgstr "Activarla"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:70
 msgid "Nothing is playing now. Start a call or a video and it shows here."
 msgstr "Ahora no suena nada. Inicie una llamada o un vídeo y aparecerá aquí."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:104
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:109
 msgid "Chosen in BigSound's window"
 msgstr "Elegido en la ventana de BigSound"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:105
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:110
 msgid "Playing"
 msgstr "Reproduciendo"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:106
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:111
 msgid "Not playing now"
 msgstr "Ahora no suena"
 
@@ -190,12 +199,12 @@ msgstr "Altavoces"
 msgid "Original sound (no enhancements)"
 msgstr "Sonido original (sin mejoras)"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:36
-#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:64
+#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:43
+#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:71
 msgid "Turn on enhancements"
 msgstr "Activar las mejoras"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:53
+#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:60
 msgid "One switch for all speakers and headphones."
 msgstr "Un solo interruptor para todos los altavoces y auriculares."
 

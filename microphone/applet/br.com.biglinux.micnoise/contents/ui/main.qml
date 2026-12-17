@@ -159,12 +159,19 @@ PlasmoidItem {
         if (mic !== null && mic.audioAvailable) setMicrophone("mic", mic.micEnabled ? "off" : "on")
     }
     function setProcessing(enabled) { change(bigsoundCli + (enabled ? " enable" : " disable")) }
+    // Saved, though the filter does not follow it yet, is its exit status 16.
+    function turnNoiseRemovalOn() {
+        change(microphoneCli + " set output-voices on", { program: "", enabled: true })
+    }
     // The filter of what the person hears takes noise out of one program.
     function setProgramNoise(program, enabled) {
+        // Without the microphone status it is not known whether the filter
+        // takes noise out, so nothing is turned on; forgetting needs no status.
+        if (enabled && mic === null) return
         let command = bigsoundCli + " voice " + (enabled ? "remember" : "forget") + " -- " + Status.shellWord(program)
         // Exit 16 of the first is saved all the same, so the program still is,
         // and the whole change still ends with 16.
-        if (enabled && mic !== null && !mic.voiceDenoise)
+        if (enabled && !mic.voiceDenoise)
             command = "s=0; " + microphoneCli + " set output-voices on || s=$?; [ $s -eq 0 ] || [ $s -eq 16 ] || exit $s; " + command + " && exit $s"
         change(command, { program: program, enabled: enabled })
     }

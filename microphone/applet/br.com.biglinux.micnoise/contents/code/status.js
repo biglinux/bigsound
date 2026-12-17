@@ -52,7 +52,8 @@ function parseOutput(stdout) {
         return {
             processing: data.processing,
             device: String(data.device_description || data.device),
-            profile: String(data.profile || "")
+            profile: String(data.profile || ""),
+            keptOut: data.kept_out === true
         }
     } catch (error) {
         return null

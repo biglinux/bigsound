@@ -79,7 +79,8 @@ test("the output is shown only for a device BigSound processes", () => {
     profile: "BigSound", ...extra,
   }));
   assert.deepEqual({ ...output({}) },
-    { processing: true, device: "Speakers", profile: "BigSound" });
+    { processing: true, device: "Speakers", profile: "BigSound", keptOut: false });
+  assert.equal(output({ kept_out: true }).keptOut, true);
   assert.equal(output({ device: "" }), null);
   assert.equal(Status.parseOutput("processing: on"), null);
 });

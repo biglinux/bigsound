@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biglinux-microphone\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 01:37-0300\n"
+"POT-Creation-Date: 2026-12-17 02:38-0300\n"
 "Language: ro\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -41,7 +41,8 @@ msgid "Record your voice first."
 msgstr "Înregistrați-vă mai întâi vocea."
 
 #: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:28
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:57
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:63
+#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:31
 #: applet/br.com.biglinux.micnoise/contents/ui/main.qml:44
 msgid "Some audio filters are not ready. Open settings to check them."
 msgstr ""
@@ -52,7 +53,9 @@ msgstr ""
 msgid ""
 "The change was made, but its result could not be read. Open settings for "
 "details."
-msgstr "Modificarea a fost făcută, dar rezultatul nu a putut fi citit. Deschideți setările pentru detalii."
+msgstr ""
+"Modificarea a fost făcută, dar rezultatul nu a putut fi citit. Deschideți "
+"setările pentru detalii."
 
 #: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:30
 msgid ""
@@ -67,7 +70,7 @@ msgid "Open settings…"
 msgstr "Deschide setările…"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:44
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:120
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:125
 msgid "Remove noise from what you hear"
 msgstr "Elimină zgomotul din ce auziți"
 
@@ -78,25 +81,31 @@ msgstr ""
 "Se păstrează doar vocile: pentru apeluri, lecții și clipuri, nu pentru "
 "muzică."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:50
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:51
 msgid ""
 "Noise removal for what you hear is off. Turning a program on turns it on "
 "again, also for the programs chosen before."
-msgstr "Eliminarea zgomotului din ce auziți este oprită. Pornirea unui program o repornește, și pentru programele alese înainte."
+msgstr ""
+"Eliminarea zgomotului din ce auziți este oprită. Pornirea unui program o "
+"repornește, și pentru programele alese înainte."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:64
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:56
+msgid "Turn it on"
+msgstr "Pornește"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:70
 msgid "Nothing is playing now. Start a call or a video and it shows here."
 msgstr "Nu se redă nimic acum. Porniți un apel sau un clip și va apărea aici."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:104
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:109
 msgid "Chosen in BigSound's window"
 msgstr "Ales în fereastra BigSound"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:105
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:110
 msgid "Playing"
 msgstr "Redare"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:106
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:111
 msgid "Not playing now"
 msgstr "Nu redă acum"
 
@@ -194,12 +203,12 @@ msgstr "Difuzoare"
 msgid "Original sound (no enhancements)"
 msgstr "Sunet original (fără îmbunătățiri)"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:36
-#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:64
+#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:43
+#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:71
 msgid "Turn on enhancements"
 msgstr "Pornește îmbunătățirile"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:53
+#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:60
 msgid "One switch for all speakers and headphones."
 msgstr "Un singur comutator pentru toate difuzoarele și căștile."
 

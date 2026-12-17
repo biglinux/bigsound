@@ -170,11 +170,8 @@ PlasmoidItem {
             // limit of remembered programs, leaves the shared filter as it was.
             command = withFilter(bigsoundCli + " voice remember -- " + word, true)
         } else {
-            // The sounds clean now stay so: each gets its own choice first.
-            const entry = hearing !== null ? hearing.programs.find(other => other.program === program) : undefined
-            for (const stream of entry !== undefined ? entry.streams : [])
-                if (stream.cleaned) command += bigsoundCli + " voice stream " + Number(stream.serial) + " on; "
-            command += bigsoundCli + " voice forget -- " + word
+            // The sounds clean now stay so until they end.
+            command = bigsoundCli + " voice forget --keep-playing -- " + word
         }
         change(command, { program: program, serial: -1, enabled: enabled, always: true })
     }

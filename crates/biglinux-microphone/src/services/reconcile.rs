@@ -94,9 +94,6 @@ fn status_from_graph(
         .and_then(|(name, capturing)| Capturing::of(capturing, name));
     let filtered = told.is_some_and(|(_, told)| told.graph == capture::VOICE_GRAPH);
     let played = played_settings(settings, told.map(|(key, _)| key.as_str()), chains);
-    let own_settings = told
-        .zip(chains)
-        .is_some_and(|((key, _), chains)| chains.get(key).is_some());
     let denoising = filtered
         .then(|| denoising(played.as_ref()?, [source, node(pipeline::EC_SOURCE_NAME)]))
         .flatten();
@@ -116,9 +113,6 @@ fn status_from_graph(
         "settings": settings,
         // The applet's switch, which `set mic` writes.
         "mic_enabled": capture::mic_chain_wanted(&runtime),
-        // The microphone in use has its own chain: the noise settings above
-        // are not the ones it plays.
-        "mic_own_settings": own_settings,
         // BigSound sends a program or a stream through the Voice filter.
         "output_enabled": cleaning.as_ref().is_some_and(|told| told.loaded || told.reason != "none"),
         "audio_available": graph.is_some(),
@@ -209,21 +203,6 @@ mod tests {
                 .clone()
         };
         assert_eq!(status(8.3), true);
-        let own_told = |chains| {
-            status_from_graph(&settings, None, Some(&voice), Some(chains))["mic_own_settings"]
-                .clone()
-        };
-        let none = MicrophoneChains::default();
-        // Without a graph no microphone is in use.
-        assert_eq!(own_told(&chains), false);
-        let graph = graph_with(Some(8.3));
-        let in_use = |chains| {
-            status_from_graph(&settings, Some(&graph), Some(&voice), Some(chains))
-                ["mic_own_settings"]
-                .clone()
-        };
-        assert_eq!(in_use(&chains), true);
-        assert_eq!(in_use(&none), false);
         assert!(
             status(30.0).is_null(),
             "the app's attenuation is stale here"

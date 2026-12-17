@@ -708,8 +708,10 @@ onde estão todos os outros ajustes.
 - **Filtro do microfone**: a chave principal do filtro.
 - **Remover ruído do que você ouve**: cada som que toca agora, com o seu botão,
   como em **Programas**: duas abas de um navegador são dois sons, numerados
-  quando o navegador não diz o nome deles. O botão vale até o som terminar;
-  **Sempre no** programa guarda a escolha para as próximas vezes. Os programas
+  quando o navegador não diz o nome deles. O botão vale até o som terminar.
+  **Sempre no** programa limpa os sons dele daqui em diante, também nas
+  próximas vezes: desmarque para parar. Desligar um som não desliga os
+  próximos. Os programas
   escolhidos antes que não tocam nada também aparecem, para esquecer. Só as
   vozes são mantidas, então use em chamadas, aulas e vídeos, não em músicas ou
   jogos.

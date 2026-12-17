@@ -169,7 +169,7 @@ na janela, e vale enquanto ela está aberta.
 | Comando | O que faz |
 |---|---|
 | `bigsound voice status` | Mostra o filtro (rodando, iniciando, desligado e por quê, recusado por uma falha), os ajustes dele, os sons que tocam, com o número de cada um, e os programas lembrados. |
-| `bigsound voice status --json` | Um objeto JSON para um programa ler: `filter` (`running`, `starting`, `idle`, `fault`, `failed` ou `not-loaded`) e `programs`, um por programa que toca ou é lembrado, cada um com `program`, `name`, `playing`, `cleaned` e `remembered`. |
+| `bigsound voice status --json` | Um objeto JSON para um programa ler: `filter` (`running`, `starting`, `idle`, `fault`, `failed` ou `not-loaded`) e `programs`, um por programa que toca ou é lembrado, cada um com `program`, `name`, `playing`, `cleaned`, `remembered` e `window_choice` (a janela escolheu ou recusou um dos sons, acima da escolha lembrada). |
 | `bigsound voice remember <programa>` | Limpa todos os sons de um programa daqui em diante; o WirePlumber carrega o filtro. |
 | `bigsound voice forget <programa>` | Esquece o programa; o WirePlumber descarrega o filtro se nada mais o quer. |
 | `bigsound voice set <ajuste> <valor>` | Muda um ajuste do filtro: `model dfn3\|dpdfnet`, `intensity 0..100` ou `channels stereo\|mono`. |

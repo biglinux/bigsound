@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biglinux-microphone\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 02:38-0300\n"
+"POT-Creation-Date: 2026-12-17 04:37-0300\n"
 "Language: nl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -70,7 +70,7 @@ msgid "Open settings…"
 msgstr "Instellingen openen…"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:44
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:125
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:129
 msgid "Remove noise from what you hear"
 msgstr "Ruis verwijderen uit wat u hoort"
 
@@ -97,15 +97,19 @@ msgstr "Aanzetten"
 msgid "Nothing is playing now. Start a call or a video and it shows here."
 msgstr "Er speelt nu niets. Start een gesprek of video en het verschijnt hier."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:109
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:112
+msgid "Chosen in BigSound's window. The program stays chosen."
+msgstr "Gekozen in het venster van BigSound. Het programma blijft gekozen."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:113
 msgid "Chosen in BigSound's window"
 msgstr "Gekozen in het venster van BigSound"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:110
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:114
 msgid "Playing"
 msgstr "Afspelen"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:111
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:115
 msgid "Not playing now"
 msgstr "Speelt nu niet"
 

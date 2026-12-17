@@ -82,6 +82,7 @@ Card {
             required property string program
             required property string name
             required property bool playing
+            required property bool remembered
             required property bool denoised
             required property bool byWindow
             spacing: Kirigami.Units.smallSpacing
@@ -106,7 +107,10 @@ Card {
                 }
                 PlasmaComponents.Label {
                     text: {
-                        if (row.byWindow) return i18nd("biglinux-microphone", "Chosen in BigSound's window")
+                        // The window's choice ends with it; the program's stays.
+                        if (row.byWindow) return row.remembered
+                            ? i18nd("biglinux-microphone", "Chosen in BigSound's window. The program stays chosen.")
+                            : i18nd("biglinux-microphone", "Chosen in BigSound's window")
                         return row.playing ? i18nd("biglinux-microphone", "Playing")
                             : i18nd("biglinux-microphone", "Not playing now")
                     }

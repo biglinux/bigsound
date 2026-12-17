@@ -170,10 +170,10 @@ PlasmoidItem {
         // takes noise out, so nothing is turned on; forgetting needs no status.
         if (enabled && mic === null) return
         let command = bigsoundCli + " voice " + (enabled ? "remember" : "forget") + " -- " + Status.shellWord(program)
-        // Exit 16 of the first is saved all the same, so the program still is,
-        // and the whole change still ends with 16.
+        // The program is saved first: one that is refused, such as past the
+        // limit of remembered programs, leaves the shared filter as it was.
         if (enabled && !mic.voiceDenoise)
-            command = "s=0; " + microphoneCli + " set output-voices on || s=$?; [ $s -eq 0 ] || [ $s -eq 16 ] || exit $s; " + command + " && exit $s"
+            command += " && " + microphoneCli + " set output-voices on"
         change(command, { program: program, enabled: enabled })
     }
     function openSettings() {

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biglinux-microphone\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 01:20-0300\n"
+"POT-Creation-Date: 2026-12-17 01:37-0300\n"
 "Language: tr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -39,12 +39,18 @@ msgid "Record your voice first."
 msgstr "Önce kendi sesinizi kaydedin."
 
 #: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:28
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:49
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:41
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:57
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:44
 msgid "Some audio filters are not ready. Open settings to check them."
 msgstr "Bazı ses filtreleri hazır değil. Denetlemek için ayarları açın."
 
 #: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:29
+msgid ""
+"The change was made, but its result could not be read. Open settings for "
+"details."
+msgstr "Değişiklik yapıldı ancak sonucu okunamadı. Ayrıntılar için ayarları açın."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:30
 msgid ""
 "The change could not be applied. Your previous choices have been kept where "
 "possible. Open settings for details."
@@ -52,12 +58,12 @@ msgstr ""
 "Değişiklik uygulanamadı. Önceki seçimleriniz mümkün olduğunca korundu. "
 "Ayrıntılar için ayarları açın."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:66
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:67
 msgid "Open settings…"
 msgstr "Ayarları aç…"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:44
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:109
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:120
 msgid "Remove noise from what you hear"
 msgstr "Duyduklarınızdaki gürültüyü kaldır"
 
@@ -68,20 +74,26 @@ msgstr ""
 "Yalnızca sesler korunur: aramalar, dersler ve videolar için; müzik için "
 "değil."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:56
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:50
+msgid ""
+"Noise removal for what you hear is off. Turning a program on turns it on "
+"again, also for the programs chosen before."
+msgstr "Duyduklarınızdaki gürültü giderme kapalı. Bir programı açmak onu, daha önce seçilen programlar için de yeniden açar."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:64
 msgid "Nothing is playing now. Start a call or a video and it shows here."
 msgstr ""
 "Şu anda hiçbir şey çalmıyor. Bir arama veya video başlatın, burada görünsün."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:95
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:104
 msgid "Chosen in BigSound's window"
 msgstr "BigSound penceresinde seçildi"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:96
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:105
 msgid "Playing"
 msgstr "Çalıyor"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:97
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:106
 msgid "Not playing now"
 msgstr "Şu anda çalmıyor"
 
@@ -102,7 +114,7 @@ msgid "Always"
 msgstr "Her zaman"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:26
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:42
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:45
 msgid "Off"
 msgstr "Kapalı"
 
@@ -146,12 +158,12 @@ msgstr "Yüksek kalite"
 msgid "Intensity"
 msgstr "Yoğunluk"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:183
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:200
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:184
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:201
 msgid "Only my voice"
 msgstr "Yalnızca benim sesim"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:209
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:210
 msgid "Reduce room echo"
 msgstr "Oda yankısını azalt"
 
@@ -180,19 +192,23 @@ msgid "Original sound (no enhancements)"
 msgstr "Özgün ses (iyileştirme yok)"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:36
-#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:57
+#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:64
 msgid "Turn on enhancements"
 msgstr "İyileştirmeleri aç"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:39
+#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:53
+msgid "One switch for all speakers and headphones."
+msgstr "Tüm hoparlör ve kulaklıklar için tek anahtar."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:42
 msgid "Could not read the microphone status. Open settings for details."
 msgstr "Mikrofonun durumu okunamadı. Ayrıntılar için ayarları açın."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:43
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:46
 msgid "Records without filters"
 msgstr "Filtresiz kaydeder"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:44
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:47
 msgid "Cleans your voice for calls and recordings"
 msgstr "Görüşmeler ve kayıtlar için sesinizi temizler"
 

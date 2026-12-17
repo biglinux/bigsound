@@ -22,8 +22,11 @@ PlasmoidItem {
     property bool busy: false
     // The change that runs, how it went, and the reads the controls wait for.
     property string running: ""
-    property bool programAction: false
-    property string outcome: ""
+    // {program, enabled} when that change is of a program's noise removal.
+    property var changedProgram: null
+    property int exitCode: 0
+    // A read the controls waited for never answered.
+    property bool unread: false
     property var awaited: ({})
     property bool watcherDisabled: false
     property int watcherBackoff: 1000
@@ -83,11 +86,12 @@ PlasmoidItem {
         }
     }
     // Run one change; the controls wait for it.
-    function change(command, ofProgram) {
+    function change(command, program) {
         if (busy) return
         busy = true
         failure = ""
-        programAction = ofProgram === true
+        changedProgram = program === undefined ? null : program
+        unread = false
         running = command
         stuck.interval = 60000
         stuck.restart()
@@ -96,7 +100,7 @@ PlasmoidItem {
     // The change ran. The controls follow only once the state read after it is
     // in, so none of them shows the old value in between.
     function finished(code) {
-        outcome = Status.actionFailure(code, programAction)
+        exitCode = code
         running = ""
         const reads = expanded ? [statusCommand, outputCommand, programsCommand] : [statusCommand, outputCommand]
         const waiting = {}
@@ -115,17 +119,40 @@ PlasmoidItem {
     function release() {
         stuck.stop()
         awaited = {}
+        let kind = changedProgram === null ? Status.actionFailure(exitCode)
+            : Status.programFailure(exitCode, changedProgram, hearing !== null ? hearing.programs : [])
+        if (kind === "" && unread) kind = "unread"
         busy = false
-        failure = outcome
+        failure = kind
     }
     // A command that never ends must not leave the controls disabled.
     function giveUp() {
         if (running.length > 0) {
             executable.disconnectSource(running)
-            outcome = "failed"
             running = ""
+            exitCode = -1
+            release()
+            refresh()
+            return
         }
+        for (const command in awaited) lose(command)
+        unread = true
         release()
+    }
+    // What a read that never answered would have said is not known: the old
+    // state must not pass for the one after the change.
+    function lose(command) {
+        executable.disconnectSource(command)
+        delete readAgain[command]
+        if (command === statusCommand) {
+            mic = null
+            statusFailed = true
+        } else if (command === outputCommand) {
+            output = null
+        } else if (command === programsCommand) {
+            hearing = null
+            hearingText = ""
+        }
     }
     function setMicrophone(key, value) { change(microphoneCli + " set " + key + " " + value) }
     function toggleMicrophone() {
@@ -135,10 +162,11 @@ PlasmoidItem {
     // The filter of what the person hears takes noise out of one program.
     function setProgramNoise(program, enabled) {
         let command = bigsoundCli + " voice " + (enabled ? "remember" : "forget") + " -- " + Status.shellWord(program)
-        // Exit 16 of the first is saved all the same, so the program still is.
+        // Exit 16 of the first is saved all the same, so the program still is,
+        // and the whole change still ends with 16.
         if (enabled && mic !== null && !mic.voiceDenoise)
-            command = "s=0; " + microphoneCli + " set output-voices on || s=$?; [ $s -eq 0 ] || [ $s -eq 16 ] || exit $s; " + command
-        change(command, true)
+            command = "s=0; " + microphoneCli + " set output-voices on || s=$?; [ $s -eq 0 ] || [ $s -eq 16 ] || exit $s; " + command + " && exit $s"
+        change(command, { program: program, enabled: enabled })
     }
     function openSettings() {
         executable.exec(openConfigCommand)

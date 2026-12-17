@@ -152,7 +152,8 @@ Card {
                     id: settle
                     interval: 400
                     onTriggered: {
-                        if (intensity.pressed) restart()
+                        // Kept until it can be sent, so no other change drops it.
+                        if (intensity.pressed || card.applet.busy) restart()
                         else if (Math.round(intensity.value) !== intensity.saved)
                             card.applet.setMicrophone("mic-intensity", Math.round(intensity.value))
                         // Back where it was: follow the saved value again.
@@ -162,7 +163,7 @@ Card {
                 Connections {
                     target: card.applet
                     function onBusyChanged() {
-                        if (!card.applet.busy) intensity.follow()
+                        if (!card.applet.busy && !settle.running) intensity.follow()
                     }
                 }
             }

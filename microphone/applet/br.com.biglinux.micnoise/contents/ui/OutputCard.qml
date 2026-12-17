@@ -49,6 +49,13 @@ Card {
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
             }
+            PlasmaComponents.Label {
+                text: i18nd("biglinux-microphone", "One switch for all speakers and headphones.")
+                opacity: 0.75
+                font: Kirigami.Theme.smallFont
+                wrapMode: Text.WordWrap
+                Layout.fillWidth: true
+            }
         }
         SyncedSwitch {
             applet: card.applet

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biglinux-microphone\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 01:20-0300\n"
+"POT-Creation-Date: 2026-12-17 01:37-0300\n"
 "Language: el\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -41,8 +41,8 @@ msgid "Record your voice first."
 msgstr "Ηχογραφήστε πρώτα τη φωνή σας."
 
 #: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:28
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:49
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:41
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:57
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:44
 msgid "Some audio filters are not ready. Open settings to check them."
 msgstr ""
 "Ορισμένα φίλτρα ήχου δεν είναι έτοιμα. Ανοίξτε τις ρυθμίσεις για να τα "
@@ -50,18 +50,24 @@ msgstr ""
 
 #: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:29
 msgid ""
+"The change was made, but its result could not be read. Open settings for "
+"details."
+msgstr "Η αλλαγή έγινε, αλλά το αποτέλεσμα δεν μπόρεσε να διαβαστεί. Ανοίξτε τις ρυθμίσεις για λεπτομέρειες."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:30
+msgid ""
 "The change could not be applied. Your previous choices have been kept where "
 "possible. Open settings for details."
 msgstr ""
 "Δεν ήταν δυνατή η εφαρμογή της αλλαγής. Οι προηγούμενες επιλογές σας "
 "διατηρήθηκαν όπου ήταν δυνατό. Ανοίξτε τις ρυθμίσεις για λεπτομέρειες."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:66
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:67
 msgid "Open settings…"
 msgstr "Άνοιγμα ρυθμίσεων…"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:44
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:109
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:120
 msgid "Remove noise from what you hear"
 msgstr "Αφαίρεση θορύβου από όσα ακούτε"
 
@@ -71,21 +77,27 @@ msgid ""
 msgstr ""
 "Μένουν μόνο οι φωνές: για κλήσεις, μαθήματα και βίντεο, όχι για μουσική."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:56
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:50
+msgid ""
+"Noise removal for what you hear is off. Turning a program on turns it on "
+"again, also for the programs chosen before."
+msgstr "Η αφαίρεση θορύβου από όσα ακούτε είναι απενεργοποιημένη. Η ενεργοποίηση ενός προγράμματος την ανοίγει ξανά, και για τα προγράμματα που επιλέξατε πριν."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:64
 msgid "Nothing is playing now. Start a call or a video and it shows here."
 msgstr ""
 "Δεν παίζει τίποτα τώρα. Ξεκινήστε μια κλήση ή ένα βίντεο και θα εμφανιστεί "
 "εδώ."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:95
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:104
 msgid "Chosen in BigSound's window"
 msgstr "Επιλέχθηκε στο παράθυρο του BigSound"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:96
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:105
 msgid "Playing"
 msgstr "Αναπαραγωγή"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:97
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:106
 msgid "Not playing now"
 msgstr "Δεν παίζει τώρα"
 
@@ -107,7 +119,7 @@ msgid "Always"
 msgstr "Πάντα"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:26
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:42
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:45
 msgid "Off"
 msgstr "Ανενεργή"
 
@@ -152,12 +164,12 @@ msgstr "Υψηλή ποιότητα"
 msgid "Intensity"
 msgstr "Ισχύς"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:183
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:200
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:184
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:201
 msgid "Only my voice"
 msgstr "Μόνο η φωνή μου"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:209
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:210
 msgid "Reduce room echo"
 msgstr "Μείωση ηχούς δωματίου"
 
@@ -186,21 +198,25 @@ msgid "Original sound (no enhancements)"
 msgstr "Αρχικός ήχος (χωρίς βελτιώσεις)"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:36
-#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:57
+#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:64
 msgid "Turn on enhancements"
 msgstr "Ενεργοποίηση βελτιώσεων"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:39
+#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:53
+msgid "One switch for all speakers and headphones."
+msgstr "Ένας διακόπτης για όλα τα ηχεία και ακουστικά."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:42
 msgid "Could not read the microphone status. Open settings for details."
 msgstr ""
 "Δεν ήταν δυνατή η ανάγνωση της κατάστασης του μικροφώνου. Ανοίξτε τις "
 "ρυθμίσεις για λεπτομέρειες."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:43
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:46
 msgid "Records without filters"
 msgstr "Ηχογραφεί χωρίς φίλτρα"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:44
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:47
 msgid "Cleans your voice for calls and recordings"
 msgstr "Καθαρίζει τη φωνή σας για κλήσεις και ηχογραφήσεις"
 

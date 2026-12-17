@@ -26,6 +26,7 @@ PlasmaExtras.Representation {
         case "slow": return i18nd("biglinux-microphone", "This computer is too slow to use it without delaying the voice.")
         case "record": return i18nd("biglinux-microphone", "Record your voice first.")
         case "filter": return i18nd("biglinux-microphone", "Some audio filters are not ready. Open settings to check them.")
+        case "unread": return i18nd("biglinux-microphone", "The change was made, but its result could not be read. Open settings for details.")
         case "failed": return i18nd("biglinux-microphone", "The change could not be applied. Your previous choices have been kept where possible. Open settings for details.")
         }
         return ""

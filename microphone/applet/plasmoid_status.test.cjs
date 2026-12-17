@@ -87,25 +87,35 @@ test("the output is shown only for a device BigSound processes", () => {
 test("a program is listed with what its switch shows", () => {
   const listed = (entry, filter = "running") => Status.parsePrograms(JSON.stringify({
     filter, programs: [{ program: "firefox", name: "Firefox", playing: true,
-      cleaned: false, remembered: false, ...entry }],
+      cleaned: false, remembered: false, window_choice: false, ...entry }],
   }));
   const entry = (extra) => ({ ...listed(extra).programs[0] });
-  assert.deepEqual(entry({}),
-    { program: "firefox", name: "Firefox", playing: true, denoised: false, byWindow: false });
+  assert.deepEqual(entry({}), { program: "firefox", name: "Firefox", playing: true,
+    remembered: false, denoised: false, byWindow: false });
+  // The saved choice, before the filter follows it and after it is forgotten.
   assert.equal(entry({ remembered: true }).denoised, true);
-  // Chosen for one sound in the window: the applet cannot turn it off.
-  assert.equal(entry({ cleaned: true }).byWindow, true);
-  assert.equal(entry({ cleaned: true, remembered: true }).byWindow, false);
+  assert.equal(entry({ cleaned: true }).denoised, false);
+  // A sound chosen or refused in the window wins, and only the window changes it.
+  assert.deepEqual(
+    [entry({ cleaned: true, window_choice: true }).denoised,
+      entry({ remembered: true, window_choice: true }).denoised,
+      entry({ remembered: true, window_choice: true }).byWindow],
+    [true, false, true]);
   assert.equal(listed({}).broken, false);
   assert.equal(listed({}, "fault").broken, true);
   assert.equal(Status.parsePrograms("filter: running"), null);
 });
 
-test("a program kept while the filter cannot follow says so", () => {
-  assert.equal(Status.actionFailure(1, true), "filter");
-  assert.equal(Status.actionFailure(1, false), "failed");
-  assert.equal(Status.actionFailure(15, true), "busy");
-  assert.equal(Status.actionFailure(0, true), "");
+test("a program's change tells a filter that cannot follow from a refusal", () => {
+  const on = { program: "firefox", enabled: true };
+  const kept = [{ program: "firefox", remembered: true }];
+  assert.equal(Status.programFailure(1, on, kept), "filter");
+  // Refused before it was saved, such as past the limit of remembered programs.
+  assert.equal(Status.programFailure(1, on, []), "failed");
+  assert.equal(Status.programFailure(1, { ...on, enabled: false }, kept), "failed");
+  assert.equal(Status.programFailure(16, on, kept), "filter");
+  assert.equal(Status.programFailure(15, on, kept), "busy");
+  assert.equal(Status.programFailure(0, on, kept), "");
 });
 
 // A program names itself: whatever it says stays one argument of the shell.

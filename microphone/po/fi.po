@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biglinux-microphone\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 01:20-0300\n"
+"POT-Creation-Date: 2026-12-17 01:37-0300\n"
 "Language: fi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -40,13 +40,19 @@ msgid "Record your voice first."
 msgstr "Nauhoita ensin oma äänesi."
 
 #: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:28
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:49
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:41
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:57
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:44
 msgid "Some audio filters are not ready. Open settings to check them."
 msgstr ""
 "Kaikki äänisuodattimet eivät ole valmiina. Tarkista ne avaamalla asetukset."
 
 #: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:29
+msgid ""
+"The change was made, but its result could not be read. Open settings for "
+"details."
+msgstr "Muutos tehtiin, mutta tulosta ei voitu lukea. Katso lisätiedot asetuksista."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:30
 msgid ""
 "The change could not be applied. Your previous choices have been kept where "
 "possible. Open settings for details."
@@ -54,12 +60,12 @@ msgstr ""
 "Muutosta ei voitu ottaa käyttöön. Aiemmat valintasi säilytettiin, kun se oli "
 "mahdollista. Avaa asetukset nähdäksesi tiedot."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:66
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:67
 msgid "Open settings…"
 msgstr "Avaa asetukset…"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:44
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:109
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:120
 msgid "Remove noise from what you hear"
 msgstr "Poista kohina kuulemastasi"
 
@@ -70,19 +76,25 @@ msgstr ""
 "Vain puheäänet säilyvät: käytä puheluihin, oppitunteihin ja videoihin, ei "
 "musiikkiin."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:56
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:50
+msgid ""
+"Noise removal for what you hear is off. Turning a program on turns it on "
+"again, also for the programs chosen before."
+msgstr "Kuulemasi kohinanpoisto on pois päältä. Ohjelman ottaminen käyttöön kytkee sen taas päälle, myös aiemmin valituille ohjelmille."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:64
 msgid "Nothing is playing now. Start a call or a video and it shows here."
 msgstr "Mitään ei soi nyt. Aloita puhelu tai video, niin se näkyy tässä."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:95
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:104
 msgid "Chosen in BigSound's window"
 msgstr "Valittu BigSoundin ikkunassa"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:96
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:105
 msgid "Playing"
 msgstr "Soi"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:97
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:106
 msgid "Not playing now"
 msgstr "Ei soi nyt"
 
@@ -105,7 +117,7 @@ msgid "Always"
 msgstr "Aina"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:26
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:42
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:45
 msgid "Off"
 msgstr "Pois päältä"
 
@@ -149,12 +161,12 @@ msgstr "Korkea laatu"
 msgid "Intensity"
 msgstr "Voimakkuus"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:183
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:200
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:184
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:201
 msgid "Only my voice"
 msgstr "Vain oma ääneni"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:209
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:210
 msgid "Reduce room echo"
 msgstr "Vähennä huoneen kaikua"
 
@@ -183,20 +195,24 @@ msgid "Original sound (no enhancements)"
 msgstr "Alkuperäinen ääni (ei parannuksia)"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:36
-#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:57
+#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:64
 msgid "Turn on enhancements"
 msgstr "Kytke parannukset päälle"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:39
+#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:53
+msgid "One switch for all speakers and headphones."
+msgstr "Yksi kytkin kaikille kaiuttimille ja kuulokkeille."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:42
 msgid "Could not read the microphone status. Open settings for details."
 msgstr ""
 "Mikrofonin tilaa ei voitu lukea. Avaa asetukset, niin näet lisätietoja."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:43
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:46
 msgid "Records without filters"
 msgstr "Nauhoittaa ilman suodattimia"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:44
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:47
 msgid "Cleans your voice for calls and recordings"
 msgstr "Puhdistaa äänesi puheluihin ja tallenteisiin"
 

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biglinux-microphone\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 01:20-0300\n"
+"POT-Creation-Date: 2026-12-17 01:37-0300\n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -39,13 +39,19 @@ msgid "Record your voice first."
 msgstr "先に自分の声を録音してください。"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:28
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:49
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:41
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:57
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:44
 msgid "Some audio filters are not ready. Open settings to check them."
 msgstr ""
 "一部の音声フィルターの準備ができていません。設定を開いて確認してください。"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:29
+msgid ""
+"The change was made, but its result could not be read. Open settings for "
+"details."
+msgstr "変更は行われましたが、結果を読み取れませんでした。詳しくは設定を開いてください。"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:30
 msgid ""
 "The change could not be applied. Your previous choices have been kept where "
 "possible. Open settings for details."
@@ -53,12 +59,12 @@ msgstr ""
 "変更を適用できませんでした。可能な範囲で以前の選択を維持しています。詳しくは"
 "設定を開いてください。"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:66
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:67
 msgid "Open settings…"
 msgstr "設定を開く…"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:44
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:109
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:120
 msgid "Remove noise from what you hear"
 msgstr "聞こえる音のノイズを除去"
 
@@ -67,19 +73,25 @@ msgid ""
 "Only voices are kept: use it for calls, classes and videos, not for music."
 msgstr "声だけが残ります。通話、授業、動画に使い、音楽には使わないでください。"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:56
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:50
+msgid ""
+"Noise removal for what you hear is off. Turning a program on turns it on "
+"again, also for the programs chosen before."
+msgstr "聞こえる音のノイズ除去はオフです。プログラムをオンにすると再びオンになり、以前に選んだプログラムにも適用されます。"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:64
 msgid "Nothing is playing now. Start a call or a video and it shows here."
 msgstr "現在何も再生されていません。通話や動画を始めるとここに表示されます。"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:95
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:104
 msgid "Chosen in BigSound's window"
 msgstr "BigSound のウィンドウで選択"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:96
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:105
 msgid "Playing"
 msgstr "再生中"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:97
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:106
 msgid "Not playing now"
 msgstr "再生していません"
 
@@ -100,7 +112,7 @@ msgid "Always"
 msgstr "常に"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:26
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:42
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:45
 msgid "Off"
 msgstr "オフ"
 
@@ -144,12 +156,12 @@ msgstr "高品質"
 msgid "Intensity"
 msgstr "強度"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:183
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:200
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:184
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:201
 msgid "Only my voice"
 msgstr "自分の声だけ"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:209
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:210
 msgid "Reduce room echo"
 msgstr "部屋の反響を減らす"
 
@@ -178,20 +190,24 @@ msgid "Original sound (no enhancements)"
 msgstr "原音（音質向上なし）"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:36
-#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:57
+#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:64
 msgid "Turn on enhancements"
 msgstr "音質向上をオンにする"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:39
+#: applet/br.com.biglinux.micnoise/contents/ui/OutputCard.qml:53
+msgid "One switch for all speakers and headphones."
+msgstr "すべてのスピーカーとヘッドホンに共通のスイッチです。"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:42
 msgid "Could not read the microphone status. Open settings for details."
 msgstr ""
 "マイクの状態を読み込めませんでした。詳細は設定を開いて確認してください。"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:43
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:46
 msgid "Records without filters"
 msgstr "フィルターなしで録音します"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:44
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:47
 msgid "Cleans your voice for calls and recordings"
 msgstr "通話や録音のために声をきれいにします"
 

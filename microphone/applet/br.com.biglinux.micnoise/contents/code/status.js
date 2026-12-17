@@ -83,14 +83,16 @@ function parsePrograms(stdout) {
         return {
             broken: data.filter === "fault" || data.filter === "failed" || data.filter === "not-loaded",
             programs: data.programs.map(function (entry) {
+                // A choice for one sound in BigSound's window wins over the
+                // program's: only the window changes it then.
+                var byWindow = entry.window_choice === true
                 return {
                     program: String(entry.program),
                     name: String(entry.name || entry.program),
                     playing: entry.playing === true,
-                    denoised: entry.remembered === true || entry.cleaned === true,
-                    // Chosen for one sound in BigSound's window: only the
-                    // window turns it off.
-                    byWindow: entry.cleaned === true && entry.remembered !== true
+                    remembered: entry.remembered === true,
+                    denoised: byWindow ? entry.cleaned === true : entry.remembered === true,
+                    byWindow: byWindow
                 }
             })
         }
@@ -110,9 +112,7 @@ function needsAttention(mic) {
 }
 
 // What a command that ended with `code` did; "" when it worked.
-function actionFailure(code, ofProgram) {
-    // `voice remember` exits 1 with the program remembered all the same.
-    if (ofProgram && code === 1) return "filter"
+function actionFailure(code) {
     switch (code) {
     case 0: return ""
     case 10: return "package"
@@ -123,4 +123,18 @@ function actionFailure(code, ofProgram) {
     case 16: return "saved"
     default: return "failed"
     }
+}
+
+// The same for turning noise removal of `changed.program` on or off, with the
+// programs as read after it.
+function programFailure(code, changed, programs) {
+    // Saved, but the filter does not follow it yet.
+    if (code === 16) return "filter"
+    // `voice remember` also exits 1 with the program remembered all the same,
+    // when the filter cannot follow.
+    var kept = programs.some(function (entry) {
+        return entry.program === changed.program && entry.remembered
+    })
+    if (code === 1 && changed.enabled && kept) return "filter"
+    return actionFailure(code)
 }

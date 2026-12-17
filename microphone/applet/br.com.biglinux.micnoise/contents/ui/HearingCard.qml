@@ -45,6 +45,14 @@ Card {
         subtitle: i18nd("biglinux-microphone", "Only voices are kept: use it for calls, classes and videos, not for music.")
     }
 
+    // The switch is shared by every program: say so before it is turned on.
+    Kirigami.InlineMessage {
+        text: i18nd("biglinux-microphone", "Noise removal for what you hear is off. Turning a program on turns it on again, also for the programs chosen before.")
+        visible: !card.voiceDenoise && card.programs.length > 0
+        type: Kirigami.MessageType.Information
+        Layout.fillWidth: true
+    }
+
     Kirigami.InlineMessage {
         text: i18nd("biglinux-microphone", "Some audio filters are not ready. Open settings to check them.")
         visible: card.hearing !== null && card.hearing.broken && card.anyDenoised
@@ -68,6 +76,7 @@ Card {
             required property string program
             required property string name
             required property bool playing
+            required property bool remembered
             required property bool denoised
             required property bool byWindow
             spacing: Kirigami.Units.smallSpacing
@@ -105,7 +114,9 @@ Card {
             SyncedSwitch {
                 applet: card.applet
                 value: row.denoised && card.voiceDenoise
-                enabled: !card.applet.busy && !row.byWindow
+                // Turning on needs the microphone status, which says whether
+                // the filter's noise removal is on.
+                enabled: !card.applet.busy && !row.byWindow && (row.remembered || card.applet.mic !== null)
                 Accessible.name: i18nd("biglinux-microphone", "Remove noise from what you hear") + ": " + row.name
                 onToggled: card.applet.setProgramNoise(row.program, checked)
             }

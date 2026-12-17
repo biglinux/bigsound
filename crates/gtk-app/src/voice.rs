@@ -5,10 +5,12 @@
 //! line. WirePlumber loads and unloads the filter as they ask, and tells
 //! what it did in the runtime metadata, which Programs shows.
 //!
-//! The choices per playing stream live in BigSound's runtime metadata only
-//! while the window is open: it removes them when their streams end and
+//! The window's choices per playing stream live in BigSound's runtime
+//! metadata only while it is open: it removes them when their streams end and
 //! when it closes. A window that does not close leaves its choices to
-//! `voice-cleanup.lua`, which drops each one as its stream ends.
+//! `voice-cleanup.lua`, which drops each one as its stream ends. A choice
+//! another writer changed (`bigsound voice stream`, the Plasma applet) is no
+//! longer the window's: it neither shows its own nor removes that one.
 use crate::audio::BIGSOUND;
 use crate::client::{Failure, coalesce};
 use crate::{show_error, tr};
@@ -20,7 +22,7 @@ use bigsound_core::{Error, change};
 use gtk::prelude::*;
 use gtk::{gio, glib};
 use std::cell::{Cell, RefCell};
-use std::collections::{BTreeMap, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::rc::{Rc, Weak};
 
 /// Most writes waiting at once; more means they have stopped finishing.
@@ -52,8 +54,9 @@ impl VoiceCommand {
 #[derive(Debug, PartialEq)]
 enum Job {
     Command(VoiceCommand),
-    /// Remove the window's choices for these streams.
-    Remove(Vec<u64>),
+    /// Remove the window's choices for these streams: each while it is
+    /// still the value given, or whatever it holds when none is.
+    Remove(Vec<(u64, Option<bool>)>),
 }
 
 impl Job {
@@ -74,6 +77,9 @@ pub struct VoiceLink {
     choices: RefCell<BTreeMap<u64, bool>>,
     /// How many choices per stream are queued and not written yet.
     unwritten: RefCell<BTreeMap<u64, usize>>,
+    /// The streams whose choice the graph showed: from then on, another
+    /// value there is another writer's.
+    seen: RefCell<BTreeSet<u64>>,
     /// Writes not made yet, in order.
     queue: RefCell<VecDeque<Job>>,
     writing: Cell<bool>,
@@ -100,8 +106,17 @@ impl VoiceLink {
     }
 
     /// Forget the choices for streams gone from `graph`, and remove their
-    /// entries.
+    /// entries; forget those another writer changed, and leave their entries.
     pub fn follow(self: &Rc<Self>, widget: &impl IsA<gtk::Widget>, graph: &Graph) {
+        if let Some(entries) = graph.metadata(METADATA) {
+            let unwritten = self.unwritten.borrow();
+            let mut choices = self.choices.borrow_mut();
+            for serial in taken_over(&choices, &mut self.seen.borrow_mut(), entries, |serial| {
+                unwritten.contains_key(&serial)
+            }) {
+                choices.remove(&serial);
+            }
+        }
         let gone: Vec<u64> = self
             .choices
             .borrow()
@@ -115,19 +130,28 @@ impl VoiceLink {
         let mut choices = self.choices.borrow_mut();
         for serial in &gone {
             choices.remove(serial);
+            self.seen.borrow_mut().remove(serial);
         }
         drop(choices);
-        self.queue_job(widget, Job::Remove(gone));
+        self.queue_job(
+            widget,
+            Job::Remove(gone.into_iter().map(|serial| (serial, None)).collect()),
+        );
     }
 
     /// The window closes: remove its choices, holding `app` until done.
     pub fn leave(self: &Rc<Self>, app: &gio::Application, widget: &impl IsA<gtk::Widget>) {
-        let serials: Vec<u64> = self.choices.take().into_keys().collect();
-        if serials.is_empty() {
+        let choices: Vec<(u64, Option<bool>)> = self
+            .choices
+            .take()
+            .into_iter()
+            .map(|(serial, chosen)| (serial, Some(chosen)))
+            .collect();
+        if choices.is_empty() {
             return;
         }
         self.leaving.replace(Some(app.hold()));
-        self.queue_job(widget, Job::Remove(serials));
+        self.queue_job(widget, Job::Remove(choices));
     }
 
     fn queue_job(self: &Rc<Self>, widget: &impl IsA<gtk::Widget>, job: Job) {
@@ -142,6 +166,7 @@ impl VoiceLink {
         }
         if let Job::Command(VoiceCommand::Stream(serial, chosen)) = job {
             self.choices.borrow_mut().insert(serial, chosen);
+            self.seen.borrow_mut().remove(&serial);
             *self.unwritten.borrow_mut().entry(serial).or_default() += 1;
         }
         self.queue.borrow_mut().push_back(job);
@@ -209,6 +234,50 @@ impl VoiceLink {
     }
 }
 
+/// The entry value of a choice.
+fn value(chosen: bool) -> &'static str {
+    if chosen { CHOSEN } else { REFUSED }
+}
+
+/// The `choices` whose entry, once `seen` as written, now says something
+/// else: another writer's. A choice still `queued` is not judged.
+fn taken_over(
+    choices: &BTreeMap<u64, bool>,
+    seen: &mut BTreeSet<u64>,
+    entries: &Entries,
+    queued: impl Fn(u64) -> bool,
+) -> Vec<u64> {
+    let mut taken = Vec::new();
+    for (&serial, &chosen) in choices {
+        if queued(serial) {
+            continue;
+        }
+        let entry = entries.get(&voice::stream_key(serial));
+        if entry.map(String::as_str) == Some(value(chosen)) {
+            seen.insert(serial);
+        } else if seen.remove(&serial) {
+            taken.push(serial);
+        }
+    }
+    taken
+}
+
+/// Which of the window's `choices` to remove from `entries`: see
+/// [`Job::Remove`].
+fn removable(choices: Vec<(u64, Option<bool>)>, entries: &Entries) -> Vec<u64> {
+    choices
+        .into_iter()
+        .filter(|(serial, chosen)| {
+            chosen.is_none_or(|chosen| {
+                entries
+                    .get(&voice::stream_key(*serial))
+                    .is_some_and(|entry| entry == value(chosen))
+            })
+        })
+        .map(|(serial, _)| serial)
+        .collect()
+}
+
 /// Make `job`. Blocks while the microphone app's command line saves a
 /// setting.
 fn run(job: Job) -> Result<(), Error> {
@@ -221,13 +290,13 @@ fn run(job: Job) -> Result<(), Error> {
         Job::Command(VoiceCommand::Program(program, remembered)) => Sound::connect(BIGSOUND)?
             .change(|files, _, _| change::remember_voice_program(files, &program, remembered)),
         Job::Command(VoiceCommand::Setting(name, value)) => voice::set_setting(name, &value),
-        Job::Remove(serials) => {
+        Job::Remove(choices) => {
             let mut sound = Sound::connect(BIGSOUND)?;
             // Without the runtime metadata, the entries to remove are gone.
-            if sound.runtime_entries().is_none() {
+            let Some(entries) = sound.runtime_entries() else {
                 return Ok(());
-            }
-            let removed: Vec<(String, Option<String>)> = serials
+            };
+            let removed: Vec<(String, Option<String>)> = removable(choices, entries)
                 .into_iter()
                 .map(|serial| (voice::stream_key(serial), None))
                 .collect();
@@ -240,5 +309,35 @@ fn run(job: Job) -> Result<(), Error> {
 pub fn send(link: &Weak<VoiceLink>, widget: &impl IsA<gtk::Widget>, command: VoiceCommand) {
     if let Some(link) = link.upgrade() {
         link.queue_job(widget, Job::Command(command));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn entries(pairs: &[(u64, &str)]) -> Entries {
+        pairs
+            .iter()
+            .map(|(serial, value)| (voice::stream_key(*serial), (*value).to_owned()))
+            .collect()
+    }
+
+    /// A choice is the window's until another writer changes what the graph
+    /// showed of it: one the graph has not shown yet is only late.
+    #[test]
+    fn a_choice_changed_elsewhere_is_not_the_windows() {
+        let choices = BTreeMap::from([(1, true), (2, true), (3, false)]);
+        let mut seen = BTreeSet::new();
+        let late = entries(&[(1, CHOSEN)]);
+        assert!(taken_over(&choices, &mut seen, &late, |_| false).is_empty());
+        let changed = entries(&[(1, REFUSED), (2, CHOSEN), (3, REFUSED)]);
+        assert_eq!(
+            taken_over(&choices, &mut seen, &changed, |serial| serial == 3),
+            [1]
+        );
+
+        let closing = vec![(1, Some(true)), (2, Some(true)), (4, None)];
+        assert_eq!(removable(closing, &changed), [2, 4]);
     }
 }

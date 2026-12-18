@@ -7,12 +7,15 @@
 //!   `voice-programs.json` (see [`Files::voice_programs`]), which
 //!   [`crate::metadata::mirror_writes`] renders under the files' lock.
 //! - `voice.stream.<object.serial>` = `1` or `0` in the [`METADATA`]
-//!   runtime metadata: one stream chosen or refused, which only the window
-//!   writes while it is open and removes when it closes. The script drops
-//!   the entry of a stream that ends, so a window that did not close
-//!   leaves none behind past its streams.
+//!   runtime metadata: the window's choice for one stream, which it removes
+//!   when it closes.
+//! - `voice.kept.<object.serial>` = `1` or `0` there: a choice for one
+//!   stream that lasts until it ends, as `bigsound voice stream` writes it.
+//!   Writing it removes the window's, which is older; the window never
+//!   touches it. The script drops both entries of a stream that ends.
 //!
-//! A stream's own entry wins over its program's. `processing.lua` loads the
+//! A stream's `voice.stream` entry wins over its `voice.kept` one, and either
+//! over its program's. `processing.lua` loads the
 //! filter while a stream or program is chosen and the microphone app's
 //! request in [`VOICE_FILTER`] allows it, and tells why it is loaded or not
 //! in [`CLEANING`] (see [`readiness`]). The filter's settings are the
@@ -55,6 +58,25 @@ pub fn stream_key(serial: u64) -> String {
     format!("{STREAM_PREFIX}{serial}")
 }
 
+/// The prefix of a choice for one stream that lasts until the stream ends.
+pub const KEPT_PREFIX: &str = "voice.kept.";
+
+/// The entry of the [`METADATA`] that WirePlumber's scripts publish once they
+/// read `voice.kept.` entries; scripts loaded before them do not, and keep
+/// ignoring one written.
+pub const KEPT_SUPPORTED: &str = "voice-kept";
+
+/// Whether the scripts running in WirePlumber read the choices
+/// kept until a stream ends, by the entries `runtime` they published.
+pub fn keeps_choices(runtime: Option<&Entries>) -> bool {
+    runtime.is_some_and(|entries| entries.contains_key(KEPT_SUPPORTED))
+}
+
+/// The entry of the choice that lasts until the stream with `serial` ends.
+pub fn kept_key(serial: u64) -> String {
+    format!("{KEPT_PREFIX}{serial}")
+}
+
 /// What identifies the program of `node` across runs, as the script reads
 /// it: `application.process.binary`, else `application.name`. `None` for
 /// a node that is no program's playing stream: not a playback stream, or
@@ -71,15 +93,19 @@ pub fn program(node: &Node) -> Option<&str> {
 
 /// Whether `node` plays through the filter while the filter runs: its own
 /// entry in `runtime`, the [`METADATA`]
-/// entries, else its program's in `devices`, the
+/// entries, the window's before the kept one, else its program's in
+/// `devices`, the
 /// [`DEVICES`](crate::metadata::DEVICES) entries.
 pub fn cleaned(node: &Node, runtime: Option<&Entries>, devices: Option<&Entries>) -> bool {
     let Some(program) = program(node) else {
         return false;
     };
-    let own = node
-        .serial
-        .and_then(|serial| runtime?.get(&stream_key(serial)));
+    let own = node.serial.and_then(|serial| {
+        let runtime = runtime?;
+        runtime
+            .get(&stream_key(serial))
+            .or_else(|| runtime.get(&kept_key(serial)))
+    });
     match own {
         Some(value) => value == CHOSEN,
         None => {
@@ -202,7 +228,12 @@ mod tests {
     #[test]
     fn stream_entry_wins_over_program() {
         let devices = entries(&[("voice.program.firefox", "1")]);
-        let runtime = entries(&[("voice.stream.11", "0"), ("voice.stream.12", "1")]);
+        let runtime = entries(&[
+            ("voice.stream.11", "0"),
+            ("voice.kept.11", "1"),
+            ("voice.stream.12", "1"),
+            ("voice.kept.13", "0"),
+        ]);
         let streams = [
             stream(10, Some("firefox"), "Firefox"),
             stream(11, Some("firefox"), "Firefox"),

@@ -184,7 +184,11 @@ enum HeadModelCmd {
 #[derive(Subcommand, Debug)]
 pub enum VoiceCmd {
     /// Show the filter, the programs playing and the remembered programs
-    Status,
+    Status {
+        /// Print one JSON object instead of the lines, for a program to read
+        #[arg(long)]
+        json: bool,
+    },
     /// Clean every stream of a program from now on, and turn the filter on;
     /// exits with 1 when the filter cannot follow, the program remembered
     /// all the same
@@ -196,6 +200,17 @@ pub enum VoiceCmd {
     Forget {
         /// The program, as `voice status` prints it
         program: String,
+        /// Keep the sounds it cleans now cleaned until each ends
+        #[arg(long)]
+        keep_playing: bool,
+    },
+    /// Clean one playing stream, or keep it plain, until it ends
+    Stream {
+        /// The stream's number, as `voice status` prints it
+        serial: u64,
+        /// on or off
+        #[arg(value_parser = ["on", "off"])]
+        state: String,
     },
     /// Change a setting of the filter
     Set {

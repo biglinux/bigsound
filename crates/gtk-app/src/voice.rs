@@ -5,10 +5,12 @@
 //! line. WirePlumber loads and unloads the filter as they ask, and tells
 //! what it did in the runtime metadata, which Programs shows.
 //!
-//! The choices per playing stream live in BigSound's runtime metadata only
-//! while the window is open: it removes them when their streams end and
+//! The window's choices per playing stream live in BigSound's runtime
+//! metadata only while it is open: it removes them when their streams end and
 //! when it closes. A window that does not close leaves its choices to
-//! `voice-cleanup.lua`, which drops each one as its stream ends.
+//! `voice-cleanup.lua`, which drops each one as its stream ends. The choices
+//! `bigsound voice stream` and the Plasma applet make are entries of their
+//! own, which the window shows and never removes.
 use crate::audio::BIGSOUND;
 use crate::client::{Failure, coalesce};
 use crate::{show_error, tr};
@@ -20,7 +22,7 @@ use bigsound_core::{Error, change};
 use gtk::prelude::*;
 use gtk::{gio, glib};
 use std::cell::{Cell, RefCell};
-use std::collections::{BTreeMap, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::rc::{Rc, Weak};
 
 /// Most writes waiting at once; more means they have stopped finishing.
@@ -74,6 +76,9 @@ pub struct VoiceLink {
     choices: RefCell<BTreeMap<u64, bool>>,
     /// How many choices per stream are queued and not written yet.
     unwritten: RefCell<BTreeMap<u64, usize>>,
+    /// The streams whose choice the graph has shown: from then on, the graph
+    /// says what they are.
+    shown: RefCell<BTreeSet<u64>>,
     /// Writes not made yet, in order.
     queue: RefCell<VecDeque<Job>>,
     writing: Cell<bool>,
@@ -90,11 +95,16 @@ impl VoiceLink {
     /// The entries of BigSound's runtime metadata in `graph`, with the
     /// choices this window made that the graph does not show yet; `None`
     /// while WirePlumber does not run BigSound's configuration.
+    ///
+    /// A choice hides the graph only until the graph has shown it, so that
+    /// one made elsewhere afterwards is seen.
     pub fn runtime(&self, graph: &Graph) -> Option<Entries> {
         let mut entries = graph.metadata(METADATA)?.clone();
+        let (shown, unwritten) = (self.shown.borrow(), self.unwritten.borrow());
         for (serial, chosen) in self.choices.borrow().iter() {
-            let value = if *chosen { CHOSEN } else { REFUSED };
-            entries.insert(voice::stream_key(*serial), value.to_owned());
+            if unwritten.contains_key(serial) || !shown.contains(serial) {
+                entries.insert(voice::stream_key(*serial), value(*chosen).to_owned());
+            }
         }
         Some(entries)
     }
@@ -102,6 +112,15 @@ impl VoiceLink {
     /// Forget the choices for streams gone from `graph`, and remove their
     /// entries.
     pub fn follow(self: &Rc<Self>, widget: &impl IsA<gtk::Widget>, graph: &Graph) {
+        if let Some(entries) = graph.metadata(METADATA) {
+            let unwritten = self.unwritten.borrow();
+            let mut shown = self.shown.borrow_mut();
+            for (&serial, &chosen) in self.choices.borrow().iter() {
+                if shows(entries, serial, chosen, unwritten.contains_key(&serial)) {
+                    shown.insert(serial);
+                }
+            }
+        }
         let gone: Vec<u64> = self
             .choices
             .borrow()
@@ -115,6 +134,7 @@ impl VoiceLink {
         let mut choices = self.choices.borrow_mut();
         for serial in &gone {
             choices.remove(serial);
+            self.shown.borrow_mut().remove(serial);
         }
         drop(choices);
         self.queue_job(widget, Job::Remove(gone));
@@ -142,6 +162,7 @@ impl VoiceLink {
         }
         if let Job::Command(VoiceCommand::Stream(serial, chosen)) = job {
             self.choices.borrow_mut().insert(serial, chosen);
+            self.shown.borrow_mut().remove(&serial);
             *self.unwritten.borrow_mut().entry(serial).or_default() += 1;
         }
         self.queue.borrow_mut().push_back(job);
@@ -209,15 +230,27 @@ impl VoiceLink {
     }
 }
 
+/// The entry value of a choice.
+fn value(chosen: bool) -> &'static str {
+    if chosen { CHOSEN } else { REFUSED }
+}
+
+/// Whether `entries` have caught up with the window's choice for `serial`:
+/// they hold it, or, once it is written, hold a choice made elsewhere, which
+/// took the window's entry away.
+fn shows(entries: &Entries, serial: u64, chosen: bool, queued: bool) -> bool {
+    match entries.get(&voice::stream_key(serial)) {
+        Some(entry) => entry == value(chosen),
+        None => !queued && entries.contains_key(&voice::kept_key(serial)),
+    }
+}
+
 /// Make `job`. Blocks while the microphone app's command line saves a
 /// setting.
 fn run(job: Job) -> Result<(), Error> {
     match job {
-        Job::Command(VoiceCommand::Stream(serial, chosen)) => {
-            let value = if chosen { CHOSEN } else { REFUSED };
-            Sound::connect(BIGSOUND)?
-                .set_runtime(&[(voice::stream_key(serial), Some(value.to_owned()))])
-        }
+        Job::Command(VoiceCommand::Stream(serial, chosen)) => Sound::connect(BIGSOUND)?
+            .set_runtime(&[(voice::stream_key(serial), Some(value(chosen).to_owned()))]),
         Job::Command(VoiceCommand::Program(program, remembered)) => Sound::connect(BIGSOUND)?
             .change(|files, _, _| change::remember_voice_program(files, &program, remembered)),
         Job::Command(VoiceCommand::Setting(name, value)) => voice::set_setting(name, &value),
@@ -240,5 +273,28 @@ fn run(job: Job) -> Result<(), Error> {
 pub fn send(link: &Weak<VoiceLink>, widget: &impl IsA<gtk::Widget>, command: VoiceCommand) {
     if let Some(link) = link.upgrade() {
         link.queue_job(widget, Job::Command(command));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The window's choice stands in for the graph until the graph shows it,
+    /// or shows that a choice made elsewhere replaced it.
+    #[test]
+    fn the_graph_catches_up_with_a_choice() {
+        let entries: Entries = [
+            (voice::stream_key(1), CHOSEN.to_owned()),
+            (voice::stream_key(2), REFUSED.to_owned()),
+            (voice::kept_key(3), REFUSED.to_owned()),
+        ]
+        .into_iter()
+        .collect();
+        assert!(shows(&entries, 1, true, true));
+        assert!(!shows(&entries, 2, true, false));
+        assert!(shows(&entries, 3, true, false));
+        assert!(!shows(&entries, 3, true, true));
+        assert!(!shows(&entries, 4, true, false));
     }
 }

@@ -3,18 +3,45 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biglinux-microphone\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 04:54-0300\n"
+"POT-Creation-Date: 2026-12-17 15:10-0300\n"
 "Language: da\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:53
+#: applet/br.com.biglinux.micnoise/contents/ui/CompactRepresentation.qml:24
+msgid "Audio needs attention. Open the controls for details."
+msgstr "Lyden kræver opmærksomhed. Åbn styringen for detaljer."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/CompactRepresentation.qml:25
+msgid "Open audio filter controls"
+msgstr "Åbn styringen af lydfiltre"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:23
 msgid "The change is saved, but the microphones do not follow it yet."
 msgstr "Ændringen er gemt, men mikrofonerne følger den ikke endnu."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:54
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:24
+msgid "Another program is changing the settings. Try again."
+msgstr "Et andet program ændrer indstillingerne. Prøv igen."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:25
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:64
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:40
+msgid "Some audio filters are not ready. Open settings to check them."
+msgstr ""
+"Nogle lydfiltre er ikke klar. Åbn indstillingerne for at kontrollere dem."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:26
+msgid ""
+"The change was made, but its result could not be read. Open settings for "
+"details."
+msgstr ""
+"Ændringen er foretaget, men resultatet kunne ikke læses. Åbn indstillingerne "
+"for detaljer."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:27
 msgid ""
 "The change could not be applied. Your previous choices have been kept where "
 "possible. Open settings for details."
@@ -22,62 +49,96 @@ msgstr ""
 "Ændringen kunne ikke anvendes. Dine tidligere valg er bevaret, hvor det var "
 "muligt. Åbn indstillingerne for detaljer."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:72
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:89
-msgid "Could not read the microphone status. Open settings for details."
-msgstr ""
-"Kunne ikke læse mikrofonens status. Åbn indstillingerne for at se detaljer."
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:45
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:136
+msgid "Remove noise from what you hear"
+msgstr "Fjern støj fra det, du hører"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:123
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:146
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:46
+msgid ""
+"Only voices are kept: use it for calls, classes and videos, not for music."
+msgstr ""
+"Kun stemmer bevares: brug det til opkald, undervisning og videoer, ikke til "
+"musik."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:52
+msgid ""
+"Noise removal for what you hear is off. Turning a program on turns it on "
+"again, also for the programs chosen before."
+msgstr ""
+"Fjernelse af støj fra det, du hører, er slået fra. Når du slår et program "
+"til, slås den til igen, også for tidligere valgte programmer."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:57
+msgid "Turn it on"
+msgstr "Slå det til"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:71
+msgid "Nothing is playing now. Start a call or a video and it shows here."
+msgstr "Intet afspilles nu. Start et opkald eller en video, så vises det her."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:95
+msgid "%1 – audio %2"
+msgstr "%1 – lyd %2"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:121
+msgid "Not playing now"
+msgstr "Afspiller ikke nu"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:122
+msgid "Playing"
+msgstr "Spiller"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:146
+msgid "Always in %1"
+msgstr "Altid i %1"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:17
+msgid ""
+"Other voices get through: Only my voice is not installed (the voxlock-native "
+"package)."
+msgstr ""
+"Andre stemmer kommer igennem: Kun min stemme er ikke installeret (pakken "
+"voxlock-native)."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:18
+msgid "Other voices get through: no voice is recorded for Only my voice."
+msgstr ""
+"Andre stemmer kommer igennem: der er ikke optaget nogen stemme til Kun min "
+"stemme."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:27
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:41
 msgid "Microphone filter"
 msgstr "Mikrofonfilter"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:124
-msgid "Audio needs attention. Open the controls for details."
-msgstr "Lyden kræver opmærksomhed. Åbn styringen for detaljer."
-
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:124
-msgid "Open audio filter controls"
-msgstr "Åbn styringen af lydfiltre"
-
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:133
-msgid "Filter noise"
-msgstr "Støjfilter"
-
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:140
-msgid "Some audio filters are not ready. Open settings to check them."
-msgstr ""
-"Nogle lydfiltre er ikke klar. Åbn indstillingerne for at kontrollere dem."
-
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:148
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:42
 msgid "Turning this off pauses the effects without erasing your preferences."
 msgstr ""
 "Når du slår det fra, sættes effekterne på pause, uden at dine præferencer "
 "slettes."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:155
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:38
+msgid "Could not read the microphone status. Open settings for details."
+msgstr ""
+"Kunne ikke læse mikrofonens status. Åbn indstillingerne for at se detaljer."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:41
+msgid "Off"
+msgstr "Fra"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:42
+msgid "Records without filters"
+msgstr "Optager uden filtre"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:43
 msgid "Cleans your voice for calls and recordings"
 msgstr "Renser din stemme til opkald og optagelser"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:160
-msgid "Sound you hear"
-msgstr "Lyd, du hører"
-
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:166
-msgid "Choose the programs and browser tabs to clean in BigSound."
-msgstr "Vælg i BigSound de programmer og browserfaner, der skal renses."
-
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:167
-msgid "Install BigSound to choose the programs and browser tabs to clean."
-msgstr ""
-"Installer BigSound for at vælge de programmer og browserfaner, der skal "
-"renses."
-
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:174
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:253
 msgid "Open settings…"
 msgstr "Åbn indstillinger…"
 
-#: ../crates/biglinux-microphone/src/pipeline/voice_filter.rs:44
+#: ../crates/biglinux-microphone/src/pipeline/voice_filter.rs:45
 msgid "Voice cleanup (BigLinux)"
 msgstr "Stemmerensning (BigLinux)"

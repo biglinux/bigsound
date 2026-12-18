@@ -1057,6 +1057,25 @@ def check_tab_choice(m):
                if line.startswith('Output/Audio:application.name:Browser=')]
     assert all('"target"' not in line for line in browser), browser
     print('ok - WirePlumber stored no target for the browser')
+    assert str(m.metadata('bigsound').get('voice-kept')) == '1', m.metadata('bigsound')
+    m.cli('voice', 'stream', str(c), 'on')
+    m.expect_voice('`voice stream` chooses one tab, as the window does',
+                   lambda: m.voice_links()['tab-c'] == FILTER_SINK and m.voice_links()['tab-b'] == LAPTOP)
+    m.cli('voice', 'stream', str(c), 'off')
+    m.expect_voice('`voice stream` refuses that tab again, the other stays chosen',
+                   lambda: m.voice_links()['tab-c'] == LAPTOP and m.voice_links()['tab-a'] == FILTER_SINK)
+    m.choose_tab(c, True)
+    m.expect_voice('the window chooses it too: its choice stands before the kept one',
+                   lambda: m.voice_links()['tab-c'] == FILTER_SINK)
+    m.choose_tab(c, None)
+    m.expect_voice('the window closed: the choice kept until the tab ends is back',
+                   lambda: m.voice_links()['tab-c'] == LAPTOP)
+    m.choose_tab(c, False)
+    m.cli('voice', 'stream', str(c), 'on')
+    m.expect_voice('`voice stream` after the window wins, and takes the window\'s entry',
+                   lambda: m.voice_links()['tab-c'] == FILTER_SINK
+                   and f'voice.stream.{c}' not in m.voice_entries('bigsound'))
+    m.run('pw-metadata', '-n', 'bigsound', '-d', '0', f'voice.kept.{c}')
     m.choose_tab(a, False)
     m.expect_voice('the tab refused plays on the laptop again, and the filter goes',
                    lambda: m.voice_links() == {'test-app': LAPTOP, 'tab-a': LAPTOP, 'tab-b': LAPTOP,
@@ -1065,11 +1084,13 @@ def check_tab_choice(m):
     # A window that did not close leaves its choices behind; a tab that ends
     # takes its own with it.
     gone = m.play_tab('tab-gone', 'Tab gone')
+    m.cli('voice', 'stream', str(gone), 'on')
     m.choose_tab(gone, True)
     m.expect_voice('a tab chosen by a window that did not close plays through the filter',
                    lambda: m.voice_links().get('tab-gone') == FILTER_SINK)
     m.stop_tab('tab-gone')
-    wait_for(lambda: f'voice.stream.{gone}' not in m.voice_entries('bigsound'), 'the ended tab\'s choice dropped')
+    wait_for(lambda: not {f'voice.stream.{gone}', f'voice.kept.{gone}'} & set(m.voice_entries('bigsound')),
+             'the ended tab\'s choices dropped')
     assert m.voice_entries('bigsound') == {f'voice.stream.{a}': '0'}, m.voice_entries('bigsound')
     print('ok - the tab ending drops its choice from the runtime metadata (voice-cleanup.lua); the others stay')
     m.expect_voice('its choice gone, nothing is chosen and the filter goes',
@@ -1239,7 +1260,15 @@ def check_voice_restarts(m, c):
                    lambda: m.voice_links()['tab-c'] == FILTER_SINK and m.voice_links()['test-app'] == LAPTOP
                    and m.voice_entries('bigsound') == {}
                    and m.voice_entries('bigsound-devices') == {'voice.program.browser': '1'})
-    m.cli('voice', 'forget', 'browser')
+    m.cli('voice', 'stream', str(c), 'off')
+    m.cli('voice', 'forget', '--keep-playing', 'browser')
+    m.expect_voice('forgotten, keeping what plays: the tabs sound as before',
+                   lambda: m.voice_links()['tab-c'] == LAPTOP and m.voice_links()['tab-d'] == FILTER_SINK
+                   and m.voice_entries('bigsound-devices') == {})
+    kept = m.voice_entries('bigsound')
+    assert kept.pop(f'voice.kept.{c}') == '0' and set(kept.values()) == {'1'}, kept
+    for key in m.voice_entries('bigsound'):
+        m.run('pw-metadata', '-n', 'bigsound', '-d', '0', key)
     m.expect_voice('nothing remembered or chosen: the filter unloads',
                    lambda: FILTER_SINK not in m.nodes() and set(m.voice_links().values()) == {LAPTOP}
                    and m.cleaning() == {'loaded': False, 'reason': 'none'}, settle=.5)

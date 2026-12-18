@@ -241,6 +241,8 @@ local GRAPH_KEY = "audioconvert.filter-graph.7"
 -- PipeWire such a release ran with (see `legacy_graph`).
 local LEGACY_GRAPH_KEY = "audioconvert.filter-graph.100"
 local METADATA = "bigsound"
+-- The entry of METADATA that says `voice.kept.` entries are read.
+local KEPT_SUPPORTED = "voice-kept"
 -- The entry of METADATA naming the output the window reads (see the top).
 local TAP = "tap"
 -- The largest token BigLoud's `tap` takes: every integer to it is exact in
@@ -1188,6 +1190,12 @@ local function publish_listening (source)
   if meta:find (0, CAPS) == nil then
     meta:set (0, CAPS, "Spa:String:JSON", json_of (caps):to_string ())
   end
+  -- Tells the command line that voice-cleanup.lua reads `voice.kept.` entries:
+  -- scripts loaded before it do not, and an entry they ignore would only look
+  -- like a choice.
+  if meta:find (0, KEPT_SUPPORTED) == nil then
+    meta:set (0, KEPT_SUPPORTED, "Spa:String", "1")
+  end
   local wanted = {}
   local output = default_output (source)
   if output then
@@ -1395,9 +1403,15 @@ local function follow (source, hosted, plan_of, settle)
 end
 
 -- Whether Clearer voice sends a stream through the filter: a `voice.program.` entry
--- of "bigsound-devices" or a `voice.stream.` entry of "bigsound" is "1".
+-- of "bigsound-devices", or a `voice.stream.` or `voice.kept.` entry of
+-- "bigsound", is "1".
 local function voice_chosen (source)
-  for name, prefix in pairs { ["bigsound-devices"] = "voice.program.", [METADATA] = "voice.stream." } do
+  for _, entry in ipairs {
+    { "bigsound-devices", "voice.program." },
+    { METADATA, "voice.stream." },
+    { METADATA, "voice.kept." },
+  } do
+    local name, prefix = entry [1], entry [2]
     local meta = metadata (source, name)
     if meta then
       for _, key, _, value in meta:iterate (0) do
@@ -1572,13 +1586,17 @@ changed ("default-changed", {
   },
 })
 
--- A stream chosen or refused in the window sends it through the Clearer voice filter
--- or not.
+-- A stream chosen or refused sends it through the Clearer voice filter or not.
 changed ("stream-chosen", {
   EventInterest {
     Constraint { "event.type", "=", "metadata-changed" },
     Constraint { "metadata.name", "=", METADATA },
     Constraint { "event.subject.key", "#", "voice.stream.*" },
+  },
+  EventInterest {
+    Constraint { "event.type", "=", "metadata-changed" },
+    Constraint { "metadata.name", "=", METADATA },
+    Constraint { "event.subject.key", "#", "voice.kept.*" },
   },
 }, function (event)
   if devices ~= nil then

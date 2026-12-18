@@ -161,14 +161,17 @@ with status 1 and the line that caused the refusal.
 
 Remembering or forgetting a program turns the voice filter on or off in the
 same command: the filter stays on while a program is remembered or a sound
-is chosen in the window. You choose a single sound, such as one tab, in the
-window, and the choice lasts while the window is open.
+is chosen. You choose a single sound, such as one tab, in the window, where
+the choice lasts while the window is open, or with `voice stream` and the
+tray applet, where it lasts until the sound ends.
 
 | Command | What it does |
 |---|---|
 | `bigsound voice status` | Shows the filter (running, starting, off and why, refused because of a failure), its settings, the sounds that play, with the number of each one, and the remembered programs. |
+| `bigsound voice status --json` | One JSON object for a program to read: `filter` (`running`, `starting`, `idle`, `fault`, `failed` or `not-loaded`) and `programs`, one per program that plays or is remembered, each with `program`, `name`, `remembered` and `streams` (`serial`, `media`, what it says it plays, and `cleaned`). |
+| `bigsound voice stream <number> on\|off` | Cleans one playing sound, or keeps it plain, whatever its program's choice, until that sound ends. The number is the one `bigsound voice status` shows. |
 | `bigsound voice remember <program>` | Cleans every sound of a program from now on; WirePlumber loads the filter. |
-| `bigsound voice forget <program>` | Forgets the program; WirePlumber unloads the filter if nothing else wants it. |
+| `bigsound voice forget <program>` | Forgets the program; WirePlumber unloads the filter if nothing else wants it. With `--keep-playing`, the sounds of the program cleaned now stay cleaned until each ends. |
 | `bigsound voice set <setting> <value>` | Changes a filter setting: `model dfn3\|dpdfnet`, `intensity 0..100` or `channels stereo\|mono`. |
 
 [Voice in programs](clearer-voice.md) explains the filter.

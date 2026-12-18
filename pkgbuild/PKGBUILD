@@ -200,13 +200,20 @@ package() {
     install -Dm644 crates/gtk-app/data/icons/com.bigcommunity.BigSound-symbolic.svg \
         "${pkgdir}/usr/share/icons/hicolor/symbolic/apps/com.bigcommunity.BigSound-symbolic.svg"
 
-    # The microphone filter's Plasma applet with the status icons it shows.
+    # The microphone filter's Plasma applet with the icons it shows: its own
+    # in the applet list, and the tray's, drawn for 16 and 22 pixels.
+    install -Dm644 microphone/applet/icons/bigsound-applet.svg \
+        "${pkgdir}/usr/share/icons/hicolor/scalable/apps/bigsound-applet.svg"
     install -Dm644 -t "${pkgdir}/usr/share/icons/hicolor/scalable/status" \
-        microphone/applet/icons/*.svg
+        microphone/applet/icons/bigsound-noise*.svg
+    install -Dm644 -t "${pkgdir}/usr/share/icons/hicolor/16x16/status" \
+        microphone/applet/icons/16/*.svg
     local _applet="${pkgdir}/usr/share/plasma/plasmoids/br.com.biglinux.micnoise"
     install -Dm644 -t "$_applet" microphone/applet/br.com.biglinux.micnoise/metadata.json
+    install -Dm644 -t "$_applet/contents/code" \
+        microphone/applet/br.com.biglinux.micnoise/contents/code/*.js
     install -Dm644 -t "$_applet/contents/ui" \
-        microphone/applet/br.com.biglinux.micnoise/contents/ui/main.qml
+        microphone/applet/br.com.biglinux.micnoise/contents/ui/*.qml
 
     # Translation catalogs
     for po in crates/gtk-app/po/*.po; do

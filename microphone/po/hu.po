@@ -3,18 +3,46 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biglinux-microphone\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 04:54-0300\n"
+"POT-Creation-Date: 2026-12-17 15:10-0300\n"
 "Language: hu\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:53
+#: applet/br.com.biglinux.micnoise/contents/ui/CompactRepresentation.qml:24
+msgid "Audio needs attention. Open the controls for details."
+msgstr "A hang figyelmet igényel. A részletekért nyissa meg a vezérlőket."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/CompactRepresentation.qml:25
+msgid "Open audio filter controls"
+msgstr "Hangszűrők vezérlőinek megnyitása"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:23
 msgid "The change is saved, but the microphones do not follow it yet."
 msgstr "A módosítás mentve, de a mikrofonok még nem követik."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:54
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:24
+msgid "Another program is changing the settings. Try again."
+msgstr "Egy másik program módosítja a beállításokat. Próbálja újra."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:25
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:64
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:40
+msgid "Some audio filters are not ready. Open settings to check them."
+msgstr ""
+"Néhány hangszűrő nem áll készen. Az ellenőrzésükhöz nyissa meg a "
+"beállításokat."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:26
+msgid ""
+"The change was made, but its result could not be read. Open settings for "
+"details."
+msgstr ""
+"A módosítás megtörtént, de az eredményt nem sikerült beolvasni. Részletek a "
+"beállításokban."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:27
 msgid ""
 "The change could not be applied. Your previous choices have been kept where "
 "possible. Open settings for details."
@@ -22,63 +50,93 @@ msgstr ""
 "A változtatást nem sikerült alkalmazni. A korábbi beállításait lehetőség "
 "szerint megtartottuk. A részletekért nyissa meg a beállításokat."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:72
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:89
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:45
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:136
+msgid "Remove noise from what you hear"
+msgstr "Zaj eltávolítása abból, amit hall"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:46
+msgid ""
+"Only voices are kept: use it for calls, classes and videos, not for music."
+msgstr "Csak a beszédhangok maradnak: híváshoz, órához, videóhoz, zenéhez nem."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:52
+msgid ""
+"Noise removal for what you hear is off. Turning a program on turns it on "
+"again, also for the programs chosen before."
+msgstr ""
+"A hallott hang zajszűrése ki van kapcsolva. Egy program bekapcsolása újra "
+"bekapcsolja, a korábban választott programoknál is."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:57
+msgid "Turn it on"
+msgstr "Bekapcsolás"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:71
+msgid "Nothing is playing now. Start a call or a video and it shows here."
+msgstr "Most semmi sem szól. Indítson hívást vagy videót, és itt megjelenik."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:95
+msgid "%1 – audio %2"
+msgstr "%1 – hang %2"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:121
+msgid "Not playing now"
+msgstr "Most nem szól"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:122
+msgid "Playing"
+msgstr "Lejátszás"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:146
+msgid "Always in %1"
+msgstr "Mindig itt: %1"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:17
+msgid ""
+"Other voices get through: Only my voice is not installed (the voxlock-native "
+"package)."
+msgstr ""
+"Más hangok is átjutnak: a „Csak a saját hangom” funkció nincs telepítve "
+"(voxlock-native csomag)."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:18
+msgid "Other voices get through: no voice is recorded for Only my voice."
+msgstr ""
+"Más hangok is átjutnak: a „Csak a saját hangom” funkcióhoz nincs rögzített "
+"hang."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:27
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:41
+msgid "Microphone filter"
+msgstr "Mikrofonszűrő"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:42
+msgid "Turning this off pauses the effects without erasing your preferences."
+msgstr "A kikapcsolás szünetelteti a hatásokat, a beállításait nem törli."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:38
 msgid "Could not read the microphone status. Open settings for details."
 msgstr ""
 "Nem sikerült beolvasni a mikrofon állapotát. A részletekért nyissa meg a "
 "beállításokat."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:123
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:146
-msgid "Microphone filter"
-msgstr "Mikrofonszűrő"
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:41
+msgid "Off"
+msgstr "Ki"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:124
-msgid "Audio needs attention. Open the controls for details."
-msgstr "A hang figyelmet igényel. A részletekért nyissa meg a vezérlőket."
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:42
+msgid "Records without filters"
+msgstr "Szűrők nélkül rögzít"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:124
-msgid "Open audio filter controls"
-msgstr "Hangszűrők vezérlőinek megnyitása"
-
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:133
-msgid "Filter noise"
-msgstr "Zajszűrő"
-
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:140
-msgid "Some audio filters are not ready. Open settings to check them."
-msgstr ""
-"Néhány hangszűrő nem áll készen. Az ellenőrzésükhöz nyissa meg a "
-"beállításokat."
-
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:148
-msgid "Turning this off pauses the effects without erasing your preferences."
-msgstr "A kikapcsolás szünetelteti a hatásokat, a beállításait nem törli."
-
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:155
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:43
 msgid "Cleans your voice for calls and recordings"
 msgstr "Megtisztítja a hangját hívásokhoz és felvételekhez"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:160
-msgid "Sound you hear"
-msgstr "Amit hall"
-
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:166
-msgid "Choose the programs and browser tabs to clean in BigSound."
-msgstr ""
-"Válassza ki a BigSoundban a megtisztítandó programokat és böngészőlapokat."
-
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:167
-msgid "Install BigSound to choose the programs and browser tabs to clean."
-msgstr ""
-"Telepítse a BigSoundot a megtisztítandó programok és böngészőlapok "
-"kiválasztásához."
-
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:174
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:253
 msgid "Open settings…"
 msgstr "Beállítások megnyitása…"
 
-#: ../crates/biglinux-microphone/src/pipeline/voice_filter.rs:44
+#: ../crates/biglinux-microphone/src/pipeline/voice_filter.rs:45
 msgid "Voice cleanup (BigLinux)"
 msgstr "Hangtisztítás (BigLinux)"

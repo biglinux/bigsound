@@ -14,9 +14,9 @@ validity from a process exit or a successful settings read.
 ## The window
 
 The filter's controls are on BigSound's page Falar; `scripts/test-gui.py`
-drives them in a hidden session (see `docs/VALIDATION.md`). The Plasma
-applet's status reducer has a Node test; nothing drives the applet in a real
-Plasma session.
+drives them in a hidden session (see `docs/VALIDATION.md`). What the Plasma
+applet reads from its commands, and the files it watches, have a Node test;
+nothing drives the applet in a real Plasma session.
 
 ## Full release acceptance
 

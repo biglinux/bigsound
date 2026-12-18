@@ -57,7 +57,8 @@ struct Tap {
 pub(crate) struct Meter {
     /// Whether the tap tells its spectrum too.
     analyzes: bool,
-    /// Whether the tap keeps its node running (see [`Meters::wake`]).
+    /// Whether the tap keeps its node running (`waking` in
+    /// [`crate::AudioCommand::WatchLevels`]).
     wakes: bool,
     // The listeners before the stream: their hooks point into it. `StreamRc`
     // rather than the borrowed box, because a tap outlives the call that

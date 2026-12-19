@@ -1020,7 +1020,7 @@ mod tests {
 
     /// The strip's words at each edge, in dBFS. Oracle: the owner's choice
     /// of no sound at -60 and under, then Speak's zones: low under -42,
-    /// good to -9, almost too loud to -3, too loud above.
+    /// good to -6, almost too loud to -3, too loud above.
     #[test]
     fn level_words_by_threshold() {
         let rows = [
@@ -1029,8 +1029,8 @@ mod tests {
             (-59.9, "Low"),
             (-42.1, "Low"),
             (-42.0, "Good level"),
-            (-9.0, "Good level"),
-            (-8.9, "Almost too loud"),
+            (-6.0, "Good level"),
+            (-5.9, "Almost too loud"),
             (-3.0, "Almost too loud"),
             (-2.9, "Too loud"),
             (0.0, "Too loud"),

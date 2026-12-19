@@ -469,7 +469,7 @@ limitador do BigSound segura o som abaixo do máximo.
 
 Numa entrada que um programa grava, uma linha embaixo do volume diz o que
 o nível significa, com as palavras do medidor de Falar: "Sem som" até
-−60 dBFS, "Baixo" até −42 dBFS, "Bom nível" até −9 dBFS, "Quase alto
+−60 dBFS, "Baixo" até −42 dBFS, "Bom nível" até −6 dBFS, "Quase alto
 demais" até −3 dBFS e, acima disso, "Alto demais". O nível que ela lê cai devagar
 depois de cada pico, para a palavra não mudar entre uma sílaba e outra. No
 mudo, ou quando ninguém mais grava, a linha some.

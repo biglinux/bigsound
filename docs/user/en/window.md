@@ -472,7 +472,7 @@ does not appear: BigSound's limiter holds the sound below the maximum.
 
 On an input a program records, a line below the volume says what the level
 means, with the words of the Speak meter: "No sound" up to −60 dBFS, "Low"
-up to −42 dBFS, "Good level" up to −9 dBFS, "Almost too loud" up to
+up to −42 dBFS, "Good level" up to −6 dBFS, "Almost too loud" up to
 −3 dBFS and, above that, "Too loud". The level it reads falls slowly after
 each peak, so the word does not change between one syllable and the next.
 When muted, or when no one records anymore, the line goes away.

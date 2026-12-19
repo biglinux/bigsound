@@ -508,8 +508,8 @@ The volume of each microphone also belongs to the app, which stores it by
 [<node.name>]` listens to the person speak until it hears 3 seconds of
 voice, with the noise filter at 100 % and the voice detector muting what it
 takes for no voice only during the measurement, and writes the volume the
-microphone ended at. It brings the voice's level toward −12 dBFS and never
-lets the loudest frame, held as the meter holds it, past −10 dBFS, one
+microphone ended at. It brings the voice's level toward −9 dBFS and never
+lets the loudest frame, held as the meter holds it, past −7 dBFS, one
 decibel inside "Good level": past that the volume only goes down. A gap
 between words, the detector closing or a frame 20 dB under the voice moves
 nothing; only 1.5 seconds of that quieter voice, counted across pauses, are

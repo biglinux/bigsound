@@ -1849,7 +1849,7 @@ def level_words(gui):
     volume, 0.512, −5.8 dBFS) is almost too loud, at 50 % (0.125, −18 dBFS) a
     good level, at 15 % (0.003375, −49.4 dBFS) low; muted, or once nothing
     records it, it says nothing. Oracle: Speak's zones (low under −42 dBFS,
-    good to −9, almost too loud to −3), which the strip takes above −60.
+    good to −6, almost too loud to −3), which the strip takes above −60.
     Returns the captures."""
     run = gui.run
     words = ('Sem som', 'Baixo', 'Bom nível', 'Quase alto demais')

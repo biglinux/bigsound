@@ -601,10 +601,11 @@ fn dip_under_loud_voice_unheard() {
 
 /// Guards: regression: sentences whose peaks sit near full scale, each ending
 /// in the voice gate's fade to digital silence, are only ever turned down, and
-/// end with the loudest frame in the meter's Good zone (held at -9 dBFS or under).
+/// end with the loudest frame in the meter's Good zone.
 #[test]
 fn loud_voice_never_raised() {
-    let mut c = SourceController::for_calibration(1.0, -12.0, None).unwrap();
+    let target = f64::from(crate::config::CALIBRATION_TARGET_DBFS);
+    let mut c = SourceController::for_calibration(1.0, target, None).unwrap();
     background(&mut c, -118.0);
     // The voice gate's release as the pass metered it behind the noise filter.
     let fade = [
@@ -630,5 +631,8 @@ fn loud_voice_never_raised() {
         }
     }
     let loudest = -4.0 + c.applied_db();
-    assert!(loudest <= -9.0, "loudest frame at {loudest:.2} dBFS");
+    assert!(
+        loudest <= bigsound_audio::ALMOST_TOO_LOUD_DBFS,
+        "loudest frame at {loudest:.2} dBFS"
+    );
 }

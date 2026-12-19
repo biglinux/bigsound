@@ -107,6 +107,9 @@ chosen as the window chooses it (its `voice.stream.<serial>` entry in the
 same browser stays on the speakers, and WirePlumber stores no target for the
 browser. A tab refused returns to the speakers, a tab that ends takes its
 entry with it (`voice-cleanup.lua`), and with nothing chosen the filter goes.
+A choice kept until the tab ends (`bigsound voice stream`, its
+`voice.kept.<serial>` entry) stays when the window's entry is removed, and
+`voice forget --keep-playing` gives one to each tab it leaves cleaned.
 `bigsound voice remember browser` saves the browser and writes
 `voice.program.browser` into `bigsound-devices`; the browser's tabs then play
 through the filter, a new tab from its first link (WirePlumber's linking log

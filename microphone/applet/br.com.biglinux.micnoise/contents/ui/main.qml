@@ -1,81 +1,202 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 import QtQuick
-import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
-import org.kde.plasma.components as PlasmaComponents
-import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasma5support as Plasma5Support
+import "../code/status.js" as Status
 
 PlasmoidItem {
     id: root
-    property bool micEnabled: false
-    property bool outputEnabled: false
-    // The plugin whose mark keeps a microphone filter out, "" without one.
-    property string micFault: ""
-    property bool outputReady: false
-    property bool bigsoundInstalled: false
-    property bool audioAvailable: false
+
+    // What the last status said; null until one is read.
+    property var mic: null
+    property bool statusFailed: false
+    // The programs whose noise can be removed; null until the popup reads them.
+    property var hearing: null
+    property string hearingText: ""
+    property string failure: ""
     property bool busy: false
-    property string actionError: ""
-    property string statusError: ""
+    // The change that runs, how it went, and the reads the controls wait for.
+    property string running: ""
+    // {program, serial, enabled, always} when it is of noise removal.
+    property var changedProgram: null
+    property int exitCode: 0
+    // A read the controls waited for never answered.
+    property bool unread: false
+    property var awaited: ({})
     property bool watcherDisabled: false
     property int watcherBackoff: 1000
-    // A status read asked for while one runs: that one may predate the change.
-    property bool statusAgain: false
-    readonly property bool anyEnabled: micEnabled || outputEnabled
-    readonly property bool needsAttention: !audioAvailable || micFault.length > 0 || (outputEnabled && !outputReady)
-    readonly property string statusCommand: "/usr/bin/biglinux-microphone-cli status"
+    // Reads asked for while one ran: that one may predate the change.
+    property var readAgain: ({})
+
+    readonly property bool loading: mic === null && !statusFailed
+    readonly property bool attention: statusFailed || (mic !== null && Status.needsAttention(mic))
+    readonly property bool anyEnabled: mic !== null && (mic.micEnabled || mic.outputEnabled)
+    readonly property string iconName: attention ? "bigsound-noise-attention" : (anyEnabled ? "bigsound-noise" : "bigsound-noise-off")
+    // One line that says what the microphone filter is doing.
+    readonly property string stateText: {
+        if (statusFailed) return i18nd("biglinux-microphone", "Could not read the microphone status. Open settings for details.")
+        if (mic === null) return ""
+        if (Status.needsAttention(mic)) return i18nd("biglinux-microphone", "Some audio filters are not ready. Open settings to check them.")
+        if (!mic.micEnabled) return i18nd("biglinux-microphone", "Off")
+        if (!mic.micRunning) return i18nd("biglinux-microphone", "Records without filters")
+        return i18nd("biglinux-microphone", "Cleans your voice for calls and recordings")
+    }
+
+    readonly property string microphoneCli: "/usr/bin/biglinux-microphone-cli"
+    readonly property string bigsoundCli: "/usr/bin/bigsound"
+    readonly property string statusCommand: microphoneCli + " status"
+    readonly property string programsCommand: bigsoundCli + " voice status --json"
     // kstart returns once the window started, so the source ends and the
     // next Open settings… runs again, raising the window already open.
-    readonly property string openConfigCommand: "kstart -- /usr/bin/bigsound-app --input"
-    // The status is read when the applet loads, when settings.json changes,
-    // when an action finishes and when the popup opens; nothing polls.
-    // Watch the directory for settings.json alone: it is replaced through a
-    // temporary file beside it, and the lock is touched on every save, so an
-    // event on either would end the watch before the rename. Missing
+    readonly property string openConfigCommand: "kstart -- /usr/bin/bigsound-app"
+    // The state is read when the applet loads, when the saved settings change,
+    // when an action finishes and when the popup opens. A program that starts to
+    // play and a filter that fails change none of these files: the open popup
+    // asks again for the programs.
+    // The files are replaced through temporary ones beside them, and the locks
+    // are touched on every save, so only their names are watched. Missing
     // optional tools stop this lane; other failures back off instead of
     // spawning every 100 ms.
-    readonly property string watchCommand: "sh -c 'command -v inotifywait >/dev/null 2>&1 || exit 78; d=\"${XDG_CONFIG_HOME:-$HOME/.config}/biglinux-microphone\"; test -d \"$d\" || exit 75; exec inotifywait -q --include \"/settings[.]json$\" -e close_write,moved_to,delete --format=%f \"$d\" 2>/dev/null'"
+    readonly property string watchCommand: "sh -c 'command -v inotifywait >/dev/null 2>&1 || exit 78; c=\"${XDG_CONFIG_HOME:-$HOME/.config}\"; test -d \"$c/biglinux-microphone\" || exit 75; set -- \"$c/biglinux-microphone\"; test -d \"$c/bigsound\" && set -- \"$@\" \"$c/bigsound\"; exec inotifywait -q --include \"/(settings[.]json|enabled|device-controls[.]json|microphone-chains[.]json|voice-programs[.]json)$\" -e close_write,moved_to,create,delete --format=%f \"$@\" 2>/dev/null'"
 
-    Plasmoid.status: anyEnabled ? PlasmaCore.Types.ActiveStatus : PlasmaCore.Types.PassiveStatus
-    Plasmoid.icon: needsAttention ? "dialog-warning-symbolic" : (anyEnabled ? "big-noise-reduction-on" : "big-noise-reduction-off")
+    Plasmoid.icon: iconName
+    Plasmoid.status: attention ? PlasmaCore.Types.NeedsAttentionStatus : (anyEnabled ? PlasmaCore.Types.ActiveStatus : PlasmaCore.Types.PassiveStatus)
+    toolTipMainText: "BigSound"
+    toolTipSubText: stateText
 
-    function refreshStatus() {
-        if (executable.connectedSources.indexOf(statusCommand) !== -1) statusAgain = true
-        else executable.exec(statusCommand)
+    function read(command) {
+        if (executable.connectedSources.indexOf(command) === -1) executable.exec(command)
+        else readAgain[command] = true
     }
-    function change(key, enabled) {
+    function refresh() {
+        read(statusCommand)
+        if (expanded) read(programsCommand)
+    }
+    // Run one change; the controls wait for it.
+    function change(command, program) {
         if (busy) return
         busy = true
-        actionError = ""
-        executable.exec("/usr/bin/biglinux-microphone-cli set " + key + (enabled ? " on" : " off"))
+        failure = ""
+        changedProgram = program === undefined ? null : program
+        unread = false
+        running = command
+        stuck.interval = 60000
+        stuck.restart()
+        executable.exec(command)
     }
-    function openConfigurator() { executable.exec(openConfigCommand) }
-    // What a `set` that ended with `code` did: 16 saved the change, which
-    // the microphones do not follow yet.
-    function failedAction(code) {
-        if (code === 16) return i18nd("biglinux-microphone", "The change is saved, but the microphones do not follow it yet.")
-        return i18nd("biglinux-microphone", "The change could not be applied. Your previous choices have been kept where possible. Open settings for details.")
+    // The change ran. The controls follow only once the state read after it is
+    // in, so none of them shows the old value in between.
+    function finished(code) {
+        exitCode = code
+        running = ""
+        const reads = expanded ? [statusCommand, programsCommand] : [statusCommand]
+        const waiting = {}
+        // A read already running may have the old state: the one after counts.
+        for (const command of reads) waiting[command] = executable.connectedSources.indexOf(command) === -1 ? 1 : 2
+        awaited = waiting
+        stuck.interval = 10000
+        stuck.restart()
+        refresh()
     }
-    function startSettingsWatch() {
+    function answered(command) {
+        if (awaited[command] === undefined || --awaited[command] > 0) return
+        delete awaited[command]
+        if (Object.keys(awaited).length === 0) release()
+    }
+    function release() {
+        stuck.stop()
+        awaited = {}
+        let kind = changedProgram === null ? Status.actionFailure(exitCode)
+            : Status.programFailure(exitCode, changedProgram, hearing !== null ? hearing.programs : null)
+        if (kind === "" && unread) kind = "unread"
+        busy = false
+        failure = kind
+    }
+    // A command that never ends must not leave the controls disabled.
+    function giveUp() {
+        if (running.length > 0) {
+            executable.disconnectSource(running)
+            running = ""
+            exitCode = -1
+            release()
+            refresh()
+            return
+        }
+        for (const command in awaited) lose(command)
+        unread = true
+        release()
+    }
+    // What a read that never answered would have said is not known: the old
+    // state must not pass for the one after the change.
+    function lose(command) {
+        executable.disconnectSource(command)
+        delete readAgain[command]
+        if (command === statusCommand) {
+            mic = null
+            statusFailed = true
+        } else if (command === programsCommand) {
+            hearing = null
+            hearingText = ""
+        }
+    }
+    function setMicrophone(key, value) { change(microphoneCli + " set " + key + " " + value) }
+    function toggleMicrophone() {
+        if (mic !== null && mic.audioAvailable) setMicrophone("mic", mic.micEnabled ? "off" : "on")
+    }
+    // Saved, though the filter does not follow it yet, is its exit status 16.
+    function turnNoiseRemovalOn() {
+        change(microphoneCli + " set output-voices on", { program: "", serial: -1, enabled: true, always: false })
+    }
+    // Turning noise removal on for something also turns the shared filter's on.
+    function withFilter(command, enabled) {
+        return enabled && !mic.voiceDenoise ? command + " && " + microphoneCli + " set output-voices on" : command
+    }
+    // One sound, until it ends, as the Voice button of BigSound's window does.
+    function setStreamNoise(program, serial, enabled) {
+        // Without the microphone status it is not known whether the filter
+        // takes noise out, so nothing is turned on.
+        if (enabled && mic === null) return
+        change(withFilter(bigsoundCli + " voice stream " + Number(serial) + (enabled ? " on" : " off"), enabled),
+            { program: program, serial: serial, enabled: enabled, always: false })
+    }
+    // Every sound of a program, now and next time.
+    function setProgramNoise(program, enabled) {
+        if (enabled && mic === null) return
+        const word = Status.shellWord(program)
+        let command = ""
+        if (enabled) {
+            // The program is saved first: one that is refused, such as past the
+            // limit of remembered programs, leaves the shared filter as it was.
+            command = withFilter(bigsoundCli + " voice remember -- " + word, true)
+        } else {
+            // The sounds clean now stay so until they end.
+            command = bigsoundCli + " voice forget --keep-playing -- " + word
+        }
+        change(command, { program: program, serial: -1, enabled: enabled, always: true })
+    }
+    function openSettings() {
+        executable.exec(openConfigCommand)
+        expanded = false
+    }
+    function startWatch() {
         if (!watcherDisabled && watcher.connectedSources.length === 0) watcher.connectSource(watchCommand)
     }
-    function parseStatus(stdout) {
-        try {
-            const data = JSON.parse(stdout)
-            if (typeof data.mic_enabled !== "boolean" || typeof data.output_enabled !== "boolean") throw new Error("invalid status schema")
-            micEnabled = data.mic_enabled
-            outputEnabled = data.output_enabled
-            audioAvailable = data.audio_available === true
-            micFault = typeof data.mic_fault === "string" ? data.mic_fault : ""
-            outputReady = data.output_running === true
-            bigsoundInstalled = data.bigsound_installed === true
-            statusError = ""
-        } catch (error) {
-            audioAvailable = false
-            statusError = i18nd("biglinux-microphone", "Could not read the microphone status. Open settings for details.")
+    function received(command, code, stdout) {
+        if (command === statusCommand) {
+            const state = code === 0 ? Status.parseMicrophone(stdout) : null
+            statusFailed = state === null
+            mic = state
+        } else if (command === programsCommand) {
+            if (code !== 0 || stdout !== hearingText) {
+                hearingText = code === 0 ? stdout : ""
+                hearing = code === 0 ? Status.parsePrograms(stdout) : null
+            }
+        } else if (command === running) {
+            finished(code)
+            return
         }
+        answered(command)
     }
 
     Plasma5Support.DataSource {
@@ -87,20 +208,10 @@ PlasmoidItem {
         }
         onNewData: function(sourceName, data) {
             disconnectSource(sourceName)
-            if (sourceName === root.statusCommand) {
-                if (data["exit code"] === 0) root.parseStatus(data["stdout"])
-                else {
-                    root.audioAvailable = false
-                    root.statusError = i18nd("biglinux-microphone", "Could not read the microphone status. Open settings for details.")
-                }
-                if (root.statusAgain) {
-                    root.statusAgain = false
-                    exec(root.statusCommand)
-                }
-            } else if (sourceName !== root.openConfigCommand) {
-                root.busy = false
-                if (data["exit code"] !== 0) root.actionError = root.failedAction(data["exit code"])
-                root.refreshStatus()
+            root.received(sourceName, data["exit code"], data["stdout"])
+            if (root.readAgain[sourceName]) {
+                delete root.readAgain[sourceName]
+                exec(sourceName)
             }
         }
     }
@@ -114,7 +225,7 @@ PlasmoidItem {
             if (code === 78) { root.watcherDisabled = true; return }
             if (code === 0) {
                 root.watcherBackoff = 1000
-                if (String(data["stdout"]).trim() === "settings.json") root.refreshStatus()
+                root.refresh()
                 respawn.interval = 250
             } else {
                 respawn.interval = root.watcherBackoff
@@ -123,78 +234,34 @@ PlasmoidItem {
             respawn.restart()
         }
     }
-    // A save while the watch was away raises no event: read the status again.
-    Timer { id: respawn; repeat: false; onTriggered: { root.startSettingsWatch(); root.refreshStatus() } }
-    Component.onCompleted: { refreshStatus(); startSettingsWatch() }
-    onExpandedChanged: if (expanded) refreshStatus()
+    // A save while the watch was away raises no event: read the state again.
+    Timer { id: respawn; repeat: false; onTriggered: { root.startWatch(); root.refresh() } }
+    Timer {
+        interval: 3000
+        repeat: true
+        running: root.expanded
+        onTriggered: root.read(root.programsCommand)
+    }
+    Timer { id: stuck; repeat: false; onTriggered: root.giveUp() }
+    // The gear at the top of the popup, and "configure" in the menu, open
+    // BigSound's window, where every other setting is.
+    PlasmaCore.Action {
+        id: configureAction
+        text: i18nd("biglinux-microphone", "Open settings…")
+        icon.name: "configure"
+        onTriggered: root.openSettings()
+    }
+    Component.onCompleted: {
+        Plasmoid.setInternalAction("configure", configureAction)
+        refresh()
+        startWatch()
+    }
+    // A failure met while closed, such as a middle click's, shows on opening.
+    onExpandedChanged: {
+        if (expanded) refresh()
+        else if (!busy) failure = ""
+    }
 
-    compactRepresentation: PlasmaComponents.ToolButton {
-        icon.name: Plasmoid.icon
-        Accessible.name: i18nd("biglinux-microphone", "Microphone filter")
-        Accessible.description: root.needsAttention ? i18nd("biglinux-microphone", "Audio needs attention. Open the controls for details.") : i18nd("biglinux-microphone", "Open audio filter controls")
-        onClicked: root.expanded = !root.expanded
-        TapHandler { acceptedButtons: Qt.MiddleButton; onTapped: root.openConfigurator() }
-    }
-    fullRepresentation: ColumnLayout {
-        Layout.preferredWidth: Kirigami.Units.gridUnit * 20
-        Layout.minimumWidth: Kirigami.Units.gridUnit * 14
-        spacing: Kirigami.Units.smallSpacing
-        PlasmaComponents.Label {
-            text: i18nd("biglinux-microphone", "Filter noise")
-            font.bold: true
-            Layout.fillWidth: true
-            wrapMode: Text.WordWrap
-        }
-        PlasmaComponents.Label {
-            visible: root.actionError.length > 0 || root.statusError.length > 0 || root.needsAttention
-            text: root.actionError.length > 0 ? root.actionError : root.statusError.length > 0 ? root.statusError : i18nd("biglinux-microphone", "Some audio filters are not ready. Open settings to check them.")
-            Layout.fillWidth: true
-            wrapMode: Text.WordWrap
-            Accessible.name: text
-        }
-        PlasmaComponents.Switch {
-            id: micSwitch
-            text: i18nd("biglinux-microphone", "Microphone filter")
-            Accessible.name: text
-            Accessible.description: i18nd("biglinux-microphone", "Turning this off pauses the effects without erasing your preferences.")
-            checked: root.micEnabled
-            enabled: !root.busy && root.audioAvailable
-            Layout.fillWidth: true
-            onToggled: root.change("mic", checked)
-            // The toggle sets `checked` itself, ending its binding: once the
-            // action ends, the switch follows the status again, a refused
-            // change included.
-            Connections {
-                target: root
-                function onBusyChanged() {
-                    if (!root.busy) micSwitch.checked = Qt.binding(function() { return root.micEnabled })
-                }
-            }
-        }
-        PlasmaComponents.Label {
-            text: i18nd("biglinux-microphone", "Cleans your voice for calls and recordings")
-            Layout.fillWidth: true
-            wrapMode: Text.WordWrap
-        }
-        PlasmaComponents.Label {
-            text: i18nd("biglinux-microphone", "Sound you hear")
-            Layout.fillWidth: true
-            wrapMode: Text.WordWrap
-        }
-        PlasmaComponents.Label {
-            text: root.bigsoundInstalled
-                ? i18nd("biglinux-microphone", "Choose the programs and browser tabs to clean in BigSound.")
-                : i18nd("biglinux-microphone", "Install BigSound to choose the programs and browser tabs to clean.")
-            Layout.fillWidth: true
-            wrapMode: Text.WordWrap
-            opacity: 0.7
-        }
-        PlasmaComponents.BusyIndicator { visible: root.busy; running: root.busy; Layout.alignment: Qt.AlignHCenter }
-        PlasmaComponents.Button {
-            text: i18nd("biglinux-microphone", "Open settings…")
-            icon.name: "preferences-desktop-sound"
-            Layout.alignment: Qt.AlignTrailing
-            onClicked: { root.openConfigurator(); root.expanded = false }
-        }
-    }
+    compactRepresentation: CompactRepresentation { applet: root }
+    fullRepresentation: FullRepresentation { applet: root }
 }

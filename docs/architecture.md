@@ -297,16 +297,21 @@ No BigSound process stays running for **Clearer voice**. The rules live in
   `voice.program.<program>` = `1` of the `bigsound-devices` mirror, written
   with the file, under the same lock (`Sound::change`). WirePlumber keeps
   the mirror across restarts.
-- The choice for a stream (a tab) exists only while the window is open. The
-  window writes `voice.stream.<object.serial>` = `1` or `0` into the
-  `bigsound` metadata, which does not survive a WirePlumber restart, and
-  deletes its entries when the stream ends and when the window closes. A
-  window that does not close cleanly leaves the entries behind; the script
-  deletes the entry of each stream that ends.
+- A choice for a stream (a tab) goes into the `bigsound` metadata, which
+  does not survive a WirePlumber restart. The window writes
+  `voice.stream.<object.serial>` = `1` or `0`, which lasts only while it is
+  open: it deletes its entries when the stream ends and when it closes.
+  `bigsound voice stream`, which the applet runs, writes
+  `voice.kept.<object.serial>` and removes the window's entry; the window
+  never touches it, and refuses to write it while the scripts loaded in
+  WirePlumber predate it (they publish `voice-kept` once they read it). The
+  script deletes both entries of each stream that ends, so a window that did
+  not close leaves none behind.
 
 The script `bigsound/voice-cleanup.lua` reads these entries when WirePlumber
 links a stream (the stream's entry outweighs the program's), and sends the
-chosen streams to the voice filter's `output-biglinux` output.
+chosen streams to the voice filter's `output-biglinux` output. A stream's
+`voice.stream` entry outweighs its `voice.kept` one.
 
 `processing.lua` loads the filter inside WirePlumber while a program is
 remembered or a stream is chosen, and while the `voice-filter` entry that
@@ -396,9 +401,11 @@ package, with its own processes and settings:
 - **The window is BigSound's.** The **Speak** page and the ⌄ of each
   microphone read and change everything through the
   `biglinux-microphone-cli` next to the program. The Plasma applet runs the
-  same command (`status` and `set mic on|off`), and its **Open settings…**
-  runs `bigsound-app --input`, which opens the window on Speak. The applet
-  and the name of the voice filter's output translate through the
+  same command (`status` and `set`), removes noise from what plays with
+  `bigsound voice status --json`, `stream`, `remember` and `forget` (turning
+  the voice filter's noise reduction on with `set output-voices on` when it was
+  off), and its settings button runs `bigsound-app`. The applet and the name of
+  the voice filter's output translate through the
   `biglinux-microphone` domain, separate from `bigsound`.
 - **Clearer voice** uses the voice filter `processing.lua` loads (see
   "Clearer voice"), whether the microphone filter's main switch is on or

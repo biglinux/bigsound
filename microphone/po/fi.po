@@ -3,78 +3,139 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biglinux-microphone\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 04:54-0300\n"
+"POT-Creation-Date: 2026-12-17 15:10-0300\n"
 "Language: fi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:53
-msgid "The change is saved, but the microphones do not follow it yet."
-msgstr "Muutos on tallennettu, mutta mikrofonit eivät vielä noudata sitä."
-
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:54
-msgid ""
-"The change could not be applied. Your previous choices have been kept where "
-"possible. Open settings for details."
-msgstr ""
-"Muutosta ei voitu ottaa käyttöön. Aiemmat valintasi säilytettiin, kun se oli"
-" mahdollista. Avaa asetukset nähdäksesi tiedot."
-
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:72
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:89
-msgid "Could not read the microphone status. Open settings for details."
-msgstr ""
-"Mikrofonin tilaa ei voitu lukea. Avaa asetukset, niin näet lisätietoja."
-
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:123
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:146
-msgid "Microphone filter"
-msgstr "Mikrofonin suodatin"
-
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:124
+#: applet/br.com.biglinux.micnoise/contents/ui/CompactRepresentation.qml:24
 msgid "Audio needs attention. Open the controls for details."
 msgstr "Ääni vaatii huomiota. Avaa säätimet nähdäksesi tiedot."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:124
+#: applet/br.com.biglinux.micnoise/contents/ui/CompactRepresentation.qml:25
 msgid "Open audio filter controls"
 msgstr "Avaa äänisuodattimien säätimet"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:133
-msgid "Filter noise"
-msgstr "Kohinasuodatin"
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:23
+msgid "The change is saved, but the microphones do not follow it yet."
+msgstr "Muutos on tallennettu, mutta mikrofonit eivät vielä noudata sitä."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:140
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:24
+msgid "Another program is changing the settings. Try again."
+msgstr "Toinen ohjelma muuttaa asetuksia. Yritä uudelleen."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:25
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:64
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:40
 msgid "Some audio filters are not ready. Open settings to check them."
 msgstr ""
 "Kaikki äänisuodattimet eivät ole valmiina. Tarkista ne avaamalla asetukset."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:148
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:26
+msgid ""
+"The change was made, but its result could not be read. Open settings for "
+"details."
+msgstr ""
+"Muutos tehtiin, mutta tulosta ei voitu lukea. Katso lisätiedot asetuksista."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:27
+msgid ""
+"The change could not be applied. Your previous choices have been kept where "
+"possible. Open settings for details."
+msgstr ""
+"Muutosta ei voitu ottaa käyttöön. Aiemmat valintasi säilytettiin, kun se oli "
+"mahdollista. Avaa asetukset nähdäksesi tiedot."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:45
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:136
+msgid "Remove noise from what you hear"
+msgstr "Poista kohina kuulemastasi"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:46
+msgid ""
+"Only voices are kept: use it for calls, classes and videos, not for music."
+msgstr ""
+"Vain puheäänet säilyvät: käytä puheluihin, oppitunteihin ja videoihin, ei "
+"musiikkiin."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:52
+msgid ""
+"Noise removal for what you hear is off. Turning a program on turns it on "
+"again, also for the programs chosen before."
+msgstr ""
+"Kuulemasi kohinanpoisto on pois päältä. Ohjelman ottaminen käyttöön kytkee "
+"sen taas päälle, myös aiemmin valituille ohjelmille."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:57
+msgid "Turn it on"
+msgstr "Ota käyttöön"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:71
+msgid "Nothing is playing now. Start a call or a video and it shows here."
+msgstr "Mitään ei soi nyt. Aloita puhelu tai video, niin se näkyy tässä."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:95
+msgid "%1 – audio %2"
+msgstr "%1 – ääni %2"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:121
+msgid "Not playing now"
+msgstr "Ei soi nyt"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:122
+msgid "Playing"
+msgstr "Soi"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:146
+msgid "Always in %1"
+msgstr "Aina ohjelmassa %1"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:17
+msgid ""
+"Other voices get through: Only my voice is not installed (the voxlock-native "
+"package)."
+msgstr ""
+"Muut äänet pääsevät läpi: Vain oma ääneni ei ole asennettu (voxlock-native-"
+"paketti)."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:18
+msgid "Other voices get through: no voice is recorded for Only my voice."
+msgstr ""
+"Muut äänet pääsevät läpi: Vain oma ääneni -toimintoa varten ei ole "
+"nauhoitettu ääntä."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:27
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:41
+msgid "Microphone filter"
+msgstr "Mikrofonin suodatin"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:42
 msgid "Turning this off pauses the effects without erasing your preferences."
 msgstr "Poiskytkentä keskeyttää tehosteet poistamatta asetuksiasi."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:155
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:38
+msgid "Could not read the microphone status. Open settings for details."
+msgstr ""
+"Mikrofonin tilaa ei voitu lukea. Avaa asetukset, niin näet lisätietoja."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:41
+msgid "Off"
+msgstr "Pois päältä"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:42
+msgid "Records without filters"
+msgstr "Nauhoittaa ilman suodattimia"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:43
 msgid "Cleans your voice for calls and recordings"
 msgstr "Puhdistaa äänesi puheluihin ja tallenteisiin"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:160
-msgid "Sound you hear"
-msgstr "Ääni, jonka kuulet"
-
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:166
-msgid "Choose the programs and browser tabs to clean in BigSound."
-msgstr "Valitse BigSoundissa puhdistettavat ohjelmat ja selaimen välilehdet."
-
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:167
-msgid "Install BigSound to choose the programs and browser tabs to clean."
-msgstr ""
-"Asenna BigSound valitaksesi puhdistettavat ohjelmat ja selaimen välilehdet."
-
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:174
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:253
 msgid "Open settings…"
 msgstr "Avaa asetukset…"
 
-#: ../crates/biglinux-microphone/src/pipeline/voice_filter.rs:44
+#: ../crates/biglinux-microphone/src/pipeline/voice_filter.rs:45
 msgid "Voice cleanup (BigLinux)"
 msgstr "Puheen puhdistus (BigLinux)"

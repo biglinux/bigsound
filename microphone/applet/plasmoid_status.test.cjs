@@ -1,106 +1,166 @@
-// Exercise the production QML status reducer without requiring a Plasma session.
+// Exercise the applet's reading of its commands without a Plasma session.
 const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
 const { resolve } = require("node:path");
 const { runInNewContext } = require("node:vm");
 const { test } = require("node:test");
 
-const source = readFileSync(resolve(__dirname,
-  "br.com.biglinux.micnoise/contents/ui/main.qml"), "utf8");
-const match = source.match(/function parseStatus\(stdout\) \{([\s\S]*?)\n    \}\n\n    Plasma5Support/);
-assert.ok(match, "production status reducer must be found");
-const attention = source.match(/readonly property bool needsAttention: (.*)\n/);
-assert.ok(attention, "the warning's rule must be found");
-function controller() {
-  const state = {
-    micEnabled: false, outputEnabled: false, audioAvailable: false,
-    micFault: "", outputReady: false, actionError: "", statusError: "",
-    i18nd: (_domain, message) => message,
-  };
-  runInNewContext(`this.parse = function(stdout) {${match[1]}\n}`, state);
-  runInNewContext(`this.needsAttention = function() { return ${attention[1]} }`, state);
-  return state;
-}
-test("a successful status read clears an obsolete query error", () => {
-  const state = controller();
-  state.parse("{broken");
-  assert.ok(state.statusError.length > 0);
-  state.parse(JSON.stringify({
-    mic_enabled: true, output_enabled: false, audio_available: true,
-    mic_running: true, output_running: false,
-  }));
-  assert.equal(state.statusError, "");
-  assert.equal(state.micEnabled, true);
+const applet = (file) => readFileSync(resolve(__dirname,
+  "br.com.biglinux.micnoise/contents", file), "utf8");
+const source = applet("ui/main.qml");
+const Status = {};
+runInNewContext(applet("code/status.js"), Status);
+
+const microphone = (extra) => JSON.stringify({
+  mic_enabled: true, output_enabled: false, audio_available: true,
+  mic_running: true, output_running: false, ...extra,
 });
+
+test("a status that cannot be read is told apart from one that can", () => {
+  assert.equal(Status.parseMicrophone("{broken"), null);
+  assert.equal(Status.parseMicrophone("{}"), null);
+  assert.equal(Status.parseMicrophone(microphone()).micEnabled, true);
+});
+
+test("the status says what runs and what stands in for a model", () => {
+  const state = Status.parseMicrophone(microphone({ model_fallback: "voxlock-voice-missing" }));
+  assert.equal(state.micRunning, true);
+  assert.equal(state.fallback, "voxlock-voice-missing");
+});
+
 // Warn on a mark that keeps a filter out, never on a microphone with
 // nothing to filter: none in use, a Bluetooth one, or every filter off.
 test("the applet warns on a fault, not on nothing to filter", () => {
-  const state = controller();
-  const status = { mic_enabled: true, output_enabled: false, audio_available: true };
-  state.parse(JSON.stringify({ ...status, mic_running: false, mic_fault: null }));
-  assert.equal(state.needsAttention(), false);
-  state.parse(JSON.stringify({ ...status, mic_running: false, mic_fault: "spa_aec_gtcrn" }));
-  assert.equal(state.needsAttention(), true);
-  state.parse(JSON.stringify({ ...status, mic_running: true }));
-  assert.equal(state.needsAttention(), false);
-});
-// A status that cannot be read is a damaged settings file or the
-// command failing, never a connection to check.
-test("a status failure names no connection", () => {
-  const state = controller();
-  state.parse("{broken");
-  assert.equal(state.audioAvailable, false);
-  assert.doesNotMatch(state.statusError, /connection/);
-});
-// Exit 16 of `set`: the change is saved, and only the microphones do not
-// follow it yet (EXIT_UNPUBLISHED in bigsound-core's microphone_chains.rs).
-test("a saved change not yet followed is told apart", () => {
-  const failed = source.match(/function failedAction\(code\) \{([\s\S]*?)\n    \}\n/);
-  assert.ok(failed, "the failed action's words must be found");
-  const state = { i18nd: (_domain, message) => message };
-  runInNewContext(`this.failedAction = function(code) {${failed[1]}\n}`, state);
-  assert.match(state.failedAction(16), /saved/);
-  assert.doesNotMatch(state.failedAction(16), /could not be applied/);
-  assert.match(state.failedAction(1), /could not be applied/);
-});
-test("a status refresh does not erase a distinct failed-action message", () => {
-  const state = controller();
-  state.actionError = "previous action failed";
-  state.parse(JSON.stringify({ mic_enabled: false, output_enabled: false, audio_available: true }));
-  assert.equal(state.actionError, "previous action failed");
-  assert.equal(state.statusError, "");
+  const attention = (extra) => Status.needsAttention(Status.parseMicrophone(microphone(extra)));
+  assert.equal(attention({ mic_running: false, mic_fault: null }), false);
+  assert.equal(attention({ mic_running: false, mic_fault: "spa_aec_gtcrn" }), true);
+  assert.equal(attention({}), false);
+  assert.equal(attention({ audio_available: false }), true);
+  assert.equal(attention({ output_enabled: true }), true);
+  assert.equal(attention({ output_enabled: true, output_running: true }), false);
 });
 
-// The settings watcher, run as the applet runs it, wakes for settings.json
-// replaced through a temporary file and the lock touched, as every save does.
-test("the settings watcher reports a save of settings.json", { timeout: 10000 }, async (t) => {
-  const { spawn, spawnSync } = require("node:child_process");
-  const { mkdtempSync, mkdirSync, writeFileSync, renameSync, rmSync } = require("node:fs");
-  const { tmpdir } = require("node:os");
-  if (spawnSync("sh", ["-c", "command -v inotifywait"]).status !== 0) {
-    t.skip("inotifywait is not installed");
-    return;
-  }
-  const watch = source.match(/readonly property string watchCommand: ("(?:[^"\\]|\\.)*")/);
-  assert.ok(watch, "the watch command must be found");
-  const command = JSON.parse(watch[1]).replace(/^sh -c '/, "").replace(/'$/, "");
-  const config = mkdtempSync(resolve(process.env.TMPDIR || tmpdir(), "applet-watch-"));
-  t.after(() => rmSync(config, { recursive: true, force: true }));
-  const dir = resolve(config, "biglinux-microphone");
-  mkdirSync(dir);
-  const watcher = spawn("sh", ["-c", command], { env: { ...process.env, XDG_CONFIG_HOME: config } });
-  t.after(() => watcher.kill());
-  let printed = "";
-  watcher.stdout.on("data", (chunk) => { printed += chunk; });
-  const ended = new Promise((done) => watcher.on("exit", (code) => done(code)));
-  await new Promise((done) => setTimeout(done, 500));
-  writeFileSync(resolve(dir, "settings.lock"), "");
-  writeFileSync(resolve(dir, "settings.tmp-1-0"), "{}");
-  renameSync(resolve(dir, "settings.tmp-1-0"), resolve(dir, "settings.json"));
-  let timer;
-  const late = new Promise((done) => { timer = setTimeout(() => done("no event within 3 s"), 3000); });
-  const code = await Promise.race([ended, late]);
-  clearTimeout(timer);
-  assert.equal(code, 0);
-  assert.equal(printed.trim(), "settings.json");
+// The exit statuses of docs/microphone/cli.md: 16 is a change saved
+// that the microphones do not follow yet (EXIT_UNPUBLISHED).
+test("each exit status of a change has its own outcome", () => {
+  const outcomes = [0, 15, 16, 1, 127].map((code) => Status.actionFailure(code));
+  assert.deepEqual(outcomes, ["", "busy", "saved", "failed", "failed"]);
 });
+
+const heard = (programs, filter = "running") =>
+  Status.parsePrograms(JSON.stringify({ filter, programs }));
+const program = (name, streams, remembered = false) =>
+  ({ program: name.toLowerCase(), name, remembered, streams });
+const sound = (serial, cleaned = false, media = "") => ({ serial, cleaned, media });
+const rows = (parsed) => Array.from(parsed.rows, (row) => ({ ...row }));
+
+test("each sound a program plays has its own switch", () => {
+  const listed = rows(heard([program("Brave", [sound(7, true), sound(9)])]));
+  assert.deepEqual(listed.map((row) => [row.key, row.serial, row.number, row.denoised]),
+    [["s:7", 7, 1, true], ["s:9", 9, 2, false]]);
+  // "Always in Brave" is offered once, under its last sound, when one is clean.
+  assert.deepEqual(listed.map((row) => row.offerAlways), [false, true]);
+  assert.equal(rows(heard([program("Brave", [sound(7)])]))[0].offerAlways, false);
+});
+
+test("sounds that read differently are not numbered", () => {
+  const listed = rows(heard([program("Firefox",
+    [sound(1, false, "Lecture"), sound(2, false, "Song"), sound(3, false, "Song")])]));
+  assert.deepEqual(listed.map((row) => [row.media, row.number]),
+    [["Lecture", 0], ["Song", 1], ["Song", 2]]);
+});
+
+test("a remembered program that plays nothing can be forgotten", () => {
+  const listed = rows(heard([program("Vlc", [], true), program("Zoom", [], false)]));
+  assert.deepEqual(listed.map((row) => [row.key, row.serial, row.denoised, row.offerAlways]),
+    [["p:vlc", -1, true, false]]);
+});
+
+test("what cannot be read is told apart, and only a whole number names a sound", () => {
+  assert.equal(heard([]).broken, false);
+  assert.equal(heard([], "fault").broken, true);
+  assert.equal(Status.parsePrograms("filter: running"), null);
+  const listed = rows(heard([program("Brave", [sound("1; echo"), sound(-1), sound(1.5), sound(4)])]));
+  assert.deepEqual(listed.map((row) => row.serial), [4]);
+});
+
+test("a change tells a filter that cannot follow from a refusal", () => {
+  const always = { program: "firefox", serial: -1, enabled: true, always: true };
+  const kept = heard([program("Firefox", [sound(5)], true)]).programs;
+  assert.equal(Status.programFailure(1, always, kept), "filter");
+  // Refused before it was saved, such as past the limit of remembered programs.
+  assert.equal(Status.programFailure(1, always, []), "failed");
+  assert.equal(Status.programFailure(1, { ...always, enabled: false }, kept), "failed");
+  assert.equal(Status.programFailure(16, always, kept), "filter");
+  assert.equal(Status.programFailure(15, always, kept), "busy");
+  assert.equal(Status.programFailure(0, always, kept), "");
+});
+
+test("a sound that ended before its change is not a failure", () => {
+  const one = { program: "firefox", serial: 5, enabled: true, always: false };
+  const playing = heard([program("Firefox", [sound(5)])]).programs;
+  assert.equal(Status.programFailure(1, one, playing), "failed");
+  assert.equal(Status.programFailure(1, one, []), "");
+  // Nothing was read after it: the failure still shows.
+  assert.equal(Status.programFailure(1, one, null), "failed");
+});
+
+// A program names itself: whatever it says stays one argument of the shell.
+test("a program's name is one word of the shell", (t) => {
+  const { spawnSync } = require("node:child_process");
+  for (const name of ["firefox", "my app", "it's", "a'; echo injected; '", "$(echo no)", "`id`", "--help", "a\\b\""]) {
+    const run = spawnSync("sh", ["-c", `printf %s ${Status.shellWord(name)}`], { encoding: "utf8" });
+    assert.equal(run.stdout, name);
+  }
+});
+
+test("the filter of what is heard says whether it takes noise out", () => {
+  const state = (noise) => Status.parseMicrophone(microphone({
+    settings: { output_filter: { noise_reduction: noise } },
+  })).voiceDenoise;
+  assert.equal(state({ enabled: true }), true);
+  assert.equal(state({ enabled: false }), false);
+});
+
+// The watcher, run as the applet runs it, wakes for a file replaced through a
+// temporary one and the lock touched, as every save does.
+for (const [folder, saved] of [
+  ["biglinux-microphone", "settings.json"],
+  ["bigsound", "enabled"],
+  ["bigsound", "device-controls.json"],
+  ["bigsound", "microphone-chains.json"],
+  ["bigsound", "voice-programs.json"],
+]) {
+  test(`the watcher reports a save of ${saved}`, { timeout: 10000 }, async (t) => {
+    const { spawn, spawnSync } = require("node:child_process");
+    const { mkdtempSync, mkdirSync, writeFileSync, renameSync, rmSync } = require("node:fs");
+    const { tmpdir } = require("node:os");
+    if (spawnSync("sh", ["-c", "command -v inotifywait"]).status !== 0) {
+      t.skip("inotifywait is not installed");
+      return;
+    }
+    const watch = source.match(/readonly property string watchCommand: ("(?:[^"\\]|\\.)*")/);
+    assert.ok(watch, "the watch command must be found");
+    const command = JSON.parse(watch[1]).replace(/^sh -c '/, "").replace(/'$/, "");
+    const config = mkdtempSync(resolve(process.env.TMPDIR || tmpdir(), "applet-watch-"));
+    t.after(() => rmSync(config, { recursive: true, force: true }));
+    mkdirSync(resolve(config, "biglinux-microphone"));
+    mkdirSync(resolve(config, "bigsound"));
+    const dir = resolve(config, folder);
+    const watcher = spawn("sh", ["-c", command], { env: { ...process.env, XDG_CONFIG_HOME: config } });
+    t.after(() => watcher.kill());
+    let printed = "";
+    watcher.stdout.on("data", (chunk) => { printed += chunk; });
+    const ended = new Promise((done) => watcher.on("exit", (code) => done(code)));
+    await new Promise((done) => setTimeout(done, 500));
+    writeFileSync(resolve(dir, ".lock"), "");
+    writeFileSync(resolve(dir, `${saved}.tmp-1-0`), "{}");
+    renameSync(resolve(dir, `${saved}.tmp-1-0`), resolve(dir, saved));
+    let timer;
+    const late = new Promise((done) => { timer = setTimeout(() => done("no event within 3 s"), 3000); });
+    const code = await Promise.race([ended, late]);
+    clearTimeout(timer);
+    assert.equal(code, 0);
+    assert.equal(printed.trim(), saved);
+  });
+}

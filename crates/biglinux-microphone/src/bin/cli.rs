@@ -310,7 +310,8 @@ COMMANDS:
                     takes auto, on or off. Percentage keys, 0 to 100: mic-intensity,
                     silence-gate, compressor-intensity. model takes dfn3 or dpdfnet;
                     another model sets voice-sensitivity to its own, 3 for
-                    dfn3 and 1 for dpdfnet.
+                    dfn3 and 1 for dpdfnet, unless voice-sensitivity comes
+                    after it.
                     only-my-voice on runs VoxLock, which keeps the one voice
                     recorded for it and removes other voices, after the noise
                     filter or alone while it is off; refused with exit code 10

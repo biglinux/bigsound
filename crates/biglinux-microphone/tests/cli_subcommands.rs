@@ -109,14 +109,16 @@ fn microphone_takes_voice_sensitivity() {
     );
 }
 
-/// Another model brings its own voice detection, 1 on dpdfnet; choosing the
-/// model already playing keeps the level the person set.
+/// Another model brings its own voice detection, 1 on dpdfnet, over a level
+/// given before it; choosing the model already playing keeps the level the
+/// person set.
 #[test]
 fn model_brings_its_sensitivity() {
     let dir = tempdir().unwrap();
     for (sets, level) in [
         (&["model", "dpdfnet"][..], 1),
         (&["voice-sensitivity", "5", "model", "dfn3"][..], 5),
+        (&["voice-sensitivity", "5", "model", "dpdfnet"][..], 1),
         (&["model", "dpdfnet", "voice-sensitivity", "4"][..], 4),
     ] {
         let out = run(

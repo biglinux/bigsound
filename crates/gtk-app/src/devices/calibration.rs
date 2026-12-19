@@ -190,8 +190,13 @@ fn failed_page() -> (gtk::Box, gtk::Label, gtk::Button) {
 /// `stderr`, did: `Ok` when it set the volume, else why not, in the
 /// command line's words.
 fn outcome(succeeded: bool, stdout: &str, stderr: &str) -> Result<(), String> {
-    let said = stderr.trim();
-    let said = said.strip_prefix("error: ").unwrap_or(said);
+    // Its log, when one is asked for, goes to stderr before the error line.
+    let said = stderr
+        .lines()
+        .rev()
+        .find_map(|line| line.strip_prefix("error: "))
+        .unwrap_or(stderr)
+        .trim();
     // A pass that changed the volume puts it back before it says why it
     // stopped; one that could not leaves the whole line to the log.
     let said = said.trim_suffix("; initial volume restored and verified");
@@ -547,6 +552,16 @@ mod tests {
                 Err(shown.to_owned())
             );
         }
+        assert_eq!(
+            outcome(
+                false,
+                "",
+                "[WARN biglinux_microphone] calibration: no echo of the calibrating entry\n\
+                 error: microphone audio stalled for 3 seconds\n"
+            ),
+            Err("The microphone's sound stopped for 3 seconds".to_owned()),
+            "the error line after the log"
+        );
         assert_eq!(
             outcome(false, "", ""),
             Err("The microphone app stopped without saying why".to_owned())

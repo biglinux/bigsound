@@ -577,3 +577,37 @@ fn pauses_hold_the_volume() {
         c.applied_db()
     );
 }
+
+/// Guards: regression: sentences whose peaks sit near full scale, each ending
+/// in the voice gate's fade to digital silence, are only ever turned down, and
+/// end with the loudest frame in the meter's Good zone (held at -9 dBFS or under).
+#[test]
+fn loud_voice_never_raised() {
+    let mut c = SourceController::for_calibration(1.0, -12.0, None).unwrap();
+    background(&mut c, -118.0);
+    // The voice gate's release as the pass metered it behind the noise filter.
+    let fade = [
+        -20.0, -45.0, -85.0, -88.0, -90.0, -92.0, -95.0, -100.0, -105.0, -108.0, -112.0, -115.0,
+        -117.0,
+    ];
+    for sentence in 0..6 {
+        let mut frames = Vec::new();
+        for word in 0..4 {
+            frames.extend((0..10).map(|i| peak(word * 10 + i, -4.0)));
+            frames.extend([-40.0, -70.0, -40.0]);
+        }
+        frames.extend(fade);
+        frames.extend([-130.0; 20]);
+        for (i, input) in frames.into_iter().enumerate() {
+            let before = c.applied_db();
+            tick(&mut c, input);
+            assert!(
+                c.applied_db() <= before + 1e-9,
+                "sentence {sentence} frame {i}: {before:.2} -> {:.2} dB",
+                c.applied_db()
+            );
+        }
+    }
+    let loudest = -4.0 + c.applied_db();
+    assert!(loudest <= -9.0, "loudest frame at {loudest:.2} dBFS");
+}

@@ -694,7 +694,8 @@ sempre, até a barra encher: ela só avança enquanto você fala, e enche com 3
 segundos de voz. Durante a medição o filtro de ruído fica em 100 % e o
 detector de voz silencia todo o resto, mesmo onde os filtros do microfone
 estão desligados, para que só a sua voz conte; no fim o microfone volta aos seus
-ajustes. Num microfone que os filtros do BigSound não alcançam, o diálogo
+ajustes. O volume nunca sobe enquanto a sua voz já aparece alta, e termina
+com os momentos mais altos da sua voz em "Bom nível" no medidor. Num microfone que os filtros do BigSound não alcançam, o diálogo
 avisa enquanto ouve, e outros sons também podem mexer no volume. Aparece
 então "Seu microfone está ajustado", com
 **Pronto** e **Ajustar de novo**. Se a medição não ouviu uma voz,

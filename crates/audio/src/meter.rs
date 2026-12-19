@@ -305,6 +305,16 @@ fn loudest(bytes: &[u8]) -> f32 {
 /// one of them is at or above this level, and no sample 0.01 dB below.
 pub const CLIP_LEVEL: f32 = 0.999;
 
+/// How long a meter's tick holds a peak before it falls.
+pub const PEAK_HOLD: Duration = Duration::from_secs(2);
+/// How fast the tick falls once [`PEAK_HOLD`] has passed, in dB per second.
+pub const PEAK_FALL_DB_PER_SECOND: f64 = 20.0;
+/// The held level over which sound reads too loud, in dBFS.
+pub const TOO_LOUD_DBFS: f64 = -3.0;
+/// The held level over which sound reads almost too loud, in dBFS: the top
+/// of the Good zone.
+pub const ALMOST_TOO_LOUD_DBFS: f64 = -9.0;
+
 /// A linear `peak`, as [`crate::AudioEvent::Level`] carries it, in dBFS:
 /// 20·log10 of it, 0 at full scale, negative infinity for silence.
 #[must_use]

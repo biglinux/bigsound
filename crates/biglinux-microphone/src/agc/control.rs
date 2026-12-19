@@ -9,6 +9,10 @@ pub(super) const MIN_VOL_DB: f64 = -40.0;
 /// Exactly 60 * log10(3), not an extra restriction on the weak-microphone range.
 pub(super) const MAX_VOL_DB: f64 = 28.627_275_283_179_745;
 const PEAK_CEILING_DBFS: f64 = -3.0;
+/// Where a pass holds the loudest frame of the voice: inside the meter's Good
+/// zone by a decibel that absorbs the write threshold and the readback's
+/// rounding.
+const PASS_PEAK_CEILING_DBFS: f64 = bigsound_audio::ALMOST_TOO_LOUD_DBFS - 1.0;
 const WRITE_THRESHOLD_DB: f64 = 0.4;
 
 pub(super) fn wpctl_to_db(frac: f32) -> f64 {
@@ -50,6 +54,34 @@ fn agc_config(target_dbfs: f64, base_db: f64, noise_ceiling_dbfs: Option<f64>) -
     }
 }
 
+/// The meter's tick, before gain: the loudest frame, held, then falling.
+struct PeakHold {
+    level: f64,
+    age_s: f64,
+}
+
+impl PeakHold {
+    const EMPTY: Self = Self {
+        level: f64::NEG_INFINITY,
+        age_s: 0.0,
+    };
+
+    fn held(&self) -> f64 {
+        let falling = self.age_s - bigsound_audio::PEAK_HOLD.as_secs_f64();
+        self.level - bigsound_audio::PEAK_FALL_DB_PER_SECOND * falling.max(0.0)
+    }
+
+    /// Fold in one frame's peak and return the held level.
+    fn observe(&mut self, peak: f64, dt: f64) -> f64 {
+        self.age_s += dt;
+        if peak >= self.held() {
+            self.level = peak;
+            self.age_s = 0.0;
+        }
+        self.held()
+    }
+}
+
 pub(super) struct ControlStep {
     pub(super) features: Features,
     pub(super) decision: Decision,
@@ -68,6 +100,10 @@ pub(super) struct SourceController {
     /// 0..300% range is theirs.
     window: Option<(f32, f32)>,
     extractor: FeatureExtractor,
+    /// A pass's guard: the peak the meter holds, so the volume never rises
+    /// while the voice reads loud and ends with it in the Good zone. The
+    /// daemon guards each frame's own peak against clipping.
+    peak_hold: Option<PeakHold>,
     policy: GainPolicy,
     faulted: bool,
     last_request: Option<f32>,
@@ -93,6 +129,7 @@ impl SourceController {
             noise_ceiling_dbfs,
             window: None,
             extractor: FeatureExtractor::new(),
+            peak_hold: None,
             policy: GainPolicy::new(agc_config(target_dbfs, base_db, noise_ceiling_dbfs))?,
             faulted: false,
             last_request: None,
@@ -106,6 +143,7 @@ impl SourceController {
     ) -> Result<Self, String> {
         let mut controller = Self::new(volume, target, noise)?;
         controller.extractor = FeatureExtractor::for_calibration();
+        controller.peak_hold = Some(PeakHold::EMPTY);
         Ok(controller)
     }
 
@@ -178,6 +216,9 @@ impl SourceController {
 
     pub(super) fn interrupt(&mut self) {
         self.extractor.interrupt();
+        if let Some(hold) = &mut self.peak_hold {
+            *hold = PeakHold::EMPTY;
+        }
         self.policy.interrupt_tracking();
         // Cancel a correction accumulated against audio that has gone.
         let _ = self
@@ -202,6 +243,9 @@ impl SourceController {
         }
         let new_base = wpctl_to_db(volume);
         self.extractor.rebase(new_base - self.base_db);
+        if let Some(hold) = &mut self.peak_hold {
+            hold.level += new_base - self.base_db;
+        }
         self.base_db = new_base;
         self.applied_db = new_base;
         self.applied_volume = volume;
@@ -305,9 +349,9 @@ impl SourceController {
     /// Ask the policy what this frame is worth, after reconciling peak safety
     /// with the volume that is actually applied.
     ///
-    /// Peak safety is about clipping, not about the loudness somebody chose, so
-    /// its ceiling is not `target + deadband`: the target is a p80-of-peaks
-    /// speech statistic and this is an instantaneous sample peak, so every
+    /// The daemon's peak safety is about clipping, not about the loudness
+    /// somebody chose, so its ceiling is not `target + deadband`: the target is
+    /// an envelope of peaks and this is an instantaneous sample peak, so every
     /// ordinary vocal crest would trip the guard and throw the accumulated boost
     /// away faster than the rate law gathers it (a webcam that needs 300% would
     /// hover 12 dB under the target).
@@ -319,30 +363,32 @@ impl SourceController {
         dt: f64,
         paused: bool,
     ) -> Result<Decision, String> {
-        // Peak safety refers to the actual volume, not an as-yet-unrealized
-        // boost waiting for a coarse hardware step. Preserve pending downward
-        // steps.
+        let peak_before_gain = peak_dbfs - applied_gain;
+        let (guard_peak, ceiling) = match &mut self.peak_hold {
+            Some(hold) if peak_dbfs.is_finite() => {
+                (hold.observe(peak_before_gain, dt), PASS_PEAK_CEILING_DBFS)
+            }
+            _ => (peak_before_gain, PEAK_CEILING_DBFS),
+        };
+        // A boost not yet applied, waiting for the write interval or a coarse
+        // hardware step, is dropped once it would carry this peak over the
+        // ceiling. Pending downward steps are kept.
+        let pending = self.policy.current_gain_db();
         if !features.muted
             && !features.discontinuity
             && !self.faulted
             && !self.volume_outside_window()
-            && peak_dbfs > PEAK_CEILING_DBFS
-            && self.policy.current_gain_db() > applied_gain
+            && pending > applied_gain
+            && guard_peak + pending > ceiling
         {
             self.policy.synchronize_external_gain(applied_gain)?;
         }
         let mut decision = if paused {
-            let guard = peak_dbfs
-                .is_finite()
-                .then_some((peak_dbfs - applied_gain, PEAK_CEILING_DBFS));
+            let guard = peak_dbfs.is_finite().then_some((guard_peak, ceiling));
             self.policy.pause(features, dt, guard)?
         } else if peak_dbfs.is_finite() {
-            self.policy.update_with_peak_guard(
-                features,
-                dt,
-                peak_dbfs - applied_gain,
-                PEAK_CEILING_DBFS,
-            )?
+            self.policy
+                .update_with_peak_guard(features, dt, guard_peak, ceiling)?
         } else {
             self.policy.update(features, dt)?
         };
@@ -370,9 +416,10 @@ impl SourceController {
                 .observe(peak_dbfs, applied_gain, dt, admissible)
         };
         // A frame no louder than the noise floor by the margin of trusted
-        // speech is a pause, whatever the speech window still holds: the
-        // volume waits for the voice to come back.
-        let paused = peak_dbfs - applied_gain < features.noise_dbfs + TRUSTED_SNR_DB;
+        // speech is a pause, whatever the speech window still holds, and so is
+        // a dip far under the voice: the volume waits for the voice to come back.
+        let paused = peak_dbfs - applied_gain < features.noise_dbfs + TRUSTED_SNR_DB
+            || self.extractor.dipped();
         let mut decision = self.decide(&features, peak_dbfs, applied_gain, dt, paused)?;
         let (lower, upper) = self.window_bounds();
         let mut target_db = (self.base_db + decision.digital_gain_db).clamp(lower, upper);

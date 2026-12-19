@@ -441,7 +441,12 @@ impl GainPolicy {
             (false, Some(levels)) => levels,
             _ => (features.speech_dbfs, features.noise_dbfs),
         };
-        let requested = self.requested(speech_dbfs, noise_dbfs);
+        // Never rise past what the guard allows: a voice already at the ceiling
+        // is loud enough, whatever its level statistic says.
+        let requested = match peak_guard {
+            Some((peak, ceiling)) => self.requested(speech_dbfs, noise_dbfs).min(ceiling - peak),
+            None => self.requested(speech_dbfs, noise_dbfs),
+        };
         Ok(self.track(requested, dt))
     }
 

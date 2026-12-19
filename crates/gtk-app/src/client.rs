@@ -798,14 +798,7 @@ impl Client {
             );
             return false;
         }
-        // A reset outranks the values dragged on that microphone and not yet
-        // written: a preview still rendering would queue them after it.
-        if let Command::ChainDefault(key) = &command {
-            let mut dragged = self.chain_dragged.borrow_mut();
-            if matches!(dragged.as_ref(), Some((Owner::Microphone(of), _)) if of == key) {
-                *dragged = None;
-            }
-        }
+        let command = after_drag(&mut self.chain_dragged.borrow_mut(), command);
         self.queue.borrow_mut().push_back(command);
         self.pending.set(self.pending.get() + 1);
         if !self.writing.replace(true) {
@@ -1467,6 +1460,30 @@ impl HearingMark {
     }
 }
 
+/// `command` as it is queued behind `dragged`, the chain values dragged and
+/// not yet written. A reset of that microphone outranks them: a preview
+/// still rendering would queue them after it. Another change to that chain
+/// is written with them, after them: one setting can set another, as a model
+/// does its voice detection.
+fn after_drag(dragged: &mut Option<ChainSets>, command: Command) -> Command {
+    match command {
+        Command::ChainDefault(key) => {
+            if matches!(dragged.as_ref(), Some((Owner::Microphone(of), _)) if *of == key) {
+                *dragged = None;
+            }
+            Command::ChainDefault(key)
+        }
+        Command::Chain(owner, sets) => match dragged.take_if(|(of, _)| *of == owner) {
+            Some((_, mut earlier)) => {
+                earlier.extend(sets);
+                Command::Chain(owner, earlier)
+            }
+            None => Command::Chain(owner, sets),
+        },
+        other => other,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1487,6 +1504,38 @@ mod tests {
         assert_eq!(mark.output.as_deref(), Some("a"));
         mark.settled(3);
         assert_eq!(mark.output, None);
+    }
+
+    /// A model chosen while Voice detection still settles is written after
+    /// it, so the model's level wins; another microphone's drag waits.
+    #[test]
+    fn chain_change_follows_drag() {
+        let mic = |key: &str| Owner::Microphone(key.into());
+        let sets = |pairs: &[(&'static str, &str)]| {
+            pairs
+                .iter()
+                .map(|(word, value)| (*word, (*value).to_owned()))
+                .collect::<Vec<_>>()
+        };
+        let mut dragged = Some((mic("a"), sets(&[("voice-sensitivity", "4")])));
+        let model = Command::Chain(mic("a"), sets(&[("model", "dpdfnet")]));
+        assert_eq!(
+            after_drag(&mut dragged, model),
+            Command::Chain(
+                mic("a"),
+                sets(&[("voice-sensitivity", "4"), ("model", "dpdfnet")])
+            )
+        );
+        assert_eq!(dragged, None);
+
+        let mut dragged = Some((mic("b"), sets(&[("voice-sensitivity", "4")])));
+        let model = Command::Chain(mic("a"), sets(&[("model", "dpdfnet")]));
+        assert_eq!(after_drag(&mut dragged, model.clone()), model);
+        assert!(dragged.is_some());
+
+        let reset = Command::ChainDefault("b".into());
+        assert_eq!(after_drag(&mut dragged, reset.clone()), reset);
+        assert_eq!(dragged, None);
     }
 
     #[test]

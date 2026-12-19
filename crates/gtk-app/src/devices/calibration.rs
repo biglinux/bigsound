@@ -120,7 +120,7 @@ fn listening_page() -> (
     let hearing = centered(&tr("Waiting for your voice"), &["heading"]);
     body.append(&hearing);
     let progress = gtk::ProgressBar::new();
-    progress.update_property(&[gtk::accessible::Property::Label(&tr("Voice heard"))]);
+    progress.update_property(&[gtk::accessible::Property::Label(&tr("Adjust volume"))]);
     body.append(&progress);
     body.append(&tip(&tr(
         "Speak at the volume and distance you normally use.",

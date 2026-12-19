@@ -1106,8 +1106,8 @@ def microphone_calibration(gui, work):
     unreached = 'Os filtros do BigSound não chegam a este microfone'
     beside = len(list(accessibles(unreached, 'label')))
     press('Tentar de novo', 'button')
-    wait_for(lambda: abs(accessible('Voz ouvida', 'progress bar').get_value_iface().get_current_value() - 0.4) < 0.01,
-             'the bar filled with the speech heard')
+    wait_for(lambda: abs(accessible('Ajustar volume', 'progress bar').get_value_iface().get_current_value() - 0.4) < 0.01,
+             'the bar showed how far the pass went')
     assert len(list(accessibles(unreached, 'label'))) == beside + 1, 'the unfiltered pass told'
     assert accessible(FILTERED_PASS, 'label') is None, 'the filter claimed on an unfiltered pass'
     captures.append(shot('calibration-listening'))

@@ -240,9 +240,10 @@ impl GainPolicy {
         self.gain_db
     }
 
-    /// Whether the gain still has a way to go: the last speech it followed
-    /// sat outside the comfort zone, and neither a bound, the noise ceiling
-    /// nor the peak guard stopped the walk. A pause keeps the answer.
+    /// Whether the gain still has a way to go: a cut for peak safety is under
+    /// way, or the last speech it followed sat outside the comfort zone and
+    /// neither a bound, the noise ceiling nor the peak guard stopped the walk.
+    /// A pause keeps the answer.
     pub fn walking(&self) -> bool {
         self.walking
     }
@@ -347,6 +348,7 @@ impl GainPolicy {
         let u = (excess / c.rate_span_db).clamp(0.0, 1.0);
         let rate = c.fall_db_per_s + (c.fall_ceil_db_per_s - c.fall_db_per_s) * u * u;
         self.gain_db -= (rate * dt).min(excess);
+        self.walking = self.gain_db > desired;
         Some(self.steady("peak_safety"))
     }
 

@@ -370,6 +370,34 @@ fn new_ceiling_bounds_the_pause() {
     );
 }
 
+/// Guards: regression: a cut peak safety has not finished is still a walk, so
+/// a pass does not settle with the voice over the guard's ceiling.
+#[test]
+fn unfinished_cut_walking() {
+    let mut policy = GainPolicy::new(Config {
+        noise_ceiling_dbfs: None,
+        ..Config::default()
+    })
+    .unwrap();
+    let in_zone = Features {
+        speech_dbfs: Config::default().target_speech_dbfs,
+        ..voice()
+    };
+    run(&mut policy, &in_zone, 100);
+    assert!(!policy.walking(), "a voice at the target walking");
+    let cut = policy
+        .update_with_peak_guard(&in_zone, 0.01, 3.0, -3.0)
+        .unwrap();
+    assert_eq!(cut.state, "peak_safety");
+    assert!(policy.walking(), "a cut under way settled");
+    for _ in 0..1000 {
+        policy
+            .update_with_peak_guard(&in_zone, 0.01, 3.0, -3.0)
+            .unwrap();
+    }
+    assert!(!policy.walking(), "a finished cut still walking");
+}
+
 /// A trusted frame that peak safety cuts still sets the level the gaps after
 /// it walk toward: a loud word must not leave the cached quiet one asking for
 /// more gain.

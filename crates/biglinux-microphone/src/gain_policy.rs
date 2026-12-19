@@ -370,7 +370,7 @@ impl GainPolicy {
     /// A frame the caller knows no voice sounds in, such as one near the
     /// noise floor: the gain holds, short of the cut a peak over the guard's
     /// ceiling needs, and the speech heard before carries across a pause no
-    /// longer than [`WORD_GAP_S`]. Refuses the frames
+    /// longer than `WORD_GAP_S`. Refuses the frames
     /// [`GainPolicy::update_with_peak_guard`] refuses.
     pub fn pause(
         &mut self,

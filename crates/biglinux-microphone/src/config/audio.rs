@@ -98,7 +98,8 @@ pub struct DeviceCalibration {
     /// `voice_metered_filtered` says which signal was measured (the filter
     /// chain's output or the raw device), because the two are different signals
     /// and the denoiser moves both numbers. Measured under one and metered under
-    /// the other, these say nothing, and the daemon ignores them.
+    /// the other, only the level still bounds the voice (see
+    /// [`Self::voice_profile`]).
     pub voice_low_dbfs: Option<f32>,
     pub voice_high_dbfs: Option<f32>,
     pub voice_tilt_low_db: Option<f32>,
@@ -173,30 +174,39 @@ impl DeviceCalibration {
         );
     }
 
-    /// What this person's voice may look like, for a daemon metering the signal
-    /// the calibration measured. `None` when nothing was recorded, when the
-    /// recording is half written, or when the daemon is metering the other one.
+    /// What this person's voice may look like, for a daemon metering the filter
+    /// chain's output when `metering_filtered`, else the raw device. `None` when
+    /// nothing was recorded or when the recording is half written.
     ///
     /// The bounds are generous. Level is open at the top: leaning
     /// into the microphone is still the owner, and only what arrives far below
     /// anything they were measured saying is refused. Tilt is bounded both ways:
-    /// a wall takes treble off a voice and a keyboard adds it.
+    /// a wall takes treble off a voice and a keyboard adds it. Under the other
+    /// meter the tilt is open: the noise the denoiser removes moves it. The
+    /// level still holds, since a pass counts only speech 10 dB over the noise
+    /// and the denoiser takes a few decibels off a voice, well inside the margin.
     #[must_use]
     pub fn voice_profile(&self, metering_filtered: bool) -> Option<VoiceProfile> {
-        if self.voice_metered_filtered? != metering_filtered {
-            return None;
-        }
+        let same_meter = self.voice_metered_filtered? == metering_filtered;
         let (low, tilt_low, tilt_high) = (
             self.voice_low_dbfs?,
             self.voice_tilt_low_db?,
             self.voice_tilt_high_db?,
         );
         let sane = |v: f32| v.is_finite();
+        let (tilt_low_db, tilt_high_db) = if same_meter {
+            (
+                tilt_low - VOICE_TILT_MARGIN_DB,
+                tilt_high + VOICE_TILT_MARGIN_DB,
+            )
+        } else {
+            (f32::NEG_INFINITY, f32::INFINITY)
+        };
         (sane(low) && sane(tilt_low) && sane(tilt_high) && tilt_low <= tilt_high).then_some(
             VoiceProfile {
                 floor_dbfs: low - VOICE_LEVEL_MARGIN_DB,
-                tilt_low_db: tilt_low - VOICE_TILT_MARGIN_DB,
-                tilt_high_db: tilt_high + VOICE_TILT_MARGIN_DB,
+                tilt_low_db,
+                tilt_high_db,
             },
         )
     }
@@ -782,9 +792,15 @@ mod tests {
             "nor a keyboard, which is all treble"
         );
 
-        // Measured through the filter chain, metered raw: different signals, so
-        // the numbers say nothing and the test disables itself.
-        assert!(device.voice_profile(false).is_none());
+        // Measured through the filter chain, metered raw: the denoiser moved the
+        // tilt, so only the level bounds the voice.
+        let raw = device.voice_profile(false).expect("the level carries over");
+        assert!(raw.admits(-31.0, -14.0), "the voice it was measured saying");
+        assert!(raw.admits(-25.0, 4.0), "with any tilt");
+        assert!(
+            !raw.admits(-60.0, -10.0),
+            "a talker through a wall is still not"
+        );
 
         // A situation measured under the other meter replaces the round rather
         // than widening it with something not comparable.
@@ -800,7 +816,7 @@ mod tests {
         assert!(profile.admits(-40.0, -20.0));
         assert!(
             !profile.admits(-24.0, -8.0),
-            "the old meter's voice did not carry over"
+            "the old meter's tilt did not carry over"
         );
     }
 

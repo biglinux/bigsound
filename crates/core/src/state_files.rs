@@ -56,7 +56,8 @@ pub(crate) fn voice_programs_path() -> PathBuf {
 }
 
 /// Each microphone's own chain (see [`crate::microphone_chains`]).
-pub(crate) fn microphone_chains_path() -> PathBuf {
+#[must_use]
+pub fn microphone_chains_path() -> PathBuf {
     config_home()
         .join("bigsound")
         .join("microphone-chains.json")
@@ -344,6 +345,16 @@ fn read_voice_programs(
         .take(VOICE_PROGRAMS_LIMIT)
         .collect();
     Ok((valid, bytes))
+}
+
+/// The microphones' own chains as the mirror's publisher reads them: a
+/// damaged file reads as none, which is logged.
+///
+/// # Errors
+///
+/// As [`Files::read`] for this file.
+pub fn microphone_chains() -> Result<MicrophoneChains, Error> {
+    read_microphone_chains(&microphone_chains_path(), false).map(|(chains, _)| chains)
 }
 
 /// The microphones' own chains as the file holds them, refusing a damaged

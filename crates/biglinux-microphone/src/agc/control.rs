@@ -8,7 +8,8 @@ use super::features::FeatureExtractor;
 pub(super) const MIN_VOL_DB: f64 = -40.0;
 /// Exactly 60 * log10(3), not an extra restriction on the weak-microphone range.
 pub(super) const MAX_VOL_DB: f64 = 28.627_275_283_179_745;
-const PEAK_CEILING_DBFS: f64 = -3.0;
+/// The daemon keeps each frame's peak out of the meter's Too loud zone.
+const PEAK_CEILING_DBFS: f64 = bigsound_audio::TOO_LOUD_DBFS;
 /// Where a pass holds the loudest frame of the voice: inside the meter's Good
 /// zone by a decibel that absorbs the write threshold and the readback's
 /// rounding.

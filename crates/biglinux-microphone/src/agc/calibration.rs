@@ -44,8 +44,8 @@ struct Pass<'a> {
     /// Set from outside to end the pass as a failure, which restores the
     /// volume it found.
     cancel: &'a AtomicBool,
-    /// Told the seconds of speech heard each time they grow.
-    told: &'a dyn Fn(Progress),
+    /// Hears the pass's [`Progress`].
+    report: &'a dyn Fn(Progress),
     controller: SourceController,
     clock: FrameClock,
     hop_s: f64,
@@ -74,7 +74,7 @@ impl<'a> Pass<'a> {
         watch: &'a SourceWatch,
         source: &'a Source,
         meter: &'a Source,
-        (cancel, told): (&'a AtomicBool, &'a dyn Fn(Progress)),
+        (cancel, report): (&'a AtomicBool, &'a dyn Fn(Progress)),
         controller: SourceController,
         config: MonitorConfig,
         entry_volume: f32,
@@ -89,7 +89,7 @@ impl<'a> Pass<'a> {
             meter,
             analyzer,
             cancel,
-            told,
+            report,
             controller,
             clock: FrameClock::default(),
             hop_s,
@@ -222,7 +222,7 @@ impl<'a> Pass<'a> {
         if trusted {
             // Never count missing audio as additional observed speech.
             self.voiced_s += self.hop_s;
-            (self.told)(Progress::Heard(self.voiced_s));
+            (self.report)(Progress::Heard(self.voiced_s));
             self.speech_dbfs = Some(step.features.speech_dbfs);
             if let Some(tilt) = tilt_db(frame, &self.analyzer) {
                 self.tilt_sum += tilt;
@@ -361,8 +361,7 @@ fn claim_microphone(
 /// Listen for a bounded duration to the microphone whose `node.name` is
 /// `microphone`, or to the default one, and keep ownership through the
 /// caller's save. `cancel` set while it listens ends the pass as a failure;
-/// `told` hears whether the pass measures through BigSound's filters, then
-/// the seconds of speech heard as they grow.
+/// `report` hears the pass's [`Progress`].
 ///
 /// The voice alone sets the level: for the pass the microphone plays its
 /// noise filter at full strength with the voice gate, and its own chain
@@ -371,7 +370,7 @@ pub fn calibrate_held(
     seconds: f64,
     microphone: Option<&str>,
     cancel: &AtomicBool,
-    told: &dyn Fn(Progress),
+    report: &dyn Fn(Progress),
 ) -> Result<CompletedCalibration, String> {
     if !seconds.is_finite() || seconds <= 0.0 || seconds > 60.0 {
         return Err("calibration duration must be finite and in (0, 60] seconds".into());
@@ -383,7 +382,7 @@ pub fn calibrate_held(
     let filtered = match &key {
         Some(key) => {
             mirror::publish_for_calibration(key).map_err(|e| e.to_string())?;
-            match mirror::wait_told(&source.node_name, PUBLISHED_WITHIN, |told| told.calibrating) {
+            match mirror::wait_told(&source.node_name, PUBLISHED_WITHIN, |echo| echo.calibrating) {
                 Ok(Some(played)) => Ok(played.graph == VOICE_GRAPH),
                 // A WirePlumber started before an update runs a script that
                 // never echoes the mark; the graph it tells still holds.
@@ -402,7 +401,7 @@ pub fn calibrate_held(
             (&watch, &source, &meter),
             entry_volume,
             filtered,
-            (cancel, told),
+            (cancel, report),
         )
     });
     if key.is_some()
@@ -432,7 +431,7 @@ fn measure(
     (watch, source, meter): (&SourceWatch, &Source, &Source),
     entry_volume: f32,
     filtered: bool,
-    (cancel, told): (&AtomicBool, &dyn Fn(Progress)),
+    (cancel, report): (&AtomicBool, &dyn Fn(Progress)),
 ) -> Result<Outcome, String> {
     let controller = SourceController::for_calibration(
         entry_volume,
@@ -445,12 +444,12 @@ fn measure(
         watch,
         source,
         meter,
-        (cancel, told),
+        (cancel, report),
         controller,
         config,
         entry_volume,
     );
-    told(Progress::Measuring { filtered });
+    report(Progress::Measuring { filtered });
     let events = monitor.events();
     let deadline = pass.started + Duration::from_secs_f64(seconds);
     let hard_deadline = deadline + PASS_GRACE;

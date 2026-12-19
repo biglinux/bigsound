@@ -172,7 +172,7 @@ pub struct Node {
     /// `node.virtual=true`: a node with no hardware behind it: a loopback, a
     /// filter's endpoint. Shown apart from real devices.
     pub virtual_node: bool,
-    /// `biglinux.output.destination=true`: a sink with no hardware that a
+    /// `biglinux.output.destination=true` on a sink with no hardware that a
     /// person still picks as where sound goes (a screen shared over the
     /// network), so it is listed with the real outputs.
     pub destination: bool,

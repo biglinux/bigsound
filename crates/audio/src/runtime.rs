@@ -1183,16 +1183,17 @@ fn read_node(id: u32, props: &DictRef) -> Node {
         .or_else(|| props.get(*pw::keys::MEDIA_NAME))
         .unwrap_or(&name)
         .to_owned();
+    // pipewire-pulse loads PulseAudio's `module-always-sink`, which adds this sink
+    // while there is no other: it plays into nothing, so it is no output.
+    let kind = if name == "auto_null" {
+        NodeKind::Other
+    } else {
+        NodeKind::of(props.get(*pw::keys::MEDIA_CLASS))
+    };
     Node {
         id,
         serial: props.get("object.serial").and_then(|it| it.parse().ok()),
-        // pipewire-pulse loads PulseAudio's `module-always-sink`, which adds this sink
-        // while there is no other: it plays into nothing, so it is no output.
-        kind: if name == "auto_null" {
-            NodeKind::Other
-        } else {
-            NodeKind::of(props.get(*pw::keys::MEDIA_CLASS))
-        },
+        kind,
         // Filled by the info event that carries it; see `watch_node`.
         state: NodeState::Unknown,
         media_class: props.get(*pw::keys::MEDIA_CLASS).map(str::to_owned),
@@ -1221,7 +1222,9 @@ fn read_node(id: u32, props: &DictRef) -> Node {
         target: props.get(*pw::keys::TARGET_OBJECT).map(str::to_owned),
         capture_sink: props.get("stream.capture.sink") == Some("true"),
         virtual_node: props.get("node.virtual") == Some("true"),
-        destination: props.get("biglinux.output.destination") == Some("true"),
+        // Where sound goes: a source carrying the mark is no microphone.
+        destination: kind == NodeKind::Sink
+            && props.get("biglinux.output.destination") == Some("true"),
         // Filled by the `Format` param; see `watch_node`.
         format: None,
         device_api: props.get(*pw::keys::DEVICE_API).map(str::to_owned),
@@ -1401,13 +1404,18 @@ mod tests {
     }
 
     /// A null sink marked as a destination says so; one without the mark, or
-    /// with any other value, does not.
+    /// with any other value, does not, and neither does a marked source.
     #[test]
     fn marked_sink_is_destination() {
-        for (mark, destination) in [(Some("true"), true), (Some("false"), false), (None, false)] {
+        for (class, mark, destination) in [
+            ("Audio/Sink", Some("true"), true),
+            ("Audio/Sink", Some("false"), false),
+            ("Audio/Sink", None, false),
+            ("Audio/Source", Some("true"), false),
+        ] {
             let mut props = pw::properties::properties! {
                 *pw::keys::NODE_NAME => "bignetscreen",
-                *pw::keys::MEDIA_CLASS => "Audio/Sink",
+                *pw::keys::MEDIA_CLASS => class,
                 *pw::keys::FACTORY_NAME => "support.null-audio-sink",
             };
             if let Some(mark) = mark {
@@ -1416,7 +1424,7 @@ mod tests {
             assert_eq!(
                 read_node(7, props.dict()).destination,
                 destination,
-                "{mark:?}"
+                "{class} {mark:?}"
             );
         }
     }

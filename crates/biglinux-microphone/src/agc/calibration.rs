@@ -52,7 +52,9 @@ struct Pass<'a> {
     clock: FrameClock,
     hop_s: f64,
     started: Instant,
-    voiced_s: f64,
+    /// Frames heard as voice, counted rather than summed in seconds: sixty
+    /// hops of 0.05 s add up to less than 3.
+    voiced_frames: u32,
     /// The share of the pass last reported done.
     done: f64,
     speech_dbfs: Option<f64>,
@@ -98,7 +100,7 @@ impl<'a> Pass<'a> {
             clock: FrameClock::default(),
             hop_s,
             started,
-            voiced_s: 0.0,
+            voiced_frames: 0,
             done: 0.0,
             speech_dbfs: None,
             noise_dbfs: -120.0,
@@ -125,13 +127,13 @@ impl<'a> Pass<'a> {
         loop {
             let tick = Instant::now();
             // Deadlines run on *all* paths, including Empty/Recovering events.
-            if tick >= hard_deadline || (tick >= deadline && self.voiced_s < HEARD_SPEECH_S) {
+            if tick >= hard_deadline || (tick >= deadline && !self.heard_speech()) {
                 if self.last_audio.is_none() {
                     return Err("the microphone sent no audio".into());
                 }
                 // The volume a few words reached is no level of how somebody
                 // talks, and the bar promised the voice it wanted.
-                if self.heard_speech() && self.voiced_s < WANTED_VOICE_S {
+                if self.heard_speech() && self.voiced_s() < WANTED_VOICE_S {
                     return Err("too little speech was heard".into());
                 }
                 break;
@@ -231,7 +233,7 @@ impl<'a> Pass<'a> {
         let trusted = step.voiced();
         if trusted {
             // Never count missing audio as additional observed speech.
-            self.voiced_s += self.hop_s;
+            self.voiced_frames += 1;
             self.speech_dbfs = Some(step.features.speech_dbfs);
             if let Some(tilt) = tilt_db(frame, &self.analyzer) {
                 self.tilt_sum += tilt;
@@ -250,14 +252,15 @@ impl<'a> Pass<'a> {
         let settled = self.settled_since.map_or(Duration::ZERO, |at| at.elapsed());
         // The voice still wanted or the settling still due, whichever is
         // longer, weighed against the voice heard.
-        let remaining = (WANTED_VOICE_S - self.voiced_s)
+        let voiced_s = self.voiced_s();
+        let remaining = (WANTED_VOICE_S - voiced_s)
             .max(SETTLED_FOR.saturating_sub(settled).as_secs_f64())
             .max(0.0);
-        let done = self.voiced_s / (self.voiced_s + remaining);
+        let done = voiced_s / (voiced_s + remaining);
         if trusted || done > self.done {
             self.done = self.done.max(done);
             (self.report)(Progress::Heard {
-                voice_s: self.voiced_s,
+                voice_s: voiced_s,
                 done: self.done,
             });
         }
@@ -317,8 +320,12 @@ impl<'a> Pass<'a> {
         restored
     }
 
+    fn voiced_s(&self) -> f64 {
+        f64::from(self.voiced_frames) * self.hop_s
+    }
+
     fn heard_speech(&self) -> bool {
-        self.voiced_s >= HEARD_SPEECH_S
+        self.voiced_s() >= HEARD_SPEECH_S
     }
 
     /// What a pass that ended without an error found. Voice evidence is

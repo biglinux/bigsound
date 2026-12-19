@@ -2365,9 +2365,9 @@ if sys.argv[1:2] == ['calibrate'] and os.path.exists({str(work / 'heard')!r}):
     open(witness, 'w').write('listening')
     filtered = not os.path.exists({str(work / 'unfiltered')!r})
     print(json.dumps({{'step': 'measuring', 'filtered': filtered}}), flush=True)
-    print(json.dumps({{'step': 'listening', 'voice_seconds': 1.2, 'wanted_seconds': 3.0}}), flush=True)
+    print(json.dumps({{'step': 'listening', 'voice_seconds': 1.2, 'wanted_seconds': 3.0, 'progress': 0.4}}), flush=True)
     time.sleep(20)
-    print(json.dumps({{'step': 'listening', 'voice_seconds': 3.0, 'wanted_seconds': 3.0}}), flush=True)
+    print(json.dumps({{'step': 'listening', 'voice_seconds': 3.0, 'wanted_seconds': 3.0, 'progress': 1.0}}), flush=True)
     saved = json.load(open({str(settings)!r})) if os.path.exists({str(settings)!r}) else {{}}
     saved.setdefault('mic_calibration', {{}}).setdefault('devices', {{}})[sys.argv[3]] = {{'volume': 1.2}}
     json.dump(saved, open({str(settings)!r}, 'w'))

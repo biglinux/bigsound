@@ -578,6 +578,29 @@ fn pauses_hold_the_volume() {
     );
 }
 
+/// Guards: regression: a pause while the volume still climbs toward a quiet
+/// voice leaves the walk unfinished, so a pass waits for more voice instead of
+/// settling short of it.
+#[test]
+fn walk_outlasts_pause() {
+    let mut c = SourceController::for_calibration(0.3, -18.0, Some(-50.0)).unwrap();
+    background(&mut c, -95.0);
+    for i in 0..60 {
+        tick(&mut c, peak(i, -45.0));
+    }
+    let pause = tick(&mut c, -95.0);
+    assert!(pause.paused && pause.walking, "{}", pause.decision.state);
+    let mut i = 60;
+    while tick(&mut c, peak(i, -45.0)).walking {
+        i += 1;
+        assert!(i < 2000, "the walk never ended at {} dB", c.applied_db());
+    }
+    assert!(
+        !tick(&mut c, -95.0).walking,
+        "a reached level still walking"
+    );
+}
+
 /// Guards: regression: a dip between loud words, cut by the peak the meter
 /// still holds, is no voice the pass measures.
 #[test]

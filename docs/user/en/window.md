@@ -701,9 +701,10 @@ After the connector, the ⌄ of a microphone has:
 
 **Adjust volume** measures your voice and sets the volume of that
 microphone. Click **Start** and keep talking, at your usual loudness and
-distance, until the bar fills: it only moves while you talk, and it fills
-with 3 seconds of voice. During the measurement the noise filter stays at
-100% and the voice detector silences everything else, even where the
+distance, until the bar fills: it grows as you talk, and fills once it
+heard at least 3 seconds of voice and the volume has reached it. During the
+measurement the noise filter stays at 100% and the voice detector silences
+everything else, even where the
 microphone's filters are off, so only your voice counts; at the end the
 microphone goes back to its settings. The volume never goes up while your
 voice already reads loud, and it ends with the loudest moments of your

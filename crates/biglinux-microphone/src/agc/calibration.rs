@@ -19,8 +19,10 @@ pub enum Progress {
     /// It meters from here on, through the noise filter at full strength
     /// when `filtered`.
     Measuring { filtered: bool },
-    /// The seconds of speech heard, each time they grow.
-    Heard(f64),
+    /// The seconds of speech heard and the share of the pass done, from 0 to
+    /// 1, each time either grows. The share never falls back and reaches 1
+    /// only as the pass ends.
+    Heard { voice_s: f64, done: f64 },
 }
 
 /// Retains exclusive actuator ownership until the caller has persisted the
@@ -51,6 +53,8 @@ struct Pass<'a> {
     hop_s: f64,
     started: Instant,
     voiced_s: f64,
+    /// The share of the pass last reported done.
+    done: f64,
     speech_dbfs: Option<f64>,
     noise_dbfs: f64,
     tilt_sum: f64,
@@ -95,6 +99,7 @@ impl<'a> Pass<'a> {
             hop_s,
             started,
             voiced_s: 0.0,
+            done: 0.0,
             speech_dbfs: None,
             noise_dbfs: -120.0,
             tilt_sum: 0.0,
@@ -222,7 +227,6 @@ impl<'a> Pass<'a> {
         if trusted {
             // Never count missing audio as additional observed speech.
             self.voiced_s += self.hop_s;
-            (self.report)(Progress::Heard(self.voiced_s));
             self.speech_dbfs = Some(step.features.speech_dbfs);
             if let Some(tilt) = tilt_db(frame, &self.analyzer) {
                 self.tilt_sum += tilt;
@@ -230,17 +234,29 @@ impl<'a> Pass<'a> {
             }
         }
         let wrote = self.apply(step.requested_volume)?;
-        // A pause between words neither adds voice nor unsettles the level.
+        // A pause between words neither adds voice nor unsettles the level;
+        // a volume short of the voice's level waits for more of it.
         let paused = step.decision.state == "voice_pause";
-        if wrote || (!trusted && !paused) || step.requested_volume.is_some() {
+        if wrote || (!trusted && !paused) || step.requested_volume.is_some() || step.walking {
             self.settled_since = None;
         } else {
             self.settled_since.get_or_insert_with(Instant::now);
         }
-        Ok(self.voiced_s >= WANTED_VOICE_S
-            && self
-                .settled_since
-                .is_some_and(|at| at.elapsed() >= SETTLED_FOR))
+        let settled = self.settled_since.map_or(Duration::ZERO, |at| at.elapsed());
+        // The voice still wanted or the settling still due, whichever is
+        // longer, weighed against the voice heard.
+        let remaining = (WANTED_VOICE_S - self.voiced_s)
+            .max(SETTLED_FOR.saturating_sub(settled).as_secs_f64())
+            .max(0.0);
+        let done = self.voiced_s / (self.voiced_s + remaining);
+        if trusted || done > self.done {
+            self.done = self.done.max(done);
+            (self.report)(Progress::Heard {
+                voice_s: self.voiced_s,
+                done: self.done,
+            });
+        }
+        Ok(remaining == 0.0)
     }
 
     /// Move the volume, if the controller asked and the write interval allows.

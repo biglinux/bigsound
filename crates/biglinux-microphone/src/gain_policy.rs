@@ -152,6 +152,9 @@ pub struct GainPolicy {
     trusted_levels: Option<(f64, f64)>,
     /// Seconds of the pause in progress (see [`GainPolicy::pause`]).
     paused: f64,
+    /// Whether the last walk left the level outside the comfort zone, short
+    /// of the gain it heads for (see [`GainPolicy::walking`]).
+    walking: bool,
     manual_hold: bool,
     settle_until: f64,
 }
@@ -186,6 +189,7 @@ impl GainPolicy {
             since_trusted: f64::INFINITY,
             trusted_levels: None,
             paused: 0.0,
+            walking: false,
             manual_hold: false,
             settle_until: 0.0,
         })
@@ -234,6 +238,13 @@ impl GainPolicy {
 
     pub fn current_gain_db(&self) -> f64 {
         self.gain_db
+    }
+
+    /// Whether the gain still has a way to go: the last speech it followed
+    /// sat outside the comfort zone, and neither a bound, the noise ceiling
+    /// nor the peak guard stopped the walk. A pause keeps the answer.
+    pub fn walking(&self) -> bool {
+        self.walking
     }
 
     /// Reconcile this policy with a successful external actuator readback.
@@ -364,6 +375,7 @@ impl GainPolicy {
             let step = (rate * dt).min(delta.abs());
             self.gain_db += step.copysign(delta);
         }
+        self.walking = (requested - self.gain_db).abs() > c.deadband_db && self.gain_db != desired;
         self.steady("tracking_speech")
     }
 

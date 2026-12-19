@@ -299,8 +299,8 @@ fn start_pass(microphone: &str) -> Result<gio::Subprocess, String> {
 enum Told {
     /// It meters from here on, through the noise filter when `filtered`.
     Measuring { filtered: bool },
-    /// The seconds of speech it heard, of the seconds it wants.
-    Heard { voice: f64, wanted: f64 },
+    /// The share of the pass done, from 0 to 1.
+    Heard { progress: f64 },
 }
 
 /// What `line` of `calibrate` tells; `None` for its report and anything
@@ -312,8 +312,7 @@ fn told(line: &[u8]) -> Option<Told> {
             filtered: told["filtered"].as_bool()?,
         }),
         "listening" => Some(Told::Heard {
-            voice: told["voice_seconds"].as_f64()?,
-            wanted: told["wanted_seconds"].as_f64()?,
+            progress: told["progress"].as_f64()?,
         }),
         _ => None,
     }
@@ -400,8 +399,7 @@ impl Calibration {
         self.pass.replace(Some((task, pass)));
     }
 
-    /// What the pass told: what its meter hears, or the seconds of speech it
-    /// heard.
+    /// What the pass told: what its meter hears, or how much of it is done.
     fn show_told(&self, told: Told) {
         match told {
             Told::Measuring { filtered } => {
@@ -412,14 +410,10 @@ impl Calibration {
                 });
                 self.metered.set_visible(true);
             }
-            Told::Heard { voice, wanted } => {
-                self.progress.set_fraction((voice / wanted).clamp(0.0, 1.0));
+            Told::Heard { progress } => {
+                self.progress.set_fraction(progress.clamp(0.0, 1.0));
                 if !self.cancelling.get() {
-                    self.hearing.set_text(&if voice >= wanted {
-                        tr("Setting the volume…")
-                    } else {
-                        tr("Listening to your voice")
-                    });
+                    self.hearing.set_text(&tr("Listening to your voice"));
                 }
             }
         }
@@ -482,14 +476,9 @@ mod tests {
     /// biglinux-microphone-cli writes them, and its report, which is none.
     #[test]
     fn pass_lines_read() {
-        let line = br#"{"step":"listening","voice_seconds":1.2,"wanted_seconds":3.0}"#;
-        assert_eq!(
-            told(line),
-            Some(Told::Heard {
-                voice: 1.2,
-                wanted: 3.0
-            })
-        );
+        let line =
+            br#"{"step":"listening","voice_seconds":1.2,"wanted_seconds":3.0,"progress":0.4}"#;
+        assert_eq!(told(line), Some(Told::Heard { progress: 0.4 }));
         for filtered in [true, false] {
             let line = format!(r#"{{"step":"measuring","filtered":{filtered}}}"#);
             assert_eq!(told(line.as_bytes()), Some(Told::Measuring { filtered }));

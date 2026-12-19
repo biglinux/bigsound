@@ -36,17 +36,17 @@ pub(crate) use silent::{Cause, silent_cards};
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 
-/// The outputs or inputs a person chooses between: sound cards and
-/// Bluetooth, in the system's order (by card, then by its socket). Filters
-/// and other virtual nodes are the processing of somebody's chain, not a
-/// place to send sound.
+/// The outputs or inputs a person chooses between: sound cards, Bluetooth
+/// and virtual sinks marked as destinations, in the system's order (by card,
+/// then by its socket). Filters and other virtual nodes are the processing of
+/// somebody's chain, not a place to send sound.
 pub fn devices(graph: &Graph, kind: NodeKind) -> Vec<&Node> {
     let mut found: Vec<&Node> = graph
         .nodes()
         .filter(|node| {
             node.kind == kind
                 && node.described
-                && !node.virtual_node
+                && (!node.virtual_node || node.destination)
                 && node.link_group.is_none()
                 && !node.is_ours(&crate::audio::BIGSOUND)
         })
@@ -756,5 +756,32 @@ impl Devices {
             None => String::new(),
         };
         (name, volume)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A virtual sink is listed only when it carries the destination mark.
+    #[test]
+    fn marked_virtual_sink_listed() {
+        let mut graph = Graph::default();
+        for (id, name, destination) in [(1, "filter", false), (2, "bignetscreen", true)] {
+            graph.upsert_node(Node {
+                id,
+                kind: NodeKind::Sink,
+                name: name.into(),
+                described: true,
+                virtual_node: true,
+                destination,
+                ..Node::default()
+            });
+        }
+        let listed: Vec<&str> = devices(&graph, NodeKind::Sink)
+            .iter()
+            .map(|node| node.name.as_str())
+            .collect();
+        assert_eq!(listed, ["bignetscreen"]);
     }
 }

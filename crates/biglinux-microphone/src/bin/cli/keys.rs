@@ -206,9 +206,15 @@ fn set_denoiser(key: Key, name: &str, value: &str, settings: &mut AppSettings) -
             Some(false) => settings.noise_reduction.only_my_voice = false,
             None => return Set::Rejected(not_a_switch(name, value)),
         },
-        // The microphone's model; the output filter keeps its own.
+        // The microphone's model; the output filter keeps its own. Another
+        // model brings its own voice sensitivity; the same one keeps the
+        // person's.
         Key::Model => match NoiseModel::parse(value) {
-            Some(model) => settings.noise_reduction.model = model,
+            Some(model) if model != settings.noise_reduction.model => {
+                settings.noise_reduction.model = model;
+                settings.noise_reduction.voice_sensitivity = model.voice_sensitivity();
+            }
+            Some(_) => {}
             None => {
                 return Set::Rejected(exit_with_error(&format!(
                     "set {name}: `{value}` is not one of dfn3, dpdfnet"

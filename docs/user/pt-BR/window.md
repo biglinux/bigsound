@@ -252,7 +252,8 @@ Embaixo do cartão, um cartão por filtro:
   **Intensidade** diz quanto do ruído sai; menos deixa a voz mais natural.
   A **Detecção de voz**: "Deixa mudo enquanto
   ninguém fala. 1 mantém vozes baixas; 5 silencia mais e pode cortar
-  palavras fracas". Com o Leve e um ajuste dele feito
+  palavras fracas". Trocar a qualidade a põe no nível que combina com o
+  modelo: 3 no Leve, 1 na Alta qualidade. Com o Leve e um ajuste dele feito
   pela linha de comando (`dfn-snr-gate`, `dfn-post-filter` ou
   `dfn-startup-mute`), uma linha diz "Valores definidos pela linha de
   comando substituem os recomendados do modelo DFN3.", com **Voltar ao

@@ -17,9 +17,6 @@ pub const STRENGTH_DEFAULT: f32 = 0.9;
 pub const VOICE_GATE_DEPTH_DEFAULT: u8 = 40;
 /// 60 dB and more mutes completely; the plugin accepts more, which changes nothing.
 pub const VOICE_GATE_DEPTH_MAX: u8 = 60;
-/// Voice gate sensitivity level: 1 keeps the quietest voices and lets more noise
-/// through, 5 mutes more noise and may cut faint words.
-pub const VOICE_SENSITIVITY_DEFAULT: u8 = 3;
 pub use bigsound_core::microphone_chains::VOICE_SENSITIVITY_MAX;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -481,7 +478,7 @@ impl Default for NoiseReductionConfig {
             model: NoiseModel::default(),
             strength: STRENGTH_DEFAULT,
             voice_gate_depth_db: VOICE_GATE_DEPTH_DEFAULT,
-            voice_sensitivity: VOICE_SENSITIVITY_DEFAULT,
+            voice_sensitivity: NoiseModel::default().voice_sensitivity(),
             silence_depth: SILENCE_DEPTH_DEFAULT,
             min_snr_override_db: None,
             post_filter_beta: 0.0,

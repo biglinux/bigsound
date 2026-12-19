@@ -252,7 +252,9 @@ Under the card, one card per filter:
   on, if they were off. **Intensity** says how much of the noise goes;
   less keeps the voice more natural. **Voice
   detection**: "Mutes the sound while no one speaks. 1 keeps quiet voices;
-  5 mutes more and may cut faint words." With Light and one of its
+  5 mutes more and may cut faint words." Changing the quality sets it to
+  the level that suits the model: 3 on Light, 1 on High quality. With
+  Light and one of its
   settings made on the command line (`dfn-snr-gate`, `dfn-post-filter` or
   `dfn-startup-mute`), a line says
   "Values set on the command line replace the recommended ones for the

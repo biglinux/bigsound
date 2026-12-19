@@ -1390,8 +1390,9 @@ def speak_page(gui, work):
     default source) and says it is ready; Change changes it and leads to
     Microphones; the meter reads a recorded tone at 50 % (PipeWire's cubic
     volume, -18 dBFS: Good level), which the pill says. Even out starts at
-    30 % and turns the compressor off at 0; the noise filter's Off, Economical and
-    High quality, its intensity and when to reduce the echo reach the
+    30 % and turns the compressor off at 0; the noise filter's Off, Light and
+    High quality, each quality with its voice detection (3 and 1, set by the
+    microphone app), its intensity and when to reduce the echo reach the
     microphone app (oracle: its settings.json, its `show` and the shared
     capture entry of bigsound-devices, read as in microphone_chain). Adjust
     volume opens the calibration, Hear my voice plays the microphone back,
@@ -1420,6 +1421,12 @@ def speak_page(gui, work):
 
     def model():
         return json.loads(run([microphone_app, 'show']))['chain']['model']
+
+    def detection():
+        """The voice detection the chain keeps and the slider shows."""
+        kept = json.loads(run([microphone_app, 'show']))['chain']['voice-sensitivity']
+        shown = accessible('Detecção de voz', 'slider', showing=False).get_value_iface().get_current_value()
+        return kept, shown
 
     def echo_said():
         return menu_named('Reduzir eco do ambiente').get_description()
@@ -1487,8 +1494,10 @@ def speak_page(gui, work):
     wait_for(lambda: accessible('Intensidade', 'slider', showing=False) is None, 'the intensity waits for the filter')
     noise_filter('Alta qualidade')
     wait_for(lambda: saved('noise_reduction', 'enabled') is True and model() == 'dpdfnet', 'High quality is DPDFNet')
+    wait_for(lambda: detection() == (1, 1), 'High quality brings its voice detection')
     noise_filter('Leve')
     wait_for(lambda: model() == 'dfn3', 'Light is DFN3')
+    wait_for(lambda: detection() == (3, 3), 'Light brings its voice detection')
     slider = wait_for(lambda: accessible('Intensidade', 'slider'), 'the intensity')
     for percent in (80, 60):
         slider.get_value_iface().set_current_value(percent)

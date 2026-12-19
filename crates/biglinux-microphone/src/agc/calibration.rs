@@ -218,9 +218,7 @@ impl<'a> Pass<'a> {
             .controller
             .observe(f64::from(frame.peak_db), dt, false, true)?;
         self.noise_dbfs = step.features.noise_dbfs;
-        let trusted = step.features.speech_probability >= 0.8
-            && step.features.snr_db >= 10.0
-            && matches!(step.decision.state, "tracking_speech" | "peak_safety");
+        let trusted = step.voiced();
         if trusted {
             // Never count missing audio as additional observed speech.
             self.voiced_s += self.hop_s;

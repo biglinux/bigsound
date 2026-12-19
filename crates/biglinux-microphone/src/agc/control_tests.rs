@@ -578,6 +578,27 @@ fn pauses_hold_the_volume() {
     );
 }
 
+/// Guards: regression: a dip between loud words, cut by the peak the meter
+/// still holds, is no voice the pass measures.
+#[test]
+fn dip_under_loud_voice_unheard() {
+    let mut c = SourceController::for_calibration(1.0, -12.0, None).unwrap();
+    background(&mut c, -118.0);
+    let mut cut_dips = 0;
+    for word in 0..20 {
+        for i in 0..10 {
+            tick(&mut c, peak(word * 10 + i, -4.0));
+        }
+        // The first word builds the voice's level a dip is measured under.
+        let dip = tick(&mut c, -40.0);
+        if word > 0 {
+            assert!(dip.paused && !dip.voiced(), "word {word}");
+            cut_dips += usize::from(dip.decision.state == "peak_safety");
+        }
+    }
+    assert!(cut_dips > 0, "no dip met the peak guard");
+}
+
 /// Guards: regression: sentences whose peaks sit near full scale, each ending
 /// in the voice gate's fade to digital silence, are only ever turned down, and
 /// end with the loudest frame in the meter's Good zone (held at -9 dBFS or under).

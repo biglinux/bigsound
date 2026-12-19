@@ -87,6 +87,20 @@ pub(super) struct ControlStep {
     pub(super) decision: Decision,
     pub(super) target_db: f64,
     pub(super) requested_volume: Option<f32>,
+    /// A pause, or a dip far under the voice: the frame says nothing about
+    /// the voice's level, whatever the decision's state.
+    pub(super) paused: bool,
+}
+
+impl ControlStep {
+    /// Whether the frame is voice a calibration pass measures: clear speech
+    /// over the noise, heard while the volume follows it.
+    pub(super) fn voiced(&self) -> bool {
+        !self.paused
+            && self.features.speech_probability >= 0.8
+            && self.features.snr_db >= TRUSTED_SNR_DB
+            && matches!(self.decision.state, "tracking_speech" | "peak_safety")
+    }
 }
 
 pub(super) struct SourceController {
@@ -459,6 +473,7 @@ impl SourceController {
             decision,
             target_db,
             requested_volume,
+            paused,
         })
     }
 }

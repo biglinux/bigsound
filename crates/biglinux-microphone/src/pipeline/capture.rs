@@ -381,26 +381,15 @@ fn gate_controls(gate: GateConfig) -> [(&'static str, f64); 5] {
     ]
 }
 
-/// The compressor and gain safety as BigLoud: the slider's 0 to 1 as amount
-/// 0.2 to 1 (ratio 1 + 5 × amount), amount 0 (unity) while off, and gain
-/// safety as its limiter.
+/// The compressor and gain safety as BigLoud: the compressor's
+/// [`CompressorConfig::amount`], and gain safety as its limiter.
 fn loudness_controls(compressor: CompressorConfig, safety: GainSafety) -> [(&'static str, f64); 5] {
-    let intensity = if compressor.intensity.is_nan() {
-        0.0
-    } else {
-        f64::from(compressor.intensity.clamp(0.0, 1.0))
-    };
-    let amount = if compressor.enabled {
-        0.2 + 0.8 * intensity
-    } else {
-        0.0
-    };
     let limiter = match safety {
         GainSafety::Automatic => 1.0,
         GainSafety::Unrestricted => 0.0,
     };
     [
-        ("amount", amount),
+        ("amount", f64::from(compressor.amount())),
         ("ceiling_db", super::gain_safety::CEILING_DB),
         ("mix", 1.0),
         ("release_ms", super::gain_safety::RELEASE_S * 1000.0),

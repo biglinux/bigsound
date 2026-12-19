@@ -96,14 +96,15 @@ pub struct DeviceCalibration {
     /// chain's output or the raw device), because the two are different signals
     /// and the denoiser moves both numbers. Measured under one and metered under
     /// the other, only the level still bounds the voice (see
-    /// [`Self::voice_profile`]). `voice_compressed` says whether a compressor
-    /// raised the signal measured, by a gain nothing records.
+    /// [`Self::voice_profile`]). `voice_compression` is the compressor's
+    /// [`amount`](crate::config::CompressorConfig::amount) on a signal
+    /// measured through the chain.
     pub voice_low_dbfs: Option<f32>,
     pub voice_high_dbfs: Option<f32>,
     pub voice_tilt_low_db: Option<f32>,
     pub voice_tilt_high_db: Option<f32>,
     pub voice_metered_filtered: Option<bool>,
-    pub voice_compressed: Option<bool>,
+    pub voice_compression: Option<f32>,
 }
 
 /// What a calibration pass observed about the voice itself.
@@ -116,8 +117,8 @@ pub struct VoiceEvidence {
     pub tilt_db: f32,
     /// True when the filter chain's output was the signal measured.
     pub metered_filtered: bool,
-    /// True when a compressor in that chain raised it.
-    pub compressed: bool,
+    /// The compressor's amount in that chain, 0 on the raw device.
+    pub compression: f32,
 }
 
 impl DeviceCalibration {
@@ -139,7 +140,7 @@ impl DeviceCalibration {
             self.voice_tilt_low_db = Some(voice.tilt_db);
             self.voice_tilt_high_db = Some(voice.tilt_db);
             self.voice_metered_filtered = Some(voice.metered_filtered);
-            self.voice_compressed = Some(voice.compressed);
+            self.voice_compression = Some(voice.compression);
         }
     }
 
@@ -153,11 +154,11 @@ impl DeviceCalibration {
         self.min_volume = Some(self.min_volume.unwrap_or(self.volume).min(volume));
         self.max_volume = Some(self.max_volume.unwrap_or(self.volume).max(volume));
         let Some(voice) = voice else { return };
-        // A situation measured under the other meter, or compressed where the
-        // round was not, is not comparable with what the round already holds;
-        // it replaces rather than widens, and says so.
+        // A situation measured under the other meter, or through any other
+        // compressor amount, is not comparable with what the round already
+        // holds; it replaces rather than widens, and says so.
         if self.voice_metered_filtered != Some(voice.metered_filtered)
-            || self.voice_compressed != Some(voice.compressed)
+            || self.voice_compression != Some(voice.compression)
         {
             self.voice_low_dbfs = None;
             self.voice_high_dbfs = None;
@@ -165,7 +166,7 @@ impl DeviceCalibration {
             self.voice_tilt_high_db = None;
         }
         self.voice_metered_filtered = Some(voice.metered_filtered);
-        self.voice_compressed = Some(voice.compressed);
+        self.voice_compression = Some(voice.compression);
         self.voice_low_dbfs = Some(self.voice_low_dbfs.unwrap_or(voice.dbfs).min(voice.dbfs));
         self.voice_high_dbfs = Some(self.voice_high_dbfs.unwrap_or(voice.dbfs).max(voice.dbfs));
         self.voice_tilt_low_db = Some(
@@ -180,9 +181,10 @@ impl DeviceCalibration {
         );
     }
 
-    /// What this person's voice may look like, for a daemon metering the filter
-    /// chain's output when `metering_filtered`, else the raw device. `None` when
-    /// nothing was recorded or when the recording is half written.
+    /// What this person's voice may look like, for a daemon metering the voice
+    /// graph's output, whose compressor's amount is `chain_compression`, or
+    /// the raw device for `None`. `None` when nothing was recorded or when
+    /// the recording is half written.
     ///
     /// The bounds are generous. Level is open at the top: leaning
     /// into the microphone is still the owner, and only what arrives far below
@@ -191,17 +193,23 @@ impl DeviceCalibration {
     /// meter the tilt is open: the noise the denoiser removes moves it. The
     /// level still holds there, since a pass counts only speech 10 dB over the
     /// noise and the denoiser takes a few decibels off a voice, well inside the
-    /// margin, unless a compressor raised the voice measured: its gain can
-    /// exceed the margin, and nothing bounds the voice on the raw device.
+    /// margin. A compressor weaker than the one the voice was measured
+    /// through, or none, misses part of its gain, which can exceed the margin:
+    /// the level is open then.
     #[must_use]
-    pub fn voice_profile(&self, metering_filtered: bool) -> Option<VoiceProfile> {
+    pub fn voice_profile(&self, chain_compression: Option<f32>) -> Option<VoiceProfile> {
         let measured_filtered = self.voice_metered_filtered?;
-        // Unrecorded, as in a file written before the field, a compressor may
-        // have played.
-        if measured_filtered && !metering_filtered && self.voice_compressed != Some(false) {
-            return None;
-        }
-        let same_meter = measured_filtered == metering_filtered;
+        // A file written before the field records no compressor for a
+        // measurement through the chain.
+        let measured_compression = if measured_filtered {
+            self.voice_compression
+        } else {
+            Some(0.0)
+        };
+        // BigLoud lowers no level under a larger amount.
+        let level_holds = measured_compression
+            .is_some_and(|measured| chain_compression.unwrap_or(0.0) >= measured);
+        let same_meter = measured_filtered == chain_compression.is_some();
         let (low, tilt_low, tilt_high) = (
             self.voice_low_dbfs?,
             self.voice_tilt_low_db?,
@@ -218,7 +226,11 @@ impl DeviceCalibration {
         };
         (sane(low) && sane(tilt_low) && sane(tilt_high) && tilt_low <= tilt_high).then_some(
             VoiceProfile {
-                floor_dbfs: low - VOICE_LEVEL_MARGIN_DB,
+                floor_dbfs: if level_holds {
+                    low - VOICE_LEVEL_MARGIN_DB
+                } else {
+                    f32::NEG_INFINITY
+                },
                 tilt_low_db,
                 tilt_high_db,
             },
@@ -771,20 +783,20 @@ mod tests {
             dbfs: -24.0,
             tilt_db: -8.0,
             metered_filtered: true,
-            compressed: false,
+            compression: 0.0,
         };
         let far = VoiceEvidence {
             dbfs: -31.0,
             tilt_db: -14.0,
             metered_filtered: true,
-            compressed: false,
+            compression: 0.0,
         };
         let mut device = DeviceCalibration::default();
         device.start_round(1.57, Some(near));
         device.add_place(2.08, Some(far));
 
         let profile = device
-            .voice_profile(true)
+            .voice_profile(Some(0.0))
             .expect("two situations describe a voice");
         assert!(
             profile.admits(-24.0, -8.0),
@@ -810,7 +822,7 @@ mod tests {
 
         // Measured through the filter chain, metered raw: the denoiser moved the
         // tilt, so only the level bounds the voice.
-        let raw = device.voice_profile(false).expect("the level carries over");
+        let raw = device.voice_profile(None).expect("the level carries over");
         assert!(raw.admits(-31.0, -14.0), "the voice it was measured saying");
         assert!(raw.admits(-25.0, 4.0), "with any tilt");
         assert!(
@@ -826,10 +838,10 @@ mod tests {
                 dbfs: -40.0,
                 tilt_db: -20.0,
                 metered_filtered: false,
-                compressed: false,
+                compression: 0.0,
             }),
         );
-        let profile = device.voice_profile(false).expect("the new meter's round");
+        let profile = device.voice_profile(None).expect("the new meter's round");
         assert!(profile.admits(-40.0, -20.0));
         assert!(
             !profile.admits(-24.0, -8.0),
@@ -837,23 +849,37 @@ mod tests {
         );
     }
 
-    /// Guards: persisted data: the compressor's gain on a voice measured
-    /// through it is missing on the raw device.
+    /// Guards: persisted data: a level measured through a compressor bounds
+    /// the voice where one at least as strong plays, and only there; the tilt
+    /// stays bounded on the chain whatever its compressor.
     #[test]
-    fn compressed_level_unbounded_raw() {
-        let compressed = VoiceEvidence {
+    fn compressed_level_needs_compressor() {
+        let measured = VoiceEvidence {
             dbfs: -20.0,
             tilt_db: -8.0,
             metered_filtered: true,
-            compressed: true,
+            compression: 0.52,
         };
         let mut device = DeviceCalibration::default();
-        device.start_round(1.0, Some(compressed));
-        let filtered = device
-            .voice_profile(true)
-            .expect("the meter it was measured on");
-        assert!(!filtered.admits(-40.0, -8.0), "far under the voice");
-        assert!(device.voice_profile(false).is_none());
+        device.start_round(1.0, Some(measured));
+        for (chain_compression, bounded) in [
+            (Some(0.52), true),
+            (Some(1.0), true),
+            (Some(0.2), false),
+            (Some(0.0), false),
+            (None, false),
+        ] {
+            let profile = device
+                .voice_profile(chain_compression)
+                .expect("a measured voice");
+            assert_eq!(
+                !profile.admits(-40.0, -8.0),
+                bounded,
+                "{chain_compression:?}"
+            );
+        }
+        let weaker = device.voice_profile(Some(0.2)).expect("a measured voice");
+        assert!(!weaker.admits(-20.0, 4.0), "a keyboard, all treble");
 
         // The round's level was raised: one measured without the compressor
         // replaces it.
@@ -861,17 +887,17 @@ mod tests {
             1.2,
             Some(VoiceEvidence {
                 dbfs: -40.0,
-                compressed: false,
-                ..compressed
+                compression: 0.0,
+                ..measured
             }),
         );
-        let raw = device.voice_profile(false).expect("measured uncompressed");
+        let raw = device.voice_profile(None).expect("measured uncompressed");
         assert!(raw.admits(-40.0, -8.0) && !raw.admits(-60.0, -8.0));
     }
 
     /// Guards: persisted data: a file written before the compressor was
-    /// recorded bounds nothing on the raw device after a measurement through
-    /// the chain, and keeps the level of a raw one under the chain.
+    /// recorded bounds the level of a measurement through the chain nowhere,
+    /// and that of a raw one everywhere.
     #[test]
     fn older_calibration_without_compressor() {
         let mut device = DeviceCalibration {
@@ -882,12 +908,19 @@ mod tests {
             voice_metered_filtered: Some(true),
             ..DeviceCalibration::default()
         };
-        assert!(device.voice_profile(true).is_some());
-        assert!(device.voice_profile(false).is_none());
-
+        for chain_compression in [Some(1.0), None] {
+            let profile = device
+                .voice_profile(chain_compression)
+                .expect("a measured voice");
+            assert!(profile.admits(-60.0, -8.0), "{chain_compression:?}");
+        }
         device.voice_metered_filtered = Some(false);
-        let filtered = device.voice_profile(true).expect("a raw measurement");
-        assert!(!filtered.admits(-40.0, -8.0), "far under the voice");
+        for chain_compression in [Some(0.0), None] {
+            let profile = device
+                .voice_profile(chain_compression)
+                .expect("a measured voice");
+            assert!(!profile.admits(-60.0, -8.0), "{chain_compression:?}");
+        }
     }
 
     #[test]

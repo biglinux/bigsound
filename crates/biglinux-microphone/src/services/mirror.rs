@@ -119,19 +119,19 @@ pub fn script_key(microphone: &str) -> Option<String> {
 /// at full strength with the voice gate, so the level measured is the voice
 /// alone, in an entry marked [`bigsound_core::metadata::CALIBRATING`]. Only
 /// the mirror changes, and the next publish puts its chain back. Returns
-/// whether that chain runs the compressor.
+/// that chain's compressor amount.
 ///
 /// # Errors
 ///
 /// Those of [`publish_mirror`].
-pub fn publish_for_calibration(calibrated: &str) -> Result<bool, Error> {
-    let mut compressor_on = false;
+pub fn publish_for_calibration(calibrated: &str) -> Result<f32, Error> {
+    let mut compression = 0.0;
     Sound::connect(IDENTITY)?.change_mirror(|files, written| {
         let settings = load_settings()?;
         let mut own = played(&settings, &files.microphone_chains)?;
         let (played, _) = microphone_settings(&settings, &files.microphone_chains, calibrated)?;
         let calibrating = measured(played);
-        compressor_on = calibrating.compressor.enabled;
+        compression = calibrating.compressor.amount();
         own.insert(calibrated.to_owned(), calibrating);
         Ok(capture::capture_writes(
             written,
@@ -141,7 +141,7 @@ pub fn publish_for_calibration(calibrated: &str) -> Result<bool, Error> {
             Some(calibrated),
         ))
     })?;
-    Ok(compressor_on)
+    Ok(compression)
 }
 
 /// What a microphone that plays `played` plays while it is calibrated: its
@@ -327,6 +327,35 @@ pub fn wait_told(
         }
         std::thread::sleep(TOLD_EVERY);
     }
+}
+
+/// The settings the voice graph of microphone `name`, a `node.name`, plays:
+/// `settings` under its own chain; `None` while BigSound's script tells
+/// the raw device plays.
+///
+/// # Errors
+///
+/// Those of [`bigsound_core::sound::read_runtime`] and
+/// [`bigsound_core::state_files::microphone_chains`], and [`Error::Failed`]
+/// when the microphone's chain does not read.
+pub fn voice_graph_settings(
+    name: &str,
+    settings: &AppSettings,
+) -> Result<Option<AppSettings>, Error> {
+    let Some(runtime) = bigsound_core::sound::read_runtime(IDENTITY)? else {
+        return Ok(None);
+    };
+    let told = Capturing::told(&runtime);
+    let Some((key, _)) =
+        Capturing::of(&told, name).filter(|(_, told)| told.graph == capture::VOICE_GRAPH)
+    else {
+        return Ok(None);
+    };
+    let chains = bigsound_core::state_files::microphone_chains()?;
+    let (played, _) = microphone_settings(settings, &chains, key)?;
+    // A switch just turned off reaches the files before the script drops
+    // the graph.
+    Ok(capture::filter_wanted(&played).then_some(played))
 }
 
 /// Whether BigSound's script tells that the microphone `name` plays its

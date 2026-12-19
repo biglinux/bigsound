@@ -120,11 +120,11 @@ fn tilt_db(frame: &SpectrumFrame, config: &AnalyzerConfig) -> Option<f64> {
 /// The raw floor this controller measures is what the microphone's own converter
 /// produces, not what the chain delivers: with noise reduction on, that hiss is
 /// gone by the time anybody hears it. Vetoing a boost over it blocks every mic
-/// whose converter is noisy: most built-in and webcam microphones.
-fn noise_ceiling(settings: &AppSettings, metered_filtered: bool) -> Option<f64> {
-    noise_ceiling_after(
-        metered_filtered && !settings.mic_bypass && settings.noise_reduction.enabled,
-    )
+/// whose converter is noisy: most built-in and webcam microphones. `chain`
+/// holds the settings the voice graph the meter hears plays, `None` for the
+/// raw device.
+fn noise_ceiling(chain: Option<&AppSettings>) -> Option<f64> {
+    noise_ceiling_after(chain.is_some_and(|played| played.noise_reduction.enabled))
 }
 
 /// The noise ceiling of a meter that hears the noise filter's output when
@@ -175,7 +175,7 @@ fn pass_config(base_db: f64, noise_ceiling_dbfs: Option<f64>) -> crate::gain_pol
 enum Wake {
     /// The graph cache changed: a node, a link, the default or a volume.
     Graph,
-    /// A new `settings.json` was written.
+    /// A new `settings.json` or `microphone-chains.json` was written.
     Settings,
     /// An event from the audio monitor of the given generation.
     Audio(u64, Event),
@@ -187,8 +187,12 @@ enum Wake {
 pub fn run() -> std::process::ExitCode {
     info!("level: daemon started; acting only inside a calibrated window");
     let (wake, wakes) = mpsc::channel();
-    if let Err(error) = watch_settings(wake.clone()) {
-        error!("level: cannot follow the settings file: {error}");
+    let followed = [
+        crate::config::settings_file(),
+        bigsound_core::state_files::microphone_chains_path(),
+    ];
+    if let Err(error) = watch_settings(wake.clone(), &followed) {
+        error!("level: cannot follow the settings files: {error}");
         return std::process::ExitCode::FAILURE;
     }
     let mut reported = String::new();
@@ -251,22 +255,26 @@ fn wait_for_settings(wakes: &mpsc::Receiver<Wake>) {
     }
 }
 
-/// Wake the daemon whenever `settings.json` is replaced. The file is written
-/// atomically, so a write closing in its directory or a rename into it is the
-/// event to follow.
-fn watch_settings(wake: mpsc::Sender<Wake>) -> std::io::Result<()> {
+/// Wake the daemon whenever one of `files` is replaced or removed:
+/// `settings.json` and BigSound's `microphone-chains.json`, each microphone's
+/// own chain. Both are written atomically, so a write closing in their
+/// directory or a rename into it is the event to follow. The watch ends at
+/// the first event after the daemon is gone.
+fn watch_settings(
+    wake: mpsc::Sender<Wake>,
+    files: &[std::path::PathBuf],
+) -> std::io::Result<std::thread::JoinHandle<()>> {
     use std::io::Read;
     use std::os::fd::FromRawFd;
     use std::os::unix::ffi::OsStrExt;
 
-    let path = crate::config::settings_file();
-    let (Some(dir), Some(name)) = (path.parent(), path.file_name()) else {
-        return Err(std::io::Error::other("settings path has no directory"));
-    };
-    std::fs::create_dir_all(dir)?;
-    let name = name.as_bytes().to_vec();
-    let folder = dir.to_path_buf();
-    let dir = std::ffi::CString::new(dir.as_os_str().as_bytes())?;
+    /// One file followed through the watch on its directory.
+    struct Followed {
+        dir: std::ffi::CString,
+        name: Vec<u8>,
+        descriptor: i32,
+    }
+
     // SAFETY: inotify_init1 takes only flags; a non-negative result is a new
     // descriptor this function owns.
     let fd = unsafe { libc::inotify_init1(libc::IN_CLOEXEC) };
@@ -275,30 +283,67 @@ fn watch_settings(wake: mpsc::Sender<Wake>) -> std::io::Result<()> {
     }
     // SAFETY: `fd` was just opened and is owned by nothing else.
     let mut events = unsafe { std::fs::File::from_raw_fd(fd) };
-    // SAFETY: `fd` is a live inotify descriptor for the thread's life and
-    // `dir` a NUL-terminated path.
-    let add_watch = move || unsafe {
-        libc::inotify_add_watch(fd, dir.as_ptr(), libc::IN_CLOSE_WRITE | libc::IN_MOVED_TO) >= 0
+    // The watch descriptor of `dir`, negative when the kernel refused it.
+    // SAFETY: `fd` is a live inotify descriptor for the thread's life, which
+    // `events` owns, and `dir` a NUL-terminated path.
+    let add_watch = move |dir: &std::ffi::CStr| unsafe {
+        libc::inotify_add_watch(
+            fd,
+            dir.as_ptr(),
+            libc::IN_CLOSE_WRITE | libc::IN_MOVED_TO | libc::IN_DELETE | libc::IN_MOVED_FROM,
+        )
     };
-    if !add_watch() {
-        return Err(std::io::Error::last_os_error());
+    let mut followed = Vec::new();
+    for path in files {
+        let (Some(dir), Some(name)) = (path.parent(), path.file_name()) else {
+            return Err(std::io::Error::other(format!(
+                "{} has no directory",
+                path.display()
+            )));
+        };
+        std::fs::create_dir_all(dir)?;
+        let dir = std::ffi::CString::new(dir.as_os_str().as_bytes())?;
+        let descriptor = add_watch(&dir);
+        if descriptor < 0 {
+            return Err(std::io::Error::last_os_error());
+        }
+        followed.push(Followed {
+            dir,
+            name: name.as_bytes().to_vec(),
+            descriptor,
+        });
     }
-    std::thread::Builder::new()
+    let watcher = std::thread::Builder::new()
         .name("agc-settings-watch".into())
         .spawn(move || {
             // Room for several events; each is a 16-byte header and its name.
             let mut buffer = [0_u8; 4096];
             while let Ok(read) = events.read(&mut buffer) {
                 let mut changed = false;
-                let mut gone = false;
-                for (mask, file) in events_in(&buffer[..read]) {
-                    changed |= file == name.as_slice();
-                    gone |= mask & libc::IN_IGNORED != 0;
+                let mut gone = Vec::new();
+                for (descriptor, mask, name) in events_in(&buffer[..read]) {
+                    for (index, target) in followed.iter().enumerate() {
+                        if target.descriptor == descriptor {
+                            changed |= name == target.name.as_slice();
+                            if mask & libc::IN_IGNORED != 0 {
+                                gone.push(index);
+                            }
+                        }
+                    }
                 }
-                // The folder went, and its watch with it: watch the one made
-                // in its place, whose settings are new.
-                if gone {
-                    while std::fs::create_dir_all(&folder).is_err() || !add_watch() {
+                // A folder went, and its watch with it: watch the one made
+                // in its place, whose file is new.
+                for index in gone {
+                    let target = &mut followed[index];
+                    let folder = std::ffi::OsStr::from_bytes(target.dir.as_bytes());
+                    loop {
+                        if std::fs::create_dir_all(folder).is_ok() {
+                            let descriptor = add_watch(&target.dir);
+                            if descriptor >= 0 {
+                                target.descriptor = descriptor;
+                                break;
+                            }
+                        }
                         std::thread::sleep(Duration::from_secs(1));
                     }
                     changed = true;
@@ -308,19 +353,22 @@ fn watch_settings(wake: mpsc::Sender<Wake>) -> std::io::Result<()> {
                 }
             }
         })?;
-    Ok(())
+    Ok(watcher)
 }
 
-/// The mask and file name of each `struct inotify_event` record in a buffer.
-fn events_in(buffer: &[u8]) -> impl Iterator<Item = (u32, &[u8])> {
+/// The watch descriptor, mask and file name of each `struct inotify_event`
+/// record in a buffer.
+fn events_in(buffer: &[u8]) -> impl Iterator<Item = (i32, u32, &[u8])> {
     let mut rest = buffer;
     std::iter::from_fn(move || {
         let header = rest.get(..16)?;
+        let descriptor = i32::from_ne_bytes(header[..4].try_into().ok()?);
         let mask = u32::from_ne_bytes(header[4..8].try_into().ok()?);
         let len = u32::from_ne_bytes(header[12..16].try_into().ok()?) as usize;
         let name = rest.get(16..16 + len)?;
         rest = &rest[16 + len..];
         Some((
+            descriptor,
             mask,
             name.split(|byte| *byte == 0).next().unwrap_or_default(),
         ))
@@ -345,7 +393,6 @@ struct Daemon<'a> {
     wake: mpsc::Sender<Wake>,
     controller: SourceController,
     clock: session::FrameClock,
-    metering_filtered: bool,
     voice_profile: Option<VoiceProfile>,
     muted: bool,
     metering: bool,
@@ -505,11 +552,13 @@ impl Daemon<'_> {
             return Err("invalid live gain window".into());
         }
         self.enforce_range |= self.controller.window() != old;
-        self.metering_filtered = crate::services::mirror::voice_graph_on(&self.source.node_name);
+        let chain =
+            crate::services::mirror::voice_graph_settings(&self.source.node_name, &settings)
+                .map_err(|e| e.to_string())?;
         self.voice_profile = calibration_for(&settings, &self.source.node_name)
-            .and_then(|d| d.voice_profile(self.metering_filtered));
+            .and_then(|d| d.voice_profile(chain.as_ref().map(|played| played.compressor.amount())));
         self.controller
-            .set_noise_ceiling(noise_ceiling(&settings, self.metering_filtered));
+            .set_noise_ceiling(noise_ceiling(chain.as_ref()));
         Ok(true)
     }
 
@@ -747,15 +796,14 @@ impl Daemon<'_> {
 /// A controller held inside the calibrated `(low, high)` window, starting at
 /// `volume`.
 fn window_controller(
-    settings: &AppSettings,
     volume: f32,
     (low, high): (f32, f32),
-    metering_filtered: bool,
+    chain: Option<&AppSettings>,
 ) -> Result<SourceController, String> {
     let mut controller = SourceController::new(
         volume,
         f64::from(CALIBRATION_TARGET_DBFS),
-        noise_ceiling(settings, metering_filtered),
+        noise_ceiling(chain),
     )?;
     if !controller.set_window(low, high) {
         return Err("range contains no writable nonzero volume".into());
@@ -782,12 +830,13 @@ fn drive(
     let meter = watch
         .meter_source(&source)
         .ok_or("no unambiguous microphone meter")?;
-    let metering_filtered = crate::services::mirror::voice_graph_on(&source.node_name);
+    let chain = crate::services::mirror::voice_graph_settings(&source.node_name, &settings)
+        .map_err(|e| e.to_string())?;
     let (volume, muted) = session::read_owned(&source, watch)?;
-    let controller = window_controller(&settings, volume, window, metering_filtered)?;
+    let controller = window_controller(volume, window, chain.as_ref())?;
     let config = agc_monitor_config(&meter)?;
     let voice_profile = calibration_for(&settings, &source.node_name)
-        .and_then(|d| d.voice_profile(metering_filtered));
+        .and_then(|d| d.voice_profile(chain.as_ref().map(|played| played.compressor.amount())));
     let monitor = AudioMonitor::start(config.clone());
     let mutex = session::ActuatorMutex::open().map_err(|e| e.to_string())?;
     let now = Instant::now();
@@ -801,7 +850,6 @@ fn drive(
         wake: wake.clone(),
         controller,
         clock: session::FrameClock::default(),
-        metering_filtered,
         voice_profile,
         muted,
         metering: false,
@@ -825,18 +873,61 @@ mod tests {
     use super::*;
 
     #[test]
-    fn inotify_records_yield_their_names() {
+    fn inotify_buffer_yields_whole_records() {
         let mut buffer = Vec::new();
-        for (name, padded) in [("settings.json.tmp", 20), ("settings.json", 16)] {
-            buffer.extend_from_slice(&[0; 12]);
+        for (descriptor, name, padded) in [
+            (1_i32, "settings.json.tmp", 20),
+            (2, "microphone-chains.json", 24),
+        ] {
+            buffer.extend_from_slice(&descriptor.to_ne_bytes());
+            buffer.extend_from_slice(&[0; 8]);
             buffer.extend_from_slice(&(padded as u32).to_ne_bytes());
             let mut field = name.as_bytes().to_vec();
             field.resize(padded, 0);
             buffer.extend(field);
         }
-        let names: Vec<&[u8]> = events_in(&buffer).map(|(_, name)| name).collect();
-        assert_eq!(names, [&b"settings.json.tmp"[..], b"settings.json"]);
+        let records: Vec<(i32, &[u8])> = events_in(&buffer)
+            .map(|(descriptor, _, name)| (descriptor, name))
+            .collect();
+        assert_eq!(
+            records,
+            [
+                (1, &b"settings.json.tmp"[..]),
+                (2, b"microphone-chains.json")
+            ]
+        );
         assert_eq!(events_in(&buffer[..20]).count(), 0);
+    }
+
+    /// Replacing or removing a followed file wakes the daemon, in either
+    /// folder; another file beside it does not.
+    #[test]
+    fn followed_files_wake_daemon() {
+        let home = tempfile::tempdir().expect("a temporary folder");
+        let files = [
+            home.path().join("biglinux-microphone/settings.json"),
+            home.path().join("bigsound/microphone-chains.json"),
+        ];
+        let (wake, wakes) = mpsc::channel();
+        let watcher = watch_settings(wake, &files).expect("the folders are watched");
+        let replace = |path: &std::path::Path| {
+            big_os_kit::storage::atomic_write_private(path, b"{}").expect("an atomic replace");
+        };
+        let woken = |within| matches!(wakes.recv_timeout(within), Ok(Wake::Settings));
+        std::fs::write(home.path().join("bigsound/device-controls.json"), "{}")
+            .expect("a file beside them");
+        assert!(!woken(Duration::from_millis(300)), "another file");
+        for file in &files {
+            replace(file);
+            assert!(woken(Duration::from_secs(5)), "{}", file.display());
+        }
+        std::fs::remove_file(&files[1]).expect("a chain written");
+        assert!(woken(Duration::from_secs(5)), "the chains removed");
+        // The watch ends before the temporary folder is removed, which it
+        // would make again.
+        drop(wakes);
+        replace(&files[0]);
+        watcher.join().expect("the watch ends");
     }
 
     /// The journey a pass exists for: a webcam left at 30% whose voice arrives at -45 dBFS when the

@@ -781,6 +781,35 @@ mod tests {
         assert!(floor.abs() < 0.5, "-60 dBFS lifted by {floor} dB");
     }
 
+    /// Guards: regression: at any input level a larger amount never lowers
+    /// the output, so a level measured at one amount bounds any larger one.
+    #[test]
+    fn larger_amount_never_lowers_a_level() {
+        for rms_db in [-45.0, -35.0, -25.0, -15.0] {
+            let input = noise(48000, rms_db);
+            let mut last = f32::NEG_INFINITY;
+            for amount in [0.0, 0.2, 0.4, 0.6, 0.8, 1.0] {
+                let params = LoudnessParams {
+                    amount,
+                    level: 0.0,
+                    target_lufs: TARGET_LUFS.default as f32,
+                    night: false,
+                    ceiling_db: -1.0,
+                    mix: 1.0,
+                    release_ms: 100.0,
+                    limiter: true,
+                    bypass: false,
+                };
+                let lift = lift_db(&mut LoudnessProcessor::new(SR, params), &input);
+                assert!(
+                    lift >= last - 0.1,
+                    "{rms_db} dBFS at amount {amount}: lifted {lift} dB, {last} dB before"
+                );
+                last = lift;
+            }
+        }
+    }
+
     /// With the limiter off, a peak after a quiet stretch meets the whole
     /// makeup: the output exceeds the input clamp, and stays within
     /// [`LoudnessParams::largest_gain`] of it.

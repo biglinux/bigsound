@@ -270,6 +270,7 @@ yet), `missing` (it plays without the graph, a problem), `unknown` (no
 | 0 | The command did what it was asked, or `bigsound doctor` found no problem. |
 | 1 | The request was refused or could not be carried out (the message says why: no PipeWire, no BigSound configuration in WirePlumber, another program changing the files for more than 5 seconds, a file from a newer BigSound version, a SOFA file that does not work, or, in `bigsound voice set`, the microphone app's command failing), the `profile export` file already exists, `bigsound sync` could not publish the microphones' settings, or `bigsound doctor` found a problem. |
 | 2 | The command was typed wrong: unknown command, missing argument, a value that is not a number, or `profile export` with no name and no `--current` (or with both, or with `--name` without `--current`). The message shows the correct usage. |
+| 3 | `voice stream`, or `voice forget --keep-playing` with a sound cleaned, after BigSound was updated: WirePlumber still runs the scripts of the version before, which ignore a choice kept until a sound ends. Restart WirePlumber (`systemctl --user restart wireplumber.service`), as the tray applet offers. |
 
 Two commands are internal and do not appear in the help.
 `bigsound notify-faults` tells the desktop about plugins that failed:

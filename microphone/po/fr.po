@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biglinux-microphone\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 15:10-0300\n"
+"POT-Creation-Date: 2026-12-19 12:42-0300\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -30,6 +30,12 @@ msgid "Another program is changing the settings. Try again."
 msgstr "Un autre programme modifie les réglages. Réessayez."
 
 #: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:25
+msgid "BigSound was updated. Restart the sound service to finish the update."
+msgstr ""
+"BigSound a été mis à jour. Redémarrez le service audio pour terminer la mise "
+"à jour."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:26
 #: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:64
 #: applet/br.com.biglinux.micnoise/contents/ui/main.qml:40
 msgid "Some audio filters are not ready. Open settings to check them."
@@ -37,7 +43,7 @@ msgstr ""
 "Certains filtres audio ne sont pas prêts. Ouvrez les paramètres pour les "
 "vérifier."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:26
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:27
 msgid ""
 "The change was made, but its result could not be read. Open settings for "
 "details."
@@ -45,7 +51,7 @@ msgstr ""
 "La modification a été faite, mais son résultat n’a pas pu être lu. Ouvrez "
 "les réglages pour les détails."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:27
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:28
 msgid ""
 "The change could not be applied. Your previous choices have been kept where "
 "possible. Open settings for details."
@@ -53,6 +59,10 @@ msgstr ""
 "La modification n'a pas pu être appliquée. Vos choix précédents ont été "
 "conservés lorsque c'était possible. Ouvrez les paramètres pour plus de "
 "détails."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:59
+msgid "Restart the sound service"
+msgstr "Redémarrer le service audio"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:45
 #: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:136
@@ -139,7 +149,7 @@ msgstr "Enregistre sans filtres"
 msgid "Cleans your voice for calls and recordings"
 msgstr "Nettoie votre voix pour les appels et les enregistrements"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:253
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:256
 msgid "Open settings…"
 msgstr "Ouvrir les paramètres…"
 

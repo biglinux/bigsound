@@ -175,6 +175,12 @@ PlasmoidItem {
         }
         change(command, { program: program, serial: -1, enabled: enabled, always: true })
     }
+    // WirePlumber loads the scripts an update installed. The command ends once
+    // bigsound-sync.service, which follows WirePlumber's restart, published the
+    // settings again, so the state read after it is not the restart's.
+    function restartSoundService() {
+        change("systemctl --user restart wireplumber.service && systemctl --user start bigsound-sync.service")
+    }
     function openSettings() {
         executable.exec(openConfigCommand)
         expanded = false

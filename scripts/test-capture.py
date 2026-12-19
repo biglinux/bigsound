@@ -1211,13 +1211,14 @@ def listen_and_cancel(s, microphone, holder, name):
 
 def check_calibration_filtered(s):
     """A pass levels the voice through the noise filter at full strength
-    (30 dB of DFN3) and its voice gate muting whole (60 dB) wherever the microphone's graph runs: in the echo
-    canceler's converter while the canceler holds the microphone, which the
-    canceler's smart-filter routing makes the meter record, and in the
-    microphone's own converter with the microphones' switch off. Oracle: the
-    meter's link and the holder's controls in pw-dump while it listens, the
-    script's echo of the entry marked calibrating in `capturing`; the volume
-    and the chain come back after SIGTERM."""
+    (30 dB of DFN3) and its voice gate muting whole (60 dB) wherever the
+    microphone's graph runs: in the echo canceler's converter while the
+    canceler holds the microphone, which the canceler's smart-filter routing
+    makes the meter record, and in the microphone's own converter with the
+    microphones' switch off. Oracle: the meter's link and the holder's controls
+    in pw-dump while it listens, the script's echo of the entry marked
+    calibrating in `capturing`; the volume and the chain come back after
+    SIGTERM."""
     echo = shown_every(s)['echo']
     sink, source = (s.run('pactl', f'get-default-{kind}').strip() for kind in ('sink', 'source'))
     s.run('pactl', 'set-default-sink', CARD_SINK)

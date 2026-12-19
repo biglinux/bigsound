@@ -2336,11 +2336,11 @@ def app_beside_stand_in(target, work):
     """A copy of the window in `work/bin`, beside every program of `target`
     but the microphone app's command line, whose stand-in runs the real one
     unless `work/heard` exists: then `calibrate` tells it measures, through
-    the noise filter unless `work/unfiltered` exists, then 1.2 s of the 3 s
-    of speech it wants, listens 20 s and saves a pass that heard speech, as
-    the real one does, which no fake microphone can give it. VoxLock's words take their answers from `work` (see
-    VOXLOCK_STAND_IN): no fake microphone holds a voice, and the plugin may
-    not be installed. Returns the window's path."""
+    the noise filter unless `work/unfiltered` exists, then 1.2 s of the 3 s of
+    speech it wants, listens 20 s and saves a pass that heard speech, as the
+    real one does, which no fake microphone can give it. VoxLock's words take
+    their answers from `work` (see VOXLOCK_STAND_IN): no fake microphone holds
+    a voice, and the plugin may not be installed. Returns the window's path."""
     bin_dir = work / 'bin'
     bin_dir.mkdir()
     for program in target.iterdir():

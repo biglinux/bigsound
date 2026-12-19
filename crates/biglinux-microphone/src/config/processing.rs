@@ -19,20 +19,3 @@ impl Default for CompressorConfig {
         }
     }
 }
-
-impl CompressorConfig {
-    /// BigLoud's amount for this compressor: 0.2 to 1 from the intensity
-    /// (ratio 1 + 5 × amount), 0 (unity) while off.
-    #[must_use]
-    pub fn amount(&self) -> f32 {
-        if !self.enabled {
-            return 0.0;
-        }
-        let intensity = if self.intensity.is_nan() {
-            0.0
-        } else {
-            self.intensity.clamp(0.0, 1.0)
-        };
-        0.2 + 0.8 * intensity
-    }
-}

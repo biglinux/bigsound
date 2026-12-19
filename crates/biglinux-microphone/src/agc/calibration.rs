@@ -16,8 +16,8 @@ const PUBLISHED_WITHIN: Duration = Duration::from_secs(3);
 
 /// What a pass tells while it runs.
 pub enum Progress {
-    /// It meters from here on, through the noise filter at full strength
-    /// when `filtered`.
+    /// It meters from here on, on the output of the noise filter alone when
+    /// `filtered` (see [`mirror::publish_for_calibration`]).
     Measuring { filtered: bool },
     /// The seconds of speech heard and the share of the pass done, from 0 to
     /// 1, each time either grows. The share never falls back and reaches 1
@@ -334,7 +334,7 @@ impl<'a> Pass<'a> {
         &self,
         entry_volume: f32,
         base_db: f64,
-        chain: Option<&AppSettings>,
+        filtered: bool,
         volume_restored: bool,
     ) -> Outcome {
         let heard_speech = self.heard_speech();
@@ -343,9 +343,7 @@ impl<'a> Pass<'a> {
                 self.speech_dbfs.map(|level| VoiceEvidence {
                     dbfs: (level - base_db) as f32,
                     tilt_db: (self.tilt_sum / f64::from(self.tilt_n)) as f32,
-                    metered_filtered: chain.is_some(),
-                    compression: chain.map_or(0.0, |played| played.compressor.amount()),
-                    equalizer_db: chain.map_or(0.0, |played| played.equalizer.loudness_db()),
+                    denoised: filtered,
                 })
             })
             .flatten();
@@ -393,9 +391,9 @@ fn claim_microphone(
 /// caller's save. `cancel` set while it listens ends the pass as a failure;
 /// `report` hears the pass's [`Progress`].
 ///
-/// The voice alone sets the level: for the pass the microphone plays its
-/// noise filter at full strength with the voice gate, and its own chain
-/// again after it, however the pass ends.
+/// The voice alone sets the level: for the pass the microphone plays the
+/// noise filter alone (see [`mirror::publish_for_calibration`]), and its own
+/// chain again after it, however the pass ends.
 pub fn calibrate_held(
     seconds: f64,
     microphone: Option<&str>,
@@ -411,10 +409,8 @@ pub fn calibrate_held(
     let key = mirror::script_key(&source.node_name);
     let metered = match &key {
         Some(key) => {
-            let chain = mirror::publish_for_calibration(key).map_err(|e| e.to_string())?;
-            let filtered = match mirror::wait_told(&source.node_name, PUBLISHED_WITHIN, |echo| {
-                echo.calibrating
-            }) {
+            mirror::publish_for_calibration(key).map_err(|e| e.to_string())?;
+            match mirror::wait_told(&source.node_name, PUBLISHED_WITHIN, |echo| echo.calibrating) {
                 Ok(Some(played)) => Ok(played.graph == VOICE_GRAPH),
                 // A WirePlumber started before an update runs a script that
                 // never echoes the mark; the graph it tells still holds.
@@ -423,17 +419,16 @@ pub fn calibrate_held(
                     Ok(mirror::voice_graph_on(&source.node_name))
                 }
                 Err(e) => Err(e.to_string()),
-            };
-            filtered.map(|filtered| filtered.then_some(chain))
+            }
         }
-        None => Ok(None),
+        None => Ok(false),
     };
-    let measured = metered.and_then(|chain| {
+    let measured = metered.and_then(|filtered| {
         measure(
             seconds,
             (&watch, &source, &meter),
             entry_volume,
-            chain.as_ref(),
+            filtered,
             (cancel, report),
         )
     });
@@ -458,15 +453,14 @@ pub fn calibrate_held(
 }
 
 /// One pass on `source` from `entry_volume`, read on `meter` through the
-/// voice graph that plays `chain`, or unfiltered for `None`.
+/// noise filter alone when `filtered`.
 fn measure(
     seconds: f64,
     (watch, source, meter): (&SourceWatch, &Source, &Source),
     entry_volume: f32,
-    chain: Option<&AppSettings>,
+    filtered: bool,
     (cancel, report): (&AtomicBool, &dyn Fn(Progress)),
 ) -> Result<Outcome, String> {
-    let filtered = chain.is_some();
     let controller = SourceController::for_calibration(
         entry_volume,
         f64::from(CALIBRATION_TARGET_DBFS),
@@ -492,7 +486,7 @@ fn measure(
     // Synchronous teardown on success AND every error path.
     monitor.shutdown();
     let volume_restored = pass.conclude(result, entry_volume)?;
-    Ok(pass.outcome(entry_volume, base_db, chain, volume_restored))
+    Ok(pass.outcome(entry_volume, base_db, filtered, volume_restored))
 }
 
 fn restore(

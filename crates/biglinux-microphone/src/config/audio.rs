@@ -92,22 +92,18 @@ pub struct DeviceCalibration {
     /// response, EQ, distance and room acoustics can all change this index; it
     /// does not reliably distinguish an owner from television or other voices.
     ///
-    /// `voice_metered_filtered` says which signal was measured (the filter
-    /// chain's output or the raw device), because the two are different signals
-    /// and the denoiser moves both numbers. Measured under one and metered under
-    /// the other, only the level still bounds the voice (see
-    /// [`Self::voice_profile`]). `voice_compression` is the compressor's
-    /// [`amount`](crate::config::CompressorConfig::amount) on a signal
-    /// measured through the chain, and `voice_equalizer_db` the loudness its
-    /// equalizer added (see
-    /// [`EqualizerConfig::loudness_db`](crate::config::EqualizerConfig::loudness_db)).
+    /// `voice_denoised` says which signal was measured: the output of the
+    /// noise filter alone, which a pass plays (see
+    /// [`publish_for_calibration`](crate::services::mirror::publish_for_calibration)),
+    /// or the raw device, where BigSound's script does not reach. Files
+    /// written without it hold a voice measured through the person's own
+    /// chain, by gains nothing records: it bounds nothing (see
+    /// [`Self::voice_profile`]).
     pub voice_low_dbfs: Option<f32>,
     pub voice_high_dbfs: Option<f32>,
     pub voice_tilt_low_db: Option<f32>,
     pub voice_tilt_high_db: Option<f32>,
-    pub voice_metered_filtered: Option<bool>,
-    pub voice_compression: Option<f32>,
-    pub voice_equalizer_db: Option<f32>,
+    pub voice_denoised: Option<bool>,
 }
 
 /// What a calibration pass observed about the voice itself.
@@ -118,12 +114,9 @@ pub struct VoiceEvidence {
     /// Legacy difference of mean log-band magnitudes above/below 2 kHz;
     /// not integrated energy, distance or speaker identity.
     pub tilt_db: f32,
-    /// True when the filter chain's output was the signal measured.
-    pub metered_filtered: bool,
-    /// The compressor's amount in that chain, 0 on the raw device.
-    pub compression: f32,
-    /// The loudness in dB that chain's equalizer added, 0 on the raw device.
-    pub equalizer_db: f32,
+    /// True when the output of the noise filter alone was the signal
+    /// measured, false for the raw device.
+    pub denoised: bool,
 }
 
 impl DeviceCalibration {
@@ -144,9 +137,7 @@ impl DeviceCalibration {
             self.voice_high_dbfs = Some(voice.dbfs);
             self.voice_tilt_low_db = Some(voice.tilt_db);
             self.voice_tilt_high_db = Some(voice.tilt_db);
-            self.voice_metered_filtered = Some(voice.metered_filtered);
-            self.voice_compression = Some(voice.compression);
-            self.voice_equalizer_db = Some(voice.equalizer_db);
+            self.voice_denoised = Some(voice.denoised);
         }
     }
 
@@ -160,20 +151,16 @@ impl DeviceCalibration {
         self.min_volume = Some(self.min_volume.unwrap_or(self.volume).min(volume));
         self.max_volume = Some(self.max_volume.unwrap_or(self.volume).max(volume));
         let Some(voice) = voice else { return };
-        // A situation measured under the other meter, or through any other
-        // compressor amount or equalizer loudness, is not comparable with what
-        // the round already holds; it replaces rather than widens, and says so.
-        if self.voice_metered_filtered != Some(voice.metered_filtered)
-            || self.measured_gain() != Some((voice.compression, voice.equalizer_db))
-        {
+        // A situation measured under the other meter is not comparable with
+        // what the round already holds; it replaces rather than widens, and
+        // says so.
+        if self.voice_denoised != Some(voice.denoised) {
             self.voice_low_dbfs = None;
             self.voice_high_dbfs = None;
             self.voice_tilt_low_db = None;
             self.voice_tilt_high_db = None;
         }
-        self.voice_metered_filtered = Some(voice.metered_filtered);
-        self.voice_compression = Some(voice.compression);
-        self.voice_equalizer_db = Some(voice.equalizer_db);
+        self.voice_denoised = Some(voice.denoised);
         self.voice_low_dbfs = Some(self.voice_low_dbfs.unwrap_or(voice.dbfs).min(voice.dbfs));
         self.voice_high_dbfs = Some(self.voice_high_dbfs.unwrap_or(voice.dbfs).max(voice.dbfs));
         self.voice_tilt_low_db = Some(
@@ -188,17 +175,6 @@ impl DeviceCalibration {
         );
     }
 
-    /// The compressor's amount and the equalizer's loudness the voice was
-    /// measured through, both 0 on the raw device; `None` for a measurement
-    /// through the chain that a file written before them does not record.
-    fn measured_gain(&self) -> Option<(f32, f32)> {
-        if self.voice_metered_filtered? {
-            Some((self.voice_compression?, self.voice_equalizer_db?))
-        } else {
-            Some((0.0, 0.0))
-        }
-    }
-
     /// What this person's voice may look like, for a daemon metering the
     /// output of the voice graph that plays `chain`, or the raw device for
     /// `None`. `None` when nothing was recorded or when the recording is half
@@ -207,33 +183,26 @@ impl DeviceCalibration {
     /// The bounds are generous. Level is open at the top: leaning
     /// into the microphone is still the owner, and only what arrives far below
     /// anything they were measured saying is refused. Tilt is bounded both ways:
-    /// a wall takes treble off a voice and a keyboard adds it. Under the other
-    /// meter the tilt is open: the noise the denoiser removes moves it. The
-    /// level still holds there, since a pass counts only speech 10 dB over the
-    /// noise and the denoiser takes a few decibels off a voice, well inside the
-    /// margin. A compressor weaker than the one the voice was measured
-    /// through, or none, misses part of its gain, which can exceed the margin:
-    /// the level is open then. An equalizer that adds less loudness than the
-    /// one measured through lowers the floor by the difference.
+    /// a wall takes treble off a voice and a keyboard adds it. The level holds
+    /// under any chain: a pass counts only speech 10 dB over the noise, a
+    /// denoiser takes a few decibels off a voice, well inside the margin, and
+    /// BigLoud lowers no voice under the ceiling; an equalizer that takes
+    /// loudness off lowers the floor by as much. The tilt holds only on the
+    /// spectrum measured: the noise a denoiser removes moves it, and an
+    /// equalizer reshapes it.
     #[must_use]
     pub fn voice_profile(&self, chain: Option<&AppSettings>) -> Option<VoiceProfile> {
-        let measured_filtered = self.voice_metered_filtered?;
-        let (chain_compression, chain_equalizer_db) = chain.map_or((0.0, 0.0), |played| {
-            (played.compressor.amount(), played.equalizer.loudness_db())
-        });
-        // BigLoud lowers no level under a larger amount.
-        let floor_drop_db = self
-            .measured_gain()
-            .filter(|&(compression, _)| chain_compression >= compression)
-            .map(|(_, equalizer_db)| (equalizer_db - chain_equalizer_db).max(0.0));
-        let same_meter = measured_filtered == chain.is_some();
+        let measured_denoised = self.voice_denoised?;
+        let metered_denoised = chain.is_some_and(crate::pipeline::ai_node_in_mic_chain);
+        let shaped = chain.is_some_and(|played| played.equalizer.shapes_anything());
+        let cut_db = chain.map_or(0.0, |played| played.equalizer.loudness_taken_db());
         let (low, tilt_low, tilt_high) = (
             self.voice_low_dbfs?,
             self.voice_tilt_low_db?,
             self.voice_tilt_high_db?,
         );
         let sane = |v: f32| v.is_finite();
-        let (tilt_low_db, tilt_high_db) = if same_meter {
+        let (tilt_low_db, tilt_high_db) = if measured_denoised == metered_denoised && !shaped {
             (
                 tilt_low - VOICE_TILT_MARGIN_DB,
                 tilt_high + VOICE_TILT_MARGIN_DB,
@@ -243,8 +212,7 @@ impl DeviceCalibration {
         };
         (sane(low) && sane(tilt_low) && sane(tilt_high) && tilt_low <= tilt_high).then_some(
             VoiceProfile {
-                floor_dbfs: floor_drop_db
-                    .map_or(f32::NEG_INFINITY, |drop| low - VOICE_LEVEL_MARGIN_DB - drop),
+                floor_dbfs: low - VOICE_LEVEL_MARGIN_DB - cut_db,
                 tilt_low_db,
                 tilt_high_db,
             },
@@ -645,7 +613,7 @@ impl Default for StereoConfig {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::config::{CompressorConfig, EqualizerConfig};
+    use crate::config::CompressorConfig;
 
     const SENSITIVITY: &str = "Voice sensitivity (1 sensitive, 3 normal, 5 strict)";
 
@@ -792,27 +760,22 @@ mod tests {
         assert!((device.volume - 2.0).abs() < f32::EPSILON);
     }
 
-    /// A voice graph's settings with its compressor at `intensity`, off for
-    /// `None`, and its equalizer off.
-    fn chain(intensity: Option<f32>) -> AppSettings {
-        AppSettings {
-            compressor: CompressorConfig {
-                enabled: intensity.is_some(),
-                intensity: intensity.unwrap_or(0.0),
-            },
-            equalizer: EqualizerConfig::default(),
-            ..AppSettings::default()
+    /// A voice graph's settings with the noise filter on and the equalizer
+    /// at `gain` dB on every point, off at 0.
+    fn equalized(gain: f64) -> AppSettings {
+        let mut played = AppSettings::default();
+        played.equalizer.enabled = gain != 0.0;
+        for point in &mut played.equalizer.points {
+            point.gain = gain;
         }
+        played
     }
 
-    /// Measured through `played`, as a pass records it.
-    fn through(played: &AppSettings, dbfs: f32, tilt_db: f32) -> VoiceEvidence {
+    fn denoised(dbfs: f32, tilt_db: f32) -> VoiceEvidence {
         VoiceEvidence {
             dbfs,
             tilt_db,
-            metered_filtered: true,
-            compression: played.compressor.amount(),
-            equalizer_db: played.equalizer.loudness_db(),
+            denoised: true,
         }
     }
 
@@ -820,18 +783,16 @@ mod tests {
         VoiceEvidence {
             dbfs,
             tilt_db,
-            metered_filtered: false,
-            compression: 0.0,
-            equalizer_db: 0.0,
+            denoised: false,
         }
     }
 
     #[test]
     fn voice_matches_calibration() {
-        let played = chain(None);
+        let played = equalized(0.0);
         let mut device = DeviceCalibration::default();
-        device.start_round(1.57, Some(through(&played, -24.0, -8.0)));
-        device.add_place(2.08, Some(through(&played, -31.0, -14.0)));
+        device.start_round(1.57, Some(denoised(-24.0, -8.0)));
+        device.add_place(2.08, Some(denoised(-31.0, -14.0)));
 
         let profile = device
             .voice_profile(Some(&played))
@@ -858,8 +819,8 @@ mod tests {
             "nor a keyboard, which is all treble"
         );
 
-        // Measured through the filter chain, metered raw: the denoiser moved the
-        // tilt, so only the level bounds the voice.
+        // Measured on the noise filter, metered raw: the noise it removed
+        // moved the tilt, so only the level bounds the voice.
         let unfiltered = device.voice_profile(None).expect("the level carries over");
         assert!(
             unfiltered.admits(-31.0, -14.0),
@@ -882,103 +843,66 @@ mod tests {
         );
     }
 
-    /// Guards: persisted data: a level measured through a compressor bounds
-    /// the voice where one at least as strong plays, and only there; the tilt
-    /// stays bounded on the chain whatever its compressor.
+    /// Guards: persisted data: a level measured on the noise filter alone
+    /// bounds the voice under any compressor or boost, and an equalizer that
+    /// takes loudness off lowers the floor by as much; an equalizer that
+    /// shapes the spectrum, or a chain without the noise filter, frees the
+    /// tilt.
     #[test]
-    fn compressed_level_needs_compressor() {
-        let measured_through = chain(Some(0.4));
-        let measured = through(&measured_through, -20.0, -8.0);
+    fn chain_moves_floor_and_tilt() {
         let mut device = DeviceCalibration::default();
-        device.start_round(1.0, Some(measured));
-        for (intensity, bounded) in [
-            (Some(0.4), true),
-            (Some(1.0), true),
-            (Some(0.0), false),
-            (None, false),
-        ] {
-            let profile = device
-                .voice_profile(Some(&chain(intensity)))
-                .expect("a measured voice");
-            assert_eq!(!profile.admits(-40.0, -8.0), bounded, "{intensity:?}");
-        }
-        let unfiltered = device.voice_profile(None).expect("a measured voice");
-        assert!(
-            unfiltered.admits(-40.0, -8.0),
-            "no compressor on the device"
-        );
-        let weaker = device
-            .voice_profile(Some(&chain(Some(0.0))))
-            .expect("a measured voice");
-        assert!(!weaker.admits(-20.0, 4.0), "a keyboard, all treble");
-
-        // The round's level was raised: one measured without the compressor
-        // replaces it.
-        device.add_place(1.2, Some(through(&chain(None), -40.0, -8.0)));
-        let unfiltered = device.voice_profile(None).expect("measured uncompressed");
-        assert!(unfiltered.admits(-40.0, -8.0) && !unfiltered.admits(-60.0, -8.0));
-    }
-
-    /// Guards: persisted data: the floor comes down by the loudness the
-    /// measured equalizer added and the metered signal lacks.
-    #[test]
-    fn equalized_level_lowers_floor() {
-        let mut boosted = chain(None);
-        boosted.equalizer.enabled = true;
-        for point in &mut boosted.equalizer.points {
-            point.gain = 16.0;
-        }
-        let added = boosted.equalizer.loudness_db();
-        assert!(added > VOICE_LEVEL_MARGIN_DB, "{added} dB");
-        let mut device = DeviceCalibration::default();
-        device.start_round(1.0, Some(through(&boosted, -20.0, -8.0)));
+        device.start_round(1.0, Some(denoised(-20.0, -8.0)));
+        let profile = |played: &AppSettings| device.voice_profile(Some(played)).expect("a voice");
         let floor = -20.0 - VOICE_LEVEL_MARGIN_DB;
 
-        let same = device
-            .voice_profile(Some(&boosted))
-            .expect("a measured voice");
-        assert!(same.admits(floor + 0.5, -8.0) && !same.admits(floor - 0.5, -8.0));
-        for metered in [None, Some(&chain(None))] {
-            let profile = device.voice_profile(metered).expect("a measured voice");
-            let lowered = floor - added;
+        let mut compressed = equalized(0.0);
+        compressed.compressor = CompressorConfig {
+            enabled: true,
+            intensity: 1.0,
+        };
+        let mut bare = equalized(0.0);
+        bare.noise_reduction.enabled = false;
+        let cut = equalized(-16.0);
+        let taken = cut.equalizer.loudness_taken_db();
+        assert!(taken > VOICE_LEVEL_MARGIN_DB, "{taken} dB");
+        for (played, floor, tilt_bounded) in [
+            (equalized(0.0), floor, true),
+            (compressed, floor, true),
+            (equalized(16.0), floor, false),
+            (bare, floor, false),
+            (cut, floor - taken, false),
+        ] {
+            let profile = profile(&played);
             assert!(
-                profile.admits(lowered + 0.5, -8.0) && !profile.admits(lowered - 0.5, -8.0),
+                profile.admits(floor + 0.5, -8.0) && !profile.admits(floor - 0.5, -8.0),
+                "{floor} dBFS"
+            );
+            assert_eq!(!profile.admits(-20.0, 4.0), tilt_bounded, "{floor} dBFS");
+        }
+    }
+
+    /// Guards: persisted data: a voice recorded without
+    /// [`DeviceCalibration::voice_denoised`], measured through the person's own
+    /// chain, bounds nothing, and the next place measured replaces it.
+    #[test]
+    fn older_calibration_bounds_nothing() {
+        let mut device: DeviceCalibration = serde_json::from_str(
+            r#"{"volume": 1.0, "voice_low_dbfs": -20.0, "voice_high_dbfs": -20.0,
+                "voice_tilt_low_db": -8.0, "voice_tilt_high_db": -8.0,
+                "voice_metered_filtered": true, "voice_compressed": false}"#,
+        )
+        .expect("an older file");
+        for metered in [Some(&equalized(0.0)), None] {
+            assert_eq!(
+                device.voice_profile(metered),
+                None,
                 "{:?}",
                 metered.is_some()
             );
         }
-
-        // The automatic volume takes the boost back: nothing was added.
-        boosted.equalizer.auto_volume = true;
-        assert!(boosted.equalizer.loudness_db().abs() < 1e-6);
-    }
-
-    /// Guards: persisted data: a file written before the compressor and the
-    /// equalizer were recorded bounds the level of a measurement through the
-    /// chain nowhere, and that of a raw one everywhere, which a raw place
-    /// measured since widens.
-    #[test]
-    fn older_calibration_without_compressor() {
-        let mut device = DeviceCalibration {
-            voice_low_dbfs: Some(-20.0),
-            voice_high_dbfs: Some(-20.0),
-            voice_tilt_low_db: Some(-8.0),
-            voice_tilt_high_db: Some(-8.0),
-            voice_metered_filtered: Some(true),
-            ..DeviceCalibration::default()
-        };
-        for metered in [Some(&chain(Some(1.0))), None] {
-            let profile = device.voice_profile(metered).expect("a measured voice");
-            assert!(profile.admits(-60.0, -8.0), "{:?}", metered.is_some());
-        }
-        device.voice_metered_filtered = Some(false);
-        for metered in [Some(&chain(None)), None] {
-            let profile = device.voice_profile(metered).expect("a measured voice");
-            assert!(!profile.admits(-60.0, -8.0), "{:?}", metered.is_some());
-        }
-        device.add_place(1.2, Some(raw(-30.0, -10.0)));
-        assert_eq!(device.voice_high_dbfs, Some(-20.0), "widened, not replaced");
-        assert_eq!(device.voice_low_dbfs, Some(-30.0));
+        device.add_place(1.2, Some(denoised(-30.0, -10.0)));
+        assert_eq!(device.voice_high_dbfs, Some(-30.0), "replaced, not widened");
+        assert!(device.voice_profile(None).is_some());
     }
 
     #[test]

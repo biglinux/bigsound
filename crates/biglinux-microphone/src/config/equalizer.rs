@@ -129,19 +129,13 @@ impl EqualizerConfig {
         }
     }
 
-    /// The loudness in dB this equalizer leaves on the sound: what its points
-    /// add (see [`big_eq::loudness_added_db`]), less what the automatic
-    /// volume's preamp takes back.
+    /// The loudness in dB this equalizer takes off the sound (see
+    /// [`big_eq::loudness_added_db`]), 0 when its points add some: the
+    /// automatic volume's preamp takes back only what they add.
     #[must_use]
-    pub fn loudness_db(&self) -> f32 {
+    pub fn loudness_taken_db(&self) -> f32 {
         let bands = voice_bands(&self.effective_points()).expect("effective points are twelve");
-        let added = big_eq::loudness_added_db(&bands);
-        let left = if self.auto_volume {
-            added.min(0.0)
-        } else {
-            added
-        };
-        left as f32
+        (-big_eq::loudness_added_db(&bands)).max(0.0) as f32
     }
 
     /// Whether this equalizer changes the sound at all.

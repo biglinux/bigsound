@@ -692,10 +692,11 @@ Depois do conector, o ⌄ de um microfone tem:
 Clique em **Começar** e continue falando, na altura e na distância de
 sempre, até a barra encher: ela cresce enquanto você fala, e enche depois
 de ouvir pelo menos 3 segundos de voz, com o volume já acertado. Durante a
-medição o filtro de ruído fica em 100 % e o detector de voz silencia todo o
-resto, mesmo onde os filtros do microfone
-estão desligados, para que só a sua voz conte; no fim o microfone volta aos
-seus ajustes. O volume nunca sobe enquanto a sua voz já aparece alta, e
+medição o microfone toca só o filtro de ruído, em Alta qualidade e 100 %, e
+o detector de voz dele silencia todo o resto, mesmo onde os filtros do
+microfone estão desligados, para que só a sua voz acerte o volume.
+**Nivelar**, o equalizador e os outros filtros mudam o som depois dele, por
+isso ficam desligados até o microfone voltar aos seus ajustes no fim. O volume nunca sobe enquanto a sua voz já aparece alta, e
 termina com os momentos mais altos da sua voz em "Bom nível" no medidor.
 Num microfone que os filtros do BigSound não alcançam, o diálogo avisa
 enquanto ouve, e outros sons também podem mexer no volume. Aparece então

@@ -703,10 +703,11 @@ After the connector, the ⌄ of a microphone has:
 microphone. Click **Start** and keep talking, at your usual loudness and
 distance, until the bar fills: it grows as you talk, and fills once it
 heard at least 3 seconds of voice and the volume has reached it. During the
-measurement the noise filter stays at 100% and the voice detector silences
-everything else, even where the
-microphone's filters are off, so only your voice counts; at the end the
-microphone goes back to its settings. The volume never goes up while your
+measurement the microphone plays only the noise filter, at High quality and
+100%, and its voice detector silences everything else, even where the
+microphone's filters are off, so only your voice sets the volume. **Even
+out**, the equalizer and the other filters change the sound after it, so
+they stay off until the microphone goes back to its settings at the end. The volume never goes up while your
 voice already reads loud, and it ends with the loudest moments of your
 voice at "Good level" on the meter. On a microphone BigSound's filters do
 not reach, the dialog says so while it listens, and other sounds can move

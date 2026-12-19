@@ -363,7 +363,8 @@ fn claim_microphone(
 /// Listen for a bounded duration to the microphone whose `node.name` is
 /// `microphone`, or to the default one, and keep ownership through the
 /// caller's save. `cancel` set while it listens ends the pass as a failure;
-/// `heard` is told the seconds of speech heard as they grow.
+/// `told` hears whether the pass measures through BigSound's filters, then
+/// the seconds of speech heard as they grow.
 ///
 /// The voice alone sets the level: for the pass the microphone plays its
 /// noise filter at full strength with the voice gate, and its own chain

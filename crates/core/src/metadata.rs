@@ -427,6 +427,10 @@ pub struct Capturing {
     /// value that is no word reads as none.
     #[serde(default, deserialize_with = "word")]
     pub fallback: Option<String>,
+    /// The controls of the microphone's entry marked `calibrating` went out:
+    /// a calibration measures through them from here on.
+    #[serde(default)]
+    pub calibrating: bool,
 }
 
 /// A string, or `None` for any other JSON value.
@@ -463,6 +467,11 @@ impl Capturing {
 /// [`CAPTURING`], that says why it plays without Only my voice, which the
 /// person turned on: VoxLock's plugin or a recorded voice is missing.
 pub const FALLBACK: &str = "fallback";
+
+/// The field of a microphone's entry a calibration marks, which
+/// `processing.lua` passes on in [`CAPTURING`] as [`Capturing::calibrating`]
+/// once the entry's controls went out.
+pub const CALIBRATING: &str = "calibrating";
 
 /// The [`FALLBACK`] of a microphone whose VoxLock plugin is not installed.
 pub const FALLBACK_PLUGIN_MISSING: &str = "voxlock-plugin-missing";

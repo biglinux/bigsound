@@ -499,9 +499,17 @@ uses its own.
 The volume of each microphone also belongs to the app, which stores it by
 `node.name`. `biglinux-microphone-cli calibrate [quick|position]
 [<node.name>]` listens to the person speak until it hears 3 seconds of
-voice, with the noise filter at 100 % and the voice detector on only during
-the measurement, and writes the volume the microphone ended at. While it
-listens, it prints a line
+voice, with the noise filter at 100 % and the voice detector muting whole
+what it takes for no voice only during the measurement, and writes the volume the microphone ended at. With the
+microphones' switch `mic` off it plays that filter alone, since the person
+records without effects. It publishes that chain in the
+microphone's entry marked `"calibrating": true` and measures once the
+script echoes the mark in `capturing`, or after 3 seconds, which a
+WirePlumber started before an update never echoes, from what `capturing`
+tells; it then prints `{"step":"measuring","filtered":…}`, false where the
+microphone's graph cannot run (no key in `capturing`, a pro-audio profile,
+a refused plugin), so other sounds count too and the dialog says so. While
+it listens, it prints a line
 `{"step":"listening","voice_seconds":…,"wanted_seconds":3.0}` for each
 tenth of a second of voice. `quick`, the default, starts a round and sets
 the everyday volume. `position` measures another place the same person

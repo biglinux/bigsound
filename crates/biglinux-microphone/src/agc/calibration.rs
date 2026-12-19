@@ -2,6 +2,7 @@
 //! It shares the daemon's controller/ACK path; silence never causes a blind lift.
 use super::session::{FrameClock, WriteResult, actuator_lock, read_owned, same_meter, write_owned};
 use super::*;
+use crate::pipeline::capture::VOICE_GRAPH;
 use crate::services::mirror;
 use crate::services::pipewire::SourceWatch;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -10,6 +11,17 @@ const NO_AUDIO_TIMEOUT: Duration = Duration::from_secs(3);
 /// A pass lasts seconds while somebody speaks, so it ticks at the frame rate.
 const TICK: Duration = Duration::from_millis(50);
 const SOURCE_POLL: Duration = Duration::from_secs(1);
+/// How long a pass waits for BigSound's script to echo the entry it published.
+const PUBLISHED_WITHIN: Duration = Duration::from_secs(3);
+
+/// What a pass tells while it runs.
+pub enum Progress {
+    /// It meters from here on, through the noise filter at full strength
+    /// when `filtered`.
+    Measuring { filtered: bool },
+    /// The seconds of speech heard, each time they grow.
+    Heard(f64),
+}
 
 /// Retains exclusive actuator ownership until the caller has persisted the
 /// outcome. Dropping this value releases the lease; no audio worker remains.
@@ -33,7 +45,7 @@ struct Pass<'a> {
     /// volume it found.
     cancel: &'a AtomicBool,
     /// Told the seconds of speech heard each time they grow.
-    heard: &'a dyn Fn(f64),
+    told: &'a dyn Fn(Progress),
     controller: SourceController,
     clock: FrameClock,
     hop_s: f64,
@@ -62,7 +74,7 @@ impl<'a> Pass<'a> {
         watch: &'a SourceWatch,
         source: &'a Source,
         meter: &'a Source,
-        (cancel, heard): (&'a AtomicBool, &'a dyn Fn(f64)),
+        (cancel, told): (&'a AtomicBool, &'a dyn Fn(Progress)),
         controller: SourceController,
         config: MonitorConfig,
         entry_volume: f32,
@@ -77,7 +89,7 @@ impl<'a> Pass<'a> {
             meter,
             analyzer,
             cancel,
-            heard,
+            told,
             controller,
             clock: FrameClock::default(),
             hop_s,
@@ -212,7 +224,7 @@ impl<'a> Pass<'a> {
         if trusted {
             // Never count missing audio as additional observed speech.
             self.voiced_s += self.hop_s;
-            (self.heard)(self.voiced_s);
+            (self.told)(Progress::Heard(self.voiced_s));
             self.speech_dbfs = Some(step.features.speech_dbfs);
             if let Some(tilt) = tilt_db(frame, &self.analyzer) {
                 self.tilt_sum += tilt;
@@ -360,7 +372,7 @@ pub fn calibrate_held(
     seconds: f64,
     microphone: Option<&str>,
     cancel: &AtomicBool,
-    heard: &dyn Fn(f64),
+    told: &dyn Fn(Progress),
 ) -> Result<CompletedCalibration, String> {
     if !seconds.is_finite() || seconds <= 0.0 || seconds > 60.0 {
         return Err("calibration duration must be finite and in (0, 60] seconds".into());
@@ -369,15 +381,31 @@ pub fn calibrate_held(
     let watch = SourceWatch::start(microphone)?;
     let (source, meter, entry_volume) = claim_microphone(&watch, microphone)?;
     let key = mirror::script_key(&source.node_name);
-    if let Some(key) = &key {
-        mirror::publish_for_calibration(key).map_err(|e| e.to_string())?;
-    }
-    let measured = measure(
-        seconds,
-        (&watch, &source, &meter),
-        entry_volume,
-        (cancel, heard),
-    );
+    let filtered = match &key {
+        Some(key) => {
+            mirror::publish_for_calibration(key).map_err(|e| e.to_string())?;
+            match mirror::wait_told(&source.node_name, PUBLISHED_WITHIN, |told| told.calibrating) {
+                Ok(Some(played)) => Ok(played.graph == VOICE_GRAPH),
+                // A WirePlumber started before an update runs a script that
+                // never echoes the mark; the graph it tells still holds.
+                Ok(None) => {
+                    warn!("calibration: no echo of the calibrating entry, measuring as told");
+                    Ok(mirror::voice_graph_on(&source.node_name))
+                }
+                Err(e) => Err(e.to_string()),
+            }
+        }
+        None => Ok(false),
+    };
+    let measured = filtered.and_then(|filtered| {
+        measure(
+            seconds,
+            (&watch, &source, &meter),
+            entry_volume,
+            filtered,
+            (cancel, told),
+        )
+    });
     if key.is_some()
         && let Err(e) = mirror::publish_mirror()
     {
@@ -398,19 +426,19 @@ pub fn calibrate_held(
     Ok(CompletedCalibration { outcome, owner })
 }
 
-/// One pass on `source`, read on `meter`, from `entry_volume`.
+/// One pass on `source`, read on `meter` through the noise filter when
+/// `filtered`, from `entry_volume`.
 fn measure(
     seconds: f64,
     (watch, source, meter): (&SourceWatch, &Source, &Source),
     entry_volume: f32,
-    (cancel, heard): (&AtomicBool, &dyn Fn(f64)),
+    filtered: bool,
+    (cancel, told): (&AtomicBool, &dyn Fn(Progress)),
 ) -> Result<Outcome, String> {
-    let settings = AppSettings::load_strict().map_err(|e| e.to_string())?;
-    let metered_filtered = mirror::voice_graph_on(&source.node_name);
     let controller = SourceController::for_calibration(
         entry_volume,
         f64::from(CALIBRATION_TARGET_DBFS),
-        noise_ceiling(&settings, metered_filtered),
+        noise_ceiling_after(filtered),
     )?;
     let base_db = controller.applied_db();
     let config = agc_monitor_config(meter)?;
@@ -418,11 +446,12 @@ fn measure(
         watch,
         source,
         meter,
-        (cancel, heard),
+        (cancel, told),
         controller,
         config,
         entry_volume,
     );
+    told(Progress::Measuring { filtered });
     let events = monitor.events();
     let deadline = pass.started + Duration::from_secs_f64(seconds);
     let hard_deadline = deadline + PASS_GRACE;
@@ -431,7 +460,7 @@ fn measure(
     // Synchronous teardown on success AND every error path.
     monitor.shutdown();
     let volume_restored = pass.conclude(result, entry_volume)?;
-    Ok(pass.outcome(entry_volume, base_db, metered_filtered, volume_restored))
+    Ok(pass.outcome(entry_volume, base_db, filtered, volume_restored))
 }
 
 fn restore(

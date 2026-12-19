@@ -13,7 +13,7 @@ use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
-use bigsound_core::metadata::{Capturing, ORIGINAL_GRAPH};
+use bigsound_core::metadata::ORIGINAL_GRAPH;
 use serde::Serialize;
 
 use super::{RATE, SHORTEST};
@@ -155,19 +155,12 @@ fn recorder(microphone: &str) -> BigSubprocessSpec {
 
 /// Wait until the script tells that `microphone` holds no graph.
 fn wait_unfiltered(microphone: &str) -> Result<(), String> {
-    let deadline = Instant::now() + UNFILTERED_WITHIN;
-    loop {
-        let runtime = bigsound_core::sound::read_runtime(mirror::IDENTITY)
-            .map_err(|e| e.to_string())?
-            .unwrap_or_default();
-        let told = Capturing::told(&runtime);
-        if Capturing::of(&told, microphone).is_some_and(|(_, told)| told.graph == ORIGINAL_GRAPH) {
-            return Ok(());
-        }
-        if Instant::now() >= deadline {
-            return Err(format!("the filters of {microphone} did not step aside"));
-        }
-        std::thread::sleep(TICK * 2);
+    match mirror::wait_told(microphone, UNFILTERED_WITHIN, |told| {
+        told.graph == ORIGINAL_GRAPH
+    }) {
+        Ok(Some(_)) => Ok(()),
+        Ok(None) => Err(format!("the filters of {microphone} did not step aside")),
+        Err(e) => Err(e.to_string()),
     }
 }
 

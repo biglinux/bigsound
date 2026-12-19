@@ -27,6 +27,8 @@ struct Calibration {
     dialog: WeakDialog,
     pages: gtk::Stack,
     start: gtk::Button,
+    /// What the pass's meter hears, once it says.
+    metered: gtk::Label,
     hearing: gtk::Label,
     progress: gtk::ProgressBar,
     cancel: gtk::Button,
@@ -101,11 +103,19 @@ fn prepare_page(device: &str) -> (gtk::Box, gtk::Button) {
     (body, start)
 }
 
-/// While the pass listens: the speech it heard so far and Cancel.
-fn listening_page() -> (gtk::Box, gtk::Label, gtk::ProgressBar, gtk::Button) {
+/// While the pass listens: what its meter hears, the speech it heard so far
+/// and Cancel.
+fn listening_page() -> (
+    gtk::Box,
+    gtk::Label,
+    gtk::Label,
+    gtk::ProgressBar,
+    gtk::Button,
+) {
     let body = page(12);
     body.append(&centered(&tr("Keep talking"), &["title-1"]));
-    body.append(&centered(&tr("The bar fills while you talk. Only your voice counts: the noise filter and the voice detector are on while the volume is set."), &["dim-label"]));
+    let metered = centered("", &["dim-label"]);
+    body.append(&metered);
     body.append(&big_icon("audio-input-microphone-symbolic", "accent"));
     let hearing = centered(&tr("Waiting for your voice"), &["heading"]);
     body.append(&hearing);
@@ -121,7 +131,7 @@ fn listening_page() -> (gtk::Box, gtk::Label, gtk::ProgressBar, gtk::Button) {
         .css_classes(["pill"])
         .build();
     body.append(&cancel);
-    (body, hearing, progress, cancel)
+    (body, metered, hearing, progress, cancel)
 }
 
 /// After a pass that set the volume: Done and Adjust again.
@@ -222,7 +232,7 @@ pub(crate) fn open(
     client: &Weak<Client>,
 ) {
     let (prepare, start) = prepare_page(device);
-    let (listening, hearing, progress, cancel) = listening_page();
+    let (listening, metered, hearing, progress, cancel) = listening_page();
     let (adjusted, done, again) = adjusted_page();
     let (failed, cause, try_again) = failed_page();
     let pages = gtk::Stack::builder().vhomogeneous(false).build();
@@ -243,6 +253,7 @@ pub(crate) fn open(
         dialog: dialog.downgrade(),
         pages,
         start,
+        metered,
         hearing,
         progress,
         cancel,
@@ -283,28 +294,40 @@ fn start_pass(microphone: &str) -> Result<gio::Subprocess, String> {
     crate::microphone_cli(&["calibrate", "quick", microphone], flags)
 }
 
-/// The seconds of speech a `listening` line of `calibrate` tells heard, of
-/// the seconds it wants; `None` for its report and anything else.
-fn heard(line: &[u8]) -> Option<(f64, f64)> {
-    let told: serde_json::Value = serde_json::from_slice(line).ok()?;
-    if told["step"] != "listening" {
-        return None;
-    }
-    Some((
-        told["voice_seconds"].as_f64()?,
-        told["wanted_seconds"].as_f64()?,
-    ))
+/// A line `calibrate` prints while it runs.
+#[derive(Debug, PartialEq)]
+enum Told {
+    /// It meters from here on, through the noise filter when `filtered`.
+    Measuring { filtered: bool },
+    /// The seconds of speech it heard, of the seconds it wants.
+    Heard { voice: f64, wanted: f64 },
 }
 
-/// What `pass` did, once it ended, each speech heard shown on `calibration`
+/// What `line` of `calibrate` tells; `None` for its report and anything
+/// else.
+fn told(line: &[u8]) -> Option<Told> {
+    let told: serde_json::Value = serde_json::from_slice(line).ok()?;
+    match told["step"].as_str()? {
+        "measuring" => Some(Told::Measuring {
+            filtered: told["filtered"].as_bool()?,
+        }),
+        "listening" => Some(Told::Heard {
+            voice: told["voice_seconds"].as_f64()?,
+            wanted: told["wanted_seconds"].as_f64()?,
+        }),
+        _ => None,
+    }
+}
+
+/// What `pass` did, once it ended, what it told shown on `calibration`
 /// meanwhile.
 async fn pass_outcome(calibration: Weak<Calibration>, pass: gio::Subprocess) -> Result<(), String> {
     let mut report = Vec::new();
     let said = crate::command_lines::drain_stderr(&pass);
-    let whole = crate::command_lines::read_lines(&pass, |line| match heard(line) {
-        Some((voice, wanted)) => {
+    let whole = crate::command_lines::read_lines(&pass, |line| match told(line) {
+        Some(told) => {
             if let Some(calibration) = calibration.upgrade() {
-                calibration.show_heard(voice, wanted);
+                calibration.show_told(told);
             }
         }
         None => report = line.to_vec(),
@@ -359,6 +382,7 @@ impl Calibration {
         self.cancel.set_label(&tr("Cancel"));
         self.cancel.set_sensitive(true);
         self.progress.set_fraction(0.0);
+        self.metered.set_visible(false);
         self.hearing.set_text(&tr("Waiting for your voice"));
         self.pages.set_visible_child_name(LISTENING);
         self.cancel.grab_focus();
@@ -376,15 +400,28 @@ impl Calibration {
         self.pass.replace(Some((task, pass)));
     }
 
-    /// The `voice` seconds of speech the pass heard, of the `wanted` ones.
-    fn show_heard(&self, voice: f64, wanted: f64) {
-        self.progress.set_fraction((voice / wanted).clamp(0.0, 1.0));
-        if !self.cancelling.get() {
-            self.hearing.set_text(&if voice >= wanted {
-                tr("Setting the volume…")
-            } else {
-                tr("Listening to your voice")
-            });
+    /// What the pass told: what its meter hears, or the seconds of speech it
+    /// heard.
+    fn show_told(&self, told: Told) {
+        match told {
+            Told::Measuring { filtered } => {
+                self.metered.set_text(&if filtered {
+                    tr("The bar fills while you talk. Only your voice counts: the noise filter and the voice detector are on while the volume is set.")
+                } else {
+                    tr("BigSound's filters do not reach this microphone")
+                });
+                self.metered.set_visible(true);
+            }
+            Told::Heard { voice, wanted } => {
+                self.progress.set_fraction((voice / wanted).clamp(0.0, 1.0));
+                if !self.cancelling.get() {
+                    self.hearing.set_text(&if voice >= wanted {
+                        tr("Setting the volume…")
+                    } else {
+                        tr("Listening to your voice")
+                    });
+                }
+            }
         }
     }
 
@@ -444,13 +481,23 @@ mod tests {
     /// Oracle: the lines `calibrate` prints while it listens, as
     /// biglinux-microphone-cli writes them, and its report, which is none.
     #[test]
-    fn speech_heard_read() {
+    fn pass_lines_read() {
         let line = br#"{"step":"listening","voice_seconds":1.2,"wanted_seconds":3.0}"#;
-        assert_eq!(heard(line), Some((1.2, 3.0)));
+        assert_eq!(
+            told(line),
+            Some(Told::Heard {
+                voice: 1.2,
+                wanted: 3.0
+            })
+        );
+        for filtered in [true, false] {
+            let line = format!(r#"{{"step":"measuring","filtered":{filtered}}}"#);
+            assert_eq!(told(line.as_bytes()), Some(Told::Measuring { filtered }));
+        }
         let report =
             br#"{"device":"mic","volume":1.4,"heard_speech":true,"volume_restored":false}"#;
-        assert_eq!(heard(report), None);
-        assert_eq!(heard(b"not json"), None);
+        assert_eq!(told(report), None);
+        assert_eq!(told(b"not json"), None);
     }
 
     /// Each exit of `calibrate` against what the dialog shows. Oracle: the

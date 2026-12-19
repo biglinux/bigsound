@@ -281,7 +281,7 @@ fn writes_bring_mirror_in_line() {
             kept(json!({})).over(&settings),
         ),
     ]);
-    let writes = capture_writes(&written, &settings, &chains, None);
+    let writes = capture_writes(&written, &settings, &chains, None, None);
     let keys: Vec<(&str, bool)> = writes
         .iter()
         .map(|(key, value)| (key.as_str(), value.is_some()))
@@ -306,8 +306,8 @@ fn writes_bring_mirror_in_line() {
         .collect();
     let wanted: Vec<String> = chains.keys().map(|key| microphone_key(key)).collect();
     assert_eq!(own, wanted.iter().collect::<Vec<_>>());
-    assert_eq!(capture_writes(&written, &settings, &chains, None), []);
-    let none = capture_writes(&written, &settings, &BTreeMap::new(), None);
+    assert_eq!(capture_writes(&written, &settings, &chains, None, None), []);
+    let none = capture_writes(&written, &settings, &BTreeMap::new(), None, None);
     assert_eq!(
         applied(written, none)
             .keys()
@@ -315,6 +315,45 @@ fn writes_bring_mirror_in_line() {
             .count(),
         0
     );
+}
+
+/// Only the calibrated microphone's entry carries the marker the script
+/// echoes, and the publish after the pass rewrites that entry without it.
+#[test]
+fn calibrated_entry_marked() {
+    let settings = AppSettings::default();
+    let own = BTreeMap::from([
+        ("alsa_input.a".to_owned(), settings.clone()),
+        ("alsa_input.b".to_owned(), settings.clone()),
+    ]);
+    let marked = |writes: &[(String, Option<String>)]| -> Vec<String> {
+        writes
+            .iter()
+            .filter(|(_, value)| {
+                let entry: Value = serde_json::from_str(value.as_deref().unwrap()).unwrap();
+                entry.get(CALIBRATING) == Some(&json!(true))
+            })
+            .map(|(key, _)| key.clone())
+            .collect()
+    };
+    let calibrating = capture_writes(
+        &BTreeMap::new(),
+        &settings,
+        &own,
+        None,
+        Some("alsa_input.a"),
+    );
+    assert_eq!(marked(&calibrating), ["capture.alsa_input.a"]);
+    let after = capture_writes(
+        &applied(BTreeMap::new(), calibrating),
+        &settings,
+        &own,
+        None,
+        None,
+    );
+    let keys: Vec<&str> = after.iter().map(|(key, _)| key.as_str()).collect();
+    assert_eq!(keys, ["capture.alsa_input.a"]);
+    assert_eq!(marked(&after), Vec::<String>::new());
 }
 
 /// Oracle: a chain kept for one microphone renders the entry the same
@@ -653,6 +692,7 @@ fn only_my_voice_falls_back_to_the_noise_filter() {
         &AppSettings::default(),
         &own,
         Some(Missing::Voice),
+        None,
     );
     let fallbacks: Vec<(&str, Option<String>)> = writes
         .iter()

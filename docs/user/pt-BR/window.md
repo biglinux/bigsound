@@ -692,8 +692,11 @@ Depois do conector, o ⌄ de um microfone tem:
 Clique em **Começar** e continue falando, na altura e na distância de
 sempre, até a barra encher: ela só avança enquanto você fala, e enche com 3
 segundos de voz. Durante a medição o filtro de ruído fica em 100 % e o
-detector de voz ligado, para que só a sua voz conte; no fim o microfone
-volta aos seus ajustes. Aparece então "Seu microfone está ajustado", com
+detector de voz silencia todo o resto, mesmo onde os filtros do microfone
+estão desligados, para que só a sua voz conte; no fim o microfone volta aos seus
+ajustes. Num microfone que os filtros do BigSound não alcançam, o diálogo
+avisa enquanto ouve, e outros sons também podem mexer no volume. Aparece
+então "Seu microfone está ajustado", com
 **Pronto** e **Ajustar de novo**. Se a medição não ouviu uma voz,
 aparece "Não foi possível ajustar o microfone", com o motivo e **Tentar de
 novo**. **Cancelar**, ou fechar o diálogo, interrompe a medição e devolve o

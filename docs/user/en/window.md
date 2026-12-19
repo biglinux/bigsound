@@ -702,8 +702,10 @@ After the connector, the ⌄ of a microphone has:
 microphone. Click **Start** and keep talking, at your usual loudness and
 distance, until the bar fills: it only moves while you talk, and it fills
 with 3 seconds of voice. During the measurement the noise filter stays at
-100% and the voice detector on, so only your voice counts; at the end the
-microphone goes back to its settings. Then "Your microphone is adjusted"
+100% and the voice detector silences everything else, even where the
+microphone's filters are off, so only your voice counts; at the end the microphone goes back to its
+settings. On a microphone BigSound's filters do not reach, the dialog says
+so while it listens, and other sounds can move the volume too. Then "Your microphone is adjusted"
 appears, with **Done** and **Adjust again**. If the measurement did not hear
 a voice, "I could not adjust the microphone" appears, with the reason and
 **Try again**. **Cancel**, or closing the dialog, stops the measurement and

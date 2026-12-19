@@ -1056,15 +1056,22 @@ def microphone_chain(gui, work):
     return captures
 
 
+# What Adjust volume says while a pass meters through the noise filter.
+FILTERED_PASS = ('A barra enche enquanto você fala. Só sua voz conta: o filtro de ruído e o detector de voz '
+                 'ficam ligados enquanto o volume é ajustado.')
+
+
 def microphone_calibration(gui, work):
     """Adjust volume in the internal microphone's ⌄ on Microphones, the
     same dialog Speak's Adjust volume for my voice opens. The dialog prepares;
     the fake card's microphone never delivers sound, so the real pass ends
     in I could not adjust the microphone with the command line's own cause
     (oracle: the same command run alone) and Try again. With the stand-in's
-    pass that hears speech, the dialog listens, its bar filling with it, with
-    Cancel, which ends the pass and closes it; run again, it shows the
-    microphone adjusted, and so does the ⌄. Returns the captures."""
+    pass that hears speech, the dialog listens, its bar filling with it,
+    saying the filters do not reach a microphone the pass meters unfiltered,
+    with Cancel, which ends the pass and closes it; run again through the
+    filter, it says only the voice counts, then shows the microphone
+    adjusted, and so does the ⌄. Returns the captures."""
     shot = gui.shot
     alone = gui.session.call(str(gui.session.target / 'biglinux-microphone-cli'), 'calibrate', 'quick', SOURCE,
                              timeout=40)
@@ -1094,9 +1101,15 @@ def microphone_calibration(gui, work):
     captures.append(shot('calibration-failed'))
     (work / 'silent').unlink()
     (work / 'heard').touch()
+    (work / 'unfiltered').touch()
+    # The ⌄ says the same of a microphone BigSound's script does not filter.
+    unreached = 'Os filtros do BigSound não chegam a este microfone'
+    beside = len(list(accessibles(unreached, 'label')))
     press('Tentar de novo', 'button')
     wait_for(lambda: abs(accessible('Voz ouvida', 'progress bar').get_value_iface().get_current_value() - 0.4) < 0.01,
              'the bar filled with the speech heard')
+    assert len(list(accessibles(unreached, 'label'))) == beside + 1, 'the unfiltered pass told'
+    assert accessible(FILTERED_PASS, 'label') is None, 'the filter claimed on an unfiltered pass'
     captures.append(shot('calibration-listening'))
     first = next(work.glob('calibration-*'))
     press('Cancelar', 'button')
@@ -1106,8 +1119,11 @@ def microphone_calibration(gui, work):
     wait_for(lambda: not Path(f'/proc/{pid}').exists(), 'the cancelled pass\'s command ended')
     assert first.read_text() == 'listening', 'the cancelled pass saved'
     first.unlink()
+    (work / 'unfiltered').unlink()
     press('Ajustar o volume de Microfone interno', 'button')
     press('Começar', 'button')
+    wait_for(lambda: accessible(FILTERED_PASS, 'label'), 'the filtered pass told')
+    assert len(list(accessibles(unreached, 'label'))) == beside, 'the filtered pass told unfiltered'
     wait_for(lambda: accessible('Seu microfone está ajustado', 'label'), 'the microphone adjusted', seconds=40)
     captures.append(shot('calibration-adjusted'))
     press('Pronto', 'button')
@@ -2310,10 +2326,10 @@ if os.path.exists(standing_file):
 def app_beside_stand_in(target, work):
     """A copy of the window in `work/bin`, beside every program of `target`
     but the microphone app's command line, whose stand-in runs the real one
-    unless `work/heard` exists: then `calibrate` tells 1.2 s of the 3 s of
-    speech it wants, listens 20 s and saves a pass that heard speech, as the
-    real one does, which no fake microphone can
-    give it. VoxLock's words take their answers from `work` (see
+    unless `work/heard` exists: then `calibrate` tells it measures, through
+    the noise filter unless `work/unfiltered` exists, then 1.2 s of the 3 s
+    of speech it wants, listens 20 s and saves a pass that heard speech, as
+    the real one does, which no fake microphone can give it. VoxLock's words take their answers from `work` (see
     VOXLOCK_STAND_IN): no fake microphone holds a voice, and the plugin may
     not be installed. Returns the window's path."""
     bin_dir = work / 'bin'
@@ -2338,6 +2354,8 @@ if sys.argv[1:2] == ['calibrate'] and os.path.exists({str(work / 'heard')!r}):
     # Each pass leaves a witness: `listening` while it runs, `saved` once it saved.
     witness = os.path.join({str(work)!r}, 'calibration-' + str(os.getpid()))
     open(witness, 'w').write('listening')
+    filtered = not os.path.exists({str(work / 'unfiltered')!r})
+    print(json.dumps({{'step': 'measuring', 'filtered': filtered}}), flush=True)
     print(json.dumps({{'step': 'listening', 'voice_seconds': 1.2, 'wanted_seconds': 3.0}}), flush=True)
     time.sleep(20)
     print(json.dumps({{'step': 'listening', 'voice_seconds': 3.0, 'wanted_seconds': 3.0}}), flush=True)

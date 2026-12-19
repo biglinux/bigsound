@@ -365,21 +365,22 @@ mod tests {
 
     /// A calibration runs the noise filter at full strength, and with it the
     /// voice gate muting whole, even where the microphone's own chain or the
-    /// microphones' switch turned the filter off; with the switch off it runs that filter
-    /// alone, the compressor and the equalizer that would change the level
-    /// out.
+    /// microphones' switch turned the filter off; with the switch off it runs
+    /// that filter alone, the compressor and the equalizer that would change
+    /// the level out.
     #[test]
     fn calibration_runs_the_voice_gate() {
         let mut settings = AppSettings::default();
         settings.noise_reduction.enabled = false;
         settings.noise_reduction.strength = 0.5;
         settings.equalizer.enabled = true;
+        assert!(settings.equalizer.choose("voice_boost"));
         let own = MicrophoneChain::of(&settings).over(&settings);
         let switched_off = AppSettings {
             mic_bypass: true,
             ..settings
         };
-        let mut amounts = Vec::new();
+        let (mut amounts, mut shaped) = (Vec::new(), Vec::new());
         for played in [own, switched_off] {
             let entry = capture::every_microphone(&measured(played), None);
             assert_eq!(entry["graph"], capture::VOICE_GRAPH);
@@ -387,12 +388,17 @@ mod tests {
             assert_eq!(entry["params"]["voice:Voice gate depth (dB)"], 60.0);
             assert_eq!(entry["params"]["voice:Attenuation Limit (dB)"], 30.0);
             amounts.push(entry["params"]["bigloud:amount"].as_f64());
+            let params = entry["params"].as_object().unwrap();
+            shaped.push(params.iter().any(|(name, gain)| {
+                name.starts_with("voiceeq:") && name.ends_with(" gain") && gain != 0.0
+            }));
         }
         assert!(
             amounts[0].unwrap() > 0.0,
             "the own chain's compressor plays"
         );
         assert_eq!(amounts[1], Some(0.0), "the switched-off chain's does not");
+        assert_eq!(shaped, [true, false], "the equalizer, own and switched off");
     }
 
     /// While a voice is recorded its microphone plays no filter, the voice

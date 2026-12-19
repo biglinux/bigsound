@@ -251,7 +251,9 @@ Under the card, one card per filter:
   on, if they were off. **Intensity** says how much of the noise goes;
   less keeps the voice more natural. **Voice
   detection**: "Mutes the sound while no one speaks. 1 keeps quiet voices;
-  5 mutes more and may cut faint words." With Light and one of its
+  5 mutes more and may cut faint words." Changing the quality sets it to
+  the level that suits the model: 3 on Light, 1 on High quality. With
+  Light and one of its
   settings made on the command line (`dfn-snr-gate`, `dfn-post-filter` or
   `dfn-startup-mute`), a line says
   "Values set on the command line replace the recommended ones for the
@@ -470,7 +472,7 @@ does not appear: BigSound's limiter holds the sound below the maximum.
 
 On an input a program records, a line below the volume says what the level
 means, with the words of the Speak meter: "No sound" up to −60 dBFS, "Low"
-up to −42 dBFS, "Good level" up to −9 dBFS, "Almost too loud" up to
+up to −42 dBFS, "Good level" up to −6 dBFS, "Almost too loud" up to
 −3 dBFS and, above that, "Too loud". The level it reads falls slowly after
 each peak, so the word does not change between one syllable and the next.
 When muted, or when no one records anymore, the line goes away.
@@ -699,10 +701,16 @@ After the connector, the ⌄ of a microphone has:
 
 **Adjust volume** measures your voice and sets the volume of that
 microphone. Click **Start** and keep talking, at your usual loudness and
-distance, until the bar fills: it only moves while you talk, and it fills
-with 3 seconds of voice. During the measurement the noise filter stays at
-100% and the voice detector on, so only your voice counts; at the end the
-microphone goes back to its settings. Then "Your microphone is adjusted"
+distance, until the bar fills: it grows as you talk, and fills once it
+heard at least 3 seconds of voice and the volume has reached it. During the
+measurement the noise filter stays at 100% and the voice detector silences
+everything else, even where the
+microphone's filters are off, so only your voice counts; at the end the
+microphone goes back to its settings. The volume never goes up while your
+voice already reads loud, and it ends with the loudest moments of your
+voice at "Good level" on the meter. On a microphone BigSound's filters do
+not reach, the dialog says so while it listens, and other sounds can move
+the volume too. Then "Your microphone is adjusted"
 appears, with **Done** and **Adjust again**. If the measurement did not hear
 a voice, "I could not adjust the microphone" appears, with the reason and
 **Try again**. **Cancel**, or closing the dialog, stops the measurement and

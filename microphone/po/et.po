@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biglinux-microphone\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 15:10-0300\n"
+"POT-Creation-Date: 2026-12-19 12:42-0300\n"
 "Language: et\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -27,25 +27,33 @@ msgid "Another program is changing the settings. Try again."
 msgstr "Teine programm muudab seadistusi. Proovige uuesti."
 
 #: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:25
+msgid "BigSound was updated. Restart the sound service to finish the update."
+msgstr "BigSound uuendati. Uuenduse lõpuleviimiseks taaskäivita heliteenus."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:26
 #: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:64
 #: applet/br.com.biglinux.micnoise/contents/ui/main.qml:40
 msgid "Some audio filters are not ready. Open settings to check them."
 msgstr "Mõned helifiltrid pole valmis. Nende kontrollimiseks ava seaded."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:26
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:27
 msgid ""
 "The change was made, but its result could not be read. Open settings for "
 "details."
 msgstr ""
 "Muudatus tehti, kuid tulemust ei õnnestunud lugeda. Üksikasjad on seadetes."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:27
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:28
 msgid ""
 "The change could not be applied. Your previous choices have been kept where "
 "possible. Open settings for details."
 msgstr ""
 "Muudatust ei õnnestunud rakendada. Sinu varasemad valikud on võimaluse "
 "korral alles. Üksikasjad leiad seadetest."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:59
+msgid "Restart the sound service"
+msgstr "Taaskäivita heliteenus"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:45
 #: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:136
@@ -131,7 +139,7 @@ msgstr "Salvestab ilma filtriteta"
 msgid "Cleans your voice for calls and recordings"
 msgstr "Puhastab su häält kõnede ja salvestuste jaoks"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:253
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:256
 msgid "Open settings…"
 msgstr "Ava seaded…"
 

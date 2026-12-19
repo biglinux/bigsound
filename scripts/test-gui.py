@@ -1056,15 +1056,22 @@ def microphone_chain(gui, work):
     return captures
 
 
+# What Adjust volume says while a pass meters through the noise filter.
+FILTERED_PASS = ('A barra enche enquanto você fala. Só sua voz conta: o filtro de ruído e o detector de voz '
+                 'ficam ligados enquanto o volume é ajustado.')
+
+
 def microphone_calibration(gui, work):
     """Adjust volume in the internal microphone's ⌄ on Microphones, the
     same dialog Speak's Adjust volume for my voice opens. The dialog prepares;
     the fake card's microphone never delivers sound, so the real pass ends
     in I could not adjust the microphone with the command line's own cause
     (oracle: the same command run alone) and Try again. With the stand-in's
-    pass that hears speech, the dialog listens, its bar filling with it, with
-    Cancel, which ends the pass and closes it; run again, it shows the
-    microphone adjusted, and so does the ⌄. Returns the captures."""
+    pass that hears speech, the dialog listens, its bar filling with it,
+    saying the filters do not reach a microphone the pass meters unfiltered,
+    with Cancel, which ends the pass and closes it; run again through the
+    filter, it says only the voice counts, then shows the microphone
+    adjusted, and so does the ⌄. Returns the captures."""
     shot = gui.shot
     alone = gui.session.call(str(gui.session.target / 'biglinux-microphone-cli'), 'calibrate', 'quick', SOURCE,
                              timeout=40)
@@ -1094,9 +1101,15 @@ def microphone_calibration(gui, work):
     captures.append(shot('calibration-failed'))
     (work / 'silent').unlink()
     (work / 'heard').touch()
+    (work / 'unfiltered').touch()
+    # The ⌄ says the same of a microphone BigSound's script does not filter.
+    unreached = 'Os filtros do BigSound não chegam a este microfone'
+    beside = len(list(accessibles(unreached, 'label')))
     press('Tentar de novo', 'button')
-    wait_for(lambda: abs(accessible('Voz ouvida', 'progress bar').get_value_iface().get_current_value() - 0.4) < 0.01,
-             'the bar filled with the speech heard')
+    wait_for(lambda: abs(accessible('Ajustar volume', 'progress bar').get_value_iface().get_current_value() - 0.4) < 0.01,
+             'the bar showed how far the pass went')
+    assert len(list(accessibles(unreached, 'label'))) == beside + 1, 'the unfiltered pass told'
+    assert accessible(FILTERED_PASS, 'label') is None, 'the filter claimed on an unfiltered pass'
     captures.append(shot('calibration-listening'))
     first = next(work.glob('calibration-*'))
     press('Cancelar', 'button')
@@ -1106,8 +1119,11 @@ def microphone_calibration(gui, work):
     wait_for(lambda: not Path(f'/proc/{pid}').exists(), 'the cancelled pass\'s command ended')
     assert first.read_text() == 'listening', 'the cancelled pass saved'
     first.unlink()
+    (work / 'unfiltered').unlink()
     press('Ajustar o volume de Microfone interno', 'button')
     press('Começar', 'button')
+    wait_for(lambda: accessible(FILTERED_PASS, 'label'), 'the filtered pass told')
+    assert len(list(accessibles(unreached, 'label'))) == beside, 'the filtered pass told unfiltered'
     wait_for(lambda: accessible('Seu microfone está ajustado', 'label'), 'the microphone adjusted', seconds=40)
     captures.append(shot('calibration-adjusted'))
     press('Pronto', 'button')
@@ -1374,8 +1390,9 @@ def speak_page(gui, work):
     default source) and says it is ready; Change changes it and leads to
     Microphones; the meter reads a recorded tone at 50 % (PipeWire's cubic
     volume, -18 dBFS: Good level), which the pill says. Even out starts at
-    30 % and turns the compressor off at 0; the noise filter's Off, Economical and
-    High quality, its intensity and when to reduce the echo reach the
+    30 % and turns the compressor off at 0; the noise filter's Off, Light and
+    High quality, each quality with its voice detection (3 and 1, set by the
+    microphone app), its intensity and when to reduce the echo reach the
     microphone app (oracle: its settings.json, its `show` and the shared
     capture entry of bigsound-devices, read as in microphone_chain). Adjust
     volume opens the calibration, Hear my voice plays the microphone back,
@@ -1404,6 +1421,12 @@ def speak_page(gui, work):
 
     def model():
         return json.loads(run([microphone_app, 'show']))['chain']['model']
+
+    def detection():
+        """The voice detection the chain keeps and the slider shows."""
+        kept = json.loads(run([microphone_app, 'show']))['chain']['voice-sensitivity']
+        shown = accessible('Detecção de voz', 'slider', showing=False).get_value_iface().get_current_value()
+        return kept, shown
 
     def echo_said():
         return menu_named('Reduzir eco do ambiente').get_description()
@@ -1471,8 +1494,10 @@ def speak_page(gui, work):
     wait_for(lambda: accessible('Intensidade', 'slider', showing=False) is None, 'the intensity waits for the filter')
     noise_filter('Alta qualidade')
     wait_for(lambda: saved('noise_reduction', 'enabled') is True and model() == 'dpdfnet', 'High quality is DPDFNet')
+    wait_for(lambda: detection() == (1, 1), 'High quality brings its voice detection')
     noise_filter('Leve')
     wait_for(lambda: model() == 'dfn3', 'Light is DFN3')
+    wait_for(lambda: detection() == (3, 3), 'Light brings its voice detection')
     slider = wait_for(lambda: accessible('Intensidade', 'slider'), 'the intensity')
     for percent in (80, 60):
         slider.get_value_iface().set_current_value(percent)
@@ -1824,7 +1849,7 @@ def level_words(gui):
     volume, 0.512, −5.8 dBFS) is almost too loud, at 50 % (0.125, −18 dBFS) a
     good level, at 15 % (0.003375, −49.4 dBFS) low; muted, or once nothing
     records it, it says nothing. Oracle: Speak's zones (low under −42 dBFS,
-    good to −9, almost too loud to −3), which the strip takes above −60.
+    good to −6, almost too loud to −3), which the strip takes above −60.
     Returns the captures."""
     run = gui.run
     words = ('Sem som', 'Baixo', 'Bom nível', 'Quase alto demais')
@@ -2310,12 +2335,12 @@ if os.path.exists(standing_file):
 def app_beside_stand_in(target, work):
     """A copy of the window in `work/bin`, beside every program of `target`
     but the microphone app's command line, whose stand-in runs the real one
-    unless `work/heard` exists: then `calibrate` tells 1.2 s of the 3 s of
+    unless `work/heard` exists: then `calibrate` tells it measures, through
+    the noise filter unless `work/unfiltered` exists, then 1.2 s of the 3 s of
     speech it wants, listens 20 s and saves a pass that heard speech, as the
-    real one does, which no fake microphone can
-    give it. VoxLock's words take their answers from `work` (see
-    VOXLOCK_STAND_IN): no fake microphone holds a voice, and the plugin may
-    not be installed. Returns the window's path."""
+    real one does, which no fake microphone can give it. VoxLock's words take
+    their answers from `work` (see VOXLOCK_STAND_IN): no fake microphone holds
+    a voice, and the plugin may not be installed. Returns the window's path."""
     bin_dir = work / 'bin'
     bin_dir.mkdir()
     for program in target.iterdir():
@@ -2338,9 +2363,11 @@ if sys.argv[1:2] == ['calibrate'] and os.path.exists({str(work / 'heard')!r}):
     # Each pass leaves a witness: `listening` while it runs, `saved` once it saved.
     witness = os.path.join({str(work)!r}, 'calibration-' + str(os.getpid()))
     open(witness, 'w').write('listening')
-    print(json.dumps({{'step': 'listening', 'voice_seconds': 1.2, 'wanted_seconds': 3.0}}), flush=True)
+    filtered = not os.path.exists({str(work / 'unfiltered')!r})
+    print(json.dumps({{'step': 'measuring', 'filtered': filtered}}), flush=True)
+    print(json.dumps({{'step': 'listening', 'voice_seconds': 1.2, 'wanted_seconds': 3.0, 'progress': 0.4}}), flush=True)
     time.sleep(20)
-    print(json.dumps({{'step': 'listening', 'voice_seconds': 3.0, 'wanted_seconds': 3.0}}), flush=True)
+    print(json.dumps({{'step': 'listening', 'voice_seconds': 3.0, 'wanted_seconds': 3.0, 'progress': 1.0}}), flush=True)
     saved = json.load(open({str(settings)!r})) if os.path.exists({str(settings)!r}) else {{}}
     saved.setdefault('mic_calibration', {{}}).setdefault('devices', {{}})[sys.argv[3]] = {{'volume': 1.2}}
     json.dump(saved, open({str(settings)!r}, 'w'))

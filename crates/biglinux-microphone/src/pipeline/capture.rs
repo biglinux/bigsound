@@ -34,8 +34,8 @@
 use std::collections::BTreeMap;
 
 use bigsound_core::metadata::{
-    ECHO_CANCEL, EVERY_MICROPHONE, FALLBACK, MICROPHONE_PREFIX, MICROPHONE_SWITCH, ORIGINAL_GRAPH,
-    VOICE_FILTER, microphone_key,
+    CALIBRATING, ECHO_CANCEL, EVERY_MICROPHONE, FALLBACK, MICROPHONE_PREFIX, MICROPHONE_SWITCH,
+    ORIGINAL_GRAPH, VOICE_FILTER, microphone_key,
 };
 use serde_json::{Value, json};
 
@@ -264,13 +264,15 @@ pub fn echo_request(settings: &AppSettings) -> Value {
 /// value removing the key: the switch on, [`every_microphone`],
 /// [`echo_request`], the Voice filter's [`super::voice_filter::request`],
 /// and the entry of each microphone of `own` and of no other; `missing` is
-/// what Only my voice lacks here.
+/// what Only my voice lacks here. The entry of `calibrated`, a key of
+/// `own`, carries [`CALIBRATING`], which the script echoes once it plays.
 #[must_use]
 pub fn capture_writes(
     written: &BTreeMap<String, String>,
     settings: &AppSettings,
     own: &BTreeMap<String, AppSettings>,
     missing: Option<Missing>,
+    calibrated: Option<&str>,
 ) -> Vec<(String, Option<String>)> {
     let mut wanted: Vec<(String, Value)> = vec![
         (MICROPHONE_SWITCH.to_owned(), json!(1)),
@@ -285,7 +287,11 @@ pub fn capture_writes(
         ),
     ];
     for (key, played) in own {
-        wanted.push((microphone_key(key), every_microphone(played, missing)));
+        let mut entry = every_microphone(played, missing);
+        if calibrated == Some(key.as_str()) {
+            entry[CALIBRATING] = json!(true);
+        }
+        wanted.push((microphone_key(key), entry));
     }
     let mut writes = Vec::new();
     for (key, value) in &wanted {

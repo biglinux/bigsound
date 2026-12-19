@@ -8,19 +8,18 @@
 //! readings arrive while the owner meters the node, the tick falls as they
 //! come, and once it rests on the level a silent reading changes nothing.
 use crate::tr;
-use bigsound_audio::{CLIP_LEVEL, peak_dbfs};
+use bigsound_audio::{
+    ALMOST_TOO_LOUD_DBFS, CLIP_LEVEL, PEAK_FALL_DB_PER_SECOND, PEAK_HOLD, TOO_LOUD_DBFS, peak_dbfs,
+};
 use gtk::glib;
 use gtk::gsk;
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use std::cell::{Cell, RefCell};
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 /// The bottom of the scale: quieter than this draws nothing.
 pub(crate) const FLOOR_DB: f64 = -60.0;
-/// How long the tick stays at a peak before it falls.
-const HOLD: Duration = Duration::from_secs(2);
-const FALL_DB_PER_SECOND: f64 = 20.0;
 /// How far the tick reaches above and below the track.
 const OVERHANG: i32 = 4;
 const TICK_WIDTH: f32 = 2.0;
@@ -82,9 +81,9 @@ const LOW_DB: f64 = -42.0;
 
 impl Zone {
     pub(crate) fn of(held_db: f64) -> Self {
-        if held_db > -3.0 {
+        if held_db > TOO_LOUD_DBFS {
             Zone::TooLoud
-        } else if held_db > -9.0 {
+        } else if held_db > ALMOST_TOO_LOUD_DBFS {
             Zone::AlmostTooLoud
         } else if held_db < LOW_DB {
             Zone::Low
@@ -158,13 +157,13 @@ impl Reading {
         }
     }
 
-    /// Where the tick is at `now`: the peak until [`HOLD`] passed, then
+    /// Where the tick is at `now`: the peak until [`PEAK_HOLD`] passed, then
     /// falling, never below the level.
     fn held_db(&self, now: Instant) -> f64 {
         let falling = now
             .saturating_duration_since(self.held_at)
-            .saturating_sub(HOLD);
-        (self.peak_db - FALL_DB_PER_SECOND * falling.as_secs_f64()).max(self.level_db)
+            .saturating_sub(PEAK_HOLD);
+        (self.peak_db - PEAK_FALL_DB_PER_SECOND * falling.as_secs_f64()).max(self.level_db)
     }
 
     /// Take the reading `peak`, a linear peak, at `now`. One at or above
@@ -634,14 +633,15 @@ impl Meter {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::time::Duration;
 
     /// The linear peak of `db` dBFS.
     fn linear(db: f64) -> f32 {
         10f64.powf(db / 20.0) as f32
     }
 
-    /// The thresholds of the meter the owner approved (the mockup's
-    /// `meterWord`): above −3 dB too loud, above −9 almost, under −42 low.
+    /// The thresholds of the meter the owner approved: above −3 dB too loud,
+    /// above −6 almost, under −42 low.
     #[test]
     fn zones_by_held_level() {
         let cases = [
@@ -649,8 +649,8 @@ mod tests {
             (-42.5, Zone::Low),
             (-42.0, Zone::Good),
             (-23.6, Zone::Good),
-            (-9.0, Zone::Good),
-            (-8.9, Zone::AlmostTooLoud),
+            (-6.0, Zone::Good),
+            (-5.9, Zone::AlmostTooLoud),
             (-3.0, Zone::AlmostTooLoud),
             (-2.9, Zone::TooLoud),
             (0.0, Zone::TooLoud),
@@ -683,7 +683,7 @@ mod tests {
         assert!((shown.held_db + 10.0).abs() < 0.01, "{shown:?}");
         assert!((shown.level_db + 30.0).abs() < 0.01, "{shown:?}");
         // Half a second past the hold, the tick fell 10 dB.
-        let later = start + HOLD + Duration::from_millis(500);
+        let later = start + PEAK_HOLD + Duration::from_millis(500);
         reading.take(linear(-30.0), later);
         assert!((reading.shown(later).held_db + 20.0).abs() < 0.01);
     }
@@ -715,7 +715,7 @@ mod tests {
         let soon = start + Duration::from_secs(1);
         reading.take(linear(-20.0), soon);
         assert!(reading.shown(soon).clipped, "red while the peak holds");
-        let fallen = start + HOLD + Duration::from_secs(2);
+        let fallen = start + PEAK_HOLD + Duration::from_secs(2);
         reading.take(linear(-20.0), fallen);
         let shown = reading.shown(fallen);
         assert!(!shown.clipped, "{shown:?}");

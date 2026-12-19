@@ -643,6 +643,7 @@ mod tests {
             model: None,
             fault: fault.map(str::to_owned),
             canceler,
+            calibrating: false,
         };
         assert_eq!(live_note(&told("voice", None, false)), None);
         assert_eq!(

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biglinux-microphone\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 15:10-0300\n"
+"POT-Creation-Date: 2026-12-19 12:42-0300\n"
 "Language: sk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -27,13 +27,19 @@ msgid "Another program is changing the settings. Try again."
 msgstr "Nastavenia práve mení iný program. Skúste to znova."
 
 #: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:25
+msgid "BigSound was updated. Restart the sound service to finish the update."
+msgstr ""
+"BigSound bol aktualizovaný. Reštartujte zvukovú službu, aby sa aktualizácia "
+"dokončila."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:26
 #: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:64
 #: applet/br.com.biglinux.micnoise/contents/ui/main.qml:40
 msgid "Some audio filters are not ready. Open settings to check them."
 msgstr ""
 "Niektoré zvukové filtre nie sú pripravené. Skontrolujte ich v nastaveniach."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:26
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:27
 msgid ""
 "The change was made, but its result could not be read. Open settings for "
 "details."
@@ -41,13 +47,17 @@ msgstr ""
 "Zmena bola vykonaná, ale výsledok sa nepodarilo načítať. Podrobnosti nájdete "
 "v nastaveniach."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:27
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:28
 msgid ""
 "The change could not be applied. Your previous choices have been kept where "
 "possible. Open settings for details."
 msgstr ""
 "Zmenu sa nepodarilo použiť. Vaše predchádzajúce voľby sa zachovali, kde to "
 "bolo možné. Podrobnosti nájdete v nastaveniach."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:59
+msgid "Restart the sound service"
+msgstr "Reštartovať zvukovú službu"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:45
 #: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:136
@@ -132,7 +142,7 @@ msgstr "Nahráva bez filtrov"
 msgid "Cleans your voice for calls and recordings"
 msgstr "Čistí váš hlas pre hovory a nahrávky"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:253
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:256
 msgid "Open settings…"
 msgstr "Otvoriť nastavenia…"
 

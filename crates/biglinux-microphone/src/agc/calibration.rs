@@ -2,6 +2,7 @@
 //! It shares the daemon's controller/ACK path; silence never causes a blind lift.
 use super::session::{FrameClock, WriteResult, actuator_lock, read_owned, same_meter, write_owned};
 use super::*;
+use crate::pipeline::capture::VOICE_GRAPH;
 use crate::services::mirror;
 use crate::services::pipewire::SourceWatch;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -10,6 +11,19 @@ const NO_AUDIO_TIMEOUT: Duration = Duration::from_secs(3);
 /// A pass lasts seconds while somebody speaks, so it ticks at the frame rate.
 const TICK: Duration = Duration::from_millis(50);
 const SOURCE_POLL: Duration = Duration::from_secs(1);
+/// How long a pass waits for BigSound's script to echo the entry it published.
+const PUBLISHED_WITHIN: Duration = Duration::from_secs(3);
+
+/// What a pass tells while it runs.
+pub enum Progress {
+    /// It meters from here on, through the noise filter at full strength
+    /// when `filtered`.
+    Measuring { filtered: bool },
+    /// The seconds of speech heard and the share of the pass done, from 0 to
+    /// 1, each time either grows. The share never falls back and reaches 1
+    /// only as the pass ends.
+    Heard { voice_s: f64, done: f64 },
+}
 
 /// Retains exclusive actuator ownership until the caller has persisted the
 /// outcome. Dropping this value releases the lease; no audio worker remains.
@@ -32,13 +46,15 @@ struct Pass<'a> {
     /// Set from outside to end the pass as a failure, which restores the
     /// volume it found.
     cancel: &'a AtomicBool,
-    /// Told the seconds of speech heard each time they grow.
-    heard: &'a dyn Fn(f64),
+    /// Hears the pass's [`Progress`].
+    report: &'a dyn Fn(Progress),
     controller: SourceController,
     clock: FrameClock,
     hop_s: f64,
     started: Instant,
     voiced_s: f64,
+    /// The share of the pass last reported done.
+    done: f64,
     speech_dbfs: Option<f64>,
     noise_dbfs: f64,
     tilt_sum: f64,
@@ -62,7 +78,7 @@ impl<'a> Pass<'a> {
         watch: &'a SourceWatch,
         source: &'a Source,
         meter: &'a Source,
-        (cancel, heard): (&'a AtomicBool, &'a dyn Fn(f64)),
+        (cancel, report): (&'a AtomicBool, &'a dyn Fn(Progress)),
         controller: SourceController,
         config: MonitorConfig,
         entry_volume: f32,
@@ -77,12 +93,13 @@ impl<'a> Pass<'a> {
             meter,
             analyzer,
             cancel,
-            heard,
+            report,
             controller,
             clock: FrameClock::default(),
             hop_s,
             started,
             voiced_s: 0.0,
+            done: 0.0,
             speech_dbfs: None,
             noise_dbfs: -120.0,
             tilt_sum: 0.0,
@@ -206,13 +223,10 @@ impl<'a> Pass<'a> {
             .controller
             .observe(f64::from(frame.peak_db), dt, false, true)?;
         self.noise_dbfs = step.features.noise_dbfs;
-        let trusted = step.features.speech_probability >= 0.8
-            && step.features.snr_db >= 10.0
-            && matches!(step.decision.state, "tracking_speech" | "peak_safety");
+        let trusted = step.voiced();
         if trusted {
             // Never count missing audio as additional observed speech.
             self.voiced_s += self.hop_s;
-            (self.heard)(self.voiced_s);
             self.speech_dbfs = Some(step.features.speech_dbfs);
             if let Some(tilt) = tilt_db(frame, &self.analyzer) {
                 self.tilt_sum += tilt;
@@ -220,17 +234,29 @@ impl<'a> Pass<'a> {
             }
         }
         let wrote = self.apply(step.requested_volume)?;
-        // A pause between words neither adds voice nor unsettles the level.
+        // A pause between words neither adds voice nor unsettles the level;
+        // a volume short of the voice's level waits for more of it.
         let paused = step.decision.state == "voice_pause";
-        if wrote || (!trusted && !paused) || step.requested_volume.is_some() {
+        if wrote || (!trusted && !paused) || step.requested_volume.is_some() || step.walking {
             self.settled_since = None;
         } else {
             self.settled_since.get_or_insert_with(Instant::now);
         }
-        Ok(self.voiced_s >= WANTED_VOICE_S
-            && self
-                .settled_since
-                .is_some_and(|at| at.elapsed() >= SETTLED_FOR))
+        let settled = self.settled_since.map_or(Duration::ZERO, |at| at.elapsed());
+        // The voice still wanted or the settling still due, whichever is
+        // longer, weighed against the voice heard.
+        let remaining = (WANTED_VOICE_S - self.voiced_s)
+            .max(SETTLED_FOR.saturating_sub(settled).as_secs_f64())
+            .max(0.0);
+        let done = self.voiced_s / (self.voiced_s + remaining);
+        if trusted || done > self.done {
+            self.done = self.done.max(done);
+            (self.report)(Progress::Heard {
+                voice_s: self.voiced_s,
+                done: self.done,
+            });
+        }
+        Ok(remaining == 0.0)
     }
 
     /// Move the volume, if the controller asked and the write interval allows.
@@ -297,6 +323,7 @@ impl<'a> Pass<'a> {
         entry_volume: f32,
         base_db: f64,
         metered_filtered: bool,
+        compressed: bool,
         volume_restored: bool,
     ) -> Outcome {
         let heard_speech = self.heard_speech();
@@ -306,6 +333,7 @@ impl<'a> Pass<'a> {
                     dbfs: (level - base_db) as f32,
                     tilt_db: (self.tilt_sum / f64::from(self.tilt_n)) as f32,
                     metered_filtered,
+                    compressed,
                 })
             })
             .flatten();
@@ -351,7 +379,7 @@ fn claim_microphone(
 /// Listen for a bounded duration to the microphone whose `node.name` is
 /// `microphone`, or to the default one, and keep ownership through the
 /// caller's save. `cancel` set while it listens ends the pass as a failure;
-/// `heard` is told the seconds of speech heard as they grow.
+/// `report` hears the pass's [`Progress`].
 ///
 /// The voice alone sets the level: for the pass the microphone plays its
 /// noise filter at full strength with the voice gate, and its own chain
@@ -360,7 +388,7 @@ pub fn calibrate_held(
     seconds: f64,
     microphone: Option<&str>,
     cancel: &AtomicBool,
-    heard: &dyn Fn(f64),
+    report: &dyn Fn(Progress),
 ) -> Result<CompletedCalibration, String> {
     if !seconds.is_finite() || seconds <= 0.0 || seconds > 60.0 {
         return Err("calibration duration must be finite and in (0, 60] seconds".into());
@@ -369,15 +397,35 @@ pub fn calibrate_held(
     let watch = SourceWatch::start(microphone)?;
     let (source, meter, entry_volume) = claim_microphone(&watch, microphone)?;
     let key = mirror::script_key(&source.node_name);
-    if let Some(key) = &key {
-        mirror::publish_for_calibration(key).map_err(|e| e.to_string())?;
-    }
-    let measured = measure(
-        seconds,
-        (&watch, &source, &meter),
-        entry_volume,
-        (cancel, heard),
-    );
+    let metered = match &key {
+        Some(key) => {
+            let compressor_on = mirror::publish_for_calibration(key).map_err(|e| e.to_string())?;
+            let filtered = match mirror::wait_told(&source.node_name, PUBLISHED_WITHIN, |echo| {
+                echo.calibrating
+            }) {
+                Ok(Some(played)) => Ok(played.graph == VOICE_GRAPH),
+                // A WirePlumber started before an update runs a script that
+                // never echoes the mark; the graph it tells still holds.
+                Ok(None) => {
+                    warn!("calibration: no echo of the calibrating entry, measuring as told");
+                    Ok(mirror::voice_graph_on(&source.node_name))
+                }
+                Err(e) => Err(e.to_string()),
+            };
+            filtered.map(|filtered| (filtered, filtered && compressor_on))
+        }
+        None => Ok((false, false)),
+    };
+    let measured = metered.and_then(|(filtered, compressed)| {
+        measure(
+            seconds,
+            (&watch, &source, &meter),
+            entry_volume,
+            filtered,
+            compressed,
+            (cancel, report),
+        )
+    });
     if key.is_some()
         && let Err(e) = mirror::publish_mirror()
     {
@@ -398,19 +446,20 @@ pub fn calibrate_held(
     Ok(CompletedCalibration { outcome, owner })
 }
 
-/// One pass on `source`, read on `meter`, from `entry_volume`.
+/// One pass on `source`, read on `meter` through the noise filter when
+/// `filtered`, and the compressor when `compressed`, from `entry_volume`.
 fn measure(
     seconds: f64,
     (watch, source, meter): (&SourceWatch, &Source, &Source),
     entry_volume: f32,
-    (cancel, heard): (&AtomicBool, &dyn Fn(f64)),
+    filtered: bool,
+    compressed: bool,
+    (cancel, report): (&AtomicBool, &dyn Fn(Progress)),
 ) -> Result<Outcome, String> {
-    let settings = AppSettings::load_strict().map_err(|e| e.to_string())?;
-    let metered_filtered = mirror::voice_graph_on(&source.node_name);
     let controller = SourceController::for_calibration(
         entry_volume,
         f64::from(CALIBRATION_TARGET_DBFS),
-        noise_ceiling(&settings, metered_filtered),
+        noise_ceiling_after(filtered),
     )?;
     let base_db = controller.applied_db();
     let config = agc_monitor_config(meter)?;
@@ -418,11 +467,12 @@ fn measure(
         watch,
         source,
         meter,
-        (cancel, heard),
+        (cancel, report),
         controller,
         config,
         entry_volume,
     );
+    report(Progress::Measuring { filtered });
     let events = monitor.events();
     let deadline = pass.started + Duration::from_secs_f64(seconds);
     let hard_deadline = deadline + PASS_GRACE;
@@ -431,7 +481,7 @@ fn measure(
     // Synchronous teardown on success AND every error path.
     monitor.shutdown();
     let volume_restored = pass.conclude(result, entry_volume)?;
-    Ok(pass.outcome(entry_volume, base_db, metered_filtered, volume_restored))
+    Ok(pass.outcome(entry_volume, base_db, filtered, compressed, volume_restored))
 }
 
 fn restore(

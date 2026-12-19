@@ -109,6 +109,34 @@ fn microphone_takes_voice_sensitivity() {
     );
 }
 
+/// Another model brings its own voice detection, 1 on dpdfnet, over a level
+/// given before it; choosing the model already playing keeps the level the
+/// person set.
+#[test]
+fn model_brings_its_sensitivity() {
+    let dir = tempdir().unwrap();
+    for (sets, level) in [
+        (&["model", "dpdfnet"][..], 1),
+        (&["voice-sensitivity", "5", "model", "dfn3"][..], 5),
+        (&["voice-sensitivity", "5", "model", "dpdfnet"][..], 1),
+        (&["model", "dpdfnet", "voice-sensitivity", "4"][..], 4),
+    ] {
+        let out = run(
+            &[&["microphone", "render", "mic0"][..], sets].concat(),
+            dir.path(),
+        );
+        let stdout = String::from_utf8_lossy(&out.stdout);
+        assert!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let rendered =
+            format!("\"voice:Voice sensitivity (1 sensitive, 3 normal, 5 strict)\":{level}");
+        assert!(stdout.contains(&rendered), "{sets:?}: {stdout}");
+    }
+}
+
 /// Without PipeWire several checks fail; the doctor exits 1, as the
 /// command's other failures do, never with their count, which could read as
 /// one of the statuses 10 to 16.

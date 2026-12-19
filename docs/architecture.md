@@ -506,14 +506,32 @@ uses its own.
 The volume of each microphone also belongs to the app, which stores it by
 `node.name`. `biglinux-microphone-cli calibrate [quick|position]
 [<node.name>]` listens to the person speak until it hears 3 seconds of
-voice, with the noise filter at 100 % and the voice detector on only during
-the measurement, and writes the volume the microphone ended at. While it
-listens, it prints a line
-`{"step":"listening","voice_seconds":…,"wanted_seconds":3.0}` for each
-tenth of a second of voice. `quick`, the default, starts a round and sets
-the everyday volume. `position` measures another place the same person
-speaks from and widens the range the automatic level works in. A SIGTERM
-during the measurement cancels it and restores the volume. `level-range
+voice and the volume has reached the voice's level, with the noise filter
+at 100 % and the voice detector muting what it takes for no voice only
+during the measurement, and writes the volume the microphone ended at. It
+brings the voice's level toward −9 dBFS and never lets the loudest frame,
+held as the meter holds it, past −7 dBFS, one decibel inside "Good level":
+past that the volume only goes down. A pause while the volume still has a
+way to go ends nothing: the pass waits for more voice, 20 seconds at
+most. A gap between words, the detector closing or a frame 20 dB under the
+voice moves nothing; only 1.5 seconds of that quieter voice, counted across
+pauses, are followed as the voice's new level. With the microphones' switch
+`mic` off it plays that filter alone, since the person records without
+effects. It publishes that chain in the microphone's entry marked
+`"calibrating": true`
+and measures once the script echoes the mark in `capturing`, or, when no
+echo comes within 3 seconds (a WirePlumber started before an update), from
+the graph `capturing` tells. It then prints
+`{"step":"measuring","filtered":…}`, false where the microphone's graph
+cannot run (no key in `capturing`, a pro-audio profile, a refused plugin),
+so other sounds count too and the dialog says so. While it listens, it
+prints a line
+`{"step":"listening","voice_seconds":…,"wanted_seconds":3.0,"progress":…}`
+for each tenth of a second of voice or hundredth of the pass done;
+`progress` reaches 1 only as the pass ends. `quick`, the default, starts a
+round and sets the everyday volume. `position` measures another place the
+same person speaks from and widens the range the automatic level works in.
+A SIGTERM during the measurement cancels it and restores the volume. `level-range
 <min%> <max%>|off [<node.name>]` sets that range by hand, and `off` stops
 following the voice. Without `<node.name>`, both apply to the default
 microphone. `listen-back <node.name>` plays the microphone on the output in

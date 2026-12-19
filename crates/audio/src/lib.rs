@@ -79,7 +79,10 @@ pub use health::{
     Cause, Health, NodeHealth, StopSignal, StopWatching, cause_of, power_save, stopper,
     watch as watch_health,
 };
-pub use meter::{CLIP_LEVEL, ClipMarks, peak_dbfs};
+pub use meter::{
+    ALMOST_TOO_LOUD_DBFS, CLIP_LEVEL, ClipMarks, PEAK_FALL_DB_PER_SECOND, PEAK_HOLD, TOO_LOUD_DBFS,
+    peak_dbfs,
+};
 pub use named_metadata::{metadata_name, read_metadata};
 pub use pod::pod_value;
 pub use profile::{Profile, profile_pod};

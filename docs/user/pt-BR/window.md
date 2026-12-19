@@ -251,7 +251,8 @@ Embaixo do cartão, um cartão por filtro:
   **Intensidade** diz quanto do ruído sai; menos deixa a voz mais natural.
   A **Detecção de voz**: "Deixa mudo enquanto
   ninguém fala. 1 mantém vozes baixas; 5 silencia mais e pode cortar
-  palavras fracas". Com o Leve e um ajuste dele feito
+  palavras fracas". Trocar a qualidade a põe no nível que combina com o
+  modelo: 3 no Leve, 1 na Alta qualidade. Com o Leve e um ajuste dele feito
   pela linha de comando (`dfn-snr-gate`, `dfn-post-filter` ou
   `dfn-startup-mute`), uma linha diz "Valores definidos pela linha de
   comando substituem os recomendados do modelo DFN3.", com **Voltar ao
@@ -468,7 +469,7 @@ limitador do BigSound segura o som abaixo do máximo.
 
 Numa entrada que um programa grava, uma linha embaixo do volume diz o que
 o nível significa, com as palavras do medidor de Falar: "Sem som" até
-−60 dBFS, "Baixo" até −42 dBFS, "Bom nível" até −9 dBFS, "Quase alto
+−60 dBFS, "Baixo" até −42 dBFS, "Bom nível" até −6 dBFS, "Quase alto
 demais" até −3 dBFS e, acima disso, "Alto demais". O nível que ela lê cai devagar
 depois de cada pico, para a palavra não mudar entre uma sílaba e outra. No
 mudo, ou quando ninguém mais grava, a linha some.
@@ -689,10 +690,16 @@ Depois do conector, o ⌄ de um microfone tem:
 
 **Ajustar volume** mede a sua voz e acerta o volume daquele microfone.
 Clique em **Começar** e continue falando, na altura e na distância de
-sempre, até a barra encher: ela só avança enquanto você fala, e enche com 3
-segundos de voz. Durante a medição o filtro de ruído fica em 100 % e o
-detector de voz ligado, para que só a sua voz conte; no fim o microfone
-volta aos seus ajustes. Aparece então "Seu microfone está ajustado", com
+sempre, até a barra encher: ela cresce enquanto você fala, e enche depois
+de ouvir pelo menos 3 segundos de voz, com o volume já acertado. Durante a
+medição o filtro de ruído fica em 100 % e o detector de voz silencia todo o
+resto, mesmo onde os filtros do microfone
+estão desligados, para que só a sua voz conte; no fim o microfone volta aos
+seus ajustes. O volume nunca sobe enquanto a sua voz já aparece alta, e
+termina com os momentos mais altos da sua voz em "Bom nível" no medidor.
+Num microfone que os filtros do BigSound não alcançam, o diálogo avisa
+enquanto ouve, e outros sons também podem mexer no volume. Aparece então
+"Seu microfone está ajustado", com
 **Pronto** e **Ajustar de novo**. Se a medição não ouviu uma voz,
 aparece "Não foi possível ajustar o microfone", com o motivo e **Tentar de
 novo**. **Cancelar**, ou fechar o diálogo, interrompe a medição e devolve o

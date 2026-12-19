@@ -65,7 +65,7 @@ field of `settings.json`; `microphone set` takes the chain keys only (marked
 | --- | --- | --- |
 | `mic` | `mic_bypass` (inverted); turning it on also turns `noise_reduction.enabled` on when no effect would run | switch |
 | `denoiser` *chain* | `noise_reduction.enabled`; on also clears `mic_bypass` | switch |
-| `model` *chain* | `noise_reduction.model` | `dfn3`, `dpdfnet` |
+| `model` *chain* | `noise_reduction.model`; another model also sets `noise_reduction.voice_sensitivity` to its own, 3 for `dfn3` and 1 for `dpdfnet`, unless `voice-sensitivity` comes after it | `dfn3`, `dpdfnet` |
 | `only-my-voice` *chain* | `noise_reduction.only_my_voice`: VoxLock after the noise filter, or alone while it is off; on also clears `mic_bypass` | switch (statuses 10 to 12) |
 | `mic-intensity` *chain* | `noise_reduction.strength` | percentage |
 | `silence-gate` | `noise_reduction.silence_depth`, 0 to 40 dB | percentage |

@@ -308,7 +308,10 @@ COMMANDS:
                     Set named settings and apply, all or none. On/off keys: mic,
                     denoiser, only-my-voice, output-voices, equalizer. echo
                     takes auto, on or off. Percentage keys, 0 to 100: mic-intensity,
-                    silence-gate, compressor-intensity. model takes dfn3 or dpdfnet.
+                    silence-gate, compressor-intensity. model takes dfn3 or dpdfnet;
+                    another model sets voice-sensitivity to its own, 3 for
+                    dfn3 and 1 for dpdfnet, unless voice-sensitivity comes
+                    after it.
                     only-my-voice on runs VoxLock, which keeps the one voice
                     recorded for it and removes other voices, after the noise
                     filter or alone while it is off; refused with exit code 10
@@ -553,25 +556,36 @@ fn calibrate(pass: Option<String>, microphone: Option<String>) -> ExitCode {
             "calibrate: unknown pass `{pass}`. Use quick or position"
         ));
     }
-    // Each tenth of a second of speech heard, as a line the window fills
-    // its bar from.
-    let told = std::cell::Cell::new(0.0);
-    let heard = |seconds: f64| {
-        let tenths = (seconds * 10.0).floor() / 10.0;
-        if tenths > told.get() {
-            told.set(tenths);
-            let wanted = biglinux_microphone::agc::WANTED_VOICE_S;
+    // Whether the noise filter plays once the pass meters, and each tenth of
+    // a second of speech heard or hundredth of the pass done, as lines the
+    // window shows and fills its bar from.
+    let told = std::cell::Cell::new((0.0, 0.0));
+    let progress = |progress: biglinux_microphone::agc::Progress| match progress {
+        biglinux_microphone::agc::Progress::Measuring { filtered } => {
             println!(
                 "{}",
-                serde_json::json!({"step": "listening", "voice_seconds": tenths.min(wanted), "wanted_seconds": wanted})
+                serde_json::json!({"step": "measuring", "filtered": filtered})
             );
+        }
+        biglinux_microphone::agc::Progress::Heard { voice_s, done } => {
+            let tenths = (voice_s * 10.0).floor() / 10.0;
+            let hundredths = (done * 100.0).floor() / 100.0;
+            let (told_tenths, told_hundredths) = told.get();
+            if tenths > told_tenths || hundredths > told_hundredths {
+                told.set((tenths, hundredths));
+                let wanted = biglinux_microphone::agc::WANTED_VOICE_S;
+                println!(
+                    "{}",
+                    serde_json::json!({"step": "listening", "voice_seconds": tenths.min(wanted), "wanted_seconds": wanted, "progress": hundredths})
+                );
+            }
         }
     };
     let completed = match biglinux_microphone::agc::calibrate_held(
         CALIBRATION_SECONDS,
         microphone.as_deref(),
         catch_termination(),
-        &heard,
+        &progress,
     ) {
         Ok(outcome) => outcome,
         Err(error) => return exit_with_error(&error),

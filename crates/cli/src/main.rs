@@ -391,11 +391,19 @@ fn connect() -> Result<Sound> {
     Ok(Sound::connect(CLI)?)
 }
 
+/// Exit status of a choice WirePlumber's scripts cannot read until
+/// WirePlumber restarts ([`voice::OldScripts`]).
+const EXIT_OLD_SCRIPTS: u8 = 3;
+
 fn main() -> ExitCode {
     reset_sigpipe();
     run(Cli::parse().cmd).unwrap_or_else(|e| {
         redact::warn(&format!("{e:#}"));
-        ExitCode::FAILURE
+        if e.is::<voice::OldScripts>() {
+            ExitCode::from(EXIT_OLD_SCRIPTS)
+        } else {
+            ExitCode::FAILURE
+        }
     })
 }
 

@@ -15,7 +15,7 @@ mod calibration;
 mod control;
 mod features;
 mod session;
-pub use calibration::{CompletedCalibration, calibrate_held};
+pub use calibration::{CompletedCalibration, Progress, calibrate_held};
 
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
@@ -122,9 +122,16 @@ fn tilt_db(frame: &SpectrumFrame, config: &AnalyzerConfig) -> Option<f64> {
 /// gone by the time anybody hears it. Vetoing a boost over it blocks every mic
 /// whose converter is noisy: most built-in and webcam microphones.
 fn noise_ceiling(settings: &AppSettings, metered_filtered: bool) -> Option<f64> {
+    noise_ceiling_after(
+        metered_filtered && !settings.mic_bypass && settings.noise_reduction.enabled,
+    )
+}
+
+/// The noise ceiling of a meter that hears the noise filter's output when
+/// `filtered`.
+fn noise_ceiling_after(filtered: bool) -> Option<f64> {
     // A margin under the level we are aiming for, not a fixed dBFS.
-    (!metered_filtered || settings.mic_bypass || !settings.noise_reduction.enabled)
-        .then(|| f64::from(CALIBRATION_TARGET_DBFS) - NOISE_MARGIN_DB)
+    (!filtered).then(|| f64::from(CALIBRATION_TARGET_DBFS) - NOISE_MARGIN_DB)
 }
 
 /// Analyze at the same 20 Hz cadence as the controller instead of computing

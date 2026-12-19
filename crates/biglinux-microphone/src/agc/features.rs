@@ -32,6 +32,11 @@ pub(crate) struct FeatureExtractor {
     settles: bool,
     /// Seconds of "still speaking" left, bridging the gaps between words.
     hold_s: f64,
+    /// Seconds of voice heard as a dip under the envelope since a frame of
+    /// speech last came near it; pauses do not count and do not reset it.
+    dip_s: f64,
+    /// Whether the last frame was a dip the envelope ignored.
+    dipped: bool,
     /// A level that has not changed, and for how long. A voice never holds one
     /// level for seconds; a fan, a fridge or a tone does nothing else.
     flat_level: Option<f64>,
@@ -86,6 +91,14 @@ impl FeatureExtractor {
     const SETTLED_ATTACK_TAU_S: f64 = 2.0;
     const SETTLED_RELEASE_TAU_S: f64 = 60.0;
     const HOLD_S: f64 = 0.5;
+    /// A frame this far under the envelope is a gap between words or the voice
+    /// gate closing, not a quieter voice, and does not pull the level down.
+    /// ITU-T P.56 counts speech down to 15.9 dB under its active level; this
+    /// envelope follows peaks, a few dB over that level.
+    const DIP_DB: f64 = 20.0;
+    /// Longer than the hold and the voice gate's release together: a voice
+    /// that stays this far down is a quieter voice, and the envelope follows it.
+    const DIP_FOLLOW_S: f64 = 1.5;
     /// What the converter has to actually deliver before anything is a voice.
     ///
     /// This is tested on the measured peak, at whatever volume is set right now,
@@ -170,6 +183,8 @@ impl FeatureExtractor {
             settled_env: None,
             settles: true,
             hold_s: 0.0,
+            dip_s: 0.0,
+            dipped: false,
             noise_is_bound: false,
             flat_level: None,
             flat_s: 0.0,
@@ -269,16 +284,16 @@ impl FeatureExtractor {
         self.modulation_db >= bar && (talking || self.cross_hz() >= Self::MODULATION_RATE_HZ)
     }
 
-    /// Instant attack to each loud frame, slow release across a bridged gap,
-    /// and frozen in real silence: a pause must never decay the measured level
-    /// into the noise and invite a boost of nothing.
-    fn advance_envelope(&mut self, env: f64, peak: f64, dt: f64, active: bool) -> f64 {
+    /// Fast attack to each loud frame, slow release across a bridged gap,
+    /// and frozen in real silence and in a dip: a pause must never decay the
+    /// measured level into the noise and invite a boost of nothing.
+    fn advance_envelope(&mut self, env: f64, peak: f64, dt: f64, follows: bool) -> f64 {
         let tau = if peak > env {
             Self::ATTACK_TAU_S
         } else {
             Self::RELEASE_TAU_S
         };
-        if !active {
+        if !follows {
             return env;
         }
         let env = match self.speech_env {
@@ -332,6 +347,12 @@ impl FeatureExtractor {
         self.speech_env
     }
 
+    /// Whether the last frame was a dip the envelope ignored: a pause inside
+    /// speech, which moves nothing.
+    pub(super) fn dipped(&self) -> bool {
+        self.dipped
+    }
+
     pub(super) fn noise_is_upper_bound(&self) -> bool {
         self.noise_is_bound
     }
@@ -347,6 +368,8 @@ impl FeatureExtractor {
         self.noise_floor = None;
         self.noise_is_bound = false;
         self.hold_s = 0.0;
+        self.dip_s = 0.0;
+        self.dipped = false;
         self.flat_level = None;
         self.flat_s = 0.0;
         self.band_fast = None;
@@ -439,8 +462,18 @@ impl FeatureExtractor {
             && peak - floor >= Self::SPEECH_MARGIN_DB
             && self.flat_s < Self::FLAT_S;
         let active = self.advance_hold(voiced_now, audible && admissible, dt);
+        let below = active
+            && self
+                .speech_env
+                .is_some_and(|level| peak < level - Self::DIP_DB);
+        if active && !below {
+            self.dip_s = 0.0;
+        } else if below && voiced_now {
+            self.dip_s += dt;
+        }
+        self.dipped = below && self.dip_s < Self::DIP_FOLLOW_S;
 
-        let env = self.advance_envelope(env, peak, dt, active);
+        let env = self.advance_envelope(env, peak, dt, active && !self.dipped);
         let floor = self.advance_floor(floor, peak, dt);
         let level = self.advance_settled(env, dt, active);
 
@@ -463,6 +496,7 @@ impl FeatureExtractor {
         self.noise_floor = Some(self.noise_floor.map_or(bound, |old| old.max(bound)));
         self.noise_is_bound = true;
         self.hold_s = 0.0;
+        self.dipped = false;
         self.flat_level = None;
         self.flat_s = 0.0;
         self.untrusted(false, false)

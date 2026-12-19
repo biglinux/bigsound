@@ -71,6 +71,19 @@ impl NoiseModel {
         Self::ALL.into_iter().find(|model| model.word() == word)
     }
 
+    /// The voice sensitivity a chain starts with on this model and takes when
+    /// it switches to it, chosen by ear: DPDFNet, attenuating noise by up to
+    /// 48 dB, quiets the pauses itself, so its gate hears voices readily and
+    /// keeps faint words; DFN3, up to 30 dB, leaves its gate the pauses to
+    /// mute.
+    #[must_use]
+    pub fn voice_sensitivity(self) -> u8 {
+        match self {
+            Self::Dfn3 => 3,
+            Self::Dpdfnet => 1,
+        }
+    }
+
     /// The plugin's delay at 48 kHz with its voice gate off, in samples:
     /// measured by correlation through it with attenuation disabled (DPDFNet
     /// also declares it on its latency port).

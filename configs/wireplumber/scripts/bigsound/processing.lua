@@ -128,12 +128,15 @@
 --
 --   capturing = { "<key>": { "graph": "voice" | "original",
 --                            "model": <model>, "fault": <label>,
---                            "canceller": true, "fallback": <word> }, ... }
+--                            "canceller": true, "fallback": <word>,
+--                            "calibrating": true }, ... }
 --
 -- where "canceller" says the echo canceler's converter holds the graph,
--- and "fallback" is the entry's: why its graph is not the one the person
+-- "fallback" is the entry's: why its graph is not the one the person
 -- chose (Only my voice without VoxLock's plugin or a recorded voice plays
--- the noise filter alone).
+-- the noise filter alone), and "calibrating" that the controls of an
+-- entry marked so went out, which a calibration waits for before it
+-- measures.
 --
 -- The script hosts the echo canceler, libpipewire-module-echo-cancel
 -- loaded inside WirePlumber with the "bigsound.echo-cancel" section's
@@ -435,6 +438,8 @@ local held = {}
 local refused = {}
 -- serial → the `fallback` word of the entry a microphone plays
 local fallbacks = {}
+-- serial → true while a microphone plays an entry marked `calibrating`
+local calibrating = {}
 -- graph text → the labels of its LADSPA plugins
 local labels_cache = {}
 -- serial → the timeout of a crossfade running on that node
@@ -1123,6 +1128,7 @@ end
 local function apply_microphone (key)
   refused [key] = nil
   fallbacks [key] = nil
+  calibrating [key] = nil
   local on = devices:get (SWITCH) == "1"
   local holder = on and holder_of (key) or key
   if held [key] and (not on or holder ~= key) then
@@ -1132,6 +1138,7 @@ local function apply_microphone (key)
     return
   end
   local entry, model, text = capture_of (nodes [key], nodes [holder].channels)
+  calibrating [key] = entry and entry.calibrating == true or nil
   if text then
     refused [key] = fault_in (text) or canary_fault (labels_of (text))
   end
@@ -1241,8 +1248,9 @@ local function publish_capturing (source)
         local now = held [holder]
         microphones [node.key] = now and { graph = VOICE, model = now.graph,
                                            canceller = holder ~= serial or nil,
-                                           fallback = fallbacks [serial] }
-            or { graph = ORIGINAL, fault = refused [serial] }
+                                           fallback = fallbacks [serial],
+                                           calibrating = calibrating [serial] }
+            or { graph = ORIGINAL, fault = refused [serial], calibrating = calibrating [serial] }
       end
     end
     wanted = json_of (microphones):to_string ()
@@ -1726,6 +1734,7 @@ changed ("node-removed", { output ("node-removed"), reference ("node-removed"), 
   held [key] = nil
   refused [key] = nil
   fallbacks [key] = nil
+  calibrating [key] = nil
   sync (event:get_source ())
 end)
 

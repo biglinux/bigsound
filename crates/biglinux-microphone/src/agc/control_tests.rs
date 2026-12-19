@@ -577,3 +577,85 @@ fn pauses_hold_the_volume() {
         c.applied_db()
     );
 }
+
+/// Guards: regression: a pause while the volume still climbs toward a quiet
+/// voice leaves the walk unfinished, so a pass waits for more voice instead of
+/// settling short of it.
+#[test]
+fn walk_outlasts_pause() {
+    let mut c = SourceController::for_calibration(0.3, -18.0, Some(-50.0)).unwrap();
+    background(&mut c, -95.0);
+    for i in 0..60 {
+        tick(&mut c, peak(i, -45.0));
+    }
+    let pause = tick(&mut c, -95.0);
+    assert!(pause.paused && pause.walking, "{}", pause.decision.state);
+    let mut i = 60;
+    while tick(&mut c, peak(i, -45.0)).walking {
+        i += 1;
+        assert!(i < 2000, "the walk never ended at {} dB", c.applied_db());
+    }
+    assert!(
+        !tick(&mut c, -95.0).walking,
+        "a reached level still walking"
+    );
+}
+
+/// Guards: regression: a dip between loud words, cut by the peak the meter
+/// still holds, is no voice the pass measures.
+#[test]
+fn dip_under_loud_voice_unheard() {
+    let mut c = SourceController::for_calibration(1.0, -12.0, None).unwrap();
+    background(&mut c, -118.0);
+    let mut cut_dips = 0;
+    for word in 0..20 {
+        for i in 0..10 {
+            tick(&mut c, peak(word * 10 + i, -4.0));
+        }
+        // The first word builds the voice's level a dip is measured under.
+        let dip = tick(&mut c, -40.0);
+        if word > 0 {
+            assert!(dip.paused && !dip.voiced(), "word {word}");
+            cut_dips += usize::from(dip.decision.state == "peak_safety");
+        }
+    }
+    assert!(cut_dips > 0, "no dip met the peak guard");
+}
+
+/// Guards: regression: sentences whose peaks sit near full scale, each ending
+/// in the voice gate's fade to digital silence, are only ever turned down, and
+/// end with the loudest frame in the meter's Good zone.
+#[test]
+fn loud_voice_never_raised() {
+    let target = f64::from(crate::config::CALIBRATION_TARGET_DBFS);
+    let mut c = SourceController::for_calibration(1.0, target, None).unwrap();
+    background(&mut c, -118.0);
+    // The voice gate's release as the pass metered it behind the noise filter.
+    let fade = [
+        -20.0, -45.0, -85.0, -88.0, -90.0, -92.0, -95.0, -100.0, -105.0, -108.0, -112.0, -115.0,
+        -117.0,
+    ];
+    for sentence in 0..6 {
+        let mut frames = Vec::new();
+        for word in 0..4 {
+            frames.extend((0..10).map(|i| peak(word * 10 + i, -4.0)));
+            frames.extend([-40.0, -70.0, -40.0]);
+        }
+        frames.extend(fade);
+        frames.extend([-130.0; 20]);
+        for (i, input) in frames.into_iter().enumerate() {
+            let before = c.applied_db();
+            tick(&mut c, input);
+            assert!(
+                c.applied_db() <= before + 1e-9,
+                "sentence {sentence} frame {i}: {before:.2} -> {:.2} dB",
+                c.applied_db()
+            );
+        }
+    }
+    let loudest = -4.0 + c.applied_db();
+    assert!(
+        loudest <= bigsound_audio::ALMOST_TOO_LOUD_DBFS,
+        "loudest frame at {loudest:.2} dBFS"
+    );
+}

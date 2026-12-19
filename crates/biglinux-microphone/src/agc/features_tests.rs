@@ -415,7 +415,8 @@ fn loud_start_leaves_settled_level_alone() {
 
 /// The voice gate closing after a sentence and the gaps between words leave
 /// the speaking level where the voice put it; a voice that stays 25 dB
-/// quieter is followed down once it outlasts the gate's release.
+/// quieter is followed down once it outlasts the gate's release, counted
+/// across the pauses between its phrases.
 #[test]
 fn dips_keep_voice_level() {
     let mut fx = FeatureExtractor::for_calibration();
@@ -429,8 +430,15 @@ fn dips_keep_voice_level() {
     }
     let after = fx.primary_dbfs().unwrap();
     assert!((after - voice).abs() < 0.5, "{voice:.1} -> {after:.1}");
-    for i in 0..100 {
-        fx.observe(voice_peak(i, -35.0), 0.0, DT, true);
+    // In phrases of a second, each closed by the gate: the pauses between
+    // them do not restart the count.
+    for _ in 0..6 {
+        for i in 0..20 {
+            fx.observe(voice_peak(i, -35.0), 0.0, DT, true);
+        }
+        for _ in 0..20 {
+            fx.observe(-130.0, 0.0, DT, true);
+        }
     }
     let quieter = fx.primary_dbfs().unwrap();
     assert!(quieter < voice - 6.0, "{voice:.1} -> {quieter:.1}");

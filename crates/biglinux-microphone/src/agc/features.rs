@@ -32,8 +32,11 @@ pub(crate) struct FeatureExtractor {
     settles: bool,
     /// Seconds of "still speaking" left, bridging the gaps between words.
     hold_s: f64,
-    /// How long the speaking frames have stayed a dip under the envelope.
+    /// Seconds of voice heard as a dip under the envelope since a frame of
+    /// speech last came near it; pauses do not count and do not reset it.
     dip_s: f64,
+    /// Whether the last frame was a dip the envelope ignored.
+    dipped: bool,
     /// A level that has not changed, and for how long. A voice never holds one
     /// level for seconds; a fan, a fridge or a tone does nothing else.
     flat_level: Option<f64>,
@@ -181,6 +184,7 @@ impl FeatureExtractor {
             settles: true,
             hold_s: 0.0,
             dip_s: 0.0,
+            dipped: false,
             noise_is_bound: false,
             flat_level: None,
             flat_s: 0.0,
@@ -346,7 +350,7 @@ impl FeatureExtractor {
     /// Whether the last frame was a dip the envelope ignored: a pause inside
     /// speech, which moves nothing.
     pub(super) fn dipped(&self) -> bool {
-        self.dip_s > 0.0 && self.dip_s < Self::DIP_FOLLOW_S
+        self.dipped
     }
 
     pub(super) fn noise_is_upper_bound(&self) -> bool {
@@ -365,6 +369,7 @@ impl FeatureExtractor {
         self.noise_is_bound = false;
         self.hold_s = 0.0;
         self.dip_s = 0.0;
+        self.dipped = false;
         self.flat_level = None;
         self.flat_s = 0.0;
         self.band_fast = None;
@@ -457,13 +462,18 @@ impl FeatureExtractor {
             && peak - floor >= Self::SPEECH_MARGIN_DB
             && self.flat_s < Self::FLAT_S;
         let active = self.advance_hold(voiced_now, audible && admissible, dt);
-        let dip = active
+        let below = active
             && self
                 .speech_env
                 .is_some_and(|level| peak < level - Self::DIP_DB);
-        self.dip_s = if dip { self.dip_s + dt } else { 0.0 };
+        if active && !below {
+            self.dip_s = 0.0;
+        } else if below && voiced_now {
+            self.dip_s += dt;
+        }
+        self.dipped = below && self.dip_s < Self::DIP_FOLLOW_S;
 
-        let env = self.advance_envelope(env, peak, dt, active && !self.dipped());
+        let env = self.advance_envelope(env, peak, dt, active && !self.dipped);
         let floor = self.advance_floor(floor, peak, dt);
         let level = self.advance_settled(env, dt, active);
 
@@ -486,7 +496,7 @@ impl FeatureExtractor {
         self.noise_floor = Some(self.noise_floor.map_or(bound, |old| old.max(bound)));
         self.noise_is_bound = true;
         self.hold_s = 0.0;
-        self.dip_s = 0.0;
+        self.dipped = false;
         self.flat_level = None;
         self.flat_s = 0.0;
         self.untrusted(false, false)

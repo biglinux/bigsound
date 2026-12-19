@@ -68,8 +68,8 @@ pub const KEPT_SUPPORTED: &str = "voice-kept";
 
 /// Whether the scripts running in WirePlumber read the choices
 /// kept until a stream ends, by the entries `runtime` they published.
-pub fn keeps_choices(runtime: Option<&Entries>) -> bool {
-    runtime.is_some_and(|entries| entries.contains_key(KEPT_SUPPORTED))
+pub fn keeps_choices(runtime: &Entries) -> bool {
+    runtime.contains_key(KEPT_SUPPORTED)
 }
 
 /// The entry of the choice that lasts until the stream with `serial` ends.

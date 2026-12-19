@@ -640,8 +640,8 @@ mod tests {
         10f64.powf(db / 20.0) as f32
     }
 
-    /// The thresholds of the meter the owner approved (the mockup's
-    /// `meterWord`): above −3 dB too loud, above −9 almost, under −42 low.
+    /// The thresholds of the meter the owner approved: above −3 dB too loud,
+    /// above −6 almost, under −42 low.
     #[test]
     fn zones_by_held_level() {
         let cases = [
@@ -649,8 +649,8 @@ mod tests {
             (-42.5, Zone::Low),
             (-42.0, Zone::Good),
             (-23.6, Zone::Good),
-            (-9.0, Zone::Good),
-            (-8.9, Zone::AlmostTooLoud),
+            (-6.0, Zone::Good),
+            (-5.9, Zone::AlmostTooLoud),
             (-3.0, Zone::AlmostTooLoud),
             (-2.9, Zone::TooLoud),
             (0.0, Zone::TooLoud),

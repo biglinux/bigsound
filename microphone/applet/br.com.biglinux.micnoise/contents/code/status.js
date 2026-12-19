@@ -111,6 +111,8 @@ function needsAttention(mic) {
 function actionFailure(code) {
     switch (code) {
     case 0: return ""
+    // `bigsound`: WirePlumber runs the scripts of the version before an update.
+    case 3: return "outdated"
     case 15: return "busy"
     // Saved, but the microphones do not follow it yet.
     case 16: return "saved"

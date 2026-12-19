@@ -59,10 +59,9 @@ pub struct NoiseReductionConfig {
 
 /// Speech peak (dBFS) a calibration pass levels the microphone to. Not LUFS and
 /// not a volume fraction: it is the sustained sample-peak level of the speaking
-/// voice, with headroom left for transients. -12 dBFS is where the old
-/// target slider's midpoint (85%) sat, and where people calibrate against an OBS
-/// meter.
-pub const CALIBRATION_TARGET_DBFS: f32 = -12.0;
+/// voice, with headroom left for transients. At -9 dBFS the loudest syllables
+/// of recorded speech reach the top of the meter's Good level.
+pub const CALIBRATION_TARGET_DBFS: f32 = -9.0;
 
 /// What a calibration left behind for one capture device.
 ///

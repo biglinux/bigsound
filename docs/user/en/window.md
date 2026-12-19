@@ -472,7 +472,7 @@ does not appear: BigSound's limiter holds the sound below the maximum.
 
 On an input a program records, a line below the volume says what the level
 means, with the words of the Speak meter: "No sound" up to −60 dBFS, "Low"
-up to −42 dBFS, "Good level" up to −9 dBFS, "Almost too loud" up to
+up to −42 dBFS, "Good level" up to −6 dBFS, "Almost too loud" up to
 −3 dBFS and, above that, "Too loud". The level it reads falls slowly after
 each peak, so the word does not change between one syllable and the next.
 When muted, or when no one records anymore, the line goes away.
@@ -701,9 +701,10 @@ After the connector, the ⌄ of a microphone has:
 
 **Adjust volume** measures your voice and sets the volume of that
 microphone. Click **Start** and keep talking, at your usual loudness and
-distance, until the bar fills: it only moves while you talk, and it fills
-with 3 seconds of voice. During the measurement the noise filter stays at
-100% and the voice detector silences everything else, even where the
+distance, until the bar fills: it grows as you talk, and fills once it
+heard at least 3 seconds of voice and the volume has reached it. During the
+measurement the noise filter stays at 100% and the voice detector silences
+everything else, even where the
 microphone's filters are off, so only your voice counts; at the end the
 microphone goes back to its settings. The volume never goes up while your
 voice already reads loud, and it ends with the loudest moments of your

@@ -41,10 +41,11 @@ test("the applet warns on a fault, not on nothing to filter", () => {
 });
 
 // The exit statuses of docs/microphone/cli.md: 16 is a change saved
-// that the microphones do not follow yet (EXIT_UNPUBLISHED).
+// that the microphones do not follow yet (EXIT_UNPUBLISHED). 3 is bigsound's,
+// a choice WirePlumber's scripts read only once restarted.
 test("each exit status of a change has its own outcome", () => {
-  const outcomes = [0, 15, 16, 1, 127].map((code) => Status.actionFailure(code));
-  assert.deepEqual(outcomes, ["", "busy", "saved", "failed", "failed"]);
+  const outcomes = [0, 3, 15, 16, 1, 127].map((code) => Status.actionFailure(code));
+  assert.deepEqual(outcomes, ["", "outdated", "busy", "saved", "failed", "failed"]);
 });
 
 const heard = (programs, filter = "running") =>
@@ -103,6 +104,14 @@ test("a sound that ended before its change is not a failure", () => {
   assert.equal(Status.programFailure(1, one, []), "");
   // Nothing was read after it: the failure still shows.
   assert.equal(Status.programFailure(1, one, null), "failed");
+});
+
+test("a choice the running scripts cannot read asks for their restart", () => {
+  const one = { program: "firefox", serial: 5, enabled: true, always: false };
+  const always = { ...one, serial: -1, always: true };
+  const playing = heard([program("Firefox", [sound(5)], true)]).programs;
+  assert.equal(Status.programFailure(3, one, playing), "outdated");
+  assert.equal(Status.programFailure(3, { ...always, enabled: false }, playing), "outdated");
 });
 
 // A program names itself: whatever it says stays one argument of the shell.

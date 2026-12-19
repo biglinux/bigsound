@@ -47,6 +47,22 @@ pub fn run(cmd: VoiceCmd) -> Result<()> {
     Ok(())
 }
 
+/// WirePlumber still runs the scripts it loaded before BigSound was updated,
+/// which ignore a choice kept until a stream ends.
+#[derive(Debug)]
+pub struct OldScripts;
+
+impl std::fmt::Display for OldScripts {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(
+            "the scripts WirePlumber runs do not read this choice yet: restart WirePlumber \
+             (systemctl --user restart wireplumber.service)",
+        )
+    }
+}
+
+impl std::error::Error for OldScripts {}
+
 /// Whether a program plays the stream `serial` now.
 fn plays(sound: &Sound, serial: u64) -> bool {
     sound.graph().nodes().any(|node| {
@@ -61,10 +77,12 @@ fn keep(sound: &mut Sound, serials: &[u64], chosen: bool) -> Result<()> {
     if serials.is_empty() {
         return Ok(());
     }
-    ensure!(
-        voice::keeps_choices(sound.runtime_entries()),
-        "the scripts WirePlumber runs do not read this choice yet: restart WirePlumber (log out and in)"
-    );
+    // Without BigSound's metadata, `set_runtime` refuses.
+    if let Some(runtime) = sound.runtime_entries()
+        && !voice::keeps_choices(runtime)
+    {
+        return Err(OldScripts.into());
+    }
     let value = if chosen {
         voice::CHOSEN
     } else {

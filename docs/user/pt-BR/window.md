@@ -469,7 +469,7 @@ limitador do BigSound segura o som abaixo do máximo.
 
 Numa entrada que um programa grava, uma linha embaixo do volume diz o que
 o nível significa, com as palavras do medidor de Falar: "Sem som" até
-−60 dBFS, "Baixo" até −42 dBFS, "Bom nível" até −9 dBFS, "Quase alto
+−60 dBFS, "Baixo" até −42 dBFS, "Bom nível" até −6 dBFS, "Quase alto
 demais" até −3 dBFS e, acima disso, "Alto demais". O nível que ela lê cai devagar
 depois de cada pico, para a palavra não mudar entre uma sílaba e outra. No
 mudo, ou quando ninguém mais grava, a linha some.
@@ -690,9 +690,10 @@ Depois do conector, o ⌄ de um microfone tem:
 
 **Ajustar volume** mede a sua voz e acerta o volume daquele microfone.
 Clique em **Começar** e continue falando, na altura e na distância de
-sempre, até a barra encher: ela só avança enquanto você fala, e enche com 3
-segundos de voz. Durante a medição o filtro de ruído fica em 100 % e o
-detector de voz silencia todo o resto, mesmo onde os filtros do microfone
+sempre, até a barra encher: ela cresce enquanto você fala, e enche depois
+de ouvir pelo menos 3 segundos de voz, com o volume já acertado. Durante a
+medição o filtro de ruído fica em 100 % e o detector de voz silencia todo o
+resto, mesmo onde os filtros do microfone
 estão desligados, para que só a sua voz conte; no fim o microfone volta aos
 seus ajustes. O volume nunca sobe enquanto a sua voz já aparece alta, e
 termina com os momentos mais altos da sua voz em "Bom nível" no medidor.

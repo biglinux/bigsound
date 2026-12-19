@@ -313,7 +313,7 @@ pub const PEAK_FALL_DB_PER_SECOND: f64 = 20.0;
 pub const TOO_LOUD_DBFS: f64 = -3.0;
 /// The held level over which sound reads almost too loud, in dBFS: the top
 /// of the Good zone.
-pub const ALMOST_TOO_LOUD_DBFS: f64 = -9.0;
+pub const ALMOST_TOO_LOUD_DBFS: f64 = -6.0;
 
 /// A linear `peak`, as [`crate::AudioEvent::Level`] carries it, in dBFS:
 /// 20·log10 of it, 0 at full scale, negative infinity for silence.

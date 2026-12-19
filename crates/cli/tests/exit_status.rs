@@ -1,6 +1,6 @@
-//! The exit statuses `docs/user/en/command-line.md` lists: 0 when the
-//! command did what it asked, 1 when PipeWire did not answer or the doctor
-//! found a problem, 2 for a command typed wrong.
+//! The exit statuses `docs/user/en/command-line.md` lists that need no
+//! WirePlumber: 0 when the command did what it asked, 1 when PipeWire did
+//! not answer or the doctor found a problem, 2 for a command typed wrong.
 
 use std::process::{Command, Output};
 

@@ -557,9 +557,9 @@ fn calibrate(pass: Option<String>, microphone: Option<String>) -> ExitCode {
         ));
     }
     // Whether the noise filter plays once the pass meters, and each tenth of
-    // a second of speech heard, as lines the window shows and fills its bar
-    // from.
-    let told = std::cell::Cell::new(0.0);
+    // a second of speech heard or hundredth of the pass done, as lines the
+    // window shows and fills its bar from.
+    let told = std::cell::Cell::new((0.0, 0.0));
     let progress = |progress: biglinux_microphone::agc::Progress| match progress {
         biglinux_microphone::agc::Progress::Measuring { filtered } => {
             println!(
@@ -567,14 +567,16 @@ fn calibrate(pass: Option<String>, microphone: Option<String>) -> ExitCode {
                 serde_json::json!({"step": "measuring", "filtered": filtered})
             );
         }
-        biglinux_microphone::agc::Progress::Heard(seconds) => {
-            let tenths = (seconds * 10.0).floor() / 10.0;
-            if tenths > told.get() {
-                told.set(tenths);
+        biglinux_microphone::agc::Progress::Heard { voice_s, done } => {
+            let tenths = (voice_s * 10.0).floor() / 10.0;
+            let hundredths = (done * 100.0).floor() / 100.0;
+            let (told_tenths, told_hundredths) = told.get();
+            if tenths > told_tenths || hundredths > told_hundredths {
+                told.set((tenths, hundredths));
                 let wanted = biglinux_microphone::agc::WANTED_VOICE_S;
                 println!(
                     "{}",
-                    serde_json::json!({"step": "listening", "voice_seconds": tenths.min(wanted), "wanted_seconds": wanted})
+                    serde_json::json!({"step": "listening", "voice_seconds": tenths.min(wanted), "wanted_seconds": wanted, "progress": hundredths})
                 );
             }
         }

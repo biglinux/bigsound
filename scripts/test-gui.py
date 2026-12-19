@@ -1106,8 +1106,8 @@ def microphone_calibration(gui, work):
     unreached = 'Os filtros do BigSound não chegam a este microfone'
     beside = len(list(accessibles(unreached, 'label')))
     press('Tentar de novo', 'button')
-    wait_for(lambda: abs(accessible('Voz ouvida', 'progress bar').get_value_iface().get_current_value() - 0.4) < 0.01,
-             'the bar filled with the speech heard')
+    wait_for(lambda: abs(accessible('Ajustar volume', 'progress bar').get_value_iface().get_current_value() - 0.4) < 0.01,
+             'the bar showed how far the pass went')
     assert len(list(accessibles(unreached, 'label'))) == beside + 1, 'the unfiltered pass told'
     assert accessible(FILTERED_PASS, 'label') is None, 'the filter claimed on an unfiltered pass'
     captures.append(shot('calibration-listening'))
@@ -1849,7 +1849,7 @@ def level_words(gui):
     volume, 0.512, −5.8 dBFS) is almost too loud, at 50 % (0.125, −18 dBFS) a
     good level, at 15 % (0.003375, −49.4 dBFS) low; muted, or once nothing
     records it, it says nothing. Oracle: Speak's zones (low under −42 dBFS,
-    good to −9, almost too loud to −3), which the strip takes above −60.
+    good to −6, almost too loud to −3), which the strip takes above −60.
     Returns the captures."""
     run = gui.run
     words = ('Sem som', 'Baixo', 'Bom nível', 'Quase alto demais')
@@ -2365,9 +2365,9 @@ if sys.argv[1:2] == ['calibrate'] and os.path.exists({str(work / 'heard')!r}):
     open(witness, 'w').write('listening')
     filtered = not os.path.exists({str(work / 'unfiltered')!r})
     print(json.dumps({{'step': 'measuring', 'filtered': filtered}}), flush=True)
-    print(json.dumps({{'step': 'listening', 'voice_seconds': 1.2, 'wanted_seconds': 3.0}}), flush=True)
+    print(json.dumps({{'step': 'listening', 'voice_seconds': 1.2, 'wanted_seconds': 3.0, 'progress': 0.4}}), flush=True)
     time.sleep(20)
-    print(json.dumps({{'step': 'listening', 'voice_seconds': 3.0, 'wanted_seconds': 3.0}}), flush=True)
+    print(json.dumps({{'step': 'listening', 'voice_seconds': 3.0, 'wanted_seconds': 3.0, 'progress': 1.0}}), flush=True)
     saved = json.load(open({str(settings)!r})) if os.path.exists({str(settings)!r}) else {{}}
     saved.setdefault('mic_calibration', {{}}).setdefault('devices', {{}})[sys.argv[3]] = {{'volume': 1.2}}
     json.dump(saved, open({str(settings)!r}, 'w'))

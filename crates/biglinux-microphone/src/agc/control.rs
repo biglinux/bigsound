@@ -91,6 +91,8 @@ pub(super) struct ControlStep {
     /// A pause, or a dip far under the voice: the frame says nothing about
     /// the voice's level, whatever the decision's state.
     pub(super) paused: bool,
+    /// The volume has a way to go yet (see [`GainPolicy::walking`]).
+    pub(super) walking: bool,
 }
 
 impl ControlStep {
@@ -159,6 +161,14 @@ impl SourceController {
         let mut controller = Self::new(volume, target, noise)?;
         controller.extractor = FeatureExtractor::for_calibration();
         controller.peak_hold = Some(PeakHold::EMPTY);
+        // A pass is a measurement somebody waits on: near the comfort zone it
+        // moves five times as fast as the daemon's creep, so a voice a few
+        // decibels short gets there within a second or two of speech.
+        controller.policy = GainPolicy::new(Config {
+            rise_db_per_s: 2.0,
+            fall_db_per_s: 3.0,
+            ..agc_config(target, controller.base_db, noise)
+        })?;
         Ok(controller)
     }
 
@@ -475,6 +485,7 @@ impl SourceController {
             target_db,
             requested_volume,
             paused,
+            walking: self.policy.walking(),
         })
     }
 }

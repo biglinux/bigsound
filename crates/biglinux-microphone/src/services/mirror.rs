@@ -119,19 +119,19 @@ pub fn script_key(microphone: &str) -> Option<String> {
 /// at full strength with the voice gate, so the level measured is the voice
 /// alone, in an entry marked [`bigsound_core::metadata::CALIBRATING`]. Only
 /// the mirror changes, and the next publish puts its chain back. Returns
-/// that chain's compressor amount.
+/// the settings that chain plays.
 ///
 /// # Errors
 ///
 /// Those of [`publish_mirror`].
-pub fn publish_for_calibration(calibrated: &str) -> Result<f32, Error> {
-    let mut compression = 0.0;
+pub fn publish_for_calibration(calibrated: &str) -> Result<AppSettings, Error> {
+    let mut chain = AppSettings::default();
     Sound::connect(IDENTITY)?.change_mirror(|files, written| {
         let settings = load_settings()?;
         let mut own = played(&settings, &files.microphone_chains)?;
         let (played, _) = microphone_settings(&settings, &files.microphone_chains, calibrated)?;
         let calibrating = measured(played);
-        compression = calibrating.compressor.amount();
+        chain = calibrating.clone();
         own.insert(calibrated.to_owned(), calibrating);
         Ok(capture::capture_writes(
             written,
@@ -141,7 +141,7 @@ pub fn publish_for_calibration(calibrated: &str) -> Result<f32, Error> {
             Some(calibrated),
         ))
     })?;
-    Ok(compression)
+    Ok(chain)
 }
 
 /// What a microphone that plays `played` plays while it is calibrated: its

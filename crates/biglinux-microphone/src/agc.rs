@@ -556,7 +556,7 @@ impl Daemon<'_> {
             crate::services::mirror::voice_graph_settings(&self.source.node_name, &settings)
                 .map_err(|e| e.to_string())?;
         self.voice_profile = calibration_for(&settings, &self.source.node_name)
-            .and_then(|d| d.voice_profile(chain.as_ref().map(|played| played.compressor.amount())));
+            .and_then(|d| d.voice_profile(chain.as_ref()));
         self.controller
             .set_noise_ceiling(noise_ceiling(chain.as_ref()));
         Ok(true)
@@ -835,8 +835,8 @@ fn drive(
     let (volume, muted) = session::read_owned(&source, watch)?;
     let controller = window_controller(volume, window, chain.as_ref())?;
     let config = agc_monitor_config(&meter)?;
-    let voice_profile = calibration_for(&settings, &source.node_name)
-        .and_then(|d| d.voice_profile(chain.as_ref().map(|played| played.compressor.amount())));
+    let voice_profile =
+        calibration_for(&settings, &source.node_name).and_then(|d| d.voice_profile(chain.as_ref()));
     let monitor = AudioMonitor::start(config.clone());
     let mutex = session::ActuatorMutex::open().map_err(|e| e.to_string())?;
     let now = Instant::now();

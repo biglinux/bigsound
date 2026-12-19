@@ -322,8 +322,7 @@ impl<'a> Pass<'a> {
         &self,
         entry_volume: f32,
         base_db: f64,
-        metered_filtered: bool,
-        compression: f32,
+        chain: Option<&AppSettings>,
         volume_restored: bool,
     ) -> Outcome {
         let heard_speech = self.heard_speech();
@@ -332,8 +331,9 @@ impl<'a> Pass<'a> {
                 self.speech_dbfs.map(|level| VoiceEvidence {
                     dbfs: (level - base_db) as f32,
                     tilt_db: (self.tilt_sum / f64::from(self.tilt_n)) as f32,
-                    metered_filtered,
-                    compression,
+                    metered_filtered: chain.is_some(),
+                    compression: chain.map_or(0.0, |played| played.compressor.amount()),
+                    equalizer_db: chain.map_or(0.0, |played| played.equalizer.loudness_db()),
                 })
             })
             .flatten();
@@ -399,7 +399,7 @@ pub fn calibrate_held(
     let key = mirror::script_key(&source.node_name);
     let metered = match &key {
         Some(key) => {
-            let compression = mirror::publish_for_calibration(key).map_err(|e| e.to_string())?;
+            let chain = mirror::publish_for_calibration(key).map_err(|e| e.to_string())?;
             let filtered = match mirror::wait_told(&source.node_name, PUBLISHED_WITHIN, |echo| {
                 echo.calibrating
             }) {
@@ -412,17 +412,16 @@ pub fn calibrate_held(
                 }
                 Err(e) => Err(e.to_string()),
             };
-            filtered.map(|filtered| (filtered, if filtered { compression } else { 0.0 }))
+            filtered.map(|filtered| filtered.then_some(chain))
         }
-        None => Ok((false, 0.0)),
+        None => Ok(None),
     };
-    let measured = metered.and_then(|(filtered, compression)| {
+    let measured = metered.and_then(|chain| {
         measure(
             seconds,
             (&watch, &source, &meter),
             entry_volume,
-            filtered,
-            compression,
+            chain.as_ref(),
             (cancel, report),
         )
     });
@@ -446,17 +445,16 @@ pub fn calibrate_held(
     Ok(CompletedCalibration { outcome, owner })
 }
 
-/// One pass on `source`, read on `meter` through the noise filter when
-/// `filtered`, after a compressor of amount `compression`, from
-/// `entry_volume`.
+/// One pass on `source` from `entry_volume`, read on `meter` through the
+/// voice graph that plays `chain`, or unfiltered for `None`.
 fn measure(
     seconds: f64,
     (watch, source, meter): (&SourceWatch, &Source, &Source),
     entry_volume: f32,
-    filtered: bool,
-    compression: f32,
+    chain: Option<&AppSettings>,
     (cancel, report): (&AtomicBool, &dyn Fn(Progress)),
 ) -> Result<Outcome, String> {
+    let filtered = chain.is_some();
     let controller = SourceController::for_calibration(
         entry_volume,
         f64::from(CALIBRATION_TARGET_DBFS),
@@ -482,13 +480,7 @@ fn measure(
     // Synchronous teardown on success AND every error path.
     monitor.shutdown();
     let volume_restored = pass.conclude(result, entry_volume)?;
-    Ok(pass.outcome(
-        entry_volume,
-        base_db,
-        filtered,
-        compression,
-        volume_restored,
-    ))
+    Ok(pass.outcome(entry_volume, base_db, chain, volume_restored))
 }
 
 fn restore(

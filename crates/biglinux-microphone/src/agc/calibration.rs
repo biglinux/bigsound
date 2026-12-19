@@ -307,6 +307,7 @@ impl<'a> Pass<'a> {
         entry_volume: f32,
         base_db: f64,
         metered_filtered: bool,
+        compressed: bool,
         volume_restored: bool,
     ) -> Outcome {
         let heard_speech = self.heard_speech();
@@ -316,6 +317,7 @@ impl<'a> Pass<'a> {
                     dbfs: (level - base_db) as f32,
                     tilt_db: (self.tilt_sum / f64::from(self.tilt_n)) as f32,
                     metered_filtered,
+                    compressed,
                 })
             })
             .flatten();
@@ -379,10 +381,12 @@ pub fn calibrate_held(
     let watch = SourceWatch::start(microphone)?;
     let (source, meter, entry_volume) = claim_microphone(&watch, microphone)?;
     let key = mirror::script_key(&source.node_name);
-    let filtered = match &key {
+    let metered = match &key {
         Some(key) => {
-            mirror::publish_for_calibration(key).map_err(|e| e.to_string())?;
-            match mirror::wait_told(&source.node_name, PUBLISHED_WITHIN, |echo| echo.calibrating) {
+            let compressor_on = mirror::publish_for_calibration(key).map_err(|e| e.to_string())?;
+            let filtered = match mirror::wait_told(&source.node_name, PUBLISHED_WITHIN, |echo| {
+                echo.calibrating
+            }) {
                 Ok(Some(played)) => Ok(played.graph == VOICE_GRAPH),
                 // A WirePlumber started before an update runs a script that
                 // never echoes the mark; the graph it tells still holds.
@@ -391,16 +395,18 @@ pub fn calibrate_held(
                     Ok(mirror::voice_graph_on(&source.node_name))
                 }
                 Err(e) => Err(e.to_string()),
-            }
+            };
+            filtered.map(|filtered| (filtered, filtered && compressor_on))
         }
-        None => Ok(false),
+        None => Ok((false, false)),
     };
-    let measured = filtered.and_then(|filtered| {
+    let measured = metered.and_then(|(filtered, compressed)| {
         measure(
             seconds,
             (&watch, &source, &meter),
             entry_volume,
             filtered,
+            compressed,
             (cancel, report),
         )
     });
@@ -425,12 +431,13 @@ pub fn calibrate_held(
 }
 
 /// One pass on `source`, read on `meter` through the noise filter when
-/// `filtered`, from `entry_volume`.
+/// `filtered`, and the compressor when `compressed`, from `entry_volume`.
 fn measure(
     seconds: f64,
     (watch, source, meter): (&SourceWatch, &Source, &Source),
     entry_volume: f32,
     filtered: bool,
+    compressed: bool,
     (cancel, report): (&AtomicBool, &dyn Fn(Progress)),
 ) -> Result<Outcome, String> {
     let controller = SourceController::for_calibration(
@@ -458,7 +465,7 @@ fn measure(
     // Synchronous teardown on success AND every error path.
     monitor.shutdown();
     let volume_restored = pass.conclude(result, entry_volume)?;
-    Ok(pass.outcome(entry_volume, base_db, filtered, volume_restored))
+    Ok(pass.outcome(entry_volume, base_db, filtered, compressed, volume_restored))
 }
 
 fn restore(

@@ -118,17 +118,21 @@ pub fn script_key(microphone: &str) -> Option<String> {
 /// microphone whose key is `calibrated` is calibrated: its noise filter on
 /// at full strength with the voice gate, so the level measured is the voice
 /// alone, in an entry marked [`bigsound_core::metadata::CALIBRATING`]. Only
-/// the mirror changes, and the next publish puts its chain back.
+/// the mirror changes, and the next publish puts its chain back. Returns
+/// whether that chain runs the compressor.
 ///
 /// # Errors
 ///
 /// Those of [`publish_mirror`].
-pub fn publish_for_calibration(calibrated: &str) -> Result<(), Error> {
+pub fn publish_for_calibration(calibrated: &str) -> Result<bool, Error> {
+    let mut compressor_on = false;
     Sound::connect(IDENTITY)?.change_mirror(|files, written| {
         let settings = load_settings()?;
         let mut own = played(&settings, &files.microphone_chains)?;
         let (played, _) = microphone_settings(&settings, &files.microphone_chains, calibrated)?;
-        own.insert(calibrated.to_owned(), measured(played));
+        let calibrating = measured(played);
+        compressor_on = calibrating.compressor.enabled;
+        own.insert(calibrated.to_owned(), calibrating);
         Ok(capture::capture_writes(
             written,
             &settings,
@@ -136,7 +140,8 @@ pub fn publish_for_calibration(calibrated: &str) -> Result<(), Error> {
             super::voice_print::missing(),
             Some(calibrated),
         ))
-    })
+    })?;
+    Ok(compressor_on)
 }
 
 /// What a microphone that plays `played` plays while it is calibrated: its

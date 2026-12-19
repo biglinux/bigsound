@@ -1606,6 +1606,9 @@ msgstr "Sunetul microfonului s-a oprit timp de 3 secunde"
 msgid "The microphone changed while it listened"
 msgstr "Microfonul s-a schimbat în timpul ascultării"
 
+msgid "Too little voice was heard: keep talking until the bar fills"
+msgstr "S-a auzit prea puțină voce: continuați să vorbiți până se umple bara"
+
 msgid "The microphone app could not adjust the volume"
 msgstr "Aplicația microfonului nu a putut ajusta volumul"
 

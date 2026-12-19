@@ -1600,6 +1600,9 @@ msgstr "Звукът на микрофона спря за 3 секунди"
 msgid "The microphone changed while it listened"
 msgstr "Микрофонът се смени по време на слушането"
 
+msgid "Too little voice was heard: keep talking until the bar fills"
+msgstr "Чу се твърде малко глас: продължете да говорите, докато лентата се запълни"
+
 msgid "The microphone app could not adjust the volume"
 msgstr "Програмата за микрофона не успя да настрои силата на звука"
 

@@ -1543,6 +1543,9 @@ msgstr "הצליל של המיקרופון נעצר ל-3 שניות"
 msgid "The microphone changed while it listened"
 msgstr "המיקרופון התחלף בזמן ההאזנה"
 
+msgid "Too little voice was heard: keep talking until the bar fills"
+msgstr "נשמע מעט מדי קול: המשיכו לדבר עד שהפס יתמלא"
+
 msgid "The microphone app could not adjust the volume"
 msgstr "יישום המיקרופון לא הצליח לכוונן את עוצמת השמע"
 

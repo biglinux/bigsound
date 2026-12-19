@@ -129,6 +129,11 @@ impl<'a> Pass<'a> {
                 if self.last_audio.is_none() {
                     return Err("the microphone sent no audio".into());
                 }
+                // The volume a few words reached is no level of how somebody
+                // talks, and the bar promised the voice it wanted.
+                if self.heard_speech() && self.voiced_s < WANTED_VOICE_S {
+                    return Err("too little speech was heard".into());
+                }
                 break;
             }
             if self.cancel.load(Ordering::Relaxed) {

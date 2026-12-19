@@ -1625,6 +1625,9 @@ msgstr "Ο ήχος του μικροφώνου σταμάτησε για 3 δε
 msgid "The microphone changed while it listened"
 msgstr "Το μικρόφωνο άλλαξε ενώ γινόταν η ακρόαση"
 
+msgid "Too little voice was heard: keep talking until the bar fills"
+msgstr "Ακούστηκε πολύ λίγη φωνή: συνεχίστε να μιλάτε μέχρι να γεμίσει η γραμμή"
+
 msgid "The microphone app could not adjust the volume"
 msgstr "Η εφαρμογή μικροφώνου δεν μπόρεσε να ρυθμίσει την ένταση"
 

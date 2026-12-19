@@ -1592,6 +1592,9 @@ msgstr "Mikrofonens lyd stoppede i 3 sekunder"
 msgid "The microphone changed while it listened"
 msgstr "Mikrofonen skiftede, mens der blev lyttet"
 
+msgid "Too little voice was heard: keep talking until the bar fills"
+msgstr "Der blev hørt for lidt stemme: bliv ved med at tale, indtil bjælken er fyldt"
+
 msgid "The microphone app could not adjust the volume"
 msgstr "Mikrofonprogrammet kunne ikke justere lydstyrken"
 

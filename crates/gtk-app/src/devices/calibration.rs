@@ -192,6 +192,9 @@ fn failed_page() -> (gtk::Box, gtk::Label, gtk::Button) {
 fn outcome(succeeded: bool, stdout: &str, stderr: &str) -> Result<(), String> {
     let said = stderr.trim();
     let said = said.strip_prefix("error: ").unwrap_or(said);
+    // A pass that changed the volume puts it back before it says why it
+    // stopped; one that could not leaves the whole line to the log.
+    let said = said.trim_suffix("; initial volume restored and verified");
     let printed: serde_json::Value = serde_json::from_str(stdout.trim()).unwrap_or_default();
     if !succeeded && printed["heard_speech"] == false {
         return Err(tr("No voice was heard while it listened"));
@@ -208,6 +211,9 @@ fn outcome(succeeded: bool, stdout: &str, stderr: &str) -> Result<(), String> {
             }
             "microphone or meter changed during calibration" => {
                 tr("The microphone changed while it listened")
+            }
+            "too little speech was heard" => {
+                tr("Too little voice was heard: keep talking until the bar fills")
             }
             _ => {
                 eprintln!("bigsound-app: adjusting the volume: {said}");
@@ -518,6 +524,18 @@ mod tests {
             (
                 "microphone or meter changed during calibration",
                 "The microphone changed while it listened",
+            ),
+            (
+                "too little speech was heard; initial volume restored and verified",
+                "Too little voice was heard: keep talking until the bar fills",
+            ),
+            (
+                "microphone audio stalled for 3 seconds; initial volume restored and verified",
+                "The microphone's sound stopped for 3 seconds",
+            ),
+            (
+                "microphone audio stalled for 3 seconds; initial volume NOT restored: busy",
+                "The microphone app could not adjust the volume",
             ),
             (
                 "settings lock: Resource busy",

@@ -1620,6 +1620,9 @@ msgstr "Le son du microphone s'est interrompu pendant 3 secondes"
 msgid "The microphone changed while it listened"
 msgstr "Le microphone a changé pendant l'écoute"
 
+msgid "Too little voice was heard: keep talking until the bar fills"
+msgstr "La voix a été trop peu entendue : continuez de parler jusqu'à ce que la barre soit pleine"
+
 msgid "The microphone app could not adjust the volume"
 msgstr "L'application du microphone n'a pas pu régler le volume"
 

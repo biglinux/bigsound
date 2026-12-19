@@ -1489,6 +1489,9 @@ msgstr "麥克風的聲音中斷了 3 秒"
 msgid "The microphone changed while it listened"
 msgstr "聆聽期間麥克風發生了變化"
 
+msgid "Too little voice was heard: keep talking until the bar fills"
+msgstr "聽到的人聲太少：請持續說話，直到進度列填滿"
+
 msgid "The microphone app could not adjust the volume"
 msgstr "麥克風程式無法調整音量"
 

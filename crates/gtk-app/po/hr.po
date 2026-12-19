@@ -1592,6 +1592,9 @@ msgstr "Zvuk mikrofona prekinuo se na 3 sekunde"
 msgid "The microphone changed while it listened"
 msgstr "Mikrofon se promijenio tijekom slušanja"
 
+msgid "Too little voice was heard: keep talking until the bar fills"
+msgstr "Čulo se premalo glasa: nastavite govoriti dok se traka ne ispuni"
+
 msgid "The microphone app could not adjust the volume"
 msgstr "Aplikacija mikrofona nije mogla prilagoditi glasnoću"
 

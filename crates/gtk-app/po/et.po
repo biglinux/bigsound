@@ -1589,6 +1589,9 @@ msgstr "Mikrofoni heli katkes 3 sekundiks"
 msgid "The microphone changed while it listened"
 msgstr "Mikrofon vahetus kuulamise ajal"
 
+msgid "Too little voice was heard: keep talking until the bar fills"
+msgstr "Häält kuuldi liiga vähe: räägi edasi, kuni riba täitub"
+
 msgid "The microphone app could not adjust the volume"
 msgstr "Mikrofonirakendus ei suutnud helitugevust reguleerida"
 

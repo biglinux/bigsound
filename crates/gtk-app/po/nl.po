@@ -1605,6 +1605,9 @@ msgstr "Het geluid van de microfoon viel 3 seconden weg"
 msgid "The microphone changed while it listened"
 msgstr "De microfoon is gewisseld tijdens het luisteren"
 
+msgid "Too little voice was heard: keep talking until the bar fills"
+msgstr "Er was te weinig stem te horen: blijf praten tot de balk vol is"
+
 msgid "The microphone app could not adjust the volume"
 msgstr "Het microfoonprogramma kon het volume niet aanpassen"
 

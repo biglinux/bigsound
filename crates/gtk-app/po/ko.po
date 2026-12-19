@@ -1497,6 +1497,9 @@ msgstr "마이크 소리가 3초 동안 끊겼습니다"
 msgid "The microphone changed while it listened"
 msgstr "듣는 동안 마이크가 바뀌었습니다"
 
+msgid "Too little voice was heard: keep talking until the bar fills"
+msgstr "들린 목소리가 너무 적습니다. 막대가 찰 때까지 계속 말하세요"
+
 msgid "The microphone app could not adjust the volume"
 msgstr "마이크 앱이 음량을 조정하지 못했습니다"
 

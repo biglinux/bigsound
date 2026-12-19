@@ -1595,6 +1595,9 @@ msgstr "A mikrofon hangja 3 másodpercre megszakadt"
 msgid "The microphone changed while it listened"
 msgstr "A mikrofon megváltozott hallgatás közben"
 
+msgid "Too little voice was heard: keep talking until the bar fills"
+msgstr "Túl kevés beszéd hallatszott: beszéljen tovább, amíg a sáv meg nem telik"
+
 msgid "The microphone app could not adjust the volume"
 msgstr "A mikrofonalkalmazás nem tudta beállítani a hangerőt"
 

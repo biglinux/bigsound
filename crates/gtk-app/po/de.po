@@ -1619,6 +1619,9 @@ msgstr "Der Ton des Mikrofons ist 3 Sekunden lang ausgefallen"
 msgid "The microphone changed while it listened"
 msgstr "Das Mikrofon wurde während der Messung gewechselt"
 
+msgid "Too little voice was heard: keep talking until the bar fills"
+msgstr "Es war zu wenig Stimme zu hören: Sprechen Sie weiter, bis sich der Balken füllt"
+
 msgid "The microphone app could not adjust the volume"
 msgstr "Das Mikrofonprogramm konnte die Lautstärke nicht anpassen"
 

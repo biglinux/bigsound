@@ -1581,6 +1581,9 @@ msgstr "Hljóð hljóðnemans rofnaði í 3 sekúndur"
 msgid "The microphone changed while it listened"
 msgstr "Skipt var um hljóðnema á meðan hlustað var"
 
+msgid "Too little voice was heard: keep talking until the bar fills"
+msgstr "Röddin heyrðist of stutt: haltu áfram að tala þar til stikan fyllist"
+
 msgid "The microphone app could not adjust the volume"
 msgstr "Hljóðnemaforritið gat ekki stillt hljóðstyrkinn"
 

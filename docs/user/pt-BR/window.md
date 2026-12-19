@@ -700,7 +700,8 @@ termina com os momentos mais altos da sua voz em "Bom nível" no medidor.
 Num microfone que os filtros do BigSound não alcançam, o diálogo avisa
 enquanto ouve, e outros sons também podem mexer no volume. Aparece então
 "Seu microfone está ajustado", com
-**Pronto** e **Ajustar de novo**. Se a medição não ouviu uma voz,
+**Pronto** e **Ajustar de novo**. Se a medição não ouviu uma voz, ou ouviu
+menos de 3 segundos dela em 20 segundos, o volume volta ao que era e
 aparece "Não foi possível ajustar o microfone", com o motivo e **Tentar de
 novo**. **Cancelar**, ou fechar o diálogo, interrompe a medição e devolve o
 volume e os ajustes de antes.

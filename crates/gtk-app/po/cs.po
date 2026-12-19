@@ -1591,6 +1591,9 @@ msgstr "Zvuk z mikrofonu se na 3 sekundy přerušil"
 msgid "The microphone changed while it listened"
 msgstr "Během poslechu se mikrofon změnil"
 
+msgid "Too little voice was heard: keep talking until the bar fills"
+msgstr "Bylo zachyceno příliš málo hlasu: mluvte dál, dokud se pruh nezaplní"
+
 msgid "The microphone app could not adjust the volume"
 msgstr "Aplikace mikrofonu nemohla nastavit hlasitost"
 

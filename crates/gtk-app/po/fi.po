@@ -1591,6 +1591,9 @@ msgstr "Mikrofonin ääni katkesi 3 sekunniksi"
 msgid "The microphone changed while it listened"
 msgstr "Mikrofoni vaihtui kuuntelun aikana"
 
+msgid "Too little voice was heard: keep talking until the bar fills"
+msgstr "Puhetta kuului liian vähän: jatka puhumista, kunnes palkki täyttyy"
+
 msgid "The microphone app could not adjust the volume"
 msgstr "Mikrofonisovellus ei voinut säätää äänenvoimakkuutta"
 

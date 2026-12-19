@@ -1541,6 +1541,9 @@ msgstr "O som do microfone parou por 3 segundos"
 msgid "The microphone changed while it listened"
 msgstr "O microfone mudou enquanto ele escutava"
 
+msgid "Too little voice was heard: keep talking until the bar fills"
+msgstr "Pouca voz foi ouvida: continue falando até a barra encher"
+
 msgid "The microphone app could not adjust the volume"
 msgstr "O programa do microfone não conseguiu ajustar o volume"
 

@@ -1613,6 +1613,9 @@ msgstr "Звук микрофона пропал на 3 секунды"
 msgid "The microphone changed while it listened"
 msgstr "Микрофон сменился во время прослушивания"
 
+msgid "Too little voice was heard: keep talking until the bar fills"
+msgstr "Голоса было слышно слишком мало: продолжайте говорить, пока полоса не заполнится"
+
 msgid "The microphone app could not adjust the volume"
 msgstr "Программе микрофона не удалось настроить громкость"
 

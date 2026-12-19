@@ -1595,6 +1595,9 @@ msgstr "Mikrofonun sesi 3 saniye kesildi"
 msgid "The microphone changed while it listened"
 msgstr "Mikrofon, dinleme sırasında değişti"
 
+msgid "Too little voice was heard: keep talking until the bar fills"
+msgstr "Çok az konuşma duyuldu: çubuk dolana kadar konuşmaya devam edin"
+
 msgid "The microphone app could not adjust the volume"
 msgstr "Mikrofon uygulaması ses düzeyini ayarlayamadı"
 

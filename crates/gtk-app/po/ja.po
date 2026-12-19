@@ -1492,6 +1492,9 @@ msgstr "マイクの音が3秒間途切れました"
 msgid "The microphone changed while it listened"
 msgstr "聞き取り中にマイクが変わりました"
 
+msgid "Too little voice was heard: keep talking until the bar fills"
+msgstr "聞き取れた声が少なすぎます。バーがいっぱいになるまで話し続けてください"
+
 msgid "The microphone app could not adjust the volume"
 msgstr "マイクアプリが音量を調整できませんでした"
 

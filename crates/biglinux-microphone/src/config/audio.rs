@@ -104,10 +104,10 @@ pub struct DeviceCalibration {
     pub voice_tilt_low_db: Option<f32>,
     pub voice_tilt_high_db: Option<f32>,
     pub voice_denoised: Option<bool>,
-    /// The meter releases without `voice_denoised` record, which keep this
-    /// one's fields when they save: set, the voice was measured last by such
-    /// a release and bounds nothing. A round here writes it empty, so such a
-    /// release reads no voice either.
+    /// The meter field of releases older than `voice_denoised`, which keep
+    /// it across saves: a value means such a release measured the voice
+    /// last, and it bounds nothing. A round here writes it empty, so those
+    /// releases read no voice either.
     pub(crate) voice_metered_filtered: Option<bool>,
 }
 
@@ -897,22 +897,50 @@ mod tests {
     /// voice.
     #[test]
     fn older_calibration_bounds_nothing() {
+        let home = tempfile::tempdir().expect("a temporary folder");
+        let path = home.path().join("settings.json");
+        let rounds: [(&str, fn(&mut DeviceCalibration)); 2] = [
+            ("a place", |device| {
+                device.add_place(1.2, Some(denoised(-30.0, -10.0)));
+            }),
+            ("a round", |device| {
+                device.start_round(1.2, Some(denoised(-30.0, -10.0)));
+            }),
+        ];
         for kept in ["", r#", "voice_denoised": true"#] {
-            let mut device: DeviceCalibration = serde_json::from_str(&format!(
+            let older = format!(
                 r#"{{"volume": 1.0, "voice_low_dbfs": -20.0, "voice_high_dbfs": -20.0,
                     "voice_tilt_low_db": -8.0, "voice_tilt_high_db": -8.0,
                     "voice_metered_filtered": true, "voice_compressed": false{kept}}}"#
-            ))
-            .expect("an older file");
-            for metered in [Some(&equalized(0.0)), None] {
-                let chain = metered.is_some();
-                assert_eq!(device.voice_profile(metered), None, "{kept} {chain}");
+            );
+            for (how, measure) in rounds {
+                let mut device: DeviceCalibration =
+                    serde_json::from_str(&older).expect("an older file");
+                for metered in [Some(&equalized(0.0)), None] {
+                    let chain = metered.is_some();
+                    assert_eq!(device.voice_profile(metered), None, "{kept} {chain}");
+                }
+                measure(&mut device);
+                assert_eq!(device.voice_high_dbfs, Some(-30.0), "{kept}, {how}");
+                assert!(device.voice_profile(None).is_some(), "{kept}, {how}");
+                let stored = format!(r#"{{"mic_calibration": {{"devices": {{"mic": {older}}}}}}}"#);
+                big_os_kit::storage::atomic_write_private(&path, stored.as_bytes())
+                    .expect("the older file");
+                let mut settings = AppSettings::default();
+                settings
+                    .mic_calibration
+                    .devices
+                    .insert("mic".into(), device);
+                let written =
+                    super::super::storage::serialized_preserving_unknown(&settings, &path)
+                        .expect("the settings serialized");
+                let written: serde_json::Value = serde_json::from_slice(&written).unwrap();
+                assert_eq!(
+                    written["mic_calibration"]["devices"]["mic"]["voice_metered_filtered"],
+                    serde_json::Value::Null,
+                    "{kept}, {how}"
+                );
             }
-            device.add_place(1.2, Some(denoised(-30.0, -10.0)));
-            assert_eq!(device.voice_high_dbfs, Some(-30.0), "{kept}: replaced");
-            assert!(device.voice_profile(None).is_some(), "{kept}");
-            let written = serde_json::to_value(device).unwrap();
-            assert_eq!(written["voice_metered_filtered"], serde_json::Value::Null);
         }
     }
 

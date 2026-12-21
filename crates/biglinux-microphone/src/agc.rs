@@ -310,6 +310,21 @@ fn watch_settings(
         }
         add_watch(dir, DIRECTORY)
     };
+    // Watch `target`'s directory as it is now, dropping the watch of the one
+    // it replaced; true when that gave the directory a new watch.
+    let refollow = move |target: &mut Followed| {
+        let descriptor = follow_dir(&target.dir);
+        if descriptor == target.descriptor {
+            return false;
+        }
+        if target.descriptor >= 0 {
+            // SAFETY: `fd` is live while `events` is, and the descriptor is
+            // one of its watches or one the kernel already dropped.
+            unsafe { libc::inotify_rm_watch(fd, target.descriptor) };
+        }
+        target.descriptor = descriptor;
+        descriptor >= 0
+    };
     let mut followed = Vec::new();
     for path in files {
         let (Some(dir), Some(name)) = (path.parent(), path.file_name()) else {
@@ -350,25 +365,27 @@ fn watch_settings(
             while let Ok(read) = events.read(&mut buffer) {
                 let mut changed = false;
                 for (descriptor, mask, name) in events_in(&buffer[..read]) {
+                    // Events were lost: follow each directory as it is now.
+                    if mask & libc::IN_Q_OVERFLOW != 0 {
+                        for target in &mut followed {
+                            refollow(target);
+                        }
+                        changed = true;
+                        continue;
+                    }
                     for target in &mut followed {
                         if descriptor == target.descriptor {
                             changed |= name == target.name.as_slice();
-                            if mask & libc::IN_MOVE_SELF != 0 {
-                                // SAFETY: `fd` is live while `events` is;
-                                // `descriptor` is one of its watches.
-                                unsafe { libc::inotify_rm_watch(fd, descriptor) };
-                            }
                             // The directory went, and its file with it.
                             if mask & (libc::IN_IGNORED | libc::IN_MOVE_SELF) != 0 {
-                                target.descriptor = follow_dir(&target.dir);
+                                refollow(target);
                                 changed = true;
                             }
-                        } else if descriptor == target.parent
-                            && target.descriptor < 0
-                            && name == target.dir_name.as_slice()
+                        } else if descriptor == target.parent && name == target.dir_name.as_slice()
                         {
-                            target.descriptor = follow_dir(&target.dir);
-                            changed |= target.descriptor >= 0;
+                            // A directory removed while something holds it
+                            // open reports no IN_IGNORED until it is closed.
+                            changed |= refollow(target);
                         }
                     }
                 }
@@ -1020,6 +1037,22 @@ mod tests {
             woken(Duration::from_secs(5)),
             "the file in the folder made again"
         );
+        let held = std::fs::read_dir(home.path().join("biglinux-microphone"))
+            .expect("the folder held open");
+        std::fs::remove_dir_all(home.path().join("biglinux-microphone"))
+            .expect("the held folder removed");
+        replace(&files[0]);
+        assert!(
+            woken(Duration::from_secs(5)),
+            "the folder made in its place"
+        );
+        while woken(Duration::from_millis(300)) {}
+        replace(&files[0]);
+        assert!(
+            woken(Duration::from_secs(5)),
+            "the file in the folder made while the old one is held"
+        );
+        drop(held);
         drop(wakes);
         replace(&files[0]);
         watcher.join().expect("the watch ends");

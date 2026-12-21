@@ -713,10 +713,10 @@ voice at "Good level" on the meter. On a microphone BigSound's filters do
 not reach, the dialog says so while it listens, and other sounds can move
 the volume too. Then "Your microphone is adjusted"
 appears, with **Done** and **Adjust again**. If the measurement did not hear
-a voice, or heard less than 3 seconds of it in 20 seconds, the volume goes
-back to what it was and "I could not adjust the microphone" appears, with
-the reason and **Try again**. **Cancel**, or closing the dialog, stops the measurement and
-restores the earlier volume and settings.
+a voice, or heard less than 3 seconds of it in 20 seconds, BigSound tries to
+put the volume back to what it was, and "I could not adjust the microphone"
+appears, with the reason and **Try again**. **Cancel**, or closing the dialog,
+stops the measurement and tries to restore the earlier volume and settings.
 
 ## The tray applet
 

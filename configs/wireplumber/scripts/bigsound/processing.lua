@@ -69,6 +69,12 @@
 -- It takes the entry of the output it is linked to, or of the default sink
 -- while it is linked to none (another filter's sink, or nothing yet).
 --
+-- An output whose only port is MONO, as WirePlumber's setting
+-- node.features.audio.mono makes an ALSA or Bluetooth output's, and its
+-- reference, get the graph with that channel fed to every input: the
+-- converter would leave the others silent. Its ports are followed as
+-- WirePlumber sets them.
+--
 -- PipeWire keeps a converter's graph when WirePlumber stops. A node seen
 -- for the first time while processing is off, or in Original sound, has its
 -- graph taken out whether or not this script loaded one.
@@ -432,7 +438,8 @@ local voice = {}
 -- What BigSound's programs wrote; nil until it is loaded.
 local devices = nil
 -- serial → each output, canceler reference (`reference` true) and
--- microphone: its proxy, its node id, and for an output (`output` true) or
+-- microphone: its proxy, its node id, whether an output or reference takes
+-- one channel (`mono`, see the top), and for an output (`output` true) or
 -- a microphone (`microphone` true) its node.name, node.description, the
 -- bound id of its card, its card.profile.device, its device.api, the name
 -- of the Route it plays or records through and its key; for a microphone
@@ -450,6 +457,8 @@ local fallbacks = {}
 local calibrating = {}
 -- graph text → the labels of its LADSPA plugins
 local labels_cache = {}
+-- graph text → its text for a node that takes one channel
+local mono_texts = {}
 -- serial → the timeout of a crossfade running on that node
 local fades = {}
 -- serials of the nodes not handled since they were seen
@@ -1017,6 +1026,46 @@ local function tap_token (source, node)
   return token
 end
 
+-- Note in `mono` whether output or reference `node` takes one channel, its
+-- only port in MONO; true when that changed.
+local function follow_ports (source, node)
+  local channels = {}
+  for port in source:call ("get-object-manager", "port"):iterate {
+    Constraint { "node.id", "=", tostring (node.id), type = "pw" },
+    Constraint { "port.direction", "=", "in", type = "pw" },
+  } do
+    table.insert (channels, port.properties ["audio.channel"])
+  end
+  local mono = #channels == 1 and channels [1] == "MONO"
+  local changed = mono ~= (node.mono or false)
+  node.mono = mono
+  return changed
+end
+
+-- Graph `text` for a node that takes one channel: the channel feeds every
+-- input, and the outputs go to the node's channels. Parsed two levels deep,
+-- its nodes and links stay the text they were, every digit of their
+-- controls kept.
+local function mono_text (text)
+  if mono_texts [text] == nil then
+    local graph = Json.Raw (text):parse (2)
+    local nodes = { Json.Object { type = "builtin", name = "mono", label = "copy" } }
+    for _, node in ipairs (graph.nodes) do
+      table.insert (nodes, Json.Raw (node))
+    end
+    local links = {}
+    for _, link in ipairs (graph.links or {}) do
+      table.insert (links, Json.Raw (link))
+    end
+    for _, input in ipairs (graph.inputs) do
+      table.insert (links, Json.Object { output = "mono:Out", input = input })
+    end
+    graph.nodes, graph.links, graph.inputs = Json.Array (nodes), Json.Array (links), { "mono:In" }
+    mono_texts [text] = json_of (graph):to_string ()
+  end
+  return mono_texts [text]
+end
+
 -- Bring the converter of output or reference `key` in line with its entry
 -- while processing is `on`.
 local function apply (source, key, on)
@@ -1045,7 +1094,11 @@ local function apply (source, key, on)
     -- Every graph an output loads ends in BigLoud.
     params ["bigloud:tap"] = tap_token (source, nodes [key])
   end
-  hold (key, id, id and graphs [id], params)
+  local text = id and graphs [id]
+  if text and nodes [key].mono then
+    text = mono_text (text)
+  end
+  hold (key, id, text, params, held [key] ~= nil and held [key].text ~= text)
 end
 
 -- The graph of the last rule of "bigsound.capture-rules" that matches
@@ -1602,6 +1655,26 @@ changed ("default-changed", {
   },
 })
 
+-- WirePlumber sets an output's ports after the node appears, and again for
+-- node.features.audio.mono: a port of an output or reference that makes it
+-- take one channel or two syncs it.
+changed ("port-added", {
+  EventInterest {
+    Constraint { "event.type", "=", "port-added" },
+    Constraint { "port.direction", "=", "in" },
+  },
+}, function (event)
+  local id = tonumber (event:get_properties () ["node.id"])
+  for _, node in pairs (nodes) do
+    if node.id == id then
+      if follow_ports (event:get_source (), node) then
+        sync (event:get_source ())
+      end
+      return
+    end
+  end
+end)
+
 -- After WirePlumber configured every stream again for a setting (see the
 -- top), a loaded canceler loads again with streams no one configured.
 SimpleEventHook {
@@ -1614,8 +1687,15 @@ SimpleEventHook {
     },
   },
   execute = function ()
+    local source = Plugin.find ("standard-event-source")
     streams_reconfigured = streams_reconfigured + 1
-    sync (Plugin.find ("standard-event-source"))
+    -- Every port is set by now, the old ones gone.
+    for _, node in pairs (nodes) do
+      if node.output or node.reference then
+        follow_ports (source, node)
+      end
+    end
+    sync (source)
   end
 }:register ()
 
@@ -1743,6 +1823,9 @@ changed ("node-added", { output ("node-added"), reference ("node-added"), microp
     follow_route (event:get_source (), node)
   else
     node.reference = true
+  end
+  if node.output or node.reference then
+    follow_ports (event:get_source (), node)
   end
   nodes [key] = node
   unseen [key] = true

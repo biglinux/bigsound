@@ -622,19 +622,6 @@ def check_canceler(s):
     print('Canceler: hosted by WirePlumber, the graph moves into echo-cancel-source while it runs and back after')
 
 
-def stream_inputs(s, name):
-    """The audio.channel of each input port of node `name`, sorted, and the number of links into them."""
-    dump = json.loads(s.run('pw-dump', timeout=3))
-    node = next(o['id'] for o in dump if o.get('type') == 'PipeWire:Interface:Node' and o.get('info')
-                and o['info']['props'].get('node.name') == name)
-    channels = sorted(o['info']['props'].get('audio.channel') for o in dump
-                      if o.get('type') == 'PipeWire:Interface:Port' and o.get('info')
-                      and o['info']['props'].get('node.id') == node and o['info']['props'].get('port.direction') == 'in')
-    links = sum(1 for o in dump if o.get('type') == 'PipeWire:Interface:Link' and o.get('info')
-                and o['info']['input-node-id'] == node)
-    return channels, links
-
-
 def check_canceler_after_setting(s):
     """A node.features.audio.* setting changed while the canceler records, as the window's switch for mono
     outputs does: WirePlumber configures every stream again in its own layout, MONO for the canceler's
@@ -649,7 +636,7 @@ def check_canceler_after_setting(s):
     both = {CANCELER_CAPTURE: (['FL', 'FR'], 2), CANCELER_REFERENCE: (['FL', 'FR'], 2)}
 
     def layouts():
-        return {name: stream_inputs(s, name) for name in both}
+        return {name: s.inputs_of(name) for name in both}
 
     wait_for(lambda: layouts() == both, 'both channels into the canceler')
     for value in ('true', 'false'):

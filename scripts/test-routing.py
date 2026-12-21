@@ -58,6 +58,9 @@ import wave
 LAPTOP = 'alsa_output.pci-0000_00_1f.3-platform-skl_hda_dsp_generic.HiFi__Speaker__sink'
 SPEAKER = 'bluez_output.00_1A_7D_DA_71_13.1'
 USB_MICROPHONE = 'alsa_output.usb-Generic_USB_Microphone-00.analog-stereo'
+# A speaker that plays one channel, as WirePlumber's node.features.audio.mono
+# makes an ALSA output; the rules give it the laptop's profile.
+MONO_SPEAKER = 'alsa_output.qa-mono.HiFi__Speaker__sink'
 # An audio interface in its card's pro-audio profile, as PipeWire 1.6 names it.
 INTERFACE = 'alsa_output.usb-Focusrite_Scarlett_2i2_USB-00.pro-output-0'
 PRIORITY = {LAPTOP: 1009, SPEAKER: 1010, USB_MICROPHONE: 1109, INTERFACE: 1110}
@@ -238,27 +241,28 @@ def internal_controls(params):
 
 
 class Pipe:
-    """Reads a pipe sink's output and keeps its last half second, left channel."""
+    """Reads a pipe sink's output of `channels` and keeps its last half second."""
 
-    def __init__(self, path):
-        self.path, self.tail, self.lock = path, array.array('f'), threading.Lock()
+    def __init__(self, path, channels=2):
+        self.path, self.channels, self.tail, self.lock = path, channels, array.array('f'), threading.Lock()
         threading.Thread(target=self.read, daemon=True).start()
 
     def read(self):
+        frame = 4 * self.channels
         while not self.path.exists():
             time.sleep(.05)
         with open(self.path, 'rb') as fifo:
             while chunk := fifo.read(8 * 1024):
                 samples = array.array('f')
-                samples.frombytes(chunk[:len(chunk) // 8 * 8])
+                samples.frombytes(chunk[:len(chunk) // frame * frame])
                 with self.lock:
-                    self.tail.extend(samples[0::2])
-                    del self.tail[:-RATE // 2]
+                    self.tail.extend(samples)
+                    del self.tail[:-RATE // 2 * self.channels]
 
-    def level(self):
+    def level(self, channel=0):
         time.sleep(.6)
         with self.lock:
-            return level_db(self.tail)
+            return level_db(self.tail[channel::self.channels])
 
 
 def wait_for(predicate, what, seconds=15, transient=()):
@@ -359,6 +363,22 @@ class AudioSession:
         except (subprocess.TimeoutExpired, json.JSONDecodeError):
             return []
         return [o for o in dump if o.get('type') == 'PipeWire:Interface:Node' and o.get('info')]
+
+    def inputs_of(self, name):
+        """The audio.channel of each input port of node `name`, sorted, and the number of links into
+        them; none while the node is gone, as a canceler being loaded again is."""
+        dump = json.loads(self.run('pw-dump', timeout=3))
+        node = next((o['id'] for o in dump if o.get('type') == 'PipeWire:Interface:Node' and o.get('info')
+                     and o['info']['props'].get('node.name') == name), None)
+        if node is None:
+            return [], 0
+        channels = sorted(o['info']['props'].get('audio.channel') for o in dump
+                          if o.get('type') == 'PipeWire:Interface:Port' and o.get('info')
+                          and o['info']['props'].get('node.id') == node
+                          and o['info']['props'].get('port.direction') == 'in')
+        links = sum(1 for o in dump if o.get('type') == 'PipeWire:Interface:Link' and o.get('info')
+                    and o['info']['input-node-id'] == node)
+        return channels, links
 
     def serial(self, name):
         return next(o['info']['props']['object.serial'] for o in self.node_objects()
@@ -676,18 +696,18 @@ class Machine(AudioSession):
         print(f'ok - {why} ({level:.1f} dBFS, tone at {TONE_DB} dBFS)')
         return level
 
-    def settled_level(self):
-        """The laptop pipe's level once two readings a second apart agree."""
-        last = self.pipes[LAPTOP].level()
+    def settled_level(self, device=LAPTOP):
+        """The level of `device`'s pipe once two readings a second apart agree."""
+        last = self.pipes[device].level()
 
         def settled():
             nonlocal last
             time.sleep(1)
-            level = self.pipes[LAPTOP].level()
+            level = self.pipes[device].level()
             steady, last = abs(level - last) < .05, level
             return steady
 
-        wait_for(settled, 'the laptop level settled', seconds=30)
+        wait_for(settled, f'the level of {device} settled', seconds=30)
         return last
 
     def dump_logs(self):
@@ -743,6 +763,33 @@ def check_default_device(m):
     m.run('pactl', 'set-sink-volume', LAPTOP, '100%')
     m.expect_level(True, 'full volume again')
     return processed
+
+
+def check_mono_speaker(m):
+    """A speaker with one channel: its graph takes that channel on both
+    inputs, so the tone plays at the level the stereo laptop plays it with
+    the same profile (oracle: the laptop's pipe), not with one side of the
+    graph silent.
+
+    Guards: regression: an output in mono 6 dB quieter, its processing fed one side."""
+    stereo = m.settled_level()
+    fifo = m.tmp / 'mono.fifo'
+    module = m.run('pactl', 'load-module', 'module-pipe-sink', f'file={fifo}', f'sink_name={MONO_SPEAKER}',
+                   'format=float32le', f'rate={RATE}', 'channels=1', 'channel_map=mono',
+                   'sink_properties=device.api=alsa').strip()
+    m.pipes[MONO_SPEAKER] = Pipe(fifo, channels=1)
+    wait_for(lambda: MONO_SPEAKER in m.nodes() and MONO_SPEAKER in m.sinks(), 'the mono speaker appears')
+    m.sound_menu(MONO_SPEAKER)
+    wait_for(lambda: m.targets('test-app') == {MONO_SPEAKER}
+             and m.cli('profile', 'active').strip() == PROFILE[LAPTOP], 'the tone on the mono speaker')
+    mono = m.settled_level(MONO_SPEAKER)
+    print(f'ok - a mono speaker plays the processed tone at {mono:.1f} dBFS, the stereo laptop at {stereo:.1f}')
+    assert abs(mono - stereo) < 1.5, (mono, stereo)
+    m.sound_menu(LAPTOP)
+    m.run('pactl', 'unload-module', module)
+    wait_for(lambda: MONO_SPEAKER not in m.nodes(), 'the mono speaker gone')
+    del m.pipes[MONO_SPEAKER]
+    m.expect_level(True, 'the laptop plays processed again after the mono speaker')
 
 
 def check_graph_while_suspended(m):
@@ -984,6 +1031,7 @@ def check_off_and_on(m, processed):
 
 def scenario(m):
     processed = check_default_device(m)
+    check_mono_speaker(m)
     check_bluetooth(m)
     check_adjusted_controls(m)
     check_device_finite_controls(m)
@@ -991,6 +1039,34 @@ def scenario(m):
     check_malformed_default(m)
     check_unknown_devices(m)
     check_off_and_on(m, processed)
+
+
+def mono_setting_scenario(m):
+    """All outputs in mono switched on and off while the laptop plays the
+    tone through its graph. WirePlumber gives the setting to ALSA and
+    Bluetooth sinks only: its own create-item.lua, copied into this session
+    with that test widened to every sink, gives the laptop's pipe sink one
+    MONO port as it would an ALSA output. Both channels then play the tone
+    alike, near the stereo level (oracle: the pipe), and again once the
+    setting goes back.
+
+    Guards: regression: the graph fed one side, its two outputs playing unequal."""
+    script = Path('/usr/share/wireplumber/scripts/node/create-item.lua').read_text()
+    sinks = '(factory_name == "api.alsa.pcm.sink" or factory_name == "api.bluez5.a2dp.sink") and'
+    assert sinks in script, 'WirePlumber no longer picks the sinks of the mono setting in create-item.lua'
+    scripts = m.tmp / 'data/wireplumber/scripts/node'
+    scripts.mkdir(parents=True)
+    (scripts / 'create-item.lua').write_text(script.replace(sinks, 'media_class == "Audio/Sink" and'))
+    m.boot([LAPTOP])
+    m.expect(LAPTOP, 'the laptop plays its profile')
+    stereo = m.settled_level()
+    for value, ports in (('true', ['MONO']), ('false', ['FL', 'FR'])):
+        m.run('wpctl', 'settings', 'node.features.audio.mono', value)
+        wait_for(lambda ports=ports: m.inputs_of(LAPTOP)[0] == ports, f'the laptop takes {ports}')
+        left = m.settled_level()
+        right = m.pipes[LAPTOP].level(1)
+        print(f'ok - mono {value}: the laptop plays {left:.1f} and {right:.1f} dBFS, {stereo:.1f} before')
+        assert abs(left - right) < .5 and abs(left - stereo) < 2, (value, left, right, stereo)
 
 
 def check_voice_filter(m):
@@ -1459,8 +1535,8 @@ def multi_scenario(m):
 
 def main(target):
     root = Path(__file__).resolve().parents[1]
-    for run, voice in ((scenario, False), (voice_scenario, True), (multi_scenario, False),
-                       (broken_policy_scenario, True), (malformed_choice_scenario, False)):
+    for run, voice in ((scenario, False), (mono_setting_scenario, False), (voice_scenario, True),
+                       (multi_scenario, False), (broken_policy_scenario, True), (malformed_choice_scenario, False)):
         with tempfile.TemporaryDirectory(prefix='bigsound-routing-') as temporary:
             machine = Machine(target, root, Path(temporary), voice)
             try:
@@ -1474,7 +1550,7 @@ def main(target):
             finally:
                 machine.close()
     print('Routing: the default device processed; sound-menu choices, Bluetooth and USB devices, '
-          'live on/off, per-device profiles and adjusted controls, the echo '
+          'live on/off, per-device profiles and adjusted controls, all outputs in mono, the echo '
           'canceler reference, voice cleanup per tab and per program, several outputs at once, a broken '
           'microphone policy script, damaged configured defaults OK')
 

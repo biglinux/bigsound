@@ -445,8 +445,14 @@ impl Capturing {
     pub fn told(runtime: &Entries) -> BTreeMap<String, Self> {
         runtime
             .get(CAPTURING)
-            .and_then(|text| serde_json::from_str(text).ok())
-            .unwrap_or_default()
+            .map_or_default(|text| Self::parse(text))
+    }
+
+    /// What the text of a [`CAPTURING`] entry tells, by microphone key;
+    /// empty when it does not parse.
+    #[must_use]
+    pub fn parse(text: &str) -> BTreeMap<String, Self> {
+        serde_json::from_str(text).unwrap_or_default()
     }
 
     /// The key and what `capturing` tells of the microphone whose

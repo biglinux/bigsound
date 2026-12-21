@@ -330,22 +330,19 @@ pub fn wait_told(
 }
 
 /// The settings the voice graph of microphone `name`, a `node.name`, plays:
-/// `settings` under its own chain; `None` while BigSound's script tells
-/// the raw device plays.
+/// `settings` under its own chain; `None` while `capturing`, the text of
+/// BigSound's script's entry, tells the raw device plays.
 ///
 /// # Errors
 ///
-/// Those of [`bigsound_core::sound::read_runtime`] and
-/// [`bigsound_core::state_files::microphone_chains`], and [`Error::Failed`]
-/// when the microphone's chain does not read.
+/// Those of [`bigsound_core::state_files::microphone_chains`], and
+/// [`Error::Failed`] when the microphone's chain does not read.
 pub fn voice_graph_settings(
     name: &str,
     settings: &AppSettings,
+    capturing: Option<&str>,
 ) -> Result<Option<AppSettings>, Error> {
-    let Some(runtime) = bigsound_core::sound::read_runtime(IDENTITY)? else {
-        return Ok(None);
-    };
-    let told = Capturing::told(&runtime);
+    let told = capturing.map_or_default(Capturing::parse);
     let Some((key, _)) =
         Capturing::of(&told, name).filter(|(_, told)| told.graph == capture::VOICE_GRAPH)
     else {

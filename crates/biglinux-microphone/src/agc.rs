@@ -394,6 +394,10 @@ struct Daemon<'a> {
     controller: SourceController,
     clock: session::FrameClock,
     voice_profile: Option<VoiceProfile>,
+    /// The revision of `capturing` the bounds were last read at. The script
+    /// tells the voice graph after the files that ask for it are written, so
+    /// a new revision reads them again.
+    capturing_revision: u64,
     muted: bool,
     metering: bool,
     idle_since: Option<Instant>,
@@ -430,7 +434,11 @@ impl Daemon<'_> {
                 return Ok(());
             }
             let resuming = self.paused_for_calibration;
-            if (resuming || matches!(wake, Some(Wake::Settings))) && !self.reload_settings()? {
+            let retold = matches!(wake, Some(Wake::Graph))
+                && self.watch.capturing_revision() != self.capturing_revision;
+            if (resuming || retold || matches!(wake, Some(Wake::Settings)))
+                && !self.reload_settings()?
+            {
                 return Ok(()); // the range was withdrawn; there is nothing to drive
             }
             self.resume_from_calibration()?;
@@ -552,9 +560,14 @@ impl Daemon<'_> {
             return Err("invalid live gain window".into());
         }
         self.enforce_range |= self.controller.window() != old;
-        let chain =
-            crate::services::mirror::voice_graph_settings(&self.source.node_name, &settings)
-                .map_err(|e| e.to_string())?;
+        let (told, revision) = self.watch.capturing();
+        let chain = crate::services::mirror::voice_graph_settings(
+            &self.source.node_name,
+            &settings,
+            told.as_deref(),
+        )
+        .map_err(|e| e.to_string())?;
+        self.capturing_revision = revision;
         self.voice_profile = calibration_for(&settings, &self.source.node_name)
             .and_then(|d| d.voice_profile(chain.as_ref()));
         self.controller
@@ -830,8 +843,13 @@ fn drive(
     let meter = watch
         .meter_source(&source)
         .ok_or("no unambiguous microphone meter")?;
-    let chain = crate::services::mirror::voice_graph_settings(&source.node_name, &settings)
-        .map_err(|e| e.to_string())?;
+    let (told, revision) = watch.capturing();
+    let chain = crate::services::mirror::voice_graph_settings(
+        &source.node_name,
+        &settings,
+        told.as_deref(),
+    )
+    .map_err(|e| e.to_string())?;
     let (volume, muted) = session::read_owned(&source, watch)?;
     let controller = window_controller(volume, window, chain.as_ref())?;
     let config = agc_monitor_config(&meter)?;
@@ -851,6 +869,7 @@ fn drive(
         controller,
         clock: session::FrameClock::default(),
         voice_profile,
+        capturing_revision: revision,
         muted,
         metering: false,
         idle_since: Some(now),

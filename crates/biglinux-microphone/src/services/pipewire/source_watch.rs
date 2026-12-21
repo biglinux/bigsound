@@ -32,6 +32,11 @@ struct State {
     defaults: BTreeMap<u32, Option<String>>,
     /// `wpctl` volume and mute of each hardware source, from its `Props`.
     volumes: BTreeMap<u32, (f32, bool)>,
+    /// The text of the `capturing` entry of BigSound's runtime metadata, by
+    /// metadata id.
+    capturing: BTreeMap<u32, String>,
+    /// How many times `capturing` changed.
+    capturing_revision: u64,
     /// The `node.name` of the microphone this watch actuates; the default
     /// microphone while `None`.
     target: Option<String>,
@@ -213,6 +218,23 @@ impl SourceWatch {
         self.shared.state.lock().ok()?.actuated()
     }
 
+    /// What BigSound's WirePlumber script tells each microphone plays: the
+    /// text of `capturing`, `None` while it tells none, and its revision.
+    pub(crate) fn capturing(&self) -> (Option<String>, u64) {
+        self.shared.state.lock().map_or((None, 0), |state| {
+            let text = state.capturing.values().next().cloned();
+            (text, state.capturing_revision)
+        })
+    }
+
+    /// The revision of `capturing`, which grows with every new text.
+    pub(crate) fn capturing_revision(&self) -> u64 {
+        self.shared
+            .state
+            .lock()
+            .map_or(0, |state| state.capturing_revision)
+    }
+
     /// Volume (the `wpctl` fraction) and mute of `source`, while it is still
     /// the actuated microphone of this graph generation.
     pub(crate) fn volume_and_mute(&self, source: &Source) -> Option<(f32, bool)> {
@@ -333,6 +355,9 @@ fn follow_registry(
                 s.links.remove(&id);
                 s.defaults.remove(&id);
                 s.volumes.remove(&id);
+                if s.capturing.remove(&id).is_some() {
+                    s.capturing_revision += 1;
+                }
             }
             removed_meta.borrow_mut().remove(&id);
             removed_microphones.borrow_mut().remove(&id);
@@ -351,6 +376,46 @@ struct Binder {
 }
 
 impl Binder {
+    /// Bind a metadata object and keep in the cache what `follow` takes from
+    /// its key `wanted` on subject 0: the metadata's id and the value, `None`
+    /// once the key is gone; `follow` says whether the cache changed. Returns
+    /// false if binding or the follow-up sync fails, which leaves the cache
+    /// incomplete. That sync completes after the metadata's initial
+    /// properties, so a cache waiting on it is never ready without them.
+    fn bind_metadata(
+        &self,
+        global: &pw::registry::GlobalObject<&pw::spa::utils::dict::DictRef>,
+        shared: &Arc<Shared>,
+        wanted: &'static str,
+        follow: impl Fn(&mut State, u32, Option<&str>) -> bool + 'static,
+    ) -> bool {
+        let Ok(proxy) = self.registry.bind::<pw::metadata::Metadata, _>(global) else {
+            return false;
+        };
+        let id = global.id;
+        let owner = shared.clone();
+        let listener = proxy
+            .add_listener_local()
+            .property(move |subject, key, _, value| {
+                if subject == 0
+                    && key.is_none_or(|key| key == wanted)
+                    && let Ok(mut s) = owner.state.lock()
+                    && follow(&mut s, id, key.and(value))
+                {
+                    drop(s);
+                    owner.touch();
+                }
+                0
+            })
+            .register();
+        self.metadata.borrow_mut().insert(id, (listener, proxy));
+        let Ok(sequence) = self.core.sync(0) else {
+            return false;
+        };
+        *self.boot.borrow_mut() = Some(sequence);
+        true
+    }
+
     /// Cache a new global and bind what it needs. Every branch answers the
     /// same question, whether the cached view is still whole; `None` when the
     /// cache is poisoned.
@@ -383,13 +448,22 @@ impl Binder {
             s.defaults.insert(global.id, None);
             s.ready = false;
             drop(s); // never hold a cache mutex while binding a proxy
-            Some(bind_default_metadata(
+            Some(
+                self.bind_metadata(global, shared, "default.audio.source", |s, id, value| {
+                    s.defaults
+                        .insert(id, value.and_then(bigsound_audio::metadata_name));
+                    true
+                }),
+            )
+        } else if global.type_ == pw::types::ObjectType::Metadata
+            && props.get("metadata.name") == Some(bigsound_core::metadata::METADATA)
+        {
+            drop(s); // never hold a cache mutex while binding a proxy
+            Some(self.bind_metadata(
                 global,
                 shared,
-                &self.registry,
-                &self.core,
-                &self.boot,
-                &self.metadata,
+                bigsound_core::metadata::CAPTURING,
+                follow_capturing,
             ))
         } else {
             Some(true)
@@ -544,50 +618,17 @@ fn cache_link(s: &mut State, id: u32, props: &pw::spa::utils::dict::DictRef) -> 
     true
 }
 
-/// Bind the default-metadata object and follow `default.audio.source` on it.
-/// Returns false if binding or the follow-up sync fails, which leaves the cache
-/// unable to name a default and so must fail closed.
-///
-/// Binding happens while processing registry globals, AFTER the initial sync
-/// request. The extra sync waits for metadata's own initial properties rather
-/// than exposing an apparently ready but incomplete default.
-fn bind_default_metadata(
-    global: &pw::registry::GlobalObject<&pw::spa::utils::dict::DictRef>,
-    state: &Arc<Shared>,
-    registry: &pw::registry::RegistryRc,
-    core: &pw::core::CoreRc,
-    boot: &Rc<RefCell<Option<pw::spa::utils::result::AsyncSeq>>>,
-    store: &Rc<RefCell<BTreeMap<u32, Metadata>>>,
-) -> bool {
-    let Ok(proxy) = registry.bind::<pw::metadata::Metadata, _>(global) else {
+/// Keep `told`, the `capturing` text of metadata `id` (`None` once it is
+/// gone), and count it when it is new; whether it was.
+fn follow_capturing(s: &mut State, id: u32, told: Option<&str>) -> bool {
+    if s.capturing.get(&id).map(String::as_str) == told {
         return false;
+    }
+    match told {
+        Some(text) => s.capturing.insert(id, text.to_owned()),
+        None => s.capturing.remove(&id),
     };
-    let id = global.id;
-    let owner = state.clone();
-    let listener = proxy
-        .add_listener_local()
-        .property(move |subject, key, _, value| {
-            if subject == 0
-                && (key.is_none() || key == Some("default.audio.source"))
-                && let Ok(mut s) = owner.state.lock()
-            {
-                let name = if key.is_none() {
-                    None
-                } else {
-                    value.and_then(bigsound_audio::metadata_name)
-                };
-                s.defaults.insert(id, name);
-                drop(s);
-                owner.touch();
-            }
-            0
-        })
-        .register();
-    store.borrow_mut().insert(id, (listener, proxy));
-    let Ok(sequence) = core.sync(0) else {
-        return false;
-    };
-    *boot.borrow_mut() = Some(sequence);
+    s.capturing_revision += 1;
     true
 }
 
@@ -660,5 +701,22 @@ mod tests {
         assert!(s.has_consumer());
         s.ready = false;
         assert!(!s.has_consumer());
+    }
+
+    /// Guards: regression: a new `capturing` text left uncounted, the revision the level daemon
+    /// reads its bounds again on.
+    #[test]
+    fn capturing_revision_counts_new_text() {
+        let mut s = State::default();
+        assert!(follow_capturing(&mut s, 7, Some("{}")));
+        assert!(!follow_capturing(&mut s, 7, Some("{}")));
+        assert!(follow_capturing(
+            &mut s,
+            7,
+            Some(r#"{"mic":{"graph":"voice"}}"#)
+        ));
+        assert!(follow_capturing(&mut s, 7, None));
+        assert!(!follow_capturing(&mut s, 7, None));
+        assert_eq!((s.capturing_revision, s.capturing.len()), (3, 0));
     }
 }

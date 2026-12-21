@@ -19,7 +19,7 @@ This guide says how to build, validate and send a change to BigSound. The
 - Rust 1.100 or newer (the `rust-version` of `Cargo.toml`) and Cargo.
 - clang: bindgen uses it to generate the PipeWire bindings.
 - gettext, pkgconf and git.
-- The libraries BigSound uses: PipeWire 1.6.10, WirePlumber 0.5.18,
+- The libraries BigSound uses: PipeWire 1.6.10, WirePlumber 0.5.20,
   GTK 4.24, libadwaita 1.10, libmysofa and FFTW.
 - For the tests: Python with PyGObject and pytest, and Node.js.
 

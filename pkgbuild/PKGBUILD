@@ -5,7 +5,7 @@ pkgdesc="System-wide audio enhancement for BigCommunity (BigBass + BigClarity + 
 depends=(
     # Converter filter graphs and the WirePlumber Lua API they are loaded with.
     'pipewire>=1:1.6.10'
-    'wireplumber>=0.5.18'
+    'wireplumber>=0.5.20'
     'pipewire-pulse'
     # Real-time priority for PipeWire's audio threads and the denoisers'
     # workers where the account has no realtime limits.

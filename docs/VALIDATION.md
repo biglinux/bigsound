@@ -14,7 +14,7 @@ python3 scripts/check-publication.py . --history
 
 `cargo-audit` and ShellCheck are optional to the local convenience script;
 their checks are mandatory before publication and run in CI. The session
-and routing integration tests need PipeWire 1.6.10 and WirePlumber 0.5.18
+and routing integration tests need PipeWire 1.6.10 and WirePlumber 0.5.20
 or later (`pipewire`, `pipewire-pulse`, `wireplumber`), `pactl` (libpulse 16
 or later, for `-f json`), `pw-cli`, `pw-link`, `pw-dump`, `pw-cat` and
 `dbus-run-session`; GTK smoke testing

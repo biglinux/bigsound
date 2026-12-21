@@ -207,7 +207,7 @@ The first two lines are not checks: they give the versions and the system,
 for whoever helps you.
 
 ```text
-version  BigSound 0.7.3, PipeWire 1.6.10, WirePlumber 0.5.18
+version  BigSound 0.7.3, PipeWire 1.6.10, WirePlumber 0.5.20
 system   BigLinux, Linux 7.2.15-2-big, desktop KDE
 ```
 

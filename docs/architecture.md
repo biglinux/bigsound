@@ -531,18 +531,18 @@ for each tenth of a second of voice or hundredth of the pass done;
 `progress` reaches 1 only as the pass ends. `quick`, the default, starts a
 round and sets the everyday volume. `position` measures another place the
 same person speaks from and widens the range the automatic level works in.
-A SIGTERM during the measurement cancels it and restores the volume. `level-range
-<min%> <max%>|off [<node.name>]` sets that range by hand, and `off` stops
-following the voice. Without `<node.name>`, both apply to the default
-microphone. `listen-back <node.name>` plays the microphone on the output in
-use two seconds later, until the command's standard input closes or a
-SIGTERM arrives. In a microphone's ⌄, **Adjust volume** runs `calibrate
-quick` with its `node.name`, **Follow my voice** writes the range with
-`level-range`, and **Listen to the microphone** runs `listen-back` and
-closes its input to stop, which also happens when the window exits.
-`microphone_leveling` of `bigsound-core` reads from `settings` whether a
-measurement happened and what the range is. The automatic level follows
-only the microphone in use.
+A SIGTERM during the measurement cancels it and tries to restore the
+volume. `level-range <min%> <max%>|off [<node.name>]` sets that range by
+hand, and `off` stops following the voice. Without `<node.name>`, both
+apply to the default microphone. `listen-back <node.name>` plays the
+microphone on the output in use two seconds later, until the command's
+standard input closes or a SIGTERM arrives. In a microphone's ⌄, **Adjust
+volume** runs `calibrate quick` with its `node.name`, **Follow my voice**
+writes the range with `level-range`, and **Listen to the microphone** runs
+`listen-back` and closes its input to stop, which also happens when the
+window exits. `microphone_leveling` of `bigsound-core` reads from
+`settings` whether a measurement happened and what the range is. The
+automatic level follows only the microphone in use.
 
 Without `settings.json`, the default settings apply: the DFN3 filter turns
 on for every microphone, also for someone who never had the filter package.

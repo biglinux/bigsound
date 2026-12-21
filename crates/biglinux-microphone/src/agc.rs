@@ -258,33 +258,35 @@ fn wait_for_settings(wakes: &mpsc::Receiver<Wake>) {
 /// Wake the daemon whenever one of `files` is replaced or removed:
 /// `settings.json` and BigSound's `microphone-chains.json`, each microphone's
 /// own chain. Both are written atomically, so a write closing in their
-/// directory or a rename into it is the event to follow. A directory removed
-/// or renamed aside is made again and followed; one that cannot be made
-/// is followed once its parent reports it made, and a file whose parent
-/// cannot be watched either is not followed. The watch ends at the first
-/// event after the daemon is gone.
+/// directory or a rename into it is the event to follow. A directory that is
+/// missing, removed or renamed aside is followed again once its parent
+/// reports it made; the daemon makes none, which would take the place of one
+/// being moved in. The watch ends at the first event after the daemon is
+/// gone.
 fn watch_settings(
     wake: mpsc::Sender<Wake>,
     files: &[std::path::PathBuf],
 ) -> std::io::Result<std::thread::JoinHandle<()>> {
+    use std::ffi::{CStr, CString};
     use std::io::Read;
     use std::os::fd::FromRawFd;
     use std::os::unix::ffi::OsStrExt;
 
-    const DIRECTORY: u32 = libc::IN_CLOSE_WRITE
+    const FOLDER_EVENTS: u32 = libc::IN_CLOSE_WRITE
         | libc::IN_MOVED_TO
         | libc::IN_DELETE
         | libc::IN_MOVED_FROM
-        | libc::IN_MOVE_SELF;
-    const PARENT: u32 = libc::IN_CREATE | libc::IN_MOVED_TO;
+        | libc::IN_MOVE_SELF
+        | libc::IN_ONLYDIR;
+    const PARENT_EVENTS: u32 = libc::IN_CREATE | libc::IN_MOVED_TO | libc::IN_ONLYDIR;
 
     /// One file followed through the watch on its directory, and the
-    /// directory through the watch on its parent.
+    /// directory through the watch on its parent; a negative descriptor is
+    /// no watch.
     struct Followed {
-        dir: std::ffi::CString,
+        dir: CString,
         dir_name: Vec<u8>,
         name: Vec<u8>,
-        /// Negative while the directory has no watch.
         descriptor: i32,
         parent: i32,
     }
@@ -297,18 +299,26 @@ fn watch_settings(
     }
     // SAFETY: `fd` was just opened and is owned by nothing else.
     let mut events = unsafe { std::fs::File::from_raw_fd(fd) };
-    // The watch descriptor of `path`, negative when the kernel refused it.
-    // SAFETY: `fd` is a live inotify descriptor for the thread's life, which
-    // `events` owns, and `path` a NUL-terminated path.
-    let add_watch = move |path: &std::ffi::CStr, mask: u32| unsafe {
-        libc::inotify_add_watch(fd, path.as_ptr(), mask)
-    };
-    // Make `dir` if it went and watch it; negative when either fails.
-    let follow_dir = move |dir: &std::ffi::CStr| {
-        if std::fs::create_dir_all(std::ffi::OsStr::from_bytes(dir.to_bytes())).is_err() {
-            return -1;
+    let add_watch = move |path: &CStr, mask: u32| {
+        // SAFETY: `fd` is a live inotify descriptor for the thread's life,
+        // which `events` owns, and `path` a NUL-terminated path.
+        let descriptor = unsafe { libc::inotify_add_watch(fd, path.as_ptr(), mask) };
+        if descriptor < 0 {
+            return Err(std::io::Error::last_os_error());
         }
-        add_watch(dir, DIRECTORY)
+        Ok(descriptor)
+    };
+    // The watch descriptor of directory `dir`, or -1 while it is missing or
+    // no directory, until its parent reports it made; any other refusal is
+    // logged.
+    let follow_dir = move |dir: &CStr| match add_watch(dir, FOLDER_EVENTS) {
+        Ok(descriptor) => descriptor,
+        Err(error) => {
+            if !matches!(error.raw_os_error(), Some(libc::ENOENT | libc::ENOTDIR)) {
+                warn!("level: cannot follow {}: {error}", dir.to_string_lossy());
+            }
+            -1
+        }
     };
     // Watch `target`'s directory as it is now, dropping the watch of the one
     // it replaced; true when that gave the directory a new watch.
@@ -327,30 +337,31 @@ fn watch_settings(
     };
     let mut followed = Vec::new();
     for path in files {
-        let (Some(dir), Some(name)) = (path.parent(), path.file_name()) else {
+        let Some((dir, parent, dir_name, name)) = path
+            .parent()
+            .and_then(|dir| Some((dir, dir.parent()?, dir.file_name()?, path.file_name()?)))
+        else {
             return Err(std::io::Error::other(format!(
-                "{} has no directory",
+                "{} is not in a folder with a parent",
                 path.display()
             )));
         };
-        let (Some(parent), Some(dir_name)) = (dir.parent(), dir.file_name()) else {
-            return Err(std::io::Error::other(format!(
-                "{} has no parent",
-                dir.display()
-            )));
+        // The parent first, so a directory made before its own watch is
+        // reported.
+        let parent = match add_watch(&CString::new(parent.as_os_str().as_bytes())?, PARENT_EVENTS) {
+            Ok(descriptor) => descriptor,
+            Err(error) => {
+                warn!(
+                    "level: cannot follow the folders made in {}: {error}",
+                    parent.display()
+                );
+                -1
+            }
         };
-        let dir_c = std::ffi::CString::new(dir.as_os_str().as_bytes())?;
-        let descriptor = follow_dir(&dir_c);
-        let parent = add_watch(
-            &std::ffi::CString::new(parent.as_os_str().as_bytes())?,
-            PARENT,
-        );
-        if descriptor < 0 && parent < 0 {
-            warn!("level: cannot follow {}", path.display());
-            continue;
-        }
+        let dir = CString::new(dir.as_os_str().as_bytes())?;
+        let descriptor = follow_dir(&dir);
         followed.push(Followed {
-            dir: dir_c,
+            dir,
             dir_name: dir_name.as_bytes().to_vec(),
             name: name.as_bytes().to_vec(),
             descriptor,
@@ -968,6 +979,9 @@ mod tests {
             home.path().join("biglinux-microphone/settings.json"),
             home.path().join("bigsound/microphone-chains.json"),
         ];
+        for file in &files {
+            std::fs::create_dir(file.parent().unwrap()).expect("a folder");
+        }
         let (wake, wakes) = mpsc::channel();
         let watcher = watch_settings(wake, &files).expect("the folders are watched");
         let replace = |path: &std::path::Path| {
@@ -983,75 +997,58 @@ mod tests {
         }
         std::fs::remove_file(&files[1]).expect("a chain written");
         assert!(woken(Duration::from_secs(5)), "the chains removed");
-        // The watch ends before the temporary folder is removed, which it
-        // would make again.
         drop(wakes);
         replace(&files[0]);
         watcher.join().expect("the watch ends");
     }
 
-    /// A folder renamed aside or removed is followed again in its place, and
-    /// one that could not be made at the start once it is made, without
-    /// holding up the other file's wakes.
+    /// A folder missing at the start, renamed aside, removed, or removed
+    /// while something holds it open is followed again once it is made, and
+    /// the daemon makes none itself.
     #[test]
     fn moved_or_late_folders_followed_again() {
         let home = tempfile::tempdir().expect("a temporary folder");
+        let folder = home.path().join("biglinux-microphone");
         let files = [
-            home.path().join("biglinux-microphone/settings.json"),
+            folder.join("settings.json"),
             home.path().join("bigsound/microphone-chains.json"),
         ];
-        // A file where the second folder goes: it cannot be made yet.
+        std::fs::create_dir(&folder).expect("the first folder");
         std::fs::write(home.path().join("bigsound"), "").expect("a file in the folder's place");
         let (wake, wakes) = mpsc::channel();
-        let watcher = watch_settings(wake, &files).expect("the first folder is watched");
+        let watcher = watch_settings(wake, &files).expect("the watch starts");
         let replace = |path: &std::path::Path| {
             big_os_kit::storage::atomic_write_private(path, b"{}").expect("an atomic replace");
         };
         let woken = |within| matches!(wakes.recv_timeout(within), Ok(Wake::Settings));
+        let settle = || while woken(Duration::from_millis(300)) {};
+        // The first replace makes the folder, the second replaces the file.
+        let followed_again = |file: &std::path::Path, how: &str| {
+            settle();
+            replace(file);
+            assert!(woken(Duration::from_secs(5)), "the folder {how}, made");
+            settle();
+            replace(file);
+            assert!(
+                woken(Duration::from_secs(5)),
+                "the file in the folder {how}"
+            );
+        };
         replace(&files[0]);
         assert!(woken(Duration::from_secs(5)), "the first file");
         std::fs::remove_file(home.path().join("bigsound")).expect("the file removed");
-        replace(&files[1]);
-        assert!(woken(Duration::from_secs(5)), "the folder made late");
-        while woken(Duration::from_millis(300)) {}
-        replace(&files[1]);
-        assert!(
-            woken(Duration::from_secs(5)),
-            "the file in the folder made late"
-        );
-        big_os_kit::file_io::rename(
-            home.path().join("biglinux-microphone"),
-            home.path().join("biglinux-microphone.old"),
-        )
-        .expect("the folder renamed aside");
+        followed_again(&files[1], "missing at the start");
+        big_os_kit::file_io::rename(&folder, home.path().join("biglinux-microphone.old"))
+            .expect("the folder renamed aside");
         assert!(woken(Duration::from_secs(5)), "the folder renamed aside");
-        while woken(Duration::from_millis(300)) {}
-        replace(&files[0]);
-        assert!(woken(Duration::from_secs(5)), "the file in the new folder");
-        std::fs::remove_dir_all(home.path().join("biglinux-microphone"))
-            .expect("the folder removed");
-        assert!(woken(Duration::from_secs(5)), "the folder removed");
-        while woken(Duration::from_millis(300)) {}
-        replace(&files[0]);
-        assert!(
-            woken(Duration::from_secs(5)),
-            "the file in the folder made again"
-        );
-        let held = std::fs::read_dir(home.path().join("biglinux-microphone"))
-            .expect("the folder held open");
-        std::fs::remove_dir_all(home.path().join("biglinux-microphone"))
-            .expect("the held folder removed");
-        replace(&files[0]);
-        assert!(
-            woken(Duration::from_secs(5)),
-            "the folder made in its place"
-        );
-        while woken(Duration::from_millis(300)) {}
-        replace(&files[0]);
-        assert!(
-            woken(Duration::from_secs(5)),
-            "the file in the folder made while the old one is held"
-        );
+        settle();
+        assert!(!folder.exists(), "the daemon made no folder");
+        followed_again(&files[0], "renamed aside");
+        std::fs::remove_dir_all(&folder).expect("the folder removed");
+        followed_again(&files[0], "removed");
+        let held = std::fs::read_dir(&folder).expect("the folder held open");
+        std::fs::remove_dir_all(&folder).expect("the held folder removed");
+        followed_again(&files[0], "removed while held open");
         drop(held);
         drop(wakes);
         replace(&files[0]);

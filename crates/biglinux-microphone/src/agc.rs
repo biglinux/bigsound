@@ -258,8 +258,11 @@ fn wait_for_settings(wakes: &mpsc::Receiver<Wake>) {
 /// Wake the daemon whenever one of `files` is replaced or removed:
 /// `settings.json` and BigSound's `microphone-chains.json`, each microphone's
 /// own chain. Both are written atomically, so a write closing in their
-/// directory or a rename into it is the event to follow. The watch ends at
-/// the first event after the daemon is gone.
+/// directory or a rename into it is the event to follow. A directory removed
+/// or renamed aside is made again and followed; one that cannot be made
+/// is followed once its parent reports it made, and a file whose parent
+/// cannot be watched either is not followed. The watch ends at the first
+/// event after the daemon is gone.
 fn watch_settings(
     wake: mpsc::Sender<Wake>,
     files: &[std::path::PathBuf],
@@ -268,11 +271,22 @@ fn watch_settings(
     use std::os::fd::FromRawFd;
     use std::os::unix::ffi::OsStrExt;
 
-    /// One file followed through the watch on its directory.
+    const DIRECTORY: u32 = libc::IN_CLOSE_WRITE
+        | libc::IN_MOVED_TO
+        | libc::IN_DELETE
+        | libc::IN_MOVED_FROM
+        | libc::IN_MOVE_SELF;
+    const PARENT: u32 = libc::IN_CREATE | libc::IN_MOVED_TO;
+
+    /// One file followed through the watch on its directory, and the
+    /// directory through the watch on its parent.
     struct Followed {
         dir: std::ffi::CString,
+        dir_name: Vec<u8>,
         name: Vec<u8>,
+        /// Negative while the directory has no watch.
         descriptor: i32,
+        parent: i32,
     }
 
     // SAFETY: inotify_init1 takes only flags; a non-negative result is a new
@@ -283,15 +297,18 @@ fn watch_settings(
     }
     // SAFETY: `fd` was just opened and is owned by nothing else.
     let mut events = unsafe { std::fs::File::from_raw_fd(fd) };
-    // The watch descriptor of `dir`, negative when the kernel refused it.
+    // The watch descriptor of `path`, negative when the kernel refused it.
     // SAFETY: `fd` is a live inotify descriptor for the thread's life, which
-    // `events` owns, and `dir` a NUL-terminated path.
-    let add_watch = move |dir: &std::ffi::CStr| unsafe {
-        libc::inotify_add_watch(
-            fd,
-            dir.as_ptr(),
-            libc::IN_CLOSE_WRITE | libc::IN_MOVED_TO | libc::IN_DELETE | libc::IN_MOVED_FROM,
-        )
+    // `events` owns, and `path` a NUL-terminated path.
+    let add_watch = move |path: &std::ffi::CStr, mask: u32| unsafe {
+        libc::inotify_add_watch(fd, path.as_ptr(), mask)
+    };
+    // Make `dir` if it went and watch it; negative when either fails.
+    let follow_dir = move |dir: &std::ffi::CStr| {
+        if std::fs::create_dir_all(std::ffi::OsStr::from_bytes(dir.to_bytes())).is_err() {
+            return -1;
+        }
+        add_watch(dir, DIRECTORY)
     };
     let mut followed = Vec::new();
     for path in files {
@@ -301,16 +318,28 @@ fn watch_settings(
                 path.display()
             )));
         };
-        std::fs::create_dir_all(dir)?;
-        let dir = std::ffi::CString::new(dir.as_os_str().as_bytes())?;
-        let descriptor = add_watch(&dir);
-        if descriptor < 0 {
-            return Err(std::io::Error::last_os_error());
+        let (Some(parent), Some(dir_name)) = (dir.parent(), dir.file_name()) else {
+            return Err(std::io::Error::other(format!(
+                "{} has no parent",
+                dir.display()
+            )));
+        };
+        let dir_c = std::ffi::CString::new(dir.as_os_str().as_bytes())?;
+        let descriptor = follow_dir(&dir_c);
+        let parent = add_watch(
+            &std::ffi::CString::new(parent.as_os_str().as_bytes())?,
+            PARENT,
+        );
+        if descriptor < 0 && parent < 0 {
+            warn!("level: cannot follow {}", path.display());
+            continue;
         }
         followed.push(Followed {
-            dir,
+            dir: dir_c,
+            dir_name: dir_name.as_bytes().to_vec(),
             name: name.as_bytes().to_vec(),
             descriptor,
+            parent,
         });
     }
     let watcher = std::thread::Builder::new()
@@ -320,33 +349,28 @@ fn watch_settings(
             let mut buffer = [0_u8; 4096];
             while let Ok(read) = events.read(&mut buffer) {
                 let mut changed = false;
-                let mut gone = Vec::new();
                 for (descriptor, mask, name) in events_in(&buffer[..read]) {
-                    for (index, target) in followed.iter().enumerate() {
-                        if target.descriptor == descriptor {
+                    for target in &mut followed {
+                        if descriptor == target.descriptor {
                             changed |= name == target.name.as_slice();
-                            if mask & libc::IN_IGNORED != 0 {
-                                gone.push(index);
+                            if mask & libc::IN_MOVE_SELF != 0 {
+                                // SAFETY: `fd` is live while `events` is;
+                                // `descriptor` is one of its watches.
+                                unsafe { libc::inotify_rm_watch(fd, descriptor) };
                             }
+                            // The directory went, and its file with it.
+                            if mask & (libc::IN_IGNORED | libc::IN_MOVE_SELF) != 0 {
+                                target.descriptor = follow_dir(&target.dir);
+                                changed = true;
+                            }
+                        } else if descriptor == target.parent
+                            && target.descriptor < 0
+                            && name == target.dir_name.as_slice()
+                        {
+                            target.descriptor = follow_dir(&target.dir);
+                            changed |= target.descriptor >= 0;
                         }
                     }
-                }
-                // A folder went, and its watch with it: watch the one made
-                // in its place, whose file is new.
-                for index in gone {
-                    let target = &mut followed[index];
-                    let folder = std::ffi::OsStr::from_bytes(target.dir.as_bytes());
-                    loop {
-                        if std::fs::create_dir_all(folder).is_ok() {
-                            let descriptor = add_watch(&target.dir);
-                            if descriptor >= 0 {
-                                target.descriptor = descriptor;
-                                break;
-                            }
-                        }
-                        std::thread::sleep(Duration::from_secs(1));
-                    }
-                    changed = true;
                 }
                 if changed && wake.send(Wake::Settings).is_err() {
                     return;
@@ -944,6 +968,58 @@ mod tests {
         assert!(woken(Duration::from_secs(5)), "the chains removed");
         // The watch ends before the temporary folder is removed, which it
         // would make again.
+        drop(wakes);
+        replace(&files[0]);
+        watcher.join().expect("the watch ends");
+    }
+
+    /// A folder renamed aside or removed is followed again in its place, and
+    /// one that could not be made at the start once it is made, without
+    /// holding up the other file's wakes.
+    #[test]
+    fn moved_or_late_folders_followed_again() {
+        let home = tempfile::tempdir().expect("a temporary folder");
+        let files = [
+            home.path().join("biglinux-microphone/settings.json"),
+            home.path().join("bigsound/microphone-chains.json"),
+        ];
+        // A file where the second folder goes: it cannot be made yet.
+        std::fs::write(home.path().join("bigsound"), "").expect("a file in the folder's place");
+        let (wake, wakes) = mpsc::channel();
+        let watcher = watch_settings(wake, &files).expect("the first folder is watched");
+        let replace = |path: &std::path::Path| {
+            big_os_kit::storage::atomic_write_private(path, b"{}").expect("an atomic replace");
+        };
+        let woken = |within| matches!(wakes.recv_timeout(within), Ok(Wake::Settings));
+        replace(&files[0]);
+        assert!(woken(Duration::from_secs(5)), "the first file");
+        std::fs::remove_file(home.path().join("bigsound")).expect("the file removed");
+        replace(&files[1]);
+        assert!(woken(Duration::from_secs(5)), "the folder made late");
+        while woken(Duration::from_millis(300)) {}
+        replace(&files[1]);
+        assert!(
+            woken(Duration::from_secs(5)),
+            "the file in the folder made late"
+        );
+        big_os_kit::file_io::rename(
+            home.path().join("biglinux-microphone"),
+            home.path().join("biglinux-microphone.old"),
+        )
+        .expect("the folder renamed aside");
+        assert!(woken(Duration::from_secs(5)), "the folder renamed aside");
+        while woken(Duration::from_millis(300)) {}
+        replace(&files[0]);
+        assert!(woken(Duration::from_secs(5)), "the file in the new folder");
+        std::fs::remove_dir_all(home.path().join("biglinux-microphone"))
+            .expect("the folder removed");
+        assert!(woken(Duration::from_secs(5)), "the folder removed");
+        while woken(Duration::from_millis(300)) {}
+        replace(&files[0]);
+        assert!(
+            woken(Duration::from_secs(5)),
+            "the file in the folder made again"
+        );
         drop(wakes);
         replace(&files[0]);
         watcher.join().expect("the watch ends");

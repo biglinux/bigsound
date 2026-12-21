@@ -1260,8 +1260,8 @@ def listen_and_cancel(s, microphone, holder, name):
 
 
 def check_calibration_filtered(s):
-    """A pass levels the voice through the noise filter at full strength
-    (30 dB of DFN3) and its voice gate muting whole (60 dB) wherever the
+    """A pass levels the voice through the noise filter alone, DPDFNet at
+    full strength (48 dB) with its voice gate muting whole (60 dB), wherever the
     microphone's graph runs: in the echo canceler's converter while the
     canceler holds the microphone, which the canceler's smart-filter routing
     makes the meter record, and in the microphone's own converter with the
@@ -1278,21 +1278,24 @@ def check_calibration_filtered(s):
     told_canceler(s, True, 'on', 'the canceler loaded')
     wait_for(lambda: links_into(s, CANCELER_CAPTURE) == {MONO_MIC}, 'the canceler recording the microphone')
     said, metered, told, strength = listen_and_cancel(s, MONO_MIC, CANCELER, 'calibrate-canceler')
-    assert said['filtered'] and metered == {CANCELER} and told['calibrating'] and strength == (30, 60), \
+    assert said['filtered'] and metered == {CANCELER} and told['calibrating'] and told['model'] == 'dpdfnet' \
+        and strength == (48, 60), \
         (said, metered, told, strength)
     assert microphone_cli(s, 'set', 'echo', 'off').returncode == 0
     told_canceler(s, False, 'off', 'the canceler off')
     assert microphone_cli(s, 'set', 'mic', 'off').returncode == 0
     wait_for(lambda: s.capturing()[MONO_MIC] == {'graph': 'original'}, 'the microphone unfiltered')
     said, metered, told, strength = listen_and_cancel(s, MONO_MIC, MONO_MIC, 'calibrate-switch-off')
-    assert said['filtered'] and metered == {MONO_MIC} and told['calibrating'] and strength == (30, 60), \
+    assert said['filtered'] and metered == {MONO_MIC} and told['calibrating'] and told['model'] == 'dpdfnet' \
+        and strength == (48, 60), \
         (said, metered, told, strength)
     wait_for(lambda: s.capturing()[MONO_MIC] == {'graph': 'original'}, 'the microphone unfiltered again')
     assert microphone_cli(s, 'set', 'mic', 'on', 'echo', echo).returncode == 0
     assert source_percent(s, MONO_MIC) == 40
     s.run('pactl', 'set-default-sink', sink)
     s.run('pactl', 'set-default-source', source)
-    print('Calibration: the pass meters through DFN3 at 30 dB, its gate muting whole, in the canceler and with the switch off')
+    print('Calibration: the pass meters through DPDFNet at 48 dB alone, its gate muting whole, in the canceler and '
+          'with the switch off')
 
 
 def check_level_range_named(s):

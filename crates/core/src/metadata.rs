@@ -428,7 +428,8 @@ pub struct Capturing {
     #[serde(default, deserialize_with = "word")]
     pub fallback: Option<String>,
     /// The controls of the microphone's entry marked `calibrating` went out:
-    /// a calibration measures through them from here on.
+    /// a calibration measures through them from here on, and Follow my voice
+    /// bounds itself by them.
     #[serde(default)]
     pub calibrating: bool,
 }

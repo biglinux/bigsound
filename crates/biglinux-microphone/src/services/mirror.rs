@@ -329,10 +329,10 @@ pub fn wait_told(
     }
 }
 
-/// The settings the voice graph of microphone `name`, a `node.name`, plays:
-/// `settings` under its own chain, or the calibration's chain while
-/// `capturing`, the text of BigSound's script's entry, tells it is marked
-/// calibrating; `None` while it tells the raw device plays.
+/// The settings the voice graph of microphone `name`, a `node.name`, plays,
+/// as `capturing`, the text of BigSound's script's entry, tells: the
+/// calibration's chain in an entry marked calibrating, otherwise `settings`
+/// under the microphone's own chain; `None` while the raw device plays.
 ///
 /// # Errors
 ///
@@ -439,6 +439,9 @@ mod tests {
         let capturing = r#"{"alsa_input.a::mic": {"graph": "voice", "calibrating": true}}"#;
         let played = voice_graph_settings("alsa_input.a", &settings, Some(capturing)).unwrap();
         assert_eq!(played, Some(noise_filter_alone()));
+        let raw = r#"{"alsa_input.a::mic": {"graph": "original", "calibrating": true}}"#;
+        let played = voice_graph_settings("alsa_input.a", &settings, Some(raw)).unwrap();
+        assert_eq!(played, None, "the raw device plays");
     }
 
     /// While a voice is recorded its microphone plays no filter, the voice

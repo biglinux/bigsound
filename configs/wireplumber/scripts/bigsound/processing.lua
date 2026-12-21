@@ -142,7 +142,7 @@
 -- chose (Only my voice without VoxLock's plugin or a recorded voice plays
 -- the noise filter alone), and "calibrating" that the controls of an
 -- entry marked so went out, which a calibration waits for before it
--- measures.
+-- measures and Follow my voice bounds itself by.
 --
 -- The script hosts the echo canceler, libpipewire-module-echo-cancel
 -- loaded inside WirePlumber with the "bigsound.echo-cancel" section's

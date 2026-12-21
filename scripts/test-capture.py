@@ -613,6 +613,47 @@ def check_canceler(s):
     print('Canceler: hosted by WirePlumber, the graph moves into echo-cancel-source while it runs and back after')
 
 
+def stream_inputs(s, name):
+    """The audio.channel of each input port of node `name`, sorted, and the number of links into them."""
+    dump = json.loads(s.run('pw-dump', timeout=3))
+    node = next(o['id'] for o in dump if o.get('type') == 'PipeWire:Interface:Node' and o.get('info')
+                and o['info']['props'].get('node.name') == name)
+    channels = sorted(o['info']['props'].get('audio.channel') for o in dump
+                      if o.get('type') == 'PipeWire:Interface:Port' and o.get('info')
+                      and o['info']['props'].get('node.id') == node and o['info']['props'].get('port.direction') == 'in')
+    links = sum(1 for o in dump if o.get('type') == 'PipeWire:Interface:Link' and o.get('info')
+                and o['info']['input-node-id'] == node)
+    return channels, links
+
+
+def check_canceler_after_setting(s):
+    """A node.features.audio.* setting changed while the canceler records, as the window's switch for mono
+    outputs does: WirePlumber configures every stream again in its own layout, MONO for the canceler's
+    capture and reference. Both still take both channels of the stereo microphone and output (oracle:
+    their input ports and links in pw-dump), after the switch and after it goes back.
+
+    Guards: regression: the capture left with one MONO port linked to the microphone's left channel."""
+    s.run('pactl', 'set-default-source', STEREO_MIC)
+    s.run('pactl', 'set-default-sink', CARD_SINK)
+    assert microphone_cli(s, 'set', 'echo', 'on').returncode == 0
+    told_canceler(s, True, 'on', 'the canceler on the stereo microphone')
+    both = {CANCELER_CAPTURE: (['FL', 'FR'], 2), CANCELER_REFERENCE: (['FL', 'FR'], 2)}
+
+    def layouts():
+        return {name: stream_inputs(s, name) for name in both}
+
+    wait_for(lambda: layouts() == both, 'both channels into the canceler')
+    for value in ('true', 'false'):
+        s.run('wpctl', 'settings', 'node.features.audio.mono', value)
+        # WirePlumber's pass over every stream starts at once; then the layouts must settle.
+        time.sleep(1)
+        assert routing.holds_for(lambda: layouts() == both, 2, 15), (value, layouts())
+    print('Setting changed: the canceler takes both channels of the microphone and output after it, both ways')
+    assert microphone_cli(s, 'set', 'echo', 'off').returncode == 0
+    told_canceler(s, False, 'off', 'the canceler gone')
+    s.run('pactl', 'set-default-source', MONO_MIC)
+
+
 def check_reference_physical(s):
     """A virtual sink made the default output, as the Clearer voice filter's
     output-biglinux could be, or an effects sink that is no ALSA or
@@ -1629,6 +1670,7 @@ def scenario(s):
     check_dragged_every(s)
     check_every_preset(s)
     check_canceler(s)
+    check_canceler_after_setting(s)
     check_reference_physical(s)
     check_canceler_follows_default(s)
     check_canceler_auto(s)

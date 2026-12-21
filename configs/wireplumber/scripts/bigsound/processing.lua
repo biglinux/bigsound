@@ -154,9 +154,14 @@
 -- it, so it estimates the echo's delay on the new path, and so does a new
 -- value of "canceller-restart" in "bigsound-devices": its plugin's notice
 -- that the module hands it the reference late, its ring read past what was
--- written, which only loading the module again realigns. It loads, unloads
--- or reloads once what it should be has held still SETTLE_MS. While it is
--- loaded its `echo-cancel-source` is the smart filter of that microphone
+-- written, which only loading the module again realigns. A change of a
+-- WirePlumber setting node.features.audio.* reloads it too: WirePlumber
+-- then configures every stream again in its own layout, and the
+-- canceler's capture and reference, MONO, would take only the left
+-- channel of a stereo microphone or output, whose layout their converter
+-- refuses once the canceler runs. It loads, unloads or reloads once what
+-- it should be has held still SETTLE_MS. While it is loaded its
+-- `echo-cancel-source` is the smart filter of that microphone
 -- (filter.smart.target names it): every recorder of the microphone
 -- records from the canceler, linked once one records
 -- (echo-cancel-routing.lua). The "bigsound" metadata tells why it is
@@ -405,6 +410,9 @@ end
 -- text), the settling timeout and the identity it settles to (`pending`),
 -- and whether a start of it is counted in the canary (`armed`).
 local echo = {}
+-- How many times WirePlumber configured every stream again: part of what a
+-- loaded canceler is loaded for (see the top).
+local streams_reconfigured = 0
 -- Whether a start of VoxLock in the canceler's converter is counted in the
 -- canary (`armed`).
 local echo_voxlock = {}
@@ -1332,7 +1340,7 @@ local function canceler_plan (source)
   -- The reference path is part of what it is loaded for: another output
   -- or Route reloads it, to estimate the delay of the new path again.
   local identity = { reason, microphone.name, output and output.key or "",
-                     devices:get (CANCELER_RESTART) or "" }
+                     devices:get (CANCELER_RESTART) or "", streams_reconfigured }
   return { reason = reason, args = json_of (args):to_string (), identity = table.concat (identity, "\n") }
 end
 
@@ -1593,6 +1601,23 @@ changed ("default-changed", {
         "default.audio.source", "default.configured.audio.source" },
   },
 })
+
+-- After WirePlumber configured every stream again for a setting (see the
+-- top), a loaded canceler loads again with streams no one configured.
+SimpleEventHook {
+  name = "bigsound/streams-reconfigured",
+  after = "node/reconfigure-audio-adapters",
+  interests = {
+    EventInterest {
+      Constraint { "event.type", "=", "setting-changed" },
+      Constraint { "event.subject.key", "#", "node.features.audio.*" },
+    },
+  },
+  execute = function ()
+    streams_reconfigured = streams_reconfigured + 1
+    sync (Plugin.find ("standard-event-source"))
+  end
+}:register ()
 
 -- A stream chosen or refused sends it through the Clearer voice filter or not.
 changed ("stream-chosen", {

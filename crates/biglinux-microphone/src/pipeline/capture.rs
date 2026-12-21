@@ -58,6 +58,7 @@ fn chained_graph(model: NoiseModel) -> &'static str {
     match model {
         NoiseModel::Dfn3 => "dfn3-voxlock",
         NoiseModel::Dpdfnet => "dpdfnet-voxlock",
+        NoiseModel::VoiceIsolator => "voice-isolator-voxlock",
     }
 }
 
@@ -200,12 +201,28 @@ fn voxlock_controls(nr: &NoiseReductionConfig, lead: u32) -> [(&'static str, f64
 /// VoxLock's, and in `canceller` the controls that take other values while
 /// the graph runs after the echo canceler. Only my voice while VoxLock lacks
 /// `missing` plays without it, and the entry's [`FALLBACK`] tells which (see
-/// [`Missing::word`]).
+/// [`Missing::word`]). The Voice Isolator plays as [`NoiseModel::played`]
+/// says.
 #[must_use]
 pub fn every_microphone(settings: &AppSettings, missing: Option<Missing>) -> Value {
     if !filter_wanted(settings) {
         return json!({ "graph": ORIGINAL_GRAPH });
     }
+    let chosen = settings.noise_reduction.model;
+    let played_model = chosen.played(ai_node_in_mic_chain(settings));
+    let played;
+    let settings = if played_model == chosen {
+        settings
+    } else {
+        played = AppSettings {
+            noise_reduction: NoiseReductionConfig {
+                model: played_model,
+                ..settings.noise_reduction.clone()
+            },
+            ..settings.clone()
+        };
+        &played
+    };
     let nr = &settings.noise_reduction;
     let voice = !settings.mic_bypass && nr.only_my_voice;
     let fallback = missing.filter(|_| voice);
@@ -219,7 +236,9 @@ pub fn every_microphone(settings: &AppSettings, missing: Option<Missing>) -> Val
         nr.model.word()
     } else if ai_node_in_mic_chain(settings) {
         voxlock(nr.model.delay_samples());
-        params.insert(DENOISER_GATE_DEPTH.to_owned(), 0.0);
+        if nr.model.has_voice_gate() {
+            params.insert(DENOISER_GATE_DEPTH.to_owned(), 0.0);
+        }
         chained_graph(nr.model)
     } else {
         voxlock(0);

@@ -445,13 +445,16 @@ impl NoiseReductionConfig {
     }
 
     /// The voice gate's ports beside the attenuation: the sensitivity, and
-    /// DPDFNet's depth, which DFN3 takes with its extension controls. The
-    /// plugin follows both while its gate runs; whether it runs is decided as
-    /// it starts, so moving the depth between 0 and above 0 loads the graph
-    /// again.
+    /// DPDFNet's depth, which DFN3 takes with its extension controls; none on
+    /// the Voice Isolator, which has no gate. The plugin follows both while
+    /// its gate runs; whether it runs is decided as it starts, so moving the
+    /// depth between 0 and above 0 loads the graph again.
     #[must_use]
     pub fn voice_gate_controls(&self, gate: bool) -> Vec<(&'static str, f64)> {
         let mut controls = Vec::new();
+        if !self.model.has_voice_gate() {
+            return controls;
+        }
         if !self.model.is_dfn3() {
             controls.push(("Voice gate depth (dB)", self.gate_depth(gate)));
         }
@@ -659,6 +662,13 @@ mod tests {
         );
         assert_eq!(nr.dfn_extension_controls(true), []);
         assert_eq!(nr.attenuation_controls(100.0, true).len(), 1);
+        nr.model = NoiseModel::VoiceIsolator;
+        assert_eq!(nr.voice_gate_controls(true), []);
+        assert_eq!(
+            nr.attenuation_controls(100.0, true),
+            [("Attenuation Limit (dB)", 100.0)]
+        );
+        nr.model = NoiseModel::Dpdfnet;
         nr.min_snr_override_db = Some(-15.0);
         nr.silence_depth = 40;
         assert_eq!(nr.min_snr_gate_db(true), -15.0);
@@ -716,6 +726,7 @@ mod tests {
         for (model, full, half) in [
             (NoiseModel::Dfn3, 30.0, 8.3),
             (NoiseModel::Dpdfnet, 48.0, 9.5),
+            (NoiseModel::VoiceIsolator, 100.0, 10.0),
         ] {
             assert_eq!(model.attenuation_db(0.0), 0.0);
             assert_eq!(model.attenuation_db(1.0), full);

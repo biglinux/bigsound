@@ -1054,6 +1054,11 @@ mod tests {
                 "dpdfnet-voxlock",
                 "filtered, noise model dpdfnet, then only my voice",
             ),
+            ("voice-isolator", "filtered, noise model voice-isolator"),
+            (
+                "voice-isolator-voxlock",
+                "filtered, noise model voice-isolator, then only my voice",
+            ),
         ] {
             let microphone = bigsound_core::metadata::Capturing {
                 graph: "voice".into(),

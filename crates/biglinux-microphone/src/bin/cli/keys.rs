@@ -210,14 +210,22 @@ fn set_denoiser(key: Key, name: &str, value: &str, settings: &mut AppSettings) -
         // model brings its own voice sensitivity; the same one keeps the
         // person's.
         Key::Model => match NoiseModel::parse(value) {
+            Some(model) if !model.plugin_available() => {
+                let (plugin, _) = model.plugin_and_label();
+                return Set::Rejected(exit_with_error(&format!(
+                    "set {name}: {value} needs its plugin, {plugin}, and a processor that runs it"
+                )));
+            }
             Some(model) if model != settings.noise_reduction.model => {
                 settings.noise_reduction.model = model;
                 settings.noise_reduction.voice_sensitivity = model.voice_sensitivity();
             }
             Some(_) => {}
             None => {
+                let words: Vec<&str> = NoiseModel::ALL.iter().map(|m| m.word()).collect();
                 return Set::Rejected(exit_with_error(&format!(
-                    "set {name}: `{value}` is not one of dfn3, dpdfnet"
+                    "set {name}: `{value}` is not one of {}",
+                    words.join(", ")
                 )));
             }
         },

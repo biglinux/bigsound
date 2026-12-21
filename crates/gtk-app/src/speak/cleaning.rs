@@ -261,10 +261,12 @@ impl VoiceDetection {
 /// What the noise filter's AI model `model` costs and gives, by the word
 /// the microphone app's `set model` takes.
 fn model_note(model: &str) -> String {
-    if model == "dpdfnet" {
-        tr("AI model DPDFNet: removes more noise, using about 5 times the processor")
-    } else {
-        tr("AI model DFN3: light on the processor")
+    match model {
+        "dpdfnet" => tr("AI model DPDFNet: removes more noise, using about 5 times the processor"),
+        "voice-isolator" => tr(
+            "AI model Voice Isolator: removes everything but your voice, using about 4 processor cores",
+        ),
+        _ => tr("AI model DFN3: light on the processor"),
     }
 }
 
@@ -341,7 +343,7 @@ impl Cleaning {
         noise_head.append(&noise_words);
         noise_head.append(&noise);
         let quality_title = tr("Quality");
-        let quality = crate::programs::quality_group(&quality_title);
+        let quality = crate::programs::quality_group(&quality_title, true);
         let quality_note = text(&["caption", "dim-label"]);
         quality_note.set_hexpand(true);
         let quality_line = gtk::Box::builder().spacing(12).build();
@@ -505,6 +507,7 @@ impl Cleaning {
                 return;
             };
             cleaning.quality_note.set_text(&model_note(&model));
+            cleaning.offer_detection(cleaning.noise.is_active());
             if !cleaning.writer.updating.get() && cleaning.noise.is_active() {
                 cleaning
                     .writer
@@ -657,13 +660,20 @@ impl Cleaning {
             .update_property(&[gtk::accessible::Property::Description(&about)]);
     }
 
+    /// The voice detection, shown while the noise filter is `on` with a
+    /// quality whose model has the voice gate: Maximum has none.
+    fn offer_detection(&self, on: bool) {
+        let gated = self.quality.active_name().as_deref() != Some("voice-isolator");
+        self.detection.row.set_visible(on && gated);
+    }
+
     /// The quality, the intensity and the voice detection shown while the
     /// noise filter is `on`, from the switch on: they wait for no write; the tile
     /// takes the accent and the card says what the filter does.
     fn offer_noise_controls(&self, on: bool) {
         self.quality_row.set_visible(on);
         self.intensity_row.set_visible(on);
-        self.detection.row.set_visible(on);
+        self.offer_detection(on);
         crate::processing::set_class(&self.noise_icon, "accent-tile", on);
         self.noise_about.set_text(&if on {
             tr("Removes fan, keyboard, traffic and room noise")

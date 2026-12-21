@@ -112,10 +112,11 @@ fn note_row() -> (gtk::ListBoxRow, gtk::Label) {
     (row, label)
 }
 
-/// Light or High quality under their title.
+/// Light, High quality and, where this computer runs it, Maximum under
+/// their title.
 fn quality_row() -> (adw::PreferencesRow, adw::ToggleGroup) {
     let title = tr("Quality");
-    let quality = crate::programs::quality_group(&title);
+    let quality = crate::programs::quality_group(&title, true);
     quality.set_halign(gtk::Align::Start);
     let body = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)

@@ -142,7 +142,7 @@ impl MicrophoneChains {
 /// The words of the microphone app's `set` for the chain, each a field of
 /// [`ChainView`]: the noise filter, on or off.
 pub const DENOISER: &str = "denoiser";
-/// The noise model, `dfn3` or `dpdfnet`.
+/// The noise model, `dfn3`, `dpdfnet` or `voice-isolator`.
 pub const MODEL: &str = "model";
 /// Only my voice, on or off: VoxLock keeps the person's recorded voice and
 /// removes other voices, after the noise filter or alone while it is off.

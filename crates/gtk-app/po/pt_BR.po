@@ -989,6 +989,12 @@ msgstr "Alta qualidade"
 msgid "Cleans the voice better"
 msgstr "Limpa melhor a voz"
 
+msgid "Maximum"
+msgstr "Máxima"
+
+msgid "Removes everything but the voice; needs a fast processor"
+msgstr "Remove tudo menos a voz; exige um processador rápido"
+
 msgid "Joins both sides into one and uses half the processing"
 msgstr "Junta os dois lados num só e usa metade do processamento"
 
@@ -3709,6 +3715,10 @@ msgstr "Modelo de IA DPDFNet: remove mais ruído e usa cerca de 5 vezes o proces
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DFN3: light on the processor"
 msgstr "Modelo de IA DFN3: usa pouco o processador"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model Voice Isolator: removes everything but your voice, using about 4 processor cores"
+msgstr "Modelo de IA Voice Isolator: remove tudo menos a sua voz e usa cerca de 4 núcleos do processador"
 
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "Off: background noise stays, good for music"

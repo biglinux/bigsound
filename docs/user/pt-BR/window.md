@@ -247,6 +247,13 @@ Embaixo do cartão, um cartão por filtro:
   processador"), ou **Alta qualidade**, o DPDFNet-2 de 48 kHz, que tira
   mais por umas 5 vezes o processador. Os dois também silenciam o
   microfone enquanto você não fala, com cerca de 66 ms de atraso no total.
+  Com o pacote opcional `voice-isolator-native` e um processador com AVX2,
+  **Máxima**, o Inworld Voice Isolator ("Modelo de IA Voice Isolator:
+  remove tudo menos a sua voz e usa cerca de 4 núcleos do processador"),
+  mantém só a voz, tirando também vozes mais baixas em volta, com cerca de
+  63 ms de atraso e sem detecção de voz: o próprio modelo silencia as
+  pausas. Com o filtro desligado, um microfone na Máxima toca o grafo do
+  Leve, que custa pouco.
   Ligá-lo liga os filtros do microfone, se estavam desligados. A
   **Intensidade** diz quanto do ruído sai; menos deixa a voz mais natural.
   A **Detecção de voz**: "Deixa mudo enquanto
@@ -672,8 +679,8 @@ Depois do conector, o ⌄ de um microfone tem:
   volta para o microfone. Ele para quando você o desliga, quando o
   microfone sai ou quando a janela fecha; se parar sozinho, a linha diz
   por quê ("Parou: …").
-- **Filtros deste microfone**: **Filtro de ruído**, **Qualidade** (Leve ou
-  Alta qualidade), **Intensidade**, **Só a minha voz**, que pergunta e grava
+- **Filtros deste microfone**: **Filtro de ruído**, **Qualidade** (Leve,
+  Alta qualidade ou, onde roda, Máxima), **Intensidade**, **Só a minha voz**, que pergunta e grava
   a voz como em [Falar](#só-a-minha-voz), e **Mais filtros**, com o
   **Igualar voz alta e baixa** e o **Equalizador** com
   **Ajustar o equalizador**. O microfone segue os filtros de todos os

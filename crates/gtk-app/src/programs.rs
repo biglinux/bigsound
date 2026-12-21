@@ -72,6 +72,18 @@ pub(crate) const LIGHT: &str = "dfn3";
 /// called here: Light and High quality.
 const MODELS: [&str; 2] = [LIGHT, "dpdfnet"];
 
+/// The Voice Isolator's model, Maximum, which only a microphone offers.
+const VOICE_ISOLATOR: &str = "voice-isolator";
+
+/// Whether this computer runs Maximum: its plugin, from the optional
+/// voice-isolator-native package, is installed and the processor has AVX2
+/// and FMA, as the microphone app's `NoiseModel::plugin_available` asks.
+fn voice_isolator_runs() -> bool {
+    std::is_x86_feature_detected!("avx2")
+        && std::is_x86_feature_detected!("fma")
+        && std::path::Path::new("/usr/lib/ladspa/libvoice_isolator.so").is_file()
+}
+
 /// Why the voice cannot be highlighted while Voice is `readiness`, with
 /// the action that fixes it; `None` while nothing keeps it from running.
 pub(crate) fn voice_problem(readiness: &Readiness) -> Option<(String, Fix)> {
@@ -267,11 +279,17 @@ fn system_card(audio: &Rc<Audio>) -> Rc<Card> {
     card
 }
 
-/// Each noise model, the quality it reads as and what that quality does.
-fn qualities() -> [(&'static str, String, String); 2] {
+/// Each noise model, the quality it reads as and what that quality does:
+/// the Voice filter's two, then the microphones' Maximum.
+fn qualities() -> [(&'static str, String, String); 3] {
     [
         (MODELS[0], tr("Light"), tr("Uses less processing")),
         (MODELS[1], tr("High quality"), tr("Cleans the voice better")),
+        (
+            VOICE_ISOLATOR,
+            tr("Maximum"),
+            tr("Removes everything but the voice; needs a fast processor"),
+        ),
     ]
 }
 
@@ -284,15 +302,20 @@ pub(crate) fn quality_name(model: &str) -> Option<String> {
         .map(|(_, name, _)| name)
 }
 
-/// Light or High quality, as the Voice filter and the microphones offer
-/// them, each toggle named by its model, the group named `name` for a
-/// screen reader.
-pub(crate) fn quality_group(name: &str) -> adw::ToggleGroup {
+/// Light or High quality, as the Voice filter offers them, and for a
+/// `microphone` Maximum too where this computer runs it, each toggle
+/// named by its model, the group named `name` for a screen reader.
+pub(crate) fn quality_group(name: &str, microphone: bool) -> adw::ToggleGroup {
     let quality = adw::ToggleGroup::builder()
         .css_classes(["small"])
         .valign(gtk::Align::Center)
         .build();
-    for (model, label, tip) in qualities() {
+    let offered = if microphone && voice_isolator_runs() {
+        3
+    } else {
+        2
+    };
+    for (model, label, tip) in qualities().into_iter().take(offered) {
         quality.add(
             adw::Toggle::builder()
                 .name(model)

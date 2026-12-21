@@ -564,8 +564,8 @@ switch of a microphone's chain, apart from the noise filter: the
 `voxlock_native_raw_deferred` plugin of the optional `voxlock-native`
 package, which keeps one person's voice and removes the other voices. It
 does not remove the noise. With the noise filter on, it runs after it: the
-`dfn3-voxlock` and `dpdfnet-voxlock` graphs of `bigsound.capture-graphs` put
-VoxLock between the denoiser and the gate. With the filter off, the
+`dfn3-voxlock`, `dpdfnet-voxlock` and `voice-isolator-voxlock` graphs of
+`bigsound.capture-graphs` put VoxLock between the denoiser and the gate. With the filter off, the
 `voxlock` graph puts it in the denoiser's place. Its `Raw` input takes the
 microphone, the mixdown of a stereo one: as it arrives when VoxLock runs
 alone, and after a denoiser the denoiser's `(delayed)` copy of its input,
@@ -575,8 +575,9 @@ worker fell behind, or caught up in a pause) the gate looks one lead across
 the change, which its 320 ms hold bridges in the middle of speech. The
 plugin's voice gate listens there, lowers the pauses and lets the network
 rest. After a denoiser, `Raw lead` is the denoiser's delay without its gate
-(DFN3 1919 samples, DPDFNet 2880) and VoxLock runs the gate the person chose
-for the model in the denoiser's place, whose own gate stays off: its
+(DFN3 1919 samples, DPDFNet 2880, the Voice Isolator 3007) and VoxLock runs
+the gate the person chose for the model in the denoiser's place, whose own
+gate stays off: its
 look-ahead would add to the delay, where `Raw lead` and VoxLock's own 36 ms
 already cover the 66 ms (3168 samples) the voice gate waits to decide. The
 plugin has no attenuation limit, so the intensity (`mic-intensity`) reaches

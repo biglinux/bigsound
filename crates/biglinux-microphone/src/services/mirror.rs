@@ -330,8 +330,9 @@ pub fn wait_told(
 }
 
 /// The settings the voice graph of microphone `name`, a `node.name`, plays:
-/// `settings` under its own chain; `None` while `capturing`, the text of
-/// BigSound's script's entry, tells the raw device plays.
+/// `settings` under its own chain, or the calibration's chain while
+/// `capturing`, the text of BigSound's script's entry, tells it is marked
+/// calibrating; `None` while it tells the raw device plays.
 ///
 /// # Errors
 ///
@@ -343,11 +344,15 @@ pub fn voice_graph_settings(
     capturing: Option<&str>,
 ) -> Result<Option<AppSettings>, Error> {
     let told = capturing.map_or_default(Capturing::parse);
-    let Some((key, _)) =
+    let Some((key, told)) =
         Capturing::of(&told, name).filter(|(_, told)| told.graph == capture::VOICE_GRAPH)
     else {
         return Ok(None);
     };
+    // A failed restore leaves the calibration's chain playing.
+    if told.calibrating {
+        return Ok(Some(noise_filter_alone()));
+    }
     let chains = bigsound_core::state_files::microphone_chains()?;
     let (played, _) = microphone_settings(settings, &chains, key)?;
     // A switch just turned off reaches the files before the script drops
@@ -423,6 +428,17 @@ mod tests {
             .collect();
         assert_eq!(gains, [0.0; 12]);
         assert_eq!(param("voiceeq:preamp"), 0.0);
+    }
+
+    /// A microphone whose entry still carries a calibration's chain plays
+    /// that chain, whatever its own settings ask.
+    #[test]
+    fn calibrating_entry_bounds_by_calibration() {
+        let mut settings = AppSettings::default();
+        settings.compressor.enabled = true;
+        let capturing = r#"{"alsa_input.a::mic": {"graph": "voice", "calibrating": true}}"#;
+        let played = voice_graph_settings("alsa_input.a", &settings, Some(capturing)).unwrap();
+        assert_eq!(played, Some(noise_filter_alone()));
     }
 
     /// While a voice is recorded its microphone plays no filter, the voice

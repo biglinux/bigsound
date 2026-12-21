@@ -5,6 +5,7 @@
 //! back from the node's `Props` here, as `wpctl get-volume` reports them.
 use super::sources::{CHAIN_NODES, Source, is_virtual_source};
 use crate::pipeline::EC_SOURCE_NAME;
+use bigsound_core::metadata::Capturing;
 use pipewire as pw;
 use pw::spa::{
     param::ParamType,
@@ -56,6 +57,12 @@ impl Shared {
     }
 }
 impl State {
+    /// What the script's `capturing` text tells of microphone `name`.
+    fn told(&self, name: &str) -> Option<Capturing> {
+        let told = Capturing::parse(self.capturing.values().next()?);
+        Capturing::of(&told, name).map(|(_, entry)| entry.clone())
+    }
+
     fn named(&self, name: &str) -> Option<Source> {
         if !self.ready {
             return None;
@@ -224,6 +231,29 @@ impl SourceWatch {
         self.shared.state.lock().map_or((None, 0), |state| {
             let text = state.capturing.values().next().cloned();
             (text, state.capturing_revision)
+        })
+    }
+
+    /// What BigSound's WirePlumber script tells of microphone `name`, a
+    /// `node.name`, once `accept` takes it, and the revision of the text that
+    /// told it; `None` when it did not within `timeout`.
+    pub(crate) fn wait_told(
+        &self,
+        name: &str,
+        timeout: Duration,
+        accept: impl Fn(&Capturing) -> bool,
+    ) -> Option<(Capturing, u64)> {
+        self.wait_for(timeout, |state| {
+            let told = state.told(name).filter(&accept)?;
+            Some((told, state.capturing_revision))
+        })
+    }
+
+    /// What BigSound's WirePlumber script tells of microphone `name` now, and
+    /// the revision of the text that tells it.
+    pub(crate) fn told(&self, name: &str) -> (Option<Capturing>, u64) {
+        self.shared.state.lock().map_or((None, 0), |state| {
+            (state.told(name), state.capturing_revision)
         })
     }
 
@@ -718,5 +748,25 @@ mod tests {
         assert!(follow_capturing(&mut s, 7, None));
         assert!(!follow_capturing(&mut s, 7, None));
         assert_eq!((s.capturing_revision, s.capturing.len()), (3, 0));
+    }
+
+    /// What the script tells of one microphone, keyed by its name alone or
+    /// with its Route, and nothing once its entry is gone.
+    #[test]
+    fn told_reads_one_microphone() {
+        let mut s = State::default();
+        assert_eq!(s.told("alsa_input.a"), None);
+        let both = r#"{"alsa_input.a::mic": {"graph": "voice", "calibrating": true},
+                      "alsa_input.b": {"graph": "original"}}"#;
+        follow_capturing(&mut s, 7, Some(both));
+        assert!(s.told("alsa_input.a").is_some_and(|told| told.calibrating));
+        let b = s.told("alsa_input.b").expect("the second microphone");
+        assert_eq!((b.graph.as_str(), b.calibrating), ("original", false));
+        follow_capturing(
+            &mut s,
+            7,
+            Some(r#"{"alsa_input.b": {"graph": "original"}}"#),
+        );
+        assert_eq!(s.told("alsa_input.a"), None);
     }
 }

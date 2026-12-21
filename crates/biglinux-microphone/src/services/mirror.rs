@@ -142,6 +142,21 @@ pub fn publish_for_calibration(calibrated: &str) -> Result<(), Error> {
     })
 }
 
+/// Whether the mirror still holds the entry [`publish_for_calibration`]
+/// marked for the microphone whose key is `calibrated`: only another publish
+/// takes the mark out.
+///
+/// # Errors
+///
+/// Those of [`Sound::connect`] and [`Sound::device_entries`].
+pub fn calibration_kept(calibrated: &str) -> Result<bool, Error> {
+    let entries = Sound::connect(IDENTITY)?.device_entries()?;
+    Ok(entries
+        .get(&bigsound_core::metadata::microphone_key(calibrated))
+        .and_then(|text| serde_json::from_str::<serde_json::Value>(text).ok())
+        .is_some_and(|entry| entry[bigsound_core::metadata::CALIBRATING] == true))
+}
+
 /// What a microphone plays while it is calibrated (see
 /// [`publish_for_calibration`]). The capture volume is set on the voice
 /// alone; the equalizer, compressor and limiter adjust it in software.

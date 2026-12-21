@@ -521,7 +521,11 @@ effects. It publishes that chain in the microphone's entry marked
 `"calibrating": true`
 and measures once the script echoes the mark in `capturing`, or, when no
 echo comes within 3 seconds (a WirePlumber started before an update), from
-the graph `capturing` tells. It then prints
+the graph `capturing` tells. A setting saved meanwhile puts the
+microphone's own chain back: the pass fails as a changed meter once the
+script stops echoing the mark, or, when the mirror no longer holds the
+marked entry, before it measures without an echo and at its end. It then
+prints
 `{"step":"measuring","filtered":…}`, false where the microphone's graph
 cannot run (no key in `capturing`, a pro-audio profile, a refused plugin),
 so other sounds count too and the dialog says so. While it listens, it

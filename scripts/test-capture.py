@@ -1285,6 +1285,28 @@ def check_calibration_filtered(s):
           'with the switch off')
 
 
+def check_calibration_chain_edited(s):
+    """A setting saved while a pass listens publishes the microphone's own
+    chain in place of the pass's entry: the pass fails as a changed meter,
+    saves nothing and leaves the volume where it found it (oracle: the
+    script's echo in `capturing`, the settings file and pactl)."""
+    s.run('pactl', 'set-source-volume', MONO_MIC, '40%')
+    before = calibrations(s)
+    name = 'calibrate-edited'
+    listening = s.start([str(s.target / 'biglinux-microphone-cli'), 'calibrate', 'quick', MONO_MIC], name)
+    log = s.tmp / (name + '.log')
+    wait_for(lambda: '"step":"measuring"' in log.read_text(encoding='utf-8').replace(' ', ''), 'the pass measuring')
+    wait_for(lambda: s.capturing()[MONO_MIC].get('calibrating'), 'the pass playing its entry')
+    assert microphone_cli(s, 'set', 'compressor', 'off').returncode == 0
+    # Within a tick, not at the end of the 8-second pass, which a tone runs to.
+    assert listening.wait(timeout=6) == 1
+    said = log.read_text(errors='replace')
+    assert 'microphone or meter changed during calibration' in said, said
+    assert calibrations(s) == before and source_percent(s, MONO_MIC) == 40, (calibrations(s), source_percent(s, MONO_MIC))
+    assert microphone_cli(s, 'set', 'compressor', 'on').returncode == 0
+    print('Calibration: a setting saved while a pass listens fails it, nothing saved, the volume as it was')
+
+
 def check_level_range_named(s):
     """`level-range <low> <high> <node.name>` keeps the range the level
     daemon follows the voice inside for that microphone, not the default
@@ -1681,6 +1703,7 @@ def scenario(s):
     check_filtered_from_capturing(s)
     check_calibration_named(s)
     check_calibration_filtered(s)
+    check_calibration_chain_edited(s)
     check_level_range_named(s)
     check_listen_back(s)
     kept = check_voxlock(s)

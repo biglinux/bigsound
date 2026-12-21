@@ -5,6 +5,7 @@ use super::*;
 use crate::pipeline::capture::VOICE_GRAPH;
 use crate::services::mirror;
 use crate::services::pipewire::SourceWatch;
+use bigsound_core::metadata::Capturing;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 const NO_AUDIO_TIMEOUT: Duration = Duration::from_secs(3);
@@ -13,6 +14,20 @@ const TICK: Duration = Duration::from_millis(50);
 const SOURCE_POLL: Duration = Duration::from_secs(1);
 /// How long a pass waits for BigSound's script to echo the entry it published.
 const PUBLISHED_WITHIN: Duration = Duration::from_secs(3);
+/// Why a pass whose meter or chain changed under it saves nothing; the
+/// window maps these words to its own message.
+const METER_CHANGED: &str = "microphone or meter changed during calibration";
+
+/// What a pass measures through, as BigSound's script tells it.
+struct Played<'a> {
+    /// The microphone's key, while the script handles the microphone.
+    key: Option<&'a str>,
+    /// The noise filter alone plays.
+    filtered: bool,
+    /// The revision of the script's last text read, since the one that
+    /// echoed the calibration's entry; `None` while no echo came.
+    echoed: Option<u64>,
+}
 
 /// What a pass tells while it runs.
 pub enum Progress {
@@ -72,18 +87,18 @@ struct Pass<'a> {
     last_poll: Instant,
     last_write: Option<Instant>,
     settled_since: Option<Instant>,
+    played: Played<'a>,
 }
 
 impl<'a> Pass<'a> {
     /// Start the level monitor on `config` and the pass's clock with it.
     fn start(
-        watch: &'a SourceWatch,
-        source: &'a Source,
-        meter: &'a Source,
+        (watch, source, meter): (&'a SourceWatch, &'a Source, &'a Source),
         (cancel, report): (&'a AtomicBool, &'a dyn Fn(Progress)),
         controller: SourceController,
         config: MonitorConfig,
         entry_volume: f32,
+        played: Played<'a>,
     ) -> (Self, AudioMonitor) {
         let analyzer = config.analyzer.clone();
         let hop_s = hop_seconds(&config);
@@ -112,6 +127,7 @@ impl<'a> Pass<'a> {
             last_poll: started,
             last_write: None,
             settled_since: None,
+            played,
         };
         (pass, monitor)
     }
@@ -126,6 +142,7 @@ impl<'a> Pass<'a> {
     ) -> Result<(), String> {
         loop {
             let tick = Instant::now();
+            self.confirm_same_meter()?;
             // Deadlines run on *all* paths, including Empty/Recovering events.
             if tick >= hard_deadline || (tick >= deadline && !self.heard_speech()) {
                 if self.last_audio.is_none() {
@@ -147,9 +164,6 @@ impl<'a> Pass<'a> {
             {
                 return Err("microphone audio stalled for 3 seconds".into());
             }
-            if !same_meter(self.watch, self.source, self.meter) {
-                return Err("microphone or meter changed during calibration".into());
-            }
             self.confirm_nobody_else_moved_it()?;
             if self.take_queued(events)? {
                 break;
@@ -157,6 +171,15 @@ impl<'a> Pass<'a> {
             std::thread::sleep(TICK.saturating_sub(tick.elapsed()));
         }
         // Final readback too: a late external change is not a calibration result.
+        self.confirm_same_meter()?;
+        // The mirror keeps the mark until another publish: this also catches
+        // an echo the script never sent, and a publish the script had not
+        // told yet.
+        if let Some(key) = self.played.key
+            && !mirror::calibration_kept(key).map_err(|e| e.to_string())?
+        {
+            return Err(METER_CHANGED.into());
+        }
         let (actual, muted) = read_owned(self.source, self.watch)?;
         if muted
             || self
@@ -167,6 +190,25 @@ impl<'a> Pass<'a> {
             return Err("microphone changed before calibration completed".into());
         }
         Ok(())
+    }
+
+    /// The pass meters the node it started on, which still plays the
+    /// calibration's entry: another publisher of the microphone's chain,
+    /// which the actuator lease does not hold off, puts its own controls
+    /// back, and the script tells so.
+    fn confirm_same_meter(&mut self) -> Result<(), String> {
+        let entry_held = match self.played.echoed {
+            Some(read) if self.watch.capturing_revision() != read => {
+                let (told, revision) = self.watch.told(&self.source.node_name);
+                self.played.echoed = Some(revision);
+                plays_calibration(told.as_ref(), self.played.filtered)
+            }
+            _ => true,
+        };
+        if entry_held && same_meter(self.watch, self.source, self.meter) {
+            return Ok(());
+        }
+        Err(METER_CHANGED.into())
     }
 
     /// A calibration owns the actuator for its whole pass. Anything that moves
@@ -407,28 +449,47 @@ pub fn calibrate_held(
     let watch = SourceWatch::start(microphone)?;
     let (source, meter, entry_volume) = claim_microphone(&watch, microphone)?;
     let key = mirror::script_key(&source.node_name);
-    let metered = match &key {
+    let played = match key.as_deref() {
         Some(key) => {
             mirror::publish_for_calibration(key).map_err(|e| e.to_string())?;
-            match mirror::wait_told(&source.node_name, PUBLISHED_WITHIN, |echo| echo.calibrating) {
-                Ok(Some(played)) => Ok(played.graph == VOICE_GRAPH),
-                // A WirePlumber started before an update runs a script that
-                // never echoes the mark; the graph it tells still holds.
-                Ok(None) => {
-                    warn!("calibration: no echo of the calibrating entry, measuring as told");
-                    Ok(mirror::voice_graph_on(&source.node_name))
-                }
-                Err(e) => Err(e.to_string()),
+            let name = &source.node_name;
+            match watch.wait_told(name, PUBLISHED_WITHIN, |echo| echo.calibrating) {
+                Some((told, revision)) => Ok(Played {
+                    key: Some(key),
+                    filtered: told.graph == VOICE_GRAPH,
+                    echoed: Some(revision),
+                }),
+                None if !watch.is_alive() => Err("the PipeWire connection was lost".to_owned()),
+                None => match mirror::calibration_kept(key) {
+                    Err(e) => Err(e.to_string()),
+                    Ok(false) => Err(METER_CHANGED.to_owned()),
+                    // A WirePlumber started before an update runs a script
+                    // that never echoes the mark; the graph it tells still
+                    // holds.
+                    Ok(true) => {
+                        warn!("calibration: no echo of the calibrating entry, measuring as told");
+                        let (told, _) = watch.told(name);
+                        Ok(Played {
+                            key: Some(key),
+                            filtered: told.is_some_and(|told| told.graph == VOICE_GRAPH),
+                            echoed: None,
+                        })
+                    }
+                },
             }
         }
-        None => Ok(false),
+        None => Ok(Played {
+            key: None,
+            filtered: false,
+            echoed: None,
+        }),
     };
-    let measured = metered.and_then(|filtered| {
+    let measured = played.and_then(|through| {
         measure(
             seconds,
             (&watch, &source, &meter),
             entry_volume,
-            filtered,
+            through,
             (cancel, report),
         )
     });
@@ -452,15 +513,23 @@ pub fn calibrate_held(
     Ok(CompletedCalibration { outcome, owner })
 }
 
-/// One pass on `source` from `entry_volume`, read on `meter` through the
+/// Whether `told`, what BigSound's script tells of the microphone, still
+/// plays the calibration's entry through the graph the pass measures: the
 /// noise filter alone when `filtered`.
+fn plays_calibration(told: Option<&Capturing>, filtered: bool) -> bool {
+    told.is_some_and(|entry| entry.calibrating && (entry.graph == VOICE_GRAPH) == filtered)
+}
+
+/// One pass on `source` from `entry_volume`, read on `meter` through what
+/// `played` tells; it fails once that stops being so.
 fn measure(
     seconds: f64,
     (watch, source, meter): (&SourceWatch, &Source, &Source),
     entry_volume: f32,
-    filtered: bool,
+    played: Played<'_>,
     (cancel, report): (&AtomicBool, &dyn Fn(Progress)),
 ) -> Result<Outcome, String> {
+    let filtered = played.filtered;
     let controller = SourceController::for_calibration(
         entry_volume,
         f64::from(CALIBRATION_TARGET_DBFS),
@@ -469,13 +538,12 @@ fn measure(
     let base_db = controller.applied_db();
     let config = agc_monitor_config(meter)?;
     let (mut pass, monitor) = Pass::start(
-        watch,
-        source,
-        meter,
+        (watch, source, meter),
         (cancel, report),
         controller,
         config,
         entry_volume,
+        played,
     );
     report(Progress::Measuring { filtered });
     let events = monitor.events();
@@ -513,7 +581,34 @@ fn restore(
 
 #[cfg(test)]
 mod tests {
+    use super::{Capturing, VOICE_GRAPH, plays_calibration};
     use std::sync::atomic::AtomicBool;
+
+    /// A pass goes on only while the script tells the calibration's mark on
+    /// the graph it measures through.
+    #[test]
+    fn calibration_entry_still_played() {
+        let told = |graph: &str, calibrating| Capturing {
+            graph: graph.to_owned(),
+            calibrating,
+            ..Capturing::default()
+        };
+        let original = bigsound_core::metadata::ORIGINAL_GRAPH;
+        for (entry, filtered, held) in [
+            (Some(told(VOICE_GRAPH, true)), true, true),
+            (Some(told(original, true)), false, true),
+            (Some(told(VOICE_GRAPH, false)), true, false),
+            (Some(told(original, true)), true, false),
+            (Some(told(VOICE_GRAPH, true)), false, false),
+            (None, true, false),
+        ] {
+            assert_eq!(
+                plays_calibration(entry.as_ref(), filtered),
+                held,
+                "{entry:?} {filtered}"
+            );
+        }
+    }
 
     #[test]
     fn invalid_duration_refused_before_io() {

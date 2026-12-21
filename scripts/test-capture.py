@@ -408,15 +408,18 @@ def check_gate_switched_live(s):
     s.set_entry(f'capture.{PIPE_MIC}', entry(40))
     time.sleep(8)
     s.set_entry(f'capture.{PIPE_MIC}', entry(0))
-    time.sleep(8)
+    time.sleep(9)
     recorder.terminate()
     recorder.wait(timeout=5)
     raw = path.read_bytes()
     body = raw[raw.find(b'data') + 8:]
     samples = array.array('f')
     samples.frombytes(body[:len(body) // 4 * 4])
-    # A second after each switch holds the graph's start.
-    floors = [routing.floor_and_voice(samples[RATE * start:RATE * (start + 6)])[0] for start in (1, 9, 17)]
+    # The graph starts within 2 s of each switch. After a word the gate holds,
+    # then takes about a second to close: it is shut for part of each gap
+    # alone, which the 10th percentile of 6 s reads.
+    floors = [routing.floor_and_voice(samples[RATE * start:RATE * (start + 6)], floor=0.1)[0]
+              for start in (2, 10, 18)]
     print('Gate switched while recording: floor ' + ' -> '.join(f'{floor:.1f}' for floor in floors) + ' dBFS')
     assert floors[1] < floors[0] - 20 and floors[2] > floors[1] + 20, floors
     s.set_entry(f'capture.{PIPE_MIC}', None)
@@ -495,7 +498,8 @@ def configured_source(s):
 def check_default_user(s):
     """Somebody with no microphone settings at all: at WirePlumber's start
     every microphone plays the DFN3 graph with the whole chain (oracle: its
-    Props), the noise floor of a recording drops, no mic-biglinux node
+    Props), the noise floor of a recording drops and the voice comes out
+    raised by the compressor's makeup, no mic-biglinux node
     exists, a default microphone still naming it is forgotten, and echo
     cancellation is automatic: no canceler on headphones."""
     assert not (s.config / 'biglinux-microphone/settings.json').exists()
@@ -523,7 +527,12 @@ def check_default_user(s):
     floor, voice = recorded_levels(s, 'default-user')
     print(f'Default user: DFN3 in every microphone; noise floor {NOISE_DB} -> {floor:.1f} dBFS, voice {voice:.1f} dBFS; '
           f'{RETIRED_SOURCE} forgotten as the default')
-    assert floor < NOISE_DB - 20 and abs(voice - VOICE_DB) < 6, (floor, voice)
+    # BigLoud raises a voice under its threshold by its makeup: the ceiling plus
+    # the reduction its threshold and ratio give a 0 dBFS peak (crates/big-loud, curve).
+    amount, ceiling = entry['params']['bigloud:amount'], entry['params']['bigloud:ceiling_db']
+    threshold, ratio = -6 - 18 * amount, 1 + 5 * amount
+    makeup = ceiling - threshold * (1 - 1 / ratio)
+    assert floor < NOISE_DB - 20 and abs(voice - (VOICE_DB + makeup)) < 3, (floor, voice, makeup)
     assert as_json(s.metadata(DEVICES).get(ECHO_CANCEL))['mode'] == 'auto'
     told_canceler(s, False, 'headphones', 'no canceler for a default user on headphones')
     # The checks up to check_canceler run each graph in its microphone.
@@ -1113,7 +1122,7 @@ def voxlock_voice_deleted(s, voice):
 def check_voxlock(s):
     """Only my voice, VoxLock, from the voice to a fault. Without a voice
     turning it on is refused; `voice-print record` hears the pipe
-    microphone's buzz with its filters out and saves it for the owner alone
+    microphone's speech with its filters out and saves it for the owner alone
     (oracle: the file's mode and size, 16 kHz f32), and a cancelled one
     leaves it. On, it loads VoxLock after DFN3 in mono and stereo
     microphones, and alone with the noise filter off (oracle: a control

@@ -97,10 +97,10 @@ installed. Before anything is chosen there is no `output-biglinux` and
 program remembered with `bigsound voice remember` makes it load the sink and
 the chain behind it: the program's stream plays into the sink, the chain's
 capture reads the sink and its playback plays on the speakers, and
-`cleaning` tells it loaded for a choice. A voice-like buzz in 2 s bursts at
--28 dBFS under white noise at -45 dBFS, recorded from the speakers'
+`cleaning` tells it loaded for a choice. Synthetic speech (eSpeak NG) in 2 s
+bursts at -28 dBFS under white noise at -45 dBFS, recorded from the speakers'
 monitor, keeps its voice within 6 dB and loses at least 20 dB of noise
-between the bursts (measured -45.0 to -130.5 dBFS, voice -29.2 to -31.4).
+between the bursts (measured -45.0 to -105.1 dBFS, voice -28.0 to -28.2).
 Forgetting the last program unloads both. Two tabs of one browser play: a tab
 chosen as the window chooses it (its `voice.stream.<serial>` entry in the
 `bigsound` metadata) moves only that one into the filter, a third tab of the

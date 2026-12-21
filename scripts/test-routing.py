@@ -91,8 +91,12 @@ REFERENCE = 'echo-cancel-sink'
 # multi-output.lua's delay (SLOT).
 CHAIN_GRAPH = 'audioconvert.filter-graph.7'
 SYNC_GRAPH = 'audioconvert.filter-graph.8'
-# A voice: a buzz at -28 dBFS under noise at -45 dBFS.
+# A voice: speech at -28 dBFS under noise at -45 dBFS.
 VOICE_DB, NOISE_DB = -28, -45
+# 2 s of synthetic speech, mono signed 16-bit at 48 kHz, made byte for byte (eSpeak NG 1.52, FFmpeg 9.1) by
+#   espeak-ng -v en-us -s 150 --stdout 'Hello. This is a microphone test.' | ffmpeg -nostdin -v error -i - \
+#       -af silenceremove=start_periods=1:start_threshold=-40dB -t 2 -ar 48000 -ac 1 -f s16le speech.pcm
+SPEECH = Path(__file__).with_name('speech.pcm')
 
 
 def write_dropin(config_home, data_home, target, root):
@@ -145,32 +149,31 @@ def private_bus(script):
 
 
 def voice_signal(seconds):
-    """A vowel-like buzz at 150 Hz in 2 s bursts with 2 s gaps, under white
-    noise, as float32 bytes: DFN3's voice gate takes a pure tone for noise."""
+    """SPEECH every 4 s, its voice level (floor_and_voice) at VOICE_DB, under
+    white noise, as float32 bytes. The noise filters' voice gates hear
+    speech: a buzz or a tone they take for noise."""
+    speech = array.array('h', SPEECH.read_bytes())
+    voice = array.array('f', bytes(4 * int(seconds * RATE)))
+    for n in range(len(voice)):
+        if n % (4 * RATE) < len(speech):
+            voice[n] = speech[n % (4 * RATE)] / 32768
+    gain = 10 ** ((VOICE_DB - floor_and_voice(voice)[1]) / 20)
     rng = random.Random(7)
     noise = 10 ** (NOISE_DB / 20) * math.sqrt(3)
-    peak = 10 ** (VOICE_DB / 20) * 2.2
-    samples = array.array('f')
-    for n in range(int(seconds * RATE)):
-        t = n / RATE
-        sample = rng.uniform(-noise, noise)
-        if t % 4 < 2:
-            envelope = 0.5 - 0.5 * math.cos(2 * math.pi * 4 * t)
-            sample += peak * envelope * sum(math.sin(2 * math.pi * 150 * k * t) / k for k in (1, 2, 3, 5, 7)) / 1.9
-        samples.append(sample)
-    return samples.tobytes()
+    return array.array('f', (gain * x + rng.uniform(-noise, noise) for x in voice)).tobytes()
 
 
-def floor_and_voice(samples):
-    """The floor (lower quartile) and the voice (90th percentile) of the levels
-    of `samples` over 100 ms windows every 10 ms, in dBFS. A window every 10 ms
-    reads the voice's 250 ms envelope at any phase, so the voice level does not
-    depend on where the recording started."""
+def floor_and_voice(samples, floor=0.25):
+    """The floor (the `floor` quantile, the lower quartile unless given) and
+    the voice (90th percentile) of the levels of `samples` over 100 ms windows
+    every 10 ms, in dBFS. A window every 10 ms reads the voice's envelope at
+    any phase, so the voice level does not depend on where the recording
+    started."""
     window, hop = RATE // 10, RATE // 100
     energy = array.array('d', itertools.accumulate((x * x for x in samples), initial=0.0))
     levels = sorted(10 * math.log10(max((energy[i + window] - energy[i]) / window, 1e-20))
                     for i in range(0, len(samples) - window + 1, hop))
-    return levels[len(levels) // 4], levels[len(levels) * 9 // 10]
+    return levels[int(len(levels) * floor)], levels[len(levels) * 9 // 10]
 
 
 def level_db(samples):

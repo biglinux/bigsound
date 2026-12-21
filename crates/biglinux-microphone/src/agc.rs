@@ -1040,8 +1040,9 @@ mod tests {
         followed_again(&files[1], "missing at the start");
         big_os_kit::file_io::rename(&folder, home.path().join("biglinux-microphone.old"))
             .expect("the folder renamed aside");
+        // The wake is sent after the folder is followed again: a daemon that
+        // made one has made it by now.
         assert!(woken(Duration::from_secs(5)), "the folder renamed aside");
-        settle();
         assert!(!folder.exists(), "the daemon made no folder");
         followed_again(&files[0], "renamed aside");
         std::fs::remove_dir_all(&folder).expect("the folder removed");

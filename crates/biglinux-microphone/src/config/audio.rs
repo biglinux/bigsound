@@ -104,6 +104,11 @@ pub struct DeviceCalibration {
     pub voice_tilt_low_db: Option<f32>,
     pub voice_tilt_high_db: Option<f32>,
     pub voice_denoised: Option<bool>,
+    /// The meter releases without `voice_denoised` record, which keep this
+    /// one's fields when they save: set, the voice was measured last by such
+    /// a release and bounds nothing. A round here writes it empty, so such a
+    /// release reads no voice either.
+    pub(crate) voice_metered_filtered: Option<bool>,
 }
 
 /// What a calibration pass observed about the voice itself.
@@ -154,12 +159,13 @@ impl DeviceCalibration {
         // A situation measured under the other meter is not comparable with
         // what the round already holds; it replaces rather than widens, and
         // says so.
-        if self.voice_denoised != Some(voice.denoised) {
+        if self.voice_denoised != Some(voice.denoised) || self.voice_metered_filtered.is_some() {
             self.voice_low_dbfs = None;
             self.voice_high_dbfs = None;
             self.voice_tilt_low_db = None;
             self.voice_tilt_high_db = None;
         }
+        self.voice_metered_filtered = None;
         self.voice_denoised = Some(voice.denoised);
         self.voice_low_dbfs = Some(self.voice_low_dbfs.unwrap_or(voice.dbfs).min(voice.dbfs));
         self.voice_high_dbfs = Some(self.voice_high_dbfs.unwrap_or(voice.dbfs).max(voice.dbfs));
@@ -192,6 +198,9 @@ impl DeviceCalibration {
     /// equalizer reshapes it.
     #[must_use]
     pub fn voice_profile(&self, chain: Option<&AppSettings>) -> Option<VoiceProfile> {
+        if self.voice_metered_filtered.is_some() {
+            return None;
+        }
         let measured_denoised = self.voice_denoised?;
         let metered_denoised = chain.is_some_and(crate::pipeline::ai_node_in_mic_chain);
         let shaped = chain.is_some_and(|played| played.equalizer.shapes_anything());
@@ -881,28 +890,30 @@ mod tests {
         }
     }
 
-    /// Guards: persisted data: a voice recorded without
-    /// [`DeviceCalibration::voice_denoised`], measured through the person's own
-    /// chain, bounds nothing, and the next place measured replaces it.
+    /// Guards: persisted data: a voice an older release recorded last, with
+    /// or without this release's [`DeviceCalibration::voice_denoised`] kept
+    /// from before, bounds nothing, and the next place measured replaces it
+    /// and empties the older meter, which that release requires to read a
+    /// voice.
     #[test]
     fn older_calibration_bounds_nothing() {
-        let mut device: DeviceCalibration = serde_json::from_str(
-            r#"{"volume": 1.0, "voice_low_dbfs": -20.0, "voice_high_dbfs": -20.0,
-                "voice_tilt_low_db": -8.0, "voice_tilt_high_db": -8.0,
-                "voice_metered_filtered": true, "voice_compressed": false}"#,
-        )
-        .expect("an older file");
-        for metered in [Some(&equalized(0.0)), None] {
-            assert_eq!(
-                device.voice_profile(metered),
-                None,
-                "{:?}",
-                metered.is_some()
-            );
+        for kept in ["", r#", "voice_denoised": true"#] {
+            let mut device: DeviceCalibration = serde_json::from_str(&format!(
+                r#"{{"volume": 1.0, "voice_low_dbfs": -20.0, "voice_high_dbfs": -20.0,
+                    "voice_tilt_low_db": -8.0, "voice_tilt_high_db": -8.0,
+                    "voice_metered_filtered": true, "voice_compressed": false{kept}}}"#
+            ))
+            .expect("an older file");
+            for metered in [Some(&equalized(0.0)), None] {
+                let chain = metered.is_some();
+                assert_eq!(device.voice_profile(metered), None, "{kept} {chain}");
+            }
+            device.add_place(1.2, Some(denoised(-30.0, -10.0)));
+            assert_eq!(device.voice_high_dbfs, Some(-30.0), "{kept}: replaced");
+            assert!(device.voice_profile(None).is_some(), "{kept}");
+            let written = serde_json::to_value(device).unwrap();
+            assert_eq!(written["voice_metered_filtered"], serde_json::Value::Null);
         }
-        device.add_place(1.2, Some(denoised(-30.0, -10.0)));
-        assert_eq!(device.voice_high_dbfs, Some(-30.0), "replaced, not widened");
-        assert!(device.voice_profile(None).is_some());
     }
 
     #[test]

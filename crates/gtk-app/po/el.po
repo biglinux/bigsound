@@ -1059,6 +1059,20 @@ msgstr "Υψηλή ποιότητα"
 msgid "Cleans the voice better"
 msgstr "Καθαρίζει καλύτερα τη φωνή"
 
+msgid "Maximum"
+msgstr "Μέγιστη"
+
+msgid "Removes everything but the voice; needs a fast processor"
+msgstr "Αφαιρεί τα πάντα εκτός από τη φωνή· χρειάζεται γρήγορο επεξεργαστή"
+
+#: crates/gtk-app/src/programs.rs
+msgid "Maximum (GPU)"
+msgstr "Μέγιστη (GPU)"
+
+#: crates/gtk-app/src/programs.rs
+msgid "Removes everything but the voice; needs a graphics card with Vulkan 1.3"
+msgstr "Αφαιρεί τα πάντα εκτός από τη φωνή· χρειάζεται κάρτα γραφικών με Vulkan 1.3"
+
 msgid "Joins both sides into one and uses half the processing"
 msgstr ""
 "Ενώνει τις δύο πλευρές σε μία και χρησιμοποιεί τη μισή επεξεργαστική ισχύ"
@@ -4195,6 +4209,22 @@ msgstr[1] "{count} ηχογραφούν ήχο"
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DFN3: light on the processor"
 msgstr "Μοντέλο AI DFN3: ελαφρύ για τον επεξεργαστή"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model Voice Isolator: removes everything but your voice, using about 4 processor cores"
+msgstr "Μοντέλο AI Voice Isolator: αφαιρεί τα πάντα εκτός από τη φωνή σας, χρησιμοποιώντας περίπου 4 πυρήνες του επεξεργαστή"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Pause in silence"
+msgstr "Παύση στη σιωπή"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Saves processing and battery while no one speaks. A very quiet voice may be cut."
+msgstr "Εξοικονομεί επεξεργαστική ισχύ και μπαταρία όσο δεν μιλά κανείς. Μια πολύ σιγανή φωνή μπορεί να κοπεί."
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model Voice Isolator: removes everything but your voice, using the graphics card"
+msgstr "Μοντέλο AI Voice Isolator: αφαιρεί τα πάντα εκτός από τη φωνή σας, χρησιμοποιώντας την κάρτα γραφικών"
 
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DPDFNet: removes more noise, using about 5 times the processor"

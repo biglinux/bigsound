@@ -1047,6 +1047,20 @@ msgstr "Alta calidad"
 msgid "Cleans the voice better"
 msgstr "Limpia mejor la voz"
 
+msgid "Maximum"
+msgstr "Máxima"
+
+msgid "Removes everything but the voice; needs a fast processor"
+msgstr "Elimina todo menos la voz; necesita un procesador rápido"
+
+#: crates/gtk-app/src/programs.rs
+msgid "Maximum (GPU)"
+msgstr "Máxima (GPU)"
+
+#: crates/gtk-app/src/programs.rs
+msgid "Removes everything but the voice; needs a graphics card with Vulkan 1.3"
+msgstr "Elimina todo menos la voz; necesita una tarjeta gráfica con Vulkan 1.3"
+
 msgid "Joins both sides into one and uses half the processing"
 msgstr "Une los dos lados en uno y usa la mitad del procesamiento"
 
@@ -4135,6 +4149,22 @@ msgstr[1] "{count} grabando sonido"
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DFN3: light on the processor"
 msgstr "Modelo de IA DFN3: ligero para el procesador"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model Voice Isolator: removes everything but your voice, using about 4 processor cores"
+msgstr "Modelo de IA Voice Isolator: elimina todo menos su voz y usa unos 4 núcleos del procesador"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Pause in silence"
+msgstr "Pausar cuando hay silencio"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Saves processing and battery while no one speaks. A very quiet voice may be cut."
+msgstr "Ahorra procesador y batería mientras nadie habla. Una voz muy baja puede cortarse."
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model Voice Isolator: removes everything but your voice, using the graphics card"
+msgstr "Modelo de IA Voice Isolator: elimina todo menos su voz y usa la tarjeta gráfica"
 
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DPDFNet: removes more noise, using about 5 times the processor"

@@ -955,6 +955,20 @@ msgstr "高质量"
 msgid "Cleans the voice better"
 msgstr "人声净化效果更好"
 
+msgid "Maximum"
+msgstr "最高"
+
+msgid "Removes everything but the voice; needs a fast processor"
+msgstr "去除人声以外的所有声音；需要快速的处理器"
+
+#: crates/gtk-app/src/programs.rs
+msgid "Maximum (GPU)"
+msgstr "最高 (GPU)"
+
+#: crates/gtk-app/src/programs.rs
+msgid "Removes everything but the voice; needs a graphics card with Vulkan 1.3"
+msgstr "去除人声以外的所有声音；需要支持 Vulkan 1.3 的显卡"
+
 msgid "Joins both sides into one and uses half the processing"
 msgstr "将左右两侧合并为单声道，只占用一半的处理资源"
 
@@ -3789,6 +3803,22 @@ msgstr[0] "{count} 个正在录制声音"
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DFN3: light on the processor"
 msgstr "AI 模型 DFN3：占用处理器少"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model Voice Isolator: removes everything but your voice, using about 4 processor cores"
+msgstr "AI 模型 Voice Isolator：去除您的声音以外的所有声音，占用约 4 个处理器核心"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Pause in silence"
+msgstr "安静时暂停"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Saves processing and battery while no one speaks. A very quiet voice may be cut."
+msgstr "无人说话时节省处理器资源和电量。非常轻的说话声可能会被截断。"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model Voice Isolator: removes everything but your voice, using the graphics card"
+msgstr "AI 模型 Voice Isolator：去除您的声音以外的所有声音，使用显卡"
 
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DPDFNet: removes more noise, using about 5 times the processor"

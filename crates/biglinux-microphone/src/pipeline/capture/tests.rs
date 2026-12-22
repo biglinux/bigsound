@@ -768,7 +768,10 @@ fn voice_isolator_plays_only_while_it_removes_noise() {
                 .keys()
                 .filter(|key| key.starts_with("voice:"))
                 .collect();
-            assert_eq!(voice, ["voice:Attenuation Limit (dB)"]);
+            assert_eq!(
+                voice,
+                ["voice:Attenuation Limit (dB)", "voice:Pause in silence"]
+            );
             assert_eq!(param(&entry, "voice:Attenuation Limit (dB)"), 33.1);
         } else {
             assert_eq!(entry["model"], "dfn3");

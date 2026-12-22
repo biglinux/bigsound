@@ -252,7 +252,10 @@ Embaixo do cartão, um cartão por filtro:
   remove tudo menos a sua voz e usa cerca de 4 núcleos do processador"),
   mantém só a voz, tirando também vozes mais baixas em volta, com cerca de
   140 ms de atraso e sem detecção de voz: o próprio modelo silencia as
-  pausas. **Máxima (GPU)** roda o mesmo modelo em uma placa de
+  pausas. **Pausar no silêncio**, desligado de início, deixa o modelo
+  descansar de um segundo depois que você para de falar até voltar a falar,
+  o que economiza processamento e bateria; uma voz muito baixa pode ser
+  cortada. **Máxima (GPU)** roda o mesmo modelo em uma placa de
   vídeo com Vulkan 1.3, usando pouco do processador; fica indisponível
   enquanto nenhuma placa deste computador o roda. Com o filtro desligado, um microfone na Máxima toca o grafo do
   Leve, que custa pouco.

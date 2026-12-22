@@ -1247,6 +1247,7 @@ bigsound.capture-graphs = {
                         label   = voice_isolator_native_deferred
                         control = {
                             "Attenuation Limit (dB)" = 33.1
+                            "Pause in silence" = 0.0
                         }
                     }
                     { type = builtin name = gate label = noisegate control = { "Open Threshold" = 0.0 "Close Threshold" = 0.0 "Attack (s)" = 0.002 "Hold (s)" = 0.11127016653792583 "Release (s)" = 0.17254033307585168 } }
@@ -1296,6 +1297,7 @@ bigsound.capture-graphs = {
                         label   = voice_isolator_native_deferred
                         control = {
                             "Attenuation Limit (dB)" = 33.1
+                            "Pause in silence" = 0.0
                         }
                     }
                     { type = builtin name = gate label = noisegate control = { "Open Threshold" = 0.0 "Close Threshold" = 0.0 "Attack (s)" = 0.002 "Hold (s)" = 0.11127016653792583 "Release (s)" = 0.17254033307585168 } }
@@ -1348,6 +1350,7 @@ bigsound.capture-graphs = {
                         label   = voice_isolator_native_deferred
                         control = {
                             "Attenuation Limit (dB)" = 33.1
+                            "Pause in silence" = 0.0
                         }
                     }
                     {
@@ -1411,6 +1414,7 @@ bigsound.capture-graphs = {
                         label   = voice_isolator_native_deferred
                         control = {
                             "Attenuation Limit (dB)" = 33.1
+                            "Pause in silence" = 0.0
                         }
                     }
                     {
@@ -1475,6 +1479,7 @@ bigsound.capture-graphs = {
                         label   = voice_isolator_vulkan_deferred
                         control = {
                             "Attenuation Limit (dB)" = 33.1
+                            "Pause in silence" = 0.0
                         }
                     }
                     { type = builtin name = gate label = noisegate control = { "Open Threshold" = 0.0 "Close Threshold" = 0.0 "Attack (s)" = 0.002 "Hold (s)" = 0.11127016653792583 "Release (s)" = 0.17254033307585168 } }
@@ -1524,6 +1529,7 @@ bigsound.capture-graphs = {
                         label   = voice_isolator_vulkan_deferred
                         control = {
                             "Attenuation Limit (dB)" = 33.1
+                            "Pause in silence" = 0.0
                         }
                     }
                     { type = builtin name = gate label = noisegate control = { "Open Threshold" = 0.0 "Close Threshold" = 0.0 "Attack (s)" = 0.002 "Hold (s)" = 0.11127016653792583 "Release (s)" = 0.17254033307585168 } }
@@ -1576,6 +1582,7 @@ bigsound.capture-graphs = {
                         label   = voice_isolator_vulkan_deferred
                         control = {
                             "Attenuation Limit (dB)" = 33.1
+                            "Pause in silence" = 0.0
                         }
                     }
                     {
@@ -1639,6 +1646,7 @@ bigsound.capture-graphs = {
                         label   = voice_isolator_vulkan_deferred
                         control = {
                             "Attenuation Limit (dB)" = 33.1
+                            "Pause in silence" = 0.0
                         }
                     }
                     {

@@ -252,7 +252,10 @@ Under the card, one card per filter:
   Isolator ("AI model Voice Isolator: removes everything but your voice,
   using about 4 processor cores"), keeps the voice alone, quieter voices
   around it removed too, with about 140 ms of delay and no voice detection:
-  the model itself silences the pauses. **Maximum (GPU)** runs it on
+  the model itself silences the pauses. **Pause in silence**, off at first,
+  lets it rest from a second after you stop speaking until you speak again,
+  which saves processing and battery; a very quiet voice may be cut.
+  **Maximum (GPU)** runs it on
   a graphics card with Vulkan 1.3 instead, using little processor; it stays
   unavailable while no card here runs it. While the filter is off, a
   microphone set to Maximum plays Light's graph, which costs little. Turning it on turns the microphone filters

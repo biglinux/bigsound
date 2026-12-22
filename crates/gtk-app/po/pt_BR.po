@@ -3729,6 +3729,14 @@ msgid "AI model Voice Isolator: removes everything but your voice, using about 4
 msgstr "Modelo de IA Voice Isolator: remove tudo menos a sua voz e usa cerca de 4 núcleos do processador"
 
 #: crates/gtk-app/src/speak/cleaning.rs
+msgid "Pause in silence"
+msgstr "Pausar no silêncio"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Saves processing and battery while no one speaks. A very quiet voice may be cut."
+msgstr "Economiza processamento e bateria enquanto ninguém fala. Uma voz muito baixa pode ser cortada."
+
+#: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model Voice Isolator: removes everything but your voice, using the graphics card"
 msgstr "Modelo de IA Voice Isolator: remove tudo menos a sua voz e usa a placa de vídeo"
 

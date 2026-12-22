@@ -33,6 +33,8 @@ pub struct NoiseReductionConfig {
     pub voice_gate_depth_db: u8,
     /// How readily the gate's detector hears a voice, 1..=5 (3 = normal).
     pub voice_sensitivity: u8,
+    /// The Voice Isolator's network rests while its detector hears no speech.
+    pub pause_in_silence: bool,
     /// How hard the plugin's silence expander ducks the residual floor in pauses,
     /// in dB (0 = off). The plugin caps it by the attenuation limit.
     pub silence_depth: u8,
@@ -445,14 +447,18 @@ impl NoiseReductionConfig {
     }
 
     /// The voice gate's ports beside the attenuation: the sensitivity, and
-    /// DPDFNet's depth, which DFN3 takes with its extension controls; none on
-    /// the Voice Isolator, which has no gate. The plugin follows both while
+    /// DPDFNet's depth, which DFN3 takes with its extension controls; on the
+    /// Voice Isolator, which has no gate, whether it rests in the pauses. The plugin follows both while
     /// its gate runs; whether it runs is decided as it starts, so moving the
     /// depth between 0 and above 0 loads the graph again.
     #[must_use]
     pub fn voice_gate_controls(&self, gate: bool) -> Vec<(&'static str, f64)> {
         let mut controls = Vec::new();
         if !self.model.has_voice_gate() {
+            controls.push((
+                "Pause in silence",
+                f64::from(u8::from(self.pause_in_silence)),
+            ));
             return controls;
         }
         if !self.model.is_dfn3() {
@@ -493,6 +499,7 @@ impl Default for NoiseReductionConfig {
             strength: STRENGTH_DEFAULT,
             voice_gate_depth_db: VOICE_GATE_DEPTH_DEFAULT,
             voice_sensitivity: NoiseModel::default().voice_sensitivity(),
+            pause_in_silence: false,
             silence_depth: SILENCE_DEPTH_DEFAULT,
             min_snr_override_db: None,
             post_filter_beta: 0.0,
@@ -663,7 +670,9 @@ mod tests {
         assert_eq!(nr.dfn_extension_controls(true), []);
         assert_eq!(nr.attenuation_controls(100.0, true).len(), 1);
         nr.model = NoiseModel::VoiceIsolator;
-        assert_eq!(nr.voice_gate_controls(true), []);
+        assert_eq!(nr.voice_gate_controls(true), [("Pause in silence", 0.0)]);
+        nr.pause_in_silence = true;
+        assert_eq!(nr.voice_gate_controls(true), [("Pause in silence", 1.0)]);
         assert_eq!(
             nr.attenuation_controls(100.0, true),
             [("Attenuation Limit (dB)", 100.0)]

@@ -92,6 +92,7 @@ impl MicrophoneChain {
             mic_intensity: percent(self.noise_reduction.strength),
             only_my_voice: self.noise_reduction.only_my_voice,
             voice_sensitivity: self.noise_reduction.voice_sensitivity,
+            pause_in_silence: self.noise_reduction.pause_in_silence,
             compressor: self.compressor.enabled,
             compressor_intensity: percent(self.compressor.intensity),
             mic_equalizer: self.equalizer.enabled,

@@ -148,6 +148,8 @@ pub const MODEL: &str = "model";
 /// Only my voice, on or off: VoxLock keeps the person's recorded voice and
 /// removes other voices, after the noise filter or alone while it is off.
 pub const ONLY_MY_VOICE: &str = "only-my-voice";
+/// Whether the Voice Isolator rests while no one speaks, on or off.
+pub const PAUSE_IN_SILENCE: &str = "pause-in-silence";
 /// The noise filter's intensity, 0 to 100.
 pub const INTENSITY: &str = "mic-intensity";
 /// The compressor, on or off.
@@ -315,6 +317,8 @@ pub struct ChainView {
     pub only_my_voice: bool,
     /// [`VOICE_SENSITIVITY`].
     pub voice_sensitivity: u8,
+    /// [`PAUSE_IN_SILENCE`].
+    pub pause_in_silence: bool,
     /// [`COMPRESSOR`].
     pub compressor: bool,
     /// [`COMPRESSOR_INTENSITY`].
@@ -688,6 +692,7 @@ mod tests {
             MODEL,
             INTENSITY,
             ONLY_MY_VOICE,
+            PAUSE_IN_SILENCE,
             COMPRESSOR,
             COMPRESSOR_INTENSITY,
             EQUALIZER,

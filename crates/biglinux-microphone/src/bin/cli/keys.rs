@@ -217,6 +217,11 @@ fn set_denoiser(key: Key, name: &str, value: &str, settings: &mut AppSettings) -
                 )));
             }
             Some(model) if model != settings.noise_reduction.model => {
+                if model == NoiseModel::VoiceIsolatorVulkan
+                    && let Err(error) = chain::voice_isolator_gpu()
+                {
+                    return Set::Rejected(exit_with_error(&format!("set {name}: {error}")));
+                }
                 settings.noise_reduction.model = model;
                 settings.noise_reduction.voice_sensitivity = model.voice_sensitivity();
             }

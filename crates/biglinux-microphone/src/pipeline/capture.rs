@@ -59,6 +59,7 @@ fn chained_graph(model: NoiseModel) -> &'static str {
         NoiseModel::Dfn3 => "dfn3-voxlock",
         NoiseModel::Dpdfnet => "dpdfnet-voxlock",
         NoiseModel::VoiceIsolator => "voice-isolator-voxlock",
+        NoiseModel::VoiceIsolatorVulkan => "voice-isolator-vulkan-voxlock",
     }
 }
 

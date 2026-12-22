@@ -251,8 +251,10 @@ Under the card, one card per filter:
   package and a processor with AVX2, **Maximum**, the Inworld Voice
   Isolator ("AI model Voice Isolator: removes everything but your voice,
   using about 4 processor cores"), keeps the voice alone, quieter voices
-  around it removed too, with about 63 ms of delay and no voice detection:
-  the model itself silences the pauses. While the filter is off, a
+  around it removed too, with about 140 ms of delay and no voice detection:
+  the model itself silences the pauses. **Maximum (GPU)** runs it on
+  a graphics card with Vulkan 1.3 instead, using little processor; it stays
+  unavailable while no card here runs it. While the filter is off, a
   microphone set to Maximum plays Light's graph, which costs little. Turning it on turns the microphone filters
   on, if they were off. **Intensity** says how much of the noise goes;
   less keeps the voice more natural. **Voice
@@ -689,7 +691,7 @@ After the connector, the ⌄ of a microphone has:
   it off, when the microphone goes away or when the window closes; if it
   stops by itself, the line says why ("Stopped: …").
 - **Filters of this microphone**: **Noise filter**, **Quality** (Light,
-  High quality or, where it runs, Maximum), **Intensity**, **Only my voice**, which asks for and
+  High quality or, where it runs, Maximum, on the processor or on the graphics card), **Intensity**, **Only my voice**, which asks for and
   records the voice as in [Speak](#only-my-voice), and **More filters**, with **Even
   out loud and quiet speech** and the **Equalizer** with **Adjust equalizer**. The microphone follows the
   filters of every microphone until you change a filter here: the change

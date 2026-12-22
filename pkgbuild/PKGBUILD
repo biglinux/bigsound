@@ -33,7 +33,7 @@ depends=(
 )
 optdepends=(
     'voxlock-native>=26.12.12-1425: Only my voice, which keeps the recorded voice of its owner and removes other voices from the microphone'
-    'voice-isolator-native: Maximum, the microphone noise filter quality that keeps the voice alone, on a processor with AVX2'
+    'voice-isolator-native: Maximum, the microphone noise filter quality that keeps the voice alone, on a processor with AVX2, and on a graphics card with Vulkan 1.3'
     'pipewire-jack: replace JACK with PipeWire-JACK for compatibility'
     'inotify-tools: the Plasma applet follows at once a change made in BigSound or on the command line'
     'plasma-workspace: Plasma 6 system tray applet'

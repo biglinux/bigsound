@@ -609,8 +609,12 @@ mod tests {
                 "/usr/lib/ladspa/libvoice_isolator.so".to_owned(),
                 "voice_isolator_native_deferred".to_owned(),
             ),
+            (
+                "/usr/lib/ladspa/libvoice_isolator.so".to_owned(),
+                "voice_isolator_vulkan_deferred".to_owned(),
+            ),
         ];
-        assert_eq!(found.len(), 12);
+        assert_eq!(found.len(), 13);
         // VoxLock's and the Voice Isolator's packages are optional: only their
         // plugins may be absent.
         assert_eq!(without_absent_optional(found.clone(), |_| true), found);

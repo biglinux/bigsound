@@ -59,7 +59,7 @@ fn model_delay(model: NoiseModel) -> (f64, &'static str) {
         NoiseModel::Dpdfnet => {
             "native DPDFNet-2 48 kHz HR plugin, 2880 samples declared and measured at 48 kHz; live build not verified"
         }
-        NoiseModel::VoiceIsolator => {
+        NoiseModel::VoiceIsolator | NoiseModel::VoiceIsolatorVulkan => {
             "native Voice Isolator plugin, 3007 samples declared on its latency port at its 20 ms look-ahead at 48 kHz; live build not verified"
         }
     };
@@ -257,7 +257,7 @@ fn worker_stage(quantum_frames: u32, own_ms: f64) -> Stage {
         stage: "worker-thread",
         ms: frames_to_ms(quantum_frames) + own_ms,
         measured: false,
-        source: "the plugin's worker thread at its start: one assumed period, the least it runs on and 10 ms; it grows while the worker is behind",
+        source: "the plugin's worker thread at its start: one assumed period, the least it runs on and the time kept to compute it; it grows while the worker is behind",
         frames: None,
     }
 }
@@ -265,9 +265,10 @@ fn worker_stage(quantum_frames: u32, own_ms: f64) -> Stage {
 /// What a denoiser's worker adds to a period: speech-enhancement-native's
 /// `Pacing::PER_BLOCK` least run of one `WORK_BLOCK`, 10 ms, and one more.
 const DENOISER_WORKER_MS: f64 = 20.0;
-/// What the Voice Isolator's worker adds to a period: its least run of two
-/// `WORK_BLOCK`s, 20 ms, and one more.
-const VOICE_ISOLATOR_WORKER_MS: f64 = 30.0;
+/// What the Voice Isolator's worker adds to a period: its least run and the
+/// time it keeps to compute one, 40 and 40 ms on the processor, 30 and 50 on a
+/// graphics card.
+const VOICE_ISOLATOR_WORKER_MS: f64 = 80.0;
 /// What VoxLock's worker adds to a period: its `LEAST_BLOCKS`, 40 ms, and one
 /// more `WORK_BLOCK`.
 const VOXLOCK_WORKER_MS: f64 = 50.0;
@@ -313,7 +314,7 @@ fn build_report(
             model,
             !only_my_voice && crate::pipeline::ai_node_in_mic_chain(&effective),
         );
-        let worker_ms = if model == NoiseModel::VoiceIsolator {
+        let worker_ms = if model.is_voice_isolator() {
             VOICE_ISOLATOR_WORKER_MS
         } else {
             DENOISER_WORKER_MS

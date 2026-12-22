@@ -580,8 +580,8 @@ bigsound.device-caps = {
 # Only my voice is VoxLock (the optional voxlock-native package), which
 # keeps the one voice recorded in the person's voice file, reads that file
 # as each instance starts, and removes other voices but not the noise. It
-# runs after the noise filter, in dfn3-voxlock, dpdfnet-voxlock and
-# voice-isolator-voxlock, or in its place while the filter is off, in voxlock. Its "Raw" input takes the
+# runs after the noise filter, in dfn3-voxlock, dpdfnet-voxlock,
+# voice-isolator-voxlock and voice-isolator-vulkan-voxlock, or in its place while the filter is off, in voxlock. Its "Raw" input takes the
 # microphone as it arrives, the mixdown of a stereo one, for the voice gate,
 # which lowers the pauses and rests the network through them; "Raw lead"
 # is the denoiser's delay before it. After a denoiser it runs the gate in
@@ -593,7 +593,9 @@ bigsound.device-caps = {
 # voice-isolator-native package), which keeps the voice alone, has no voice
 # gate and takes about four processor cores. The microphone app names it only
 # while it removes noise, its plugin is installed and the processor has AVX2,
-# and the Clearer voice filter never.
+# and the Clearer voice filter never. voice-isolator-vulkan is the same network
+# on a graphics card, named once the person chose it, which the microphone app
+# refuses without a card that runs it.
 bigsound.capture-graphs = {
     default = dfn3
     models = {
@@ -1407,6 +1409,234 @@ bigsound.capture-graphs = {
                         name    = voice
                         plugin  = "/usr/lib/ladspa/libvoice_isolator.so"
                         label   = voice_isolator_native_deferred
+                        control = {
+                            "Attenuation Limit (dB)" = 33.1
+                        }
+                    }
+                    {
+                        type    = ladspa
+                        name    = voxlock
+                        plugin  = "/usr/lib/ladspa/libvoxlock.so"
+                        label   = voxlock_native_raw_deferred
+                        control = {
+                            "Raw lead (samples)" = 3007.0
+                            "Voice gate depth (dB)" = 40.0
+                            "Voice sensitivity (1 sensitive, 3 normal, 5 strict)" = 3.0
+                        }
+                    }
+                    { type = builtin name = gate label = noisegate control = { "Open Threshold" = 0.0 "Close Threshold" = 0.0 "Attack (s)" = 0.002 "Hold (s)" = 0.11127016653792583 "Release (s)" = 0.17254033307585168 } }
+                    {
+                        type    = ladspa
+                        name    = voiceeq
+                        plugin  = "__BIG_EQ_SO_PATH__"
+                        label   = big_eq_mono
+                        control = {
+                            "preamp"  = 0.0
+                            "1 kind"  = 2.0  "1 freq"  = 31.0     "1 q"  = 0.707  "1 gain"  = 0.0
+                            "2 kind"  = 1.0  "2 freq"  = 63.0     "2 q"  = 1.41  "2 gain"  = 0.0
+                            "3 kind"  = 1.0  "3 freq"  = 125.0    "3 q"  = 1.41  "3 gain"  = 0.0
+                            "4 kind"  = 1.0  "4 freq"  = 250.0    "4 q"  = 1.41  "4 gain"  = 0.0
+                            "5 kind"  = 1.0  "5 freq"  = 500.0    "5 q"  = 1.41  "5 gain"  = 0.0
+                            "6 kind"  = 1.0  "6 freq"  = 1000.0   "6 q"  = 1.41  "6 gain"  = 0.0
+                            "7 kind"  = 1.0  "7 freq"  = 2000.0   "7 q"  = 1.6  "7 gain"  = 0.0
+                            "8 kind"  = 1.0  "8 freq"  = 3000.0   "8 q"  = 2.0  "8 gain"  = 0.0
+                            "9 kind"  = 1.0  "9 freq"  = 4000.0   "9 q"  = 2.0  "9 gain"  = 0.0
+                            "10 kind" = 1.0  "10 freq" = 6000.0   "10 q" = 2.0  "10 gain" = 0.0
+                            "11 kind" = 1.0  "11 freq" = 8000.0   "11 q" = 1.6  "11 gain" = 0.0
+                            "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
+                        }
+                    }
+                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.44 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
+                ]
+                links = [
+                    { output = "mixdown:Out"    input = "hpf_pre:In" }
+                    { output = "voice:Input (delayed)" input = "voxlock:Raw" }
+                    { output = "hpf_pre:Out"    input = "hpf:In" }
+                    { output = "hpf:Out"        input = "voice:Input" }
+                    { output = "voice:Output"   input = "voxlock:Input" }
+                    { output = "voxlock:Output" input = "gate:In" }
+                    { output = "gate:Out"       input = "voiceeq:Input" }
+                    { output = "voiceeq:Output" input = "bigloud:Input_L" }
+                    { output = "voiceeq:Output" input = "bigloud:Input_R" }
+                ]
+                inputs  = [ "mixdown:In 1" "mixdown:In 2" ]
+                outputs = [ "bigloud:Output_L" "bigloud:Output_R" ]
+            }
+        }
+        voice-isolator-vulkan = {
+            mono = {
+                nodes = [
+                    { type = builtin name = hpf_pre label = bq_highpass control = { "Freq" = 5.0 "Q" = 0.707 } }
+                    { type = builtin name = hpf label = bq_highpass control = { "Freq" = 5.0 "Q" = 0.707 } }
+                    {
+                        type    = ladspa
+                        name    = voice
+                        plugin  = "/usr/lib/ladspa/libvoice_isolator.so"
+                        label   = voice_isolator_vulkan_deferred
+                        control = {
+                            "Attenuation Limit (dB)" = 33.1
+                        }
+                    }
+                    { type = builtin name = gate label = noisegate control = { "Open Threshold" = 0.0 "Close Threshold" = 0.0 "Attack (s)" = 0.002 "Hold (s)" = 0.11127016653792583 "Release (s)" = 0.17254033307585168 } }
+                    {
+                        type    = ladspa
+                        name    = voiceeq
+                        plugin  = "__BIG_EQ_SO_PATH__"
+                        label   = big_eq_mono
+                        control = {
+                            "preamp"  = 0.0
+                            "1 kind"  = 2.0  "1 freq"  = 31.0     "1 q"  = 0.707  "1 gain"  = 0.0
+                            "2 kind"  = 1.0  "2 freq"  = 63.0     "2 q"  = 1.41  "2 gain"  = 0.0
+                            "3 kind"  = 1.0  "3 freq"  = 125.0    "3 q"  = 1.41  "3 gain"  = 0.0
+                            "4 kind"  = 1.0  "4 freq"  = 250.0    "4 q"  = 1.41  "4 gain"  = 0.0
+                            "5 kind"  = 1.0  "5 freq"  = 500.0    "5 q"  = 1.41  "5 gain"  = 0.0
+                            "6 kind"  = 1.0  "6 freq"  = 1000.0   "6 q"  = 1.41  "6 gain"  = 0.0
+                            "7 kind"  = 1.0  "7 freq"  = 2000.0   "7 q"  = 1.6  "7 gain"  = 0.0
+                            "8 kind"  = 1.0  "8 freq"  = 3000.0   "8 q"  = 2.0  "8 gain"  = 0.0
+                            "9 kind"  = 1.0  "9 freq"  = 4000.0   "9 q"  = 2.0  "9 gain"  = 0.0
+                            "10 kind" = 1.0  "10 freq" = 6000.0   "10 q" = 2.0  "10 gain" = 0.0
+                            "11 kind" = 1.0  "11 freq" = 8000.0   "11 q" = 1.6  "11 gain" = 0.0
+                            "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
+                        }
+                    }
+                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.44 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
+                ]
+                links = [
+                    { output = "hpf_pre:Out"  input = "hpf:In" }
+                    { output = "hpf:Out"      input = "voice:Input" }
+                    { output = "voice:Output" input = "gate:In" }
+                    { output = "gate:Out"     input = "voiceeq:Input" }
+                    { output = "voiceeq:Output" input = "bigloud:Input_L" }
+                    { output = "voiceeq:Output" input = "bigloud:Input_R" }
+                ]
+                inputs  = [ "hpf_pre:In" ]
+                outputs = [ "bigloud:Output_L" ]
+            }
+            stereo = {
+                nodes = [
+                    { type = builtin name = mixdown label = mixer control = { "Gain 1" = 0.5 "Gain 2" = 0.5 } }
+                    { type = builtin name = hpf_pre label = bq_highpass control = { "Freq" = 5.0 "Q" = 0.707 } }
+                    { type = builtin name = hpf label = bq_highpass control = { "Freq" = 5.0 "Q" = 0.707 } }
+                    {
+                        type    = ladspa
+                        name    = voice
+                        plugin  = "/usr/lib/ladspa/libvoice_isolator.so"
+                        label   = voice_isolator_vulkan_deferred
+                        control = {
+                            "Attenuation Limit (dB)" = 33.1
+                        }
+                    }
+                    { type = builtin name = gate label = noisegate control = { "Open Threshold" = 0.0 "Close Threshold" = 0.0 "Attack (s)" = 0.002 "Hold (s)" = 0.11127016653792583 "Release (s)" = 0.17254033307585168 } }
+                    {
+                        type    = ladspa
+                        name    = voiceeq
+                        plugin  = "__BIG_EQ_SO_PATH__"
+                        label   = big_eq_mono
+                        control = {
+                            "preamp"  = 0.0
+                            "1 kind"  = 2.0  "1 freq"  = 31.0     "1 q"  = 0.707  "1 gain"  = 0.0
+                            "2 kind"  = 1.0  "2 freq"  = 63.0     "2 q"  = 1.41  "2 gain"  = 0.0
+                            "3 kind"  = 1.0  "3 freq"  = 125.0    "3 q"  = 1.41  "3 gain"  = 0.0
+                            "4 kind"  = 1.0  "4 freq"  = 250.0    "4 q"  = 1.41  "4 gain"  = 0.0
+                            "5 kind"  = 1.0  "5 freq"  = 500.0    "5 q"  = 1.41  "5 gain"  = 0.0
+                            "6 kind"  = 1.0  "6 freq"  = 1000.0   "6 q"  = 1.41  "6 gain"  = 0.0
+                            "7 kind"  = 1.0  "7 freq"  = 2000.0   "7 q"  = 1.6  "7 gain"  = 0.0
+                            "8 kind"  = 1.0  "8 freq"  = 3000.0   "8 q"  = 2.0  "8 gain"  = 0.0
+                            "9 kind"  = 1.0  "9 freq"  = 4000.0   "9 q"  = 2.0  "9 gain"  = 0.0
+                            "10 kind" = 1.0  "10 freq" = 6000.0   "10 q" = 2.0  "10 gain" = 0.0
+                            "11 kind" = 1.0  "11 freq" = 8000.0   "11 q" = 1.6  "11 gain" = 0.0
+                            "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
+                        }
+                    }
+                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.44 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
+                ]
+                links = [
+                    { output = "mixdown:Out"  input = "hpf_pre:In" }
+                    { output = "hpf_pre:Out"  input = "hpf:In" }
+                    { output = "hpf:Out"      input = "voice:Input" }
+                    { output = "voice:Output" input = "gate:In" }
+                    { output = "gate:Out"     input = "voiceeq:Input" }
+                    { output = "voiceeq:Output" input = "bigloud:Input_L" }
+                    { output = "voiceeq:Output" input = "bigloud:Input_R" }
+                ]
+                inputs  = [ "mixdown:In 1" "mixdown:In 2" ]
+                outputs = [ "bigloud:Output_L" "bigloud:Output_R" ]
+            }
+        }
+        voice-isolator-vulkan-voxlock = {
+            mono = {
+                nodes = [
+                    { type = builtin name = raw label = copy }
+                    { type = builtin name = hpf_pre label = bq_highpass control = { "Freq" = 5.0 "Q" = 0.707 } }
+                    { type = builtin name = hpf label = bq_highpass control = { "Freq" = 5.0 "Q" = 0.707 } }
+                    {
+                        type    = ladspa
+                        name    = voice
+                        plugin  = "/usr/lib/ladspa/libvoice_isolator.so"
+                        label   = voice_isolator_vulkan_deferred
+                        control = {
+                            "Attenuation Limit (dB)" = 33.1
+                        }
+                    }
+                    {
+                        type    = ladspa
+                        name    = voxlock
+                        plugin  = "/usr/lib/ladspa/libvoxlock.so"
+                        label   = voxlock_native_raw_deferred
+                        control = {
+                            "Raw lead (samples)" = 3007.0
+                            "Voice gate depth (dB)" = 40.0
+                            "Voice sensitivity (1 sensitive, 3 normal, 5 strict)" = 3.0
+                        }
+                    }
+                    { type = builtin name = gate label = noisegate control = { "Open Threshold" = 0.0 "Close Threshold" = 0.0 "Attack (s)" = 0.002 "Hold (s)" = 0.11127016653792583 "Release (s)" = 0.17254033307585168 } }
+                    {
+                        type    = ladspa
+                        name    = voiceeq
+                        plugin  = "__BIG_EQ_SO_PATH__"
+                        label   = big_eq_mono
+                        control = {
+                            "preamp"  = 0.0
+                            "1 kind"  = 2.0  "1 freq"  = 31.0     "1 q"  = 0.707  "1 gain"  = 0.0
+                            "2 kind"  = 1.0  "2 freq"  = 63.0     "2 q"  = 1.41  "2 gain"  = 0.0
+                            "3 kind"  = 1.0  "3 freq"  = 125.0    "3 q"  = 1.41  "3 gain"  = 0.0
+                            "4 kind"  = 1.0  "4 freq"  = 250.0    "4 q"  = 1.41  "4 gain"  = 0.0
+                            "5 kind"  = 1.0  "5 freq"  = 500.0    "5 q"  = 1.41  "5 gain"  = 0.0
+                            "6 kind"  = 1.0  "6 freq"  = 1000.0   "6 q"  = 1.41  "6 gain"  = 0.0
+                            "7 kind"  = 1.0  "7 freq"  = 2000.0   "7 q"  = 1.6  "7 gain"  = 0.0
+                            "8 kind"  = 1.0  "8 freq"  = 3000.0   "8 q"  = 2.0  "8 gain"  = 0.0
+                            "9 kind"  = 1.0  "9 freq"  = 4000.0   "9 q"  = 2.0  "9 gain"  = 0.0
+                            "10 kind" = 1.0  "10 freq" = 6000.0   "10 q" = 2.0  "10 gain" = 0.0
+                            "11 kind" = 1.0  "11 freq" = 8000.0   "11 q" = 1.6  "11 gain" = 0.0
+                            "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
+                        }
+                    }
+                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.44 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
+                ]
+                links = [
+                    { output = "raw:Out"        input = "hpf_pre:In" }
+                    { output = "voice:Input (delayed)" input = "voxlock:Raw" }
+                    { output = "hpf_pre:Out"    input = "hpf:In" }
+                    { output = "hpf:Out"        input = "voice:Input" }
+                    { output = "voice:Output"   input = "voxlock:Input" }
+                    { output = "voxlock:Output" input = "gate:In" }
+                    { output = "gate:Out"       input = "voiceeq:Input" }
+                    { output = "voiceeq:Output" input = "bigloud:Input_L" }
+                    { output = "voiceeq:Output" input = "bigloud:Input_R" }
+                ]
+                inputs  = [ "raw:In" ]
+                outputs = [ "bigloud:Output_L" ]
+            }
+            stereo = {
+                nodes = [
+                    { type = builtin name = mixdown label = mixer control = { "Gain 1" = 0.5 "Gain 2" = 0.5 } }
+                    { type = builtin name = hpf_pre label = bq_highpass control = { "Freq" = 5.0 "Q" = 0.707 } }
+                    { type = builtin name = hpf label = bq_highpass control = { "Freq" = 5.0 "Q" = 0.707 } }
+                    {
+                        type    = ladspa
+                        name    = voice
+                        plugin  = "/usr/lib/ladspa/libvoice_isolator.so"
+                        label   = voice_isolator_vulkan_deferred
                         control = {
                             "Attenuation Limit (dB)" = 33.1
                         }

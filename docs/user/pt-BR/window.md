@@ -251,8 +251,10 @@ Embaixo do cartão, um cartão por filtro:
   **Máxima**, o Inworld Voice Isolator ("Modelo de IA Voice Isolator:
   remove tudo menos a sua voz e usa cerca de 4 núcleos do processador"),
   mantém só a voz, tirando também vozes mais baixas em volta, com cerca de
-  63 ms de atraso e sem detecção de voz: o próprio modelo silencia as
-  pausas. Com o filtro desligado, um microfone na Máxima toca o grafo do
+  140 ms de atraso e sem detecção de voz: o próprio modelo silencia as
+  pausas. **Máxima (GPU)** roda o mesmo modelo em uma placa de
+  vídeo com Vulkan 1.3, usando pouco do processador; fica indisponível
+  enquanto nenhuma placa deste computador o roda. Com o filtro desligado, um microfone na Máxima toca o grafo do
   Leve, que custa pouco.
   Ligá-lo liga os filtros do microfone, se estavam desligados. A
   **Intensidade** diz quanto do ruído sai; menos deixa a voz mais natural.
@@ -680,7 +682,7 @@ Depois do conector, o ⌄ de um microfone tem:
   microfone sai ou quando a janela fecha; se parar sozinho, a linha diz
   por quê ("Parou: …").
 - **Filtros deste microfone**: **Filtro de ruído**, **Qualidade** (Leve,
-  Alta qualidade ou, onde roda, Máxima), **Intensidade**, **Só a minha voz**, que pergunta e grava
+  Alta qualidade ou, onde roda, Máxima, no processador ou na placa de vídeo), **Intensidade**, **Só a minha voz**, que pergunta e grava
   a voz como em [Falar](#só-a-minha-voz), e **Mais filtros**, com o
   **Igualar voz alta e baixa** e o **Equalizador** com
   **Ajustar o equalizador**. O microfone segue os filtros de todos os

@@ -266,6 +266,9 @@ fn model_note(model: &str) -> String {
         "voice-isolator" => tr(
             "AI model Voice Isolator: removes everything but your voice, using about 4 processor cores",
         ),
+        "voice-isolator-vulkan" => tr(
+            "AI model Voice Isolator: removes everything but your voice, using the graphics card",
+        ),
         _ => tr("AI model DFN3: light on the processor"),
     }
 }
@@ -349,8 +352,10 @@ impl Cleaning {
         let quality_line = gtk::Box::builder().spacing(12).build();
         quality_line.append(&title(&quality_title));
         quality_line.append(&quality);
-        quality_line.append(&quality_note);
-        let quality_row = card_row(&quality_title, &[quality_line.upcast_ref()]);
+        let quality_row = card_row(
+            &quality_title,
+            &[quality_line.upcast_ref(), quality_note.upcast_ref()],
+        );
         let weak = Rc::downgrade(writer);
         let mut spec = Spec::new(INTENSITY, "", "", 0.0, 100.0, 1.0, 1.0, Unit::Percent);
         spec.title = tr("Intensity");
@@ -663,7 +668,10 @@ impl Cleaning {
     /// The voice detection, shown while the noise filter is `on` with a
     /// quality whose model has the voice gate: Maximum has none.
     fn offer_detection(&self, on: bool) {
-        let gated = self.quality.active_name().as_deref() != Some("voice-isolator");
+        let gated = !self
+            .quality
+            .active_name()
+            .is_some_and(|model| crate::programs::is_voice_isolator(&model));
         self.detection.row.set_visible(on && gated);
     }
 

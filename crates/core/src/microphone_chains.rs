@@ -142,7 +142,8 @@ impl MicrophoneChains {
 /// The words of the microphone app's `set` for the chain, each a field of
 /// [`ChainView`]: the noise filter, on or off.
 pub const DENOISER: &str = "denoiser";
-/// The noise model, `dfn3`, `dpdfnet` or `voice-isolator`.
+/// The noise model, `dfn3`, `dpdfnet`, `voice-isolator` or
+/// `voice-isolator-vulkan`.
 pub const MODEL: &str = "model";
 /// Only my voice, on or off: VoxLock keeps the person's recorded voice and
 /// removes other voices, after the noise filter or alone while it is off.
@@ -549,6 +550,22 @@ pub fn voice_print() -> Result<VoicePrint, Error> {
     let printed = run(&["voice-print", "show"], VOICE_PRINT_TIMEOUT)?;
     serde_json::from_slice(&printed)
         .map_err(|e| Error::Failed(format!("{} voice-print show: {e}", tool::MICROPHONE_CLI)))
+}
+
+/// The Voice Isolator's own program, of the optional voice-isolator-native.
+const VOICE_ISOLATOR: &str = "/usr/bin/voice-isolator-enhance";
+
+/// Whether the Voice Isolator runs on a graphics card here. It opens the
+/// card's driver, which can take a second.
+///
+/// # Errors
+///
+/// [`Error::Failed`] with the reason it does not, or when its program is not
+/// installed or predates the question.
+pub fn voice_isolator_gpu() -> Result<(), Error> {
+    tool::output(VOICE_ISOLATOR, &["--vulkan-device"], CHANGE_TIMEOUT)
+        .map(drop)
+        .map_err(|e| Error::Failed(e.to_string()))
 }
 
 /// Forget the recorded voice; every chain turns [`ONLY_MY_VOICE`] off

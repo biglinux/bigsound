@@ -564,7 +564,8 @@ switch of a microphone's chain, apart from the noise filter: the
 `voxlock_native_raw_deferred` plugin of the optional `voxlock-native`
 package, which keeps one person's voice and removes the other voices. It
 does not remove the noise. With the noise filter on, it runs after it: the
-`dfn3-voxlock`, `dpdfnet-voxlock` and `voice-isolator-voxlock` graphs of
+`dfn3-voxlock`, `dpdfnet-voxlock`, `voice-isolator-voxlock` and
+`voice-isolator-vulkan-voxlock` graphs of
 `bigsound.capture-graphs` put VoxLock between the denoiser and the gate. With the filter off, the
 `voxlock` graph puts it in the denoiser's place. Its `Raw` input takes the
 microphone, the mixdown of a stereo one: as it arrives when VoxLock runs

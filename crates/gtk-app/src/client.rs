@@ -24,7 +24,7 @@ use bigsound_core::equalizer_apo;
 use bigsound_core::head_model::HeadModel;
 use bigsound_core::heads;
 use bigsound_core::metadata::{
-    CANCELER, CAPS, CAPTURING, CLEANING, DEVICES, LISTENING, METADATA, REVISION,
+    CANCELER, CAPS, CAPTURING, CLEANING, DEVICES, Entries, LISTENING, METADATA, REVISION,
 };
 use bigsound_core::microphone_chains::{self, Owner};
 use bigsound_core::microphone_leveling;
@@ -403,13 +403,17 @@ struct Followed {
 
 impl Followed {
     fn of(graph: &Graph) -> Self {
-        let entry = |name: &str, key: &str| graph.metadata(name)?.get(key).cloned();
         Followed {
-            runtime: graph.metadata(METADATA).map(|_| {
-                [LISTENING, CAPS, CAPTURING, CANCELER, CLEANING].map(|key| entry(METADATA, key))
-            }),
-            revision: entry(DEVICES, REVISION),
+            runtime: graph.metadata(METADATA).map(Followed::told),
+            revision: graph
+                .metadata(DEVICES)
+                .and_then(|devices| devices.get(REVISION).cloned()),
         }
+    }
+
+    /// What `runtime`, BigSound's runtime metadata, tells of the state.
+    fn told(runtime: &Entries) -> [Option<String>; 5] {
+        [LISTENING, CAPS, CAPTURING, CANCELER, CLEANING].map(|key| runtime.get(key).cloned())
     }
 }
 
@@ -502,8 +506,10 @@ pub struct Client {
     confirmed: RefCell<Option<(State, bool, Option<String>)>>,
     /// Numbers the readings; only the newest is taken.
     requests: Cell<u64>,
-    /// The number of the last reading [`Client::refresh`] asked for.
-    refreshed: Cell<u64>,
+    /// [`Client::refresh`] was asked for since its last reading began.
+    unread: Cell<bool>,
+    /// A reading of [`Client::refresh`] runs.
+    refreshing: Cell<bool>,
     /// What the graph said of BigSound's state at the last reading.
     followed: RefCell<Option<Followed>>,
     /// Slider values moved since the last rest, in order, not yet queued.
@@ -571,7 +577,8 @@ impl Client {
             reading: RefCell::default(),
             confirmed: RefCell::default(),
             requests: Cell::new(0),
-            refreshed: Cell::new(0),
+            unread: Cell::new(false),
+            refreshing: Cell::new(false),
             followed: RefCell::default(),
             dragged: RefCell::default(),
             unwritten: RefCell::default(),
@@ -701,30 +708,69 @@ impl Client {
         }
     }
 
-    /// Read the state again, off the main loop; only the newest reading
-    /// asked for is taken. One a change's own reading overtook is asked
-    /// again: it may have begun after that reading did.
+    /// Read the state again, off the main loop, one reading at a time: the
+    /// one that ends last is the newest. Asked for while one runs, it reads
+    /// once more after it; so does a reading a change's own overtook, which
+    /// may have begun after that one did.
     fn refresh(self: &Rc<Self>) {
-        let request = self.requests.get() + 1;
-        self.requests.set(request);
-        self.refreshed.set(request);
-        let away = self.away();
+        self.unread.set(true);
+        if self.refreshing.replace(true) {
+            return;
+        }
         let client = Rc::clone(self);
         glib::spawn_future_local(async move {
-            let reading = off_main_loop(move || read(away)).await;
-            if client.requests.get() == request {
-                client.take(reading);
-            } else if client.refreshed.get() == request {
-                client.refresh();
+            while client.unread.replace(false) {
+                let request = client.requests.get() + 1;
+                client.requests.set(request);
+                let away = client.away();
+                let reading = off_main_loop(move || read(away)).await;
+                if client.requests.get() == request {
+                    client.take(reading);
+                } else {
+                    client.unread.set(true);
+                }
+            }
+            client.refreshing.set(false);
+        });
+    }
+
+    /// Have the graph read BigSound's runtime metadata again when it still
+    /// tells otherwise than the last reading once the server's word is in:
+    /// it missed a change made while a reading bound the metadata, and
+    /// would miss as well one that brings back what it holds.
+    fn mend_graph(self: &Rc<Self>) {
+        let differs = |client: &Client, audio: &Audio| {
+            let reading = client.reading.borrow();
+            let (Some(reading), Some(graph)) = (reading.as_ref(), &*audio.graph()) else {
+                return false;
+            };
+            !client.unread.get()
+                && graph.metadata(METADATA).map(Followed::told)
+                    != reading.runtime.as_ref().map(Followed::told)
+        };
+        let Some(audio) = self.audio.upgrade().filter(|audio| differs(self, audio)) else {
+            return;
+        };
+        let client = Rc::downgrade(self);
+        audio.after_roundtrip(move || {
+            let client = client.upgrade();
+            let audio = client.as_ref().and_then(|client| client.audio.upgrade());
+            if let (Some(client), Some(audio)) = (client, audio)
+                && differs(&client, &audio)
+            {
+                audio.send(AudioCommand::RereadMetadata {
+                    name: METADATA.to_owned(),
+                });
             }
         });
     }
 
     /// Keep `reading` and show it, unless writes are still to finish.
-    fn take(&self, reading: Result<Reading, Error>) {
+    fn take(self: &Rc<Self>, reading: Result<Reading, Error>) {
         match reading {
             Ok(reading) => {
                 self.reading.replace(Some(reading));
+                self.mend_graph();
                 if self.settled_now() {
                     self.present();
                 }
@@ -1261,7 +1307,7 @@ impl Client {
 
     /// Make `commands` in order after the queued writes; the first failure
     /// stops them. The state they leave shows.
-    pub async fn call(&self, commands: Vec<Command>) -> Result<(), Failure> {
+    pub async fn call(self: &Rc<Self>, commands: Vec<Command>) -> Result<(), Failure> {
         let _call = Call::start(self);
         self.settled().await;
         for command in commands {

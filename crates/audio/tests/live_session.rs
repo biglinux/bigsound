@@ -1005,7 +1005,8 @@ const FILTERS: &str = "filters";
 const PROBE: &str = "live-session.probe";
 
 /// A named metadata object is read, an entry written lands where
-/// `pw-metadata` sees it and comes back in a reading, and a roundtrip ends
+/// `pw-metadata` sees it and comes back in a reading, also in one asked
+/// again, and a roundtrip ends
 /// after the reading that holds what the server said before it.
 fn named_metadata_written(audio: &AudioConnection, graph: &Graph) {
     assert!(
@@ -1032,6 +1033,12 @@ fn named_metadata_written(audio: &AudioConnection, graph: &Graph) {
             bigsound_audio::read_metadata(TESTED, FILTERS, PATIENCE).expect("the graph answers");
         let read = read.expect("the filters metadata is there");
         assert_eq!(read.get(PROBE).map(String::as_str), value, "{read:?}");
+        audio.send(AudioCommand::RereadMetadata {
+            name: FILTERS.to_owned(),
+        });
+        let again = wait_for_graph(audio, "the entries read again", |_| true);
+        let again = again.metadata(FILTERS).expect("still read");
+        assert_eq!(again.get(PROBE).map(String::as_str), value, "{again:?}");
     }
     let absent = bigsound_audio::read_metadata(TESTED, "no-such-metadata", PATIENCE);
     assert_eq!(absent, Ok(None));

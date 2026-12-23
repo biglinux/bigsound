@@ -900,6 +900,13 @@ impl Graph {
             .map(|(_, entries)| entries)
     }
 
+    /// The global of the metadata object [`Graph::metadata`] reads as `name`.
+    pub(crate) fn metadata_id(&self, name: &str) -> Option<GlobalId> {
+        self.named_metadata
+            .iter()
+            .find_map(|(id, (of, _))| (of == name).then_some(*id))
+    }
+
     /// Start reading metadata object `id`, called `name`, with no entries.
     pub(crate) fn hold_metadata(&mut self, id: GlobalId, name: String) {
         self.named_metadata.insert(id, (name, BTreeMap::new()));

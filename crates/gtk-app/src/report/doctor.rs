@@ -70,9 +70,19 @@ impl Doctor {
         lines.join("\n") + "\n"
     }
 
-    /// The checks that found a problem.
+    /// The checks that found a problem, without the settings' while the sound
+    /// service, which holds them, does not answer.
     pub(crate) fn points(&self) -> impl Iterator<Item = &Check> {
-        self.checks.iter().filter(|check| check.status == "problem")
+        let problem = |check: &&Check| check.status == "problem";
+        let away = self
+            .checks
+            .iter()
+            .filter(problem)
+            .any(|check| check.id == "pipewire.dump");
+        self.checks
+            .iter()
+            .filter(problem)
+            .filter(move |check| !(away && check.id == "state.read"))
     }
 }
 
@@ -146,7 +156,7 @@ impl Fix {
 
     /// Carry it out through `client`; Reload leaves processing off when
     /// `enabled` is false.
-    pub async fn apply(self, client: &Client, enabled: bool) -> Result<(), Failure> {
+    pub async fn apply(self, client: &Rc<Client>, enabled: bool) -> Result<(), Failure> {
         match self {
             Fix::Reload => {
                 let mut reload = vec![Command::Enabled(false)];
@@ -268,7 +278,10 @@ pub(crate) fn point(check: &Check) -> (String, Option<Fix>) {
     let (sentence, fix) = match check.id.as_str() {
         id if id.starts_with("files.") => (file_point(check), None),
         "device.graph" => graph_point(check),
-        "pipewire.dump" => (tr("The sound service did not answer."), None),
+        "pipewire.dump" => (
+            tr("The sound service did not answer."),
+            Some(Fix::RestartSoundService),
+        ),
         "plugins.load" => (tr("Part of BigSound's enhancements do not load."), None),
         "plugins.search-path" => (
             tr("The sound service does not find part of BigSound's enhancements."),

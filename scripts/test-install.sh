@@ -121,7 +121,8 @@ for file in .local/bin/biglinux-microphone-cli .local/bin/biglinux-microphone-pr
     .local/share/wireplumber/scripts/biglinux/echo-cancel-routing.lua \
     .local/share/wireplumber/scripts/biglinux/output-filter-not-default.lua \
     .config/wireplumber/wireplumber.conf.d/60-biglinux-echo-cancel-routing.conf \
-    .config/wireplumber/wireplumber.conf.d/60-biglinux-output-filter-not-default.conf; do
+    .config/wireplumber/wireplumber.conf.d/60-biglinux-output-filter-not-default.conf \
+    .config/pipewire/pipewire-pulse.conf.d/60-bigsound-keep-microphone-volume.conf; do
     if [[ ! -f $home/$file ]]; then
         printf 'install.sh left out %s\n' "$file" >&2
         exit 1

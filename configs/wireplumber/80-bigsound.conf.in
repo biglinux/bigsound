@@ -554,8 +554,9 @@ bigsound.device-caps = {
 # each ALSA microphone while the "microphone" entry of "bigsound-devices"
 # is "1": per noise model, one for a mono microphone and one for a stereo
 # microphone, whose channels are mixed down, filtered once and copied back
-# to both. Every graph holds the whole chain, so each setting of the
-# microphone app reaches it as a control and none reloads it:
+# to both. Every graph holds the whole chain, so a setting of the
+# microphone app reaches it as a control; another model, or a voice gate
+# switched on or off, loads the graph again:
 #
 #   [mixdown →] hpf_pre → hpf → voice → gate → voiceeq → bigloud
 #
@@ -578,17 +579,17 @@ bigsound.device-caps = {
 # mutes the filter's output that long after every load (a Route switch, a
 # model changed, PipeWire starting): at 0 only the 40 ms the model needs
 # to fill its window are silent. The noise models and the voice gate read
-# their voice gate depth when they start: a voice gate switched on or off
-# takes effect at the next recording.
+# their voice gate depth when they start.
 #
 # Only my voice is VoxLock (the optional voxlock-native package), which
 # keeps the one voice recorded in the person's voice file, reads that file
 # as each instance starts, and removes other voices but not the noise. It
 # runs after the noise filter, in dfn3-voxlock, dpdfnet-voxlock,
-# voice-isolator-voxlock and voice-isolator-vulkan-voxlock, or in its place while the filter is off, in voxlock. Its "Raw" input takes the
-# microphone as it arrives, the mixdown of a stereo one, for the voice gate,
-# which lowers the pauses and rests the network through them; "Raw lead"
-# is the denoiser's delay before it. After a denoiser it runs the gate in
+# voice-isolator-voxlock and voice-isolator-vulkan-voxlock, or in its place
+# while the filter is off, in voxlock. Its "Raw" input takes the microphone
+# as it arrives, the mixdown of a stereo one, for the voice gate, which
+# lowers the pauses and rests the network through them; "Raw lead" is the
+# denoiser's delay before it. After a denoiser it runs the gate in
 # the denoiser's place, whose look-ahead would add to the delay. The
 # microphone app names these graphs only while the plugin is installed and
 # a voice is recorded, and the Clearer voice filter never.
@@ -1743,9 +1744,8 @@ bigsound.capture-rules = [
 
 # The echo canceler processing.lua loads while the "echo-cancel" entry asks
 # for it: libpipewire-module-echo-cancel with GTCRN, inside WirePlumber.
-# processing.lua adds filter.smart.target, the microphone it captures, and
-# the entry's experimental gtcrn.* switches. The reference records the
-# monitor of the output (monitor.mode, no sink of its own); GTCRN is mono.
+# processing.lua adds filter.smart.target, the microphone it captures. The
+# reference records the monitor of the output (monitor.mode, no sink of its own); GTCRN is mono.
 # The module drops a whole block whenever the graph's quantum differs from
 # its block, 768 frames for GTCRN (module-echo-cancel.c, process), so both
 # nodes force that quantum; node.lock-quantum would only freeze an

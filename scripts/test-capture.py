@@ -89,6 +89,12 @@ VOICE_SINK = 'output-biglinux'
 VOXLOCK_PLUGIN = Path('/usr/lib/ladspa/libvoxlock.so')
 VOXLOCK_LABEL = 'voxlock_native_raw'
 VOXLOCK_MARK = f'fault.{VOXLOCK_LABEL}'
+# The Voice Isolator, from the optional voice-isolator-native package.
+ISOLATOR_PLUGIN = Path('/usr/lib/ladspa/libvoice_isolator.so')
+ISOLATOR_LABEL = 'voice_isolator_native'
+# A microphone graph of test_exit alone (scripts/test-plugins.c), added to
+# the drop-in's.
+EXIT_MODEL, EXIT_LABEL = 'qa-exit', 'test_exit'
 # A control only VoxLock's graph has.
 RAW_LEAD = 'voxlock:Raw lead (samples)'
 VOICE_MISSING = 'voxlock-voice-missing'
@@ -113,6 +119,10 @@ class Session(routing.AudioSession):
         # PipeWire maps no factory name to audiotestsrc by itself.
         (dropins / '50-test-libs.conf').write_text(
             'context.spa-libs = { audiotestsrc = audiotestsrc/libspa-audiotestsrc }\n', encoding='utf-8')
+        (self.config / 'wireplumber/wireplumber.conf.d/85-qa-exit.conf').write_text(
+            'bigsound.capture-graphs = { models = { %s = { mono = { nodes = [ { type = ladspa name = voice plugin = "%s" '
+            'label = %s } ] inputs = [ "voice:In" ] outputs = [ "voice:Out" ] } } } }\n'
+            % (EXIT_MODEL, self.plugin, EXIT_LABEL), encoding='utf-8')
         (tmp / 'silence.wav').write_bytes(silence_wav(600))
         # The microphone app's policy: the echo canceler's capture and links.
         share = root / 'crates/biglinux-microphone/data/wireplumber'
@@ -1742,6 +1752,30 @@ def check_canary(s):
           'reset-faults brings the whole graph back')
 
 
+def check_start_canary(s):
+    """A plugin that ends PipeWire while it starts, before the microphone is
+    said to run, is counted too: two such starts mark it at the third, and
+    the microphone records without it."""
+    recorder = next(p for p in reversed(s.children) if p.args[0] == 'pw-record' and p.poll() is None)
+    recorder.terminate()
+    recorder.wait(timeout=5)
+    wait_for(lambda: s.node_state(MONO_MIC) == 'suspended', 'the microphone suspended')
+    s.set_entry(f'capture.{MONO_MIC}', {'graph': 'voice', 'model': EXIT_MODEL, 'params': {}})
+    wait_for(lambda: (s.capturing() or {}).get(MONO_MIC) == {'graph': 'voice', 'model': EXIT_MODEL},
+             'the graph waiting in the microphone')
+    wait_for(lambda: mirror_saved(s) and not s.canary_counts(), 'the mirror saved and nothing counted')
+    s.start(['pw-record', '--target', MONO_MIC, os.devnull], 'recorder-exit')
+    for count in (1, 2):
+        wait_for(lambda: s.pipewire.poll() is not None, f'start {count} ends PipeWire')
+        wait_for(lambda count=count: s.canary_counts().get(EXIT_LABEL) == count, f'start {count} counted')
+        crash_and_restart(s)
+    wait_for(lambda: s.node_state(MONO_MIC) == 'running', 'the microphone recorded without the plugin')
+    assert str(s.metadata(DEVICES).get(f'fault.{EXIT_LABEL}')) == '1', s.metadata(DEVICES)
+    s.set_entry(f'capture.{MONO_MIC}', None)
+    assert s.cli('reset-faults') == EXIT_LABEL
+    print('Canary: a plugin that ends PipeWire as it starts is marked at its third start')
+
+
 def check_voxlock_canary(s, kept):
     """Two crashes of a graph that holds VoxLock after DFN3 mark VoxLock,
     the optional plugin, and not the noise filter every microphone plays,
@@ -1774,37 +1808,86 @@ def check_voxlock_canary(s, kept):
           'with another microphone on DFN3 alone seen first')
 
 
-def check_canceler_voxlock_canary(s, kept):
-    """While the canceler's converter holds a graph of VoxLock, two
-    WirePlumber crashes within 5 s of its load mark VoxLock, not GTCRN: the
-    canceler loads again and the microphone plays without the graph. Runs
-    after check_voxlock_canary, which put the voice back."""
-    if kept is None:
-        print('Canary: VoxLock in the canceler skipped with check_voxlock')
-        return
+def check_canceler_optional_canary(s, name, label, entry, control):
+    """While the canceler's converter holds a graph of the optional plugin
+    `label`, two WirePlumber crashes within 5 s of its load mark that
+    plugin, not GTCRN: the canceler loads again and the microphone plays
+    without the graph. `control` is one that only its graph, `entry`, sets
+    to the value it asks."""
+    mark = f'fault.{label}'
+    value = entry['params'][control]
     s.run('pactl', 'set-default-source', MONO_MIC)
-    s.set_entry(f'capture.{MONO_MIC}', {'graph': 'voice', 'model': 'dfn3-voxlock',
-                                         'params': {ATTENUATION: 30, RAW_LEAD: 1919}})
+    s.set_entry(f'capture.{MONO_MIC}', entry)
     s.set_entry(ECHO_CANCEL, {'mode': 'on'})
     told_canceler(s, True, 'on', 'the canceler loaded')
-    wait_for(lambda: s.controls(CANCELER).get(RAW_LEAD) == 1919, 'VoxLock after DFN3 in the canceler')
+    wait_for(lambda: s.controls(CANCELER).get(control) == value, f'{name} in the canceler')
     wait_for(lambda: not s.canary_counts(), 'every start counted clean')
     wait_for(lambda: mirror_saved(s), 'the mirror saved')
     for count in (1, 2):
         s.kill_wireplumber()
         wait_for(lambda count=count: s.canary_counts().get(GTCRN_LABEL) == count
-                 and s.controls(CANCELER).get(RAW_LEAD) == 1919, f'load {count} counted with VoxLock in it')
+                 and s.controls(CANCELER).get(control) == value, f'load {count} counted with {name} in it')
     s.kill_wireplumber()
-    wait_for(lambda: str(s.metadata(DEVICES).get(VOXLOCK_MARK)) == '1', 'the canary marks VoxLock')
+    wait_for(lambda: str(s.metadata(DEVICES).get(mark)) == '1', f'the canary marks {name}')
     assert GTCRN_MARK not in s.metadata(DEVICES), s.metadata(DEVICES)
     told_canceler(s, True, 'on', 'the canceler loaded again')
-    refused = {'graph': 'original', 'fault': VOXLOCK_LABEL}
-    wait_for(lambda: (s.capturing() or {}).get(MONO_MIC) == refused, 'capturing tells the VoxLock fault')
-    assert s.cli('reset-faults') == VOXLOCK_LABEL
+    refused = {'graph': 'original', 'fault': label}
+    wait_for(lambda: (s.capturing() or {}).get(MONO_MIC) == refused, f'capturing tells the fault of {name}')
+    assert s.cli('reset-faults') == label
     s.set_entry(ECHO_CANCEL, None)
     told_canceler(s, False, 'off', 'the canceler off')
     s.set_entry(f'capture.{MONO_MIC}', None)
-    print('Canary: two WirePlumber crashes while the canceler holds a graph of VoxLock mark VoxLock, not GTCRN')
+    print(f'Canary: two WirePlumber crashes while the canceler holds a graph of {name} mark {name}, not GTCRN')
+
+
+def check_canceler_on_demand(s):
+    """The canceler loaded and no program recording a microphone: the
+    default microphone stays suspended while a tone plays, while a volume
+    meter reads a microphone and while a program records what the output
+    plays. A recorder of the microphone runs it."""
+    for recorder in s.children:
+        if recorder.args[0] == 'pw-record' and recorder.poll() is None:
+            recorder.terminate()
+            recorder.wait(timeout=5)
+    if not s.props_of(STEREO_MIC):
+        s.create(**{'factory.name': 'audiotestsrc', 'node.name': STEREO_MIC, 'media.class': 'Audio/Source',
+                    'device.api': 'alsa', 'node.driver': True, 'audio.position': '[ FL FR ]', 'audio.channels': 2})
+    s.create(**{'factory.name': 'support.null-audio-sink', 'node.name': OUTPUT, 'media.class': 'Audio/Sink',
+                'device.api': 'alsa', 'audio.position': '[ FL FR ]', 'priority.driver': 1009})
+    s.run('pactl', 'set-default-sink', OUTPUT)
+    s.set_entry(ECHO_CANCEL, {'mode': 'on'})
+    told_canceler(s, True, 'on', 'the canceler loaded')
+    s.start(['pw-cat', '--playback', '--target', OUTPUT, str(s.tmp / 'silence.wav')], 'player-on-demand')
+    wait_for(lambda: s.node_state(OUTPUT) == 'running', 'the output playing')
+    wait_for(lambda: s.node_state(MONO_MIC) == 'suspended', 'the microphone suspended while the output plays')
+    for what, target, props in (('a volume meter', STEREO_MIC, {'stream.monitor': 'true'}),
+                                ('a recorder of the output', OUTPUT, {'stream.capture.sink': 'true'})):
+        name = 'qa-listener'
+        listener = s.start(['pw-record', '--target', target, '--properties', json.dumps({**props, 'node.name': name}),
+                            os.devnull], 'listener')
+        wait_for(lambda target=target: links_into(s, name) == {target}, f'{what} linked')
+        assert not routing.holds_for(lambda: s.node_state(MONO_MIC) != 'suspended', 0, 3), f'{what} runs the microphone'
+        listener.terminate()
+        listener.wait(timeout=5)
+    s.start(['pw-record', '--target', MONO_MIC, os.devnull], 'recorder-on-demand')
+    wait_for(lambda: s.node_state(MONO_MIC) == 'running' and links_into(s, CANCELER_CAPTURE) == {MONO_MIC},
+             'a recorder runs the microphone and the canceler')
+    s.set_entry(ECHO_CANCEL, None)
+    told_canceler(s, False, 'off', 'the canceler off')
+    print('Canceler: the microphone stays suspended while sound plays, is metered or is recorded, '
+          'and runs for a recorder of its own')
+
+
+def check_told_kept(s):
+    """What another client clears or writes over comes back at the next change."""
+    wait_for(lambda: s.metadata().get('listening') and s.capturing(), 'both told')
+    told = {key: s.metadata()[key] for key in ('listening', 'capturing')}
+    s.run('pw-metadata', '-n', 'bigsound', '-d', '0', 'listening')
+    s.run('pw-metadata', '-n', 'bigsound', '0', 'capturing', '{}', 'Spa:String:JSON')
+    s.set_entry('capture.qa-absent', {'graph': 'original'})
+    wait_for(lambda: {key: s.metadata().get(key) for key in told} == told, 'both told again')
+    s.set_entry('capture.qa-absent', None)
+    print('Told: listening and capturing come back after another client cleared them')
 
 
 def silence_wav(seconds):
@@ -1861,8 +1944,21 @@ def scenario(s):
     # Last: they restart the session.
     check_sync_renders_chains(s)
     check_canary(s)
+    check_start_canary(s)
     check_voxlock_canary(s, kept)
-    check_canceler_voxlock_canary(s, kept)
+    if kept:
+        # check_voxlock_canary put the voice back.
+        check_canceler_optional_canary(s, 'VoxLock', VOXLOCK_LABEL, {
+            'graph': 'voice', 'model': 'dfn3-voxlock', 'params': {ATTENUATION: 30, RAW_LEAD: 1919}}, RAW_LEAD)
+    else:
+        print('Canary: VoxLock in the canceler skipped with check_voxlock')
+    if ISOLATOR_PLUGIN.exists():
+        check_canceler_optional_canary(s, 'Voice Isolator', ISOLATOR_LABEL, {
+            'graph': 'voice', 'model': 'voice-isolator', 'params': {'bigloud:ceiling_db': -3}}, 'bigloud:ceiling_db')
+    else:
+        print(f'Canary: Voice Isolator in the canceler skipped, {ISOLATOR_PLUGIN} is not installed')
+    check_canceler_on_demand(s)
+    check_told_kept(s)
     s.assert_no_alsa_path()
 
 

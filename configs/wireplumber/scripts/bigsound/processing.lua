@@ -223,7 +223,7 @@
 -- `bigsound notify-faults` marks the plugins that leave a fault file; this
 -- script marks one of a microphone's graph whose starts ended twice in a
 -- row before running cleanly, as a crash of the plugin takes PipeWire
--- down and leaves no file. Whenever a microphone leaves "suspended" with
+-- down and leaves no file. Before a recorder is linked to a microphone with
 -- such a graph, the first time in a run of WirePlumber, the script counts
 -- a start of each of its plugins in the "bigsound-canary" state, saved at
 -- once, and takes it back CANARY_MS later; a count of two when a graph
@@ -233,14 +233,14 @@
 -- `capturing` name the plugin as "fault". A crash in the canceler takes
 -- WirePlumber down instead, graph and all: it counts as the plugin
 -- spa_aec_gtcrn, at each load and each start not within CANARY_MS of the
--- last, and as VoxLock beside it while its converter holds a graph of
--- VoxLock; two counts left when it loads mark it, and no canceler loads
+-- last, and as each optional plugin of the graph its converter holds
+-- beside it; two counts left when it loads mark it, and no canceler loads
 -- while it is marked. A crash in the Clearer voice filter's chain takes WirePlumber
 -- down too: its loads and starts count as VOICE_CANARY, two left when it
 -- loads mark its noise model, and no chain holding a marked plugin loads.
--- VoxLock is judged first, once a run before any graph loads: two of its
--- starts left mark it, and every other count goes with its mark (see
--- blame_voxlock).
+-- The optional plugins, Voice Isolator and VoxLock, are judged first, once
+-- a run before any graph loads: two starts of one left mark it, and every
+-- other count goes with its mark (see blame_optional).
 --
 -- Everything is tracked by object.serial, which PipeWire never reuses, and
 -- the node id is read when the node is added: a removed node no longer
@@ -367,11 +367,21 @@ local GTCRN = "spa_aec_gtcrn"
 -- The canary's count of the Clearer voice filter's starts, apart from the labels of
 -- the microphones' plugins, which run in PipeWire.
 local VOICE_CANARY = "voice-filter"
--- The label of VoxLock, Only my voice's plugin.
-local VOXLOCK = "voxlock_native_raw"
--- The canary's count of VoxLock's starts in the canceler's converter,
--- which runs in WirePlumber as GTCRN does.
-local CANCELER_VOXLOCK = "canceller-voxlock"
+-- The labels of the plugins a person installs for one choice, Voice
+-- Isolator and Only my voice's VoxLock, the heaviest first: the order they
+-- are judged in. `count` is the canary's count of a plugin's starts in the
+-- canceler's converter, which runs in WirePlumber as GTCRN does, and
+-- `armed` tells that one is counted.
+local OPTIONAL = {
+  { label = "voice_isolator_vulkan", count = "canceller-voice-isolator-vulkan" },
+  { label = "voice_isolator_native", count = "canceller-voice-isolator" },
+  { label = "voxlock_native_raw", count = "canceller-voxlock" },
+}
+-- The counts of starts in WirePlumber, not in PipeWire.
+local HOSTED = { [GTCRN] = true, [VOICE_CANARY] = true }
+for _, plugin in ipairs (OPTIONAL) do
+  HOSTED [plugin.count] = true
+end
 -- plugin label → the starts of graphs holding it not yet counted clean,
 -- as text, the one of this run included
 local starts = {}
@@ -390,7 +400,7 @@ local same_pipewire = last_run.cookie == cookie
 -- run takes them out of each node when it first handles it.
 local legacy_graph = same_pipewire and (last_run.graph ~= GRAPH_KEY or last_run.legacy == "true")
 for label, count in pairs (canary:load ()) do
-  if label == GTCRN or label == CANCELER_VOXLOCK or label == VOICE_CANARY or not same_pipewire then
+  if HOSTED [label] or not same_pipewire then
     starts [label] = count
   end
 end
@@ -402,8 +412,8 @@ if not same_pipewire or last_run.graph ~= GRAPH_KEY then
 end
 -- labels whose start this run counted
 local armed = {}
--- Whether this run judged VoxLock's starts (see blame_voxlock).
-local voxlock_judged = false
+-- Whether this run judged the starts of OPTIONAL (see blame_optional).
+local optional_judged = false
 
 local ECHO_CANCEL = "echo-cancel"
 local CANCELER = "canceller"
@@ -418,16 +428,13 @@ if canceler_section == nil then
   log:warning ("no bigsound.echo-cancel section: no echo canceler loads")
 end
 -- The canceler loaded (`module`), what it was loaded or left out for
--- (`identity`), what `canceller` tells (`told`, and `written` as its
--- text), the settling timeout and the identity it settles to (`pending`),
--- and whether a start of it is counted in the canary (`armed`).
+-- (`identity`), what `canceller` tells (`told`), the settling timeout and
+-- the identity it settles to (`pending`), and whether a start of it is
+-- counted in the canary (`armed`).
 local echo = {}
 -- How many times WirePlumber configured every stream again: part of what a
 -- loaded canceler is loaded for (see the top).
 local streams_reconfigured = 0
--- Whether a start of VoxLock in the canceler's converter is counted in the
--- canary (`armed`).
-local echo_voxlock = {}
 
 local VOICE_FILTER = "voice-filter"
 local CLEANING = "cleaning"
@@ -469,10 +476,8 @@ local mono_texts = {}
 local fades = {}
 -- serials of the nodes not handled since they were seen
 local unseen = {}
--- what `listening` holds, as its fields
+-- what `listening` holds, as its fields and its text (`text`)
 local listening = {}
--- what `capturing` holds, as its text; nil while it is absent
-local capturing = nil
 
 -- The event carries it after the node is gone; the node itself may not.
 local function serial (event)
@@ -674,10 +679,14 @@ local function route_of (source, node)
   return nil
 end
 
--- Read the Route `node` plays or records through, which names its key.
+-- Read the Route `node` plays or records through, which names its key; true
+-- when it or whether it has a hardware volume changed.
 local function follow_route (source, node)
-  node.route, node.hardware_volume = route_of (source, node)
-  node.key = node.route and (node.name .. "::" .. node.route) or node.name
+  local route, hardware_volume = route_of (source, node)
+  local changed = route ~= node.route or hardware_volume ~= node.hardware_volume
+  node.route, node.hardware_volume = route, hardware_volume
+  node.key = route and (node.name .. "::" .. route) or node.name
+  return changed
 end
 
 -- The profile Automatic picks for `output` (see the top), nil without
@@ -878,26 +887,29 @@ local function save_canary ()
   end
 end
 
--- Mark VoxLock failed when its last two starts, in a microphone's
--- converter or in the canceler's, did not run cleanly (see the top), once
--- a run and before any graph loads, so neither a graph without it that
--- holds the denoiser it follows nor GTCRN is blamed in its place. It goes
--- first: the optional plugin, and the heaviest, whose crash most likely
--- means a processor short of what it needs, where the denoiser runs on
--- every microphone. The crashes are blamed on it alone, so every start
--- they counted goes with its mark.
-local function blame_voxlock ()
-  if voxlock_judged then
+-- Mark failed the first plugin of OPTIONAL whose last two starts, in a
+-- microphone's converter or in the canceler's, did not run cleanly (see the
+-- top), once a run and before any graph loads, so neither a graph without
+-- it that holds the denoiser it follows nor GTCRN is blamed in its place.
+-- They go first: their crash most likely means a processor or a graphics
+-- driver short of what they need, where the plugins beside them run on
+-- every microphone. The crashes are blamed on that one alone, so every
+-- start they counted goes with its mark.
+local function blame_optional ()
+  if optional_judged then
     return
   end
-  voxlock_judged = true
-  if (tonumber (starts [VOXLOCK]) or 0) < 2 and (tonumber (starts [CANCELER_VOXLOCK]) or 0) < 2 then
-    return
+  optional_judged = true
+  for _, plugin in ipairs (OPTIONAL) do
+    local label = plugin.label
+    if (tonumber (starts [label]) or 0) >= 2 or (tonumber (starts [plugin.count]) or 0) >= 2 then
+      log:warning ("plugin " .. label .. " stopped twice before running cleanly: marked failed")
+      devices:set (FAULT .. label, "1")
+      starts = {}
+      save_canary ()
+      return
+    end
   end
-  log:warning ("plugin " .. VOXLOCK .. " stopped twice before running cleanly: marked failed")
-  devices:set (FAULT .. VOXLOCK, "1")
-  starts = {}
-  save_canary ()
 end
 
 -- Mark failed the first plugin of `labels` whose last two starts did not
@@ -969,18 +981,32 @@ local function disarm_refused (hosted, key)
   save_canary ()
 end
 
--- Count a start of VoxLock with the canceler's while the canceler's
--- converter, node `key`, holds a graph of it: a crash there takes
--- WirePlumber down as one in GTCRN does, and is VoxLock's to answer for
--- (see blame_voxlock).
-local function arm_canceler_voxlock (key)
-  if not echo.armed or held [key] == nil then
+-- Count a start of each plugin of OPTIONAL in graph `text` with the
+-- canceler's, whose converter holds or is about to load it: a crash there
+-- takes WirePlumber down as one in GTCRN does, and is that plugin's to
+-- answer for (see blame_optional).
+local function arm_canceler_optional (text)
+  if not echo.armed or text == nil then
     return
   end
-  for _, label in ipairs (labels_of (held [key].text)) do
-    if label == VOXLOCK then
-      arm_hosted (echo_voxlock, CANCELER_VOXLOCK)
+  for _, label in ipairs (labels_of (text)) do
+    for _, plugin in ipairs (OPTIONAL) do
+      if plugin.label == label then
+        arm_hosted (plugin, plugin.count)
+      end
     end
+  end
+end
+
+-- Count a start of what the converter of node `key`, a microphone or the
+-- canceler, is about to run.
+local function arm_node (key)
+  local text = held [key] and held [key].text
+  if nodes [key].canceller then
+    arm_hosted (echo, GTCRN)
+    arm_canceler_optional (text)
+  elseif nodes [key].microphone and text then
+    arm (labels_of (text))
   end
 end
 
@@ -1246,17 +1272,19 @@ local function apply_microphone (key)
     -- Every microphone's graph holds BigLoud.
     params ["bigloud:even_tap"] = lift_token (nodes [key].name)
   end
+  -- Counted before the graph is sent to a converter that runs, which loads
+  -- it at once. A crash in the canceler's converter takes WirePlumber down,
+  -- which the canceler's own count stands for, with those of the graph's
+  -- optional plugins beside it.
+  if holder ~= key then
+    arm_canceler_optional (text)
+  elseif text and nodes [key].proxy:get_state () ~= "suspended" then
+    arm (labels_of (text))
+  end
   local gate = gate_of (params)
   hold (holder, model, text, params, held [holder] ~= nil and held [holder].gate ~= gate)
   if held [holder] then
     held [holder].gate = gate
-  end
-  -- A crash in the canceler's converter takes WirePlumber down, which
-  -- the canceler's own count stands for, with VoxLock's beside it.
-  if holder ~= key then
-    arm_canceler_voxlock (holder)
-  elseif held [key] and nodes [key].proxy:get_state () ~= "suspended" then
-    arm (labels_of (text))
   end
 end
 
@@ -1277,8 +1305,8 @@ local function release_cancelers ()
   end
 end
 
--- Write `listening` when what it says changed, and the caps of the
--- outputs while the metadata does not hold them.
+-- Write `listening` when what it says changed or another client wrote over
+-- it, and the caps of the outputs while the metadata does not hold them.
 local function publish_listening (source)
   local meta = metadata (source, METADATA)
   if meta == nil then
@@ -1312,18 +1340,17 @@ local function publish_listening (source)
   end
   if wanted.key == listening.key and wanted.description == listening.description
       and wanted.graph == listening.graph and wanted.automatic == listening.automatic
-      and wanted.unknown == listening.unknown and wanted.fault == listening.fault then
+      and wanted.unknown == listening.unknown and wanted.fault == listening.fault
+      and meta:find (0, "listening") == listening.text then
     return
   end
+  local text = wanted.key and Json.Object (wanted):to_string ()
+  meta:set (0, "listening", text and "Spa:String:JSON", text)
+  wanted.text = text
   listening = wanted
-  if wanted.key == nil then
-    meta:set (0, "listening", nil, nil)
-  else
-    meta:set (0, "listening", "Spa:String:JSON", Json.Object (wanted):to_string ())
-  end
 end
 
--- Write `capturing` when what it says changed.
+-- Write `capturing` while the metadata does not hold what it says.
 local function publish_capturing (source)
   local meta = metadata (source, METADATA)
   if meta == nil then
@@ -1347,8 +1374,7 @@ local function publish_capturing (source)
     end
     wanted = json_of (microphones):to_string ()
   end
-  if wanted ~= capturing then
-    capturing = wanted
+  if wanted ~= meta:find (0, CAPTURING) then
     meta:set (0, CAPTURING, wanted and "Spa:String:JSON", wanted)
   end
 end
@@ -1398,8 +1424,8 @@ end
 
 -- What the canceler should be: `args` to load it with, or none and
 -- `reason` (and `fault`) why not, as `canceller` tells it (see the top).
--- Mode and switches come from the mirror, text a file holds, so only
--- the words and booleans the args take are read from them.
+-- The mode comes from the mirror, text a file holds, so only its three
+-- words are taken.
 local function canceler_plan (source)
   local request = capture_entry (ECHO_CANCEL)
   local mode = request and MODES [request.mode] and request.mode or "off"
@@ -1433,15 +1459,14 @@ local function identity_of (plan)
 end
 
 -- Write what `hosted`, the canceler or the Clearer voice filter, tells in `key`
--- when it changed.
+-- while the metadata does not hold it.
 local function publish_told (source, hosted, key)
   local meta = metadata (source, METADATA)
   if meta == nil or hosted.told == nil then
     return
   end
   local text = Json.Object (hosted.told):to_string ()
-  if text ~= hosted.written then
-    hosted.written = text
+  if text ~= meta:find (0, key) then
     meta:set (0, key, "Spa:String:JSON", text)
   end
 end
@@ -1465,7 +1490,7 @@ local function settle_canceler (source, plan)
   if plan.args then
     log:info ("loading the echo canceler (" .. plan.reason .. ")")
     -- Blamed on GTCRN, whatever microphone graph its converter holds but
-    -- VoxLock (see arm_canceler_voxlock).
+    -- one of an optional plugin (see arm_canceler_optional).
     arm_hosted (echo, GTCRN)
     echo.module = LocalModule ("libpipewire-module-echo-cancel", plan.args, {})
     if echo.module == nil then
@@ -1616,7 +1641,7 @@ end
 
 local function sync (source)
   if devices ~= nil then
-    blame_voxlock ()
+    blame_optional ()
     local on = devices:get ("enabled") == "true"
     for key, node in pairs (nodes) do
       if node.microphone then
@@ -1764,7 +1789,8 @@ changed ("reference-linked", {
 end)
 
 -- A Route switched on a card: a jack plugged in, or the person picking
--- another port, gives the output or microphone on it another key.
+-- another port, gives the output or microphone on it another key. A card
+-- tells its Route again at each step of its volume, which changes nothing here.
 changed ("route-changed", {
   EventInterest {
     Constraint { "event.type", "=", "device-params-changed" },
@@ -1773,12 +1799,15 @@ changed ("route-changed", {
 }, function (event)
   local source = event:get_source ()
   local device = tostring (event:get_subject () ["bound-id"])
+  local switched = false
   for _, node in pairs (nodes) do
-    if node.device == device then
-      follow_route (source, node)
+    if node.device == device and follow_route (source, node) then
+      switched = true
     end
   end
-  sync (source)
+  if switched then
+    sync (source)
+  end
 end)
 
 -- device.api is set by the ALSA and BlueZ device plugins; virtual sinks
@@ -1877,7 +1906,31 @@ changed ("node-removed", { output ("node-removed"), reference ("node-removed"), 
   sync (event:get_source ())
 end)
 
--- A microphone that leaves "suspended" starts its plugins (see the top).
+-- PipeWire starts a converter's plugins once a recorder is linked, before it
+-- tells that the node left "suspended": the start counts before the link.
+SimpleEventHook {
+  name = "bigsound/count-start",
+  after = "linking/prepare-link",
+  before = "linking/link-target",
+  interests = {
+    EventInterest {
+      Constraint { "event.type", "=", "select-target" },
+    },
+  },
+  execute = function (event)
+    local target = event:get_data ("target")
+    local proxy = target and target:get_associated_proxy ("node")
+    local id = proxy and proxy ["bound-id"]
+    for key, node in pairs (nodes) do
+      if node.id == id then
+        arm_node (key)
+        return
+      end
+    end
+  end
+}:register ()
+
+-- A microphone linked by another program than WirePlumber counts here.
 -- A graph sent before its node had a format starts with it, but the
 -- controls sent with it are lost and Props keeps none: they go again as
 -- the node leaves "suspended".
@@ -1889,13 +1942,8 @@ changed ("node-started", { output ("node-state-changed"), reference ("node-state
   local node = nodes [key]
   if node == nil or properties ["event.subject.new-state"] == "suspended" then
     return
-  elseif node.canceller then
-    arm_hosted (echo, GTCRN)
-    arm_canceler_voxlock (key)
-  elseif node.microphone then
-    if held [key] then
-      arm (labels_of (held [key].text))
-    end
+  elseif node.canceller or node.microphone then
+    arm_node (key)
   elseif properties ["event.subject.old-state"] ~= "suspended" then
     return
   end

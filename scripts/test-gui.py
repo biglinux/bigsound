@@ -2015,8 +2015,9 @@ def hearing_test(gui, work):
     """Adjust to my hearing on the speakers, the output in use: pulsed beeps
     rise on one channel through a neutral chain until heard, each answer
     confirmed by a second rise; the answers become the output's hearing
-    adjustment in its files. A volume change mid-test is put back and pauses
-    it; a boost by hand reaches the graph with the limiter held on; a
+    adjustment in its files. The volume page follows the volume keys, and the
+    output has its own volume back at the end. A volume change mid-test is put
+    back and pauses it; a boost by hand reaches the graph with the limiter held on; a
     one-tone retest refused by a held lock, off and remove follow."""
     session = gui.session
 
@@ -2064,7 +2065,13 @@ def hearing_test(gui, work):
                     press('Ouvi', 'button')
             time.sleep(.4)
 
+    def shown_volume():
+        slider = accessible('Volume dos fones', 'slider')
+        return slider and round(slider.get_value_iface().get_current_value())
+
     played = entry()['params']['hrtf_l:Gain 1']
+    usual = percent()
+    gui.run(['pactl', 'set-sink-volume', SINK, '130%'])
     gui.view('listen-view')
     wait_for(lambda: accessible('Ajustar à minha audição', 'label'), 'Adjust to my hearing on Listen')
     gui.view('hearing-view')
@@ -2073,6 +2080,15 @@ def hearing_test(gui, work):
     wait_for(lambda: accessible('Pronto, começar', 'button'), 'the volume step')
     wait_for(lambda: entry()['params']['hrtf_l:Gain 1'] == 1.0 and entry()['params']['bigloud:amount'] == 0,
              'the neutral chain during the test')
+    wait_for(lambda: percent() == 100 and shown_volume() == 100 and accessible('100%', 'label'),
+             'the test no louder than 100%, and said so')
+    gui.run(['pactl', 'set-sink-volume', SINK, '40%'])
+    wait_for(lambda: shown_volume() == 40 and accessible('40%', 'label'), 'the volume keys followed')
+    gui.run(['pactl', 'set-sink-mute', SINK, '1'])
+    wait_for(lambda: accessible('Sem som: Alto-falantes no mudo', 'label'), 'the mute told on the volume page')
+    gui.run(['pactl', 'set-sink-mute', SINK, '0'])
+    wait_for(lambda: accessible('Sem som: Alto-falantes no mudo', 'label') is None, 'the mute lifted')
+    assert percent() == 40, percent()
     press('Pronto, começar', 'button')
     wait_for(lambda: tone_on('FL'), 'the first beeps on the left channel alone')
     captures = [gui.shot('hearing-test-tone')]
@@ -2095,6 +2111,8 @@ def hearing_test(gui, work):
     wait_for(lambda: kept() is not None, 'the answers kept')
     assert all(result != 'unconfirmed' for ear in kept()['results'] for result in ear), kept()
     wait_for(lambda: entry()['params']['hrtf_l:Gain 1'] == played, 'the chain as before the test')
+    wait_for(lambda: percent() == 130, 'the volume as before the test')
+    gui.run(['pactl', 'set-sink-volume', SINK, f'{usual}%'])
     captures.append(gui.shot('hearing-result'))
     # Raised by hand until it boosts, unless the answers already do: the
     # boost reaches the graph, and the limiter holds while it does.
@@ -3244,6 +3262,58 @@ def restore_defaults(gui):
     return captures
 
 
+def killed_in_hearing_test(gui, app, work):
+    """The window killed during a hearing test leaves the test's neutral chain
+    on the output: the next window puts back what the files hold. Returns
+    that window."""
+    def bass():
+        return mirror(gui)[1].get('params', {}).get('bigbass:mix')
+
+    gui.cli('set', 'bigbass:mix', '0.12')
+    wait_for(lambda: bass() == .12, 'the bass changed')
+    gui.view('listen-view')
+    gui.view('hearing-view')
+    press('Começar o teste', 'button')
+    press('Continuar', 'button')
+    wait_for(lambda: bass() == 0, 'the neutral chain')
+    app.kill()
+    app.wait(timeout=5)
+    assert bass() == 0, 'the killed window put its test back'
+    app = launch_window(gui, work)
+    wait_for(lambda: bass() == .12, "the files' entry back with the next window")
+    print('ok - a window killed during a hearing test is put right by the next', flush=True)
+    return app
+
+
+def close_restoring(gui, app, work):
+    """The window closed while Restore defaults waits for another program's
+    lock: it stays until both parts are restored, then goes."""
+    cli = gui.cli
+    microphone = work / 'config/biglinux-microphone/settings.json'
+
+    def model():
+        return json.loads(microphone.read_text(encoding='utf-8')).get('noise_reduction', {}).get('model', 11)
+
+    gui.view('listen-view')
+    cli('set', 'bigbass:mix', '0.12')
+    gui.run([str(gui.session.target / 'biglinux-microphone-cli'), 'set', 'model', 'dpdfnet'])
+    wait_for(lambda: '(adjusted)' in cli('status') and model() == 13, 'both parts changed')
+    heading = 'Restaurar o padrão?'
+    press('Menu principal', 'toggle button')
+    press('Restaurar o padrão…', 'menu item')
+    wait_for(lambda: accessible(heading, 'label'), 'the question')
+    with (work / 'config/bigsound/.lock').open('a', encoding='utf-8') as held:
+        fcntl.flock(held, fcntl.LOCK_EX)
+        answer_alert(heading, 'Restaurar')
+        time.sleep(.5)
+        press('Fechar', 'button')
+        time.sleep(1)
+        assert app.poll() is None, 'the window left with the restore waiting'
+    app.wait(timeout=30)
+    assert '(adjusted)' not in cli('status') and model() == 11, 'the window left before both parts were restored'
+    print('ok - closing the window waits for Restore defaults', flush=True)
+
+
 def preset_damaged(gui, work):
     """A damaged profile file is refused in the person's words. Returns
     the capture of the alert."""
@@ -3713,8 +3783,8 @@ def main(args, journeys=None):
             warned, app = other_effects(gui, work, lambda: launch_window(gui, work))
             captures_after, app = service_states(gui, app, work, lambda: launch_window(gui, work))
             check_captures(gui, captures + warned + captures_after, app, work)
-            press('Fechar', 'button')
-            app.wait(timeout=30)
+            app = killed_in_hearing_test(gui, app, work)
+            close_restoring(gui, app, work)
             devices_empty(gui, work)
         except Exception:
             for name in ['pipewire.log', 'wireplumber.log', 'pipewire-pulse.log', 'app.log', 'app-killed.log']:

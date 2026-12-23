@@ -138,8 +138,7 @@ pub enum AudioCommand {
     /// One list rather than an add and a remove: what the caller knows is which
     /// rows are on screen, and a tap that survives from one reading to the next
     /// is a tap that does not churn the graph. **An empty list stops metering**,
-    /// which is what closing the card does: a tap on a sink's monitor holds
-    /// that device awake.
+    /// which is what closing the card does.
     WatchLevels {
         /// The node, and whether it is an output (metered on what it plays)
         /// rather than an input (metered on what it hears).

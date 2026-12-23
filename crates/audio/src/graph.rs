@@ -971,7 +971,7 @@ impl Graph {
     /// This is what the mixer's "In use" says, what decides whether a meter is
     /// worth opening, and what keeps an output on the card when the list is
     /// summarized: a sink nothing feeds is silence by construction, and a tap on
-    /// it would keep the device awake to measure nothing.
+    /// it would measure nothing.
     ///
     /// **Through the filters, not only the direct link.** This desktop ships a
     /// filter chain, so a card playing a video reads

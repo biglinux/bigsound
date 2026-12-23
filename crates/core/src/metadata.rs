@@ -527,7 +527,7 @@ pub fn describe_fallback(word: &str) -> String {
 
 /// The [`DEVICES`] entry of what the microphone app asks of the echo
 /// canceler `processing.lua` loads: a JSON object of its `mode`, `auto`,
-/// `on` or `off`, and its experimental GTCRN switches.
+/// `on` or `off`.
 pub const ECHO_CANCEL: &str = "echo-cancel";
 
 /// The [`DEVICES`] entry `bigsound notify-faults` writes anew, `<boot

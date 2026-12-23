@@ -11,6 +11,7 @@ use bigsound_audio::{Volume, channel_abbreviation};
 use fader::Fader;
 use gtk::prelude::*;
 use gtk::{gdk, glib};
+use libadwaita as adw;
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 use std::time::Instant;
@@ -298,9 +299,9 @@ fn channels_grid() -> gtk::Grid {
 
 /// "Above 100%, the sound may distort.", and the way to the clipping
 /// protection.
-fn over_line() -> (gtk::Box, gtk::Button) {
-    let over = gtk::Box::builder()
-        .spacing(6)
+fn over_line() -> (adw::WrapBox, gtk::Button) {
+    let over = adw::WrapBox::builder()
+        .child_spacing(6)
         .visible(false)
         .css_classes(["over-note"])
         .build();
@@ -310,9 +311,9 @@ fn over_line() -> (gtk::Box, gtk::Button) {
             .accessible_role(gtk::AccessibleRole::Presentation)
             .build(),
     );
-    over.append(&gtk::Label::new(Some(&tr(
-        "Above 100%, the sound may distort.",
-    ))));
+    let note = crate::layout::text(&[]);
+    note.set_label(&tr("Above 100%, the sound may distort."));
+    over.append(&note);
     let protection = gtk::Button::builder()
         .label(tr("Clipping protection"))
         .action_name("app.protection-view")
@@ -357,7 +358,7 @@ pub struct Strip {
     /// What shows in place of the volume's number while something else
     /// moves the volume (see [`Strip::automatic`]).
     automatic: gtk::Label,
-    over: gtk::Box,
+    over: adw::WrapBox,
     /// The way to the clipping protection, which a page hides where it does
     /// nothing.
     pub protection: gtk::Button,

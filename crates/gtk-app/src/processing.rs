@@ -132,6 +132,57 @@ pub(crate) fn fault_banner() -> adw::Banner {
     banner
 }
 
+/// Show `said`, a title and the button's label if any, on `banner`, or hide
+/// it for `None`. One that comes or changes in sight is told to a screen
+/// reader, and the focus it takes away goes to the next control.
+pub(crate) fn say_fault(banner: &adw::Banner, said: Option<(&str, Option<&str>)>) {
+    let focus = banner.root().and_then(|root| root.focus());
+    let held = focus.is_some_and(|focus| focus.is_ancestor(banner));
+    let news = if let Some((title, button)) = said {
+        // A banner's title is markup.
+        let title = glib::markup_escape_text(title);
+        let news = !banner.is_revealed() || banner.title() != title;
+        banner.set_title(&title);
+        banner.set_button_label(button);
+        news
+    } else {
+        false
+    };
+    banner.set_revealed(said.is_some());
+    let buttonless = said.is_none_or(|(_, button)| button.is_none());
+    if !banner.is_mapped() || !(news || held && buttonless) {
+        return;
+    }
+    let (weak, said) = (
+        banner.downgrade(),
+        said.filter(|_| news).map(|(title, _)| title.to_owned()),
+    );
+    // Once the rest of the window took the same change, which can rest the
+    // control that has the focus.
+    glib::idle_add_local_once(move || {
+        let Some(banner) = weak.upgrade() else {
+            return;
+        };
+        let focus = || {
+            let focus = banner.root().and_then(|root| root.focus());
+            focus.filter(|focus| focus.is_sensitive() && focus.is_mapped())
+        };
+        if focus().is_none_or(|focus| buttonless && focus.is_ancestor(&banner))
+            && !(!buttonless && banner.child_focus(gtk::DirectionType::TabForward))
+            && let Some(page) = banner.parent()
+            && !page.child_focus(gtk::DirectionType::TabForward)
+            && let Some(root) = banner.root()
+        {
+            // Every control past the banner rests: from the window's first.
+            root.set_focus(None::<&gtk::Widget>);
+            root.child_focus(gtk::DirectionType::TabForward);
+        }
+        if let (Some(focus), Some(said)) = (focus(), said) {
+            crate::announce(&focus, &said);
+        }
+    });
+}
+
 /// A row that pushes subpage `tag`, with `icon`, `title` and `subtitle`.
 pub(crate) fn way_row(
     tag: &str,
@@ -483,26 +534,30 @@ impl Processing {
     /// service stopped is the banner over every page.
     fn show_banner(&self, state: &State) {
         let away = crate::client::away(&self.client);
-        let problem = Fault::of_output(state, away).filter(|fault| *fault != Fault::Stopped);
+        // WirePlumber in a loop loads nothing: the banner over every page
+        // says that.
+        let looping = crate::client::looping(&self.client);
+        let problem = Fault::of_output(state, away)
+            .filter(|fault| *fault != Fault::Stopped && !(looping && *fault == Fault::NotLoaded));
         // An update to finish is no failure.
         set_class(&self.banner, "error", problem != Some(Fault::Outdated));
         let problem = problem.map(|fault| (fault.sentence(), fault.fix()));
-        self.banner.set_revealed(problem.is_some());
         self.banner_fix.set(problem.as_ref().map(|(_, fix)| *fix));
         if let Some((title, fix)) = problem {
             let waiting =
                 fix == Fix::RestartSoundService && crate::client::restarting(&self.client);
             // While it restarts, the title says so and no button waits
-            // disabled; a banner's title is markup.
+            // disabled.
             let title = if waiting {
                 tr("Restarting the sound service…")
             } else {
                 title
             };
-            self.banner.set_title(&glib::markup_escape_text(&title));
             let label = (!waiting).then(|| fix.label());
-            self.banner.set_button_label(label.as_deref());
+            say_fault(&self.banner, Some((&title, label.as_deref())));
             self.fix_action.set_enabled(!waiting);
+        } else {
+            say_fault(&self.banner, None);
         }
     }
 
@@ -535,6 +590,7 @@ impl Processing {
     /// first card says so.
     pub fn show_output(&self, any: bool) {
         self.any_output.set(any);
+        self.show_banner(&self.state.borrow());
         self.show_no_device();
     }
 

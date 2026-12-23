@@ -11,16 +11,16 @@ parou**, e as páginas mostram só um traço na lista. **Reiniciar o serviço
 de som** reinicia o PipeWire, o pipewire-pulse e o WirePlumber pelo systemd
 do seu usuário, como `systemctl --user restart pipewire.service
 pipewire-pulse.service wireplumber.service`; enquanto isso a faixa diz
-**Reiniciando o serviço de som…**, e uma falha aparece com a palavra do
-systemd. Quando o PipeWire
-volta, pelo botão ou sozinho, a janela volta junto, sem precisar abrir de
+**Reiniciando o serviço de som…**. Quando o reinício falha, um aviso diz o
+que fazer, com a palavra do systemd para copiar e um botão para o relatório
+para o suporte. Quando o PipeWire volta, pelo botão ou sozinho, a janela volta junto, sem precisar abrir de
 novo.
 
 ## O serviço de som está reiniciando sem parar
 
 Quando o WirePlumber, que escolhe onde o som toca, cai 3 vezes ou mais em
 um minuto, a faixa diz quantas vezes ele caiu no último minuto, e a lista
-diz "Instável" ao lado do microfone em Falar. A janela vê o WirePlumber
+diz "Instável" ao lado da saída em Ouvir e do microfone em Falar. A janela vê o WirePlumber
 sair e voltar pelo próprio PipeWire, sem consultar nada de tempos em
 tempos. **Reiniciar o serviço de som** reinicia os três serviços. Se
 depois disso ele continua caindo, a faixa diz que ele continua caindo
@@ -41,7 +41,9 @@ som** reinicia o WirePlumber, que lê a configuração de novo.
 
 Se a janela não consegue ler as configurações do BigSound, ela mostra
 **Não foi possível ler as configurações do BigSound** no lugar dos controles,
-com o motivo e o botão **Tentar de novo**.
+com o motivo, o que fazer e os botões **Tentar de novo** e **Relatório para
+o suporte…**. Um motivo é um BigSound mais novo ter salvo as configurações
+antes de você voltar para uma versão anterior: atualize-o de novo.
 
 ## Não sai som
 

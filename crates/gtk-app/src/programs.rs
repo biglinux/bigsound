@@ -559,7 +559,7 @@ impl Programs {
         let Some(graph) = graph else {
             self.show_system(None);
             // The window's own banner says the sound service stopped.
-            self.banner.set_revealed(false);
+            crate::processing::say_fault(&self.banner, None);
             self.voice_card.show(false, (false, &[]), None);
             self.voice_shown.replace(None);
             return;
@@ -729,11 +729,11 @@ impl Programs {
     /// shown: why it cannot act, and its settings while a program playing
     /// has its voice highlighted.
     fn show_filter(&self, shown: VoiceShown) {
+        let (readiness, settings, cleaned) = &shown;
+        self.show_voice_banner(readiness);
         if self.voice_shown.borrow().as_ref() == Some(&shown) {
             return;
         }
-        let (readiness, settings, cleaned) = &shown;
-        self.show_voice_banner(readiness);
         let shows = voice_usable(readiness) && !cleaned.is_empty() && settings.is_some();
         let focus = self.page.root().and_then(|root| root.focus());
         let focus_lost =
@@ -751,14 +751,18 @@ impl Programs {
 
     /// Why the voice cannot be highlighted, with the action that fixes it.
     fn show_voice_banner(&self, readiness: &Readiness) {
-        let (message, action) = match voice_problem(readiness) {
-            Some((message, fix)) => (message, Some(fix.label())),
-            None => (String::new(), None),
-        };
-        // A banner's title is markup.
-        self.banner.set_title(&glib::markup_escape_text(&message));
-        self.banner.set_button_label(action.as_deref());
-        self.banner.set_revealed(!message.is_empty());
+        // WirePlumber in a loop loads nothing: the banner over every page
+        // says that.
+        let looping = self.audio.upgrade().is_some_and(|audio| audio.looping());
+        let problem = voice_problem(readiness)
+            .filter(|_| !(looping && *readiness == Readiness::NotLoaded))
+            .map(|(message, fix)| (message, fix.label()));
+        crate::processing::say_fault(
+            &self.banner,
+            problem
+                .as_ref()
+                .map(|(message, action)| (message.as_str(), Some(action.as_str()))),
+        );
     }
 
     /// The media player of the program playing `node`, if one matches.
@@ -859,7 +863,10 @@ impl Programs {
             gettextrs::ngettext(one, many, forms).replace("{count}", &count.to_string())
         };
         let mut parts = Vec::new();
-        let playing = playing(graph).len();
+        let playing = playing(graph)
+            .into_iter()
+            .filter(|node| node.state == NodeState::Running)
+            .count();
         if playing > 0 {
             parts.push(counted(playing, "{count} playing", "{count} playing"));
         }

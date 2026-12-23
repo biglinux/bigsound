@@ -175,13 +175,16 @@ impl Fix {
     pub fn press(self, client: Rc<Client>, enabled: bool, banner: adw::Banner) {
         glib::spawn_future_local(async move {
             if let Err(error) = self.apply(&client, enabled).await {
-                let title = match self {
+                match self {
                     Fix::RestartWirePlumber | Fix::RestartSoundService => {
-                        tr("Could not restart the sound service")
+                        crate::restart_failed(&banner, &error);
                     }
-                    Fix::Reload | Fix::TryAgain => tr("Could not apply the change"),
-                };
-                crate::show_error(&banner, &title, &crate::cause(&error));
+                    Fix::Reload | Fix::TryAgain => crate::show_error(
+                        &banner,
+                        &tr("Could not apply the change"),
+                        &crate::cause(&error),
+                    ),
+                }
             }
         });
     }

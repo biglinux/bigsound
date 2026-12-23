@@ -323,11 +323,7 @@ fn restart_row(client: &Weak<Client>) -> adw::ActionRow {
                     button.set_label(&tr("Restarted"));
                     crate::announce(&button, &tr("The sound service restarted"));
                 }
-                Err(error) => crate::show_error(
-                    &button,
-                    &tr("Could not restart the sound service"),
-                    &crate::cause(&error),
-                ),
+                Err(error) => crate::restart_failed(&button, &error),
             }
         });
     });

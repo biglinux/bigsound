@@ -973,7 +973,8 @@ impl Graph {
     }
 
     /// Whether anything is playing into this node right now: a sink some
-    /// program's sound reaches, however many hops away.
+    /// running program's sound reaches, however many hops away. A program
+    /// paused stays linked and plays nothing.
     ///
     /// This is what the mixer's "In use" says, what decides whether a meter is
     /// worth opening, and what keeps an output on the card when the list is
@@ -1009,7 +1010,7 @@ impl Graph {
                 let Some(source) = self.nodes.get(&link.output_node) else {
                     continue;
                 };
-                if source.kind == NodeKind::PlaybackStream {
+                if source.kind == NodeKind::PlaybackStream && source.state == NodeState::Running {
                     return true;
                 }
                 if !seen.contains(&link.output_node) {

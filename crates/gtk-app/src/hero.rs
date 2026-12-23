@@ -7,7 +7,9 @@
 use crate::audio::Audio;
 use crate::client::{self, Client, Command};
 use crate::controls::{Unit, number_label, typed_number};
-use crate::device_card::{Pill, Readiness, in_use_card, line, line_title, tile, tiles};
+use crate::device_card::{
+    Pill, Readiness, in_use_card, line, line_title, status_line, tile, tiles,
+};
 use crate::device_head::DeviceHead;
 use crate::devices;
 use crate::layout::text;
@@ -17,7 +19,7 @@ use crate::running::Running;
 use crate::silence::{self, ProgramName, Said};
 use crate::tr;
 use crate::volume_line::VolumeLine;
-use bigsound_audio::{AudioCommand, GlobalId, Graph, NodeKind};
+use bigsound_audio::{AudioCommand, GlobalId, Graph, NodeKind, NodeState};
 use bigsound_core::adjustments::SYNC_MS;
 use bigsound_core::state::State;
 use gtk::glib;
@@ -362,12 +364,8 @@ impl Hero {
         let head = DeviceHead::new(NodeKind::Sink, (&weak_audio, client));
         let pill = Pill::new();
         let meter = Meter::of_played(Size::Segments, &tr("Nothing playing"));
-        meter.set_hexpand(true);
-        meter.set_halign(gtk::Align::End);
         meter.set_valign(gtk::Align::Center);
-        let status = gtk::Box::builder().spacing(16).build();
-        status.append(&pill.root);
-        status.append(&meter);
+        let status = status_line(&pill, &meter);
         let (problem, problem_text, fix) = problem_line();
         let volume = VolumeLine::new(true, &weak_audio);
         volume.click_through(&weak_audio);
@@ -679,7 +677,9 @@ impl Hero {
         };
         crate::programs::playing(graph)
             .into_iter()
-            .find(|node| upstream.contains(&node.id) && audible(node.id))
+            .find(|node| {
+                node.state == NodeState::Running && upstream.contains(&node.id) && audible(node.id)
+            })
             .map(|node| (self.program_name)(node))
             .filter(|name| !name.is_empty())
     }

@@ -114,7 +114,8 @@ fn remove_voice(path: &Path) -> std::io::Result<()> {
 ///
 /// When the settings cannot be changed or published: the voice is kept,
 /// and [`std::io::ErrorKind::WouldBlock`] says another program held their
-/// lock or BigSound's, or records a voice. When the file cannot be removed.
+/// lock or BigSound's, [`std::io::ErrorKind::ResourceBusy`] that one records
+/// a voice. When the file cannot be removed.
 pub fn delete() -> std::io::Result<()> {
     let path =
         voice_file().ok_or_else(|| std::io::Error::other("no data directory holds a voice"))?;

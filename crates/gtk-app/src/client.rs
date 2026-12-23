@@ -436,7 +436,9 @@ pub struct Ui {
     pub detail: gtk::Label,
     /// Reads the state again.
     pub again: gtk::Button,
-    pub view_actions: Vec<gio::SimpleAction>,
+    /// Opens the support report.
+    pub report: gtk::Button,
+    pub control_actions: Vec<gio::SimpleAction>,
     /// Shows a state on the controls, with the values of its profile,
     /// which the sliders mark.
     pub sync: StateListener,
@@ -449,7 +451,7 @@ impl Ui {
         let Some(notice) = notice else {
             self.spinner.set_spinning(false);
             self.pages.set_visible_child_name("controls");
-            self.enable_views(true);
+            self.enable_control_actions(true);
             return;
         };
         let (icon, title, description, error) = match notice {
@@ -458,7 +460,7 @@ impl Ui {
                 Some("dialog-warning-symbolic"),
                 tr("Could not read BigSound's settings"),
                 Some(tr(
-                    "BigSound reads its settings and the sound service to adjust the sound.",
+                    "Try again. If it stays like this, update BigSound: a newer one may have saved these settings. The support report says what is wrong.",
                 )),
                 Some(error),
             ),
@@ -478,14 +480,18 @@ impl Ui {
         self.detail.set_visible(error.is_some());
         self.detail.set_text(error.as_deref().unwrap_or_default());
         self.again.set_visible(error.is_some());
+        self.report.set_visible(error.is_some());
         self.pages.set_visible_child_name("status");
-        self.enable_views(false);
+        if self.again.is_visible() {
+            self.again.grab_focus();
+        }
+        self.enable_control_actions(false);
     }
 
-    /// The shortcuts to the pages and the preset actions act on the
-    /// controls only.
-    fn enable_views(&self, enabled: bool) {
-        for action in &self.view_actions {
+    /// The preset actions and those that focus a control act on the controls
+    /// only.
+    fn enable_control_actions(&self, enabled: bool) {
+        for action in &self.control_actions {
             action.set_enabled(enabled);
         }
     }
@@ -847,7 +853,7 @@ impl Client {
         ui.show(None);
         // A preset keeps the adjustments, and Original sound has none.
         let save = ui
-            .view_actions
+            .control_actions
             .iter()
             .find(|action| action.name() == "save-preset");
         if let Some(save) = save {
@@ -1556,17 +1562,21 @@ pub fn away(client: &Weak<Client>) -> bool {
     client.upgrade().is_some_and(|client| client.away())
 }
 
+/// Whether WirePlumber restarts in a loop, which the window's banner says.
+pub fn looping(client: &Weak<Client>) -> bool {
+    client
+        .upgrade()
+        .and_then(|client| client.audio.upgrade())
+        .is_some_and(|audio| audio.looping())
+}
+
 /// Restart WirePlumber, which loads BigSound's configuration; a failure
 /// shows over `widget`.
 pub fn restart_wireplumber(widget: &impl IsA<gtk::Widget>) {
     let widget = widget.clone().upcast::<gtk::Widget>();
     glib::spawn_future_local(async move {
         if let Err(error) = restart_units(&[WIREPLUMBER]).await {
-            show_error(
-                &widget,
-                &tr("Could not restart the sound service"),
-                &crate::cause(&error),
-            );
+            crate::restart_failed(&widget, &error);
         }
     });
 }

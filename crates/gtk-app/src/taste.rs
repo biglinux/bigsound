@@ -305,19 +305,21 @@ impl Surround {
 
 /// Stereo and protection: the stereo width and Clipping protection, and
 /// under them the fine settings, the ceiling and the release applying with
-/// the protection on: the group, the switch and those two rows with their
-/// sliders.
+/// the protection on: the group, the switch, the width's slider and those
+/// two rows with their sliders.
 fn protection_group(
     controls: &Controls,
 ) -> (
     adw::PreferencesGroup,
     gtk::Switch,
+    gtk::Scale,
     [(adw::PreferencesRow, gtk::Scale); 2],
 ) {
     let group = adw::PreferencesGroup::builder()
         .title(tr("Stereo and protection"))
         .build();
-    group.add(&detail_row(controls, "bigspace:width"));
+    let width = controls.slider(detail("bigspace:width"), gtk::Orientation::Horizontal, true);
+    group.add(&value_row(&width));
     let limiter = controls.switch("bigloud:limiter");
     group.add(&switch_row(
         &limiter,
@@ -336,7 +338,7 @@ fn protection_group(
     });
     fine.add_row(&detail_row(controls, "bigbass:loudness_db"));
     group.add(&fine);
-    (group, limiter, limited)
+    (group, limiter, width.scale.clone(), limited)
 }
 
 /// My profiles: Save as profile… and the way to the saved ones.
@@ -368,6 +370,8 @@ pub struct Taste {
     pub page: adw::PreferencesPage,
     /// Clipping protection, where the note above 100 % leads.
     pub limiter: gtk::Switch,
+    /// Stereo width.
+    width: gtk::Scale,
     /// The output over what the person changed, and Back to normal.
     head: adw::ActionRow,
     restore: gtk::Button,
@@ -416,13 +420,14 @@ impl Taste {
             &tr("Draw the sound's curve or correct your headphones' sound"),
         ));
         page.add(&equalizer);
-        let (protection, limiter, limited) = protection_group(controls);
+        let (protection, limiter, width, limited) = protection_group(controls);
         page.add(&protection);
         let (profiles, save) = profiles_group(presets);
         page.add(&profiles);
         let taste = Rc::new(Taste {
             page,
             limiter,
+            width,
             head,
             restore,
             original_note,
@@ -517,12 +522,13 @@ impl Taste {
         if held {
             big_gtk_kit::switch::set_active(&self.limiter, true);
         }
-        self.limiter.set_sensitive(!held);
+        // A screen reader is told that a control rests only by the control
+        // itself, not by its group.
+        self.limiter.set_sensitive(settings && !held);
+        self.width.set_sensitive(settings);
         for (row, scale) in &self.limited {
             row.set_sensitive(limiter);
-            // GTK reports a widget disabled to a screen reader only when the
-            // widget itself is insensitive, not its row.
-            scale.set_sensitive(limiter);
+            scale.set_sensitive(settings && limiter);
         }
         let note = if held {
             Some(tr("This output keeps it on so its sound does not distort"))
@@ -544,9 +550,8 @@ impl Taste {
         surround.angle.sync(state, voiced);
         let (row, scale) = &surround.amount;
         row.set_sensitive(voiced);
-        // A screen reader hears a slider disabled only when the slider
-        // itself is insensitive, not its row.
-        scale.set_sensitive(voiced);
+        scale.set_sensitive(settings && voiced);
+        surround.depth.set_sensitive(settings);
         surround.group.set_description(
             (!voiced)
                 .then(|| tr("Amount and speaker angle apply with Soft, Natural or Intense depth"))

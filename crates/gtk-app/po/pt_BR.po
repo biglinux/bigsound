@@ -210,8 +210,11 @@ msgstr "Não foi possível ler as configurações do BigSound"
 msgid "BigSound could not read its settings."
 msgstr "O BigSound não conseguiu ler as configurações."
 
-msgid "BigSound reads its settings and the sound service to adjust the sound."
-msgstr "O BigSound lê suas configurações e o serviço de som para ajustar o som."
+msgid "Try again. If it stays like this, update BigSound: a newer one may have saved these settings. The support report says what is wrong."
+msgstr "Tente de novo. Se continuar assim, atualize o BigSound: uma versão mais nova pode ter salvo estas configurações. O relatório para o suporte diz o que está errado."
+
+msgid "Restart the computer. If the sound still does not come back, open the support report."
+msgstr "Reinicie o computador. Se o som ainda não voltar, abra o relatório para o suporte."
 
 msgid "Try again"
 msgstr "Tentar de novo"

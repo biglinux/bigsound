@@ -6,6 +6,7 @@ fn node(id: GlobalId, kind: NodeKind, name: &str) -> Node {
         id,
         serial: Some(u64::from(id) + 1000),
         kind,
+        state: NodeState::Running,
         name: name.to_owned(),
         label: name.to_owned(),
         ..Node::default()
@@ -74,6 +75,11 @@ fn sink_in_use_while_playing() {
     assert!(graph.is_in_use(2));
     // The recorder is not use of the speakers; it is use of their output.
     assert!(!graph.is_in_use(3));
+    // A program paused keeps its link.
+    graph.set_state(1, NodeState::Suspended);
+    assert!(!graph.is_in_use(2), "the player is paused");
+    graph.set_state(1, NodeState::Running);
+    assert!(graph.is_in_use(2));
     graph.remove(1);
     assert!(!graph.is_in_use(2), "the player left and the sink is idle");
 }

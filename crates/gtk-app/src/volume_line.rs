@@ -26,6 +26,8 @@ pub struct VolumeLine {
     node: Rc<Cell<Option<GlobalId>>>,
     output: bool,
     muted: Cell<bool>,
+    /// The device shown tells no volume.
+    unknown: Cell<bool>,
     /// Set while the line shows a value, which it then does not write.
     updating: Cell<bool>,
     /// Where a device's volume plays its click, for an output's line.
@@ -90,6 +92,7 @@ impl VolumeLine {
             node,
             output,
             muted: Cell::new(false),
+            unknown: Cell::new(false),
             updating: Cell::new(false),
             clicks: RefCell::default(),
             write: Box::new(write),
@@ -131,6 +134,15 @@ impl VolumeLine {
                 (line.write)(Change::Muted(mute.is_active()));
             }
         });
+        // Enter on a number means to hear it, the one already set too.
+        if let Some(entry) = self.percent.delegate().and_downcast::<gtk::Text>() {
+            let mute = self.mute.downgrade();
+            entry.connect_activate(move |_| {
+                if let Some(mute) = mute.upgrade().filter(|mute| mute.is_active()) {
+                    mute.set_active(false);
+                }
+            });
+        }
         // Runs after the typed number has set the scale and written its text.
         let weak = Rc::downgrade(self);
         self.percent.connect_editing_notify(move |percent| {
@@ -169,8 +181,13 @@ impl VolumeLine {
         }
         let muted = self.mute.is_active();
         set_class(&self.percent, "warning", muted);
-        self.percent
-            .set_text(&if muted { mixer::muted_text() } else { shown });
+        self.percent.set_text(&if self.unknown.get() {
+            String::new()
+        } else if muted {
+            mixer::muted_text()
+        } else {
+            shown
+        });
     }
 
     fn mute_icon(&self) {
@@ -220,8 +237,8 @@ impl VolumeLine {
     }
 
     /// Show `volume`, of `node` when it is a node's, unless the person holds
-    /// the scale. No node rests the line at 0, unmuted; a node whose level
-    /// has not arrived keeps the value shown.
+    /// the scale. The line rests at 0, unmuted, with no node, and with one
+    /// that tells no volume, which has no number either.
     pub fn show(&self, node: Option<GlobalId>, volume: Option<&Volume>) {
         self.updating.set(true);
         // A number typed for another device is not this one's.
@@ -232,6 +249,7 @@ impl VolumeLine {
         self.mute.set_sensitive(volume.is_some());
         self.scale.set_sensitive(volume.is_some());
         self.muted.set(volume.is_some_and(|volume| volume.muted));
+        self.unknown.set(node.is_some() && volume.is_none());
         self.updating.set(true);
         if let Some(volume) = volume {
             let percent = volume.percent();
@@ -239,7 +257,7 @@ impl VolumeLine {
                 self.scale.set_value(percent.round());
             }
             self.mute.set_active(volume.muted);
-        } else if node.is_none() && !mixer::held(&self.scale) {
+        } else if !mixer::held(&self.scale) {
             self.scale.set_value(0.0);
             self.mute.set_active(false);
         }

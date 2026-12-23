@@ -7,7 +7,9 @@ use super::{ECHO_OFF, MicrophoneChain, Writer, switch_word};
 use crate::audio::Audio;
 use crate::client::{Client, Command, send};
 use crate::controls::{Slider, Spec, Unit};
-use crate::device_card::{Pill, Readiness, in_use_card, line, line_title, tile, tiles};
+use crate::device_card::{
+    Pill, Readiness, in_use_card, line, line_title, status_line, tile, tiles,
+};
 use crate::device_head::DeviceHead;
 use crate::devices::{calibration, listen_back::ListenBack};
 use crate::layout::text;
@@ -72,12 +74,8 @@ impl MicrophoneCard {
         let head = DeviceHead::new(NodeKind::Source, (audio, client));
         let pill = Pill::new();
         let meter = Meter::new(Size::Segments, &tr("Microphone not in use now"));
-        meter.set_hexpand(true);
-        meter.set_halign(gtk::Align::End);
         meter.set_valign(gtk::Align::Center);
-        let status = gtk::Box::builder().spacing(16).build();
-        status.append(&pill.root);
-        status.append(&meter);
+        let status = status_line(&pill, &meter);
         let titles = gtk::SizeGroup::new(gtk::SizeGroupMode::Horizontal);
         let volume = VolumeLine::new(false, audio);
         let volume_line = line(&line_title(&tr("Volume"), &titles), &volume.root);

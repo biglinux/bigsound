@@ -27,7 +27,6 @@ use bigsound_core::microphone_chains::{
 use bigsound_core::state::State;
 use card::MicrophoneCard;
 use cleaning::Cleaning;
-use gtk::glib;
 use gtk::prelude::*;
 use libadwaita as adw;
 use std::cell::{Cell, RefCell};
@@ -397,30 +396,20 @@ impl Speak {
     /// The banner with a `fault`'s sentence and fix; it takes no room
     /// without one.
     fn show_fault(&self, fault: Option<(String, Fix)>) {
-        let focus = self.page.root().and_then(|root| root.focus());
-        let focus_lost = fault.is_none()
-            && focus
-                .as_ref()
-                .is_some_and(|focus| focus.is_ancestor(&self.banner));
-        self.banner.set_visible(fault.is_some());
-        self.banner.set_revealed(fault.is_some());
-        if let Some((said, fix)) = fault {
-            self.banner_fix.set(fix);
-            self.banner.set_button_label(Some(&fix.label()));
-            // A banner's title is markup.
-            let title = glib::markup_escape_text(&said);
-            if self.banner.title() != title {
-                self.banner.set_title(&title);
-                if let Some(focus) = focus.filter(|_| self.page.is_mapped()) {
-                    crate::announce(&focus, &said);
-                }
-            }
-        } else {
-            // The same fault again is news again.
-            self.banner.set_title("");
+        let label = fault.as_ref().map(|(_, fix)| fix.label());
+        if fault.is_some() {
+            self.banner.set_visible(true);
         }
-        if focus_lost {
-            self.page.child_focus(gtk::DirectionType::TabForward);
+        crate::processing::say_fault(
+            &self.banner,
+            fault
+                .as_ref()
+                .map(|(said, _)| (said.as_str(), label.as_deref())),
+        );
+        if let Some((_, fix)) = fault {
+            self.banner_fix.set(fix);
+        } else {
+            self.banner.set_visible(false);
         }
     }
 

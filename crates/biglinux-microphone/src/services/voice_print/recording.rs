@@ -246,16 +246,18 @@ fn listen(
 ///
 /// # Errors
 ///
-/// [`std::io::ErrorKind::WouldBlock`] while another program holds it.
+/// [`std::io::ErrorKind::ResourceBusy`] at once while another program
+/// holds it.
 pub(super) fn lock() -> std::io::Result<crate::config::storage::SettingsLock> {
     crate::config::storage::SettingsLock::at(
         &crate::config::settings_file().with_extension("recording.lock"),
         std::time::Duration::ZERO,
     )
     .map_err(|e| match e.kind() {
-        std::io::ErrorKind::WouldBlock => {
-            std::io::Error::new(e.kind(), "another voice recording is running")
-        }
+        std::io::ErrorKind::WouldBlock => std::io::Error::new(
+            std::io::ErrorKind::ResourceBusy,
+            "another voice recording is running",
+        ),
         _ => e,
     })
 }

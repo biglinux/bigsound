@@ -176,7 +176,6 @@ list.speak-filter .slider-row { padding: 12px 18px 8px; }
 .advice.caution image { color: var(--warning-color); }
 .advice.note { background-color: alpha(var(--accent-bg-color), 0.10); }
 .advice.note image { color: var(--accent-color); }
-.listen-block { border-radius: 18px; padding: 16px 18px; }
 /* Speak: Only my voice, its tag in the accent, and the recording's warning
    in bold. */
 .status-tag {

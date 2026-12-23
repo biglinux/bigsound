@@ -16,10 +16,9 @@
 //!
 //! A stream's `voice.stream` entry wins over its `voice.kept` one, and either
 //! over its program's. `processing.lua` loads the
-//! filter while a stream or program is chosen and the microphone app's
-//! request in [`VOICE_FILTER`] allows it, and tells why it is loaded or not
-//! in [`CLEANING`] (see [`readiness`]). The filter's settings are the
-//! microphone app's (see [`set_setting`]).
+//! filter while a stream or program is chosen, with the microphone app's
+//! settings in [`VOICE_FILTER`] (see [`set_setting`]), and tells why it is
+//! loaded or not in [`CLEANING`] (see [`readiness`]).
 //!
 //! [`DEVICES`]: crate::metadata::DEVICES
 //! [`VOICE_FILTER`]: crate::metadata::VOICE_FILTER

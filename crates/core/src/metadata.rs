@@ -86,7 +86,8 @@ const HELD_CEILING_DB: f64 = -1.0;
 /// The entry `processing.lua` applies to the converter of a device (see
 /// [`entry_key`]) that plays `profile` with `controls` (complete, see
 /// [`crate::controls::with_defaults`]), head model `model` and
-/// `corrections`: for Original sound only the graph, [`ORIGINAL_GRAPH`]; for
+/// `corrections`: for Original sound the graph, [`ORIGINAL_GRAPH`], and the
+/// values the corrections set over the profile Automatic picks next; for
 /// every other profile [`CHAIN_GRAPH`], the head model, angle and voicing
 /// whose impulse responses it loads (no voicing: none), and the values of
 /// its internal controls,
@@ -104,7 +105,9 @@ pub fn device_entry(
     corrections: &Corrections,
 ) -> serde_json::Value {
     if profile == ORIGINAL {
-        return serde_json::json!({ "graph": ORIGINAL_GRAPH });
+        let mut entry = serde_json::json!({ "graph": ORIGINAL_GRAPH });
+        carry(&mut entry, corrections);
+        return entry;
     }
     let angle = Angle::of(controls);
     let mut params: BTreeMap<String, f64> = all_values(controls)
@@ -129,10 +132,15 @@ pub fn device_entry(
     if let Some((voicing, _)) = hrtf_voicing(controls[HRTF_MODE]) {
         entry["voicing"] = voicing.into();
     }
+    carry(&mut entry, corrections);
+    entry
+}
+
+/// Give `entry` the [`carried_values`] of `corrections`, when there are any.
+fn carry(entry: &mut serde_json::Value, corrections: &Corrections) {
     if !corrections.is_empty() {
         entry["carried"] = serde_json::json!(carried_values(corrections));
     }
-    entry
 }
 
 /// The values `corrections` set over whichever profile plays: the
@@ -537,8 +545,8 @@ pub const CANCELER: &str = "canceller";
 
 /// The [`DEVICES`] entry of what the microphone app asks of the Voice filter
 /// `processing.lua` loads (see [`crate::voice`]): a JSON object of
-/// `enabled`, the noise `model`, `channels`, `intensity`, the sink's
-/// `description` and the `params` of the filter's graph.
+/// the noise `model`, `channels`, `intensity`, the sink's `description` and
+/// the `params` of the filter's graph.
 pub const VOICE_FILTER: &str = "voice-filter";
 
 /// The settings of the Voice filter as [`VOICE_FILTER`] holds them.
@@ -563,8 +571,8 @@ impl VoiceFilter {
 
 /// The [`METADATA`] entry where `processing.lua` tells whether it loaded
 /// the Voice filter, and why (see [`Hosted`]): loaded, `chosen` (a program or
-/// stream plays through it); otherwise `none` (nothing chosen), `off` (the
-/// microphone app's switch is off), `fault` or `failed`.
+/// stream plays through it); otherwise `none` (nothing chosen), `fault` or
+/// `failed`.
 pub const CLEANING: &str = "cleaning";
 
 /// What `processing.lua` tells of a module it hosts inside WirePlumber, in
@@ -735,6 +743,35 @@ mod tests {
         }
     }
 
+    /// A device left on Original sound by Automatic keeps its correction for
+    /// the profile the rules pick later.
+    #[test]
+    fn original_carries_corrections() {
+        use crate::correction::{Answer, Hearing, Taken};
+        let profile = &crate::profiles::bundled_profiles()[ORIGINAL];
+        let corrections = Corrections {
+            headphone: None,
+            hearing: Some(Hearing::tested(
+                [[-40.0; 6], [-70.0; 6]].map(|ear| ear.map(Answer::Heard)),
+                Taken::default(),
+            )),
+        };
+        let controls = with_defaults(&profile.params);
+        let entry = choice_entry(
+            ORIGINAL,
+            false,
+            &profile.hrtf.model,
+            &controls,
+            &corrections,
+        );
+        assert_eq!(entry["graph"], ORIGINAL_GRAPH);
+        assert_eq!(entry["carried"][LIMITER], 1.0);
+        assert!(
+            entry["carried"]["correction_l:1 gain"].is_number(),
+            "{entry}"
+        );
+    }
+
     /// The outputs played on at once reach the mirror as one entry, which
     /// goes once they are no more than one; the fine-tune alone writes none.
     #[test]
@@ -802,6 +839,22 @@ mod tests {
             };
             assert_eq!(listening.is_of(sink), names, "{key}");
         }
+    }
+
+    /// One microphone's name may start another's: each finds its own entry.
+    #[test]
+    fn capturing_found_by_whole_name() {
+        let capturing: BTreeMap<String, Capturing> =
+            ["alsa_input.usb-Mic", "alsa_input.usb-Mic.2::mic-input"]
+                .map(|key| (key.to_owned(), Capturing::default()))
+                .into();
+        let found = |name: &str| Capturing::of(&capturing, name).map(|(key, _)| key.as_str());
+        assert_eq!(found("alsa_input.usb-Mic"), Some("alsa_input.usb-Mic"));
+        assert_eq!(
+            found("alsa_input.usb-Mic.2"),
+            Some("alsa_input.usb-Mic.2::mic-input")
+        );
+        assert_eq!(found("alsa_input.usb"), None);
     }
 
     /// A change writes the entry of each device remembered, removes those
@@ -943,6 +996,7 @@ mod tests {
         let boosted = render(-40.0, 0.0);
         assert_eq!(boosted["params"]["bigloud:limiter"], 1.0);
         assert_eq!(boosted["params"]["bigloud:ceiling_db"], -1.0);
+        assert_eq!(boosted["carried"][LIMITER], 1.0);
         let flat = render(-70.0, -3.0);
         assert_eq!(flat["params"]["bigloud:limiter"], 0.0);
         assert_eq!(flat["params"]["bigloud:ceiling_db"], 0.0);

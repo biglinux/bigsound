@@ -251,9 +251,9 @@ fn listen(
 /// # Errors
 ///
 /// When no microphone has that name, its filters do not step aside or come
-/// back before the end, no audio arrives, the voice cannot be saved or the microphones' entries
-/// cannot be published: the voice file is as it was, but after a failed
-/// publish that follows a save.
+/// back before the end, no audio arrives, the voice cannot be saved or the
+/// microphones' entries cannot be published: the voice file is as it was, but
+/// after a failed publish that follows a save.
 pub fn record(
     microphone: &str,
     stop: &AtomicBool,

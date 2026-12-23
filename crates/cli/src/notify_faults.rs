@@ -295,9 +295,10 @@ fn withdraw(conn: &zbus::Connection, shown: &AtomicU32) {
 }
 
 /// Whether a call to the notification server that failed with `e` leaves no
-/// notification behind: the server's own error for an id it does not hold, or the bus's
-/// for a server gone. A call the bus refused or left unanswered may leave it
-/// on screen; a server that leaves its name ends it in `follow_notification`.
+/// notification behind: the server's own error for an id it does not hold, or
+/// the bus's for a server gone. A call the bus refused or left unanswered may
+/// leave it on screen; a server that leaves its name ends it in
+/// `follow_notification`.
 fn gone(e: &zbus::Error) -> bool {
     match e {
         zbus::Error::MethodError(..) => true,

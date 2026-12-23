@@ -2120,6 +2120,11 @@ def hearing_test(gui, work):
     assert next(s for s in volume() if s['name'] == SINK)['mute'], 'the mute lifted by the test'
     gui.run(['pactl', 'set-sink-mute', SINK, '0'])
     press('Continuar', 'button')
+    # Long enough for a whole beep to go unseen, and too short for three.
+    gui.session.pipewire.send_signal(signal.SIGSTOP)
+    time.sleep(5.8)
+    gui.session.pipewire.send_signal(signal.SIGCONT)
+    wait_for(lambda: tone_on('FL'), 'the beeps back after the sound server stalled')
     answer('Usar este ajuste')
     captures.append(gui.shot('hearing-test-end'))
     press('Usar este ajuste', 'button')
@@ -2500,7 +2505,7 @@ def launch_window(gui, work):
 def start_app(gui, source, work):
     """Audio with three fake sound cards and the window; returns the app."""
     session, run = gui.session, gui.run
-    session.start_audio()
+    session.pipewire = session.start_audio()
     # Sound cards with profiles and sockets: an internal card, a
     # graphics card's HDMI and a Bluetooth headphone.
     fake_card = work / 'fake-card'

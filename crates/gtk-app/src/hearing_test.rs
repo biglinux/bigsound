@@ -35,6 +35,9 @@ const REFERENCE_DB: f64 = -45.0;
 const BEEP: Duration = Duration::from_millis(1125);
 /// How long after a beep a press still answers it.
 const REACTION: Duration = Duration::from_millis(1000);
+/// Beeps in a row that never showed in the graph before the test stops: a busy
+/// computer may show one too late.
+const LOST_BEEPS: u32 = 3;
 /// The silence after the reaction, drawn at random so the next beep cannot
 /// be timed: 1.2 to 2.5 s from the beep's end in all.
 const SILENCE_MS: (i32, i32) = (200, 1500);
@@ -175,6 +178,8 @@ struct Run {
     pressed: Cell<bool>,
     /// The beep showed in the graph: one that never does did not play.
     tone_seen: Cell<bool>,
+    /// The beeps in a row that never did.
+    lost: Cell<u32>,
     /// The reference beep goes to this ear next.
     reference_ear: Cell<usize>,
     /// The least minutes said so far: the estimate only goes down.
@@ -596,6 +601,7 @@ impl HearingTest {
             step: Cell::new(0),
             pressed: Cell::new(false),
             tone_seen: Cell::new(false),
+            lost: Cell::new(0),
             reference_ear: Cell::new(0),
             minutes: Cell::new(usize::MAX),
             found: RefCell::default(),
@@ -1000,9 +1006,16 @@ impl HearingTest {
         self.later(run, BEEP + REACTION, |test, run| test.answered(run));
     }
 
-    /// The beep's window closed: the ascent takes the answer.
+    /// The beep's window closed: the ascent takes the answer. One that did not
+    /// play is no answer and plays again.
     fn answered(&self, run: &Rc<Run>) {
-        if !run.tone_seen.get() {
+        if run.tone_seen.get() {
+            run.lost.set(0);
+        } else {
+            run.lost.update(|lost| lost + 1);
+            if run.lost.get() < LOST_BEEPS {
+                return self.present_after_silence(run);
+            }
             return self.stop(
                 run,
                 Some(&tr("The beep did not play. Check that the output is still connected, then try again.")),
@@ -1014,13 +1027,18 @@ impl HearingTest {
                 if run.ascent.borrow().confirming() {
                     run.pages.say.set_text(&tr("Right. Once more, to confirm."));
                 }
-                run.stage.set(Stage::Silent);
-                let silence = glib::random_int_range(SILENCE_MS.0, SILENCE_MS.1);
-                let silence = Duration::from_millis(u64::try_from(silence).unwrap_or(500));
-                self.later(run, silence, |test, run| test.present(run));
+                self.present_after_silence(run);
             }
             Some(answer) => self.found(run, answer),
         }
+    }
+
+    /// The next beep, after a silence of no foreseeable length.
+    fn present_after_silence(&self, run: &Rc<Run>) {
+        run.stage.set(Stage::Silent);
+        let silence = glib::random_int_range(SILENCE_MS.0, SILENCE_MS.1);
+        let silence = Duration::from_millis(u64::try_from(silence).unwrap_or(500));
+        self.later(run, silence, |test, run| test.present(run));
     }
 
     /// Heard, or Space.

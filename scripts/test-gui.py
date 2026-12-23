@@ -3223,6 +3223,7 @@ def preset_round_trip(gui, work):
     press('Importar perfil…', 'menu item')
     choose_in_dialog('Importar perfil', exported.name)
     wait_for(lambda: 'Meu perfil 1' in files(work)['presets'], 'the file imported as a profile')
+    wait_for(lambda: accessible('Opções de Meu perfil 1', 'toggle button'), 'Choose showing its tile')
     press('Menu principal', 'toggle button')
     press('Exportar perfil…', 'menu item')
     listed = wait_for(lambda: accessible('O que exportar', 'list'), 'what to export')

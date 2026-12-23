@@ -405,7 +405,10 @@ package, with its own processes and settings:
 - **The WirePlumber policy** links the canceler's capture to the
   microphone whose smart filter is `echo-cancel-source`, pins the
   canceler's reference to a physical output, and keeps the
-  `output-biglinux` output filter from becoming the default output. While
+  `output-biglinux` output filter from becoming the default output. Capture
+  and reference are linked only while a program records from the canceler,
+  directly or through a loopback or filter: the microphone closes with the
+  last one, whatever records another microphone or only shows a level. While
   the canceler runs, whoever records from that microphone records from
   `echo-cancel-source`, and `processing.lua` puts the microphone's graph on
   its converter, after the cancellation: one graph per microphone, in a
@@ -827,7 +830,7 @@ same holds when it runs in the echo canceler, inside WirePlumber.
 | `~/.config/bigsound/.lock` | the lock every program that changes the files of this folder holds while it changes them |
 | `~/.config/bigsound/enabled` | `0` when the person turned processing off |
 | `~/.config/bigsound/profiles/` | the person's own profiles, each in a file |
-| `~/.config/bigsound/device-controls.json` | settings per device, for the 16 most recent, with each one's headphone correction and hearing adjustment; what the person said about each output (headphones, a device to record with, a question dismissed), for the 32 most recent; and the outputs that play at the same time, with the sync offset |
+| `~/.config/bigsound/device-controls.json` | settings per device, for the 16 most recent, with each one's headphone correction and hearing adjustment; what the person said about each output (headphones, a device to record with, a question dismissed), for the 32 most recent; and the outputs that play at the same time, with the sync offset. The file of an earlier version is kept beside it as `device-controls.version-<n>.json` |
 | `~/.config/bigsound/voice-programs.json` | programs remembered in **Clearer voice** |
 | `~/.local/share/bigsound/hrtf/<sha256>/` | head models built from SOFA files |
 | `~/.local/state/wireplumber/bigsound-devices` | the copy WirePlumber keeps of the `bigsound-devices` metadata: `enabled`, the entry of each device, what the person said about each output, `revision`, and the `microphone` key with the `capture` entry for every microphone and the `capture.<key>` entries for each one |

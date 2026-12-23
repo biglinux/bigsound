@@ -1124,6 +1124,26 @@ fn status_page() -> (
     (view, status, spinner, detail, start)
 }
 
+/// `side` as the BigLinux desktop's settings draw theirs, where this window
+/// answers the card "Sound": the card's picture, name and color over `sidebar`.
+fn painted(side: &adw::ToolbarView, sidebar: &adw::Sidebar) -> gtk::Box {
+    /// The card's hue and picture.
+    const HUE: u16 = 285;
+    const PICTURE: &str = "som";
+    big_gtk_kit::painted_side::paint(side, HUE);
+    sidebar.set_vexpand(true);
+    let column = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    column.append(&big_gtk_kit::window_handle::build(
+        gtk::WindowHandle::builder().child(&big_gtk_kit::painted_side::head(
+            &big_gtk_kit::painted_side::picture(PICTURE),
+            &tr("Sound"),
+            &tr("Low volume, sound in the wrong place or no sound at all"),
+        )),
+    ));
+    column.append(sidebar);
+    column
+}
+
 /// The sidebar beside the content.
 fn split_view(
     sidebar: &adw::Sidebar,
@@ -1138,7 +1158,11 @@ fn split_view(
             .show_title(false)
             .css_classes(["sidebar-header"]),
     ));
-    sidebar_view.set_content(Some(sidebar));
+    if big_os_kit::compositor_session::on_big_compositor() {
+        sidebar_view.set_content(Some(&painted(&sidebar_view, sidebar)));
+    } else {
+        sidebar_view.set_content(Some(sidebar));
+    }
     let sidebar_page = adw::NavigationPage::new(&sidebar_view, "BigSound");
     adw::NavigationSplitView::builder()
         .sidebar(&sidebar_page)

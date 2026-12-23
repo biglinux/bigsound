@@ -3404,8 +3404,8 @@ msgid_plural "About {count} minutes left"
 msgstr[0] "Falta cerca de {count} minuto"
 msgstr[1] "Faltam cerca de {count} minutos"
 
-msgid "Open on a page: listen, speak, programs or devices"
-msgstr "Abrir em uma página: listen, speak, programs ou devices"
+msgid "Open on a page: listen, speak, programs, devices or help"
+msgstr "Abrir em uma página: listen, speak, programs, devices ou help"
 
 msgid "The sound service went down {count} time in the last minute"
 msgid_plural "The sound service went down {count} times in the last minute"
@@ -3833,3 +3833,21 @@ msgstr "Volume em 0%"
 
 msgid "Your voice is being recorded in another window. Try again when it ends."
 msgstr "Sua voz está sendo gravada em outra janela. Tente de novo quando terminar."
+
+msgid "Name"
+msgstr "Nome"
+
+msgid "Original name"
+msgstr "Nome original"
+
+msgid "Change and restart"
+msgstr "Mudar e reiniciar"
+
+msgid "Every program shows the new name once the sound service restarts. The sound stops for a moment: finish calls and recordings first."
+msgstr "Todos os programas mostram o novo nome depois que o serviço de som reinicia. O som para por um instante: termine antes as chamadas e gravações."
+
+msgid "Low volume, sound in the wrong place or no sound at all"
+msgstr "Volume baixo, som no lugar errado ou nenhum som"
+
+msgid "Sound"
+msgstr "Som"

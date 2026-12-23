@@ -70,9 +70,24 @@ fn chip(card: &bigsound_audio::Device) -> Option<String> {
         .filter(|name| !name.is_empty() && name != "USB Mixer")
 }
 
-/// How a device node reads. The kind of device comes first, the product
-/// after it: "Laptop speakers · Realtek ALC257".
+/// How a device node reads: by the name the person gave it, with what it is
+/// after it, else by [`own_naming`].
 pub fn naming(graph: &Graph, node: &Node) -> Naming {
+    let own = own_naming(graph, node);
+    match &node.given_name {
+        Some(given) => Naming {
+            name: given.clone(),
+            short: given.clone(),
+            detail: own.name,
+            icons: own.icons,
+        },
+        None => own,
+    }
+}
+
+/// How a device node reads with no name given. The kind of device comes first,
+/// the product after it: "Laptop speakers · Realtek ALC257".
+fn own_naming(graph: &Graph, node: &Node) -> Naming {
     let output = node.kind == NodeKind::Sink;
     let card = node.device_id.and_then(|id| graph.card(id));
     let route = graph.route_of(node.id);

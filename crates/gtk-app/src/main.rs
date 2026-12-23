@@ -125,12 +125,15 @@ const INPUT_OPTION: &str = "input";
 const PAGE_OPTION: &str = "page";
 /// The pages `--page` takes, with the action that shows each in a window
 /// already open and the sidebar's page a new window opens on.
-const PAGE_VIEWS: [(&str, &str, u32); 4] = [
+const PAGE_VIEWS: [(&str, &str, u32); 5] = [
     ("listen", "listen-view", window::LISTEN_PAGE),
     ("speak", "input-view", window::SPEAK_PAGE),
     ("programs", "programs-view", window::PROGRAMS_PAGE),
     ("devices", "cards-view", window::CARDS_PAGE),
+    ("help", HELP_VIEW, window::LISTEN_PAGE),
 ];
+/// "What is happening?" over the window.
+const HELP_VIEW: &str = "help-view";
 const TEXT_DOMAIN: &str = "bigsound";
 
 /// Set up gettext so every `gettext("...")` lookup resolves against the
@@ -561,6 +564,12 @@ fn about_dialog() -> adw::AboutDialog {
     about
 }
 
+fn show_help(window: &gtk::Window) {
+    if gtk::prelude::WidgetExt::activate_action(window, "win.troubleshoot", None).is_err() {
+        eprintln!("bigsound-app: the window has no help to open");
+    }
+}
+
 fn main() -> glib::ExitCode {
     init_i18n();
     let app = adw::Application::builder().application_id(APP_ID).build();
@@ -577,10 +586,10 @@ fn main() -> glib::ExitCode {
         glib::Char::from(0),
         glib::OptionFlags::NONE,
         glib::OptionArg::String,
-        &tr("Open on a page: listen, speak, programs or devices"),
+        &tr("Open on a page: listen, speak, programs, devices or help"),
         Some("PAGE"),
     );
-    let opening = Rc::new(Cell::new(window::LISTEN_PAGE));
+    let opening = Rc::new(Cell::new(("listen-view", window::LISTEN_PAGE)));
     let asked = opening.clone();
     app.connect_handle_local_options(move |app, options| {
         let page = match options.lookup::<String>(PAGE_OPTION) {
@@ -595,7 +604,7 @@ fn main() -> glib::ExitCode {
                 Some(&(_, view, page)) => (view, page),
                 None => {
                     eprintln!(
-                        "bigsound-app: --{PAGE_OPTION} takes listen, speak, programs or devices, not {page:?}"
+                        "bigsound-app: --{PAGE_OPTION} takes listen, speak, programs, devices or help, not {page:?}"
                     );
                     return ControlFlow::Break(glib::ExitCode::from(2));
                 }
@@ -609,21 +618,33 @@ fn main() -> glib::ExitCode {
             app.activate_action(view, None);
             return ControlFlow::Break(glib::ExitCode::SUCCESS);
         }
-        asked.set(page);
+        asked.set((view, page));
         ControlFlow::Continue(())
     });
-    app.connect_startup(|_| {
+    app.connect_startup(|app| {
         big_gtk_kit::install();
         big_gtk_kit::css::install(
             include_str!("style.css"),
             gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
         );
+        let help = gio::SimpleAction::new(HELP_VIEW, None);
+        let app_ref = app.downgrade();
+        help.connect_activate(move |_, _| {
+            if let Some(window) = app_ref.upgrade().and_then(|app| app.active_window()) {
+                show_help(&window);
+            }
+        });
+        app.add_action(&help);
     });
     app.connect_activate(move |app| {
         if let Some(window) = app.active_window() {
             window.present();
         } else {
-            window::build_window(app, opening.get());
+            let (view, page) = opening.get();
+            window::build_window(app, page);
+            if let Some(window) = app.active_window().filter(|_| view == HELP_VIEW) {
+                show_help(&window);
+            }
         }
     });
     app.run()

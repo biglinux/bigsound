@@ -35,7 +35,8 @@ lists, under Credits, the projects that created the models of the voice
 filters. The keyboard shortcuts are in the [README](../../../README.md#use).
 
 `bigsound-app --page listen`, `speak`, `programs` or `devices` opens the
-window on that page, or brings the window that is already open to it.
+window on that page, or brings the window that is already open to it;
+`--page help` opens "What is happening?".
 `bigsound-app --input` does the same for **Speak**. The settings button of the
 BigSound applet, in the Plasma system tray, opens the window.
 
@@ -520,8 +521,11 @@ one of them alone, as its page:
   output and at what volume, and asks you to check that the TV, the speaker
   or the headphones are on with their volume up, with **Try another
   device**, which opens **Choose another** in Listen.
-- **More settings** opens, first, **Volume of each side** (on a two-channel
-  device) or **Volume of each speaker** (on one with more channels, such as
+- **More settings** opens, first, **Name**: type what you want to call the
+  device and press `Enter`. Every program shows that name once the sound
+  service restarts, which the window asks about first; **Original name**
+  gives the device its own name back. Then comes **Volume of each side** (on
+  a two-channel device) or **Volume of each speaker** (on one with more channels, such as
   5.1); a one-channel device has no such part. When on, it gives a volume
   to each channel of the current profile, and on an output each channel has
   **Test**: a one-second sound on that channel only, which goes through the
@@ -670,8 +674,8 @@ grayed out in the list, with "(unavailable)", and cannot be chosen.
   Bluetooth headphones with a microphone connected, it does not appear.
 
 The last card, **Connect Bluetooth headphones…**, "Opens the system's
-Bluetooth": the Plasma Bluetooth module, Blueman or the GNOME panel,
-whichever is installed first. Without any of them, the card does not
+Bluetooth": the BigDesktop settings there and, elsewhere, the Plasma
+Bluetooth module, Blueman or the GNOME panel, whichever is installed first. Without any of them, the card does not
 appear.
 
 With no sound card and no Bluetooth device, the page shows **No sound

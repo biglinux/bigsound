@@ -22,7 +22,7 @@ use std::rc::{Rc, Weak};
 pub(crate) mod doctor;
 mod findings;
 mod paths;
-mod rules;
+pub(crate) mod rules;
 mod stutter;
 mod trouble;
 

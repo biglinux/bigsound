@@ -35,7 +35,8 @@ Créditos, os projetos que criaram os modelos dos filtros de voz. Os
 atalhos de teclado estão no [README](../../../README.md#use).
 
 `bigsound-app --page listen`, `speak`, `programs` ou `devices` abre a
-janela nessa página, ou leva a ela a janela que já está aberta.
+janela nessa página, ou leva a ela a janela que já está aberta; `--page
+help` abre "O que está acontecendo?".
 `bigsound-app --input` faz o mesmo com **Falar**. O botão de configurações
 do applet BigSound, na bandeja do Plasma, abre a janela.
 
@@ -519,8 +520,11 @@ uma delas sozinha, como a página dela:
   saída e em que volume, e pede para conferir se a TV, a caixa ou o fone
   está ligado e com o volume aberto, com **Tentar outro aparelho**,
   que abre **Escolher outro** em Ouvir.
-- **Mais configurações** abre, primeiro, **Volume de cada lado** (num aparelho
-  de dois canais) ou **Volume de cada caixa** (num de mais canais, como um
+- **Mais configurações** abre, primeiro, **Nome**: escreva como quer chamar
+  o aparelho e aperte `Enter`. Todo programa passa a mostrar esse nome
+  depois que o serviço de som reinicia, o que a janela pergunta antes de
+  fazer; **Nome original** volta ao nome do aparelho. Depois vem **Volume de
+  cada lado** (num aparelho de dois canais) ou **Volume de cada caixa** (num de mais canais, como um
   5.1); um aparelho de um canal só não tem essa parte. Ligada, ela dá um
   volume a cada canal do perfil atual, e numa saída cada canal tem
   **Testar**: um som de um segundo só naquele canal, que passa pelo
@@ -666,8 +670,9 @@ pode ser escolhido.
   não aparece.
 
 O último cartão, **Conectar um fone Bluetooth…**, "Abre o Bluetooth do
-sistema": o módulo Bluetooth do Plasma, o Blueman ou o painel do GNOME, o
-primeiro que estiver instalado. Sem nenhum deles, o cartão não aparece.
+sistema": o das configurações do BigDesktop, nele, e nos outros o módulo
+Bluetooth do Plasma, o Blueman ou o painel do GNOME, o primeiro que estiver
+instalado. Sem nenhum deles, o cartão não aparece.
 
 Sem placa de som e sem Bluetooth, a página mostra **Nenhum dispositivo de
 som**, "O computador não encontrou placa de som, caixa nem fone. Conecte

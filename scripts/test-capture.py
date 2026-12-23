@@ -267,7 +267,7 @@ def pipe_microphone(s):
     fifo = s.tmp / 'microphone.fifo'
     s.run('pactl', 'load-module', 'module-pipe-source', f'file={fifo}', f'source_name={PIPE_MIC}',
           'format=float32le', f'rate={RATE}', 'channels=1', 'source_properties=device.api=alsa')
-    s.microphone_sound = data = routing.voice_signal(4)
+    s.microphone_sound = routing.voice_signal(4)
     block = RATE // 100 * 4
 
     def feed():
@@ -275,8 +275,9 @@ def pipe_microphone(s):
             with open(fifo, 'wb') as out:
                 start, n = time.monotonic(), 0
                 while True:
-                    offset = n * block % len(data)
-                    out.write(s.microphone_sound[offset:offset + block])
+                    sound = s.microphone_sound
+                    offset = n * block % len(sound)
+                    out.write(sound[offset:offset + block])
                     out.flush()
                     n += 1
                     time.sleep(max(0, start + n / 100 - time.monotonic()))
@@ -1495,15 +1496,21 @@ def check_calibration_learns_timbre(s):
         if finish_early:
             listening.terminate()
         assert listening.wait(timeout=10 if finish_early else 70) == 0, log.read_text(errors='replace')
-        return json.loads([line for line in log.read_text(encoding='utf-8').splitlines() if line.startswith('{')][-1])
+        said = log.read_text(encoding='utf-8')
+        return json.loads([line for line in said.splitlines() if line.startswith('{')][-1]), said
 
-    report = heard('calibrate-finished-early', True)
+    # Half a second of pause for each 2 s of speech: with the 2 s of the other
+    # checks the timbre takes most of the 60 s a pass waits for it.
+    spoken = s.microphone_sound
+    s.microphone_sound = spoken[:RATE * 4 * 5 // 2]
+    report, _ = heard('calibrate-finished-early', True)
     assert report['heard_speech'] and report['timbre_saved'] is False, report
     kept = calibrations(s)[PIPE_MIC]['volume']
     assert abs(kept - report['volume']) < 1e-6 and abs(source_percent(s, PIPE_MIC) - 100 * kept) <= 1, (kept, report)
     assert not curves.exists(), curves.read_text()
-    report = heard('calibrate-timbre', False)
-    assert report['timbre_saved'] is True, report
+    report, said = heard('calibrate-timbre', False)
+    s.microphone_sound = spoken
+    assert report['timbre_saved'] is True, said
     assert PIPE_MIC in curves.read_text(encoding='utf-8') and curves.stat().st_mode & 0o777 == 0o600, \
         (curves.read_text(), oct(curves.stat().st_mode))
     print('Calibration: the timbre learned after the volume is kept in a private file, SIGTERM keeps the volume alone')

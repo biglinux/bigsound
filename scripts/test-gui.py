@@ -2068,6 +2068,8 @@ def hearing_test(gui, work):
             assert time.monotonic() < deadline, (until, [node.get_name() for node in accessibles(None, 'label')])
             if accessible('Continuar assim mesmo', 'button'):
                 raise AssertionError('a beep went unanswered')
+            if accessible('O teste de audição parou', 'label'):
+                raise AssertionError('the test stopped by itself')
             if accessible('Pronto, começar', 'button'):
                 raise AssertionError('three answers at the floor: the test asks for a lower volume')
             if accessible('Ouvido esquerdo anotado. Agora o ouvido direito.', 'label'):

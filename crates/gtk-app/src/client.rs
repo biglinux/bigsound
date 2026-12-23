@@ -520,6 +520,8 @@ pub struct Client {
     settle: big_gtk_kit::timer::OnceTimer,
     /// Tasks waiting for the queued writes to finish.
     settling: RefCell<Vec<Waker>>,
+    /// Changes and files that [`Client::call`] and its like are making.
+    calls: Cell<usize>,
     /// The watch on the plugins' fault files: a plugin failing or its
     /// graph going changes the state.
     faults: OnceCell<gio::FileMonitor>,
@@ -531,6 +533,23 @@ pub struct Client {
     /// How the last restart ended: the cause of its failure, in words.
     restarted: RefCell<Result<(), String>>,
     ui: OnceCell<Ui>,
+}
+
+/// One of [`Client::calls`], counted while it lives: a close waits for it.
+struct Call<'a>(&'a Client);
+
+impl<'a> Call<'a> {
+    fn start(client: &'a Client) -> Self {
+        client.calls.set(client.calls.get() + 1);
+        Self(client)
+    }
+}
+
+impl Drop for Call<'_> {
+    fn drop(&mut self) {
+        self.0.calls.set(self.0.calls.get() - 1);
+        self.0.close_if_asked();
+    }
 }
 
 /// Put `(name, value)` last in `values`, in place of an earlier value of
@@ -558,6 +577,7 @@ impl Client {
             previewing: Cell::new(false),
             settle: big_gtk_kit::timer::OnceTimer::new(),
             settling: RefCell::default(),
+            calls: Cell::default(),
             faults: OnceCell::new(),
             hearing: RefCell::default(),
             restarting: RefCell::default(),
@@ -582,6 +602,16 @@ impl Client {
         self.ui().show(Some(Notice::Reading));
         self.refresh();
         glib::spawn_future_local(Rc::clone(self).watch_faults());
+        glib::spawn_future_local(async {
+            // A window killed during a hearing test left its neutral chain on
+            // the output: the entries go back to what the files hold.
+            let published = off_main_loop(|| {
+                Sound::connect(BIGSOUND).and_then(|mut sound| sound.change(|_, _, _| Ok(())))
+            });
+            if let Err(error) = published.await {
+                eprintln!("bigsound-app: the devices' entries: {error}");
+            }
+        });
     }
 
     /// Read the state again whenever a fault file comes or goes. The
@@ -621,7 +651,7 @@ impl Client {
     }
 
     pub fn writes_pending(&self) -> bool {
-        !self.settled_now()
+        !self.settled_now() || self.calls.get() > 0
     }
 
     pub fn ui(&self) -> &Ui {
@@ -1121,8 +1151,7 @@ impl Client {
         self.confirmed.replace(None);
         self.take(done.reading);
         if let Err(error) = done.changed {
-            ui.closing.set(false);
-            ui.window.set_cursor_from_name(None);
+            self.stay_open();
             if matches!(error, Error::Unpublished(_)) {
                 self.offer_publish(error);
             } else {
@@ -1152,11 +1181,27 @@ impl Client {
         for waker in self.settling.take() {
             waker.wake();
         }
+        self.close_if_asked();
+    }
+
+    /// Close a window that waits for the writes, with none left. The close
+    /// comes in a later turn of the main loop: a caller that makes one call
+    /// after another starts the next before it.
+    fn close_if_asked(&self) {
         let ui = self.ui();
-        if ui.closing.get() {
+        if ui.closing.get() && !self.writes_pending() {
             ui.window.set_cursor_from_name(None);
-            ui.window.close();
+            let window = ui.window.clone();
+            glib::idle_add_local_once(move || window.close());
         }
+    }
+
+    /// Keep the window open after a close that waited for a change that
+    /// failed, so its message is read.
+    fn stay_open(&self) {
+        let ui = self.ui();
+        ui.closing.set(false);
+        ui.window.set_cursor_from_name(None);
     }
 
     /// Say that the microphone app saved a change it could not publish,
@@ -1203,6 +1248,7 @@ impl Client {
     /// Make `commands` in order after the queued writes; the first failure
     /// stops them. The state they leave shows.
     pub async fn call(&self, commands: Vec<Command>) -> Result<(), Failure> {
+        let _call = Call::start(self);
         self.settled().await;
         for command in commands {
             let away = self.away();
@@ -1210,6 +1256,9 @@ impl Client {
             self.requests.set(self.requests.get() + 1);
             self.confirmed.replace(None);
             self.take(done.reading);
+            if done.changed.is_err() {
+                self.stay_open();
+            }
             done.changed?;
         }
         Ok(())
@@ -1225,16 +1274,26 @@ impl Client {
         preset_name: String,
         path: PathBuf,
     ) -> Result<(), Failure> {
+        let _call = Call::start(self);
         self.settled().await;
-        off_main_loop(move || export(name.as_deref(), &preset_name, &path)).await
+        let done = off_main_loop(move || export(name.as_deref(), &preset_name, &path)).await;
+        if done.is_err() {
+            self.stay_open();
+        }
+        done
     }
 
     /// Add the preset the file at `path` holds, after the queued writes;
     /// the name it took. A SOFA file it carries is stored and built first
     /// (see [`change::imported_profile`]).
     pub async fn import_file(&self, path: PathBuf) -> Result<String, Failure> {
+        let _call = Call::start(self);
         self.settled().await;
-        off_main_loop(move || import(&path)).await
+        let done = off_main_loop(move || import(&path)).await;
+        if done.is_err() {
+            self.stay_open();
+        }
+        done
     }
 
     /// Restart WirePlumber through systemd. The state that follows comes

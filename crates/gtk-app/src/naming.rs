@@ -610,14 +610,22 @@ mod tests {
 
     #[test]
     fn given_name_keeps_the_device_beside_it() {
+        let mut graph = Graph::default();
+        graph.upsert_device(Device {
+            id: 40,
+            bus: Some("usb".to_owned()),
+            description: "Dac 5".to_owned(),
+            ..Device::default()
+        });
         let node = Node {
-            label: "Null Output".to_owned(),
+            kind: NodeKind::Sink,
+            device_id: Some(40),
             given_name: Some("Sala".to_owned()),
             ..Node::default()
         };
-        let naming = naming(&Graph::default(), &node);
+        let naming = naming(&graph, &node);
         assert_eq!((&*naming.name, &*naming.short), ("Sala", "Sala"));
-        assert_eq!(naming.detail, "Null Output");
+        assert_eq!(naming.detail, "USB sound card · Dac 5");
     }
 
     /// Oracle: a USB microphone such as the AKG C44-USB lists ALSA's IEC958

@@ -78,9 +78,12 @@ pub const CALIBRATION_TARGET_DBFS: f32 = -9.0;
 pub struct DeviceCalibration {
     /// Capture volume the quick pass settled on (the `wpctl` fraction, 0..=3).
     pub volume: f32,
-    /// The window a daemon may move inside, from the advanced two-point pass:
-    /// speaking far away sets the loud end, speaking close sets the quiet end.
-    /// Both or neither: one bound alone describes no window.
+    /// Whether the level daemon moves the volume; `None` while nobody chose
+    /// (see [`MicCalibrationConfig::follows`]).
+    pub automatic: Option<bool>,
+    /// The limits the daemon moves inside, drawn by hand or by the two-point
+    /// pass: speaking far away sets the loud end, speaking close the quiet
+    /// one. Both or neither: one bound alone describes no window.
     pub min_volume: Option<f32>,
     pub max_volume: Option<f32>,
     /// What this person's voice looked like while it was being measured, so a
@@ -106,6 +109,11 @@ pub struct DeviceCalibration {
     pub voice_tilt_low_db: Option<f32>,
     pub voice_tilt_high_db: Option<f32>,
     pub voice_denoised: Option<bool>,
+    /// The meter field of releases older than `voice_denoised`, which keep
+    /// it across saves: a value means such a release measured the voice
+    /// last, and it bounds nothing. A round here writes it empty, so those
+    /// releases read no voice either.
+    pub(crate) voice_metered_filtered: Option<bool>,
 }
 
 /// What a calibration pass observed about the voice itself.
@@ -132,6 +140,7 @@ impl DeviceCalibration {
     pub fn start_round(&mut self, volume: f32, voice: Option<VoiceEvidence>) {
         *self = Self {
             volume,
+            automatic: self.automatic,
             ..Self::default()
         };
         if let Some(voice) = voice {
@@ -156,12 +165,13 @@ impl DeviceCalibration {
         // A situation measured under the other meter is not comparable with
         // what the round already holds; it replaces rather than widens, and
         // says so.
-        if self.voice_denoised != Some(voice.denoised) {
+        if self.voice_denoised != Some(voice.denoised) || self.voice_metered_filtered.is_some() {
             self.voice_low_dbfs = None;
             self.voice_high_dbfs = None;
             self.voice_tilt_low_db = None;
             self.voice_tilt_high_db = None;
         }
+        self.voice_metered_filtered = None;
         self.voice_denoised = Some(voice.denoised);
         self.voice_low_dbfs = Some(self.voice_low_dbfs.unwrap_or(voice.dbfs).min(voice.dbfs));
         self.voice_high_dbfs = Some(self.voice_high_dbfs.unwrap_or(voice.dbfs).max(voice.dbfs));
@@ -194,6 +204,9 @@ impl DeviceCalibration {
     /// equalizer reshapes it.
     #[must_use]
     pub fn voice_profile(&self, chain: Option<&AppSettings>) -> Option<VoiceProfile> {
+        if self.voice_metered_filtered.is_some() {
+            return None;
+        }
         let measured_denoised = self.voice_denoised?;
         let metered_denoised = chain.is_some_and(crate::pipeline::ai_node_in_mic_chain);
         let shaped = chain.is_some_and(|played| played.equalizer.shapes_anything());
@@ -306,11 +319,18 @@ pub struct MicCalibrationConfig {
 }
 
 impl MicCalibrationConfig {
-    /// Whether some microphone has a [`DeviceCalibration::window`], which is
-    /// what the level daemon runs for.
+    /// Whether the level daemon moves the volume of the microphone `name`, a
+    /// `node.name`: what the person chose, else yes where they drew limits
+    /// or where [`leveled_by_default`](bigsound_core::microphone_leveling::leveled_by_default).
     #[must_use]
-    pub fn any_window(&self) -> bool {
-        self.devices.values().any(|d| d.window().is_some())
+    pub fn follows(&self, name: &str) -> bool {
+        let device = self.devices.get(name);
+        device
+            .and_then(|device| device.automatic)
+            .unwrap_or_else(|| {
+                device.is_some_and(|device| device.window().is_some())
+                    || bigsound_core::microphone_leveling::leveled_by_default(name)
+            })
     }
 }
 
@@ -791,6 +811,24 @@ mod tests {
         played
     }
 
+    /// On until somebody turns it off, except in a pro-audio profile; limits
+    /// drawn before the choice existed mean yes, and a new measurement keeps
+    /// what was chosen.
+    #[test]
+    fn microphones_followed_by_default() {
+        const PRO: &str = "alsa_input.usb-x.pro-input-0";
+        let mut kept = MicCalibrationConfig::default();
+        assert!(kept.follows("alsa_input.pci-0.analog-stereo"));
+        assert!(!kept.follows(PRO));
+        let device = kept.devices.entry(PRO.into()).or_default();
+        device.set_window_percent(80.0, 120.0).unwrap();
+        assert!(kept.follows(PRO));
+        let device = kept.devices.entry(PRO.into()).or_default();
+        device.automatic = Some(false);
+        device.start_round(1.0, None);
+        assert!(!kept.follows(PRO));
+    }
+
     fn denoised(dbfs: f32, tilt_db: f32) -> VoiceEvidence {
         VoiceEvidence {
             dbfs,
@@ -901,28 +939,58 @@ mod tests {
         }
     }
 
-    /// Guards: persisted data: a voice recorded without
-    /// [`DeviceCalibration::voice_denoised`], measured through the person's own
-    /// chain, bounds nothing, and the next place measured replaces it.
+    /// Guards: persisted data: a voice an older release recorded last, with
+    /// or without this release's [`DeviceCalibration::voice_denoised`] kept
+    /// from before, bounds nothing, and the next place measured replaces it
+    /// and empties the older meter, which that release requires to read a
+    /// voice.
     #[test]
     fn older_calibration_bounds_nothing() {
-        let mut device: DeviceCalibration = serde_json::from_str(
-            r#"{"volume": 1.0, "voice_low_dbfs": -20.0, "voice_high_dbfs": -20.0,
-                "voice_tilt_low_db": -8.0, "voice_tilt_high_db": -8.0,
-                "voice_metered_filtered": true, "voice_compressed": false}"#,
-        )
-        .expect("an older file");
-        for metered in [Some(&equalized(0.0)), None] {
-            assert_eq!(
-                device.voice_profile(metered),
-                None,
-                "{:?}",
-                metered.is_some()
+        let home = tempfile::tempdir().expect("a temporary folder");
+        let path = home.path().join("settings.json");
+        let rounds: [(&str, fn(&mut DeviceCalibration)); 2] = [
+            ("a place", |device| {
+                device.add_place(1.2, Some(denoised(-30.0, -10.0)));
+            }),
+            ("a round", |device| {
+                device.start_round(1.2, Some(denoised(-30.0, -10.0)));
+            }),
+        ];
+        for kept in ["", r#", "voice_denoised": true"#] {
+            let older = format!(
+                r#"{{"volume": 1.0, "voice_low_dbfs": -20.0, "voice_high_dbfs": -20.0,
+                    "voice_tilt_low_db": -8.0, "voice_tilt_high_db": -8.0,
+                    "voice_metered_filtered": true, "voice_compressed": false{kept}}}"#
             );
+            for (how, measure) in rounds {
+                let mut device: DeviceCalibration =
+                    serde_json::from_str(&older).expect("an older file");
+                for metered in [Some(&equalized(0.0)), None] {
+                    let chain = metered.is_some();
+                    assert_eq!(device.voice_profile(metered), None, "{kept} {chain}");
+                }
+                measure(&mut device);
+                assert_eq!(device.voice_high_dbfs, Some(-30.0), "{kept}, {how}");
+                assert!(device.voice_profile(None).is_some(), "{kept}, {how}");
+                let stored = format!(r#"{{"mic_calibration": {{"devices": {{"mic": {older}}}}}}}"#);
+                big_os_kit::storage::atomic_write_private(&path, stored.as_bytes())
+                    .expect("the older file");
+                let mut settings = AppSettings::default();
+                settings
+                    .mic_calibration
+                    .devices
+                    .insert("mic".into(), device);
+                let written =
+                    super::super::storage::serialized_preserving_unknown(&settings, &path)
+                        .expect("the settings serialized");
+                let written: serde_json::Value = serde_json::from_slice(&written).unwrap();
+                assert_eq!(
+                    written["mic_calibration"]["devices"]["mic"]["voice_metered_filtered"],
+                    serde_json::Value::Null,
+                    "{kept}, {how}"
+                );
+            }
         }
-        device.add_place(1.2, Some(denoised(-30.0, -10.0)));
-        assert_eq!(device.voice_high_dbfs, Some(-30.0), "replaced, not widened");
-        assert!(device.voice_profile(None).is_some());
     }
 
     #[test]

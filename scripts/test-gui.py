@@ -1021,7 +1021,7 @@ def microphone_chain(gui, work):
     press('Igualar voz alta e baixa', 'switch')
     wait_for(lambda: accessible('Configurações próprias deste microfone', 'label'), 'its own settings')
     assert kept() == {key}, kept()
-    wait_for(lambda: entry()['params']['bigloud:amount'] == 0, 'the compressor off in its entry')
+    wait_for(lambda: entry()['params']['bigloud:even'] == 0, 'the compressor off in its entry')
     scroll_to(wait_for(lambda: topmost('Intensidade', 'slider', showing=False), 'the noise filter intensity'))
     slider = wait_for(lambda: topmost('Intensidade', 'slider'), 'the noise filter intensity')
     for percent in (80, 60, 40):
@@ -1061,6 +1061,20 @@ FILTERED_PASS = ('A barra enche enquanto você fala. Só sua voz conta: o filtro
                  'ficam ligados enquanto o volume é ajustado.')
 
 
+# The file that keeps the timbre of the voice.
+VOICE_FILE = 'biglinux-microphone/voice-curves.json'
+
+AUTOMATIC = 'Ajustar o volume automaticamente'
+LIMITS = 'Manter o volume entre dois limites'
+
+
+def followed(words):
+    """Whether the automatic volume in the ⌄ says `words`, then where it keeps
+    the timbre of the voice."""
+    return any(label.get_name().startswith(f'{words}\nAprende o timbre da sua voz e salva em ')
+               and VOICE_FILE in label.get_name() for label in accessibles(None, 'label'))
+
+
 def microphone_calibration(gui, work):
     """Adjust volume in the internal microphone's ⌄ on Microphones, the
     same dialog Speak's Adjust volume for my voice opens. The dialog prepares;
@@ -1070,8 +1084,10 @@ def microphone_calibration(gui, work):
     pass that hears speech, the dialog listens, its bar filling with it,
     saying the filters do not reach a microphone the pass meters unfiltered,
     with Cancel, which ends the pass and closes it; run again through the
-    filter, it says only the voice counts, then shows the microphone
-    adjusted, and so does the ⌄. Returns the captures."""
+    filter, it says only the voice counts, then that the volume is set while
+    it learns the timbre of the voice. Finish now keeps the volume without
+    the timbre; a whole pass names the file that keeps it. The ⌄ shows the
+    microphone adjusted. Returns the captures."""
     shot = gui.shot
     alone = gui.session.call(str(gui.session.target / 'biglinux-microphone-cli'), 'calibrate', 'quick', SOURCE,
                              timeout=40)
@@ -1086,13 +1102,16 @@ def microphone_calibration(gui, work):
     gui.view('microphones-view')
     if not pressed('Mais configurações de Microfone interno', 'toggle button'):
         press('Mais configurações de Microfone interno', 'toggle button')
-    wait_for(lambda: accessible('Ainda não ajustado: faça uma medição para este microfone', 'label'),
+    wait_for(lambda: accessible('Opcional: meça sua voz para começar no volume certo', 'label'),
              'the microphone not adjusted yet')
     scroll_to(wait_for(lambda: accessible('Ajustar o volume de Microfone interno', 'button'), 'Adjust volume'))
-    assert accessible('Ajuste o volume primeiro', 'label'), 'Follow my voice waiting for a pass'
-    assert accessible('Seguir minha voz', 'switch') and not sensitive('Seguir minha voz', 'switch')
+    assert followed('Segue a voz mais próxima do microfone e ignora as mais baixas'), \
+        'the automatic volume without a pass'
+    assert switched_on(AUTOMATIC), 'the automatic volume on from the start'
     press('Ajustar o volume de Microfone interno', 'button')
     wait_for(lambda: accessible('Ajuste o volume para sua voz', 'label'), 'the dialog prepared')
+    assert any(VOICE_FILE in (label.get_name() or '') and 'não é enviado para nenhum lugar' in label.get_name()
+               for label in accessibles(None, 'label')), 'where the timbre is kept, told before the pass'
     captures = [shot('calibration-prepare')]
     press('Começar', 'button')
     wait_for(lambda: accessible('Não foi possível ajustar o microfone', 'label'), 'the pass failed', seconds=40)
@@ -1106,7 +1125,7 @@ def microphone_calibration(gui, work):
     unreached = 'Os filtros do BigSound não chegam a este microfone'
     beside = len(list(accessibles(unreached, 'label')))
     press('Tentar de novo', 'button')
-    wait_for(lambda: abs(accessible('Ajustar volume', 'progress bar').get_value_iface().get_current_value() - 0.4) < 0.01,
+    wait_for(lambda: abs(accessible('Ajustar volume', 'progress bar').get_value_iface().get_current_value() - 0.1) < 0.01,
              'the bar showed how far the pass went')
     assert len(list(accessibles(unreached, 'label'))) == beside + 1, 'the unfiltered pass told'
     assert accessible(FILTERED_PASS, 'label') is None, 'the filter claimed on an unfiltered pass'
@@ -1124,43 +1143,66 @@ def microphone_calibration(gui, work):
     press('Começar', 'button')
     wait_for(lambda: accessible(FILTERED_PASS, 'label'), 'the filtered pass told')
     assert len(list(accessibles(unreached, 'label'))) == beside, 'the filtered pass told unfiltered'
+    wait_for(lambda: accessible('Aprendendo o timbre da sua voz', 'label'), 'the volume set, the timbre learned')
+    captures.append(shot('calibration-timbre'))
+    press('Terminar agora', 'button')
+    wait_for(lambda: accessible('Seu microfone está ajustado', 'label'), 'the volume kept without the timbre')
+    assert accessible('O timbre da sua voz não foi salvo. Para salvar, ajuste de novo e continue falando até a barra '
+                      'encher.', 'label'), 'the timbre told not saved'
+    captures.append(shot('calibration-finished-early'))
+    press('Ajustar de novo', 'button')
+    wait_for(lambda: accessible('Seu microfone está ajustado', 'label') is None, 'the pass run again')
     wait_for(lambda: accessible('Seu microfone está ajustado', 'label'), 'the microphone adjusted', seconds=40)
+    assert any((label.get_name() or '').startswith('O timbre da sua voz está salvo em ') and VOICE_FILE in label.get_name()
+               for label in accessibles(None, 'label')), 'the file that keeps the timbre'
     captures.append(shot('calibration-adjusted'))
     press('Pronto', 'button')
     wait_for(lambda: accessible('Ajustado para sua voz', 'label'), 'the ⌄ reading the pass')
     return captures
 
 
-def follow_my_voice(gui, work):
-    """Follow my voice in the internal microphone's ⌄, usable once a pass
-    adjusted it: on, it keeps a range 20 % around the volume in use (oracle:
-    the microphone app's settings file), and the strip reads Automatic with
-    it; Apply volume limits keeps the limits typed; off drops the
-    range and the strip shows its volume again. Returns the captures."""
+def automatic_volume(gui, work):
+    """The automatic volume in the internal microphone's ⌄: its limits, once
+    enabled, are 20 % around the volume in use (oracle: the microphone app's
+    settings file), and the strip reads Automatic with them; Apply volume
+    limits keeps the ones typed. Turned off, the choice is kept, the limits
+    leave the screen and the strip shows its volume. Returns the captures."""
     settings = work / 'config/biglinux-microphone/settings.json'
 
-    def kept():
-        entry = json.loads(settings.read_text())['mic_calibration']['devices'].get(SOURCE, {})
-        return entry.get('min_volume'), entry.get('max_volume')
+    def entry():
+        return json.loads(settings.read_text())['mic_calibration']['devices'].get(SOURCE, {})
 
-    def near(found, low, high):
+    def limited(low, high):
+        found = entry().get('min_volume'), entry().get('max_volume')
         return None not in found and abs(found[0] - low) < 1e-6 and abs(found[1] - high) < 1e-6
 
-    wait_for(lambda: sensitive('Seguir minha voz', 'switch'), 'Follow my voice usable')
-    press('Seguir minha voz', 'switch')
-    wait_for(lambda: near(kept(), .8, 1.2), 'the range around 100 % kept')
+    def unlimited():
+        return entry().get('min_volume') is None and entry().get('max_volume') is None
+
+    wait_for(lambda: accessible('Seu microfone está ajustado', 'label') is None, 'the dialog closed')
+    captures = [gui.shot('automatic-volume')]
+    press(LIMITS, 'switch')
+    wait_for(lambda: limited(.8, 1.2), 'the range around 100 % kept')
     scroll_to(wait_for(lambda: accessible('Automático, 80–120%', 'label', showing=False),
                        'the strip following the voice'))
-    assert accessible('Segue sua voz entre 80% e 120%', 'label'), 'the ⌄ saying the range'
-    captures = [gui.shot('follow-my-voice')]
+    assert followed('Segue sua voz entre 80% e 120%'), 'the ⌄ saying the range'
     highest = wait_for(lambda: accessible('Volume máximo (%)', 'spin button'), 'the highest volume')
     highest.get_value_iface().set_current_value(150)
+    captures.append(gui.shot('automatic-volume-limits'))
     press('Aplicar limites de volume', 'button')
-    wait_for(lambda: near(kept(), .8, 1.5), 'the limits applied')
+    wait_for(lambda: limited(.8, 1.5), 'the limits applied')
     wait_for(lambda: accessible('Automático, 80–150%', 'label'), 'the strip with the new limits')
-    press('Seguir minha voz', 'switch')
-    wait_for(lambda: kept() == (None, None), 'the range dropped')
+    press(AUTOMATIC, 'switch')
+    wait_for(lambda: entry().get('automatic') is False, 'the choice kept')
+    wait_for(lambda: accessible('O volume fica onde você deixar', 'label'), 'the ⌄ saying the volume stays')
     wait_for(lambda: accessible('Automático, 80–150%', 'label') is None, 'the strip with its volume again')
+    assert accessible(LIMITS, 'switch') is None, 'limits offered for a volume nobody moves'
+    captures.append(gui.shot('automatic-volume-off'))
+    press(AUTOMATIC, 'switch')
+    wait_for(lambda: entry().get('automatic') is True, 'the choice kept again')
+    wait_for(lambda: switched_on(LIMITS), 'the limits back as they were')
+    press(LIMITS, 'switch')
+    wait_for(unlimited, 'the limits dropped')
     press('Mais configurações de Microfone interno', 'toggle button')
     return captures
 
@@ -1379,7 +1421,7 @@ def speak_tab_order():
     # A filter's row takes the focus before its control, under one name.
     reached = [name for index, name in enumerate(reached) if index == 0 or reached[index - 1] != name]
     order = ['Volume de Microfone interno', 'Volume de Microfone interno, em porcentagem',
-             'O que o Nivelar faz', 'Nivelar', 'Ouvir Microfone interno', 'Ajustar volume', 'Equalizador',
+             AUTOMATIC, 'O que o Nivelar faz', 'Nivelar', 'Ouvir Microfone interno', 'Ajustar volume', 'Equalizador',
              'Reduzir ruído de fundo', 'Intensidade', 'Detecção de voz', 'Reduzir eco do ambiente',
              'Só a minha voz']
     assert [name for name in reached if name in order] == order, reached
@@ -1390,8 +1432,9 @@ def speak_page(gui, work):
     default source) and says it is ready; Change changes it and leads to
     Microphones; the meter reads a recorded tone at 50 % (PipeWire's cubic
     volume, -18 dBFS: Good level), which the pill says. Even out starts at
-    30 % and turns the compressor off at 0; the noise filter's Off, Light and
-    High quality, each quality with its voice detection (3 and 1, set by the
+    50 % and turns the compressor off at 0; the noise filter's Off, Light and
+    High quality, the automatic volume staying on offer without it, each
+    quality with its voice detection (3 and 1, set by the
     microphone app), its intensity and when to reduce the echo reach the
     microphone app (oracle: its settings.json, its `show` and the shared
     capture entry of bigsound-devices, read as in microphone_chain). Adjust
@@ -1476,15 +1519,25 @@ def speak_page(gui, work):
     wait_for(lambda: run(['pactl', 'get-default-source']) == SOURCE, 'the internal microphone again')
     stop_test_microphone(gui, recorder)
 
-    # Even out: the compressor from its default 30 %, off at 0.
+    # Even out: the compressor from its default 50 %, off at 0.
     even = wait_for(lambda: accessible('Nivelar', 'slider'), 'Even out')
-    assert even.get_value_iface().get_current_value() == 30, 'Even out at its default'
+    assert even.get_value_iface().get_current_value() == 50, 'Even out at its default'
     even.get_value_iface().set_current_value(40)
     wait_for(lambda: saved('compressor', 'enabled') is True, 'the compressor on in the settings')
     wait_for(lambda: abs(saved('compressor', 'intensity') - .4) < 1e-6, 'its intensity in the settings')
-    wait_for(lambda: every()['params']['bigloud:amount'] > 0, 'the compressor in the shared entry')
+    wait_for(lambda: every()['params']['bigloud:even'] > 0, 'the compressor in the shared entry')
     even.get_value_iface().set_current_value(0)
     wait_for(lambda: saved('compressor', 'enabled') is False, 'the compressor off at 0')
+    # Dragged off 0, the steps after the first come while it is being written.
+    for percent in (1, *range(5, 65, 5)):
+        even.get_value_iface().set_current_value(percent)
+        time.sleep(.08)
+    wait_for(lambda: abs(saved('compressor', 'intensity') - .6) < 1e-6 and saved('compressor', 'enabled') is True,
+             'the last step of the drag off 0 in the settings')
+    wait_for(lambda: abs(every()['params']['bigloud:even'] - .9 * .6 ** .5) < 1e-6, 'and in the shared entry')
+    assert accessible('Não foi possível aplicar a alteração', 'label') is None, 'the drag off 0 written without an error'
+    even.get_value_iface().set_current_value(0)
+    wait_for(lambda: saved('compressor', 'enabled') is False, 'the compressor off again')
 
     # The noise filter's card, its intensity at the default 90 %.
     intensity = wait_for(lambda: accessible('Intensidade', 'slider', showing=False), 'the intensity')
@@ -1492,6 +1545,11 @@ def speak_page(gui, work):
     noise_filter('Desligado')
     wait_for(lambda: saved('noise_reduction', 'enabled') is False, 'the noise filter off in the settings')
     wait_for(lambda: accessible('Intensidade', 'slider', showing=False) is None, 'the intensity waits for the filter')
+    assert switched_on(AUTOMATIC), 'the automatic volume on without the noise filter'
+    for automatic in (False, True):
+        press(AUTOMATIC, 'switch')
+        wait_for(lambda: saved('mic_calibration', 'devices', SOURCE, 'automatic') is automatic,
+                 'the automatic volume chosen without the noise filter')
     noise_filter('Alta qualidade')
     wait_for(lambda: saved('noise_reduction', 'enabled') is True and model() == 'dpdfnet', 'High quality is DPDFNet')
     wait_for(lambda: detection() == (1, 1), 'High quality brings its voice detection')
@@ -1566,7 +1624,16 @@ def speak_page(gui, work):
     press('Natural', 'radio button')
     wait_for(lambda: (saved('equalizer', 'preset'), saved('equalizer', 'enabled')) == ('flat', False),
              'Natural in the settings')
+    # Automatic tone belongs to Natural and starts on.
+    press('Tom automático', 'switch')
+    wait_for(lambda: saved('equalizer', 'automatic') is False, 'the automatic tone off in the settings')
+    press('Tom automático', 'switch')
+    wait_for(lambda: saved('equalizer', 'automatic') is True, 'the automatic tone on again')
     captures.append(shot('voice-equalizer'))
+    press('Podcast', 'radio button')
+    wait_for(lambda: accessible('Tom automático', 'switch') is None, 'no automatic tone beside Podcast')
+    press('Natural', 'radio button')
+    wait_for(lambda: saved('equalizer', 'enabled') is False, 'Natural in the settings again')
     view('input-view')
     session.run('pw-metadata', '-n', 'bigsound-devices', '-d', '0', 'microphone')
     wait_for(lambda: 'capturing' not in session.metadata(), 'the microphone switch off')
@@ -2244,9 +2311,9 @@ def prepare(source, target, work, theme):
 VOICE_PRINT = {'installed': True, 'realtime': True, 'cpu_seconds_per_minute': 24.0, 'realtime_limit': 48.0,
                'voice': False, 'error': None}
 
-# What the microphone app's command line prints for a pass that heard speech.
-HEARD = json.dumps({'device': SOURCE, 'description': 'Microfone interno', 'volume': 1.2, 'speech_dbfs': -12.0,
-                    'noise_dbfs': -70.0, 'heard_speech': True, 'volume_restored': False})
+# What the microphone app's command line reports of a pass that heard speech.
+HEARD = {'device': SOURCE, 'description': 'Microfone interno', 'volume': 1.2, 'speech_dbfs': -12.0,
+         'noise_dbfs': -70.0, 'heard_speech': True, 'volume_restored': False}
 
 
 # The stand-in's VoxLock words, which answer from files in @WORK@ (the flags
@@ -2337,8 +2404,9 @@ def app_beside_stand_in(target, work):
     but the microphone app's command line, whose stand-in runs the real one
     unless `work/heard` exists: then `calibrate` tells it measures, through
     the noise filter unless `work/unfiltered` exists, then 1.2 s of the 3 s of
-    speech it wants, listens 20 s and saves a pass that heard speech, as the
-    real one does, which no fake microphone can give it. VoxLock's words take
+    speech it wants, listens 20 s, or 5 s through the filter, learns the
+    timbre for 5 s, which SIGTERM ends early, and saves a pass that heard
+    speech, as the real one does, which no fake microphone can give it. VoxLock's words take
     their answers from `work` (see VOXLOCK_STAND_IN): no fake microphone holds
     a voice, and the plugin may not be installed. Returns the window's path."""
     bin_dir = work / 'bin'
@@ -2354,7 +2422,7 @@ def app_beside_stand_in(target, work):
         '@REAL@', repr(str(target / 'biglinux-microphone-cli')))
     (work / 'voice-print.json').write_text(json.dumps(VOICE_PRINT), encoding='utf-8')
     stand_in.write_text(f'''#!/usr/bin/env python3
-import json, os, subprocess, sys, time
+import json, os, signal, subprocess, sys, time
 {voxlock}
 if sys.argv[1:2] == ['calibrate'] and os.path.exists({str(work / 'silent')!r}):
     print('error: the microphone sent no audio', file=sys.stderr)
@@ -2366,13 +2434,16 @@ if sys.argv[1:2] == ['calibrate'] and os.path.exists({str(work / 'heard')!r}):
     filtered = not os.path.exists({str(work / 'unfiltered')!r})
     print(json.dumps({{'step': 'measuring', 'filtered': filtered}}), flush=True)
     print(json.dumps({{'step': 'listening', 'voice_seconds': 1.2, 'wanted_seconds': 3.0, 'progress': 0.4}}), flush=True)
-    time.sleep(20)
+    time.sleep(5 if filtered else 20)
     print(json.dumps({{'step': 'listening', 'voice_seconds': 3.0, 'wanted_seconds': 3.0, 'progress': 1.0}}), flush=True)
+    signal.pthread_sigmask(signal.SIG_BLOCK, [signal.SIGTERM])
+    print(json.dumps({{'step': 'timbre', 'voice_seconds': 5.0, 'wanted_seconds': 20.0}}), flush=True)
+    finished_early = signal.sigtimedwait([signal.SIGTERM], 5) is not None
     saved = json.load(open({str(settings)!r})) if os.path.exists({str(settings)!r}) else {{}}
     saved.setdefault('mic_calibration', {{}}).setdefault('devices', {{}})[sys.argv[3]] = {{'volume': 1.2}}
     json.dump(saved, open({str(settings)!r}, 'w'))
     open(witness, 'w').write('saved')
-    print({HEARD!r})
+    print(json.dumps({HEARD!r} | {{'timbre_saved': not finished_early}}))
     sys.exit(0)
 os.execv({str(target / 'biglinux-microphone-cli')!r}, [sys.argv[0], *sys.argv[1:]])
 ''', encoding='utf-8')
@@ -3589,7 +3660,7 @@ def every_journey(gui, app, work):
     captures += microphone_chain(gui, work)
     captures += chain_refusal(gui, work)
     captures += microphone_calibration(gui, work)
-    captures += follow_my_voice(gui, work)
+    captures += automatic_volume(gui, work)
     captures += listen_back(gui)
     hear_my_voice_stays(gui)
     captures += speak_page(gui, work)

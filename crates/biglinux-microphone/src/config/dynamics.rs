@@ -4,10 +4,9 @@
 
 /// Default compressor intensity on a 0.0..=1.0 scale.
 ///
-/// A gentle starting point: enough makeup gain and ratio to even out a
-/// voice track but far from the aggressive curves used for broadcast-style
-/// presets.
-pub const COMPRESSOR_INTENSITY_DEFAULT: f32 = 0.3;
+/// A ratio of 4:1, the most that is usual for speech: phrases 14 dB apart come
+/// out about 7 dB apart.
+pub const COMPRESSOR_INTENSITY_DEFAULT: f32 = 0.5;
 
 /// Resolved noise-gate parameters derived from a single intensity value.
 ///

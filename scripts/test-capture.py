@@ -257,7 +257,7 @@ def pipe_microphone(s):
     fifo = s.tmp / 'microphone.fifo'
     s.run('pactl', 'load-module', 'module-pipe-source', f'file={fifo}', f'source_name={PIPE_MIC}',
           'format=float32le', f'rate={RATE}', 'channels=1', 'source_properties=device.api=alsa')
-    data = routing.voice_signal(4)
+    s.microphone_sound = data = routing.voice_signal(4)
     block = RATE // 100 * 4
 
     def feed():
@@ -266,7 +266,7 @@ def pipe_microphone(s):
                 start, n = time.monotonic(), 0
                 while True:
                     offset = n * block % len(data)
-                    out.write(data[offset:offset + block])
+                    out.write(s.microphone_sound[offset:offset + block])
                     out.flush()
                     n += 1
                     time.sleep(max(0, start + n / 100 - time.monotonic()))
@@ -359,13 +359,15 @@ def check_graph_per_microphone(s):
 
 def check_route_rekeys(s):
     """A socket switched on the card's input gives its microphone another key
-    and the entry of that key."""
+    and the entry of that key; capturing tells the volume the card has for
+    it."""
     s.set_entry(f'capture.{INTERNAL}', {'graph': 'voice', 'params': {ATTENUATION: 12}})
     s.set_entry(f'capture.{JACK}', {'graph': 'original'})
+    original = {'graph': 'original', 'hardware_volume': True}
     wait_for(lambda: s.controls(CARD_MIC).get(ATTENUATION) == 12, 'the internal microphone entry')
     s.run('pactl', 'set-source-port', CARD_MIC, 'analog-input-mic')
     wait_for(lambda: not s.controls(CARD_MIC), 'no graph on the jack')
-    capturing = wait_for(lambda: (now := s.capturing() or {}).get(JACK) == {'graph': 'original'} and now,
+    capturing = wait_for(lambda: (now := s.capturing() or {}).get(JACK) == original and now,
                          'capturing names the jack key')
     assert INTERNAL not in capturing, capturing
     s.run('pactl', 'set-source-port', CARD_MIC, 'analog-input-internal-mic')
@@ -379,8 +381,8 @@ def check_noise_floor(s):
     s.set_entry(f'capture.{PIPE_MIC}', {'graph': 'original'})
     wait_for(lambda: (s.capturing() or {}).get(PIPE_MIC) == {'graph': 'original'}, 'the pipe microphone original')
     floor, voice = recorded_levels(s, 'original')
-    # The noise filter alone: the compressor the graph's text holds raises the voice.
-    s.set_entry(f'capture.{PIPE_MIC}', {'graph': 'voice', 'params': {'bigloud:amount': 0}})
+    # The noise filter alone: the graph's text holds Even out.
+    s.set_entry(f'capture.{PIPE_MIC}', {'graph': 'voice', 'params': {'bigloud:even': 0}})
     wait_for(lambda: (s.capturing() or {}).get(PIPE_MIC, {}).get('graph') == 'voice', 'the voice graph')
     filtered_floor, filtered_voice = recorded_levels(s, 'voice')
     print(f'Noise floor: {floor:.1f} -> {filtered_floor:.1f} dBFS; voice {voice:.1f} -> {filtered_voice:.1f} dBFS')
@@ -388,6 +390,21 @@ def check_noise_floor(s):
     assert filtered_floor < floor - 20, (floor, filtered_floor)
     # The filter takes 1 to 4 dB off this voice; the noise falls by 150 dB.
     assert abs(filtered_voice - voice) < 6, (voice, filtered_voice)
+
+
+def check_quiet_voice_kept(s):
+    """A voice too quiet for DeepFilterNet3's own scale leaves the filter as
+    it came in (oracle: the voice spoken 30 dB louder)."""
+    spoken = s.microphone_sound
+    s.set_entry(f'capture.{PIPE_MIC}', {'graph': 'voice', 'model': 'dfn3', 'params': {'bigloud:even': 0}})
+    wait_for(lambda: (s.capturing() or {}).get(PIPE_MIC, {}).get('graph') == 'voice', 'the voice graph')
+    quiet = array.array('f', spoken)
+    s.microphone_sound = array.array('f', (sample * 10 ** (-30 / 20) for sample in quiet)).tobytes()
+    time.sleep(3)
+    voice = recorded_levels(s, 'quiet-voice')[1]
+    s.microphone_sound = spoken
+    print(f'Quiet voice: {VOICE_DB - 30:.1f} dBFS spoken, {voice:.1f} dBFS after the filter')
+    assert abs(voice - (VOICE_DB - 30)) < 6, voice
 
 
 def check_gate_switched_live(s):
@@ -482,6 +499,46 @@ def check_settings_publish(s):
     print('Publish: a setting written by biglinux-microphone-cli reaches the mirror and every microphone')
 
 
+def check_volume_after_even_out(s):
+    """PipeWire applies a microphone's software volume after its graph (its
+    converter's order), so a volume past 100% would undo Even out: the level
+    daemon takes it back, and programs record the voice at its loudness."""
+    default = ('pw-metadata', '-n', 'default', '0', 'default.configured.audio.source')
+    s.run(*default, json.dumps({'name': PIPE_MIC}), 'Spa:String:JSON')
+    s.run('pactl', 'set-source-volume', PIPE_MIC, '150%')
+    louder = recorded_levels(s, 'past-even-out')[1]
+    daemon = s.start([str(s.target / 'biglinux-microphone-cli'), 'agc'], 'agc')
+    voice = recorded_levels(s, 'even-out-held')[1]
+    volume = s.run('pactl', 'get-source-volume', PIPE_MIC)
+    daemon.terminate()
+    daemon.wait(timeout=5)
+    print(f'Even out: voice {louder:.1f} dBFS at 150%, {voice:.1f} dBFS once the daemon took it back to 100%')
+    assert '100%' in volume, volume
+    assert louder > voice + 6 and abs(voice + 18) < 3, (louder, voice)
+    s.run(*default, json.dumps({'name': MONO_MIC}), 'Spa:String:JSON')
+
+
+def check_low_microphone_leveled(s):
+    """With no filter on the microphone, the level daemon still hears the
+    voice of one left at 40%, and brings its volume back."""
+    default = ('pw-metadata', '-n', 'default', '0', 'default.configured.audio.source')
+    s.set_entry(SWITCH, 0)
+    wait_for(lambda: not s.controls(PIPE_MIC), 'the pipe microphone unfiltered')
+    s.run('pactl', 'set-source-volume', PIPE_MIC, '40%')
+    wait_for(lambda: source_percent(s, PIPE_MIC) == 40, 'the microphone at 40%')
+    s.run(*default, json.dumps({'name': PIPE_MIC}), 'Spa:String:JSON')
+    recorder = s.start(['pw-record', '--target', PIPE_MIC, os.devnull], 'low-microphone')
+    daemon = s.start([str(s.target / 'biglinux-microphone-cli'), 'agc'], 'agc-low')
+    wait_for(lambda: source_percent(s, PIPE_MIC) >= 90, 'the low microphone brought back', 30)
+    for process in (daemon, recorder):
+        process.terminate()
+        process.wait(timeout=5)
+    print(f'Low microphone: from 40% to {source_percent(s, PIPE_MIC)}% with no filter on it')
+    s.run('pactl', 'set-source-volume', PIPE_MIC, '100%')
+    s.run(*default, json.dumps({'name': MONO_MIC}), 'Spa:String:JSON')
+    s.set_entry(SWITCH, 1)
+
+
 def bigsound_sync(s):
     """`bigsound sync` as bigsound-sync.service runs it, with this build's microphone command first on PATH."""
     env = dict(s.env, PATH=f'{s.target}:{s.env["PATH"]}')
@@ -493,6 +550,19 @@ def configured_source(s):
     """The name default.configured.audio.source holds; None for none."""
     value = s.metadata('default').get('default.configured.audio.source')
     return value.get('name') if isinstance(value, dict) else None
+
+
+def even_out_lift(s, node_name):
+    """The decibels BigLoud tells it adds to microphone `node_name`, under
+    the FNV-1a hash of the name."""
+    token = 0x811c9dc5
+    for byte in node_name.encode():
+        token = (token ^ byte) * 0x01000193 & 0xffffffff
+    token = token % 0xffffff + 1
+    said = (s.runtime / 'bigsound' / 'even-out').read_bytes()
+    bits, name = struct.unpack_from('=II', said, token % 64 * 8)
+    assert name == token, (node_name, token, name)
+    return struct.unpack('=f', struct.pack('=I', bits))[0]
 
 
 def check_default_user(s):
@@ -527,12 +597,12 @@ def check_default_user(s):
     floor, voice = recorded_levels(s, 'default-user')
     print(f'Default user: DFN3 in every microphone; noise floor {NOISE_DB} -> {floor:.1f} dBFS, voice {voice:.1f} dBFS; '
           f'{RETIRED_SOURCE} forgotten as the default')
-    # BigLoud raises a voice under its threshold by its makeup: the ceiling plus
-    # the reduction its threshold and ratio give a 0 dBFS peak (crates/big-loud, curve).
-    amount, ceiling = entry['params']['bigloud:amount'], entry['params']['bigloud:ceiling_db']
-    threshold, ratio = -6 - 18 * amount, 1 + 5 * amount
-    makeup = ceiling - threshold * (1 - 1 / ratio)
-    assert floor < NOISE_DB - 20 and abs(voice - (VOICE_DB + makeup)) < 3, (floor, voice, makeup)
+    # Even out, on by default, brings the soft voice to about -20 LUFS, its
+    # loudest tenth a few decibels over that.
+    assert entry['params']['bigloud:even'] > 0, entry
+    assert floor < NOISE_DB - 20 and abs(voice + 18) < 3, (floor, voice)
+    lift = even_out_lift(s, PIPE_MIC)
+    assert 5 < lift < 24, (lift, voice)
     assert as_json(s.metadata(DEVICES).get(ECHO_CANCEL))['mode'] == 'auto'
     told_canceler(s, False, 'headphones', 'no canceler for a default user on headphones')
     # The checks up to check_canceler run each graph in its microphone.
@@ -866,7 +936,7 @@ def check_lock_order(s):
     assert elapsed < 15, elapsed
     assert every_entry(s) == before, every_entry(s)
     microphone_cli(s, 'set', 'compressor', 'off')
-    wait_for(lambda: every_entry(s)['params']['bigloud:amount'] == 0, 'the compressor off published by the next write')
+    wait_for(lambda: every_entry(s)['params']['bigloud:even'] == 0, 'the compressor off published by the next write')
     microphone_cli(s, 'set', 'compressor', 'on')
     microphone_cli(s, 'set', 'mic-intensity', '100')
 
@@ -947,6 +1017,45 @@ def check_every_preset(s):
     wait_for(lambda: all(s.controls(MONO_MIC).get(f'voiceeq:{n} gain') == 0 for n in range(1, 13)),
              'a flat equalizer in the mono microphone')
     print('Preset: Podcast shapes every microphone with its curve, Natural takes it out')
+
+
+CURVES = 'state/biglinux-microphone/voice-curves.json'
+
+
+def equalizer_gains(s, name):
+    return [s.controls(name).get(f'voiceeq:{n} gain') for n in range(1, 13)]
+
+
+def check_learned_curve(s):
+    """The curve kept for a microphone plays on it alone, and is told apart
+    from a chain of its own; the person's equalizer and the switch each take
+    it out, and with no filter on it loads none."""
+    path = s.tmp / CURVES
+    path.parent.mkdir(parents=True, exist_ok=True)
+    gains = [-3, -4, 1, 0, 0, 0.5, 2, 0, -1]
+    path.write_text(json.dumps({MONO_MIC: {'direct': {'seconds': 60, 'bands': [1] * 18, 'gains': gains}}}))
+    learned, flat = [0, 0, *gains, 0], [0] * 12
+    podcast = [0, 0, 3, 1, -1, 0, 2, 3, 2, 0, 0, -2]
+    loads = graph_loads(s)
+    for sets, played in ((('mic-eq-automatic', 'on'), learned),
+                         (('mic-eq-preset', 'podcast', 'mic-equalizer', 'on'), podcast),
+                         (('mic-eq-preset', 'flat', 'mic-equalizer', 'off'), learned),
+                         (('mic-eq-automatic', 'off'), flat),
+                         (('mic-eq-automatic', 'on'), learned)):
+        result = microphone_cli(s, 'set', *sets)
+        assert result.returncode == 0, result.stderr
+        wait_for(lambda played=played: equalizer_gains(s, MONO_MIC) == played, f'the mono microphone after {sets}')
+        if played is not podcast:
+            assert equalizer_gains(s, STEREO_MIC) == flat, equalizer_gains(s, STEREO_MIC)
+    assert graph_loads(s) == loads, f'{graph_loads(s) - loads} graphs loaded by the curve'
+    shown = json.loads(chain_cli(s, 'show', MONO_MIC, STEREO_MIC))
+    assert not shown[MONO_MIC]['own'] and not shown[MONO_MIC]['mic-equalizer'], shown
+    assert [point['gain'] for point in shown[MONO_MIC]['mic-eq-learned']] == learned, shown
+    assert shown[STEREO_MIC]['mic-eq-learned'] == [], shown
+    path.unlink()
+    microphone_cli(s, 'set', 'mic-eq-automatic', 'on')
+    wait_for(lambda: own_entries(s) == set(), 'no entry without a curve')
+    print('Learned curve: plays on its microphone alone with no graph load; the equalizer and the switch take it out')
 
 
 def own_entries(s):
@@ -1285,10 +1394,63 @@ def check_calibration_filtered(s):
           'with the switch off')
 
 
+def check_calibration_chain_edited(s):
+    """A setting saved while a pass listens publishes the microphone's own
+    chain in place of the pass's entry: the pass fails as a changed meter,
+    saves nothing and leaves the volume where it found it (oracle: the
+    script's echo in `capturing`, the settings file and pactl)."""
+    s.run('pactl', 'set-source-volume', MONO_MIC, '40%')
+    before = calibrations(s)
+    name = 'calibrate-edited'
+    listening = s.start([str(s.target / 'biglinux-microphone-cli'), 'calibrate', 'quick', MONO_MIC], name)
+    log = s.tmp / (name + '.log')
+    wait_for(lambda: '"step":"measuring"' in log.read_text(encoding='utf-8').replace(' ', ''), 'the pass measuring')
+    wait_for(lambda: s.capturing()[MONO_MIC].get('calibrating'), 'the pass playing its entry')
+    edited = microphone_cli(s, 'set', 'compressor', 'off')
+    assert edited.returncode == 0, edited.stderr
+    # Within a tick, not at the end of the 8-second pass, which a tone runs to.
+    assert listening.wait(timeout=6) == 1
+    said = log.read_text(errors='replace')
+    assert 'microphone or meter changed during calibration' in said, said
+    assert calibrations(s) == before and source_percent(s, MONO_MIC) == 40, (calibrations(s), source_percent(s, MONO_MIC))
+    assert microphone_cli(s, 'set', 'compressor', 'on').returncode == 0
+    print('Calibration: a setting saved while a pass listens fails it, nothing saved, the volume as it was')
+
+
+def check_calibration_learns_timbre(s):
+    """A pass that heard a voice goes on to learn its timbre once the volume
+    is set. SIGTERM from there on ends it as a success that keeps the volume
+    and no timbre; a whole pass writes the timbre under the microphone, to a
+    file only its user reads (oracle: the settings and the state file)."""
+    curves = Path(s.env['XDG_STATE_HOME']) / 'biglinux-microphone/voice-curves.json'
+    curves.unlink(missing_ok=True)
+
+    def heard(name, finish_early):
+        listening = s.start([str(s.target / 'biglinux-microphone-cli'), 'calibrate', 'quick', PIPE_MIC], name)
+        log = s.tmp / (name + '.log')
+        wait_for(lambda: '"step":"timbre"' in log.read_text(encoding='utf-8'), 'the volume set', seconds=40)
+        if finish_early:
+            listening.terminate()
+        assert listening.wait(timeout=10 if finish_early else 70) == 0, log.read_text(errors='replace')
+        return json.loads([line for line in log.read_text(encoding='utf-8').splitlines() if line.startswith('{')][-1])
+
+    report = heard('calibrate-finished-early', True)
+    assert report['heard_speech'] and report['timbre_saved'] is False, report
+    kept = calibrations(s)[PIPE_MIC]['volume']
+    assert abs(kept - report['volume']) < 1e-6 and abs(source_percent(s, PIPE_MIC) - 100 * kept) <= 1, (kept, report)
+    assert not curves.exists(), curves.read_text()
+    report = heard('calibrate-timbre', False)
+    assert report['timbre_saved'] is True, report
+    assert PIPE_MIC in curves.read_text(encoding='utf-8') and curves.stat().st_mode & 0o777 == 0o600, \
+        (curves.read_text(), oct(curves.stat().st_mode))
+    print('Calibration: the timbre learned after the volume is kept in a private file, SIGTERM keeps the volume alone')
+
+
 def check_level_range_named(s):
     """`level-range <low> <high> <node.name>` keeps the range the level
     daemon follows the voice inside for that microphone, not the default
-    one, and `level-range off <node.name>` drops it (oracle: the settings
+    one, and `level-range off <node.name>` drops it without turning the
+    automatic volume off, which `automatic-volume` does (oracle: the settings
     file); a name no microphone has is refused."""
     default = s.run('pactl', 'get-default-source').strip()
     s.run('pactl', 'set-default-source', STEREO_MIC)
@@ -1302,6 +1464,11 @@ def check_level_range_named(s):
     assert dropped.returncode == 0, dropped.stderr
     mono = calibrations(s)[MONO_MIC]
     assert mono.get('min_volume') is None and mono.get('max_volume') is None, mono
+    assert 'automatic' not in mono or mono['automatic'] is None, mono
+    for word, chosen in (('off', False), ('on', True)):
+        turned = microphone_cli(s, 'automatic-volume', word, MONO_MIC)
+        assert turned.returncode == 0, turned.stderr
+        assert calibrations(s)[MONO_MIC]['automatic'] is chosen, calibrations(s)
     refused = microphone_cli(s, 'level-range', 'off', 'qa-no-such-microphone')
     assert refused.returncode == 1 and 'qa-no-such-microphone is no real microphone' in refused.stderr, \
         refused.stderr
@@ -1365,7 +1532,7 @@ def check_dragged_chain(s):
 def check_socket_chain(s):
     """A chain of the card's internal microphone: switching to the jack
     plays the app's settings, and back the internal one's."""
-    amount = 'bigloud:amount'
+    amount = 'bigloud:even'
     # The app's own compressor, on by default, would sound on the jack too.
     microphone_cli(s, 'set', 'compressor', 'off')
     chain_cli(s, 'set', INTERNAL, 'compressor', 'on', 'compressor-intensity', '100')
@@ -1657,17 +1824,21 @@ def scenario(s):
     check_graph_per_microphone(s)
     check_route_rekeys(s)
     check_noise_floor(s)
+    check_quiet_voice_kept(s)
     check_gate_switched_live(s)
     check_fault_blocks_microphones(s)
     check_entry_words(s)
     check_fault_blocks_output(s)
     check_switch_off(s)
     check_default_user(s)
+    check_volume_after_even_out(s)
+    check_low_microphone_leveled(s)
     check_settings_publish(s)
     check_lock_order(s)
     check_own_chains(s)
     check_dragged_every(s)
     check_every_preset(s)
+    check_learned_curve(s)
     check_canceler(s)
     check_canceler_after_setting(s)
     check_reference_physical(s)
@@ -1681,6 +1852,8 @@ def scenario(s):
     check_filtered_from_capturing(s)
     check_calibration_named(s)
     check_calibration_filtered(s)
+    check_calibration_chain_edited(s)
+    check_calibration_learns_timbre(s)
     check_level_range_named(s)
     check_listen_back(s)
     kept = check_voxlock(s)

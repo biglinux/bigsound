@@ -5,7 +5,7 @@ pkgdesc="System-wide audio enhancement for BigCommunity (BigBass + BigClarity + 
 depends=(
     # Converter filter graphs and the WirePlumber Lua API they are loaded with.
     'pipewire>=1:1.6.10'
-    'wireplumber>=0.5.18'
+    'wireplumber>=0.5.20'
     'pipewire-pulse'
     # Real-time priority for PipeWire's audio threads and the denoisers'
     # workers where the account has no realtime limits.
@@ -157,6 +157,10 @@ package() {
     # The microphones' own data loop, from PipeWire's next start.
     install -Dm644 -t "${pkgdir}/usr/share/pipewire/pipewire.conf.d" \
         configs/pipewire/60-bigsound-capture-loop.conf
+    # Browsers leave the microphone's volume alone, from pipewire-pulse's next
+    # start.
+    install -Dm644 -t "${pkgdir}/usr/share/pipewire/pipewire-pulse.conf.d" \
+        configs/pipewire/60-bigsound-keep-microphone-volume.conf
     # The microphone filter's policy: the echo canceler's links, and its
     # output filter sink never made the default.
     install -Dm644 -t "${pkgdir}/usr/share/wireplumber/scripts/biglinux" \

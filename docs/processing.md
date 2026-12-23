@@ -12,7 +12,7 @@ this document says what you hear and which numbers matter when you tune it.
 | BigCross | First-order crossfeed for headphones, with a flat mono sum | [big-cross](../crates/big-cross/src/lib.rs) |
 | HRTF | Two speakers in front, heard through headphones, with the SADIE II responses (KU100 or KEMAR) or those of a SOFA file, mixed with the direct sound | PipeWire's convolver, delay and mixer, [VALIDATION.md](VALIDATION.md#hrtf-impulse-responses) |
 | BigEq | Twelve-point parametric equalizer: each point's frequency, width and gain, ±20 dB, the curve passing through the points | [big-eq](../crates/big-eq/src/lib.rs) |
-| BigLoud | Stereo compressor and true-peak limiter | [big-loud](../crates/big-loud/src/lib.rs) |
+| BigLoud | Stereo compressor, Even out for a voice and true-peak limiter | [big-loud](../crates/big-loud/src/lib.rs) |
 
 Compare effects at a moderate volume and at the same loudness: a louder
 sound seems better even when it is not.
@@ -181,6 +181,30 @@ The compressor raises the loudness: it squeezes the peaks and makes up the
 gain (makeup). The makeup gain applies in full with the RMS level above
 −40 dBFS and fades out below −50 dBFS, with a smooth transition between
 the two. So silence, room noise and hiss do not rise with it.
+
+On a microphone the compressor stays off and Even out runs in its place
+(`bigloud:even`, 0 to 1). It brings a voice to one loudness, as a radio does,
+in two parts:
+
+- A ride follows the average of the last 4 s of voice and brings it to
+  -19.5 LUFS: up by at most 24 dB at 40 dB/s, down by at most 18 dB at 60 dB/s.
+  Words more than 6 dB from that average, for 0.4 s (0.2 s when louder, 0.12 s
+  when over 15 dB softer), start it over, so a new distance from the microphone is made up for within about a
+  second. It never follows a syllable: a gain that does flattens the voice and
+  pumps.
+- A compressor then takes 2.5:1 of what lies more than 4 dB over the target,
+  with a 10 ms attack and a 200 ms release.
+
+The voice ends near -21 LUFS on one channel, which plays from two speakers at
+-18 LUFS, the loudness AES TD1008 gives speech. A share of 0.63, the middle of
+the slider, already brings the voice all the way; more raises the ratio, up to
+4:1.
+
+Only a voiced sound moves the ride: one that repeats at 70 to 400 Hz, over
+-60 LUFS and 10 dB over the noise between the words. Breaths, keys and pauses
+keep the gain the voice had, and a lift never takes the noise past -50 LUFS. A
+whisper alone is not raised. Somebody else speaking near the microphone is a
+voice, and is raised like one.
 
 The limiter looks 1.5 ms ahead and detects inter-sample peaks with 4×
 oversampling (BS.1770-4). The output stays at the ceiling, within 0.1 dB,

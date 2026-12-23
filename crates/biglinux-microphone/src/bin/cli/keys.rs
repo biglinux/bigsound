@@ -40,6 +40,7 @@ pub(super) enum Key {
     MicEqPreset,
     MicEqPoints,
     MicEqAutoVolume,
+    MicEqAutomatic,
     EqualizerPreset,
 }
 
@@ -72,6 +73,7 @@ impl Key {
             chain::EQUALIZER_PRESET => Self::MicEqPreset,
             chain::EQUALIZER_POINTS => Self::MicEqPoints,
             chain::EQUALIZER_AUTO_VOLUME => Self::MicEqAutoVolume,
+            chain::EQUALIZER_AUTOMATIC => Self::MicEqAutomatic,
             "eq-preset" => Self::EqualizerPreset,
             _ => return None,
         })
@@ -95,12 +97,13 @@ impl Key {
                 | Self::MicEqPreset
                 | Self::MicEqPoints
                 | Self::MicEqAutoVolume
+                | Self::MicEqAutomatic
         )
     }
 
     pub(super) const NAMES: &'static str = "mic, denoiser, silence-gate, silence-curve, dfn-post-filter, dfn-snr-gate, dfn-startup-mute, mic-intensity, only-my-voice, voice-gate-depth, voice-sensitivity, pause-in-silence, echo, output-model, output-intensity, output-channels, output-filter-notice, output-voices, \
                                  equalizer, model, compressor, compressor-intensity, mic-equalizer, \
-                                 mic-eq-preset, mic-eq-points, mic-eq-auto-volume, eq-preset";
+                                 mic-eq-preset, mic-eq-points, mic-eq-auto-volume, mic-eq-automatic, eq-preset";
 }
 
 /// What one group of `set` keys did with the value it was handed.
@@ -514,6 +517,10 @@ fn set_mic_equalizer(key: Key, name: &str, value: &str, settings: &mut AppSettin
             Err(why) => {
                 return Set::Rejected(exit_with_error(&format!("set {name}: {why}")));
             }
+        },
+        Key::MicEqAutomatic => match on_or_off(value) {
+            Some(on) => settings.equalizer.automatic = on,
+            None => return Set::Rejected(not_a_switch(name, value)),
         },
         Key::MicEqAutoVolume => match on_or_off(value) {
             Some(on) => settings.equalizer.auto_volume = on,

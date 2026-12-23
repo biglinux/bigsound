@@ -100,6 +100,9 @@ install -m 644 "$MIC_DATA"/wireplumber/wireplumber.conf.d/*.conf "$WP_CONF_DIR/"
 # The microphones' own data loop, read by PipeWire when it starts.
 install -Dm 644 "$BIGSOUND_DIR/configs/pipewire/60-bigsound-capture-loop.conf" \
     "$PW_CONF_DIR/pipewire.conf.d/60-bigsound-capture-loop.conf"
+# Browsers leave the microphone's volume alone, from pipewire-pulse's next start.
+install -Dm 644 "$BIGSOUND_DIR/configs/pipewire/60-bigsound-keep-microphone-volume.conf" \
+    "$PW_CONF_DIR/pipewire-pulse.conf.d/60-bigsound-keep-microphone-volume.conf"
 # LADSPA_PATH replaces PipeWire's default search path, so it lists it too.
 printf 'LADSPA_PATH=%s:/usr/lib64/ladspa:/usr/lib/ladspa:/usr/lib\n' "$LADSPA_DIR" \
     > "$ENVIRONMENT_DIR/60-bigsound-ladspa.conf"
@@ -212,6 +215,7 @@ echo -e "  ${C_DIM}rm \"$WP_CONF_DIR/80-bigsound.conf\" \"$ENVIRONMENT_DIR/60-bi
 echo -e "  ${C_DIM}rm \"$WP_CONF_DIR\"/60-biglinux-{echo-cancel-routing,output-filter-not-default}.conf${C_RST}"
 echo -e "  ${C_DIM}rm -r \"$WP_MIC_SCRIPT_DIR\"${C_RST}"
 echo -e "  ${C_DIM}rm \"$PW_CONF_DIR/pipewire.conf.d/60-bigsound-capture-loop.conf\"${C_RST}"
+echo -e "  ${C_DIM}rm \"$PW_CONF_DIR/pipewire-pulse.conf.d/60-bigsound-keep-microphone-volume.conf\"${C_RST}"
 echo -e "  ${C_DIM}rm -r \"$WP_SCRIPT_DIR\"${C_RST}"
 echo -e "  ${C_DIM}rm \"$LADSPA_DIR\"/big_{bass,clarity,space,cross,eq,loud}.so${C_RST}"
 echo -e "  ${C_DIM}rm -r \"$HRIR_DIR\"${C_RST}"

@@ -100,6 +100,8 @@ impl MicrophoneChain {
             mic_eq_points: self.equalizer.points.clone(),
             mic_eq_custom: self.equalizer.custom.clone(),
             mic_eq_auto_volume: self.equalizer.auto_volume,
+            mic_eq_automatic: self.equalizer.automatic,
+            mic_eq_learned: Vec::new(),
         }
     }
 }

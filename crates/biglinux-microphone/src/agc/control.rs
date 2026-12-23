@@ -4,10 +4,13 @@
 use crate::gain_policy::{Config, Decision, Features, GainPolicy, TRUSTED_SNR_DB};
 
 use super::features::FeatureExtractor;
+use super::voice_level::Speaker;
 
 pub(super) const MIN_VOL_DB: f64 = -40.0;
 /// Exactly 60 * log10(3), not an extra restriction on the weak-microphone range.
 pub(super) const MAX_VOL_DB: f64 = 28.627_275_283_179_745;
+/// The volumes the daemon may set, in dB, where nothing narrows them.
+const ANY_VOLUME_DB: (f64, f64) = (f64::NEG_INFINITY, MAX_VOL_DB);
 /// The daemon keeps each frame's peak out of the meter's Too loud zone.
 const PEAK_CEILING_DBFS: f64 = bigsound_audio::TOO_LOUD_DBFS;
 /// Where a pass holds the loudest frame of the voice: inside the meter's Good
@@ -15,6 +18,14 @@ const PEAK_CEILING_DBFS: f64 = bigsound_audio::TOO_LOUD_DBFS;
 /// rounding.
 const PASS_PEAK_CEILING_DBFS: f64 = bigsound_audio::ALMOST_TOO_LOUD_DBFS - 1.0;
 const WRITE_THRESHOLD_DB: f64 = 0.4;
+/// The most a capture raises the volume before the voice is proven the
+/// person's (see [`super::voice_level`]): a person who speaks up after a
+/// distant voice led the volume here comes out loud, not distorted.
+const UNPROVEN_RISE_DB: f64 = 12.0;
+/// The faintest voice the daemon follows, as a peak at 100% volume. The voice
+/// gate leaves what is no voice under it; the voice of the weakest microphone
+/// measured peaks 13 dB over it.
+const FAINTEST_VOICE_DBFS: f64 = -60.0;
 
 pub(super) fn wpctl_to_db(frac: f32) -> f64 {
     60.0 * f64::from(frac.max(1e-4)).log10()
@@ -91,6 +102,8 @@ pub(super) struct ControlStep {
     /// A pause, or a dip far under the voice: the frame says nothing about
     /// the voice's level, whatever the decision's state.
     pub(super) paused: bool,
+    /// Whose speech it is; `None` in a pause.
+    pub(super) speaker: Option<Speaker>,
     /// The volume has a way to go yet (see [`GainPolicy::walking`]).
     pub(super) walking: bool,
 }
@@ -106,16 +119,25 @@ impl ControlStep {
     }
 }
 
+/// How long a volume set by hand rests before the daemon levels from it: the
+/// time to finish moving a slider and start speaking.
+const HAND_REST_S: f64 = 3.0;
+
 pub(super) struct SourceController {
     base_db: f64,
     applied_db: f64,
     applied_volume: f32,
     target_dbfs: f64,
     noise_ceiling_dbfs: Option<f64>,
-    /// The daemon's license: no write may leave this window. `None` is a
-    /// calibration pass, where the person is speaking on purpose and the whole
-    /// 0..300% range is theirs.
+    /// The limits somebody drew: no write may leave them. `None` is the whole
+    /// range, for a calibration pass and for a daemon given no limits.
     window: Option<(f32, f32)>,
+    /// Volumes the daemon may set, in dB, whatever else bounds it.
+    allowed_db: (f64, f64),
+    /// The highest volume, in dB, until the voice is proven the person's.
+    unproven_ceiling_db: Option<f64>,
+    /// What is left of [`HAND_REST_S`].
+    hand_rest_s: Option<f64>,
     extractor: FeatureExtractor,
     /// A pass's guard: the peak the meter holds, so the volume never rises
     /// while the voice reads loud and ends with it in the Good zone. The
@@ -145,6 +167,9 @@ impl SourceController {
             target_dbfs,
             noise_ceiling_dbfs,
             window: None,
+            allowed_db: ANY_VOLUME_DB,
+            unproven_ceiling_db: None,
+            hand_rest_s: None,
             extractor: FeatureExtractor::new(),
             peak_hold: None,
             policy: GainPolicy::new(agc_config(target_dbfs, base_db, noise_ceiling_dbfs))?,
@@ -191,12 +216,8 @@ impl SourceController {
         self.extractor.modulation_db()
     }
 
-    /// Confine every future write to the window a calibration drew.
-    ///
-    /// This is the daemon's whole license. Speaking close and far established how
-    /// loud this microphone gets in this room; outside those two volumes there is
-    /// no evidence, and a controller acting without evidence is what turned a
-    /// neighbor's television into a volume change.
+    /// Confine every future write to the limits somebody drew, by hand or by
+    /// speaking close and far.
     pub(super) fn set_window(&mut self, low: f32, high: f32) -> bool {
         // wpctl readback/setter use hundredths. Round both bounds inward;
         // no automatic write may turn a positive microphone into zero/mute.
@@ -231,6 +252,27 @@ impl SourceController {
         true
     }
 
+    /// Where Even out plays before the volume, a volume past the microphone's
+    /// own range undoes it: 100% is the most, and the only one where the
+    /// microphone has no volume of its own (`software_only`).
+    pub(super) fn follow_even_out(&mut self, before_volume: bool, software_only: bool) {
+        let allowed = match (before_volume, software_only) {
+            (false, _) => ANY_VOLUME_DB,
+            (true, false) => (f64::NEG_INFINITY, 0.0),
+            (true, true) => (0.0, 0.0),
+        };
+        if allowed != self.allowed_db {
+            self.allowed_db = allowed;
+            self.bound_policy();
+        }
+    }
+
+    /// Is the volume one nothing said would correct?
+    fn volume_disallowed(&self) -> bool {
+        let (low, high) = self.window_bounds();
+        !(low - WRITE_THRESHOLD_DB..=high + WRITE_THRESHOLD_DB).contains(&self.applied_db)
+    }
+
     /// A denoiser downstream means the measured raw floor never reaches a
     /// listener, so it must not veto a boost. Live, because the user can toggle
     /// noise reduction at any time.
@@ -252,6 +294,72 @@ impl SourceController {
         self.last_request = None;
     }
 
+    pub(super) fn begin_capture(&mut self) {
+        self.interrupt();
+        self.extractor.begin_capture();
+        // Limits somebody drew are their own bound. `wpctl` writes hundredths:
+        // one rounded past the bound would read as a volume out of range.
+        self.unproven_ceiling_db = self.window.is_none().then(|| {
+            // A microphone left low comes back to 100% at once.
+            let highest = db_to_wpctl((self.applied_db + UNPROVEN_RISE_DB).max(0.0));
+            wpctl_to_db((highest * 100.0).floor() / 100.0).min(MAX_VOL_DB)
+        });
+        self.level_from_here();
+    }
+
+    /// Follow the voice from the volume in force.
+    fn level_from_here(&mut self) {
+        self.hand_rest_s = None;
+        if !self.faulted {
+            self.policy.rearm();
+        }
+        self.bound_policy();
+    }
+
+    /// Hold the policy's integrator to the bounds in force, so it does not
+    /// wind up past them.
+    fn bound_policy(&mut self) {
+        let (low, high) = self.window_bounds();
+        if self
+            .policy
+            .set_external_gain_bounds(low - self.base_db, high - self.base_db)
+            .is_err()
+        {
+            self.actuator_fault();
+        }
+    }
+
+    /// The volume a calibration pass just set is no hand on the slider.
+    pub(super) fn adopt_calibrated_volume(&mut self, volume: f32) -> Result<(), String> {
+        self.external_volume_change(volume)?;
+        self.begin_capture();
+        Ok(())
+    }
+
+    /// Other filters play before the meter: the voice's level is a guess
+    /// until the person speaks through them.
+    pub(super) fn filters_changed(&mut self) {
+        self.extractor.distrust_voice_level();
+    }
+
+    /// The quieter voice is the person's, on a microphone turned down: level
+    /// from it, with no bound left to prove.
+    pub(super) fn person_is_quieter(&mut self) {
+        self.extractor.relearn_voice();
+        self.unproven_ceiling_db = None;
+        self.bound_policy();
+    }
+
+    /// Start from a voice that reaches `dbfs` at 100% volume.
+    pub(super) fn remember_voice(&mut self, dbfs: f64) {
+        self.extractor.remember_voice_level(dbfs + self.base_db);
+    }
+
+    /// The level at 100% volume of the voice heard in this capture.
+    pub(super) fn heard_voice(&self) -> Option<f64> {
+        Some(self.extractor.confirmed_voice_level()? - self.base_db)
+    }
+
     /// Re-baseline AND zero the old correction. A user's slider is not permission
     /// to reapply the previous gain on top of their new value.
     ///
@@ -259,13 +367,40 @@ impl SourceController {
     /// landed. Inside the calibrated window it does not: that window is the
     /// daemon's whole license, a calibration pass writes a volume into it by
     /// design, and latching there would leave the controller in `manual_hold`
-    /// for every frame that follows, until the unit restarts. Outside the window there is no evidence at all,
-    /// and somebody who went there on purpose keeps the wheel.
+    /// for every frame that follows. Outside the window somebody chose this
+    /// volume and keeps it until the next capture. With none drawn it rests for
+    /// [`HAND_REST_S`], and the voice is learned anew: whoever moved the volume
+    /// is the one about to speak, wherever the microphone went.
     pub(super) fn external_volume_change(&mut self, volume: f32) -> Result<bool, String> {
         if !valid_volume(volume) {
             self.actuator_fault();
             return Err("external source volume outside controllable range".into());
         }
+        self.rebase_to(volume)?;
+        let latched = !self.volume_is_licensed(volume);
+        if latched {
+            self.policy.user_changed_gain();
+            self.hand_rest_s = self.window.is_none().then_some(HAND_REST_S);
+            self.unproven_ceiling_db = None;
+            self.extractor.relearn_voice();
+        }
+        Ok(latched)
+    }
+
+    /// Take the wheel back after a failed write, from the volume the
+    /// microphone reports: the write may have landed late.
+    pub(super) fn recover(&mut self, volume: f32) -> Result<(), String> {
+        if !valid_volume(volume) {
+            return Err("source volume outside controllable range".into());
+        }
+        self.faulted = false;
+        self.rebase_to(volume)?;
+        self.level_from_here();
+        Ok(())
+    }
+
+    /// Count gains from `volume`, the one in force, keeping what was heard.
+    fn rebase_to(&mut self, volume: f32) -> Result<(), String> {
         let new_base = wpctl_to_db(volume);
         self.extractor.rebase(new_base - self.base_db);
         if let Some(hold) = &mut self.peak_hold {
@@ -279,29 +414,28 @@ impl SourceController {
             new_base,
             self.noise_ceiling_dbfs,
         ))?;
-        if let Some((low, high)) = self.window {
-            self.policy.set_external_gain_bounds(
-                wpctl_to_db(low) - new_base,
-                wpctl_to_db(high) - new_base,
-            )?;
-        }
-        let latched = !self.volume_is_licensed(volume);
-        if latched {
-            self.policy.user_changed_gain();
-        }
+        self.bound_policy();
         self.last_request = None;
-        Ok(latched)
+        Ok(())
     }
 
     /// Is this volume one the calibration already vouched for?
     fn volume_is_licensed(&self, volume: f32) -> bool {
-        self.window
+        self.licensed()
             .is_some_and(|(low, high)| (low..=high).contains(&volume))
     }
 
     /// The range this device is licensed to move inside, if it has one.
     pub(super) fn window(&self) -> Option<(f32, f32)> {
         self.window
+    }
+
+    /// The part of [`Self::window`] that Even out leaves
+    /// ([`Self::follow_even_out`]).
+    pub(super) fn licensed(&self) -> Option<(f32, f32)> {
+        let (least, most) = self.allowed_db;
+        let allowed = |volume: f32| volume.clamp(db_to_wpctl(least), db_to_wpctl(most));
+        self.window.map(|(low, high)| (allowed(low), allowed(high)))
     }
 
     /// Is the level currently outside the range it is licensed to be in?
@@ -353,10 +487,15 @@ impl SourceController {
     /// The gain window in decibels: the calibrated range when there is one, and
     /// the daemon's own bounds when there is not.
     fn window_bounds(&self) -> (f64, f64) {
-        self.window
-            .map_or((MIN_VOL_DB.min(self.base_db), MAX_VOL_DB), |(low, high)| {
-                (wpctl_to_db(low), wpctl_to_db(high))
-            })
+        let (low, high) = self.licensed().map_or_else(
+            || {
+                let high = self.unproven_ceiling_db.unwrap_or(MAX_VOL_DB);
+                (MIN_VOL_DB.min(self.base_db), high)
+            },
+            |(low, high)| (wpctl_to_db(low), wpctl_to_db(high)),
+        );
+        let (least, most) = self.allowed_db;
+        (low.clamp(least, most), high.clamp(least, most))
     }
 
     /// Match the existing setter's decimal quantization BEFORE requesting a
@@ -364,10 +503,10 @@ impl SourceController {
     /// The lower bound rounds inward so readback stays inside the policy.
     fn quantize_into_window(&self, target_db: f64, lower: f64) -> f32 {
         let minimum_knob = self
-            .window
+            .licensed()
             .map_or((db_to_wpctl(lower) * 100.0).ceil() / 100.0, |(low, _)| low);
         let quantized = ((db_to_wpctl(target_db) * 100.0).round() / 100.0).clamp(minimum_knob, 3.0);
-        self.window
+        self.licensed()
             .map_or(quantized, |(low, high)| quantized.clamp(low, high))
     }
 
@@ -430,21 +569,36 @@ impl SourceController {
         muted: bool,
         admissible: bool,
     ) -> Result<ControlStep, String> {
+        if let Some(left) = &mut self.hand_rest_s {
+            *left -= dt;
+            if *left <= 0.0 {
+                self.level_from_here();
+            }
+        }
         let applied_gain = self.applied_db - self.base_db;
         if !admissible {
             self.policy.interrupt_tracking();
         }
+        // A pass hears one person asked to speak, however faint.
+        let faint = self.peak_hold.is_none() && peak_dbfs - self.applied_db < FAINTEST_VOICE_DBFS;
         let features = if muted || self.applied_volume == 0.0 {
             self.extractor.source_muted()
         } else {
             self.extractor
-                .observe(peak_dbfs, applied_gain, dt, admissible)
+                .observe(peak_dbfs, applied_gain, dt, admissible && !faint)
         };
+        if self.unproven_ceiling_db.is_some() && self.extractor.voice_proven() {
+            self.unproven_ceiling_db = None;
+            self.bound_policy();
+        }
         // A frame no louder than the noise floor by the margin of trusted
         // speech is a pause, whatever the speech window still holds, and so is
         // a dip far under the voice: the volume waits for the voice to come back.
-        let paused = peak_dbfs - applied_gain < features.noise_dbfs + TRUSTED_SNR_DB
-            || self.extractor.dipped();
+        // A voice nobody heard for long enough moves nothing either.
+        let paused = faint
+            || peak_dbfs - applied_gain < features.noise_dbfs + TRUSTED_SNR_DB
+            || self.extractor.dipped()
+            || self.extractor.voice_unknown();
         let mut decision = self.decide(&features, peak_dbfs, applied_gain, dt, paused)?;
         let (lower, upper) = self.window_bounds();
         let mut target_db = (self.base_db + decision.digital_gain_db).clamp(lower, upper);
@@ -463,7 +617,7 @@ impl SourceController {
         // was reported, as a switch that does not switch anything on.
         let may_write = !self.faulted
             && (tracking
-                || (self.volume_outside_window()
+                || ((self.volume_outside_window() || self.volume_disallowed())
                     && !matches!(decision.state, "manual_hold" | "muted")));
         let quantized = self.quantize_into_window(target_db, lower);
         let changed_request = self
@@ -485,6 +639,7 @@ impl SourceController {
             target_db,
             requested_volume,
             paused,
+            speaker: self.extractor.speaker().filter(|_| !paused),
             walking: self.policy.walking(),
         })
     }

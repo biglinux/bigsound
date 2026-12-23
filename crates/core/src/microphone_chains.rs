@@ -170,6 +170,12 @@ pub const EQUALIZER_CUSTOM: &str = "mic-eq-custom";
 /// Whether the equalizer's preamp takes back the loudness its points add
 /// (see [`big_eq::loudness_added_db`]), on or off.
 pub const EQUALIZER_AUTO_VOLUME: &str = "mic-eq-auto-volume";
+/// Whether the microphone plays the curve learned from the voice on it while
+/// [`EQUALIZER`] is off, on or off.
+pub const EQUALIZER_AUTOMATIC: &str = "mic-eq-automatic";
+/// The points learned that play in place of the equalizer's; shown, never
+/// set.
+pub const EQUALIZER_LEARNED: &str = "mic-eq-learned";
 
 /// The microphone app's master switch, on or off: off, no microphone
 /// plays a filter, its own chain's included, and echo cancellation stops.
@@ -333,6 +339,10 @@ pub struct ChainView {
     pub mic_eq_custom: Vec<EqPoint>,
     /// [`EQUALIZER_AUTO_VOLUME`].
     pub mic_eq_auto_volume: bool,
+    /// [`EQUALIZER_AUTOMATIC`].
+    pub mic_eq_automatic: bool,
+    /// [`EQUALIZER_LEARNED`]; empty while none plays.
+    pub mic_eq_learned: Vec<EqPoint>,
 }
 
 /// The microphone app's settings every microphone without a chain of its
@@ -700,6 +710,8 @@ mod tests {
             EQUALIZER_POINTS,
             EQUALIZER_CUSTOM,
             EQUALIZER_AUTO_VOLUME,
+            EQUALIZER_AUTOMATIC,
+            EQUALIZER_LEARNED,
         ] {
             assert!(view.get(word).is_some(), "{word}");
         }

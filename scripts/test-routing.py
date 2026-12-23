@@ -241,10 +241,11 @@ def internal_controls(params):
 
 
 class Pipe:
-    """Reads a pipe sink's output of `channels` and keeps its last half second."""
+    """Reads a pipe sink's output of `channels`, keeps its last half second and counts its frames."""
 
     def __init__(self, path, channels=2):
         self.path, self.channels, self.tail, self.lock = path, channels, array.array('f'), threading.Lock()
+        self.frames = 0
         threading.Thread(target=self.read, daemon=True).start()
 
     def read(self):
@@ -258,6 +259,7 @@ class Pipe:
                 with self.lock:
                     self.tail.extend(samples)
                     del self.tail[:-RATE // 2 * self.channels]
+                    self.frames += len(samples) // self.channels
 
     def level(self, channel=0):
         time.sleep(.6)
@@ -1063,6 +1065,9 @@ def mono_setting_scenario(m):
     for value, ports in (('true', ['MONO']), ('false', ['FL', 'FR'])):
         m.run('wpctl', 'settings', 'node.features.audio.mono', value)
         wait_for(lambda ports=ports: m.inputs_of(LAPTOP)[0] == ports, f'the laptop takes {ports}')
+        # Levels of audio played after the switch, never the half second kept from before it.
+        start = m.pipes[LAPTOP].frames
+        wait_for(lambda start=start: m.pipes[LAPTOP].frames - start >= RATE, 'a second played after the switch')
         left = m.settled_level()
         right = m.pipes[LAPTOP].level(1)
         print(f'ok - mono {value}: the laptop plays {left:.1f} and {right:.1f} dBFS, {stereo:.1f} before')

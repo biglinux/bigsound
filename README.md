@@ -36,7 +36,7 @@ systemctl --user start bigsound-faults.path
 systemctl --user restart wireplumber.service
 ```
 
-Requirements: PipeWire 1.6.10 or newer, WirePlumber 0.5.18, GTK 4.24,
+Requirements: PipeWire 1.6.10 or newer, WirePlumber 0.5.20, GTK 4.24,
 libadwaita 1.10, libmysofa, FFTW and the noise reduction models of
 `speech-enhancement-native`; the package installs what is missing. The
 optional `voxlock-native` adds **Only my voice** to the microphone.

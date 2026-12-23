@@ -9,7 +9,7 @@ The microphone filter has no window of its own. BigSound's window (page Speak, `
 | `biglinux-microphone-cli` | Short-lived commands, systemd reconciliation, the level daemon | Read and change the settings, calibrate, diagnose, apply the saved state |
 | `biglinux-microphone-probe` | Short-lived | Diagnostic measurements |
 
-Nothing of the filter stays resident: `biglinux-microphone.service` runs `autostart` once at each start of WirePlumber, and the level daemon (`biglinux-microphone-agc.service`, the internal `agc` command) runs only while a microphone has a range for it. It sleeps until the graph, the settings file or its own audio frames give it something to do, reads volume and mute from the microphone's `Props` and writes through `wpctl`, so WirePlumber keeps the ALSA mixer policy.
+Nothing of the filter stays resident: `biglinux-microphone.service` runs `autostart` once at each start of WirePlumber, and the level daemon (`biglinux-microphone-agc.service`, the internal `agc` command) runs with it. It levels each microphone unless somebody turned that off, and sleeps until the graph, the settings file or its own audio frames give it something to do, reads volume and mute from the microphone's `Props` and writes through `wpctl`, so WirePlumber keeps the ALSA mixer policy.
 
 ## Settings
 
@@ -29,7 +29,7 @@ The voice filter is BigSound's: its WirePlumber script makes a sink, `output-big
 
 ## Calibration and listening back
 
-`calibrate` sets a microphone's volume while somebody speaks. A saved range (`level-range`) starts the level daemon, and `level-range off` clears it. `listen-back` plays the processed microphone two seconds late until its standard input closes or SIGTERM arrives, so it ends with the window that started it. A calibration pass that receives SIGTERM puts the volume back; SIGKILL or a power loss cannot.
+`calibrate` sets a microphone's volume while somebody speaks. A saved range (`level-range`) bounds the level daemon, `level-range off` clears it, and `automatic-volume off` stops the daemon from moving that microphone's volume. `listen-back` plays the processed microphone two seconds late until its standard input closes or SIGTERM arrives, so it ends with the window that started it. A calibration pass that receives SIGTERM tries to put the volume back; SIGKILL or a power loss cannot.
 
 ## Latency
 

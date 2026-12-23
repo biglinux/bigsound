@@ -3,8 +3,9 @@
 //!
 //! Even volume (`leveler`) brings what plays toward a loudness target over
 //! seconds, raising quiet passages and lowering loud ones. The stereo-linked
-//! feed-forward compressor with soft knee evens a voice syllable by
-//! syllable, on a microphone. The limiter catches the remaining peaks so the
+//! feed-forward compressor with soft knee makes music denser and louder. Even
+//! out (`evener`) brings a microphone's voice to one loudness and leaves the
+//! shape of its words. The limiter catches the remaining peaks so the
 //! signal never clips.
 
 use big_bass::PeakHold;
@@ -37,8 +38,11 @@ const NIGHT_RATIO: f32 = 4.0;
 /// Night mode keeps Even volume at least this close to its target.
 const NIGHT_LEVEL: f32 = 0.8;
 
+mod evener;
 mod leveler;
 mod limiter;
+use evener::Evener;
+pub use evener::{EVEN, EvenUndo};
 use leveler::Leveler;
 use limiter::LookaheadLimiter;
 
@@ -120,6 +124,21 @@ fn curve(amount: f32, ceiling_db: f32) -> (f32, f32, f32) {
     (threshold_db, ratio, (ceiling_db + max_gr).max(0.0))
 }
 
+/// The gain reduction in dB of a level `over` the threshold, both in dB.
+#[inline]
+fn reduction_db(over: f32, ratio: f32) -> f32 {
+    let half_knee = KNEE_DB * 0.5;
+    if over <= -half_knee {
+        0.0
+    } else if over >= half_knee {
+        -over * (1.0 - 1.0 / ratio)
+    } else {
+        // Quadratic in the knee region for a smooth onset.
+        let x = over + half_knee;
+        -(x * x) / (2.0 * KNEE_DB) * (1.0 - 1.0 / ratio)
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LoudnessParams {
     /// Compression amount. Internally maps to threshold + ratio +
@@ -133,6 +152,8 @@ pub struct LoudnessParams {
     /// Night mode: loud peaks come down fast and Even volume holds near its
     /// target, so explosions stay low and dialogue in front.
     pub night: bool,
+    /// Even out: how close a voice comes to one loudness ([`EVEN`]).
+    pub even: f32,
     /// Output ceiling in dBFS: the limiter holds the true peak under this.
     pub ceiling_db: f32,
     /// Dry/wet mix. 1.0 = fully processed. 0.0 = pass through.
@@ -176,6 +197,7 @@ impl Default for LoudnessParams {
             level: LEVEL.default as f32,
             target_lufs: TARGET_LUFS.default as f32,
             night: NIGHT.default > 0.5,
+            even: EVEN.default as f32,
             ceiling_db: CEILING_DB.default as f32,
             mix: MIX.default as f32,
             release_ms: RELEASE_MS.default as f32,
@@ -258,25 +280,22 @@ impl Compressor {
 
     #[inline]
     fn process_stereo(&mut self, l: f32, r: f32) -> (f32, f32) {
+        let gain = self.gain(l, r);
+        (l * gain, r * gain)
+    }
+
+    /// The linear gain the frame `l`, `r` gets, makeup included.
+    #[inline]
+    fn gain(&mut self, l: f32, r: f32) -> f32 {
         // Stereo-linked level, measured above 0 dBFS as well.
         let level = self.detector.process(l.abs().max(r.abs()));
 
         // Soft-knee gain reduction calculation.
-        let half_knee = KNEE_DB * 0.5;
-        let over = if level <= self.knee_start {
-            -half_knee
-        } else {
-            20.0 * level.log10() - DETECTOR_OFFSET_DB - self.threshold_db
-        };
-        let target_gr_db = if over <= -half_knee {
+        let target_gr_db = if level <= self.knee_start {
             0.0
-        } else if over >= half_knee {
-            -over * (1.0 - 1.0 / self.ratio)
         } else {
-            // Quadratic in the knee region for a smooth onset.
-            let x = over + half_knee;
-            let factor = (x * x) / (2.0 * KNEE_DB);
-            -factor * (1.0 - 1.0 / self.ratio)
+            let over = 20.0 * level.log10() - DETECTOR_OFFSET_DB - self.threshold_db;
+            reduction_db(over, self.ratio)
         };
 
         // Attack when getting more attenuated, release when lifting.
@@ -288,8 +307,7 @@ impl Compressor {
         self.gain_db = flush_denormal(target_gr_db + coef * (self.gain_db - target_gr_db));
 
         let total_db = self.gain_db + self.makeup_db.tick() * self.makeup_share(l, r);
-        let gain = db_to_gain(total_db);
-        (l * gain, r * gain)
+        db_to_gain(total_db)
     }
 
     /// Share of the makeup the current level gets: 1 above
@@ -335,6 +353,7 @@ pub struct LoudnessProcessor {
     night: Compressor,
     night_on: bool,
     compressor: Compressor,
+    evener: Evener,
     limiter: LookaheadLimiter,
     bypass: bool,
     mix: Smoothed,
@@ -356,6 +375,7 @@ impl LoudnessProcessor {
             night: Compressor::new(sample_rate),
             night_on: false,
             compressor: Compressor::new(sample_rate),
+            evener: Evener::new(sample_rate),
             limiter: LookaheadLimiter::new(sample_rate, -1.0, 50.0),
             bypass: false,
             mix: Smoothed::new(sample_rate, 1.0),
@@ -375,6 +395,7 @@ impl LoudnessProcessor {
         self.bypass = p.bypass;
         self.mix.set(MIX.sanitize(p.mix));
         self.compressor.set_amount(amount, ceiling_db);
+        self.evener.set(p.even);
         self.leveler.set(
             even_volume(p.level, p.night),
             TARGET_LUFS.sanitize(p.target_lufs),
@@ -400,6 +421,7 @@ impl LoudnessProcessor {
         self.leveler.reset();
         self.night.reset();
         self.compressor.reset();
+        self.evener.reset();
         self.limiter.reset();
         self.mix.snap();
         self.volume_l.snap();
@@ -409,6 +431,11 @@ impl LoudnessProcessor {
     /// Delay of the processed audio, in samples.
     pub fn latency(&self) -> usize {
         self.limiter.latency()
+    }
+
+    /// How far Even out's ride moves the voice now, in dB.
+    pub fn even_lift_db(&self) -> f32 {
+        self.evener.lift_db()
     }
 
     /// The gain the limiter plays now, linear: 1 while it takes nothing.
@@ -445,6 +472,13 @@ impl LoudnessProcessor {
             (l, r)
         };
         let (cl, cr) = self.compressor.process_stereo(l, r);
+        let (cl, cr) = if self.evener.idle() {
+            (cl, cr)
+        } else {
+            let gain = self.evener.gain();
+            self.evener.hear(cl, cr);
+            (cl * gain, cr * gain)
+        };
 
         // Linear dry/wet crossfade, useful for A/B and for a "subtle" preset.
         let m = self.mix.tick();
@@ -503,6 +537,7 @@ mod tests {
                 level: 0.0,
                 target_lufs: TARGET_LUFS.default as f32,
                 night: false,
+                even: 0.0,
                 bypass: true,
                 ..Default::default()
             },
@@ -521,6 +556,7 @@ mod tests {
                     level: 0.0,
                     target_lufs: TARGET_LUFS.default as f32,
                     night: false,
+                    even: 0.0,
                     amount: 0.0,
                     mix: 0.0,
                     ceiling_db: 0.0,
@@ -552,6 +588,7 @@ mod tests {
                     level: 0.0,
                     target_lufs: TARGET_LUFS.default as f32,
                     night: false,
+                    even: 0.0,
                     amount: 0.8,
                     ceiling_db: -1.0,
                     mix: 1.0,
@@ -628,6 +665,7 @@ mod tests {
                 level: 0.0,
                 target_lufs: TARGET_LUFS.default as f32,
                 night: false,
+                even: 0.0,
                 amount: 0.9,
                 ceiling_db: -3.0,
                 mix: 0.7,
@@ -661,6 +699,7 @@ mod tests {
                     level: 0.0,
                     target_lufs: TARGET_LUFS.default as f32,
                     night: false,
+                    even: 0.0,
                     amount: 0.0,
                     ceiling_db: 0.0,
                     mix: 1.0,
@@ -690,6 +729,7 @@ mod tests {
             level: 0.0,
             target_lufs: TARGET_LUFS.default as f32,
             night: false,
+            even: 0.0,
             amount: 0.0,
             ceiling_db: 0.0,
             mix: 1.0,
@@ -707,6 +747,7 @@ mod tests {
                     level: 0.0,
                     target_lufs: TARGET_LUFS.default as f32,
                     night: false,
+                    even: 0.0,
                     release_ms: 5.0,
                     ..slow
                 });
@@ -761,6 +802,7 @@ mod tests {
             level: 0.0,
             target_lufs: TARGET_LUFS.default as f32,
             night: false,
+            even: 0.0,
             amount: 0.3,
             ceiling_db: -1.0,
             mix: 1.0,
@@ -794,6 +836,7 @@ mod tests {
                     level: 0.0,
                     target_lufs: TARGET_LUFS.default as f32,
                     night: false,
+                    even: 0.0,
                     ceiling_db: -1.0,
                     mix: 1.0,
                     release_ms: 100.0,
@@ -819,6 +862,7 @@ mod tests {
             level: 0.0,
             target_lufs: TARGET_LUFS.default as f32,
             night: false,
+            even: 0.0,
             amount: 1.0,
             ceiling_db: 0.0,
             mix: 1.0,
@@ -845,6 +889,7 @@ mod tests {
                 level: 0.0,
                 target_lufs: TARGET_LUFS.default as f32,
                 night: false,
+                even: 0.0,
                 amount: 1.0,
                 ..LoudnessParams::default()
             },
@@ -885,6 +930,7 @@ mod tests {
                 level: 0.0,
                 target_lufs: TARGET_LUFS.default as f32,
                 night: false,
+                even: 0.0,
                 amount: 1.0,
                 ..LoudnessParams::default()
             },
@@ -923,6 +969,7 @@ mod tests {
             level: 0.0,
             target_lufs: TARGET_LUFS.default as f32,
             night: false,
+            even: 0.0,
             amount: 0.0,
             ceiling_db: 0.0,
             mix: 1.0,
@@ -944,6 +991,7 @@ mod tests {
             level: 0.0,
             target_lufs: TARGET_LUFS.default as f32,
             night: false,
+            even: 0.0,
             limiter: false,
             ..on
         });
@@ -975,6 +1023,7 @@ mod tests {
                 level: 0.0,
                 target_lufs: TARGET_LUFS.default as f32,
                 night: false,
+                even: 0.0,
                 amount: 0.0,
                 ceiling_db: 0.0,
                 mix: 1.0,

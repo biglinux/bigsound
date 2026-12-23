@@ -3,12 +3,13 @@
 //! `latency` output port reports the limiter lookahead delay in samples;
 //! `volume_l`/`volume_r` take the sink volume ahead of the limiter;
 //! `release_ms` sets the limiter release; `limiter` off leaves the peaks
-//! as they are; `tap`, while it holds the window's token, has the output
+//! as they are; `even` brings a voice to one loudness and `even_tap` has
+//! what that adds told in [`big_tap::lift`]; `tap`, while it holds the window's token, has the output
 //! written to [`big_tap`]'s ring.
 
 use big_loud::{
-    AMOUNT, CEILING_DB, LEVEL, LIMITER, LoudnessParams, LoudnessProcessor, MIX, NIGHT, RELEASE_MS,
-    TARGET_LUFS, VOLUME,
+    AMOUNT, CEILING_DB, EVEN, LEVEL, LIMITER, LoudnessParams, LoudnessProcessor, MIX, NIGHT,
+    RELEASE_MS, TARGET_LUFS, VOLUME,
 };
 use ladspa_wrapper::{Descriptor, Plugin, Port, PortTable, Ports, c_ulong, c_void};
 
@@ -30,7 +31,9 @@ const PORT_TAP: usize = 12;
 const PORT_LEVEL: usize = 13;
 const PORT_TARGET_LUFS: usize = 14;
 const PORT_NIGHT: usize = 15;
-const PORT_COUNT: usize = 16;
+const PORT_EVEN: usize = 16;
+const PORT_EVEN_TAP: usize = 17;
+const PORT_COUNT: usize = 18;
 
 /// The largest token `tap` takes: every integer to it is exact in `f32`.
 const TAP_TOKENS: f64 = 16_777_215.0;
@@ -70,6 +73,9 @@ static PORTS: PortTable<PORT_COUNT> = PortTable::new([
         TARGET_LUFS.default,
     ),
     Port::toggle(c"night", NIGHT.default),
+    Port::control(c"even", EVEN.min, EVEN.max, EVEN.default),
+    // The microphone's token, told what Even out adds; 0 tells nothing.
+    Port::control(c"even_tap", 0.0, TAP_TOKENS, 0.0),
 ]);
 
 static DESCRIPTOR: Descriptor = ladspa_wrapper::descriptor::<Instance, PORT_COUNT>(
@@ -106,6 +112,7 @@ struct Instance {
     last_params: LoudnessParams,
     sample_rate: u32,
     tap: big_tap::TapWriter,
+    lift: big_tap::lift::LiftWriter,
 }
 
 impl Plugin<PORT_COUNT> for Instance {
@@ -116,6 +123,7 @@ impl Plugin<PORT_COUNT> for Instance {
             last_params: params,
             sample_rate: sample_rate as u32,
             tap: big_tap::TapWriter::open(),
+            lift: big_tap::lift::LiftWriter::open(),
         }
     }
 
@@ -133,6 +141,7 @@ impl Plugin<PORT_COUNT> for Instance {
                 level: ports.control(PORT_LEVEL, LEVEL.default as f32),
                 target_lufs: ports.control(PORT_TARGET_LUFS, TARGET_LUFS.default as f32),
                 night: ports.switch(PORT_NIGHT, NIGHT.default > 0.5),
+                even: ports.control(PORT_EVEN, EVEN.default as f32),
                 ceiling_db: ports.control(PORT_CEILING_DB, CEILING_DB.default as f32),
                 mix: ports.control(PORT_MIX, MIX.default as f32),
                 release_ms: ports.control(PORT_RELEASE_MS, RELEASE_MS.default as f32),
@@ -155,7 +164,11 @@ impl Plugin<PORT_COUNT> for Instance {
         unsafe { report_latency(ports, self.processor.latency()) };
 
         // SAFETY: the host keeps the control ports live through `run`.
-        let token = unsafe { ports.control(PORT_TAP, 0.0) }.clamp(0.0, TAP_TOKENS as f32) as u32;
+        let [token, microphone] = [PORT_TAP, PORT_EVEN_TAP]
+            .map(|port| unsafe { ports.control(port, 0.0) }.clamp(0.0, TAP_TOKENS as f32) as u32);
+        if microphone != 0 {
+            self.lift.write(microphone, self.processor.even_lift_db());
+        }
         let (inputs, outputs) = (
             [PORT_AUDIO_IN_L, PORT_AUDIO_IN_R],
             [PORT_AUDIO_OUT_L, PORT_AUDIO_OUT_R],

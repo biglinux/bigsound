@@ -27,8 +27,9 @@ BigSound's mirror, which WirePlumber's script plays.
 | `microphone reset <key>` | The microphone follows the shared settings again |
 | `apply` | Publishes the saved settings again and starts or stops the level daemon |
 | `autostart` | What the user unit runs as WirePlumber starts: retires what older releases left, then `apply` |
-| `calibrate [quick\|position] [<microphone>]` | Levels a microphone while someone speaks and saves where it landed |
-| `level-range <low%> <high%>\|off [<microphone>]` | Sets by hand the range the level daemon moves the capture volume in |
+| `calibrate [quick\|position] [<microphone>]` | Levels a microphone while someone speaks and saves where it landed; `quick` goes on to learn the timbre of the voice, and SIGTERM from there on keeps the volume |
+| `level-range <low%> <high%>\|off [<microphone>]` | Sets by hand the range the level daemon moves the capture volume in; `off` drops the range |
+| `automatic-volume on\|off [<microphone>]` | Lets the level daemon follow the voice nearest the microphone while a program records, or leaves the volume where it is |
 | `listen-back <microphone>` | Plays the microphone through the output in use two seconds late, until standard input closes |
 | `profile list\|save\|apply\|delete [<name>]` | Scenarios: the filter preferences under a name |
 | `voice-print show\|record <microphone>\|delete` | VoxLock's recorded voice and whether VoxLock runs here |
@@ -83,6 +84,7 @@ field of `settings.json`; `microphone set` takes the chain keys only (marked
 | `mic-eq-preset` *chain* | `equalizer.preset` and its points; `custom` plays `equalizer.custom` | a preset's name, or `custom` |
 | `mic-eq-points` *chain* | `equalizer.points` and `equalizer.custom`, preset `custom` | twelve points separated by commas, each `frequency/width/gain` (Hz, Q, dB) |
 | `mic-eq-auto-volume` *chain* | `equalizer.auto_volume`: the preamp takes back the loudness the points add | switch |
+| `mic-eq-automatic` *chain* | `equalizer.automatic`: while `mic-equalizer` is off, each microphone plays the curve learned from the voice on it | switch |
 | `output-voices` | `output_filter.noise_reduction.enabled`: the voice filter of the sound you hear | switch |
 | `output-model` | `output_filter.noise_reduction.model` | `dfn3`, `dpdfnet` |
 | `output-intensity` | `output_filter.noise_reduction.strength` | percentage |
@@ -92,6 +94,6 @@ field of `settings.json`; `microphone set` takes the chain keys only (marked
 | `output-filter-notice` | `ui.output_filter_notice`, whether the window explained the voice filter | switch |
 
 Written by other commands: `mic_calibration.devices.<node.name>` by
-`calibrate` (the everyday volume and the voice it heard) and `level-range`
-(`min_volume`, `max_volume`); `profiles` by `profile`. Read by nothing:
+`calibrate` (the everyday volume and the voice it heard), `level-range`
+(`min_volume`, `max_volume`) and `automatic-volume` (`automatic`); `profiles` by `profile`. Read by nothing:
 `output_filter.target_sink_name`, kept from older releases.

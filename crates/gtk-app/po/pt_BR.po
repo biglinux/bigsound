@@ -1573,8 +1573,44 @@ msgstr "Não é possível ler {file}, então nada mudou: corrija o arquivo ou ti
 msgid "The microphone app printed no result"
 msgstr "O programa do microfone não deu resultado"
 
-msgid "Follow my voice"
-msgstr "Seguir minha voz"
+msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
+msgstr "O BigSound também aprende o timbre da sua voz, para reconhecer você quando o volume do próprio microfone for abaixado. Ele salva só um resumo dos tons da sua voz, nunca uma gravação nem o que você diz, em {file}. Isso fica neste computador e não é enviado para nenhum lugar. Para esquecer sua voz, apague o arquivo."
+
+msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
+msgstr "O volume está ajustado. Continue falando para o BigSound aprender o timbre da sua voz, ou termine agora."
+
+msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
+msgstr "Aprende o timbre da sua voz e salva em {file}. Ele não é enviado para nenhum lugar."
+
+msgid "Learning the timbre of your voice"
+msgstr "Aprendendo o timbre da sua voz"
+
+msgid "Finish now"
+msgstr "Terminar agora"
+
+msgid "Finishing…"
+msgstr "Terminando…"
+
+msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
+msgstr "O timbre da sua voz está salvo em {file}. Ele fica neste computador e não é enviado para nenhum lugar."
+
+msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
+msgstr "O timbre da sua voz não foi salvo. Para salvar, ajuste de novo e continue falando até a barra encher."
+
+msgid "Adjust the volume automatically"
+msgstr "Ajustar o volume automaticamente"
+
+msgid "Keep the volume between two limits"
+msgstr "Manter o volume entre dois limites"
+
+msgid "Follows the voice nearest the microphone and ignores quieter ones"
+msgstr "Segue a voz mais próxima do microfone e ignora as mais baixas"
+
+msgid "The volume stays where you leave it"
+msgstr "O volume fica onde você deixar"
+
+msgid "Optional: measure your voice to start from the right volume"
+msgstr "Opcional: meça sua voz para começar no volume certo"
 
 msgid "Minimum volume (%)"
 msgstr "Volume mínimo (%)"
@@ -1584,12 +1620,6 @@ msgstr "Volume máximo (%)"
 
 msgid "Apply volume limits"
 msgstr "Aplicar limites de volume"
-
-msgid "Moves the volume with your voice, between two limits"
-msgstr "Move o volume com sua voz, entre dois limites"
-
-msgid "Adjust the volume first"
-msgstr "Ajuste o volume primeiro"
 
 msgid "Follows your voice between {low}% and {high}%"
 msgstr "Segue sua voz entre {low}% e {high}%"
@@ -3383,11 +3413,11 @@ msgid "Even out speech and equalizer"
 msgstr "Igualar a voz e equalizador"
 
 msgid ""
-"Brings loud and quiet speech closer together, as a compressor does. At 0 % "
-"it is off."
+"Brings your voice to the ideal volume, as on the radio: raises it when it is"
+" low and lowers it when it is loud. At 0 % it is off."
 msgstr ""
-"Aproxima a fala alta da fala baixa, como um compressor. Em 0 % fica "
-"desligado."
+"Leva a sua voz ao volume ideal, como no rádio: aumenta quando está baixa e "
+"diminui quando está alta. Em 0 % fica desligado."
 
 msgid "What Even out does"
 msgstr "O que o Nivelar faz"
@@ -3751,3 +3781,13 @@ msgstr "Valores definidos pela linha de comando substituem os recomendados do mo
 #: crates/gtk-app/src/taste.rs
 msgid "Natural, lighter: more of the sound as it was recorded"
 msgstr "O Natural mais leve: mais do som como foi gravado"
+
+msgid "Automatic tone"
+msgstr "Tom automático"
+
+msgid ""
+"Learns your voice on this microphone and corrects a boomy, muffled or harsh "
+"sound in the next recordings"
+msgstr ""
+"Aprende sua voz neste microfone e corrige som abafado, estridente ou com "
+"graves demais nas próximas gravações"

@@ -104,6 +104,9 @@
 -- the ring the window maps (see crates/big-tap); every other graph's
 -- `bigloud:tap` is 0, which writes nothing.
 --
+-- A microphone's graph has BigLoud tell the automatic volume what Even out
+-- adds, in `bigloud:even_tap`'s token (see crates/big-tap, lift.rs).
+--
 -- The microphones have a switch of their own: while the `microphone`
 -- entry is "1", every ALSA microphone gets a graph of the
 -- "bigsound.capture-graphs" section in its converter, then the controls
@@ -135,14 +138,17 @@
 --   capturing = { "<key>": { "graph": "voice" | "original",
 --                            "model": <model>, "fault": <label>,
 --                            "canceller": true, "fallback": <word>,
---                            "calibrating": true }, ... }
+--                            "calibrating": true,
+--                            "hardware_volume": <bool> }, ... }
 --
 -- where "canceller" says the echo canceler's converter holds the graph,
 -- "fallback" is the entry's: why its graph is not the one the person
 -- chose (Only my voice without VoxLock's plugin or a recorded voice plays
 -- the noise filter alone), and "calibrating" that the controls of an
 -- entry marked so went out, which a calibration waits for before it
--- measures.
+-- measures and the automatic volume bounds itself by. "hardware_volume"
+-- says whether the card has a volume for the microphone, where its Route
+-- tells.
 --
 -- The script hosts the echo canceler, libpipewire-module-echo-cancel
 -- loaded inside WirePlumber with the "bigsound.echo-cancel" section's
@@ -632,15 +638,16 @@ local function same (a, b)
   return true
 end
 
--- The Route of the card that plays or records the output or microphone
--- `node`: the one on its card.profile.device, as pipewire-pulse picks the
--- active port.
 local function device_of (source, node)
   return node.device and source:call ("get-object-manager", "device"):lookup {
     Constraint { "bound-id", "=", node.device, type = "gobject" },
   }
 end
 
+-- The Route of the card that plays or records the output or microphone
+-- `node`: the one on its card.profile.device, as pipewire-pulse picks the
+-- active port. Then whether the card has a volume there, nil when the Route
+-- does not tell.
 local function route_of (source, node)
   if node.profile_device == nil then
     return nil
@@ -653,7 +660,15 @@ local function route_of (source, node)
     local route = param:parse ()
     if route.pod_type == "Object" and route.object_id == "Route"
         and route.properties.device == node.profile_device then
-      return route.properties.name
+      local hardware = nil
+      -- A count, then keys and values in turn.
+      local info = route.properties.info or {}
+      for at = 2, #info, 2 do
+        if info [at] == "route.hw-volume" then
+          hardware = info [at + 1] == "true"
+        end
+      end
+      return route.properties.name, hardware
     end
   end
   return nil
@@ -661,7 +676,7 @@ end
 
 -- Read the Route `node` plays or records through, which names its key.
 local function follow_route (source, node)
-  node.route = route_of (source, node)
+  node.route, node.hardware_volume = route_of (source, node)
   node.key = node.route and (node.name .. "::" .. node.route) or node.name
 end
 
@@ -1026,6 +1041,16 @@ local function tap_token (source, node)
   return token
 end
 
+-- The token BigLoud tells what Even out adds to microphone `name` under: its
+-- FNV-1a hash, as `token` of crates/big-tap/src/lift.rs computes it.
+local function lift_token (name)
+  local hash = 0x811c9dc5
+  for index = 1, #name do
+    hash = ((hash ~ name:byte (index)) * 0x01000193) & 0xffffffff
+  end
+  return hash % TAP_TOKENS + 1
+end
+
 -- Note in `mono` whether output or reference `node` takes one channel, its
 -- only port in MONO; true when that changed.
 local function follow_ports (source, node)
@@ -1217,6 +1242,10 @@ local function apply_microphone (key)
       params [name] = value
     end
   end
+  if text then
+    -- Every microphone's graph holds BigLoud.
+    params ["bigloud:even_tap"] = lift_token (nodes [key].name)
+  end
   local gate = gate_of (params)
   hold (holder, model, text, params, held [holder] ~= nil and held [holder].gate ~= gate)
   if held [holder] then
@@ -1310,8 +1339,10 @@ local function publish_capturing (source)
         microphones [node.key] = now and { graph = VOICE, model = now.graph,
                                            canceller = holder ~= serial or nil,
                                            fallback = fallbacks [serial],
-                                           calibrating = calibrating [serial] }
-            or { graph = ORIGINAL, fault = refused [serial], calibrating = calibrating [serial] }
+                                           calibrating = calibrating [serial],
+                                           hardware_volume = node.hardware_volume }
+            or { graph = ORIGINAL, fault = refused [serial], calibrating = calibrating [serial],
+                 hardware_volume = node.hardware_volume }
       end
     end
     wanted = json_of (microphones):to_string ()

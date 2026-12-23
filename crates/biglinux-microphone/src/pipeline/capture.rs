@@ -43,6 +43,7 @@ use crate::config::{
     AppSettings, CompressorConfig, EchoMode, EqualizerConfig, GainSafety, GateConfig, NoiseModel,
     NoiseReductionConfig, VOICE_SENSITIVITY_MAX,
 };
+use crate::services::audio_monitor::BeforeEvening;
 use big_eq::parametric::{BAND_PORTS, PREAMP_PORT};
 use bigsound_core::microphone_chains::voice_bands;
 
@@ -246,11 +247,25 @@ pub fn every_microphone(settings: &AppSettings, missing: Option<Missing>) -> Val
         params.retain(|key, _| !key.starts_with("voice:"));
         VOXLOCK_GRAPH
     };
-    let canceler: BTreeMap<&str, f64> = params
+    let mut canceler: BTreeMap<String, f64> = params
         .get(MIN_SNR_GATE)
-        .map(|gate| (MIN_SNR_GATE, gate.min(MIN_SNR_GATE_AFTER_CANCELER_DB)))
+        .map(|gate| {
+            (
+                MIN_SNR_GATE.to_owned(),
+                gate.min(MIN_SNR_GATE_AFTER_CANCELER_DB),
+            )
+        })
         .into_iter()
         .collect();
+    if let Some(points) = &settings.equalizer.canceled_points {
+        let mut after = settings.equalizer.clone();
+        after.points.clone_from(points);
+        canceler.extend(
+            equalizer_controls(&after)
+                .into_iter()
+                .filter(|(control, value)| params.get(control) != Some(value)),
+        );
+    }
     let mut entry = json!({
         "graph": VOICE_GRAPH,
         "model": model,
@@ -401,26 +416,36 @@ fn gate_controls(gate: GateConfig) -> [(&'static str, f64); 5] {
     ]
 }
 
-/// The compressor and gain safety as BigLoud: the slider's 0 to 1 as amount
-/// 0.2 to 1 (ratio 1 + 5 × amount), amount 0 (unity) while off, and gain
+/// BigLoud's Even out for the compressor; 0 while off. The root gives the
+/// middle of the slider most of the evening, as speech needs.
+fn even_share(compressor: CompressorConfig) -> f64 {
+    if !compressor.enabled || compressor.intensity.is_nan() {
+        return 0.0;
+    }
+    0.9 * f64::from(compressor.intensity.clamp(0.0, 1.0)).sqrt()
+}
+
+/// Recovers the voice before `compressor` from what the voice graph plays at
+/// `sample_rate` on the microphone named `node_name`; `None` while it is off.
+pub(crate) fn even_undo(
+    compressor: CompressorConfig,
+    sample_rate: u32,
+    node_name: &str,
+) -> Option<BeforeEvening> {
+    let share = even_share(compressor);
+    (share > 0.0).then(|| BeforeEvening::new(sample_rate as f32, share as f32, node_name))
+}
+
+/// The compressor and gain safety as BigLoud: the slider as Even out, and gain
 /// safety as its limiter.
-fn loudness_controls(compressor: CompressorConfig, safety: GainSafety) -> [(&'static str, f64); 5] {
-    let intensity = if compressor.intensity.is_nan() {
-        0.0
-    } else {
-        f64::from(compressor.intensity.clamp(0.0, 1.0))
-    };
-    let amount = if compressor.enabled {
-        0.2 + 0.8 * intensity
-    } else {
-        0.0
-    };
+fn loudness_controls(compressor: CompressorConfig, safety: GainSafety) -> [(&'static str, f64); 6] {
     let limiter = match safety {
         GainSafety::Automatic => 1.0,
         GainSafety::Unrestricted => 0.0,
     };
     [
-        ("amount", amount),
+        ("amount", 0.0),
+        ("even", even_share(compressor)),
         ("ceiling_db", super::gain_safety::CEILING_DB),
         ("mix", 1.0),
         ("release_ms", super::gain_safety::RELEASE_S * 1000.0),

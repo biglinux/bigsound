@@ -2149,10 +2149,11 @@ def hearing_test(gui, work):
     wait_for(lambda: entry()['params']['hrtf_l:Gain 1'] == played, 'the chain as before the test')
     wait_for(lambda: percent() == 130, 'the volume as before the test')
     gui.run(['pactl', 'set-sink-volume', SINK, f'{usual}%'])
+    point = wait_for(lambda: accessible('Ouvido esquerdo, Agudos (4 kHz)', 'slider'), 'the 4 kHz point')
     captures.append(gui.shot('hearing-result'))
     # Raised by hand until it boosts, unless the answers already do: the
     # boost reaches the graph, and the limiter holds while it does.
-    click(wait_for(lambda: accessible('Ouvido esquerdo, Agudos (4 kHz)', 'slider'), 'the 4 kHz point'))
+    click(point)
     for _ in range(6):
         if accessible('Mais forte: Agudos (4 kHz)', 'button'):
             break

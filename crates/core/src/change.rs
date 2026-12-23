@@ -805,8 +805,8 @@ pub fn import_profile(
     Ok(profile.name)
 }
 
-/// Remove user preset `name`. When the device in use plays it, the device
-/// first takes what [`after_deleting`] picks, in the same change.
+/// Remove user preset `name`. Each device that plays it, in use or
+/// remembered, first takes what [`after_deleting`] picks, in the same change.
 ///
 /// # Errors
 ///
@@ -819,15 +819,29 @@ pub fn delete_profile(
 ) -> Result<(), Error> {
     let (preset, path) = preset(profiles, name)?;
     let listening = runtime.and_then(Listening::told);
-    let now = playing_now(files, profiles, listening.as_ref());
-    if let Some(now) = now.filter(|now| now.profile.name == name) {
+    let now = playing_now(files, profiles, listening.as_ref())
+        .filter(|now| now.profile.name == name)
+        .map(|now| now.key);
+    // Oldest first and the one in use last: each remembered goes to the front.
+    let mut playing: Vec<(String, &str)> = files
+        .adjustments
+        .devices()
+        .iter()
+        .rev()
+        .filter(|entry| entry.profile == name && now.as_ref() != Some(&entry.device))
+        .map(|entry| (entry.device.clone(), ""))
+        .collect();
+    if let Some(key) = now {
         let automatic = listening
             .as_ref()
             .and_then(|told| told.automatic.as_deref());
-        let (mut next, chosen) = after_deleting(profiles, &preset, automatic.unwrap_or(""))
+        playing.push((key, automatic.unwrap_or("")));
+    }
+    for (key, automatic) in playing {
+        let (mut next, chosen) = after_deleting(profiles, &preset, automatic)
             .ok_or_else(|| Error::Failed("no profile is left to play instead".into()))?;
         next.params = with_defaults(&next.params);
-        remember(files, profiles, &now.key, &next, chosen)?;
+        remember(files, profiles, &key, &next, chosen)?;
     }
     files.remove_preset(&path)
 }
@@ -1116,6 +1130,47 @@ mod tests {
             Ok(())
         });
         assert!(matches!(chosen, Err(Error::Refused(_))), "{chosen:?}");
+    }
+
+    /// Every device remembered on a deleted preset takes what the one in use
+    /// takes: the preset's target, or Automatic's pick without one.
+    #[test]
+    fn deleted_preset_leaves_every_device() {
+        const DAC: &str = "alsa_output.usb-Dac-00.analog-stereo::analog-output";
+        const STUDIO: &str = "alsa_output.studio";
+        let scratch = tempfile::tempdir().unwrap();
+        for (base, wanted) in [
+            (Some(Target::Headphones), ("Headphones", Some(true))),
+            (None, ("BigSound", Some(false))),
+        ] {
+            let path = scratch.path().join("99-user-mine.json");
+            std::fs::write(&path, "{}").unwrap();
+            let mut profiles = crate::profiles::bundled_profiles();
+            let mine = Profile {
+                name: "Mine".into(),
+                base,
+                preset: Some(path.clone()),
+                ..profiles["Headphones"].clone()
+            };
+            profiles.insert("Mine".into(), mine);
+            let mut adjustments = Adjustments::default();
+            for (device, profile) in [(DAC, "Mine"), (STUDIO, "Studio Reference")] {
+                adjustments.remember(crate::adjustments::Adjustment {
+                    device: device.into(),
+                    profile: profile.into(),
+                    chosen: Some(true),
+                    ..Default::default()
+                });
+            }
+            let mut files = Files::changed_to((true, adjustments.clone()), (true, adjustments));
+            delete_profile(&mut files, &profiles, Some(&runtime()), "Mine").unwrap();
+            assert!(!path.exists());
+            let entry = files.adjustments.get(DAC).unwrap();
+            assert_eq!((entry.profile.as_str(), entry.chosen), wanted);
+            let studio = files.adjustments.get(STUDIO).unwrap();
+            assert_eq!(studio.profile, "Studio Reference");
+            assert!(files.adjustments.get(KEY).is_none());
+        }
     }
 
     /// Two outputs or more play at once, none plays the one in use alone;

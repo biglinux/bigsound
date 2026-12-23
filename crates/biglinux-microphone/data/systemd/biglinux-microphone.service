@@ -21,6 +21,8 @@ ExecStart=/usr/bin/biglinux-microphone-cli autostart
 # stays so until somebody mends it, and the command that saves it applies it.
 Restart=on-failure
 RestartSec=30s
+RestartSteps=6
+RestartMaxDelaySec=10min
 RestartPreventExitStatus=17
 SuccessExitStatus=0
 TimeoutStartSec=30s

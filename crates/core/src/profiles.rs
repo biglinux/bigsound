@@ -363,7 +363,6 @@ pub fn load_profiles() -> HashMap<String, Profile> {
                 p.version = PROFILE_VERSION;
             }
             sanitize_profile(&mut p, &path);
-            p.hrtf.model = p.hrtf.model.or_default(&path);
             map.insert(p.name.clone(), p);
         }
     }

@@ -78,11 +78,22 @@ pub fn in_use(
     playing_now(files, profiles, Listening::told(runtime).as_ref()).ok_or(Error::NoDevice)
 }
 
-/// `model`, or the first model when it is a SOFA file whose sets are not
-/// built: choosing it builds them (see [`head_model`]), and so does `bigsound
-/// sync`; rendering an entry does not. What a device's entry plays.
+/// `model`, or the first model when it is a SOFA file not on this computer, or
+/// one whose sets are not built: choosing it builds them (see [`head_model`]),
+/// and so does `bigsound sync`; rendering an entry does not. What a device's
+/// entry plays, while its files keep the model chosen.
 pub fn playable(model: &HeadModel) -> HeadModel {
     match model {
+        HeadModel::Own { sofa } if heads::find(&sofa.sha256).is_none() => {
+            crate::redact::warn(&format!(
+                "head model file '{}' ({}) is not in {}; its device plays the first \
+                 model until it is loaded again",
+                sofa.name,
+                sofa.sha256,
+                heads::dir().display()
+            ));
+            HeadModel::default()
+        }
         HeadModel::Own { sofa } if !heads::has_sets(&sofa.sha256) => {
             crate::redact::warn(&format!(
                 "head model '{}' has no impulse responses built yet; its device plays \

@@ -170,14 +170,13 @@ impl Files {
         if let Some(bytes) = &adjustments_bytes {
             check_version(&path, bytes, crate::adjustments::VERSION)?;
         }
-        let mut adjustments = parse_state(
+        let adjustments = parse_state(
             &path,
             adjustments_bytes.as_deref(),
             Adjustments::parse,
             strict,
         )?
         .unwrap_or_default();
-        adjustments.map_head_models(|model| model.or_default(&path));
 
         let programs_path = voice_programs_path();
         let (voice_programs, programs_bytes) = read_voice_programs(&programs_path, strict)?;

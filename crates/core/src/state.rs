@@ -398,13 +398,19 @@ impl State {
             .filter(|points| !points.is_empty())
             .map(|points| custom_over(&standard_curve, points))
             .unwrap_or_default();
+        // One not on this computer keeps its place in the files and plays as
+        // the first model.
+        let head_model = match &profile.hrtf.model {
+            HeadModel::Own { sofa } if !reading.sofas.contains(sofa) => HeadModel::default(),
+            model => model.clone(),
+        };
         let profile_changes = profiles
             .get(&profile.name)
             .map(|base| {
                 let base = corrected_base(base, &corrections);
                 let mut changes: Vec<String> =
                     changes_from(&profile.params, &base).into_keys().collect();
-                if profile.hrtf.model != base.hrtf.model {
+                if head_model != base.hrtf.model {
                     changes.push(HEAD_MODEL.to_owned());
                 }
                 changes
@@ -454,7 +460,7 @@ impl State {
             parameters,
             standard_curve,
             custom_curve,
-            head_model: profile.hrtf.model.id(),
+            head_model: head_model.id(),
             head_models: head_models(&reading.sofas),
             multi_output: files.adjustments.multi_output.clone(),
             ..State::default()

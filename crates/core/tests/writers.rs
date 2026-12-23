@@ -8,7 +8,9 @@
 )]
 
 use bigsound_core::Error;
-use bigsound_core::adjustments::Adjustment;
+use bigsound_core::adjustments::{Adjustment, Adjustments};
+use bigsound_core::head_model::{HeadModel, Hrtf};
+use bigsound_core::heads::Sofa;
 use bigsound_core::profiles::PROFILE_VERSION;
 use bigsound_core::state_files::{Files, Publishing, write};
 use std::path::{Path, PathBuf};
@@ -53,9 +55,9 @@ fn adjustments_file(dir: &Path) -> PathBuf {
     dir.join("bigsound/device-controls.json")
 }
 
-/// The count device `counter` holds in `files`.
-fn count(files: &Files) -> u32 {
-    let entry = files.adjustments.get("counter");
+/// The count device `counter` holds in `adjustments`.
+fn count(adjustments: &Adjustments) -> u32 {
+    let entry = adjustments.get("counter");
     let count = entry.and_then(|entry| entry.changes.get("count")).copied();
     count.unwrap_or(0.0) as u32
 }
@@ -64,7 +66,7 @@ fn count(files: &Files) -> u32 {
 fn increment() -> Result<(), Error> {
     write(
         |files| {
-            let next = f64::from(count(files) + 1);
+            let next = f64::from(count(&files.adjustments) + 1);
             files.adjustments.remember(Adjustment {
                 device: "counter".into(),
                 profile: "BigSound".into(),
@@ -375,4 +377,58 @@ fn voice_programs_bounded_when_read() {
     let output = child("role_tells_programs", &dir).output().unwrap();
     let said = String::from_utf8_lossy(&output.stdout);
     assert!(said.contains("programs: 64\nescape: false"), "{said}");
+}
+
+#[test]
+fn role_keeps_absent_model() {
+    if acting() {
+        increment().unwrap();
+        let mine = &bigsound_core::profiles::load_profiles()["Mine"];
+        assert_eq!(mine.hrtf.model.id(), absent_model().id());
+    }
+}
+
+/// A SOFA head model whose folder is not on this computer.
+fn absent_model() -> HeadModel {
+    HeadModel::Own {
+        sofa: Sofa {
+            name: "mine.sofa".into(),
+            sha256: "a".repeat(64),
+        },
+    }
+}
+
+/// Guards: persisted choice: a head model whose files are missing for a
+/// while stays the choice of the device and of the preset that name it.
+#[test]
+fn absent_model_stays_chosen() {
+    if acting() {
+        return;
+    }
+    let dir = config_dir("absent-model");
+    let file = adjustments_file(&dir);
+    let mut adjustments = Adjustments::default();
+    adjustments.remember(Adjustment {
+        device: "headphones".into(),
+        profile: "BigSound".into(),
+        head_model: Some(absent_model()),
+        ..Default::default()
+    });
+    std::fs::create_dir_all(dir.join("bigsound/profiles")).unwrap();
+    std::fs::write(&file, adjustments.to_json()).unwrap();
+    let preset = serde_json::json!({
+        "name": "Mine", "version": PROFILE_VERSION, "params": {},
+        "hrtf": Hrtf { model: absent_model() },
+    });
+    std::fs::write(
+        dir.join("bigsound/profiles/99-user-mine.json"),
+        preset.to_string(),
+    )
+    .unwrap();
+    let status = child("role_keeps_absent_model", &dir).status().unwrap();
+    assert!(status.success());
+    let written = Adjustments::parse(&std::fs::read(&file).unwrap()).unwrap();
+    assert_eq!(count(&written), 1, "the writer wrote");
+    let kept = written.get("headphones").unwrap().head_model.clone();
+    assert_eq!(kept, Some(absent_model()));
 }

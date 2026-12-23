@@ -3553,7 +3553,8 @@ def plugin_faults(gui):
 
     def microphone():
         capturing = session.metadata().get('capturing') or {}
-        return next((value for key, value in capturing.items() if key.startswith(SOURCE)), None)
+        told = next((value for key, value in capturing.items() if key.startswith(SOURCE)), {})
+        return {field: value for field, value in told.items() if field != 'hardware_volume'}
 
     noise_filter = 'deep_filter_net3_rs_mono'
     session.run('pw-metadata', '-n', 'bigsound-devices', '0', f'fault.{noise_filter}', '1')

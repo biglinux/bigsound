@@ -249,6 +249,9 @@ msgstr "Parado"
 msgid "The sound service has not loaded BigSound's configuration, so no device is processed."
 msgstr "O serviço de som não carregou a configuração do BigSound, então nenhum aparelho é processado."
 
+msgid "BigSound was updated. Restart the sound service to finish the update."
+msgstr "O BigSound foi atualizado. Reinicie o serviço de som para concluir a atualização."
+
 msgid "{modules} stopped working on a device: its sound plays without them."
 msgstr "{modules} pararam de funcionar em um aparelho: o som dele toca sem eles."
 

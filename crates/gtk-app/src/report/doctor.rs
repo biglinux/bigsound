@@ -12,8 +12,10 @@
 use crate::client::{Client, Command, Failure};
 use crate::tr;
 use bigsound_core::voice::Readiness;
-use gtk::gio;
+use gtk::{gio, glib};
+use libadwaita as adw;
 use serde::Deserialize;
+use std::rc::Rc;
 
 /// One check of the doctor.
 #[derive(Debug, Default, PartialEq, Deserialize)]
@@ -158,6 +160,21 @@ impl Fix {
             Fix::TryAgain => client.call(vec![Command::ResetFaults]).await,
         }
     }
+
+    /// Carry it out from the button of `banner`; a failure shows over it.
+    pub fn press(self, client: Rc<Client>, enabled: bool, banner: adw::Banner) {
+        glib::spawn_future_local(async move {
+            if let Err(error) = self.apply(&client, enabled).await {
+                let title = match self {
+                    Fix::RestartWirePlumber | Fix::RestartSoundService => {
+                        tr("Could not restart the sound service")
+                    }
+                    Fix::Reload | Fix::TryAgain => tr("Could not apply the change"),
+                };
+                crate::show_error(&banner, &title, &crate::cause(&error));
+            }
+        });
+    }
 }
 
 /// A problem with WirePlumber's files, `files.*`, in plain words: one of
@@ -288,6 +305,10 @@ pub(crate) fn point(check: &Check) -> (String, Option<Fix>) {
             tr("One of the enhancements stopped working, and the sound plays without it."),
             Some(Fix::Reload),
         ),
+        "wireplumber.configuration" if check.values.get("outdated").is_some() => {
+            let fault = crate::running::Fault::Outdated;
+            (fault.sentence(), Some(fault.fix()))
+        }
         "wireplumber.configuration" => (
             tr(
                 "The sound service has not loaded BigSound's configuration, so no device is processed.",
@@ -607,6 +628,12 @@ mod tests {
                 "wireplumber.configuration",
                 json!({}),
                 "The sound service has not loaded BigSound's configuration, so no device is processed.",
+                Some(Fix::RestartWirePlumber),
+            ),
+            (
+                "wireplumber.configuration",
+                json!({"outdated": true}),
+                "BigSound was updated. Restart the sound service to finish the update.",
                 Some(Fix::RestartWirePlumber),
             ),
             (

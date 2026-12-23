@@ -350,18 +350,7 @@ impl Processing {
                 return;
             };
             let enabled = page.state.borrow().enabled;
-            let banner = page.banner.clone();
-            glib::spawn_future_local(async move {
-                if let Err(error) = fix.apply(&client, enabled).await {
-                    let title = match fix {
-                        Fix::RestartWirePlumber | Fix::RestartSoundService => {
-                            tr("Could not restart the sound service")
-                        }
-                        Fix::Reload | Fix::TryAgain => tr("Could not apply the change"),
-                    };
-                    crate::show_error(&banner, &title, &crate::cause(&error));
-                }
-            });
+            fix.press(client, enabled, page.banner.clone());
         });
     }
 
@@ -467,9 +456,10 @@ impl Processing {
     /// service stopped is the banner over every page.
     fn show_banner(&self, state: &State) {
         let away = crate::client::away(&self.client);
-        let problem = Fault::of_output(state, away)
-            .filter(|fault| *fault != Fault::Stopped)
-            .map(|fault| (fault.sentence(), fault.fix()));
+        let problem = Fault::of_output(state, away).filter(|fault| *fault != Fault::Stopped);
+        // An update to finish is no failure.
+        set_class(&self.banner, "error", problem != Some(Fault::Outdated));
+        let problem = problem.map(|fault| (fault.sentence(), fault.fix()));
         self.banner.set_revealed(problem.is_some());
         self.banner_fix.set(problem.as_ref().map(|(_, fix)| *fix));
         if let Some((title, fix)) = problem {

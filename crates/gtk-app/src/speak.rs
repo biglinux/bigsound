@@ -17,6 +17,7 @@ use crate::client::{Client, Command, drag_chain, send};
 use crate::equalizer::voice::{VoiceEqualizer, Writes};
 use crate::naming::naming;
 use crate::report::Fix;
+use crate::running::Fault;
 use crate::tr;
 use bigsound_audio::{GlobalId, Graph, SPECTRUM_BANDS};
 use bigsound_core::metadata::{Capturing, Hosted};
@@ -237,9 +238,10 @@ type InUse = Option<(GlobalId, String, String)>;
 
 pub struct Speak {
     pub page: gtk::ScrolledWindow,
-    /// A failed plugin that keeps the filters out of the microphone in use,
-    /// with Try again, as Listen's banner says it.
+    /// What keeps the filters out of the microphone in use, with the button
+    /// that fixes it, as Listen's banner says it.
     banner: adw::Banner,
+    banner_fix: Rc<Cell<Fix>>,
     /// The voice's equalizer, a page of its own.
     pub voice_equalizer: Rc<VoiceEqualizer>,
     card: Rc<MicrophoneCard>,
@@ -267,7 +269,6 @@ impl Speak {
         let cleaning = Cleaning::new(&writer);
         let voice_equalizer = VoiceEqualizer::new(writes(&writer));
         let banner = crate::processing::fault_banner();
-        banner.set_button_label(Some(&Fix::TryAgain.label()));
         let page = crate::layout::scrolled_column(
             crate::layout::PAGE_TOP,
             &[
@@ -279,11 +280,19 @@ impl Speak {
                 cleaning.voice_card.upcast_ref(),
             ],
         );
-        let try_again = client.clone();
-        banner.connect_button_clicked(move |banner| send(&try_again, banner, Command::ResetFaults));
+        let banner_fix = Rc::new(Cell::new(Fix::TryAgain));
+        let (pressed, fixing) = (Rc::clone(&banner_fix), client.clone());
+        banner.connect_button_clicked(move |banner| {
+            if let Some(client) = fixing.upgrade() {
+                // Only Reload, no fix of a microphone, asks whether
+                // processing is on.
+                pressed.get().press(client, true, banner.clone());
+            }
+        });
         let speak = Rc::new(Speak {
             page,
             banner,
+            banner_fix,
             voice_equalizer,
             card,
             cleaning,
@@ -339,10 +348,16 @@ impl Speak {
             .and_then(|(_, name, _)| Capturing::of(&state.microphones, name))
             .map(|(_, told)| told);
         let canceler = state.canceler.as_ref();
-        self.show_fault(
-            told.and_then(|told| told.fault.as_deref())
-                .or_else(|| canceler?.fault.as_deref()),
-        );
+        let label = told
+            .and_then(|told| told.fault.as_deref())
+            .or_else(|| canceler?.fault.as_deref());
+        // An update to finish is no failure.
+        crate::processing::set_class(&self.banner, "error", !state.scripts_outdated);
+        self.show_fault(if state.scripts_outdated {
+            Some((Fault::Outdated.sentence(), Fault::Outdated.fix()))
+        } else {
+            label.map(|label| (crate::running::microphone_fault(label), Fix::TryAgain))
+        });
         let fallback = told.and_then(|told| told.fallback.as_deref());
         let device = in_use.as_ref().map(|(_, _, device)| device.clone());
         let read = Some((chain.clone(), state.shared.clone()));
@@ -369,19 +384,19 @@ impl Speak {
         self.writer.updating.set(false);
     }
 
-    /// Whether the banner says a microphone's filters failed.
+    /// Whether the banner shows.
     pub fn faulted(&self) -> bool {
         self.banner.is_revealed()
     }
 
-    /// The banner while the plugin `fault` keeps the filters out of the
-    /// microphone in use, or the echo canceler out; it takes no room
-    /// otherwise.
-    fn show_fault(&self, fault: Option<&str>) {
-        let said = fault.map(crate::running::microphone_fault);
-        self.banner.set_visible(said.is_some());
-        self.banner.set_revealed(said.is_some());
-        if let Some(said) = said {
+    /// The banner with a `fault`'s sentence and fix; it takes no room
+    /// without one.
+    fn show_fault(&self, fault: Option<(String, Fix)>) {
+        self.banner.set_visible(fault.is_some());
+        self.banner.set_revealed(fault.is_some());
+        if let Some((said, fix)) = fault {
+            self.banner_fix.set(fix);
+            self.banner.set_button_label(Some(&fix.label()));
             // A banner's title is markup.
             self.banner.set_title(&glib::markup_escape_text(&said));
         }

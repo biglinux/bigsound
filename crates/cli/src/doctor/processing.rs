@@ -144,17 +144,26 @@ fn check_microphones(report: &mut Report, state: &State) {
 /// the processed device.
 fn check_configuration(report: &mut Report, state: &State, dump: Option<&[serde_json::Value]>) {
     const ID: &str = "wireplumber.configuration";
-    if state.configuration_loaded {
-        report.ok(ID, "WirePlumber runs BigSound's configuration", json!({}));
-        check_device(report, state, dump);
-    } else {
+    if !state.configuration_loaded {
         report.problem(
             ID,
             "WirePlumber has not loaded BigSound's configuration, so no device is processed; \
              run systemctl --user restart wireplumber.service",
             json!({}),
         );
+        return;
     }
+    if state.scripts_outdated {
+        report.problem(
+            ID,
+            "WirePlumber still runs the scripts of an earlier BigSound; \
+             run systemctl --user restart wireplumber.service",
+            json!({"outdated": true}),
+        );
+    } else {
+        report.ok(ID, "WirePlumber runs BigSound's configuration", json!({}));
+    }
+    check_device(report, state, dump);
 }
 
 /// The check of the device in use's graph.
@@ -401,7 +410,7 @@ mod tests {
         &'static str,
     );
 
-    const VERDICTS: [Case; 8] = [
+    const VERDICTS: [Case; 9] = [
         (
             "all good",
             |_| {},
@@ -415,6 +424,13 @@ mod tests {
             "idle",
             ExitCode::FAILURE,
             "systemctl --user restart wireplumber.service",
+        ),
+        (
+            "scripts of an earlier release",
+            |s| s.scripts_outdated = true,
+            "running",
+            ExitCode::FAILURE,
+            "scripts of an earlier BigSound",
         ),
         (
             "plugin failed",

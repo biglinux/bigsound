@@ -251,6 +251,9 @@ pub struct State {
     pub live: bool,
     /// WirePlumber runs BigSound's configuration: its metadata is there.
     pub configuration_loaded: bool,
+    /// WirePlumber runs the scripts of an earlier BigSound (see
+    /// [`crate::metadata::scripts_outdated`]).
+    pub scripts_outdated: bool,
     /// Labels of the plugin instances that failed (see [`faults::read`]).
     pub faults: Vec<String>,
     /// The modules of `faults`.
@@ -415,6 +418,10 @@ impl State {
             failed_modules: faults::modules(&reading.faults),
             faults: reading.faults.clone(),
             configuration_loaded: reading.runtime.is_some(),
+            scripts_outdated: reading
+                .runtime
+                .as_ref()
+                .is_some_and(crate::metadata::scripts_outdated),
             device_fault: listening
                 .as_ref()
                 .and_then(|listening| listening.fault.clone()),

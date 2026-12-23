@@ -121,6 +121,8 @@ class Notifications:
     def __init__(self, gio, glib):
         self.gio, self.glib = gio, glib
         self.sent, self.closed, self.lock = [], [], threading.Lock()
+        # A frozen desktop's server: it takes calls and answers none.
+        self.frozen = False
         ready = threading.Event()
         threading.Thread(target=self.serve, args=(ready,), daemon=True).start()
         assert ready.wait(5), 'notification server'
@@ -149,7 +151,8 @@ class Notifications:
             else:
                 self.closed.append(params.unpack()[0])
                 reply = None
-        invocation.return_value(reply)
+        if not self.frozen:
+            invocation.return_value(reply)
 
     def click(self, notification, token):
         """What a desktop sends when the person clicks the notification."""
@@ -644,6 +647,36 @@ def check_units(s):
     cli('profile', 'auto')
 
 
+def check_fault_marks_alone(s, manager, server, faults):
+    """A failing plugin is marked, and the marks removed, whatever the
+    notification server and BigSound's files do; marks removed by the
+    command withdraw the notification."""
+    first = manager.show('bigsound-faults.service', 'InvocationID')['InvocationID']
+    failing = {label: faults / f'{s.pipewire.pid}-7f01{n:02}' for n, label in enumerate(('big_eq', 'big_bass'))}
+    kept = s.adjusted.read_bytes() if s.adjusted.exists() else None
+    s.adjusted.write_text('{', encoding='utf-8')
+    server.frozen = True
+    for label, file in failing.items():
+        file.write_bytes(label.encode())
+        wait_for(lambda label=label: f'fault.{label}' in s.metadata(DEVICES), f'{label} marked beside a frozen desktop')
+    server.frozen = False
+    loud = faults / f'{s.pipewire.pid}-7f0199'
+    loud.write_bytes(b'big_loud')
+    wait_for(lambda: 'fault.big_loud' in s.metadata(DEVICES), 'BigLoud marked')
+    told = wait_for(lambda: server.counts()[0] if len(server.sent) == 4 else None, 'the notification of the last failure')
+    for file in (*failing.values(), loud):
+        file.unlink()
+    assert s.cli('reset-faults').split() == ['big_bass', 'big_eq', 'big_loud']
+    wait_for(lambda: told in server.counts()[1], 'the notification withdrawn by the command')
+    if kept is None:
+        s.adjusted.unlink()
+    else:
+        s.adjusted.write_bytes(kept)
+    wait_for(lambda: manager.ran('bigsound-faults.service', after=first), 'notify-faults exits after the command')
+    print('Units: plugins are marked beside a frozen notification server and a damaged settings file, and '
+          'bigsound reset-faults withdraws the notification')
+
+
 def check_changed_profile_synced(s, manager):
     """The package changes a bundled profile while WirePlumber keeps the
     entry it rendered before, once its state holds it: a WirePlumber restart
@@ -758,13 +791,15 @@ def check_fault_notification(s, manager, server, faults):
     wait_for(lambda: 'fault.big_loud' not in s.metadata(DEVICES), 'Try again removed the mark')
     wait_for(lambda: server.counts()[1] == [1], 'notification withdrawn')
     wait_for(lambda: manager.ran('bigsound-faults.service', after=first), 'notify-faults exits')
+    check_fault_marks_alone(s, manager, server, faults)
     # With the window open, it shows the failure itself.
     first = manager.show('bigsound-faults.service', 'InvocationID')['InvocationID']
+    told = server.counts()[0]
     server.own(APP_ID)
     loud.write_bytes(b'big_loud')
     wait_for(lambda: manager.show('bigsound-faults.service', 'ActiveState')['ActiveState'] == 'active',
              'notify-faults started with the window open')
-    assert not routing.holds_for(lambda: server.counts()[0] > 1, 0, 1.5), server.sent
+    assert not routing.holds_for(lambda: server.counts()[0] > told, 0, 1.5), server.sent
     loud.unlink()
     server.own(APP_ID, release=True)
     wait_for(lambda: manager.ran('bigsound-faults.service', after=first), 'notify-faults exits again')
@@ -1037,13 +1072,24 @@ def check_restart_while_off(s):
     s.stop_wireplumber()
     s.cli('disable', ok=False)
     assert (enabled.read_text() if enabled.exists() else None) == before, enabled.read_text()
+    # As before an update: scripts that publish no version of theirs.
+    script = s.tmp / 'data/wireplumber/scripts/bigsound/processing.lua'
+    updated = script.read_text()
+    publishes = 'meta:set (0, SCRIPTS, "Spa:String", SCRIPTS_VERSION)'
+    assert publishes in updated, script
+    script.write_text(updated.replace(publishes, ''))
     s.start_wireplumber()
+    wait_for(lambda: 'scripts: older than this BigSound' in s.cli('status'), 'scripts of an earlier release told')
+    doctor = s.call(str(s.target / 'bigsound'), 'doctor', timeout=30)
+    assert doctor.returncode == 1 and 'scripts of an earlier BigSound' in doctor.stdout, doctor.stdout
+    script.write_text(updated)
     s.cli('disable')
     state = s.tmp / 'state/wireplumber' / DEVICES
     wait_for(lambda: state.is_file() and 'enabled=false' in state.read_text(), 'off kept by WirePlumber')
     s.stop_wireplumber()
     s.start_wireplumber()
     wait_for(lambda: s.plays_unchanged('restart-off'), 'no graph once WirePlumber is back with processing off')
+    assert 'scripts:' not in s.cli('status'), s.cli('status')
     load_stale_graph(s, routing.CHAIN_GRAPH)
     assert not s.plays_unchanged('restart-stale-in'), 'a graph WirePlumber did not load plays'
     s.stop_wireplumber()

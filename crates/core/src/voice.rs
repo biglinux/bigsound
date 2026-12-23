@@ -60,17 +60,6 @@ pub fn stream_key(serial: u64) -> String {
 /// The prefix of a choice for one stream that lasts until the stream ends.
 pub const KEPT_PREFIX: &str = "voice.kept.";
 
-/// The entry of the [`METADATA`] that WirePlumber's scripts publish once they
-/// read `voice.kept.` entries; scripts loaded before them do not, and keep
-/// ignoring one written.
-pub const KEPT_SUPPORTED: &str = "voice-kept";
-
-/// Whether the scripts running in WirePlumber read the choices
-/// kept until a stream ends, by the entries `runtime` they published.
-pub fn keeps_choices(runtime: &Entries) -> bool {
-    runtime.contains_key(KEPT_SUPPORTED)
-}
-
 /// The entry of the choice that lasts until the stream with `serial` ends.
 pub fn kept_key(serial: u64) -> String {
     format!("{KEPT_PREFIX}{serial}")

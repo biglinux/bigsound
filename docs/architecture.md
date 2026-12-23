@@ -207,6 +207,15 @@ script publishes the section in the `bigsound` metadata, in `device-caps`,
 and `bigsound status`, the window and `bigsound doctor` use it to say what
 the graph actually has.
 
+WirePlumber keeps the scripts it loaded until it restarts, so after an update
+the programs may be newer than them. The script publishes the version of what
+the programs may ask of it, `scripts`, in the `bigsound` metadata
+(`SCRIPTS_VERSION`, in `processing.lua` and in `metadata.rs`). Raise both when
+a program asks something that the scripts of earlier releases ignore: a graph
+they do not know, an entry they do not read. With a lower version, or none,
+the window's banner, `bigsound status` and `bigsound doctor` ask for the sound
+service to be restarted.
+
 ## Original sound
 
 A device in Original sound (the `original` profile) does not load the
@@ -304,7 +313,7 @@ No BigSound process stays running for **Clearer voice**. The rules live in
   `bigsound voice stream`, which the applet runs, writes
   `voice.kept.<object.serial>` and removes the window's entry; the window
   never touches it, and refuses to write it while the scripts loaded in
-  WirePlumber predate it (they publish `voice-kept` once they read it). The
+  WirePlumber are those of an earlier release (see `scripts` above). The
   script deletes both entries of each stream that ends, so a window that did
   not close leaves none behind.
 

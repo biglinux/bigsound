@@ -544,6 +544,12 @@ fn print_status(out: &mut impl Write, state: &State) -> std::io::Result<()> {
             writeln!(out, "key: {}", state.device_key)?;
         }
     }
+    if state.scripts_outdated {
+        writeln!(
+            out,
+            "scripts: older than this BigSound; run systemctl --user restart wireplumber.service"
+        )?;
+    }
     if state.enabled && !state.device.is_empty() {
         print_graph(out, state)?;
     }

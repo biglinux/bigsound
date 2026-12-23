@@ -1142,7 +1142,6 @@ def check_tab_choice(m):
                if line.startswith('Output/Audio:application.name:Browser=')]
     assert all('"target"' not in line for line in browser), browser
     print('ok - WirePlumber stored no target for the browser')
-    assert str(m.metadata('bigsound').get('voice-kept')) == '1', m.metadata('bigsound')
     m.cli('voice', 'stream', str(c), 'on')
     m.expect_voice('`voice stream` chooses one tab, as the window does',
                    lambda: m.voice_links()['tab-c'] == FILTER_SINK and m.voice_links()['tab-b'] == LAPTOP)

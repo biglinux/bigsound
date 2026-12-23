@@ -602,6 +602,25 @@ impl Hosted {
 /// of the outputs.
 pub const CAPS: &str = "device-caps";
 
+/// The [`METADATA`] entry where `processing.lua` publishes its
+/// [`SCRIPTS_VERSION`], before [`CAPS`].
+pub const SCRIPTS: &str = "scripts";
+
+/// The scripts these programs were written for: raised here and in
+/// `processing.lua` when a program asks something that the scripts of
+/// earlier releases ignore.
+pub const SCRIPTS_VERSION: u32 = 1;
+
+/// Whether WirePlumber still runs the scripts of an earlier release, by the
+/// entries `runtime` they published: it keeps them until it restarts.
+pub fn scripts_outdated(runtime: &Entries) -> bool {
+    runtime.contains_key(CAPS)
+        && runtime
+            .get(SCRIPTS)
+            .and_then(|version| version.parse::<u32>().ok())
+            .is_none_or(|version| version < SCRIPTS_VERSION)
+}
+
 /// What the graph of an output holds whatever its entry asks: each control
 /// in `max` at most its value, each in `min` at least. [`Caps::hold`] is the
 /// one place that bound is applied.
@@ -659,6 +678,32 @@ mod tests {
             .iter()
             .map(|(key, value)| (key.to_string(), value.to_string()))
             .collect()
+    }
+
+    /// The version both sides hold, and the scripts of a release that
+    /// published none; nothing is said before the scripts published.
+    #[test]
+    fn earlier_scripts_told_apart() {
+        let script = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../configs/wireplumber/scripts/bigsound/processing.lua"
+        );
+        let script = std::fs::read_to_string(script).unwrap();
+        assert!(script.contains(&format!("local SCRIPTS_VERSION = \"{SCRIPTS_VERSION}\"\n")));
+
+        let current = SCRIPTS_VERSION.to_string();
+        let earlier = (SCRIPTS_VERSION - 1).to_string();
+        let later = (SCRIPTS_VERSION + 1).to_string();
+        for (runtime, outdated) in [
+            (mirror(&[]), false),
+            (mirror(&[(SCRIPTS, &current)]), false),
+            (mirror(&[(SCRIPTS, &current), (CAPS, "{}")]), false),
+            (mirror(&[(SCRIPTS, &later), (CAPS, "{}")]), false),
+            (mirror(&[(SCRIPTS, &earlier), (CAPS, "{}")]), true),
+            (mirror(&[(CAPS, "{}")]), true),
+        ] {
+            assert_eq!(scripts_outdated(&runtime), outdated, "{runtime:?}");
+        }
     }
 
     /// `written` after the server took `writes`.

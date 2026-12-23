@@ -549,6 +549,37 @@ def check_low_microphone_leveled(s):
     s.set_entry(SWITCH, 1)
 
 
+def check_only_recorders_wake_the_level(s):
+    """With nobody recording the default microphone, the level daemon opens
+    and adjusts nothing: not for a program that records another microphone,
+    not for a volume meter."""
+    default = ('pw-metadata', '-n', 'default', '0', 'default.configured.audio.source')
+    s.run('pactl', 'set-source-volume', PIPE_MIC, '40%')
+    s.run(*default, json.dumps({'name': PIPE_MIC}), 'Spa:String:JSON')
+    wait_for(lambda: s.node_state(PIPE_MIC) != 'running', 'the default microphone at rest')
+    daemon = s.start([str(s.target / 'biglinux-microphone-cli'), 'agc'], 'agc-idle')
+    for what, target, props in (('a recorder of another microphone', STEREO_MIC, {}),
+                                ('a volume meter', PIPE_MIC, {'stream.monitor': 'true', 'node.passive': 'true'})):
+        name = 'qa-not-a-recorder'
+        listener = s.start(['pw-record', '--target', target, '--properties', json.dumps({**props, 'node.name': name}),
+                            os.devnull], name)
+        wait_for(lambda target=target: links_into(s, name) == {target}, f'{what} linked')
+        assert not routing.holds_for(lambda: s.node_state(PIPE_MIC) == 'running', 0, 5), f'{what} opens the microphone'
+        assert source_percent(s, PIPE_MIC) == 40, f'{what} moves the volume to {source_percent(s, PIPE_MIC)}%'
+        listener.terminate()
+        listener.wait(timeout=5)
+    recorder = s.start(['pw-record', '--target', PIPE_MIC, os.devnull], 'recorder-of-the-default')
+    wait_for(lambda: source_percent(s, PIPE_MIC) != 40, 'the volume follows a recorder', 30)
+    recorder.terminate()
+    recorder.wait(timeout=5)
+    wait_for(lambda: s.node_state(PIPE_MIC) != 'running', 'the microphone at rest again', 15)
+    daemon.terminate()
+    daemon.wait(timeout=5)
+    s.run('pactl', 'set-source-volume', PIPE_MIC, '100%')
+    s.run(*default, json.dumps({'name': MONO_MIC}), 'Spa:String:JSON')
+    print('Level: a recorder of another microphone and a volume meter leave the default one closed')
+
+
 def bigsound_sync(s):
     """`bigsound sync` as bigsound-sync.service runs it, with this build's microphone command first on PATH."""
     env = dict(s.env, PATH=f'{s.target}:{s.env["PATH"]}')
@@ -1917,6 +1948,7 @@ def scenario(s):
     check_default_user(s)
     check_volume_after_even_out(s)
     check_low_microphone_leveled(s)
+    check_only_recorders_wake_the_level(s)
     check_settings_publish(s)
     check_lock_order(s)
     check_own_chains(s)

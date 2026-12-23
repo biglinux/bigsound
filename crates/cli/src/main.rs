@@ -151,7 +151,7 @@ enum Cmd {
     /// WirePlumber does
     Sync,
     /// Voice cleanup: remembered programs play through the noise filter
-    /// WirePlumber hosts (single tabs are chosen in the window)
+    /// WirePlumber hosts (`voice stream` and the window choose single sounds)
     Voice {
         #[command(subcommand)]
         cmd: VoiceCmd,
@@ -503,8 +503,8 @@ fn sync() -> Result<ExitCode> {
     Ok(ExitCode::SUCCESS)
 }
 
-/// `reset-faults`: remove every fault mark from the mirror, under the
-/// files' lock, and print the plugin of each.
+/// `reset-faults`: remove every fault mark from the mirror and print the
+/// plugin of each.
 fn reset_faults() -> Result<()> {
     for label in faults::reset(&mut connect()?)? {
         println!("{label}");
@@ -543,6 +543,12 @@ fn print_status(out: &mut impl Write, state: &State) -> std::io::Result<()> {
         if !state.device_key.is_empty() {
             writeln!(out, "key: {}", state.device_key)?;
         }
+    }
+    if state.scripts_outdated {
+        writeln!(
+            out,
+            "scripts: older than this BigSound; run systemctl --user restart wireplumber.service"
+        )?;
     }
     if state.enabled && !state.device.is_empty() {
         print_graph(out, state)?;
@@ -662,7 +668,11 @@ fn reset(yes: bool) -> Result<()> {
         std::io::stdout().flush()?;
         let mut answer = String::new();
         std::io::stdin().read_line(&mut answer)?;
-        if !matches!(answer.trim(), "y" | "Y" | "yes") {
+        let answer = answer.trim();
+        if !["y", "yes"]
+            .iter()
+            .any(|yes| answer.eq_ignore_ascii_case(yes))
+        {
             println!("nothing changed");
             return Ok(());
         }

@@ -741,6 +741,8 @@ impl Cleaning {
         let voxlock = chain.is_some_and(MicrophoneChain::only_my_voice);
         let noise_on = chain.is_some_and(MicrophoneChain::noise_on);
         self.offer_noise_controls(noise_on);
+        // Without a microphone nobody chose to leave the noise in.
+        self.noise_about.set_visible(chain.is_some());
         big_gtk_kit::switch::set_active(&self.noise, noise_on);
         if let Some(chain) = chain {
             let model = chain.view.model.as_str();
@@ -797,7 +799,9 @@ impl Cleaning {
             (None, Some(error)) => crate::unread_cause(error),
             (None, None) => tr("Reading the settings"),
             (Some(shared), _) if shared.echo == super::ECHO_OFF => echo_off(),
-            (Some(shared), _) => canceler_note(shared, state.canceler.as_ref()),
+            (Some(shared), _) => {
+                canceler_note(shared, state.canceler.as_ref(), state.configuration_loaded)
+            }
         };
         self.echo_note.set_text(&note);
         self.echo

@@ -1536,9 +1536,6 @@ msgctxt "echo cancellation"
 msgid "Off"
 msgstr "Dezactivată"
 
-msgid "Microphone filters"
-msgstr "Filtrele microfonului"
-
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
 msgstr "Volum pentru vocea dumneavoastră"
@@ -3013,12 +3010,6 @@ msgid ""
 msgstr ""
 "Bara se umple cât timp vorbiți. Contează doar vocea dumneavoastră: filtrul "
 "de zgomot și detectorul de voce sunt pornite cât timp se setează volumul."
-
-msgid "Voice heard"
-msgstr "Voce auzită"
-
-msgid "Setting the volume…"
-msgstr "Se setează volumul…"
 
 msgctxt "volume"
 msgid "Muted"

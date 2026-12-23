@@ -1,7 +1,7 @@
 //! User presets: the profiles the person saves, renames, imports and
 //! deletes, their names and files, and the preset file format.
 use crate::Error;
-use crate::controls::PARAMS;
+use crate::controls::{PARAMS, with_defaults};
 use crate::head_model::HeadModel;
 use crate::heads;
 use crate::profiles::{
@@ -164,24 +164,26 @@ pub fn read_preset_file(path: &Path) -> Result<String, Error> {
 /// The reason it is refused, for the person to read.
 pub fn parse_preset(json: &str) -> Result<(Profile, Option<Vec<u8>>), String> {
     let (value, sofa_base64) = without_sofa_data(json)?;
+    // Before the rest: a newer format may hold what this build cannot read.
+    if let Some(version) = value.get("version").and_then(serde_json::Value::as_u64)
+        && version > u64::from(PROFILE_VERSION)
+    {
+        return Err(format!(
+            "the preset is in version {version} of the format, from a newer BigSound"
+        ));
+    }
     let imported: Profile =
         serde_json::from_value(value).map_err(|e| format!("not a BigSound preset: {e}"))?;
     let sofa_file = embedded_sofa(&imported.hrtf.model, sofa_base64)?;
-    if imported.version > PROFILE_VERSION {
-        return Err(format!(
-            "the preset is in version {} of the format, from a newer BigSound",
-            imported.version
-        ));
-    }
     if !valid_preset_name(&imported.name) {
         return Err(preset_name_rule());
     }
-    if imported.description.chars().count() > 1024
+    if imported.description.chars().count() > DESCRIPTION_LIMIT
         || imported.description.chars().any(char::is_control)
     {
-        return Err(
-            "the description is longer than 1024 characters or has control characters".into(),
-        );
+        return Err(format!(
+            "the description is longer than {DESCRIPTION_LIMIT} characters or has control characters"
+        ));
     }
     let mut profile = Profile {
         preset: None,
@@ -267,12 +269,16 @@ fn check_controls(profile: &mut Profile) -> Result<(), String> {
     Ok(())
 }
 
+/// The longest description of a preset file, in characters.
+const DESCRIPTION_LIMIT: usize = 1024;
+
 /// The keys a preset file holds of a profile.
 const FILE_KEYS: [&str; 6] = ["version", "name", "description", "base", "params", "hrtf"];
 
 /// The text of the preset file of `profile`, which [`parse_preset`] reads:
-/// its version, name, description, base, params and hrtf, and `sofa_file`,
-/// the SOFA file its head model names, base64-encoded in `hrtf.sofa.data`.
+/// its version, name, description, base, every control and hrtf, and `sofa_file`,
+/// the SOFA file its head model names, base64-encoded in `hrtf.sofa.data`. A
+/// profile that names no base goes out as one for speakers.
 ///
 /// # Errors
 ///
@@ -283,6 +289,9 @@ pub fn preset_file(profile: &Profile, sofa_file: Option<&[u8]>) -> serde_json::R
     // A profile an older release or a person named past the preset rule
     // goes out under a name an import takes.
     json["name"] = file_name(&profile.name).into();
+    json["description"] = file_description(&profile.description).into();
+    json["params"] = serde_json::to_value(with_defaults(&profile.params))?;
+    json["base"] = serde_json::to_value(profile.base.unwrap_or(Target::Speakers))?;
     let mut file: serde_json::Value = FILE_KEYS
         .iter()
         .filter_map(|&key| Some((key.to_string(), json.get(key)?.clone())))
@@ -299,6 +308,15 @@ pub fn preset_file(profile: &Profile, sofa_file: Option<&[u8]>) -> serde_json::R
 fn file_name(name: &str) -> String {
     let cut: String = name.trim().chars().take(PRESET_NAME_LIMIT).collect();
     cut.trim_end().to_owned()
+}
+
+/// `description` as an import takes it: one line, cut at the limit.
+fn file_description(description: &str) -> String {
+    description
+        .chars()
+        .map(|c| if c.is_control() { ' ' } else { c })
+        .take(DESCRIPTION_LIMIT)
+        .collect()
 }
 
 /// What a device playing `preset` takes once it is deleted, and whether
@@ -324,7 +342,6 @@ pub fn after_deleting(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::controls::with_defaults;
     use crate::head_model::{Hrtf, KEMAR, KU100};
     use std::collections::HashMap;
 
@@ -551,7 +568,10 @@ mod tests {
         // a refusal over a control or the file's size names it.
         for (json, named) in [
             ("[]".to_string(), None),
-            (preset_json("Next", PROFILE_VERSION + 1, Some("tv")), None),
+            (
+                preset_json("Next", PROFILE_VERSION + 1, Some("car")),
+                Some("newer BigSound"),
+            ),
             (preset_json("No base", 5, None), None),
             (preset_json("Car", 5, Some("carro")), None),
             (preset_json(" Mine", 5, Some("tv")), None),
@@ -768,6 +788,24 @@ mod tests {
         }
     }
 
+    /// A profile written by hand names only the controls it changes, may
+    /// name no base, which counts as speakers, and may describe itself in
+    /// lines of any length; its preset file is one an import takes.
+    #[test]
+    fn partial_profile_exports_whole() {
+        let profile = Profile {
+            params: [("bigbass:mix".to_string(), 0.25)].into(),
+            version: PROFILE_VERSION,
+            base: None,
+            description: format!("Two\nlines{}", "x".repeat(DESCRIPTION_LIMIT)),
+            ..crate::profiles::bundled_profiles()["Headphones"].clone()
+        };
+        let (read, _) = parse_preset(&preset_file(&profile, None).unwrap()).unwrap();
+        assert_eq!(read.base, Some(Target::Speakers));
+        assert!(read.description.starts_with("Two linesx"));
+        assert_eq!(read.params, with_defaults(&profile.params));
+    }
+
     /// A listed profile whose name breaks the preset rule exports under one
     /// an import takes.
     #[test]
@@ -815,7 +853,7 @@ mod tests {
                 "name": "Filmes",
                 "description": "User-saved profile",
                 "base": "fones",
-                "params": {"bigloud:amount": 0.5},
+                "params": with_defaults(&profile.params),
                 "hrtf": {"sofa": {"name": "minha.sofa", "sha256": sofa.sha256, "data": "YWJj"}},
             })
         );

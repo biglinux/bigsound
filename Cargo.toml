@@ -11,7 +11,7 @@ edition = "2024"
 # the workspace builds as one package.
 rust-version = "1.100.0"
 license = "GPL-3.0-or-later"
-repository = "https://github.com/big-comm/bigsound"
+repository = "https://github.com/biglinux/bigsound"
 
 [workspace.dependencies]
 anyhow = "1"

@@ -7,6 +7,9 @@ mod source_watch;
 mod sources;
 pub(crate) use source_watch::SourceWatch;
 
+use big_os_kit::subprocess::BigSubprocessStatus;
+use bigsound_core::tool::ToolError;
+
 pub use cards::recover_capture;
 pub(crate) use live::{graph_snapshot, live_control};
 pub use module::{AGC_UNIT, set_unit_running};
@@ -14,6 +17,14 @@ pub use sources::{
     Source, has_capture_consumer, link_dump, set_default_source, set_source_volume,
     snapshot as snapshot_sources,
 };
+
+/// How a program that failed ended, for its error line.
+fn ended(status: BigSubprocessStatus) -> ToolError {
+    ToolError::Exit {
+        status: status.code(),
+        said: String::new(),
+    }
+}
 
 /// The raw `pw-cli ls Node` text, or an empty string when the daemon does not
 /// answer. For `diagnostics`, which greps it for node names and treats an

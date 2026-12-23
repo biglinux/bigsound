@@ -323,11 +323,7 @@ fn restart_row(client: &Weak<Client>) -> adw::ActionRow {
                     button.set_label(&tr("Restarted"));
                     crate::announce(&button, &tr("The sound service restarted"));
                 }
-                Err(error) => crate::show_error(
-                    &button,
-                    &tr("Could not restart the sound service"),
-                    &crate::cause(&error),
-                ),
+                Err(error) => crate::restart_failed(&button, &error),
             }
         });
     });
@@ -456,7 +452,10 @@ impl InUse {
                 .as_ref()
                 .map(|(name, device)| (name.as_str(), device.as_str())),
         );
-        self.adjust.set_sensitive(microphone.is_some());
+        let muted = graph
+            .and_then(|graph| graph.volume_of(graph.default_source()?.id))
+            .is_some_and(|volume| volume.muted);
+        self.adjust.set_sensitive(microphone.is_some() && !muted);
         self.microphone.replace(microphone);
     }
 }

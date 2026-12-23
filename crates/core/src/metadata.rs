@@ -86,7 +86,8 @@ const HELD_CEILING_DB: f64 = -1.0;
 /// The entry `processing.lua` applies to the converter of a device (see
 /// [`entry_key`]) that plays `profile` with `controls` (complete, see
 /// [`crate::controls::with_defaults`]), head model `model` and
-/// `corrections`: for Original sound only the graph, [`ORIGINAL_GRAPH`]; for
+/// `corrections`: for Original sound the graph, [`ORIGINAL_GRAPH`], and the
+/// values the corrections set over the profile Automatic picks next; for
 /// every other profile [`CHAIN_GRAPH`], the head model, angle and voicing
 /// whose impulse responses it loads (no voicing: none), and the values of
 /// its internal controls,
@@ -104,7 +105,9 @@ pub fn device_entry(
     corrections: &Corrections,
 ) -> serde_json::Value {
     if profile == ORIGINAL {
-        return serde_json::json!({ "graph": ORIGINAL_GRAPH });
+        let mut entry = serde_json::json!({ "graph": ORIGINAL_GRAPH });
+        carry(&mut entry, corrections);
+        return entry;
     }
     let angle = Angle::of(controls);
     let mut params: BTreeMap<String, f64> = all_values(controls)
@@ -129,10 +132,15 @@ pub fn device_entry(
     if let Some((voicing, _)) = hrtf_voicing(controls[HRTF_MODE]) {
         entry["voicing"] = voicing.into();
     }
+    carry(&mut entry, corrections);
+    entry
+}
+
+/// Give `entry` the [`carried_values`] of `corrections`, when there are any.
+fn carry(entry: &mut serde_json::Value, corrections: &Corrections) {
     if !corrections.is_empty() {
         entry["carried"] = serde_json::json!(carried_values(corrections));
     }
-    entry
 }
 
 /// The values `corrections` set over whichever profile plays: the
@@ -519,7 +527,7 @@ pub fn describe_fallback(word: &str) -> String {
 
 /// The [`DEVICES`] entry of what the microphone app asks of the echo
 /// canceler `processing.lua` loads: a JSON object of its `mode`, `auto`,
-/// `on` or `off`, and its experimental GTCRN switches.
+/// `on` or `off`.
 pub const ECHO_CANCEL: &str = "echo-cancel";
 
 /// The [`DEVICES`] entry `bigsound notify-faults` writes anew, `<boot
@@ -537,8 +545,8 @@ pub const CANCELER: &str = "canceller";
 
 /// The [`DEVICES`] entry of what the microphone app asks of the Voice filter
 /// `processing.lua` loads (see [`crate::voice`]): a JSON object of
-/// `enabled`, the noise `model`, `channels`, `intensity`, the sink's
-/// `description` and the `params` of the filter's graph.
+/// the noise `model`, `channels`, `intensity`, the sink's `description` and
+/// the `params` of the filter's graph.
 pub const VOICE_FILTER: &str = "voice-filter";
 
 /// The settings of the Voice filter as [`VOICE_FILTER`] holds them.
@@ -563,8 +571,8 @@ impl VoiceFilter {
 
 /// The [`METADATA`] entry where `processing.lua` tells whether it loaded
 /// the Voice filter, and why (see [`Hosted`]): loaded, `chosen` (a program or
-/// stream plays through it); otherwise `none` (nothing chosen), `off` (the
-/// microphone app's switch is off), `fault` or `failed`.
+/// stream plays through it); otherwise `none` (nothing chosen), `fault` or
+/// `failed`.
 pub const CLEANING: &str = "cleaning";
 
 /// What `processing.lua` tells of a module it hosts inside WirePlumber, in
@@ -593,6 +601,25 @@ impl Hosted {
 /// configuration's `bigsound.device-caps`: by `device.api`, the [`Caps`]
 /// of the outputs.
 pub const CAPS: &str = "device-caps";
+
+/// The [`METADATA`] entry where `processing.lua` publishes its
+/// [`SCRIPTS_VERSION`], before [`CAPS`].
+pub const SCRIPTS: &str = "scripts";
+
+/// The scripts these programs were written for: raised here and in
+/// `processing.lua` when a program asks something that the scripts of
+/// earlier releases ignore.
+pub const SCRIPTS_VERSION: u32 = 1;
+
+/// Whether WirePlumber still runs the scripts of an earlier release, by the
+/// entries `runtime` they published: it keeps them until it restarts.
+pub fn scripts_outdated(runtime: &Entries) -> bool {
+    runtime.contains_key(CAPS)
+        && runtime
+            .get(SCRIPTS)
+            .and_then(|version| version.parse::<u32>().ok())
+            .is_none_or(|version| version < SCRIPTS_VERSION)
+}
 
 /// What the graph of an output holds whatever its entry asks: each control
 /// in `max` at most its value, each in `min` at least. [`Caps::hold`] is the
@@ -651,6 +678,32 @@ mod tests {
             .iter()
             .map(|(key, value)| (key.to_string(), value.to_string()))
             .collect()
+    }
+
+    /// The version both sides hold, and the scripts of a release that
+    /// published none; nothing is said before the scripts published.
+    #[test]
+    fn earlier_scripts_told_apart() {
+        let script = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../configs/wireplumber/scripts/bigsound/processing.lua"
+        );
+        let script = std::fs::read_to_string(script).unwrap();
+        assert!(script.contains(&format!("local SCRIPTS_VERSION = \"{SCRIPTS_VERSION}\"\n")));
+
+        let current = SCRIPTS_VERSION.to_string();
+        let earlier = (SCRIPTS_VERSION - 1).to_string();
+        let later = (SCRIPTS_VERSION + 1).to_string();
+        for (runtime, outdated) in [
+            (mirror(&[]), false),
+            (mirror(&[(SCRIPTS, &current)]), false),
+            (mirror(&[(SCRIPTS, &current), (CAPS, "{}")]), false),
+            (mirror(&[(SCRIPTS, &later), (CAPS, "{}")]), false),
+            (mirror(&[(SCRIPTS, &earlier), (CAPS, "{}")]), true),
+            (mirror(&[(CAPS, "{}")]), true),
+        ] {
+            assert_eq!(scripts_outdated(&runtime), outdated, "{runtime:?}");
+        }
     }
 
     /// `written` after the server took `writes`.
@@ -735,6 +788,35 @@ mod tests {
         }
     }
 
+    /// A device left on Original sound by Automatic keeps its correction for
+    /// the profile the rules pick later.
+    #[test]
+    fn original_carries_corrections() {
+        use crate::correction::{Answer, Hearing, Taken};
+        let profile = &crate::profiles::bundled_profiles()[ORIGINAL];
+        let corrections = Corrections {
+            headphone: None,
+            hearing: Some(Hearing::tested(
+                [[-40.0; 6], [-70.0; 6]].map(|ear| ear.map(Answer::Heard)),
+                Taken::default(),
+            )),
+        };
+        let controls = with_defaults(&profile.params);
+        let entry = choice_entry(
+            ORIGINAL,
+            false,
+            &profile.hrtf.model,
+            &controls,
+            &corrections,
+        );
+        assert_eq!(entry["graph"], ORIGINAL_GRAPH);
+        assert_eq!(entry["carried"][LIMITER], 1.0);
+        assert!(
+            entry["carried"]["correction_l:1 gain"].is_number(),
+            "{entry}"
+        );
+    }
+
     /// The outputs played on at once reach the mirror as one entry, which
     /// goes once they are no more than one; the fine-tune alone writes none.
     #[test]
@@ -802,6 +884,22 @@ mod tests {
             };
             assert_eq!(listening.is_of(sink), names, "{key}");
         }
+    }
+
+    /// One microphone's name may start another's: each finds its own entry.
+    #[test]
+    fn capturing_found_by_whole_name() {
+        let capturing: BTreeMap<String, Capturing> =
+            ["alsa_input.usb-Mic", "alsa_input.usb-Mic.2::mic-input"]
+                .map(|key| (key.to_owned(), Capturing::default()))
+                .into();
+        let found = |name: &str| Capturing::of(&capturing, name).map(|(key, _)| key.as_str());
+        assert_eq!(found("alsa_input.usb-Mic"), Some("alsa_input.usb-Mic"));
+        assert_eq!(
+            found("alsa_input.usb-Mic.2"),
+            Some("alsa_input.usb-Mic.2::mic-input")
+        );
+        assert_eq!(found("alsa_input.usb"), None);
     }
 
     /// A change writes the entry of each device remembered, removes those
@@ -943,6 +1041,7 @@ mod tests {
         let boosted = render(-40.0, 0.0);
         assert_eq!(boosted["params"]["bigloud:limiter"], 1.0);
         assert_eq!(boosted["params"]["bigloud:ceiling_db"], -1.0);
+        assert_eq!(boosted["carried"][LIMITER], 1.0);
         let flat = render(-70.0, -3.0);
         assert_eq!(flat["params"]["bigloud:limiter"], 0.0);
         assert_eq!(flat["params"]["bigloud:ceiling_db"], 0.0);

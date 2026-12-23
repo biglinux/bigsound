@@ -104,7 +104,8 @@ install -Dm 644 "$BIGSOUND_DIR/configs/pipewire/60-bigsound-capture-loop.conf" \
 install -Dm 644 "$BIGSOUND_DIR/configs/pipewire/60-bigsound-keep-microphone-volume.conf" \
     "$PW_CONF_DIR/pipewire-pulse.conf.d/60-bigsound-keep-microphone-volume.conf"
 # LADSPA_PATH replaces PipeWire's default search path, so it lists it too.
-printf 'LADSPA_PATH=%s:/usr/lib64/ladspa:/usr/lib/ladspa:/usr/lib\n' "$LADSPA_DIR" \
+# A path already set keeps its folders.
+printf 'LADSPA_PATH=%s:${LADSPA_PATH:-/usr/lib64/ladspa:/usr/lib/ladspa:/usr/lib}\n' "$LADSPA_DIR" \
     > "$ENVIRONMENT_DIR/60-bigsound-ladspa.conf"
 ok "plugins in $LADSPA_DIR/, configuration in $WP_CONF_DIR/80-bigsound.conf"
 
@@ -148,18 +149,20 @@ ok "icon installed in $ICON_SCALABLE/ (full color) and $ICON_SYMBOLIC/ (symbolic
 # crates/gtk-app/po/ and target /usr/share/locale/<LANG>/LC_MESSAGES/
 # (system) or ~/.local/share/locale/<LANG>/LC_MESSAGES/ (user). The GTK
 # app's init_i18n() picks the user path first, then falls back.
-PO_DIR="$BIGSOUND_DIR/crates/gtk-app/po"
+# The microphone filter keeps its own domain in microphone/po/.
 if command -v msgfmt >/dev/null; then
     PO_COUNT=0
-    for po in "$PO_DIR"/*.po; do
-        [[ -f "$po" ]] || continue
-        lang="$(basename "$po" .po)"
-        target="$LOCALE_BASE/$lang/LC_MESSAGES/bigsound.mo"
-        mkdir -p "$(dirname "$target")"
-        msgfmt -o "$target" "$po" 2>&1
-        PO_COUNT=$((PO_COUNT + 1))
+    for catalog in bigsound:crates/gtk-app/po biglinux-microphone:microphone/po; do
+        for po in "$BIGSOUND_DIR/${catalog#*:}"/*.po; do
+            [[ -f "$po" ]] || continue
+            lang="$(basename "$po" .po)"
+            target="$LOCALE_BASE/$lang/LC_MESSAGES/${catalog%%:*}.mo"
+            mkdir -p "$(dirname "$target")"
+            msgfmt -o "$target" "$po" 2>&1
+            PO_COUNT=$((PO_COUNT + 1))
+        done
     done
-    ok "$PO_COUNT translation(s) compiled into $LOCALE_BASE/<lang>/LC_MESSAGES/bigsound.mo"
+    ok "$PO_COUNT translation(s) compiled into $LOCALE_BASE/<lang>/LC_MESSAGES/"
 else
     err "msgfmt not found: install 'gettext' for translations (the UI stays in English)"
 fi
@@ -169,14 +172,14 @@ fi
 # the user gets pattern fixes from upgrades. User-saved profiles
 # (99-user-*.json) are left as they are.
 mkdir -p "$PROFILES_DIR"
-PROFILE_COUNT=0
+PROFILES=()
 for src in "$BIGSOUND_DIR/crates/core/data/profiles/"*.json; do
     [[ -f "$src" ]] || continue
     base="$(basename "$src")"
     install -m 644 "$src" "$PROFILES_DIR/$base"
-    PROFILE_COUNT=$((PROFILE_COUNT + 1))
+    PROFILES+=("$base")
 done
-ok "$PROFILE_COUNT bundled profile(s) updated in $PROFILES_DIR/ (user 99-user-*.json kept)"
+ok "${#PROFILES[@]} bundled profile(s) updated in $PROFILES_DIR/ (user 99-user-*.json kept)"
 
 # 5. Install the systemd user units, pointed at the copies in ~/.local/bin
 # instead of the packaged ones in /usr/bin.
@@ -189,8 +192,8 @@ for unit in "$BIGSOUND_DIR"/crates/cli/data/bigsound-{sync.service,faults.path,f
     chmod 644 "$SYSTEMD_DIR/${unit##*/}"
 done
 systemctl --user daemon-reload
-systemctl --user enable bigsound-sync.service biglinux-microphone.service >/dev/null 2>&1
-systemctl --user enable --now bigsound-faults.path >/dev/null 2>&1
+systemctl --user enable --quiet bigsound-sync.service biglinux-microphone.service
+systemctl --user enable --quiet --now bigsound-faults.path
 ok "units installed in $SYSTEMD_DIR/ (bigsound-sync.service, bigsound-faults.path, biglinux-microphone.service)"
 
 # 6. Next steps
@@ -222,5 +225,8 @@ echo -e "  ${C_DIM}rm -r \"$HRIR_DIR\"${C_RST}"
 echo -e "  ${C_DIM}rm \"$BIN_DIR\"/{bigsound,bigsound-app,biglinux-microphone-cli,biglinux-microphone-probe}${C_RST}"
 echo -e "  ${C_DIM}rm \"$SYSTEMD_DIR\"/{bigsound-sync.service,bigsound-faults.path,bigsound-faults.service}${C_RST}"
 echo -e "  ${C_DIM}rm \"$SYSTEMD_DIR\"/biglinux-microphone{,-agc}.service${C_RST}"
+echo -e "  ${C_DIM}cd \"$PROFILES_DIR\" && rm ${PROFILES[*]}${C_RST}"
+echo -e "  ${C_DIM}rm \"$LOCALE_BASE\"/*/LC_MESSAGES/{bigsound,biglinux-microphone}.mo${C_RST}"
+echo -e "  ${C_DIM}rm \"$ICON_SCALABLE/com.bigcommunity.BigSound.svg\" \"$ICON_SYMBOLIC/com.bigcommunity.BigSound-symbolic.svg\"${C_RST}"
 echo -e "  ${C_DIM}rm \"$APPS_DIR/com.bigcommunity.BigSound.desktop\"${C_RST}"
 echo -e "  ${C_DIM}rm \"$METAINFO_DIR/com.bigcommunity.BigSound.metainfo.xml\"${C_RST}"

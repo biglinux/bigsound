@@ -19,6 +19,7 @@ mod voice_level;
 pub(crate) mod voice_memory;
 pub use calibration::{CompletedCalibration, Progress, calibrate_held};
 
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{PoisonError, mpsc};
 use std::time::{Duration, Instant};
 
@@ -455,7 +456,7 @@ struct Daemon<'a> {
     meter: &'a Source,
     config: MonitorConfig,
     monitor: AudioMonitor,
-    /// Bumped with every monitor, so a late event of a replaced one is dropped.
+    /// Its own for every monitor, so a late event of a replaced one is dropped.
     monitor_generation: u64,
     wake: mpsc::Sender<Wake>,
     controller: SourceController,
@@ -608,7 +609,9 @@ impl Daemon<'_> {
     /// Start the monitor's bridge into the wake-up channel. It ends when the
     /// monitor's channel closes, after reporting that it did.
     fn bridge_monitor(&mut self) {
-        self.monitor_generation += 1;
+        // The channel outlives a session, and so do the events left in it.
+        static STARTED: AtomicU64 = AtomicU64::new(1);
+        self.monitor_generation = STARTED.fetch_add(1, Ordering::Relaxed);
         let generation = self.monitor_generation;
         let events = self.monitor.events();
         let wake = self.wake.clone();

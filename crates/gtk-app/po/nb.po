@@ -1514,9 +1514,6 @@ msgctxt "echo cancellation"
 msgid "Off"
 msgstr "Av"
 
-msgid "Microphone filters"
-msgstr "Mikrofonfiltre"
-
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
 msgstr "Volum for stemmen din"
@@ -2951,12 +2948,6 @@ msgid ""
 msgstr ""
 "Linjen fylles mens du snakker. Bare stemmen din teller: støyfilteret og "
 "stemmedetektoren er på mens volumet stilles inn."
-
-msgid "Voice heard"
-msgstr "Stemme hørt"
-
-msgid "Setting the volume…"
-msgstr "Stiller inn volumet…"
 
 msgctxt "volume"
 msgid "Muted"

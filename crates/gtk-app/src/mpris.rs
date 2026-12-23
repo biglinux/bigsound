@@ -10,11 +10,11 @@
 use gtk::prelude::*;
 use gtk::{gio, glib};
 use std::cell::RefCell;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, VecDeque};
 use std::future::poll_fn;
 use std::pin::Pin;
 use std::rc::{Rc, Weak};
-use std::task::Poll;
+use std::task::{Context, Poll};
 use zbus::export::futures_core::Stream;
 use zbus::{MatchRule, MessageStream, OwnedVariant};
 
@@ -32,8 +32,7 @@ const TEXT_LIMIT: usize = 200;
 const ART_URL_LIMIT: usize = 8192;
 /// How long a desktop entry's name looked up can be.
 const DESKTOP_ENTRY_LIMIT: usize = 255;
-/// How long reading one player may take: players are read one after
-/// another, and the signals wait for them.
+/// How long reading a player may take, or its answer to a [`Control`].
 const PLAYER_WAIT: std::time::Duration = std::time::Duration::from_secs(2);
 /// How many parents up a stream's process is looked for: a browser plays
 /// from a child of the process that publishes its player.
@@ -44,6 +43,9 @@ const ANCESTRY: usize = 6;
 pub struct Player {
     /// The well-known name, which calls are addressed to.
     pub bus: String,
+    /// The unique name of the connection that owns it, which its signals
+    /// carry; one connection may own the names of several players.
+    pub owner: String,
     pub pid: u32,
     pub title: String,
     pub artist: String,
@@ -188,7 +190,7 @@ fn parent(pid: u32) -> Option<u32> {
 /// The players on the session bus, while somebody looks.
 #[derive(Default)]
 pub struct Players {
-    /// By unique bus name, which the signals carry.
+    /// By [`Player::bus`].
     players: RefCell<BTreeMap<String, Player>>,
     connection: RefCell<Option<zbus::Connection>>,
     task: RefCell<Option<glib::JoinHandle<()>>>,
@@ -219,7 +221,11 @@ impl Players {
         if on {
             let weak = Rc::downgrade(self);
             self.task.replace(Some(glib::spawn_future_local(async move {
-                if let Err(error) = run(weak).await {
+                let followed = match zbus::Connection::session().await {
+                    Ok(connection) => run(weak, connection).await,
+                    Err(error) => Err(error),
+                };
+                if let Err(error) = followed {
                     eprintln!("bigsound-app: media players unavailable: {error}");
                 }
             })));
@@ -263,17 +269,19 @@ impl Players {
         };
         let bus = bus.to_owned();
         glib::spawn_future_local(async move {
-            let called = connection
-                .call_method(
-                    Some(bus.as_str()),
-                    PATH,
-                    Some(PLAYER),
-                    control.member(),
-                    &(),
-                )
-                .await;
-            if let Err(error) = called {
-                eprintln!("bigsound-app: {bus} did not take {control:?}: {error}");
+            let call = connection.call_method(
+                Some(bus.as_str()),
+                PATH,
+                Some(PLAYER),
+                control.member(),
+                &(),
+            );
+            match glib::future_with_timeout(PLAYER_WAIT, call).await {
+                Ok(Ok(_)) => {}
+                Ok(Err(error)) => {
+                    eprintln!("bigsound-app: {bus} did not take {control:?}: {error}");
+                }
+                Err(_) => eprintln!("bigsound-app: {bus} did not answer {control:?}"),
             }
         });
     }
@@ -286,7 +294,7 @@ async fn read_player(
     connection: &zbus::Connection,
     dbus: &zbus::fdo::DBusProxy<'_>,
     bus: &str,
-) -> zbus::Result<(String, Player)> {
+) -> zbus::Result<Player> {
     let name = zbus::names::BusName::try_from(bus)?;
     let owner = dbus.get_name_owner(name.clone()).await?;
     let pid = dbus.get_connection_unix_process_id(name).await?;
@@ -302,6 +310,7 @@ async fn read_player(
         .await?;
     let mut player = Player {
         bus: bus.to_owned(),
+        owner: owner.to_string(),
         pid,
         ..Player::default()
     };
@@ -321,23 +330,29 @@ async fn read_player(
         }
         Err(error) => eprintln!("bigsound-app: media player {bus} has no name: {error}"),
     }
-    Ok((owner.to_string(), player))
+    Ok(player)
 }
 
+/// Read the player on `bus` and tell `weak` of it.
 async fn add_player(
-    weak: &Weak<Players>,
-    connection: &zbus::Connection,
-    dbus: &zbus::fdo::DBusProxy<'_>,
-    bus: &str,
+    weak: Weak<Players>,
+    connection: zbus::Connection,
+    dbus: zbus::fdo::DBusProxy<'static>,
+    bus: String,
 ) {
-    match glib::future_with_timeout(PLAYER_WAIT, read_player(connection, dbus, bus)).await {
-        Ok(Ok((owner, player))) => {
-            if let Some(players) = weak.upgrade() {
-                let mut list = players.players.borrow_mut();
-                if list.len() < PLAYERS_LIMIT {
-                    list.insert(owner, player);
-                }
+    match glib::future_with_timeout(PLAYER_WAIT, read_player(&connection, &dbus, &bus)).await {
+        Ok(Ok(player)) => {
+            let Some(players) = weak.upgrade() else {
+                return;
+            };
+            let mut list = players.players.borrow_mut();
+            // Reading outlives a page hidden meanwhile, which followed it.
+            if players.connection.borrow().is_none() || list.len() >= PLAYERS_LIMIT {
+                return;
             }
+            list.insert(bus, player);
+            drop(list);
+            players.changed();
         }
         Ok(Err(error)) => eprintln!("bigsound-app: media player {bus}: {error}"),
         Err(_) => eprintln!("bigsound-app: media player {bus} did not answer in {PLAYER_WAIT:?}"),
@@ -349,8 +364,48 @@ enum Event {
     Change(zbus::Result<zbus::Message>),
 }
 
-/// The signals of players coming and going, and of their changes.
-async fn subscribe(connection: &zbus::Connection) -> zbus::Result<(MessageStream, MessageStream)> {
+/// The signals of players coming and going, and of their changes, in the
+/// order they came.
+struct Signals {
+    owners: MessageStream,
+    changes: MessageStream,
+    /// Those that came while players were being read.
+    waiting: VecDeque<Event>,
+}
+
+impl Signals {
+    fn poll(&mut self, cx: &mut Context<'_>) -> Poll<Option<Event>> {
+        if let Poll::Ready(message) = Pin::new(&mut self.owners).poll_next(cx) {
+            return Poll::Ready(message.map(Event::Owner));
+        }
+        Pin::new(&mut self.changes)
+            .poll_next(cx)
+            .map(|message| message.map(Event::Change))
+    }
+
+    async fn next(&mut self) -> Option<Event> {
+        match self.waiting.pop_front() {
+            Some(event) => Some(event),
+            None => poll_fn(|cx| self.poll(cx)).await,
+        }
+    }
+
+    /// Wait for `reading`, keeping the signals that come meanwhile: a
+    /// change is applied to the player as read, and the connection reads
+    /// no answer while its signals are left untaken.
+    async fn during(&mut self, reading: glib::JoinHandle<()>) {
+        let mut reading = std::pin::pin!(reading);
+        poll_fn(|cx| {
+            while let Poll::Ready(Some(event)) = self.poll(cx) {
+                self.waiting.push_back(event);
+            }
+            reading.as_mut().poll(cx).map(drop)
+        })
+        .await;
+    }
+}
+
+async fn subscribe(connection: &zbus::Connection) -> zbus::Result<Signals> {
     let owners = MatchRule::builder()
         .msg_type(zbus::message::Type::Signal)
         .sender("org.freedesktop.DBus")
@@ -364,14 +419,15 @@ async fn subscribe(connection: &zbus::Connection) -> zbus::Result<(MessageStream
         .member("PropertiesChanged")
         .path(PATH)
         .build()?;
-    Ok((
-        MessageStream::for_match_rule(owners, connection, None).await?,
-        MessageStream::for_match_rule(changes, connection, None).await?,
-    ))
+    Ok(Signals {
+        owners: MessageStream::for_match_rule(owners, connection, None).await?,
+        changes: MessageStream::for_match_rule(changes, connection, None).await?,
+        waiting: VecDeque::new(),
+    })
 }
 
-/// Apply the PropertiesChanged `message` to the player that sent it;
-/// whether that changed what the player shows.
+/// Apply the PropertiesChanged `message` to the players of the connection
+/// that sent it; whether that changed what one shows.
 fn apply_change(players: &Players, message: &zbus::Message) -> bool {
     let Some(sender) = message.header().sender().map(ToString::to_string) else {
         return false;
@@ -386,91 +442,83 @@ fn apply_change(players: &Players, message: &zbus::Message) -> bool {
     if interface != PLAYER && interface != ROOT {
         return false;
     }
-    let mut list = players.players.borrow_mut();
-    let Some(player) = list.get_mut(&sender) else {
-        return false;
-    };
-    let before = player.clone();
-    player.apply(&properties);
-    *player != before
+    let mut changed = false;
+    for player in players.players.borrow_mut().values_mut() {
+        if player.owner == sender {
+            let before = player.clone();
+            player.apply(&properties);
+            changed |= *player != before;
+        }
+    }
+    changed
 }
 
-/// Follow the NameOwnerChanged `message`: a player gone is forgotten, one
-/// come or moved is read again. Whether it concerned a player; a signal
-/// that does not read is skipped, not the end of following.
-async fn owner_changed(
-    weak: &Weak<Players>,
-    connection: &zbus::Connection,
-    dbus: &zbus::fdo::DBusProxy<'_>,
-    message: &zbus::Message,
-) -> bool {
-    let Ok((name, _, new_owner)) = message.body().deserialize::<(String, String, String)>() else {
-        return false;
-    };
+/// Forget the player the NameOwnerChanged `message` names; the name to
+/// read again when another connection took it. A signal that does not read
+/// is skipped, not the end of following.
+fn owner_changed(players: &Players, message: &zbus::Message) -> Option<String> {
+    let (name, _, new_owner) = message
+        .body()
+        .deserialize::<(String, String, String)>()
+        .ok()?;
     if !name.starts_with(PREFIX) {
-        return false;
+        return None;
     }
-    if let Some(players) = weak.upgrade() {
-        players
-            .players
-            .borrow_mut()
-            .retain(|_, player| player.bus != name);
+    let gone = players.players.borrow_mut().remove(&name).is_some();
+    if gone {
+        players.changed();
     }
-    if !new_owner.is_empty() {
-        add_player(weak, connection, dbus, &name).await;
-    }
-    true
+    (!new_owner.is_empty()).then_some(name)
 }
 
-/// Subscribe, read the players there, then follow both kinds of signal.
-async fn run(weak: Weak<Players>) -> zbus::Result<()> {
-    let connection = zbus::Connection::session().await?;
+/// Follow the players on `connection`'s bus: subscribe, read those there,
+/// then take both kinds of signal.
+async fn run(weak: Weak<Players>, connection: zbus::Connection) -> zbus::Result<()> {
     let dbus = zbus::fdo::DBusProxy::new(&connection).await?;
-    let (mut owners, mut changes) = subscribe(&connection).await?;
+    let mut signals = subscribe(&connection).await?;
     match weak.upgrade() {
         Some(players) => players.connection.replace(Some(connection.clone())),
         None => return Ok(()),
     };
-    for name in dbus.list_names().await? {
-        if name.starts_with(PREFIX) {
-            add_player(&weak, &connection, &dbus, &name).await;
-        }
+    let read = |name: String| {
+        glib::spawn_future_local(add_player(
+            weak.clone(),
+            connection.clone(),
+            dbus.clone(),
+            name,
+        ))
+    };
+    let there: Vec<_> = dbus
+        .list_names()
+        .await?
+        .into_iter()
+        .map(|name| name.to_string())
+        .filter(|name| name.starts_with(PREFIX))
+        .take(PLAYERS_LIMIT)
+        .map(&read)
+        .collect();
+    for reading in there {
+        signals.during(reading).await;
     }
-    if let Some(players) = weak.upgrade() {
-        players.changed();
-    }
-    loop {
-        let event = poll_fn(|cx| {
-            if let Poll::Ready(message) = Pin::new(&mut owners).poll_next(cx) {
-                return Poll::Ready(message.map(Event::Owner));
-            }
-            if let Poll::Ready(message) = Pin::new(&mut changes).poll_next(cx) {
-                return Poll::Ready(message.map(Event::Change));
-            }
-            Poll::Pending
-        })
-        .await;
+    while let Some(event) = signals.next().await {
         let Some(players) = weak.upgrade() else {
             return Ok(());
         };
         match event {
-            None => return Ok(()),
-            Some(Event::Owner(message)) => {
-                drop(players);
-                if !owner_changed(&weak, &connection, &dbus, &message?).await {
-                    continue;
+            Event::Owner(message) => {
+                if let Some(name) = owner_changed(&players, &message?) {
+                    drop(players);
+                    signals.during(read(name)).await;
                 }
             }
-            Some(Event::Change(message)) => {
-                if !apply_change(&players, &message?) {
-                    continue;
+            Event::Change(message) => {
+                if apply_change(&players, &message?) {
+                    players.changed();
                 }
             }
-        }
-        if let Some(players) = weak.upgrade() {
-            players.changed();
         }
     }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -557,56 +605,168 @@ mod tests {
         assert!(desktop_entry(&"a".repeat(DESKTOP_ENTRY_LIMIT + 1)).is_none());
     }
 
-    /// Guards: regression: players are read one after another, so a player
-    /// that owns its name and never answers must not hold the others.
-    #[test]
-    fn frozen_player_skipped() {
-        let dir = tempfile::tempdir().unwrap();
-        let config = dir.path().join("bus.conf");
-        std::fs::write(
-            &config,
-            format!(
-                "<busconfig><type>session</type><listen>unix:tmpdir={}</listen>\
-                 <policy context=\"default\"><allow send_destination=\"*\"/>\
-                 <allow receive_sender=\"*\"/><allow own=\"*\"/></policy></busconfig>",
-                dir.path().display()
-            ),
-        )
-        .unwrap();
-        let mut daemon = std::process::Command::new("dbus-daemon")
-            .arg(format!("--config-file={}", config.display()))
-            .args(["--nofork", "--print-address=1"])
-            .stdout(std::process::Stdio::piped())
-            .spawn()
-            .expect("dbus-daemon runs");
-        let mut address = String::new();
-        std::io::BufRead::read_line(
-            &mut std::io::BufReader::new(daemon.stdout.take().unwrap()),
-            &mut address,
-        )
-        .unwrap();
-        let name = "org.mpris.MediaPlayer2.frozen";
-        let read = glib::MainContext::new().block_on(async {
-            // A connection with a name and no object server answers no call.
-            let _frozen = zbus::connection::Builder::address(address.trim())
-                .name(name)
-                .build()
-                .await?;
-            let connection = zbus::connection::Builder::address(address.trim())
-                .build()
-                .await?;
-            let dbus = zbus::fdo::DBusProxy::new(&connection).await?;
-            let players = Players::new();
-            let added = glib::future_with_timeout(
-                std::time::Duration::from_secs(10),
-                add_player(&Rc::downgrade(&players), &connection, &dbus, name),
+    /// A private session bus, whose daemon ends with it.
+    struct Bus {
+        daemon: std::process::Child,
+        address: String,
+        _dir: tempfile::TempDir,
+    }
+
+    impl Bus {
+        fn start() -> Self {
+            let dir = tempfile::tempdir().unwrap();
+            let config = dir.path().join("bus.conf");
+            std::fs::write(
+                &config,
+                format!(
+                    "<busconfig><type>session</type><listen>unix:tmpdir={}</listen>\
+                     <policy context=\"default\"><allow send_destination=\"*\"/>\
+                     <allow receive_sender=\"*\"/><allow own=\"*\"/></policy></busconfig>",
+                    dir.path().display()
+                ),
             )
-            .await;
-            zbus::Result::Ok((added, players.players.borrow().len()))
-        });
-        daemon.kill().unwrap();
-        daemon.wait().unwrap();
-        assert_eq!(read.unwrap(), (Ok(()), 0));
+            .unwrap();
+            let mut daemon = std::process::Command::new("dbus-daemon")
+                .arg(format!("--config-file={}", config.display()))
+                .args(["--nofork", "--print-address=1"])
+                .stdout(std::process::Stdio::piped())
+                .spawn()
+                .expect("dbus-daemon runs");
+            let mut address = String::new();
+            let mut printed = std::io::BufReader::new(daemon.stdout.take().unwrap());
+            std::io::BufRead::read_line(&mut printed, &mut address).unwrap();
+            Self {
+                daemon,
+                address: address.trim().to_owned(),
+                _dir: dir,
+            }
+        }
+
+        async fn connect(&self) -> zbus::Connection {
+            zbus::connection::Builder::address(self.address.as_str())
+                .build()
+                .await
+                .unwrap()
+        }
+    }
+
+    impl Drop for Bus {
+        fn drop(&mut self) {
+            self.daemon.kill().unwrap();
+            self.daemon.wait().unwrap();
+        }
+    }
+
+    /// A player that plays `title`, by both interfaces' properties.
+    struct Playing(&'static str);
+
+    #[zbus::interface(name = "org.mpris.MediaPlayer2.Player")]
+    impl Playing {
+        #[zbus(property)]
+        fn metadata(&self) -> HashMap<String, zbus::Variant<'_>> {
+            HashMap::from([("xesam:title".to_owned(), self.0.into())])
+        }
+    }
+
+    /// The titles `players` holds, by bus name.
+    fn titles(players: &Players) -> Vec<(String, String)> {
+        let list = players.players.borrow();
+        list.values()
+            .map(|player| (player.bus.clone(), player.title.clone()))
+            .collect()
+    }
+
+    async fn wait_for(what: &str, holds: impl Fn() -> bool) {
+        for _ in 0..100 {
+            if holds() {
+                return;
+            }
+            glib::timeout_future(std::time::Duration::from_millis(50)).await;
+        }
+        panic!("timed out: {what}");
+    }
+
+    /// Guards: regression: a player that owns its name and never answers,
+    /// and one that sends more signals than a stream holds, keep no other
+    /// from being followed; a connection with two names is two players.
+    #[test]
+    fn players_followed_beside_frozen_one() {
+        const TWO: [&str; 2] = [
+            "org.mpris.MediaPlayer2.vlc",
+            "org.mpris.MediaPlayer2.vlc.instance7",
+        ];
+        let bus = Bus::start();
+        let context = glib::MainContext::new();
+        context
+            .with_thread_default(|| {
+                context.block_on(async {
+                    let frozen = bus.connect().await;
+                    // No object server, so it answers no call.
+                    frozen
+                        .request_name("org.mpris.MediaPlayer2.frozen")
+                        .await
+                        .unwrap();
+                    let playing = bus.connect().await;
+                    playing
+                        .object_server()
+                        .at(PATH, Playing("Song"))
+                        .await
+                        .unwrap();
+                    let players = Players::new();
+                    let own = bus.connect().await;
+                    let following = glib::spawn_future_local(run(Rc::downgrade(&players), own));
+                    let title = |title: &str| {
+                        HashMap::from([(
+                            "Metadata",
+                            zbus::Variant::from(HashMap::from([(
+                                "xesam:title".to_owned(),
+                                zbus::Variant::from(title.to_owned()),
+                            )])),
+                        )])
+                    };
+                    let signal = |changed| {
+                        let body = (PLAYER, title(changed), Vec::<String>::new());
+                        let playing = playing.clone();
+                        async move {
+                            playing
+                                .emit_signal(
+                                    None::<&str>,
+                                    PATH,
+                                    "org.freedesktop.DBus.Properties",
+                                    "PropertiesChanged",
+                                    &body,
+                                )
+                                .await
+                                .unwrap();
+                        }
+                    };
+                    wait_for("signals subscribed", || {
+                        players.connection.borrow().is_some()
+                    })
+                    .await;
+                    // Its names and its signals come while the frozen one is read.
+                    for name in TWO {
+                        playing.request_name(name).await.unwrap();
+                    }
+                    for _ in 0..200 {
+                        signal("Song").await;
+                    }
+                    let both = |title: &str| TWO.map(|name| (name.to_owned(), title.to_owned()));
+                    wait_for("both names read", || titles(&players) == both("Song")).await;
+                    signal("Next song").await;
+                    wait_for("the change applied to both", || {
+                        titles(&players) == both("Next song")
+                    })
+                    .await;
+                    playing.release_name(TWO[1]).await.unwrap();
+                    wait_for("one name gone", || {
+                        titles(&players) == both("Next song")[..1].to_vec()
+                    })
+                    .await;
+                    following.abort();
+                });
+            })
+            .unwrap();
     }
 
     #[test]

@@ -231,12 +231,9 @@ impl Details {
         let header = big_gtk_kit::window_handle::header_bar(adw::HeaderBar::builder());
         crate::layout::back_with_word(&header);
         header.pack_end(&again);
-        // A focused label selects all its text: the pointer selects in it.
         let summary = gtk::Label::builder()
             .xalign(0.0)
             .wrap(true)
-            .selectable(true)
-            .focusable(false)
             .css_classes(["title-3"])
             .build();
         let points = gtk::ListBox::builder()
@@ -507,6 +504,8 @@ impl Report {
                 .label(fix.label())
                 .valign(gtk::Align::Center)
                 .build();
+            // Several points can share one button's words.
+            button.update_property(&[gtk::accessible::Property::Description(&sentence)]);
             let weak = Rc::downgrade(self);
             button.connect_clicked(move |button| {
                 if let Some(report) = weak.upgrade() {

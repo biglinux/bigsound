@@ -3,9 +3,9 @@
 //!
 //! **A tap is not free and the cost is not CPU.** Taking `max(abs)` over a
 //! quantum is noise next to what the graph is already doing. What a tap costs is
-//! that it is a node with ports and links (churn in the graph every time a card
-//! opens), and that **a tap on a sink's monitor holds that device awake**, so a
-//! meter left running is a laptop that never suspends its sound card.
+//! that it is a node with ports and links: churn in the graph every time a card
+//! opens. A tap is passive, so its device still suspends, except the one that
+//! wakes a microphone nothing records ([`crate::AudioCommand::WatchLevels`]).
 //!
 //! So a tap exists only while a row that can have signal is on screen, and it
 //! goes when the row does. And it says whose it is from its very first frame:

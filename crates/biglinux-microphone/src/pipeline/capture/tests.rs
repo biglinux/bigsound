@@ -434,6 +434,16 @@ fn graph_texts_start_at_rendered_defaults() {
             "dpdfnet-voxlock",
             json!({ "model": 13, "only_my_voice": true }),
         ),
+        ("voice-isolator", json!({ "model": 15 })),
+        (
+            "voice-isolator-voxlock",
+            json!({ "model": 15, "only_my_voice": true }),
+        ),
+        ("voice-isolator-vulkan", json!({ "model": 16 })),
+        (
+            "voice-isolator-vulkan-voxlock",
+            json!({ "model": 16, "only_my_voice": true }),
+        ),
     ] {
         let settings: AppSettings =
             serde_json::from_value(json!({ "noise_reduction": noise })).unwrap();

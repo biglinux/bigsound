@@ -256,6 +256,10 @@ impl DeviceCalibration {
         if low >= high {
             return Err("the lowest level must be below the highest".into());
         }
+        // Read as whole percentages, where these two are one level.
+        if low_percent.round() >= high_percent.round() {
+            return Err("the two levels must be at least 1% apart".into());
+        }
         self.min_volume = Some(low);
         self.max_volume = Some(high);
         Ok(())
@@ -1003,6 +1007,10 @@ mod tests {
         assert_eq!(device.window(), Some((1.2, 2.0)));
         assert!(device.set_window_percent(200.0, 120.0).is_err(), "inverted");
         assert!(device.set_window_percent(150.0, 150.0).is_err(), "no width");
+        assert!(
+            device.set_window_percent(50.6, 50.9).is_err(),
+            "one percentage once rounded"
+        );
         assert!(
             device.set_window_percent(10.0, 400.0).is_err(),
             "past the actuator"

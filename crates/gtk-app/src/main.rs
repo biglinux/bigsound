@@ -208,6 +208,8 @@ fn failed_cause(said: &str) -> String {
         unavailable_line(&Lack::TooSlow.said())
     } else if said.contains("voxlock-no-voice") {
         unavailable_line(&Lack::NoVoice.said())
+    } else if said.contains("another voice recording is running") {
+        tr("Your voice is being recorded in another window. Try again when it ends.")
     } else if let Some(damaged) = damaged_file(said) {
         damaged
     } else if said.starts_with(bigsound_core::tool::MICROPHONE_CLI) {
@@ -283,10 +285,42 @@ fn error_alert(
 
 /// Say that the action `title` names failed, and why: `detail`.
 fn show_error(widget: &impl IsA<gtk::Widget>, title: &str, detail: &str) {
+    show_error_then(widget, title, detail, || {});
+}
+
+/// [`show_error`], and `then` once the person closes it.
+fn show_error_then(
+    widget: &impl IsA<gtk::Widget>,
+    title: &str,
+    detail: &str,
+    then: impl FnOnce() + 'static,
+) {
     let alert = error_alert(widget, title, None, detail);
     alert.add_response("close", &tr("Close"));
     alert.set_close_response("close");
-    alert.present();
+    alert.choose(move |_| then());
+}
+
+/// Say over `widget` that the sound service did not restart, what to do, and
+/// systemd's `error` to copy.
+fn restart_failed(widget: &impl IsA<gtk::Widget>, error: &client::Failure) {
+    let alert = error_alert(
+        widget,
+        &tr("Could not restart the sound service"),
+        Some(&tr(
+            "Restart the computer. If the sound still does not come back, open the support report.",
+        )),
+        &cause(error),
+    );
+    alert.add_response("close", &tr("Close"));
+    alert.add_response("report", &tr("Support report…"));
+    alert.set_close_response("close");
+    let widget = widget.clone().upcast::<gtk::Widget>();
+    alert.choose(move |response| {
+        if response == "report" {
+            let _ = widget.activate_action("win.diagnostic-report", None);
+        }
+    });
 }
 
 /// Say that the file the person chose was refused: `title` names the
@@ -468,7 +502,7 @@ fn about_dialog() -> adw::AboutDialog {
         .copyright("© 2026 BigCommunity Team")
         .license_type(gtk::License::Gpl30)
         .website("https://communitybig.org")
-        .issue_url("https://github.com/big-comm/bigsound/issues")
+        .issue_url("https://github.com/biglinux/bigsound/issues")
         .comments(comments.join("\n\n"))
         .build();
 

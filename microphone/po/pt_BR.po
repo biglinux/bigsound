@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biglinux-microphone 5.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 12:42-0300\n"
+"POT-Creation-Date: 2026-12-23 09:08-0300\n"
 "PO-Revision-Date: 2026-09-20 00:00+0000\n"
 "Last-Translator: Revisão assistida por IA (R3)\n"
 "Language-Team: Portuguese (Brazil)\n"
@@ -15,37 +15,30 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/CompactRepresentation.qml:24
-msgid "Audio needs attention. Open the controls for details."
-msgstr "O áudio precisa de atenção. Abra os controles para ver os detalhes."
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:30
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:298
+msgid "Open settings…"
+msgstr "Abrir configurações…"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/CompactRepresentation.qml:25
-msgid "Open audio filter controls"
-msgstr "Abrir os controles dos filtros de áudio"
-
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:23
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:63
 msgid "The change is saved, but the microphones do not follow it yet."
 msgstr "A alteração foi salva, mas os microfones ainda não a seguem."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:24
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:64
 msgid "Another program is changing the settings. Try again."
 msgstr "Outro programa está alterando as configurações. Tente de novo."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:25
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:65
 msgid "BigSound was updated. Restart the sound service to finish the update."
 msgstr ""
 "O BigSound foi atualizado. Reinicie o serviço de som para concluir a "
 "atualização."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:26
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:64
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:40
-msgid "Some audio filters are not ready. Open settings to check them."
-msgstr ""
-"Alguns filtros de áudio não estão prontos. Abra as configurações para "
-"verificá-los."
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:66
+msgid "The sound service did not restart."
+msgstr "O serviço de som não foi reiniciado."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:27
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:68
 msgid ""
 "The change was made, but its result could not be read. Open settings for "
 "details."
@@ -53,7 +46,7 @@ msgstr ""
 "A mudança foi feita, mas não foi possível ler o resultado. Abra as "
 "configurações para ver os detalhes."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:28
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:69
 msgid ""
 "The change could not be applied. Your previous choices have been kept where "
 "possible. Open settings for details."
@@ -61,12 +54,12 @@ msgstr ""
 "Não foi possível aplicar a alteração. Suas escolhas anteriores foram "
 "mantidas quando possível. Abra as configurações para ver os detalhes."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:59
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:104
 msgid "Restart the sound service"
 msgstr "Reiniciar o serviço de som"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:45
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:136
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:137
 msgid "Remove noise from what you hear"
 msgstr "Remover ruído do que você ouve"
 
@@ -89,68 +82,88 @@ msgid "Turn it on"
 msgstr "Ligar"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:71
+msgid "Could not read what is playing. Open settings for details."
+msgstr ""
+"Não foi possível ler o que está tocando. Abra as configurações para ver os "
+"detalhes."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:72
 msgid "Nothing is playing now. Start a call or a video and it shows here."
 msgstr ""
 "Nada está tocando agora. Inicie uma chamada ou um vídeo e ele aparece aqui."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:95
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:96
 msgid "%1 – audio %2"
 msgstr "%1 – áudio %2"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:121
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:122
 msgid "Not playing now"
 msgstr "Sem tocar agora"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:122
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:123
 msgid "Playing"
 msgstr "Tocando"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:146
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:168
 msgid "Always in %1"
 msgstr "Sempre no %1"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:17
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:18
 msgid ""
-"Other voices get through: Only my voice is not installed (the voxlock-native "
-"package)."
+"Other voices get through: Only my voice is not installed (the voxlock-native"
+" package)."
 msgstr ""
 "Outras vozes passam: Só a minha voz não está instalado (o pacote voxlock-"
 "native)."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:18
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:19
 msgid "Other voices get through: no voice is recorded for Only my voice."
 msgstr "Outras vozes passam: não há voz gravada para Só a minha voz."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:27
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:41
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:28
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:43
 msgid "Microphone filter"
 msgstr "Filtro do microfone"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:42
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:44
 msgid "Turning this off pauses the effects without erasing your preferences."
 msgstr "Desligar pausa os efeitos sem apagar suas preferências."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:38
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:42
+msgid "Some audio filters are not ready. Open settings to check them."
+msgstr ""
+"Alguns filtros de áudio não estão prontos. Abra as configurações para "
+"verificá-los."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:45
 msgid "Could not read the microphone status. Open settings for details."
 msgstr ""
 "Não foi possível ler o estado do microfone. Abra as configurações para ver "
 "os detalhes."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:41
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:48
 msgid "Off"
 msgstr "Desligado"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:42
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:49
+msgid "No microphone connected"
+msgstr "Nenhum microfone conectado"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:50
 msgid "Records without filters"
 msgstr "Grava sem filtros"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:43
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:51
 msgid "Cleans your voice for calls and recordings"
 msgstr "Reduz o ruído da sua voz em chamadas e gravações"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:256
-msgid "Open settings…"
-msgstr "Abrir configurações…"
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:57
+msgid "Microphone filter off. Noise is removed from what you hear."
+msgstr "Filtro do microfone desligado. O ruído é removido do que você ouve."
+
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:58
+msgid "Microphone filter off"
+msgstr "Filtro do microfone desligado"
 
 #: ../crates/biglinux-microphone/src/pipeline/voice_filter.rs:45
 msgid "Voice cleanup (BigLinux)"

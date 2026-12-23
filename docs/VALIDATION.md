@@ -437,8 +437,8 @@ repositories. No AI coauthor trailer is added by these workflows.
 
 ## Arch package recipe
 
-`pkgbuild/PKGBUILD` follows the layout of the other `big-comm` packages. It
-clones `big-comm/bigsound` (build-package points testing builds at the
+`pkgbuild/PKGBUILD` follows the layout of the other BigLinux packages. It
+clones `biglinux/bigsound` (build-package points testing builds at the
 `dev-*` branch) and versions the package by build date. To package the
 committed state of your own branch instead, use the recipe copy in
 [CONTRIBUTING.md](../CONTRIBUTING.md#build-and-install-from-source).
@@ -725,16 +725,19 @@ inside the collapsed expander, and the remember mark under a program are
 checked with real pointer and keyboard input in a hidden session, by hand.
 The test picks a card's mode in Devices with the real pointer.
 
-The audio crate's own test runs against the private session of
-`scripts/audio-session.sh`. It is ignored by default, so a plain `cargo test`
-lists it as ignored rather than passed; `BIGSOUND_TEST_SESSION=1
-scripts/validate.sh` runs it:
+The audio crate's own test and one of the core run against the private session
+of `scripts/audio-session.sh`. They are ignored by default, so a plain `cargo
+test` lists them as ignored rather than passed; `BIGSOUND_TEST_SESSION=1
+scripts/validate.sh` runs them:
 
 ```bash
 scripts/audio-session.sh --fixtures cargo test -p bigsound-audio --test live_session -- --ignored --test-threads=1
+scripts/audio-session.sh cargo test -p bigsound-core --test slow_server -- --ignored --test-threads=1
 ```
 
-It follows a PipeWire restart, writes volume and mute against `pactl`, hears
+The second stops that PipeWire for a while: a command still connects, and a
+reset of the fault marks that fails is not told. The first follows a PipeWire
+restart, writes volume and mute against `pactl`, hears
 a test tone loudest in the band of its 440 Hz in a tap's spectrum, and
 writes a WirePlumber setting and an output's monitor mute, which `pactl`
 reports on the monitor source while the output keeps playing.

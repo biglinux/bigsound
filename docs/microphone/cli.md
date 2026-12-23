@@ -32,6 +32,7 @@ BigSound's mirror, which WirePlumber's script plays.
 | `automatic-volume on\|off [<microphone>]` | Lets the level daemon follow the voice nearest the microphone while a program records, or leaves the volume where it is |
 | `listen-back <microphone>` | Plays the microphone through the output in use two seconds late, until standard input closes |
 | `profile list\|save\|apply\|delete [<name>]` | Scenarios: the filter preferences under a name |
+| `defaults` | Puts every shared setting back to a first start's and publishes them; calibrations, scenarios, the window's layout and the chains of single microphones stay |
 | `voice-print show\|record <microphone>\|delete` | VoxLock's recorded voice and whether VoxLock runs here |
 | `models` | Prints each noise model's plugin, label and whether it is installed |
 | `doctor` | Checks the installation end to end; exits 1 when a check fails |
@@ -52,7 +53,7 @@ BigSound's mirror, which WirePlumber's script plays.
 | 12 | `set only-my-voice on` before a voice is recorded |
 | 13 | `voice-print record` heard less than 3 s of voice; the earlier voice stays |
 | 14 | `voice-print record` was cancelled; the earlier voice stays |
-| 15 | Another program holds the lock of the settings: nothing changed, try again |
+| 15 | Another program holds the lock of the settings, or another `calibrate` runs: nothing changed, try again |
 | 16 | The settings are saved, but the microphones do not follow them yet; `apply` publishes them again |
 | 17 | The settings file cannot be read: nothing changed; mend the file or move it away |
 

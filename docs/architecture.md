@@ -207,6 +207,15 @@ script publishes the section in the `bigsound` metadata, in `device-caps`,
 and `bigsound status`, the window and `bigsound doctor` use it to say what
 the graph actually has.
 
+WirePlumber keeps the scripts it loaded until it restarts, so after an update
+the programs may be newer than them. The script publishes the version of what
+the programs may ask of it, `scripts`, in the `bigsound` metadata
+(`SCRIPTS_VERSION`, in `processing.lua` and in `metadata.rs`). Raise both when
+a program asks something that the scripts of earlier releases ignore: a graph
+they do not know, an entry they do not read. With a lower version, or none,
+the window's banner, `bigsound status` and `bigsound doctor` ask for the sound
+service to be restarted.
+
 ## Original sound
 
 A device in Original sound (the `original` profile) does not load the
@@ -304,7 +313,7 @@ No BigSound process stays running for **Clearer voice**. The rules live in
   `bigsound voice stream`, which the applet runs, writes
   `voice.kept.<object.serial>` and removes the window's entry; the window
   never touches it, and refuses to write it while the scripts loaded in
-  WirePlumber predate it (they publish `voice-kept` once they read it). The
+  WirePlumber are those of an earlier release (see `scripts` above). The
   script deletes both entries of each stream that ends, so a window that did
   not close leaves none behind.
 
@@ -378,7 +387,7 @@ package, with its own processes and settings:
   publishes the microphones' entries (see "The filter inside the
   microphones").
 - **The echo canceler runs inside WirePlumber.** The command publishes the
-  `echo-cancel` entry (the mode and the experimental GTCRN options), and
+  `echo-cancel` entry (the mode), and
   `processing.lua` loads `libpipewire-module-echo-cancel` as a
   `LocalModule` when the mode is `on`, or `auto` with an output the
   microphone hears: not with headphones or a headset, by the form factor or
@@ -449,8 +458,9 @@ own `noisegate`, which the graph shares with the Clearer voice filter, stay
 open on the microphone. Then come the controls of the microphone's
 `capture.<key>` entry, with the key built like that of the outputs, or of
 the `capture` entry, which applies to every microphone without an entry of
-its own. Each setting of the app reaches the graph as a control, without
-reloading it. The noise models and VoxLock load as `<label>_deferred` of
+its own. A setting of the app reaches the graph as a control, without
+reloading it; another model, or a voice gate switched on or off, loads the
+graph again. The noise models and VoxLock load as `<label>_deferred` of
 their packages: each runs on a worker thread of its own, so a model late
 under load delays the voice instead of cutting the audio: the worker plays
 silence only while its delay grows, keeps that delay while the load returns,
@@ -801,9 +811,11 @@ runs `bigsound reset-faults` or uses **Try again**, in the window or in the
 notification, which make the same change (`bigsound_core::faults::reset`).
 A plugin that brings down PipeWire leaves no file. For that case, the
 script counts in WirePlumber's `bigsound-canary` state, written at once,
-each time a microphone with the graph leaves suspend, and subtracts the
-count 5 seconds later. Two starts in a row that did not reach 5 seconds
-mark the plugin on the third.
+the first time a program is about to record a microphone with the graph,
+and subtracts the count 5 seconds later. Two starts in a row that did not
+reach 5 seconds mark the plugin on the third. When the graph holds an
+optional plugin, Voice Isolator or VoxLock, the mark goes to it, and the
+same holds when it runs in the echo canceler, inside WirePlumber.
 
 ## Where the data lives
 

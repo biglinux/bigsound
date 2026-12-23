@@ -1525,9 +1525,6 @@ msgctxt "echo cancellation"
 msgid "Off"
 msgstr "Ki"
 
-msgid "Microphone filters"
-msgstr "Mikrofonszűrők"
-
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
 msgstr "Hangerő az Ön hangjához"
@@ -2985,12 +2982,6 @@ msgid ""
 msgstr ""
 "A sáv beszéd közben telik meg. Csak az Ön hangja számít: a hangerő "
 "beállítása alatt a zajszűrő és a beszédérzékelő be van kapcsolva."
-
-msgid "Voice heard"
-msgstr "Beszéd észlelve"
-
-msgid "Setting the volume…"
-msgstr "Hangerő beállítása…"
 
 msgctxt "volume"
 msgid "Muted"

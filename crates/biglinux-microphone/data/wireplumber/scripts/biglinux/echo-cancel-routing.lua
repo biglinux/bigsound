@@ -83,6 +83,11 @@ local function is_real_capture_stream (props)
   if props ["stream.monitor"] == "true" then
     return false
   end
+  -- A program recording what an output plays, as a screen recorder does,
+  -- hears no microphone.
+  if props ["stream.capture.sink"] == "true" then
+    return false
+  end
   if props ["node.link-group"] ~= nil then
     return false
   end

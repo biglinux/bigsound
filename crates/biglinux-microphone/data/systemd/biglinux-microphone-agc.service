@@ -1,6 +1,6 @@
 [Unit]
 Description=BigSound microphone filter: automatic microphone level
-Documentation=https://github.com/big-comm/bigsound
+Documentation=https://github.com/biglinux/bigsound
 ConditionUser=!@system
 PartOf=pipewire.service
 After=pipewire.service wireplumber.service
@@ -11,6 +11,10 @@ Type=simple
 ExecStart=/usr/bin/biglinux-microphone-cli agc
 Restart=on-failure
 RestartSec=3s
+# A failure that stays, such as no inotify instance left, is tried again
+# ever more rarely.
+RestartSteps=6
+RestartMaxDelaySec=10min
 SuccessExitStatus=0
 TimeoutStartSec=15s
 StandardOutput=journal

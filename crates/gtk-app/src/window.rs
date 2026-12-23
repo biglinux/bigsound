@@ -314,7 +314,9 @@ impl Pages {
 
     /// The content side: a page per sidebar item, by name.
     fn content(&self, navigations: &Navigations, cards: &Cards) -> gtk::Stack {
-        let content = gtk::Stack::new();
+        // As wide as the page in view: the widest of the others would push the
+        // window's buttons off the screen while the text is large.
+        let content = gtk::Stack::builder().hhomogeneous(false).build();
         let stack_name = |page: u32| Some(PAGES[page as usize].0);
         content.add_named(&navigations.listen, stack_name(LISTEN_PAGE));
         content.add_named(
@@ -422,9 +424,12 @@ impl Pages {
             meters.clone(),
         );
         let (status, speak) = (self.status.clone(), self.speak.clone());
+        let audio = Rc::downgrade(&self.audio);
         let [listen_item, input_item, programs_item, cards_item] = items.clone();
         self.audio.connect_graph(move |graph| {
-            // BigSound's state first: the pages below read it.
+            // Whether WirePlumber loops and BigSound's state first: the pages
+            // below read them.
+            status.show(graph);
             if let Some(client) = client.upgrade() {
                 client.follow(graph);
             }
@@ -451,13 +456,20 @@ impl Pages {
             }
             show_listen_item(&listen_item, (&hero, &outputs), graph, &shown.borrow());
             taste.show_device(&processing.device_name(&shown.borrow()));
-            status.show(graph);
+            processing.show_output(graph.is_some_and(|graph| graph.default_sink().is_some()));
             show_speak_item(&input_item, &speak);
-            let microphone = graph
-                .filter(|_| status.unstable())
-                .and_then(|graph| Some(naming::naming(graph, graph.default_source()?).name));
-            if let Some(microphone) = microphone {
-                show_item(&input_item, &(microphone, tr("Unstable")));
+            // WirePlumber in a loop: the devices come and go.
+            let unstable = graph.filter(|_| audio.upgrade().is_some_and(|audio| audio.looping()));
+            if let Some(graph) = unstable {
+                for (item, device) in [
+                    (&listen_item, graph.default_sink()),
+                    (&input_item, graph.default_source()),
+                ] {
+                    if let Some(device) = device {
+                        let name = naming::naming(graph, device).name;
+                        show_item(item, &(name, tr("Unstable")));
+                    }
+                }
             }
             meters();
         });
@@ -589,12 +601,7 @@ fn show_listen_item(
 ) {
     let shown = match graph {
         None => (NO_SERVICE.to_owned(), String::new()),
-        Some(_) if hero.places() >= 2 => {
-            let count = u32::try_from(hero.places()).unwrap_or(u32::MAX);
-            let places = gettextrs::ngettext("{count} place", "{count} places", count)
-                .replace("{count}", &hero.places().to_string());
-            (places, String::new())
-        }
+        Some(_) if hero.places() >= 2 => (naming::places_count(hero.places()), String::new()),
         Some(graph) => outputs.summary(graph),
     };
     show_item(item, &shown);
@@ -611,8 +618,7 @@ fn show_item(item: &adw::SidebarItem, (subtitle, volume): &(String, String)) {
     item.set_subtitle(Some(subtitle));
 }
 
-/// Speak's sidebar item: an error icon while its banner says a
-/// microphone's filters failed.
+/// Speak's sidebar item: an error icon while its banner shows.
 fn show_speak_item(item: &adw::SidebarItem, speak: &Speak) {
     item.set_icon_name(Some(if speak.faulted() {
         FAULT_ICON
@@ -710,13 +716,9 @@ fn follow_view(
     });
 }
 
-/// The views the shortcuts and the tests open.
-fn view_actions(
-    app: &adw::Application,
-    sidebar: &adw::Sidebar,
-    navigations: &Navigations,
-) -> Vec<gio::SimpleAction> {
-    let mut actions = Vec::new();
+/// The views the shortcuts and another start of the program open, at once or
+/// when the controls show.
+fn add_views(app: &adw::Application, sidebar: &adw::Sidebar, navigations: &Navigations) {
     // "processing-view" and "output-view" lead to where Listen keeps what
     // their pages held: Listen itself, and Sound outputs; "input-view" to
     // Speak, which holds what the input page held.
@@ -740,6 +742,7 @@ fn view_actions(
                 return;
             };
             sidebar.set_selected(page);
+            follow_focus(&sidebar, page);
             if let Some(navigation) = navigations.of(page) {
                 navigation.replace_with_tags(tags);
             }
@@ -748,10 +751,22 @@ fn view_actions(
         if let Some(accelerator) = accelerator {
             app.set_accels_for_action(&format!("app.{name}"), &[accelerator]);
         }
-        actions.push(action);
     }
     app.set_accels_for_action("win.shortcuts", &["<Primary>question"]);
-    actions
+}
+
+/// Give the focus to the item of `page` when another item of `sidebar` has
+/// it, so the arrows and a screen reader go on from the page shown.
+fn follow_focus(sidebar: &adw::Sidebar, page: u32) {
+    let focus = sidebar.root().and_then(|root| root.focus());
+    if focus.is_none_or(|focus| !focus.is_ancestor(sidebar)) {
+        return;
+    }
+    let mut rows = Vec::new();
+    list_rows(sidebar.upcast_ref(), &mut rows);
+    if let Some(row) = rows.get(page as usize) {
+        row.grab_focus();
+    }
 }
 
 /// The keyboard shortcuts: a page each, and this list.
@@ -797,8 +812,16 @@ fn protection_action(
         // Once the page is laid out, so the focus scrolls it into view.
         let limiter = limiter.downgrade();
         glib::idle_add_local_once(move || {
-            if let Some(limiter) = limiter.upgrade() {
-                limiter.grab_focus();
+            let Some(limiter) = limiter.upgrade() else {
+                return;
+            };
+            // An output that keeps the protection on rests the switch, and
+            // the row says so.
+            if !limiter.grab_focus()
+                && let Some(row) = limiter.ancestor(gtk::ListBoxRow::static_type())
+            {
+                row.set_focusable(true);
+                row.grab_focus();
             }
         });
     });
@@ -1096,7 +1119,7 @@ fn status_page() -> (
     adw::StatusPage,
     gtk::Spinner,
     gtk::Label,
-    gtk::Button,
+    [gtk::Button; 2],
 ) {
     let status = adw::StatusPage::new();
     status.set_vexpand(true);
@@ -1115,13 +1138,20 @@ fn status_page() -> (
         .css_classes(["pill", "suggested-action"])
         .build();
     column.append(&start);
+    let report = gtk::Button::builder()
+        .label(tr("Support report…"))
+        .action_name("win.diagnostic-report")
+        .halign(gtk::Align::Center)
+        .css_classes(["pill"])
+        .build();
+    column.append(&report);
     status.set_child(Some(&column));
     let view = adw::ToolbarView::new();
     view.add_top_bar(&big_gtk_kit::window_handle::header_bar(
         adw::HeaderBar::builder(),
     ));
     view.set_content(Some(&status));
-    (view, status, spinner, detail, start)
+    (view, status, spinner, detail, [start, report])
 }
 
 /// `side` as the BigLinux desktop's settings draw theirs, where this window
@@ -1253,8 +1283,8 @@ impl Followers {
 }
 
 /// The actions of the window: the views, the primary menu and the preset
-/// just imported. The views and the menu's preset actions act on the
-/// controls only, which the client turns off while the state is unread.
+/// just imported. Those it returns act on the controls only: the client
+/// turns them off while the state is unread.
 fn actions(
     (app, window): (&adw::Application, &adw::ApplicationWindow),
     sidebar: &adw::Sidebar,
@@ -1262,14 +1292,12 @@ fn actions(
     pages: &Pages,
     state: (&Weak<Client>, &Rc<RefCell<State>>),
 ) -> Vec<gio::SimpleAction> {
-    let mut actions = view_actions(app, sidebar, navigations);
+    add_views(app, sidebar, navigations);
     let navigation = &navigations.listen;
-    actions.push(protection_action(app, sidebar, navigation, &pages.taste));
-    actions.push(output_focus_action(
-        app,
-        (sidebar, navigation),
-        (&pages.hero, &pages.outputs),
-    ));
+    let mut actions = vec![
+        protection_action(app, sidebar, navigation, &pages.taste),
+        output_focus_action(app, (sidebar, navigation), (&pages.hero, &pages.outputs)),
+    ];
     actions.extend(menu_actions(window, pages, state));
     show_preset_action(window, sidebar, navigation, &pages.processing);
     actions
@@ -1336,8 +1364,8 @@ pub fn build_window(app: &adw::Application, page: u32) {
         let _ = &owned;
     });
     let state = (&dispatch, &shown);
-    let view_actions = actions((app, &window), &sidebar, &navigations, &pages, state);
-    let (status_view, status, spinner, detail, again) = status_page();
+    let control_actions = actions((app, &window), &sidebar, &navigations, &pages, state);
+    let (status_view, status, spinner, detail, [again, report]) = status_page();
     let stack = gtk::Stack::new();
     stack.add_named(&split_view(&sidebar, &content_page), Some("controls"));
     stack.add_named(&status_view, Some("status"));
@@ -1352,7 +1380,8 @@ pub fn build_window(app: &adw::Application, page: u32) {
         spinner,
         detail,
         again,
-        view_actions,
+        report,
+        control_actions,
         sync: Box::new(move |state, reference| followers.sync(state, reference)),
         closing: Cell::new(false),
     });

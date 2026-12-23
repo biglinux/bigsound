@@ -216,8 +216,9 @@ impl Listed for Recorder {
     }
 }
 
-/// Cards at the top of `list` for `nodes`, in that order, reusing those
-/// still there; `new` makes one.
+/// Cards at the top of `list` for `nodes`, in that order; `new` makes one.
+/// Those still there stay in `list`, so what the person does on one, a drag,
+/// a number half typed or an open menu, goes on while another comes or goes.
 fn rebuild<T: Listed>(
     cards: &RefCell<Vec<Rc<T>>>,
     list: &gtk::Box,
@@ -230,20 +231,28 @@ fn rebuild<T: Listed>(
         return;
     }
     let mut old: Vec<Rc<T>> = cards.borrow_mut().drain(..).collect();
-    for card in &old {
-        list.remove(card.root());
+    for gone in old.extract_if(.., |card| !ids.contains(&card.node().get())) {
+        list.remove(gone.root());
     }
     let mut last: Option<gtk::Box> = None;
     for id in ids {
         let card = match old.iter().position(|card| card.node().get() == id) {
-            Some(index) => old.remove(index),
+            Some(index) => {
+                let card = old.remove(index);
+                if card.root().prev_sibling().as_ref()
+                    != last.as_ref().map(|last| last.upcast_ref())
+                {
+                    list.reorder_child_after(card.root(), last.as_ref());
+                }
+                card
+            }
             None => {
                 let card = new();
                 card.node().set(id);
+                list.insert_child_after(card.root(), last.as_ref());
                 card
             }
         };
-        list.insert_child_after(card.root(), last.as_ref());
         last = Some(card.root().clone());
         cards.borrow_mut().push(card);
     }
@@ -549,6 +558,10 @@ impl Programs {
         self.show_sections(graph.is_some(), playing.is_empty(), recording.is_empty());
         let Some(graph) = graph else {
             self.show_system(None);
+            // The window's own banner says the sound service stopped.
+            crate::processing::say_fault(&self.banner, None);
+            self.voice_card.show(false, (false, &[]), None);
+            self.voice_shown.replace(None);
             return;
         };
         let link = self.voice.upgrade();
@@ -605,7 +618,7 @@ impl Programs {
             .zip(&named)
         {
             program.show(
-                graph,
+                (graph, &state.multi_output.outputs),
                 node,
                 (&stream_voice(node), player),
                 titles,
@@ -716,29 +729,40 @@ impl Programs {
     /// shown: why it cannot act, and its settings while a program playing
     /// has its voice highlighted.
     fn show_filter(&self, shown: VoiceShown) {
+        let (readiness, settings, cleaned) = &shown;
+        self.show_voice_banner(readiness);
         if self.voice_shown.borrow().as_ref() == Some(&shown) {
             return;
         }
-        let (readiness, settings, cleaned) = &shown;
-        self.show_voice_banner(readiness);
+        let shows = voice_usable(readiness) && !cleaned.is_empty() && settings.is_some();
+        let focus = self.page.root().and_then(|root| root.focus());
+        let focus_lost =
+            !shows && focus.is_some_and(|focus| focus.is_ancestor(&self.voice_card.root));
         self.voice_card.show(
-            voice_usable(readiness) && !cleaned.is_empty() && settings.is_some(),
+            shows,
             (*readiness == Readiness::Starting, cleaned),
             settings.as_ref(),
         );
+        if focus_lost {
+            self.page.child_focus(gtk::DirectionType::TabForward);
+        }
         self.voice_shown.replace(Some(shown));
     }
 
     /// Why the voice cannot be highlighted, with the action that fixes it.
     fn show_voice_banner(&self, readiness: &Readiness) {
-        let (message, action) = match voice_problem(readiness) {
-            Some((message, fix)) => (message, Some(fix.label())),
-            None => (String::new(), None),
-        };
-        // A banner's title is markup.
-        self.banner.set_title(&glib::markup_escape_text(&message));
-        self.banner.set_button_label(action.as_deref());
-        self.banner.set_revealed(!message.is_empty());
+        // WirePlumber in a loop loads nothing: the banner over every page
+        // says that.
+        let looping = self.audio.upgrade().is_some_and(|audio| audio.looping());
+        let problem = voice_problem(readiness)
+            .filter(|_| !(looping && *readiness == Readiness::NotLoaded))
+            .map(|(message, fix)| (message, fix.label()));
+        crate::processing::say_fault(
+            &self.banner,
+            problem
+                .as_ref()
+                .map(|(message, action)| (message.as_str(), Some(action.as_str()))),
+        );
     }
 
     /// The media player of the program playing `node`, if one matches.
@@ -831,7 +855,7 @@ impl Programs {
         }
     }
 
-    /// What the sidebar says: "2 playing · 1 using the microphone · 1
+    /// What the sidebar says: "2 playing · 1 on the microphone · 1
     /// recording sound", the last of sound that plays, or "Nothing playing".
     pub fn summary(graph: &Graph) -> String {
         let counted = |count: usize, one: &str, many: &str| {
@@ -839,7 +863,10 @@ impl Programs {
             gettextrs::ngettext(one, many, forms).replace("{count}", &count.to_string())
         };
         let mut parts = Vec::new();
-        let playing = playing(graph).len();
+        let playing = playing(graph)
+            .into_iter()
+            .filter(|node| node.state == NodeState::Running)
+            .count();
         if playing > 0 {
             parts.push(counted(playing, "{count} playing", "{count} playing"));
         }
@@ -850,8 +877,8 @@ impl Programs {
         if !microphones.is_empty() {
             parts.push(counted(
                 microphones.len(),
-                "{count} using the microphone",
-                "{count} using the microphone",
+                "{count} on the microphone",
+                "{count} on the microphone",
             ));
         }
         if !outputs.is_empty() {

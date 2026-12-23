@@ -228,7 +228,7 @@ fn set_denoiser(key: Key, name: &str, value: &str, settings: &mut AppSettings) -
             }
             Some(model) if model != settings.noise_reduction.model => {
                 if model == NoiseModel::VoiceIsolatorVulkan
-                    && let Err(error) = chain::voice_isolator_gpu()
+                    && let Err(error) = voice_isolator_gpu()
                 {
                     return Set::Rejected(exit_with_error(&format!("set {name}: {error}")));
                 }
@@ -247,6 +247,15 @@ fn set_denoiser(key: Key, name: &str, value: &str, settings: &mut AppSettings) -
         _ => return Set::Other,
     }
     Set::Applied
+}
+
+/// [`chain::voice_isolator_gpu`], asked once: a graphics driver may take
+/// seconds to answer, and the answer on the scratch settings holds for the
+/// change made under the lock.
+fn voice_isolator_gpu() -> &'static Result<(), bigsound_core::Error> {
+    static ANSWER: std::sync::OnceLock<Result<(), bigsound_core::Error>> =
+        std::sync::OnceLock::new();
+    ANSWER.get_or_init(chain::voice_isolator_gpu)
 }
 
 /// Whether Only my voice can be turned on here; else its refusal, told on
@@ -421,7 +430,7 @@ fn set_output_filter(key: Key, name: &str, value: &str, settings: &mut AppSettin
         // The denoisers only: VoxLock keeps the voice of the microphone's owner.
         Key::OutputModel => match NoiseModel::ALL
             .into_iter()
-            .find(|model| model.word() == value)
+            .find(|model| model.word() == value && !model.is_voice_isolator())
         {
             Some(model) => settings.output_filter.noise_reduction.model = model,
             None => {
@@ -593,5 +602,24 @@ mod tests {
             assert!(set_key(key, name, value, &mut settings).is_ok(), "{name}");
         }
         assert!(!settings.noise_reduction.dfn3_tuned());
+    }
+    /// Voice Isolator is for microphones only; programs keep the two models
+    /// docs/microphone/cli.md names.
+    #[test]
+    fn output_takes_program_models() {
+        let mut settings = AppSettings::default();
+        for (value, taken) in [
+            ("dpdfnet", true),
+            ("dfn3", true),
+            ("voice-isolator", false),
+            ("voice-isolator-vulkan", false),
+        ] {
+            let set = set_key(Key::OutputModel, "output-model", value, &mut settings);
+            assert_eq!(set.is_ok(), taken, "{value}");
+        }
+        assert_eq!(
+            settings.output_filter.noise_reduction.model,
+            NoiseModel::Dfn3
+        );
     }
 }

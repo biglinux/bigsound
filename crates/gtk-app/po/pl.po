@@ -1539,9 +1539,6 @@ msgctxt "echo cancellation"
 msgid "Off"
 msgstr "Wyłączone"
 
-msgid "Microphone filters"
-msgstr "Filtry mikrofonu"
-
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
 msgstr "Głośność dla twojego głosu"
@@ -3014,12 +3011,6 @@ msgid ""
 msgstr ""
 "Pasek zapełnia się, gdy mówisz. Liczy się tylko twój głos: podczas "
 "ustawiania głośności filtr szumów i wykrywanie głosu są włączone."
-
-msgid "Voice heard"
-msgstr "Głos usłyszany"
-
-msgid "Setting the volume…"
-msgstr "Ustawianie głośności…"
 
 msgctxt "volume"
 msgid "Muted"

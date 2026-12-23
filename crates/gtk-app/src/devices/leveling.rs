@@ -160,14 +160,23 @@ impl Leveling {
                 leveling.write(row, row.enables_expansion().then(|| leveling.limits()));
             }
         });
-        for limit in [&self.low, &self.high] {
-            let weak = Rc::downgrade(self);
-            limit.connect_value_changed(move |_| {
-                if let Some(leveling) = weak.upgrade() {
-                    leveling.check_limits();
-                }
-            });
-        }
+        // A limit moved past the other takes it along, one percent apart.
+        let high = self.high.downgrade();
+        self.low.connect_value_changed(move |low| {
+            if let Some(high) = high.upgrade()
+                && high.value() <= low.value()
+            {
+                high.set_value(low.value() + 1.0);
+            }
+        });
+        let low = self.low.downgrade();
+        self.high.connect_value_changed(move |high| {
+            if let Some(low) = low.upgrade()
+                && low.value() >= high.value()
+            {
+                low.set_value(high.value() - 1.0);
+            }
+        });
         let weak = Rc::downgrade(self);
         self.apply.connect_clicked(move |apply| {
             if let Some(leveling) = weak.upgrade() {
@@ -180,12 +189,6 @@ impl Leveling {
     fn limits(&self) -> (u32, u32) {
         let percent = |spin: &gtk::SpinButton| spin.value().round().clamp(0.0, MAX_PERCENT) as u32;
         (percent(&self.low), percent(&self.high))
-    }
-
-    /// Apply volume limits works while they make a range.
-    fn check_limits(&self) {
-        let (low, high) = self.limits();
-        self.apply.set_sensitive(low < high);
     }
 
     /// Have the daemon keep the volume inside `range`, or drop the limits for
@@ -232,6 +235,13 @@ impl Leveling {
         self.adjusted.set_subtitle(&subtitle);
         self.adjust.set_sensitive(!muted);
         self.show_automatic(name, percent, in_use, leveling);
+        // Settings nobody read: the switch would say a default as theirs.
+        let read = state.levels_error.is_none();
+        self.automatic_row.set_sensitive(read);
+        if !read {
+            self.limits_row.set_visible(false);
+            self.automatic_row.set_subtitle("");
+        }
     }
 
     /// The automatic volume of the microphone `name` at `percent`, `in_use` or
@@ -263,7 +273,6 @@ impl Leveling {
             self.limits_row.set_enable_expansion(limited);
         }
         self.updating.set(false);
-        self.check_limits();
         let subtitle = if leveling.automatic {
             let followed = leveling.range.map_or_else(
                 || tr("Follows the voice nearest the microphone and ignores quieter ones"),

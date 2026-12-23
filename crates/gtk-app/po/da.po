@@ -1524,9 +1524,6 @@ msgctxt "echo cancellation"
 msgid "Off"
 msgstr "Fra"
 
-msgid "Microphone filters"
-msgstr "Mikrofonfiltre"
-
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
 msgstr "Lydstyrke til din stemme"
@@ -2964,12 +2961,6 @@ msgid ""
 msgstr ""
 "Bjælken fyldes, mens du taler. Kun din stemme tæller: støjfilteret og "
 "stemmedetektoren er slået til, mens lydstyrken indstilles."
-
-msgid "Voice heard"
-msgstr "Stemme hørt"
-
-msgid "Setting the volume…"
-msgstr "Indstiller lydstyrken…"
 
 msgctxt "volume"
 msgid "Muted"

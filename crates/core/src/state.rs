@@ -251,6 +251,9 @@ pub struct State {
     pub live: bool,
     /// WirePlumber runs BigSound's configuration: its metadata is there.
     pub configuration_loaded: bool,
+    /// WirePlumber runs the scripts of an earlier BigSound (see
+    /// [`crate::metadata::scripts_outdated`]).
+    pub scripts_outdated: bool,
     /// Labels of the plugin instances that failed (see [`faults::read`]).
     pub faults: Vec<String>,
     /// The modules of `faults`.
@@ -330,6 +333,17 @@ fn head_models(sofas: &[heads::Sofa]) -> Vec<(String, String)> {
         .collect()
 }
 
+/// The id of what `model` plays: of the first model while its file is none of
+/// the SOFA files `sofas`. The files keep it, under the name it was chosen by.
+fn played_model(model: &HeadModel, sofas: &[heads::Sofa]) -> String {
+    match model {
+        HeadModel::Own { sofa } if !sofas.iter().any(|stored| stored.sha256 == sofa.sha256) => {
+            HeadModel::default().id()
+        }
+        model => model.id(),
+    }
+}
+
 /// The profile the device in use plays, with every control, and whether
 /// the person chose it; the BigSound profile while no device is in use.
 fn profile_in_use(
@@ -395,13 +409,14 @@ impl State {
             .filter(|points| !points.is_empty())
             .map(|points| custom_over(&standard_curve, points))
             .unwrap_or_default();
+        let head_model = played_model(&profile.hrtf.model, &reading.sofas);
         let profile_changes = profiles
             .get(&profile.name)
             .map(|base| {
                 let base = corrected_base(base, &corrections);
                 let mut changes: Vec<String> =
                     changes_from(&profile.params, &base).into_keys().collect();
-                if profile.hrtf.model != base.hrtf.model {
+                if head_model != played_model(&base.hrtf.model, &reading.sofas) {
                     changes.push(HEAD_MODEL.to_owned());
                 }
                 changes
@@ -415,6 +430,10 @@ impl State {
             failed_modules: faults::modules(&reading.faults),
             faults: reading.faults.clone(),
             configuration_loaded: reading.runtime.is_some(),
+            scripts_outdated: reading
+                .runtime
+                .as_ref()
+                .is_some_and(crate::metadata::scripts_outdated),
             device_fault: listening
                 .as_ref()
                 .and_then(|listening| listening.fault.clone()),
@@ -447,7 +466,7 @@ impl State {
             parameters,
             standard_curve,
             custom_curve,
-            head_model: profile.hrtf.model.id(),
+            head_model,
             head_models: head_models(&reading.sofas),
             multi_output: files.adjustments.multi_output.clone(),
             ..State::default()
@@ -497,17 +516,15 @@ impl State {
 
 #[cfg(test)]
 mod tests {
-    use super::{BTreeMap, Reading, worn_on_head};
-    use crate::adjustments::Adjustments;
+    use super::{BTreeMap, HEAD_MODEL, HeadModel, Reading, State, worn_on_head};
+    use crate::adjustments::{Adjustment, Adjustments};
+    use crate::heads::Sofa;
     use crate::state_files::Files;
 
-    /// Guards: regression: the files' entry of a device they do not remember
-    /// is none, as the mirror holds none for it, so putting the files back
-    /// after a refused change adds nothing; a device they remember has its
-    /// own.
-    #[test]
-    fn held_entry_only_for_remembered_devices() {
-        const KEY: &str = "alsa_output.pci::analog-output-speaker";
+    const KEY: &str = "alsa_output.pci::analog-output-speaker";
+
+    /// Automatic plays Laptop Speaker on [`KEY`], which no file remembers.
+    fn reading() -> Reading {
         let listening =
             serde_json::json!({ "key": KEY, "automatic": "Laptop Speaker", "graph": "chain" });
         let runtime = [(
@@ -516,7 +533,7 @@ mod tests {
         )]
         .into();
         let empty = (true, Adjustments::default());
-        let mut reading = Reading {
+        Reading {
             files: Files::changed_to(empty.clone(), empty),
             profiles: crate::profiles::bundled_profiles(),
             runtime: Some(runtime),
@@ -526,7 +543,53 @@ mod tests {
             chains: Ok(BTreeMap::new()),
             shared: Ok(None),
             levels: Ok(BTreeMap::new()),
+        }
+    }
+
+    /// Guards: regression: a SOFA file loaded again under another name is
+    /// still the one a device or its profile chose; one that is away plays as
+    /// the first model and is no change of the profile's.
+    #[test]
+    fn own_model_found_by_contents() {
+        let own = |name: &str| Sofa {
+            name: name.into(),
+            sha256: "ab".repeat(32),
         };
+        let chosen = HeadModel::Own {
+            sofa: own("a.sofa"),
+        };
+        let shown = |on_profile: bool, sofas: &[Sofa]| {
+            let mut reading = reading();
+            reading.sofas = sofas.to_vec();
+            if on_profile {
+                let profile = reading.profiles.get_mut("Laptop Speaker").unwrap();
+                profile.hrtf.model = chosen.clone();
+            } else {
+                reading.files.adjustments.remember(Adjustment {
+                    device: KEY.into(),
+                    profile: "Laptop Speaker".into(),
+                    head_model: Some(chosen.clone()),
+                    ..Default::default()
+                });
+            }
+            let state = State::new(&reading, None).unwrap();
+            let changed = state.profile_changes.contains(&HEAD_MODEL.to_owned());
+            (state.head_model, changed)
+        };
+        let renamed = [own("b.sofa")];
+        assert_eq!(shown(false, &renamed), (chosen.id(), true));
+        assert_eq!(shown(true, &renamed), (chosen.id(), false));
+        assert_eq!(shown(false, &[]), (HeadModel::default().id(), false));
+        assert_eq!(shown(true, &[]), (HeadModel::default().id(), false));
+    }
+
+    /// Guards: regression: the files' entry of a device they do not remember
+    /// is none, as the mirror holds none for it, so putting the files back
+    /// after a refused change adds nothing; a device they remember has its
+    /// own.
+    #[test]
+    fn held_entry_only_for_remembered_devices() {
+        let mut reading = reading();
         let (key, entry) = reading.held_entry().unwrap();
         assert_eq!(key, crate::metadata::entry_key(KEY));
         assert!(entry.is_none());

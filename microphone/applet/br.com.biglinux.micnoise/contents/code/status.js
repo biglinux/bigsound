@@ -16,6 +16,10 @@ function parseMicrophone(stdout) {
             micFault: typeof data.mic_fault === "string" ? data.mic_fault : "",
             outputReady: data.output_running === true,
             micRunning: data.mic_running === true,
+            // No microphone is there to filter: PipeWire tells its state.
+            micPresent: typeof data.mic_state === "string",
+            // WirePlumber runs BigSound's scripts, which tell this always.
+            hosted: typeof data.canceller === "object" && data.canceller !== null,
             fallback: typeof data.model_fallback === "string" ? data.model_fallback : "",
             // Whether the filter of what the person hears takes noise out.
             voiceDenoise: ((settings.output_filter || {}).noise_reduction || {}).enabled !== false
@@ -102,9 +106,13 @@ function shellWord(text) {
     return "'" + String(text).replace(/'/g, "'\\''") + "'"
 }
 
-// Whether something the person turned on is not happening.
+// Whether the microphone's filter cannot run, and whether anything the person
+// turned on is not happening.
+function micNeedsAttention(mic) {
+    return !mic.audioAvailable || !mic.hosted || mic.micFault.length > 0
+}
 function needsAttention(mic) {
-    return !mic.audioAvailable || mic.micFault.length > 0 || (mic.outputEnabled && !mic.outputReady)
+    return micNeedsAttention(mic) || (mic.outputEnabled && !mic.outputReady)
 }
 
 // What a command that ended with `code` did; "" when it worked.

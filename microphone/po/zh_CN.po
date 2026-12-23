@@ -3,57 +3,52 @@ msgid ""
 msgstr ""
 "Project-Id-Version: biglinux-microphone\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 12:42-0300\n"
+"POT-Creation-Date: 2026-12-23 09:08-0300\n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/CompactRepresentation.qml:24
-msgid "Audio needs attention. Open the controls for details."
-msgstr "音频需要注意。请打开控件查看详情。"
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:30
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:298
+msgid "Open settings…"
+msgstr "打开设置…"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/CompactRepresentation.qml:25
-msgid "Open audio filter controls"
-msgstr "打开音频滤镜控件"
-
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:23
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:63
 msgid "The change is saved, but the microphones do not follow it yet."
 msgstr "更改已保存，但麦克风尚未应用此更改。"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:24
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:64
 msgid "Another program is changing the settings. Try again."
 msgstr "另一个程序正在更改设置。请重试。"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:25
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:65
 msgid "BigSound was updated. Restart the sound service to finish the update."
 msgstr "BigSound 已更新。请重启音频服务以完成更新。"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:26
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:64
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:40
-msgid "Some audio filters are not ready. Open settings to check them."
-msgstr "部分音频滤镜尚未就绪。请打开设置检查。"
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:66
+msgid "The sound service did not restart."
+msgstr ""
 
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:27
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:68
 msgid ""
 "The change was made, but its result could not be read. Open settings for "
 "details."
 msgstr "更改已完成，但无法读取结果。请打开设置查看详情。"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:28
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:69
 msgid ""
 "The change could not be applied. Your previous choices have been kept where "
 "possible. Open settings for details."
 msgstr "无法应用此更改。已尽可能保留您之前的选择。请打开设置查看详情。"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:59
+#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:104
 msgid "Restart the sound service"
 msgstr "重启音频服务"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:45
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:136
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:137
 msgid "Remove noise from what you hear"
 msgstr "消除所听声音中的噪声"
 
@@ -74,63 +69,82 @@ msgid "Turn it on"
 msgstr "开启"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:71
+#, fuzzy
+msgid "Could not read what is playing. Open settings for details."
+msgstr "无法读取麦克风状态。请打开设置查看详情。"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:72
 msgid "Nothing is playing now. Start a call or a video and it shows here."
 msgstr "当前没有播放任何内容。开始通话或播放视频后会显示在这里。"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:95
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:96
 msgid "%1 – audio %2"
 msgstr "%1 – 音频 %2"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:121
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:122
 msgid "Not playing now"
 msgstr "当前未播放"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:122
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:123
 msgid "Playing"
 msgstr "正在播放"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:146
+#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:168
 msgid "Always in %1"
 msgstr "在 %1 中始终开启"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:17
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:18
 msgid ""
 "Other voices get through: Only my voice is not installed (the voxlock-native "
 "package)."
 msgstr "其他人的声音也会通过：“仅限我的声音”未安装（voxlock-native 软件包）。"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:18
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:19
 msgid "Other voices get through: no voice is recorded for Only my voice."
 msgstr "其他人的声音也会通过：“仅限我的声音”尚未录制任何声音。"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:27
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:41
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:28
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:43
 msgid "Microphone filter"
 msgstr "麦克风滤镜"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:42
+#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:44
 msgid "Turning this off pauses the effects without erasing your preferences."
 msgstr "关闭后会暂停效果，但不会清除您的偏好设置。"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:38
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:42
+msgid "Some audio filters are not ready. Open settings to check them."
+msgstr "部分音频滤镜尚未就绪。请打开设置检查。"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:45
 msgid "Could not read the microphone status. Open settings for details."
 msgstr "无法读取麦克风状态。请打开设置查看详情。"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:41
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:48
 msgid "Off"
 msgstr "关闭"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:42
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:49
+#, fuzzy
+msgid "No microphone connected"
+msgstr "麦克风滤镜"
+
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:50
 msgid "Records without filters"
 msgstr "录音时不使用滤镜"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:43
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:51
 msgid "Cleans your voice for calls and recordings"
 msgstr "为通话和录音净化您的声音"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:256
-msgid "Open settings…"
-msgstr "打开设置…"
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:57
+msgid "Microphone filter off. Noise is removed from what you hear."
+msgstr ""
+
+#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:58
+#, fuzzy
+msgid "Microphone filter off"
+msgstr "麦克风滤镜"
 
 #: ../crates/biglinux-microphone/src/pipeline/voice_filter.rs:45
 msgid "Voice cleanup (BigLinux)"

@@ -147,10 +147,9 @@ is unavailable, with a line that explains why.
 ## Depth simulation (HRTF)
 
 The HRTF simulates the speakers with measurements made on an artificial
-head. There are two, from the SADIE II database: the Neumann KU100, the
-default on headphones, wired or Bluetooth, where it sounds flatter, and the
-KEMAR, the default on speakers. Choose in Adjust to my taste or with
-`bigsound head-model KEMAR`.
+head. There are two, from the SADIE II database: the KEMAR, which every
+included profile plays, and the Neumann KU100. Choose in Adjust to my taste
+or with `bigsound head-model "Neumann KU100"`.
 
 Changing the model loads the device's graph again, so the sound pauses for
 a moment. The model is part of the profile: a profile of yours keeps it by
@@ -232,7 +231,7 @@ closed. The last rule that recognizes the output wins. A rule compares the
 properties of the output's node (`node.name`, `device.api`,
 `device.form-factor`, `device.profile.pro`...), the name of the connector in
 use (`route.name`) and what you said about the output (`bigsound.answer`,
-`headphone` or `recording`). A value that starts with `~` is a POSIX
+`headphone` or `speaker`). A value that starts with `~` is a POSIX
 extended regular expression, and `null` matches a missing property.
 
 To change the choice, add rules in a file of yours in

@@ -241,7 +241,7 @@ impl Tone {
 }
 
 impl Playing {
-    /// One quantum, on the realtime thread: the next samples of the tone, and a
+    /// One quantum, on the connection's thread: the next samples of the tone, and a
     /// flush once all of it is written.
     fn fill(&mut self, stream: &pw::stream::Stream) {
         if self.frame >= self.length {

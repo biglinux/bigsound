@@ -96,10 +96,12 @@ impl BeforeEvening {
         }
     }
 
-    /// Take what Even out adds now; 0 while nobody tells it.
+    /// Take what Even out adds now. The value read last stays while another
+    /// microphone holds this one's place in the file; 0 until one is read.
     fn follow(&mut self) {
-        let lift_db = self.lift.as_ref().and_then(LiftReader::read);
-        self.undo.set_lift_db(lift_db.unwrap_or(0.0));
+        if let Some(lift_db) = self.lift.as_ref().and_then(LiftReader::read) {
+            self.undo.set_lift_db(lift_db);
+        }
     }
 }
 

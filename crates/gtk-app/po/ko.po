@@ -1433,9 +1433,6 @@ msgctxt "echo cancellation"
 msgid "Off"
 msgstr "끔"
 
-msgid "Microphone filters"
-msgstr "마이크 필터"
-
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
 msgstr "목소리에 맞춘 음량"
@@ -2763,12 +2760,6 @@ msgid ""
 "The bar fills while you talk. Only your voice counts: the noise filter and "
 "the voice detector are on while the volume is set."
 msgstr "말하는 동안 막대가 찹니다. 목소리만 계산됩니다: 음량을 설정하는 동안 잡음 필터와 음성 감지가 켜져 있습니다."
-
-msgid "Voice heard"
-msgstr "목소리 감지됨"
-
-msgid "Setting the volume…"
-msgstr "음량을 설정하는 중…"
 
 msgctxt "volume"
 msgid "Muted"

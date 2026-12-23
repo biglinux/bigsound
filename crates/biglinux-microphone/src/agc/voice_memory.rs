@@ -1,7 +1,7 @@
 //! What was learned of the person's voice on each microphone, kept between
 //! captures in the state folder: its level here, its curve in
-//! [`crate::voice_curve`]. Program state: a file that is missing or does not
-//! parse only means it is learned again.
+//! [`crate::voice_curve`]. Program state: a file or a microphone's entry that is
+//! missing or does not parse only means it is learned again.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -21,18 +21,33 @@ fn file(name: &str) -> Option<PathBuf> {
 }
 
 fn read<T: DeserializeOwned>(path: &Path) -> BTreeMap<String, T> {
-    let kept = big_os_kit::file_io::read_bounded_if_exists(path, MAX_FILE_BYTES)
-        .map_err(|error| error.to_string())
-        .and_then(|text| {
-            text.map_or_else(
-                || Ok(BTreeMap::new()),
-                |text| serde_json::from_slice(&text).map_err(|error| error.to_string()),
-            )
-        });
-    kept.unwrap_or_else(|error| {
+    let kept: Result<BTreeMap<String, serde_json::Value>, String> =
+        big_os_kit::file_io::read_bounded_if_exists(path, MAX_FILE_BYTES)
+            .map_err(|error| error.to_string())
+            .and_then(|text| {
+                text.map_or_else(
+                    || Ok(BTreeMap::new()),
+                    |text| serde_json::from_slice(&text).map_err(|error| error.to_string()),
+                )
+            });
+    let entries = kept.unwrap_or_else(|error| {
         log::warn!("level: {}: {error}; learning again", path.display());
         BTreeMap::new()
-    })
+    });
+    entries
+        .into_iter()
+        .filter_map(|(microphone, entry)| {
+            serde_json::from_value(entry)
+                .map_err(|error| {
+                    log::warn!(
+                        "level: {}: {microphone}: {error}; learning it again",
+                        path.display()
+                    );
+                })
+                .ok()
+                .map(|entry| (microphone, entry))
+        })
+        .collect()
 }
 
 /// What the state file `name` keeps of each microphone, by its key.
@@ -75,7 +90,7 @@ mod tests {
     use super::*;
 
     /// Guards: persisted format: what [`keep`] writes reads back, and a
-    /// damaged file starts over.
+    /// damaged entry starts over alone, a damaged file whole.
     #[test]
     fn damaged_levels_learned_again() {
         let dir = tempfile::tempdir().unwrap();
@@ -83,6 +98,9 @@ mod tests {
         assert!(read::<f64>(&path).is_empty());
         std::fs::write(&path, br#"{"mic::front":-21.5}"#).unwrap();
         assert_eq!(read::<f64>(&path)["mic::front"], -21.5);
+        std::fs::write(&path, br#"{"a":-20,"b":null,"c":-25}"#).unwrap();
+        let levels = read::<f64>(&path);
+        assert_eq!(levels, [("a".into(), -20.0), ("c".into(), -25.0)].into());
         std::fs::write(&path, br#"{"mic::front":"#).unwrap();
         assert!(read::<f64>(&path).is_empty());
     }

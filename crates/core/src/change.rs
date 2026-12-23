@@ -78,11 +78,22 @@ pub fn in_use(
     playing_now(files, profiles, Listening::told(runtime).as_ref()).ok_or(Error::NoDevice)
 }
 
-/// `model`, or the first model when it is a SOFA file whose sets are not
-/// built: choosing it builds them (see [`head_model`]), and so does `bigsound
-/// sync`; rendering an entry does not. What a device's entry plays.
+/// `model`, or the first model when it is a SOFA file not on this computer, or
+/// one whose sets are not built: choosing it builds them (see [`head_model`]),
+/// and so does `bigsound sync`; rendering an entry does not. What a device's
+/// entry plays, while its files keep the model chosen.
 pub fn playable(model: &HeadModel) -> HeadModel {
     match model {
+        HeadModel::Own { sofa } if heads::find(&sofa.sha256).is_none() => {
+            crate::redact::warn(&format!(
+                "head model file '{}' ({}) is not in {}; its device plays the first \
+                 model until it is loaded again",
+                sofa.name,
+                sofa.sha256,
+                heads::dir().display()
+            ));
+            HeadModel::default()
+        }
         HeadModel::Own { sofa } if !heads::has_sets(&sofa.sha256) => {
             crate::redact::warn(&format!(
                 "head model '{}' has no impulse responses built yet; its device plays \
@@ -805,8 +816,8 @@ pub fn import_profile(
     Ok(profile.name)
 }
 
-/// Remove user preset `name`. When the device in use plays it, the device
-/// first takes what [`after_deleting`] picks, in the same change.
+/// Remove user preset `name`. Each device that plays it, in use or
+/// remembered, first takes what [`after_deleting`] picks, in the same change.
 ///
 /// # Errors
 ///
@@ -819,15 +830,30 @@ pub fn delete_profile(
 ) -> Result<(), Error> {
     let (preset, path) = preset(profiles, name)?;
     let listening = runtime.and_then(Listening::told);
-    let now = playing_now(files, profiles, listening.as_ref());
-    if let Some(now) = now.filter(|now| now.profile.name == name) {
+    let now = playing_now(files, profiles, listening.as_ref())
+        .filter(|now| now.profile.name == name)
+        .map(|now| now.key);
+    // Oldest first and the one in use last: each remembered goes to the front.
+    let mut playing: Vec<(String, &str)> = files
+        .adjustments
+        .devices()
+        .iter()
+        .rev()
+        .filter(|entry| entry.profile == name && now.as_ref() != Some(&entry.device))
+        .map(|entry| (entry.device.clone(), ""))
+        .collect();
+    if let Some(key) = now {
         let automatic = listening
             .as_ref()
             .and_then(|told| told.automatic.as_deref());
-        let (mut next, chosen) = after_deleting(profiles, &preset, automatic.unwrap_or(""))
+        playing.push((key, automatic.unwrap_or("")));
+    }
+    for (key, automatic) in playing {
+        let (mut next, chosen) = after_deleting(profiles, &preset, automatic)
             .ok_or_else(|| Error::Failed("no profile is left to play instead".into()))?;
         next.params = with_defaults(&next.params);
-        remember(files, profiles, &now.key, &next, chosen)?;
+        let next = corrected_base(&next, &corrections_of(files, &key));
+        remember(files, profiles, &key, &next, chosen)?;
     }
     files.remove_preset(&path)
 }
@@ -865,20 +891,23 @@ pub fn export_current(
 
 /// The preset file of `profile`, with the SOFA file of its head model.
 fn preset_text(profile: &Profile) -> Result<String, Error> {
-    let sofa_file =
-        match &profile.hrtf.model {
-            HeadModel::Own { sofa } => {
-                let opened = heads::open(&sofa.sha256);
-                let bytes = opened.and_then(|file| {
-                    big_os_kit::file_io::read_bounded_from(file, heads::FILE_LIMIT as u64)
-                        .map_err(Into::into)
-                });
-                Some(bytes.map_err(|e| {
-                    Error::Failed(format!("reading head model {}: {e}", sofa.sha256))
-                })?)
-            }
-            HeadModel::Bundled(_) => None,
-        };
+    let sofa_file = match &profile.hrtf.model {
+        HeadModel::Own { sofa } => {
+            let opened = heads::open(&sofa.sha256);
+            let bytes = opened.and_then(|file| {
+                big_os_kit::file_io::read_bounded_from(file, heads::FILE_LIMIT as u64)
+                    .map_err(Into::into)
+            });
+            Some(bytes.map_err(|e| {
+                Error::Failed(format!(
+                    "the file of head model {} cannot be read, import it again or choose \
+                         another: {e}",
+                    sofa.name
+                ))
+            })?)
+        }
+        HeadModel::Bundled(_) => None,
+    };
     preset_file(profile, sofa_file.as_deref()).map_err(|e| Error::Failed(e.to_string()))
 }
 
@@ -1116,6 +1145,60 @@ mod tests {
             Ok(())
         });
         assert!(matches!(chosen, Err(Error::Refused(_))), "{chosen:?}");
+    }
+
+    /// Every device remembered on a deleted preset takes what the one in use
+    /// takes: the preset's target, or Automatic's pick without one, neither
+    /// taken for the person's changes where a headphone correction plays.
+    #[test]
+    fn deleted_preset_leaves_every_device() {
+        const DAC: &str = "alsa_output.usb-Dac-00.analog-stereo::analog-output";
+        const STUDIO: &str = "alsa_output.studio";
+        const CORRECTED: &str = "alsa_output.corrected";
+        let scratch = tempfile::tempdir().unwrap();
+        for (base, wanted) in [
+            (Some(Target::Headphones), ("Headphones", Some(true))),
+            (None, ("BigSound", Some(false))),
+        ] {
+            let path = scratch.path().join("99-user-mine.json");
+            std::fs::write(&path, "{}").unwrap();
+            let mut profiles = crate::profiles::bundled_profiles();
+            let mine = Profile {
+                name: "Mine".into(),
+                base,
+                preset: Some(path.clone()),
+                ..profiles["Headphones"].clone()
+            };
+            profiles.insert("Mine".into(), mine);
+            let mut adjustments = Adjustments::default();
+            for (device, profile, corrected) in [
+                (DAC, "Mine", None),
+                (CORRECTED, "Mine", Some(headphone())),
+                (STUDIO, "Studio Reference", None),
+            ] {
+                adjustments.remember(crate::adjustments::Adjustment {
+                    device: device.into(),
+                    profile: profile.into(),
+                    chosen: Some(true),
+                    corrections: Corrections {
+                        headphone: corrected,
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                });
+            }
+            let mut files = Files::changed_to((true, adjustments.clone()), (true, adjustments));
+            delete_profile(&mut files, &profiles, Some(&runtime()), "Mine").unwrap();
+            assert!(!path.exists());
+            for device in [DAC, CORRECTED] {
+                let entry = files.adjustments.get(device).unwrap();
+                assert_eq!((entry.profile.as_str(), entry.chosen), wanted, "{device}");
+                assert!(entry.changes.is_empty(), "{device}: {:?}", entry.changes);
+            }
+            let studio = files.adjustments.get(STUDIO).unwrap();
+            assert_eq!(studio.profile, "Studio Reference");
+            assert!(files.adjustments.get(KEY).is_none());
+        }
     }
 
     /// Two outputs or more play at once, none plays the one in use alone;

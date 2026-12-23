@@ -95,6 +95,8 @@ pub struct Audio {
     /// A reading came, or the word that PipeWire is away.
     heard: Cell<bool>,
     departures: RefCell<Departures>,
+    /// WirePlumber restarts in a loop, as the window's banner judges it.
+    looping: Cell<bool>,
     on_graph: RefCell<Option<GraphListener>>,
     followers: RefCell<Vec<Weak<GraphFollower>>>,
     on_level: RefCell<Option<LevelListener>>,
@@ -116,6 +118,7 @@ impl Audio {
             graph: RefCell::default(),
             heard: Cell::new(false),
             departures: RefCell::default(),
+            looping: Cell::new(false),
             on_graph: RefCell::default(),
             followers: RefCell::default(),
             on_level: RefCell::default(),
@@ -240,6 +243,17 @@ impl Audio {
     /// PipeWire said it is away, and has not come back.
     pub fn away(&self) -> bool {
         self.heard.get() && self.graph.borrow().is_none()
+    }
+
+    /// WirePlumber restarts in a loop: the devices come and go, and it loads
+    /// nothing meanwhile.
+    pub fn looping(&self) -> bool {
+        self.looping.get()
+    }
+
+    /// Whether WirePlumber restarts in a loop.
+    pub fn set_looping(&self, looping: bool) {
+        self.looping.set(looping);
     }
 
     pub fn departures(&self) -> Ref<'_, Departures> {

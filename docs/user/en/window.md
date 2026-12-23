@@ -11,7 +11,7 @@ Listen and Speak, the volume at the end of the row:
 |---|---|---|
 | Listen | where the sound plays, or in how many places | Laptop 72%, 2 places |
 | Speak | the microphone in use | Internal microphone 100% |
-| Programs | how many programs play, use the microphone and record sound | 2 playing · 1 recording |
+| Programs | how many programs play, use the microphone and record sound | 2 playing · 1 on the microphone |
 | Devices | how many sound cards and Bluetooth headphones are connected | 3 connected |
 
 The window opens on **Listen**. When the sound service stops, or
@@ -23,10 +23,11 @@ error icon in place of its own; a silence, such as the output muted, is
 said on Listen's first card with the button that fixes it.
 
 The main menu (☰, or `F10`) has **Save as profile…**, **Import
-profile…** and **Export profile…**; then **Something wrong with the
-sound?** and **Support report…**; and **Keyboard Shortcuts** and **About
-BigSound**. The first opens "What is happening?", which lists
-symptoms and what to do about each one; it is described in
+profile…**, **Export profile…** and **Restore defaults…**; then **Something
+wrong with the sound?** and **Support report…**; and **Keyboard Shortcuts**
+and **About BigSound**. Restore defaults… asks first and names what goes back
+and what stays. Something wrong with the sound? opens "What is happening?",
+which lists symptoms and what to do about each one; it is described in
 [Troubleshooting](troubleshooting.md#what-is-happening). The report checks
 the installation with `bigsound doctor` for whoever helps you; it is
 described in [Report a problem](troubleshooting.md#report-a-problem). About
@@ -123,6 +124,7 @@ what it already reads from the sound service:
 | No sound: … is muted | the output in use is muted | **Unmute** |
 | No sound: the volume is at 0% | the volume of the output in use is 0% | **Show the volume** puts the focus on the volume |
 | … is muted | the only program that plays is muted | **Unmute** unmutes the program |
+| … is at 0% | the only program that plays is at 0% | **See the program in Programs** opens Programs |
 
 A default output that is neither a sound card nor a Bluetooth device, such
 as a filter, is not checked. The line goes away as soon as the reason no
@@ -302,9 +304,9 @@ VoxLock without delaying the sound. The window asks
 `biglinux-microphone-cli voice-print show` about this each time Speak
 appears and after you record or delete the voice; the first question after
 you install or update the package measures the processor for a few seconds.
-Without the package, the switch is unavailable with the line "Only my
-voice: Not installed."; on a computer that is too slow, with "Only my
-voice: This computer cannot use this without delaying the sound.".
+Without the package, the switch is unavailable and the line says "It needs
+the voxlock-native package, which is not installed."; on a computer that is
+too slow, "This computer is too slow to use it without delaying the voice.".
 
 Turning Only my voice on without a recorded voice opens **Record your
 voice**: read the text on the card aloud, alone. The meter shows the level,
@@ -312,7 +314,7 @@ the bar fills only while it hears a voice, up to 6 s of voice (20 s at
 most), and the line below says "Listening to your voice…" or, in bold,
 "Speak a little louder". **Cancel**, closing the dialog or closing the
 window stop the recording and keep the voice there was. At the end, "Your
-voice was recorded" offers **Use**, which turns Only my voice on, and
+voice was recorded" turns Only my voice on, with **Done**, which closes, and
 **Record again**. If it heard too little voice, or the recording failed,
 the page says why, with **Try again**. The recording stays on this computer
 only, in `~/.local/share/voxlock-native/voice.f32`. With a recorded voice,
@@ -336,8 +338,8 @@ again**.
 
 These controls change the filters the microphone in use plays: those of
 every microphone, or its own, if it has them. In that case, the page says
-"Only for …, which has filters of its own". Reduce room echo and Silence
-when I'm not speaking are every microphone's.
+"Only for …, which has filters of its own". Reduce room echo is every
+microphone's.
 
 ### Voice equalizer
 
@@ -423,7 +425,7 @@ started, and **Computer alerts** at the end. **Recording** appears when a
 program records, with one card for each. With nothing playing or recording,
 the page shows the **Nothing playing** card, and Computer alerts stays
 below it. In the sidebar, Programs says how many play and how many record:
-"2 playing · 1 recording".
+"2 playing · 1 on the microphone".
 
 A Playing card has, on its first line:
 
@@ -453,7 +455,7 @@ sound starts with. Its meter shows the alert that plays.
 
 The card of a program that records has its name, what it hears ("Listening
 to Internal microphone" or "Recording what plays on Speakers"), the red dot
-with "Recording" and the meter of the sound it receives. Below:
+with "Using the microphone" or "Recording sound" and the meter of the sound it receives. Below:
 
 - **Record from**, with the microphones and "What plays on …" for each
   output; with processing on, that choice says "(without BigSound's
@@ -519,8 +521,8 @@ one of them alone, as its page:
   output and at what volume, and asks you to check that the TV, the speaker
   or the headphones are on with their volume up, with **Try another
   device**, which opens **Choose another** in Listen.
-- **More settings** opens, first, **Name**: type what you want to call the
-  device and press `Enter`. Every program shows that name once the sound
+- **More settings** opens, first, on every device but a Bluetooth one,
+  **Name**: type what you want to call the device and press `Enter`. Every program shows that name once the sound
   service restarts, which the window asks about first; **Original name**
   gives the device its own name back. Then comes **Volume of each side** (on
   a two-channel device) or **Volume of each speaker** (on one with more channels, such as
@@ -534,8 +536,8 @@ one of them alone, as its page:
   **Format in use**, in which PipeWire opened the device, such as "2
   channels, 48 kHz, S32LE"; a device no one uses stays suspended and shows
   "none, nothing playing". Microphones has the same line.
-- On the output in use, **More settings** also has **Adjust to my
-  hearing**, described below.
+- On the output in use, unless it is built-in speakers or a screen, **More
+  settings** also has **Adjust to my hearing**, described below.
 - An output BigSound does not recognize asks "Speaker or headphones?".
 - Play on several places is in the output list, in [Listen](#listen).
 
@@ -645,8 +647,8 @@ system makes up for USB microphones, webcams and headsets, which have no
 digital connector, do not appear. A mode the card cannot use now appears
 grayed out in the list, with "(unavailable)", and cannot be chosen.
 
-- On a Bluetooth device, a line below the mode says what it costs: "Best
-  sound, no microphone" on Listening only, and "For calls; the sound loses
+- On a Bluetooth device, a line below the mode says what it costs: "Better
+  sound; the headphones' microphone stays off" on Listening only, and "For calls; the sound loses
   quality" on Listening and speaking.
 - When the mode in use has no microphone and no other device has one, the
   card warns "This mode has no microphone: your voice does not reach
@@ -786,6 +788,7 @@ applet opens this window, where every other setting is.
   switch, as on **Programs**: two tabs of a browser are two sounds, numbered
   when the browser does not name them. A switch there lasts until the sound
   ends. **Always in** the program cleans its sounds from now on, next times
-  too: clear it to stop. Turning one sound off does not stop the next ones. Programs chosen
-  before that play nothing are listed too, to forget them. Only voices are
-  kept, so use it for calls, classes and videos, not for music or games.
+  too: clear it to stop. Turning one sound off does not stop the next ones.
+  Programs chosen before that play nothing are listed too, to forget them. Only
+  voices are kept, so use it for calls, classes and videos, not for music or
+  games.

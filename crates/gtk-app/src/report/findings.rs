@@ -13,6 +13,8 @@ use bigsound_audio::{GlobalId, Graph, NodeKind, Volume};
 /// Below this share of the card's own level, a microphone is quiet because
 /// it was turned down rather than because it is a poor microphone.
 const TOO_LOW: f64 = 0.6;
+/// Below this volume an output, in percent, may play and not be heard.
+const FAINT: f64 = 15.0;
 /// Above this much amplification, what is added is hiss and clipping: a
 /// tenth over is ordinary headroom, half again is not.
 const TOO_HIGH: f64 = 1.25;
@@ -126,6 +128,29 @@ pub(super) fn why_silence(
             fix: None,
         };
     }
+    let percent = graph.volume_of(in_use.id).map(Volume::percent);
+    if let Some(percent) = percent.filter(|percent| *percent < FAINT) {
+        return Finding {
+            verdict: Verdict::Note,
+            found: tr("The volume of {name} is at {percent}%")
+                .replace("{name}", &name)
+                .replace("{percent}", &percent.round().to_string()),
+            meaning: tr("That low, the sound may play and not be heard."),
+            fix: fix(
+                tr("Show the volume"),
+                Doing::Silence(silence::Fix::Output(silence::FOCUS_VOLUME)),
+            ),
+        };
+    }
+    if crate::programs::playing(graph).is_empty() {
+        return Finding {
+            verdict: Verdict::Note,
+            found: tr("No program is playing"),
+            meaning: tr("{name} is ready. Start the music or the video and look here again.")
+                .replace("{name}", &name),
+            fix: None,
+        };
+    }
     Finding {
         verdict: Verdict::Good,
         found: tr("{name} is playing and turned up").replace("{name}", &name),
@@ -171,6 +196,28 @@ fn no_microphone(graph: &Graph) -> Finding {
     }
 }
 
+/// That `microphone` is muted, which it is told of first: `None` when not.
+fn muted_microphone(graph: &Graph, microphone: GlobalId) -> Option<Finding> {
+    let muted = graph
+        .volume_of(microphone)
+        .is_some_and(|volume| volume.muted);
+    muted.then(|| {
+        let name = device_name(graph, microphone);
+        Finding {
+            verdict: Verdict::Bad,
+            found: tr("{name} is muted").replace("{name}", &name),
+            meaning: tr(
+                "Programs are given this microphone and hear nothing from it. They are not told it is muted, so they show no error either.",
+            ),
+            fix: Some(Fix {
+                label: tr("Unmute"),
+                name: tr("Unmute {name}").replace("{name}", &name),
+                doing: Doing::Silence(silence::Fix::Unmute(microphone)),
+            }),
+        }
+    })
+}
+
 /// The same walk for recording: no microphone, none in use, muted, at zero.
 pub(super) fn why_no_microphone(graph: &Graph) -> Finding {
     if devices::devices(graph, NodeKind::Source).is_empty() {
@@ -186,19 +233,8 @@ pub(super) fn why_no_microphone(graph: &Graph) -> Finding {
     };
     let name = device_name(graph, in_use.id);
     let volume = graph.volume_of(in_use.id);
-    if volume.is_some_and(|volume| volume.muted) {
-        return Finding {
-            verdict: Verdict::Bad,
-            found: tr("{name} is muted").replace("{name}", &name),
-            meaning: tr(
-                "Programs are given this microphone and hear nothing from it. They are not told it is muted, so they show no error either.",
-            ),
-            fix: Some(Fix {
-                label: tr("Unmute"),
-                name: tr("Unmute {name}").replace("{name}", &name),
-                doing: Doing::Silence(silence::Fix::Unmute(in_use.id)),
-            }),
-        };
+    if let Some(muted) = muted_microphone(graph, in_use.id) {
+        return muted;
     }
     // The number Speak shows rounds to 0 %.
     if volume.is_some_and(|volume| volume.percent() < 0.5) {
@@ -240,6 +276,9 @@ pub(super) fn why_the_gain_is_wrong(graph: &Graph) -> Finding {
             fix: None,
         };
     };
+    if let Some(muted) = muted_microphone(graph, in_use.id) {
+        return muted;
+    }
     let (Some(route), Some(volume)) = (graph.route_of(in_use.id), graph.volume_of(in_use.id))
     else {
         return Finding {
@@ -258,10 +297,11 @@ pub(super) fn why_the_gain_is_wrong(graph: &Graph) -> Finding {
             .replace("{now}", &now.round().to_string())
             .replace("{base}", &base.round().to_string())
     };
-    let put_right = fix(
-        tr("Set it to what the card was built for"),
-        Doing::Level(in_use.id, base),
-    );
+    let put_right = Some(Fix {
+        label: numbers(tr("Set it to {base}%")),
+        name: tr("Set it to what the card was built for"),
+        doing: Doing::Level(in_use.id, base),
+    });
     let share = now / base;
     if share < TOO_LOW {
         return Finding {
@@ -445,8 +485,21 @@ mod tests {
     fn silence_walk() {
         let program_name = |node: &Node| node.label.clone();
         let mut graph = with_microphone(70.0, 100.0, false);
+        let quiet = why_silence(&graph, &program_name);
+        assert_eq!((quiet.verdict, quiet.fix), (Verdict::Note, None));
+        graph.upsert_node(Node {
+            client_id: Some(1),
+            ..node(60, NodeKind::PlaybackStream, "game")
+        });
+        graph.set_volume(60, level(100.0, false));
         let fine = why_silence(&graph, &program_name);
         assert_eq!((fine.verdict, fine.fix), (Verdict::Good, None));
+        graph.set_volume(SPEAKERS, level(3.0, false));
+        let faint = why_silence(&graph, &program_name);
+        assert_eq!(
+            faint.fix.map(|fix| fix.doing),
+            Some(Doing::Silence(silence::Fix::Output(silence::FOCUS_VOLUME)))
+        );
         graph.set_volume(SPEAKERS, level(50.0, true));
         let muted = why_silence(&graph, &program_name);
         assert_eq!(muted.verdict, Verdict::Bad);

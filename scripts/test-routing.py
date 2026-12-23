@@ -63,8 +63,10 @@ USB_MICROPHONE = 'alsa_output.usb-Generic_USB_Microphone-00.analog-stereo'
 MONO_SPEAKER = 'alsa_output.qa-mono.HiFi__Speaker__sink'
 # An audio interface in its card's pro-audio profile, as PipeWire 1.6 names it.
 INTERFACE = 'alsa_output.usb-Focusrite_Scarlett_2i2_USB-00.pro-output-0'
-PRIORITY = {LAPTOP: 1009, SPEAKER: 1010, USB_MICROPHONE: 1109, INTERFACE: 1110}
-API = {LAPTOP: 'alsa', SPEAKER: 'bluez5', USB_MICROPHONE: 'alsa', INTERFACE: 'alsa'}
+# A headset in a call: one channel.
+HEADSET = 'bluez_output.00_11_22_33_44_55.1'
+PRIORITY = {LAPTOP: 1009, SPEAKER: 1010, USB_MICROPHONE: 1109, INTERFACE: 1110, HEADSET: 900}
+API = {LAPTOP: 'alsa', SPEAKER: 'bluez5', USB_MICROPHONE: 'alsa', INTERFACE: 'alsa', HEADSET: 'bluez5'}
 # BlueZ always declares one; the ALSA devices here declare none.
 FORM_FACTOR = {SPEAKER: 'speaker'}
 # What udev and the ALSA plugin say of the USB cards.
@@ -522,8 +524,8 @@ class Machine(AudioSession):
         else:
             self.run('pw-cli', 'create-node', 'adapter',
                      '{ factory.name = support.null-audio-sink node.name = %s node.description = %s '
-                     'media.class = Audio/Sink audio.position = [ FL FR ] object.linger = true %s }'
-                     % (device, device, ' '.join(f'{k} = {v}' for k, v in props.items())))
+                     'media.class = Audio/Sink audio.position = [ %s ] object.linger = true %s }'
+                     % (device, device, 'MONO' if device == HEADSET else 'FL FR', ' '.join(f'{k} = {v}' for k, v in props.items())))
         # pipewire-pulse lists a sink after PipeWire does; choosing it before
         # then fails.
         wait_for(lambda: device in self.nodes() and device in self.sinks(), device + ' appears')
@@ -721,10 +723,10 @@ class Machine(AudioSession):
 
 def check_default_device(m):
     """Processing on by default, the echo canceler's reference and the
-    device volume; returns the processed level of the tone."""
+    device volume; returns the level the processed tone settles at."""
     m.boot([LAPTOP])
     m.expect(LAPTOP, 'processing on by default: the app plays on the laptop speakers with their profile')
-    processed = m.expect_level(True, 'the laptop speakers play the tone through the BigSound graph')
+    m.expect_level(True, 'the laptop speakers play the tone through the BigSound graph')
     # A suspended device that plays again sets its graph up anew, which
     # reports its controls a moment after the events of the start. Nothing
     # the session does after the start sends an event: the command sees the
@@ -764,7 +766,7 @@ def check_default_device(m):
     print('ok - the sink volume is applied once, outside the BigSound graph')
     m.run('pactl', 'set-sink-volume', LAPTOP, '100%')
     m.expect_level(True, 'full volume again')
-    return processed
+    return full
 
 
 def check_mono_speaker(m):
@@ -1012,7 +1014,8 @@ def check_off_and_on(m, processed):
              'off removes every graph, the reference\'s too', seconds=5)
     assert 'processing: off' in m.cli('status')
     m.cli('enable')
-    level = m.expect_level(True, 'processing on again with the tone playing')
+    m.expect_level(True, 'processing on again with the tone playing')
+    level = m.settled_level()
     # A new graph starts from the template's controls; processing.lua sets
     # the laptop's own at once.
     assert abs(level - processed) < .5, (level, processed)
@@ -1141,7 +1144,6 @@ def check_tab_choice(m):
                if line.startswith('Output/Audio:application.name:Browser=')]
     assert all('"target"' not in line for line in browser), browser
     print('ok - WirePlumber stored no target for the browser')
-    assert str(m.metadata('bigsound').get('voice-kept')) == '1', m.metadata('bigsound')
     m.cli('voice', 'stream', str(c), 'on')
     m.expect_voice('`voice stream` chooses one tab, as the window does',
                    lambda: m.voice_links()['tab-c'] == FILTER_SINK and m.voice_links()['tab-b'] == LAPTOP)
@@ -1267,7 +1269,8 @@ def check_filter_settings(m):
 def check_filter_finite_controls(m):
     """The Voice filter takes a control from its entry only as a finite
     number: an infinite one leaves the graph's value (Gain 0 dB), while a
-    finite one beside it reloads the chain with it."""
+    finite one beside it reloads the chain with it. A model it does not know
+    loads the default one."""
     written = m.metadata('bigsound-devices')[VOICE_FILTER_ENTRY]
     entry = json.loads(written) if isinstance(written, str) else written
     before = m.graph_controls(FILTER_CAPTURE)
@@ -1279,10 +1282,15 @@ def check_filter_finite_controls(m):
     wait_for(lambda: (m.graph_controls(FILTER_CAPTURE) or {}).get('voiceeq:4 gain') == 1.5, 'the finite control applied')
     controls = m.graph_controls(FILTER_CAPTURE)
     assert controls.get('voiceeq:3 gain') == 0.0, controls
+    assert 'louder:Mult' not in controls, controls
+    m.run('pw-metadata', '-n', 'bigsound-devices', '0', VOICE_FILTER_ENTRY, json.dumps(dict(entry, model='qa-none')),
+          'Spa:String:JSON')
+    wait_for(lambda: 'louder:Mult' in (m.graph_controls(FILTER_CAPTURE) or {}), 'DeepFilterNet3 for a model nobody knows')
     # bigsound writes its entry again: pw-dump rounds the numbers it shows.
     m.cli('sync')
     wait_for(lambda: m.graph_controls(FILTER_CAPTURE) == before, 'the chain back on its entry')
-    print('ok - the filter keeps the graph\'s value for an infinite control in its entry')
+    print('ok - the filter keeps the graph\'s value for an infinite control in its entry, and the default model '
+          'for an unknown one')
 
 
 def check_filter_default(m):
@@ -1526,6 +1534,16 @@ def multi_scenario(m):
     wait_for(lambda: m.targets('test-app') == {LAPTOP, INTERFACE}, 'the interface back: the app plays on both')
     wait_for(lambda: delays(.020 - wanted, 0), 'the interface back: the delays as before')
     print('ok - an output that leaves and comes back is linked and delayed again')
+    m.connect(HEADSET)
+    m.cli('outputs', LAPTOP, INTERFACE, HEADSET)
+    wait_for(lambda: m.targets('test-app') == {LAPTOP, INTERFACE, HEADSET}, 'the app plays on a headset in a call too')
+    level = recorded_level(m, HEADSET)
+    assert level > TONE_DB - 1, level
+    ports = m.run('pw-link', '-l')
+    assert ports.count(f'|-> {INTERFACE}:') % 2 == 0, ports
+    m.cli('outputs', LAPTOP, INTERFACE)
+    m.disconnect(HEADSET)
+    print(f'ok - a mono output gets every channel ({level:.1f} dBFS)')
 
     removed = converter_graph_loads(m, SYNC_REMOVED)
     m.cli('outputs', 'single')

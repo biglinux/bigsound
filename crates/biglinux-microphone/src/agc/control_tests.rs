@@ -500,6 +500,17 @@ fn external_low_change_stays_valid() {
     }
 }
 
+/// Guards: regression: under load a write may land after its readback, and
+/// the volume that comes then is the daemon's own.
+#[test]
+fn late_write_keeps_wheel() {
+    let mut controller = SourceController::new(1.0, -12.0, None).unwrap();
+    controller.acknowledge_volume(1.2, 1.0).unwrap();
+    assert!(!controller.external_volume_change(1.2).unwrap());
+    assert_eq!(controller.applied_volume(), 1.2);
+    assert!(controller.external_volume_change(1.0).unwrap());
+}
+
 /// Settle on a voice at -30 dBFS at unity, inside a window that leaves room
 /// to climb, then play `quieter` for `seconds`; the gain it added and the
 /// gain in the end.

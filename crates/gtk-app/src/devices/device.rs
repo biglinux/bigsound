@@ -726,6 +726,10 @@ impl Device {
         } else {
             tr("In use")
         });
+        // The protection plays only in the graph of the output in use.
+        self.strip
+            .protection
+            .set_visible(in_use && node.name == state.device && state.enabled && !original);
         self.strip.show(graph.volume_of(node.id));
         self.strip.tone(tone_on(graph, node));
         self.clips.set(takes_clip_mark(node, in_use, state));

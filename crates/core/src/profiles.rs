@@ -126,6 +126,7 @@ pub struct Profile {
 /// Version 9: the equalizer has twelve points; the six gains it had are
 /// the gains of six of them. Profiles hold Even volume as a leveler, the
 /// bass shelf and night mode.
+/// Version 10: profiles hold the headphone voicing, `bighrtf:voice`.
 pub const PROFILE_VERSION: u32 = 10;
 
 /// The azimuth HRTF `mode` played at before the angle was a control: 30°
@@ -362,7 +363,6 @@ pub fn load_profiles() -> HashMap<String, Profile> {
                 p.version = PROFILE_VERSION;
             }
             sanitize_profile(&mut p, &path);
-            p.hrtf.model = p.hrtf.model.or_default(&path);
             map.insert(p.name.clone(), p);
         }
     }
@@ -482,7 +482,7 @@ pub fn adjustment(
         device: device.to_string(),
         profile: base.name.clone(),
         changes: changes_from(&played.params, base),
-        head_model: (*model != base.hrtf.model).then(|| model.clone()),
+        head_model: (model.id() != base.hrtf.model.id()).then(|| model.clone()),
         chosen: Some(chosen),
         corrections: crate::correction::Corrections::default(),
         custom_curve: std::collections::BTreeMap::new(),

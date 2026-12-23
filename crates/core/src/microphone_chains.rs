@@ -142,11 +142,14 @@ impl MicrophoneChains {
 /// The words of the microphone app's `set` for the chain, each a field of
 /// [`ChainView`]: the noise filter, on or off.
 pub const DENOISER: &str = "denoiser";
-/// The noise model, `dfn3` or `dpdfnet`.
+/// The noise model, `dfn3`, `dpdfnet`, `voice-isolator` or
+/// `voice-isolator-vulkan`.
 pub const MODEL: &str = "model";
 /// Only my voice, on or off: VoxLock keeps the person's recorded voice and
 /// removes other voices, after the noise filter or alone while it is off.
 pub const ONLY_MY_VOICE: &str = "only-my-voice";
+/// Whether the Voice Isolator rests while no one speaks, on or off.
+pub const PAUSE_IN_SILENCE: &str = "pause-in-silence";
 /// The noise filter's intensity, 0 to 100.
 pub const INTENSITY: &str = "mic-intensity";
 /// The compressor, on or off.
@@ -320,6 +323,8 @@ pub struct ChainView {
     pub only_my_voice: bool,
     /// [`VOICE_SENSITIVITY`].
     pub voice_sensitivity: u8,
+    /// [`PAUSE_IN_SILENCE`].
+    pub pause_in_silence: bool,
     /// [`COMPRESSOR`].
     pub compressor: bool,
     /// [`COMPRESSOR_INTENSITY`].
@@ -561,6 +566,22 @@ pub fn voice_print() -> Result<VoicePrint, Error> {
         .map_err(|e| Error::Failed(format!("{} voice-print show: {e}", tool::MICROPHONE_CLI)))
 }
 
+/// The Voice Isolator's own program, of the optional voice-isolator-native.
+const VOICE_ISOLATOR: &str = "/usr/bin/voice-isolator-enhance";
+
+/// Whether the Voice Isolator runs on a graphics card here. It opens the
+/// card's driver, which can take a second.
+///
+/// # Errors
+///
+/// [`Error::Failed`] with the reason it does not, or when its program is not
+/// installed or predates the question.
+pub fn voice_isolator_gpu() -> Result<(), Error> {
+    tool::output(VOICE_ISOLATOR, &["--vulkan-device"], CHANGE_TIMEOUT)
+        .map(drop)
+        .map_err(|e| Error::Failed(e.to_string()))
+}
+
 /// Forget the recorded voice; every chain turns [`ONLY_MY_VOICE`] off
 /// first.
 ///
@@ -681,6 +702,7 @@ mod tests {
             MODEL,
             INTENSITY,
             ONLY_MY_VOICE,
+            PAUSE_IN_SILENCE,
             COMPRESSOR,
             COMPRESSOR_INTENSITY,
             EQUALIZER,

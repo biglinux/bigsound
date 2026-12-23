@@ -27,8 +27,8 @@ use bigsound_core::state::State;
 use bigsound_core::voice::{self, Readiness, readiness};
 use card::{Card, show_level};
 use cover::Covers;
-use gtk::glib;
 use gtk::prelude::*;
+use gtk::{gio, glib};
 use libadwaita as adw;
 use program::Program;
 use recorder::Recorder;
@@ -37,6 +37,7 @@ use sides::Sides;
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
 use std::rc::{Rc, Weak};
+use std::sync::OnceLock;
 use titles::{attributed, numbered, program_icons, program_name, titles};
 use voice_card::VoiceCard;
 
@@ -71,6 +72,37 @@ pub(crate) const LIGHT: &str = "dfn3";
 /// The noise models, as the microphone app names them, and what they are
 /// called here: Light and High quality.
 const MODELS: [&str; 2] = [LIGHT, "dpdfnet"];
+
+/// The Voice Isolator's model, Maximum, which only a microphone offers.
+const VOICE_ISOLATOR: &str = "voice-isolator";
+
+/// The same model on a graphics card.
+const VOICE_ISOLATOR_VULKAN: &str = "voice-isolator-vulkan";
+
+/// Whether `model` is the Voice Isolator, which has no voice gate.
+pub(crate) fn is_voice_isolator(model: &str) -> bool {
+    matches!(model, VOICE_ISOLATOR | VOICE_ISOLATOR_VULKAN)
+}
+
+/// Whether a graphics card here runs the Voice Isolator, asked once: it opens
+/// the card's driver, so never on the main loop.
+fn voice_isolator_gpu_runs() -> bool {
+    static RUNS: OnceLock<bool> = OnceLock::new();
+    *RUNS.get_or_init(|| {
+        bigsound_core::microphone_chains::voice_isolator_gpu()
+            .inspect_err(|e| eprintln!("bigsound-app: Voice Isolator on a graphics card: {e}"))
+            .is_ok()
+    })
+}
+
+/// Whether this computer runs Maximum: its plugin, from the optional
+/// voice-isolator-native package, is installed and the processor has AVX2
+/// and FMA, as the microphone app's `NoiseModel::plugin_available` asks.
+fn voice_isolator_runs() -> bool {
+    std::is_x86_feature_detected!("avx2")
+        && std::is_x86_feature_detected!("fma")
+        && std::path::Path::new("/usr/lib/ladspa/libvoice_isolator.so").is_file()
+}
 
 /// Why the voice cannot be highlighted while Voice is `readiness`, with
 /// the action that fixes it; `None` while nothing keeps it from running.
@@ -267,11 +299,23 @@ fn system_card(audio: &Rc<Audio>) -> Rc<Card> {
     card
 }
 
-/// Each noise model, the quality it reads as and what that quality does.
-fn qualities() -> [(&'static str, String, String); 2] {
+/// Each noise model, the quality it reads as and what that quality does:
+/// the Voice filter's two, then the microphones' Maximum, on the processor and
+/// on a graphics card.
+fn qualities() -> [(&'static str, String, String); 4] {
     [
         (MODELS[0], tr("Light"), tr("Uses less processing")),
         (MODELS[1], tr("High quality"), tr("Cleans the voice better")),
+        (
+            VOICE_ISOLATOR,
+            tr("Maximum"),
+            tr("Removes everything but the voice; needs a fast processor"),
+        ),
+        (
+            VOICE_ISOLATOR_VULKAN,
+            tr("Maximum (GPU)"),
+            tr("Removes everything but the voice; needs a graphics card with Vulkan 1.3"),
+        ),
     ]
 }
 
@@ -284,22 +328,38 @@ pub(crate) fn quality_name(model: &str) -> Option<String> {
         .map(|(_, name, _)| name)
 }
 
-/// Light or High quality, as the Voice filter and the microphones offer
-/// them, each toggle named by its model, the group named `name` for a
-/// screen reader.
-pub(crate) fn quality_group(name: &str) -> adw::ToggleGroup {
+/// Light or High quality, as the Voice filter offers them, and for a
+/// `microphone` Maximum too where this computer runs it, the graphics card's
+/// disabled once no card is found to run it, each toggle
+/// named by its model, the group named `name` for a screen reader.
+pub(crate) fn quality_group(name: &str, microphone: bool) -> adw::ToggleGroup {
     let quality = adw::ToggleGroup::builder()
         .css_classes(["small"])
         .valign(gtk::Align::Center)
         .build();
-    for (model, label, tip) in qualities() {
-        quality.add(
-            adw::Toggle::builder()
-                .name(model)
-                .label(&label)
-                .tooltip(tip)
-                .build(),
-        );
+    let offered = if microphone && voice_isolator_runs() {
+        4
+    } else {
+        2
+    };
+    for (model, label, tip) in qualities().into_iter().take(offered) {
+        let toggle = adw::Toggle::builder()
+            .name(model)
+            .label(&label)
+            .tooltip(tip)
+            .build();
+        if model == VOICE_ISOLATOR_VULKAN {
+            // Usable until the answer: a disabled toggle cannot show that it
+            // is the one chosen, and the microphone app refuses it anyway.
+            let toggle = toggle.downgrade();
+            glib::spawn_future_local(async move {
+                let runs = gio::spawn_blocking(voice_isolator_gpu_runs).await;
+                if let (Ok(false), Some(toggle)) = (runs, toggle.upgrade()) {
+                    toggle.set_enabled(false);
+                }
+            });
+        }
+        quality.add(toggle);
     }
     quality
         .upcast_ref::<gtk::Widget>()

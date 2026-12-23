@@ -847,3 +847,35 @@ fn equalizer_presets_custom_and_auto_volume() {
     settings.equalizer.choose("bass_cut");
     assert_eq!(params(&settings, false)["voiceeq:preamp"], 0.0);
 }
+
+/// Maximum plays the Voice Isolator's graph only while it removes noise and
+/// can run here, without the voice gate's ports it lacks; else DFN3's, so an
+/// equalizer alone never runs the heaviest model.
+#[test]
+fn voice_isolator_plays_only_while_it_removes_noise() {
+    let mut settings = AppSettings::default();
+    settings.compressor.enabled = true;
+    for model in [NoiseModel::VoiceIsolator, NoiseModel::VoiceIsolatorVulkan] {
+        settings.noise_reduction.model = model;
+        settings.noise_reduction.enabled = false;
+        assert_eq!(every_microphone(&settings, None)["model"], "dfn3");
+        settings.noise_reduction.enabled = true;
+        let entry = every_microphone(&settings, None);
+        if model.plugin_available() {
+            assert_eq!(entry["model"], model.word());
+            let voice: Vec<&String> = entry["params"]
+                .as_object()
+                .unwrap()
+                .keys()
+                .filter(|key| key.starts_with("voice:"))
+                .collect();
+            assert_eq!(
+                voice,
+                ["voice:Attenuation Limit (dB)", "voice:Pause in silence"]
+            );
+            assert_eq!(param(&entry, "voice:Attenuation Limit (dB)"), 33.1);
+        } else {
+            assert_eq!(entry["model"], "dfn3");
+        }
+    }
+}

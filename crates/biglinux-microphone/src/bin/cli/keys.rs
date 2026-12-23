@@ -25,6 +25,7 @@ pub(super) enum Key {
     OnlyMyVoice,
     VoiceGateDepth,
     VoiceSensitivity,
+    PauseInSilence,
     Echo,
     OutputModel,
     OutputIntensity,
@@ -57,6 +58,7 @@ impl Key {
             chain::ONLY_MY_VOICE => Self::OnlyMyVoice,
             "voice-gate-depth" => Self::VoiceGateDepth,
             chain::VOICE_SENSITIVITY => Self::VoiceSensitivity,
+            chain::PAUSE_IN_SILENCE => Self::PauseInSilence,
             chain::ECHO => Self::Echo,
             "output-model" => Self::OutputModel,
             "output-intensity" => Self::OutputIntensity,
@@ -88,6 +90,7 @@ impl Key {
                 | Self::MicIntensity
                 | Self::OnlyMyVoice
                 | Self::VoiceSensitivity
+                | Self::PauseInSilence
                 | Self::Compressor
                 | Self::CompressorIntensity
                 | Self::MicEqualizer
@@ -98,7 +101,7 @@ impl Key {
         )
     }
 
-    pub(super) const NAMES: &'static str = "mic, denoiser, silence-gate, silence-curve, dfn-post-filter, dfn-snr-gate, dfn-startup-mute, mic-intensity, only-my-voice, voice-gate-depth, voice-sensitivity, echo, output-model, output-intensity, output-channels, output-filter-notice, output-voices, \
+    pub(super) const NAMES: &'static str = "mic, denoiser, silence-gate, silence-curve, dfn-post-filter, dfn-snr-gate, dfn-startup-mute, mic-intensity, only-my-voice, voice-gate-depth, voice-sensitivity, pause-in-silence, echo, output-model, output-intensity, output-channels, output-filter-notice, output-voices, \
                                  equalizer, model, compressor, compressor-intensity, mic-equalizer, \
                                  mic-eq-preset, mic-eq-points, mic-eq-auto-volume, mic-eq-automatic, eq-preset";
 }
@@ -193,6 +196,10 @@ fn set_denoiser(key: Key, name: &str, value: &str, settings: &mut AppSettings) -
             }
             None => return Set::Rejected(not_a_percentage(name, value)),
         },
+        Key::PauseInSilence => match on_or_off(value) {
+            Some(on) => settings.noise_reduction.pause_in_silence = on,
+            None => return Set::Rejected(not_a_switch(name, value)),
+        },
         Key::MicIntensity => match fraction(value) {
             Some(part) => settings.noise_reduction.strength = part,
             None => return Set::Rejected(not_a_percentage(name, value)),
@@ -213,14 +220,27 @@ fn set_denoiser(key: Key, name: &str, value: &str, settings: &mut AppSettings) -
         // model brings its own voice sensitivity; the same one keeps the
         // person's.
         Key::Model => match NoiseModel::parse(value) {
+            Some(model) if !model.plugin_available() => {
+                let (plugin, _) = model.plugin_and_label();
+                return Set::Rejected(exit_with_error(&format!(
+                    "set {name}: {value} needs its plugin, {plugin}, and a processor that runs it"
+                )));
+            }
             Some(model) if model != settings.noise_reduction.model => {
+                if model == NoiseModel::VoiceIsolatorVulkan
+                    && let Err(error) = chain::voice_isolator_gpu()
+                {
+                    return Set::Rejected(exit_with_error(&format!("set {name}: {error}")));
+                }
                 settings.noise_reduction.model = model;
                 settings.noise_reduction.voice_sensitivity = model.voice_sensitivity();
             }
             Some(_) => {}
             None => {
+                let words: Vec<&str> = NoiseModel::ALL.iter().map(|m| m.word()).collect();
                 return Set::Rejected(exit_with_error(&format!(
-                    "set {name}: `{value}` is not one of dfn3, dpdfnet"
+                    "set {name}: `{value}` is not one of {}",
+                    words.join(", ")
                 )));
             }
         },

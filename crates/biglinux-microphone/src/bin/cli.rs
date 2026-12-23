@@ -311,12 +311,20 @@ COMMANDS:
                     off first
     set <key> <value> [<key> <value>]...
                     Set named settings and apply, all or none. On/off keys: mic,
-                    denoiser, only-my-voice, output-voices, equalizer. echo
+                    denoiser, only-my-voice, pause-in-silence,
+                    output-voices, equalizer. echo
                     takes auto, on or off. Percentage keys, 0 to 100: mic-intensity,
-                    silence-gate, compressor-intensity. model takes dfn3 or dpdfnet;
-                    another model sets voice-sensitivity to its own, 3 for
-                    dfn3 and 1 for dpdfnet, unless voice-sensitivity comes
-                    after it.
+                    silence-gate, compressor-intensity. model takes dfn3, dpdfnet,
+                    voice-isolator or voice-isolator-vulkan, the last two
+                    refused without the voice-isolator-native package or on
+                    a processor without AVX2, and the last without a
+                    graphics card with Vulkan 1.3; another model sets voice-sensitivity to its own, 3
+                    for dfn3 and voice-isolator and 1 for dpdfnet, unless
+                    voice-sensitivity comes after it. voice-isolator keeps the
+                    voice alone, has no voice gate and takes about four
+                    processor cores; voice-isolator-vulkan is the same on the
+                    graphics card. Both rest while no one speaks with
+                    pause-in-silence on.
                     only-my-voice on runs VoxLock, which keeps the one voice
                     recorded for it and removes other voices, after the noise
                     filter or alone while it is off; refused with exit code 10

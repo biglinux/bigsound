@@ -18,8 +18,8 @@ use crate::tr;
 use bigsound_audio::GlobalId;
 use bigsound_core::metadata::{FALLBACK_PLUGIN_MISSING, FALLBACK_VOICE_MISSING};
 use bigsound_core::microphone_chains::{
-    DFN3_RECOMMENDED, ECHO, ECHO_MODES, INTENSITY, MODEL, VOICE_SENSITIVITY, VOICE_SENSITIVITY_MAX,
-    VoicePrint,
+    DFN3_RECOMMENDED, ECHO, ECHO_MODES, INTENSITY, MODEL, PAUSE_IN_SILENCE, VOICE_SENSITIVITY,
+    VOICE_SENSITIVITY_MAX, VoicePrint,
 };
 use bigsound_core::state::State;
 use gtk::glib;
@@ -258,13 +258,36 @@ impl VoiceDetection {
     }
 }
 
+/// "Pause in silence": whether Maximum's model rests while no one speaks.
+fn pause() -> (gtk::Switch, gtk::ListBoxRow) {
+    let name = tr("Pause in silence");
+    let about =
+        tr("Saves processing and battery while no one speaks. A very quiet voice may be cut.");
+    let switch = gtk::Switch::builder().valign(gtk::Align::Center).build();
+    switch.update_property(&[
+        gtk::accessible::Property::Label(&name),
+        gtk::accessible::Property::Description(&about),
+    ]);
+    let note = text(&["caption", "dim-label"]);
+    note.set_text(&about);
+    let line = gtk::Box::builder().spacing(12).build();
+    line.append(&titled(&title(&name), &note));
+    line.append(&switch);
+    (switch, card_row(&name, &[line.upcast_ref()]))
+}
+
 /// What the noise filter's AI model `model` costs and gives, by the word
 /// the microphone app's `set model` takes.
 fn model_note(model: &str) -> String {
-    if model == "dpdfnet" {
-        tr("AI model DPDFNet: removes more noise, using about 5 times the processor")
-    } else {
-        tr("AI model DFN3: light on the processor")
+    match model {
+        "dpdfnet" => tr("AI model DPDFNet: removes more noise, using about 5 times the processor"),
+        "voice-isolator" => tr(
+            "AI model Voice Isolator: removes everything but your voice, using about 4 processor cores",
+        ),
+        "voice-isolator-vulkan" => tr(
+            "AI model Voice Isolator: removes everything but your voice, using the graphics card",
+        ),
+        _ => tr("AI model DFN3: light on the processor"),
     }
 }
 
@@ -304,6 +327,10 @@ pub(super) struct Cleaning {
     fallback_text: gtk::Label,
     record: gtk::Button,
     detection: VoiceDetection,
+    /// Whether the Voice Isolator rests while no one speaks, in the voice
+    /// detection's place.
+    pause: gtk::Switch,
+    pause_row: gtk::ListBoxRow,
     /// Said while the microphone in use has filters of its own.
     pub(super) scope: gtk::Label,
     writer: Rc<Writer>,
@@ -341,14 +368,16 @@ impl Cleaning {
         noise_head.append(&noise_words);
         noise_head.append(&noise);
         let quality_title = tr("Quality");
-        let quality = crate::programs::quality_group(&quality_title);
+        let quality = crate::programs::quality_group(&quality_title, true);
         let quality_note = text(&["caption", "dim-label"]);
         quality_note.set_hexpand(true);
         let quality_line = gtk::Box::builder().spacing(12).build();
         quality_line.append(&title(&quality_title));
         quality_line.append(&quality);
-        quality_line.append(&quality_note);
-        let quality_row = card_row(&quality_title, &[quality_line.upcast_ref()]);
+        let quality_row = card_row(
+            &quality_title,
+            &[quality_line.upcast_ref(), quality_note.upcast_ref()],
+        );
         let weak = Rc::downgrade(writer);
         let mut spec = Spec::new(INTENSITY, "", "", 0.0, 100.0, 1.0, 1.0, Unit::Percent);
         spec.title = tr("Intensity");
@@ -362,11 +391,13 @@ impl Cleaning {
         let tuned = card_row(&noise_title, &[tuned_line.upcast_ref()]);
         tuned.set_visible(false);
         let detection = VoiceDetection::new();
+        let (pause, pause_row) = pause();
         let noise_card = card(&[
             card_row(&noise_title, &[noise_head.upcast_ref()]).upcast_ref(),
             quality_row.upcast_ref(),
             intensity_row.upcast_ref(),
             detection.row.upcast_ref(),
+            pause_row.upcast_ref(),
             tuned.upcast_ref(),
         ]);
 
@@ -453,6 +484,8 @@ impl Cleaning {
             fallback_text,
             record,
             detection,
+            pause,
+            pause_row,
             scope,
             writer: writer.clone(),
             asked: Rc::default(),
@@ -505,6 +538,7 @@ impl Cleaning {
                 return;
             };
             cleaning.quality_note.set_text(&model_note(&model));
+            cleaning.offer_detection(cleaning.noise.is_active());
             if !cleaning.writer.updating.get() && cleaning.noise.is_active() {
                 cleaning
                     .writer
@@ -542,6 +576,13 @@ impl Cleaning {
                 cleaning.detection.show_level();
                 let level = cleaning.detection.sensitivity().to_string();
                 cleaning.writer.drag(VOICE_SENSITIVITY, level);
+            }
+        });
+        let weak = Rc::downgrade(&self.writer);
+        self.pause.connect_active_notify(move |switch| {
+            if let Some(writer) = weak.upgrade().filter(|writer| !writer.updating.get()) {
+                let word = super::switch_word(switch.is_active());
+                writer.chain(switch, vec![(PAUSE_IN_SILENCE, word)]);
             }
         });
         let weak = Rc::downgrade(&self.writer);
@@ -657,13 +698,25 @@ impl Cleaning {
             .update_property(&[gtk::accessible::Property::Description(&about)]);
     }
 
+    /// The voice detection, shown while the noise filter is `on` with a
+    /// quality whose model has the voice gate; Maximum has none, and shows the
+    /// pause in silence.
+    fn offer_detection(&self, on: bool) {
+        let gated = !self
+            .quality
+            .active_name()
+            .is_some_and(|model| crate::programs::is_voice_isolator(&model));
+        self.detection.row.set_visible(on && gated);
+        self.pause_row.set_visible(on && !gated);
+    }
+
     /// The quality, the intensity and the voice detection shown while the
     /// noise filter is `on`, from the switch on: they wait for no write; the tile
     /// takes the accent and the card says what the filter does.
     fn offer_noise_controls(&self, on: bool) {
         self.quality_row.set_visible(on);
         self.intensity_row.set_visible(on);
-        self.detection.row.set_visible(on);
+        self.offer_detection(on);
         crate::processing::set_class(&self.noise_icon, "accent-tile", on);
         self.noise_about.set_text(&if on {
             tr("Removes fan, keyboard, traffic and room noise")
@@ -704,6 +757,7 @@ impl Cleaning {
                 detection.set_value(f64::from(chain.view.voice_sensitivity));
             }
             self.detection.show_level();
+            big_gtk_kit::switch::set_active(&self.pause, chain.view.pause_in_silence);
         }
         big_gtk_kit::switch::set_active(&self.voice, voxlock);
         self.show_standing();

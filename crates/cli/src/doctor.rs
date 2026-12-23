@@ -12,6 +12,7 @@ mod processing;
 mod report;
 
 use big_os_kit::settings;
+use biglinux_microphone::config::NoiseModel;
 use bigsound_core::state::printable;
 use bigsound_core::tool;
 use report::Report;
@@ -237,17 +238,21 @@ fn hosts(dump: &[serde_json::Value]) -> Vec<(&'static str, u64)> {
     hosts
 }
 
-/// VoxLock's plugin, which an optional package ships: without its file the
-/// drop-in's graph of it is never asked for, and that is no problem.
-const OPTIONAL_PLUGIN: &str = biglinux_microphone::services::voice_print::PLUGIN;
+/// The plugins optional packages ship, VoxLock's and the Voice Isolator's:
+/// without its file the drop-in's graphs of one are never asked for, and that
+/// is no problem.
+fn optional_plugin(path: &str) -> bool {
+    path == biglinux_microphone::services::voice_print::PLUGIN
+        || path == NoiseModel::VoiceIsolator.plugin_and_label().0
+}
 
-/// `plugins` without the optional one while its file is not there, as
-/// `exists` tells.
+/// `plugins` without the optional ones whose file is not there, as `exists`
+/// tells.
 fn without_absent_optional(
     mut plugins: Vec<(String, String)>,
     exists: impl Fn(&Path) -> bool,
 ) -> Vec<(String, String)> {
-    plugins.retain(|(path, _)| path != OPTIONAL_PLUGIN || exists(Path::new(path)));
+    plugins.retain(|(path, _)| !optional_plugin(path) || exists(Path::new(path)));
     plugins
 }
 
@@ -597,16 +602,25 @@ mod tests {
                 "dpdfnet_native_48hr_deferred".to_owned(),
             ),
             (
-                OPTIONAL_PLUGIN.to_owned(),
+                "/usr/lib/ladspa/libvoxlock.so".to_owned(),
                 "voxlock_native_raw_deferred".to_owned(),
             ),
+            (
+                "/usr/lib/ladspa/libvoice_isolator.so".to_owned(),
+                "voice_isolator_native_deferred".to_owned(),
+            ),
+            (
+                "/usr/lib/ladspa/libvoice_isolator.so".to_owned(),
+                "voice_isolator_vulkan_deferred".to_owned(),
+            ),
         ];
-        assert_eq!(found.len(), 11);
-        // VoxLock's package is optional: only its plugin may be absent.
+        assert_eq!(found.len(), 13);
+        // VoxLock's and the Voice Isolator's packages are optional: only their
+        // plugins may be absent.
         assert_eq!(without_absent_optional(found.clone(), |_| true), found);
         let without = without_absent_optional(found.clone(), |_| false);
         assert_eq!(without.len(), 10);
-        assert!(without.iter().all(|pair| pair.0 != OPTIONAL_PLUGIN));
+        assert!(without.iter().all(|pair| !optional_plugin(&pair.0)));
         assert!(found.contains(&("__BIG_LOUD_SO_PATH__".into(), "big_loud".into())));
         assert!(found.contains(&("__BIG_EQ_SO_PATH__".into(), "big_correction".into())));
         assert!(found.contains(&("__BIG_EQ_SO_PATH__".into(), "big_eq_mono".into())));

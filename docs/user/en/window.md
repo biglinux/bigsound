@@ -256,7 +256,18 @@ Under the card, one card per filter:
   DeepFilterNet3 ("AI model DFN3: light on the processor"), or **High
   quality**, the 48 kHz DPDFNet-2, which removes more for some 5 times the
   processor. Either also silences the microphone while you do not speak,
-  about 66 ms of delay in all. Turning it on turns the microphone filters
+  about 66 ms of delay in all. With the optional `voice-isolator-native`
+  package and a processor with AVX2, **Maximum**, the Inworld Voice
+  Isolator ("AI model Voice Isolator: removes everything but your voice,
+  using about 4 processor cores"), keeps the voice alone, quieter voices
+  around it removed too, with about 140 ms of delay and no voice detection:
+  the model itself silences the pauses. **Pause in silence**, off at first,
+  lets it rest from a second after you stop speaking until you speak again,
+  which saves processing and battery; a very quiet voice may be cut.
+  **Maximum (GPU)** runs it on
+  a graphics card with Vulkan 1.3 instead, using little processor; it stays
+  unavailable while no card here runs it. While the filter is off, a
+  microphone set to Maximum plays Light's graph, which costs little. Turning it on turns the microphone filters
   on, if they were off. **Intensity** says how much of the noise goes;
   less keeps the voice more natural. **Voice
   detection**: "Mutes the sound while no one speaks. 1 keeps quiet voices;
@@ -708,8 +719,8 @@ After the connector, the ⌄ of a microphone has:
   speakers, the sound goes back into the microphone. It stops when you turn
   it off, when the microphone goes away or when the window closes; if it
   stops by itself, the line says why ("Stopped: …").
-- **Filters of this microphone**: **Noise filter**, **Quality** (Light or
-  High quality), **Intensity**, **Only my voice**, which asks for and
+- **Filters of this microphone**: **Noise filter**, **Quality** (Light,
+  High quality or, where it runs, Maximum, on the processor or on the graphics card), **Intensity**, **Only my voice**, which asks for and
   records the voice as in [Speak](#only-my-voice), and **More filters**, with **Even
   out loud and quiet speech** and the **Equalizer** with **Adjust equalizer**. The microphone follows the
   filters of every microphone until you change a filter here: the change

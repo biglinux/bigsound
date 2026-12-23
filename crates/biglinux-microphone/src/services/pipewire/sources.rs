@@ -70,20 +70,16 @@ pub fn link_dump() -> String {
         .map_or_default(|o| o.stdout_lossy())
 }
 
-/// Is an application recording from a microphone?
+/// Is an application recording from the echo canceler?
 ///
-/// A consumer is a link *out* of a microphone's ports (an ALSA or Bluetooth
-/// source, as WirePlumber names them, or the echo canceler's) into a node
-/// that is not itself part of the chain. Decided from a `pw-link -l` dump
-/// alone, so the rule can be tested without a graph.
+/// A consumer is a link *out* of the canceler's source into a node that is
+/// not itself part of the chain: a program recording another microphone is
+/// none. Decided from a `pw-link -l` dump alone, so the rule can be tested
+/// without a graph.
 #[must_use]
-pub fn has_capture_consumer(lines: &[&str]) -> bool {
+pub fn canceler_recorded(lines: &[&str]) -> bool {
     lines.iter().enumerate().any(|(index, line)| {
-        let source = ["alsa_input.", "bluez_input."]
-            .iter()
-            .any(|prefix| line.starts_with(prefix))
-            || line.starts_with(&format!("{EC_SOURCE_NAME}:"));
-        source
+        line.starts_with(&format!("{EC_SOURCE_NAME}:"))
             && lines
                 .iter()
                 .skip(index + 1)
@@ -467,7 +463,7 @@ echo-cancel-capture:input_MONO
         "alsa_input.usb-AKG_C44-USB_Microphone-00.analog-stereo:capture_FL";
 
     fn consumer(dump: &str) -> bool {
-        has_capture_consumer(&dump.lines().collect::<Vec<_>>())
+        canceler_recorded(&dump.lines().collect::<Vec<_>>())
     }
 
     #[test]
@@ -479,17 +475,18 @@ echo-cancel-capture:input_MONO
     #[test]
     fn recording_application_is_consumer() {
         let dump = format!("{IDLE_GRAPH}\n{MICROPHONE_PORT}\n  |-> Firefox:input_FL");
-        assert!(consumer(&dump));
+        assert!(!consumer(&dump));
         let dump = format!("{IDLE_GRAPH}\n{EC_SOURCE_NAME}:capture_MONO\n  |-> Firefox:input_FL");
         assert!(consumer(&dump));
     }
 
     #[test]
     fn own_meter_never_counts_as_consumer() {
-        // The AGC releases the microphone when nothing reads the chain. If its
-        // meter counted as a reader, enabling it once would pin the mic awake
-        // for the rest of the session.
-        let dump = format!("{IDLE_GRAPH}\n{MICROPHONE_PORT}\n  |-> {METER_NODE_NAME}:input_FL");
+        // The routing hook's gate passes over a meter too, so with one alone
+        // the reference is rightly unlinked.
+        let dump = format!(
+            "{IDLE_GRAPH}\n{EC_SOURCE_NAME}:capture_MONO\n  |-> {METER_NODE_NAME}:input_FL"
+        );
         assert!(!consumer(&dump));
     }
 

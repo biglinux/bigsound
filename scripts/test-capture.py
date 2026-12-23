@@ -56,6 +56,7 @@ EVERY = routing.EVERY_MICROPHONE
 MONO_MIC = 'alsa_input.qa-mono'
 STEREO_MIC = 'alsa_input.qa-stereo'
 PRO_MIC = 'alsa_input.qa-pro'
+LOOPBACK_MIC = 'qa-loopback-mic'
 PIPE_MIC = 'alsa_input.qa-pipe'
 CARD_MIC = 'alsa_input.fake_internal.analog-stereo'
 INTERNAL, JACK = f'{CARD_MIC}::analog-input-internal-mic', f'{CARD_MIC}::analog-input-mic'
@@ -1923,8 +1924,9 @@ def check_canceler_optional_canary(s, name, label, entry, control):
 def check_canceler_on_demand(s):
     """The canceler loaded and no program recording a microphone: the
     default microphone stays suspended while a tone plays, while a volume
-    meter reads a microphone and while a program records what the output
-    plays. A recorder of the microphone runs it."""
+    meter reads a microphone, while a program records what the output plays
+    and while one records another microphone. A recorder of the microphone
+    runs it, and so does one of a loopback that records it, until it ends."""
     for recorder in s.children:
         if recorder.args[0] == 'pw-record' and recorder.poll() is None:
             recorder.terminate()
@@ -1934,6 +1936,7 @@ def check_canceler_on_demand(s):
                     'device.api': 'alsa', 'node.driver': True, 'audio.position': '[ FL FR ]', 'audio.channels': 2})
     s.create(**{'factory.name': 'support.null-audio-sink', 'node.name': OUTPUT, 'media.class': 'Audio/Sink',
                 'device.api': 'alsa', 'audio.position': '[ FL FR ]', 'priority.driver': 1009})
+    s.run('pactl', 'set-default-source', MONO_MIC)
     s.run('pactl', 'set-default-sink', OUTPUT)
     s.set_entry(ECHO_CANCEL, {'mode': 'on'})
     told_canceler(s, True, 'on', 'the canceler loaded')
@@ -1941,7 +1944,8 @@ def check_canceler_on_demand(s):
     wait_for(lambda: s.node_state(OUTPUT) == 'running', 'the output playing')
     wait_for(lambda: s.node_state(MONO_MIC) == 'suspended', 'the microphone suspended while the output plays')
     for what, target, props in (('a volume meter', STEREO_MIC, {'stream.monitor': 'true'}),
-                                ('a recorder of the output', OUTPUT, {'stream.capture.sink': 'true'})):
+                                ('a recorder of the output', OUTPUT, {'stream.capture.sink': 'true'}),
+                                ('a recorder of another microphone', STEREO_MIC, {})):
         name = 'qa-listener'
         listener = s.start(['pw-record', '--target', target, '--properties', json.dumps({**props, 'node.name': name}),
                             os.devnull], 'listener')
@@ -1949,13 +1953,25 @@ def check_canceler_on_demand(s):
         assert not routing.holds_for(lambda: s.node_state(MONO_MIC) != 'suspended', 0, 3), f'{what} runs the microphone'
         listener.terminate()
         listener.wait(timeout=5)
-    s.start(['pw-record', '--target', MONO_MIC, os.devnull], 'recorder-on-demand')
-    wait_for(lambda: s.node_state(MONO_MIC) == 'running' and links_into(s, CANCELER_CAPTURE) == {MONO_MIC},
-             'a recorder runs the microphone and the canceler')
+    other = s.start(['pw-record', '--target', STEREO_MIC, os.devnull], 'recorder-other')
+    loopback = s.start(['pw-loopback', '--capture', MONO_MIC, '--capture-props', '{ node.passive = true }',
+                        '--playback-props', f'{{ node.name = {LOOPBACK_MIC} media.class = Audio/Source }}'], 'loopback')
+    wait_for(lambda: s.props_of(LOOPBACK_MIC), 'the loopback microphone')
+    for target in (MONO_MIC, LOOPBACK_MIC):
+        recorder = s.start(['pw-record', '--target', target, os.devnull], 'recorder-on-demand')
+        wait_for(lambda: s.node_state(MONO_MIC) == 'running' and links_into(s, CANCELER_CAPTURE) == {MONO_MIC},
+                 f'a recorder of {target} runs the microphone and the canceler')
+        recorder.terminate()
+        recorder.wait(timeout=5)
+        wait_for(lambda: s.node_state(MONO_MIC) == 'suspended' and links_into(s, CANCELER_CAPTURE) == set(),
+                 f'the microphone suspended once nothing records {target}')
+    for program in (loopback, other):
+        program.terminate()
+        program.wait(timeout=5)
     s.set_entry(ECHO_CANCEL, None)
     told_canceler(s, False, 'off', 'the canceler off')
-    print('Canceler: the microphone stays suspended while sound plays, is metered or is recorded, '
-          'and runs for a recorder of its own')
+    print('Canceler: the microphone stays suspended while sound plays, is metered or is recorded and while another '
+          'microphone is, and runs only while a recorder of its own or of a loopback of it does')
 
 
 def check_told_kept(s):

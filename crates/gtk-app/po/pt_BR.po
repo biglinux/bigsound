@@ -818,8 +818,8 @@ msgstr "Cancelar"
 msgid "Save as profile"
 msgstr "Salvar como perfil"
 
-msgid "Keeps the optimization, the depth, the quick and advanced settings, the equalizer and the depth simulation. Volumes and devices are left out."
-msgstr "Guarda a otimização, a profundidade, as configurações rápidas e avançadas, o equalizador e a simulação de profundidade. Volumes e aparelhos ficam de fora."
+msgid "Keeps the type of device and what you changed in Adjust to my taste. Volumes and devices are left out."
+msgstr "Guarda o tipo de aparelho e o que você mudou em Ajustar ao meu gosto. Volumes e aparelhos ficam de fora."
 
 msgid "Save"
 msgstr "Salvar"
@@ -929,8 +929,8 @@ msgstr "Opções de {preset}"
 msgid "Profile saved by you"
 msgstr "Perfil salvo por você"
 
-msgid "The system output is not a sound card or Bluetooth device. Choose one in the system sound menu."
-msgstr "A saída do sistema não é uma placa de som nem um aparelho Bluetooth. Escolha um no menu de som do sistema."
+msgid "The output in use is not a sound card or Bluetooth device. Choose another one above."
+msgstr "A saída em uso não é uma placa de som nem um aparelho Bluetooth. Escolha outra acima."
 
 msgid "Back to the default of {target}"
 msgstr "Voltar ao padrão de {target}"
@@ -2237,10 +2237,10 @@ msgid "Programs show here when they play or record sound, each with its volume a
 msgstr "Os programas aparecem aqui quando tocam ou gravam som, cada um com seu volume e onde ele toca."
 
 #, rust-format
-msgid "{count} using the microphone"
-msgid_plural "{count} using the microphone"
-msgstr[0] "{count} usando o microfone"
-msgstr[1] "{count} usando o microfone"
+msgid "{count} on the microphone"
+msgid_plural "{count} on the microphone"
+msgstr[0] "{count} no microfone"
+msgstr[1] "{count} no microfone"
 
 msgid "Only my voice"
 msgstr "Só a minha voz"
@@ -2311,8 +2311,8 @@ msgstr "Preparando o microfone…"
 msgid "Your voice was recorded"
 msgstr "Sua voz foi gravada"
 
-msgid "From now on, only your voice gets through. The recording stays on this computer only."
-msgstr "A partir de agora, só sua voz passa. A gravação fica só neste computador."
+msgid "Only my voice turns on with it. The recording stays on this computer only."
+msgstr "Só a minha voz é ligada com ela. A gravação fica só neste computador."
 
 msgid "Your voice was not recorded"
 msgstr "Sua voz não foi gravada"
@@ -3794,3 +3794,39 @@ msgid ""
 msgstr ""
 "Aprende sua voz neste microfone e corrige som abafado, estridente ou com "
 "graves demais nas próximas gravações"
+
+msgid "A microphone setting changed during the recording. Try again and change nothing until it ends."
+msgstr "Uma configuração do microfone mudou durante a gravação. Tente de novo e não mude nada até o fim."
+
+msgid "Applies when the enhancements are on"
+msgstr "Vale quando as melhorias estão ligadas"
+
+msgid "BigSound keeps at most {count} profiles. Delete one and import again."
+msgstr "O BigSound guarda no máximo {count} perfis. Exclua um e importe de novo."
+
+msgid "{name} is ready. Start the music or the video and look here again."
+msgstr "{name} está pronto. Comece a música ou o vídeo e olhe aqui de novo."
+
+msgid "No program is playing"
+msgstr "Nenhum programa está tocando"
+
+msgid "{program} is at 0%"
+msgstr "{program} está em 0%"
+
+msgid "Set it to {base}%"
+msgstr "Pôr em {base}%"
+
+msgid "That low, the sound may play and not be heard."
+msgstr "Tão baixo, o som pode tocar sem que se ouça."
+
+msgid "The microphone stopped sending sound. Check that it is connected and try again."
+msgstr "O microfone parou de mandar som. Confira se ele está conectado e tente de novo."
+
+msgid "The volume of {name} is at {percent}%"
+msgstr "O volume de {name} está em {percent}%"
+
+msgid "Volume at 0%"
+msgstr "Volume em 0%"
+
+msgid "Your voice is being recorded in another window. Try again when it ends."
+msgstr "Sua voz está sendo gravada em outra janela. Tente de novo quando terminar."

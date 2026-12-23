@@ -117,8 +117,13 @@ def mixer_pages(run, view, shot):
     # The volume and the mute land on the card's socket.
     accessible('Volume de TV ou monitor', 'slider').get_value_iface().set_current_value(120)
     wait_for(lambda: all(abs(level - 1.2 ** 3) < 0.01 for level in route(tv, 'hdmi-output-0')['channelVolumes']), 'TV at 120%')
-    wait_for(lambda: accessible('Proteção contra estouro', 'button')
-             and accessible('Acima de 100%, o som pode distorcer.', 'label'), 'the note above 100%')
+    wait_for(lambda: accessible('Acima de 100%, o som pode distorcer.', 'label'), 'the note above 100%')
+    # The protection plays in the graph of the output in use alone.
+    assert accessible('Proteção contra estouro', 'button') is None, 'the way to a protection the TV does not play'
+    speakers = accessible('Volume de Alto-falantes', 'slider').get_value_iface()
+    speakers.set_current_value(120)
+    wait_for(lambda: accessible('Proteção contra estouro', 'button'), 'the way to the protection of the output in use')
+    speakers.set_current_value(40)
     press('Mudo de TV ou monitor', 'toggle button')
     wait_for(lambda: route(tv, 'hdmi-output-0')['mute'], 'TV muted')
     press('Mudo de TV ou monitor', 'toggle button')
@@ -637,7 +642,7 @@ def programs_page(gui, work):
     wait_for(lambda: accessible('Ouvindo o Microfone interno', 'label'), 'what the recorder listens to')
     assert not any('/dev/null' in (label.get_name() or '') for label in accessibles(None, 'label'))
     assert accessible('Volume desta gravação · Quanto o Gravador ouve de você', 'label'), 'what the recording volume is for'
-    wait_for(lambda: subtitle() == '2 tocando · 1 usando o microfone', 'the programs row counts who plays and who records')
+    wait_for(lambda: subtitle() == '2 tocando · 1 no microfone', 'the programs row counts who plays and who records')
     captures.append(shot('programs'))
 
     # A card's meter: silence at rest, a tone near full scale, which plays
@@ -646,14 +651,24 @@ def programs_page(gui, work):
              'the meters of what plays nothing')
     tone = work / 'program-tone.wav'
     write_tone(tone)
+    # What the person does on a card goes on while another program comes and goes.
+    game = accessible('Volume de Jogo', 'slider')
+    kept = lambda: game.get_state_set().contains(Atspi.StateType.FOCUSED)
+    with eis_input().Keyboard() as keys:
+        for _ in range(60):
+            if kept():
+                break
+            keys.press('Tab')
+    assert kept(), 'Tab reaches the game\'s volume'
     bell = start(['pw-cat', '--playback', '-P', '{ application.name = "Sino" }', str(tone)], 'bell')
     wait_for(lambda: level('Sino') == 'Bom nível', 'the tone on its card\'s meter')
-    wait_for(lambda: subtitle() == '3 tocando · 1 usando o microfone', 'the programs row counts the third')
+    wait_for(lambda: subtitle() == '3 tocando · 1 no microfone', 'the programs row counts the third')
+    assert kept(), 'the focus stays on the game as the bell comes'
     press('Mudo de Sino', 'toggle button')
     wait_for(lambda: level('Sino') == 'Mudo', 'a muted program\'s meter')
     bell.terminate()
     bell.wait(timeout=5)
-    wait_for(lambda: accessible('Volume de Sino', 'slider') is None and subtitle() == '2 tocando · 1 usando o microfone',
+    wait_for(lambda: accessible('Volume de Sino', 'slider') is None and subtitle() == '2 tocando · 1 no microfone',
              'the card gone with its program')
 
     # A program's volume and mute land on its stream.
@@ -754,7 +769,7 @@ def one_card_per_recorder(gui, objects, choose, subtitle, zero):
     assert len(list(accessibles('Volume de gravação do Chamada', 'slider'))) == 1, 'one card for the call'
     assert accessible('Volume de gravação do Chamada input', 'slider') is None, 'the card named as the call plays'
     # The call uses the microphone; the recorder still records what plays.
-    wait_for(lambda: subtitle() == '3 tocando · 1 usando o microfone · 1 gravando o som',
+    wait_for(lambda: subtitle() == '3 tocando · 1 no microfone · 1 gravando o som',
              'the programs row counts the call once')
     scroll_to(accessible('gravação do Chamada', 'grouping'))
     capture = gui.shot('programs-one-call')
@@ -2558,24 +2573,6 @@ def output_level(gui, work):
         player.wait(timeout=5)
     print('ok - the output meters read the sound after its volume', flush=True)
     return captures
-
-
-def type_volume(name, percent):
-    """Type `percent` in the volume number of `name` from the keyboard: Tab
-    from Change reaches the number past mute and the slider, Enter edits it,
-    Enter applies it."""
-    number = wait_for(lambda: accessible(f'Volume de {name}, em porcentagem', 'text'), 'the volume number')
-    with eis_input().Keyboard() as keys:
-        press('Trocar onde o som toca', 'toggle button')
-        wait_for(lambda: accessible('Tocar em', 'label'), 'the list of outputs')
-        keys.press('Escape')
-        wait_for(lambda: accessible('Tocar em', 'label') is None, 'the list closed')
-        for _ in range(3):
-            keys.press('Tab')
-        assert number.get_state_set().contains(Atspi.StateType.FOCUSED), 'Tab reaches the number'
-        keys.press('Return')
-        assert number.get_editable_text_iface().set_text_contents(str(percent))
-        keys.press('Return')
 
 
 def opens_on_listen(gui, work):

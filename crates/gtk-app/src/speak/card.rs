@@ -80,8 +80,6 @@ impl MicrophoneCard {
         status.append(&meter);
         let titles = gtk::SizeGroup::new(gtk::SizeGroupMode::Horizontal);
         let volume = VolumeLine::new(false, audio);
-        // The pill says when it is muted; the sidebar and the system menu mute it.
-        volume.mute.set_visible(false);
         let volume_line = line(&line_title(&tr("Volume"), &titles), &volume.root);
         let automatic = gtk::Switch::builder().valign(gtk::Align::Center).build();
         let automatic_words = tr("Adjust the volume automatically");
@@ -361,6 +359,8 @@ impl MicrophoneCard {
             (Readiness::Missing, tr("No input"))
         } else if self.volume.muted() {
             (Readiness::Muted, tr("Muted"))
+        } else if !self.volume.heard() {
+            (Readiness::Muted, tr("Volume at 0%"))
         } else {
             (Readiness::Ready, tr("Ready"))
         };

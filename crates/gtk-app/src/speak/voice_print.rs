@@ -194,7 +194,9 @@ pub(crate) fn delete(opener: &impl IsA<gtk::Widget>, done: impl Fn() + 'static) 
         }
         glib::spawn_future_local(async move {
             let forgotten = match gio::spawn_blocking(microphone_chains::forget_voice).await {
-                Ok(forgotten) => forgotten.map_err(said),
+                Ok(forgotten) => {
+                    forgotten.map_err(|error| crate::cause(&crate::client::Failure::State(error)))
+                }
                 Err(_) => Err(tr("The deletion stopped unexpectedly")),
             };
             if let Err(cause) = forgotten {

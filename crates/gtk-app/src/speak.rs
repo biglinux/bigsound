@@ -153,13 +153,18 @@ fn echo_off() -> String {
 }
 
 /// What echo removal does now, as `processing.lua` tells in `told`, for
-/// the settings `shared`.
-fn canceler_note(shared: &SharedView, told: Option<&Hosted>) -> String {
+/// the settings `shared`, while BigSound's configuration is `loaded`.
+fn canceler_note(shared: &SharedView, told: Option<&Hosted>, loaded: bool) -> String {
     if !shared.mic {
         return tr("Off while the microphone filters are off");
     }
     let Some(told) = told else {
-        return tr("Checking");
+        // Without BigSound's configuration no answer comes.
+        return if loaded {
+            tr("Checking")
+        } else {
+            tr("Not running")
+        };
     };
     match (told.loaded, told.reason.as_str()) {
         (true, _) => tr("People on the call do not hear their own voice back"),
@@ -392,13 +397,30 @@ impl Speak {
     /// The banner with a `fault`'s sentence and fix; it takes no room
     /// without one.
     fn show_fault(&self, fault: Option<(String, Fix)>) {
+        let focus = self.page.root().and_then(|root| root.focus());
+        let focus_lost = fault.is_none()
+            && focus
+                .as_ref()
+                .is_some_and(|focus| focus.is_ancestor(&self.banner));
         self.banner.set_visible(fault.is_some());
         self.banner.set_revealed(fault.is_some());
         if let Some((said, fix)) = fault {
             self.banner_fix.set(fix);
             self.banner.set_button_label(Some(&fix.label()));
             // A banner's title is markup.
-            self.banner.set_title(&glib::markup_escape_text(&said));
+            let title = glib::markup_escape_text(&said);
+            if self.banner.title() != title {
+                self.banner.set_title(&title);
+                if let Some(focus) = focus.filter(|_| self.page.is_mapped()) {
+                    crate::announce(&focus, &said);
+                }
+            }
+        } else {
+            // The same fault again is news again.
+            self.banner.set_title("");
+        }
+        if focus_lost {
+            self.page.child_focus(gtk::DirectionType::TabForward);
         }
     }
 
@@ -475,14 +497,15 @@ mod tests {
         ];
         for (loaded, reason, said) in rows {
             assert_eq!(
-                canceler_note(&on, Some(&told(loaded, reason))),
+                canceler_note(&on, Some(&told(loaded, reason)), true),
                 said,
                 "{reason}"
             );
         }
-        assert_eq!(canceler_note(&on, None), "Checking");
+        assert_eq!(canceler_note(&on, None, true), "Checking");
+        assert_eq!(canceler_note(&on, None, false), "Not running");
         assert_eq!(
-            canceler_note(&SharedView::default(), Some(&told(true, "on"))),
+            canceler_note(&SharedView::default(), Some(&told(true, "on")), true),
             "Off while the microphone filters are off"
         );
     }

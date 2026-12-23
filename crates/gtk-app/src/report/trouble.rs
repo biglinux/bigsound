@@ -456,7 +456,10 @@ impl InUse {
                 .as_ref()
                 .map(|(name, device)| (name.as_str(), device.as_str())),
         );
-        self.adjust.set_sensitive(microphone.is_some());
+        let muted = graph
+            .and_then(|graph| graph.volume_of(graph.default_source()?.id))
+            .is_some_and(|volume| volume.muted);
+        self.adjust.set_sensitive(microphone.is_some() && !muted);
         self.microphone.replace(microphone);
     }
 }

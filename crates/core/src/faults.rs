@@ -338,7 +338,12 @@ fn scan(dir: &Path) -> (Vec<Fault>, Vec<PathBuf>) {
         match pid {
             Some(pid) if Path::new(&format!("/proc/{pid}")).exists() => {
                 let written = entry.metadata().and_then(|meta| meta.modified()).ok();
-                let label = read_regular_file(&path, 64)
+                let text = read_regular_file(&path, 64);
+                if matches!(&text, Err(e) if e.kind() == std::io::ErrorKind::NotFound) {
+                    // Removed since the folder was listed.
+                    continue;
+                }
+                let label = text
                     .ok()
                     .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
                     .filter(|label| label.chars().all(|c| c.is_ascii_graphic()))
@@ -403,6 +408,24 @@ mod tests {
         assert_eq!(read(dir), ["big_loud", "unknown", "unknown"]);
         let labels = ["big_loud", "unknown", "big_eq", "big_loud"].map(String::from);
         assert_eq!(modules(&labels), ["bigeq", "bigloud", "unknown"]);
+    }
+
+    #[test]
+    fn fault_removed_during_scan_skipped() {
+        let scratch = tempfile::tempdir().unwrap();
+        let file = scratch.path().join(format!("{}-55d0", std::process::id()));
+        let done = std::sync::atomic::AtomicBool::new(false);
+        std::thread::scope(|scope| {
+            scope.spawn(|| {
+                while !done.load(std::sync::atomic::Ordering::Relaxed) {
+                    std::fs::write(&file, b"big_loud").unwrap();
+                    std::fs::remove_file(&file).unwrap();
+                }
+            });
+            let unknown = (0..5_000).find(|_| read(scratch.path()).contains(&"unknown".into()));
+            done.store(true, std::sync::atomic::Ordering::Relaxed);
+            assert_eq!(unknown, None);
+        });
     }
 
     /// The labels the hardened plugins of speech-enhancement-native write.

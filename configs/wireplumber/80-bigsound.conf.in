@@ -559,6 +559,10 @@ bigsound.device-caps = {
 #
 #   [mixdown →] hpf_pre → hpf → voice → gate → voiceeq → bigloud
 #
+# The dfn3 graphs hold voice between louder, 18 dB, and quieter, its inverse
+# (quieter_raw for the delayed input VoxLock takes): DeepFilterNet3 takes a
+# voice that peaks under -30 dBFS for noise and removes it. DPDFNet hears it.
+#
 # hpf_pre and hpf are two Butterworth high-passes (24 dB/oct), at 5 Hz
 # while the high-pass is off; voice is the noise model; gate is PipeWire's
 # builtin noisegate, its thresholds at 0 (always open) while the gate is
@@ -596,6 +600,7 @@ bigsound.capture-graphs = {
                 nodes = [
                     { type = builtin name = hpf_pre label = bq_highpass control = { "Freq" = 5.0 "Q" = 0.707 } }
                     { type = builtin name = hpf label = bq_highpass control = { "Freq" = 5.0 "Q" = 0.707 } }
+                    { type = builtin name = louder label = linear control = { "Mult" = 7.943282 } }
                     {
                         type    = ladspa
                         name    = voice
@@ -621,6 +626,7 @@ bigsound.capture-graphs = {
                             "Voice sensitivity (1 sensitive, 3 normal, 5 strict)" = 3.0
                         }
                     }
+                    { type = builtin name = quieter label = linear control = { "Mult" = 0.12589254 } }
                     { type = builtin name = gate label = noisegate control = { "Open Threshold" = 0.0 "Close Threshold" = 0.0 "Attack (s)" = 0.002 "Hold (s)" = 0.11127016653792583 "Release (s)" = 0.17254033307585168 } }
                     {
                         type    = ladspa
@@ -647,8 +653,10 @@ bigsound.capture-graphs = {
                 ]
                 links = [
                     { output = "hpf_pre:Out"     input = "hpf:In" }
-                    { output = "hpf:Out"         input = "voice:Audio In" }
-                    { output = "voice:Audio Out" input = "gate:In" }
+                    { output = "hpf:Out"         input = "louder:In" }
+                    { output = "louder:Out"      input = "voice:Audio In" }
+                    { output = "voice:Audio Out" input = "quieter:In" }
+                    { output = "quieter:Out"     input = "gate:In" }
                     { output = "gate:Out"        input = "voiceeq:Input" }
                     { output = "voiceeq:Output"  input = "bigloud:Input_L" }
                     { output = "voiceeq:Output"  input = "bigloud:Input_R" }
@@ -661,6 +669,7 @@ bigsound.capture-graphs = {
                     { type = builtin name = mixdown label = mixer control = { "Gain 1" = 0.5 "Gain 2" = 0.5 } }
                     { type = builtin name = hpf_pre label = bq_highpass control = { "Freq" = 5.0 "Q" = 0.707 } }
                     { type = builtin name = hpf label = bq_highpass control = { "Freq" = 5.0 "Q" = 0.707 } }
+                    { type = builtin name = louder label = linear control = { "Mult" = 7.943282 } }
                     {
                         type    = ladspa
                         name    = voice
@@ -686,6 +695,7 @@ bigsound.capture-graphs = {
                             "Voice sensitivity (1 sensitive, 3 normal, 5 strict)" = 3.0
                         }
                     }
+                    { type = builtin name = quieter label = linear control = { "Mult" = 0.12589254 } }
                     { type = builtin name = gate label = noisegate control = { "Open Threshold" = 0.0 "Close Threshold" = 0.0 "Attack (s)" = 0.002 "Hold (s)" = 0.11127016653792583 "Release (s)" = 0.17254033307585168 } }
                     {
                         type    = ladspa
@@ -713,8 +723,10 @@ bigsound.capture-graphs = {
                 links = [
                     { output = "mixdown:Out"     input = "hpf_pre:In" }
                     { output = "hpf_pre:Out"     input = "hpf:In" }
-                    { output = "hpf:Out"         input = "voice:Audio In" }
-                    { output = "voice:Audio Out" input = "gate:In" }
+                    { output = "hpf:Out"         input = "louder:In" }
+                    { output = "louder:Out"      input = "voice:Audio In" }
+                    { output = "voice:Audio Out" input = "quieter:In" }
+                    { output = "quieter:Out"     input = "gate:In" }
                     { output = "gate:Out"        input = "voiceeq:Input" }
                     { output = "voiceeq:Output"  input = "bigloud:Input_L" }
                     { output = "voiceeq:Output"  input = "bigloud:Input_R" }
@@ -941,6 +953,7 @@ bigsound.capture-graphs = {
                     { type = builtin name = raw label = copy }
                     { type = builtin name = hpf_pre label = bq_highpass control = { "Freq" = 5.0 "Q" = 0.707 } }
                     { type = builtin name = hpf label = bq_highpass control = { "Freq" = 5.0 "Q" = 0.707 } }
+                    { type = builtin name = louder label = linear control = { "Mult" = 7.943282 } }
                     {
                         type    = ladspa
                         name    = voice
@@ -966,6 +979,8 @@ bigsound.capture-graphs = {
                             "Voice sensitivity (1 sensitive, 3 normal, 5 strict)" = 3.0
                         }
                     }
+                    { type = builtin name = quieter label = linear control = { "Mult" = 0.12589254 } }
+                    { type = builtin name = quieter_raw label = linear control = { "Mult" = 0.12589254 } }
                     {
                         type    = ladspa
                         name    = voxlock
@@ -1003,10 +1018,13 @@ bigsound.capture-graphs = {
                 ]
                 links = [
                     { output = "raw:Out"         input = "hpf_pre:In" }
-                    { output = "voice:Audio In (delayed)" input = "voxlock:Raw" }
+                    { output = "voice:Audio In (delayed)" input = "quieter_raw:In" }
+                    { output = "quieter_raw:Out"          input = "voxlock:Raw" }
                     { output = "hpf_pre:Out"     input = "hpf:In" }
-                    { output = "hpf:Out"         input = "voice:Audio In" }
-                    { output = "voice:Audio Out" input = "voxlock:Input" }
+                    { output = "hpf:Out"         input = "louder:In" }
+                    { output = "louder:Out"      input = "voice:Audio In" }
+                    { output = "voice:Audio Out" input = "quieter:In" }
+                    { output = "quieter:Out"     input = "voxlock:Input" }
                     { output = "voxlock:Output"  input = "gate:In" }
                     { output = "gate:Out"        input = "voiceeq:Input" }
                     { output = "voiceeq:Output"  input = "bigloud:Input_L" }
@@ -1020,6 +1038,7 @@ bigsound.capture-graphs = {
                     { type = builtin name = mixdown label = mixer control = { "Gain 1" = 0.5 "Gain 2" = 0.5 } }
                     { type = builtin name = hpf_pre label = bq_highpass control = { "Freq" = 5.0 "Q" = 0.707 } }
                     { type = builtin name = hpf label = bq_highpass control = { "Freq" = 5.0 "Q" = 0.707 } }
+                    { type = builtin name = louder label = linear control = { "Mult" = 7.943282 } }
                     {
                         type    = ladspa
                         name    = voice
@@ -1045,6 +1064,8 @@ bigsound.capture-graphs = {
                             "Voice sensitivity (1 sensitive, 3 normal, 5 strict)" = 3.0
                         }
                     }
+                    { type = builtin name = quieter label = linear control = { "Mult" = 0.12589254 } }
+                    { type = builtin name = quieter_raw label = linear control = { "Mult" = 0.12589254 } }
                     {
                         type    = ladspa
                         name    = voxlock
@@ -1082,10 +1103,13 @@ bigsound.capture-graphs = {
                 ]
                 links = [
                     { output = "mixdown:Out"     input = "hpf_pre:In" }
-                    { output = "voice:Audio In (delayed)" input = "voxlock:Raw" }
+                    { output = "voice:Audio In (delayed)" input = "quieter_raw:In" }
+                    { output = "quieter_raw:Out"          input = "voxlock:Raw" }
                     { output = "hpf_pre:Out"     input = "hpf:In" }
-                    { output = "hpf:Out"         input = "voice:Audio In" }
-                    { output = "voice:Audio Out" input = "voxlock:Input" }
+                    { output = "hpf:Out"         input = "louder:In" }
+                    { output = "louder:Out"      input = "voice:Audio In" }
+                    { output = "voice:Audio Out" input = "quieter:In" }
+                    { output = "quieter:Out"     input = "voxlock:Input" }
                     { output = "voxlock:Output"  input = "gate:In" }
                     { output = "gate:Out"        input = "voiceeq:Input" }
                     { output = "voiceeq:Output"  input = "bigloud:Input_L" }

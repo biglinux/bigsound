@@ -74,7 +74,9 @@ through the chain.
   so the window asks about it; one that a `node.software-dsp.rules` filter
   of WirePlumber processes plays Original sound too. The profile comes from the `bigsound.profiles`
   section, which holds each bundled profile as `bigsound-core` builds it
-  into an entry; a cargo test checks that both match. An entry the person
+  into an entry; a cargo test checks that both match. The person's own
+  profile of the same name, the `profile.<name>` entry, plays in its place.
+  An entry the person
   chose (`chosen`) always applies. An entry written for the Automatic
   profile (`automatic`) applies while the rules pick that same profile;
   after that, the script plays the profile the rules pick now.
@@ -85,7 +87,8 @@ through the chain.
   `enabled`; the entry of each device where the person left a setting or a
   choice (at most the 16 of `device-controls.json`: the graph, the head
   model, the angle, the value of each control and whether the person chose
-  the profile); what the person said about each output; the programs
+  the profile); what the person said about each output; the person's own
+  profiles under a bundled one's name (`profile.<name>`); the programs
   remembered in **Clearer voice** (`voice.program.<program>`); and
   `revision`. A device without an entry plays what Automatic picks.
 - **bigsound-core** is the library with the BigSound state that does not

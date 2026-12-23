@@ -41,6 +41,15 @@ pub enum Target {
 }
 
 impl Target {
+    /// The targets Automatic may pick a profile with a graph for.
+    pub(crate) const PROCESSED: [Self; 5] = [
+        Target::Notebook,
+        Target::Headphones,
+        Target::Bluetooth,
+        Target::Tv,
+        Target::Speakers,
+    ];
+
     /// The bundled profile tuned for this target.
     pub const fn bundled_profile(self) -> &'static str {
         match self {
@@ -82,6 +91,7 @@ pub(crate) fn original_profile() -> Profile {
         hrtf: Hrtf::default(),
         version: PROFILE_VERSION,
         preset: None,
+        own: false,
     }
 }
 
@@ -112,6 +122,10 @@ pub struct Profile {
     /// RenameProfile write and DeleteProfile removes; `None` for the others.
     #[serde(skip)]
     pub preset: Option<PathBuf>,
+    /// Read from the person's folder: under an included profile's name it
+    /// plays in that one's place.
+    #[serde(skip)]
+    pub own: bool,
 }
 
 /// Version 1: `bigcross:delay_us` is the delay added to the head-shadow
@@ -363,6 +377,7 @@ pub fn load_profiles() -> HashMap<String, Profile> {
                 p.version = PROFILE_VERSION;
             }
             sanitize_profile(&mut p, &path);
+            p.own = source == user_dir;
             map.insert(p.name.clone(), p);
         }
     }
@@ -602,6 +617,7 @@ mod tests {
             hrtf: Hrtf::default(),
             version,
             preset: None,
+            own: false,
         }
     }
 

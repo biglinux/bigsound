@@ -751,6 +751,7 @@ fn snapshot(
         },
         version: PROFILE_VERSION,
         preset: None,
+        own: true,
     })
 }
 

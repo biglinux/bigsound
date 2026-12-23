@@ -654,7 +654,8 @@ class Machine(AudioSession):
         saves a second after the last change, and a WirePlumber killed before
         restarts with older values."""
         lines = (self.tmp / 'state/wireplumber/bigsound-devices').read_text(encoding='utf-8').splitlines()[1:]
-        saved = dict(line.split('=', 1) for line in lines)
+        # WirePlumber writes a key's space, as in a profile's name, as \s.
+        saved = {key.replace('\\s', ' '): value for key, value in (line.split('=', 1) for line in lines)}
 
         def parsed(value):
             try:
@@ -794,6 +795,25 @@ def check_mono_speaker(m):
     wait_for(lambda: MONO_SPEAKER not in m.nodes(), 'the mono speaker gone')
     del m.pipes[MONO_SPEAKER]
     m.expect_level(True, 'the laptop plays processed again after the mono speaker')
+
+
+def check_own_included_profile(m):
+    """A file of the person's under an included profile's name plays in
+    Automatic, once published."""
+    m.cli('profile', 'auto')
+    assert 'choice: automatic' in m.cli('status')
+    own = next(path for path in (m.config / 'bigsound/profiles').glob('*.json')
+               if json.loads(path.read_text(encoding='utf-8'))['name'] == PROFILE[LAPTOP])
+    kept = own.read_text(encoding='utf-8')
+    profile = json.loads(kept)
+    profile['params']['bigbass:mix'] = 0.9
+    own.write_text(json.dumps(profile), encoding='utf-8')
+    m.cli('sync')
+    wait_for(lambda: m.graph_holds(LAPTOP, profile['params']), 'the person\'s own Laptop Speaker plays in Automatic')
+    own.write_text(kept, encoding='utf-8')
+    m.cli('sync')
+    m.expect(LAPTOP, 'the person\'s copy of an included profile plays in Automatic')
+    m.cli('profile', 'apply', PROFILE[LAPTOP])
 
 
 def check_graph_while_suspended(m):
@@ -1036,6 +1056,7 @@ def check_off_and_on(m, processed):
 
 def scenario(m):
     processed = check_default_device(m)
+    check_own_included_profile(m)
     check_mono_speaker(m)
     check_bluetooth(m)
     check_adjusted_controls(m)

@@ -766,6 +766,7 @@ mod tests {
             hrtf: Hrtf { model },
             version: PROFILE_VERSION,
             preset: None,
+            own: false,
         };
         (profile, sofa_file)
     }
@@ -843,6 +844,7 @@ mod tests {
             },
             version: PROFILE_VERSION,
             preset: None,
+            own: false,
         };
         let file: serde_json::Value =
             serde_json::from_str(&preset_file(&profile, Some(b"abc")).unwrap()).unwrap();

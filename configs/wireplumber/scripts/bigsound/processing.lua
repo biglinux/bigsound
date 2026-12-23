@@ -16,6 +16,8 @@
 --                    "params": { "<node>:<control>": <value>, ... },
 --                    "chosen": true | "automatic": <profile> }
 --   output.<key> = { "headphone": <bool>, "speaker": <bool> }
+--   profile.<name> = what an entry of `device.` holds, without "chosen" or
+--                    "automatic"
 --
 -- Its voice.program.* entries are voice-cleanup.lua's; the Clearer voice filter (see
 -- below) loads while one is "1".
@@ -25,7 +27,8 @@
 --
 -- Automatic is decided here: an output plays the profile of the last
 -- rule of the "bigsound.rules" section that matches it, as the section
--- "bigsound.profiles" renders it, or Original sound while no rule does,
+-- "bigsound.profiles" renders it, the person's own of that name in its
+-- place (the `profile.` entry), or Original sound while no rule does,
 -- unless its entry was chosen by the person ("chosen") or was written for
 -- the profile the rules pick now ("automatic"), which it plays instead. The
 -- `output.` entry says what the person told of the output on that Route: a
@@ -274,6 +277,7 @@ local TAP = "tap"
 local TAP_TOKENS = 16777215
 local ENTRY = "device."
 local ANSWER = "output."
+local PROFILE = "profile."
 -- The HRTF mixers' gains change in up to `steps` steps `interval` ms
 -- apart, one step per sixteenth of the largest change: a large move of the
 -- amount takes them all, a small one none.
@@ -734,7 +738,8 @@ end
 
 -- What `output` plays: its entry while it has no `automatic` (the person
 -- chose it) or Automatic still picks the profile it names, else
--- Automatic's pick as "bigsound.profiles" holds it, with the values the
+-- Automatic's pick as the person's file of that name or
+-- "bigsound.profiles" holds it, with the values the
 -- entry's corrections set over any profile ("carried"), which belong to
 -- the device and not to a pick.
 local function entry_of (output)
@@ -744,7 +749,8 @@ local function entry_of (output)
   if type (entry) == "table" and (entry.automatic == nil or entry.automatic == automatic) then
     return entry
   end
-  local pick = automatic and bundled [automatic]
+  local own = automatic and devices:get (PROFILE .. automatic)
+  local pick = own and Json.Raw (own):parse () or automatic and bundled [automatic]
   if not pick or automatic == ORIGINAL or type (entry) ~= "table"
       or type (entry.carried) ~= "table" then
     return pick

@@ -16,7 +16,7 @@ use crate::adjustments::Adjustments;
 use crate::controls::{HRTF_MODE, all_values, correction_values, hrtf_voicing, with_defaults};
 use crate::correction::Corrections;
 use crate::head_model::{Angle, HeadModel};
-use crate::profiles::{ORIGINAL, Profile, restore};
+use crate::profiles::{ORIGINAL, Profile, Target, restore};
 use crate::state_files::Files;
 use crate::voice;
 use serde::Deserialize;
@@ -60,6 +60,11 @@ pub const ENTRY_PREFIX: &str = "device.";
 /// which `processing.lua` reads when it picks the output's profile in
 /// Automatic.
 pub const ANSWER_PREFIX: &str = "output.";
+
+/// What starts the [`DEVICES`] entry of a profile the person keeps under an
+/// included one's name, which follows: a [`device_entry`], which
+/// `processing.lua` plays where Automatic picks that name.
+const PROFILE_PREFIX: &str = "profile.";
 
 /// The [`DEVICES`] entry of the outputs the sound plays on at once,
 /// `{"outputs": [<node.name>, ...], "sync_ms": <ms>}`, absent while it plays
@@ -197,7 +202,7 @@ pub fn choice_entry(
 /// entry to remove, as `(name, None)`. Removed are the entries of devices
 /// neither in `devices` nor remembered in `adjustments` (see
 /// [`crate::adjustments::LIMIT`]), and the answers of outputs the person no
-/// longer said anything of.
+/// longer said anything of, and the profiles that are gone.
 ///
 /// # Panics
 ///
@@ -234,7 +239,11 @@ pub fn entry_writes(
         let stale = !devices.contains_key(name)
             && match name.strip_prefix(ENTRY_PREFIX) {
                 Some(key) => adjustments.get(key).is_none(),
-                None => name.starts_with(ANSWER_PREFIX) || name == MULTI_OUTPUT,
+                None => {
+                    name.starts_with(ANSWER_PREFIX)
+                        || name.starts_with(PROFILE_PREFIX)
+                        || name == MULTI_OUTPUT
+                }
             };
         if stale {
             writes.push((name.clone(), None));
@@ -274,6 +283,28 @@ fn remembered_entries(
     entries
 }
 
+/// The entry of each profile of the person's that takes an included one's
+/// name, by its key (see [`PROFILE_PREFIX`]).
+fn included_copies(
+    profiles: &HashMap<String, Profile>,
+    playable: &impl Fn(&HeadModel) -> HeadModel,
+) -> BTreeMap<String, serde_json::Value> {
+    Target::PROCESSED
+        .iter()
+        .filter_map(|target| profiles.get(target.bundled_profile()))
+        .filter(|profile| profile.own)
+        .map(|profile| {
+            let entry = device_entry(
+                &profile.name,
+                &playable(&profile.hrtf.model),
+                &with_defaults(&profile.params),
+                &Corrections::default(),
+            );
+            (format!("{PROFILE_PREFIX}{}", profile.name), entry)
+        })
+        .collect()
+}
+
 /// The writes that bring the Voice entries of `written`, the subject-0
 /// entries of [`DEVICES`], in line with `programs`: one per remembered
 /// program, then the removal of each program not remembered.
@@ -301,7 +332,9 @@ fn voice_writes(
 
 /// The writes that bring `written`, the subject-0 entries of [`DEVICES`],
 /// in line with `files`, in this order: `extra`, the writes of keys no file
-/// of BigSound renders itself, the entry of every device they remember and what the person said of each output (see [`entry_writes`]),
+/// of BigSound renders itself, the entry of every device they remember, of
+/// each profile of the person's under an included one's name and what the
+/// person said of each output (see [`entry_writes`]),
 /// the programs Voice remembers (see [`crate::voice`]), then [`ENABLED`],
 /// before which a device in Original sound never gets the chain, then, when
 /// `files` changed (see [`Files::changed`]) or any of these writes is due,
@@ -316,7 +349,8 @@ pub fn mirror_writes(
     profiles: &HashMap<String, Profile>,
     playable: impl Fn(&HeadModel) -> HeadModel,
 ) -> Vec<(String, Option<String>)> {
-    let devices = remembered_entries(files, profiles, &playable);
+    let mut devices = remembered_entries(files, profiles, &playable);
+    devices.extend(included_copies(profiles, &playable));
     let mut writes = extra;
     writes.extend(entry_writes(written, devices, &files.adjustments));
     writes.extend(voice_writes(written, &files.voice_programs));
@@ -962,6 +996,22 @@ mod tests {
             mirror_writes(&written, Vec::new(), &unchanged, &profiles, Clone::clone),
             wanted
         );
+        // A copy of the person's under an included name plays where
+        // Automatic picks that name, until its file goes.
+        publish(&mut written, wanted.to_vec());
+        let mut copied = profiles.clone();
+        let bluetooth = copied.get_mut("Bluetooth").unwrap();
+        bluetooth.own = true;
+        bluetooth.params.insert("bigbass:mix".into(), 0.9);
+        let writes = mirror_writes(&written, Vec::new(), &unchanged, &copied, Clone::clone);
+        let keys: Vec<&str> = writes.iter().map(|(key, _)| key.as_str()).collect();
+        assert_eq!(keys, ["profile.Bluetooth", REVISION]);
+        let held: serde_json::Value =
+            serde_json::from_str(writes[0].1.as_deref().unwrap()).unwrap();
+        assert_eq!(held["params"]["bigbass:mix"], 0.9);
+        publish(&mut written, writes);
+        let writes = mirror_writes(&written, Vec::new(), &unchanged, &profiles, Clone::clone);
+        assert_eq!(writes[0], ("profile.Bluetooth".to_string(), None));
     }
 
     /// An entry saved before version 2 says nothing of who chose it; the

@@ -28,7 +28,6 @@ use crate::{Error, confine, hrir, sofa};
 use big_os_kit::subprocess::{BigSubprocessError, BigSubprocessOutputMode, BigSubprocessSpec};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 /// The largest SOFA file accepted: SADIE II's 48 kHz sets are 36 MB.
@@ -334,26 +333,29 @@ fn failed(what: &str, path: &Path, e: std::io::Error) -> Error {
     Error::Failed(format!("{what} {}: {e}", path.display()))
 }
 
-/// A new, empty directory in `models`, for the sets of model `sha256`
-/// while they are built. Its name starts with a dot, which [`list`] skips.
-fn building_dir(models: &Path, sha256: &str) -> Result<PathBuf, Error> {
-    static NEXT: AtomicU64 = AtomicU64::new(0);
+/// A folder of this process in `models`, for a model while it is built, gone
+/// when dropped; one of a process killed meanwhile goes too. Its name starts
+/// with a dot, which [`list`] skips.
+fn staging(models: &Path) -> Result<big_os_kit::file_io::OwnedPrivateDirectory, Error> {
     let mut builder = std::fs::DirBuilder::new();
     std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
     builder
         .recursive(true)
         .create(models)
         .map_err(|e| failed("creating", models, e))?;
-    let building = models.join(format!(
-        ".{sha256}.{}-{}",
-        std::process::id(),
-        NEXT.fetch_add(1, Ordering::Relaxed)
-    ));
+    big_os_kit::file_io::OwnedPrivateDirectory::create(models, ".building")
+        .map_err(|e| failed("creating a folder in", models, e))
+}
+
+/// A new, empty folder in `staging` for the builder to write the sets in.
+fn sets_folder(staging: &Path) -> Result<PathBuf, Error> {
+    let folder = staging.join("sets");
+    let mut builder = std::fs::DirBuilder::new();
+    std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
     builder
-        .recursive(false)
-        .create(&building)
-        .map_err(|e| failed("creating", &building, e))?;
-    Ok(building)
+        .create(&folder)
+        .map_err(|e| failed("creating", &folder, e))?;
+    Ok(folder)
 }
 
 /// [`add`] into `models`, the sets built by `builder` within `timeout`.
@@ -369,38 +371,32 @@ fn store(
     if let Some(stored) = find_in(models, &sha256) {
         return Ok(stored);
     }
-    let building = building_dir(models, &sha256)?;
+    let staging = staging(models)?;
+    let building = sets_folder(staging.path())?;
     // The builder may write anywhere in `building`, so the SOFA file it
     // reads waits beside it and moves in once the sets are built.
-    let input = building.with_added_extension("sofa");
-    let result = (|| {
-        std::fs::write(&input, bytes).map_err(|e| failed("writing", &input, e))?;
-        build_in_child(builder, &input, &building, timeout)?;
-        let sofa = building.join("head.sofa");
-        big_os_kit::file_io::rename(&input, &sofa).map_err(|e| failed("storing", &sofa, e))?;
-        let named = building.join("name");
-        std::fs::write(&named, name).map_err(|e| failed("writing", &named, e))?;
-        let model = models.join(&sha256);
-        // A directory without its SOFA file or name is what an interrupted
-        // removal left: it would refuse the model for good.
-        if find_in(models, &sha256).is_none()
-            && let Err(e) = std::fs::remove_dir_all(&model)
-            && e.kind() != std::io::ErrorKind::NotFound
-        {
-            return Err(failed("removing", &model, e));
-        }
-        match big_os_kit::file_io::rename(&building, &model) {
-            Ok(()) => Ok(()),
-            // Loaded at the same time by another program, which won.
-            Err(_) if find_in(models, &sha256).is_some() => Ok(()),
-            Err(e) => Err(failed("storing", &model, e)),
-        }
-    })();
-    // What is left is a part of a model; the failure to report is the
-    // building's own.
-    let _ = std::fs::remove_file(&input);
-    let _ = std::fs::remove_dir_all(&building);
-    result?;
+    let input = staging.path().join("head.sofa");
+    std::fs::write(&input, bytes).map_err(|e| failed("writing", &input, e))?;
+    build_in_child(builder, &input, &building, timeout)?;
+    let sofa = building.join("head.sofa");
+    big_os_kit::file_io::rename(&input, &sofa).map_err(|e| failed("storing", &sofa, e))?;
+    let named = building.join("name");
+    std::fs::write(&named, name).map_err(|e| failed("writing", &named, e))?;
+    let model = models.join(&sha256);
+    // A directory without its SOFA file or name is what an interrupted
+    // removal left: it would refuse the model for good.
+    if find_in(models, &sha256).is_none()
+        && let Err(e) = std::fs::remove_dir_all(&model)
+        && e.kind() != std::io::ErrorKind::NotFound
+    {
+        return Err(failed("removing", &model, e));
+    }
+    if let Err(e) = big_os_kit::file_io::rename(&building, &model)
+        // Loaded at the same time by another program, which won.
+        && find_in(models, &sha256).is_none()
+    {
+        return Err(failed("storing", &model, e));
+    }
     find_in(models, &sha256)
         .ok_or_else(|| Error::Failed(format!("{sha256} is incomplete after building")))
 }
@@ -408,20 +404,17 @@ fn store(
 /// [`ensure_sets`] for model `sha256` stored in `models`, which lacks them.
 fn rebuild(models: &Path, builder: &Path, timeout: Duration, sha256: &str) -> Result<(), Error> {
     let model = models.join(sha256);
-    let building = building_dir(models, sha256)?;
-    let result = (|| {
-        build_in_child(builder, &model.join("head.sofa"), &building, timeout)?;
-        for file in grid_files() {
-            let (from, to) = (building.join(&file), model.join(&file));
-            big_os_kit::file_io::rename(&from, &to).map_err(|e| failed("storing", &to, e))?;
-        }
-        for former in ["hrir-natural.wav", "hrir-intense.wav"] {
-            let _ = std::fs::remove_file(model.join(former));
-        }
-        Ok(())
-    })();
-    let _ = std::fs::remove_dir_all(&building);
-    result
+    let staging = staging(models)?;
+    let building = sets_folder(staging.path())?;
+    build_in_child(builder, &model.join("head.sofa"), &building, timeout)?;
+    for file in grid_files() {
+        let (from, to) = (building.join(&file), model.join(&file));
+        big_os_kit::file_io::rename(&from, &to).map_err(|e| failed("storing", &to, e))?;
+    }
+    for former in ["hrir-natural.wav", "hrir-intense.wav"] {
+        let _ = std::fs::remove_file(model.join(former));
+    }
+    Ok(())
 }
 
 /// Run [`build`] on `sofa` into `out` in a child of `builder`, in a process

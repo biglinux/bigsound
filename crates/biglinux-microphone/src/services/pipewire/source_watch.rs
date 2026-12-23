@@ -12,7 +12,7 @@ use pw::spa::{
     pod::{Pod, Value, ValueArray},
 };
 use std::{
-    cell::RefCell,
+    cell::{Cell, RefCell},
     collections::{BTreeMap, BTreeSet},
     rc::Rc,
     sync::{Arc, Condvar, Mutex},
@@ -607,17 +607,21 @@ fn follow_recorder(
         return;
     };
     let owner = shared.clone();
+    // An event of a state change alone carries no properties.
+    let meter = Cell::new(false);
     let listener = node
         .add_listener_local()
         .info(move |info| {
-            let is_true = |key| {
-                info.props()
-                    .and_then(|props| props.get(key))
-                    .is_some_and(|value| value == "true")
-            };
-            let recording = info.as_raw().state == pw::sys::pw_node_state_PW_NODE_STATE_RUNNING
-                && !is_true("node.passive")
-                && !is_true("stream.monitor");
+            if info.change_mask().contains(pw::node::NodeChangeMask::PROPS) {
+                let is_true = |key| {
+                    info.props()
+                        .and_then(|props| props.get(key))
+                        .is_some_and(|value| value == "true")
+                };
+                meter.set(is_true("node.passive") || is_true("stream.monitor"));
+            }
+            let recording =
+                info.as_raw().state == pw::sys::pw_node_state_PW_NODE_STATE_RUNNING && !meter.get();
             let changed = owner.state.lock().is_ok_and(|mut s| {
                 if recording {
                     s.recording.insert(id)

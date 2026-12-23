@@ -553,7 +553,7 @@ def check_low_microphone_leveled(s):
 def check_only_recorders_wake_the_level(s):
     """With nobody recording the default microphone, the level daemon opens
     and adjusts nothing: not for a program that records another microphone,
-    not for a volume meter."""
+    not for a volume meter, whether it keeps the microphone running or not."""
     default = ('pw-metadata', '-n', 'default', '0', 'default.configured.audio.source')
     # WirePlumber moves these with the default: one's microphone went, the
     # other's was the default itself (linking.follow-default-target).
@@ -567,17 +567,30 @@ def check_only_recorders_wake_the_level(s):
     wait_for(lambda: s.node_state(PIPE_MIC) != 'running', 'the default microphone at rest')
     daemon = s.start([str(s.target / 'biglinux-microphone-cli'), 'agc'], 'agc-idle')
     for what, target, props in (('a recorder of another microphone', STEREO_MIC, {}),
-                                ('a volume meter', PIPE_MIC, {'stream.monitor': 'true', 'node.passive': 'true'})):
+                                ('a passive volume meter', PIPE_MIC,
+                                 {'stream.monitor': 'true', 'node.passive': 'true'}),
+                                ('a running volume meter', PIPE_MIC, {'stream.monitor': 'true'})):
         name = 'qa-not-a-recorder'
         listener = s.start(['pw-record', '--target', target, '--properties', json.dumps({**props, 'node.name': name}),
                             os.devnull], name)
         wait_for(lambda target=target: links_into(s, name) == {target}, f'{what} linked')
-        assert not routing.holds_for(lambda: s.node_state(PIPE_MIC) == 'running', 0, 5), f'{what} opens the microphone'
+        assert not routing.holds_for(lambda: s.props_of(METER), 0, 5), f'{what} opens the microphone'
         assert source_percent(s, PIPE_MIC) == 40, f'{what} moves the volume to {source_percent(s, PIPE_MIC)}%'
         listener.terminate()
         listener.wait(timeout=5)
+    passive = s.start(['pw-record', '--target', PIPE_MIC, '--properties',
+                       json.dumps({'node.passive': 'true', 'node.name': 'qa-passive'}), os.devnull], 'passive-meter')
+    wait_for(lambda: links_into(s, 'qa-passive') == {PIPE_MIC}, 'a passive meter linked')
     recorder = s.start(['pw-record', '--target', PIPE_MIC, os.devnull], 'recorder-of-the-default')
+    wait_for(lambda: s.node_state('qa-passive') == 'running', 'the passive meter runs with the recorder')
     wait_for(lambda: source_percent(s, PIPE_MIC) != 40, 'the volume follows a recorder', 30)
+    recorder.terminate()
+    recorder.wait(timeout=5)
+    wait_for(lambda: s.node_state(PIPE_MIC) != 'running', 'the microphone at rest beside a passive meter', 15)
+    passive.terminate()
+    passive.wait(timeout=5)
+    recorder = s.start(['pw-record', '--target', PIPE_MIC, os.devnull], 'recorder-of-the-default')
+    wait_for(lambda: s.node_state(METER) == 'running', 'the level measured again', 15)
     # The daemon starts over on limits drawn: the meter that follows stays.
     def meter():
         return s.props_of(METER) and s.props_of(METER)['object.serial']
@@ -1813,8 +1826,9 @@ def check_canary(s):
 
 def check_start_canary(s):
     """A plugin that ends PipeWire while it starts, before the microphone is
-    said to run, is counted too: two such starts mark it at the third, and
-    the microphone records without it."""
+    said to run, is counted too, after a volume meter that linked first and
+    started nothing: two such starts mark it at the third, and the
+    microphone records without it."""
     recorder = next(p for p in reversed(s.children) if p.args[0] == 'pw-record' and p.poll() is None)
     recorder.terminate()
     recorder.wait(timeout=5)
@@ -1823,6 +1837,11 @@ def check_start_canary(s):
     wait_for(lambda: (s.capturing() or {}).get(MONO_MIC) == {'graph': 'voice', 'model': EXIT_MODEL},
              'the graph waiting in the microphone')
     wait_for(lambda: mirror_saved(s) and not s.canary_counts(), 'the mirror saved and nothing counted')
+    s.start(['pw-record', '--target', MONO_MIC, '--properties',
+             json.dumps({'stream.monitor': 'true', 'node.passive': 'true'}), os.devnull], 'meter-exit')
+    wait_for(lambda: s.canary_counts().get(EXIT_LABEL) == 1, 'the link of the meter counted')
+    wait_for(lambda: not s.canary_counts(), 'the count of the meter taken back', 10)
+    assert s.node_state(MONO_MIC) == 'suspended' and s.pipewire.poll() is None, 'the meter started the microphone'
     s.start(['pw-record', '--target', MONO_MIC, os.devnull], 'recorder-exit')
     for count in (1, 2):
         wait_for(lambda: s.pipewire.poll() is not None, f'start {count} ends PipeWire')

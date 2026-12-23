@@ -226,7 +226,8 @@
 -- down and leaves no file. Before a recorder is linked to a microphone with
 -- such a graph, the first time in a run of WirePlumber, the script counts
 -- a start of each of its plugins in the "bigsound-canary" state, saved at
--- once, and takes it back CANARY_MS later; a count of two when a graph
+-- once, and takes it back CANARY_MS after they start; a link that starts none,
+-- a volume meter's, leaves the next one to count. A count of two when a graph
 -- loads marks the plugin instead. Counts a run left stand only when
 -- PipeWire started again since. No graph holding a marked plugin loads: an
 -- output plays Original sound instead, a microphone no graph, and `listening`
@@ -413,7 +414,8 @@ end
 if not same_pipewire or last_run.graph ~= GRAPH_KEY then
   pipewire:save ({ cookie = cookie, graph = GRAPH_KEY, legacy = legacy_graph and "true" or nil })
 end
--- labels whose start this run counted
+-- plugin label → the start this run counted: whether a microphone ran the
+-- plugin since (`running`), and which timeout takes it back (`attempt`)
 local armed = {}
 -- Whether this run judged the starts of OPTIONAL (see blame_optional).
 local optional_judged = false
@@ -935,16 +937,29 @@ local function canary_fault (labels)
 end
 
 -- Count a start of each of `labels` not counted in this run, and take it
--- back once it has run for CANARY_MS.
-local function arm (labels)
+-- back once it has run for CANARY_MS. A start whose microphone never left
+-- "suspended", not `running`, ran no plugin: the next one counts again.
+local function arm (labels, running)
   for _, label in ipairs (labels) do
-    if not armed [label] then
-      armed [label] = true
+    local start = armed [label]
+    if not start then
+      start = { attempt = 0 }
+      armed [label] = start
       starts [label] = tostring ((tonumber (starts [label]) or 0) + 1)
       save_canary ()
+    end
+    if not start.running then
+      start.running = running
+      start.attempt = start.attempt + 1
+      local attempt = start.attempt
       Core.timeout_add (CANARY_MS, function ()
-        starts [label] = nil
-        save_canary ()
+        if start.attempt == attempt then
+          starts [label] = nil
+          save_canary ()
+          if not start.running then
+            armed [label] = nil
+          end
+        end
         return false
       end)
     end
@@ -1009,7 +1024,7 @@ local function arm_node (key)
     arm_hosted (echo, GTCRN)
     arm_canceler_optional (text)
   elseif nodes [key].microphone and text then
-    arm (labels_of (text))
+    arm (labels_of (text), nodes [key].proxy:get_state () ~= "suspended")
   end
 end
 
@@ -1282,7 +1297,7 @@ local function apply_microphone (key)
   if holder ~= key then
     arm_canceler_optional (text)
   elseif text and nodes [key].proxy:get_state () ~= "suspended" then
-    arm (labels_of (text))
+    arm (labels_of (text), true)
   end
   local gate = gate_of (params)
   hold (holder, model, text, params, held [holder] ~= nil and held [holder].gate ~= gate)

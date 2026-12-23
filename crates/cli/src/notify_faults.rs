@@ -41,7 +41,7 @@ use std::collections::HashMap;
 use std::path::Path;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, mpsc};
-use std::time::Duration;
+use std::time::{Duration, SystemTime};
 use zbus::names::UniqueName;
 use zbus::zvariant::Variant;
 
@@ -103,6 +103,9 @@ unsafe fn init_i18n() {
 enum Event {
     /// A fault file or a canceler's notice came or went.
     Folder,
+    /// The marks were asked to go at this time, here or elsewhere (see
+    /// [`faults::reset`]).
+    Reset(SystemTime),
     /// The person chose Try again on the notification on screen.
     TryAgain,
     /// The notification on screen was closed.
@@ -170,9 +173,8 @@ pub fn run(identity: Identity) -> Result<()> {
             .context("spawning the click thread")?;
     }
     let mut told = Told::default();
-    // The faults standing when Try again reset the marks: their instances
-    // go as the graphs reload, and marking them again would keep the
-    // plugins out.
+    // The faults standing when the marks were reset: their instances go as
+    // the graphs reload, and marking them again would keep the plugins out.
     let mut reset: Vec<faults::Fault> = Vec::new();
     let mut tried = 0;
     loop {
@@ -216,15 +218,25 @@ pub fn run(identity: Identity) -> Result<()> {
                 .with_context(|| format!("the watch on {} ended", dir.display()))?,
         };
         tried = 0;
-        if let Event::TryAgain = event {
-            // Read before the marks go: an instance that fails while the
-            // reset runs writes a file this does not hold, and counts.
-            let before = faults::standing(&dir);
-            if try_again(identity, &conn, &shown) {
-                reset = before;
-                // What fails again is told again.
-                told = Told::default();
+        let at = match event {
+            Event::Folder | Event::Closed => None,
+            Event::Reset(at) => {
+                withdraw(&conn, &shown);
+                Some(at)
             }
+            Event::TryAgain => {
+                let at = SystemTime::now();
+                try_again(identity, &conn, &shown).then_some(at)
+            }
+        };
+        if let Some(at) = at {
+            // An instance that failed since wrote its file later, and counts.
+            reset = faults::standing(&dir)
+                .into_iter()
+                .filter(|fault| fault.written.is_some_and(|written| written <= at))
+                .collect();
+            // What fails again is told again.
+            told = Told::default();
         }
     }
 }
@@ -427,8 +439,8 @@ fn tell(conn: &zbus::Connection, shown: &AtomicU32, newly: &[String]) -> bool {
     }
 }
 
-/// Send [`Event::Folder`] to `events` whenever a file in one of `dirs`
-/// comes or goes, each made first: a path unit reloaded in the session has
+/// Send `events` an [`Event::Folder`] whenever a file in one of `dirs` comes
+/// or goes, an [`Event::Reset`] for the file of a reset, each folder made first: a path unit reloaded in the session has
 /// not made a folder it watches since. The thread that sends them runs
 /// until the process ends.
 fn watch(dirs: &[&Path], events: mpsc::Sender<Event>) -> Result<()> {
@@ -463,17 +475,48 @@ fn watch(dirs: &[&Path], events: mpsc::Sender<Event>) -> Result<()> {
         .spawn(move || {
             let mut buffer = [0_u8; 4096];
             loop {
-                if let Err(e) = inotify.read(&mut buffer) {
-                    redact::warn(&format!("reading inotify events: {e}"));
-                    return;
-                }
-                if events.send(Event::Folder).is_err() {
+                let read = match inotify.read(&mut buffer) {
+                    Ok(read) => read,
+                    Err(e) => {
+                        redact::warn(&format!("reading inotify events: {e}"));
+                        return;
+                    }
+                };
+                // The latest reset holds for every file written before it; it
+                // goes first, so no other change marks them again.
+                let reset = names(&buffer[..read])
+                    .into_iter()
+                    .filter_map(faults::reset_time)
+                    .max();
+                let event = reset.map_or(Event::Folder, Event::Reset);
+                if events.send(event).is_err() {
                     return;
                 }
             }
         })
         .context("spawning the watch thread")?;
     Ok(())
+}
+
+/// The file names in `events`, whole `struct inotify_event` records as
+/// `inotify(7)` lays them out: a header of four 32-bit fields, the last the
+/// length of the name after it, which NUL bytes pad.
+fn names(mut events: &[u8]) -> Vec<&str> {
+    let mut names = Vec::new();
+    while let Some((header, rest)) = events.split_first_chunk::<16>() {
+        let [.., a, b, c, d] = *header;
+        let length = u32::from_ne_bytes([a, b, c, d]) as usize;
+        let Some((name, after)) = rest.split_at_checked(length) else {
+            break;
+        };
+        names.extend(
+            std::ffi::CStr::from_bytes_until_nul(name)
+                .ok()
+                .and_then(|name| name.to_str().ok()),
+        );
+        events = after;
+    }
+    names
 }
 
 /// Whether the window runs: it owns its application id on the bus.
@@ -746,6 +789,21 @@ mod tests {
         let again = [fault("7-a0", 3, "big_loud")];
         assert_eq!(not_reset(&again, &mut reset), ["big_loud"]);
         assert!(reset.is_empty(), "a reset fault that changed is forgotten");
+    }
+
+    /// Guards: recovery: a reset file tells its own time, among others that
+    /// come with it, and any other file is only a change of the folder.
+    #[test]
+    fn reset_file_tells_its_time() {
+        let dir = tempfile::tempdir().unwrap();
+        let (events_to, events) = mpsc::channel();
+        watch(&[dir.path()], events_to).unwrap();
+        let next = || events.recv_timeout(Duration::from_secs(5)).unwrap();
+        std::fs::write(dir.path().join("12-ab"), b"big_loud").unwrap();
+        assert!(matches!(next(), Event::Folder));
+        std::fs::write(dir.path().join("reset-1700000000123456789"), b"").unwrap();
+        let at = std::time::UNIX_EPOCH + Duration::from_nanos(1_700_000_000_123_456_789);
+        assert!(matches!(next(), Event::Reset(told) if told == at));
     }
 
     #[test]

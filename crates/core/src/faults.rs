@@ -12,6 +12,7 @@ use crate::metadata::Entries;
 use crate::sound::Sound;
 use crate::state_files::read_regular_file;
 use std::path::{Path, PathBuf};
+use std::time::{Duration, SystemTime};
 
 /// The mirror key that marks a plugin as failed, the plugin's label after
 /// it: `fault.deep_filter_net3_rs_mono`.
@@ -69,30 +70,44 @@ pub fn mark(sound: &mut Sound, labels: &[String]) -> Result<(), Error> {
 ///
 /// Those of [`Sound::change_device_entries`].
 pub fn reset(sound: &mut Sound) -> Result<Vec<String>, Error> {
-    let reset: Vec<String> = sound
+    // Before the marks go: a failed instance's file stands until its graph
+    // reloads, and a notifier that wakes meanwhile would mark it again.
+    if let Some(dir) = dir() {
+        tell_reset(&dir, SystemTime::now());
+    }
+    Ok(sound
         .change_device_entries(reset_writes)?
         .iter()
         .map(|(key, _)| key.trim_start_matches(MARK_PREFIX).to_owned())
-        .collect();
-    if !reset.is_empty()
-        && let Some(dir) = dir()
-    {
-        wake_notifier(&dir);
-    }
-    Ok(reset)
+        .collect())
 }
 
-/// Make and remove a file in the fault folder `dir`, which a running
-/// `bigsound notify-faults` watches: it reads the marks again. Without the
-/// folder no notifier ran.
-fn wake_notifier(dir: &Path) {
-    let file = dir.join("reset");
+/// What the name of the file [`tell_reset`] makes starts with, before the
+/// nanoseconds since the epoch.
+const RESET_PREFIX: &str = "reset-";
+
+/// Make and remove a file in the fault folder `dir` whose name tells a
+/// running `bigsound notify-faults`, which watches it, that the faults
+/// written until `at` are reset. Without the folder no notifier runs.
+fn tell_reset(dir: &Path, at: SystemTime) {
+    let nanos = at
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_nanos();
+    let file = dir.join(format!("{RESET_PREFIX}{nanos}"));
     let made = std::fs::write(&file, b"").and_then(|()| std::fs::remove_file(&file));
     if let Err(e) = made
         && e.kind() != std::io::ErrorKind::NotFound
     {
         crate::redact::warn(&format!("{}: {e}", file.display()));
     }
+}
+
+/// When [`reset`] was asked for, from the name of the file it makes in the
+/// fault folder; `None` for any other file.
+pub fn reset_time(name: &str) -> Option<SystemTime> {
+    let nanos = name.strip_prefix(RESET_PREFIX)?.parse().ok()?;
+    SystemTime::UNIX_EPOCH.checked_add(Duration::from_nanos(nanos))
 }
 
 /// Forget the starts `processing.lua` counted in its `bigsound-canary` state
@@ -173,7 +188,7 @@ pub struct Fault {
     pub file: PathBuf,
     /// When the instance wrote it: an instance failing again under the same
     /// name writes a newer one.
-    pub written: Option<std::time::SystemTime>,
+    pub written: Option<SystemTime>,
     /// The plugin's LADSPA label, `unknown` when the file holds none.
     pub label: String,
 }

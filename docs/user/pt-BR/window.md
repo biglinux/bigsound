@@ -42,7 +42,8 @@ do applet BigSound, na bandeja do Plasma, abre a janela.
 
 Todo número ao lado de uma barra aceita digitação: clique nele, ou chegue
 a ele com `Tab` e aperte `Enter`, digite o valor e confirme com `Enter`;
-`Esc` desiste. Embaixo aparece a faixa aceita ("De 0% a 153%"). Um volume
+`Esc` desiste. Embaixo aparece a faixa aceita ("De 0% a 200%"), e um número
+fora dela deixa o valor como estava. Um volume
 no mudo diz **Mudo** no lugar da porcentagem, na cor de aviso; mudar o
 volume tira do mudo. Mudar o volume de uma saída toca um clique curto por
 ela, para você ouvir quão alto está; no BigDesktop o clique segue a
@@ -487,7 +488,7 @@ dá ao som, quando ele dá um.
 
 Estas páginas fazem o que o pavucontrol faz. Todo volume é a mesma faixa:
 nome e detalhe do aparelho, "Em uso", as ferramentas e, embaixo, o mudo, a
-barra de 0 a 153 % com uma marca em 100 % e o nível do som dentro dela. O
+barra de 0 a 200 % com uma marca em 100 % e o nível do som dentro dela. O
 número aceita digitação, e a dica dele mostra o valor em dB; a dica da
 barra mostra o pico do som que chega, em dBFS ("Pico: −12,3 dBFS"). Acima
 de 100 %, a nota "Acima de 100%, o som pode distorcer." leva à **Proteção

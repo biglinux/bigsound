@@ -42,7 +42,8 @@ BigSound applet, in the Plasma system tray, opens the window.
 
 Every number next to a slider accepts typing: click it, or reach it with
 `Tab` and press `Enter`, type the value and confirm with `Enter`; `Esc`
-gives up. The accepted range shows below ("From 0% to 153%"). A muted
+gives up. The accepted range shows below ("From 0% to 200%"), and a number
+out of it leaves the value as it was. A muted
 volume says **Muted** in place of the percentage, in the warning color;
 changing it takes the mute off. Changing an output's volume plays a short
 click through it, so you hear how loud it is now; on BigDesktop the click
@@ -488,7 +489,7 @@ itself gives the sound, when it gives one.
 
 These pages do what pavucontrol does. Every volume is the same row: the
 device's name and detail, "In use", the tools and, below, the mute, the
-slider from 0 to 153% with a mark at 100% and the sound level inside it.
+slider from 0 to 200% with a mark at 100% and the sound level inside it.
 The number accepts typing, and its tooltip shows the value in dB; the
 slider's tooltip shows the peak of the incoming sound, in dBFS ("Peak:
 −12.3 dBFS"). Above 100%, the note "Above 100%, the sound may distort."

@@ -1021,7 +1021,7 @@ mod tests {
     #[test]
     fn volume_reads_in_cubic_decibels() {
         assert_eq!(decibels(100.0), "0.0 dB");
-        assert_eq!(decibels(153.0), "+11.1 dB");
+        assert_eq!(decibels(200.0), "+18.1 dB");
         assert_eq!(decibels(50.0), "\u{2212}18.1 dB");
         assert_eq!(decibels(0.0), "\u{2212}∞ dB");
     }

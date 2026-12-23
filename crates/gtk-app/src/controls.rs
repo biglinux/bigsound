@@ -124,6 +124,14 @@ fn parse(text: &str) -> Option<f64> {
         .filter(|value: &f64| value.is_finite())
 }
 
+/// The number of `text`, snapped to `step`; none when `min` to `max` does not
+/// hold it: a slip, 900 for 90, is no way to ask for the loudest.
+fn typed_within(text: &str, (min, max): (f64, f64), step: f64) -> Option<f64> {
+    parse(text)
+        .filter(|typed| (min..=max).contains(typed))
+        .map(|typed| ((typed / step).round() * step).clamp(min, max))
+}
+
 /// One control of the chain as a slider: BigSound's parameter and the
 /// range shown, `factor` times the parameter's value.
 #[derive(Clone)]
@@ -343,8 +351,8 @@ pub fn number_label() -> gtk::EditableLabel {
 
 /// Make `value` a number the person can type for `adjustment`, between `min`
 /// and `max` in steps of `step`: digits, and a decimal separator or a minus
-/// sign where the range has them. Enter or leaving applies it within the
-/// range; Escape or an empty field keeps the old value.
+/// sign where the range has them. Enter or leaving applies it; Escape, an
+/// empty field or a number out of the range keeps the old value.
 pub fn typed_number(
     (min, max): (f64, f64),
     step: f64,
@@ -457,12 +465,12 @@ fn filter_typing(entry: &gtk::Text, value: &gtk::EditableLabel, decimals: bool, 
 }
 
 /// Editing `value` shows the bare number and the hint; leaving it sets
-/// `adjustment` to the number typed, snapped to `step` within `bounds`.
+/// `adjustment` to the number typed, snapped to `step`, when `bounds` hold it.
 fn apply_when_typed(
     value: &gtk::EditableLabel,
     hint: &gtk::Revealer,
     adjustment: &gtk::Adjustment,
-    (min, max): (f64, f64),
+    bounds: (f64, f64),
     step: f64,
     unit: Unit,
 ) {
@@ -482,9 +490,8 @@ fn apply_when_typed(
             if let Some(entry) = &entry {
                 entry.set_max_length(0);
             }
-            if let Some(typed) = parse(&value.text()) {
-                let snapped = ((typed.clamp(min, max) / step).round() * step).clamp(min, max);
-                adjustment.set_value(snapped);
+            if let Some(typed) = typed_within(&value.text(), bounds, step) {
+                adjustment.set_value(typed);
             }
             value.set_text(&text(adjustment.value(), unit));
         }
@@ -756,5 +763,15 @@ mod tests {
         assert_eq!(parse("90 Hz"), Some(90.0));
         assert_eq!(parse(""), None);
         assert_eq!(parse("-"), None);
+    }
+
+    #[test]
+    fn typed_number_out_of_range_refused() {
+        let volume = |text| typed_within(text, (0.0, 200.0), 1.0);
+        assert_eq!(volume("90"), Some(90.0));
+        assert_eq!(volume("200"), Some(200.0));
+        assert_eq!(volume("99,6"), Some(100.0));
+        assert_eq!(volume("900"), None);
+        assert_eq!(typed_within("-20", (-18.0, 18.0), 0.1), None);
     }
 }

@@ -78,6 +78,22 @@
 -- converter would leave the others silent. Its ports are followed as
 -- WirePlumber sets them.
 --
+-- A stereo headphone whose graph holds a voicing shows itself as 7.1, so
+-- programs send it 5.1 and 7.1, and the "bigsound.surround-graph" section
+-- goes in front of its graph: it puts the side and rear speakers around the
+-- listener. A headphone is an output the rules give the Headphones profile,
+-- whatever it plays. An ALSA output opens its device through the PCM
+-- `bigsound71` (70-bigsound-surround.conf), whose eight channels are what
+-- programs read of it; a Bluetooth output, and an ALSA one behind a UCM
+-- profile's prefix, keep their two there and take eight from the programs
+-- that send them. The change is made on the node as it is (see show_wide):
+-- its name, volume and place as the default stay, and its streams are
+-- linked again. An output whose device does not open that way goes back to
+-- stereo, for as long as its node lives. While several outputs play at once
+-- (multi-output.lua) headphones stay stereo: a program sends its channels
+-- as the output in use takes them, and a stereo output beside a 7.1 one
+-- would get the front pair alone.
+--
 -- An output of more than two channels, a receiver or a 5.1 line-out, plays
 -- Original sound whatever its entry says: the chain is stereo, and the
 -- converter would run it once per pair of channels, each pair with its own
@@ -259,6 +275,7 @@
 -- removed, so a device that comes back at a reused address is taken for
 -- one already handled and gets no graph.
 
+lutils = require ("linking-utils")
 log = Log.open_topic ("s-bigsound")
 
 -- PipeWire keeps a converter's graphs in a table of 9 indexed by order,
@@ -318,7 +335,8 @@ end
 -- The files of the section's graph, as a Lua pattern: the first model's
 -- prefix as plain text, every punctuation character escaped, then the
 -- angle and the voicing.
-local template_place = models [1].hrir:gsub ("%p", "%%%0") .. "%-az%-?%d+%-el%-?%d+%-"
+local template_prefix = models [1].hrir:gsub ("%p", "%%%0")
+local template_place = template_prefix .. "%-az%-?%d+%-el%-?%d+%-"
 local template_files = template_place .. "%a+%.wav"
 local default_graph = string.format ("%s@%d,%d/%s", models [1].name,
     angles.azimuth, angles.elevation, graph:match (template_place .. "(%a+)%.wav") or "")
@@ -339,6 +357,20 @@ if limiter then
 else
   log:warning ("no bigsound.limiter-graph section: Bluetooth outputs in Original sound get the whole graph")
 end
+
+-- What goes in front of a headphone's graph while it shows itself as 7.1.
+local surround = Conf.get_section_as_json ("bigsound.surround-graph")
+if surround == nil then
+  log:warning ("no bigsound.surround-graph section: headphones stay stereo")
+end
+-- The mirror's entry of the outputs that play at once.
+local MULTI_OUTPUT = "multi-output"
+-- The profile the rules give headphones.
+local HEADPHONES = "Headphones"
+local STEREO = { "FL", "FR" }
+local SURROUND = { "FL", "FR", "FC", "LFE", "RL", "RR", "SL", "SR" }
+-- The longest device name PipeWire's ALSA node keeps.
+local DEVICE_NAME = 62
 
 local rules = Conf.get_section_as_json ("bigsound.rules")
 if rules == nil then
@@ -437,6 +469,9 @@ local CANCELER_RESTART = "canceller-restart"
 -- How long what the canceler or the Clearer voice filter should be must hold still
 -- before it loads, unloads or reloads: a burst of changes reloads it once.
 local SETTLE_MS = 500
+-- How long WirePlumber waits at most for the ports of a headphone going to
+-- 7.1 or back, which take some 20 ms.
+local PORTS_MS = 1000
 local MODES = { auto = true, on = true, off = true }
 local canceler_section = Conf.get_section_as_json ("bigsound.echo-cancel")
 if canceler_section == nil then
@@ -467,11 +502,15 @@ local voice = {}
 local devices = nil
 -- serial → each output, canceler reference (`reference` true) and
 -- microphone: its proxy, its node id, whether an output or reference takes
--- one channel (`mono`, see the top), and for an output (`output` true) or
--- a microphone (`microphone` true) its node.name, node.description, the
--- bound id of its card, its card.profile.device, its device.api, the name
--- of the Route it plays or records through and its key; for a microphone
--- its number of channels too.
+-- one channel or 7.1 (`mono`, `wide`, see the top; `wide` is nil while an
+-- output's session item is new and its ports unknown), and for an output
+-- (`output` true) or a microphone (`microphone` true) its node.name,
+-- node.description, the bound id of its card, its card.profile.device, its
+-- device.api, the name of the Route it plays or records through, its key
+-- and its number of channels; for an output its session item (`item`) too,
+-- while WirePlumber has one, and whether it can show itself as 7.1
+-- (`widens`), with the ALSA device it opens then and otherwise
+-- (`wide_device`, `device_path`), nil for one that opens none.
 local nodes = {}
 -- serial → what a converter holds while it holds a graph of this script:
 -- the graph's id and text, the controls sent (`params`) and the entry's
@@ -487,6 +526,10 @@ local calibrating = {}
 local labels_cache = {}
 -- graph text → its text for a node that takes one channel
 local mono_texts = {}
+-- graph text → its text for a headphone shown as 7.1
+local surround_texts = {}
+-- output → the change of its ports under way (see show_wide)
+local turning = {}
 -- serial → the timeout of a crossfade running on that node
 local fades = {}
 -- serials of the nodes not handled since they were seen
@@ -1126,7 +1169,8 @@ local function lift_token (name)
 end
 
 -- Note in `mono` whether output or reference `node` takes one channel, its
--- only port in MONO; true when that changed.
+-- only port in MONO, and in `wide` whether a reference takes those of an
+-- output shown as 7.1; true when one changed.
 local function follow_ports (source, node)
   local channels = {}
   for port in source:call ("get-object-manager", "port"):iterate {
@@ -1138,6 +1182,11 @@ local function follow_ports (source, node)
   local mono = #channels == 1 and channels [1] == "MONO"
   local changed = mono ~= (node.mono or false)
   node.mono = mono
+  if node.reference then
+    local wide = #channels == #SURROUND
+    changed = changed or wide ~= (node.wide or false)
+    node.wide = wide
+  end
   return changed
 end
 
@@ -1164,6 +1213,133 @@ local function mono_text (text)
   end
   return mono_texts [text]
 end
+
+-- The head model of graph `id` when it holds a voicing; nil otherwise.
+local function voiced_model (id)
+  return id:match ("^(.+)@%-?%d+,%-?%d+/%a+$")
+end
+
+-- Graph `text` of head `model` behind the "bigsound.surround-graph"
+-- section, which feeds its inputs and its HRTF mixers from eight channels.
+-- A SOFA file holds the sets of the front only: the sides and rears are
+-- then the first bundled head's.
+local function surround_text (text, model)
+  if surround_texts [text] == nil then
+    local prefix = (prefixes [model] or models [1].hrir):gsub ("%%", "%%%%")
+    local front = Json.Raw ((surround:to_string ():gsub (template_prefix, prefix))):parse (2)
+    local graph = Json.Raw (text):parse (2)
+    for _, list in ipairs { "nodes", "links" } do
+      local items = {}
+      for _, item in ipairs (front [list]) do
+        table.insert (items, Json.Raw (item))
+      end
+      for _, item in ipairs (graph [list]) do
+        table.insert (items, Json.Raw (item))
+      end
+      front [list] = Json.Array (items)
+    end
+    front.outputs = graph.outputs
+    surround_texts [text] = json_of (front):to_string ()
+  end
+  return surround_texts [text]
+end
+
+-- Whether node.features.audio.mono gives session item `item` one channel.
+local function takes_mono (item)
+  return item.properties ["item.features.mono"] == "true"
+end
+
+-- Whether output `node`, about to hold graph `id`, shows itself as 7.1 (see
+-- the top).
+local function wants_surround (node, id)
+  return surround ~= nil and node.widens and not takes_mono (node.item)
+      and devices:get (MULTI_OUTPUT) == nil and id ~= nil and voiced_model (id) ~= nil
+      and automatic_of (node) == HEADPHONES
+end
+
+-- The format of a node's ports for `positions`.
+local function ports_format (positions)
+  return Pod.Object {
+    "Spa:Pod:Object:Param:Format", "Format",
+    mediaType = "audio", mediaSubtype = "raw", format = "F32P",
+    rate = tonumber (Core.get_info ().properties ["default.clock.rate"]) or 48000,
+    channels = #positions,
+    position = Pod.Array { "Spa:Enum:AudioChannel", table.unpack (positions) },
+  }
+end
+
+-- Show output `node` as 7.1 while `wide`, otherwise as the stereo or mono
+-- it is, on the node as it is (see the top). Its device is opened again on
+-- the next sound, and its ports are made anew: what is linked to them is
+-- unlinked first, and WirePlumber links it again once they are there. An
+-- output without ports is no candidate for the default, so until then
+-- WirePlumber chooses none and links nothing.
+local function show_wide (source, node, wide)
+  log:info (node.proxy, wide and "showing a headphone as 7.1" or "showing a headphone as stereo")
+  node.wide = wide
+  local item = node.item
+  for link in source:call ("get-object-manager", "session-item"):iterate { type = "SiLink" } do
+    local from, into = link.properties:get_int ("out.item.id"), link.properties:get_int ("in.item.id")
+    if from == item.id or into == item.id then
+      -- As linking/rescan.lua does for an item that goes: a peer kept here
+      -- counts as linked.
+      lutils:get_flags (from == item.id and into or from).peer_id = nil
+      link:remove ()
+    end
+  end
+  node.proxy:send_command ("Suspend")
+  -- The device has the front pair only: the other channels stay silent there.
+  local params = { "channelmix.upmix", not wide }
+  local props = { "Spa:Pod:Object:Param:Props", "Props" }
+  if node.wide_device then
+    local device = wide and SURROUND or STEREO
+    props.device = wide and node.wide_device or node.device_path
+    for _, value in ipairs { "audio.channels", #device,
+                             "audio.position", "[ " .. table.concat (device, " ") .. " ]" } do
+      table.insert (params, value)
+    end
+  end
+  props.params = Pod.Struct (params)
+  node.proxy:set_params ("Props", Pod.Object (props))
+  local change = {}
+  turning [node] = change
+  local function done (e)
+    if turning [node] ~= change then
+      return
+    end
+    turning [node] = nil
+    if e then
+      log:warning (node.proxy, "the ports of a headphone were not set: " .. tostring (e))
+    end
+    local events = Plugin.find ("standard-event-source")
+    events:call ("schedule-rescan", "default-nodes")
+    events:call ("schedule-rescan", "linking")
+  end
+  item:set_ports_format (ports_format (wide and SURROUND or takes_mono (item) and { "MONO" } or STEREO), "dsp",
+      function (_, e)
+    done (e)
+  end)
+  Core.timeout_add (PORTS_MS, function ()
+    done ("no answer")
+    return false
+  end)
+end
+
+SimpleEventHook {
+  name = "bigsound/ports-turning",
+  after = "m-standard-event-source/rescan-done",
+  before = { "default-nodes/rescan", "linking/rescan" },
+  interests = {
+    EventInterest {
+      Constraint { "event.type", "c", "rescan-for-default-nodes", "rescan-for-linking" },
+    },
+  },
+  execute = function (event)
+    if next (turning) ~= nil then
+      event:stop_processing ()
+    end
+  end
+}:register ()
 
 -- Bring the converter of output or reference `key` in line with its entry
 -- while processing is `on`.
@@ -1193,9 +1369,18 @@ local function apply (source, key, on)
     -- Every graph an output loads ends in BigLoud.
     params ["bigloud:tap"] = tap_token (source, nodes [key])
   end
+  local node = nodes [key]
+  if node.item then
+    local wide = wants_surround (node, id)
+    if wide ~= node.wide then
+      show_wide (source, node, wide)
+    end
+  end
   local text = id and graphs [id]
-  if text and nodes [key].mono then
+  if text and node.mono then
     text = mono_text (text)
+  elseif text and node.wide and voiced_model (id) then
+    text = surround_text (text, voiced_model (id))
   end
   hold (key, id, text, params, held [key] ~= nil and held [key].text ~= text)
 end
@@ -1858,6 +2043,49 @@ changed ("route-changed", {
   end
 end)
 
+-- Whether an output of `properties` can show itself as 7.1, and the ALSA
+-- device it opens otherwise and then. The PCM `bigsound71` takes the card's
+-- plain stereo device, not HDMI or S/PDIF.
+local function widening_of (properties)
+  local path = properties ["api.alsa.path"]
+  if properties ["device.api"] == "bluez5" or properties ["api.alsa.open.ucm"] == "true" then
+    return true
+  elseif path == nil then
+    return false
+  end
+  local wide = 'bigsound71:"' .. path .. '"'
+  if not (path:find ("^front:") or path:find ("^hw:")) or #wide > DEVICE_NAME then
+    return false
+  end
+  return true, path, wide
+end
+
+-- WirePlumber makes an output's session item after its node, and sets it up
+-- again, with the ports its device has then, for a node.features.audio
+-- setting; only through it the ports can be set.
+changed ("item-changed", {
+  EventInterest {
+    Constraint { "event.type", "c", "session-item-added", "session-item-removed" },
+    Constraint { "event.session-item.interface", "=", "linkable" },
+  },
+}, function (event)
+  local item = event:get_subject ()
+  local id = item.properties:get_int ("node.id")
+  for _, node in pairs (nodes) do
+    if node.output and node.id == id then
+      local added = event:get_properties () ["event.type"] == "session-item-added"
+      node.item = added and item or nil
+      if added then
+        if node.wide then
+          node.wide = nil
+        end
+        sync (event:get_source ())
+      end
+      return
+    end
+  end
+end)
+
 -- device.api is set by the ALSA and BlueZ device plugins; virtual sinks
 -- (filters, loopbacks, network and pipe sinks) have none.
 local function output (event_type)
@@ -1928,6 +2156,10 @@ changed ("node-added", { output ("node-added"), reference ("node-added"), microp
     -- ALSA's nodes name both; audio.position is "[ FL FR ]" or "FL,FR".
     local _, positions = (properties ["audio.position"] or ""):gsub ("%w+", "")
     node.channels = tonumber (properties ["audio.channels"]) or positions
+    node.wide, node.widens = false, false
+    if node.output and node.channels == #STEREO then
+      node.widens, node.device_path, node.wide_device = widening_of (properties)
+    end
     follow_route (event:get_source (), node)
   else
     node.reference = true
@@ -1988,6 +2220,12 @@ changed ("node-started", { output ("node-state-changed"), reference ("node-state
   local properties = event:get_properties ()
   local key = serial (event)
   local node = nodes [key]
+  if node and node.output and node.wide and properties ["event.subject.new-state"] == "error" then
+    log:warning (node.proxy, "a headphone does not open as 7.1: it stays stereo")
+    node.widens = false
+    sync (event:get_source ())
+    return
+  end
   if node == nil or properties ["event.subject.new-state"] == "suspended" then
     return
   elseif node.canceller or node.microphone then

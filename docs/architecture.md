@@ -242,6 +242,39 @@ names, and `listening` tells it as `multichannel`. The chain is stereo:
 PipeWire's converter would run it once per pair of channels, and the pairs,
 each with its own dynamics, would lose their balance.
 
+## 5.1 and 7.1 on headphones
+
+A stereo output that Automatic takes for a headphone, whatever profile it
+plays, shows itself as 7.1 while its graph holds an HRTF voicing. The
+`bigsound.surround-graph` section goes in front of its graph then and puts
+the side and rear channels around the listener. No virtual output is made: a
+second one would show in every sound menu and take a volume of its own.
+
+The change is made on the node as it is, with its name, its volume and its
+place as the default. The script removes the output's links, suspends the
+node, gives its ALSA device the eight channels in `Props`, sets its ports anew
+through WirePlumber's session item and asks for the links again. While
+the ports are missing, about 20 ms, WirePlumber chooses no default output
+and links nothing: an output without ports is no candidate, and the sound
+would jump to another one.
+
+pipewire-pulse tells programs the channels of the device, not of the ports,
+and browsers and games send what they read there. So an ALSA headphone opens
+its device through the PCM `bigsound71` of
+`configs/alsa/70-bigsound-surround.conf`, which has eight channels and plays the
+first two: the graph has mixed the others into them by then. ALSA
+finds no PCM of ours behind the prefix of a UCM profile, so a rule in
+`80-bigsound.conf` opens the plain `hw:` device of UCM headphones without
+that prefix. A Bluetooth headphone and an ALSA one still behind a prefix
+get only the eight ports: programs read two channels of them, and those that
+send more are placed all the same.
+
+A device that does not open that way, as when the ALSA file is not
+installed, fails once: the script puts the output back in stereo and leaves
+it there while its node lives. While several outputs play at once, headphones
+stay stereo too: a program sends the channels of the output in use, and a
+stereo output beside it would get the front pair alone.
+
 ## Several outputs at once
 
 Playing in more than one place creates no virtual output. The script

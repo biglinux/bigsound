@@ -215,7 +215,7 @@ is that of the BigSound profile. The module, its LADSPA plugin,
 checks the copy.
 
 The WirePlumber configuration and scripts live in `configs/wireplumber/`,
-the HRTF impulse responses in `data/hrir/` and the package recipe in
+the ALSA device headphones open as 7.1 in `configs/alsa/`, the HRTF impulse responses in `data/hrir/` and the package recipe in
 `pkgbuild/`.
 
 The microphone filter has more parts outside the crates:

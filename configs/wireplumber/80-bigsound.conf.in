@@ -23,7 +23,9 @@
 #   └─→ hrtf_r: dry R + LR + RR ─┘                    └─→ correction_r ─┘
 #   (LR: left speaker to right ear, one convolver per path, all four from
 #   the set of the voicing playing; the dry paths are delayed to where the
-#   sets align, so they blend)
+#   sets align, so they blend; a headphone shown as 7.1 has
+#   bigsound.surround-graph below in front, whose side and rear speakers
+#   join both mixers)
 #
 # Modules:
 #   BigBass:    a bass shelf that gives way before the bass clips, and the
@@ -58,6 +60,19 @@ monitor.alsa.rules = [
     {
         matches = [ { node.name = "~alsa_output.*" } ]
         actions = { update-props = { dither.method = "triangular-hf" } }
+    }
+    # Behind a UCM profile's prefix ALSA finds only what the profile
+    # defines, so the PCM processing.lua shows a headphone as 7.1 with is
+    # out of reach. A headphone the profile gives the plain hw device opens
+    # that device without the prefix: it is the same one.
+    {
+        matches = [
+            {
+                node.name = "~^alsa_output\\..*\\.HiFi__(Headphones|Headset)[_0-9]*__sink"
+                api.alsa.path = "~^hw:"
+            }
+        ]
+        actions = { update-props = { api.alsa.open.ucm = false } }
     }
 ]
 monitor.bluez.rules = [
@@ -245,7 +260,8 @@ bigsound.filter-graph = {
                 "Delay (s)" = 0.0020729166666666665
             }
         }
-        # Mixer inputs: 1 dry, 2-3 the set from the left and right speaker.
+        # Mixer inputs: 1 dry, 2-3 the set from the left and right speaker,
+        # 4-7 bigsound.surround-graph's side and rear speakers.
         # A device's entry holds the gains of its mode and amount. A graph
         # starts in the separated mode at half the amount, the default.
         {
@@ -256,6 +272,10 @@ bigsound.filter-graph = {
                 "Gain 1" = 0.5501156049264436
                 "Gain 2" = 0.5501156049264436
                 "Gain 3" = 0.5501156049264436
+                "Gain 4" = 1.2998518180887606
+                "Gain 5" = 1.2998518180887606
+                "Gain 6" = 1.2998518180887606
+                "Gain 7" = 1.2998518180887606
             }
         }
         {
@@ -266,6 +286,10 @@ bigsound.filter-graph = {
                 "Gain 1" = 0.5501156049264436
                 "Gain 2" = 0.5501156049264436
                 "Gain 3" = 0.5501156049264436
+                "Gain 4" = 1.2998518180887606
+                "Gain 5" = 1.2998518180887606
+                "Gain 6" = 1.2998518180887606
+                "Gain 7" = 1.2998518180887606
             }
         }
         {
@@ -484,6 +508,111 @@ bigsound.filter-graph = {
 
     # No capture.volumes: the device applies its own volume, in hardware
     # when it has a mixer. Mapping it into BigLoud as well applied it twice.
+}
+
+# What goes in front of the graph above on a headphone shown as 7.1:
+# center and low-frequency channel join the front pair, 3 dB down each, and
+# the sides (100 degrees) and rears (140) reach the ears through sets of
+# their own, on the free inputs of the HRTF mixers. Their gains come with
+# the mode and the amount, as the front's.
+bigsound.surround-graph = {
+    nodes = [
+        { type = builtin, name = in_fc, label = copy }
+        { type = builtin, name = in_lfe, label = copy }
+        { type = builtin, name = in_sl, label = copy }
+        { type = builtin, name = in_sr, label = copy }
+        { type = builtin, name = in_rl, label = copy }
+        { type = builtin, name = in_rr, label = copy }
+        {
+            type    = builtin
+            name    = front_l
+            label   = mixer
+            control = { "Gain 1" = 1.0, "Gain 2" = 0.7071, "Gain 3" = 0.7071 }
+        }
+        {
+            type    = builtin
+            name    = front_r
+            label   = mixer
+            control = { "Gain 1" = 1.0, "Gain 2" = 0.7071, "Gain 3" = 0.7071 }
+        }
+        {
+            type   = builtin
+            name   = side_ll
+            label  = convolver
+            config = { filename = "__BIGSOUND_HRIR_DIR__/sadie-d2-side.wav", channel = 0 }
+        }
+        {
+            type   = builtin
+            name   = side_rl
+            label  = convolver
+            config = { filename = "__BIGSOUND_HRIR_DIR__/sadie-d2-side.wav", channel = 1 }
+        }
+        {
+            type   = builtin
+            name   = side_lr
+            label  = convolver
+            config = { filename = "__BIGSOUND_HRIR_DIR__/sadie-d2-side.wav", channel = 2 }
+        }
+        {
+            type   = builtin
+            name   = side_rr
+            label  = convolver
+            config = { filename = "__BIGSOUND_HRIR_DIR__/sadie-d2-side.wav", channel = 3 }
+        }
+        {
+            type   = builtin
+            name   = rear_ll
+            label  = convolver
+            config = { filename = "__BIGSOUND_HRIR_DIR__/sadie-d2-rear.wav", channel = 0 }
+        }
+        {
+            type   = builtin
+            name   = rear_rl
+            label  = convolver
+            config = { filename = "__BIGSOUND_HRIR_DIR__/sadie-d2-rear.wav", channel = 1 }
+        }
+        {
+            type   = builtin
+            name   = rear_lr
+            label  = convolver
+            config = { filename = "__BIGSOUND_HRIR_DIR__/sadie-d2-rear.wav", channel = 2 }
+        }
+        {
+            type   = builtin
+            name   = rear_rr
+            label  = convolver
+            config = { filename = "__BIGSOUND_HRIR_DIR__/sadie-d2-rear.wav", channel = 3 }
+        }
+    ]
+
+    links = [
+        { output = "in_fc:Out"      input = "front_l:In 2" }
+        { output = "in_lfe:Out"     input = "front_l:In 3" }
+        { output = "in_fc:Out"      input = "front_r:In 2" }
+        { output = "in_lfe:Out"     input = "front_r:In 3" }
+        { output = "front_l:Out"    input = "bigbass:Input_L" }
+        { output = "front_r:Out"    input = "bigbass:Input_R" }
+        { output = "in_sl:Out"      input = "side_ll:In" }
+        { output = "in_sr:Out"      input = "side_rl:In" }
+        { output = "in_sl:Out"      input = "side_lr:In" }
+        { output = "in_sr:Out"      input = "side_rr:In" }
+        { output = "in_rl:Out"      input = "rear_ll:In" }
+        { output = "in_rr:Out"      input = "rear_rl:In" }
+        { output = "in_rl:Out"      input = "rear_lr:In" }
+        { output = "in_rr:Out"      input = "rear_rr:In" }
+        { output = "side_ll:Out"    input = "hrtf_l:In 4" }
+        { output = "side_rl:Out"    input = "hrtf_l:In 5" }
+        { output = "rear_ll:Out"    input = "hrtf_l:In 6" }
+        { output = "rear_rl:Out"    input = "hrtf_l:In 7" }
+        { output = "side_lr:Out"    input = "hrtf_r:In 4" }
+        { output = "side_rr:Out"    input = "hrtf_r:In 5" }
+        { output = "rear_lr:Out"    input = "hrtf_r:In 6" }
+        { output = "rear_rr:Out"    input = "hrtf_r:In 7" }
+    ]
+
+    inputs = [ "front_l:In 1" "front_r:In 1" "in_fc:In" "in_lfe:In" "in_sl:In" "in_sr:In" "in_rl:In" "in_rr:In" ]
+    inputs.audio.position  = [ FL FR FC LFE SL SR RL RR ]
+    outputs.audio.position = [ FL FR ]
 }
 
 # Original sound on a Bluetooth output: BigLoud alone, the compressor at
@@ -2037,9 +2166,17 @@ bigsound.profiles = {
             "hrtf_l:Gain 1": 0.5501156049264436,
             "hrtf_l:Gain 2": 0.5501156049264436,
             "hrtf_l:Gain 3": 0.5501156049264436,
+            "hrtf_l:Gain 4": 1.2998518180887606,
+            "hrtf_l:Gain 5": 1.2998518180887606,
+            "hrtf_l:Gain 6": 1.2998518180887606,
+            "hrtf_l:Gain 7": 1.2998518180887606,
             "hrtf_r:Gain 1": 0.5501156049264436,
             "hrtf_r:Gain 2": 0.5501156049264436,
-            "hrtf_r:Gain 3": 0.5501156049264436
+            "hrtf_r:Gain 3": 0.5501156049264436,
+            "hrtf_r:Gain 4": 1.2998518180887606,
+            "hrtf_r:Gain 5": 1.2998518180887606,
+            "hrtf_r:Gain 6": 1.2998518180887606,
+            "hrtf_r:Gain 7": 1.2998518180887606
         },
         "voicing": "separated"
     },
@@ -2158,9 +2295,17 @@ bigsound.profiles = {
             "hrtf_l:Gain 1": 0.5501156049264436,
             "hrtf_l:Gain 2": 0.5501156049264436,
             "hrtf_l:Gain 3": 0.5501156049264436,
+            "hrtf_l:Gain 4": 1.2998518180887606,
+            "hrtf_l:Gain 5": 1.2998518180887606,
+            "hrtf_l:Gain 6": 1.2998518180887606,
+            "hrtf_l:Gain 7": 1.2998518180887606,
             "hrtf_r:Gain 1": 0.5501156049264436,
             "hrtf_r:Gain 2": 0.5501156049264436,
-            "hrtf_r:Gain 3": 0.5501156049264436
+            "hrtf_r:Gain 3": 0.5501156049264436,
+            "hrtf_r:Gain 4": 1.2998518180887606,
+            "hrtf_r:Gain 5": 1.2998518180887606,
+            "hrtf_r:Gain 6": 1.2998518180887606,
+            "hrtf_r:Gain 7": 1.2998518180887606
         },
         "voicing": "separated"
     },
@@ -2279,9 +2424,17 @@ bigsound.profiles = {
             "hrtf_l:Gain 1": 0.5501156049264436,
             "hrtf_l:Gain 2": 0.5501156049264436,
             "hrtf_l:Gain 3": 0.5501156049264436,
+            "hrtf_l:Gain 4": 1.2998518180887606,
+            "hrtf_l:Gain 5": 1.2998518180887606,
+            "hrtf_l:Gain 6": 1.2998518180887606,
+            "hrtf_l:Gain 7": 1.2998518180887606,
             "hrtf_r:Gain 1": 0.5501156049264436,
             "hrtf_r:Gain 2": 0.5501156049264436,
-            "hrtf_r:Gain 3": 0.5501156049264436
+            "hrtf_r:Gain 3": 0.5501156049264436,
+            "hrtf_r:Gain 4": 1.2998518180887606,
+            "hrtf_r:Gain 5": 1.2998518180887606,
+            "hrtf_r:Gain 6": 1.2998518180887606,
+            "hrtf_r:Gain 7": 1.2998518180887606
         },
         "voicing": "separated"
     },
@@ -2400,9 +2553,17 @@ bigsound.profiles = {
             "hrtf_l:Gain 1": 0.7776693190207454,
             "hrtf_l:Gain 2": 0.33328685100889094,
             "hrtf_l:Gain 3": 0.33328685100889094,
+            "hrtf_l:Gain 4": 1.1704053749657655,
+            "hrtf_l:Gain 5": 1.1704053749657655,
+            "hrtf_l:Gain 6": 1.1704053749657655,
+            "hrtf_l:Gain 7": 1.1704053749657655,
             "hrtf_r:Gain 1": 0.7776693190207454,
             "hrtf_r:Gain 2": 0.33328685100889094,
-            "hrtf_r:Gain 3": 0.33328685100889094
+            "hrtf_r:Gain 3": 0.33328685100889094,
+            "hrtf_r:Gain 4": 1.1704053749657655,
+            "hrtf_r:Gain 5": 1.1704053749657655,
+            "hrtf_r:Gain 6": 1.1704053749657655,
+            "hrtf_r:Gain 7": 1.1704053749657655
         },
         "voicing": "separated"
     },
@@ -2521,9 +2682,17 @@ bigsound.profiles = {
             "hrtf_l:Gain 1": 0.5501156049264436,
             "hrtf_l:Gain 2": 0.5501156049264436,
             "hrtf_l:Gain 3": 0.5501156049264436,
+            "hrtf_l:Gain 4": 1.2998518180887606,
+            "hrtf_l:Gain 5": 1.2998518180887606,
+            "hrtf_l:Gain 6": 1.2998518180887606,
+            "hrtf_l:Gain 7": 1.2998518180887606,
             "hrtf_r:Gain 1": 0.5501156049264436,
             "hrtf_r:Gain 2": 0.5501156049264436,
-            "hrtf_r:Gain 3": 0.5501156049264436
+            "hrtf_r:Gain 3": 0.5501156049264436,
+            "hrtf_r:Gain 4": 1.2998518180887606,
+            "hrtf_r:Gain 5": 1.2998518180887606,
+            "hrtf_r:Gain 6": 1.2998518180887606,
+            "hrtf_r:Gain 7": 1.2998518180887606
         },
         "voicing": "separated"
     },
@@ -2642,9 +2811,17 @@ bigsound.profiles = {
             "hrtf_l:Gain 1": 1.0,
             "hrtf_l:Gain 2": 0.0,
             "hrtf_l:Gain 3": 0.0,
+            "hrtf_l:Gain 4": 0.0,
+            "hrtf_l:Gain 5": 0.0,
+            "hrtf_l:Gain 6": 0.0,
+            "hrtf_l:Gain 7": 0.0,
             "hrtf_r:Gain 1": 1.0,
             "hrtf_r:Gain 2": 0.0,
-            "hrtf_r:Gain 3": 0.0
+            "hrtf_r:Gain 3": 0.0,
+            "hrtf_r:Gain 4": 0.0,
+            "hrtf_r:Gain 5": 0.0,
+            "hrtf_r:Gain 6": 0.0,
+            "hrtf_r:Gain 7": 0.0
         }
     },
     "original": {

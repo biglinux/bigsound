@@ -63,8 +63,10 @@ USB_MICROPHONE = 'alsa_output.usb-Generic_USB_Microphone-00.analog-stereo'
 MONO_SPEAKER = 'alsa_output.qa-mono.HiFi__Speaker__sink'
 # An audio interface in its card's pro-audio profile, as PipeWire 1.6 names it.
 INTERFACE = 'alsa_output.usb-Focusrite_Scarlett_2i2_USB-00.pro-output-0'
-PRIORITY = {LAPTOP: 1009, SPEAKER: 1010, USB_MICROPHONE: 1109, INTERFACE: 1110}
-API = {LAPTOP: 'alsa', SPEAKER: 'bluez5', USB_MICROPHONE: 'alsa', INTERFACE: 'alsa'}
+# A headset in a call: one channel.
+HEADSET = 'bluez_output.00_11_22_33_44_55.1'
+PRIORITY = {LAPTOP: 1009, SPEAKER: 1010, USB_MICROPHONE: 1109, INTERFACE: 1110, HEADSET: 900}
+API = {LAPTOP: 'alsa', SPEAKER: 'bluez5', USB_MICROPHONE: 'alsa', INTERFACE: 'alsa', HEADSET: 'bluez5'}
 # BlueZ always declares one; the ALSA devices here declare none.
 FORM_FACTOR = {SPEAKER: 'speaker'}
 # What udev and the ALSA plugin say of the USB cards.
@@ -522,8 +524,8 @@ class Machine(AudioSession):
         else:
             self.run('pw-cli', 'create-node', 'adapter',
                      '{ factory.name = support.null-audio-sink node.name = %s node.description = %s '
-                     'media.class = Audio/Sink audio.position = [ FL FR ] object.linger = true %s }'
-                     % (device, device, ' '.join(f'{k} = {v}' for k, v in props.items())))
+                     'media.class = Audio/Sink audio.position = [ %s ] object.linger = true %s }'
+                     % (device, device, 'MONO' if device == HEADSET else 'FL FR', ' '.join(f'{k} = {v}' for k, v in props.items())))
         # pipewire-pulse lists a sink after PipeWire does; choosing it before
         # then fails.
         wait_for(lambda: device in self.nodes() and device in self.sinks(), device + ' appears')
@@ -1532,6 +1534,16 @@ def multi_scenario(m):
     wait_for(lambda: m.targets('test-app') == {LAPTOP, INTERFACE}, 'the interface back: the app plays on both')
     wait_for(lambda: delays(.020 - wanted, 0), 'the interface back: the delays as before')
     print('ok - an output that leaves and comes back is linked and delayed again')
+    m.connect(HEADSET)
+    m.cli('outputs', LAPTOP, INTERFACE, HEADSET)
+    wait_for(lambda: m.targets('test-app') == {LAPTOP, INTERFACE, HEADSET}, 'the app plays on a headset in a call too')
+    level = recorded_level(m, HEADSET)
+    assert level > TONE_DB - 1, level
+    ports = m.run('pw-link', '-l')
+    assert ports.count(f'|-> {INTERFACE}:') % 2 == 0, ports
+    m.cli('outputs', LAPTOP, INTERFACE)
+    m.disconnect(HEADSET)
+    print(f'ok - a mono output gets every channel ({level:.1f} dBFS)')
 
     removed = converter_graph_loads(m, SYNC_REMOVED)
     m.cli('outputs', 'single')

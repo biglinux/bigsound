@@ -3010,6 +3010,32 @@ def kind_question(gui):
     return captures
 
 
+def multichannel_output(gui):
+    """An output of six channels, in use: Listen says that each channel plays
+    as it comes and offers no other type, and the hearing test waits."""
+    run, view, shot, cli = gui.run, gui.view, gui.shot, gui.cli
+    receiver = routing.RECEIVER
+    spec = (f'{{ factory.name = support.null-audio-sink node.name = {receiver} node.description = "Receiver" '
+            f'media.class = Audio/Sink audio.position = [ {routing.POSITION[receiver]} ] object.linger = true '
+            'device.api = alsa priority.session = 700 priority.driver = 700 }')
+    run(['pw-cli', 'create-node', 'adapter', spec])
+    wait_for(lambda: receiver in run(['pactl', 'list', 'short', 'sinks']), 'the receiver')
+    run(['pactl', 'set-default-sink', receiver])
+    view('listen-view')
+    says = 'Mais de dois canais: o BigSound toca cada um como ele vem'
+    wait_for(lambda: accessible(says, 'label') and 'profile: original' in cli('status'), 'why the original sound plays')
+    captures = [shot('listen-multichannel')]
+    assert accessible('Trocar', 'toggle button') is None, 'a type offered for the receiver'
+    for name, role in (('Modo noite', 'switch'), ('Ajustar à minha audição', 'button'), ('Equalizador', 'button')):
+        assert not sensitive(name, role), name
+    run(['pactl', 'set-default-sink', SINK])
+    node = next(o['id'] for o in json.loads(run(['pw-dump'])) if o['type'].endswith('Node')
+                and o['info']['props'].get('node.name') == receiver)
+    run(['pw-cli', 'destroy', str(node)])
+    wait_for(lambda: accessible(says, 'label') is None, 'the speakers in use again')
+    return captures
+
+
 AZIMUTHS = [15, 20, 25, 30, 35, 40, 45, 47, 50, 55, 60, 65, 70, 75, 80, 85, 90]
 
 
@@ -3759,6 +3785,7 @@ def every_journey(gui, app, work):
     captures += sound_test(gui)
     volume_unmutes_and_clicks(gui)
     captures += kind_question(gui)
+    captures += multichannel_output(gui)
     captures += settings_and_input(gui.run, gui.view, gui.shot)
     captures += devices_page(gui)
     captures += missing_device(gui)

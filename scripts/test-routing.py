@@ -65,8 +65,13 @@ MONO_SPEAKER = 'alsa_output.qa-mono.HiFi__Speaker__sink'
 INTERFACE = 'alsa_output.usb-Focusrite_Scarlett_2i2_USB-00.pro-output-0'
 # A headset in a call: one channel.
 HEADSET = 'bluez_output.00_11_22_33_44_55.1'
-PRIORITY = {LAPTOP: 1009, SPEAKER: 1010, USB_MICROPHONE: 1109, INTERFACE: 1110, HEADSET: 900}
-API = {LAPTOP: 'alsa', SPEAKER: 'bluez5', USB_MICROPHONE: 'alsa', INTERFACE: 'alsa', HEADSET: 'bluez5'}
+# A receiver on HDMI with six channels, which a rule gives the HDMI / TV profile.
+RECEIVER = 'alsa_output.pci-0000_01_00.1.hdmi-surround'
+PRIORITY = {LAPTOP: 1009, SPEAKER: 1010, USB_MICROPHONE: 1109, INTERFACE: 1110, HEADSET: 900, RECEIVER: 700}
+API = {LAPTOP: 'alsa', SPEAKER: 'bluez5', USB_MICROPHONE: 'alsa', INTERFACE: 'alsa', HEADSET: 'bluez5',
+       RECEIVER: 'alsa'}
+# Its channels, on an output that is not stereo.
+POSITION = {HEADSET: 'MONO', RECEIVER: 'FL FR FC LFE RL RR'}
 # BlueZ always declares one; the ALSA devices here declare none.
 FORM_FACTOR = {SPEAKER: 'speaker'}
 # What udev and the ALSA plugin say of the USB cards.
@@ -525,7 +530,7 @@ class Machine(AudioSession):
             self.run('pw-cli', 'create-node', 'adapter',
                      '{ factory.name = support.null-audio-sink node.name = %s node.description = %s '
                      'media.class = Audio/Sink audio.position = [ %s ] object.linger = true %s }'
-                     % (device, device, 'MONO' if device == HEADSET else 'FL FR', ' '.join(f'{k} = {v}' for k, v in props.items())))
+                     % (device, device, POSITION.get(device, 'FL FR'), ' '.join(f'{k} = {v}' for k, v in props.items())))
         # pipewire-pulse lists a sink after PipeWire does; choosing it before
         # then fails.
         wait_for(lambda: device in self.nodes() and device in self.sinks(), device + ' appears')
@@ -1024,6 +1029,35 @@ def check_unknown_devices(m):
     m.expect(LAPTOP, 'the laptop again, with its profile', others=[SPEAKER])
 
 
+def check_multichannel(m):
+    """An output of six channels plays Original sound, without a graph, in
+    Automatic and with a profile its entry chose, and refuses a profile."""
+    def plays_original():
+        return (m.targets('test-app') == {RECEIVER} and m.cli('profile', 'active').strip() == 'original'
+                and m.graph_controls(RECEIVER) is None and m.node_state(RECEIVER) == 'running')
+    m.connect(RECEIVER)
+    m.sound_menu(RECEIVER)
+    if not holds_for(plays_original, 1, seconds=25):
+        raise AssertionError(f'six channels in Automatic\n  {m.describe([RECEIVER])}')
+    status = m.cli('status')
+    assert 'graph: none (more than two channels' in status and 'kind:' not in status, status
+    refused = m.call(str(m.target / 'bigsound'), 'profile', 'apply', 'BigSound')
+    assert refused.returncode != 0 and 'more than two channels' in refused.stderr, refused
+    key = m.metadata('bigsound')['listening']['key']
+    entries = m.metadata('bigsound-devices')
+    entry = next(entries[name] for name in entries if name.startswith(f'device.{LAPTOP}'))
+    entry = entry if isinstance(entry, str) else json.dumps(entry)
+    m.run('pw-metadata', '-n', 'bigsound-devices', '0', f'device.{key}', entry, 'Spa:String:JSON')
+    if not holds_for(plays_original, 2, seconds=25):
+        raise AssertionError(f'six channels with a chosen graph\n  {m.describe([RECEIVER])}')
+    m.run('pw-metadata', '-n', 'bigsound-devices', '-d', '0', f'device.{key}')
+    print('ok - an output of six channels plays Original sound in Automatic and with a chosen profile, '
+          'and refuses one')
+    m.sound_menu(LAPTOP)
+    m.disconnect(RECEIVER)
+    m.expect(LAPTOP, 'the laptop again after the receiver', others=[SPEAKER])
+
+
 def check_off_and_on(m, processed):
     """Processing off and on again while the tone plays, and a device that
     comes back."""
@@ -1064,6 +1098,7 @@ def scenario(m):
     check_unknown_voicing(m)
     check_malformed_default(m)
     check_unknown_devices(m)
+    check_multichannel(m)
     check_off_and_on(m, processed)
 
 

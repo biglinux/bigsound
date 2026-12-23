@@ -82,6 +82,12 @@ comando, `bigsound device speaker <saída>` e `bigsound device headphone
 Importar uma correção de fone ou fazer o teste de audição nessa saída
 responde que ela é um fone.
 
+Uma saída com mais de dois canais, como um receiver no HDMI ou uma saída de
+linha 5.1, sempre toca em Som original: os efeitos do BigSound são para
+estéreo, e cada canal chega à sua caixa como o programa mandou. A janela diz
+isso e não oferece outro tipo para ela. O perfil escolhido antes continua
+lembrado e volta a tocar quando a saída volta a ser estéreo.
+
 Em **Automático**, o padrão, cada dispositivo toca o perfil do seu tipo.
 Escolher um perfil, na janela ou com `bigsound profile apply`, vale para
 aquele dispositivo e fica lembrado até você voltar ao Automático

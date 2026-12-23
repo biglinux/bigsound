@@ -570,7 +570,7 @@ impl HearingPage {
                 self.compare_row
                     .set_sensitive(!hearing.off && !original && state.enabled);
                 self.compare_row.set_subtitle(&if original {
-                    tr("Original sound plays no correction; choose another optimization to use one")
+                    crate::targets::no_correction(state)
                 } else if !state.enabled {
                     tr("Turn on the enhancements on Listen to hear these settings.")
                 } else {
@@ -586,7 +586,7 @@ impl HearingPage {
         self.start
             .set_sensitive(!original && state.enabled && !state.device.is_empty());
         self.start_note.set_label(&if original {
-            tr("Original sound plays no correction; choose another optimization to use one")
+            crate::targets::no_correction(state)
         } else if !state.enabled {
             tr("Turn on the enhancements on Listen to hear these settings.")
         } else if state.device.is_empty() {

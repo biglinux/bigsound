@@ -237,6 +237,11 @@ for a card in the pro-audio profile (`device.profile.pro` on the node),
 unless the person said what it is, for a Bluetooth device in a call, and
 for an output no rule knows.
 
+An output of more than two channels plays Original sound whatever its entry
+names, and `listening` tells it as `multichannel`. The chain is stereo:
+PipeWire's converter would run it once per pair of channels, and the pairs,
+each with its own dynamics, would lose their balance.
+
 ## Several outputs at once
 
 Playing in more than one place creates no virtual output. The script

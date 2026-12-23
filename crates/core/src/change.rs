@@ -42,6 +42,9 @@ pub struct Playing {
     /// The person chose `profile`; `false` while it plays what Automatic
     /// picks.
     pub chosen: bool,
+    /// It has more than two channels, so it takes no profile but Original
+    /// sound.
+    pub multichannel: bool,
 }
 
 /// What the device `listening` tells of plays, as `files` remember it (see
@@ -52,6 +55,14 @@ pub fn playing_now(
     listening: Option<&Listening>,
 ) -> Option<Playing> {
     let listening = listening?;
+    if listening.multichannel {
+        return Some(Playing {
+            key: listening.key.clone(),
+            profile: original_profile(),
+            chosen: false,
+            multichannel: true,
+        });
+    }
     let entry = files.adjustments.get(&listening.key);
     let (mut profile, chosen) = playing(profiles, entry, listening.automatic.as_deref())?;
     profile.params = with_defaults(&profile.params);
@@ -59,6 +70,7 @@ pub fn playing_now(
         key: listening.key.clone(),
         profile,
         chosen,
+        multichannel: false,
     })
 }
 
@@ -180,9 +192,23 @@ fn take_for_headphone(
     Ok(())
 }
 
+/// Refuse a profile on an output of more than two channels, which plays
+/// Original sound whatever is chosen.
+fn check_stereo(now: &Playing) -> Result<(), Error> {
+    if now.multichannel {
+        return Err(Error::Refused(
+            "the device in use has more than two channels, which BigSound plays as they come: \
+             its optimizations are for stereo"
+                .into(),
+        ));
+    }
+    Ok(())
+}
+
 /// Refuse a change of the controls, head model or a preset of them while
 /// `now` plays Original sound, which has nothing to adjust.
 fn check_tunable(now: &Playing, what: &str) -> Result<(), Error> {
+    check_stereo(now)?;
     if now.profile.name == ORIGINAL {
         return Err(Error::Refused(format!(
             "the device in use plays Original sound, which has {what}; \
@@ -433,7 +459,7 @@ pub fn set_head_model(
 /// # Errors
 ///
 /// Those of [`in_use`], and [`Error::Refused`] for a profile that is not
-/// there.
+/// there and on an output of more than two channels.
 pub fn apply_profile(
     files: &mut Files,
     profiles: &Profiles,
@@ -441,6 +467,7 @@ pub fn apply_profile(
     name: &str,
 ) -> Result<(), Error> {
     let now = in_use(files, profiles, runtime)?;
+    check_stereo(&now)?;
     let mut played = profiles
         .get(name)
         .cloned()
@@ -532,7 +559,10 @@ pub fn correct(
             }
             check_tunable(now, "no correction")?;
         }
-        remember(files, profiles, &now.key, &now.profile, now.chosen)?;
+        // What it plays there is not what its entry chose.
+        if !now.multichannel {
+            remember(files, profiles, &now.key, &now.profile, now.chosen)?;
+        }
     }
     if files.adjustments.get(&key).is_none() {
         if corrections.is_empty() {
@@ -1256,6 +1286,40 @@ mod tests {
             Ok(())
         });
         assert!(matches!(chosen, Err(Error::Refused(_))), "{chosen:?}");
+    }
+
+    /// An output of more than two channels plays Original sound whatever its
+    /// entry says, refuses a profile and a control, and keeps the entry for
+    /// when it is stereo again.
+    #[test]
+    fn multichannel_output_stays_original() {
+        const RECEIVER: &str = "alsa_output.pci-0000_01_00.1.hdmi-surround::hdmi-output-0";
+        let profiles = crate::profiles::bundled_profiles();
+        let runtime = |multichannel: bool| -> Entries {
+            let listening = serde_json::json!({ "key": RECEIVER, "automatic": "HDMI / TV",
+                "multichannel": multichannel, "graph": "original" });
+            [(
+                crate::metadata::LISTENING.to_string(),
+                listening.to_string(),
+            )]
+            .into()
+        };
+        let empty = (true, Adjustments::default());
+        let mut files = Files::changed_to(empty.clone(), empty);
+        apply_profile(&mut files, &profiles, Some(&runtime(false)), "BigSound").unwrap();
+        let plays = |files: &Files, multichannel| {
+            let now = in_use(files, &profiles, Some(&runtime(multichannel))).unwrap();
+            (now.profile.name, now.chosen)
+        };
+        assert_eq!(plays(&files, true), (ORIGINAL.to_string(), false));
+        let wide = runtime(true);
+        for refused in [
+            apply_profile(&mut files, &profiles, Some(&wide), "Headphones"),
+            set_controls(&mut files, &profiles, Some(&wide), &[("bigbass:mix", 0.2)]),
+        ] {
+            assert!(matches!(refused, Err(Error::Refused(_))), "{refused:?}");
+        }
+        assert_eq!(plays(&files, false), ("BigSound".to_string(), true));
     }
 
     /// Every device remembered on a deleted preset takes what the one in use

@@ -208,9 +208,16 @@ fn original_verdict(report: &mut Report, state: &State, name: &str) {
     } else {
         report.ok(
             ID,
-            &format!(
-                "device {name}: Original sound, the sound as it comes, without BigSound's graph"
-            ),
+            &if state.device_multichannel {
+                format!(
+                    "device {name}: more than two channels, each as it comes, without \
+                     BigSound's graph"
+                )
+            } else {
+                format!(
+                    "device {name}: Original sound, the sound as it comes, without BigSound's graph"
+                )
+            },
             graph_values(state, "original"),
         );
     }

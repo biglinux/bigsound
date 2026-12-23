@@ -240,7 +240,8 @@ impl KindCard {
                 focus.is_ancestor(&self.answers) || !returns && focus == self.back
             });
         self.answers.set_visible(asking);
-        self.change.set_visible(!asking);
+        self.change
+            .set_visible(!asking && !state.device_multichannel);
         self.back.set_visible(returns);
         let target = targets::of_profile(&state.profile);
         let original = state.profile == targets::ORIGINAL;
@@ -258,7 +259,7 @@ impl KindCard {
             let detail = if !state.enabled {
                 tr("Applies when the enhancements are on")
             } else if original {
-                tr("No enhancements: night mode, equalizer and adjustments are off")
+                targets::original_detail(state)
             } else if state.chosen {
                 tr("Chosen by you · {what}")
             } else {

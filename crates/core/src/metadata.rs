@@ -397,6 +397,10 @@ pub struct Listening {
     /// is: BigSound asks the person.
     #[serde(default)]
     pub unknown: bool,
+    /// It has more than two channels, so it plays Original sound whatever
+    /// the person chose.
+    #[serde(default)]
+    pub multichannel: bool,
     /// The label of a failed plugin its graph would hold, which keeps the
     /// graph out until the person resets the faults (see [`crate::faults`]).
     #[serde(default)]

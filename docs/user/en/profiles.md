@@ -81,6 +81,12 @@ headphone <output>` answer it, and `bigsound device dismiss <output>` stops
 the question. Importing a headphone correction or taking the hearing test
 on such an output answers that it is headphones.
 
+An output with more than two channels, such as a receiver on HDMI or a 5.1
+line-out, always plays the Original sound: BigSound's effects are for
+stereo, and each channel reaches its speaker as the program sent it. The
+window says so and offers no other type for it. A profile chosen before
+stays remembered and plays again when the output goes back to stereo.
+
 In **Automatic**, the default, each device plays the profile for its type.
 Choosing a profile, in the window or with `bigsound profile apply`, applies
 to that device and stays remembered until you return to Automatic

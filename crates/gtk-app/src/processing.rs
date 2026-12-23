@@ -626,7 +626,9 @@ impl Processing {
         for tile in presets.iter() {
             // The box selects nothing itself, since its arrows would choose
             // each tile they pass: the profile in use is marked here.
-            tile.set_usable(state.enabled && !state.device.is_empty());
+            tile.set_usable(
+                state.enabled && !state.device.is_empty() && !state.device_multichannel,
+            );
             let chosen = state.chosen && tile.profile == state.profile;
             if chosen {
                 tile.child.set_state_flags(gtk::StateFlags::SELECTED, false);

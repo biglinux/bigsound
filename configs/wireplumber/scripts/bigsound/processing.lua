@@ -78,6 +78,11 @@
 -- converter would leave the others silent. Its ports are followed as
 -- WirePlumber sets them.
 --
+-- An output of more than two channels, a receiver or a 5.1 line-out, plays
+-- Original sound whatever its entry says: the chain is stereo, and the
+-- converter would run it once per pair of channels, each pair with its own
+-- dynamics.
+--
 -- PipeWire keeps a converter's graph when WirePlumber stops. A node seen
 -- for the first time while processing is off, or in Original sound, has its
 -- graph taken out whether or not this script loaded one.
@@ -87,13 +92,14 @@
 --
 --   listening = { "key": <key>, "description": <node.description>,
 --                 "graph": <id>, "automatic": <profile>,
---                 "unknown": <bool>, "fault": <label> }
+--                 "unknown": <bool>, "multichannel": <bool>, "fault": <label> }
 --
 -- where the id is the graph loaded, "<model>@<azimuth>,<elevation>" or
 -- "limiter", "original" for none, or "off" while processing is off, and
 -- the profile is the one Automatic picks for that output, whatever it
 -- plays; "unknown" is true while that is Original sound because no rule
--- knows the output; "fault" names a failed plugin its graph would hold
+-- knows the output; "multichannel" is true on an output of more than two
+-- channels; "fault" names a failed plugin its graph would hold
 -- (see below).
 -- The entry is absent while the default sink is no ALSA or Bluetooth
 -- output.
@@ -698,11 +704,18 @@ local function follow_route (source, node)
   return changed
 end
 
+-- Whether `output` has more channels than the chain plays (see the top).
+local function multichannel (output)
+  return output.channels > 2
+end
+
 -- The profile Automatic picks for `output` (see the top), nil without
 -- the rules, and whether that is Original sound because no rule knows it.
 local function automatic_of (output)
   if rules == nil then
     return nil, false
+  elseif multichannel (output) then
+    return ORIGINAL, false
   end
   local properties = output.proxy.properties:parse ()
   local filtered = false
@@ -743,6 +756,9 @@ end
 -- entry's corrections set over any profile ("carried"), which belong to
 -- the device and not to a pick.
 local function entry_of (output)
+  if multichannel (output) then
+    return { graph = ORIGINAL }
+  end
   local automatic = automatic_of (output)
   local value = devices:get (ENTRY .. output.key)
   local entry = value and Json.Raw (value):parse ()
@@ -1366,11 +1382,13 @@ local function publish_listening (source)
     end
     local automatic, unknown = automatic_of (output)
     wanted = { key = output.key, description = output.description, graph = graph,
-               automatic = automatic, unknown = unknown, fault = key and refused [key] }
+               automatic = automatic, unknown = unknown, multichannel = multichannel (output),
+               fault = key and refused [key] }
   end
   if wanted.key == listening.key and wanted.description == listening.description
       and wanted.graph == listening.graph and wanted.automatic == listening.automatic
-      and wanted.unknown == listening.unknown and wanted.fault == listening.fault
+      and wanted.unknown == listening.unknown and wanted.multichannel == listening.multichannel
+      and wanted.fault == listening.fault
       and meta:find (0, "listening") == listening.text then
     return
   end

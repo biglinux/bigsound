@@ -618,6 +618,8 @@ fn print_graph(out: &mut impl Write, state: &State) -> std::io::Result<()> {
     // A graph reports its controls once it has run.
     let graph = if state.profile == ORIGINAL && state.device_bluetooth {
         "the limiter alone (Original sound keeps it on Bluetooth)"
+    } else if state.device_multichannel {
+        "none (more than two channels: each plays as it comes)"
     } else if state.profile == ORIGINAL {
         "none (Original sound: the sound plays as it comes)"
     } else if state.live {

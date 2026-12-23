@@ -3520,6 +3520,12 @@ msgstr "Ligar melhorias"
 msgid "Turn on the enhancements on Listen to hear these settings."
 msgstr "Ligue as melhorias em Ouvir para ouvir estes ajustes."
 
+msgid "More than two channels: BigSound plays each one as it comes"
+msgstr "Mais de dois canais: o BigSound toca cada um como ele vem"
+
+msgid "BigSound corrects only outputs with two channels"
+msgstr "O BigSound só corrige saídas com dois canais"
+
 msgid "No enhancements: night mode, equalizer and adjustments are off"
 msgstr "Sem melhorias: modo noite, equalizador e ajustes ficam desligados"
 

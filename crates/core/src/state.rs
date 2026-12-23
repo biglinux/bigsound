@@ -242,6 +242,9 @@ pub struct State {
     /// Automatic plays Original sound on the device in use because no rule
     /// knows what it is.
     pub device_unknown: bool,
+    /// The device in use has more than two channels: it plays Original sound
+    /// and takes no other profile.
+    pub device_multichannel: bool,
     /// BigSound asks whether the device in use is a speaker or a headphone:
     /// Automatic does not know it, and the person did not dismiss the
     /// question.
@@ -505,6 +508,7 @@ impl State {
         self.live = self.enabled && listening.graph != ORIGINAL_GRAPH && sink.running;
         listening.key.clone_into(&mut self.device_key);
         self.device_unknown = listening.unknown;
+        self.device_multichannel = listening.multichannel;
         let dismissed = reading.files.adjustments.output(&listening.key).dismissed;
         self.asks_kind = listening.unknown && !dismissed && !self.chosen;
         match &reading.runtime {

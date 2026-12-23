@@ -105,7 +105,7 @@ install -Dm 644 "$BIGSOUND_DIR/configs/pipewire/60-bigsound-keep-microphone-volu
     "$PW_CONF_DIR/pipewire-pulse.conf.d/60-bigsound-keep-microphone-volume.conf"
 # LADSPA_PATH replaces PipeWire's default search path, so it lists it too.
 # A path already set keeps its folders.
-printf 'LADSPA_PATH=%s:${LADSPA_PATH:-/usr/lib64/ladspa:/usr/lib/ladspa:/usr/lib}\n' "$LADSPA_DIR" \
+printf 'LADSPA_PATH=%s:%s\n' "$LADSPA_DIR" "\${LADSPA_PATH:-/usr/lib64/ladspa:/usr/lib/ladspa:/usr/lib}" \
     > "$ENVIRONMENT_DIR/60-bigsound-ladspa.conf"
 ok "plugins in $LADSPA_DIR/, configuration in $WP_CONF_DIR/80-bigsound.conf"
 

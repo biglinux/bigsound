@@ -176,7 +176,8 @@ pub fn run(identity: Identity) -> Result<()> {
     // The faults standing when the marks were reset: their instances go as
     // the graphs reload, and marking them again would keep the plugins out.
     let mut reset: Vec<faults::Fault> = Vec::new();
-    // Whether marks a reset should have removed may still stand.
+    // Whether marks a reset should have removed may still stand, while there
+    // are tries left to remove them.
     let mut marks_left = false;
     let mut tried = 0;
     loop {
@@ -186,7 +187,13 @@ pub fn run(identity: Identity) -> Result<()> {
         // A reset made elsewhere may have read the mirror before a mark made
         // here reached it, so its marks are removed here too.
         if marks_left {
-            marks_left = !forget_marks(identity, &conn, &shown);
+            if forget_marks(identity, &conn, &shown) {
+                marks_left = false;
+                // What fails again is told again.
+                told = Told::default();
+            } else {
+                marks_left = tried < TRIES;
+            }
         }
         let marked = mark(identity, &labels);
         if standing.is_empty() && shown.load(Ordering::Acquire) != 0 && !marks_stand(identity) {
@@ -240,8 +247,6 @@ pub fn run(identity: Identity) -> Result<()> {
                 .into_iter()
                 .filter(|fault| fault.written.is_some_and(|written| written <= at))
                 .collect();
-            // What fails again is told again.
-            told = Told::default();
         }
     }
 }

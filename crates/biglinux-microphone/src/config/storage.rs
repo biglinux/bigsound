@@ -177,10 +177,6 @@ fn overlay(stored: &mut Value, known: &Value) {
 
 #[cfg(test)]
 mod tests {
-    #![expect(
-        clippy::disallowed_methods,
-        reason = "tests read only files they made, the repository holds or /proc shows"
-    )]
     use super::*;
 
     #[test]

@@ -222,6 +222,31 @@ fn newer_version_refused() {
     assert!(String::from_utf8_lossy(&output.stdout).contains("result: ok"));
 }
 
+/// Guards: recovery: the settings a version of BigSound wrote are kept
+/// beside the file of a later version that replaces them.
+#[test]
+fn older_settings_kept_beside() {
+    if acting() {
+        return;
+    }
+    let dir = config_dir("older");
+    let path = adjustments_file(&dir);
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    let older = r#"{"version": 5, "devices": [{"device": "a", "profile": "Headphones"}]}"#;
+    std::fs::write(&path, older).unwrap();
+    for _ in 0..2 {
+        let output = child("role_writes_once", &dir).output().unwrap();
+        assert!(String::from_utf8_lossy(&output.stdout).contains("result: ok"));
+    }
+    let kept = path.with_file_name("device-controls.version-5.json");
+    assert_eq!(std::fs::read_to_string(kept).unwrap(), older);
+    assert!(
+        !std::fs::read_to_string(&path)
+            .unwrap()
+            .contains("\"version\": 5")
+    );
+}
+
 /// A file that does not parse is refused by a writer, which would
 /// otherwise save its default over every entry the file holds.
 #[test]

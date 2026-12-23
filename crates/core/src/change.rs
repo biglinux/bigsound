@@ -8,7 +8,7 @@
 
 use crate::adjustments::{Output, SYNC_MS, TOGETHER_LIMIT, valid_output_name};
 use crate::controls::{
-    AZIMUTH, DEPTH, ELEVATION, POINT_CONTROLS, control_value, depth_controls, with_defaults,
+    AZIMUTH, DEPTH, ELEVATION, POINT_CONTROLS, VOICE, control_value, depth_controls, with_defaults,
 };
 use crate::correction::{Corrections, Headphone, Hearing};
 use crate::head_model::{HeadModel, Hrtf};
@@ -118,10 +118,25 @@ fn remember(
     let base = profiles
         .get(&played.name)
         .ok_or_else(|| Error::Failed(format!("profile '{}' is gone", played.name)))?;
-    let base = corrected_base(base, &corrections_of(files, key));
-    files
-        .adjustments
-        .remember(adjustment(key, played, &base, chosen));
+    let corrections = corrections_of(files, key);
+    let mut next = adjustment(key, played, &corrected_base(base, &corrections), chosen);
+    // A headphone correction plays no voicing, so what plays does not tell
+    // that these points hold it: it would come back over them once the
+    // correction goes.
+    let voiced = files.adjustments.get(key).is_some_and(|entry| {
+        let plays_custom = || {
+            entry
+                .custom_curve
+                .iter()
+                .all(|(name, gain)| name == VOICE || played.params.get(name) == Some(gain))
+        };
+        entry.changes.get(VOICE) == Some(&0.0)
+            || entry.custom_curve.get(VOICE) == Some(&0.0) && plays_custom()
+    });
+    if voiced && corrections.headphone_playing().is_some() && next.shaped() {
+        next.changes.insert(VOICE.to_string(), 0.0);
+    }
+    files.adjustments.remember(next);
     Ok(())
 }
 
@@ -276,9 +291,17 @@ pub fn set_controls(
         .iter()
         .any(|(name, _)| POINT_CONTROLS.as_flattened().contains(name));
     if shaped {
-        files
+        let mut curve = curve_of(&now.profile.params);
+        // A voicing the person did not change is the profile's or the headphone
+        // correction's, not the curve's.
+        if files
             .adjustments
-            .keep_curve(&now.key, curve_of(&now.profile.params));
+            .get(&now.key)
+            .is_none_or(|entry| !entry.changes.contains_key(VOICE))
+        {
+            curve.remove(VOICE);
+        }
+        files.adjustments.keep_curve(&now.key, curve);
     }
     Ok(())
 }
@@ -286,31 +309,38 @@ pub fn set_controls(
 /// A curve of the equalizer a device can play.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Curve {
-    /// The points of the profile it plays.
+    /// The points and the headphone voicing of the profile it plays.
     Standard,
-    /// Every point at 0 dB, where it starts.
+    /// Every point at 0 dB, where it starts, with the profile's voicing.
     Flat,
     /// The points the person last shaped on it.
     Custom,
 }
 
-/// The equalizer points of `params`, by control.
+/// The equalizer points of `params`, by control, and the share of the
+/// headphone voicing that plays with them.
 pub fn curve_of(params: &HashMap<String, f64>) -> BTreeMap<String, f64> {
     POINT_CONTROLS
         .as_flattened()
         .iter()
+        .chain([&VOICE])
         .filter_map(|name| Some(((*name).to_string(), *params.get(*name)?)))
         .collect()
 }
 
 /// The person's curve `custom` over `standard`: a control a stored curve
-/// lacks, as one migrated from the six bands does, plays the standard's.
+/// lacks, as one migrated from the six bands does, plays the standard's. The
+/// voicing plays no more than in the standard, which a headphone correction
+/// leaves without one.
 pub fn custom_over(
     standard: &BTreeMap<String, f64>,
     custom: &BTreeMap<String, f64>,
 ) -> BTreeMap<String, f64> {
     let mut curve = standard.clone();
     curve.extend(custom.iter().map(|(name, value)| (name.clone(), *value)));
+    if let (Some(voice), Some(most)) = (curve.get_mut(VOICE), standard.get(VOICE)) {
+        *voice = voice.min(*most);
+    }
     curve
 }
 
@@ -338,7 +368,11 @@ pub fn set_curve(
     let standard = curve_of(&with_defaults(&corrected_base(base, &corrections).params));
     let points = match curve {
         Curve::Standard => standard,
-        Curve::Flat => curve_of(&with_defaults(&HashMap::new())),
+        Curve::Flat => {
+            let mut flat = curve_of(&with_defaults(&HashMap::new()));
+            flat.extend(standard.get(VOICE).map(|voice| (VOICE.to_string(), *voice)));
+            flat
+        }
         Curve::Custom => {
             let custom = adjusted
                 .map(|entry| &entry.custom_curve)
@@ -977,10 +1011,86 @@ mod tests {
         };
         set_curve(&mut files, &profiles, Some(&runtime), Curve::Flat).unwrap();
         assert_eq!(gain(&files, "bigeq:10_gain"), 0.0);
+        assert_eq!(gain(&files, VOICE), 1.0);
         set_curve(&mut files, &profiles, Some(&runtime), Curve::Custom).unwrap();
         assert_eq!(gain(&files, "bigeq:10_gain"), 2.0);
         assert_eq!(gain(&files, "bigeq:3_gain"), -1.2);
         assert_eq!(gain(&files, "bigeq:3_q"), 1.4);
+        // The curve holds what the voicing plays: one of the two at a time.
+        assert_eq!(gain(&files, VOICE), 0.0);
+        set_curve(&mut files, &profiles, Some(&runtime), Curve::Standard).unwrap();
+        assert_eq!(gain(&files, "bigeq:3_gain"), 0.0);
+        assert_eq!(gain(&files, VOICE), 1.0);
+    }
+
+    /// A headphone correction tried and taken off gives back what played: a
+    /// curve that holds the voicing plays without it, and one shaped over the
+    /// correction plays with the profile's.
+    #[test]
+    fn curve_survives_a_correction_tried() {
+        let profiles = crate::profiles::bundled_profiles();
+        let runtime = runtime();
+        let played = |files: &Files| {
+            let params = in_use(files, &profiles, Some(&runtime))
+                .unwrap()
+                .profile
+                .params;
+            (params["bigeq:3_gain"], params[VOICE])
+        };
+        let set = |files: &mut Files, control: &str, value: f64| {
+            set_controls(files, &profiles, Some(&runtime), &[(control, value)]).unwrap();
+        };
+        let choose = |files: &mut Files, curve: Curve| {
+            set_curve(files, &profiles, Some(&runtime), curve).unwrap();
+        };
+        let old = format!(
+            r#"{{"version": 3, "devices": [{{"device": "{KEY}",
+            "profile": "Headphones", "changes": {{"bigeq:6k": 1.5}}}}]}}"#
+        );
+        let migrated = || {
+            let adjustments = Adjustments::parse(old.as_bytes()).unwrap();
+            Files::changed_to((true, adjustments.clone()), (true, adjustments))
+        };
+        let mut files = migrated();
+        import(&mut files, None, Some(headphone())).unwrap();
+        set(&mut files, "bigbass:mix", 0.2);
+        import(&mut files, None, None).unwrap();
+        assert_eq!(played(&files), (-1.2, 0.0));
+
+        choose(&mut files, Curve::Standard);
+        import(&mut files, None, Some(headphone())).unwrap();
+        choose(&mut files, Curve::Custom);
+        import(&mut files, None, None).unwrap();
+        assert_eq!(played(&files), (-1.2, 0.0));
+
+        let empty = (true, Adjustments::default());
+        let mut files = Files::changed_to(empty.clone(), empty);
+        import(&mut files, None, Some(headphone())).unwrap();
+        set(&mut files, "bigeq:3_gain", 2.0);
+        assert_eq!(played(&files), (2.0, 0.0));
+        import(&mut files, None, None).unwrap();
+        assert_eq!(played(&files), (2.0, 1.0));
+        choose(&mut files, Curve::Standard);
+        choose(&mut files, Curve::Custom);
+        assert_eq!(played(&files), (2.0, 1.0));
+
+        // Shaped on a profile without a voicing, then played on Headphones.
+        let apply = |files: &mut Files, name: &str| {
+            apply_profile(files, &profiles, Some(&runtime), name).unwrap();
+        };
+        apply(&mut files, "Studio Reference");
+        set(&mut files, "bigeq:3_gain", -2.0);
+        apply(&mut files, "Headphones");
+        choose(&mut files, Curve::Custom);
+        assert_eq!(played(&files), (-2.0, 1.0));
+
+        // An old curve put by does not speak for a new one.
+        let mut files = migrated();
+        choose(&mut files, Curve::Standard);
+        import(&mut files, None, Some(headphone())).unwrap();
+        set(&mut files, "bigeq:3_gain", 2.0);
+        import(&mut files, None, None).unwrap();
+        assert_eq!(played(&files), (2.0, 1.0));
     }
 
     /// Importing on the device in use remembers it with the correction and

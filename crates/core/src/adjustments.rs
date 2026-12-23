@@ -26,7 +26,10 @@ const OUTPUTS_LIMIT: usize = 32;
 /// Version 5: the bundled profiles that played with the limiter play
 /// without it but Bluetooth; a device adjusted on one keeps the limiter, so a
 /// gain raised under it does not start to clip.
-pub(crate) const VERSION: u32 = 5;
+/// Version 6: the curve of the Headphones profile is its headphone voicing,
+/// not its equalizer's points; an equalizer shaped over that curve holds it
+/// and plays without the voicing, which would add it a second time.
+pub(crate) const VERSION: u32 = 6;
 
 /// The bundled profiles whose limiter version 5 turned off.
 const UNLIMITED_IN_5: [&str; 4] = ["BigSound", "Laptop Speaker", "Headphones", "HDMI / TV"];
@@ -56,6 +59,16 @@ pub struct Adjustment {
     /// control, kept while it plays another curve; empty until they do.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub custom_curve: BTreeMap<String, f64>,
+}
+
+impl Adjustment {
+    /// Whether a point of the equalizer is among the changes.
+    pub(crate) fn shaped(&self) -> bool {
+        crate::controls::POINT_CONTROLS
+            .as_flattened()
+            .iter()
+            .any(|name| self.changes.contains_key(*name))
+    }
 }
 
 /// The six bands of the Headphones profile before the equalizer had points,
@@ -103,6 +116,60 @@ fn migrate_equalizer_changes(entry: &mut Adjustment) {
             entry.changes.insert(name.to_string(), gain);
         }
         entry.custom_curve.insert(name.to_string(), gain);
+    }
+}
+
+/// The points the Headphones profile had before version 6, by gain control.
+fn headphones_points() -> [(&'static str, f64); big_eq::POINTS] {
+    crate::controls::legacy_points(|old| {
+        HEADPHONES_LEGACY
+            .iter()
+            .find(|(name, _)| *name == old)
+            .map(|(_, gain)| *gain)
+    })
+}
+
+/// The points of [`headphones_points`] a curve keeps exactly before it is
+/// taken for one shaped over them: nobody draws three of them by chance.
+const KEPT_POINTS: usize = 3;
+
+/// An equalizer shaped over the curve Headphones had keeps it and turns the
+/// voicing off: the person's own curve whatever the device plays now, which
+/// Custom brings back later, and the changes while they play on Headphones
+/// without a headphone correction, which plays neither. A curve is one of
+/// these when it still holds the old points; before version 5 any shaped on
+/// Headphones is.
+fn keep_headphones_curve(entry: &mut Adjustment, version: u32) {
+    use crate::controls::VOICE;
+    let old = headphones_points();
+    let kept = old
+        .iter()
+        .filter(|(name, gain)| *gain != 0.0 && entry.custom_curve.get(*name) == Some(gain))
+        .count();
+    let playing = entry.profile == "Headphones" && entry.corrections.headphone_playing().is_none();
+    if kept < KEPT_POINTS && !(version < 5 && playing) {
+        return;
+    }
+    if playing && entry.shaped() && !entry.changes.contains_key(VOICE) {
+        // A point the changes leave out plays the profile's gain: the old one,
+        // or in a file of version 5 perhaps none. The person's curve tells
+        // which while it is what plays.
+        let plays_custom = version >= 5
+            && old.iter().all(|(name, _)| {
+                entry
+                    .changes
+                    .get(*name)
+                    .is_none_or(|gain| entry.custom_curve.get(*name) == Some(gain))
+            });
+        for (name, gain) in old {
+            let custom = entry.custom_curve.get(name).filter(|_| plays_custom);
+            let played = custom.copied().unwrap_or(gain);
+            entry.changes.entry(name.to_string()).or_insert(played);
+        }
+        entry.changes.insert(VOICE.to_string(), 0.0);
+    }
+    if !entry.custom_curve.is_empty() {
+        entry.custom_curve.insert(VOICE.to_string(), 0.0);
     }
 }
 
@@ -385,6 +452,11 @@ impl Adjustments {
                 }
             }
         }
+        if adjustments.version < 6 {
+            for entry in &mut adjustments.devices {
+                keep_headphones_curve(entry, adjustments.version);
+            }
+        }
         adjustments.version = VERSION;
         Ok(adjustments)
     }
@@ -502,13 +574,13 @@ mod tests {
         assert_eq!(parsed.get("sink0").unwrap().chosen, None);
         assert!(parsed.get("sink0").unwrap().changes.is_empty());
         let written = parsed.to_json();
-        assert!(written.contains("\"version\": 5") && !written.contains("chosen"));
+        assert!(written.contains("\"version\": 6") && !written.contains("chosen"));
     }
 
     /// Oracle: the RBJ cookbook curve of the six bands, Headphones' with the
     /// person's changes over them, at each point (computed apart, in
-    /// float64): the points that differ from the profile's are the changes,
-    /// all twelve the person's own curve.
+    /// float64): they are the changes and the person's own curve, and the
+    /// voicing, the same curve again, is off.
     #[test]
     fn version_three_gains_become_points() {
         let old = br#"{"version": 3, "devices": [{"device": "sink0",
@@ -518,24 +590,128 @@ mod tests {
         let played = [
             -2.0, -1.6, -0.7, 1.2, 2.4, 2.6, 4.4, 2.3, 2.4, 2.0, 0.4, 0.1,
         ];
-        let standard = [
-            -2.9, -2.5, -1.2, 1.2, 2.4, 2.5, 4.4, 2.1, 2.0, 0.5, 0.1, 0.0,
-        ];
         let gain = |index: usize| format!("bigeq:{}_gain", index + 1);
         // Adjusted on Headphones, it keeps the limiter that profile had.
         let mut wanted = BTreeMap::from([
             ("bigbass:mix".to_string(), 0.2),
             ("bigloud:limiter".to_string(), 1.0),
         ]);
-        for (index, (now, before)) in played.iter().zip(standard).enumerate() {
-            if *now != before {
-                wanted.insert(gain(index), *now);
-            }
-        }
-        assert_eq!(parsed.get("sink0").unwrap().changes, wanted);
-        let custom: BTreeMap<String, f64> =
+        let mut custom: BTreeMap<String, f64> =
             (0..12).map(|index| (gain(index), played[index])).collect();
+        custom.insert("bighrtf:voice".to_string(), 0.0);
+        wanted.extend(custom.clone());
+        assert_eq!(parsed.get("sink0").unwrap().changes, wanted);
         assert_eq!(parsed.get("sink0").unwrap().custom_curve, custom);
+    }
+
+    /// Guards: persisted data: an equalizer shaped over the curve Headphones
+    /// had plays as it did, once; a device left on its profile, one corrected
+    /// and one shaped since then keep what they play.
+    #[test]
+    fn headphone_curve_plays_once() {
+        let device = |name: &str, changes: &str, more: &str| {
+            format!(
+                r#"{{"device": "{name}", "profile": "Headphones", "changes": {{{changes}}}{more}}}"#
+            )
+        };
+        let old_curve = r#", "custom_curve": {"bigeq:1_gain": -2.9, "bigeq:2_gain": -2.5,
+            "bigeq:3_gain": -1.2, "bigeq:7_gain": 6.0, "bigeq:12_gain": 0.0}"#;
+        let new_curve = r#", "custom_curve": {"bigeq:1_gain": 0.0, "bigeq:7_gain": 4.4,
+            "bigeq:12_gain": 0.0}"#;
+        let corrected = r#", "corrections": {"headphone":
+            {"name": "HD 600", "preamp_db": -3.0, "filters": []}}"#;
+        let zeroed = r#", "custom_curve": {"bigeq:1_gain": -2.9, "bigeq:2_gain": -2.5,
+            "bigeq:3_gain": -1.2, "bigeq:5_gain": 2.4, "bigeq:7_gain": 0.0}"#;
+        let boosted = r#", "custom_curve": {"bigeq:7_gain": 6.0, "bigeq:12_gain": 3.0}"#;
+        let zeros = r#", "custom_curve": {"bigeq:5_gain": 0.0, "bigeq:7_gain": 6.0}"#;
+        let flat = r#""bigeq:5_gain": 0.0, "bigeq:7_gain": 0.0"#;
+        let seven = r#""bigeq:7_gain": 6.0"#;
+        let migrated = |version: u32, entry: String| {
+            let file = format!(r#"{{"version": {version}, "devices": [{entry}]}}"#);
+            let parsed = Adjustments::parse(file.as_bytes()).unwrap();
+            let again = Adjustments::parse(parsed.to_json().as_bytes()).unwrap();
+            assert_eq!(again, parsed);
+            let entry = parsed.get("a").unwrap();
+            let gain = |name: &str| entry.changes.get(name).copied();
+            (
+                gain("bighrtf:voice"),
+                gain("bigeq:7_gain"),
+                gain("bigeq:5_gain"),
+                entry.custom_curve.get("bighrtf:voice").copied(),
+            )
+        };
+        let whole = (Some(0.0), Some(6.0), Some(2.4));
+        for (version, entry, wanted) in [
+            (4, device("a", seven, ""), (whole.0, whole.1, whole.2, None)),
+            (
+                4,
+                device("a", seven, old_curve),
+                (whole.0, whole.1, whole.2, Some(0.0)),
+            ),
+            (
+                5,
+                device("a", seven, old_curve),
+                (whole.0, whole.1, whole.2, Some(0.0)),
+            ),
+            (5, device("a", "", old_curve), (None, None, None, Some(0.0))),
+            (5, device("a", seven, ""), (None, Some(6.0), None, None)),
+            (
+                5,
+                device("a", seven, new_curve),
+                (None, Some(6.0), None, None),
+            ),
+            (
+                4,
+                device("a", r#""bigbass:mix": 0.2"#, ""),
+                (None, None, None, None),
+            ),
+            (
+                4,
+                device("a", seven, corrected),
+                (None, Some(6.0), None, None),
+            ),
+            // Shaped over the old points and saved again since: the point the
+            // person took to 0 dB is the profile's, so no change.
+            (
+                5,
+                device("a", r#""bigeq:5_gain": 2.4"#, zeroed),
+                (Some(0.0), Some(0.0), Some(2.4), Some(0.0)),
+            ),
+            // Shaped over a correction since removed.
+            (
+                4,
+                device("a", seven, zeros),
+                (Some(0.0), Some(6.0), Some(2.4), Some(0.0)),
+            ),
+            // Flat over the old points, a boost at the last one put by.
+            (
+                4,
+                device("a", flat, boosted),
+                (Some(0.0), Some(0.0), Some(0.0), Some(0.0)),
+            ),
+            // Another profile or a correction plays: the curve waits for Custom.
+            (
+                5,
+                device("a", "", old_curve).replace("Headphones", "Studio Reference"),
+                (None, None, None, Some(0.0)),
+            ),
+            (
+                5,
+                device("a", "", &format!("{old_curve}{corrected}")),
+                (None, None, None, Some(0.0)),
+            ),
+            (
+                6,
+                device("a", seven, old_curve),
+                (None, Some(6.0), None, None),
+            ),
+        ] {
+            assert_eq!(
+                migrated(version, entry.clone()),
+                wanted,
+                "version {version}: {entry}"
+            );
+        }
     }
 
     /// Guards: persisted data: a stored hearing correction out of its ranges

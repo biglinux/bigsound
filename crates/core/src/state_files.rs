@@ -137,6 +137,19 @@ fn check_version(path: &Path, bytes: &[u8], newest: u32) -> Result<(), Error> {
     Ok(())
 }
 
+/// Copy the devices' settings `bytes`, read from `path`, beside it before a
+/// file of an earlier version is replaced: that version of BigSound refuses
+/// what this one writes, and reads the copy once it takes the file's name.
+fn keep_older(path: &Path, bytes: &[u8]) -> Result<(), Error> {
+    let version = serde_json::from_slice::<Versioned>(bytes).map_or(0, |file| file.version);
+    if version >= crate::adjustments::VERSION {
+        return Ok(());
+    }
+    let copy = path.with_file_name(format!("device-controls.version-{version}.json"));
+    atomic_write_private(&copy, bytes)
+        .map_err(|e| Error::Failed(format!("writing {}: {e}", copy.display())))
+}
+
 impl Files {
     /// The files as they are on disk. A malformed file reads as its default,
     /// which is logged; a SOFA head model whose files are gone stays chosen.
@@ -256,14 +269,18 @@ impl Files {
 
     /// Write the files whose contents changed, and record them.
     fn save(&mut self) -> Result<(), Error> {
-        let paths: Vec<PathBuf> = self.read[..4]
-            .iter()
-            .map(|(path, _)| path.clone())
-            .collect();
+        let read = self.read[..4].to_vec();
         let contents = self.contents();
-        for ((path, bytes), before) in paths.into_iter().zip(contents).zip(self.as_read.clone()) {
+        for (((path, read), bytes), before) in
+            read.into_iter().zip(contents).zip(self.as_read.clone())
+        {
             if bytes == before {
                 continue;
+            }
+            if path == adjustments_path()
+                && let Some(read) = read
+            {
+                keep_older(&path, &read)?;
             }
             self.written.push(path.clone());
             // Program state: replaced whole, not flushed to disk.

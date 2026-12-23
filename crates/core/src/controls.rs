@@ -266,8 +266,8 @@ const OUTPUT_RELEASE: Control =
 /// Whether BigBass cuts the lows of the dry signal: 1 on, 0 off.
 pub(crate) const CUT_DRY_LOWS: &str = "bigbass:cut_dry_lows";
 /// How much of the headphone voicing's own curve plays, 0 to 1, while the
-/// HRTF plays the intense or the separated set (see [`voice_values`]).
-pub(crate) const VOICE: &str = "bighrtf:voice";
+/// HRTF plays the intense or the separated set.
+pub const VOICE: &str = "bighrtf:voice";
 const VOICE_SHARE: Control = Control::new(0.0, 1.0, 0.0);
 /// The headphone voicing's curve at the points of [`LISTEN_POINTS`]: the
 /// part of the reference timbre that `scripts/make-hrir.py` (`MONO_DB`)

@@ -19,6 +19,7 @@ use crate::report::Fix;
 use crate::running::{Fault, Running};
 use crate::targets;
 use crate::{icon_tile, n, tr};
+use bigsound_core::controls::VOICE;
 use bigsound_core::state::{HEAD_MODEL, State};
 use gtk::prelude::*;
 use gtk::{gio, glib};
@@ -294,6 +295,7 @@ pub(crate) fn changed_groups(changes: &[String]) -> String {
     let group = |name: &str| match name {
         "bigclarity:mix" => 0,
         "bigloud:level" => 1,
+        VOICE => 4,
         bigsound_core::controls::NIGHT => 2,
         "bigbass:mix" => 3,
         HEAD_MODEL => 5,

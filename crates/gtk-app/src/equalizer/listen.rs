@@ -15,7 +15,7 @@ use big_eq::{LISTEN_POINTS, POINT_FREQ_HZ, POINT_GAIN_DB, POINT_Q};
 use big_tap::TapReader;
 use bigsound_audio::{AudioCommand, GlobalId, Graph, Spectrum};
 use bigsound_core::change::Curve;
-use bigsound_core::controls::{AUTO_VOLUME, POINT_CONTROLS};
+use bigsound_core::controls::{AUTO_VOLUME, POINT_CONTROLS, VOICE};
 use bigsound_core::metadata::{METADATA, TAP};
 use bigsound_core::state::State;
 use gtk::glib;
@@ -91,9 +91,12 @@ fn add_curves(curve: &adw::ToggleGroup, flat: bool) {
 }
 
 /// The toggle of the curve `points` are, `standard` being Standard's:
-/// "standard", "flat" or "custom".
-fn curve_name(points: &[Band], standard: &[Band]) -> &'static str {
-    if points == standard {
+/// "standard", "flat" or "custom", which every curve is without the headphone
+/// voicing Standard plays (`voiced` false).
+fn curve_name(points: &[Band], standard: &[Band], voiced: bool) -> &'static str {
+    if !voiced {
+        "custom"
+    } else if points == standard {
         "standard"
     } else if is_flat(points) {
         "flat"
@@ -131,6 +134,8 @@ pub struct ListenEqualizer {
     panel: Rc<EqPanel>,
     /// The curves Standard and Custom play, as the state last said.
     curves: RefCell<(Vec<Band>, Option<Vec<Band>>)>,
+    /// Whether the headphone voicing plays as Standard has it.
+    voiced: Cell<bool>,
     /// The points last shown or sent: an edit sends only the fields that
     /// differ, so one it leaves alone keeps what another writer set since.
     sent: RefCell<Vec<Band>>,
@@ -183,6 +188,7 @@ impl ListenEqualizer {
             curve,
             panel,
             curves: RefCell::new((LISTEN_POINTS.to_vec(), None)),
+            voiced: Cell::new(true),
             sent: RefCell::new(LISTEN_POINTS.to_vec()),
             client: client.clone(),
             audio: Rc::downgrade(audio),
@@ -307,7 +313,7 @@ impl ListenEqualizer {
     /// The toggle of the curve `points` are: Standard's, Flat or Custom.
     fn show_curve(&self, points: &[Band]) {
         let (standard, custom) = &*self.curves.borrow();
-        let name = curve_name(points, standard);
+        let name = curve_name(points, standard, self.voiced.get());
         let updating = self.updating.replace(true);
         // A flat Standard leaves Flat nothing of its own to choose: it goes.
         let offers_flat = !is_flat(standard);
@@ -330,6 +336,9 @@ impl ListenEqualizer {
         let standard = points_of(&state.standard_curve).unwrap_or_else(|| LISTEN_POINTS.to_vec());
         let custom = points_of(&state.custom_curve);
         self.curves.replace((standard, custom));
+        let standard_voice = state.standard_curve.get(VOICE);
+        self.voiced
+            .set(standard_voice.is_none_or(|voice| state.parameters.get(VOICE) == Some(voice)));
         let auto_volume = state
             .parameters
             .get(AUTO_VOLUME)

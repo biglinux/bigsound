@@ -107,6 +107,7 @@ fn prepare_page(device: &str) -> (gtk::Box, gtk::Button) {
         .title(device)
         .use_markup(false)
         .activatable(false)
+        .focusable(false)
         .build();
     microphone.add_prefix(&gtk::Image::from_icon_name(
         "audio-input-microphone-symbolic",
@@ -205,13 +206,13 @@ fn failed_page() -> (gtk::Box, gtk::Label, gtk::Button) {
         &tr("I could not adjust the microphone"),
         &["title-1"],
     ));
-    body.append(&centered(
-        &tr("Check that the right microphone is selected and try again while speaking normally."),
-        &["dim-label"],
-    ));
-    let cause = centered("", &["caption", "dim-label"]);
+    let cause = centered("", &[]);
     cause.set_selectable(true);
     body.append(&cause);
+    body.append(&centered(
+        &tr("Check that the right microphone is selected and try again while speaking normally."),
+        &["caption", "dim-label"],
+    ));
     let again = gtk::Button::builder()
         .label(tr("Try again"))
         .halign(gtk::Align::Center)
@@ -252,6 +253,13 @@ fn outcome(succeeded: bool, stdout: &str, stderr: &str) -> Result<bool, String> 
             "microphone or meter changed during calibration" => {
                 tr("The microphone changed while it listened")
             }
+            "the microphone is muted or at zero volume" => tr(
+                "The microphone is muted or its volume is at zero. Raise the volume and try again.",
+            ),
+            "external volume/mute change interrupted calibration" => {
+                tr("The volume was changed while it listened")
+            }
+            "another volume adjustment is running" => tr("Another volume adjustment is running"),
             "too little speech was heard" => {
                 tr("Too little voice was heard: keep talking until the bar fills")
             }
@@ -314,6 +322,8 @@ pub(crate) fn open(
         learning: Cell::new(false),
     });
     calibration.connect(&again);
+    dialog.dialog().set_default_widget(Some(&calibration.start));
+    adw::prelude::AdwDialogExt::set_focus(dialog.dialog(), Some(&calibration.start));
     dialog.connect_closed(move |_| calibration.stop());
     dialog.present();
 }
@@ -553,6 +563,11 @@ impl Calibration {
             }
         };
         self.pages.set_visible_child_name(page);
+        // The page's selectable text takes the focus of the button that hid,
+        // and selects itself whole.
+        for text in [&self.timbre, &self.cause] {
+            text.select_region(0, 0);
+        }
         focus.grab_focus();
         crate::announce(&self.pages, &said);
     }
@@ -624,6 +639,22 @@ mod tests {
             (
                 "microphone audio stalled for 3 seconds; initial volume NOT restored: busy",
                 "The microphone app could not adjust the volume",
+            ),
+            (
+                "the microphone is muted or at zero volume",
+                "The microphone is muted or its volume is at zero. Raise the volume and try again.",
+            ),
+            (
+                "external volume/mute change interrupted calibration; initial volume NOT restored: busy",
+                "The microphone app could not adjust the volume",
+            ),
+            (
+                "external volume/mute change interrupted calibration",
+                "The volume was changed while it listened",
+            ),
+            (
+                "another volume adjustment is running",
+                "Another volume adjustment is running",
             ),
             (
                 "settings lock: Resource busy",

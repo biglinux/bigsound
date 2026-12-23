@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: bigsound 0.7\n"
-"Report-Msgid-Bugs-To: https://github.com/big-comm/bigsound/issues\n"
+"Report-Msgid-Bugs-To: https://github.com/biglinux/bigsound/issues\n"
 "POT-Creation-Date: 2026-11-12\n"
 "PO-Revision-Date: 2026-11-12\n"
 "Last-Translator: Leonardo Athayde\n"
@@ -1551,6 +1551,15 @@ msgstr "O som do microfone parou por 3 segundos"
 
 msgid "The microphone changed while it listened"
 msgstr "O microfone mudou enquanto ele escutava"
+
+msgid "The microphone is muted or its volume is at zero. Raise the volume and try again."
+msgstr "O microfone está mudo ou com o volume em zero. Aumente o volume e tente de novo."
+
+msgid "The volume was changed while it listened"
+msgstr "O volume mudou enquanto ele escutava"
+
+msgid "Another volume adjustment is running"
+msgstr "Outro ajuste de volume está em andamento"
 
 msgid "Too little voice was heard: keep talking until the bar fills"
 msgstr "Pouca voz foi ouvida: continue falando até a barra encher"

@@ -313,16 +313,17 @@ mod tests {
         let own = std::process::id();
         std::fs::write(dir.join(format!("{own}-55d0")), b"big_loud").unwrap();
         std::fs::write(dir.join(format!("{own}-55e0")), b"").unwrap();
+        std::fs::write(dir.join(format!("{own}-55f0")), b"big_\x1b[2Jeq").unwrap();
         // Process ids stop below 2^22.
         std::fs::write(dir.join("4294967295-1"), b"big_eq").unwrap();
         std::fs::write(dir.join("notes"), b"big_bass").unwrap();
-        assert_eq!(read(dir), ["big_loud", "unknown"]);
+        assert_eq!(read(dir), ["big_loud", "unknown", "unknown"]);
         assert!(!dir.join("4294967295-1").exists(), "stale fault file kept");
         assert!(
             dir.join("notes").exists(),
             "a file that is no fault removed"
         );
-        assert_eq!(read(dir), ["big_loud", "unknown"]);
+        assert_eq!(read(dir), ["big_loud", "unknown", "unknown"]);
         let labels = ["big_loud", "unknown", "big_eq", "big_loud"].map(String::from);
         assert_eq!(modules(&labels), ["bigeq", "bigloud", "unknown"]);
     }

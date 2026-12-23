@@ -5,7 +5,8 @@
 //! removed takes effect once it restarts.
 //!
 //! A file is BigSound's while it holds exactly the rule written: one
-//! changed by hand is reported and left alone.
+//! changed by hand is reported and left alone, but for a device's name, which
+//! the next one given replaces.
 
 use crate::state_files::read_regular_file;
 use big_os_kit::settings::config_home;

@@ -428,10 +428,14 @@ pub struct Capturing {
     #[serde(default, deserialize_with = "word")]
     pub fallback: Option<String>,
     /// The controls of the microphone's entry marked `calibrating` went out:
-    /// a calibration measures through them from here on, and Follow my voice
-    /// bounds itself by them.
+    /// a calibration measures through them from here on, and the automatic
+    /// volume bounds itself by them.
     #[serde(default)]
     pub calibrating: bool,
+    /// Whether the microphone's card has a volume, from its Route; `None`
+    /// where no Route tells. Without one PipeWire applies all of it.
+    #[serde(default)]
+    pub hardware_volume: Option<bool>,
 }
 
 /// A string, or `None` for any other JSON value.
@@ -667,9 +671,11 @@ mod tests {
             r#"{"alsa_input.a::mic": {"graph": "voice", "model": "dfn3",
                  "fallback": "a-word"},
                 "alsa_input.b": {"graph": "voice", "model": "dfn3", "fallback": 1},
-                "alsa_input.c": {"graph": "original"}}"#,
+                "alsa_input.c": {"graph": "original", "hardware_volume": false}}"#,
         )]);
         let told = Capturing::told(&runtime);
+        assert_eq!(told["alsa_input.c"].hardware_volume, Some(false));
+        assert_eq!(told["alsa_input.b"].hardware_volume, None);
         let fallback = |key| told.get(key).and_then(|told| told.fallback.as_deref());
         assert_eq!(fallback("alsa_input.a::mic"), Some("a-word"));
         for key in ["alsa_input.b", "alsa_input.c", "alsa_input.absent"] {

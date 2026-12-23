@@ -161,7 +161,8 @@ fn wpctl(args: &[&str]) -> io::Result<()> {
         .args(args)
         .stdout(BigSubprocessOutputMode::Null)
         .allow_list(["/usr/bin/wpctl"])
-        .timeout(std::time::Duration::from_secs(1))
+        // Milliseconds when idle; a loaded session takes over a second.
+        .timeout(std::time::Duration::from_secs(3))
         .unix_process_group(true)
         .build()
         .run()

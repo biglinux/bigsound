@@ -247,7 +247,9 @@ version = "5.0.0"
 dependencies = [
  "async-channel",
  "big-eq",
+ "big-loud",
  "big-os-kit",
+ "big-tap",
  "bigsound-audio",
  "bigsound-core",
  "env_logger",

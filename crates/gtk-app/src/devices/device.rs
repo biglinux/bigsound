@@ -744,7 +744,11 @@ impl Device {
                 volume.is_some_and(|volume| volume.muted),
             );
             leveling.show(&node.name, &naming.name, reading, in_use, state);
-            let range = state.levels.get(&node.name).and_then(|kept| kept.range);
+            let range = state
+                .levels
+                .get(&node.name)
+                .filter(|kept| kept.automatic)
+                .and_then(|kept| kept.range);
             let said = range.map(|(low, high)| {
                 let shown = tr("Automatic, {low}–{high}%")
                     .replace("{low}", &low.to_string())

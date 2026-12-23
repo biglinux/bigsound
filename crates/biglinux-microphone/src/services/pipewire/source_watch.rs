@@ -31,8 +31,8 @@ struct State {
     nodes: BTreeMap<u32, (Source, bool)>,
     links: BTreeMap<u32, (u32, u32)>,
     defaults: BTreeMap<u32, Option<String>>,
-    /// `wpctl` volume and mute of each hardware source, from its `Props`.
-    volumes: BTreeMap<u32, (f32, bool)>,
+    /// What each hardware source reports in its `Props`.
+    volumes: BTreeMap<u32, Reading>,
     /// The text of the `capturing` entry of BigSound's runtime metadata, by
     /// metadata id.
     capturing: BTreeMap<u32, String>,
@@ -41,6 +41,17 @@ struct State {
     /// The `node.name` of the microphone this watch actuates; the default
     /// microphone while `None`.
     target: Option<String>,
+}
+
+/// A source's volume, as its `Props` report it.
+#[derive(Clone, Copy)]
+struct Reading {
+    /// The `wpctl` fraction.
+    volume: f32,
+    muted: bool,
+    /// The part of the volume, linear, PipeWire applies itself for what the
+    /// hardware mixer lacks.
+    software: f32,
 }
 
 /// The cache, and what wakes whoever waits on it.
@@ -137,7 +148,12 @@ impl SourceWatch {
         state
             .nodes
             .insert(microphone.node_id, (microphone.clone(), true));
-        state.volumes.insert(microphone.node_id, (volume, false));
+        let reading = Reading {
+            volume,
+            muted: false,
+            software: 1.0,
+        };
+        state.volumes.insert(microphone.node_id, reading);
         Self {
             shared: Arc::new(Shared {
                 state: Mutex::new(state),
@@ -268,6 +284,17 @@ impl SourceWatch {
     /// Volume (the `wpctl` fraction) and mute of `source`, while it is still
     /// the actuated microphone of this graph generation.
     pub(crate) fn volume_and_mute(&self, source: &Source) -> Option<(f32, bool)> {
+        let reading = self.reading(source)?;
+        Some((reading.volume, reading.muted))
+    }
+
+    /// The part of `source`'s volume, linear, PipeWire applies itself. Its
+    /// converter does so after the filter graph it runs.
+    pub(crate) fn software_volume(&self, source: &Source) -> Option<f32> {
+        Some(self.reading(source)?.software)
+    }
+
+    fn reading(&self, source: &Source) -> Option<Reading> {
         let state = self.shared.state.lock().ok()?;
         state
             .actuated()
@@ -285,7 +312,8 @@ impl SourceWatch {
     ) -> Option<(f32, bool)> {
         self.wait_for(timeout, |state| {
             let reading = state.volumes.get(&source.node_id).copied()?;
-            ((reading.0 - volume).abs() < 0.005 || reading.1).then_some(reading)
+            ((reading.volume - volume).abs() < 0.005 || reading.muted)
+                .then_some((reading.volume, reading.muted))
         })
         .or_else(|| self.volume_and_mute(source))
     }
@@ -521,7 +549,7 @@ fn follow_volume(
             if kind != ParamType::Props {
                 return;
             }
-            let Some(reading) = pod.and_then(volume_and_mute) else {
+            let Some(reading) = pod.and_then(volume_reading) else {
                 return;
             };
             if let Ok(mut s) = owner.state.lock() {
@@ -535,22 +563,30 @@ fn follow_volume(
 }
 
 /// `wpctl get-volume` reports the cube root of the first channel volume.
-fn volume_and_mute(pod: &Pod) -> Option<(f32, bool)> {
+fn volume_reading(pod: &Pod) -> Option<Reading> {
     let Value::Object(object) = bigsound_audio::pod_value(pod.as_bytes())? else {
         return None;
     };
     let mut volume = None;
     let mut mute = None;
+    let mut software = 1.0;
     for property in object.properties {
         match (property.key, property.value) {
             (pw::spa::sys::SPA_PROP_channelVolumes, Value::ValueArray(ValueArray::Float(v))) => {
                 volume = v.first().map(|linear| linear.max(0.0).cbrt());
             }
+            (pw::spa::sys::SPA_PROP_softVolumes, Value::ValueArray(ValueArray::Float(v))) => {
+                software = v.first().copied().filter(|v| v.is_finite()).unwrap_or(1.0);
+            }
             (pw::spa::sys::SPA_PROP_mute, Value::Bool(muted)) => mute = Some(muted),
             _ => {}
         }
     }
-    Some((volume.filter(|v| v.is_finite())?, mute?))
+    Some(Reading {
+        volume: volume.filter(|v| v.is_finite())?,
+        muted: mute?,
+        software,
+    })
 }
 
 /// Follow the core itself: its cookie identifies this graph generation, its

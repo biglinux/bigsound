@@ -644,6 +644,7 @@ mod tests {
             fault: fault.map(str::to_owned),
             canceler,
             calibrating: false,
+            hardware_volume: None,
         };
         assert_eq!(live_note(&told("voice", None, false)), None);
         assert_eq!(

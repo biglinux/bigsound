@@ -532,21 +532,92 @@ so other sounds count too and the dialog says so. While it listens, it
 prints a line
 `{"step":"listening","voice_seconds":…,"wanted_seconds":3.0,"progress":…}`
 for each tenth of a second of voice or hundredth of the pass done;
-`progress` reaches 1 only as the pass ends. `quick`, the default, starts a
-round and sets the everyday volume. `position` measures another place the
-same person speaks from and widens the range the automatic level works in.
-A SIGTERM during the measurement cancels it and tries to restore the
-volume. `level-range <min%> <max%>|off [<node.name>]` sets that range by
-hand, and `off` stops following the voice. Without `<node.name>`, both
-apply to the default microphone. `listen-back <node.name>` plays the
+`progress` reaches 1 as the volume is set. `quick`, the default, starts a
+round and sets the everyday volume. It then goes on to 20 s of voice, for at
+most a minute, to learn the voice's timbre, and prints
+`{"step":"timbre","voice_seconds":…,"wanted_seconds":20.0}` meanwhile: a
+SIGTERM or a failure from there on keeps the volume, and `timbre_saved` in
+the report says whether the timbre was kept. `position` measures another
+place the same person speaks from and widens the range the automatic level
+works in. A SIGTERM while the volume is measured cancels it and tries to
+restore the volume. `level-range <min%> <max%>|off [<node.name>]` sets that range by
+hand, and `off` drops it. `automatic-volume on|off [<node.name>]` says
+whether the level daemon moves the volume at all: on until somebody turns it
+off, except for a microphone in a pro-audio profile, and a measurement is
+not required. Without `<node.name>`, the three apply to the default
+microphone. `listen-back <node.name>` plays the
 microphone on the output in use two seconds later, until the command's
 standard input closes or a SIGTERM arrives. In a microphone's ⌄, **Adjust
-volume** runs `calibrate quick` with its `node.name`, **Follow my voice**
-writes the range with `level-range`, and **Listen to the microphone** runs
+volume** runs `calibrate quick` with its `node.name`, **Adjust the volume
+automatically** runs `automatic-volume`, **Keep the volume between two
+limits** writes the range with `level-range`, and **Listen to the microphone** runs
 `listen-back` and closes its input to stop, which also happens when the
 window exits. `microphone_leveling` of `bigsound-core` reads from
-`settings` whether a measurement happened and what the range is. The
-automatic level follows only the microphone in use.
+`settings` whether a measurement happened, whether the volume is automatic
+and what the range is. The automatic level follows only the microphone in
+use, while a program records from it.
+
+The daemon judges the voice as it was before Even out, which brings a soft
+and a loud voice to the same loudness. It undoes Even out on the sound it
+already records (`EvenUndo` in `big-loud`). How far Even out's ride moves the
+voice cannot be worked out from that sound, so BigLoud tells it:
+`processing.lua` sets each microphone's `bigloud:even_tap` to a hash of its
+`node.name`, and BigLoud writes the decibels under that token in
+`$XDG_RUNTIME_DIR/bigsound/even-out` (`big-tap`), one store a run.
+
+PipeWire applies its own part of a microphone's volume (`softVolumes` in the
+microphone's `Props`) after the filter graph, except where the graph runs in
+the echo canceler: raised past the microphone's own range, it undoes what Even
+out did and clips. So while Even out plays before it, the daemon and a
+calibration pass never set more than 100%, and a microphone with no volume of
+its own stays at 100%: Even out raises a soft voice instead. The card says
+whether it has one (`route.hw-volume` of its Route), which `capturing` passes
+on as `hardware_volume`; where the card does not say, a volume under 100% that
+PipeWire applies whole tells it has none.
+
+Without the noise filter the microphone plays its noise, and the daemon
+would take that noise for part of the voice. Its own recording then runs DFN3
+at full strength (`audioconvert.filter-graph.0` of the `pw-cat` stream), and
+so does a calibration pass. Programs still record the microphone unfiltered.
+
+DFN3 reads the level of a sound as well as its shape: a voice that peaks
+under about −30 dBFS, as from a microphone left low, it takes for noise and
+removes. So each `dfn3` graph raises the sound 18 dB before it and lowers it
+as much after (`louder` and `quieter`), and the daemon's recording, which
+also hears the volume, 24 dB. DPDFNet needs neither.
+
+Somebody else talking in the room must not raise the volume. The daemon
+learns the level of the loudest voice that lasts, since the person at the
+computer is the nearest one. A shout or a laugh more than 7 dB over that level
+leaves it alone unless it lasts 10 s. A voice more than 7 dB under it raises
+nothing until it has been heard alone for 3 s per decibel, as when the person
+moves back, or half that while nobody was heard near a level kept from an
+earlier capture; after that it gains at most 6 dB. Sound more than 35 dB under
+it, or that would peak under −60 dBFS at 100%, is the room's, not a voice. The
+gain knob on a microphone also
+makes the voice quieter, and nothing tells the system. The daemon keeps the
+long-term spectrum of the person's voice on each microphone (`Timbre` in
+`voice_curve.rs`): a knob moves all of it alike, another person's differs.
+`calibrate quick` replaces it with 20 s of the person asked to speak, and
+from then on only speech that matches adds to it. The spectra are in
+`voice-curves.json` in the state folder, mode 0600, by microphone; the daemon
+reads the file as each capture starts, so deleting it forgets the voice.
+Quieter speech is compared with it every 6 s, and when it matches, up to
+30 dB under, the daemon levels from it at once, with no such bound. Until a
+capture has heard a minute of speech near that level, the volume rises at
+most 12 dB, or back to 100% from below, because whoever speaks first may not
+be the person. The level is kept for the next capture.
+A volume write that fails, as when a busy machine keeps `wpctl` over 3 s,
+rests the daemon for 5 s; it then goes on from the volume the microphone
+reports.
+After somebody sets the volume by hand, the daemon leaves it alone for 3 s,
+then learns the voice again and levels it from there.
+
+Browsers and Electron programs also move the microphone's volume, up when
+only a distant voice speaks. `60-bigsound-keep-microphone-volume.conf`, in
+`pipewire-pulse.conf.d`, gives their recording client the PipeWire quirk
+`block-source-volume`, so only the person and BigSound set it. The gain a
+browser applies to the sound it already recorded is its own and stays.
 
 Without `settings.json`, the default settings apply: the DFN3 filter turns
 on for every microphone, also for someone who never had the filter package.
@@ -746,5 +817,7 @@ mark the plugin on the third.
 | `/usr/share/bigsound/profiles/` | profiles bundled in the package |
 | `/usr/share/bigsound/hrir/` | impulse responses of the KU100 and the KEMAR |
 | `~/.config/biglinux-microphone/settings.json` | settings of the microphone filter |
+| `~/.local/state/biglinux-microphone/voice-levels.json` | the level of the person's voice on each microphone, for the automatic volume; deleting it makes the level be learned again |
+| `~/.local/state/biglinux-microphone/voice-curves.json` | the average voice heard on each microphone, with and without the echo canceler, the equalizer points learned from it and the timbre that tells the person's voice from another; mode 0600, sent nowhere; deleting it makes them be learned again |
 | `~/.local/share/voxlock-native/voice.f32` | the voice recorded for Only my voice, for the owner only; the `voxlock-native` plugin reads it |
 | `~/.cache/biglinux-microphone/voxlock-speed.json` | the VoxLock real-time measurement on this computer, measured again when the plugin changes |

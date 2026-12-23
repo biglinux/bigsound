@@ -76,9 +76,12 @@ pub const CALIBRATION_TARGET_DBFS: f32 = -9.0;
 pub struct DeviceCalibration {
     /// Capture volume the quick pass settled on (the `wpctl` fraction, 0..=3).
     pub volume: f32,
-    /// The window a daemon may move inside, from the advanced two-point pass:
-    /// speaking far away sets the loud end, speaking close sets the quiet end.
-    /// Both or neither: one bound alone describes no window.
+    /// Whether the level daemon moves the volume; `None` while nobody chose
+    /// (see [`MicCalibrationConfig::follows`]).
+    pub automatic: Option<bool>,
+    /// The limits the daemon moves inside, drawn by hand or by the two-point
+    /// pass: speaking far away sets the loud end, speaking close the quiet
+    /// one. Both or neither: one bound alone describes no window.
     pub min_volume: Option<f32>,
     pub max_volume: Option<f32>,
     /// What this person's voice looked like while it was being measured, so a
@@ -135,6 +138,7 @@ impl DeviceCalibration {
     pub fn start_round(&mut self, volume: f32, voice: Option<VoiceEvidence>) {
         *self = Self {
             volume,
+            automatic: self.automatic,
             ..Self::default()
         };
         if let Some(voice) = voice {
@@ -313,11 +317,18 @@ pub struct MicCalibrationConfig {
 }
 
 impl MicCalibrationConfig {
-    /// Whether some microphone has a [`DeviceCalibration::window`], which is
-    /// what the level daemon runs for.
+    /// Whether the level daemon moves the volume of the microphone `name`, a
+    /// `node.name`: what the person chose, else yes where they drew limits
+    /// or where [`leveled_by_default`](bigsound_core::microphone_leveling::leveled_by_default).
     #[must_use]
-    pub fn any_window(&self) -> bool {
-        self.devices.values().any(|d| d.window().is_some())
+    pub fn follows(&self, name: &str) -> bool {
+        let device = self.devices.get(name);
+        device
+            .and_then(|device| device.automatic)
+            .unwrap_or_else(|| {
+                device.is_some_and(|device| device.window().is_some())
+                    || bigsound_core::microphone_leveling::leveled_by_default(name)
+            })
     }
 }
 
@@ -778,6 +789,24 @@ mod tests {
             point.gain = gain;
         }
         played
+    }
+
+    /// On until somebody turns it off, except in a pro-audio profile; limits
+    /// drawn before the choice existed mean yes, and a new measurement keeps
+    /// what was chosen.
+    #[test]
+    fn microphones_followed_by_default() {
+        const PRO: &str = "alsa_input.usb-x.pro-input-0";
+        let mut kept = MicCalibrationConfig::default();
+        assert!(kept.follows("alsa_input.pci-0.analog-stereo"));
+        assert!(!kept.follows(PRO));
+        let device = kept.devices.entry(PRO.into()).or_default();
+        device.set_window_percent(80.0, 120.0).unwrap();
+        assert!(kept.follows(PRO));
+        let device = kept.devices.entry(PRO.into()).or_default();
+        device.automatic = Some(false);
+        device.start_round(1.0, None);
+        assert!(!kept.follows(PRO));
     }
 
     fn denoised(dbfs: f32, tilt_db: f32) -> VoiceEvidence {

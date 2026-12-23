@@ -649,7 +649,7 @@ bigsound.capture-graphs = {
                             "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
-                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.44 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
+                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.0 "even" = 0.6363961 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
                 ]
                 links = [
                     { output = "hpf_pre:Out"     input = "hpf:In" }
@@ -718,7 +718,7 @@ bigsound.capture-graphs = {
                             "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
-                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.44 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
+                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.0 "even" = 0.6363961 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
                 ]
                 links = [
                     { output = "mixdown:Out"     input = "hpf_pre:In" }
@@ -773,7 +773,7 @@ bigsound.capture-graphs = {
                             "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
-                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.44 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
+                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.0 "even" = 0.6363961 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
                 ]
                 links = [
                     { output = "hpf_pre:Out"  input = "hpf:In" }
@@ -824,7 +824,7 @@ bigsound.capture-graphs = {
                             "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
-                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.44 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
+                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.0 "even" = 0.6363961 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
                 ]
                 links = [
                     { output = "mixdown:Out"  input = "hpf_pre:In" }
@@ -878,7 +878,7 @@ bigsound.capture-graphs = {
                             "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
-                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.44 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
+                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.0 "even" = 0.6363961 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
                 ]
                 links = [
                     { output = "raw:Out"        input = "hpf_pre:In" }
@@ -931,7 +931,7 @@ bigsound.capture-graphs = {
                             "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
-                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.44 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
+                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.0 "even" = 0.6363961 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
                 ]
                 links = [
                     { output = "mixdown:Out"    input = "hpf_pre:In" }
@@ -1014,7 +1014,7 @@ bigsound.capture-graphs = {
                             "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
-                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.44 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
+                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.0 "even" = 0.6363961 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
                 ]
                 links = [
                     { output = "raw:Out"         input = "hpf_pre:In" }
@@ -1099,7 +1099,7 @@ bigsound.capture-graphs = {
                             "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
-                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.44 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
+                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.0 "even" = 0.6363961 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
                 ]
                 links = [
                     { output = "mixdown:Out"     input = "hpf_pre:In" }
@@ -1169,7 +1169,7 @@ bigsound.capture-graphs = {
                             "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
-                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.44 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
+                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.0 "even" = 0.6363961 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
                 ]
                 links = [
                     { output = "raw:Out"        input = "hpf_pre:In" }
@@ -1234,7 +1234,7 @@ bigsound.capture-graphs = {
                             "12 kind" = 3.0  "12 freq" = 16000.0  "12 q" = 0.707  "12 gain" = 0.0
                         }
                     }
-                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.44 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
+                    { type = ladspa name = bigloud plugin = "__BIG_LOUD_SO_PATH__" label = big_loud control = { "amount" = 0.0 "even" = 0.6363961 "ceiling_db" = -1.0 "mix" = 1.0 "release_ms" = 100.0 "limiter" = 1.0 } }
                 ]
                 links = [
                     { output = "mixdown:Out"    input = "hpf_pre:In" }

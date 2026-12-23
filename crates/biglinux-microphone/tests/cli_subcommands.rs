@@ -409,14 +409,25 @@ fn eq_refuses_non_finite_gains() {
     }
 }
 
-/// `level-range` takes two percentages or `off`, then at most a microphone;
+/// `level-range` takes two percentages or `off`, `automatic-volume` `on` or
+/// `off`, then at most a microphone;
 /// a microphone the session lacks is refused before the settings change.
 #[test]
-fn level_range_words_refused() {
+fn leveling_words_refused() {
     let dir = tempdir().unwrap();
     // The words are judged before the microphone is looked for; a value
     // may carry the percent sign the usage shows.
-    let cases: [(&[&str], &str); 5] = [
+    let cases: [(&[&str], &str); 9] = [
+        (&["automatic-volume"], "give `on` or `off`"),
+        (&["automatic-volume", "maybe"], "give `on` or `off`"),
+        (
+            &["automatic-volume", "on", "mic", "more"],
+            "give `on` or `off`",
+        ),
+        (
+            &["automatic-volume", "off", "qa-nobody"],
+            "qa-nobody is no real microphone",
+        ),
         (&["level-range"], "give a low and a high percentage"),
         (
             &["level-range", "90", "210", "mic", "more"],

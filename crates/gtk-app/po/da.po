@@ -1612,8 +1612,50 @@ msgstr ""
 msgid "The microphone app printed no result"
 msgstr "Mikrofonprogrammet gav intet resultat"
 
-msgid "Follow my voice"
-msgstr "Følg min stemme"
+msgid "Automatic tone"
+msgstr ""
+
+msgid "Learns your voice on this microphone and corrects a boomy, muffled or harsh sound in the next recordings"
+msgstr ""
+
+msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
+msgstr ""
+
+msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
+msgstr ""
+
+msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
+msgstr ""
+
+msgid "Learning the timbre of your voice"
+msgstr ""
+
+msgid "Finish now"
+msgstr ""
+
+msgid "Finishing…"
+msgstr ""
+
+msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
+msgstr ""
+
+msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
+msgstr ""
+
+msgid "Adjust the volume automatically"
+msgstr ""
+
+msgid "Keep the volume between two limits"
+msgstr ""
+
+msgid "Follows the voice nearest the microphone and ignores quieter ones"
+msgstr ""
+
+msgid "The volume stays where you leave it"
+msgstr ""
+
+msgid "Optional: measure your voice to start from the right volume"
+msgstr ""
 
 msgid "Minimum volume (%)"
 msgstr "Minimal lydstyrke (%)"
@@ -1623,12 +1665,6 @@ msgstr "Maksimal lydstyrke (%)"
 
 msgid "Apply volume limits"
 msgstr "Anvend lydstyrkegrænser"
-
-msgid "Moves the volume with your voice, between two limits"
-msgstr "Flytter lydstyrken med din stemme mellem to grænser"
-
-msgid "Adjust the volume first"
-msgstr "Justér lydstyrken først"
 
 msgid "Follows your voice between {low}% and {high}%"
 msgstr "Følger din stemme mellem {low} % og {high} %"
@@ -3793,11 +3829,9 @@ msgid "Even out speech and equalizer"
 msgstr "Udjævn tale og equalizer"
 
 msgid ""
-"Brings loud and quiet speech closer together, as a compressor does. At 0 % it"
-" is off."
+"Brings your voice to the ideal volume, as on the radio: raises it when it is"
+" low and lowers it when it is loud. At 0 % it is off."
 msgstr ""
-"Bringer høj og lav tale tættere på hinanden, som en kompressor gør. Ved 0 % "
-"er den slået fra."
 
 msgid "What Even out does"
 msgstr "Hvad Udjævn gør"

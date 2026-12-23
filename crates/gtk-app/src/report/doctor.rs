@@ -197,7 +197,7 @@ fn file_point(check: &Check) -> String {
 
 /// The copy in use, which hides the package's, with `home` as ~ and
 /// isolated, so a right-to-left sentence keeps its words in their places.
-fn shortened(path: &str, home: &std::path::Path) -> String {
+pub(crate) fn shortened(path: &str, home: &std::path::Path) -> String {
     let path = match std::path::Path::new(path).strip_prefix(home) {
         Ok(inside) if !home.as_os_str().is_empty() => format!("~/{}", inside.display()),
         _ => path.to_owned(),

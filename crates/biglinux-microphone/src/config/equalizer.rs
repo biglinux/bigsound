@@ -34,6 +34,13 @@ pub struct EqualizerConfig {
     pub custom: Vec<EqPoint>,
     /// The preamp takes back the loudness the points add.
     pub auto_volume: bool,
+    /// While [`Self::enabled`] is off, a microphone plays the curve learned
+    /// from the voice on it (see [`crate::voice_curve`]).
+    pub automatic: bool,
+    /// The points that play in place of [`Self::points`] after the echo
+    /// canceler, where a learned curve plays.
+    #[serde(skip)]
+    pub canceled_points: Option<Vec<EqPoint>>,
     /// The ten gains of the equalizer before it had points, read once (see
     /// [`Self::normalize`]) and never written.
     #[serde(skip_serializing)]
@@ -48,6 +55,8 @@ impl Default for EqualizerConfig {
             preset: EQ_PRESET_DEFAULT.to_owned(),
             custom: Vec::new(),
             auto_volume: false,
+            automatic: true,
+            canceled_points: None,
             bands: Vec::new(),
         }
     }

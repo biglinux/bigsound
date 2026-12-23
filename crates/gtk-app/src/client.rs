@@ -96,9 +96,12 @@ pub enum Command {
     /// The microphone, by its key, follows the microphone app's settings
     /// again.
     ChainDefault(String),
-    /// The microphone app's level daemon follows the voice on the
-    /// microphone, by its `node.name`, between two volumes in percent, or
-    /// keeps its volume still (see [`microphone_leveling::set_range`]).
+    /// The microphone app's level daemon moves the volume of the
+    /// microphone, by its `node.name`, with the voice, or leaves it (see
+    /// [`microphone_leveling::set_automatic`]).
+    AutomaticVolume(String, bool),
+    /// It keeps that volume between two in percent, or has no limits (see
+    /// [`microphone_leveling::set_range`]).
     LevelRange(String, Option<(u32, u32)>),
     /// A change of the corrections of the output by its key, the one in use
     /// without one.
@@ -347,6 +350,9 @@ fn apply_one(sound: &mut Sound, command: Command) -> Result<(), Error> {
             .try_for_each(|(owner, sets)| microphone_chains::set(owner, sets)),
         Command::ChainDefault(key) => microphone_chains::reset(&key),
         Command::PublishMicrophones => microphone_chains::publish_again(),
+        Command::AutomaticVolume(microphone, automatic) => {
+            microphone_leveling::set_automatic(&microphone, automatic)
+        }
         Command::LevelRange(microphone, range) => {
             microphone_leveling::set_range(&microphone, range)
         }
@@ -815,7 +821,9 @@ impl Client {
             set_last(&mut self.dragged.borrow_mut(), name, *value);
             set_last(&mut self.unwritten.borrow_mut(), name, *value);
         }
-        self.publish_entry();
+        if !self.writing.get() {
+            self.publish_entry();
+        }
         self.settle_later();
     }
 
@@ -837,10 +845,16 @@ impl Client {
         sets.retain(|(each, _)| *each != word);
         sets.push((word, value));
         drop(dragged);
-        if !self.previewing.replace(true) {
+        self.preview_drag();
+        self.settle_later();
+    }
+
+    /// Start [`Client::preview`], unless it runs or a write does: a write
+    /// reads back the entry it published, and fails on another in its place.
+    fn preview_drag(self: &Rc<Self>) {
+        if !self.writing.get() && !self.previewing.replace(true) {
             glib::spawn_future_local(Rc::clone(self).preview());
         }
-        self.settle_later();
     }
 
     /// Render the dragged chain's entry off the main loop and write it into
@@ -855,6 +869,10 @@ impl Client {
             };
             let job = (owner.clone(), sets.clone());
             let entry = off_main_loop(move || microphone_chains::render(&job.0, &job.1)).await;
+            // [`Client::write`] previews the drag again once it is done.
+            if self.writing.get() {
+                break;
+            }
             // A refusal shows once the values are written; values already
             // on their way to the files are not overtaken.
             let still = self
@@ -1074,6 +1092,13 @@ impl Client {
             let batch: Vec<Command> = self.queue.borrow_mut().drain(..).collect();
             if batch.is_empty() {
                 self.writing.set(false);
+                // The sliders moved during the writes.
+                if !self.dragged.borrow().is_empty() {
+                    self.publish_entry();
+                }
+                if self.chain_dragged.borrow().is_some() {
+                    self.preview_drag();
+                }
                 return;
             }
             for (job, completed) in coalesce(batch, Command::slider) {

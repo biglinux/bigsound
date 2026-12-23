@@ -784,6 +784,7 @@ applet opens this window, where every other setting is.
   switch, as on **Programs**: two tabs of a browser are two sounds, numbered
   when the browser does not name them. A switch there lasts until the sound
   ends. **Always in** the program cleans its sounds from now on, next times
-  too: clear it to stop. Turning one sound off does not stop the next ones. Programs chosen
-  before that play nothing are listed too, to forget them. Only voices are
-  kept, so use it for calls, classes and videos, not for music or games.
+  too: clear it to stop. Turning one sound off does not stop the next ones.
+  Programs chosen before that play nothing are listed too, to forget them. Only
+  voices are kept, so use it for calls, classes and videos, not for music or
+  games.

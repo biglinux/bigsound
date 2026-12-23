@@ -779,7 +779,6 @@ onde estão todos os outros ajustes.
   quando o navegador não diz o nome deles. O botão vale até o som terminar.
   **Sempre no** programa limpa os sons dele daqui em diante, também nas
   próximas vezes: desmarque para parar. Desligar um som não desliga os
-  próximos. Os programas
-  escolhidos antes que não tocam nada também aparecem, para esquecer. Só as
-  vozes são mantidas, então use em chamadas, aulas e vídeos, não em músicas ou
-  jogos.
+  próximos. Os programas escolhidos antes que não tocam nada também aparecem,
+  para esquecer. Só as vozes são mantidas, então use em chamadas, aulas e
+  vídeos, não em músicas ou jogos.

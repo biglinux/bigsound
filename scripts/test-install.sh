@@ -34,15 +34,17 @@ done
 # A file an administrator put at a retired unit's path is no link of ours.
 plain=pipewire.service.wants/biglinux-microphone-route.service
 printf '[Service]\n' >"$etc/$plain"
-upgrade() {
+# Run function $1 of the install script with the arguments pacman gives it.
+hook() {
     (
         # shellcheck disable=SC2329 # called by the sourced install script
         systemctl() { printf '%s\n' "$*" >>"$root/systemctl.log"; }
         # shellcheck source=/dev/null
         source "$root/bigsound.install"
-        post_upgrade 26.11.19-0000 "$1"
+        "$@"
     )
 }
+upgrade() { hook post_upgrade 26.11.19-0000 "$1"; }
 upgrade 26.11.18-0640
 for link in "${retired[@]}"; do
     if [[ -L $etc/$link ]]; then
@@ -91,6 +93,28 @@ if [[ $(<"$root/systemctl.log") == *bigsound-sync* ]]; then
     echo 'an upgrade from a masked daemon enabled the units that replace it' >&2
     exit 1
 fi
+rm "$etc/bigsound-daemon.service"
+# The microphone filter's unit is enabled coming from a BigSound without it,
+# or where its old package had enabled it.
+all='bigsound-sync.service bigsound-faults.path biglinux-microphone.service'
+expect_systemctl() {
+    if [[ $(<"$root/systemctl.log") != *"$1"* ]]; then
+        printf 'systemctl was not asked for "%s", %s\n' "$1" "$2" >&2
+        exit 1
+    fi
+    : >"$root/systemctl.log"
+}
+: >"$root/systemctl.log"
+upgrade 26.11.17-0000 >/dev/null
+expect_systemctl '--global preset biglinux-microphone.service' 'upgrading from a release without the microphone filter'
+ln -s /usr/lib/systemd/user/biglinux-microphone.service "$etc/default.target.wants/"
+upgrade 26.11.18-0640 >/dev/null
+expect_systemctl '--global preset biglinux-microphone.service' "upgrading over the old package's link"
+rm -f "$etc/default.target.wants/biglinux-microphone.service"
+hook post_install 26.11.19-0000 >/dev/null
+expect_systemctl "--global preset $all" 'installing'
+hook pre_remove 26.11.19-0000 >/dev/null
+expect_systemctl "--global disable $all" 'removing'
 printf 'Install: %d links of retired units removed, %d others and a plain file kept, a second upgrade changes nothing, units preset only coming from an unmasked daemon\n' \
     "${#retired[@]}" "${#kept[@]}"
 
@@ -122,6 +146,7 @@ for file in .local/bin/biglinux-microphone-cli .local/bin/biglinux-microphone-pr
     .local/share/wireplumber/scripts/biglinux/output-filter-not-default.lua \
     .config/wireplumber/wireplumber.conf.d/60-biglinux-echo-cancel-routing.conf \
     .config/wireplumber/wireplumber.conf.d/60-biglinux-output-filter-not-default.conf \
+    .config/pipewire/pipewire.conf.d/60-bigsound-capture-loop.conf \
     .config/pipewire/pipewire-pulse.conf.d/60-bigsound-keep-microphone-volume.conf; do
     if [[ ! -f $home/$file ]]; then
         printf 'install.sh left out %s\n' "$file" >&2
@@ -134,10 +159,12 @@ for unit in biglinux-microphone.service biglinux-microphone-agc.service; do
         exit 1
     fi
 done
-if [[ $(<"$stubs_log") != *'systemctl --user enable bigsound-sync.service biglinux-microphone.service'* ]]; then
-    echo 'install.sh did not enable biglinux-microphone.service' >&2
-    exit 1
-fi
+for enabled in 'bigsound-sync.service biglinux-microphone.service' '--now bigsound-faults.path'; do
+    if [[ $(<"$stubs_log") != *"systemctl --user enable --quiet $enabled"* ]]; then
+        printf 'install.sh did not enable %s\n' "$enabled" >&2
+        exit 1
+    fi
+done
 # BigSound's own part: the six plugins, the head models, the graph with
 # every path filled in, the search path, and its units on the copy.
 for name in bass clarity space cross eq loud; do
@@ -166,4 +193,15 @@ for unit in bigsound-sync.service bigsound-faults.service; do
         exit 1
     fi
 done
-echo 'Source install: the microphone filter installed with BigSound, its units on the copy in ~/.local/bin'
+# What it prints to uninstall leaves a person's own profile and nothing of
+# BigSound's; the caches belong to the desktop.
+own=$home/.config/bigsound/profiles/99-user-mine.json
+: >"$own"
+sed -e '1,/^To uninstall everything:$/d' -e $'s/\e\\[[0-9;]*m//g' "$root/install.log" >"$root/uninstall.sh"
+HOME=$home bash -eu "$root/uninstall.sh"
+left=$(find "$home" -type f ! -name '*.cache')
+if [[ $left != "$own" ]]; then
+    printf 'the uninstall commands leave:\n%s\n' "$left" >&2
+    exit 1
+fi
+echo 'Source install: the microphone filter installed with BigSound, its units on the copy in ~/.local/bin, and uninstalled whole'

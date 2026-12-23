@@ -17,6 +17,18 @@ fn repository() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
+fn file_names(folder: &Path) -> Vec<String> {
+    let names: Vec<String> = fs::read_dir(folder)
+        .expect("the folder is readable")
+        .map(|entry| {
+            let name = entry.expect("the folder is readable").file_name();
+            name.into_string().expect("the project's names are UTF-8")
+        })
+        .collect();
+    assert!(!names.is_empty(), "{} is empty", folder.display());
+    names
+}
+
 /// Exercise the real package() function without compiling, installing a
 /// package, running its hooks or accessing the user's audio services.
 /// Placeholder binaries are input data, never executed. Runtime resources
@@ -103,6 +115,56 @@ fn main_pkgbuild_installs_wireplumber_files() {
         assert_eq!(mode & 0o444, 0o444, "{path} must be readable");
         assert_eq!(mode & 0o6022, 0, "unsafe installed permissions for {path}");
     }
+    // Every script, configuration and unit of the checkout ships.
+    for (source, installed) in [
+        (
+            "configs/wireplumber/scripts/bigsound",
+            "usr/share/wireplumber/scripts/bigsound",
+        ),
+        (
+            "crates/biglinux-microphone/data/wireplumber/scripts/biglinux",
+            "usr/share/wireplumber/scripts/biglinux",
+        ),
+        (
+            "crates/biglinux-microphone/data/wireplumber/wireplumber.conf.d",
+            "usr/share/wireplumber/wireplumber.conf.d",
+        ),
+        (
+            "crates/biglinux-microphone/data/systemd",
+            "usr/lib/systemd/user",
+        ),
+    ] {
+        for name in file_names(&root.join(source)) {
+            assert!(
+                package.join(installed).join(&name).is_file(),
+                "{source}/{name} is left out"
+            );
+        }
+    }
+    let pipewire: Vec<String> = ["pipewire.conf.d", "pipewire-pulse.conf.d"]
+        .iter()
+        .flat_map(|folder| file_names(&package.join("usr/share/pipewire").join(folder)))
+        .collect();
+    for name in file_names(&root.join("configs/pipewire")) {
+        assert!(
+            pipewire.contains(&name),
+            "configs/pipewire/{name} is left out"
+        );
+    }
+    for unit in [
+        "bigsound-sync.service",
+        "bigsound-faults.path",
+        "bigsound-faults.service",
+    ] {
+        assert!(
+            package.join("usr/lib/systemd/user").join(unit).is_file(),
+            "{unit} is left out"
+        );
+    }
+    assert_eq!(
+        read_to_string(package.join("usr/lib/systemd/user-preset/80-bigsound.preset")).unwrap(),
+        "enable bigsound-sync.service\nenable bigsound-faults.path\nenable biglinux-microphone.service\n"
+    );
     // A GNU message catalog starts with its magic number, in either byte order.
     let catalog =
         fs::read(package.join("usr/share/locale/pt_BR/LC_MESSAGES/biglinux-microphone.mo"))
@@ -132,11 +194,13 @@ fn main_pkgbuild_installs_wireplumber_files() {
             "package() did not install {binary} as built"
         );
     }
-    let docs = package.join("usr/share/doc/bigsound/microphone");
+    let docs = package.join("usr/share/doc/bigsound");
     for document in [
-        "architecture.md",
-        "support.md",
-        "research/denoise-decision.md",
+        "README.md",
+        "docs/user/en/troubleshooting.md",
+        "docs/user/pt-BR/troubleshooting.md",
+        "docs/microphone/README.md",
+        "docs/microphone/research/denoise-decision.md",
     ] {
         assert!(docs.join(document).is_file(), "{document} is not installed");
     }

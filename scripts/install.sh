@@ -169,14 +169,14 @@ fi
 # the user gets pattern fixes from upgrades. User-saved profiles
 # (99-user-*.json) are left as they are.
 mkdir -p "$PROFILES_DIR"
-PROFILE_COUNT=0
+PROFILES=()
 for src in "$BIGSOUND_DIR/crates/core/data/profiles/"*.json; do
     [[ -f "$src" ]] || continue
     base="$(basename "$src")"
     install -m 644 "$src" "$PROFILES_DIR/$base"
-    PROFILE_COUNT=$((PROFILE_COUNT + 1))
+    PROFILES+=("$base")
 done
-ok "$PROFILE_COUNT bundled profile(s) updated in $PROFILES_DIR/ (user 99-user-*.json kept)"
+ok "${#PROFILES[@]} bundled profile(s) updated in $PROFILES_DIR/ (user 99-user-*.json kept)"
 
 # 5. Install the systemd user units, pointed at the copies in ~/.local/bin
 # instead of the packaged ones in /usr/bin.
@@ -189,8 +189,8 @@ for unit in "$BIGSOUND_DIR"/crates/cli/data/bigsound-{sync.service,faults.path,f
     chmod 644 "$SYSTEMD_DIR/${unit##*/}"
 done
 systemctl --user daemon-reload
-systemctl --user enable bigsound-sync.service biglinux-microphone.service >/dev/null 2>&1
-systemctl --user enable --now bigsound-faults.path >/dev/null 2>&1
+systemctl --user enable --quiet bigsound-sync.service biglinux-microphone.service
+systemctl --user enable --quiet --now bigsound-faults.path
 ok "units installed in $SYSTEMD_DIR/ (bigsound-sync.service, bigsound-faults.path, biglinux-microphone.service)"
 
 # 6. Next steps
@@ -222,5 +222,8 @@ echo -e "  ${C_DIM}rm -r \"$HRIR_DIR\"${C_RST}"
 echo -e "  ${C_DIM}rm \"$BIN_DIR\"/{bigsound,bigsound-app,biglinux-microphone-cli,biglinux-microphone-probe}${C_RST}"
 echo -e "  ${C_DIM}rm \"$SYSTEMD_DIR\"/{bigsound-sync.service,bigsound-faults.path,bigsound-faults.service}${C_RST}"
 echo -e "  ${C_DIM}rm \"$SYSTEMD_DIR\"/biglinux-microphone{,-agc}.service${C_RST}"
+echo -e "  ${C_DIM}cd \"$PROFILES_DIR\" && rm ${PROFILES[*]}${C_RST}"
+echo -e "  ${C_DIM}rm \"$LOCALE_BASE\"/*/LC_MESSAGES/bigsound.mo${C_RST}"
+echo -e "  ${C_DIM}rm \"$ICON_SCALABLE/com.bigcommunity.BigSound.svg\" \"$ICON_SYMBOLIC/com.bigcommunity.BigSound-symbolic.svg\"${C_RST}"
 echo -e "  ${C_DIM}rm \"$APPS_DIR/com.bigcommunity.BigSound.desktop\"${C_RST}"
 echo -e "  ${C_DIM}rm \"$METAINFO_DIR/com.bigcommunity.BigSound.metainfo.xml\"${C_RST}"

@@ -1499,10 +1499,20 @@ def check_tap(s):
     """The window's tap: while the "tap" entry of the bigsound metadata
     names the pipe device and a token, its BigLoud writes what it plays into
     the ring at $XDG_RUNTIME_DIR/bigsound/tap, marked with the token and the
-    rate (crates/big-tap); without the entry its `tap` control is 0."""
+    rate (crates/big-tap); without the entry, for another output or with a
+    token out of range its `tap` control is 0."""
     token = 4242
-    s.run('pw-metadata', '-n', 'bigsound', '0', 'tap', json.dumps({'node': PIPE, 'token': token}),
-          'Spa:String:JSON')
+
+    def ask(node, asked):
+        s.run('pw-metadata', '-n', 'bigsound', '0', 'tap', json.dumps({'node': node, 'token': asked}),
+              'Spa:String:JSON')
+
+    for node, asked in ((BLUETOOTH, token), (PIPE, -1), (PIPE, 2 ** 24 + 1)):
+        ask(PIPE, token)
+        wait_for(lambda: s.live_controls(PIPE).get('bigloud:tap') == token, 'the tap on the pipe device')
+        ask(node, asked)
+        wait_for(lambda: s.live_controls(PIPE).get('bigloud:tap') == 0, f'no tap for token {asked} of {node}')
+    ask(PIPE, token)
     wait_for(lambda: s.live_controls(PIPE).get('bigloud:tap') == token, 'the tap on the pipe device')
     s.capture_impulses('tap')
     ring = s.runtime / 'bigsound/tap'
@@ -1697,6 +1707,10 @@ def check_original_bluetooth(s):
     player = limiter_alone('the limiter graph alone on the Bluetooth device')
     status = cli('status')
     assert 'graph: the limiter alone' in status and 'limiter: on, ceiling -1.5 dB' in status, status
+    s.run('pw-metadata', '-n', 'bigsound-devices', '0', 'fault.big_loud', '1')
+    wait_for(lambda: not s.live_controls(BLUETOOTH), 'no limiter while BigLoud is marked failed')
+    assert cli('reset-faults') == 'big_loud'
+    wait_for(lambda: s.live_controls(BLUETOOTH).get('bigloud:ceiling_db') == -1.5, 'the limiter back after reset-faults')
     player.terminate()
     player.wait(timeout=5)
     # It reconnects with no BigSound program running: what WirePlumber keeps gives

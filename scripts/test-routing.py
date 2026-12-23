@@ -721,10 +721,10 @@ class Machine(AudioSession):
 
 def check_default_device(m):
     """Processing on by default, the echo canceler's reference and the
-    device volume; returns the processed level of the tone."""
+    device volume; returns the level the processed tone settles at."""
     m.boot([LAPTOP])
     m.expect(LAPTOP, 'processing on by default: the app plays on the laptop speakers with their profile')
-    processed = m.expect_level(True, 'the laptop speakers play the tone through the BigSound graph')
+    m.expect_level(True, 'the laptop speakers play the tone through the BigSound graph')
     # A suspended device that plays again sets its graph up anew, which
     # reports its controls a moment after the events of the start. Nothing
     # the session does after the start sends an event: the command sees the
@@ -764,7 +764,7 @@ def check_default_device(m):
     print('ok - the sink volume is applied once, outside the BigSound graph')
     m.run('pactl', 'set-sink-volume', LAPTOP, '100%')
     m.expect_level(True, 'full volume again')
-    return processed
+    return full
 
 
 def check_mono_speaker(m):
@@ -1012,7 +1012,8 @@ def check_off_and_on(m, processed):
              'off removes every graph, the reference\'s too', seconds=5)
     assert 'processing: off' in m.cli('status')
     m.cli('enable')
-    level = m.expect_level(True, 'processing on again with the tone playing')
+    m.expect_level(True, 'processing on again with the tone playing')
+    level = m.settled_level()
     # A new graph starts from the template's controls; processing.lua sets
     # the laptop's own at once.
     assert abs(level - processed) < .5, (level, processed)
@@ -1267,7 +1268,8 @@ def check_filter_settings(m):
 def check_filter_finite_controls(m):
     """The Voice filter takes a control from its entry only as a finite
     number: an infinite one leaves the graph's value (Gain 0 dB), while a
-    finite one beside it reloads the chain with it."""
+    finite one beside it reloads the chain with it. A model it does not know
+    loads the default one."""
     written = m.metadata('bigsound-devices')[VOICE_FILTER_ENTRY]
     entry = json.loads(written) if isinstance(written, str) else written
     before = m.graph_controls(FILTER_CAPTURE)
@@ -1279,10 +1281,15 @@ def check_filter_finite_controls(m):
     wait_for(lambda: (m.graph_controls(FILTER_CAPTURE) or {}).get('voiceeq:4 gain') == 1.5, 'the finite control applied')
     controls = m.graph_controls(FILTER_CAPTURE)
     assert controls.get('voiceeq:3 gain') == 0.0, controls
+    assert 'louder:Mult' not in controls, controls
+    m.run('pw-metadata', '-n', 'bigsound-devices', '0', VOICE_FILTER_ENTRY, json.dumps(dict(entry, model='qa-none')),
+          'Spa:String:JSON')
+    wait_for(lambda: 'louder:Mult' in (m.graph_controls(FILTER_CAPTURE) or {}), 'DeepFilterNet3 for a model nobody knows')
     # bigsound writes its entry again: pw-dump rounds the numbers it shows.
     m.cli('sync')
     wait_for(lambda: m.graph_controls(FILTER_CAPTURE) == before, 'the chain back on its entry')
-    print('ok - the filter keeps the graph\'s value for an infinite control in its entry')
+    print('ok - the filter keeps the graph\'s value for an infinite control in its entry, and the default model '
+          'for an unknown one')
 
 
 def check_filter_default(m):

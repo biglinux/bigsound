@@ -990,7 +990,8 @@ def check_dragged_every(s):
     assert graph_loads(s) == loads, f'{graph_loads(s) - loads} graphs loaded while dragging'
     result = microphone_cli(s, 'set', 'model', 'dfn3', 'mic-intensity', '50')
     assert result.returncode == 0, result.stderr
-    assert written(s, EVERY) == rendered, (written(s, EVERY), rendered)
+    # WirePlumber owns the metadata: it may apply the write after `set` returns.
+    wait_for(lambda: written(s, EVERY) == rendered, 'the entry the last step wrote')
     shown = shown_every(s)
     assert (shown['chain']['mic-intensity'], shown['chain']['own']) == (50, False), shown
     refused = microphone_cli(s, 'set', 'mic-intensity', '30', 'model', 'nonsense')

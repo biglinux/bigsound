@@ -69,9 +69,13 @@ const ANSWER_TIMEOUT: Duration = Duration::from_secs(5);
 /// How long this runs on once nothing stands: a start for each of a few
 /// failures in a row would reach systemd's limit, which ends the watch.
 const LINGER: Duration = Duration::from_secs(3);
-/// When a mark PipeWire did not take is tried again: a busy one can leave a
-/// connection without its answer, and no file changes after.
-const MARK_AGAIN: Duration = Duration::from_secs(5);
+/// When a mark PipeWire did not take, or a notification the desktop did not,
+/// is tried again: either may be busy or still starting, and no file changes
+/// after.
+const AGAIN: Duration = Duration::from_secs(5);
+/// How many times in a row it is tried again: a session without BigSound's
+/// configuration or a notification server takes none until something changes.
+const TRIES: u32 = 12;
 /// How long `systemd-run` may take to ask the user manager for the window.
 const LAUNCH_TIMEOUT: Duration = Duration::from_secs(2);
 
@@ -122,6 +126,11 @@ impl Told {
         self.0.extend(newly.iter().cloned());
         newly
     }
+
+    /// `modules` were not told after all.
+    fn forget(&mut self, modules: &[String]) {
+        self.0.retain(|module| !modules.contains(module));
+    }
 }
 
 /// Mark each failed plugin and tell the desktop about each module that
@@ -165,6 +174,7 @@ pub fn run(identity: Identity) -> Result<()> {
     // go as the graphs reload, and marking them again would keep the
     // plugins out.
     let mut reset: Vec<faults::Fault> = Vec::new();
+    let mut tried = 0;
     loop {
         let deferred = restart_canceler(identity, &canceler);
         let standing = faults::standing(&dir);
@@ -179,20 +189,23 @@ pub fn run(identity: Identity) -> Result<()> {
         // A restart waiting for its time keeps this running: its notice
         // stands, and the path unit would start this again at once.
         let idle = standing.is_empty() && shown.load(Ordering::Acquire) == 0 && deferred.is_none();
-        if !newly.is_empty() {
-            tell(&conn, &shown, &newly);
+        let mut done = marked;
+        if !newly.is_empty() && !tell(&conn, &shown, &newly) {
+            told.forget(&newly);
+            done = false;
         }
+        tried = if done { 0 } else { tried + 1 };
         let wait = [
             deferred,
             idle.then_some(LINGER),
-            (!marked).then_some(MARK_AGAIN),
+            (1..=TRIES).contains(&tried).then_some(AGAIN),
         ];
         let event = match wait.into_iter().flatten().min() {
             Some(left) => match events.recv_timeout(left) {
                 Ok(event) => event,
                 Err(mpsc::RecvTimeoutError::Timeout) if idle => return Ok(()),
-                // The time of the restart or of the mark came: the loop's
-                // start sees to it.
+                // The time of the restart, the mark or the notification
+                // came: the loop's start sees to it.
                 Err(mpsc::RecvTimeoutError::Timeout) => continue,
                 Err(mpsc::RecvTimeoutError::Disconnected) => {
                     anyhow::bail!("the watch on {} ended", dir.display())
@@ -202,6 +215,7 @@ pub fn run(identity: Identity) -> Result<()> {
                 .recv()
                 .with_context(|| format!("the watch on {} ended", dir.display()))?,
         };
+        tried = 0;
         if let Event::TryAgain = event {
             // Read before the marks go: an instance that fails while the
             // reset runs writes a file this does not hold, and counts.
@@ -268,8 +282,8 @@ fn withdraw(conn: &zbus::Connection, shown: &AtomicU32) {
     }
 }
 
-/// Whether a `CloseNotification` that failed with `e` leaves no notification
-/// behind: the server's own error for an id it does not hold, or the bus's
+/// Whether a call to the notification server that failed with `e` leaves no
+/// notification behind: the server's own error for an id it does not hold, or the bus's
 /// for a server gone. A call the bus refused or left unanswered may leave it
 /// on screen; a server that leaves its name ends it in `follow_notification`.
 fn gone(e: &zbus::Error) -> bool {
@@ -392,16 +406,24 @@ fn mark(identity: Identity, labels: &[String]) -> bool {
 }
 
 /// Show the notification for `newly`, the modules that just failed, in
-/// place of the one on screen, unless the window is open.
-fn tell(conn: &zbus::Connection, shown: &AtomicU32, newly: &[String]) {
+/// place of the one on screen, unless the window is open; whether the person
+/// was told.
+fn tell(conn: &zbus::Connection, shown: &AtomicU32, newly: &[String]) -> bool {
     match zbus::block_on(window_open(conn)) {
-        Ok(true) => return,
+        Ok(true) => return true,
         Ok(false) => {}
         Err(e) => redact::warn(&format!("whether the window is open is unknown: {e}")),
     }
     match zbus::block_on(notify(conn, shown.load(Ordering::Acquire))) {
-        Ok(id) => shown.store(id, Ordering::Release),
-        Err(e) => redact::warn(&format!("notifying that {} failed: {e}", newly.join(", "))),
+        Ok(id) => {
+            shown.store(id, Ordering::Release);
+            true
+        }
+        Err(e) => {
+            redact::warn(&format!("notifying that {} failed: {e}", newly.join(", ")));
+            // One left unanswered may still show.
+            !gone(&e)
+        }
     }
 }
 

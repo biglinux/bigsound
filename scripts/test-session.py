@@ -663,17 +663,27 @@ def check_fault_marks_alone(s, manager, server, faults):
     loud = faults / f'{s.pipewire.pid}-7f0199'
     loud.write_bytes(b'big_loud')
     wait_for(lambda: 'fault.big_loud' in s.metadata(DEVICES), 'BigLoud marked')
-    told = wait_for(lambda: server.counts()[0] if len(server.sent) == 4 else None, 'the notification of the last failure')
-    for file in (*failing.values(), loud):
+    wait_for(lambda: len(server.sent) == 4, 'the notification of the last failure')
+    # A desktop still starting has no notification server yet.
+    server.own(NOTIFICATIONS, release=True)
+    late = faults / f'{s.pipewire.pid}-7f0188'
+    late.write_bytes(b'big_clarity')
+    wait_for(lambda: 'fault.big_clarity' in s.metadata(DEVICES), 'BigClarity marked')
+    time.sleep(1)
+    server.own(NOTIFICATIONS)
+    told = wait_for(lambda: server.counts()[0] if len(server.sent) == 5 else None,
+                    'the failure told once the server came')
+    for file in (*failing.values(), loud, late):
         file.unlink()
-    assert s.cli('reset-faults').split() == ['big_bass', 'big_eq', 'big_loud']
+    assert s.cli('reset-faults').split() == ['big_bass', 'big_clarity', 'big_eq', 'big_loud']
     wait_for(lambda: told in server.counts()[1], 'the notification withdrawn by the command')
     if kept is None:
         s.adjusted.unlink()
     else:
         s.adjusted.write_bytes(kept)
     wait_for(lambda: manager.ran('bigsound-faults.service', after=first), 'notify-faults exits after the command')
-    print('Units: plugins are marked beside a frozen notification server and a damaged settings file, and '
+    print('Units: plugins are marked beside a frozen notification server and a damaged settings file, told of '
+          'once a server that was not there came, and '
           'bigsound reset-faults withdraws the notification')
 
 

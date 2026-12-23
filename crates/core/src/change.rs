@@ -852,6 +852,7 @@ pub fn delete_profile(
         let (mut next, chosen) = after_deleting(profiles, &preset, automatic)
             .ok_or_else(|| Error::Failed("no profile is left to play instead".into()))?;
         next.params = with_defaults(&next.params);
+        let next = corrected_base(&next, &corrections_of(files, &key));
         remember(files, profiles, &key, &next, chosen)?;
     }
     files.remove_preset(&path)
@@ -1147,11 +1148,13 @@ mod tests {
     }
 
     /// Every device remembered on a deleted preset takes what the one in use
-    /// takes: the preset's target, or Automatic's pick without one.
+    /// takes: the preset's target, or Automatic's pick without one, neither
+    /// taken for the person's changes where a headphone correction plays.
     #[test]
     fn deleted_preset_leaves_every_device() {
         const DAC: &str = "alsa_output.usb-Dac-00.analog-stereo::analog-output";
         const STUDIO: &str = "alsa_output.studio";
+        const CORRECTED: &str = "alsa_output.corrected";
         let scratch = tempfile::tempdir().unwrap();
         for (base, wanted) in [
             (Some(Target::Headphones), ("Headphones", Some(true))),
@@ -1168,19 +1171,30 @@ mod tests {
             };
             profiles.insert("Mine".into(), mine);
             let mut adjustments = Adjustments::default();
-            for (device, profile) in [(DAC, "Mine"), (STUDIO, "Studio Reference")] {
+            for (device, profile, corrected) in [
+                (DAC, "Mine", None),
+                (CORRECTED, "Mine", Some(headphone())),
+                (STUDIO, "Studio Reference", None),
+            ] {
                 adjustments.remember(crate::adjustments::Adjustment {
                     device: device.into(),
                     profile: profile.into(),
                     chosen: Some(true),
+                    corrections: Corrections {
+                        headphone: corrected,
+                        ..Default::default()
+                    },
                     ..Default::default()
                 });
             }
             let mut files = Files::changed_to((true, adjustments.clone()), (true, adjustments));
             delete_profile(&mut files, &profiles, Some(&runtime()), "Mine").unwrap();
             assert!(!path.exists());
-            let entry = files.adjustments.get(DAC).unwrap();
-            assert_eq!((entry.profile.as_str(), entry.chosen), wanted);
+            for device in [DAC, CORRECTED] {
+                let entry = files.adjustments.get(device).unwrap();
+                assert_eq!((entry.profile.as_str(), entry.chosen), wanted, "{device}");
+                assert!(entry.changes.is_empty(), "{device}: {:?}", entry.changes);
+            }
             let studio = files.adjustments.get(STUDIO).unwrap();
             assert_eq!(studio.profile, "Studio Reference");
             assert!(files.adjustments.get(KEY).is_none());

@@ -274,7 +274,8 @@ const FILE_KEYS: [&str; 6] = ["version", "name", "description", "base", "params"
 
 /// The text of the preset file of `profile`, which [`parse_preset`] reads:
 /// its version, name, description, base, every control and hrtf, and `sofa_file`,
-/// the SOFA file its head model names, base64-encoded in `hrtf.sofa.data`.
+/// the SOFA file its head model names, base64-encoded in `hrtf.sofa.data`. A
+/// profile that names no base goes out as one for speakers.
 ///
 /// # Errors
 ///
@@ -286,6 +287,7 @@ pub fn preset_file(profile: &Profile, sofa_file: Option<&[u8]>) -> serde_json::R
     // goes out under a name an import takes.
     json["name"] = file_name(&profile.name).into();
     json["params"] = serde_json::to_value(with_defaults(&profile.params))?;
+    json["base"] = serde_json::to_value(profile.base.unwrap_or(Target::Speakers))?;
     let mut file: serde_json::Value = FILE_KEYS
         .iter()
         .filter_map(|&key| Some((key.to_string(), json.get(key)?.clone())))
@@ -773,16 +775,19 @@ mod tests {
         }
     }
 
-    /// A profile written by hand names only the controls it changes; its
-    /// preset file holds them all, as an import asks.
+    /// A profile written by hand names only the controls it changes, and may
+    /// name no base, which counts as speakers; its preset file holds them
+    /// all, as an import asks.
     #[test]
     fn partial_profile_exports_whole() {
         let profile = Profile {
             params: [("bigbass:mix".to_string(), 0.25)].into(),
             version: PROFILE_VERSION,
+            base: None,
             ..crate::profiles::bundled_profiles()["Headphones"].clone()
         };
         let (read, _) = parse_preset(&preset_file(&profile, None).unwrap()).unwrap();
+        assert_eq!(read.base, Some(Target::Speakers));
         assert_eq!(read.params, with_defaults(&profile.params));
     }
 

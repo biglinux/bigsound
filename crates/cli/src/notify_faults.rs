@@ -176,11 +176,18 @@ pub fn run(identity: Identity) -> Result<()> {
     // The faults standing when the marks were reset: their instances go as
     // the graphs reload, and marking them again would keep the plugins out.
     let mut reset: Vec<faults::Fault> = Vec::new();
+    // Whether marks a reset should have removed may still stand.
+    let mut marks_left = false;
     let mut tried = 0;
     loop {
         let deferred = restart_canceler(identity, &canceler);
         let standing = faults::standing(&dir);
         let labels = not_reset(&standing, &mut reset);
+        // A reset made elsewhere may have read the mirror before a mark made
+        // here reached it, so its marks are removed here too.
+        if marks_left {
+            marks_left = !forget_marks(identity, &conn, &shown);
+        }
         let marked = mark(identity, &labels);
         if standing.is_empty() && shown.load(Ordering::Acquire) != 0 && !marks_stand(identity) {
             withdraw(&conn, &shown);
@@ -190,8 +197,11 @@ pub fn run(identity: Identity) -> Result<()> {
         // systemd starts this again while any file stands, a reset one too.
         // A restart waiting for its time keeps this running: its notice
         // stands, and the path unit would start this again at once.
-        let idle = standing.is_empty() && shown.load(Ordering::Acquire) == 0 && deferred.is_none();
-        let mut done = marked;
+        let idle = standing.is_empty()
+            && shown.load(Ordering::Acquire) == 0
+            && deferred.is_none()
+            && !marks_left;
+        let mut done = marked && !marks_left;
         if !newly.is_empty() && !tell(&conn, &shown, &newly) {
             told.forget(&newly);
             done = false;
@@ -223,9 +233,8 @@ pub fn run(identity: Identity) -> Result<()> {
             Event::Reset(at) => Some(at),
             Event::TryAgain => Some(SystemTime::now()),
         };
-        // A reset made elsewhere may have read the mirror before a mark made
-        // here reached it, so its marks are removed here too.
-        if let Some(at) = at.filter(|_| forget_marks(identity, &conn, &shown)) {
+        if let Some(at) = at {
+            marks_left = true;
             // An instance that failed since wrote its file later, and counts.
             reset = faults::standing(&dir)
                 .into_iter()

@@ -46,9 +46,18 @@ const BPF_LD_W_ABS: u16 = 0x20;
 const BPF_JMP_JEQ_K: u16 = 0x15;
 const BPF_JMP_JGE_K: u16 = 0x35;
 const BPF_RET_K: u16 = 0x06;
+/// `BPF_ALU | BPF_AND | BPF_K` of `linux/bpf_common.h`.
+const BPF_AND_K: u16 = 0x54;
 /// Where `struct seccomp_data` holds the system call and the architecture.
 const SECCOMP_DATA_NR: u32 = 0;
 const SECCOMP_DATA_ARCH: u32 = 4;
+/// The low half of `args[2]`, on the little-endian machines built for.
+const SECCOMP_DATA_THIRD_ARGUMENT: u32 = 32;
+/// `open`, which aarch64 has not: `openat2` stands in for it there.
+#[cfg(target_arch = "x86_64")]
+const SYS_OPEN: libc::c_long = libc::SYS_open;
+#[cfg(target_arch = "aarch64")]
+const SYS_OPEN: libc::c_long = libc::SYS_openat2;
 /// `AUDIT_ARCH_*` of the architecture built for: a call through another
 /// ABI has other numbers, so the filter kills it.
 #[cfg(target_arch = "x86_64")]
@@ -135,10 +144,11 @@ fn ruleset_for(abi: libc::c_long) -> RulesetAttr {
 
 /// The seccomp filter: `socket`, `socketpair` and `io_uring_setup`, whose
 /// rings make network calls seccomp never sees, fail with `EPERM`, and so
-/// does `truncate`, which Landlock before ABI 3 leaves open outside the
-/// output folder; a call through a foreign ABI, x32 included, kills the
-/// process; the rest runs.
-fn socket_filter() -> [libc::sock_filter; 12] {
+/// do `truncate` and an `openat` of access mode 3, neither read nor write,
+/// which Landlock before ABI 3 lets empty a file outside the output folder,
+/// with `open` and `openat2`, which could ask for that mode unseen; a call
+/// through a foreign ABI, x32 included, kills the process; the rest runs.
+fn system_call_filter() -> [libc::sock_filter; 18] {
     let statement = |code, k| libc::sock_filter {
         code,
         jt: 0,
@@ -164,10 +174,16 @@ fn socket_filter() -> [libc::sock_filter; 12] {
             k: X32_SYSCALL_BIT,
         },
         statement(BPF_RET_K, libc::SECCOMP_RET_KILL_PROCESS),
-        jump_if(number(libc::SYS_truncate), 4, 0),
-        jump_if(number(libc::SYS_socket), 3, 0),
-        jump_if(number(libc::SYS_socketpair), 2, 0),
-        jump_if(number(libc::SYS_io_uring_setup), 1, 0),
+        jump_if(number(libc::SYS_truncate), 10, 0),
+        jump_if(number(libc::SYS_socket), 9, 0),
+        jump_if(number(libc::SYS_socketpair), 8, 0),
+        jump_if(number(libc::SYS_io_uring_setup), 7, 0),
+        jump_if(number(SYS_OPEN), 6, 0),
+        jump_if(number(libc::SYS_openat2), 5, 0),
+        jump_if(number(libc::SYS_openat), 0, 3),
+        statement(BPF_LD_W_ABS, SECCOMP_DATA_THIRD_ARGUMENT),
+        statement(BPF_AND_K, libc::O_ACCMODE as u32),
+        jump_if(libc::O_ACCMODE as u32, 1, 0),
         statement(BPF_RET_K, libc::SECCOMP_RET_ALLOW),
         statement(
             BPF_RET_K,
@@ -184,10 +200,10 @@ fn check(result: libc::c_long) -> io::Result<libc::c_long> {
     }
 }
 
-/// Install [`socket_filter`] on the calling thread, which must have set no
+/// Install [`system_call_filter`] on the calling thread, which must have set no
 /// new privileges already.
-fn deny_sockets() -> io::Result<()> {
-    let filter = socket_filter();
+fn deny_system_calls() -> io::Result<()> {
+    let filter = system_call_filter();
     let program = libc::sock_fprog {
         len: u16::try_from(filter.len()).expect("the filter is short"),
         filter: filter.as_ptr().cast_mut(),
@@ -250,7 +266,7 @@ pub fn confine_writes_to(dir: &Path) -> io::Result<()> {
     })?;
     // SAFETY: prctl with these integer arguments reads no memory.
     check(unsafe { libc::prctl(libc::PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) }.into())?;
-    deny_sockets()?;
+    deny_system_calls()?;
     // SAFETY: `ruleset_fd` is an open Landlock ruleset.
     check(unsafe {
         libc::syscall(
@@ -350,7 +366,7 @@ mod tests {
             // SAFETY: integer arguments; the filter outlives the call.
             unsafe {
                 if libc::prctl(libc::PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) != 0
-                    || deny_sockets().is_err()
+                    || deny_system_calls().is_err()
                 {
                     libc::_exit(2);
                 }
@@ -384,13 +400,18 @@ mod tests {
             // before the fork; the filter outlives the calls.
             unsafe {
                 if libc::prctl(libc::PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) != 0
-                    || deny_sockets().is_err()
+                    || deny_system_calls().is_err()
                 {
                     libc::_exit(2);
                 }
-                let refused = libc::truncate(path.as_ptr(), 0) == -1
-                    && *libc::__errno_location() == libc::EPERM;
-                libc::_exit(if refused { 0 } else { 1 });
+                let emptying = libc::O_ACCMODE | libc::O_TRUNC;
+                let refused =
+                    |result: libc::c_long| result == -1 && *libc::__errno_location() == libc::EPERM;
+                let all_refused = refused(libc::truncate(path.as_ptr(), 0).into())
+                    && refused(libc::open(path.as_ptr(), emptying).into())
+                    && refused(libc::syscall(SYS_OPEN, path.as_ptr(), emptying, 0, 0));
+                let read = libc::open(path.as_ptr(), libc::O_RDONLY);
+                libc::_exit(if all_refused && read >= 0 { 0 } else { 1 });
             }
         }
         let mut status = 0;

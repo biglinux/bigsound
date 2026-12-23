@@ -530,8 +530,8 @@ one of them alone, as its page:
   **Format in use**, in which PipeWire opened the device, such as "2
   channels, 48 kHz, S32LE"; a device no one uses stays suspended and shows
   "none, nothing playing". Microphones has the same line.
-- On the output in use, **More settings** also has **Adjust to my
-  hearing**, described below.
+- On the output in use, unless it is built-in speakers or a screen, **More
+  settings** also has **Adjust to my hearing**, described below.
 - An output BigSound does not recognize asks "Speaker or headphones?".
 - Play on several places is in the output list, in [Listen](#listen).
 

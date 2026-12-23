@@ -279,7 +279,7 @@ impl Notice {
             self.fix.set_tooltip_text(Some(&what));
             self.fix
                 .update_property(&[gtk::accessible::Property::Description(&format!(
-                    "{cause}. {what}"
+                    "{cause} {what}"
                 ))]);
         }
     }

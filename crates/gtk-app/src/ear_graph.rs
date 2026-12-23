@@ -243,12 +243,14 @@ impl EarGraph {
     fn point(&self, index: usize) -> Point {
         let point: Point = glib::Object::new();
         point.imp().index.set(index);
-        point.set_focusable(true);
+        // One point of the graph is in the Tab order; the arrows reach the rest.
+        point.set_focusable(index == 0);
         point.set_parent(self);
         let click = gtk::GestureClick::new();
         let weak = self.downgrade();
         click.connect_pressed(move |_, _, _, _| {
             if let Some(graph) = weak.upgrade() {
+                graph.focus_point(index);
                 graph.choose(index);
             }
         });
@@ -286,8 +288,14 @@ impl EarGraph {
     }
 
     fn focus_point(&self, index: usize) {
-        if let Some(point) = self.imp().points.borrow().get(index) {
-            point.grab_focus();
+        let points = self.imp().points.borrow().clone();
+        let Some(point) = points.get(index) else {
+            return;
+        };
+        point.set_focusable(true);
+        point.grab_focus();
+        for other in points.iter().filter(|other| *other != point) {
+            other.set_focusable(false);
         }
     }
 

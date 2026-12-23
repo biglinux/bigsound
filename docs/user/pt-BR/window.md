@@ -529,8 +529,9 @@ uma delas sozinha, como a página dela:
   **Formato em uso**, em que o PipeWire abriu o aparelho, como "2 canais,
   48 kHz, S32LE"; um aparelho que ninguém usa fica suspenso e mostra
   "nenhum, nada tocando". Microfones tem a mesma linha.
-- Na saída em uso, **Mais configurações** tem também **Ajustar à minha
-  audição**, descrito abaixo.
+- Na saída em uso, a menos que seja um alto-falante embutido ou uma tela,
+  **Mais configurações** tem também **Ajustar à minha audição**, descrito
+  abaixo.
 - Uma saída que o BigSound não reconhece pergunta "Caixa de som ou fone?".
 - Tocar em vários lugares fica em Escolher outro, em
   [Ouvir](#ouvir).

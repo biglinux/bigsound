@@ -314,7 +314,9 @@ impl Pages {
 
     /// The content side: a page per sidebar item, by name.
     fn content(&self, navigations: &Navigations, cards: &Cards) -> gtk::Stack {
-        let content = gtk::Stack::new();
+        // As wide as the page in view: the widest of the others would push the
+        // window's buttons off the screen while the text is large.
+        let content = gtk::Stack::builder().hhomogeneous(false).build();
         let stack_name = |page: u32| Some(PAGES[page as usize].0);
         content.add_named(&navigations.listen, stack_name(LISTEN_PAGE));
         content.add_named(
@@ -611,8 +613,7 @@ fn show_item(item: &adw::SidebarItem, (subtitle, volume): &(String, String)) {
     item.set_subtitle(Some(subtitle));
 }
 
-/// Speak's sidebar item: an error icon while its banner says a
-/// microphone's filters failed.
+/// Speak's sidebar item: an error icon while its banner shows.
 fn show_speak_item(item: &adw::SidebarItem, speak: &Speak) {
     item.set_icon_name(Some(if speak.faulted() {
         FAULT_ICON

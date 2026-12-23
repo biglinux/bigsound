@@ -7,7 +7,7 @@ use crate::audio::{Audio, GraphFollower};
 use crate::{show_error, show_error_then, silence, tr};
 use big_gtk_kit::alert::Alert;
 use big_os_kit::settings::config_home;
-use bigsound_audio::Graph;
+use bigsound_audio::{Graph, Node};
 use gtk::prelude::*;
 use gtk::{gio, glib};
 use libadwaita as adw;
@@ -59,6 +59,14 @@ impl Other {
         };
         config_home().join("bigsound").join(name)
     }
+}
+
+/// The name of the program that made `node`, one of [`Other::ALL`].
+pub(crate) fn owner(node: &Node) -> Option<&'static str> {
+    Other::ALL
+        .into_iter()
+        .find(|other| other.nodes().contains(&node.name.as_str()))
+        .map(Other::name)
 }
 
 /// The programs of [`Other::ALL`] with a node in `graph`.

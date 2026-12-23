@@ -3500,10 +3500,17 @@ def unpublished_retry(gui, work):
 
 
 def virtual_default_output(gui):
-    """A virtual default output, as EasyEffects makes one: Listen names its
-    volume and level meter after it."""
+    """A virtual default output, one of no program Listen knows and the one
+    EasyEffects makes: Listen names its volume and level meter after it, and
+    its note says why the sound is not processed."""
+    for name, description, note in (
+            ('bigsound_test_effects', 'Saída de efeitos', 'A saída em uso não é uma placa de som'),
+            ('easyeffects_sink', 'EasyEffects Sink', 'A saída em uso é a do EasyEffects')):
+        virtual_output_noted(gui, name, description, note)
+
+
+def virtual_output_noted(gui, name, description, note):
     run = gui.run
-    name, description = 'bigsound_test_effects', 'Saída de efeitos'
     props = {'factory.name': 'support.null-audio-sink', 'node.name': name, 'node.description': description,
              'media.class': 'Audio/Sink', 'node.virtual': True, 'audio.position': '[ FL FR ]'}
     text = ' '.join(f'{key} = {json.dumps(value)}' for key, value in props.items())
@@ -3513,12 +3520,13 @@ def virtual_default_output(gui):
     gui.view('listen-view')
     wait_for(lambda: accessible(f'Volume de {description}', 'slider'), 'Listen\'s volume named after it')
     assert accessible(f'Nível do som de {description}', 'level bar'), 'the meter named after it'
+    wait_for(lambda: any((node.get_name() or '').startswith(note) for node in accessibles(None, 'label')), note)
     run(['pactl', 'set-default-sink', SINK])
     node = next(o['id'] for o in json.loads(run(['pw-dump'])) if o.get('type') == 'PipeWire:Interface:Node'
                 and (o.get('info') or {}).get('props', {}).get('node.name') == name)
     run(['pw-cli', 'destroy', str(node)])
     wait_for(lambda: name not in run(['pactl', 'list', 'short', 'sinks']), 'the virtual output gone')
-    print('ok - Listen names the volume of a virtual default output', flush=True)
+    print(f'ok - Listen names the volume of the virtual default output {name} and says who made it', flush=True)
 
 
 def other_effects(gui, work, launch):

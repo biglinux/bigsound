@@ -930,6 +930,13 @@ msgstr "Perfil salvo por você"
 msgid "The output in use is not a sound card or Bluetooth device. Choose another one above."
 msgstr "A saída em uso não é uma placa de som nem um aparelho Bluetooth. Escolha outra acima."
 
+msgid ""
+"The output in use is {program}'s, so BigSound does not process the sound. "
+"Choose another one above."
+msgstr ""
+"A saída em uso é a do {program}, então o BigSound não processa o som. "
+"Escolha outra acima."
+
 msgid "Back to the default of {target}"
 msgstr "Voltar ao padrão de {target}"
 

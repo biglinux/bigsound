@@ -14,11 +14,13 @@ use profile_tiles::{Tile, tile, tile_box};
 
 use crate::client::{Client, Command, send};
 use crate::controls::{Controls, switch_row};
+use crate::other_effects;
 use crate::presets::Presets;
 use crate::report::Fix;
 use crate::running::{Fault, Running};
 use crate::targets;
 use crate::{icon_tile, n, tr};
+use bigsound_audio::Node;
 use bigsound_core::controls::VOICE;
 use bigsound_core::state::{HEAD_MODEL, State};
 use gtk::prelude::*;
@@ -39,6 +41,7 @@ pub struct Processing {
     turn_on: gtk::Button,
     /// That the system output is no device BigSound processes.
     pub no_device: gtk::Box,
+    no_device_text: gtk::Label,
     /// The state knows no device BigSound processes.
     unprocessed: Cell<bool>,
     any_output: Cell<bool>,
@@ -72,6 +75,13 @@ pub struct Processing {
 
 /// A note of `text` over settings that wait for something.
 pub fn info_note(text: &str) -> gtk::Box {
+    info_note_of(&gtk::Label::new(Some(text)))
+}
+
+/// [`info_note`] whose text is `label`'s.
+fn info_note_of(label: &gtk::Label) -> gtk::Box {
+    label.set_wrap(true);
+    label.set_xalign(0.0);
     let note = gtk::Box::builder()
         .spacing(8)
         .css_classes(["off-note"])
@@ -83,13 +93,7 @@ pub fn info_note(text: &str) -> gtk::Box {
             .accessible_role(gtk::AccessibleRole::Presentation)
             .build(),
     );
-    note.append(
-        &gtk::Label::builder()
-            .label(text)
-            .wrap(true)
-            .xalign(0.0)
-            .build(),
-    );
+    note.append(label);
     note
 }
 
@@ -344,9 +348,8 @@ impl Processing {
         let night_group = adw::PreferencesGroup::new();
         night_group.add(&night_row);
         let (off_notice, turn_on) = off_notice();
-        let no_device = info_note(&tr(
-            "The output in use is not a sound card or Bluetooth device. Choose another one above.",
-        ));
+        let no_device_text = gtk::Label::new(None);
+        let no_device = info_note_of(&no_device_text);
         no_device.set_visible(false);
         let (profiles_page, profiles_box, profiles_empty, profiles_off, import) = profiles_page();
         let banner = fault_banner();
@@ -362,6 +365,7 @@ impl Processing {
             off_notice,
             turn_on,
             no_device,
+            no_device_text,
             unprocessed: Cell::new(false),
             any_output: Cell::new(false),
             night,
@@ -588,10 +592,19 @@ impl Processing {
         self.show_no_device();
     }
 
-    /// Whether the system has `any` output in use: without one, Listen's
-    /// first card says so.
-    pub fn show_output(&self, any: bool) {
-        self.any_output.set(any);
+    /// The system's `output` in use: without one, Listen's first card says so.
+    pub fn show_output(&self, output: Option<&Node>) {
+        self.any_output.set(output.is_some());
+        self.no_device_text
+            .set_text(&match output.and_then(other_effects::owner) {
+                Some(program) => tr(
+                    "The output in use is {program}'s, so BigSound does not process the sound. Choose another one above.",
+                )
+                .replace("{program}", program),
+                None => tr(
+                    "The output in use is not a sound card or Bluetooth device. Choose another one above.",
+                ),
+            });
         self.show_banner(&self.state.borrow());
         self.show_no_device();
     }

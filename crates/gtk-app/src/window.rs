@@ -456,7 +456,7 @@ impl Pages {
             }
             show_listen_item(&listen_item, (&hero, &outputs), graph, &shown.borrow());
             taste.show_device(&processing.device_name(&shown.borrow()));
-            processing.show_output(graph.is_some_and(|graph| graph.default_sink().is_some()));
+            processing.show_output(graph.and_then(Graph::default_sink));
             show_speak_item(&input_item, &speak);
             // WirePlumber in a loop: the devices come and go.
             let unstable = graph.filter(|_| audio.upgrade().is_some_and(|audio| audio.looping()));

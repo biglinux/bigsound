@@ -62,6 +62,9 @@ HDMI_SURROUND = 'alsa_output.fake_hdmi.hdmi-surround'
 # launcher that leaves this file.
 BLUETOOTH_SETTINGS = 'kcm_bluetooth.desktop'
 BLUETOOTH_OPENED = 'bluetooth-opened'
+# What BigDesktop offers in its session alone.
+BIG_BLUETOOTH_SETTINGS = 'br.com.biglinux.BigShell.Bluetooth.desktop'
+BIG_BLUETOOTH_OPENED = 'big-bluetooth-opened'
 
 
 def write_cover(path):
@@ -497,39 +500,50 @@ def devices_empty(gui, work):
     "No sound device", with its Bluetooth button only where a
     launcher is installed. The second window finds none: the session's own
     is removed, and its system data directory is /usr/share without
-    `applications`."""
+    `applications`. The last runs in BigDesktop, whose settings it opens, and
+    wears their side."""
     session = gui.session
     for card in [child for child in session.children
                  if child.args[0].endswith('fake-card') and child.poll() is None]:
         card.terminate()
         card.wait(timeout=5)
 
-    def window(env):
-        """A window on Devices; returns whether the empty card offers
-        Bluetooth, the window closed again."""
+    def window(env, shot, look=None):
+        """A window on Devices, captured as `shot`; returns whether the empty
+        card offers Bluetooth, the window closed again after `look`."""
         app = session.start([str(session.target / 'bigsound-app')], 'app-empty', env)
         wait_for(lambda: gui.run(['gapplication', 'action', APP_ID, 'cards-view']) == ''
                  and accessible('Nenhum aparelho de som', 'label'), 'the empty card')
         assert accessible('Dispositivos', 'list item').get_description() == 'Nenhum conectado'
         assert accessible('O computador não encontrou placa de som, caixa nem fone. '
                           'Conecte caixas, fones ou um fone Bluetooth.', 'label')
-        gui.shot('devices-empty' if env is None else 'devices-empty-no-bluetooth')
+        gui.shot(shot)
         offered = accessible('Conectar um fone Bluetooth…', 'button') is not None
+        if look:
+            look()
         press('Fechar', 'button')
         app.wait(timeout=30)
         return offered
 
-    assert window(None), 'the Bluetooth button with a launcher installed'
+    def on_big_desktop():
+        assert accessible('Som', 'heading'), "the side of the desktop's settings"
+        press('Conectar um fone Bluetooth…', 'button')
+        wait_for(lambda: (work / BIG_BLUETOOTH_OPENED).exists(), "BigDesktop's Bluetooth settings started")
+
+    assert window(None, 'devices-empty'), 'the Bluetooth button with a launcher installed'
     (work / 'data/applications' / BLUETOOTH_SETTINGS).unlink()
     shared = work / 'share'
     shared.mkdir()
     for entry in Path('/usr/share').iterdir():
         if entry.name != 'applications':
             (shared / entry.name).symlink_to(entry)
-    assert not window(dict(session.env, XDG_DATA_DIRS=str(shared))), 'the Bluetooth button without a launcher'
+    bare = dict(session.env, XDG_DATA_DIRS=str(shared))
+    assert not window(bare, 'devices-empty-no-bluetooth'), 'the Bluetooth button without a launcher'
+    assert window(dict(bare, XDG_CURRENT_DESKTOP='big-compositor:big'), 'devices-empty-big-desktop', on_big_desktop)
     text = (work / 'app-empty.log').read_text(errors='replace')
     assert not any(level in text for level in ('CRITICAL', 'ERROR', 'Gtk-WARNING', 'Adwaita-WARNING')), text[-1000:]
-    print('ok - no sound card: the empty card, with Bluetooth only where a launcher is installed', flush=True)
+    print('ok - no sound card: the empty card, with Bluetooth only where a launcher is installed, '
+          "BigDesktop's own there", flush=True)
 
 
 def switched_on(name):
@@ -2306,8 +2320,9 @@ class Gui:
 def prepare(source, target, work, theme):
     """The private session for the app: audio, XDG directories, BigSound's
     profiles, its catalog and its icons, and a launcher under the desktop
-    entry of Plasma's Bluetooth settings. Its
-    file dialogs open in `work/Downloads`."""
+    entries of Plasma's and BigDesktop's Bluetooth settings. The desktop is
+    Plasma whatever the host runs. Its file dialogs open in
+    `work/Downloads`."""
     for d in ('config', 'data', 'cache', 'state', 'Downloads'):
         (work / d).mkdir(mode=0o700)
     (work / 'config/user-dirs.dirs').write_text(f'XDG_DOWNLOAD_DIR="{work / "Downloads"}"\n', encoding='utf-8')
@@ -2322,7 +2337,7 @@ def prepare(source, target, work, theme):
     session = routing.AudioSession(target, source, work, XDG_CACHE_HOME=str(work / 'cache'),
                                    LC_ALL='pt_BR.UTF-8', LANGUAGE='pt_BR', ADW_DEBUG_COLOR_SCHEME='prefer-' + theme,
                                    GSETTINGS_BACKEND='memory', GTK_USE_PORTAL='0', GIO_USE_VFS='local',
-                                   WAYLAND_DISPLAY=str(wayland))
+                                   WAYLAND_DISPLAY=str(wayland), XDG_CURRENT_DESKTOP='KDE')
     # PipeWire maps no factory name to audiotestsrc by itself; level_words makes one.
     pipewire_dropins = work / 'config/pipewire/pipewire.conf.d'
     pipewire_dropins.mkdir(parents=True)
@@ -2332,10 +2347,11 @@ def prepare(source, target, work, theme):
     profiles.mkdir(parents=True)
     for f in (source / 'crates/core/data/profiles').glob('*.json'):
         shutil.copyfile(f, profiles / f.name)
-    launcher = work / 'data/applications' / BLUETOOTH_SETTINGS
-    launcher.parent.mkdir(parents=True, exist_ok=True)
-    launcher.write_text('[Desktop Entry]\nType=Application\nName=Bluetooth\nNoDisplay=true\n'
-                        f'Exec=touch {work / BLUETOOTH_OPENED}\n', encoding='utf-8')
+    for entry, opened in ((BLUETOOTH_SETTINGS, BLUETOOTH_OPENED), (BIG_BLUETOOTH_SETTINGS, BIG_BLUETOOTH_OPENED)):
+        launcher = work / 'data/applications' / entry
+        launcher.parent.mkdir(parents=True, exist_ok=True)
+        launcher.write_text('[Desktop Entry]\nType=Application\nName=Bluetooth\nNoDisplay=true\n'
+                            f'Exec=touch {work / opened}\n', encoding='utf-8')
     catalog = work / 'data/locale/pt_BR/LC_MESSAGES/bigsound.mo'
     catalog.parent.mkdir(parents=True)
     subprocess.run(['msgfmt', '--check', '-o', str(catalog), str(source / 'crates/gtk-app/po/pt_BR.po')], check=True)

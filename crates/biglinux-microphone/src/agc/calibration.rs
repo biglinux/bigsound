@@ -512,21 +512,61 @@ fn claim_microphone(
 /// The voice alone sets the level: for the pass the microphone plays the
 /// noise filter alone (see [`mirror::publish_for_calibration`]), and its own
 /// chain again after it, however the pass ends.
+///
+/// # Errors
+///
+/// [`ErrorKind::WouldBlock`](std::io::ErrorKind::WouldBlock) while another
+/// pass runs, those of [`AppSettings::load_strict`], and why the pass set no
+/// volume.
 pub fn calibrate_held(
     seconds: f64,
     microphone: Option<&str>,
     learn_timbre: bool,
     cancel: &AtomicBool,
     report: &dyn Fn(Progress),
-) -> Result<CompletedCalibration, String> {
+) -> std::io::Result<CompletedCalibration> {
+    use std::io::{Error, ErrorKind};
     if !seconds.is_finite() || seconds <= 0.0 || seconds > 60.0 {
-        return Err("calibration duration must be finite and in (0, 60] seconds".into());
+        return Err(Error::other(
+            "calibration duration must be finite and in (0, 60] seconds",
+        ));
     }
-    let owner = actuator_lock(Duration::from_secs(4)).map_err(|e| e.to_string())?;
+    let owner = actuator_lock(Duration::from_secs(4)).map_err(|e| match e.kind() {
+        ErrorKind::WouldBlock => Error::new(
+            ErrorKind::WouldBlock,
+            "another volume adjustment is running",
+        ),
+        _ => e,
+    })?;
+    let settings = AppSettings::load_strict()?;
+    let (outcome, timbre) = listen(
+        seconds,
+        microphone,
+        &settings,
+        learn_timbre,
+        (cancel, report),
+    )
+    .map_err(Error::other)?;
+    Ok(CompletedCalibration {
+        outcome,
+        timbre,
+        owner,
+    })
+}
+
+/// The pass of [`calibrate_held`], under its lock, on filters as `settings`
+/// ask.
+fn listen(
+    seconds: f64,
+    microphone: Option<&str>,
+    settings: &AppSettings,
+    learn_timbre: bool,
+    (cancel, report): (&AtomicBool, &dyn Fn(Progress)),
+) -> Result<(Outcome, Option<HeardTimbre>), String> {
     let watch = SourceWatch::start(microphone)?;
     let (source, meter, entry_volume) = claim_microphone(&watch, microphone)?;
     let key = mirror::script_key(&source.node_name);
-    let evened = plays_even_out(&watch, &source)?;
+    let evened = plays_even_out(&watch, &source, settings)?;
     let played = match key.as_deref() {
         Some(key) => {
             mirror::publish_for_calibration(key).map_err(|e| e.to_string())?;
@@ -591,20 +631,18 @@ pub fn calibrate_held(
             _ => error,
         });
     }
-    let (outcome, timbre) = measured?;
-    Ok(CompletedCalibration {
-        outcome,
-        timbre,
-        owner,
-    })
+    measured
 }
 
 /// Whether the microphone's own filters, which play again after the pass, even
 /// the voice out.
-fn plays_even_out(watch: &SourceWatch, source: &Source) -> Result<bool, String> {
-    let settings = AppSettings::load_strict().map_err(|e| e.to_string())?;
+fn plays_even_out(
+    watch: &SourceWatch,
+    source: &Source,
+    settings: &AppSettings,
+) -> Result<bool, String> {
     let (told, _) = watch.capturing();
-    let chain = mirror::voice_graph_settings(&source.node_name, &settings, told.as_deref())
+    let chain = mirror::voice_graph_settings(&source.node_name, settings, told.as_deref())
         .map_err(|e| e.to_string())?;
     Ok(evens_out(chain.as_ref()))
 }
@@ -731,7 +769,7 @@ mod tests {
         for seconds in [f64::NAN, f64::INFINITY, 0.0, -1.0, 61.0] {
             let refused =
                 super::calibrate_held(seconds, None, false, &AtomicBool::new(false), &|_| {});
-            assert!(matches!(refused, Err(error) if error.contains("duration")));
+            assert!(matches!(refused, Err(error) if error.to_string().contains("duration")));
         }
     }
 }

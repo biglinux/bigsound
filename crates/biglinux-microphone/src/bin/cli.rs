@@ -228,7 +228,9 @@ COMMANDS:
                     measures another place the same person speaks from and
                     widens the window the level daemon works inside. SIGTERM
                     or Ctrl+C (SIGINT) while it listens cancels it and puts
-                    the volume back
+                    the volume back; once quick set the volume it learns
+                    the timbre of the voice, and either signal then keeps
+                    the volume
     level-range <low%> <high%>|off [<microphone>]
                     Keep the automatic volume between two limits, for the
                     default microphone or the one whose node.name is
@@ -256,7 +258,7 @@ COMMANDS:
     autostart       Retire what older releases left, then apply (runs at
                     each start of WirePlumber via the systemd user unit)
     agc             Internal: the level daemon biglinux-microphone-agc.service
-                    runs while a microphone has a range
+                    runs while a program records
     show            Print, as one JSON object, the settings every microphone
                     without its own chain follows, in the words set takes:
                     mic, echo and the chain as microphone show prints
@@ -280,7 +282,7 @@ COMMANDS:
                     Change the microphone's own chain, starting from these
                     settings when it has none, and apply. Settings: denoiser,
                     model, mic-intensity, only-my-voice,
-                    voice-sensitivity, compressor, compressor-intensity,
+                    voice-sensitivity, pause-in-silence, compressor, compressor-intensity,
                     mic-equalizer, mic-eq-preset, mic-eq-points,
                     mic-eq-auto-volume, mic-eq-automatic, as set takes them
     microphone reset <key>
@@ -614,7 +616,10 @@ fn calibrate(pass: Option<String>, microphone: Option<String>) -> ExitCode {
         &progress,
     ) {
         Ok(outcome) => outcome,
-        Err(error) => return exit_with_error(&error),
+        Err(error) if error.kind() == std::io::ErrorKind::InvalidData => {
+            return settings_unreadable(&error);
+        }
+        Err(error) => return io_failed(&error),
     };
     let outcome = &completed.outcome;
     let mut report = serde_json::json!(outcome);
@@ -697,7 +702,7 @@ fn range_microphone(microphone: Option<&String>) -> Result<String, String> {
         .map(|s| s.node_name)
         .ok_or_else(|| match microphone {
             Some(name) => format!("{name} is no real microphone of this session"),
-            None => "no default microphone to draw a range for".to_owned(),
+            None => "no default microphone in this session".to_owned(),
         })
 }
 

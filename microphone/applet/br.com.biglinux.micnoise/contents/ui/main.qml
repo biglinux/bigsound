@@ -81,7 +81,9 @@ PlasmoidItem {
     readonly property string watchCommand: "sh -c 'command -v inotifywait >/dev/null 2>&1 || exit 78; c=\"${XDG_CONFIG_HOME:-$HOME/.config}\"; f=\"$XDG_RUNTIME_DIR/bigsound/faults\"; test -d \"$c/biglinux-microphone\" || exit 75; set -- \"$c/biglinux-microphone\"; test -d \"$c/bigsound\" && set -- \"$@\" \"$c/bigsound\"; test -d \"$f\" && set -- \"$@\" \"$f\"; exec inotifywait -q --include \"/(settings[.]json|enabled|device-controls[.]json|microphone-chains[.]json|voice-programs[.]json|faults/[^/.]+)$\" -e close_write,moved_to,create,delete --format=%f \"$@\" 2>/dev/null'"
 
     Plasmoid.icon: iconName
-    Plasmoid.status: attention ? PlasmaCore.Types.NeedsAttentionStatus : (anyEnabled ? PlasmaCore.Types.ActiveStatus : PlasmaCore.Types.PassiveStatus)
+    // Active while everything is off too: the tray hides a passive applet, and
+    // with it the icon whose middle click turns the filter on.
+    Plasmoid.status: attention ? PlasmaCore.Types.NeedsAttentionStatus : (mic !== null ? PlasmaCore.Types.ActiveStatus : PlasmaCore.Types.PassiveStatus)
     toolTipMainText: "BigSound"
     toolTipSubText: stateText
 

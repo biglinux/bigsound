@@ -784,7 +784,8 @@ while no program records.
 
 The **BigSound** applet, in the Plasma system tray, keeps the everyday
 switches one click away. A middle click on its icon turns the microphone
-filter on or off without opening it. The settings button at the top of the
+filter on or off without opening it, and the icon stays in the tray while
+everything is off. The settings button at the top of the
 applet opens this window, where every other setting is.
 
 - **Microphone filter**: the filter's main switch.

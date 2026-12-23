@@ -779,7 +779,7 @@ programa grava.
 
 O applet **BigSound**, na bandeja do Plasma, deixa os botões do dia a dia a um
 clique. Um clique do meio no ícone liga ou desliga o filtro do microfone sem
-abrir o applet. O botão de configurações no topo do applet abre esta janela,
+abrir o applet, e o ícone continua na bandeja com tudo desligado. O botão de configurações no topo do applet abre esta janela,
 onde estão todos os outros ajustes.
 
 - **Filtro do microfone**: a chave principal do filtro.

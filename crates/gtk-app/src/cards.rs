@@ -22,7 +22,9 @@ use std::rc::{Rc, Weak};
 
 const MONO: &str = "node.features.audio.mono";
 const BLUETOOTH_MICROPHONE: &str = "bluetooth.autoswitch-to-headset-profile";
-/// The desktop entries that open a desktop's Bluetooth settings: Plasma's
+/// BigDesktop's Bluetooth settings, which open only while it runs.
+const BIG_BLUETOOTH: &str = "br.com.biglinux.BigShell.Bluetooth.desktop";
+/// The desktop entries that open another desktop's Bluetooth settings: Plasma's
 /// module, Blueman and GNOME's panel, which starts only in GNOME.
 const BLUETOOTH_SETTINGS: [&str; 3] = [
     "kcm_bluetooth.desktop",
@@ -32,8 +34,9 @@ const BLUETOOTH_SETTINGS: [&str; 3] = [
 
 /// The installed desktop entry that opens the Bluetooth settings, if any.
 fn bluetooth_settings() -> Option<&'static str> {
-    BLUETOOTH_SETTINGS
-        .into_iter()
+    let big = big_os_kit::compositor_session::on_big_compositor().then_some(BIG_BLUETOOTH);
+    big.into_iter()
+        .chain(BLUETOOTH_SETTINGS)
         .find(|entry| desktop_app::installed(entry))
 }
 

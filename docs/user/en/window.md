@@ -669,8 +669,8 @@ grayed out in the list, with "(unavailable)", and cannot be chosen.
   Bluetooth headphones with a microphone connected, it does not appear.
 
 The last card, **Connect Bluetooth headphones…**, "Opens the system's
-Bluetooth": the Plasma Bluetooth module, Blueman or the GNOME panel,
-whichever is installed first. Without any of them, the card does not
+Bluetooth": the BigDesktop settings there and, elsewhere, the Plasma
+Bluetooth module, Blueman or the GNOME panel, whichever is installed first. Without any of them, the card does not
 appear.
 
 With no sound card and no Bluetooth device, the page shows **No sound

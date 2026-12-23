@@ -664,8 +664,9 @@ pode ser escolhido.
   não aparece.
 
 O último cartão, **Conectar um fone Bluetooth…**, "Abre o Bluetooth do
-sistema": o módulo Bluetooth do Plasma, o Blueman ou o painel do GNOME, o
-primeiro que estiver instalado. Sem nenhum deles, o cartão não aparece.
+sistema": o das configurações do BigDesktop, nele, e nos outros o módulo
+Bluetooth do Plasma, o Blueman ou o painel do GNOME, o primeiro que estiver
+instalado. Sem nenhum deles, o cartão não aparece.
 
 Sem placa de som e sem Bluetooth, a página mostra **Nenhum dispositivo de
 som**, "O computador não encontrou placa de som, caixa nem fone. Conecte

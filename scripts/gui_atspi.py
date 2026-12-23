@@ -4,6 +4,7 @@ offers a screen reader no action. test-gui.py drives the window with them."""
 import functools
 import importlib.util
 import os
+import time
 from pathlib import Path
 
 import gi
@@ -96,9 +97,19 @@ def eis_input():
 
 
 def center(node, keys):
-    """The middle of `node` on the screen `keys` drives: the compositor
-    centers the window."""
+    """The middle of `node`, once it holds still, on the screen `keys`
+    drives: a page slides in, and the compositor centers the window."""
     frame = next(accessibles(None, 'frame')).get_extents(Atspi.CoordType.WINDOW)
+
+    def place():
+        box = node.get_extents(Atspi.CoordType.WINDOW)
+        return box.x, box.y, box.width, box.height
+
+    def still():
+        before = place()
+        time.sleep(.2)
+        return place() == before
+    wait_for(still, 'the control holding still')
     box = node.get_extents(Atspi.CoordType.WINDOW)
     width, height = keys.screen()
     return ((width - frame.width) // 2 + box.x + box.width // 2,

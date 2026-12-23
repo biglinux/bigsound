@@ -440,9 +440,9 @@ fn tell(conn: &zbus::Connection, shown: &AtomicU32, newly: &[String]) -> bool {
 }
 
 /// Send `events` an [`Event::Folder`] whenever a file in one of `dirs` comes
-/// or goes, an [`Event::Reset`] for the file of a reset, each folder made first: a path unit reloaded in the session has
-/// not made a folder it watches since. The thread that sends them runs
-/// until the process ends.
+/// or goes, and an [`Event::Reset`] for the file of a reset. Each folder is
+/// made first: a path unit reloaded in the session has not made a folder it
+/// watches since. The thread that sends them runs until the process ends.
 fn watch(dirs: &[&Path], events: mpsc::Sender<Event>) -> Result<()> {
     use std::io::Read;
     use std::os::fd::FromRawFd;

@@ -1118,8 +1118,10 @@ def check_faults_and_doctor(s):
     # The private server's version, as the header names it.
     pipewire = s.run('pipewire', '--version').split()[-1]
     assert doctor.stdout.startswith('version  BigSound '), doctor.stdout
-    # VoxLock's plugin comes from an optional package: it counts only where installed.
-    plugins = 10 + Path('/usr/lib/ladspa/libvoxlock.so').exists()
+    # VoxLock and the Voice Isolator, on the processor and on a graphics card,
+    # come from optional packages: they count only where installed.
+    plugins = (10 + Path('/usr/lib/ladspa/libvoxlock.so').exists()
+               + 2 * Path('/usr/lib/ladspa/libvoice_isolator.so').exists())
     # The noise filters come from BigLinux's packages, which a plain Arch host
     # (the CI container) lacks: the doctor names each one missing.
     missing = [plugin for plugin in ('/usr/lib/ladspa/libdfn3_ladspa.so', '/usr/lib/ladspa/libdpdfnet_native.so')

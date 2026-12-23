@@ -43,8 +43,9 @@ fn run_systemctl<const N: usize>(args: [&str; N]) -> io::Result<()> {
         Ok(())
     } else {
         Err(io::Error::other(format!(
-            "systemctl {args:?} exited with {:?}",
-            output.status.code()
+            "systemctl {} {}",
+            args.join(" "),
+            super::ended(output.status)
         )))
     }
 }

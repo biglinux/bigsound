@@ -169,9 +169,9 @@ fn wpctl(args: &[&str]) -> io::Result<()> {
         .map_err(io::Error::other)?;
     if !output.status.success() {
         return Err(io::Error::other(format!(
-            "wpctl {} exited with {:?}",
+            "wpctl {} {}",
             args.join(" "),
-            output.status.code()
+            super::ended(output.status)
         )));
     }
     Ok(())
@@ -193,8 +193,8 @@ pub(crate) fn pw_cli_ls_node() -> io::Result<String> {
         .map_err(io::Error::other)?;
     if !output.status.success() {
         return Err(io::Error::other(format!(
-            "pw-cli ls Node exited with {:?}",
-            output.status.code(),
+            "pw-cli ls Node {}",
+            super::ended(output.status)
         )));
     }
     if output.stdout_truncated {

@@ -570,6 +570,14 @@ def check_only_recorders_wake_the_level(s):
         listener.wait(timeout=5)
     recorder = s.start(['pw-record', '--target', PIPE_MIC, os.devnull], 'recorder-of-the-default')
     wait_for(lambda: source_percent(s, PIPE_MIC) != 40, 'the volume follows a recorder', 30)
+    # The daemon starts over on limits drawn: the meter that follows stays.
+    def meter():
+        return s.props_of(METER) and s.props_of(METER)['object.serial']
+    before = meter()
+    microphone_cli(s, 'level-range', '20', '150', PIPE_MIC)
+    after = wait_for(lambda: s.node_state(METER) == 'running' and meter() != before and meter(), 'a meter of its own')
+    assert not routing.holds_for(lambda: meter() != after, 0, 4), 'the new meter was replaced'
+    microphone_cli(s, 'level-range', 'off', PIPE_MIC)
     recorder.terminate()
     recorder.wait(timeout=5)
     wait_for(lambda: s.node_state(PIPE_MIC) != 'running', 'the microphone at rest again', 15)

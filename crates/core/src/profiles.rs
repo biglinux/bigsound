@@ -126,6 +126,7 @@ pub struct Profile {
 /// Version 9: the equalizer has twelve points; the six gains it had are
 /// the gains of six of them. Profiles hold Even volume as a leveler, the
 /// bass shelf and night mode.
+/// Version 10: profiles hold the headphone voicing, `bighrtf:voice`.
 pub const PROFILE_VERSION: u32 = 10;
 
 /// The azimuth HRTF `mode` played at before the angle was a control: 30°

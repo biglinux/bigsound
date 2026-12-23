@@ -834,7 +834,8 @@ impl HearingTest {
         page.volume.set_value(allowed);
         run.following.set(false);
         page.volume_value.set_text(&format!("{allowed:.0}%"));
-        if allowed != percent
+        // A card may give back a volume a hair off the one it took.
+        if percent - allowed >= 0.5
             && let Some(audio) = self.audio.upgrade()
         {
             audio.send(AudioCommand::SetVolume {

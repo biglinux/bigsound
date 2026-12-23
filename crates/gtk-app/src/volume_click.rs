@@ -10,10 +10,6 @@ use std::time::{Duration, Instant};
 /// burst, as BigDesktop's bar does.
 const APART: Duration = Duration::from_millis(120);
 
-/// The most of BigDesktop's settings file read; it holds every setting of
-/// the shell.
-const SETTINGS_BYTES: u64 = 4 * 1024 * 1024;
-
 /// How long BigDesktop's setting, once read, stands for: a drag changes the
 /// volume dozens of times a second.
 const SETTING_KEPT: Duration = Duration::from_secs(1);
@@ -50,40 +46,6 @@ pub fn click_now() -> bool {
 
 /// BigDesktop's "volume feedback" when this runs on it, else on.
 fn wanted() -> bool {
-    if !big_os_kit::compositor_session::on_big_compositor() {
-        return true;
-    }
-    // The shell writes this file; without it, or without the key, the
-    // shell's own default holds: on.
-    let path = big_os_kit::settings::config_home()
-        .join("big-shell")
-        .join("settings.json");
-    let text = match big_os_kit::file_io::read_bounded(&path, SETTINGS_BYTES) {
-        Ok(text) => text,
-        Err(big_os_kit::file_io::BigBoundedReadError::Io(error))
-            if error.kind() == std::io::ErrorKind::NotFound =>
-        {
-            return true;
-        }
-        Err(error) => {
-            eprintln!(
-                "bigsound-app: {}: {error}; the volume clicks",
-                path.display()
-            );
-            return true;
-        }
-    };
-    match serde_json::from_slice::<serde_json::Value>(&text) {
-        Ok(settings) => settings
-            .pointer("/settings/shell_config/audio/volume_feedback")
-            .and_then(serde_json::Value::as_bool)
-            .unwrap_or(true),
-        Err(error) => {
-            eprintln!(
-                "bigsound-app: {}: {error}; the volume clicks",
-                path.display()
-            );
-            true
-        }
-    }
+    !big_os_kit::compositor_session::on_big_compositor()
+        || big_os_kit::compositor_session::shell_allows("/audio/volume_feedback")
 }

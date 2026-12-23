@@ -1188,7 +1188,7 @@ fn split_view(
             .show_title(false)
             .css_classes(["sidebar-header"]),
     ));
-    if big_os_kit::compositor_session::on_big_compositor() {
+    if big_os_kit::compositor_session::painted_side() {
         sidebar_view.set_content(Some(&painted(&sidebar_view, sidebar)));
     } else {
         sidebar_view.set_content(Some(sidebar));

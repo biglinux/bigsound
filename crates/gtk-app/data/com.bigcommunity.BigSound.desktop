@@ -97,3 +97,34 @@ Keywords[zh_CN]=音频;声音;均衡器;低音;麦克风;噪音;
 Keywords[zh_TW]=音訊;聲音;等化器;低音;麥克風;噪音;
 StartupNotify=true
 StartupWMClass=com.bigcommunity.BigSound
+Actions=listen;speak;programs;devices;help;
+
+[Desktop Action listen]
+Name=Listen
+Name[pt_BR]=Ouvir
+Icon=audio-speakers-symbolic
+Exec=bigsound-app --page listen
+
+[Desktop Action speak]
+Name=Speak
+Name[pt_BR]=Falar
+Icon=audio-input-microphone-symbolic
+Exec=bigsound-app --page speak
+
+[Desktop Action programs]
+Name=Programs
+Name[pt_BR]=Programas
+Icon=view-app-grid-symbolic
+Exec=bigsound-app --page programs
+
+[Desktop Action devices]
+Name=Devices
+Name[pt_BR]=Dispositivos
+Icon=audio-card-symbolic
+Exec=bigsound-app --page devices
+
+[Desktop Action help]
+Name=What is happening?
+Name[pt_BR]=O que está acontecendo?
+Icon=dialog-question-symbolic
+Exec=bigsound-app --page help

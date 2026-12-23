@@ -34,7 +34,8 @@ lists, under Credits, the projects that created the models of the voice
 filters. The keyboard shortcuts are in the [README](../../../README.md#use).
 
 `bigsound-app --page listen`, `speak`, `programs` or `devices` opens the
-window on that page, or brings the window that is already open to it.
+window on that page, or brings the window that is already open to it;
+`--page help` opens "What is happening?".
 `bigsound-app --input` does the same for **Speak**. The settings button of the
 BigSound applet, in the Plasma system tray, opens the window.
 

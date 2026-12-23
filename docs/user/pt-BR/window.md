@@ -34,7 +34,8 @@ Créditos, os projetos que criaram os modelos dos filtros de voz. Os
 atalhos de teclado estão no [README](../../../README.md#use).
 
 `bigsound-app --page listen`, `speak`, `programs` ou `devices` abre a
-janela nessa página, ou leva a ela a janela que já está aberta.
+janela nessa página, ou leva a ela a janela que já está aberta; `--page
+help` abre "O que está acontecendo?".
 `bigsound-app --input` faz o mesmo com **Falar**. O botão de configurações
 do applet BigSound, na bandeja do Plasma, abre a janela.
 

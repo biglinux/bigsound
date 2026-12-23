@@ -719,7 +719,8 @@ def check_changed_profile_synced(s, manager):
     profile['params']['bigeq:7_gain'] = 5
     headphones.write_text(json.dumps(profile))
     first = manager.show('bigsound-sync.service', 'InvocationID')['InvocationID']
-    revision = int(s.metadata(DEVICES)['revision'])
+    # pw-dump can print an object before its entries reached it.
+    revision = int(wait_for(lambda: s.metadata(DEVICES).get('revision'), 'the revision in the mirror'))
     manager.run('restart', 'wireplumber.service')
     wait_for(lambda: manager.ran('bigsound-sync.service', after=first), 'bigsound-sync.service run again')
     entry = s.entry(NULL)

@@ -162,7 +162,7 @@ pub fn canceler_dir() -> Option<PathBuf> {
 /// the notices of processes that are gone are removed, as [`standing`]
 /// removes fault files.
 pub fn canceler_notice_stands(dir: &Path) -> bool {
-    !standing(dir).is_empty()
+    !sweep(dir).is_empty()
 }
 
 /// Remove the canceler's notices in `dir`.
@@ -208,6 +208,21 @@ pub struct Fault {
 
 /// As [`read`], with each fault's file, sorted by label.
 pub fn standing(dir: &Path) -> Vec<Fault> {
+    let mut faults = sweep(dir);
+    faults.retain_mut(|fault| {
+        if !fault.label.is_empty() {
+            return true;
+        }
+        fault.label = "unknown".into();
+        let age = fault.written.and_then(|written| written.elapsed().ok());
+        age.is_none_or(|age| age >= BEING_WRITTEN)
+    });
+    faults.sort_by(|left, right| left.label.cmp(&right.label));
+    faults
+}
+
+/// [`scan`], removing the files of processes that are gone.
+fn sweep(dir: &Path) -> Vec<Fault> {
     let (faults, stale) = scan(dir);
     for file in stale {
         match std::fs::remove_file(&file) {
@@ -301,9 +316,13 @@ pub fn describe_mark(label: &str) -> String {
     )
 }
 
-/// The labels of the faults of running processes, and the files of
-/// processes that are gone or named by none, which would have systemd start
-/// `bigsound notify-faults` again and again.
+/// How long a fault file may stay empty: a plugin makes it, then writes its
+/// label, and a folder watch that another file woke can read it in between.
+const BEING_WRITTEN: Duration = Duration::from_secs(1);
+
+/// The faults of running processes, the label of an empty file empty, and
+/// the files of processes that are gone or named by none, which would have
+/// systemd start `bigsound notify-faults` again and again.
 fn scan(dir: &Path) -> (Vec<Fault>, Vec<PathBuf>) {
     let (mut faults, mut stale) = (Vec::new(), Vec::new());
     let Ok(entries) = std::fs::read_dir(dir) else {
@@ -318,14 +337,12 @@ fn scan(dir: &Path) -> (Vec<Fault>, Vec<PathBuf>) {
             .and_then(|(pid, _)| pid.parse::<u32>().ok());
         match pid {
             Some(pid) if Path::new(&format!("/proc/{pid}")).exists() => {
+                let written = entry.metadata().and_then(|meta| meta.modified()).ok();
                 let label = read_regular_file(&path, 64)
                     .ok()
                     .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
-                    .filter(|label| {
-                        !label.is_empty() && label.chars().all(|c| c.is_ascii_graphic())
-                    })
+                    .filter(|label| label.chars().all(|c| c.is_ascii_graphic()))
                     .unwrap_or_else(|| "unknown".into());
-                let written = entry.metadata().and_then(|meta| meta.modified()).ok();
                 faults.push(Fault {
                     file: path,
                     written,
@@ -335,7 +352,6 @@ fn scan(dir: &Path) -> (Vec<Fault>, Vec<PathBuf>) {
             _ => stale.push(path),
         }
     }
-    faults.sort_by(|left, right| left.label.cmp(&right.label));
     (faults, stale)
 }
 
@@ -371,7 +387,12 @@ mod tests {
         let dir = scratch.path();
         let own = std::process::id();
         std::fs::write(dir.join(format!("{own}-55d0")), b"big_loud").unwrap();
-        std::fs::write(dir.join(format!("{own}-55e0")), b"").unwrap();
+        let nameless = std::fs::File::create(dir.join(format!("{own}-55e0"))).unwrap();
+        nameless
+            .set_modified(SystemTime::now() - 2 * BEING_WRITTEN)
+            .unwrap();
+        // One its plugin is still writing is told once it is whole.
+        std::fs::write(dir.join(format!("{own}-55e8")), b"").unwrap();
         std::fs::write(dir.join(format!("{own}-55f0")), b"big_\x1b[2Jeq").unwrap();
         // Process ids stop below 2^22.
         std::fs::write(dir.join("4294967295-1"), b"big_eq").unwrap();

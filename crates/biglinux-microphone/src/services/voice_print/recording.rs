@@ -242,6 +242,24 @@ fn listen(
     Ok(Some(take))
 }
 
+/// The lock a recording holds until its voice is saved.
+///
+/// # Errors
+///
+/// [`std::io::ErrorKind::WouldBlock`] while another program holds it.
+pub(super) fn lock() -> std::io::Result<crate::config::storage::SettingsLock> {
+    crate::config::storage::SettingsLock::at(
+        &crate::config::settings_file().with_extension("recording.lock"),
+        std::time::Duration::ZERO,
+    )
+    .map_err(|e| match e.kind() {
+        std::io::ErrorKind::WouldBlock => {
+            std::io::Error::new(e.kind(), "another voice recording is running")
+        }
+        _ => e,
+    })
+}
+
 /// Record the voice from `microphone`, a `node.name` of this session, into
 /// the voice file, telling `progress` as it goes. `stop` set, or standard
 /// input closing, cancels it. Whatever the end, the microphones follow
@@ -268,14 +286,7 @@ pub fn record(
     let voice = super::voice_file().ok_or("no data directory to keep the voice in")?;
     // Held from the unfiltered graph to its restoration: a second recording
     // would have its take filtered by the first one's restore.
-    let _recording = crate::config::storage::SettingsLock::at(
-        &crate::config::settings_file().with_extension("recording.lock"),
-        std::time::Duration::ZERO,
-    )
-    .map_err(|e| match e.kind() {
-        std::io::ErrorKind::WouldBlock => "another voice recording is running".to_owned(),
-        _ => e.to_string(),
-    })?;
+    let _recording = lock().map_err(|e| e.to_string())?;
     let key = mirror::script_key(microphone);
     let filtered = key.is_some();
     let recorded = mirror::publish_for_voice_recording(key.as_deref())

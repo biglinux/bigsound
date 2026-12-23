@@ -675,7 +675,8 @@ def check_fault_marks_alone(s, manager, server, faults):
                     'the failure told once the server came')
     for file in (*failing.values(), loud, late):
         file.unlink()
-    assert s.cli('reset-faults').split() == ['big_bass', 'big_clarity', 'big_eq', 'big_loud']
+    reset = s.cli('reset-faults').split()
+    assert reset == ['big_bass', 'big_clarity', 'big_eq', 'big_loud'], reset
     wait_for(lambda: told in server.counts()[1], 'the notification withdrawn by the command')
     if kept is None:
         s.adjusted.unlink()

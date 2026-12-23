@@ -503,8 +503,8 @@ fn sync() -> Result<ExitCode> {
     Ok(ExitCode::SUCCESS)
 }
 
-/// `reset-faults`: remove every fault mark from the mirror, under the
-/// files' lock, and print the plugin of each.
+/// `reset-faults`: remove every fault mark from the mirror and print the
+/// plugin of each.
 fn reset_faults() -> Result<()> {
     for label in faults::reset(&mut connect()?)? {
         println!("{label}");

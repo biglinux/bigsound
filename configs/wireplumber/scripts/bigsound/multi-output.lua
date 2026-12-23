@@ -423,6 +423,15 @@ SimpleEventHook {
     if properties ["event.type"] == "port-removed" then
       local id = tonumber (properties ["object.id"])
       watched [id], latencies [id] = nil, nil
+      -- PipeWire gives a port's id to a new one, whose link is due.
+      for _, links in pairs (made) do
+        for ends in pairs (links) do
+          local from, into = ends:match ("^(%d+):(%d+)$")
+          if tonumber (from) == id or tonumber (into) == id then
+            links [ends] = nil
+          end
+        end
+      end
       return
     end
     local key = properties ["object.serial"]

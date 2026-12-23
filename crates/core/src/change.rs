@@ -890,20 +890,23 @@ pub fn export_current(
 
 /// The preset file of `profile`, with the SOFA file of its head model.
 fn preset_text(profile: &Profile) -> Result<String, Error> {
-    let sofa_file =
-        match &profile.hrtf.model {
-            HeadModel::Own { sofa } => {
-                let opened = heads::open(&sofa.sha256);
-                let bytes = opened.and_then(|file| {
-                    big_os_kit::file_io::read_bounded_from(file, heads::FILE_LIMIT as u64)
-                        .map_err(Into::into)
-                });
-                Some(bytes.map_err(|e| {
-                    Error::Failed(format!("reading head model {}: {e}", sofa.sha256))
-                })?)
-            }
-            HeadModel::Bundled(_) => None,
-        };
+    let sofa_file = match &profile.hrtf.model {
+        HeadModel::Own { sofa } => {
+            let opened = heads::open(&sofa.sha256);
+            let bytes = opened.and_then(|file| {
+                big_os_kit::file_io::read_bounded_from(file, heads::FILE_LIMIT as u64)
+                    .map_err(Into::into)
+            });
+            Some(bytes.map_err(|e| {
+                Error::Failed(format!(
+                    "the file of head model {} cannot be read, import it again or choose \
+                         another: {e}",
+                    sofa.name
+                ))
+            })?)
+        }
+        HeadModel::Bundled(_) => None,
+    };
     preset_file(profile, sofa_file.as_deref()).map_err(|e| Error::Failed(e.to_string()))
 }
 

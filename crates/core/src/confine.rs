@@ -223,7 +223,9 @@ fn deny_system_calls() -> io::Result<()> {
 
 /// Restrict the calling thread, and every process it starts, to creating
 /// and writing regular files beneath `dir`. Files and sockets already open
-/// stay usable. Fails with `Unsupported` where the kernel cannot confine.
+/// stay usable, and the mode, times and attributes of the account's files
+/// elsewhere can still change: neither layer covers those calls. Fails with
+/// `Unsupported` where the kernel cannot confine.
 pub fn confine_writes_to(dir: &Path) -> io::Result<()> {
     let abi = abi()?;
     let ruleset = ruleset_for(abi);
@@ -409,7 +411,14 @@ mod tests {
                     |result: libc::c_long| result == -1 && *libc::__errno_location() == libc::EPERM;
                 let all_refused = refused(libc::truncate(path.as_ptr(), 0).into())
                     && refused(libc::open(path.as_ptr(), emptying).into())
-                    && refused(libc::syscall(SYS_OPEN, path.as_ptr(), emptying, 0, 0));
+                    && refused(libc::syscall(SYS_OPEN, path.as_ptr(), emptying, 0, 0))
+                    && refused(libc::syscall(
+                        libc::SYS_openat2,
+                        libc::AT_FDCWD,
+                        path.as_ptr(),
+                        std::ptr::null::<libc::c_void>(),
+                        0,
+                    ));
                 let read = libc::open(path.as_ptr(), libc::O_RDONLY);
                 libc::_exit(if all_refused && read >= 0 { 0 } else { 1 });
             }

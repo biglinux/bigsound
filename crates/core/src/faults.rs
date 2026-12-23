@@ -70,13 +70,16 @@ pub fn mark(sound: &mut Sound, labels: &[String]) -> Result<(), Error> {
 ///
 /// Those of [`Sound::change_device_entries`].
 pub fn reset(sound: &mut Sound) -> Result<Vec<String>, Error> {
-    // Before the marks go: a failed instance's file stands until its graph
-    // reloads, and a notifier that wakes meanwhile would mark it again.
-    if let Some(dir) = dir() {
-        tell_reset(&dir, SystemTime::now());
-    }
-    Ok(sound
-        .change_device_entries(reset_writes)?
+    let removed = sound.change_device_entries(|written| {
+        // Before the marks go: a failed instance's file stands until its graph
+        // reloads, and a notifier that wakes meanwhile would mark it again.
+        // Only once the mirror answers, as the notifier gives the faults up.
+        if let Some(dir) = dir() {
+            tell_reset(&dir, SystemTime::now());
+        }
+        reset_writes(written)
+    })?;
+    Ok(removed
         .iter()
         .map(|(key, _)| key.trim_start_matches(MARK_PREFIX).to_owned())
         .collect())

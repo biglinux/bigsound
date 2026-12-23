@@ -41,7 +41,7 @@
 //! - [`assistant`]: the text a person copies into an AI assistant, with
 //!   the units and the journal read for it;
 //! - `sofa`, `hrir`, `confine` (private): reading a SOFA file, building
-//!   the Natural and Intense impulse responses from it, and the Landlock
+//!   the intense and separated impulse responses from it, and the Landlock
 //!   and seccomp confinement of the thread that parses it.
 //!
 //! Outside [`sound`], nothing here talks to PipeWire, and nothing talks to

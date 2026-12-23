@@ -148,9 +148,9 @@ com uma linha que explica por quê.
 ## Simulação de profundidade (HRTF)
 
 A HRTF simula as caixas com medições feitas numa cabeça artificial. Há duas,
-do banco SADIE II: a Neumann KU100, padrão nos fones, com fio ou Bluetooth,
-por soar mais plana neles, e a KEMAR, padrão nas caixas. Escolha em Ajustar
-ao meu gosto ou com `bigsound head-model KEMAR`.
+do banco SADIE II: a KEMAR, que todo perfil incluído toca, e a Neumann
+KU100. Escolha em Ajustar ao meu gosto ou com
+`bigsound head-model "Neumann KU100"`.
 
 Trocar de modelo carrega de novo o grafo do dispositivo, então o som pausa
 por um instante. O modelo faz parte do perfil: um perfil seu o guarda pelo
@@ -229,7 +229,7 @@ janela fechada. Vale a última regra que reconhece a saída. Uma regra compara
 as propriedades do nó da saída (`node.name`, `device.api`,
 `device.form-factor`, `device.profile.pro`...), o nome do conector em uso
 (`route.name`) e o que você disse da saída (`bigsound.answer`, `headphone`
-ou `recording`). Um valor que começa com `~` é uma expressão regular POSIX
+ou `speaker`). Um valor que começa com `~` é uma expressão regular POSIX
 estendida, e `null` reconhece uma propriedade ausente.
 
 Para mudar a escolha, acrescente regras num arquivo seu em

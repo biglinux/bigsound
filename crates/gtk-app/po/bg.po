@@ -1530,9 +1530,6 @@ msgctxt "echo cancellation"
 msgid "Off"
 msgstr "Изключено"
 
-msgid "Microphone filters"
-msgstr "Филтри на микрофоните"
-
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
 msgstr "Сила на звука за гласа ви"
@@ -2979,12 +2976,6 @@ msgid ""
 msgstr ""
 "Лентата се запълва, докато говорите. Брои се само гласът ви: филтърът за шум"
 " и откриването на глас са включени, докато се задава силата на звука."
-
-msgid "Voice heard"
-msgstr "Чут е глас"
-
-msgid "Setting the volume…"
-msgstr "Задаване на силата на звука…"
 
 msgctxt "volume"
 msgid "Muted"

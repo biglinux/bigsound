@@ -1477,9 +1477,6 @@ msgctxt "echo cancellation"
 msgid "Off"
 msgstr "כבוי"
 
-msgid "Microphone filters"
-msgstr "מסנני המיקרופון"
-
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
 msgstr "עוצמת שמע לקול שלכם"
@@ -2920,12 +2917,6 @@ msgid ""
 msgstr ""
 "הפס מתמלא בזמן שאתם מדברים. רק הקול שלכם נחשב: מסנן הרעשים וגלאי הקול פועלים"
 " בזמן שעוצמת השמע נקבעת."
-
-msgid "Voice heard"
-msgstr "נשמע קול"
-
-msgid "Setting the volume…"
-msgstr "עוצמת השמע נקבעת…"
 
 msgctxt "volume"
 msgid "Muted"

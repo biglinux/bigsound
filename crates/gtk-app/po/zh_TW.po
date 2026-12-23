@@ -1425,9 +1425,6 @@ msgctxt "echo cancellation"
 msgid "Off"
 msgstr "關閉"
 
-msgid "Microphone filters"
-msgstr "麥克風濾鏡"
-
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
 msgstr "適合您聲音的音量"
@@ -2734,12 +2731,6 @@ msgid ""
 "The bar fills while you talk. Only your voice counts: the noise filter and "
 "the voice detector are on while the volume is set."
 msgstr "進度列會在您說話時填滿。只有您的聲音才算數：設定音量期間，降噪與人聲偵測都會開啟。"
-
-msgid "Voice heard"
-msgstr "已聽到人聲"
-
-msgid "Setting the volume…"
-msgstr "正在設定音量…"
 
 msgctxt "volume"
 msgid "Muted"

@@ -1482,9 +1482,6 @@ msgctxt "echo cancellation"
 msgid "Off"
 msgstr "Desligado"
 
-msgid "Microphone filters"
-msgstr "Filtros dos microfones"
-
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
 msgstr "Volume para sua voz"
@@ -2715,12 +2712,6 @@ msgstr "Continue falando"
 
 msgid "The bar fills while you talk. Only your voice counts: the noise filter and the voice detector are on while the volume is set."
 msgstr "A barra enche enquanto você fala. Só sua voz conta: o filtro de ruído e o detector de voz ficam ligados enquanto o volume é ajustado."
-
-msgid "Voice heard"
-msgstr "Voz ouvida"
-
-msgid "Setting the volume…"
-msgstr "Ajustando o volume…"
 
 msgctxt "volume"
 msgid "Muted"

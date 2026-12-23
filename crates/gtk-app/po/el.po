@@ -1554,9 +1554,6 @@ msgctxt "echo cancellation"
 msgid "Off"
 msgstr "Ανενεργή"
 
-msgid "Microphone filters"
-msgstr "Φίλτρα μικροφώνου"
-
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
 msgstr "Ένταση για τη φωνή σας"
@@ -3027,12 +3024,6 @@ msgid ""
 msgstr ""
 "Η γραμμή γεμίζει όσο μιλάτε. Μετρά μόνο η φωνή σας: το φίλτρο θορύβου και η "
 "ανίχνευση φωνής είναι ενεργά όσο ρυθμίζεται η ένταση."
-
-msgid "Voice heard"
-msgstr "Ακούστηκε φωνή"
-
-msgid "Setting the volume…"
-msgstr "Ρύθμιση της έντασης…"
 
 msgctxt "volume"
 msgid "Muted"

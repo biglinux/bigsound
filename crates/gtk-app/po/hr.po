@@ -1522,9 +1522,6 @@ msgctxt "echo cancellation"
 msgid "Off"
 msgstr "Isključeno"
 
-msgid "Microphone filters"
-msgstr "Filtri mikrofona"
-
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
 msgstr "Glasnoća za vaš glas"
@@ -2980,12 +2977,6 @@ msgid ""
 msgstr ""
 "Traka se puni dok govorite. Računa se samo vaš glas: filtar buke i "
 "otkrivanje glasa uključeni su dok se glasnoća postavlja."
-
-msgid "Voice heard"
-msgstr "Glas je čujan"
-
-msgid "Setting the volume…"
-msgstr "Postavljanje glasnoće…"
 
 msgctxt "volume"
 msgid "Muted"

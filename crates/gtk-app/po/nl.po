@@ -1535,9 +1535,6 @@ msgctxt "echo cancellation"
 msgid "Off"
 msgstr "Uit"
 
-msgid "Microphone filters"
-msgstr "Microfoonfilters"
-
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
 msgstr "Volume voor uw stem"
@@ -2985,12 +2982,6 @@ msgid ""
 msgstr ""
 "De balk vult zich terwijl u praat. Alleen uw stem telt: het ruisfilter en de"
 " stemdetectie staan aan terwijl het volume wordt ingesteld."
-
-msgid "Voice heard"
-msgstr "Stem gehoord"
-
-msgid "Setting the volume…"
-msgstr "Het volume instellen…"
 
 msgctxt "volume"
 msgid "Muted"

@@ -1510,9 +1510,6 @@ msgctxt "echo cancellation"
 msgid "Off"
 msgstr "Slökkt"
 
-msgid "Microphone filters"
-msgstr "Hljóðnemasíur"
-
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
 msgstr "Hljóðstyrkur fyrir röddina þína"
@@ -2955,12 +2952,6 @@ msgid ""
 msgstr ""
 "Stikan fyllist á meðan þú talar. Aðeins röddin þín telst með: suðsían og "
 "raddgreiningin eru virkar á meðan hljóðstyrkurinn er stilltur."
-
-msgid "Voice heard"
-msgstr "Rödd heyrðist"
-
-msgid "Setting the volume…"
-msgstr "Stilli hljóðstyrkinn…"
 
 msgctxt "volume"
 msgid "Muted"

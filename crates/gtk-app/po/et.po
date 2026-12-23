@@ -1519,9 +1519,6 @@ msgctxt "echo cancellation"
 msgid "Off"
 msgstr "Väljas"
 
-msgid "Microphone filters"
-msgstr "Mikrofonifiltrid"
-
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
 msgstr "Helitugevus sinu häälele"
@@ -2960,12 +2957,6 @@ msgid ""
 msgstr ""
 "Riba täitub, kui räägid. Arvesse läheb ainult sinu hääl: helitugevuse "
 "seadmise ajal on mürafilter ja hääldetektor sees."
-
-msgid "Voice heard"
-msgstr "Hääl kuuldud"
-
-msgid "Setting the volume…"
-msgstr "Helitugevuse seadmine…"
 
 msgctxt "volume"
 msgid "Muted"

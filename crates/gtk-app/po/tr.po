@@ -1525,9 +1525,6 @@ msgctxt "echo cancellation"
 msgid "Off"
 msgstr "Kapalı"
 
-msgid "Microphone filters"
-msgstr "Mikrofon filtreleri"
-
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
 msgstr "Sesinize göre ses düzeyi"
@@ -2944,12 +2941,6 @@ msgid ""
 msgstr ""
 "Çubuk siz konuştukça dolar. Yalnızca sesiniz sayılır: ses düzeyi "
 "ayarlanırken gürültü filtresi ve konuşma algılayıcı açıktır."
-
-msgid "Voice heard"
-msgstr "Konuşma duyuldu"
-
-msgid "Setting the volume…"
-msgstr "Ses düzeyi ayarlanıyor…"
 
 msgctxt "volume"
 msgid "Muted"

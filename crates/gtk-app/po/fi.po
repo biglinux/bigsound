@@ -1521,9 +1521,6 @@ msgctxt "echo cancellation"
 msgid "Off"
 msgstr "Pois päältä"
 
-msgid "Microphone filters"
-msgstr "Mikrofonisuodattimet"
-
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
 msgstr "Äänenvoimakkuus äänellesi"
@@ -2971,12 +2968,6 @@ msgid ""
 msgstr ""
 "Palkki täyttyy, kun puhut. Vain äänesi lasketaan: kohinasuodatin ja puheen "
 "havaitsin ovat päällä, kun äänenvoimakkuutta asetetaan."
-
-msgid "Voice heard"
-msgstr "Puhe havaittu"
-
-msgid "Setting the volume…"
-msgstr "Asetetaan äänenvoimakkuutta…"
 
 msgctxt "volume"
 msgid "Muted"

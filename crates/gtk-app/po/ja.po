@@ -1428,9 +1428,6 @@ msgctxt "echo cancellation"
 msgid "Off"
 msgstr "オフ"
 
-msgid "Microphone filters"
-msgstr "マイクのフィルター"
-
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
 msgstr "声に合わせた音量"
@@ -2744,12 +2741,6 @@ msgid ""
 "The bar fills while you talk. Only your voice counts: the noise filter and "
 "the voice detector are on while the volume is set."
 msgstr "話している間にバーがたまっていきます。カウントされるのは声だけです：音量の設定中は、ノイズフィルターと音声検出がオンになっています。"
-
-msgid "Voice heard"
-msgstr "声を検出しました"
-
-msgid "Setting the volume…"
-msgstr "音量を設定しています…"
 
 msgctxt "volume"
 msgid "Muted"

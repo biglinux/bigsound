@@ -72,12 +72,19 @@ fn forget_voxlock(settings: &mut AppSettings) -> bool {
     std::mem::take(&mut settings.noise_reduction.only_my_voice)
 }
 
-/// Remove the voice file `path`; one that is not there is removed already.
+/// Remove the voice file `path` and the copies that writers killed before
+/// they renamed theirs into place left beside it (see
+/// [`big_os_kit::storage::atomic_write_private`]).
 fn remove_voice(path: &Path) -> std::io::Result<()> {
-    match std::fs::remove_file(path) {
-        Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error),
-        _ => Ok(()),
+    if let (Some(folder), Some(name)) = (path.parent(), path.file_name()) {
+        let staged = format!(".{}.tmp.", name.display());
+        for entry in std::fs::read_dir(folder).into_iter().flatten().flatten() {
+            if entry.file_name().to_string_lossy().starts_with(&staged) {
+                big_os_kit::file_io::remove_file_if_exists(&entry.path())?;
+            }
+        }
     }
+    big_os_kit::file_io::remove_file_if_exists(path)
 }
 
 /// Forget the voice. First every chain turns Only my voice off, the one
@@ -267,8 +274,10 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("voice.f32");
         std::fs::write(&path, [0_u8; 8]).unwrap();
+        let staged = dir.path().join(".voice.f32.tmp.4194304.0");
+        std::fs::write(&staged, [0_u8; 8]).unwrap();
         remove_voice(&path).unwrap();
-        assert!(!path.exists());
+        assert!(!path.exists() && !staged.exists());
         remove_voice(&path).unwrap();
     }
 

@@ -1745,7 +1745,8 @@ bigsound.capture-rules = [
 # The echo canceler processing.lua loads while the "echo-cancel" entry asks
 # for it: libpipewire-module-echo-cancel with GTCRN, inside WirePlumber.
 # processing.lua adds filter.smart.target, the microphone it captures. The
-# reference records the monitor of the output (monitor.mode, no sink of its own); GTCRN is mono.
+# reference records the monitor of the output (monitor.mode, no sink of its
+# own); GTCRN is mono.
 # The module drops a whole block whenever the graph's quantum differs from
 # its block, 768 frames for GTCRN (module-echo-cancel.c, process), so both
 # nodes force that quantum; node.lock-quantum would only freeze an

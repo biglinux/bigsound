@@ -228,9 +228,9 @@
 -- a start of each of its plugins in the "bigsound-canary" state, saved at
 -- once, and takes it back CANARY_MS later; a count of two when a graph
 -- loads marks the plugin instead. Counts a run left stand only when
--- PipeWire started again since. No graph holding a marked plugin loads: an output plays
--- Original sound instead, a microphone no graph, and `listening` and
--- `capturing` name the plugin as "fault". A crash in the canceler takes
+-- PipeWire started again since. No graph holding a marked plugin loads: an
+-- output plays Original sound instead, a microphone no graph, and `listening`
+-- and `capturing` name the plugin as "fault". A crash in the canceler takes
 -- WirePlumber down instead, graph and all: it counts as the plugin
 -- spa_aec_gtcrn, at each load and each start not within CANARY_MS of the
 -- last, and as each optional plugin of the graph its converter holds

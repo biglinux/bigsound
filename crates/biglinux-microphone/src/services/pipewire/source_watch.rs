@@ -151,9 +151,10 @@ impl SourceWatch {
         }
     }
 
-    /// A watch actuating `microphone` at `volume`, with no PipeWire behind it.
+    /// A watch actuating `microphone` at `volume`, or `muted`, with no PipeWire
+    /// behind it.
     #[cfg(test)]
-    pub(crate) fn of_microphone(microphone: &Source, volume: f32) -> Self {
+    pub(crate) fn of_microphone(microphone: &Source, volume: f32, muted: bool) -> Self {
         let mut state = State {
             ready: true,
             cookie: microphone.core_cookie,
@@ -165,7 +166,7 @@ impl SourceWatch {
             .insert(microphone.node_id, (microphone.clone(), true));
         let reading = Reading {
             volume,
-            muted: false,
+            muted,
             software: 1.0,
         };
         state.volumes.insert(microphone.node_id, reading);

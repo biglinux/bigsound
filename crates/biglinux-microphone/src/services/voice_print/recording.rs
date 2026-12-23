@@ -164,6 +164,19 @@ fn wait_unfiltered(microphone: &str) -> Result<(), String> {
     }
 }
 
+/// Refuse a take of `microphone` when its filters came back while it was
+/// heard, as a setting changed meanwhile brings them: they stay until the
+/// recording ends, so one look at its end tells.
+fn heard_unfiltered(microphone: &str) -> Result<(), String> {
+    match mirror::wait_told(microphone, Duration::ZERO, |told| {
+        told.graph == ORIGINAL_GRAPH
+    }) {
+        Ok(Some(_)) => Ok(()),
+        Ok(None) => Err("the microphone's settings changed during the recording".into()),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
 /// Whether standard input closed: what ends the command when the window
 /// that ran it goes.
 fn input_closed() -> io::Result<bool> {
@@ -237,8 +250,8 @@ fn listen(
 ///
 /// # Errors
 ///
-/// When no microphone has that name, its filters do not step aside, no
-/// audio arrives, the voice cannot be saved or the microphones' entries
+/// When no microphone has that name, its filters do not step aside or come
+/// back before the end, no audio arrives, the voice cannot be saved or the microphones' entries
 /// cannot be published: the voice file is as it was, but after a failed
 /// publish that follows a save.
 pub fn record(
@@ -264,11 +277,15 @@ pub fn record(
         _ => e.to_string(),
     })?;
     let key = mirror::script_key(microphone);
+    let filtered = key.is_some();
     let recorded = mirror::publish_for_voice_recording(key.as_deref())
         .map_err(|e| e.to_string())
-        .and_then(|()| match key {
-            Some(_) => wait_unfiltered(microphone),
-            None => Ok(()),
+        .and_then(|()| {
+            if filtered {
+                wait_unfiltered(microphone)
+            } else {
+                Ok(())
+            }
         })
         .and_then(|()| recorder(microphone).spawn().map_err(|e| e.to_string()))
         .and_then(|mut child| {
@@ -276,7 +293,11 @@ pub fn record(
             // A child that already exited has nothing to kill.
             let _ = child.kill();
             let _ = child.wait();
-            heard
+            let heard = heard?;
+            if filtered && heard.is_some() {
+                heard_unfiltered(microphone)?;
+            }
+            Ok(heard)
         })
         .and_then(|take| match take {
             None => Ok(Ended::Cancelled),

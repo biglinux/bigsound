@@ -272,9 +272,11 @@ mod tests {
         let value: Value = serde_json::from_slice(&bytes).unwrap();
         assert_eq!(value["extension"]["value"], 42);
         assert_eq!(value["noise_reduction"]["future"], true);
-        std::fs::write(&path, "{broken").unwrap();
-        assert!(serialized_preserving_unknown(&AppSettings::default(), &path).is_err());
-        assert_eq!(std::fs::read_to_string(path).unwrap(), "{broken");
+        for damaged in ["{broken", "[1]"] {
+            std::fs::write(&path, damaged).unwrap();
+            let refused = serialized_preserving_unknown(&AppSettings::default(), &path);
+            assert_eq!(refused.unwrap_err().kind(), io::ErrorKind::InvalidData);
+        }
     }
     #[test]
     fn merge_keeps_deletions() {

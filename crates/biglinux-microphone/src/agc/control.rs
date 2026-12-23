@@ -370,11 +370,18 @@ impl SourceController {
     /// for every frame that follows. Outside the window somebody chose this
     /// volume and keeps it until the next capture. With none drawn it rests for
     /// [`HAND_REST_S`], and the voice is learned anew: whoever moved the volume
-    /// is the one about to speak, wherever the microphone went.
+    /// is the one about to speak, wherever the microphone went. The volume the
+    /// last write asked for is no hand's: it landed after its readback.
     pub(super) fn external_volume_change(&mut self, volume: f32) -> Result<bool, String> {
         if !valid_volume(volume) {
             self.actuator_fault();
             return Err("external source volume outside controllable range".into());
+        }
+        if self
+            .last_request
+            .is_some_and(|asked| !volume_changed(volume, asked))
+        {
+            return self.acknowledge_volume(volume, volume).map(|()| false);
         }
         self.rebase_to(volume)?;
         let latched = !self.volume_is_licensed(volume);

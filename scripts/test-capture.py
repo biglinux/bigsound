@@ -554,6 +554,13 @@ def check_only_recorders_wake_the_level(s):
     and adjusts nothing: not for a program that records another microphone,
     not for a volume meter."""
     default = ('pw-metadata', '-n', 'default', '0', 'default.configured.audio.source')
+    # WirePlumber moves these with the default: one's microphone went, the
+    # other's was the default itself (linking.follow-default-target).
+    for recorder in s.children:
+        if recorder.args[:2] == ['pw-record', '--target'] and recorder.args[2] in (TONE_SOURCE, MONO_MIC) \
+                and recorder.poll() is None:
+            recorder.terminate()
+            recorder.wait(timeout=5)
     s.run('pactl', 'set-source-volume', PIPE_MIC, '40%')
     s.run(*default, json.dumps({'name': PIPE_MIC}), 'Spa:String:JSON')
     wait_for(lambda: s.node_state(PIPE_MIC) != 'running', 'the default microphone at rest')
@@ -585,6 +592,7 @@ def check_only_recorders_wake_the_level(s):
     daemon.wait(timeout=5)
     s.run('pactl', 'set-source-volume', PIPE_MIC, '100%')
     s.run(*default, json.dumps({'name': MONO_MIC}), 'Spa:String:JSON')
+    s.start(['pw-record', '--target', MONO_MIC, os.devnull], 'recorder-mono-again')
     print('Level: a recorder of another microphone and a volume meter leave the default one closed')
 
 
@@ -1165,11 +1173,11 @@ def check_listen_back(s):
     print(f'Listen back: {MONO_MIC} delayed into {sink}, gone when its input closes and on SIGTERM')
 
 
-def record_voice(s, cancel=False):
+def record_voice(s, meanwhile=None):
     """`voice-print record` of the pipe microphone, its input held open as a
     window holds it: the exit status, the steps it printed, and what
-    capturing told of the microphone while it listened. With `cancel`,
-    SIGTERM once it listens."""
+    capturing told of the microphone while it listened. Once it listens,
+    `meanwhile` is called with its process."""
     command = [str(s.target / 'biglinux-microphone-cli'), 'voice-print', 'record', PIPE_MIC]
     steps, told = [], None
     deadline = time.monotonic() + 30
@@ -1196,8 +1204,8 @@ def record_voice(s, cancel=False):
                 steps.append(json.loads(line))
                 if steps[-1]['step'] == 'listening' and told is None:
                     told = (s.capturing() or {}).get(PIPE_MIC)
-                    if cancel:
-                        recording.terminate()
+                    if meanwhile:
+                        meanwhile(recording)
             status = recording.wait(timeout=max(1, deadline - time.monotonic()))
         finally:
             if recording.poll() is None:
@@ -1209,7 +1217,8 @@ def record_voice(s, cancel=False):
 def voxlock_voice_recorded(s, voice):
     """Record the voice into `voice` and return its seconds: the pipe
     microphone unfiltered while it listens, the file whole and the owner's
-    alone; a cancelled recording then leaves it as it is."""
+    alone; a cancelled recording then leaves it as it is, and so does one
+    whose microphone took its filters back for a setting changed meanwhile."""
     status, steps, told = record_voice(s)
     assert status == 0 and steps[0] == {'step': 'preparing'} and steps[-1]['step'] == 'saved', (status, steps[-3:])
     listened = [step for step in steps if step['step'] == 'listening']
@@ -1220,8 +1229,12 @@ def voxlock_voice_recorded(s, voice):
     assert (voice.stat().st_mode & 0o777, voice.parent.stat().st_mode & 0o777) == (0o600, 0o700)
     assert [entry.name for entry in voice.parent.iterdir()] == ['voice.f32']
     kept = voice.read_bytes()
-    status, steps, _ = record_voice(s, cancel=True)
+    status, steps, _ = record_voice(s, lambda recording: recording.terminate())
     assert status == 14 and steps[-1] == {'step': 'failed', 'cause': 'cancelled'}, (status, steps[-2:])
+    intensity = json.loads(chain_cli(s, 'show', PIPE_MIC))[PIPE_MIC]['compressor-intensity']
+    status, steps, _ = record_voice(s, lambda _: microphone_cli(s, 'set', 'compressor-intensity', '40'))
+    assert microphone_cli(s, 'set', 'compressor-intensity', str(intensity)).returncode == 0
+    assert status == 1 and 'settings changed' in steps[-1]['message'], (status, steps[-2:])
     assert voice.read_bytes() == kept and [entry.name for entry in voice.parent.iterdir()] == ['voice.f32']
     return seconds
 

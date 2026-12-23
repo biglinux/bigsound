@@ -518,6 +518,8 @@ pub struct Client {
     previewing: Cell<bool>,
     /// Runs once the slider rests.
     settle: big_gtk_kit::timer::OnceTimer,
+    /// The hearing adjustment plays without its bands, for a comparison.
+    comparing: Cell<bool>,
     /// Tasks waiting for the queued writes to finish.
     settling: RefCell<Vec<Waker>>,
     /// Changes and files that [`Client::call`] and its like are making.
@@ -576,6 +578,7 @@ impl Client {
             chain_dragged: RefCell::default(),
             previewing: Cell::new(false),
             settle: big_gtk_kit::timer::OnceTimer::new(),
+            comparing: Cell::default(),
             settling: RefCell::default(),
             calls: Cell::default(),
             faults: OnceCell::new(),
@@ -1066,8 +1069,19 @@ impl Client {
     /// Play the device in use's hearing adjustment level-matched without
     /// its bands, for a comparison, or with `false` as its files hold it
     /// again (see [`Reading::compared_entry`]).
-    pub fn compare_hearing(&self, comparing: bool) {
-        if !comparing {
+    /// After the writes queued: one reads back the entry it published, and
+    /// fails on another in its place.
+    pub fn compare_hearing(self: &Rc<Self>, comparing: bool) {
+        self.comparing.set(comparing);
+        let client = Rc::clone(self);
+        glib::spawn_future_local(async move {
+            client.settled().await;
+            client.play_comparison();
+        });
+    }
+
+    fn play_comparison(&self) {
+        if !self.comparing.get() {
             self.publish_entry();
             return;
         }

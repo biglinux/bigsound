@@ -265,7 +265,7 @@ IA](#pedir-ajuda-a-uma-ia).
 
 ## Relatar um problema
 
-Abra uma issue em <https://github.com/big-comm/bigsound/issues> com o modelo
+Abra uma issue em <https://github.com/biglinux/bigsound/issues> com o modelo
 do dispositivo de som e a saída destes dois comandos. A de `bigsound doctor`
 já traz as versões, o sistema e os nomes dos seus dispositivos de som, e
 nada mais da sua máquina.

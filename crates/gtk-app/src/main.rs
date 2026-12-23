@@ -465,7 +465,7 @@ fn about_dialog() -> adw::AboutDialog {
         .copyright("© 2026 BigCommunity Team")
         .license_type(gtk::License::Gpl30)
         .website("https://communitybig.org")
-        .issue_url("https://github.com/big-comm/bigsound/issues")
+        .issue_url("https://github.com/biglinux/bigsound/issues")
         .comments(comments.join("\n\n"))
         .build();
 

@@ -271,7 +271,7 @@ At the end, **None of this solved it?** leads to
 
 ## Report a problem
 
-Open an issue at <https://github.com/big-comm/bigsound/issues> with the
+Open an issue at <https://github.com/biglinux/bigsound/issues> with the
 model of the sound device and the output of these two commands. The output
 of `bigsound doctor` already includes the versions, the system and the
 names of your sound devices, and nothing else from your machine.

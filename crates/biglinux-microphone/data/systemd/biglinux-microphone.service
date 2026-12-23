@@ -1,6 +1,6 @@
 [Unit]
 Description=BigSound microphone filter: apply the saved settings to PipeWire
-Documentation=https://github.com/big-comm/bigsound
+Documentation=https://github.com/biglinux/bigsound
 ConditionUser=!@system
 After=pipewire.service wireplumber.service
 Wants=pipewire.service wireplumber.service

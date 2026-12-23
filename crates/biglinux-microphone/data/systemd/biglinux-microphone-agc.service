@@ -1,6 +1,6 @@
 [Unit]
 Description=BigSound microphone filter: automatic microphone level
-Documentation=https://github.com/big-comm/bigsound
+Documentation=https://github.com/biglinux/bigsound
 ConditionUser=!@system
 PartOf=pipewire.service
 After=pipewire.service wireplumber.service

@@ -104,7 +104,7 @@ microphone filter starts) in
 WirePlumber, without restarting them.
 
 The `pkgbuild/PKGBUILD` recipe downloads the code from
-`github.com/big-comm/bigsound`, not from your copy: a `makepkg` in
+`github.com/biglinux/bigsound`, not from your copy: a `makepkg` in
 `pkgbuild/` packages what is already published. To package the last commit
 of your branch, generate a copy of the recipe that points to your checkout:
 

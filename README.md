@@ -122,7 +122,7 @@ with no personal data, to paste into an AI site. The
 [diagnosis guide](docs/user/en/troubleshooting.md) explains each case.
 
 To report a problem, open an issue at
-<https://github.com/big-comm/bigsound/issues> with the text of **Support
+<https://github.com/biglinux/bigsound/issues> with the text of **Support
 report…**, in the main menu, or with the output of these commands:
 
 ```sh

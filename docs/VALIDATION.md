@@ -437,8 +437,8 @@ repositories. No AI coauthor trailer is added by these workflows.
 
 ## Arch package recipe
 
-`pkgbuild/PKGBUILD` follows the layout of the other `big-comm` packages. It
-clones `big-comm/bigsound` (build-package points testing builds at the
+`pkgbuild/PKGBUILD` follows the layout of the other BigLinux packages. It
+clones `biglinux/bigsound` (build-package points testing builds at the
 `dev-*` branch) and versions the package by build date. To package the
 committed state of your own branch instead, use the recipe copy in
 [CONTRIBUTING.md](../CONTRIBUTING.md#build-and-install-from-source).

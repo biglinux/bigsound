@@ -1,6 +1,6 @@
 [Unit]
 Description=Tell the desktop when a BigSound audio plugin fails
-Documentation=https://github.com/big-comm/bigsound
+Documentation=https://github.com/biglinux/bigsound
 # Started by bigsound-faults.path; it exits once no fault and no
 # notification of one stands.
 ConditionUser=!@system

@@ -33,6 +33,7 @@ fn run(args: &[&str], xdg: &std::path::Path) -> BigSubprocessOutput {
         .program(program.clone())
         .args(args)
         .env("XDG_CONFIG_HOME", xdg)
+        .env("XDG_DATA_HOME", xdg)
         .env_inherit(false)
         .allow_list([program])
         .build()
@@ -515,24 +516,11 @@ fn set_exit_statuses() {
     assert_eq!(std::fs::read(&settings).unwrap(), before);
 
     // Every command that writes the settings tells the held lock apart.
-    let program = cli_path();
-    let busy = |args: &[&str]| {
-        BigSubprocessSpec::builder()
-            .program(program.clone())
-            .args(args)
-            .env("XDG_CONFIG_HOME", dir.path())
-            .env("XDG_DATA_HOME", dir.path())
-            .env_inherit(false)
-            .allow_list([program.clone()])
-            .build()
-            .run()
-            .expect("failed to spawn cli")
-    };
     for args in [
         &["profile", "save", "Studio"][..],
         &["voice-print", "delete"][..],
     ] {
-        let out = busy(args);
+        let out = run(args, dir.path());
         assert_eq!(
             out.status.code(),
             Some(15),
@@ -541,6 +529,23 @@ fn set_exit_statuses() {
         );
     }
     assert_eq!(std::fs::read(&settings).unwrap(), before);
+}
+
+/// A voice deleted during a recording would come back as the recording ends.
+#[test]
+fn delete_refused_while_recording() {
+    let dir = tempdir().unwrap();
+    let settings = dir.path().join("biglinux-microphone/settings.json");
+    std::fs::create_dir_all(settings.parent().unwrap()).unwrap();
+    let lock = std::fs::File::create(settings.with_extension("recording.lock")).unwrap();
+    lock.lock().unwrap();
+    let out = run(&["voice-print", "delete"], dir.path());
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert_eq!(out.status.code(), Some(1), "{stderr}");
+    assert!(
+        stderr.contains("another voice recording is running"),
+        "{stderr}"
+    );
 }
 
 /// "Studio A" and "Studio-A" share a key: the second is refused, and the

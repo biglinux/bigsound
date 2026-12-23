@@ -668,6 +668,13 @@ mod tests {
         let scratch = tempfile::tempdir().unwrap();
         std::fs::write(scratch.path().join("head.sofa"), b"sofa").unwrap();
         let elsewhere = scratch.path().to_str().unwrap();
+        let retired = scratch
+            .path()
+            .join(set_file(Angle::grid().next().unwrap(), "natural"));
+        std::fs::write(&retired, b"kept").unwrap();
+        for file in grid_files() {
+            std::fs::write(scratch.path().join(file), b"set").unwrap();
+        }
         for bad in [elsewhere, "../../etc", "", &"A1".repeat(32)] {
             assert!(open(bad).is_err(), "opened {bad:?}");
             let built = ensure_sets(bad);
@@ -675,7 +682,10 @@ mod tests {
                 matches!(built, Err(Error::Refused(_))),
                 "{bad:?}: {built:?}"
             );
+            assert!(!has_sets(bad), "{bad:?} has sets");
+            remove_retired_sets(bad);
         }
+        assert!(retired.exists());
     }
 
     #[test]

@@ -393,8 +393,9 @@ mod tests {
         let outside = dir.path().join("kept");
         std::fs::write(&outside, b"private").unwrap();
         let path = std::ffi::CString::new(outside.as_os_str().as_encoded_bytes()).unwrap();
-        // SAFETY: the child calls only prctl, seccomp, truncate, the errno
-        // location and _exit, which take no lock and allocate nothing.
+        let mut pair = [0; 2];
+        // SAFETY: the child makes only system calls and reads the errno
+        // location, which take no lock and allocate nothing.
         let child = unsafe { libc::fork() };
         assert!(child >= 0, "fork: {}", io::Error::last_os_error());
         if child == 0 {
@@ -418,6 +419,15 @@ mod tests {
                         path.as_ptr(),
                         std::ptr::null::<libc::c_void>(),
                         0,
+                    ))
+                    && refused(
+                        libc::socketpair(libc::AF_UNIX, libc::SOCK_STREAM, 0, pair.as_mut_ptr())
+                            .into(),
+                    )
+                    && refused(libc::syscall(
+                        libc::SYS_io_uring_setup,
+                        1,
+                        std::ptr::null_mut::<libc::c_void>(),
                     ));
                 let read = libc::open(path.as_ptr(), libc::O_RDONLY);
                 libc::_exit(if all_refused && read >= 0 { 0 } else { 1 });

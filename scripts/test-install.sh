@@ -85,6 +85,13 @@ if [[ -L $daemon || $(<"$root/systemctl.log") != *'--global preset bigsound-sync
     echo 'an upgrade from the daemon did not enable the units that replace it' >&2
     exit 1
 fi
+# Without its link an administrator had disabled the daemon.
+: >"$root/systemctl.log"
+upgrade 26.11.16-0000 >/dev/null
+if [[ $(<"$root/systemctl.log") == *bigsound-sync* ]]; then
+    echo 'an upgrade from a disabled daemon enabled the units that replace it' >&2
+    exit 1
+fi
 # Before 26.11.15 /usr/lib wanted the daemon, and a mask was the only way off.
 : >"$root/systemctl.log"
 ln -s /dev/null "$etc/bigsound-daemon.service"
@@ -183,8 +190,11 @@ if [[ ! -f $graph ]] || grep -q '__BIG' "$graph"; then
     echo 'install.sh left 80-bigsound.conf out or a path in it unfilled' >&2
     exit 1
 fi
-if [[ ! -f $home/.config/environment.d/60-bigsound-ladspa.conf ]]; then
-    echo 'install.sh left out the plugins search path' >&2
+# LADSPA_PATH replaces PipeWire's own search path: the system's plugins stay in it.
+generator=/usr/lib/systemd/user-environment-generators/30-systemd-environment-d-generator
+searched=$(env -i HOME="$home" "$generator" | sed -n 's/^LADSPA_PATH=//p')
+if [[ $searched != "$home/.local/lib/ladspa:"*:/usr/lib/ladspa:* ]]; then
+    printf 'install.sh sets the plugins search path to "%s"\n' "$searched" >&2
     exit 1
 fi
 for unit in bigsound-sync.service bigsound-faults.service; do

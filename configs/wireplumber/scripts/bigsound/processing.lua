@@ -936,9 +936,16 @@ local function canary_fault (labels)
   return nil
 end
 
--- Count a start of each of `labels` not counted in this run, and take it
--- back once it has run for CANARY_MS. A start whose microphone never left
--- "suspended", not `running`, ran no plugin: the next one counts again.
+-- Take back one start counted as `key`, whose plugin never ran: those a
+-- crash left stay.
+local function uncount (key)
+  local count = (tonumber (starts [key]) or 1) - 1
+  starts [key] = count > 0 and tostring (count) or nil
+end
+
+-- Count a start of each of `labels` not counted in this run, and CANARY_MS
+-- later forget every start of a plugin that ran. A start whose microphone was
+-- never `running` is taken back alone, and the next one counts again.
 local function arm (labels, running)
   for _, label in ipairs (labels) do
     local start = armed [label]
@@ -954,11 +961,13 @@ local function arm (labels, running)
       local attempt = start.attempt
       Core.timeout_add (CANARY_MS, function ()
         if start.attempt == attempt then
-          starts [label] = nil
-          save_canary ()
-          if not start.running then
+          if start.running then
+            starts [label] = nil
+          else
+            uncount (label)
             armed [label] = nil
           end
+          save_canary ()
         end
         return false
       end)
@@ -994,8 +1003,7 @@ end
 local function disarm_refused (hosted, key)
   hosted.armed = false
   hosted.attempt = hosted.attempt + 1
-  local count = (tonumber (starts [key]) or 1) - 1
-  starts [key] = count > 0 and tostring (count) or nil
+  uncount (key)
   save_canary ()
 end
 
@@ -1024,7 +1032,7 @@ local function arm_node (key)
     arm_hosted (echo, GTCRN)
     arm_canceler_optional (text)
   elseif nodes [key].microphone and text then
-    arm (labels_of (text), nodes [key].proxy:get_state () ~= "suspended")
+    arm (labels_of (text), nodes [key].proxy:get_state () == "running")
   end
 end
 

@@ -1728,15 +1728,15 @@ def check_fault_blocks_output(s):
     print('Faults: a mark of big_loud keeps the chain out of the output, listening names it, reset-faults ends it')
 
 
-def canary_count(s):
-    """The starts of the noise filter the canary holds; 0 for none."""
-    return s.canary_counts().get(DFN3_LABEL, 0)
+def canary_count(s, label=DFN3_LABEL):
+    """The starts of plugin `label` the canary holds; 0 for none."""
+    return s.canary_counts().get(label, 0)
 
 
-def crash_and_restart(s, stereo=False):
+def crash_and_restart(s, stereo=False, record=True):
     """PipeWire killed as a crashing plugin kills it, then the session
-    started again with the mono microphone recorded, and before it the
-    stereo one when `stereo`."""
+    started again with the mono microphone, recorded when `record`, and
+    before it the stereo one when `stereo`."""
     s.pipewire.kill()
     s.pipewire.wait(timeout=5)
     # A killed PipeWire leaves its sockets, which start_audio waits for.
@@ -1752,7 +1752,8 @@ def crash_and_restart(s, stereo=False):
     if stereo:
         s.create(**common, **{'node.name': STEREO_MIC, 'audio.position': '[ FL FR ]', 'audio.channels': 2})
     s.create(**common, **{'node.name': MONO_MIC, 'audio.position': '[ MONO ]', 'audio.channels': 1})
-    s.start(['pw-record', '--target', MONO_MIC, os.devnull], 'recorder-after-crash')
+    if record:
+        s.start(['pw-record', '--target', MONO_MIC, os.devnull], 'recorder-after-crash')
 
 
 def mirror_saved(s):
@@ -1826,9 +1827,9 @@ def check_canary(s):
 
 def check_start_canary(s):
     """A plugin that ends PipeWire while it starts, before the microphone is
-    said to run, is counted too, after a volume meter that linked first and
-    started nothing: two such starts mark it at the third, and the
-    microphone records without it."""
+    said to run, is counted too, though a volume meter links before each and
+    starts nothing: two such starts mark it at the third, and the microphone
+    records without it."""
     recorder = next(p for p in reversed(s.children) if p.args[0] == 'pw-record' and p.poll() is None)
     recorder.terminate()
     recorder.wait(timeout=5)
@@ -1837,16 +1838,17 @@ def check_start_canary(s):
     wait_for(lambda: (s.capturing() or {}).get(MONO_MIC) == {'graph': 'voice', 'model': EXIT_MODEL},
              'the graph waiting in the microphone')
     wait_for(lambda: mirror_saved(s) and not s.canary_counts(), 'the mirror saved and nothing counted')
-    s.start(['pw-record', '--target', MONO_MIC, '--properties',
-             json.dumps({'stream.monitor': 'true', 'node.passive': 'true'}), os.devnull], 'meter-exit')
-    wait_for(lambda: s.canary_counts().get(EXIT_LABEL) == 1, 'the link of the meter counted')
-    wait_for(lambda: not s.canary_counts(), 'the count of the meter taken back', 10)
-    assert s.node_state(MONO_MIC) == 'suspended' and s.pipewire.poll() is None, 'the meter started the microphone'
-    s.start(['pw-record', '--target', MONO_MIC, os.devnull], 'recorder-exit')
     for count in (1, 2):
+        s.start(['pw-record', '--target', MONO_MIC, '--properties',
+                 json.dumps({'stream.monitor': 'true', 'node.passive': 'true'}), os.devnull], f'meter-exit-{count}')
+        wait_for(lambda count=count: canary_count(s, EXIT_LABEL) == count, f'link {count} of the meter counted')
+        wait_for(lambda count=count: canary_count(s, EXIT_LABEL) == count - 1,
+                 f'the count of link {count} taken back', 10)
+        assert s.node_state(MONO_MIC) == 'suspended' and s.pipewire.poll() is None, 'the meter started the microphone'
+        s.start(['pw-record', '--target', MONO_MIC, os.devnull], f'recorder-exit-{count}')
         wait_for(lambda: s.pipewire.poll() is not None, f'start {count} ends PipeWire')
-        wait_for(lambda count=count: s.canary_counts().get(EXIT_LABEL) == count, f'start {count} counted')
-        crash_and_restart(s)
+        wait_for(lambda count=count: canary_count(s, EXIT_LABEL) == count, f'start {count} counted')
+        crash_and_restart(s, record=count == 2)
     wait_for(lambda: s.node_state(MONO_MIC) == 'running', 'the microphone recorded without the plugin')
     assert str(s.metadata(DEVICES).get(f'fault.{EXIT_LABEL}')) == '1', s.metadata(DEVICES)
     s.set_entry(f'capture.{MONO_MIC}', None)

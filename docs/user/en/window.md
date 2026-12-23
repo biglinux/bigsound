@@ -715,7 +715,10 @@ After the connector, the ⌄ of a microphone has:
   the volume stays between **Minimum volume (%)** and **Maximum volume
   (%)**, from 0 to 300%. When you turn it on, the limits start 20 points
   below and above the current volume; **Apply volume limits** saves the
-  ones you change. Only the microphone in use is followed: on another one,
+  ones you change. **Even out** comes first, since another volume would undo
+  what it does: while it is on, a limit above 100% counts as 100%, and a
+  microphone with no volume control of its own stays at 100% whatever the
+  limits. Only the microphone in use is followed: on another one,
   the line says "while in use".
 - **Volume for your voice**, which says whether the volume has already been
   adjusted for your voice, with **Adjust volume**. With the automatic

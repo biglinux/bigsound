@@ -94,7 +94,12 @@ impl Leveling {
         let automatic = gtk::Switch::new();
         let automatic_row = switch_row(&automatic, &tr("Adjust the volume automatically"), "");
         automatic_row.set_subtitle_lines(0);
-        let limits_row = crate::layout::expander(&tr("Keep the volume between two limits"), "");
+        let limits_row = crate::layout::expander(
+            &tr("Keep the volume between two limits"),
+            &tr(
+                "While Even out is on, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own",
+            ),
+        );
         limits_row.set_show_enable_switch(true);
         limits_row.set_enable_expansion(false);
         let (low_row, low) = limit_row(&tr("Minimum volume (%)"), 0.0, MAX_PERCENT - 1.0);

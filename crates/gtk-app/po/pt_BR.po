@@ -1615,6 +1615,13 @@ msgstr "Ajustar o volume automaticamente"
 msgid "Keep the volume between two limits"
 msgstr "Manter o volume entre dois limites"
 
+msgid ""
+"While Even out is on, the volume goes no higher than 100%, and stays at 100%"
+" on a microphone with no volume control of its own"
+msgstr ""
+"Com Nivelar ligado, o volume não passa de 100% e, num microfone sem controle"
+" de volume próprio, fica em 100%"
+
 msgid "Follows the voice nearest the microphone and ignores quieter ones"
 msgstr "Segue a voz mais próxima do microfone e ignora as mais baixas"
 

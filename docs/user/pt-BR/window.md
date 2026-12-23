@@ -709,7 +709,10 @@ Depois do conector, o ⌄ de um microfone tem:
 - **Manter o volume entre dois limites**, para quem quer restringi-lo: o
   volume fica entre **Volume mínimo (%)** e **Volume máximo (%)**, de 0 a
   300 %. Ao ligar, os limites começam 20 pontos abaixo e acima do volume
-  atual; **Aplicar limites de volume** grava os que você mudar. Só o
+  atual; **Aplicar limites de volume** grava os que você mudar. O
+  **Nivelar** vem antes, porque outro volume desfaria o que ele faz:
+  com ele ligado, um limite acima de 100 % vale 100 %, e um microfone sem
+  controle de volume próprio fica em 100 % seja qual for o limite. Só o
   microfone em uso é seguido: num outro, a linha diz "enquanto está em
   uso".
 - **Volume para sua voz**, que diz se o volume já foi ajustado para a sua

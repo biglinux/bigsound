@@ -12,7 +12,7 @@ use crate::device_head::DeviceHead;
 use crate::devices;
 use crate::layout::text;
 use crate::meter::{Meter, Size};
-use crate::naming::{naming, show_icon};
+use crate::naming::{naming, places, show_icon};
 use crate::running::Running;
 use crate::silence::{self, ProgramName, Said};
 use crate::tr;
@@ -135,17 +135,6 @@ fn sync_line() -> (gtk::Box, gtk::Scale, gtk::EditableLabel) {
     line.append(&hint);
     line.append(&note);
     (line, scale, value)
-}
-
-/// What a person calls `places`: "Alto-falantes e TV".
-fn joined(places: &[String]) -> String {
-    match places {
-        [] => String::new(),
-        [one] => one.clone(),
-        [rest @ .., last] => tr("{list} and {last}")
-            .replace("{list}", &rest.join(", "))
-            .replace("{last}", last),
-    }
 }
 
 /// A tinted notice of `kind` (`note` or `caution`): its icon, `title` over
@@ -284,6 +273,7 @@ fn several_places() -> (
     let places = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .spacing(6)
+        .margin_top(6)
         .build();
     let (sync, scale, value) = sync_line();
     let adjust = gtk::ToggleButton::builder()
@@ -336,6 +326,8 @@ pub struct Hero {
     several: gtk::Box,
     places_box: gtk::Box,
     places: RefCell<Vec<Place>>,
+    /// One width for their names, so their volumes line up.
+    places_names: gtk::SizeGroup,
     sync_scale: gtk::Scale,
     sync_value: gtk::EditableLabel,
     /// Reveals the sync's slider.
@@ -428,6 +420,7 @@ impl Hero {
             several,
             places_box,
             places: RefCell::default(),
+            places_names: gtk::SizeGroup::new(gtk::SizeGroupMode::Horizontal),
             sync_scale,
             sync_value,
             adjust_sync,
@@ -460,7 +453,7 @@ impl Hero {
             let fix = hero.said.borrow().as_ref().map(|said| said.fix.clone());
             if let Some(fix) = fix {
                 // An unmute takes the line away: the focus stays on the card.
-                hero.volume.scale.grab_focus();
+                hero.focus_volume();
                 silence::apply(&fix, &hero.audio, button);
             }
         });
@@ -532,12 +525,13 @@ impl Hero {
     pub fn sync(&self, state: &State) {
         self.head.sync(state);
         // Adjust to my hearing and Equalizer change nothing while the enhancements
-        // are off or the output in use plays Original sound, but for the
+        // are off, the output in use is no device or it plays Original sound, but for the
         // hearing test on an output Automatic does not know, which taking it
         // makes a headphone.
         let [hearing, equalizer] = &self.adjustments;
-        hearing.set_sensitive(state.enabled && state.takes_corrections());
-        equalizer.set_sensitive(state.enabled && state.profile != crate::targets::ORIGINAL);
+        let settings = state.enabled && !state.device.is_empty();
+        hearing.set_sensitive(settings && state.takes_corrections());
+        equalizer.set_sensitive(settings && state.profile != crate::targets::ORIGINAL);
         self.together.replace(state.multi_output.outputs.clone());
         let ms = state.multi_output.sync_ms;
         // A sync set, when first read or as it moves from 0, shows its
@@ -578,6 +572,7 @@ impl Hero {
             self.show_problem();
             return;
         };
+        self.show_places(graph);
         self.head.show(graph);
         // The volume and the meter are the default sink's, a virtual one
         // included.
@@ -597,11 +592,14 @@ impl Hero {
             .replace(sink.and_then(|sink| self.program_into(graph, sink.id)));
         self.show_call(call_on_headset(graph));
         self.say();
-        self.show_places(graph);
-        let said = silence::described(graph)
+        let silence = silence::described(graph)
             .then(|| silence::silence(graph))
-            .flatten()
-            .map(|silence| silence.say(graph, &*self.program_name));
+            .flatten();
+        let said = if self.heard_elsewhere(sink.map(|sink| sink.id)) {
+            silence.and_then(|silence| silence.say_of_one_place(graph))
+        } else {
+            silence.map(|silence| silence.say(graph, &*self.program_name))
+        };
         self.said.replace(said);
         self.show_problem();
     }
@@ -631,11 +629,8 @@ impl Hero {
     fn show_places(&self, graph: &Graph) {
         let together = self.together.borrow();
         let in_use = graph.default_sink().map(|node| node.id);
-        let playing: Vec<_> = devices::devices(graph, NodeKind::Sink)
-            .into_iter()
-            .filter(|node| Some(node.id) == in_use || together.contains(&node.name))
-            .collect();
-        let several = playing.len() >= 2 && !together.is_empty();
+        let playing = devices::playing_together(graph, &together);
+        let several = playing.len() >= 2;
         drop(together);
         self.places_count
             .set(if several { playing.len() } else { 1 });
@@ -645,16 +640,7 @@ impl Hero {
             self.head.show_title(None);
             return;
         }
-        let names: Vec<String> = playing
-            .iter()
-            .map(|node| naming(graph, node).name)
-            .collect();
-        let count = u32::try_from(names.len()).unwrap_or(u32::MAX);
-        let title = gettextrs::ngettext("{count} place", "{count} places", count)
-            .replace("{count}", &names.len().to_string());
-        let detail = joined(&names);
-        self.head
-            .show_title(Some((&title, &detail, &["audio-speakers-symbolic"])));
+        self.head.show_title(Some(&places(graph, &playing)));
         let ids: Vec<GlobalId> = playing.iter().map(|node| node.id).collect();
         let mut places = self.places.borrow_mut();
         if places
@@ -674,6 +660,7 @@ impl Hero {
         for (place, node) in places.iter().zip(&playing) {
             let named = naming(graph, node);
             place.name.set_text(&named.name);
+            place.name.set_tooltip_text(Some(&named.name));
             place.in_use.set_visible(Some(node.id) == in_use);
             show_icon(&place.tile, named.icons);
             place.volume.name(Some(&named.name));
@@ -707,6 +694,7 @@ impl Hero {
         let name = gtk::Label::builder()
             .xalign(0.0)
             .width_chars(10)
+            .max_width_chars(18)
             .ellipsize(gtk::pango::EllipsizeMode::End)
             .css_classes(["heading"])
             .build();
@@ -721,6 +709,7 @@ impl Hero {
             .build();
         names.append(&name);
         names.append(&in_use);
+        self.places_names.add_widget(&names);
         let volume = VolumeLine::new(true, &self.audio);
         volume.click_through(&self.audio);
         let root = gtk::Box::builder().spacing(10).build();
@@ -750,6 +739,29 @@ impl Hero {
             .filter(|node| graph.is_in_use(*node) && !self.volume.muted())
     }
 
+    /// Whether nothing plays because it is muted: every place while the
+    /// sound plays on several, else the output in use.
+    fn muted(&self) -> bool {
+        if self.several.get_visible() {
+            self.places
+                .borrow()
+                .iter()
+                .all(|place| place.volume.muted())
+        } else {
+            self.volume.muted()
+        }
+    }
+
+    /// Whether the sound is heard on another place than `in_use`.
+    fn heard_elsewhere(&self, in_use: Option<GlobalId>) -> bool {
+        self.several.get_visible()
+            && self
+                .places
+                .borrow()
+                .iter()
+                .any(|place| Some(place.node) != in_use && place.volume.heard())
+    }
+
     /// The meter rests unless `node` is metered, saying why.
     pub fn meter(&self, node: Option<GlobalId>) {
         self.metered.set(node);
@@ -777,9 +789,10 @@ impl Hero {
             (Readiness::Missing, tr("No sound service"))
         } else if self.volume.node().is_none() {
             (Readiness::Missing, tr("No output"))
-        } else if self.volume.muted() {
+        } else if self.muted() {
             (Readiness::Muted, tr("Muted"))
-        } else if self.metered.get().is_some() {
+        // The output in use, metered, rests muted while the others play.
+        } else if program.is_some() && (self.metered.get().is_some() || self.volume.muted()) {
             (Readiness::Ready, tr("Playing"))
         } else {
             (Readiness::Ready, tr("Ready"))

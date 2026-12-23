@@ -36,6 +36,16 @@ pub(crate) use silent::{Cause, silent_cards};
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 
+/// The outputs the sound plays on: the one in use and those of `together`,
+/// named by `node.name`, which play with it.
+pub fn playing_together<'a>(graph: &'a Graph, together: &[String]) -> Vec<&'a Node> {
+    let in_use = graph.default_sink().map(|node| node.id);
+    devices(graph, NodeKind::Sink)
+        .into_iter()
+        .filter(|node| Some(node.id) == in_use || together.contains(&node.name))
+        .collect()
+}
+
 /// The outputs or inputs a person chooses between: sound cards, Bluetooth
 /// and virtual sinks marked as destinations, in the system's order (by card,
 /// then by its socket). Filters and other virtual nodes are the processing of

@@ -146,8 +146,10 @@ fn head_group() -> (
     group.add(&head);
     let original = crate::processing::original_note();
     let off = crate::processing::off_line();
-    group.add(&original);
-    group.add(&off);
+    for note in [&original, &off] {
+        note.set_margin_top(10);
+        group.add(note);
+    }
     (group, head, restore, original, off)
 }
 
@@ -475,7 +477,9 @@ impl Taste {
 
     /// Name the output the settings apply to as the person calls it.
     pub fn show_device(&self, name: &str) {
-        self.head.set_title(name);
+        let none = tr("No output");
+        self.head
+            .set_title(if name.is_empty() { &none } else { name });
     }
 
     /// Show `state`; called with the shared `updating` flag set.
@@ -493,7 +497,7 @@ impl Taste {
         let original = state.profile == targets::ORIGINAL;
         self.original_note.set_visible(original);
         self.off_note.set_visible(!state.enabled && !original);
-        let settings = state.enabled && !original;
+        let settings = state.enabled && !original && !state.device.is_empty();
         self.save.set_sensitive(settings);
         self.restore.set_sensitive(settings);
         for group in &self.groups {

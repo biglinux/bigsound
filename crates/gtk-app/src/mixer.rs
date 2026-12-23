@@ -296,9 +296,9 @@ fn channels_grid() -> gtk::Grid {
         .build()
 }
 
-/// "Above 100%, the sound may distort.", with the way to the clipping
+/// "Above 100%, the sound may distort.", and the way to the clipping
 /// protection.
-fn over_line() -> gtk::Box {
+fn over_line() -> (gtk::Box, gtk::Button) {
     let over = gtk::Box::builder()
         .spacing(6)
         .visible(false)
@@ -313,14 +313,13 @@ fn over_line() -> gtk::Box {
     over.append(&gtk::Label::new(Some(&tr(
         "Above 100%, the sound may distort.",
     ))));
-    over.append(
-        &gtk::Button::builder()
-            .label(tr("Clipping protection"))
-            .action_name("app.protection-view")
-            .css_classes(["link"])
-            .build(),
-    );
-    over
+    let protection = gtk::Button::builder()
+        .label(tr("Clipping protection"))
+        .action_name("app.protection-view")
+        .css_classes(["link"])
+        .build();
+    over.append(&protection);
+    (over, protection)
 }
 
 /// The strip. Built by a page, which fills `lead`, adds tools, and gives it
@@ -359,6 +358,9 @@ pub struct Strip {
     /// moves the volume (see [`Strip::automatic`]).
     automatic: gtk::Label,
     over: gtk::Box,
+    /// The way to the clipping protection, which a page hides where it does
+    /// nothing.
+    pub protection: gtk::Button,
     channels: gtk::Grid,
     lines: RefCell<Vec<Line>>,
     /// Tools the page adds at the end of the volume line, such as "Test the
@@ -390,12 +392,11 @@ impl Strip {
     /// the mute button a speaker, where an input's has a microphone.
     pub fn new(testable: bool, write: impl Fn(Write) + 'static) -> Rc<Self> {
         let (split, word) = tool("object-flip-horizontal-symbolic", &tr("Each side"), false);
+        let (over, protection) = over_line();
         let strip = Rc::new_cyclic(|this| Strip {
             row: gtk::ListBoxRow::new(),
             lead: gtk::Box::builder()
                 .spacing(8)
-                // Full height and first in its row, so Tab reaches the radio
-                // before the tools: GTK orders focus by position.
                 .valign(gtk::Align::Fill)
                 .css_classes(["strip-lead"])
                 .build(),
@@ -431,7 +432,8 @@ impl Strip {
                 .valign(gtk::Align::Center)
                 .css_classes(["strip-value"])
                 .build(),
-            over: over_line(),
+            over,
+            protection,
             channels: channels_grid(),
             lines: RefCell::default(),
             volume_tools: gtk::Box::builder().valign(gtk::Align::Center).build(),
@@ -475,15 +477,20 @@ impl Strip {
             .column_spacing(12)
             .css_classes(["strip-grid"])
             .build();
-        grid.attach(&self.lead, 0, 0, 1, 2);
-        grid.attach(&self.head, 1, 0, 1, 1);
-        grid.attach(&line, 1, 1, 1, 1);
-        grid.attach(&self.main.hint, 1, 2, 1, 1);
-        grid.attach(&self.level_word, 1, 3, 1, 1);
-        grid.attach(&self.channels, 1, 4, 1, 1);
-        grid.attach(&self.over, 1, 5, 1, 1);
-        grid.attach(&self.below, 1, 6, 1, 1);
-        grid.attach(&self.after, 1, 7, 1, 1);
+        // The lead and these two lines share one cell row, so they have one
+        // height and Tab, which orders by the middle and then from the left,
+        // reaches the radio first.
+        let lines = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        lines.append(&self.head);
+        lines.append(&line);
+        grid.attach(&self.lead, 0, 0, 1, 1);
+        grid.attach(&lines, 1, 0, 1, 1);
+        grid.attach(&self.main.hint, 1, 1, 1, 1);
+        grid.attach(&self.level_word, 1, 2, 1, 1);
+        grid.attach(&self.channels, 1, 3, 1, 1);
+        grid.attach(&self.over, 1, 4, 1, 1);
+        grid.attach(&self.below, 1, 5, 1, 1);
+        grid.attach(&self.after, 1, 6, 1, 1);
         let body = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .css_classes(["strip"])

@@ -453,6 +453,7 @@ impl Pages {
             }
             show_listen_item(&listen_item, (&hero, &outputs), graph, &shown.borrow());
             taste.show_device(&processing.device_name(&shown.borrow()));
+            processing.show_output(graph.is_some_and(|graph| graph.default_sink().is_some()));
             status.show(graph);
             show_speak_item(&input_item, &speak);
             let microphone = graph
@@ -591,12 +592,7 @@ fn show_listen_item(
 ) {
     let shown = match graph {
         None => (NO_SERVICE.to_owned(), String::new()),
-        Some(_) if hero.places() >= 2 => {
-            let count = u32::try_from(hero.places()).unwrap_or(u32::MAX);
-            let places = gettextrs::ngettext("{count} place", "{count} places", count)
-                .replace("{count}", &hero.places().to_string());
-            (places, String::new())
-        }
+        Some(_) if hero.places() >= 2 => (naming::places_count(hero.places()), String::new()),
         Some(graph) => outputs.summary(graph),
     };
     show_item(item, &shown);

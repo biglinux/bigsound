@@ -516,6 +516,43 @@ fn screen_played_on(graph: &Graph, card: GlobalId) -> Option<String> {
     (!parts.is_empty()).then(|| parts.join(" · "))
 }
 
+/// What a person calls `places`: "Alto-falantes e TV".
+fn joined(places: &[String]) -> String {
+    match places {
+        [] => String::new(),
+        [one] => one.clone(),
+        [rest @ .., last] => tr("{list} and {last}")
+            .replace("{list}", &rest.join(", "))
+            .replace("{last}", last),
+    }
+}
+
+/// "2 places": how many `count` outputs the sound plays on together.
+pub fn places_count(count: usize) -> String {
+    gettextrs::ngettext(
+        "{count} place",
+        "{count} places",
+        u32::try_from(count).unwrap_or(u32::MAX),
+    )
+    .replace("{count}", &count.to_string())
+}
+
+/// How `outputs` read while the sound plays on them together: "2 places"
+/// over their names.
+pub fn places(graph: &Graph, outputs: &[&Node]) -> Naming {
+    let names: Vec<String> = outputs
+        .iter()
+        .map(|node| naming(graph, node).name)
+        .collect();
+    let count = places_count(names.len());
+    Naming {
+        name: count.clone(),
+        short: count,
+        detail: joined(&names),
+        icons: SPEAKER_ICONS,
+    }
+}
+
 /// The device line of the status card: "Laptop speakers · Realtek
 /// ALC257" for the output named `device`.
 pub fn described(graph: &Graph, device: &str) -> Option<String> {

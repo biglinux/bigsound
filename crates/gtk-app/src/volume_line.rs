@@ -188,6 +188,11 @@ impl VolumeLine {
         self.muted.get()
     }
 
+    /// Whether what the device shown plays can be heard.
+    pub fn heard(&self) -> bool {
+        !self.muted() && self.scale.value() >= 0.5
+    }
+
     /// Name the mute and the scale after what they change, `name`, or
     /// plainly while there is nothing to change.
     pub fn name(&self, name: Option<&str>) {

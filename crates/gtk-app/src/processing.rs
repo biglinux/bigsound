@@ -38,6 +38,9 @@ pub struct Processing {
     turn_on: gtk::Button,
     /// That the system output is no device BigSound processes.
     pub no_device: gtk::Box,
+    /// The state knows no device BigSound processes.
+    unprocessed: Cell<bool>,
+    any_output: Cell<bool>,
     night: gtk::Switch,
     /// Night mode's group on Listen.
     pub night_group: adw::PreferencesGroup,
@@ -51,6 +54,8 @@ pub struct Processing {
     /// Import.
     pub profiles_page: adw::PreferencesPage,
     profiles_box: gtk::FlowBox,
+    /// Why no tile applies while the enhancements are off.
+    profiles_off: gtk::Box,
     profiles_empty: gtk::Label,
     import: gtk::Button,
     presets: RefCell<Vec<Tile>>,
@@ -176,9 +181,15 @@ pub(crate) fn back_to_normal(state: &State) -> Command {
 }
 
 /// Saved profiles: the profiles the person saved as tiles, what the page
-/// says without any, and Import; the page, the tiles' box, that line and
-/// the button.
-fn profiles_page() -> (adw::PreferencesPage, gtk::FlowBox, gtk::Label, gtk::Button) {
+/// says without any and with the enhancements off, and Import; the page, the
+/// tiles' box, those two lines and the button.
+fn profiles_page() -> (
+    adw::PreferencesPage,
+    gtk::FlowBox,
+    gtk::Label,
+    gtk::Box,
+    gtk::Button,
+) {
     let tiles = tile_box();
     tiles.update_property(&[gtk::accessible::Property::Label(&tr("My profiles"))]);
     let empty = crate::layout::text(&["dim-label"]);
@@ -198,11 +209,13 @@ fn profiles_page() -> (adw::PreferencesPage, gtk::FlowBox, gtk::Label, gtk::Butt
         .title(tr("My profiles"))
         .header_suffix(&import)
         .build();
+    let off = off_line();
     group.add(&empty);
+    group.add(&off);
     group.add(&tiles);
     let page = adw::PreferencesPage::new();
     page.add(&group);
-    (page, tiles, empty, import)
+    (page, tiles, empty, off, import)
 }
 
 /// The rows of Listen into Adjust to my taste and into the settings of
@@ -279,10 +292,10 @@ impl Processing {
         night_group.add(&night_row);
         let (off_notice, turn_on) = off_notice();
         let no_device = info_note(&tr(
-            "The system output is not a sound card or Bluetooth device. Choose one in the system sound menu.",
+            "The output in use is not a sound card or Bluetooth device. Choose another one above.",
         ));
         no_device.set_visible(false);
-        let (profiles_page, profiles_box, profiles_empty, import) = profiles_page();
+        let (profiles_page, profiles_box, profiles_empty, profiles_off, import) = profiles_page();
         let banner = fault_banner();
         let fix_action = gio::SimpleAction::new("fix", None);
         let banner_actions = gio::SimpleActionGroup::new();
@@ -296,6 +309,8 @@ impl Processing {
             off_notice,
             turn_on,
             no_device,
+            unprocessed: Cell::new(false),
+            any_output: Cell::new(false),
             night,
             night_group,
             kind_card: KindCard::new(client, state),
@@ -303,6 +318,7 @@ impl Processing {
             taste_row: taste_row(),
             profiles_page,
             profiles_box,
+            profiles_off,
             profiles_empty,
             import,
             presets: RefCell::new(Vec::new()),
@@ -372,7 +388,8 @@ impl Processing {
             return;
         };
         let state = self.state.borrow();
-        if tile.profile == state.profile && state.chosen {
+        let usable = state.enabled && !state.device.is_empty();
+        if !usable || tile.profile == state.profile && state.chosen {
             return;
         }
         send(&self.client, child, Command::Profile(tile.profile.clone()));
@@ -421,6 +438,15 @@ impl Processing {
     /// Realtek ALC257".
     pub fn set_device_line(&self, line: Option<String>) {
         self.device_line.replace(line);
+        self.name_device(&self.state.borrow());
+    }
+
+    /// Name the device in use where its type is asked and its profiles are
+    /// saved.
+    fn name_device(&self, state: &State) {
+        let name = self.device_name(state);
+        self.kind_card.name_device(&name);
+        self.presets_dialogs.name_device(&name);
     }
 
     /// The device in use of `state` as the person calls it, the one name
@@ -438,11 +464,12 @@ impl Processing {
     pub fn sync(&self, state: &State, device_line: Option<String>) {
         let device_known = !state.device.is_empty();
         self.device_line.replace(device_line);
+        self.name_device(state);
         self.show_enhance(state);
         self.device_kind.sync(state);
         self.kind_card.sync(state);
         let settings = state.enabled && device_known;
-        self.profiles_box.set_sensitive(settings);
+        self.profiles_off.set_visible(!state.enabled);
         // BigSound refuses every write but the choice of profile while the
         // device plays Original sound.
         let original = state.profile == targets::ORIGINAL;
@@ -500,7 +527,21 @@ impl Processing {
                 }
             });
         }
-        self.no_device.set_visible(running == Running::NoDevice);
+        self.unprocessed.set(running == Running::NoDevice);
+        self.show_no_device();
+    }
+
+    /// Whether the system has `any` output in use: without one, Listen's
+    /// first card says so.
+    pub fn show_output(&self, any: bool) {
+        self.any_output.set(any);
+        self.show_no_device();
+    }
+
+    /// That the output in use is no device BigSound processes.
+    fn show_no_device(&self) {
+        self.no_device
+            .set_visible(self.unprocessed.get() && self.any_output.get());
     }
 
     /// The tiles of the saved profiles, the one playing marked, or that
@@ -514,6 +555,7 @@ impl Processing {
         for tile in presets.iter() {
             // The box selects nothing itself, since its arrows would choose
             // each tile they pass: the profile in use is marked here.
+            tile.set_usable(state.enabled && !state.device.is_empty());
             let chosen = state.chosen && tile.profile == state.profile;
             if chosen {
                 tile.child.set_state_flags(gtk::StateFlags::SELECTED, false);

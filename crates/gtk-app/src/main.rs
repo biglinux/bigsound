@@ -280,10 +280,20 @@ fn error_alert(
 
 /// Say that the action `title` names failed, and why: `detail`.
 fn show_error(widget: &impl IsA<gtk::Widget>, title: &str, detail: &str) {
+    show_error_then(widget, title, detail, || {});
+}
+
+/// [`show_error`], and `then` once the person closes it.
+fn show_error_then(
+    widget: &impl IsA<gtk::Widget>,
+    title: &str,
+    detail: &str,
+    then: impl FnOnce() + 'static,
+) {
     let alert = error_alert(widget, title, None, detail);
     alert.add_response("close", &tr("Close"));
     alert.set_close_response("close");
-    alert.present();
+    alert.choose(move |_| then());
 }
 
 /// Say that the file the person chose was refused: `title` names the

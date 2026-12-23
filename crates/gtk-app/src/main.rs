@@ -487,7 +487,7 @@ fn add_legal_sections(about: &adw::AboutDialog) {
 fn about_dialog() -> adw::AboutDialog {
     let comments = [
         tr(
-            "System-wide audio processing for BigCommunity. A Rust DSP chain runs inside the output device in use: bass and treble harmonics, stereo width, depth for speakers and headphones, a twelve-point equalizer and a peak limiter, tuned for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also cleans the voices of the programs you choose.",
+            "Makes speakers, headphones and the TV sound fuller and clearer, each with settings of its own, and removes noise from your microphone and from the voices of the programs you choose.",
         ),
         tr(
             "The voice cleaning uses models created and published by the projects in the credits. Thank you to those who made them.",
@@ -497,7 +497,7 @@ fn about_dialog() -> adw::AboutDialog {
     let about = adw::AboutDialog::builder()
         .application_name("BigSound")
         .application_icon("com.bigcommunity.BigSound")
-        .version(env!("CARGO_PKG_VERSION"))
+        .version(bigsound_core::VERSION)
         .developer_name("BigCommunity Team")
         .copyright("© 2026 BigCommunity Team")
         .license_type(gtk::License::Gpl30)

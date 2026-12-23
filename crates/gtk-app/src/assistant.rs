@@ -104,7 +104,7 @@ fn diagnosed(outcome: &Outcome) -> Vec<Section> {
         Outcome::Failed { cause, .. } => {
             return vec![Section {
                 title: tr("The diagnostic did not run: {cause}").replace("{cause}", cause),
-                lines: vec![format!("BigSound {}", env!("CARGO_PKG_VERSION"))],
+                lines: vec![format!("BigSound {}", bigsound_core::VERSION)],
             }];
         }
     };

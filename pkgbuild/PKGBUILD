@@ -90,6 +90,8 @@ build() {
     cd "${srcdir}/${pkgname}"
     export RUSTUP_TOOLCHAIN=stable
     export CARGO_TARGET_DIR="${srcdir}/target"
+    # What About, the doctor and a support report say: this package's version.
+    export BIGSOUND_VERSION="${pkgver}"
     # Rust panic locations can embed build paths even in stripped binaries.
     # Keep the caller's flags and map the build paths to neutral ones.
     local _encoded_flags="${CARGO_ENCODED_RUSTFLAGS-}"

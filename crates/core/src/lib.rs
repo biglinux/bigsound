@@ -53,6 +53,13 @@
 //! never depends on this one.
 #![warn(missing_docs)]
 
+/// The version BigSound tells people: the package's, which its recipe gives
+/// the build in `BIGSOUND_VERSION`, else the workspace's.
+pub const VERSION: &str = match option_env!("BIGSOUND_VERSION") {
+    Some(package) => package,
+    None => env!("CARGO_PKG_VERSION"),
+};
+
 pub mod adjustments;
 pub mod assistant;
 pub mod catalog;

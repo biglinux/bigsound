@@ -42,7 +42,7 @@ pub fn doctor() -> ExitCode {
     let settings = AppSettings::load_strict();
     println!(
         "biglinux-microphone-cli doctor {}\n",
-        env!("CARGO_PKG_VERSION")
+        bigsound_core::VERSION
     );
 
     check_ladspa_plugins(&mut report);

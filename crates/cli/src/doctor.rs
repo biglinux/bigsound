@@ -498,11 +498,11 @@ fn print_header(report: &mut Report, dump: Option<&[serde_json::Value]>) {
     let (pipewire, wireplumber) = dump.map(versions).unwrap_or_default();
     let text = format!(
         "BigSound {}, PipeWire {}, WirePlumber {}",
-        env!("CARGO_PKG_VERSION"),
+        bigsound_core::VERSION,
         pipewire.clone().unwrap_or_else(unknown),
         wireplumber.clone().unwrap_or_else(unknown)
     );
-    let bigsound = Some(env!("CARGO_PKG_VERSION").to_string());
+    let bigsound = Some(bigsound_core::VERSION.to_string());
     let fields = [
         ("bigsound", bigsound),
         ("pipewire", pipewire),

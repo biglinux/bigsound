@@ -368,7 +368,7 @@ EXIT STATUS:
                     follow them yet; apply publishes them again
     17              The settings file cannot be read: nothing changed;
                     mend the file or move it away",
-        version = env!("CARGO_PKG_VERSION"),
+        version = bigsound_core::VERSION,
     );
 }
 

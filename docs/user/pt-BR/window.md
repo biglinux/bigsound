@@ -11,7 +11,7 @@ e, em Ouvir e Falar, o volume no fim da linha:
 |---|---|---|
 | Ouvir | onde o som toca, ou em quantos lugares | Notebook 72%, 2 lugares |
 | Falar | o microfone em uso | Microfone interno 100% |
-| Programas | quantos programas tocam, usam o microfone e gravam o som | 2 tocando · 1 usando o microfone |
+| Programas | quantos programas tocam, usam o microfone e gravam o som | 2 tocando · 1 no microfone |
 | Dispositivos | quantas placas de som e fones Bluetooth estão conectados | 3 conectados |
 
 A janela abre em **Ouvir**. Quando o serviço de som para, ou o
@@ -23,10 +23,11 @@ de erro no lugar do seu; um silêncio, como a saída no mudo, aparece no
 primeiro cartão de Ouvir com o botão que resolve.
 
 O menu principal (☰, ou `F10`) tem **Salvar como perfil…**, **Importar
-perfil…** e **Exportar perfil…**; depois **Algo errado com o som?** e
+perfil…**, **Exportar perfil…** e **Restaurar o padrão…**; depois **Algo errado com o som?** e
 **Relatório para o suporte…**; e **Atalhos de teclado** e **Sobre o
-BigSound**. O primeiro abre "O que está acontecendo?", que lista sintomas
-e o que fazer com cada um; está em
+BigSound**. Restaurar o padrão… pergunta antes e diz o que volta e o que
+fica. Algo errado com o som? abre "O que está acontecendo?", que lista
+sintomas e o que fazer com cada um; está em
 [Diagnóstico](troubleshooting.md#o-que-está-acontecendo). O relatório confere a
 instalação com `bigsound doctor` para quem ajuda você; está em
 [Relatar um problema](troubleshooting.md#relatar-um-problema). Sobre traz, em
@@ -121,6 +122,7 @@ já lê do serviço de som:
 | Sem som: … está no mudo | a saída em uso está no mudo | **Ativar o som** |
 | Sem som: o volume está em 0 % | o volume da saída em uso é 0 % | **Mostrar o volume** põe o foco no volume |
 | … está no mudo | o único programa que toca está no mudo | **Ativar o som** tira o programa do mudo |
+| … está em 0% | o único programa que toca está em 0 % | **Ver o programa em Programas** abre Programas |
 
 Uma saída padrão que não é placa de som nem Bluetooth, como um filtro, não
 é conferida. A linha some assim que o motivo deixa de valer.
@@ -302,17 +304,17 @@ rode o VoxLock sem atrasar o som. A janela pergunta isso ao
 `biglinux-microphone-cli voice-print show` cada vez que Falar aparece e
 depois de gravar ou apagar a voz; a primeira pergunta depois de instalar
 ou atualizar o pacote mede o processador por alguns segundos. Sem o
-pacote, o interruptor fica indisponível com a linha "Só a minha voz: Não
-instalado."; num computador lento demais, com "Só a minha voz: Este
-computador não consegue usar isto sem atrasar o som.".
+pacote, o interruptor fica indisponível e a linha diz "Precisa do pacote
+voxlock-native, que não está instalado."; num computador lento demais,
+"Este computador é lento demais para usar sem atrasar a voz.".
 
 Ligar Só a minha voz sem uma voz gravada abre **Gravar sua voz**:
 leia em voz alta, sozinho, o texto do cartão. O medidor mostra o nível,
 a barra enche só enquanto ele ouve voz, até 6 s de voz (20 s no máximo),
 e a linha embaixo diz "Ouvindo sua voz…" ou, em negrito, "Fale um pouco
 mais alto". **Cancelar**, fechar o diálogo ou fechar a janela param a
-gravação e deixam a voz que havia. No fim, "Sua voz foi gravada" traz
-**Usar**, que liga Só a minha voz, e **Gravar de novo**. Se ele ouviu
+gravação e deixam a voz que havia. No fim, "Sua voz foi gravada" liga
+Só a minha voz, com **Pronto**, que fecha, e **Gravar de novo**. Se ele ouviu
 voz de menos, ou a gravação falhou, a página diz por quê, com **Tentar de
 novo**. A gravação fica só neste computador, em
 `~/.local/share/voxlock-native/voice.f32`. Com uma voz gravada, o
@@ -334,8 +336,8 @@ alto de Falar diz qual, como em Ouvir, com **Tentar de novo**.
 
 Estes controles mudam os filtros que o microfone em uso toca: os de todos
 os microfones, ou os próprios dele, se ele tem. Neste caso, a página diz
-"Só para …, que tem filtros próprios". Reduzir eco do ambiente e Silenciar
-quando não falo são de todos os microfones.
+"Só para …, que tem filtros próprios". Reduzir eco do ambiente é de
+todos os microfones.
 
 ### Equalizador da voz
 
@@ -421,7 +423,7 @@ e **Notificações do computador** no fim. **Gravando** aparece quando algum
 programa grava, com um cartão para cada um. Sem nada tocando nem gravando,
 a página mostra o cartão **Nada tocando**, e Notificações do computador continua
 embaixo dele. Na barra lateral, Programas diz quantos tocam e quantos
-gravam: "2 tocando · 1 gravando".
+gravam: "2 tocando · 1 no microfone".
 
 Um cartão de Tocando tem, na primeira linha:
 
@@ -452,7 +454,7 @@ aviso e de notificação. O medidor dele mostra o aviso que toca.
 
 O cartão de um programa que grava tem o nome, o que ele ouve ("Ouvindo o
 Microfone interno" ou "Gravando o que toca em Alto-falantes"), o ponto
-vermelho com "Gravando" e o medidor do som que ele recebe. Embaixo:
+vermelho com "Usando o microfone" ou "Gravando o som" e o medidor do som que ele recebe. Embaixo:
 
 - **Gravar de**, com os microfones e "O que toca em …" para cada saída; com
   o processamento ligado, essa escolha diz "(sem as melhorias do BigSound)",
@@ -638,8 +640,8 @@ headsets, que não têm conector digital, não aparecem. Um modo que a placa
 não pode usar agora aparece apagado na lista, com "(indisponível)", e não
 pode ser escolhido.
 
-- Num Bluetooth, uma linha embaixo do modo diz o que ele custa: "Melhor
-  som, sem microfone" em Só para ouvir, e "Para chamadas; o som perde
+- Num Bluetooth, uma linha embaixo do modo diz o que ele custa: "Som
+  melhor; o microfone do fone fica desligado" em Só para ouvir, e "Para chamadas; o som perde
   qualidade" em Ouvir e falar.
 - Quando o modo em uso não tem microfone e nenhum outro aparelho tem, o
   cartão avisa "Este modo não tem microfone: sua voz não chega às

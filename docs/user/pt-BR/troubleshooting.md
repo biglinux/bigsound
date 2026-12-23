@@ -48,7 +48,7 @@ com o motivo e o botão **Tentar de novo**.
 O primeiro cartão de **Ouvir** diz por que não há som quando o
 computador vê o motivo: nenhum dispositivo de som, uma placa desligada, nada
 conectado onde a saída toca, a saída no mudo ou em 0 %, ou o único
-programa que toca no mudo. Cada motivo vem com o botão que resolve, e a
+programa que toca no mudo ou em 0 %. Cada motivo vem com o botão que resolve, e a
 [janela](window.md#ouvir) lista todos. Sem nenhum desses motivos, a linha
 não aparece, e com nada tocando o medidor diz **Nada tocando**.
 
@@ -212,6 +212,16 @@ ou `problem`. O comando termina com código 1 quando encontra um problema; a
 [referência da linha de comando](command-line.md#código-de-saída)
 lista os códigos.
 
+## O JamesDSP ou o EasyEffects está em execução
+
+Os dois alteram o som do sistema inteiro, então os efeitos deles se somam aos
+do BigSound. Quando um deles está em execução ao abrir a janela, um diálogo
+avisa: desative-o enquanto usa o BigSound. **Remover JamesDSP** abre o
+instalador do sistema para removê-lo, quando ele veio de um pacote. **Não
+avisar mais** dispensa o diálogo para aquele programa; para vê-lo de novo,
+apague `~/.config/bigsound/quiet-jamesdsp` ou
+`~/.config/bigsound/quiet-easyeffects`.
+
 ## O que está acontecendo?
 
 **Algo errado com o som?**, no menu principal, abre um diálogo para o
@@ -336,7 +346,7 @@ aparecer, saem dele:
 | endereços IPv4 e IPv6 | `[IP removido]` |
 | endereços MAC e Bluetooth, também dentro de nomes como `bluez_output.AA_BB_…` | `[MAC removido]` |
 | o nome do computador | `[computador]` |
-| o seu nome de usuário | `[usuário]` |
+| o seu nome de usuário e as palavras do seu nome real | `[usuário]` |
 | a sua pasta pessoal, e a de qualquer usuário em `/home` | `~` |
 | números de série de dispositivos | `[número de série removido]` |
 

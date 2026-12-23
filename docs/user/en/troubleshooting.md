@@ -48,7 +48,7 @@ BigSound's settings** in place of the controls, with the reason and the
 The first card of **Listen** says why there is no sound when the computer
 sees the reason: no sound device, a card that is off, nothing plugged in
 where the output plays, the output muted or at 0%, or the only program that
-plays muted. Each reason comes with the button that fixes it, and the
+plays muted or at 0%. Each reason comes with the button that fixes it, and the
 [window guide](window.md#listen) lists them all. Without any of these
 reasons, the line does not appear, and with nothing playing the meter says
 **Nothing playing**.
@@ -217,6 +217,15 @@ and the `XDG_CURRENT_DESKTOP` variable. After them, each line starts with
 the [command line reference](command-line.md#exit-status) lists the
 statuses.
 
+## JamesDSP or EasyEffects is running
+
+Both change the sound of the whole system, so their effects add up with
+BigSound's. When one of them runs as the window opens, a dialog says so: turn
+it off while you use BigSound. **Remove JamesDSP** opens the system's
+installer to remove it, where it came from a package. **Don't warn again**
+keeps the dialog away for that program; to see it again, delete
+`~/.config/bigsound/quiet-jamesdsp` or `~/.config/bigsound/quiet-easyeffects`.
+
 ## What is happening?
 
 **Something wrong with the sound?**, in the main menu, opens a dialog for what only
@@ -341,7 +350,7 @@ removed from it:
 | IPv4 and IPv6 addresses | `[IP removed]` |
 | MAC and Bluetooth addresses, also inside names such as `bluez_output.AA_BB_…` | `[MAC removed]` |
 | the computer name | `[computer]` |
-| your user name | `[user]` |
+| your user name and the words of your real name | `[user]` |
 | your home folder, and that of any user in `/home` | `~` |
 | device serial numbers | `[serial number removed]` |
 

@@ -220,16 +220,12 @@ pub fn run(identity: Identity) -> Result<()> {
         tried = 0;
         let at = match event {
             Event::Folder | Event::Closed => None,
-            Event::Reset(at) => {
-                withdraw(&conn, &shown);
-                Some(at)
-            }
-            Event::TryAgain => {
-                let at = SystemTime::now();
-                try_again(identity, &conn, &shown).then_some(at)
-            }
+            Event::Reset(at) => Some(at),
+            Event::TryAgain => Some(SystemTime::now()),
         };
-        if let Some(at) = at {
+        // A reset made elsewhere may have read the mirror before a mark made
+        // here reached it, so its marks are removed here too.
+        if let Some(at) = at.filter(|_| forget_marks(identity, &conn, &shown)) {
             // An instance that failed since wrote its file later, and counts.
             reset = faults::standing(&dir)
                 .into_iter()
@@ -264,9 +260,9 @@ fn marks_stand(identity: Identity) -> bool {
 /// Remove every mark, then withdraw the notification; whether the marks
 /// went. A reset that fails is told on stderr and leaves the notification
 /// standing.
-fn try_again(identity: Identity, conn: &zbus::Connection, shown: &AtomicU32) -> bool {
-    let reset = Sound::connect(identity).and_then(|mut sound| faults::reset(&mut sound));
-    if let Err(e) = reset {
+fn forget_marks(identity: Identity, conn: &zbus::Connection, shown: &AtomicU32) -> bool {
+    let removed = Sound::connect(identity).and_then(|mut sound| faults::remove_marks(&mut sound));
+    if let Err(e) = removed {
         redact::warn(&format!("removing the fault marks: {e}"));
         return false;
     }

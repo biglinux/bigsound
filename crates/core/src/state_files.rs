@@ -139,8 +139,7 @@ fn check_version(path: &Path, bytes: &[u8], newest: u32) -> Result<(), Error> {
 
 impl Files {
     /// The files as they are on disk. A malformed file reads as its default,
-    /// which is logged; a SOFA head model whose files are gone plays the
-    /// default.
+    /// which is logged; a SOFA head model whose files are gone stays chosen.
     ///
     /// # Errors
     ///

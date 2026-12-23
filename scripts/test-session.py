@@ -688,6 +688,24 @@ def check_fault_marks_alone(s, manager, server, faults):
           'bigsound reset-faults withdraws the notification')
 
 
+def check_reset_overtaken(s, manager, server, faults):
+    """A reset that read the mirror before a mark landed is told, and leaves
+    that mark: the notifier removes it before it withdraws the notification."""
+    first = manager.show('bigsound-faults.service', 'InvocationID')['InvocationID']
+    told = server.counts()[0]
+    failing = faults / f'{s.pipewire.pid}-7f01aa'
+    failing.write_bytes(b'big_loud')
+    wait_for(lambda: server.counts()[0] == told + 1, 'the failure told')
+    assert 'fault.big_loud' in s.metadata(DEVICES)
+    reset = faults / f'reset-{time.time_ns()}'
+    reset.write_bytes(b'')
+    reset.unlink(missing_ok=True)
+    wait_for(lambda: told + 1 in server.counts()[1], 'the notification withdrawn')
+    assert 'fault.big_loud' not in s.metadata(DEVICES), 'the mark outlived the reset'
+    failing.unlink()
+    wait_for(lambda: manager.ran('bigsound-faults.service', after=first), 'notify-faults exits after the reset')
+
+
 def check_changed_profile_synced(s, manager):
     """The package changes a bundled profile while WirePlumber keeps the
     entry it rendered before, once its state holds it: a WirePlumber restart
@@ -803,6 +821,7 @@ def check_fault_notification(s, manager, server, faults):
     wait_for(lambda: server.counts()[1] == [1], 'notification withdrawn')
     wait_for(lambda: manager.ran('bigsound-faults.service', after=first), 'notify-faults exits')
     check_fault_marks_alone(s, manager, server, faults)
+    check_reset_overtaken(s, manager, server, faults)
     # With the window open, it shows the failure itself.
     first = manager.show('bigsound-faults.service', 'InvocationID')['InvocationID']
     told = server.counts()[0]

@@ -63,8 +63,9 @@ pub fn mark(sound: &mut Sound, labels: &[String]) -> Result<(), Error> {
 
 /// Remove every fault mark from the mirror, whatever the state of
 /// BigSound's files, so the graphs holding those plugins load again; a
-/// plugin that fails again is marked again. `bigsound notify-faults` then
-/// withdraws its notification. The labels of the plugins reset, sorted.
+/// plugin that fails again is marked again. `bigsound notify-faults`, told
+/// of it, removes a mark it was making meanwhile and withdraws its
+/// notification. The labels of the plugins reset, sorted.
 ///
 /// # Errors
 ///
@@ -83,6 +84,15 @@ pub fn reset(sound: &mut Sound) -> Result<Vec<String>, Error> {
         .iter()
         .map(|(key, _)| key.trim_start_matches(MARK_PREFIX).to_owned())
         .collect())
+}
+
+/// [`reset`] without telling a notifier, for the notifier itself.
+///
+/// # Errors
+///
+/// Those of [`Sound::change_device_entries`].
+pub fn remove_marks(sound: &mut Sound) -> Result<(), Error> {
+    sound.change_device_entries(reset_writes).map(drop)
 }
 
 /// What the name of the file [`tell_reset`] makes starts with, before the

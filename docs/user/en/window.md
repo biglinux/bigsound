@@ -521,8 +521,8 @@ one of them alone, as its page:
   output and at what volume, and asks you to check that the TV, the speaker
   or the headphones are on with their volume up, with **Try another
   device**, which opens **Choose another** in Listen.
-- **More settings** opens, first, **Name**: type what you want to call the
-  device and press `Enter`. Every program shows that name once the sound
+- **More settings** opens, first, on every device but a Bluetooth one,
+  **Name**: type what you want to call the device and press `Enter`. Every program shows that name once the sound
   service restarts, which the window asks about first; **Original name**
   gives the device its own name back. Then comes **Volume of each side** (on
   a two-channel device) or **Volume of each speaker** (on one with more channels, such as

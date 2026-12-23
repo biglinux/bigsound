@@ -178,12 +178,12 @@ pub fn parse_preset(json: &str) -> Result<(Profile, Option<Vec<u8>>), String> {
     if !valid_preset_name(&imported.name) {
         return Err(preset_name_rule());
     }
-    if imported.description.chars().count() > 1024
+    if imported.description.chars().count() > DESCRIPTION_LIMIT
         || imported.description.chars().any(char::is_control)
     {
-        return Err(
-            "the description is longer than 1024 characters or has control characters".into(),
-        );
+        return Err(format!(
+            "the description is longer than {DESCRIPTION_LIMIT} characters or has control characters"
+        ));
     }
     let mut profile = Profile {
         preset: None,
@@ -269,6 +269,9 @@ fn check_controls(profile: &mut Profile) -> Result<(), String> {
     Ok(())
 }
 
+/// The longest description of a preset file, in characters.
+const DESCRIPTION_LIMIT: usize = 1024;
+
 /// The keys a preset file holds of a profile.
 const FILE_KEYS: [&str; 6] = ["version", "name", "description", "base", "params", "hrtf"];
 
@@ -286,6 +289,7 @@ pub fn preset_file(profile: &Profile, sofa_file: Option<&[u8]>) -> serde_json::R
     // A profile an older release or a person named past the preset rule
     // goes out under a name an import takes.
     json["name"] = file_name(&profile.name).into();
+    json["description"] = file_description(&profile.description).into();
     json["params"] = serde_json::to_value(with_defaults(&profile.params))?;
     json["base"] = serde_json::to_value(profile.base.unwrap_or(Target::Speakers))?;
     let mut file: serde_json::Value = FILE_KEYS
@@ -304,6 +308,15 @@ pub fn preset_file(profile: &Profile, sofa_file: Option<&[u8]>) -> serde_json::R
 fn file_name(name: &str) -> String {
     let cut: String = name.trim().chars().take(PRESET_NAME_LIMIT).collect();
     cut.trim_end().to_owned()
+}
+
+/// `description` as an import takes it: one line, cut at the limit.
+fn file_description(description: &str) -> String {
+    description
+        .chars()
+        .map(|c| if c.is_control() { ' ' } else { c })
+        .take(DESCRIPTION_LIMIT)
+        .collect()
 }
 
 /// What a device playing `preset` takes once it is deleted, and whether
@@ -775,19 +788,21 @@ mod tests {
         }
     }
 
-    /// A profile written by hand names only the controls it changes, and may
-    /// name no base, which counts as speakers; its preset file holds them
-    /// all, as an import asks.
+    /// A profile written by hand names only the controls it changes, may
+    /// name no base, which counts as speakers, and may describe itself in
+    /// lines of any length; its preset file is one an import takes.
     #[test]
     fn partial_profile_exports_whole() {
         let profile = Profile {
             params: [("bigbass:mix".to_string(), 0.25)].into(),
             version: PROFILE_VERSION,
             base: None,
+            description: format!("Two\nlines{}", "x".repeat(DESCRIPTION_LIMIT)),
             ..crate::profiles::bundled_profiles()["Headphones"].clone()
         };
         let (read, _) = parse_preset(&preset_file(&profile, None).unwrap()).unwrap();
         assert_eq!(read.base, Some(Target::Speakers));
+        assert!(read.description.starts_with("Two linesx"));
         assert_eq!(read.params, with_defaults(&profile.params));
     }
 

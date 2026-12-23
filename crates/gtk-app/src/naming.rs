@@ -33,6 +33,17 @@ pub struct Naming {
     pub icons: &'static [&'static str],
 }
 
+impl Naming {
+    /// The name with its detail: "Laptop speakers · Realtek ALC257".
+    fn whole(self) -> String {
+        if self.detail.is_empty() {
+            self.name
+        } else {
+            format!("{} · {}", self.name, self.detail)
+        }
+    }
+}
+
 pub(crate) const SPEAKER_ICONS: &[&str] = &["audio-speakers-symbolic"];
 pub(crate) const LAPTOP_ICONS: &[&str] = &["laptop-symbolic", "computer-symbolic"];
 pub(crate) const HEADPHONE_ICONS: &[&str] = &["audio-headphones-symbolic"];
@@ -78,8 +89,8 @@ pub fn naming(graph: &Graph, node: &Node) -> Naming {
         Some(given) => Naming {
             name: given.clone(),
             short: given.clone(),
-            detail: own.name,
             icons: own.icons,
+            detail: own.whole(),
         },
         None => own,
     }
@@ -574,12 +585,7 @@ pub fn described(graph: &Graph, device: &str) -> Option<String> {
     let node = graph
         .nodes()
         .find(|node| node.name == device && node.kind == NodeKind::Sink)?;
-    let naming = naming(graph, node);
-    Some(if naming.detail.is_empty() {
-        naming.name
-    } else {
-        format!("{} · {}", naming.name, naming.detail)
-    })
+    Some(naming(graph, node).whole())
 }
 
 #[cfg(test)]
@@ -600,6 +606,18 @@ mod tests {
             sources,
             devices: Vec::new(),
         }
+    }
+
+    #[test]
+    fn given_name_keeps_the_device_beside_it() {
+        let node = Node {
+            label: "Null Output".to_owned(),
+            given_name: Some("Sala".to_owned()),
+            ..Node::default()
+        };
+        let naming = naming(&Graph::default(), &node);
+        assert_eq!((&*naming.name, &*naming.short), ("Sala", "Sala"));
+        assert_eq!(naming.detail, "Null Output");
     }
 
     /// Oracle: a USB microphone such as the AKG C44-USB lists ALSA's IEC958

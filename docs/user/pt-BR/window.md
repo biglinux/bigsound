@@ -520,8 +520,8 @@ uma delas sozinha, como a página dela:
   saída e em que volume, e pede para conferir se a TV, a caixa ou o fone
   está ligado e com o volume aberto, com **Tentar outro aparelho**,
   que abre **Escolher outro** em Ouvir.
-- **Mais configurações** abre, primeiro, **Nome**: escreva como quer chamar
-  o aparelho e aperte `Enter`. Todo programa passa a mostrar esse nome
+- **Mais configurações** abre, primeiro, em todo aparelho que não seja
+  Bluetooth, **Nome**: escreva como quer chamar o aparelho e aperte `Enter`. Todo programa passa a mostrar esse nome
   depois que o serviço de som reinicia, o que a janela pergunta antes de
   fazer; **Nome original** volta ao nome do aparelho. Depois vem **Volume de
   cada lado** (num aparelho de dois canais) ou **Volume de cada caixa** (num de mais canais, como um

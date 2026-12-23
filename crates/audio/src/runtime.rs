@@ -1208,7 +1208,10 @@ fn read_node(id: u32, props: &DictRef) -> Node {
         media_class: props.get(*pw::keys::MEDIA_CLASS).map(str::to_owned),
         name,
         label,
-        given_name: props.get("bigsound.given-name").map(str::to_owned),
+        given_name: props
+            .get("bigsound.given-name")
+            .filter(|name| !name.trim().is_empty())
+            .map(str::to_owned),
         media_role: props.get(*pw::keys::MEDIA_ROLE).map(str::to_owned),
         media_name: props.get(*pw::keys::MEDIA_NAME).map(str::to_owned),
         app_id: props.get(*pw::keys::APP_ID).map(str::to_owned),
@@ -1436,6 +1439,17 @@ mod tests {
                 destination,
                 "{class} {mark:?}"
             );
+        }
+    }
+
+    #[test]
+    fn blank_given_name_is_none() {
+        for (given, read) in [("Sala", Some("Sala")), (" ", None), ("", None)] {
+            let props = pw::properties::properties! {
+                *pw::keys::NODE_NAME => "alsa_output.usb-Dac-00.analog-stereo",
+                "bigsound.given-name" => given,
+            };
+            assert_eq!(read_node(7, props.dict()).given_name.as_deref(), read);
         }
     }
 

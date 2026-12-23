@@ -482,7 +482,7 @@ pub fn adjustment(
         device: device.to_string(),
         profile: base.name.clone(),
         changes: changes_from(&played.params, base),
-        head_model: (*model != base.hrtf.model).then(|| model.clone()),
+        head_model: (model.id() != base.hrtf.model.id()).then(|| model.clone()),
         chosen: Some(chosen),
         corrections: crate::correction::Corrections::default(),
         custom_curve: std::collections::BTreeMap::new(),

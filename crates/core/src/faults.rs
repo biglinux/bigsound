@@ -2,7 +2,7 @@
 //! one in `$XDG_RUNTIME_DIR/bigsound/faults` until its graph reloads.
 //!
 //! A fault also marks its plugin in the `bigsound-devices` mirror, by
-//! [`mark_writes`], until the person resets it ([`reset`]):
+//! [`mark`], until the person resets it ([`reset`]):
 //! `processing.lua` loads no graph holding a marked plugin, and marks one
 //! itself when a microphone's graph holding it ended two starts in a row
 //! before running cleanly, as a crash leaves no file.
@@ -22,7 +22,7 @@ const MARKED: &str = "1";
 
 /// The writes that mark each of plugin `labels` that `written`, the
 /// mirror's entries, does not mark yet.
-pub fn mark_writes(written: &Entries, labels: &[String]) -> Vec<(String, Option<String>)> {
+fn mark_writes(written: &Entries, labels: &[String]) -> Vec<(String, Option<String>)> {
     let mut writes: Vec<(String, Option<String>)> = Vec::new();
     for label in labels {
         let key = format!("{MARK_PREFIX}{label}");
@@ -43,25 +43,56 @@ fn reset_writes(written: &Entries) -> Vec<(String, Option<String>)> {
         .collect()
 }
 
-/// Remove every fault mark from the mirror, under the files' lock, so the
-/// graphs holding those plugins load again; a plugin that fails again is
-/// marked again. The labels of the plugins reset, sorted.
+/// Whether `written`, the mirror's entries, marks a plugin.
+pub fn marked(written: &Entries) -> bool {
+    written.keys().any(|key| key.starts_with(MARK_PREFIX))
+}
+
+/// Mark each of plugin `labels` in the mirror, whatever the state of
+/// BigSound's files: a damaged one keeps no failing plugin loaded.
 ///
 /// # Errors
 ///
-/// Those of [`Sound::change_mirror`].
+/// Those of [`Sound::change_device_entries`].
+pub fn mark(sound: &mut Sound, labels: &[String]) -> Result<(), Error> {
+    sound
+        .change_device_entries(|written| mark_writes(written, labels))
+        .map(drop)
+}
+
+/// Remove every fault mark from the mirror, whatever the state of
+/// BigSound's files, so the graphs holding those plugins load again; a
+/// plugin that fails again is marked again. `bigsound notify-faults` then
+/// withdraws its notification. The labels of the plugins reset, sorted.
+///
+/// # Errors
+///
+/// Those of [`Sound::change_device_entries`].
 pub fn reset(sound: &mut Sound) -> Result<Vec<String>, Error> {
-    let mut reset = Vec::new();
-    sound.change_mirror(|_, written| {
-        let writes = reset_writes(written);
-        reset.extend(
-            writes
-                .iter()
-                .map(|(key, _)| key.trim_start_matches(MARK_PREFIX).to_owned()),
-        );
-        Ok(writes)
-    })?;
+    let reset: Vec<String> = sound
+        .change_device_entries(reset_writes)?
+        .iter()
+        .map(|(key, _)| key.trim_start_matches(MARK_PREFIX).to_owned())
+        .collect();
+    if !reset.is_empty()
+        && let Some(dir) = dir()
+    {
+        wake_notifier(&dir);
+    }
     Ok(reset)
+}
+
+/// Make and remove a file in the fault folder `dir`, which a running
+/// `bigsound notify-faults` watches: it reads the marks again. Without the
+/// folder no notifier ran.
+fn wake_notifier(dir: &Path) {
+    let file = dir.join("reset");
+    let made = std::fs::write(&file, b"").and_then(|()| std::fs::remove_file(&file));
+    if let Err(e) = made
+        && e.kind() != std::io::ErrorKind::NotFound
+    {
+        crate::redact::warn(&format!("{}: {e}", file.display()));
+    }
 }
 
 /// Forget the starts `processing.lua` counted in its `bigsound-canary` state
@@ -243,7 +274,8 @@ pub fn describe_mark(label: &str) -> String {
 }
 
 /// The labels of the faults of running processes, and the files of
-/// processes that are gone.
+/// processes that are gone or named by none, which would have systemd start
+/// `bigsound notify-faults` again and again.
 fn scan(dir: &Path) -> (Vec<Fault>, Vec<PathBuf>) {
     let (mut faults, mut stale) = (Vec::new(), Vec::new());
     let Ok(entries) = std::fs::read_dir(dir) else {
@@ -272,8 +304,7 @@ fn scan(dir: &Path) -> (Vec<Fault>, Vec<PathBuf>) {
                     label,
                 });
             }
-            Some(_) => stale.push(path),
-            None => {}
+            _ => stale.push(path),
         }
     }
     faults.sort_by(|left, right| left.label.cmp(&right.label));
@@ -319,10 +350,7 @@ mod tests {
         std::fs::write(dir.join("notes"), b"big_bass").unwrap();
         assert_eq!(read(dir), ["big_loud", "unknown", "unknown"]);
         assert!(!dir.join("4294967295-1").exists(), "stale fault file kept");
-        assert!(
-            dir.join("notes").exists(),
-            "a file that is no fault removed"
-        );
+        assert!(!dir.join("notes").exists(), "a file that is no fault kept");
         assert_eq!(read(dir), ["big_loud", "unknown", "unknown"]);
         let labels = ["big_loud", "unknown", "big_eq", "big_loud"].map(String::from);
         assert_eq!(modules(&labels), ["bigeq", "bigloud", "unknown"]);

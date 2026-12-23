@@ -201,8 +201,7 @@ impl Sound {
     }
 
     /// Write into the `bigsound-devices` mirror the keys no file of
-    /// BigSound's renders, such as the plugins' fault marks (see
-    /// [`crate::faults`]) and the microphones' entries the microphone app
+    /// BigSound's renders, such as the microphones' entries the microphone app
     /// renders from its settings: what `writes` returns for the mirror's
     /// entries now, each `(key, value)`, a `None` value removing the key.
     /// They go with the files' rendering, under their lock, as
@@ -230,17 +229,26 @@ impl Sound {
         self.entries_now(DEVICES)
     }
 
-    /// Write `value` at `key` of [`DEVICES`] alone, a key no file of BigSound
-    /// renders: the other entries, a hearing test's neutral chain among them,
-    /// stay as they are, so the files' lock is not taken.
+    /// Make the writes `writes` returns for the entries of [`DEVICES`] now,
+    /// keys no file of BigSound renders, and return them: each `(key,
+    /// value)`, a `None` value removing the key. The other entries, a hearing
+    /// test's neutral chain among them, stay as they are, so the files are not
+    /// read and their lock is not taken.
     ///
     /// # Errors
     ///
-    /// [`Error::Failed`] when the write is not there afterwards, or the
-    /// server does not answer.
-    pub fn set_device_entry(&mut self, key: &str, value: &str) -> Result<(), Error> {
-        self.publish(DEVICES, &[(key.to_owned(), Some(value.to_owned()))])
-            .map(drop)
+    /// [`Error::NotLoaded`] when WirePlumber does not run BigSound's
+    /// configuration, [`Error::Failed`] when a write is not there afterwards
+    /// or the server does not answer.
+    pub fn change_device_entries(
+        &mut self,
+        writes: impl FnOnce(&Entries) -> Vec<(String, Option<String>)>,
+    ) -> Result<Vec<(String, Option<String>)>, Error> {
+        let writes = writes(&self.entries_now(DEVICES)?);
+        if !writes.is_empty() {
+            self.publish(DEVICES, &writes)?;
+        }
+        Ok(writes)
     }
 
     /// [`Sound::change`], publishing first what `extra` returns for the

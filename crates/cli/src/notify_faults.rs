@@ -2,7 +2,7 @@
 //! plugin leaves a fault file (see [`bigsound_core::faults`]): the desktop
 //! notification that a module failed and the sound plays without part of
 //! the processing, and the plugin marked failed in the `bigsound-devices`
-//! mirror (see [`bigsound_core::faults::mark_writes`]), so `processing.lua`
+//! mirror (see [`bigsound_core::faults::mark`]), so `processing.lua`
 //! loads no graph holding it until the person runs `bigsound reset-faults`.
 //! One notification per module that newly fails, never again while its
 //! fault stands, sent through `org.freedesktop.Notifications` on the
@@ -21,7 +21,8 @@
 //! The process lives while a fault of a running process stands, or its
 //! notification does, since the marks it made keep the graphs out after
 //! the failed instances are gone: it removes the files of processes that
-//! are gone, and exits once neither stands. The path unit starts it again
+//! are gone, withdraws the notification once the marks are removed
+//! elsewhere, and exits soon after neither stands. The path unit starts it again
 //! when the folder holds a file once more, a check systemd makes again
 //! when this exits, so a fault that comes as it exits is not lost.
 //!
@@ -62,6 +63,15 @@ const RESET_ACTION: &str = "reset-faults";
 /// module and one device. A fault file names neither the device nor, once
 /// several modules fail, one module the sentence could start with.
 const BODY: &str = "An enhancement stopped working on a device: its sound plays without it.";
+/// How long the bus or the notification server may take to answer: one that
+/// never does must not keep the plugins failing after from being marked.
+const ANSWER_TIMEOUT: Duration = Duration::from_secs(5);
+/// How long this runs on once nothing stands: a start for each of a few
+/// failures in a row would reach systemd's limit, which ends the watch.
+const LINGER: Duration = Duration::from_secs(3);
+/// When a mark PipeWire did not take is tried again: a busy one can leave a
+/// connection without its answer, and no file changes after.
+const MARK_AGAIN: Duration = Duration::from_secs(5);
 /// How long `systemd-run` may take to ask the user manager for the window.
 const LAUNCH_TIMEOUT: Duration = Duration::from_secs(2);
 
@@ -130,8 +140,12 @@ pub fn run(identity: Identity) -> Result<()> {
     let (events_to, events) = mpsc::channel();
     // Watched before the first reading, so no change goes unseen.
     watch(&[&dir, &canceler], events_to.clone())?;
-    let conn =
-        zbus::block_on(zbus::Connection::session()).context("connecting to the session bus")?;
+    let conn = zbus::block_on(
+        zbus::connection::Builder::session()
+            .method_timeout(ANSWER_TIMEOUT)
+            .build(),
+    )
+    .context("connecting to the session bus")?;
     // The id of the notification on screen, 0 for none.
     let shown = Arc::new(AtomicU32::new(0));
     {
@@ -155,22 +169,30 @@ pub fn run(identity: Identity) -> Result<()> {
         let deferred = restart_canceler(identity, &canceler);
         let standing = faults::standing(&dir);
         let labels = not_reset(&standing, &mut reset);
-        mark(identity, &labels);
+        let marked = mark(identity, &labels);
+        if standing.is_empty() && shown.load(Ordering::Acquire) != 0 && !marks_stand(identity) {
+            withdraw(&conn, &shown);
+        }
         let failed = faults::modules(&labels);
         let newly = told.newly(&failed);
         // systemd starts this again while any file stands, a reset one too.
         // A restart waiting for its time keeps this running: its notice
         // stands, and the path unit would start this again at once.
-        if standing.is_empty() && shown.load(Ordering::Acquire) == 0 && deferred.is_none() {
-            return Ok(());
-        }
+        let idle = standing.is_empty() && shown.load(Ordering::Acquire) == 0 && deferred.is_none();
         if !newly.is_empty() {
             tell(&conn, &shown, &newly);
         }
-        let event = match deferred {
+        let wait = [
+            deferred,
+            idle.then_some(LINGER),
+            (!marked).then_some(MARK_AGAIN),
+        ];
+        let event = match wait.into_iter().flatten().min() {
             Some(left) => match events.recv_timeout(left) {
                 Ok(event) => event,
-                // The restart's time came: the loop's start takes the notice.
+                Err(mpsc::RecvTimeoutError::Timeout) if idle => return Ok(()),
+                // The time of the restart or of the mark came: the loop's
+                // start sees to it.
                 Err(mpsc::RecvTimeoutError::Timeout) => continue,
                 Err(mpsc::RecvTimeoutError::Disconnected) => {
                     anyhow::bail!("the watch on {} ended", dir.display())
@@ -205,6 +227,14 @@ fn not_reset(standing: &[faults::Fault], reset: &mut Vec<faults::Fault>) -> Vec<
         .collect()
 }
 
+/// Whether the mirror marks a plugin; true as well when it cannot be read,
+/// so a notification is not withdrawn for a fault that may stand.
+fn marks_stand(identity: Identity) -> bool {
+    Sound::connect(identity)
+        .and_then(|mut sound| sound.device_entries())
+        .map_or(true, |written| faults::marked(&written))
+}
+
 /// Remove every mark, then withdraw the notification; whether the marks
 /// went. A reset that fails is told on stderr and leaves the notification
 /// standing.
@@ -214,6 +244,12 @@ fn try_again(identity: Identity, conn: &zbus::Connection, shown: &AtomicU32) -> 
         redact::warn(&format!("removing the fault marks: {e}"));
         return false;
     }
+    withdraw(conn, shown);
+    true
+}
+
+/// Close the notification on screen, if any.
+fn withdraw(conn: &zbus::Connection, shown: &AtomicU32) {
     // Forgotten only once the server holds it no more: one still on screen
     // keeps its id, so its signals are still heard and the process waits for
     // it.
@@ -230,7 +266,6 @@ fn try_again(identity: Identity, conn: &zbus::Connection, shown: &AtomicU32) -> 
             let _ = shown.compare_exchange(id, 0, Ordering::AcqRel, Ordering::Acquire);
         }
     }
-    true
 }
 
 /// Whether a `CloseNotification` that failed with `e` leaves no notification
@@ -269,13 +304,13 @@ fn restart_canceler(identity: Identity, dir: &Path) -> Option<Duration> {
     };
     let mut wait = None;
     let done = Sound::connect(identity).and_then(|mut sound| {
-        match restart_due(&sound.device_entries()?, (&boot, now)) {
-            Ok(()) => sound.set_device_entry(CANCELER_RESTART, &format!("{boot}:{now}")),
+        sound.change_device_entries(|written| match restart_due(written, (&boot, now)) {
+            Ok(()) => vec![(CANCELER_RESTART.to_owned(), Some(format!("{boot}:{now}")))],
             Err(left) => {
                 wait = Some(left);
-                Ok(())
+                Vec::new()
             }
-        }
+        })
     });
     match done {
         // Without BigSound's configuration no canceler of BigSound's runs
@@ -289,10 +324,8 @@ fn restart_canceler(identity: Identity, dir: &Path) -> Option<Duration> {
             redact::warn(&format!("restarting the echo canceler failed: {e}"));
             wait = Some(RETRY_MS);
         }
-        Ok(()) if wait.is_none() => {
-            faults::take_canceler_notices(dir);
-        }
-        Ok(()) => {}
+        Ok(_) if wait.is_none() => faults::take_canceler_notices(dir),
+        Ok(_) => {}
     }
     wait.map(|left| Duration::from_millis(u64::try_from(left).unwrap_or(u64::MAX)))
 }
@@ -345,18 +378,17 @@ fn restart_due(written: &Entries, (boot, now): (&str, u128)) -> Result<(), u128>
 
 /// Mark each of `labels` the mirror does not mark: a reset made from the
 /// window removes marks this process made, and a plugin failing again after
-/// it is marked again. A mark that fails is told on stderr and tried again
-/// at the next change.
-fn mark(identity: Identity, labels: &[String]) {
+/// it is marked again. Whether every mark stands; one that fails is told on
+/// stderr, for [`run`] to try again.
+fn mark(identity: Identity, labels: &[String]) -> bool {
     if labels.is_empty() {
-        return;
+        return true;
     }
-    let done = Sound::connect(identity).and_then(|mut sound| {
-        sound.change_mirror(|_, written| Ok(faults::mark_writes(written, labels)))
-    });
-    if let Err(e) = done {
+    let done = Sound::connect(identity).and_then(|mut sound| faults::mark(&mut sound, labels));
+    if let Err(e) = &done {
         redact::warn(&format!("marking {} failed: {e}", labels.join(", ")));
     }
+    done.is_ok()
 }
 
 /// Show the notification for `newly`, the modules that just failed, in

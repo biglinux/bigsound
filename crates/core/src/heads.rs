@@ -258,6 +258,9 @@ pub fn grid_files() -> Vec<String> {
 /// Remove from stored model `sha256` the sets of the natural voicing, which
 /// no depth plays.
 pub fn remove_retired_sets(sha256: &str) {
+    if !valid_sha256(sha256) {
+        return;
+    }
     let model = dir().join(sha256);
     for angle in Angle::grid() {
         let _ = std::fs::remove_file(model.join(set_file(angle, "natural")));
@@ -378,6 +381,14 @@ fn store(
         let named = building.join("name");
         std::fs::write(&named, name).map_err(|e| failed("writing", &named, e))?;
         let model = models.join(&sha256);
+        // A directory without its SOFA file or name is what an interrupted
+        // removal left: it would refuse the model for good.
+        if find_in(models, &sha256).is_none()
+            && let Err(e) = std::fs::remove_dir_all(&model)
+            && e.kind() != std::io::ErrorKind::NotFound
+        {
+            return Err(failed("removing", &model, e));
+        }
         match big_os_kit::file_io::rename(&building, &model) {
             Ok(()) => Ok(()),
             // Loaded at the same time by another program, which won.
@@ -478,6 +489,12 @@ pub(crate) fn sets(bytes: &[u8], angles: &[Angle]) -> Result<Vec<[hrir::Paths; 2
         .map(|&angle| pair(angle))
         .collect::<Result<Vec<_>, _>>()?;
     drop(sofa);
+    voiced(&measured)
+}
+
+/// The sets of each of [`VOICINGS`] of the pairs `measured`; see [`sets`]
+/// for the refusals.
+fn voiced(measured: &[hrir::Paths]) -> Result<Vec<[hrir::Paths; 2]>, String> {
     if measured.iter().flatten().flatten().all(|x| *x == 0.0) {
         return Err("the file's measurements in front of the head are silent".into());
     }
@@ -629,6 +646,18 @@ mod tests {
                  {worst_bands_db:.5} dB (1/3 octave, 30 Hz-16 kHz)"
             );
         }
+    }
+
+    /// Measurements that are silent or not finite are refused, not played.
+    #[test]
+    fn unusable_measurements_refused() {
+        let flat = |value: f64| [const { Vec::new() }; 4].map(|_: Vec<f64>| vec![value; 256]);
+        let silent = voiced(&[flat(0.0)]).unwrap_err();
+        assert!(silent.contains("silent"), "{silent}");
+        let mut broken = flat(0.5);
+        broken[0][7] = f64::NAN;
+        let unusable = voiced(&[broken]).unwrap_err();
+        assert!(unusable.contains("no usable response"), "{unusable}");
     }
 
     #[test]
@@ -816,6 +845,10 @@ mod tests {
     /// keeps its former ones while `refuses` refuses to build them.
     fn built_model_whole_and_rebuilt(scripts: &Path, models: &Path, refuses: &Path) {
         let builds = fake_builder(scripts, "builds", &format!("{PARTIAL}; exit 0"));
+        // What an interrupted removal left of the model gives way to it.
+        let torn = models.join(sha256(BYTES));
+        std::fs::create_dir_all(&torn).unwrap();
+        std::fs::write(torn.join("name"), "minha cabeça.sofa").unwrap();
         let sofa = store(models, &builds, TIMEOUT, "minha cabeça.sofa", BYTES).unwrap();
         assert_eq!(
             sofa,

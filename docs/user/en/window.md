@@ -519,8 +519,11 @@ one of them alone, as its page:
   output and at what volume, and asks you to check that the TV, the speaker
   or the headphones are on with their volume up, with **Try another
   device**, which opens **Choose another** in Listen.
-- **More settings** opens, first, **Volume of each side** (on a two-channel
-  device) or **Volume of each speaker** (on one with more channels, such as
+- **More settings** opens, first, **Name**: type what you want to call the
+  device and press `Enter`. Every program shows that name once the sound
+  service restarts, which the window asks about first; **Original name**
+  gives the device its own name back. Then comes **Volume of each side** (on
+  a two-channel device) or **Volume of each speaker** (on one with more channels, such as
   5.1); a one-channel device has no such part. When on, it gives a volume
   to each channel of the current profile, and on an output each channel has
   **Test**: a one-second sound on that channel only, which goes through the

@@ -1199,6 +1199,7 @@ fn read_node(id: u32, props: &DictRef) -> Node {
         media_class: props.get(*pw::keys::MEDIA_CLASS).map(str::to_owned),
         name,
         label,
+        given_name: props.get("bigsound.given-name").map(str::to_owned),
         media_role: props.get(*pw::keys::MEDIA_ROLE).map(str::to_owned),
         media_name: props.get(*pw::keys::MEDIA_NAME).map(str::to_owned),
         app_id: props.get(*pw::keys::APP_ID).map(str::to_owned),

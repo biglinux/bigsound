@@ -104,6 +104,9 @@ pub struct Node {
     /// What to show a person: `node.description`, then the application's name,
     /// then whatever is left. Never empty for a node worth drawing.
     pub label: String,
+    /// `bigsound.given-name`: what the person called this device, in the rule
+    /// BigSound wrote for it.
+    pub given_name: Option<String>,
     /// `node.nick`: a short name the driver gave this node, when it gave one.
     ///
     /// **The one place a screen's own name arrives.** The HDA driver writes the monitor's

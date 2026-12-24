@@ -883,8 +883,8 @@ msgstr "O som parece vir da frente, mais aberto"
 msgid "Fuller sound from the front, each side in its place"
 msgstr "Som mais cheio vindo da frente, cada lado no seu lugar"
 
-msgid "Films and games in 5.1 or 7.1 play all around you"
-msgstr "Filmes e jogos em 5.1 ou 7.1 tocam ao seu redor"
+msgid "Works with 5.1 and 7.1 sound"
+msgstr "Funciona com som 5.1 e 7.1"
 
 msgid "Reload"
 msgstr "Recarregar"

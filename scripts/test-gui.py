@@ -3160,7 +3160,7 @@ def depth_controls(gui):
     wait_for(lambda: not any(node.get_name().startswith('Você mudou: ') for node in accessibles(None, 'label')),
              'the profile as it is')
     # A headphone plays 5.1 and 7.1 around the listener with a voicing, alone.
-    films = 'Filmes e jogos em 5.1 ou 7.1 tocam ao seu redor'
+    films = 'Funciona com som 5.1 e 7.1'
     assert accessible(films, 'label') is None
     jack = 'alsa_output.fake_jack.analog-stereo'
     connect_output(gui.run, jack, 'Fone', 'FL FR', 'api.alsa.open.ucm = true')

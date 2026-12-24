@@ -260,7 +260,7 @@ impl Surround {
         values.append(&depth);
         values.append(&hint);
         let films = crate::layout::text(&["caption", "dim-label"]);
-        films.set_text(&tr("Films and games in 5.1 or 7.1 play all around you"));
+        films.set_text(&tr("Works with 5.1 and 7.1 sound"));
         values.append(&films);
         let head_models = HeadModels::new(client, updating);
         let amount = amount_row(controls);

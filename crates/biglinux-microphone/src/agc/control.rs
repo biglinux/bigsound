@@ -614,6 +614,26 @@ impl SourceController {
         if decision.state == "peak_safety" {
             target_db = target_db.min(self.applied_db);
         }
+        let requested_volume = self.volume_request(&mut decision, target_db, (lower, upper));
+        Ok(ControlStep {
+            features,
+            decision,
+            target_db,
+            requested_volume,
+            paused,
+            speaker: self.extractor.speaker().filter(|_| !paused),
+            walking: self.policy.walking(),
+        })
+    }
+
+    /// The volume to write for `target_db` in the window `(lower, upper)`,
+    /// `None` for none; `decision` tells when the volume can go no further.
+    fn volume_request(
+        &self,
+        decision: &mut Decision,
+        target_db: f64,
+        (lower, upper): (f64, f64),
+    ) -> Option<f32> {
         let at_limit = (target_db - lower).abs() < 1e-8 || (target_db - upper).abs() < 1e-8;
         let tracking = matches!(decision.state, "tracking_speech" | "peak_safety")
             && ((target_db - self.applied_db).abs() >= WRITE_THRESHOLD_DB || at_limit);
@@ -640,15 +660,7 @@ impl SourceController {
         {
             decision.state = "actuator_limited";
         }
-        Ok(ControlStep {
-            features,
-            decision,
-            target_db,
-            requested_volume,
-            paused,
-            speaker: self.extractor.speaker().filter(|_| !paused),
-            walking: self.policy.walking(),
-        })
+        requested_volume
     }
 }
 

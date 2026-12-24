@@ -296,17 +296,6 @@ fn watch_settings(
         | libc::IN_ONLYDIR;
     const PARENT_EVENTS: u32 = libc::IN_CREATE | libc::IN_MOVED_TO | libc::IN_ONLYDIR;
 
-    /// One file followed through the watch on its directory, and the
-    /// directory through the watch on its parent; a negative descriptor is
-    /// no watch.
-    struct Followed {
-        dir: CString,
-        dir_name: Vec<u8>,
-        name: Vec<u8>,
-        descriptor: i32,
-        parent: i32,
-    }
-
     // SAFETY: inotify_init1 takes only flags; a non-negative result is a new
     // descriptor this function owns.
     let fd = unsafe { libc::inotify_init1(libc::IN_CLOEXEC) };
@@ -401,19 +390,7 @@ fn watch_settings(
                         continue;
                     }
                     for target in &mut followed {
-                        if descriptor == target.descriptor {
-                            changed |= name == target.name.as_slice();
-                            // The directory went, and its file with it.
-                            if mask & (libc::IN_IGNORED | libc::IN_MOVE_SELF) != 0 {
-                                refollow(target);
-                                changed = true;
-                            }
-                        } else if descriptor == target.parent && name == target.dir_name.as_slice()
-                        {
-                            // A directory removed while something holds it
-                            // open reports no IN_IGNORED until it is closed.
-                            changed |= refollow(target);
-                        }
+                        changed |= target.changed_by(descriptor, mask, name, refollow);
                     }
                 }
                 if changed && wake.send(Wake::Settings).is_err() {
@@ -422,6 +399,42 @@ fn watch_settings(
             }
         })?;
     Ok(watcher)
+}
+
+/// One file followed through the watch on its directory, and the
+/// directory through the watch on its parent; a negative descriptor is
+/// no watch.
+struct Followed {
+    dir: std::ffi::CString,
+    dir_name: Vec<u8>,
+    name: Vec<u8>,
+    descriptor: i32,
+    parent: i32,
+}
+
+impl Followed {
+    /// Whether the event `mask` on `name`, which the watch `descriptor`
+    /// reports, may have changed the file; `refollow` watches its directory
+    /// again once it was replaced.
+    fn changed_by(
+        &mut self,
+        descriptor: i32,
+        mask: u32,
+        name: &[u8],
+        refollow: impl Fn(&mut Self) -> bool,
+    ) -> bool {
+        if descriptor == self.descriptor {
+            // The directory went, and its file with it.
+            if mask & (libc::IN_IGNORED | libc::IN_MOVE_SELF) != 0 {
+                refollow(self);
+                return true;
+            }
+            return name == self.name;
+        }
+        // A directory removed while something holds it open reports no
+        // IN_IGNORED until it is closed.
+        descriptor == self.parent && name == self.dir_name && refollow(self)
+    }
 }
 
 /// The watch descriptor, mask and file name of each `struct inotify_event`

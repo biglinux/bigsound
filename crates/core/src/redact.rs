@@ -359,8 +359,8 @@ pub fn redact(text: &str, identity: &Identity, markers: &Markers) -> String {
     let person = std::iter::once(&identity.user).chain(&identity.real_name);
     for name in person.filter(|name| !name.is_empty()) {
         text = replace_where(&text, Removed::User.placeholder(), |text, at| {
-            let inside = |c: char| c.is_alphanumeric() || c == '_';
-            word_len(text, at, (name, true), inside)
+            // udev joins the words of a device's name with `_`.
+            word_len(text, at, (name, true), word)
         });
     }
     for (removed, marker) in [
@@ -559,7 +559,7 @@ pub(crate) mod tests {
             ),
             (
                 "banana anabela ana_backup Ana ANA",
-                "banana anabela ana_backup [user] [user]",
+                "banana anabela [user]_backup [user] [user]",
             ),
         ]);
     }
@@ -570,6 +570,10 @@ pub(crate) mod tests {
         check(&[
             ("AirPods de Ana Souza", "AirPods de [user] [user]"),
             ("SOUZA's speaker", "[user]'s speaker"),
+            (
+                "alsa_output.usb-Souza_Headset-00",
+                "alsa_output.usb-[user]_Headset-00",
+            ),
             ("Souzana and souzas", "Souzana and souzas"),
         ]);
         let accented = Identity {

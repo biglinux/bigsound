@@ -160,6 +160,10 @@ pub(super) fn place(
     let pinned = graph.pinned_to(node.id).and_then(|id| graph.node(id));
     let place = match pinned.filter(|_| !filtered) {
         Some(device) => Some((device, device_naming(graph, device, recording))),
+        // Sent to a device that is away, it plays on the one in use alone.
+        None if !filtered && graph.targeted(node.id) => {
+            in_use.map(|device| (device, device_naming(graph, device, recording)))
+        }
         None => in_use.map(|device| (device, following(graph, device, recording, together))),
     };
     let place = place.map(|(device, naming)| Place {

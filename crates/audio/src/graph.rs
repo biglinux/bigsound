@@ -694,6 +694,13 @@ impl Graph {
         self.nodes.get(&node)?.target.as_deref()
     }
 
+    /// Whether this stream was sent to a device, one that is away included.
+    #[must_use]
+    pub fn targeted(&self, stream: GlobalId) -> bool {
+        self.target_of(stream)
+            .is_some_and(|target| !target.is_empty() && target != "-1")
+    }
+
     /// The device this stream is pinned to, or `None` when it follows the
     /// default output (or input, for a recording).
     ///

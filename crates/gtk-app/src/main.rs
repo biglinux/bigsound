@@ -67,7 +67,8 @@
 //!   said in plain words with its fixes, its text behind an expander to
 //!   copy;
 //! - `assistant`: "Copy for an AI assistant", the text about this
-//!   computer's sound that a person pastes into an AI site.
+//!   computer's sound that a person pastes into an AI site;
+//! - `warnings`: the warnings of the crates used, on the standard error.
 use gettextrs::{bind_textdomain_codeset, bindtextdomain, gettext, textdomain};
 use gtk::prelude::*;
 use gtk::{gio, glib};
@@ -116,6 +117,7 @@ mod taste;
 mod voice;
 mod volume_click;
 mod volume_line;
+mod warnings;
 mod window;
 
 const APP_ID: &str = "com.bigcommunity.BigSound";
@@ -571,6 +573,7 @@ fn show_help(window: &gtk::Window) {
 }
 
 fn main() -> glib::ExitCode {
+    warnings::print();
     init_i18n();
     let app = adw::Application::builder().application_id(APP_ID).build();
     app.add_main_option(

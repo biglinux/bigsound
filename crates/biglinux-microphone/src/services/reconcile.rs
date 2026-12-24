@@ -206,9 +206,8 @@ mod tests {
         assert!(unread["denoising"].is_null() && unread["mic_running"] == true);
     }
 
-    /// DFN3's attenuation at the default 90 %, as `NoiseModel::attenuation_db`
-    /// maps it: -10 log2(1 - 0.9 (1 - 2^-3)) = 22.3 dB.
-    const DEFAULT_DB: f64 = 22.3;
+    /// DFN3's attenuation at the default 100 %.
+    const DEFAULT_DB: f64 = 30.0;
 
     /// A graph whose default source is [`MICROPHONE`], its Props reporting
     /// `attenuation` when given.

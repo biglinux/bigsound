@@ -299,7 +299,7 @@ Under the card, one card per filter:
   off, VoxLock runs alone.
 
 With no settings of yours, Even out starts at 50%, Reduce background noise
-on Light at 90% intensity, and Reduce room echo on Automatic.
+on Light at 100% intensity, and Reduce room echo on Automatic.
 
 ### Only my voice
 

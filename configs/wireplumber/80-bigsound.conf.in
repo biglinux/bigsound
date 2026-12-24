@@ -746,7 +746,7 @@ bigsound.capture-graphs = {
                         label   = deep_filter_net3_rs_mono_deferred
                         control = {
                             "Startup mute (ms)" = 0.0
-                            "Attenuation Limit (dB)" = 22.3
+                            "Attenuation Limit (dB)" = 30.0
                             "Min SNR gate (dB)" = -10.0
                             "Silence expander depth (dB)" = 0.0
                             "Post filter beta" = 0.0
@@ -815,7 +815,7 @@ bigsound.capture-graphs = {
                         label   = deep_filter_net3_rs_mono_deferred
                         control = {
                             "Startup mute (ms)" = 0.0
-                            "Attenuation Limit (dB)" = 22.3
+                            "Attenuation Limit (dB)" = 30.0
                             "Min SNR gate (dB)" = -10.0
                             "Silence expander depth (dB)" = 0.0
                             "Post filter beta" = 0.0
@@ -884,7 +884,7 @@ bigsound.capture-graphs = {
                         plugin  = "/usr/lib/ladspa/libdpdfnet_native.so"
                         label   = dpdfnet_native_48hr_deferred
                         control = {
-                            "Attenuation Limit (dB)" = 29.2
+                            "Attenuation Limit (dB)" = 48.0
                             "Voice gate depth (dB)" = 40.0
                             "Voice sensitivity (1 sensitive, 3 normal, 5 strict)" = 3.0
                         }
@@ -935,7 +935,7 @@ bigsound.capture-graphs = {
                         plugin  = "/usr/lib/ladspa/libdpdfnet_native.so"
                         label   = dpdfnet_native_48hr_deferred
                         control = {
-                            "Attenuation Limit (dB)" = 29.2
+                            "Attenuation Limit (dB)" = 48.0
                             "Voice gate depth (dB)" = 40.0
                             "Voice sensitivity (1 sensitive, 3 normal, 5 strict)" = 3.0
                         }
@@ -1099,7 +1099,7 @@ bigsound.capture-graphs = {
                         label   = deep_filter_net3_rs_mono_deferred
                         control = {
                             "Startup mute (ms)" = 0.0
-                            "Attenuation Limit (dB)" = 22.3
+                            "Attenuation Limit (dB)" = 30.0
                             "Min SNR gate (dB)" = -10.0
                             "Silence expander depth (dB)" = 0.0
                             "Post filter beta" = 0.0
@@ -1184,7 +1184,7 @@ bigsound.capture-graphs = {
                         label   = deep_filter_net3_rs_mono_deferred
                         control = {
                             "Startup mute (ms)" = 0.0
-                            "Attenuation Limit (dB)" = 22.3
+                            "Attenuation Limit (dB)" = 30.0
                             "Min SNR gate (dB)" = -10.0
                             "Silence expander depth (dB)" = 0.0
                             "Post filter beta" = 0.0
@@ -1269,7 +1269,7 @@ bigsound.capture-graphs = {
                         plugin  = "/usr/lib/ladspa/libdpdfnet_native.so"
                         label   = dpdfnet_native_48hr_deferred
                         control = {
-                            "Attenuation Limit (dB)" = 29.2
+                            "Attenuation Limit (dB)" = 48.0
                             "Voice gate depth (dB)" = 0.0
                             "Voice sensitivity (1 sensitive, 3 normal, 5 strict)" = 3.0
                         }
@@ -1334,7 +1334,7 @@ bigsound.capture-graphs = {
                         plugin  = "/usr/lib/ladspa/libdpdfnet_native.so"
                         label   = dpdfnet_native_48hr_deferred
                         control = {
-                            "Attenuation Limit (dB)" = 29.2
+                            "Attenuation Limit (dB)" = 48.0
                             "Voice gate depth (dB)" = 0.0
                             "Voice sensitivity (1 sensitive, 3 normal, 5 strict)" = 3.0
                         }
@@ -1400,7 +1400,7 @@ bigsound.capture-graphs = {
                         plugin  = "/usr/lib/ladspa/libvoice_isolator.so"
                         label   = voice_isolator_native_deferred
                         control = {
-                            "Attenuation Limit (dB)" = 33.1
+                            "Attenuation Limit (dB)" = 100.0
                             "Pause in silence" = 0.0
                         }
                     }
@@ -1450,7 +1450,7 @@ bigsound.capture-graphs = {
                         plugin  = "/usr/lib/ladspa/libvoice_isolator.so"
                         label   = voice_isolator_native_deferred
                         control = {
-                            "Attenuation Limit (dB)" = 33.1
+                            "Attenuation Limit (dB)" = 100.0
                             "Pause in silence" = 0.0
                         }
                     }
@@ -1503,7 +1503,7 @@ bigsound.capture-graphs = {
                         plugin  = "/usr/lib/ladspa/libvoice_isolator.so"
                         label   = voice_isolator_native_deferred
                         control = {
-                            "Attenuation Limit (dB)" = 33.1
+                            "Attenuation Limit (dB)" = 100.0
                             "Pause in silence" = 0.0
                         }
                     }
@@ -1567,7 +1567,7 @@ bigsound.capture-graphs = {
                         plugin  = "/usr/lib/ladspa/libvoice_isolator.so"
                         label   = voice_isolator_native_deferred
                         control = {
-                            "Attenuation Limit (dB)" = 33.1
+                            "Attenuation Limit (dB)" = 100.0
                             "Pause in silence" = 0.0
                         }
                     }
@@ -1632,7 +1632,7 @@ bigsound.capture-graphs = {
                         plugin  = "/usr/lib/ladspa/libvoice_isolator.so"
                         label   = voice_isolator_vulkan_deferred
                         control = {
-                            "Attenuation Limit (dB)" = 33.1
+                            "Attenuation Limit (dB)" = 100.0
                             "Pause in silence" = 0.0
                         }
                     }
@@ -1682,7 +1682,7 @@ bigsound.capture-graphs = {
                         plugin  = "/usr/lib/ladspa/libvoice_isolator.so"
                         label   = voice_isolator_vulkan_deferred
                         control = {
-                            "Attenuation Limit (dB)" = 33.1
+                            "Attenuation Limit (dB)" = 100.0
                             "Pause in silence" = 0.0
                         }
                     }
@@ -1735,7 +1735,7 @@ bigsound.capture-graphs = {
                         plugin  = "/usr/lib/ladspa/libvoice_isolator.so"
                         label   = voice_isolator_vulkan_deferred
                         control = {
-                            "Attenuation Limit (dB)" = 33.1
+                            "Attenuation Limit (dB)" = 100.0
                             "Pause in silence" = 0.0
                         }
                     }
@@ -1799,7 +1799,7 @@ bigsound.capture-graphs = {
                         plugin  = "/usr/lib/ladspa/libvoice_isolator.so"
                         label   = voice_isolator_vulkan_deferred
                         control = {
-                            "Attenuation Limit (dB)" = 33.1
+                            "Attenuation Limit (dB)" = 100.0
                             "Pause in silence" = 0.0
                         }
                     }

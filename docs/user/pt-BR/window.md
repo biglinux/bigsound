@@ -299,7 +299,7 @@ Embaixo do cartão, um cartão por filtro:
   desligado, o VoxLock roda sozinho.
 
 Sem nenhuma configuração sua, Nivelar começa em 50%, Reduzir ruído de
-fundo no Leve com a intensidade em 90%, e Reduzir eco do ambiente no
+fundo no Leve com a intensidade em 100%, e Reduzir eco do ambiente no
 Automático.
 
 ### Só a minha voz

@@ -1571,7 +1571,7 @@ def speak_page(gui, work):
     even.get_value_iface().set_current_value(0)
     wait_for(lambda: saved('compressor', 'enabled') is False, 'the compressor off again')
 
-    # The noise filter's card, its intensity at the default 90 %.
+    # The noise filter's card, its intensity at the default 100 %.
     intensity = wait_for(lambda: accessible('Intensidade', 'slider', showing=False), 'the intensity')
     assert intensity.get_value_iface().get_current_value() == 90, 'the intensity at its default'
     noise_filter('Desligado')

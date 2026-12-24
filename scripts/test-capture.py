@@ -62,9 +62,8 @@ CARD_MIC = 'alsa_input.fake_internal.analog-stereo'
 INTERNAL, JACK = f'{CARD_MIC}::analog-input-internal-mic', f'{CARD_MIC}::analog-input-mic'
 ATTENUATION = 'voice:Attenuation Limit (dB)'
 GATE = 'voice:Voice gate depth (dB)'
-# The microphone app's default DFN3 attenuation, its intensity at 90 %:
-# -10 log2(1 - 0.9 (1 - 2^-3)) dB.
-DEFAULT_ATTENUATION = 22.3
+# The microphone app's default DFN3 attenuation, its intensity at 100 %.
+DEFAULT_ATTENUATION = 30.0
 # The pipe microphone's voice.
 VOICE_DB, NOISE_DB = routing.VOICE_DB, routing.NOISE_DB
 DFN3_LABEL = 'deep_filter_net3_rs_mono'

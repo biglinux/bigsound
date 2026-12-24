@@ -648,7 +648,7 @@ impl Daemon<'_> {
         }
         if self.metering && self.controller.heard_voice().is_some() {
             // The pass may write a timbre over these, never the reverse.
-            self.curves.keep(&self.key);
+            self.curve_owed |= self.curves.keep(&self.key);
         }
         self.monitor.set_active(false);
         self.controller.interrupt();
@@ -758,7 +758,7 @@ impl Daemon<'_> {
             if self.metering {
                 // The tone of a recording never changes within it.
                 self.curve_owed |= !self.watch.has_consumer() && self.curves.settle();
-                self.curves.keep(&self.key);
+                self.curve_owed |= self.curves.keep(&self.key);
             }
         }
         if !self.curve_owed {

@@ -61,6 +61,10 @@ const SAME_CURVE_DB: f64 = 0.5;
 pub(crate) struct VoiceCurves {
     direct: VoiceCurve,
     canceled: VoiceCurve,
+    /// The file holds curves of this microphone, so finding none there later
+    /// means that the person deleted it.
+    #[serde(skip)]
+    in_file: bool,
 }
 
 impl VoiceCurves {
@@ -68,14 +72,24 @@ impl VoiceCurves {
     pub(crate) fn recall(microphone: &str) -> Self {
         voice_memory::kept(VOICE_CURVES)
             .remove(microphone)
-            .unwrap_or_default()
+            .map_or_else(Self::default, |curves: Self| Self {
+                in_file: true,
+                ..curves
+            })
     }
 
-    /// Keep these curves for `microphone`.
-    pub(crate) fn keep(&self, microphone: &str) {
-        if let Err(error) = self.write(microphone) {
-            warn!("voice: what was learned was not kept: {error}");
+    /// Keep these curves for `microphone`, or forget them where the person
+    /// deleted the file meanwhile; whether they were forgotten.
+    pub(crate) fn keep(&mut self, microphone: &str) -> bool {
+        if self.in_file && !voice_memory::kept::<Self>(VOICE_CURVES).contains_key(microphone) {
+            *self = Self::default();
+            return true;
         }
+        match self.write(microphone) {
+            Ok(()) => self.in_file = true,
+            Err(error) => warn!("voice: what was learned was not kept: {error}"),
+        }
+        false
     }
 
     fn write(&self, microphone: &str) -> std::io::Result<()> {

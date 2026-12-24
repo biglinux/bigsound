@@ -12,9 +12,9 @@ session needed).
 """
 import array
 import base64
-import fcntl
 from concurrent.futures import ThreadPoolExecutor
 import contextlib
+import fcntl
 import hashlib
 import importlib.util
 import json
@@ -65,6 +65,9 @@ class Pipe:
         while not self.path.exists():
             time.sleep(.05)
         with open(self.path, 'rb') as fifo:
+            # The sink drops what does not fit: on a busy machine this thread
+            # falls behind by more than the 0.17 s of the default 64 KiB.
+            fcntl.fcntl(fifo, fcntl.F_SETPIPE_SZ, 1024 * 1024)
             while chunk := fifo.read(8 * 1024):
                 with self.lock:
                     self.data += chunk

@@ -646,10 +646,8 @@ impl Daemon<'_> {
         if self.paused_for_calibration {
             return;
         }
-        if self.metering {
-            // The pass may write a timbre over these, never the reverse.
-            self.keep_curves();
-        }
+        // The pass may write a timbre over these, never the reverse.
+        self.keep_curves();
         self.monitor.set_active(false);
         self.controller.interrupt();
         self.clock.reset();
@@ -749,10 +747,12 @@ impl Daemon<'_> {
     }
 
     /// Keep the curves of a voice heard, unless the person deleted the file.
+    /// They are kept already once metering stopped: a pass may have enrolled a
+    /// timbre since.
     fn keep_curves(&mut self) {
         if self.curves.forget_deleted() {
             self.curve_owed = true;
-        } else if self.controller.heard_voice().is_some() {
+        } else if self.metering && self.controller.heard_voice().is_some() {
             self.curves.keep(&self.key);
         }
     }
@@ -765,11 +765,7 @@ impl Daemon<'_> {
             // The tone of a recording never changes within it.
             self.curve_owed |= self.metering && !self.watch.has_consumer() && self.curves.settle();
         }
-        // Kept already once metering stopped: a pass may have enrolled a
-        // timbre since.
-        if self.metering {
-            self.keep_curves();
-        }
+        self.keep_curves();
         if !self.curve_owed {
             return;
         }

@@ -899,7 +899,7 @@ mod tests {
         let mut p = LoudnessProcessor::new(SR, params);
         let mut loudest = 0.0_f32;
         for n in 0..(8 * 48_000) {
-            let turns = (n as f64 * 332.0 / f64::from(SR)).fract();
+            let turns = (f64::from(n) * 332.0 / f64::from(SR)).fract();
             let x = match n % 11_520 {
                 _ if n > 380_000 => 2.0,
                 0..7_680 => 0.005 * (turns * std::f64::consts::TAU).sin() as f32,

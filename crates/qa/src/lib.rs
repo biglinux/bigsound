@@ -81,6 +81,7 @@ impl Chain {
             target_lufs: get("bigloud:target_lufs", big_loud::TARGET_LUFS),
             night: get("bigloud:night", big_loud::NIGHT) > 0.5,
             even: 0.0,
+            ride: false,
             ceiling_db: get("bigloud:ceiling_db", big_loud::CEILING_DB),
             mix: get("bigloud:mix", big_loud::MIX),
             release_ms: get("bigloud:release_ms", big_loud::RELEASE_MS),

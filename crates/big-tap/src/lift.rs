@@ -1,4 +1,5 @@
-//! What Even out adds to each microphone, for the automatic volume.
+//! What Even out adds to each microphone, for the automatic volume and for
+//! the microphone's next recording, which starts from it.
 //!
 //! A voice Even out brought to its loudness no longer tells how loud it
 //! was picked up, so BigLoud says in [`path`] how far it moved the voice's
@@ -40,6 +41,14 @@ fn place(lifts: &Lifts, token: u32) -> &AtomicU64 {
     &lifts.0[token as usize % PLACES]
 }
 
+/// The lift in dB said last of the microphone of `token`; `None` while none
+/// was.
+fn said(lifts: &Lifts, token: u32) -> Option<f32> {
+    let said = place(lifts, token).load(Ordering::Relaxed);
+    let lift_db = f32::from_bits(said as u32);
+    ((said >> 32) as u32 == token && lift_db.is_finite()).then_some(lift_db)
+}
+
 /// BigLoud's end.
 pub struct LiftWriter(Option<Mapping<Lifts>>);
 
@@ -58,6 +67,13 @@ impl LiftWriter {
             let said = u64::from(token) << 32 | u64::from(lift_db.to_bits());
             place(mapping.get(), token).store(said, Ordering::Relaxed);
         }
+    }
+
+    /// The lift in dB said last of the microphone of `token`, by this plugin
+    /// or the one before it.
+    #[must_use]
+    pub fn read(&self, token: u32) -> Option<f32> {
+        said(self.0.as_ref()?.get(), token)
     }
 }
 
@@ -91,9 +107,7 @@ impl LiftReader {
     /// microphone.
     #[must_use]
     pub fn read(&self) -> Option<f32> {
-        let said = place(self.mapping.get(), self.token).load(Ordering::Relaxed);
-        let lift_db = f32::from_bits(said as u32);
-        ((said >> 32) as u32 == self.token && lift_db.is_finite()).then_some(lift_db)
+        said(self.mapping.get(), self.token)
     }
 }
 
@@ -111,6 +125,7 @@ mod tests {
         assert_eq!(reader.read(), None);
         writer.write(token("alsa_input.one"), -3.5);
         assert_eq!((reader.read(), other.read()), (Some(-3.5), None));
+        assert_eq!(writer.read(token("alsa_input.one")), Some(-3.5));
     }
 
     /// FNV-1a's published values for "" and "foobar".

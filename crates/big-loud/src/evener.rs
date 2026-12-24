@@ -1,7 +1,8 @@
 //! Even out: a voice as a radio plays it. A ride brings the voice to
 //! [`TARGET_LUFS`], up or down, and stays there while the voice does: it moves
-//! for a new distance or a new speaker, never for a syllable, which would
-//! flatten the voice. A light compressor then holds the loudest words.
+//! for a new distance, never for a syllable, which would flatten the voice, nor
+//! at once for a softer voice, which may be somebody else's. A light compressor
+//! then holds the loudest words.
 
 use big_bass::biquad::{
     Biquad, BiquadCoeffs, INPUT_LIMIT, WideBiquads, WideCoeffs, finite_clamp, flush_denormal,
@@ -11,10 +12,11 @@ use big_bass::control::Control;
 use crate::db_to_gain;
 use crate::leveler::{k_weighting, lufs};
 
-/// The loudness of one channel the ride brings a voice to. The compressor
-/// takes about 1.5 dB more, so from both speakers the voice plays at the
-/// -18 LUFS that AES TD1008 gives speech.
-const TARGET_LUFS: f32 = -19.5;
+/// The level of one channel the ride brings a voice to. The voice plays 3 dB
+/// under it: the compressor takes about half of that, and the level, which hears
+/// voiced blocks alone, reads over the loudness for the rest. From both speakers
+/// that is the -18 LUFS that AES TD1008 gives speech.
+const TARGET_LUFS: f32 = -18.0;
 
 /// How much of the evening a voice gets: 0 leaves it, 0.63 brings it
 /// to the target, and more only presses the loud words harder.
@@ -27,33 +29,37 @@ const STEP: u32 = 32;
 const BLOCK_S: f32 = 0.01;
 
 /// The most the ride raises and lowers, how fast, and its smoothing.
-const MOST_LIFT_DB: f32 = 24.0;
+const MOST_LIFT_DB: f32 = 36.0;
 const MOST_DROP_DB: f32 = 18.0;
 const LIFT_DB_PER_S: f32 = 40.0;
 const DROP_DB_PER_S: f32 = 60.0;
 const RIDE_S: f32 = 0.1;
+/// The most the lift expected before the voice's level is known raises.
+const MOST_EXPECTED_LIFT_DB: f32 = 15.0;
 /// A lift takes the noise between the words no higher than this, in LUFS.
 const MOST_NOISE_LUFS: f32 = -50.0;
 /// Levels under this are no voice, in LUFS, nor those within
 /// [`OVER_NOISE_DB`] of the noise. The noise is the lowest level heard, rising
 /// by [`NOISE_DB_PER_S`] until the next pause.
-const FLOOR_LUFS: f32 = -60.0;
+const FLOOR_LUFS: f32 = -65.0;
 const OVER_NOISE_DB: f32 = 10.0;
 const NOISE_DB_PER_S: f32 = 3.0;
 
 /// The voice's level averages this much voice, in seconds, without the blocks
 /// [`GATE_DB`] under it.
-const LEVEL_S: f32 = 4.0;
+const LEVEL_S: f32 = 6.0;
 const GATE_DB: f32 = 10.0;
-/// Words this far from the level are a new level, once heard for
-/// [`WORDS_S`], or [`LOUD_WORDS_S`] where they are louder. Words
-/// [`FAR_DB`] softer, as after a shout, take [`FAR_WORDS_S`]. The average then
-/// starts over as if it had heard [`RESTART_S`].
-const NEW_LEVEL_DB: f32 = 6.0;
+/// Words are heard over this long, and louder ones tell a level once they last
+/// [`FEW_WORDS_S`].
 const WORDS_S: f32 = 0.4;
-const LOUD_WORDS_S: f32 = 0.2;
-const FAR_DB: f32 = 15.0;
-const FAR_WORDS_S: f32 = 0.12;
+const FEW_WORDS_S: f32 = 0.2;
+/// Words this far from the level are not of it. Louder ones lower the lift at
+/// once, and are the level after [`LOUD_S`]. Softer ones, which may be somebody
+/// farther away, are after [`SOFT_S`], or half the voice heard while that is
+/// shorter. The average then starts over as if it had heard [`RESTART_S`].
+const NEW_LEVEL_DB: f32 = 4.0;
+const LOUD_S: f32 = 3.0;
+const SOFT_S: f32 = 2.0;
 const RESTART_S: f32 = 1.0;
 /// Words before a pause this long tell nothing of the ones after it.
 const PAUSE_S: f32 = 0.3;
@@ -69,11 +75,19 @@ const RELEASE_S: f32 = 0.2;
 const PRESSED: f32 = 0.6;
 const MOST_PRESSED: f32 = 0.75;
 
-/// The most the ride raises a voice for `share`: from the softest level
-/// that is one.
-pub(crate) fn most_lift_db(share: f32) -> f32 {
-    let whole = (EVEN.sanitize(share) / WHOLE_SHARE).min(1.0);
-    (whole * (TARGET_LUFS - FLOOR_LUFS)).min(MOST_LIFT_DB)
+/// The part of the way to the target the ride brings a voice, for the share
+/// `even` or the `ride` that goes whole.
+fn way(even: f32, ride: bool) -> f32 {
+    if ride {
+        1.0
+    } else {
+        (even / WHOLE_SHARE).min(1.0)
+    }
+}
+
+/// The most the ride raises a voice: from the softest level that is one.
+pub(crate) fn most_lift_db(even: f32, ride: bool) -> f32 {
+    (way(EVEN.sanitize(even), ride) * (TARGET_LUFS - FLOOR_LUFS)).min(MOST_LIFT_DB)
 }
 
 /// Tells a voiced sound, which repeats at the pitch of a voice, from breaths,
@@ -175,8 +189,16 @@ struct Ride {
     /// The voice's average weighted power, 0 until one is heard, and the
     /// seconds of voice it stands for.
     level: f64,
-    heard_s: f32,
+    level_s: f32,
+    /// The words over the level, 0 while none are, and how long they last.
+    loud: f64,
+    loud_s: f32,
+    /// How long the words are under the level, and all the voice heard.
+    soft_s: f32,
+    voice_s: f32,
     lift_db: f32,
+    /// The lift until the level is known.
+    expected_lift_db: f32,
 }
 
 impl Ride {
@@ -188,8 +210,13 @@ impl Ride {
             quiet_s: 0.0,
             noise_lufs: f32::INFINITY,
             level: 0.0,
-            heard_s: 0.0,
+            level_s: 0.0,
+            loud: 0.0,
+            loud_s: 0.0,
+            soft_s: 0.0,
+            voice_s: 0.0,
             lift_db: 0.0,
+            expected_lift_db: 0.0,
         }
     }
 
@@ -203,11 +230,14 @@ impl Ride {
         } else {
             self.quiet_s += self.block_s;
         }
-        if self.level == 0.0 {
+        let mut wanted = if self.level > 0.0 {
+            whole * (TARGET_LUFS - lufs(self.level.max(self.loud)))
+        } else if self.voice_s > 0.0 {
+            self.expected_lift_db
+        } else {
             return;
         }
-        let mut wanted =
-            (whole * (TARGET_LUFS - lufs(self.level))).clamp(-MOST_DROP_DB, MOST_LIFT_DB);
+        .clamp(-MOST_DROP_DB, MOST_LIFT_DB);
         if wanted > 0.0 {
             wanted = wanted.min((MOST_NOISE_LUFS - self.noise_lufs).max(0.0));
         }
@@ -226,32 +256,55 @@ impl Ride {
             self.words.clear();
         }
         self.quiet_s = 0.0;
-        self.heard_s += self.block_s;
-        let most = (WORDS_S / self.block_s) as usize;
-        if self.words.len() == most {
+        self.voice_s += self.block_s;
+        if self.words.len() == self.words_most() {
             self.words.pop_front();
         }
         self.words.push_back(power);
-        let words = self.words.iter().sum::<f64>() / self.words.len() as f64;
-        let heard = |seconds: f32| self.words.len() >= (seconds / self.block_s) as usize;
-        if self.level == 0.0 {
-            if heard(LOUD_WORDS_S) {
-                self.level = words;
-            }
+        if self.words.len() < (FEW_WORDS_S / self.block_s) as usize {
             return;
         }
+        let words = self.words.iter().sum::<f64>() / self.words.len() as f64;
+        let apart = lufs(words) - lufs(self.level);
+        if self.level == 0.0 {
+            self.start_over(words);
+        } else if apart > NEW_LEVEL_DB {
+            self.loud = words;
+            self.loud_s += self.block_s;
+            self.soft_s = 0.0;
+            if self.loud_s < LOUD_S {
+                return;
+            }
+            self.start_over(words);
+        } else if apart < -NEW_LEVEL_DB {
+            if self.words.len() == self.words_most() {
+                self.soft_s += self.block_s;
+            }
+            if self.soft_s >= SOFT_S.min(self.voice_s / 2.0) {
+                self.start_over(words);
+            }
+        } else {
+            self.soft_s = 0.0;
+        }
+        self.loud = 0.0;
+        self.loud_s = 0.0;
+        self.level_s += self.block_s;
         if lufs(power) > lufs(self.level) - GATE_DB {
-            let weight = (self.block_s / self.heard_s.min(LEVEL_S)).min(1.0);
+            let weight = (self.block_s / self.level_s.min(LEVEL_S)).min(1.0);
             self.level += f64::from(weight) * (power - self.level);
         }
-        let apart = lufs(words) - lufs(self.level);
-        if (apart > NEW_LEVEL_DB && heard(LOUD_WORDS_S))
-            || (apart < -NEW_LEVEL_DB && heard(WORDS_S))
-            || (apart < -FAR_DB && heard(FAR_WORDS_S))
-        {
-            self.level = words;
-            self.heard_s = RESTART_S;
-        }
+    }
+
+    /// The blocks [`WORDS_S`] holds.
+    fn words_most(&self) -> usize {
+        (WORDS_S / self.block_s) as usize
+    }
+
+    /// The level is that of `words`.
+    fn start_over(&mut self, words: f64) {
+        self.level = words;
+        self.level_s = RESTART_S;
+        self.soft_s = 0.0;
     }
 
     fn reset(&mut self) {
@@ -260,7 +313,11 @@ impl Ride {
         self.quiet_s = 0.0;
         self.noise_lufs = f32::INFINITY;
         self.level = 0.0;
-        self.heard_s = 0.0;
+        self.level_s = 0.0;
+        self.loud = 0.0;
+        self.loud_s = 0.0;
+        self.soft_s = 0.0;
+        self.voice_s = 0.0;
         self.lift_db = 0.0;
     }
 }
@@ -268,6 +325,8 @@ impl Ride {
 #[derive(Debug)]
 pub(crate) struct Evener {
     share: f32,
+    /// The ride goes all the way at any share.
+    ride_whole: bool,
     /// The K-weighting's two stages, and their coefficients for a reset.
     weighting: (WideCoeffs, WideCoeffs),
     shelf: WideBiquads<1>,
@@ -300,6 +359,7 @@ impl Evener {
         let (shelf, high_pass) = k_weighting(sample_rate);
         Self {
             share: 0.0,
+            ride_whole: false,
             weighting: (shelf, high_pass),
             shelf: WideBiquads::new(shelf),
             high_pass: WideBiquads::new(high_pass),
@@ -320,26 +380,37 @@ impl Evener {
         }
     }
 
-    pub(crate) fn set(&mut self, share: f32) {
+    pub(crate) fn set(&mut self, share: f32, ride_whole: bool) {
         let share = EVEN.sanitize(share);
-        if self.idle() && share > 0.0 {
+        if self.idle() && (share > 0.0 || ride_whole) {
             self.reset();
         }
         self.share = share;
+        self.ride_whole = ride_whole;
+    }
+
+    fn off(&self) -> bool {
+        self.share == 0.0 && !self.ride_whole
     }
 
     /// Off, with its last gain ramped away.
     pub(crate) fn idle(&self) -> bool {
-        self.share == 0.0 && self.gain == 1.0 && self.ramp == 0.0
+        self.off() && self.gain == 1.0 && self.ramp == 0.0
     }
 
     /// Off, its last gain still ramping away.
     pub(crate) fn leaving(&self) -> bool {
-        self.share == 0.0 && !self.idle()
+        self.off() && !self.idle()
     }
 
-    pub(crate) fn lift_db(&self) -> f32 {
-        self.ride.lift_db
+    /// `None` until a voice is heard.
+    pub(crate) fn lift_db(&self) -> Option<f32> {
+        (self.ride.voice_s > 0.0).then_some(self.ride.lift_db)
+    }
+
+    pub(crate) fn expect_lift_db(&mut self, lift_db: f32) {
+        self.ride.expected_lift_db =
+            finite_clamp(lift_db, 0.0, -MOST_DROP_DB, MOST_EXPECTED_LIFT_DB);
     }
 
     /// The linear gain of the next frame, which only frames already heard
@@ -379,7 +450,7 @@ impl Evener {
             let block = self.block_sum / f64::from(self.block_steps);
             self.block_sum = 0.0;
             if !self.told {
-                self.ride.hear(block, share.min(1.0));
+                self.ride.hear(block, way(self.share, self.ride_whole));
             }
         }
         self.press(power as f32, (PRESSED * share).min(MOST_PRESSED));
@@ -449,7 +520,7 @@ impl EvenUndo {
     #[must_use]
     pub fn new(sample_rate: f32, even: f32) -> Self {
         let mut evener = Evener::new(sample_rate);
-        evener.set(even);
+        evener.set(even, false);
         evener.told = true;
         Self {
             evener,
@@ -526,7 +597,7 @@ mod tests {
 
     fn evened(share: f32, input: &[f32]) -> Vec<f32> {
         let mut evener = Evener::new(SR);
-        evener.set(share);
+        evener.set(share, false);
         input
             .iter()
             .map(|&sample| {
@@ -562,7 +633,7 @@ mod tests {
     /// 0.7 dB of the other's, with the pauses that tell a voice from a hum.
     #[test]
     fn any_voice_reaches_the_target() {
-        for peak_db in [-38.0, -16.0, -9.0, -2.0] {
+        for peak_db in [-48.0, -16.0, -9.0, -2.0] {
             let input: Vec<f32> = (0..(12.0 * SR) as usize)
                 .map(|n| {
                     if n % 11_520 >= 7_680 {
@@ -599,15 +670,83 @@ mod tests {
         assert!(most < 1.5, "{most} dB");
     }
 
-    /// After a shout, a voice 25 dB softer ends at most 4 dB under it within a
-    /// second.
-    #[test]
-    fn soft_voice_follows_a_shout() {
-        let mut input = voice(6.0, -1.0);
-        input.extend(voice(4.0, -26.0));
+    /// How far under a voice of 12 s another plays, `softer_db` under it, over
+    /// each of the spans of its own time `spans`.
+    fn under(softer_db: f32, spans: [(f32, f32); 2]) -> [f32; 2] {
+        let mut input = voice(12.0, -20.0);
+        input.extend(voice(8.0, -20.0 - softer_db));
         let output = evened(0.64, &input);
-        let apart = rms_db(&output[seconds(3.0, 6.0)]) - rms_db(&output[seconds(7.0, 10.0)]);
-        assert!(apart.abs() < 4.0, "{apart} dB apart");
+        let first = rms_db(&output[seconds(6.0, 12.0)]);
+        spans.map(|(from, to)| first - rms_db(&output[seconds(12.0 + from, 12.0 + to)]))
+    }
+
+    /// Somebody farther away who says a phrase stays as far, and one who goes
+    /// on speaking, as the same person leaning back does, is brought up. A
+    /// syllable and its pause last 240 ms, of which 160 are voice.
+    #[test]
+    fn softer_voice_waits_its_turn() {
+        for softer_db in [8.0, 14.0, 20.0] {
+            let [phrase, later] = under(softer_db, [(0.0, 2.0), (5.0, 8.0)]);
+            assert!(softer_db - phrase < 2.0, "{softer_db} dB: {phrase}");
+            assert!(later.abs() < 2.0, "{softer_db} dB: {later}");
+        }
+    }
+
+    /// A louder phrase plays near the voice's loudness, and the voice after it
+    /// as before it.
+    #[test]
+    fn loud_phrase_leaves_the_level() {
+        let mut input = voice(12.0, -30.0);
+        input.extend(voice(2.0, -16.0));
+        input.extend(voice(4.0, -30.0));
+        let output = evened(0.64, &input);
+        let before = rms_db(&output[seconds(6.0, 12.0)]);
+        let phrase = rms_db(&output[seconds(12.5, 14.0)]) - before;
+        let after = rms_db(&output[seconds(14.5, 18.0)]) - before;
+        assert!(phrase.abs() < 3.0, "phrase {phrase} dB over");
+        assert!(after.abs() < 2.0, "after it {after} dB over");
+    }
+
+    /// The first word of a recording plays at the lift the last one ended with,
+    /// and a pause before it at none.
+    #[test]
+    fn recording_starts_from_the_last_lift() {
+        let lifted = |expected_db| {
+            let mut evener = Evener::new(SR);
+            evener.set(0.64, false);
+            evener.expect_lift_db(expected_db);
+            for _ in 0..SR as usize {
+                evener.hear(0.0, 0.0);
+            }
+            assert_eq!(evener.lift_db(), None);
+            for sample in voice(0.16, -32.0) {
+                evener.hear(sample, sample);
+            }
+            evener.lift_db().unwrap()
+        };
+        assert_eq!(lifted(0.0), 0.0);
+        let near_last = lifted(12.0);
+        assert!((3.0..=12.0).contains(&near_last), "{near_last} dB");
+        assert!(lifted(f32::NAN).abs() < 0.01);
+    }
+
+    /// The ride asked for whole brings a voice to the target at a share of 0,
+    /// where nothing presses it.
+    #[test]
+    fn whole_ride_needs_no_share() {
+        let input = voice(12.0, -40.0);
+        let mut evener = Evener::new(SR);
+        evener.set(0.0, true);
+        for &sample in &input {
+            evener.hear(sample, sample);
+        }
+        assert_eq!(evener.pressed_db, 0.0);
+        let mut shared = Evener::new(SR);
+        shared.set(WHOLE_SHARE, false);
+        for &sample in &input {
+            shared.hear(sample, sample);
+        }
+        assert_eq!(evener.lift_db(), shared.lift_db());
     }
 
     /// Breaths and keys, which have no pitch, and silence leave the lift where
@@ -619,16 +758,16 @@ mod tests {
         let breaths = syllables(4.0, -22.0, |n| noise[n % noise.len()]);
         for between in [breaths, vec![0.0; 4 * SR as usize]] {
             let mut evener = Evener::new(SR);
-            evener.set(0.64);
+            evener.set(0.64, false);
             for sample in voice(6.0, -30.0) {
                 evener.hear(sample, sample);
             }
-            let lift_db = evener.lift_db();
+            let lift_db = evener.lift_db().unwrap();
             assert!(lift_db > 6.0, "{lift_db} dB");
             for sample in between {
                 evener.hear(sample, sample);
             }
-            assert!((evener.lift_db() - lift_db).abs() < 0.5);
+            assert!((evener.lift_db().unwrap() - lift_db).abs() < 0.5);
         }
     }
 
@@ -641,15 +780,15 @@ mod tests {
             .map(|sample| sample + db_to_gain(-62.0) * next())
             .collect();
         let mut evener = Evener::new(SR);
-        evener.set(0.64);
+        evener.set(0.64, false);
         for &sample in &input {
             evener.hear(sample, sample);
         }
         // Uniform noise is 4.8 dB under its peak; the weighting adds under 4 dB.
         assert!(
-            (8.0..18.0).contains(&evener.lift_db()),
+            (8.0..18.0).contains(&evener.lift_db().unwrap()),
             "{}",
-            evener.lift_db()
+            evener.lift_db().unwrap()
         );
     }
 
@@ -658,11 +797,11 @@ mod tests {
         let input = voice(1.0, -12.0);
         assert_eq!(evened(0.0, &input), input);
         let mut evener = Evener::new(SR);
-        evener.set(1.0);
+        evener.set(1.0, false);
         for &sample in &voice(5.0, -12.0) {
             evener.hear(sample, sample);
         }
-        evener.set(0.0);
+        evener.set(0.0, false);
         for _ in 0..SR as usize * 4 {
             evener.hear(0.0, 0.0);
         }
@@ -675,7 +814,7 @@ mod tests {
         for (peak_db, joined) in [(-30.0, 0.0), (-6.0, 0.0), (-30.0, 5.0), (-6.0, 5.0)] {
             let input = voice(20.0, peak_db);
             let mut evener = Evener::new(SR);
-            evener.set(0.9);
+            evener.set(0.9, false);
             let mut undo = EvenUndo::new(SR, 0.9);
             undo.set_later_volume(0.5);
             let mut recovered = Vec::new();
@@ -683,7 +822,7 @@ mod tests {
                 let played = sample * evener.gain();
                 evener.hear(sample, sample);
                 if n >= (joined * SR) as usize {
-                    undo.set_lift_db(evener.lift_db());
+                    undo.set_lift_db(evener.lift_db().unwrap_or(0.0));
                     recovered.push(undo.process(played * 0.5) / 0.5);
                 }
             }

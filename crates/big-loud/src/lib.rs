@@ -31,6 +31,8 @@ pub const LEVEL: Control = Control::new(0.0, 1.0, 0.0);
 pub const TARGET_LUFS: Control = Control::new(-30.0, -10.0, -16.0);
 /// [`LoudnessParams::night`]: on above 0.5.
 pub const NIGHT: Control = Control::new(0.0, 1.0, 0.0);
+/// [`LoudnessParams::ride`]: on above 0.5.
+pub const RIDE: Control = Control::new(0.0, 1.0, 0.0);
 /// Night mode takes peaks over this, at this ratio, with no makeup: an
 /// explosion comes down while dialogue, under it, stays.
 const NIGHT_THRESHOLD_DB: f32 = -12.0;
@@ -154,6 +156,9 @@ pub struct LoudnessParams {
     pub night: bool,
     /// Even out: how close a voice comes to one loudness ([`EVEN`]).
     pub even: f32,
+    /// Bring a voice all the way to that loudness, whatever [`Self::even`]
+    /// is: it then only presses the loud words.
+    pub ride: bool,
     /// Output ceiling in dBFS: the limiter holds the true peak under this.
     pub ceiling_db: f32,
     /// Dry/wet mix. 1.0 = fully processed. 0.0 = pass through.
@@ -183,7 +188,7 @@ impl LoudnessParams {
         db_to_gain(
             makeup_db
                 + even_volume(self.level, self.night) * leveler::MOST_RAISE_DB
-                + evener::most_lift_db(self.even),
+                + evener::most_lift_db(self.even, self.ride),
         )
     }
 }
@@ -203,6 +208,7 @@ impl Default for LoudnessParams {
             target_lufs: TARGET_LUFS.default as f32,
             night: NIGHT.default > 0.5,
             even: EVEN.default as f32,
+            ride: RIDE.default > 0.5,
             ceiling_db: CEILING_DB.default as f32,
             mix: MIX.default as f32,
             release_ms: RELEASE_MS.default as f32,
@@ -400,7 +406,7 @@ impl LoudnessProcessor {
         self.bypass = p.bypass;
         self.mix.set(MIX.sanitize(p.mix));
         self.compressor.set_amount(amount, ceiling_db);
-        self.evener.set(p.even);
+        self.evener.set(p.even, p.ride);
         self.leveler.set(
             even_volume(p.level, p.night),
             TARGET_LUFS.sanitize(p.target_lufs),
@@ -438,9 +444,16 @@ impl LoudnessProcessor {
         self.limiter.latency()
     }
 
-    /// How far Even out's ride moves the voice now, in dB.
-    pub fn even_lift_db(&self) -> f32 {
+    /// How far Even out's ride moves the voice now, in dB; `None` until it
+    /// hears one.
+    pub fn even_lift_db(&self) -> Option<f32> {
         self.evener.lift_db()
+    }
+
+    /// Move a voice by `lift_db` from its first sound until its level is known:
+    /// what [`Self::even_lift_db`] last told of the same microphone.
+    pub fn expect_even_lift_db(&mut self, lift_db: f32) {
+        self.evener.expect_lift_db(lift_db);
     }
 
     /// The gain the limiter plays now, linear: 1 while it takes nothing.
@@ -547,6 +560,7 @@ mod tests {
                 target_lufs: TARGET_LUFS.default as f32,
                 night: false,
                 even: 0.0,
+                ride: false,
                 bypass: true,
                 ..Default::default()
             },
@@ -566,6 +580,7 @@ mod tests {
                     target_lufs: TARGET_LUFS.default as f32,
                     night: false,
                     even: 0.0,
+                    ride: false,
                     amount: 0.0,
                     mix: 0.0,
                     ceiling_db: 0.0,
@@ -598,6 +613,7 @@ mod tests {
                     target_lufs: TARGET_LUFS.default as f32,
                     night: false,
                     even: 0.0,
+                    ride: false,
                     amount: 0.8,
                     ceiling_db: -1.0,
                     mix: 1.0,
@@ -675,6 +691,7 @@ mod tests {
                 target_lufs: TARGET_LUFS.default as f32,
                 night: false,
                 even: 0.0,
+                ride: false,
                 amount: 0.9,
                 ceiling_db: -3.0,
                 mix: 0.7,
@@ -709,6 +726,7 @@ mod tests {
                     target_lufs: TARGET_LUFS.default as f32,
                     night: false,
                     even: 0.0,
+                    ride: false,
                     amount: 0.0,
                     ceiling_db: 0.0,
                     mix: 1.0,
@@ -739,6 +757,7 @@ mod tests {
             target_lufs: TARGET_LUFS.default as f32,
             night: false,
             even: 0.0,
+            ride: false,
             amount: 0.0,
             ceiling_db: 0.0,
             mix: 1.0,
@@ -757,6 +776,7 @@ mod tests {
                     target_lufs: TARGET_LUFS.default as f32,
                     night: false,
                     even: 0.0,
+                    ride: false,
                     release_ms: 5.0,
                     ..slow
                 });
@@ -812,6 +832,7 @@ mod tests {
             target_lufs: TARGET_LUFS.default as f32,
             night: false,
             even: 0.0,
+            ride: false,
             amount: 0.3,
             ceiling_db: -1.0,
             mix: 1.0,
@@ -846,6 +867,7 @@ mod tests {
                     target_lufs: TARGET_LUFS.default as f32,
                     night: false,
                     even: 0.0,
+                    ride: false,
                     ceiling_db: -1.0,
                     mix: 1.0,
                     release_ms: 100.0,
@@ -872,6 +894,7 @@ mod tests {
             target_lufs: TARGET_LUFS.default as f32,
             night: false,
             even: 0.0,
+            ride: false,
             amount: 1.0,
             ceiling_db: 0.0,
             mix: 1.0,
@@ -906,6 +929,7 @@ mod tests {
         let params = LoudnessParams {
             level: 0.0,
             even: 1.0,
+            ride: false,
             amount: 0.0,
             limiter: false,
             ..Default::default()
@@ -933,6 +957,7 @@ mod tests {
                 target_lufs: TARGET_LUFS.default as f32,
                 night: false,
                 even: 0.0,
+                ride: false,
                 amount: 1.0,
                 ..LoudnessParams::default()
             },
@@ -974,6 +999,7 @@ mod tests {
                 target_lufs: TARGET_LUFS.default as f32,
                 night: false,
                 even: 0.0,
+                ride: false,
                 amount: 1.0,
                 ..LoudnessParams::default()
             },
@@ -1013,6 +1039,7 @@ mod tests {
             target_lufs: TARGET_LUFS.default as f32,
             night: false,
             even: 0.0,
+            ride: false,
             amount: 0.0,
             ceiling_db: 0.0,
             mix: 1.0,
@@ -1035,6 +1062,7 @@ mod tests {
             target_lufs: TARGET_LUFS.default as f32,
             night: false,
             even: 0.0,
+            ride: false,
             limiter: false,
             ..on
         });
@@ -1066,6 +1094,7 @@ mod tests {
             let on = LoudnessParams {
                 level,
                 even,
+                ride: false,
                 amount: 0.0,
                 ceiling_db: 0.0,
                 limiter: true,
@@ -1077,6 +1106,7 @@ mod tests {
             p.set_params(LoudnessParams {
                 level: 0.0,
                 even: 0.0,
+                ride: false,
                 limiter: false,
                 ..on
             });
@@ -1099,6 +1129,7 @@ mod tests {
                 target_lufs: TARGET_LUFS.default as f32,
                 night: false,
                 even: 0.0,
+                ride: false,
                 amount: 0.0,
                 ceiling_db: 0.0,
                 mix: 1.0,

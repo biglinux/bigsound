@@ -120,6 +120,22 @@ wireplumber.profiles = {
   }
 }
 EOF
+# Under the name of BigSound's own configuration, which it hides: the metadata
+# the core's tests write to, whichever BigSound the machine has installed.
+cat >"$XDG_CONFIG_HOME/wireplumber/wireplumber.conf.d/80-bigsound.conf" <<'EOF'
+wireplumber.components = [
+  {
+    name = metadata.lua, type = script/lua
+    arguments = { metadata.name = bigsound-devices }
+    provides = metadata.bigsound-devices
+  }
+]
+wireplumber.profiles = {
+  bigsound-test = {
+    metadata.bigsound-devices = required
+  }
+}
+EOF
 
 pipewire >"$runtime_dir/pipewire.log" 2>&1 &
 pipewire_pid=$!

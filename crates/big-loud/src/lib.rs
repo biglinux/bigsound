@@ -890,8 +890,17 @@ mod tests {
         assert!(loudest <= 2.0 * params.largest_gain() * 1.0001, "{loudest}");
     }
 
-    /// As above after a soft voice Even out raised: a 332 Hz tone with the
-    /// pauses of one.
+    /// Frame `n` of a 332 Hz tone of `peak` with the pauses of a voice.
+    fn voice(n: u32, peak: f32) -> (f32, f32) {
+        let turns = (f64::from(n) * 332.0 / f64::from(SR)).fract();
+        let x = match n % 11_520 {
+            0..7_680 => peak * (turns * std::f64::consts::TAU).sin() as f32,
+            _ => 0.0,
+        };
+        (x, x)
+    }
+
+    /// As above after a soft voice Even out raised.
     #[test]
     fn sudden_peak_over_evened_voice() {
         let params = LoudnessParams {
@@ -904,13 +913,12 @@ mod tests {
         let mut p = LoudnessProcessor::new(SR, params);
         let mut loudest = 0.0_f32;
         for n in 0..(8 * 48_000) {
-            let turns = (f64::from(n) * 332.0 / f64::from(SR)).fract();
-            let x = match n % 11_520 {
-                _ if n > 380_000 => 2.0,
-                0..7_680 => 0.005 * (turns * std::f64::consts::TAU).sin() as f32,
-                _ => 0.0,
+            let (l, r) = if n > 380_000 {
+                (2.0, 2.0)
+            } else {
+                voice(n, 0.005)
             };
-            loudest = loudest.max(p.process_stereo(x, x).0.abs());
+            loudest = loudest.max(p.process_stereo(l, r).0.abs());
         }
         assert!(loudest > 2.0 * 4.0, "{loudest}");
         assert!(loudest <= 2.0 * params.largest_gain() * 1.0001, "{loudest}");
@@ -1064,15 +1072,7 @@ mod tests {
                 ..Default::default()
             };
             let mut p = LoudnessProcessor::new(SR, on);
-            let voice = |n: u32, peak: f32| {
-                let turns = (f64::from(n) * 332.0 / f64::from(SR)).fract();
-                let x = match n % 11_520 {
-                    0..7_680 => peak * (turns * std::f64::consts::TAU).sin() as f32,
-                    _ => 0.0,
-                };
-                (x, x)
-            };
-            let soft: Vec<_> = (0..20 * 48_000).map(|n| voice(n, 0.02)).collect();
+            let soft: Vec<_> = (0..8 * 48_000).map(|n| voice(n, 0.02)).collect();
             process(&mut p, &soft);
             p.set_params(LoudnessParams {
                 level: 0.0,

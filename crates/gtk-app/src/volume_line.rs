@@ -134,11 +134,26 @@ impl VolumeLine {
                 (line.write)(Change::Muted(mute.is_active()));
             }
         });
-        // Enter on a number means to hear it, the one already set too.
+        // Enter on a number means to hear it, the one already set too, but
+        // not on one refused. Once Enter is told, the text is the volume's
+        // again, so what was typed is judged as it changes.
         if let Some(entry) = self.percent.delegate().and_downcast::<gtk::Text>() {
+            let taken = Rc::new(Cell::new(false));
+            let (percent, typed) = (self.percent.downgrade(), Rc::clone(&taken));
+            entry.connect_changed(move |entry| {
+                if percent
+                    .upgrade()
+                    .is_some_and(|percent| percent.is_editing())
+                {
+                    typed.set(mixer::volume_typed(&entry.text()).is_some());
+                }
+            });
             let mute = self.mute.downgrade();
             entry.connect_activate(move |_| {
-                if let Some(mute) = mute.upgrade().filter(|mute| mute.is_active()) {
+                if let Some(mute) = mute
+                    .upgrade()
+                    .filter(|mute| taken.get() && mute.is_active())
+                {
                     mute.set_active(false);
                 }
             });

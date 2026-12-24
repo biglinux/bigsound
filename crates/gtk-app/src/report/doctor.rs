@@ -73,16 +73,13 @@ impl Doctor {
     /// The checks that found a problem, without the settings' while the sound
     /// service, which holds them, does not answer.
     pub(crate) fn points(&self) -> impl Iterator<Item = &Check> {
-        let problem = |check: &&Check| check.status == "problem";
-        let away = self
-            .checks
-            .iter()
-            .filter(problem)
-            .any(|check| check.id == "pipewire.dump");
-        self.checks
-            .iter()
-            .filter(problem)
+        let away = self.problems().any(|check| check.id == "pipewire.dump");
+        self.problems()
             .filter(move |check| !(away && check.id == "state.read"))
+    }
+
+    fn problems(&self) -> impl Iterator<Item = &Check> {
+        self.checks.iter().filter(|check| check.status == "problem")
     }
 }
 
@@ -118,7 +115,7 @@ fn outcome(status: Option<i32>, stdout: &str, stderr: &str) -> Outcome {
     let doctor = serde_json::from_str::<Doctor>(stdout)
         .ok()
         .filter(|doctor| {
-            doctor.problems == doctor.points().count()
+            doctor.problems == doctor.problems().count()
                 && status == if doctor.problems == 0 { 0 } else { 1 }
         });
     match doctor {
@@ -479,6 +476,16 @@ mod tests {
         let report = |status, stdout: &str| outcome(status, stdout, "");
         assert!(matches!(report(Some(0), &clean), Outcome::Report(doctor) if doctor.problems == 0));
         assert!(matches!(report(Some(1), &two), Outcome::Report(doctor) if doctor.problems == 2));
+        // Without PipeWire the settings do not read either: one point for both.
+        let error = json!({"error": "no answer"});
+        let away = printed(json!([
+            check("pipewire.dump", "problem", "no answer", error.clone()),
+            check("state.read", "problem", "no answer", error)
+        ]));
+        assert!(matches!(
+            report(Some(1), &away),
+            Outcome::Report(doctor) if doctor.problems == 2 && doctor.points().count() == 1
+        ));
         // A status that disagrees with the problems, a count that disagrees
         // with the checks, text that is not the object, or a signal, is the
         // command failing.

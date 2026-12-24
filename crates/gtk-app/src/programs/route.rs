@@ -143,9 +143,10 @@ pub(super) fn filtered(graph: &Graph, node: &Node) -> bool {
 }
 
 /// Where the stream `node` plays, or records from when `recording`, and the
-/// `node.name` of the device chosen for it, empty while it follows the
-/// device in use. A `filtered` stream plays on the device in use. The sound
-/// plays on the outputs of `together` besides it.
+/// device chosen for it: its `node.name`, the target as written for one that
+/// is away, empty while it follows the device in use. A `filtered` stream plays
+/// on the device in use. The sound plays on the outputs of `together` besides
+/// it.
 pub(super) fn place(
     graph: &Graph,
     node: &Node,
@@ -160,13 +161,20 @@ pub(super) fn place(
     let pinned = graph.pinned_to(node.id).and_then(|id| graph.node(id));
     let place = match pinned.filter(|_| !filtered) {
         Some(device) => Some((device, device_naming(graph, device, recording))),
+        // Sent to a device that is away, it plays on the one in use alone.
+        None if !filtered && graph.sent_to(node.id).is_some() => {
+            in_use.map(|device| (device, device_naming(graph, device, recording)))
+        }
         None => in_use.map(|device| (device, following(graph, device, recording, together))),
     };
     let place = place.map(|(device, naming)| Place {
         device: device.id,
         naming,
     });
-    let chosen = pinned.map(|device| device.name.clone()).unwrap_or_default();
+    let chosen = match pinned {
+        Some(device) => device.name.clone(),
+        None => graph.sent_to(node.id).unwrap_or_default().to_owned(),
+    };
     (place, chosen)
 }
 

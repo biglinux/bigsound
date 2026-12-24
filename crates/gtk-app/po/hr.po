@@ -1718,40 +1718,9 @@ msgstr "Mala glasnoća, zvuk na pogrešnom mjestu ili nikakav zvuk"
 msgid "Sound"
 msgstr "Zvuk"
 
-msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
-msgstr ""
-"BigSound uči i boju vašeg glasa kako bi vas prepoznao kad se stiša vlastita "
-"glasnoća mikrofona. U datoteku {file} sprema samo sažetak tonova vašeg glasa, "
-"nikad snimku ni ono što govorite. Ostaje na ovom računalu i nikamo se ne "
-"šalje. Da bi vaš glas bio zaboravljen, izbrišite datoteku."
-
-msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
-msgstr ""
-"Glasnoća je postavljena. Nastavite govoriti kako bi BigSound naučio boju "
-"vašeg glasa ili završite sada."
-
 msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
 msgstr ""
 "Uči boju vašeg glasa i sprema je u datoteku {file}. Nikamo se ne šalje."
-
-msgid "Learning the timbre of your voice"
-msgstr "Učenje boje vašeg glasa"
-
-msgid "Finish now"
-msgstr "Završi sada"
-
-msgid "Finishing…"
-msgstr "Završavanje…"
-
-msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
-msgstr ""
-"Boja vašeg glasa spremljena je u datoteku {file}. Ostaje na ovom računalu i "
-"nikamo se ne šalje."
-
-msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
-msgstr ""
-"Boja vašeg glasa nije spremljena. Da biste je spremili, ponovite prilagodbu i "
-"nastavite govoriti dok se traka ne ispuni."
 
 msgid "Adjust the volume automatically"
 msgstr "Prilagođavaj glasnoću automatski"
@@ -1766,8 +1735,8 @@ msgstr ""
 "Dok je uključeno „Ujednačavanje“, glasnoća ne prelazi 100 %, a na mikrofonu "
 "bez vlastite kontrole glasnoće ostaje na 100 %"
 
-msgid "Follows the voice nearest the microphone and ignores quieter ones"
-msgstr "Prati glas najbliži mikrofonu i zanemaruje tiše glasove"
+msgid "Keeps your voice at an even loudness"
+msgstr ""
 
 msgid "The volume stays where you leave it"
 msgstr "Glasnoća ostaje gdje je ostavite"

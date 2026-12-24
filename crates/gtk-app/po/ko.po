@@ -1627,40 +1627,9 @@ msgstr "음량이 작거나, 소리가 엉뚱한 곳에서 나거나, 전혀 나
 msgid "Sound"
 msgstr "소리"
 
-msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
-msgstr ""
-"BigSound는 마이크 자체의 음량이 낮춰졌을 때도 사용자를 알아볼 수 있도록 목소"
-"리의 음색도 학습합니다. {file}에는 목소리 음색의 요약만 저장하며, 녹음이나 말"
-"한 내용은 절대 저장하지 않습니다. 이 요약은 이 컴퓨터에만 남고 어디로도 전송"
-"되지 않습니다. 목소리 정보를 지우려면 이 파일을 삭제하세요."
-
-msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
-msgstr ""
-"음량이 설정되었습니다. BigSound가 목소리의 음색을 학습하도록 계속 말하거나 지"
-"금 마치세요."
-
 msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
 msgstr ""
 "목소리의 음색을 학습해 {file}에 저장합니다. 어디로도 전송되지 않습니다."
-
-msgid "Learning the timbre of your voice"
-msgstr "목소리의 음색을 학습하는 중"
-
-msgid "Finish now"
-msgstr "지금 마치기"
-
-msgid "Finishing…"
-msgstr "마치는 중…"
-
-msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
-msgstr ""
-"목소리의 음색이 {file}에 저장되어 있습니다. 이 컴퓨터에만 남고 어디로도 전송"
-"되지 않습니다."
-
-msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
-msgstr ""
-"목소리의 음색이 저장되지 않았습니다. 저장하려면 다시 조정하고 막대가 찰 때까"
-"지 계속 말하세요."
 
 msgid "Adjust the volume automatically"
 msgstr "음량 자동 조정"
@@ -1675,8 +1644,8 @@ msgstr ""
 "‘고르게 하기’가 켜져 있으면 음량이 100%를 넘지 않으며, 자체 음량 조절이 없는 "
 "마이크에서는 100%로 유지됩니다"
 
-msgid "Follows the voice nearest the microphone and ignores quieter ones"
-msgstr "마이크에 가장 가까운 목소리를 따라가고 더 작은 목소리는 무시합니다"
+msgid "Keeps your voice at an even loudness"
+msgstr ""
 
 msgid "The volume stays where you leave it"
 msgstr "음량은 설정한 그대로 유지됩니다"

@@ -74,7 +74,7 @@ impl Take {
         Self {
             // Each take is judged on its own speech, not a level an earlier
             // louder one settled.
-            speech: FeatureExtractor::of_envelope(),
+            speech: FeatureExtractor::new(),
             voice: Vec::with_capacity(WANTED),
             heard: 0,
             recent: VecDeque::new(),

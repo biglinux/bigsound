@@ -209,25 +209,30 @@ On a microphone the compressor stays off and Even out runs in its place
 (`bigloud:even`, 0 to 1). It brings a voice to one loudness, as a radio does,
 in two parts:
 
-- A ride follows the average of the last 4 s of voice and brings it to
-  -19.5 LUFS: up by at most 24 dB at 40 dB/s, down by at most 18 dB at 60 dB/s.
-  Words more than 6 dB from that average, for 0.4 s (0.2 s when louder, 0.12 s
-  when over 15 dB softer), start it over, so a new distance from the microphone is made up for within about a
-  second. It never follows a syllable: a gain that does flattens the voice and
-  pumps.
+- A ride follows the average of the last 6 s of voice and brings it to
+  -18 LUFS: up by at most 36 dB at 40 dB/s, down by at most 18 dB at 60 dB/s.
+  Words more than 4 dB louder than that average lower the gain at once, and
+  become the new average after 3 s. Words more than 4 dB softer wait 2 s of
+  voice, or half of what was heard while that is shorter, since they may be
+  somebody farther away. It never follows a syllable: a gain that does flattens
+  the voice and pumps.
 - A compressor then takes 2.5:1 of what lies more than 4 dB over the target,
   with a 10 ms attack and a 200 ms release.
 
 The voice ends near -21 LUFS on one channel, which plays from two speakers at
 -18 LUFS, the loudness AES TD1008 gives speech. A share of 0.63, the middle of
 the slider, already brings the voice all the way; more raises the ratio, up to
-4:1.
+4:1. Where the automatic volume is on, `bigloud:ride` brings the voice all the
+way whatever the share, and the share only presses its loud words.
+
+A recording starts from the gain the last one ended with, by at most 15 dB up,
+so its first words already play near their loudness.
 
 Only a voiced sound moves the ride: one that repeats at 70 to 400 Hz, over
--60 LUFS and 10 dB over the noise between the words. Breaths, keys and pauses
+-65 LUFS and 10 dB over the noise between the words. Breaths, keys and pauses
 keep the gain the voice had, and a lift never takes the noise past -50 LUFS. A
 whisper alone is not raised. Somebody else speaking near the microphone is a
-voice, and is raised like one.
+voice, and is raised like one once they speak alone for those 2 s.
 
 The limiter looks 1.5 ms ahead and detects inter-sample peaks with 4×
 oversampling (BS.1770-4). The output stays at the ceiling, within 0.1 dB,

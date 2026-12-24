@@ -7,15 +7,15 @@
 //! What they do not share is authority. A pass runs for a few seconds while the
 //! person is speaking into their microphone on purpose, so it may move the
 //! volume anywhere. The daemon runs all day next to televisions, other people and
-//! open windows, so it learns the level of the voice nearest the microphone and
-//! lets no quieter voice raise the volume (see `voice_level`), inside the limits
-//! somebody drew, where they drew any.
+//! open windows, so it only keeps the voice inside what the microphone takes (see
+//! `input_level`), inside the limits somebody drew, where they drew any. The
+//! voice graph brings the voice to its loudness.
 
 mod calibration;
 mod control;
 mod features;
+mod input_level;
 mod session;
-mod voice_level;
 pub(crate) mod voice_memory;
 pub use calibration::{CompletedCalibration, Progress, calibrate_held};
 
@@ -27,22 +27,19 @@ use log::{debug, error, info, warn};
 
 use crate::config::{
     AppSettings, CALIBRATION_TARGET_DBFS, CompressorConfig, DeviceCalibration, MicrophoneChain,
-    NoiseModel, VOICE_LEVEL_MARGIN_DB, VoiceEvidence, VoiceProfile,
+    NoiseModel,
 };
-#[cfg(test)]
-use crate::gain_policy::GainPolicy;
 use crate::gain_policy::NOISE_MARGIN_DB;
 use crate::pipeline::capture::even_undo;
-use crate::services::audio_monitor::{
-    AnalyzerConfig, AudioMonitor, Event, MonitorConfig, SpectrumFrame, band_range_hz,
-};
-use crate::services::pipewire::Source;
+use crate::services::audio_monitor::{AudioMonitor, Event, MonitorConfig, SpectrumFrame};
+use crate::services::pipewire::{Reading, Source};
 use bigsound_core::metadata::Capturing;
 
 use crate::voice_curve::{Applied, VoiceCurves};
-use control::{SourceController, volume_changed};
+use control::{PassController, volume_changed};
 pub(crate) use features::FeatureExtractor;
-use voice_level::Speaker;
+use input_level::{InputLevel, Placement};
+use session::WriteResult;
 
 /// How often the daemon checks whether a calibration pass has released the
 /// capture volume. Only while a pass holds it; otherwise nothing wakes the
@@ -55,15 +52,11 @@ const STALE_AUDIO: Duration = Duration::from_millis(250);
 /// device can suspend. Holding the meter open costs about 331 wakeups/s
 /// and keeps the ALSA node out of `S` for as long as it lives.
 const DEMAND_GRACE: Duration = Duration::from_secs(2);
-// Keep 20 Hz decisions, but coalesce expensive CLI write/readback transactions.
-// Pending rate-limited steps accumulate; this is not a second gain controller.
+/// A pass writes no more often than this; its rate-limited steps accumulate.
 const WRITE_INTERVAL: Duration = Duration::from_millis(200);
 /// How long a failed volume write rests before the daemon reads the volume
 /// again and goes on from it: a busy session answers late.
 const WRITE_RETRY: Duration = Duration::from_secs(5);
-/// The most PipeWire makes up for a hardware mixer whose steps are coarse. A
-/// larger software volume is one the mixer does not have.
-const MIXER_STEP_DB: f32 = 3.0;
 /// A pass ends early once the volume has stopped moving for this long. Nobody
 /// should stand there talking at a finished job.
 const SETTLED_FOR: Duration = Duration::from_millis(1500);
@@ -72,11 +65,6 @@ const SETTLED_FOR: Duration = Duration::from_millis(1500);
 /// syllable with the room behind it is no measurement of how somebody talks.
 /// The window shows it filling as the person speaks.
 pub const WANTED_VOICE_S: f64 = 3.0;
-/// Speech a pass learns the timbre of the voice from, what it heard while it
-/// set the volume included.
-pub const TIMBRE_VOICE_S: f64 = crate::voice_curve::RECOGNIZED_AFTER_S;
-/// How long a pass that set the volume waits for that speech.
-const TIMBRE_WITHIN: Duration = Duration::from_secs(60);
 /// Voiced audio a pass needs before it believes somebody spoke to it. Half a
 /// second of real speech; a door closing is shorter, and a whole pass of nothing
 /// never reaches it.
@@ -101,49 +89,18 @@ pub struct Outcome {
     /// True when the pass put the microphone back where it found it, because it
     /// never heard anybody and has no business changing anything.
     pub volume_restored: bool,
-    /// Spectral/level evidence for the daemon's conservative heuristic
-    /// later (not speaker identification). Absent when nobody spoke, since then nothing was observed.
-    #[serde(skip)]
-    pub voice: Option<VoiceEvidence>,
-}
-
-/// Split of the legacy spectral-shape index. The statistic is a difference of
-/// mean logarithmic band magnitudes, not a ratio of integrated band energies.
-/// Distance, reverberation, microphone direction and EQ can all change it.
-/// It cannot establish identity or reliably distinguish TV from a nearby voice.
-const TILT_SPLIT_HZ: f64 = 2000.0;
-
-/// Preserve the persisted index definition; changing to energy requires an
-/// explicit calibration format migration, not silently reusing old thresholds.
-fn tilt_db(frame: &SpectrumFrame, config: &AnalyzerConfig) -> Option<f64> {
-    let (mut low, mut low_n, mut high, mut high_n) = (0.0_f64, 0_u32, 0.0_f64, 0_u32);
-    for (index, band) in frame.bands_db.iter().enumerate() {
-        let Some((start, _end)) = band_range_hz(config, index) else {
-            continue;
-        };
-        let value = f64::from(*band);
-        if !value.is_finite() {
-            continue;
-        }
-        if start >= TILT_SPLIT_HZ {
-            high += value;
-            high_n += 1;
-        } else {
-            low += value;
-            low_n += 1;
-        }
-    }
-    (low_n > 0 && high_n > 0).then(|| high / f64::from(high_n) - low / f64::from(low_n))
 }
 
 /// The raw floor this controller measures is what the microphone's own converter
 /// produces, not what the chain delivers: with noise reduction on, that hiss is
 /// gone by the time anybody hears it. Vetoing a boost over it blocks every mic
-/// whose converter is noisy: most built-in and webcam microphones. `chain`
-/// holds the settings the voice graph the meter hears plays, `None` for the
-/// raw device.
-fn noise_ceiling(chain: Option<&AppSettings>) -> Option<f64> {
-    noise_ceiling_after(filters_noise(chain))
+/// whose converter is noisy: most built-in and webcam microphones. The meter
+/// hears the noise filter's output when `filtered`: only a voice heard through
+/// its noise needs a ceiling.
+fn noise_ceiling(filtered: bool) -> Option<f64> {
+    // A margin under the level we are aiming for, not a fixed dBFS.
+    (!filtered && !meter_denoises(filtered))
+        .then(|| f64::from(CALIBRATION_TARGET_DBFS) - NOISE_MARGIN_DB)
 }
 
 /// Whether the voice graph of `chain` runs the noise filter.
@@ -155,14 +112,6 @@ fn filters_noise(chain: Option<&AppSettings>) -> bool {
 /// also where the microphone plays without the noise filter, `filtered` off.
 fn meter_denoises(filtered: bool) -> bool {
     !filtered && NoiseModel::Dfn3.plugin_available()
-}
-
-/// The noise ceiling of a meter that hears the noise filter's output when
-/// `filtered`: only a voice heard through its noise needs one.
-fn noise_ceiling_after(filtered: bool) -> Option<f64> {
-    // A margin under the level we are aiming for, not a fixed dBFS.
-    (!filtered && !meter_denoises(filtered))
-        .then(|| f64::from(CALIBRATION_TARGET_DBFS) - NOISE_MARGIN_DB)
 }
 
 /// Analyze at the same 20 Hz cadence as the controller instead of computing
@@ -185,22 +134,6 @@ fn agc_monitor_config(meter: &Source, filtered: bool) -> Result<MonitorConfig, S
 /// The audio one analyzed frame of `config` advances, in seconds.
 fn hop_seconds(config: &MonitorConfig) -> f64 {
     config.hop_size as f64 / f64::from(config.analyzer.sample_rate)
-}
-
-/// The controller settings a pass runs with: a correction bound wide enough to
-/// carry a weak microphone the whole way to 300%, and a boost extreme that gets
-/// it there while somebody is still talking.
-#[cfg(test)]
-fn pass_config(base_db: f64, noise_ceiling_dbfs: Option<f64>) -> crate::gain_policy::Config {
-    crate::gain_policy::Config {
-        target_speech_dbfs: f64::from(CALIBRATION_TARGET_DBFS),
-        noise_ceiling_dbfs,
-        max_boost_db: (control::MAX_VOL_DB - base_db).max(0.0),
-        min_digital_db: (control::MIN_VOL_DB - base_db).min(0.0),
-        rise_ceil_db_per_s: 8.0,
-        track_release_s: 0.0,
-        ..crate::gain_policy::Config::default()
-    }
 }
 
 /// What wakes the daemon. It sleeps until one of these arrives.
@@ -472,13 +405,8 @@ struct Daemon<'a> {
     /// Its own for every monitor, so a late event of a replaced one is dropped.
     monitor_generation: u64,
     wake: mpsc::Sender<Wake>,
-    controller: SourceController,
+    level: InputLevel,
     clock: session::FrameClock,
-    /// What the voice may look like inside limits somebody drew; without
-    /// them, the level learned tells the person's voice from the others.
-    voice_profile: Option<VoiceProfile>,
-    /// The voice a calibration measured, as the meter hears it.
-    measured: Option<VoiceProfile>,
     /// The microphone's key in BigSound's script, which names its input port.
     key: String,
     /// The settings of the voice graph the meter hears.
@@ -487,8 +415,8 @@ struct Daemon<'a> {
     curves: VoiceCurves,
     /// The meter hears the voice after the echo canceler.
     canceled: bool,
-    /// The compressor of `chain` the meter undoes; `None` while it hears the
-    /// sound as recorded.
+    /// The compressor of `chain` the meter undoes, with the ride before it;
+    /// `None` while it hears the sound as recorded.
     undone: Option<CompressorConfig>,
     /// PipeWire applies the whole volume: the microphone has none.
     software_only: bool,
@@ -508,7 +436,6 @@ struct Daemon<'a> {
     idle_since: Option<Instant>,
     last_audio: Instant,
     last_log: Instant,
-    last_write: Option<Instant>,
     /// When to go on after a failed write.
     recover_at: Option<Instant>,
     restart_at: Option<Instant>,
@@ -588,7 +515,7 @@ impl Daemon<'_> {
             }
             _ => {
                 if self.clock.stale() {
-                    self.controller.interrupt();
+                    self.level.interrupt();
                     self.clock.reset();
                 }
             }
@@ -646,11 +573,9 @@ impl Daemon<'_> {
         if self.paused_for_calibration {
             return;
         }
-        // The pass may write what it hears over these, never the reverse.
-        self.keep_level();
         self.keep_curves();
         self.monitor.set_active(false);
-        self.controller.interrupt();
+        self.level.interrupt();
         self.clock.reset();
         self.metering = false;
         self.paused_for_calibration = true;
@@ -666,7 +591,7 @@ impl Daemon<'_> {
         let name = &self.source.node_name;
         let window = calibration_for(&settings, name).and_then(|d| d.window());
         let (told, revision) = self.watch.capturing();
-        let old = self.controller.window();
+        let old = self.level.limits();
         if !settings.mic_calibration.follows(name)
             || window.is_some() != old.is_some()
             || microphone_key(name, told.as_deref()) != self.key
@@ -674,10 +599,10 @@ impl Daemon<'_> {
             return Ok(false);
         }
         if let Some((low, high)) = window {
-            if !self.controller.set_window(low, high) {
+            if !self.level.set_limits(low, high) {
                 return Err("invalid live gain window".into());
             }
-            self.enforce_range |= self.controller.window() != old;
+            self.enforce_range |= self.level.limits() != old;
         }
         let chain = crate::services::mirror::voice_graph_settings(name, &settings, told.as_deref())
             .map_err(|e| e.to_string())?;
@@ -685,51 +610,41 @@ impl Daemon<'_> {
             return Ok(false);
         }
         self.capturing_revision = revision;
-        self.measured = voice_profile(&settings, name, chain.as_ref());
-        self.voice_profile = window.and(self.measured);
-        self.controller
-            .set_noise_ceiling(noise_ceiling(chain.as_ref()));
         if !same_filters(chain.as_ref(), self.chain.as_ref()) {
-            self.controller.filters_changed();
+            self.level.filters_changed();
         }
         self.canceled = after_canceler(name, told.as_deref());
         self.hardware_volume = hardware_volume(name, told.as_deref());
         self.applied = Applied::of(chain.as_ref(), &self.config.analyzer);
         self.chain = chain;
-        self.undo_evening();
+        self.follow_placement();
         Ok(true)
     }
 
-    /// Judge the voice before Even out, which hides how far it is from the
-    /// target, and keep the volume from undoing what Even out plays: PipeWire
-    /// applies its part of a microphone's volume after the filters, except
-    /// where they run in the echo canceler.
-    fn undo_evening(&mut self) {
-        let reading = self
-            .watch
-            .volume_and_mute(self.source)
-            .zip(self.watch.software_volume(self.source))
-            .filter(|_| !self.canceled);
-        let software = reading.map_or(1.0, |(_, software)| software);
+    /// Judge the voice before the ride, which hides how loud it was picked up,
+    /// and tell the rules what plays after the microphone: PipeWire applies its
+    /// part of a microphone's volume after the filters, except where they run in
+    /// the echo canceler.
+    fn follow_placement(&mut self) {
+        let reading = self.watch.reading(self.source);
         self.software_only = self.hardware_volume.map_or_else(
             || {
                 self.software_only
-                    || reading.is_some_and(|((volume, _), software)| {
-                        no_volume_of_its_own(volume, software)
-                    })
+                    || reading.is_some_and(|now| no_volume_of_its_own(now.volume, now.software))
             },
             |own| !own,
         );
-        self.controller.follow_even_out(
-            !self.canceled && evens_out(self.chain.as_ref()),
-            self.software_only,
-        );
-        let before = (20.0 * software.log10()).abs() <= MIXER_STEP_DB;
+        self.level.place(Placement {
+            ridden: self.chain.is_some(),
+            mixed: reading.is_some_and(|now| now.channels > 1),
+            software_only: self.software_only,
+            base_volume: reading.and_then(|now| now.base_volume),
+        });
         let wanted = self
             .chain
             .as_ref()
-            .map(|chain| chain.compressor)
-            .filter(|compressor| before && compressor.enabled);
+            .filter(|_| !self.canceled)
+            .map(|chain| chain.compressor);
         let name = &self.source.node_name;
         let mut undo = self
             .config
@@ -738,32 +653,20 @@ impl Daemon<'_> {
             .unwrap_or_else(PoisonError::into_inner);
         if wanted != self.undone {
             self.undone = wanted;
-            *undo = wanted.and_then(|compressor| {
-                even_undo(compressor, self.config.analyzer.sample_rate, name)
-            });
+            *undo = wanted
+                .map(|compressor| even_undo(compressor, self.config.analyzer.sample_rate, name));
         }
-        if let Some(undo) = undo.as_mut() {
-            undo.undo.set_later_volume(software);
-        }
-    }
-
-    /// Keep the level of a voice heard. Once metering stopped it is kept
-    /// already: a pass may have measured another since, or the person deleted
-    /// the file.
-    fn keep_level(&self) {
-        if self.metering
-            && let Some(level) = self.controller.heard_voice()
-        {
-            voice_memory::keep(&self.key, level);
+        if let (Some(undo), Some(now)) = (undo.as_mut(), reading) {
+            undo.undo.set_later_volume(now.software);
         }
     }
 
-    /// Keep the curves of a voice heard, as [`Self::keep_level`] does its
-    /// level, unless the person deleted the file.
+    /// Keep the curves of a voice heard, unless the person deleted the file.
+    /// Once metering stopped they are kept already.
     fn keep_curves(&mut self) {
         if self.curves.forget_deleted() {
             self.curve_owed = true;
-        } else if self.metering && self.controller.heard_voice().is_some() {
+        } else if self.metering && self.level.heard_voice() {
             self.curves.keep(&self.key);
         }
     }
@@ -772,10 +675,9 @@ impl Daemon<'_> {
     /// the curve learned.
     fn keep_voice(&mut self) {
         // The tone of a recording never changes within it.
-        if self.metering && !self.watch.has_consumer() && self.controller.heard_voice().is_some() {
+        if self.metering && !self.watch.has_consumer() && self.level.heard_voice() {
             self.curve_owed |= self.curves.settle();
         }
-        self.keep_level();
         self.keep_curves();
         if !self.curve_owed {
             return;
@@ -796,12 +698,10 @@ impl Daemon<'_> {
         if !self.paused_for_calibration {
             return Ok(());
         }
-        let (actual, is_muted) = session::read_owned(self.source, self.watch)?;
-        self.controller.adopt_calibrated_volume(actual)?;
-        if let Some(level) = known_level(&self.key, self.measured) {
-            self.controller.remember_voice(level);
-        }
-        self.muted = is_muted;
+        let now = session::read_owned(self.source, self.watch)?;
+        self.level.recover(now.volume, software_db(now))?;
+        self.level.begin_recording();
+        self.muted = now.muted;
         self.paused_for_calibration = false;
         self.readback_ok = true;
         self.clock.reset();
@@ -827,7 +727,7 @@ impl Daemon<'_> {
                 if let Err(error) = self.read_source() {
                     debug!("level: {error}");
                 }
-                self.controller.begin_capture();
+                self.level.begin_recording();
             }
         } else if self.idle_since.get_or_insert_with(Instant::now).elapsed() >= DEMAND_GRACE
             && self.metering
@@ -835,7 +735,7 @@ impl Daemon<'_> {
             self.monitor.set_active(false);
             self.keep_voice();
             self.metering = false;
-            self.controller.interrupt();
+            self.level.interrupt();
             self.clock.reset();
         }
     }
@@ -847,28 +747,20 @@ impl Daemon<'_> {
             return Ok(());
         }
         self.enforce_range = false;
-        let Some((low, high)) = self.controller.licensed() else {
+        if self.level.limits().is_none() {
             return Ok(());
-        };
-        let (actual, is_muted) = session::read_owned(self.source, self.watch)?;
-        if is_muted
-            || actual <= 0.0
-            || volume_changed(actual, self.controller.applied_volume())
-            || (low..=high).contains(&actual)
+        }
+        let (low, high) = self.level.bounds();
+        let now = session::read_owned(self.source, self.watch)?;
+        if now.muted
+            || now.volume <= 0.0
+            || volume_changed(now.volume, self.level.volume())
+            || (low..=high).contains(&now.volume)
         {
             return Ok(());
         }
-        match session::write_owned(
-            self.source,
-            self.meter,
-            self.watch,
-            &mut self.controller,
-            actual.clamp(low, high),
-        ) {
-            Ok(_) => {
-                self.clock.after_write();
-                self.last_write = Some(Instant::now());
-            }
+        match self.write(now.volume.clamp(low, high)) {
+            Ok(_) => self.clock.after_write(),
             Err(error) => {
                 self.write_failed();
                 warn!("level: range enforcement failed: {error}");
@@ -882,25 +774,27 @@ impl Daemon<'_> {
     /// accumulated.
     fn read_source(&mut self) -> Result<(), String> {
         match session::read_owned(self.source, self.watch) {
-            Ok((actual, is_muted)) => {
+            Ok(now) => {
                 self.readback_ok = true;
-                self.undo_evening();
-                if self.muted != is_muted {
-                    self.controller.interrupt();
+                if self.muted != now.muted {
+                    self.level.interrupt();
                     self.clock.reset();
                 }
-                self.muted = is_muted;
-                // While a failed write rests, a new volume may be its own.
-                if self.recover_at.is_none()
-                    && volume_changed(actual, self.controller.applied_volume())
-                {
-                    self.controller.external_volume_change(actual)?;
-                    self.clock.reset();
+                self.muted = now.muted;
+                if volume_changed(now.volume, self.level.volume()) {
+                    // While a failed write rests, a new volume may be its own.
+                    if self.recover_at.is_none() {
+                        self.level.moved(now.volume, software_db(now))?;
+                        self.clock.reset();
+                    }
+                } else {
+                    self.level.settle(now.volume, software_db(now));
                 }
+                self.follow_placement();
             }
             Err(error) => {
                 self.readback_ok = false;
-                self.controller.interrupt();
+                self.level.interrupt();
                 self.clock.reset();
                 debug!("level: {error}");
             }
@@ -928,7 +822,7 @@ impl Daemon<'_> {
     }
 
     fn schedule_restart(&mut self) {
-        self.controller.interrupt();
+        self.level.interrupt();
         self.clock.reset();
         self.monitor.set_active(false);
         self.restart_at = Some(Instant::now() + Duration::from_secs(2));
@@ -939,7 +833,7 @@ impl Daemon<'_> {
             Event::Frame(frame) if self.readback_ok => self.on_frame(&frame)?,
             Event::Frame(_) => {}
             Event::Recovering(message) => {
-                self.controller.interrupt();
+                self.level.interrupt();
                 self.clock.reset();
                 debug!("level: {message}");
             }
@@ -961,78 +855,33 @@ impl Daemon<'_> {
         };
         self.last_audio = Instant::now();
         if discontinuity {
-            self.controller.interrupt();
+            self.level.interrupt();
         }
-        let tilt = tilt_db(frame, &self.config.analyzer);
-        let level_at_unity = f64::from(frame.peak_db) - self.controller.applied_db();
-        // A missing spectrum cannot satisfy an existing profile. This remains a
-        // heuristic, not speaker identification.
-        let admissible = self.voice_profile.is_none_or(|profile| {
-            tilt.is_some_and(|tilt| profile.admits(level_at_unity as f32, tilt as f32))
-        });
-        let step = self
-            .controller
-            .observe(f64::from(frame.peak_db), dt, self.muted, admissible)?;
-        let volume_db = self.controller.applied_db();
-        let curve = self.curves.heard(self.canceled);
-        match step.speaker {
-            Some(Speaker::Person) => curve.hear(&frame.bands_db, &self.applied, volume_db, dt),
-            Some(Speaker::Quieter)
-                if curve.hear_quieter(&frame.bands_db, &self.applied, volume_db, dt) =>
-            {
-                debug!("level: the person's voice, quieter: leveling from it");
-                self.controller.person_is_quieter();
-            }
-            _ => {}
+        let peak_db = f64::from(frame.peak_db);
+        let volume_db = self.level.volume_db();
+        let heard = self.level.hear(peak_db, dt, self.muted);
+        if heard.person {
+            self.curves
+                .heard(self.canceled)
+                .hear(&frame.bands_db, &self.applied, dt);
         }
-        self.log_step(frame, &step, admissible);
-        self.apply(step.requested_volume);
+        if self.last_log.elapsed() >= Duration::from_secs(1) {
+            self.last_log = Instant::now();
+            debug!("level: peak={peak_db:.1} volume={volume_db:.1} dB {heard:?}");
+        }
+        self.apply(heard.request);
         Ok(())
     }
 
-    fn log_step(&mut self, frame: &SpectrumFrame, step: &control::ControlStep, admissible: bool) {
-        if self.last_log.elapsed() < Duration::from_secs(1) {
-            return;
-        }
-        self.last_log = Instant::now();
-        debug!(
-            "level: peak={:.1} speech={:.1} snr={:.1} p={:.2} volume={:.2} target={:.1} state={} admit={} modulation={:.1} primary={:?} floor_bound={}",
-            frame.peak_db,
-            step.features.speech_dbfs,
-            step.features.snr_db,
-            step.features.speech_probability,
-            self.controller.applied_volume(),
-            step.target_db,
-            step.decision.state,
-            admissible,
-            self.controller.modulation_db(),
-            self.controller.primary_dbfs(),
-            self.controller.noise_is_upper_bound()
-        );
-    }
-
-    /// Write the requested volume, no more often than the write interval. An
-    /// actuator failure faults the controller rather than propagating: the
-    /// daemon keeps metering and stops trying to move anything.
+    /// Write the requested volume. An actuator failure faults the rules rather
+    /// than propagating: the daemon keeps metering and stops trying to move
+    /// anything.
     fn apply(&mut self, requested: Option<f32>) {
         let Some(requested) = requested else { return };
-        if self
-            .last_write
-            .is_some_and(|at| at.elapsed() < WRITE_INTERVAL)
-        {
-            return;
-        }
-        self.last_write = Some(Instant::now());
-        match session::write_owned(
-            self.source,
-            self.meter,
-            self.watch,
-            &mut self.controller,
-            requested,
-        ) {
-            Ok(session::WriteResult::Applied) => self.clock.after_write(),
-            Ok(_) => {
-                self.controller.interrupt();
+        match self.write(requested) {
+            Ok(true) => self.clock.after_write(),
+            Ok(false) => {
+                self.level.interrupt();
                 self.clock.reset();
                 self.readback_ok = false;
             }
@@ -1043,10 +892,25 @@ impl Daemon<'_> {
         }
     }
 
+    /// Write `volume` where nobody else moved or muted it; whether it was.
+    fn write(&mut self, volume: f32) -> Result<bool, String> {
+        let expected = self.level.volume();
+        self.level.asked(volume);
+        let written = session::write_owned(self.source, self.meter, self.watch, expected, volume)?;
+        match written {
+            WriteResult::Applied(now) => {
+                self.level.written(now.volume, software_db(now))?;
+            }
+            WriteResult::External(now) => self.level.moved(now.volume, software_db(now))?,
+            WriteResult::Muted => {}
+        }
+        Ok(matches!(written, WriteResult::Applied(_)))
+    }
+
     /// The volume a failed write set is unknown: nothing moves until
     /// [`Self::recover_from_failed_write`].
     fn write_failed(&mut self) {
-        self.controller.actuator_fault();
+        self.level.fault();
         self.clock.reset();
         self.recover_at = Some(Instant::now() + WRITE_RETRY);
     }
@@ -1057,10 +921,10 @@ impl Daemon<'_> {
         if self.recover_at.is_none_or(|at| Instant::now() < at) {
             return Ok(());
         }
-        let (actual, is_muted) = session::read_owned(self.source, self.watch)?;
+        let now = session::read_owned(self.source, self.watch)?;
         self.recover_at = None;
-        self.controller.recover(actual)?;
-        self.muted = is_muted;
+        self.level.recover(now.volume, software_db(now))?;
+        self.muted = now.muted;
         self.clock.reset();
         Ok(())
     }
@@ -1087,24 +951,9 @@ fn hardware_volume(name: &str, capturing: Option<&str>) -> Option<bool> {
     Capturing::of(&told, name)?.1.hardware_volume
 }
 
-fn voice_profile(
-    settings: &AppSettings,
-    name: &str,
-    chain: Option<&AppSettings>,
-) -> Option<VoiceProfile> {
-    calibration_for(settings, name)?.voice_profile(chain)
-}
-
-/// The level at 100% volume, in dBFS, of the voice a calibration measured.
-fn measured_level(voice: VoiceProfile) -> f64 {
-    f64::from(voice.floor_dbfs + VOICE_LEVEL_MARGIN_DB)
-}
-
-/// The level at 100% volume, in dBFS, a daemon starts from on the microphone
-/// `key`: the last one heard, which a saved calibration forgets, else the one
-/// `measured`.
-fn known_level(key: &str, measured: Option<VoiceProfile>) -> Option<f64> {
-    voice_memory::recall(key).or_else(|| measured.map(measured_level))
+/// PipeWire's part of a volume, in dB.
+fn software_db(now: Reading) -> f64 {
+    20.0 * f64::from(now.software.max(1e-6)).log10()
 }
 
 /// Whether two chains play the voice through the same filters.
@@ -1113,37 +962,12 @@ fn same_filters(one: Option<&AppSettings>, other: Option<&AppSettings>) -> bool 
     one.map(filters) == other.map(filters)
 }
 
-/// Whether `chain` plays Even out.
-fn evens_out(chain: Option<&AppSettings>) -> bool {
-    chain.is_some_and(|chain| chain.compressor.enabled && chain.compressor.intensity > 0.0)
-}
-
 /// Whether PipeWire applies all of `volume`, the `wpctl` fraction, of which
 /// `software` is its own part, linear. Only below 100% does it tell: past it
 /// PipeWire applies the excess on any microphone.
 fn no_volume_of_its_own(volume: f32, software: f32) -> bool {
     let whole = volume.powi(3);
     (1e-6..0.95).contains(&whole) && (software - whole).abs() <= 0.01 * whole
-}
-
-/// A controller starting at `volume`, held inside `window` when somebody drew
-/// one.
-fn daemon_controller(
-    volume: f32,
-    window: Option<(f32, f32)>,
-    chain: Option<&AppSettings>,
-) -> Result<SourceController, String> {
-    let mut controller = SourceController::new(
-        volume,
-        f64::from(CALIBRATION_TARGET_DBFS),
-        noise_ceiling(chain),
-    )?;
-    if let Some((low, high)) = window
-        && !controller.set_window(low, high)
-    {
-        return Err("range contains no writable nonzero volume".into());
-    }
-    Ok(controller)
 }
 
 fn drive(
@@ -1179,13 +1003,14 @@ fn drive(
         told.as_deref(),
     )
     .map_err(|e| e.to_string())?;
-    let (volume, muted) = session::read_owned(&source, watch)?;
-    let mut controller = daemon_controller(volume, window, chain.as_ref())?;
-    let key = microphone_key(&source.node_name, told.as_deref());
-    let measured = voice_profile(&settings, &source.node_name, chain.as_ref());
-    if let Some(level) = known_level(&key, measured) {
-        controller.remember_voice(level);
+    let now_at = session::read_owned(&source, watch)?;
+    let mut level = InputLevel::new(now_at.volume, software_db(now_at))?;
+    if let Some((low, high)) = window
+        && !level.set_limits(low, high)
+    {
+        return Err("range contains no writable nonzero volume".into());
     }
+    let key = microphone_key(&source.node_name, told.as_deref());
     let config = agc_monitor_config(&meter, filters_noise(chain.as_ref()))?;
     let applied = Applied::of(chain.as_ref(), &config.analyzer);
     let monitor = AudioMonitor::start(config.clone());
@@ -1199,10 +1024,8 @@ fn drive(
         monitor,
         monitor_generation: 0,
         wake: wake.clone(),
-        controller,
+        level,
         clock: session::FrameClock::default(),
-        voice_profile: window.and(measured),
-        measured,
         curves: VoiceCurves::recall(&key),
         canceled: after_canceler(&source.node_name, told.as_deref()),
         undone: None,
@@ -1213,19 +1036,18 @@ fn drive(
         key,
         chain,
         capturing_revision: revision,
-        muted,
+        muted: now_at.muted,
         metering: false,
         idle_since: Some(now),
         last_audio: now,
         last_log: now,
-        last_write: None,
         recover_at: None,
         restart_at: None,
         readback_ok: true,
         paused_for_calibration: false,
         enforce_range: true,
     };
-    daemon.undo_evening();
+    daemon.follow_placement();
     daemon.bridge_monitor();
     let result = daemon.run(&mutex, wakes);
     daemon.keep_voice();
@@ -1365,32 +1187,5 @@ mod tests {
         drop(wakes);
         replace(&files[0]);
         watcher.join().expect("the watch ends");
-    }
-
-    /// The journey a pass exists for: a webcam left at 30% whose voice arrives at -45 dBFS when the
-    /// volume is at 100%. Nothing short of the top is enough for it.
-    #[test]
-    fn pass_lifts_weak_microphone_while_talking() {
-        const DT: f64 = 0.05;
-        let base_db = control::wpctl_to_db(0.3);
-        let mut policy = GainPolicy::new(pass_config(base_db, None)).unwrap();
-        let mut extractor = FeatureExtractor::new();
-        let mut applied_db = base_db;
-        for _ in 0..40 {
-            extractor.observe(-95.0 + applied_db, applied_db - base_db, DT, true);
-        }
-        for i in 0..300 {
-            // 15 s of ordinary speech, as the converter reports it at whatever
-            // volume is currently set. A pass allows 8 s plus grace while it is
-            // still climbing, which is what this journey needs.
-            let voice = -45.0 + [-6.0, -3.0, 0.0, -3.0][(i / 3) % 4];
-            let gain = applied_db - base_db;
-            let features = extractor.observe(voice + applied_db, gain, DT, true);
-            let decision = policy.update(&features, DT).unwrap();
-            applied_db = (base_db + decision.digital_gain_db)
-                .clamp(control::MIN_VOL_DB, control::MAX_VOL_DB);
-        }
-        let volume = control::db_to_wpctl(applied_db);
-        assert!(volume > 2.9, "15 s of talking only reached {volume}");
     }
 }

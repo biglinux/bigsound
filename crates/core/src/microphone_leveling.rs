@@ -10,8 +10,8 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::time::Duration;
 
-/// The file of [`learned_voice_dir`] that keeps the timbre of the voice and
-/// the tone learned from it, by microphone.
+/// The file of [`learned_voice_dir`] that keeps the average voice and the
+/// equalizer points learned from it, by microphone.
 pub const VOICE_CURVES: &str = "voice-curves.json";
 
 /// Where the microphone app keeps what it learned of the person's voice;

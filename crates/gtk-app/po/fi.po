@@ -1718,42 +1718,10 @@ msgstr "Hiljainen ääni, ääni väärässä paikassa tai ei ääntä lainkaan"
 msgid "Sound"
 msgstr "Ääni"
 
-msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
-msgstr ""
-"BigSound oppii myös äänesi sointivärin tunnistaakseen sinut, kun mikrofonin "
-"omaa äänenvoimakkuutta vähennetään. Se tallentaa tiedostoon {file} vain "
-"yhteenvedon äänesi sävyistä, ei koskaan nauhoitusta tai sitä, mitä sanot. Se "
-"säilyy tällä tietokoneella, eikä sitä lähetetä minnekään. Jos haluat, että "
-"äänesi unohdetaan, poista tiedosto."
-
-msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
-msgstr ""
-"Äänenvoimakkuus on asetettu. Jatka puhumista, jotta BigSound oppii äänesi "
-"sointivärin, tai lopeta nyt."
-
 msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
 msgstr ""
 "Oppii äänesi sointivärin ja tallentaa sen tiedostoon {file}. Sitä ei lähetetä "
 "minnekään."
-
-msgid "Learning the timbre of your voice"
-msgstr "Opetellaan äänesi sointiväriä"
-
-msgid "Finish now"
-msgstr "Lopeta nyt"
-
-msgid "Finishing…"
-msgstr "Lopetetaan…"
-
-msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
-msgstr ""
-"Äänesi sointiväri on tallennettu tiedostoon {file}. Se säilyy tällä "
-"tietokoneella, eikä sitä lähetetä minnekään."
-
-msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
-msgstr ""
-"Äänesi sointiväriä ei tallennettu. Tallenna se säätämällä uudelleen ja "
-"jatkamalla puhumista, kunnes palkki täyttyy."
 
 msgid "Adjust the volume automatically"
 msgstr "Säädä äänenvoimakkuutta automaattisesti"
@@ -1768,9 +1736,8 @@ msgstr ""
 "Kun Tasaus on päällä, äänenvoimakkuus ei nouse yli 100 %:n, ja mikrofonissa, "
 "jolla ei ole omaa äänenvoimakkuuden säätöä, se pysyy 100 %:ssa"
 
-msgid "Follows the voice nearest the microphone and ignores quieter ones"
+msgid "Keeps your voice at an even loudness"
 msgstr ""
-"Seuraa mikrofonia lähimpänä olevaa ääntä ja jättää hiljaisemmat huomiotta"
 
 msgid "The volume stays where you leave it"
 msgstr "Äänenvoimakkuus pysyy siinä, mihin sen jätät"

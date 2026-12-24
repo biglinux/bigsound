@@ -1113,10 +1113,8 @@ def microphone_calibration(gui, work):
     pass that hears speech, the dialog listens, its bar filling with it,
     saying the filters do not reach a microphone the pass meters unfiltered,
     with Cancel, which ends the pass and closes it; run again through the
-    filter, it says only the voice counts, then that the volume is set while
-    it learns the timbre of the voice. Finish now keeps the volume without
-    the timbre; a whole pass names the file that keeps it. The ⌄ shows the
-    microphone adjusted. Returns the captures."""
+    filter, it says only the voice counts and ends adjusted, as does the ⌄.
+    Returns the captures."""
     shot = gui.shot
     alone = gui.session.call(str(gui.session.target / 'biglinux-microphone-cli'), 'calibrate', 'quick', SOURCE,
                              timeout=40)
@@ -1134,13 +1132,11 @@ def microphone_calibration(gui, work):
     wait_for(lambda: accessible('Opcional: meça sua voz para começar no volume certo', 'label'),
              'the microphone not adjusted yet')
     scroll_to(wait_for(lambda: accessible('Ajustar o volume de Microfone interno', 'button'), 'Adjust volume'))
-    assert followed('Segue a voz mais próxima do microfone e ignora as mais baixas'), \
+    assert followed('Mantém sua voz em um volume uniforme'), \
         'the automatic volume without a pass'
     assert switched_on(AUTOMATIC), 'the automatic volume on from the start'
     press('Ajustar o volume de Microfone interno', 'button')
     wait_for(lambda: accessible('Ajuste o volume para sua voz', 'label'), 'the dialog prepared')
-    assert any(VOICE_FILE in (label.get_name() or '') and 'não é enviado para nenhum lugar' in label.get_name()
-               for label in accessibles(None, 'label')), 'where the timbre is kept, told before the pass'
     captures = [shot('calibration-prepare')]
     press('Começar', 'button')
     wait_for(lambda: accessible('Não foi possível ajustar o microfone', 'label'), 'the pass failed', seconds=40)
@@ -1168,25 +1164,14 @@ def microphone_calibration(gui, work):
     assert first.read_text() == 'listening', 'the cancelled pass saved'
     first.unlink()
     (work / 'unfiltered').unlink()
-    # The pass waits for Finish now, however long the capture takes.
-    (work / 'learning').touch()
     press('Ajustar o volume de Microfone interno', 'button')
     press('Começar', 'button')
     wait_for(lambda: accessible(FILTERED_PASS, 'label'), 'the filtered pass told')
     assert len(list(accessibles(unreached, 'label'))) == beside, 'the filtered pass told unfiltered'
-    wait_for(lambda: accessible('Aprendendo o timbre da sua voz', 'label'), 'the volume set, the timbre learned')
-    captures.append(shot('calibration-timbre'))
-    press('Terminar agora', 'button')
-    (work / 'learning').unlink()
-    wait_for(lambda: accessible('Seu microfone está ajustado', 'label'), 'the volume kept without the timbre')
-    assert accessible('O timbre da sua voz não foi salvo. Para salvar, ajuste de novo e continue falando até a barra '
-                      'encher.', 'label'), 'the timbre told not saved'
-    captures.append(shot('calibration-finished-early'))
+    wait_for(lambda: accessible('Seu microfone está ajustado', 'label'), 'the microphone adjusted', seconds=40)
     press('Ajustar de novo', 'button')
     wait_for(lambda: accessible('Seu microfone está ajustado', 'label') is None, 'the pass run again')
-    wait_for(lambda: accessible('Seu microfone está ajustado', 'label'), 'the microphone adjusted', seconds=40)
-    assert any((label.get_name() or '').startswith('O timbre da sua voz está salvo em ') and VOICE_FILE in label.get_name()
-               for label in accessibles(None, 'label')), 'the file that keeps the timbre'
+    wait_for(lambda: accessible('Seu microfone está ajustado', 'label'), 'the microphone adjusted again', seconds=40)
     captures.append(shot('calibration-adjusted'))
     press('Pronto', 'button')
     wait_for(lambda: accessible('Ajustado para sua voz', 'label'), 'the ⌄ reading the pass')
@@ -2470,9 +2455,8 @@ def app_beside_stand_in(target, work):
     but the microphone app's command line, whose stand-in runs the real one
     unless `work/heard` exists: then `calibrate` tells it measures, through
     the noise filter unless `work/unfiltered` exists, then 1.2 s of the 3 s of
-    speech it wants, listens 20 s, or 5 s through the filter, learns the
-    timbre for 5 s, 60 s while `work/learning` exists, which SIGTERM ends early, and saves a pass that heard
-    speech, as the real one does, which no fake microphone can give it. VoxLock's words take
+    speech it wants, listens 20 s, or 5 s through the filter, and saves a pass that heard speech,
+    as the real one does, which no fake microphone can give it. VoxLock's words take
     their answers from `work` (see VOXLOCK_STAND_IN): no fake microphone holds
     a voice, and the plugin may not be installed. Returns the window's path."""
     bin_dir = work / 'bin'
@@ -2502,15 +2486,11 @@ if sys.argv[1:2] == ['calibrate'] and os.path.exists({str(work / 'heard')!r}):
     print(json.dumps({{'step': 'listening', 'voice_seconds': 1.2, 'wanted_seconds': 3.0, 'progress': 0.4}}), flush=True)
     time.sleep(5 if filtered else 20)
     print(json.dumps({{'step': 'listening', 'voice_seconds': 3.0, 'wanted_seconds': 3.0, 'progress': 1.0}}), flush=True)
-    signal.pthread_sigmask(signal.SIG_BLOCK, [signal.SIGTERM])
-    print(json.dumps({{'step': 'timbre', 'voice_seconds': 5.0, 'wanted_seconds': 20.0}}), flush=True)
-    held = os.path.exists({str(work / 'learning')!r})
-    finished_early = signal.sigtimedwait([signal.SIGTERM], 60 if held else 5) is not None
     saved = json.load(open({str(settings)!r})) if os.path.exists({str(settings)!r}) else {{}}
     saved.setdefault('mic_calibration', {{}}).setdefault('devices', {{}})[sys.argv[3]] = {{'volume': 1.2}}
     json.dump(saved, open({str(settings)!r}, 'w'))
     open(witness, 'w').write('saved')
-    print(json.dumps({HEARD!r} | {{'timbre_saved': not finished_early}}))
+    print(json.dumps({HEARD!r}))
     sys.exit(0)
 os.execv({str(target / 'biglinux-microphone-cli')!r}, [sys.argv[0], *sys.argv[1:]])
 ''', encoding='utf-8')

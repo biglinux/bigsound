@@ -476,6 +476,16 @@ pub fn microphones_of(devices: &Entries) -> impl Iterator<Item = &str> {
         .filter_map(|entry| entry.strip_prefix(MICROPHONE_PREFIX))
 }
 
+/// The [`DEVICES`] entry of the microphones whose automatic volume the person
+/// set another way than [`crate::microphone_leveling::leveled_by_default`]:
+/// `{"<node.name>": <bool>, ...}`. While it is on, `processing.lua` has the
+/// microphone's BigLoud bring the voice all the way to its loudness.
+pub const LEVELING: &str = "leveling";
+
+/// The field of a microphone's entry whose graph only the automatic volume
+/// asks for: `processing.lua` loads it where that is on.
+pub const FOR_LEVELING: &str = "for-leveling";
+
 /// The [`METADATA`] entry where `processing.lua` tells what each ALSA
 /// microphone's converter holds, by its key (see [`Capturing`]); absent
 /// while the [`MICROPHONE_SWITCH`] is off.
@@ -676,7 +686,7 @@ pub const SCRIPTS: &str = "scripts";
 /// The scripts these programs were written for: raised here and in
 /// `processing.lua` when a program asks something that the scripts of
 /// earlier releases ignore.
-pub const SCRIPTS_VERSION: u32 = 1;
+pub const SCRIPTS_VERSION: u32 = 2;
 
 /// Whether WirePlumber still runs the scripts of an earlier release, by the
 /// entries `runtime` they published: it keeps them until it restarts.

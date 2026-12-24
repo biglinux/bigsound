@@ -51,7 +51,6 @@ pub struct Config {
     /// toward the value it was already walking toward. Silence with no reference
     /// ever learned still freezes, as does a pause longer than this.
     pub track_release_s: f64,
-    pub manual_hold_requires_rearm: bool,
 }
 
 impl Config {
@@ -89,10 +88,6 @@ impl Config {
         {
             return Err("invalid configuration bounds".into());
         }
-        // Manual ownership never expires on its own.
-        if !self.manual_hold_requires_rearm {
-            return Err("manual ownership requires explicit rearm".into());
-        }
         Ok(())
     }
 }
@@ -114,7 +109,6 @@ impl Default for Config {
             rate_span_db: 15.0,
             speech_hold_s: 0.5,
             track_release_s: 1.5,
-            manual_hold_requires_rearm: true,
         }
     }
 }
@@ -232,20 +226,6 @@ impl GainPolicy {
         Ok(())
     }
 
-    /// Update the noise ceiling live, as when the user turns noise reduction
-    /// on or off. `None` removes the ceiling entirely.
-    pub fn set_noise_ceiling_dbfs(&mut self, dbfs: Option<f64>) {
-        if dbfs.is_none_or(f64::is_finite) {
-            self.config.noise_ceiling_dbfs = dbfs;
-        }
-    }
-
-    /// Explicit user action, not silence, a timer, or an application reconnect.
-    pub fn rearm(&mut self) {
-        self.manual_hold = false;
-        self.interrupt_tracking();
-    }
-
     pub fn current_gain_db(&self) -> f64 {
         self.gain_db
     }
@@ -259,7 +239,7 @@ impl GainPolicy {
     }
 
     /// Reconcile this policy with a successful external actuator readback.
-    /// This neither rearms manual ownership nor creates speech.
+    /// This neither ends manual ownership nor creates speech.
     pub fn synchronize_external_gain(&mut self, applied_db: f64) -> Result<(), String> {
         if !applied_db.is_finite() {
             return Err("external synchronization requires a finite gain".into());

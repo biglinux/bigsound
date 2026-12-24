@@ -67,8 +67,8 @@ To build and install from source, see
    with its AI model, **Light** (DFN3), **High quality** (DPDFNet) or
    **Maximum** (Voice Isolator, an optional package), and turn on **Only my
    voice**, which records your voice once and keeps other voices out.
-   With **Adjust the volume automatically** on, the microphone's volume
-   follows the nearest voice while a program records.
+   With **Adjust the volume automatically** on, your voice is recorded at an
+   even loudness, near the microphone or far from it.
 6. In **Programs**, change each program's volume and device, and turn on
    **Voice** to clean up the voice of a program or tab.
 7. In **Devices**, see the sound cards and the Bluetooth headphones, with

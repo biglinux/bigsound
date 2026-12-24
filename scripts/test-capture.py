@@ -61,6 +61,7 @@ PIPE_MIC = 'alsa_input.qa-pipe'
 CARD_MIC = 'alsa_input.fake_internal.analog-stereo'
 INTERNAL, JACK = f'{CARD_MIC}::analog-input-internal-mic', f'{CARD_MIC}::analog-input-mic'
 ATTENUATION = 'voice:Attenuation Limit (dB)'
+RIDE = 'bigloud:ride'
 GATE = 'voice:Voice gate depth (dB)'
 # The microphone app's default DFN3 attenuation, its intensity at 100 %.
 DEFAULT_ATTENUATION = 30.0
@@ -393,7 +394,8 @@ def check_noise_floor(s):
     s.set_entry(f'capture.{PIPE_MIC}', {'graph': 'original'})
     wait_for(lambda: (s.capturing() or {}).get(PIPE_MIC) == {'graph': 'original'}, 'the pipe microphone original')
     floor, voice = recorded_levels(s, 'original')
-    # The noise filter alone: the graph's text holds Even out.
+    # The noise filter alone: the graph's text holds Even out, and the automatic volume rides the voice.
+    s.set_entry('leveling', {PIPE_MIC: False})
     s.set_entry(f'capture.{PIPE_MIC}', {'graph': 'voice', 'params': {'bigloud:even': 0}})
     wait_for(lambda: (s.capturing() or {}).get(PIPE_MIC, {}).get('graph') == 'voice', 'the voice graph')
     filtered_floor, filtered_voice = recorded_levels(s, 'voice')
@@ -406,7 +408,8 @@ def check_noise_floor(s):
 
 def check_quiet_voice_kept(s):
     """A voice too quiet for DeepFilterNet3's own scale leaves the filter as
-    it came in (oracle: the voice spoken 30 dB louder)."""
+    it came in (oracle: the voice spoken 30 dB louder), and with the automatic
+    volume on it plays at the loudness of any other."""
     spoken = s.microphone_sound
     s.set_entry(f'capture.{PIPE_MIC}', {'graph': 'voice', 'model': 'dfn3', 'params': {'bigloud:even': 0}})
     wait_for(lambda: (s.capturing() or {}).get(PIPE_MIC, {}).get('graph') == 'voice', 'the voice graph')
@@ -414,9 +417,15 @@ def check_quiet_voice_kept(s):
     s.microphone_sound = array.array('f', (sample * 10 ** (-30 / 20) for sample in quiet)).tobytes()
     time.sleep(3)
     voice = recorded_levels(s, 'quiet-voice')[1]
+    s.set_entry('leveling', None)
+    wait_for(lambda: s.controls(PIPE_MIC).get(RIDE) == 1, 'the automatic volume on by default')
+    time.sleep(6)
+    evened = recorded_levels(s, 'quiet-voice-evened')[1]
     s.microphone_sound = spoken
-    print(f'Quiet voice: {VOICE_DB - 30:.1f} dBFS spoken, {voice:.1f} dBFS after the filter')
+    print(f'Quiet voice: {VOICE_DB - 30:.1f} dBFS spoken, {voice:.1f} dBFS after the filter, '
+          f'{evened:.1f} dBFS with the automatic volume')
     assert abs(voice - (VOICE_DB - 30)) < 6, voice
+    assert -26 < evened < -14, evened
 
 
 def check_gate_switched_live(s):
@@ -491,13 +500,19 @@ def check_settings_publish(s):
     entry goes, as the app is the one writer of these keys."""
     s.set_entry(SWITCH, 0)
     s.set_entry(f'capture.{MONO_MIC}', {'graph': 'voice', 'params': {ATTENUATION: 30}})
-    # Every effect off: the compressor, on by default, plays a graph alone.
+    # Every effect off: the graph stays for the automatic volume alone, whose ride evens the voice out.
     result = microphone_cli(s, 'set', 'denoiser', 'off', 'compressor', 'off')
     assert 'do not follow' not in result.stderr, result.stderr
-    devices = s.metadata(DEVICES)
-    assert str(devices.get(SWITCH)) == '1' and every_entry(s) == {'graph': 'original'}, devices
+    devices, entry = s.metadata(DEVICES), every_entry(s)
+    assert str(devices.get(SWITCH)) == '1' and entry['graph'] == 'voice' and entry['for-leveling'] is True, devices
     assert not any(key.startswith('capture.') for key in devices), devices
-    wait_for(lambda: not s.controls(MONO_MIC) and not s.controls(STEREO_MIC), 'no graph with noise reduction off')
+    for name in (MONO_MIC, STEREO_MIC):
+        wait_for(lambda name=name: s.controls(name).get(RIDE) == 1 and s.controls(name).get(ATTENUATION) == 0,
+                 f'{name} evened out with every effect off')
+    assert microphone_cli(s, 'automatic-volume', 'off', STEREO_MIC).returncode == 0
+    wait_for(lambda: not s.controls(STEREO_MIC), 'no graph with every effect and the automatic volume off')
+    assert s.controls(MONO_MIC).get(RIDE) == 1, s.controls(MONO_MIC)
+    assert microphone_cli(s, 'automatic-volume', 'on', STEREO_MIC).returncode == 0
     for setting in (('denoiser', 'on'), ('compressor', 'on'), ('mic-intensity', '50')):
         result = microphone_cli(s, 'set', *setting)
         assert 'do not follow' not in result.stderr, result.stderr
@@ -1501,88 +1516,59 @@ def check_calibration_chain_edited(s):
     print('Calibration: a setting saved while a pass listens fails it, nothing saved, the volume as it was')
 
 
-def check_calibration_learns_timbre(s):
-    """A pass that heard a voice goes on to learn its timbre once the volume
-    is set. SIGTERM from there on ends it as a success that keeps the volume
-    and no timbre; a whole pass writes the timbre under the microphone, to a
-    file only its user reads, and the level daemon, which heard the voice before
-    the pass, leaves it there as it moves on to another microphone, and the
-    level that daemon had kept goes, so the next one starts from the pass. Deleting
-    the file while the daemon listens takes its curve out of the microphone and
-    writes nothing back (oracle: the settings, the state file and the mirror)."""
+def check_learned_voice_forgotten(s):
+    """The level daemon keeps the tone of a voice it heard in a file only its
+    user reads. Deleting the file while the daemon listens takes its curve out
+    of the microphone and writes nothing back, and a pass that measures the
+    voice under a running daemon saves the volume it set (oracle: the settings,
+    the state file and the mirror)."""
     curves = Path(s.env['XDG_STATE_HOME']) / 'biglinux-microphone/voice-curves.json'
     curves.unlink(missing_ok=True)
     default = s.run('pactl', 'get-default-source').strip()
-
-    def heard(name, finish_early):
-        listening = s.start([str(s.target / 'biglinux-microphone-cli'), 'calibrate', 'quick', PIPE_MIC], name)
-        log = s.tmp / (name + '.log')
-        wait_for(lambda: '"step":"timbre"' in log.read_text(encoding='utf-8'), 'the volume set', seconds=40)
-        if finish_early:
-            listening.terminate()
-        else:
-            # The level daemon leaves this microphone while the pass has it.
-            s.run('pactl', 'set-default-source', default)
-        assert listening.wait(timeout=10 if finish_early else 70) == 0, log.read_text(errors='replace')
-        said = log.read_text(encoding='utf-8')
-        return json.loads([line for line in said.splitlines() if line.startswith('{')][-1]), said
-
-    # Half a second of pause for each 2 s of speech: with the 2 s of the other
-    # checks the timbre takes most of the 60 s a pass waits for it.
-    spoken = s.microphone_sound
-    s.microphone_sound = spoken[:RATE * 4 * 5 // 2]
-    report, _ = heard('calibrate-finished-early', True)
-    assert report['heard_speech'] and report['timbre_saved'] is False, report
-    kept = calibrations(s)[PIPE_MIC]['volume']
-    assert abs(kept - report['volume']) < 1e-6 and abs(source_percent(s, PIPE_MIC) - 100 * kept) <= 1, (kept, report)
-    assert not curves.exists(), curves.read_text()
     # Recorders of a microphone that was the default follow it to this one.
     others = [child for child in s.children if child.args[0] == 'pw-record' and child.poll() is None]
     for other in others:
         other.terminate()
         other.wait(timeout=5)
-    s.run('pactl', 'set-default-source', PIPE_MIC)
-    recorder = s.start(['pw-record', '--target', PIPE_MIC, os.devnull], 'calibrate-recorder')
-    daemon = s.start([str(s.target / 'biglinux-microphone-cli'), 'agc'], 'agc-calibrated')
     s.run('pactl', 'set-source-volume', PIPE_MIC, '40%')
-    wait_for(lambda: source_percent(s, PIPE_MIC) > 45, 'the level daemon following the voice', 30)
-    # It counts the voice as the person's after 2 s of speech near one level.
-    time.sleep(10)
+    s.run('pactl', 'set-default-source', PIPE_MIC)
+    recorder = s.start(['pw-record', '--target', PIPE_MIC, os.devnull], 'voice-recorder')
+    daemon = s.start([str(s.target / 'biglinux-microphone-cli'), 'agc'], 'agc-learning')
+    wait_for(lambda: source_percent(s, PIPE_MIC) == 100, 'a volume PipeWire applies whole for the ride', 30)
+    # It keeps a voice once it heard 3 s of speech.
+    time.sleep(12)
     recorder.terminate()
     recorder.wait(timeout=5)
     # The daemon keeps what it learned 2 s after the last recorder left.
     wait_for(curves.exists, 'the voice the daemon learned')
+    assert curves.stat().st_mode & 0o777 == 0o600, oct(curves.stat().st_mode)
     voices = json.loads(curves.read_text(encoding='utf-8'))
     for way in ('direct', 'canceled'):
         voices[PIPE_MIC][way]['gains'] = [-3, -4, 1, 0, 0, 0.5, 2, 0, -1]
     curves.write_text(json.dumps(voices), encoding='utf-8')
     assert microphone_cli(s, 'set', 'mic-eq-automatic', 'on').returncode == 0
     wait_for(lambda: PIPE_MIC in own_entries(s), 'the curve of the pipe microphone')
-    recorder = s.start(['pw-record', '--target', PIPE_MIC, os.devnull], 'calibrate-recorder-forgetting')
+    recorder = s.start(['pw-record', '--target', PIPE_MIC, os.devnull], 'voice-recorder-forgetting')
     time.sleep(5)
     curves.unlink()
     recorder.terminate()
     recorder.wait(timeout=5)
     wait_for(lambda: PIPE_MIC not in own_entries(s), 'the curve gone with its file')
     assert not curves.exists(), curves.read_text()
-    levels = curves.with_name('voice-levels.json')
-    assert PIPE_MIC in json.loads(levels.read_text(encoding='utf-8')), levels.read_text()
-    report, said = heard('calibrate-timbre', False)
-    s.microphone_sound = spoken
-    assert report['timbre_saved'] is True, said
+    measured = microphone_cli(s, 'calibrate', 'quick', PIPE_MIC)
+    assert measured.returncode == 0, measured.stderr
+    report = json.loads([line for line in measured.stdout.splitlines() if line.startswith('{')][-1])
+    kept = calibrations(s)[PIPE_MIC]['volume']
+    assert report['heard_speech'] and abs(kept - report['volume']) < 1e-6 and kept <= 1, (report, kept)
     # The daemon takes the pass's end within a quarter of a second.
     time.sleep(1)
-    assert daemon.poll() is None, (s.tmp / 'agc-calibrated.log').read_text(errors='replace')
+    assert daemon.poll() is None, (s.tmp / 'agc-learning.log').read_text(errors='replace')
     daemon.terminate()
     daemon.wait(timeout=5)
+    s.run('pactl', 'set-default-source', default)
     for index, other in enumerate(others):
-        s.start(other.args, f'recorder-calibrated-{index}')
-    assert PIPE_MIC not in json.loads(levels.read_text(encoding='utf-8')), levels.read_text()
-    saved = json.loads(curves.read_text(encoding='utf-8'))[PIPE_MIC]
-    assert any(saved.get(way, {}).get('enrolled') for way in ('direct', 'canceled')), saved
-    assert curves.stat().st_mode & 0o777 == 0o600, oct(curves.stat().st_mode)
-    print('Calibration: the timbre learned after the volume is kept in a private file, SIGTERM keeps the volume alone, '
-          'the level daemon leaves the timbre')
+        s.start(other.args, f'recorder-learned-{index}')
+    print('Learned voice: kept in a private file, forgotten with it; a pass under the level daemon saves its volume')
 
 
 def check_level_range_named(s):
@@ -2110,7 +2096,7 @@ def scenario(s):
     check_calibration_named(s)
     check_calibration_filtered(s)
     check_calibration_chain_edited(s)
-    check_calibration_learns_timbre(s)
+    check_learned_voice_forgotten(s)
     check_level_range_named(s)
     check_listen_back(s)
     kept = check_voxlock(s)

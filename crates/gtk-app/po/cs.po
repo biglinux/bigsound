@@ -1716,40 +1716,9 @@ msgstr "Nízká hlasitost, zvuk na špatném místě nebo vůbec žádný zvuk"
 msgid "Sound"
 msgstr "Zvuk"
 
-msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
-msgstr ""
-"BigSound se také učí barvu vašeho hlasu, aby vás poznal, když se sníží "
-"vlastní hlasitost mikrofonu. Do souboru {file} ukládá jen souhrn tónů vašeho "
-"hlasu, nikdy nahrávku ani to, co říkáte. Zůstává v tomto počítači a nikam se "
-"neodesílá. Chcete-li, aby byl váš hlas zapomenut, soubor smažte."
-
-msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
-msgstr ""
-"Hlasitost je nastavena. Mluvte dál, aby se BigSound naučil barvu vašeho "
-"hlasu, nebo skončete hned."
-
 msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
 msgstr ""
 "Naučí se barvu vašeho hlasu a uloží ji do souboru {file}. Nikam se neodesílá."
-
-msgid "Learning the timbre of your voice"
-msgstr "Učení barvy vašeho hlasu"
-
-msgid "Finish now"
-msgstr "Skončit hned"
-
-msgid "Finishing…"
-msgstr "Dokončování…"
-
-msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
-msgstr ""
-"Barva vašeho hlasu je uložena v souboru {file}. Zůstává v tomto počítači a "
-"nikam se neodesílá."
-
-msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
-msgstr ""
-"Barva vašeho hlasu nebyla uložena. Chcete-li ji uložit, spusťte nastavení "
-"znovu a mluvte, dokud se pruh nezaplní."
 
 msgid "Adjust the volume automatically"
 msgstr "Nastavovat hlasitost automaticky"
@@ -1764,8 +1733,8 @@ msgstr ""
 "Když je zapnuté Vyrovnání, hlasitost nepřekročí 100 % a u mikrofonu bez "
 "vlastního ovládání hlasitosti zůstává na 100 %"
 
-msgid "Follows the voice nearest the microphone and ignores quieter ones"
-msgstr "Sleduje hlas nejblíže mikrofonu a tišší hlasy ignoruje"
+msgid "Keeps your voice at an even loudness"
+msgstr ""
 
 msgid "The volume stays where you leave it"
 msgstr "Hlasitost zůstane tam, kde ji necháte"

@@ -1590,29 +1590,8 @@ msgstr "Não é possível ler {file}, então nada mudou: corrija o arquivo ou ti
 msgid "The microphone app printed no result"
 msgstr "O programa do microfone não deu resultado"
 
-msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
-msgstr "O BigSound também aprende o timbre da sua voz, para reconhecer você quando o volume do próprio microfone for abaixado. Ele salva só um resumo dos tons da sua voz, nunca uma gravação nem o que você diz, em {file}. Isso fica neste computador e não é enviado para nenhum lugar. Para esquecer sua voz, apague o arquivo."
-
-msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
-msgstr "O volume está ajustado. Continue falando para o BigSound aprender o timbre da sua voz, ou termine agora."
-
 msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
 msgstr "Aprende o timbre da sua voz e salva em {file}. Ele não é enviado para nenhum lugar."
-
-msgid "Learning the timbre of your voice"
-msgstr "Aprendendo o timbre da sua voz"
-
-msgid "Finish now"
-msgstr "Terminar agora"
-
-msgid "Finishing…"
-msgstr "Terminando…"
-
-msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
-msgstr "O timbre da sua voz está salvo em {file}. Ele fica neste computador e não é enviado para nenhum lugar."
-
-msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
-msgstr "O timbre da sua voz não foi salvo. Para salvar, ajuste de novo e continue falando até a barra encher."
 
 msgid "Adjust the volume automatically"
 msgstr "Ajustar o volume automaticamente"
@@ -1627,8 +1606,8 @@ msgstr ""
 "Com Nivelar ligado, o volume não passa de 100% e, num microfone sem controle"
 " de volume próprio, fica em 100%"
 
-msgid "Follows the voice nearest the microphone and ignores quieter ones"
-msgstr "Segue a voz mais próxima do microfone e ignora as mais baixas"
+msgid "Keeps your voice at an even loudness"
+msgstr "Mantém sua voz em um volume uniforme"
 
 msgid "The volume stays where you leave it"
 msgstr "O volume fica onde você deixar"

@@ -699,22 +699,24 @@ da bandeja e o `biglinux-microphone-cli` mudam.
 
 Depois do conector, o ⌄ de um microfone tem:
 
-- **Ajustar o volume automaticamente**, ligado desde o início: enquanto um
-  programa grava, o volume segue a voz mais próxima do microfone, e vozes
-  mais baixas, como a de um colega em outra mesa, quase não o aumentam. Não
-  é preciso medir nada antes. Se você mudar o volume, ele espera 3 s e volta
-  a se ajustar à sua voz. Se você baixar o botão de ganho do próprio
-  microfone, ele reconhece a sua voz e compensa depois de alguns segundos de
-  fala, em geral em até meio minuto. Desligado, "O volume fica onde você deixar".
-  Um microfone num modo pro-audio começa com ele desligado. Quem fala tão
-  alto e tão perto quanto você é tomado por você: para isso, use **Só a
-  minha voz**.
+- **Ajustar o volume automaticamente**, ligado desde o início: a sua voz é
+  gravada em um volume uniforme, fale você baixo ou alto, perto ou longe do
+  microfone, mesmo com todos os filtros desligados. Não é preciso medir nada
+  antes. Enquanto um programa grava, o volume do microfone só muda quando é
+  necessário: baixa na hora quando a sua voz estoura no microfone e sobe aos
+  poucos quando ela chega fraca demais. Se você mudar o volume, ele fica como
+  você deixou até a gravação terminar, a não ser que a sua voz estoure no
+  microfone; um microfone sem controle de volume próprio volta a 100 % depois
+  de 3 s. Desligado, "O volume fica onde você deixar". Um microfone num modo
+  pro-audio começa com ele desligado. Outra pessoa que fale perto do microfone
+  enquanto você está em silêncio também fica no volume uniforme, depois de uns
+  2 s: para deixar outras vozes de fora, use **Só a minha voz**.
 - **Manter o volume entre dois limites**, para quem quer restringi-lo: o
   volume fica entre **Volume mínimo (%)** e **Volume máximo (%)**, de 0 a
   300 %. Ao ligar, os limites começam 20 pontos abaixo e acima do volume
-  atual; **Aplicar limites de volume** grava os que você mudar. O
-  **Nivelar** vem antes, porque outro volume desfaria o que ele faz:
-  com ele ligado, um limite acima de 100 % vale 100 %, e um microfone sem
+  atual; **Aplicar limites de volume** grava os que você mudar. Um volume
+  acima de 100 % desfaria o volume uniforme da sua voz, por isso um limite
+  acima de 100 % vale 100 %, e um microfone sem
   controle de volume próprio fica em 100 % seja qual for o limite. Só o
   microfone em uso é seguido: num outro, a linha diz "enquanto está em
   uso".
@@ -745,10 +747,8 @@ Depois do conector, o ⌄ de um microfone tem:
 
 **Ajustar volume** mede a sua voz e acerta o volume daquele microfone.
 Clique em **Começar** e continue falando, na altura e na distância de
-sempre, até a barra encher. O primeiro quarto acerta o volume, depois de
-ouvir pelo menos 3 segundos de voz; o resto aprende o timbre da sua voz, até
-somar 20 segundos de fala. Durante a
-medição o microfone toca só o filtro de ruído, em Alta qualidade e 100 %, e
+sempre, até a barra encher: pelo menos 3 segundos de voz, e até o volume
+chegar ao dela. Durante a medição o microfone toca só o filtro de ruído, em Alta qualidade e 100 %, e
 o detector de voz dele silencia todo o resto, mesmo onde os filtros do
 microfone estão desligados, para que só a sua voz acerte o volume.
 **Nivelar**, o equalizador e os outros filtros mudam o som depois dele, por
@@ -761,23 +761,16 @@ enquanto ouve, e outros sons também podem mexer no volume. Aparece então
 menos de 3 segundos dela em 20 segundos, o BigSound tenta devolver o volume
 ao que era e aparece "Não foi possível ajustar o microfone", com o motivo e
 **Tentar de novo**. **Cancelar**, ou fechar o diálogo, interrompe a medição e
-tenta devolver o volume e os ajustes de antes. Com o volume já ajustado, o
-botão passa a ser **Terminar agora**: ele, ou fechar o diálogo, mantém o
-volume e não salva o timbre.
+tenta devolver o volume e os ajustes de antes.
 
-É pelo timbre que [o volume automático](#o--de-cada-microfone) separa a sua
-voz de outra quando você abaixa o próprio microfone. São 18 números para
-cada microfone, a força média da sua voz do tom mais grave ao mais agudo:
-nenhuma gravação, e nada do que você diz. O BigSound guarda esses números,
-junto com o que o **Tom automático** aprendeu, em
+O **Tom automático** aprende com a sua voz enquanto um programa grava com o
+volume automático ligado. Ele guarda 18 números para cada microfone, a força
+média da voz do tom mais grave ao mais agudo: nenhuma gravação, e nada do que
+você diz. Eles ficam em
 `~/.local/state/biglinux-microphone/voice-curves.json` (dentro de
 `$XDG_STATE_HOME`, onde ela estiver definida), que só a sua conta de usuário
-pode ler. O arquivo fica neste computador e não é enviado para nenhum
-lugar. Sem o **Ajustar volume**, o volume automático, cuja chave também mostra
-o arquivo, aprende o mesmo resumo
-com a voz mais próxima enquanto um programa grava, seja de quem for. Depois
-que o **Ajustar volume** salva o seu, só uma fala parecida o refina. Para
-esquecer, apague o arquivo enquanto nenhum programa grava.
+pode ler, e não são enviados para nenhum lugar. Para esquecer, apague o
+arquivo enquanto nenhum programa grava.
 
 ## O applet da bandeja
 

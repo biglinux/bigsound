@@ -2,7 +2,8 @@
 //! keys of BigSound's `bigsound-devices` mirror that `processing.lua` reads:
 //! the `microphone` switch, the `capture` entry every microphone without
 //! an entry of its own plays, the `echo-cancel` entry of what the echo
-//! canceler `processing.lua` loads is asked, and the `voice-filter` entry
+//! canceler `processing.lua` loads is asked, the `leveling` entry of the
+//! microphones the automatic volume follows, and the `voice-filter` entry
 //! of the Voice filter (see [`super::voice_filter`]). The keys and the graph are described where
 //! they are read: the head of `configs/wireplumber/scripts/bigsound/
 //! processing.lua` and `bigsound.capture-graphs` in
@@ -34,9 +35,10 @@
 use std::collections::BTreeMap;
 
 use bigsound_core::metadata::{
-    CALIBRATING, ECHO_CANCEL, EVERY_MICROPHONE, FALLBACK, MICROPHONE_PREFIX, MICROPHONE_SWITCH,
-    ORIGINAL_GRAPH, VOICE_FILTER, microphone_key,
+    CALIBRATING, ECHO_CANCEL, EVERY_MICROPHONE, FALLBACK, FOR_LEVELING, LEVELING,
+    MICROPHONE_PREFIX, MICROPHONE_SWITCH, ORIGINAL_GRAPH, VOICE_FILTER, microphone_key,
 };
+use bigsound_core::microphone_leveling::leveled_by_default;
 use serde_json::{Value, json};
 
 use crate::config::{
@@ -108,7 +110,8 @@ const HPF_Q: f64 = 0.707;
 /// microphone records.
 const HPF_OFF_HZ: f64 = 5.0;
 
-/// Whether `settings` ask the microphone's graph for anything at all.
+/// Whether `settings` ask the microphone's graph for a filter. The automatic
+/// volume asks for the graph without one (see [`entry_of`]).
 #[must_use]
 pub fn filter_wanted(settings: &AppSettings) -> bool {
     let nr = &settings.noise_reduction;
@@ -197,7 +200,7 @@ fn voxlock_controls(nr: &NoiseReductionConfig, lead: u32) -> [(&'static str, f64
 }
 
 /// The entry every microphone without one of its own plays: `original`
-/// while the settings ask for nothing, else the voice graph of the chosen
+/// while the master switch is off, else the voice graph of the chosen
 /// model, with VoxLock after it for Only my voice or alone while the noise
 /// filter is off, with every control of [`params`] the graph has and
 /// VoxLock's, and in `canceller` the controls that take other values while
@@ -218,8 +221,11 @@ pub fn every_microphone(settings: &AppSettings, missing: Option<Missing>) -> Val
 }
 
 /// [`every_microphone`] of `settings` whose model plays as chosen.
+///
+/// One that asks for no filter is marked [`FOR_LEVELING`]: the automatic volume
+/// brings a voice to its loudness in the graph.
 fn entry_of(settings: &AppSettings, missing: Option<Missing>) -> Value {
-    if !filter_wanted(settings) {
+    if settings.mic_bypass {
         return json!({ "graph": ORIGINAL_GRAPH });
     }
     let nr = &settings.noise_reduction;
@@ -272,7 +278,24 @@ fn entry_of(settings: &AppSettings, missing: Option<Missing>) -> Value {
     if let Some(missing) = fallback {
         entry[FALLBACK] = missing.word().into();
     }
+    if !filter_wanted(settings) {
+        entry[FOR_LEVELING] = true.into();
+    }
     entry
+}
+
+/// The microphones whose automatic volume is not as
+/// [`leveled_by_default`] has it, and whether it is on.
+fn leveling(settings: &AppSettings) -> Value {
+    let calibration = &settings.mic_calibration;
+    calibration
+        .devices
+        .keys()
+        .map(|name| (name, calibration.follows(name)))
+        .filter(|(name, follows)| *follows != leveled_by_default(name))
+        .map(|(name, follows)| (name.clone(), follows.into()))
+        .collect::<serde_json::Map<_, _>>()
+        .into()
 }
 
 /// What the echo canceler is asked: its mode, `off` while the
@@ -313,6 +336,7 @@ pub fn capture_writes(
             every_microphone(settings, missing),
         ),
         (ECHO_CANCEL.to_owned(), echo_request(settings)),
+        (LEVELING.to_owned(), leveling(settings)),
         (
             VOICE_FILTER.to_owned(),
             super::voice_filter::request(settings),
@@ -422,19 +446,20 @@ fn even_share(compressor: CompressorConfig) -> f64 {
     0.9 * f64::from(compressor.intensity.clamp(0.0, 1.0)).sqrt()
 }
 
-/// Recovers the voice before `compressor` from what the voice graph plays at
-/// `sample_rate` on the microphone named `node_name`; `None` while it is off.
+/// Recovers the voice before `compressor` and the ride of the automatic volume
+/// from what the voice graph plays at `sample_rate` on the microphone named
+/// `node_name`.
 pub(crate) fn even_undo(
     compressor: CompressorConfig,
     sample_rate: u32,
     node_name: &str,
-) -> Option<BeforeEvening> {
-    let share = even_share(compressor);
-    (share > 0.0).then(|| BeforeEvening::new(sample_rate as f32, share as f32, node_name))
+) -> BeforeEvening {
+    BeforeEvening::new(sample_rate as f32, even_share(compressor) as f32, node_name)
 }
 
 /// The compressor and gain safety as BigLoud: the slider as Even out, and gain
-/// safety as its limiter.
+/// safety as its limiter. `processing.lua` turns its `ride` on where the
+/// automatic volume is.
 fn loudness_controls(compressor: CompressorConfig, safety: GainSafety) -> [(&'static str, f64); 6] {
     let limiter = match safety {
         GainSafety::Automatic => 1.0,

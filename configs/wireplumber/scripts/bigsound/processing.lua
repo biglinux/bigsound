@@ -132,7 +132,13 @@
 -- `bigloud:tap` is 0, which writes nothing.
 --
 -- A microphone's graph has BigLoud tell the automatic volume what Even out
--- adds, in `bigloud:even_tap`'s token (see crates/big-tap, lift.rs).
+-- adds, in `bigloud:even_tap`'s token (see crates/big-tap, lift.rs). Where the
+-- automatic volume is on, `bigloud:ride` brings the voice all the way to its
+-- loudness, whatever the entry asks of Even out. It is on for every microphone
+-- but those of a pro-audio profile, save where the person chose otherwise,
+-- which the microphone app writes in the `leveling` entry:
+--
+--   leveling = { "<node.name>": <bool>, ... }
 --
 -- The microphones have a switch of their own: while the `microphone`
 -- entry is "1", every ALSA microphone gets a graph of the
@@ -146,7 +152,7 @@
 --   <entry> = { "graph": "voice" | "original", "model": <model>,
 --               "params": { "<node>:<control>": <value>, ... },
 --               "canceller": { "<node>:<control>": <value>, ... },
---               "fallback": <word> }
+--               "fallback": <word>, "for-leveling": <bool> }
 --
 -- The microphone app writes these from its settings, under the lock of
 -- BigSound's files. "voice" loads the section's graph of the model (its
@@ -154,7 +160,8 @@
 -- one, or two mixed down, filtered once and copied back to both. A
 -- voice gate's depth switched between 0 and more loads the graph again
 -- (see gate_of); other controls change in place.
--- "original", and a microphone of other channels, get no graph. A
+-- "original", and a microphone of other channels, get no graph, nor does an
+-- entry marked "for-leveling" where the automatic volume is off. A
 -- microphone without an entry of its own plays the graph of the last rule
 -- of "bigsound.capture-rules" that matches it, else the graph of
 -- `capture`, else "voice" with the controls of its text. While the switch
@@ -294,7 +301,7 @@ local METADATA = "bigsound"
 -- requests these scripts carry out. SCRIPTS_VERSION is metadata.rs's, raised
 -- when a program asks something scripts loaded before the update ignore.
 local SCRIPTS = "scripts"
-local SCRIPTS_VERSION = "1"
+local SCRIPTS_VERSION = "2"
 -- The entry of METADATA naming the output the window reads (see the top).
 local TAP = "tap"
 -- The largest token BigLoud's `tap` takes: every integer to it is exact in
@@ -391,6 +398,8 @@ local CAPS = "device-caps"
 local SWITCH = "microphone"
 local CAPTURE = "capture."
 local EVERY_MICROPHONE = "capture"
+local LEVELING = "leveling"
+local FOR_LEVELING = "for-leveling"
 local CAPTURING = "capturing"
 local VOICE = "voice"
 -- The graph of a microphone of 1 or 2 channels, by the section's names.
@@ -1446,6 +1455,16 @@ local function capture_entry (key)
   return type (entry) == "table" and entry or nil
 end
 
+-- Whether the automatic volume follows the microphone named `name`, as
+-- MicCalibrationConfig::follows has it.
+local function leveled (name)
+  local chosen = capture_entry (LEVELING)
+  if chosen and type (chosen [name]) == "boolean" then
+    return chosen [name]
+  end
+  return not name:find (".pro-input-", 1, true)
+end
+
 -- What microphone `mic` plays (see the top) on a node of `channels`: its
 -- entry, and the model of its voice graph with the graph's text, or nil for
 -- none.
@@ -1454,7 +1473,7 @@ local function capture_of (mic, channels)
   local every = capture_entry (EVERY_MICROPHONE)
   local entry = own or every
   local graph = own and own.graph or ruled_graph (mic) or every and every.graph or VOICE
-  if graph == ORIGINAL then
+  if graph == ORIGINAL or entry and entry [FOR_LEVELING] == true and not leveled (mic.name) then
     return entry, nil
   elseif graph ~= VOICE then
     log:warning (mic.proxy, "unknown graph in a microphone's entry: loading the voice graph")
@@ -1539,6 +1558,7 @@ local function apply_microphone (key)
   if text then
     -- Every microphone's graph holds BigLoud.
     params ["bigloud:even_tap"] = lift_token (nodes [key].name)
+    params ["bigloud:ride"] = not calibrating [key] and leveled (nodes [key].name) and 1 or 0
   end
   -- Counted before the graph is sent to a converter that runs, which loads
   -- it at once. A crash in the canceler's converter takes WirePlumber down,

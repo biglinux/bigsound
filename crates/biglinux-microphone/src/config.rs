@@ -39,8 +39,7 @@ pub use audio::{
     CALIBRATION_TARGET_DBFS, DeviceCalibration, GateConfig, HpfConfig, MicCalibrationConfig,
     NoiseModel, NoiseReductionConfig, SILENCE_ANCHOR_HZ, SILENCE_ANCHOR_PORTS,
     SILENCE_ANCHOR_SENTINEL, SILENCE_ANCHORS, SILENCE_DEPTH_DEFAULT, SILENCE_DEPTH_MAX,
-    StereoConfig, StereoMode, VOICE_GATE_DEPTH_MAX, VOICE_LEVEL_MARGIN_DB, VOICE_SENSITIVITY_MAX,
-    VOICE_TILT_MARGIN_DB, VoiceEvidence, VoiceProfile,
+    StereoConfig, StereoMode, VOICE_GATE_DEPTH_MAX, VOICE_SENSITIVITY_MAX,
 };
 pub use echo_cancel::{EchoCancelConfig, EchoMode};
 pub use equalizer::{CUSTOM_PRESET, EqualizerConfig, eq_preset_ids, eq_preset_points};

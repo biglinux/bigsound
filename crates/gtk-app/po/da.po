@@ -1716,42 +1716,10 @@ msgstr "Lav lydstyrke, lyd det forkerte sted eller slet ingen lyd"
 msgid "Sound"
 msgstr "Lyd"
 
-msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
-msgstr ""
-"BigSound lærer også klangen i din stemme for at kunne genkende dig, når "
-"mikrofonens egen lydstyrke bliver skruet ned. Det gemmer kun et sammendrag af "
-"tonerne i din stemme, aldrig en optagelse eller det, du siger, i {file}. Det "
-"bliver på denne computer og sendes ikke nogen steder hen. Slet filen for at "
-"glemme din stemme."
-
-msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
-msgstr ""
-"Lydstyrken er indstillet. Bliv ved med at tale, så BigSound lærer klangen i "
-"din stemme, eller afslut nu."
-
 msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
 msgstr ""
 "Lærer klangen i din stemme og gemmer den i {file}. Den sendes ikke nogen "
 "steder hen."
-
-msgid "Learning the timbre of your voice"
-msgstr "Lærer klangen i din stemme"
-
-msgid "Finish now"
-msgstr "Afslut nu"
-
-msgid "Finishing…"
-msgstr "Afslutter…"
-
-msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
-msgstr ""
-"Klangen i din stemme er gemt i {file}. Den bliver på denne computer og sendes "
-"ikke nogen steder hen."
-
-msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
-msgstr ""
-"Klangen i din stemme blev ikke gemt. For at gemme den skal du justere igen og "
-"blive ved med at tale, indtil bjælken er fyldt."
 
 msgid "Adjust the volume automatically"
 msgstr "Justér lydstyrken automatisk"
@@ -1766,9 +1734,8 @@ msgstr ""
 "Når Udjævn er slået til, kommer lydstyrken ikke over 100 %, og på en mikrofon "
 "uden egen lydstyrkekontrol bliver den på 100 %"
 
-msgid "Follows the voice nearest the microphone and ignores quieter ones"
+msgid "Keeps your voice at an even loudness"
 msgstr ""
-"Følger den stemme, der er nærmest mikrofonen, og ignorerer svagere stemmer"
 
 msgid "The volume stays where you leave it"
 msgstr "Lydstyrken bliver, hvor du sætter den"

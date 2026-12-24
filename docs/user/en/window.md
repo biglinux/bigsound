@@ -704,22 +704,24 @@ same ones the tray applet and `biglinux-microphone-cli` change.
 
 After the connector, the ⌄ of a microphone has:
 
-- **Adjust the volume automatically**, on from the start: while a program
-  records, the volume follows the voice nearest the microphone, and quieter
-  voices, such as a colleague at another desk, barely raise it. Nothing
-  needs to be measured first. If you change the volume yourself, it waits
-  3 s and adjusts to your voice again. If you turn down the gain knob on the
-  microphone itself, it recognizes your voice and makes up for it after some
-  seconds of speech, usually within half a minute. Turned off, "The volume stays where
-  you leave it". A microphone in a pro-audio mode starts with it off.
-  Somebody talking as loud and as near as you is taken for you: for that,
-  use **Only my voice**.
+- **Adjust the volume automatically**, on from the start: your voice is
+  recorded at an even loudness, whether you speak softly or loudly, near the
+  microphone or far from it, also with every filter off. Nothing needs to be
+  measured first. While a program records, the volume of the microphone moves
+  only when it has to: down at once when your voice overloads the microphone,
+  up little by little when it arrives too faint. If you change the volume
+  yourself, it stays there until the recording ends, unless your voice
+  overloads the microphone; a microphone with no volume control of its own goes
+  back to 100% after 3 s. Turned off, "The volume stays where you leave it". A
+  microphone in a pro-audio mode starts with it off. Somebody else who speaks
+  near the microphone while you are silent is evened out too, after about 2 s:
+  to leave other voices out, use **Only my voice**.
 - **Keep the volume between two limits**, for whoever wants to bound it:
   the volume stays between **Minimum volume (%)** and **Maximum volume
   (%)**, from 0 to 300%. When you turn it on, the limits start 20 points
   below and above the current volume; **Apply volume limits** saves the
-  ones you change. **Even out** comes first, since another volume would undo
-  what it does: while it is on, a limit above 100% counts as 100%, and a
+  ones you change. A volume above 100% would undo the even loudness of your
+  voice, so a limit above 100% counts as 100%, and a
   microphone with no volume control of its own stays at 100% whatever the
   limits. Only the microphone in use is followed: on another one,
   the line says "while in use".
@@ -751,10 +753,8 @@ After the connector, the ⌄ of a microphone has:
 
 **Adjust volume** measures your voice and sets the volume of that
 microphone. Click **Start** and keep talking, at your usual loudness and
-distance, until the bar fills. The first quarter sets the volume, once it
-heard at least 3 seconds of voice and the volume has reached it; the rest
-learns the timbre of your voice, up to 20 seconds of speech in all. During the
-measurement the microphone plays only the noise filter, at High quality and
+distance, until the bar fills: at least 3 seconds of voice, and until the
+volume has reached it. During the measurement the microphone plays only the noise filter, at High quality and
 100%, and its voice detector silences everything else, even where the
 microphone's filters are off, so only your voice sets the volume. **Even
 out**, the equalizer and the other filters change the sound after it, so
@@ -768,20 +768,15 @@ a voice, or heard less than 3 seconds of it in 20 seconds, BigSound tries to
 put the volume back to what it was, and "I could not adjust the microphone"
 appears, with the reason and **Try again**. **Cancel**, or closing the dialog,
 stops the measurement and tries to restore the earlier volume and settings.
-Once the volume is set, the button reads **Finish now**: it, or closing the
-dialog, keeps the volume and saves no timbre.
 
-The timbre is how [the automatic volume](#the--of-each-microphone) tells
-your voice from another when you turn the microphone itself down. It is 18
-numbers for each microphone, how strong your voice is on average from its
-lowest to its highest tones: no recording, and nothing of what you say.
-BigSound keeps it, with the tone **Automatic tone** learned, in
+**Automatic tone** learns from your voice while a program records with the
+automatic volume on. It keeps 18 numbers for each microphone, how strong the
+voice is on average from its lowest to its highest tones: no recording, and
+nothing of what you say. They are in
 `~/.local/state/biglinux-microphone/voice-curves.json` (under
-`$XDG_STATE_HOME` where that is set), which only your user account can read. It stays on this computer and is not sent anywhere.
-Without **Adjust volume**, the automatic volume, whose switch names the file
-too, learns the same summary from the nearest voice while a program records,
-whoever is speaking. Once **Adjust volume** has saved yours, only speech
-like it refines it. To forget it, delete the file while no program records.
+`$XDG_STATE_HOME` where that is set), which only your user account can read,
+and are not sent anywhere. To forget them, delete the file while no program
+records.
 
 ## The tray applet
 

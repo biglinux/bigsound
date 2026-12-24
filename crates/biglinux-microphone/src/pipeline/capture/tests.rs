@@ -57,17 +57,17 @@ fn renderer_maps_settings_through_loader() {
     }
 }
 
-/// DFN3 caps at 30 dB and DPDFNet at 48 dB at full strength, the default
-/// 90 % keeps 1 - 0.9 (1 - 2^(-cap/10)) of the noise's loudness (22.3 and
-/// 29.2 dB) and half strength 0.5625 (8.3 dB); BigLoud's Even out is
+/// DFN3 caps at 30 dB and DPDFNet at 48 dB at full strength, the default;
+/// 90 % of DPDFNet keeps 1 - 0.9 (1 - 2^-4.8) of the noise's loudness (29.2 dB)
+/// and half of DFN3 0.5625 (8.3 dB); BigLoud's Even out is
 /// 0.9 × √intensity, 0.636 at the default 50 %.
-fn rows() -> [Row; 11] {
+fn rows() -> [Row; 10] {
     [
         (
             "no file: the defaults",
             None,
             &[
-                ("voice:Attenuation Limit (dB)", 22.3),
+                ("voice:Attenuation Limit (dB)", 30.0),
                 ("voice:Voice gate depth (dB)", 40.0),
                 ("gate:Open Threshold", 0.0),
                 ("hpf:Freq", 5.0),
@@ -83,7 +83,7 @@ fn rows() -> [Row; 11] {
         (
             "an empty object: the defaults",
             Some(b"{}"),
-            &[("voice:Attenuation Limit (dB)", 22.3)],
+            &[("voice:Attenuation Limit (dB)", 30.0)],
             Some("dfn3"),
         ),
         (
@@ -93,8 +93,8 @@ fn rows() -> [Row; 11] {
             Some("dfn3"),
         ),
         (
-            "DPDFNet",
-            Some(br#"{"noise_reduction":{"model":13}}"#),
+            "DPDFNet at 90 %",
+            Some(br#"{"noise_reduction":{"model":13,"strength":0.9}}"#),
             &[
                 ("voice:Attenuation Limit (dB)", 29.2),
                 ("voice:Voice gate depth (dB)", 40.0),
@@ -134,13 +134,13 @@ fn rows() -> [Row; 11] {
             Some("dfn3"),
         ),
         (
-            "a de-esser saved before it was retired asks for nothing",
+            "nothing on but a de-esser saved before it was retired",
             Some(
                 br#"{"noise_reduction":{"enabled":false},
                      "compressor":{"enabled":false},"deesser":{"enabled":true}}"#,
             ),
-            &[],
-            None,
+            &[("voice:Attenuation Limit (dB)", 0.0), ("bigloud:even", 0.0)],
+            Some("dfn3"),
         ),
         (
             "values past their ranges are held in them",
@@ -162,15 +162,6 @@ fn rows() -> [Row; 11] {
                 ("voice:Voice gate depth (dB)", 0.0),
             ],
             Some("dfn3"),
-        ),
-        (
-            "noise reduction off and nothing else on",
-            Some(
-                br#"{"noise_reduction":{"enabled":false},
-                     "compressor":{"enabled":false}}"#,
-            ),
-            &[],
-            None,
         ),
         (
             "the microphone switched off",
@@ -292,6 +283,7 @@ fn writes_bring_mirror_in_line() {
             (MICROPHONE_SWITCH, true),
             (EVERY_MICROPHONE, true),
             (ECHO_CANCEL, true),
+            (LEVELING, true),
             (VOICE_FILTER, true),
             ("capture.alsa_input.absent", true),
             ("capture.alsa_input.pci::analog-input-internal-mic", true),
@@ -314,6 +306,36 @@ fn writes_bring_mirror_in_line() {
             .filter(|key| key.starts_with(MICROPHONE_PREFIX))
             .count(),
         0
+    );
+}
+
+/// The script loads the graph of an entry no filter asks for only where the
+/// automatic volume is on, and is told each microphone where that is not as
+/// its name has it.
+#[test]
+fn leveling_alone_asks_for_the_graph() {
+    let mut settings = AppSettings::default();
+    assert_eq!(every_microphone(&settings, None).get(FOR_LEVELING), None);
+    cascade_mic_off(&mut settings);
+    let alone = every_microphone(&settings, None);
+    assert_eq!(alone[FOR_LEVELING], true);
+    assert_eq!(alone["graph"], VOICE_GRAPH);
+    settings.mic_bypass = true;
+    let bypassed = every_microphone(&settings, None);
+    assert_eq!(bypassed, json!({ "graph": ORIGINAL_GRAPH }));
+
+    let devices = &mut settings.mic_calibration.devices;
+    for (name, automatic) in [
+        ("alsa_input.off", Some(false)),
+        ("alsa_input.on", Some(true)),
+        ("alsa_input.x.pro-input-0", Some(true)),
+        ("alsa_input.y.pro-input-0", None),
+    ] {
+        devices.entry(name.to_owned()).or_default().automatic = automatic;
+    }
+    assert_eq!(
+        leveling(&settings),
+        json!({ "alsa_input.off": false, "alsa_input.x.pro-input-0": true })
     );
 }
 
@@ -633,7 +655,7 @@ fn only_my_voice_follows_the_noise_filter() {
     assert_eq!(entry["model"], "dfn3-voxlock");
     assert_eq!(entry.get(FALLBACK), None);
     assert_eq!(param(&entry, "voice:Voice gate depth (dB)"), 0.0);
-    assert_eq!(param(&entry, "voice:Attenuation Limit (dB)"), 22.3);
+    assert_eq!(param(&entry, "voice:Attenuation Limit (dB)"), 30.0);
     assert_eq!(
         voxlock_params(&entry),
         [
@@ -730,8 +752,9 @@ fn only_my_voice_falls_back_to_the_noise_filter() {
     );
 }
 
-/// BigLoud as the voice graph plays it with the slider at `intensity`.
-fn voice_loudness(settings: &AppSettings) -> big_loud::LoudnessProcessor {
+/// BigLoud as the voice graph plays it under `settings`, with the automatic
+/// volume's `ride` or without.
+fn voice_loudness(settings: &AppSettings, ride: bool) -> big_loud::LoudnessProcessor {
     let params = params(settings, false);
     let control = |name: &str| params[&format!("bigloud:{name}")] as f32;
     big_loud::LoudnessProcessor::new(
@@ -739,6 +762,7 @@ fn voice_loudness(settings: &AppSettings) -> big_loud::LoudnessProcessor {
         big_loud::LoudnessParams {
             amount: control("amount"),
             even: control("even"),
+            ride,
             ceiling_db: control("ceiling_db"),
             mix: control("mix"),
             release_ms: control("release_ms"),
@@ -769,7 +793,7 @@ fn evening_out_meets_in_the_middle() {
     let added = |intensity: f32, peak_dbfs: f32| {
         let mut settings = AppSettings::default();
         settings.compressor.intensity = intensity;
-        let mut loud = voice_loudness(&settings);
+        let mut loud = voice_loudness(&settings, false);
         let input: Vec<f32> = syllables(12, peak_dbfs).collect();
         let output: Vec<f32> = input
             .iter()
@@ -794,10 +818,10 @@ fn evening_out_meets_in_the_middle() {
 /// voice graph plays, limiter included, and a software volume after it.
 #[test]
 fn meter_reads_voice_before_evening_out() {
-    for intensity in [0.01, 0.5, 1.0] {
+    for intensity in [0.0, 0.5, 1.0] {
         let mut settings = AppSettings::default();
         settings.compressor.intensity = intensity;
-        let mut loud = voice_loudness(&settings);
+        let mut loud = voice_loudness(&settings, true);
         let mut undo =
             big_loud::EvenUndo::new(48000.0, super::even_share(settings.compressor) as f32);
         for (peak_dbfs, later_db) in [
@@ -811,7 +835,7 @@ fn meter_reads_voice_before_evening_out() {
             let peak = syllables(4, peak_dbfs)
                 .map(|sample| {
                     let played = loud.process_stereo(sample, sample).0;
-                    undo.set_lift_db(loud.even_lift_db());
+                    undo.set_lift_db(loud.even_lift_db().unwrap_or(0.0));
                     undo.process(played * later)
                 })
                 .skip(96_000)
@@ -883,7 +907,7 @@ fn voice_isolator_plays_only_while_it_removes_noise() {
                 voice,
                 ["voice:Attenuation Limit (dB)", "voice:Pause in silence"]
             );
-            assert_eq!(param(&entry, "voice:Attenuation Limit (dB)"), 33.1);
+            assert_eq!(param(&entry, "voice:Attenuation Limit (dB)"), 100.0);
         } else {
             assert_eq!(entry["model"], "dfn3");
         }

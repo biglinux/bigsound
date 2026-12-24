@@ -1,13 +1,10 @@
 //! Shared control-plane safety. No audio callback acquires these locks.
-use super::{
-    STALE_AUDIO,
-    control::{SourceController, volume_changed},
-};
+use super::{STALE_AUDIO, control::volume_changed};
 use crate::{
     config,
     services::{
         audio_monitor::SpectrumFrame,
-        pipewire::{Source, SourceWatch},
+        pipewire::{Reading, Source, SourceWatch},
     },
 };
 use std::time::{Duration, Instant};
@@ -82,9 +79,9 @@ impl FrameClock {
 
 /// Volume and mute of the actuated microphone, from the graph cache. Fails
 /// when it changed generation or has not reported its `Props` yet.
-pub(super) fn read_owned(source: &Source, watch: &SourceWatch) -> Result<(f32, bool), String> {
+pub(super) fn read_owned(source: &Source, watch: &SourceWatch) -> Result<Reading, String> {
     watch
-        .volume_and_mute(source)
+        .reading(source)
         .ok_or_else(|| "the microphone changed or reported no volume".into())
 }
 
@@ -97,7 +94,7 @@ pub(super) fn write_and_read(
     source: &Source,
     watch: &SourceWatch,
     volume: f32,
-) -> Result<(f32, bool), String> {
+) -> Result<Reading, String> {
     crate::services::pipewire::set_source_volume(source.node_id, volume)
         .map_err(|e| e.to_string())?;
     watch
@@ -106,38 +103,40 @@ pub(super) fn write_and_read(
         .ok_or_else(|| "microphone changed during the write".into())
 }
 
-#[derive(Debug, PartialEq, Eq)]
+/// What became of a write.
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) enum WriteResult {
-    Applied,
-    External,
+    /// It landed, and reads so.
+    Applied(Reading),
+    /// Somebody else had moved the volume, to this: nothing was written.
+    External(Reading),
+    /// The microphone is muted or at 0%: nothing was written.
     Muted,
 }
 
+/// Write `requested` over `expected`, the volume last known in force.
 pub(super) fn write_owned(
     source: &Source,
     meter: &Source,
     watch: &SourceWatch,
-    controller: &mut SourceController,
+    expected: f32,
     requested: f32,
 ) -> Result<WriteResult, String> {
-    let (actual, muted) = read_owned(source, watch)?;
-    if muted || actual == 0.0 {
-        controller.interrupt();
+    let before = read_owned(source, watch)?;
+    if before.muted || before.volume == 0.0 {
         return Ok(WriteResult::Muted);
     }
-    if volume_changed(actual, controller.applied_volume()) {
-        controller.external_volume_change(actual)?;
-        return Ok(WriteResult::External);
+    if volume_changed(before.volume, expected) {
+        return Ok(WriteResult::External(before));
     }
     if !same_meter(watch, source, meter) {
         return Err("meter generation changed before write".into());
     }
-    let (actual, muted) = write_and_read(source, watch, requested)?;
-    if muted || !same_meter(watch, source, meter) {
+    let after = write_and_read(source, watch, requested)?;
+    if after.muted || !same_meter(watch, source, meter) {
         return Err("source muted or meter changed during write".into());
     }
-    controller.acknowledge_volume(requested, actual)?;
-    Ok(WriteResult::Applied)
+    Ok(WriteResult::Applied(after))
 }
 
 /// Keep one descriptor for the daemon. Only the nonblocking flock/unlock pair
@@ -213,18 +212,24 @@ mod tests {
             object_serial: Some("6".into()),
             ..microphone.clone()
         };
-        let refused = || Err("meter generation changed before write".to_owned());
-        for (volume, muted, meter, expected, applied) in [
-            (1.0, true, &microphone, Ok(WriteResult::Muted), 1.0),
-            (0.0, false, &microphone, Ok(WriteResult::Muted), 1.0),
-            (0.7, false, &microphone, Ok(WriteResult::External), 0.7),
-            (1.0, false, &stale_meter, refused(), 1.0),
-        ] {
+        let muted_or_silent = |written: &_| matches!(written, Ok(WriteResult::Muted));
+        let external =
+            |written: &_| matches!(written, Ok(WriteResult::External(now)) if now.volume == 0.7);
+        let refused = |written: &Result<WriteResult, String>| {
+            written.as_ref().err().map(String::as_str)
+                == Some("meter generation changed before write")
+        };
+        type Expected<'a> = &'a dyn Fn(&Result<WriteResult, String>) -> bool;
+        let cases: [(f32, bool, &Source, Expected<'_>); 4] = [
+            (1.0, true, &microphone, &muted_or_silent),
+            (0.0, false, &microphone, &muted_or_silent),
+            (0.7, false, &microphone, &external),
+            (1.0, false, &stale_meter, &refused),
+        ];
+        for (volume, muted, meter, expected) in cases {
             let watch = SourceWatch::of_microphone(&microphone, volume, muted);
-            let mut controller = SourceController::new(1.0, -12.0, Some(-50.0)).unwrap();
-            let written = write_owned(&microphone, meter, &watch, &mut controller, 1.2);
-            assert_eq!(written, expected, "at {volume}, muted {muted}");
-            assert_eq!(controller.applied_volume(), applied);
+            let written = write_owned(&microphone, meter, &watch, 1.0, 1.2);
+            assert!(expected(&written), "{written:?} at {volume}, muted {muted}");
         }
     }
     #[test]

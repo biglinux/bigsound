@@ -281,7 +281,7 @@ impl Leveling {
         self.updating.set(false);
         let subtitle = if leveling.automatic {
             let followed = leveling.range.map_or_else(
-                || tr("Follows the voice nearest the microphone and ignores quieter ones"),
+                || tr("Keeps your voice at an even loudness"),
                 |range| follows(range, in_use),
             );
             format!("{followed}\n{}", calibration::timbre_notice())

@@ -1,11 +1,10 @@
 //! A calibration owns the actuator for the whole pass, not the settings lock.
-//! It shares the daemon's controller/ACK path; silence never causes a blind lift.
+//! Silence never causes a blind lift.
 use super::session::{FrameClock, WriteResult, actuator_lock, read_owned, same_meter, write_owned};
 use super::*;
 use crate::pipeline::capture::VOICE_GRAPH;
 use crate::services::mirror;
 use crate::services::pipewire::SourceWatch;
-use crate::voice_curve::Timbre;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 const NO_AUDIO_TIMEOUT: Duration = Duration::from_secs(3);
@@ -24,8 +23,6 @@ struct Played<'a> {
     key: Option<&'a str>,
     /// The noise filter alone plays.
     filtered: bool,
-    /// It plays after the echo canceler.
-    canceled: bool,
     /// The revision of the script's last text read, since the one that
     /// echoed the calibration's entry; `None` while no echo came.
     echoed: Option<u64>,
@@ -40,47 +37,15 @@ pub enum Progress {
     /// 1, each time either grows. The share never falls back and reaches 1
     /// only as the pass ends.
     Heard { voice_s: f64, done: f64 },
-    /// The volume is set and stays, however the pass ends; the seconds of
-    /// speech heard toward [`TIMBRE_VOICE_S`], as this starts and each time
-    /// they grow.
-    LearningTimbre { voice_s: f64 },
-}
-
-/// Where a pass heard the voice, and its timbre when it heard enough of one.
-struct HeardVoice {
-    /// The microphone's key in BigSound's script.
-    microphone: String,
-    canceled: bool,
-    timbre: Option<Timbre>,
 }
 
 /// Retains exclusive actuator ownership until the caller has persisted the
 /// outcome. Dropping this value releases the lease; no audio worker remains.
 pub struct CompletedCalibration {
     pub outcome: Outcome,
-    voice: HeardVoice,
     /// Held, never read: dropping it is what releases the actuator lease.
     #[expect(dead_code, reason = "RAII lease; its only job is to be dropped")]
     owner: crate::config::storage::SettingsLock,
-}
-
-impl CompletedCalibration {
-    /// Keep the voice the pass heard in place of the one learned before, once
-    /// its measurement is saved; whether it heard enough for a timbre.
-    ///
-    /// # Errors
-    ///
-    /// When the timbre cannot be written.
-    pub fn keep_voice(&mut self) -> std::io::Result<bool> {
-        if let Err(error) = voice_memory::forget(&self.voice.microphone) {
-            log::error!("calibration: the voice's earlier level was not forgotten: {error}");
-        }
-        let Some(timbre) = self.voice.timbre.take() else {
-            return Ok(false);
-        };
-        VoiceCurves::enroll(&self.voice.microphone, self.voice.canceled, timbre)?;
-        Ok(true)
-    }
 }
 
 /// One calibration pass in progress: what it is listening to, and everything it
@@ -91,13 +56,12 @@ struct Pass<'a> {
     watch: &'a SourceWatch,
     source: &'a Source,
     meter: &'a Source,
-    analyzer: AnalyzerConfig,
     /// Set from outside to end the pass as a failure, which restores the
     /// volume it found.
     cancel: &'a AtomicBool,
     /// Hears the pass's [`Progress`].
     report: &'a dyn Fn(Progress),
-    controller: SourceController,
+    controller: PassController,
     clock: FrameClock,
     hop_s: f64,
     started: Instant,
@@ -108,12 +72,6 @@ struct Pass<'a> {
     done: f64,
     speech_dbfs: Option<f64>,
     noise_dbfs: f64,
-    tilt_sum: f64,
-    tilt_n: u32,
-    timbre: Timbre,
-    /// The volume is found and no longer moves: the voice heard from here on
-    /// only teaches its timbre.
-    volume_set: bool,
     /// Whether the volume was ever moved. Nothing to restore if it was not.
     attempted_write: bool,
     /// The volume this pass believes it set. `None` means "unknown", which is
@@ -133,12 +91,11 @@ impl<'a> Pass<'a> {
     fn start(
         (watch, source, meter): (&'a SourceWatch, &'a Source, &'a Source),
         (cancel, report): (&'a AtomicBool, &'a dyn Fn(Progress)),
-        controller: SourceController,
+        controller: PassController,
         config: MonitorConfig,
         entry_volume: f32,
         played: Played<'a>,
     ) -> (Self, AudioMonitor) {
-        let analyzer = config.analyzer.clone();
         let hop_s = hop_seconds(&config);
         let monitor = AudioMonitor::start(config);
         let started = Instant::now();
@@ -146,7 +103,6 @@ impl<'a> Pass<'a> {
             watch,
             source,
             meter,
-            analyzer,
             cancel,
             report,
             controller,
@@ -157,10 +113,6 @@ impl<'a> Pass<'a> {
             done: 0.0,
             speech_dbfs: None,
             noise_dbfs: -120.0,
-            tilt_sum: 0.0,
-            tilt_n: 0,
-            timbre: Timbre::default(),
-            volume_set: false,
             attempted_write: false,
             expected: Some(entry_volume),
             last_audio: None,
@@ -213,44 +165,16 @@ impl<'a> Pass<'a> {
         {
             return Err(METER_CHANGED.into());
         }
-        let (actual, muted) = read_owned(self.source, self.watch)?;
-        if muted
+        let now = read_owned(self.source, self.watch)?;
+        if now.muted
             || self
                 .expected
-                .is_none_or(|volume| volume_changed(actual, volume))
+                .is_none_or(|volume| volume_changed(now.volume, volume))
         {
             self.expected = None;
             return Err("microphone changed before calibration completed".into());
         }
         Ok(())
-    }
-
-    /// Once the volume is set, go on listening until the voice's timbre is
-    /// known; `None` when the person stops the pass or speaks too little.
-    fn learn_timbre(
-        &mut self,
-        events: &async_channel::Receiver<Event>,
-    ) -> Result<Option<Timbre>, String> {
-        self.volume_set = true;
-        // Told at once: the person may finish now without another word.
-        self.report_timbre();
-        let deadline = Instant::now() + TIMBRE_WITHIN;
-        while self.timbre.seconds() < TIMBRE_VOICE_S {
-            let tick = Instant::now();
-            if tick >= deadline || self.cancel.load(Ordering::Relaxed) {
-                return Ok(None);
-            }
-            self.confirm_same_meter()?;
-            self.hear_more(events)?;
-            std::thread::sleep(TICK.saturating_sub(tick.elapsed()));
-        }
-        Ok(Some(std::mem::take(&mut self.timbre)))
-    }
-
-    fn report_timbre(&self) {
-        (self.report)(Progress::LearningTimbre {
-            voice_s: self.timbre.seconds(),
-        });
     }
 
     /// Fold in what came since the last tick, unless the sound stopped or
@@ -293,11 +217,11 @@ impl<'a> Pass<'a> {
             return Ok(());
         }
         self.last_poll = Instant::now();
-        let (actual, muted) = read_owned(self.source, self.watch)?;
-        if muted
+        let now = read_owned(self.source, self.watch)?;
+        if now.muted
             || self
                 .expected
-                .is_none_or(|volume| volume_changed(actual, volume))
+                .is_none_or(|volume| volume_changed(now.volume, volume))
         {
             self.expected = None;
             return Err("microphone volume or mute changed outside calibration".into());
@@ -342,29 +266,13 @@ impl<'a> Pass<'a> {
             self.controller.interrupt();
             self.settled_since = None;
         }
-        let step = self
-            .controller
-            .observe(f64::from(frame.peak_db), dt, false, true)?;
+        let step = self.controller.observe(f64::from(frame.peak_db), dt)?;
         self.noise_dbfs = step.features.noise_dbfs;
         let trusted = step.voiced();
-        if trusted {
-            let volume_db = self.controller.applied_db();
-            self.timbre.hear_plain(&frame.bands_db, volume_db, dt);
-        }
-        if self.volume_set {
-            if trusted {
-                self.report_timbre();
-            }
-            return Ok(self.timbre.seconds() >= TIMBRE_VOICE_S);
-        }
         if trusted {
             // Never count missing audio as additional observed speech.
             self.voiced_frames += 1;
             self.speech_dbfs = Some(step.features.speech_dbfs);
-            if let Some(tilt) = tilt_db(frame, &self.analyzer) {
-                self.tilt_sum += tilt;
-                self.tilt_n += 1;
-            }
         }
         let wrote = self.apply(step.requested_volume)?;
         // A pause between words neither adds voice nor unsettles the level;
@@ -409,16 +317,13 @@ impl<'a> Pass<'a> {
         // command which timed out did not execute.
         self.attempted_write = true;
         self.expected = None;
-        let status = write_owned(
-            self.source,
-            self.meter,
-            self.watch,
-            &mut self.controller,
-            requested,
-        )?;
-        if status != WriteResult::Applied {
+        let expected = self.controller.applied_volume();
+        let written = write_owned(self.source, self.meter, self.watch, expected, requested)
+            .inspect_err(|_| self.controller.actuator_fault())?;
+        let WriteResult::Applied(now) = written else {
             return Err("external volume/mute change interrupted calibration".into());
-        }
+        };
+        self.controller.acknowledge_volume(requested, now.volume)?;
         self.expected = Some(self.controller.applied_volume());
         self.last_write = Some(Instant::now());
         self.clock.after_write();
@@ -454,25 +359,9 @@ impl<'a> Pass<'a> {
         self.voiced_s() >= HEARD_SPEECH_S
     }
 
-    /// What a pass that ended without an error found. Voice evidence is
-    /// relative to `base_db`, the controller's gain when the pass started.
-    fn outcome(
-        &self,
-        entry_volume: f32,
-        base_db: f64,
-        filtered: bool,
-        volume_restored: bool,
-    ) -> Outcome {
+    /// What a pass that ended without an error found.
+    fn outcome(&self, entry_volume: f32, volume_restored: bool) -> Outcome {
         let heard_speech = self.heard_speech();
-        let voice = (heard_speech && self.tilt_n > 0)
-            .then(|| {
-                self.speech_dbfs.map(|level| VoiceEvidence {
-                    dbfs: (level - base_db) as f32,
-                    tilt_db: (self.tilt_sum / f64::from(self.tilt_n)) as f32,
-                    denoised: filtered,
-                })
-            })
-            .flatten();
         let volume = if heard_speech {
             self.controller.applied_volume()
         } else {
@@ -486,7 +375,6 @@ impl<'a> Pass<'a> {
             noise_dbfs: self.noise_dbfs,
             heard_speech,
             volume_restored,
-            voice,
         }
     }
 }
@@ -505,22 +393,20 @@ fn claim_microphone(
         .meter_source(&source)
         .ok_or("no unambiguous microphone meter")?;
     watch.wait_for_volume(&source, Duration::from_secs(1));
-    let (entry_volume, muted) = read_owned(&source, watch)?;
-    if muted {
+    let entry = read_owned(&source, watch)?;
+    if entry.muted {
         return Err("the microphone is muted".into());
     }
-    if entry_volume == 0.0 {
+    if entry.volume == 0.0 {
         return Err("the microphone is at zero volume".into());
     }
-    Ok((source, meter, entry_volume))
+    Ok((source, meter, entry.volume))
 }
 
 /// Listen for a bounded duration to the microphone whose `node.name` is
 /// `microphone`, or to the default one, and keep ownership through the
 /// caller's save. `cancel` set while it listens ends the pass as a failure;
-/// `report` hears the pass's [`Progress`]. With `learn_timbre`, a pass that
-/// set the volume goes on until it knows the voice's timbre; `cancel` set
-/// from then on ends it with the volume it set.
+/// `report` hears the pass's [`Progress`].
 ///
 /// The voice alone sets the level: for the pass the microphone plays the
 /// noise filter alone (see [`mirror::publish_for_calibration`]), and its own
@@ -534,7 +420,6 @@ fn claim_microphone(
 pub fn calibrate_held(
     seconds: f64,
     microphone: Option<&str>,
-    learn_timbre: bool,
     cancel: &AtomicBool,
     report: &dyn Fn(Progress),
 ) -> std::io::Result<CompletedCalibration> {
@@ -552,19 +437,8 @@ pub fn calibrate_held(
         _ => e,
     })?;
     let settings = AppSettings::load_strict()?;
-    let (outcome, voice) = listen(
-        seconds,
-        microphone,
-        &settings,
-        learn_timbre,
-        (cancel, report),
-    )
-    .map_err(Error::other)?;
-    Ok(CompletedCalibration {
-        outcome,
-        voice,
-        owner,
-    })
+    let outcome = listen(seconds, microphone, &settings, (cancel, report)).map_err(Error::other)?;
+    Ok(CompletedCalibration { outcome, owner })
 }
 
 /// The pass of [`calibrate_held`], under its lock, on filters as `settings`
@@ -573,13 +447,12 @@ fn listen(
     seconds: f64,
     microphone: Option<&str>,
     settings: &AppSettings,
-    learn_timbre: bool,
     (cancel, report): (&AtomicBool, &dyn Fn(Progress)),
-) -> Result<(Outcome, HeardVoice), String> {
+) -> Result<Outcome, String> {
     let watch = SourceWatch::start(microphone)?;
     let (source, meter, entry_volume) = claim_microphone(&watch, microphone)?;
     let key = mirror::script_key(&source.node_name);
-    let evened = plays_even_out(&watch, &source, settings)?;
+    let ridden = plays_ride(&watch, &source, settings)?;
     let played = match key.as_deref() {
         Some(key) => {
             mirror::publish_for_calibration(key).map_err(|e| e.to_string())?;
@@ -588,7 +461,6 @@ fn listen(
                 Some((told, revision)) => Ok(Played {
                     key: Some(key),
                     filtered: told.graph == VOICE_GRAPH,
-                    canceled: told.canceler,
                     echoed: Some(revision),
                 }),
                 None if !watch.is_alive() => Err("the PipeWire connection was lost".to_owned()),
@@ -603,7 +475,6 @@ fn listen(
                         let (told, _) = watch.told(name);
                         Ok(Played {
                             key: Some(key),
-                            canceled: told.as_ref().is_some_and(|told| told.canceler),
                             filtered: told.is_some_and(|told| told.graph == VOICE_GRAPH),
                             echoed: None,
                         })
@@ -614,7 +485,6 @@ fn listen(
         None => Ok(Played {
             key: None,
             filtered: false,
-            canceled: false,
             echoed: None,
         }),
     };
@@ -623,8 +493,7 @@ fn listen(
             seconds,
             (&watch, &source, &meter),
             entry_volume,
-            (through, evened),
-            learn_timbre,
+            (through, ridden),
             (cancel, report),
         )
     });
@@ -635,7 +504,7 @@ fn listen(
             format!("the microphone's own settings were not put back after calibration: {e}");
         // The pass is not saved, so the volume it set goes back too.
         return Err(match &measured {
-            Ok((outcome, _)) if !outcome.volume_restored => {
+            Ok(outcome) if !outcome.volume_restored => {
                 match restore(&source, &watch, entry_volume, Some(outcome.volume)) {
                     Ok(_) => format!("{error}; initial volume restored and verified"),
                     Err(restore) => format!("{error}; initial volume NOT restored: {restore}"),
@@ -647,17 +516,21 @@ fn listen(
     measured
 }
 
-/// Whether the microphone's own filters, which play again after the pass, even
-/// the voice out.
-fn plays_even_out(
+/// Whether the ride plays before PipeWire's part of the volume in the
+/// microphone's own filters, which play again after the pass.
+fn plays_ride(
     watch: &SourceWatch,
     source: &Source,
     settings: &AppSettings,
 ) -> Result<bool, String> {
+    let name = &source.node_name;
     let (told, _) = watch.capturing();
-    let chain = mirror::voice_graph_settings(&source.node_name, settings, told.as_deref())
-        .map_err(|e| e.to_string())?;
-    Ok(evens_out(chain.as_ref()))
+    let chain =
+        mirror::voice_graph_settings(name, settings, told.as_deref()).map_err(|e| e.to_string())?;
+    Ok(chain.is_some_and(|chain| {
+        settings.mic_calibration.follows(name)
+            || chain.compressor.enabled && chain.compressor.intensity > 0.0
+    }))
 }
 
 /// Whether `told`, what BigSound's script tells of the microphone, still
@@ -668,27 +541,24 @@ fn plays_calibration(told: Option<&Capturing>, filtered: bool) -> bool {
 }
 
 /// One pass on `source` from `entry_volume`, read on `meter` through what
-/// `played` tells, for filters that even the voice out after it when `evened`;
-/// it fails once that stops being so. Once the volume is set,
-/// that only ends the learning of the timbre.
+/// `played` tells, for filters that ride the voice after it when `ridden`;
+/// it fails once that stops being so.
 fn measure(
     seconds: f64,
     (watch, source, meter): (&SourceWatch, &Source, &Source),
     entry_volume: f32,
-    (played, evened): (Played<'_>, bool),
-    learn_timbre: bool,
+    (played, ridden): (Played<'_>, bool),
     (cancel, report): (&AtomicBool, &dyn Fn(Progress)),
-) -> Result<(Outcome, HeardVoice), String> {
+) -> Result<Outcome, String> {
     let filtered = played.filtered;
-    let canceled = played.canceled;
-    let key = played.key.unwrap_or(&source.node_name).to_owned();
-    let mut controller = SourceController::for_calibration(
+    let mut controller = PassController::new(
         entry_volume,
         f64::from(CALIBRATION_TARGET_DBFS),
-        noise_ceiling_after(filtered),
+        noise_ceiling(filtered),
     )?;
-    controller.follow_even_out(evened && !canceled, false);
-    let base_db = controller.applied_db();
+    if ridden {
+        controller.stay_under_the_ride();
+    }
     let config = agc_monitor_config(meter, filtered)?;
     let (mut pass, monitor) = Pass::start(
         (watch, source, meter),
@@ -704,24 +574,10 @@ fn measure(
     let hard_deadline = deadline + PASS_GRACE;
     monitor.set_active(true);
     let result = pass.listen(&events, deadline, hard_deadline);
-    let timbre = if learn_timbre && result.is_ok() && pass.heard_speech() {
-        pass.learn_timbre(&events).unwrap_or_else(|error| {
-            warn!("calibration: the voice's timbre was not learned: {error}");
-            None
-        })
-    } else {
-        None
-    };
     // Synchronous teardown on success AND every error path.
     monitor.shutdown();
     let volume_restored = pass.conclude(result, entry_volume)?;
-    let outcome = pass.outcome(entry_volume, base_db, filtered, volume_restored);
-    let voice = HeardVoice {
-        microphone: key,
-        canceled,
-        timbre,
-    };
-    Ok((outcome, voice))
+    Ok(pass.outcome(entry_volume, volume_restored))
 }
 
 fn restore(
@@ -732,15 +588,15 @@ fn restore(
 ) -> Result<bool, String> {
     let expected =
         expected.ok_or("last applied volume is unknown; preserving external ownership")?;
-    let (actual, muted) = read_owned(source, watch)?;
-    if muted || volume_changed(actual, expected) {
+    let now = read_owned(source, watch)?;
+    if now.muted || volume_changed(now.volume, expected) {
         return Err("volume/mute changed outside calibration".into());
     }
-    if !volume_changed(actual, entry) {
+    if !volume_changed(now.volume, entry) {
         return Ok(false);
     }
-    let (actual, muted) = super::session::write_and_read(source, watch, entry)?;
-    if muted || volume_changed(actual, entry) {
+    let now = super::session::write_and_read(source, watch, entry)?;
+    if now.muted || volume_changed(now.volume, entry) {
         return Err("restoration readback did not confirm initial volume".into());
     }
     Ok(true)
@@ -780,8 +636,7 @@ mod tests {
     #[test]
     fn invalid_duration_refused_before_io() {
         for seconds in [f64::NAN, f64::INFINITY, 0.0, -1.0, 61.0] {
-            let refused =
-                super::calibrate_held(seconds, None, false, &AtomicBool::new(false), &|_| {});
+            let refused = super::calibrate_held(seconds, None, &AtomicBool::new(false), &|_| {});
             assert!(matches!(refused, Err(error) if error.to_string().contains("duration")));
         }
     }

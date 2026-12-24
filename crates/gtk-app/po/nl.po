@@ -1730,42 +1730,10 @@ msgstr "Laag volume, geluid op de verkeerde plek of helemaal geen geluid"
 msgid "Sound"
 msgstr "Geluid"
 
-msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
-msgstr ""
-"BigSound leert ook het timbre van uw stem, om u te herkennen wanneer het "
-"eigen volume van de microfoon lager wordt gezet. Het bewaart in {file} alleen "
-"een samenvatting van de tonen van uw stem, nooit een opname of wat u zegt. "
-"Die blijft op deze computer en wordt nergens naartoe gestuurd. Verwijder het "
-"bestand om uw stem te vergeten."
-
-msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
-msgstr ""
-"Het volume is ingesteld. Blijf praten zodat BigSound het timbre van uw stem "
-"leert, of rond nu af."
-
 msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
 msgstr ""
 "Leert het timbre van uw stem en bewaart het in {file}. Het wordt nergens "
 "naartoe gestuurd."
-
-msgid "Learning the timbre of your voice"
-msgstr "Het timbre van uw stem wordt geleerd"
-
-msgid "Finish now"
-msgstr "Nu afronden"
-
-msgid "Finishing…"
-msgstr "Bezig met afronden…"
-
-msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
-msgstr ""
-"Het timbre van uw stem is opgeslagen in {file}. Het blijft op deze computer "
-"en wordt nergens naartoe gestuurd."
-
-msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
-msgstr ""
-"Het timbre van uw stem is niet opgeslagen. Pas het volume opnieuw aan en "
-"blijf praten tot de balk vol is om het op te slaan."
 
 msgid "Adjust the volume automatically"
 msgstr "Volume automatisch aanpassen"
@@ -1780,9 +1748,8 @@ msgstr ""
 "Zolang ‘Egaliseren’ aanstaat, gaat het volume niet hoger dan 100% en blijft "
 "het op 100% bij een microfoon zonder eigen volumeregeling"
 
-msgid "Follows the voice nearest the microphone and ignores quieter ones"
+msgid "Keeps your voice at an even loudness"
 msgstr ""
-"Volgt de stem die het dichtst bij de microfoon is en negeert zachtere stemmen"
 
 msgid "The volume stays where you leave it"
 msgstr "Het volume blijft waar u het zet"

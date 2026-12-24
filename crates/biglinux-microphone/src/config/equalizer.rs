@@ -6,7 +6,7 @@
 //! they are shown.
 
 use big_eq::parametric::{Band, Kind, Response};
-use bigsound_core::microphone_chains::{EQUALIZER_LIMIT_DB, EqPoint, voice_bands, voice_points};
+use bigsound_core::microphone_chains::{EQUALIZER_LIMIT_DB, EqPoint, voice_points};
 use serde::{Deserialize, Serialize};
 
 /// Identifier of the preset last applied by the user (or `"custom"` when the
@@ -136,15 +136,6 @@ impl EqualizerConfig {
         } else {
             voice_points()
         }
-    }
-
-    /// The loudness in dB this equalizer takes off the sound (see
-    /// [`big_eq::loudness_added_db`]), 0 when its points add some: the
-    /// automatic volume's preamp takes back only what they add.
-    #[must_use]
-    pub fn loudness_taken_db(&self) -> f32 {
-        let bands = voice_bands(&self.effective_points()).expect("effective points are twelve");
-        (-big_eq::loudness_added_db(&bands)).max(0.0) as f32
     }
 
     /// Whether this equalizer changes the sound at all.

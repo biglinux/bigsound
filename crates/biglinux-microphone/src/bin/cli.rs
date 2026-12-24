@@ -230,9 +230,7 @@ COMMANDS:
                     measures another place the same person speaks from and
                     widens the window the level daemon works inside. SIGTERM
                     or Ctrl+C (SIGINT) while it listens cancels it and puts
-                    the volume back; once quick set the volume it learns
-                    the timbre of the voice, and either signal then keeps
-                    the volume
+                    the volume back
     level-range <low%> <high%>|off [<microphone>]
                     Keep the automatic volume between two limits, for the
                     default microphone or the one whose node.name is
@@ -583,7 +581,6 @@ fn calibrate(pass: Option<String>, microphone: Option<String>) -> ExitCode {
     // a second of speech heard or hundredth of the pass done, as lines the
     // window shows and fills its bar from.
     let told = std::cell::Cell::new((0.0, 0.0));
-    let timbre_told = std::cell::Cell::new(0.0);
     let progress = |progress: biglinux_microphone::agc::Progress| match progress {
         biglinux_microphone::agc::Progress::Measuring { filtered } => {
             println!(
@@ -604,22 +601,10 @@ fn calibrate(pass: Option<String>, microphone: Option<String>) -> ExitCode {
                 );
             }
         }
-        biglinux_microphone::agc::Progress::LearningTimbre { voice_s } => {
-            let tenths = (voice_s * 10.0).floor() / 10.0;
-            if tenths > timbre_told.get() {
-                timbre_told.set(tenths);
-                let wanted = biglinux_microphone::agc::TIMBRE_VOICE_S;
-                println!(
-                    "{}",
-                    serde_json::json!({"step": "timbre", "voice_seconds": tenths.min(wanted), "wanted_seconds": wanted})
-                );
-            }
-        }
     };
-    let mut completed = match biglinux_microphone::agc::calibrate_held(
+    let completed = match biglinux_microphone::agc::calibrate_held(
         CALIBRATION_SECONDS,
         microphone.as_deref(),
-        pass == "quick",
         catch_termination(),
         &progress,
     ) {
@@ -630,7 +615,7 @@ fn calibrate(pass: Option<String>, microphone: Option<String>) -> ExitCode {
         Err(error) => return io_failed(&error),
     };
     let outcome = &completed.outcome;
-    let mut report = serde_json::json!(outcome);
+    let report = serde_json::json!(outcome);
     if !outcome.heard_speech {
         println!("{report}");
         // Saving this would record the room, not the person. The pass has already
@@ -648,13 +633,6 @@ fn calibrate(pass: Option<String>, microphone: Option<String>) -> ExitCode {
             );
         }
     };
-    report["timbre_saved"] = completed
-        .keep_voice()
-        .unwrap_or_else(|error| {
-            eprintln!("warning: the timbre of the voice was not saved: {error}");
-            false
-        })
-        .into();
     // Success becomes visible only after persistence completed.
     println!("{report}");
     drop(completed); // the daemon may resume only after the new range was saved
@@ -676,9 +654,9 @@ fn save_calibration(
         .entry(outcome.device.clone())
         .or_default();
     if position {
-        device.add_place(outcome.volume, outcome.voice);
+        device.add_place(outcome.volume);
     } else {
-        device.start_round(&outcome.device, outcome.volume, outcome.voice);
+        device.start_round(&outcome.device, outcome.volume);
     }
     // Save the number, and touch nothing else. A calibration changes no graph
     // topology, so reconciling the whole graph here tears down and re-routes
@@ -754,8 +732,8 @@ fn automatic_volume(args: &[String]) -> ExitCode {
 }
 
 /// Save what `change` does to the leveling of `microphone`, or the default
-/// one, and touch nothing else: no graph changes with it, and reconciling the
-/// whole graph tears down playback that has nothing to do with the microphone.
+/// one, and touch nothing else: reconciling the whole graph tears down playback
+/// that has nothing to do with the microphone.
 /// The level daemon follows the settings file by itself.
 fn change_leveling(
     command: &str,

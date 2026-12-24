@@ -1709,42 +1709,10 @@ msgstr "Lágur hljóðstyrkur, hljóð á röngum stað eða ekkert hljóð"
 msgid "Sound"
 msgstr "Hljóð"
 
-msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
-msgstr ""
-"BigSound lærir líka hljómblæ raddarinnar þinnar til að þekkja þig þegar "
-"lækkað er í hljóðstyrk hljóðnemans sjálfs. Það vistar aðeins samantekt á "
-"tónum raddarinnar, aldrei upptöku eða það sem þú segir, í {file}. Hún er "
-"aðeins geymd á þessari tölvu og er ekki send neitt. Eyddu skránni til að "
-"gleyma röddinni."
-
-msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
-msgstr ""
-"Hljóðstyrkurinn er stilltur. Haltu áfram að tala svo að BigSound læri "
-"hljómblæ raddarinnar þinnar, eða ljúktu núna."
-
 msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
 msgstr ""
 "Lærir hljómblæ raddarinnar þinnar og vistar hann í {file}. Hann er ekki "
 "sendur neitt."
-
-msgid "Learning the timbre of your voice"
-msgstr "Lærir hljómblæ raddarinnar þinnar"
-
-msgid "Finish now"
-msgstr "Ljúka núna"
-
-msgid "Finishing…"
-msgstr "Verið er að ljúka…"
-
-msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
-msgstr ""
-"Hljómblær raddarinnar þinnar er vistaður í {file}. Hann er aðeins geymdur á "
-"þessari tölvu og er ekki sendur neitt."
-
-msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
-msgstr ""
-"Hljómblær raddarinnar þinnar var ekki vistaður. Til að vista hann skaltu "
-"stilla aftur og halda áfram að tala þar til stikan fyllist."
 
 msgid "Adjust the volume automatically"
 msgstr "Stilla hljóðstyrkinn sjálfkrafa"
@@ -1759,8 +1727,8 @@ msgstr ""
 "Þegar kveikt er á Jöfnun fer hljóðstyrkurinn ekki yfir 100% og helst í 100% á "
 "hljóðnema sem hefur enga eigin hljóðstyrksstillingu"
 
-msgid "Follows the voice nearest the microphone and ignores quieter ones"
-msgstr "Fylgir röddinni sem er næst hljóðnemanum og hunsar lægri raddir"
+msgid "Keeps your voice at an even loudness"
+msgstr ""
 
 msgid "The volume stays where you leave it"
 msgstr "Hljóðstyrkurinn helst þar sem þú stillir hann"

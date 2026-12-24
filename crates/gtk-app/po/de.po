@@ -1749,43 +1749,10 @@ msgstr "Geringe Lautstärke, Ton an der falschen Stelle oder gar kein Ton"
 msgid "Sound"
 msgstr "Ton"
 
-msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
-msgstr ""
-"BigSound lernt auch die Klangfarbe Ihrer Stimme, um Sie zu erkennen, wenn die "
-"eigene Lautstärke des Mikrofons verringert wird. Es speichert in {file} nur "
-"eine Zusammenfassung der Töne Ihrer Stimme, niemals eine Aufnahme oder das, "
-"was Sie sagen. Sie bleibt auf diesem Computer und wird nirgendwohin gesendet. "
-"Wenn BigSound Ihre Stimme vergessen soll, löschen Sie die Datei."
-
-msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
-msgstr ""
-"Die Lautstärke ist eingestellt. Sprechen Sie weiter, damit BigSound die "
-"Klangfarbe Ihrer Stimme lernt, oder beenden Sie den Vorgang jetzt."
-
 msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
 msgstr ""
 "Lernt die Klangfarbe Ihrer Stimme und speichert sie in {file}. Sie wird "
 "nirgendwohin gesendet."
-
-msgid "Learning the timbre of your voice"
-msgstr "Die Klangfarbe Ihrer Stimme wird gelernt"
-
-msgid "Finish now"
-msgstr "Jetzt beenden"
-
-msgid "Finishing…"
-msgstr "Wird beendet …"
-
-msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
-msgstr ""
-"Die Klangfarbe Ihrer Stimme ist in {file} gespeichert. Sie bleibt auf diesem "
-"Computer und wird nirgendwohin gesendet."
-
-msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
-msgstr ""
-"Die Klangfarbe Ihrer Stimme wurde nicht gespeichert. Um sie zu speichern, "
-"passen Sie die Lautstärke erneut an und sprechen Sie weiter, bis der Balken "
-"voll ist."
 
 msgid "Adjust the volume automatically"
 msgstr "Lautstärke automatisch anpassen"
@@ -1800,9 +1767,8 @@ msgstr ""
 "Solange „Ausgleichen“ eingeschaltet ist, steigt die Lautstärke nicht über 100 "
 "% und bleibt bei einem Mikrofon ohne eigenen Lautstärkeregler auf 100 %"
 
-msgid "Follows the voice nearest the microphone and ignores quieter ones"
+msgid "Keeps your voice at an even loudness"
 msgstr ""
-"Folgt der Stimme, die dem Mikrofon am nächsten ist, und ignoriert leisere"
 
 msgid "The volume stays where you leave it"
 msgstr "Die Lautstärke bleibt so, wie Sie sie einstellen"

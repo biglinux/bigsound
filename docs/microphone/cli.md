@@ -27,9 +27,9 @@ BigSound's mirror, which WirePlumber's script plays.
 | `microphone reset <key>` | The microphone follows the shared settings again |
 | `apply` | Publishes the saved settings again and starts the level daemon |
 | `autostart` | What the user unit runs as WirePlumber starts: retires what older releases left, then `apply` |
-| `calibrate [quick\|position] [<microphone>]` | Levels a microphone while someone speaks and saves where it landed; `quick` goes on to learn the timbre of the voice, and SIGTERM from there on keeps the volume |
+| `calibrate [quick\|position] [<microphone>]` | Levels a microphone while someone speaks and saves where it landed |
 | `level-range <low%> <high%>\|off [<microphone>]` | Sets by hand the range the level daemon moves the capture volume in; `off` drops the range |
-| `automatic-volume on\|off [<microphone>]` | Lets the level daemon follow the voice nearest the microphone while a program records, or leaves the volume where it is |
+| `automatic-volume on\|off [<microphone>]` | Evens out the loudness of the voice and lets the level daemon keep it inside what the microphone takes while a program records, or leaves the volume where it is |
 | `listen-back <microphone>` | Plays the microphone through the output in use two seconds late, until standard input closes |
 | `profile list\|save\|apply\|delete [<name>]` | Scenarios: the filter preferences under a name |
 | `defaults` | Puts every shared setting back to a first start's and publishes them; calibrations, scenarios, the window's layout and the chains of single microphones stay |

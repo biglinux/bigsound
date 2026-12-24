@@ -1739,42 +1739,10 @@ msgstr ""
 msgid "Sound"
 msgstr "Dźwięk"
 
-msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
-msgstr ""
-"BigSound uczy się też barwy twojego głosu, aby cię rozpoznać, gdy własna "
-"głośność mikrofonu zostanie zmniejszona. W pliku {file} zapisuje tylko "
-"podsumowanie tonów twojego głosu, nigdy nagranie ani to, co mówisz. Pozostaje "
-"ono na tym komputerze i nie jest nigdzie wysyłane. Aby twój głos został "
-"zapomniany, usuń plik."
-
-msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
-msgstr ""
-"Głośność jest ustawiona. Mów dalej, aby BigSound nauczył się barwy twojego "
-"głosu, lub zakończ teraz."
-
 msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
 msgstr ""
 "Uczy się barwy twojego głosu i zapisuje ją w pliku {file}. Nie jest ona "
 "nigdzie wysyłana."
-
-msgid "Learning the timbre of your voice"
-msgstr "Uczenie się barwy twojego głosu"
-
-msgid "Finish now"
-msgstr "Zakończ teraz"
-
-msgid "Finishing…"
-msgstr "Kończenie…"
-
-msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
-msgstr ""
-"Barwa twojego głosu jest zapisana w pliku {file}. Pozostaje na tym komputerze "
-"i nie jest nigdzie wysyłana."
-
-msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
-msgstr ""
-"Barwa twojego głosu nie została zapisana. Aby ją zapisać, powtórz "
-"dostosowywanie i mów, aż pasek się zapełni."
 
 msgid "Adjust the volume automatically"
 msgstr "Dostosowuj głośność automatycznie"
@@ -1789,8 +1757,8 @@ msgstr ""
 "Gdy „Wyrównanie” jest włączone, głośność nie przekracza 100%, a w mikrofonie "
 "bez własnej regulacji głośności pozostaje na poziomie 100%"
 
-msgid "Follows the voice nearest the microphone and ignores quieter ones"
-msgstr "Podąża za głosem najbliżej mikrofonu i ignoruje cichsze"
+msgid "Keeps your voice at an even loudness"
+msgstr ""
 
 msgid "The volume stays where you leave it"
 msgstr "Głośność pozostaje tam, gdzie ją ustawisz"

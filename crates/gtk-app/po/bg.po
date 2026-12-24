@@ -1727,41 +1727,9 @@ msgstr "Слаб звук, звук на грешно място или ника
 msgid "Sound"
 msgstr "Звук"
 
-msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
-msgstr ""
-"BigSound научава и тембъра на гласа ви, за да ви разпознава, когато "
-"собствената сила на звука на микрофона бъде намалена. Записва в {file} само "
-"обобщение на тоновете на гласа ви, никога запис или това, което казвате. То "
-"остава на този компютър и не се изпраща никъде. За да бъде забравен гласът "
-"ви, изтрийте файла."
-
-msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
-msgstr ""
-"Силата на звука е настроена. Продължете да говорите, за да научи BigSound "
-"тембъра на гласа ви, или завършете сега."
-
 msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
 msgstr ""
 "Научава тембъра на гласа ви и го записва в {file}. Той не се изпраща никъде."
-
-msgid "Learning the timbre of your voice"
-msgstr "Научаване на тембъра на гласа ви"
-
-msgid "Finish now"
-msgstr "Завършване сега"
-
-msgid "Finishing…"
-msgstr "Завършване…"
-
-msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
-msgstr ""
-"Тембърът на гласа ви е записан в {file}. Той остава на този компютър и не се "
-"изпраща никъде."
-
-msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
-msgstr ""
-"Тембърът на гласа ви не беше записан. За да го запишете, повторете "
-"настройването и продължете да говорите, докато лентата се запълни."
 
 msgid "Adjust the volume automatically"
 msgstr "Автоматично настройване на силата на звука"
@@ -1776,8 +1744,8 @@ msgstr ""
 "Докато „Изравняване“ е включено, силата на звука не надвишава 100%, а при "
 "микрофон без собствено управление на силата на звука остава на 100%"
 
-msgid "Follows the voice nearest the microphone and ignores quieter ones"
-msgstr "Следва гласа, който е най-близо до микрофона, и пренебрегва по-тихите"
+msgid "Keeps your voice at an even loudness"
+msgstr ""
 
 msgid "The volume stays where you leave it"
 msgstr "Силата на звука остава там, където я оставите"

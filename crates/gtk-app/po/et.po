@@ -1709,42 +1709,10 @@ msgstr "Vaikne heli, heli vales kohas või heli pole üldse"
 msgid "Sound"
 msgstr "Heli"
 
-msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
-msgstr ""
-"BigSound õpib ära ka sinu hääle tämbri, et sind ära tunda, kui mikrofoni enda "
-"helitugevust vähendatakse. See salvestab faili {file} ainult kokkuvõtte sinu "
-"hääle toonidest, mitte kunagi salvestist ega seda, mida ütled. See jääb "
-"sellesse arvutisse ja seda ei saadeta kuhugi. Oma hääle unustamiseks kustuta "
-"fail."
-
-msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
-msgstr ""
-"Helitugevus on seatud. Räägi edasi, et BigSound õpiks ära sinu hääle tämbri, "
-"või lõpeta kohe."
-
 msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
 msgstr ""
 "Õpib ära sinu hääle tämbri ja salvestab selle faili {file}. Seda ei saadeta "
 "kuhugi."
-
-msgid "Learning the timbre of your voice"
-msgstr "Sinu hääle tämbri õppimine"
-
-msgid "Finish now"
-msgstr "Lõpeta kohe"
-
-msgid "Finishing…"
-msgstr "Lõpetamine…"
-
-msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
-msgstr ""
-"Sinu hääle tämber on salvestatud faili {file}. See jääb sellesse arvutisse ja "
-"seda ei saadeta kuhugi."
-
-msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
-msgstr ""
-"Sinu hääle tämbrit ei salvestatud. Selle salvestamiseks reguleeri uuesti ja "
-"räägi, kuni riba täitub."
 
 msgid "Adjust the volume automatically"
 msgstr "Reguleeri helitugevust automaatselt"
@@ -1759,8 +1727,8 @@ msgstr ""
 "Kui Ühtlustamine on sees, ei tõuse helitugevus üle 100% ja püsib 100% peal "
 "mikrofonil, millel pole oma helitugevuse regulaatorit"
 
-msgid "Follows the voice nearest the microphone and ignores quieter ones"
-msgstr "Järgib mikrofonile lähimat häält ja eirab vaiksemaid"
+msgid "Keeps your voice at an even loudness"
+msgstr ""
 
 msgid "The volume stays where you leave it"
 msgstr "Helitugevus jääb sinna, kuhu selle jätad"

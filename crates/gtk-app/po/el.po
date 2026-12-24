@@ -1751,42 +1751,10 @@ msgstr "Χαμηλή ένταση, ήχος από λάθος σημείο ή κ
 msgid "Sound"
 msgstr "Ήχος"
 
-msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
-msgstr ""
-"Το BigSound μαθαίνει επίσης τη χροιά της φωνής σας, για να σας αναγνωρίζει "
-"όταν χαμηλώνει η ένταση του ίδιου του μικροφώνου. Αποθηκεύει στο {file} μόνο "
-"μια σύνοψη των τόνων της φωνής σας, ποτέ ηχογράφηση ή όσα λέτε. Μένει σε "
-"αυτόν τον υπολογιστή και δεν αποστέλλεται πουθενά. Για να ξεχαστεί η φωνή "
-"σας, διαγράψτε το αρχείο."
-
-msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
-msgstr ""
-"Η ένταση ρυθμίστηκε. Συνεχίστε να μιλάτε για να μάθει το BigSound τη χροιά "
-"της φωνής σας ή ολοκληρώστε τώρα."
-
 msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
 msgstr ""
 "Μαθαίνει τη χροιά της φωνής σας και την αποθηκεύει στο {file}. Δεν "
 "αποστέλλεται πουθενά."
-
-msgid "Learning the timbre of your voice"
-msgstr "Εκμάθηση της χροιάς της φωνής σας"
-
-msgid "Finish now"
-msgstr "Ολοκλήρωση τώρα"
-
-msgid "Finishing…"
-msgstr "Ολοκλήρωση…"
-
-msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
-msgstr ""
-"Η χροιά της φωνής σας είναι αποθηκευμένη στο {file}. Μένει σε αυτόν τον "
-"υπολογιστή και δεν αποστέλλεται πουθενά."
-
-msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
-msgstr ""
-"Η χροιά της φωνής σας δεν αποθηκεύτηκε. Για να αποθηκευτεί, κάντε ξανά τη "
-"ρύθμιση και συνεχίστε να μιλάτε μέχρι να γεμίσει η γραμμή."
 
 msgid "Adjust the volume automatically"
 msgstr "Αυτόματη ρύθμιση της έντασης"
@@ -1801,10 +1769,8 @@ msgstr ""
 "Όσο η «Εξομάλυνση» είναι ενεργή, η ένταση δεν ξεπερνά το 100% και σε "
 "μικρόφωνο χωρίς δικό του έλεγχο έντασης μένει στο 100%"
 
-msgid "Follows the voice nearest the microphone and ignores quieter ones"
+msgid "Keeps your voice at an even loudness"
 msgstr ""
-"Ακολουθεί τη φωνή που είναι πιο κοντά στο μικρόφωνο και αγνοεί τις πιο "
-"σιγανές"
 
 msgid "The volume stays where you leave it"
 msgstr "Η ένταση μένει εκεί που την αφήνετε"

@@ -1,5 +1,5 @@
 //! What was learned of the person's voice on each microphone, kept between
-//! captures in the state folder: its level here, its curve in
+//! captures in the state folder: its curve, in
 //! [`crate::voice_curve`]. Program state: a file or a microphone's entry that is
 //! missing or does not parse only means it is learned again.
 
@@ -9,11 +9,7 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 
-/// Levels closer than this are the same one: no write.
-const SAME_LEVEL_DB: f64 = 0.5;
 const MAX_FILE_BYTES: u64 = 256 * 1024;
-
-const LEVELS: &str = "voice-levels.json";
 
 /// The file `name` of this app's state folder.
 fn file(name: &str) -> Option<PathBuf> {
@@ -70,53 +66,22 @@ pub(crate) fn replace<T: Serialize>(name: &str, kept: &BTreeMap<String, T>) -> s
     big_os_kit::storage::atomic_write_private(&path, &serde_json::to_vec(kept)?)
 }
 
-/// The voice's level at 100% volume, in dBFS, on the microphone whose key in
-/// BigSound's script is `microphone`: its `node.name` and input port.
-pub(super) fn recall(microphone: &str) -> Option<f64> {
-    kept(LEVELS).get(microphone).copied()
-}
-
-/// Keep `level` for `microphone`.
-pub(super) fn keep(microphone: &str, level: f64) {
-    let mut levels = kept::<f64>(LEVELS);
-    if levels
-        .get(microphone)
-        .is_some_and(|kept| (kept - level).abs() < SAME_LEVEL_DB)
-    {
-        return;
-    }
-    levels.insert(microphone.to_owned(), level);
-    if let Err(error) = replace(LEVELS, &levels) {
-        log::warn!("level: the voice's level was not kept: {error}");
-    }
-}
-
-/// Forget the level kept for `microphone`: a calibration measured the voice
-/// again.
-pub(super) fn forget(microphone: &str) -> std::io::Result<()> {
-    let mut levels = kept::<f64>(LEVELS);
-    if levels.remove(microphone).is_none() {
-        return Ok(());
-    }
-    replace(LEVELS, &levels)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    /// Guards: persisted format: what [`keep`] writes reads back, and a
-    /// damaged entry starts over alone, a damaged file whole.
+    /// Guards: persisted format: a damaged entry starts over alone, a damaged
+    /// file whole.
     #[test]
-    fn damaged_levels_learned_again() {
+    fn damaged_entries_learned_again() {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("voice-levels.json");
+        let path = dir.path().join("voice.json");
         assert!(read::<f64>(&path).is_empty());
         std::fs::write(&path, br#"{"mic::front":-21.5}"#).unwrap();
         assert_eq!(read::<f64>(&path)["mic::front"], -21.5);
         std::fs::write(&path, br#"{"a":-20,"b":null,"c":-25}"#).unwrap();
-        let levels = read::<f64>(&path);
-        assert_eq!(levels, [("a".into(), -20.0), ("c".into(), -25.0)].into());
+        let kept = read::<f64>(&path);
+        assert_eq!(kept, [("a".into(), -20.0), ("c".into(), -25.0)].into());
         std::fs::write(&path, br#"{"mic::front":"#).unwrap();
         assert!(read::<f64>(&path).is_empty());
     }

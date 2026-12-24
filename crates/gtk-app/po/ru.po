@@ -1738,42 +1738,10 @@ msgstr "Низкая громкость, звук не там, где нужно
 msgid "Sound"
 msgstr "Звук"
 
-msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
-msgstr ""
-"BigSound также запоминает тембр вашего голоса, чтобы узнавать вас, когда "
-"собственная громкость микрофона убавлена. В файле {file} сохраняется только "
-"сводка тонов вашего голоса, но никогда не запись и не то, что вы говорите. "
-"Она остаётся на этом компьютере и никуда не отправляется. Чтобы программа "
-"забыла ваш голос, удалите файл."
-
-msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
-msgstr ""
-"Громкость настроена. Продолжайте говорить, чтобы BigSound запомнил тембр "
-"вашего голоса, или завершите сейчас."
-
 msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
 msgstr ""
 "Запоминает тембр вашего голоса и сохраняет его в файле {file}. Он никуда не "
 "отправляется."
-
-msgid "Learning the timbre of your voice"
-msgstr "Запоминание тембра вашего голоса"
-
-msgid "Finish now"
-msgstr "Завершить сейчас"
-
-msgid "Finishing…"
-msgstr "Завершение…"
-
-msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
-msgstr ""
-"Тембр вашего голоса сохранён в файле {file}. Он остаётся на этом компьютере и "
-"никуда не отправляется."
-
-msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
-msgstr ""
-"Тембр вашего голоса не сохранён. Чтобы сохранить его, повторите настройку и "
-"продолжайте говорить, пока полоса не заполнится."
 
 msgid "Adjust the volume automatically"
 msgstr "Настраивать громкость автоматически"
@@ -1788,10 +1756,8 @@ msgstr ""
 "Пока включено «Выравнивание», громкость не поднимается выше 100%, а на "
 "микрофоне без собственной регулировки громкости остаётся на 100%"
 
-msgid "Follows the voice nearest the microphone and ignores quieter ones"
+msgid "Keeps your voice at an even loudness"
 msgstr ""
-"Следует за голосом, который ближе всего к микрофону, и не учитывает более "
-"тихие"
 
 msgid "The volume stays where you leave it"
 msgstr "Громкость остаётся такой, какой вы её оставили"

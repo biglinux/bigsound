@@ -15,7 +15,7 @@ use std::collections::BTreeMap;
 use big_eq::parametric::Response;
 use bigsound_core::microphone_chains::{EqPoint, voice_bands, voice_points};
 use bigsound_core::microphone_leveling::VOICE_CURVES;
-use log::{debug, warn};
+use log::warn;
 use serde::{Deserialize, Serialize};
 
 use crate::agc::voice_memory;
@@ -37,21 +37,6 @@ const LEARNED_S: f64 = 60.0;
 const MEMORY_S: f64 = 600.0;
 /// The most a point cuts and boosts.
 const LIMITS_DB: (f64, f64) = (-6.0, 3.0);
-/// Speech heard before a voice is recognized by its [`Timbre`].
-pub(crate) const RECOGNIZED_AFTER_S: f64 = 20.0;
-/// Quieter speech is compared each time this much more of it was heard.
-const COMPARED_EVERY_S: f64 = 6.0;
-/// Quieter speech the comparison remembers: long enough to steady its
-/// spectrum, short enough to let go of a colleague who spoke first.
-const QUIETER_MEMORY_S: f64 = 24.0;
-/// How far two spectra of one voice may be, the root mean square over the
-/// bands, in dB. A colleague a headset picks up from afar stays past it; a
-/// different voice as near as the person's seldom comes under it.
-const SAME_TIMBRE_DB: f64 = 2.6;
-/// The most a voice falls, in dB, and is still taken for the person's on a
-/// microphone turned down. The spectra read a fall about 5 dB larger, since
-/// the person's is mostly their loudest speech.
-const MOST_TURNED_DOWN_DB: f64 = 30.0;
 /// Points closer than this to those that play are the same curve.
 const SAME_CURVE_DB: f64 = 0.5;
 
@@ -102,16 +87,6 @@ impl VoiceCurves {
         voice_memory::replace(VOICE_CURVES, &curves)
     }
 
-    /// Keep `timbre`, of somebody asked to speak into `microphone`, in place
-    /// of the one learned there through the echo canceler or not.
-    pub(crate) fn enroll(microphone: &str, canceled: bool, timbre: Timbre) -> std::io::Result<()> {
-        let mut curves = Self::recall(microphone);
-        let curve = curves.heard(canceled);
-        curve.timbre = timbre;
-        curve.enrolled = true;
-        curves.write(microphone)
-    }
-
     /// Take what was learned into the gains that play; whether they changed.
     pub(crate) fn settle(&mut self) -> bool {
         let direct = self.direct.settle();
@@ -128,62 +103,6 @@ impl VoiceCurves {
     }
 }
 
-/// The long-term spectrum of a voice at 100% volume. A microphone turned down
-/// moves all of it alike, while another person, or the same room from farther
-/// away, bends it.
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-pub(crate) struct Timbre {
-    seconds: f64,
-    /// Each band's mean power.
-    bands: [f64; BANDS],
-}
-
-impl Timbre {
-    /// Fold in a frame of `dt` seconds metered with no equalizer.
-    pub(crate) fn hear_plain(&mut self, bands_db: &[f32], volume_db: f64, dt: f64) {
-        if let Some(voice) = Applied([0.0; BANDS]).taken_out(bands_db) {
-            self.hear(&voice, volume_db, dt, MEMORY_S);
-        }
-    }
-
-    /// The seconds of speech it holds.
-    pub(crate) fn seconds(&self) -> f64 {
-        self.seconds
-    }
-
-    /// Fold in the speech of `other`.
-    fn join(&mut self, other: &Self) {
-        self.seconds = (self.seconds + other.seconds).min(MEMORY_S);
-        let share = other.seconds / self.seconds;
-        for (mean, band) in self.bands.iter_mut().zip(other.bands) {
-            *mean += (band - *mean) * share;
-        }
-    }
-
-    fn hear(&mut self, voice: &[f64; BANDS], volume_db: f64, dt: f64, memory_s: f64) {
-        self.seconds = (self.seconds + dt).min(memory_s);
-        let share = dt / self.seconds;
-        for (mean, band) in self.bands.iter_mut().zip(voice) {
-            *mean += (10_f64.powf((band - volume_db) / 10.0) - *mean) * share;
-        }
-    }
-
-    /// Whether `other` is this voice, on a microphone turned down or not.
-    fn matches(&self, other: &Self) -> bool {
-        let apart: [f64; BANDS] = std::array::from_fn(|band| {
-            10.0 * (self.bands[band].max(1e-15) / other.bands[band].max(1e-15)).log10()
-        });
-        let count = BANDS as f64;
-        let level = apart.iter().sum::<f64>() / count;
-        let spread = (apart.iter().map(|band| (band - level).powi(2)).sum::<f64>() / count).sqrt();
-        debug!(
-            "voice: {level:.1} dB under, {spread:.1} dB apart from {:.0} s of the person",
-            self.seconds
-        );
-        self.seconds >= RECOGNIZED_AFTER_S && level < MOST_TURNED_DOWN_DB && spread < SAME_TIMBRE_DB
-    }
-}
-
 /// The curve of a voice heard one way.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub(crate) struct VoiceCurve {
@@ -193,74 +112,21 @@ pub(crate) struct VoiceCurve {
     bands: [f64; BANDS],
     /// The gains that play, once enough was heard.
     gains: Option<[f64; POINTS]>,
-    #[serde(default)]
-    timbre: Timbre,
-    /// The person was asked to speak for `timbre`: only speech like it adds
-    /// to it, so nobody else using the microphone replaces them.
-    #[serde(default)]
-    enrolled: bool,
-    /// Speech near the person's level not yet compared with an enrolled
-    /// timbre.
-    #[serde(skip)]
-    near: Timbre,
-    /// Speech far under the voice since the last of it.
-    #[serde(skip)]
-    quieter: Timbre,
-    /// How much of it came after the last comparison.
-    #[serde(skip)]
-    uncompared_s: f64,
 }
 
 impl VoiceCurve {
     /// Average in `dt` seconds of the person's speech: the meter's `bands_db`,
-    /// heard at a volume of `volume_db` through an equalizer that added
-    /// `applied`.
-    pub(crate) fn hear(&mut self, bands_db: &[f32], applied: &Applied, volume_db: f64, dt: f64) {
-        self.quieter = Timbre::default();
-        self.uncompared_s = 0.0;
+    /// heard through an equalizer that added `applied`.
+    pub(crate) fn hear(&mut self, bands_db: &[f32], applied: &Applied, dt: f64) {
         let Some(voice) = applied.taken_out(bands_db) else {
             return;
         };
-        self.learn_timbre(&voice, volume_db, dt);
         let level = voice[MIDDLE].iter().copied().fold(f64::MIN, f64::max);
         self.seconds = (self.seconds + dt).min(MEMORY_S);
         let share = dt / self.seconds;
         for (mean, band) in self.bands.iter_mut().zip(voice) {
             *mean += (10_f64.powf((band - level) / 10.0) - *mean) * share;
         }
-    }
-
-    fn learn_timbre(&mut self, voice: &[f64; BANDS], volume_db: f64, dt: f64) {
-        if !self.enrolled {
-            return self.timbre.hear(voice, volume_db, dt, MEMORY_S);
-        }
-        self.near.hear(voice, volume_db, dt, MEMORY_S);
-        if self.near.seconds >= COMPARED_EVERY_S {
-            let near = std::mem::take(&mut self.near);
-            if self.timbre.matches(&near) {
-                self.timbre.join(&near);
-            }
-        }
-    }
-
-    /// Fold in speech far under the person's voice, as [`Self::hear`] takes it;
-    /// whether it is that voice all the same, from a microphone turned down.
-    pub(crate) fn hear_quieter(
-        &mut self,
-        bands_db: &[f32],
-        applied: &Applied,
-        volume_db: f64,
-        dt: f64,
-    ) -> bool {
-        if let Some(voice) = applied.taken_out(bands_db) {
-            self.quieter.hear(&voice, volume_db, dt, QUIETER_MEMORY_S);
-            self.uncompared_s += dt;
-        }
-        if self.uncompared_s < COMPARED_EVERY_S {
-            return false;
-        }
-        self.uncompared_s = 0.0;
-        self.timbre.matches(&self.quieter)
     }
 
     fn settle(&mut self) -> bool {

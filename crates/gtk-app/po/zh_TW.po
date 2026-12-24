@@ -1603,32 +1603,8 @@ msgstr "音量低、聲音位置不對或完全沒有聲音"
 msgid "Sound"
 msgstr "聲音"
 
-msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
-msgstr ""
-"BigSound 也會學習您的音色，以便在麥克風本身的音量被調低時辨識您。它只在 "
-"{file} 中儲存您音色特徵的摘要，絕不儲存錄音或您所說的內容。該摘要只儲存在這台"
-"電腦上，不會傳送到任何地方。要清除您的聲音資訊，請刪除該檔案。"
-
-msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
-msgstr "音量已設定好。請繼續說話，讓 BigSound 學習您的音色，或立即結束。"
-
 msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
 msgstr "學習您的音色並儲存在 {file} 中。它不會傳送到任何地方。"
-
-msgid "Learning the timbre of your voice"
-msgstr "正在學習您的音色"
-
-msgid "Finish now"
-msgstr "立即結束"
-
-msgid "Finishing…"
-msgstr "正在結束…"
-
-msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
-msgstr "您的音色已儲存在 {file} 中。它只儲存在這台電腦上，不會傳送到任何地方。"
-
-msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
-msgstr "您的音色未儲存。要儲存，請重新調整，並持續說話直到進度列填滿。"
 
 msgid "Adjust the volume automatically"
 msgstr "自動調整音量"
@@ -1643,8 +1619,8 @@ msgstr ""
 "開啟「平衡說話」時，音量不會超過 100%；對於沒有獨立音量控制的麥克風，音量保持"
 "在 100%"
 
-msgid "Follows the voice nearest the microphone and ignores quieter ones"
-msgstr "跟隨離麥克風最近的聲音，忽略較小的聲音"
+msgid "Keeps your voice at an even loudness"
+msgstr ""
 
 msgid "The volume stays where you leave it"
 msgstr "音量保持在您設定的位置"

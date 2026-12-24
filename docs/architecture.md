@@ -592,11 +592,7 @@ prints a line
 `{"step":"listening","voice_seconds":…,"wanted_seconds":3.0,"progress":…}`
 for each tenth of a second of voice or hundredth of the pass done;
 `progress` reaches 1 as the volume is set. `quick`, the default, starts a
-round and sets the everyday volume. It then goes on to 20 s of voice, for at
-most a minute, to learn the voice's timbre, and prints
-`{"step":"timbre","voice_seconds":…,"wanted_seconds":20.0}` meanwhile: a
-SIGTERM or a failure from there on keeps the volume, and `timbre_saved` in
-the report says whether the timbre was kept. `position` measures another
+round and sets the everyday volume. `position` measures another
 place the same person speaks from and widens the range the automatic level
 works in. A SIGTERM while the volume is measured cancels it and tries to
 restore the volume. `level-range <min%> <max%>|off [<node.name>]` sets that range by
@@ -616,9 +612,16 @@ window exits. `microphone_leveling` of `bigsound-core` reads from
 and what the range is. The automatic level follows only the microphone in
 use, while a program records from it.
 
-The daemon judges the voice as it was before Even out, which brings a soft
-and a loud voice to the same loudness. It undoes Even out on the sound it
-already records (`EvenUndo` in `big-loud`). How far Even out's ride moves the
+The voice's loudness is Even out's ride's to set: `processing.lua` turns
+`bigloud:ride` on for each microphone whose volume is automatic, which the app
+tells in the `leveling` entry where it differs from the default. With every
+filter off the `capture` entry then still asks for the voice graph, marked
+`for-leveling`, and the script loads it only where the volume is automatic.
+The master switch alone gives the original sound.
+
+The daemon only keeps the voice inside what the microphone's converter takes,
+so it judges the voice as it was before the ride. It undoes the ride and Even
+out on the sound it already records (`EvenUndo` in `big-loud`). How far Even out's ride moves the
 voice cannot be worked out from that sound, so BigLoud tells it:
 `processing.lua` sets each microphone's `bigloud:even_tap` to a hash of its
 `node.name`, and BigLoud writes the decibels under that token in
@@ -627,9 +630,11 @@ voice cannot be worked out from that sound, so BigLoud tells it:
 PipeWire applies its own part of a microphone's volume (`softVolumes` in the
 microphone's `Props`) after the filter graph, except where the graph runs in
 the echo canceler: raised past the microphone's own range, it undoes what Even
-out did and clips. So while Even out plays before it, the daemon and a
+out did and clips. So while the ride plays before it, the daemon and a
 calibration pass never set more than 100%, and a microphone with no volume of
-its own stays at 100%: Even out raises a soft voice instead. The card says
+its own stays at 100%: the ride raises a soft voice instead. A mixer with
+coarse steps leaves PipeWire the remainder, which the daemon trims past
+0.5 dB. The card says
 whether it has one (`route.hw-volume` of its Route), which `capturing` passes
 on as `hardware_volume`; where the card does not say, a volume under 100% that
 PipeWire applies whole tells it has none.
@@ -645,33 +650,36 @@ removes. So each `dfn3` graph raises the sound 18 dB before it and lowers it
 as much after (`louder` and `quieter`), and the daemon's recording, which
 also hears the volume, 24 dB. DPDFNet needs neither.
 
-Somebody else talking in the room must not raise the volume. The daemon
-learns the level of the loudest voice that lasts, since the person at the
-computer is the nearest one. A shout or a laugh more than 7 dB over that level
-leaves it alone unless it lasts 10 s. A voice more than 7 dB under it raises
-nothing until it has been heard alone for 3 s per decibel, as when the person
-moves back, or half that while nobody was heard near a level kept from an
-earlier capture; after that it gains at most 6 dB. Sound more than 35 dB under
-it, or that would peak under −60 dBFS at 100%, is the room's, not a voice. The
-gain knob on a microphone also
-makes the voice quieter, and nothing tells the system. The daemon keeps the
-long-term spectrum of the person's voice on each microphone (`Timbre` in
-`voice_curve.rs`): a knob moves all of it alike, another person's differs.
-`calibrate quick` replaces it with 20 s of the person asked to speak, and
-from then on only speech that matches adds to it. The spectra are in
-`voice-curves.json` in the state folder, mode 0600, by microphone; the daemon
-reads the file as each capture starts, so deleting it forgets the voice.
-Quieter speech is compared with it every 6 s, and when it matches, up to
-30 dB under, the daemon levels from it at once, with no such bound. Until a
-capture has heard a minute of speech near that level, the volume rises at
-most 12 dB, or back to 100% from below, because whoever speaks first may not
-be the person. The level is kept for the next capture, until a calibration
-measures the voice again.
+The daemon's rules (`agc/input_level.rs`):
+
+- Two frames of speech over −3 dBFS within a second overload the converter:
+  the volume falls 6 dB at once, and rises no further than that until the
+  recording ends or somebody sets it. In a graph that mixes two channels down
+  the bar is −9 dBFS, since a voice that arrives in one is halved.
+- A voice whose loudest second of the last minute of speech peaks under
+  −30 dBFS is too faint for the converter: the volume rises toward −15 dBFS,
+  3 dB each half a second at most. Somebody farther away, or a television
+  between two sentences, does not lower that loudest second, so neither raises
+  anything. A mixer that answers none of four raises goes back to where it was.
+- Between the two nothing moves.
+- A recording starts from 50% or more, or from the volume that gives the
+  microphone 0 dB where that is lower (`volumeBase`).
+- Where no graph plays, as on a microphone the filters do not reach, the volume
+  alone sets the loudness: it keeps the peaks from −13 to −6 dBFS, up to 300%.
+- Limits somebody drew bind each of them.
+
+Speech is told by its rhythm, and nothing recognizes who speaks. The daemon
+also learns the tone of the voice on each microphone, for **Automatic tone**,
+from speech within 7 dB of the loudest, and keeps it in `voice-curves.json` in
+the state folder, mode 0600; it reads the file as each capture starts, so
+deleting it forgets the voice.
+
 A volume write that fails, as when a busy machine keeps `wpctl` over 3 s,
 rests the daemon for 5 s; it then goes on from the volume the microphone
 reports.
-After somebody sets the volume by hand, the daemon leaves it alone for 3 s,
-then learns the voice again and levels it from there.
+After somebody sets the volume by hand, the daemon leaves it there until the
+recording ends, unless the voice overloads the converter; a microphone with no
+volume of its own goes back to 100% after 3 s, since the ride needs all of it.
 
 Browsers and Electron programs also move the microphone's volume, up when
 only a distant voice speaks. `60-bigsound-keep-microphone-volume.conf`, in
@@ -681,8 +689,8 @@ browser applies to the sound it already recorded is its own and stays.
 
 Without `settings.json`, the default settings apply: the DFN3 filter turns
 on for every microphone, also for someone who never had the filter package.
-With noise reduction and the other effects off, the `capture` entry says
-`original` and no graph loads. The old `mic-biglinux` source no longer
+With noise reduction, the other effects and the automatic volume off, no graph
+loads. The old `mic-biglinux` source no longer
 exists. `bigsound sync` deletes a chosen default microphone that still
 names it, and the filter of each microphone and the AGC state in
 `capturing` whether the voice is filtered.
@@ -881,7 +889,6 @@ same holds when it runs in the echo canceler, inside WirePlumber.
 | `/usr/share/bigsound/profiles/` | profiles bundled in the package |
 | `/usr/share/bigsound/hrir/` | impulse responses of the KU100 and the KEMAR |
 | `~/.config/biglinux-microphone/settings.json` | settings of the microphone filter |
-| `$XDG_STATE_HOME/biglinux-microphone/voice-levels.json`, in `~/.local/state` by default | the level of the person's voice on each microphone, for the automatic volume; deleted while no program records, it is forgotten once `biglinux-microphone-agc.service` restarts: the level then starts from the last **Adjust volume**, or is learned again without one |
-| `$XDG_STATE_HOME/biglinux-microphone/voice-curves.json`, in `~/.local/state` by default | the average voice heard on each microphone, with and without the echo canceler, the equalizer points learned from it and the timbre that tells the person's voice from another; mode 0600, sent nowhere; deleting it makes them be learned again |
+| `$XDG_STATE_HOME/biglinux-microphone/voice-curves.json`, in `~/.local/state` by default | the average voice heard on each microphone, with and without the echo canceler, and the equalizer points learned from it; mode 0600, sent nowhere; deleting it makes them be learned again |
 | `~/.local/share/voxlock-native/voice.f32` | the voice recorded for Only my voice, for the owner only; the `voxlock-native` plugin reads it |
 | `~/.cache/biglinux-microphone/voxlock-speed.json` | the VoxLock real-time measurement on this computer, measured again when the plugin changes |

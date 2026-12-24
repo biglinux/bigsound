@@ -47,14 +47,20 @@ struct State {
 }
 
 /// A source's volume, as its `Props` report it.
-#[derive(Clone, Copy)]
-struct Reading {
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct Reading {
     /// The `wpctl` fraction.
-    volume: f32,
-    muted: bool,
+    pub(crate) volume: f32,
+    pub(crate) muted: bool,
     /// The part of the volume, linear, PipeWire applies itself for what the
-    /// hardware mixer lacks.
-    software: f32,
+    /// hardware mixer lacks. Its converter does so after the filter graph it
+    /// runs.
+    pub(crate) software: f32,
+    /// How many channels the volume holds.
+    pub(crate) channels: usize,
+    /// The `wpctl` fraction at which the hardware's own part is 0 dB, where
+    /// the driver tells it.
+    pub(crate) base_volume: Option<f32>,
 }
 
 /// The cache, and what wakes whoever waits on it.
@@ -168,6 +174,8 @@ impl SourceWatch {
             volume,
             muted,
             software: 1.0,
+            channels: 1,
+            base_volume: None,
         };
         state.volumes.insert(microphone.node_id, reading);
         Self {
@@ -297,20 +305,9 @@ impl SourceWatch {
             .map_or(0, |state| state.capturing_revision)
     }
 
-    /// Volume (the `wpctl` fraction) and mute of `source`, while it is still
-    /// the actuated microphone of this graph generation.
-    pub(crate) fn volume_and_mute(&self, source: &Source) -> Option<(f32, bool)> {
-        let reading = self.reading(source)?;
-        Some((reading.volume, reading.muted))
-    }
-
-    /// The part of `source`'s volume, linear, PipeWire applies itself. Its
-    /// converter does so after the filter graph it runs.
-    pub(crate) fn software_volume(&self, source: &Source) -> Option<f32> {
-        Some(self.reading(source)?.software)
-    }
-
-    fn reading(&self, source: &Source) -> Option<Reading> {
+    /// What `source` reports, while it is still the actuated microphone of
+    /// this graph generation.
+    pub(crate) fn reading(&self, source: &Source) -> Option<Reading> {
         let state = self.shared.state.lock().ok()?;
         state
             .actuated()
@@ -325,13 +322,12 @@ impl SourceWatch {
         source: &Source,
         volume: f32,
         timeout: Duration,
-    ) -> Option<(f32, bool)> {
+    ) -> Option<Reading> {
         self.wait_for(timeout, |state| {
             let reading = state.volumes.get(&source.node_id).copied()?;
-            ((reading.volume - volume).abs() < 0.005 || reading.muted)
-                .then_some((reading.volume, reading.muted))
+            ((reading.volume - volume).abs() < 0.005 || reading.muted).then_some(reading)
         })
-        .or_else(|| self.volume_and_mute(source))
+        .or_else(|| self.reading(source))
     }
     /// Wait up to `timeout` for `source` to report a volume: its `Props`
     /// arrive after the graph reading [`Self::start`] waits for.
@@ -643,15 +639,21 @@ fn volume_reading(pod: &Pod) -> Option<Reading> {
         return None;
     };
     let mut volume = None;
+    let mut channels = 0;
+    let mut base_volume = None;
     let mut mute = None;
     let mut software = 1.0;
     for property in object.properties {
         match (property.key, property.value) {
             (pw::spa::sys::SPA_PROP_channelVolumes, Value::ValueArray(ValueArray::Float(v))) => {
                 volume = v.first().map(|linear| linear.max(0.0).cbrt());
+                channels = v.len();
             }
             (pw::spa::sys::SPA_PROP_softVolumes, Value::ValueArray(ValueArray::Float(v))) => {
                 software = v.first().copied().filter(|v| v.is_finite()).unwrap_or(1.0);
+            }
+            (pw::spa::sys::SPA_PROP_volumeBase, Value::Float(linear)) => {
+                base_volume = (linear.is_finite() && linear > 0.0).then(|| linear.cbrt());
             }
             (pw::spa::sys::SPA_PROP_mute, Value::Bool(muted)) => mute = Some(muted),
             _ => {}
@@ -661,6 +663,8 @@ fn volume_reading(pod: &Pod) -> Option<Reading> {
         volume: volume.filter(|v| v.is_finite())?,
         muted: mute?,
         software,
+        channels,
+        base_volume,
     })
 }
 

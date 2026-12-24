@@ -410,7 +410,8 @@ pub fn voice_graph_settings(
     let (played, _) = microphone_settings(settings, &chains, key)?;
     // A switch just turned off reaches the files before the script drops
     // the graph.
-    if !capture::filter_wanted(&played) {
+    let leveled = !played.mic_bypass && settings.mic_calibration.follows(name);
+    if !leveled && !capture::filter_wanted(&played) {
         return Ok(None);
     }
     let learned = Curves::kept().over(key, &played);

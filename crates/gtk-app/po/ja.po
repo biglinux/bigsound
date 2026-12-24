@@ -1627,39 +1627,8 @@ msgstr "音が小さい、違う場所から出る、まったく出ない"
 msgid "Sound"
 msgstr "サウンド"
 
-msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
-msgstr ""
-"BigSoundは、マイク自体の音量が下げられたときにもあなたの声だとわかるように、"
-"声の音色も学習します。{file}に保存するのは声の音の特徴をまとめたものだけで、"
-"録音や話した内容は一切保存しません。このコンピューターにのみ保存され、どこに"
-"も送信されません。声の情報を消すには、このファイルを削除してください。"
-
-msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
-msgstr ""
-"音量を設定しました。BigSoundが声の音色を学習できるように話し続けるか、今すぐ"
-"終了してください。"
-
 msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
 msgstr "声の音色を学習し、{file}に保存します。どこにも送信されません。"
-
-msgid "Learning the timbre of your voice"
-msgstr "声の音色を学習中"
-
-msgid "Finish now"
-msgstr "今すぐ終了"
-
-msgid "Finishing…"
-msgstr "終了しています…"
-
-msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
-msgstr ""
-"声の音色は{file}に保存されています。このコンピューターにのみ保存され、どこに"
-"も送信されません。"
-
-msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
-msgstr ""
-"声の音色は保存されませんでした。保存するには、もう一度調整し、バーがいっぱい"
-"になるまで話し続けてください。"
 
 msgid "Adjust the volume automatically"
 msgstr "音量を自動で調整"
@@ -1674,8 +1643,8 @@ msgstr ""
 "「均一化」がオンの間、音量は100%を超えません。独自の音量調節がないマイクでは"
 "100%のままになります"
 
-msgid "Follows the voice nearest the microphone and ignores quieter ones"
-msgstr "マイクに最も近い声に追従し、それより小さい声は無視します"
+msgid "Keeps your voice at an even loudness"
+msgstr ""
 
 msgid "The volume stays where you leave it"
 msgstr "音量は設定した位置のまま変わりません"

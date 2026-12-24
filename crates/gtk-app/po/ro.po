@@ -1735,42 +1735,10 @@ msgstr "Volum mic, sunet din locul greșit sau niciun sunet"
 msgid "Sound"
 msgstr "Sunet"
 
-msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
-msgstr ""
-"BigSound învață și timbrul vocii dumneavoastră, ca să vă recunoască atunci "
-"când volumul propriu al microfonului este redus. Salvează în {file} doar un "
-"rezumat al tonurilor vocii, niciodată o înregistrare sau ceea ce spuneți. "
-"Acesta rămâne pe acest calculator și nu este trimis nicăieri. Pentru a uita "
-"vocea, ștergeți fișierul."
-
-msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
-msgstr ""
-"Volumul este setat. Continuați să vorbiți pentru ca BigSound să învețe "
-"timbrul vocii dumneavoastră sau încheiați acum."
-
 msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
 msgstr ""
 "Învață timbrul vocii dumneavoastră și îl salvează în {file}. Nu este trimis "
 "nicăieri."
-
-msgid "Learning the timbre of your voice"
-msgstr "Se învață timbrul vocii dumneavoastră"
-
-msgid "Finish now"
-msgstr "Încheie acum"
-
-msgid "Finishing…"
-msgstr "Se încheie…"
-
-msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
-msgstr ""
-"Timbrul vocii dumneavoastră este salvat în {file}. Rămâne pe acest calculator "
-"și nu este trimis nicăieri."
-
-msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
-msgstr ""
-"Timbrul vocii dumneavoastră nu a fost salvat. Pentru a-l salva, repetați "
-"ajustarea și continuați să vorbiți până se umple bara."
 
 msgid "Adjust the volume automatically"
 msgstr "Ajustează volumul automat"
@@ -1785,9 +1753,8 @@ msgstr ""
 "Cât timp „Uniformizare” este pornită, volumul nu depășește 100%, iar la un "
 "microfon fără control propriu al volumului rămâne la 100%"
 
-msgid "Follows the voice nearest the microphone and ignores quieter ones"
+msgid "Keeps your voice at an even loudness"
 msgstr ""
-"Urmează vocea cea mai apropiată de microfon și le ignoră pe cele mai slabe"
 
 msgid "The volume stays where you leave it"
 msgstr "Volumul rămâne unde îl lăsați"

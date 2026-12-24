@@ -1,9 +1,6 @@
 use super::*;
 
 const DT: f64 = 0.05;
-/// The speech a pass learns a timbre from.
-const TIMBRE_S: f64 = RECOGNIZED_AFTER_S + 1.0;
-
 /// The mean voice through a microphone that adds `color` dB to each band.
 fn voice(color: impl Fn(usize) -> f64) -> Vec<f32> {
     let mut bands = vec![-80.0; 30];
@@ -19,7 +16,7 @@ fn applied(chain: Option<&AppSettings>) -> Applied {
 
 fn speak(curve: &mut VoiceCurve, bands: &[f32], through: &Applied, seconds: f64) {
     for _ in 0..(seconds / DT).round() as usize {
-        curve.hear(bands, through, 0.0, DT);
+        curve.hear(bands, through, DT);
     }
 }
 
@@ -132,73 +129,4 @@ fn curve_round_trips() {
     let curve = learned(boom);
     let text = serde_json::to_string(&curve).unwrap();
     assert_eq!(serde_json::from_str::<VoiceCurve>(&text).unwrap(), curve);
-}
-
-/// The person's microphone turned down is still the person; another voice,
-/// and one too far under, is not. Each case is one window of quieter speech.
-#[test]
-fn quieter_voice_recognized_by_timbre() {
-    let through = applied(None);
-    let other = |band: usize| if band < BANDS / 2 { 4.0 } else { -4.0 };
-    for (name, color, down_db, expected) in [
-        ("turned down", None, 12.0, true),
-        ("somebody else", Some(other), 12.0, false),
-        ("too far under", None, 35.0, false),
-    ] {
-        let mut curve = learned(boom);
-        let quieter = voice(|band| boom(band) + color.map_or(0.0, |color| color(band)) - down_db);
-        let recognized = (0..=(COMPARED_EVERY_S / DT).ceil() as usize)
-            .any(|_| curve.hear_quieter(&quieter, &through, 0.0, DT));
-        assert_eq!(recognized, expected, "{name}");
-    }
-}
-
-/// The person speaking near their level ends the quieter speech before it:
-/// soft words scattered over an hour are no microphone turned down.
-#[test]
-fn scattered_soft_words_recognize_nobody() {
-    let through = applied(None);
-    let mut curve = learned(boom);
-    let soft = voice(|band| boom(band) - 12.0);
-    for _ in 0..20 {
-        for _ in 0..(COMPARED_EVERY_S / DT / 2.0) as usize {
-            assert!(!curve.hear_quieter(&soft, &through, 0.0, DT));
-        }
-        speak(&mut curve, &voice(boom), &through, 1.0);
-    }
-}
-
-/// A file from before the timbre was kept still gives its gains.
-#[test]
-fn curve_without_timbre_loads() {
-    let mut kept = serde_json::to_value(learned(boom)).unwrap();
-    kept.as_object_mut().unwrap().remove("timbre");
-    let curve: VoiceCurve = serde_json::from_value(kept).unwrap();
-    assert_eq!(curve.gains, learned(boom).gains);
-}
-
-/// Guards: data loss: once the person was asked to speak, somebody else who
-/// uses the microphone for an hour does not take their timbre over, while the
-/// person's own speech still refines it.
-#[test]
-fn enrolled_timbre_refuses_others() {
-    let through = applied(None);
-    let mut curve = VoiceCurve {
-        enrolled: true,
-        ..VoiceCurve::default()
-    };
-    for _ in 0..(TIMBRE_S / DT) as usize {
-        curve.timbre.hear_plain(&voice(boom), 0.0, DT);
-    }
-    let person = curve.timbre.clone();
-    let other = |band: usize| if band < BANDS / 2 { 4.0 } else { -4.0 };
-    speak(
-        &mut curve,
-        &voice(|band| boom(band) + other(band)),
-        &through,
-        3600.0,
-    );
-    assert_eq!(curve.timbre, person);
-    speak(&mut curve, &voice(boom), &through, 60.0);
-    assert!(curve.timbre.seconds() > person.seconds());
 }

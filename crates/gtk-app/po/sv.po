@@ -1712,40 +1712,9 @@ msgstr "Låg volym, ljud på fel ställe eller inget ljud alls"
 msgid "Sound"
 msgstr "Ljud"
 
-msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
-msgstr ""
-"BigSound lär sig också klangen i din röst, för att känna igen dig när "
-"mikrofonens egen volym sänks. Det sparar bara en sammanfattning av tonerna i "
-"din röst, aldrig en inspelning eller det du säger, i {file}. Den stannar på "
-"den här datorn och skickas ingenstans. Ta bort filen för att glömma din röst."
-
-msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
-msgstr ""
-"Volymen är inställd. Fortsätt prata så att BigSound lär sig klangen i din "
-"röst, eller avsluta nu."
-
 msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
 msgstr ""
 "Lär sig klangen i din röst och sparar den i {file}. Den skickas ingenstans."
-
-msgid "Learning the timbre of your voice"
-msgstr "Lär sig klangen i din röst"
-
-msgid "Finish now"
-msgstr "Avsluta nu"
-
-msgid "Finishing…"
-msgstr "Avslutar…"
-
-msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
-msgstr ""
-"Klangen i din röst är sparad i {file}. Den stannar på den här datorn och "
-"skickas ingenstans."
-
-msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
-msgstr ""
-"Klangen i din röst sparades inte. För att spara den, justera igen och "
-"fortsätt prata tills stapeln är full."
 
 msgid "Adjust the volume automatically"
 msgstr "Justera volymen automatiskt"
@@ -1760,8 +1729,8 @@ msgstr ""
 "När Jämna ut är på går volymen inte över 100 %, och på en mikrofon utan egen "
 "volymkontroll ligger den kvar på 100 %"
 
-msgid "Follows the voice nearest the microphone and ignores quieter ones"
-msgstr "Följer rösten närmast mikrofonen och ignorerar svagare röster"
+msgid "Keeps your voice at an even loudness"
+msgstr ""
 
 msgid "The volume stays where you leave it"
 msgstr "Volymen stannar där du ställer den"

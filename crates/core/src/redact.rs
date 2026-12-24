@@ -267,24 +267,6 @@ fn same_letter(a: char, b: char) -> bool {
         || a.to_uppercase().next() == b.to_uppercase().next()
 }
 
-/// `name` as WirePlumber writes it into a node's name, `_` for each byte that
-/// is not ASCII: `José` is `Jos__`. `None` for a name that stays as it is, or
-/// that keeps too little to tell it from other text.
-fn in_node_name(name: &str) -> Option<String> {
-    let kept = name.chars().filter(char::is_ascii).count();
-    (kept >= 3 && !name.is_ascii()).then(|| {
-        name.bytes()
-            .map(|byte| {
-                if byte.is_ascii() {
-                    char::from(byte)
-                } else {
-                    '_'
-                }
-            })
-            .collect()
-    })
-}
-
 /// `word` at `at` as a whole word: `inside` says which characters would
 /// make it part of a longer one.
 fn word_len(
@@ -343,8 +325,7 @@ fn labeled_serial_len(text: &str, at: usize) -> Option<usize> {
 /// directories become `~`; MAC, Bluetooth and IP addresses, serial numbers,
 /// the host name, the login name and the words of the real name become
 /// their marker. The loopback addresses stay. The names go only as whole
-/// words, in any case, `_` ending a word for the person's and not for the
-/// host's, and the host name `localhost` stays.
+/// words, in any case, and the host name `localhost` stays.
 #[must_use]
 pub fn redact(text: &str, identity: &Identity, markers: &Markers) -> String {
     let placeholders = Removed::ALL.map(Removed::placeholder);
@@ -377,12 +358,10 @@ pub fn redact(text: &str, identity: &Identity, markers: &Markers) -> String {
     }
     let person = std::iter::once(&identity.user).chain(&identity.real_name);
     for name in person.filter(|name| !name.is_empty()) {
-        let in_nodes = in_node_name(name);
-        for name in std::iter::once(name).chain(&in_nodes) {
-            text = replace_where(&text, Removed::User.placeholder(), |text, at| {
-                word_len(text, at, (name, true), word)
-            });
-        }
+        text = replace_where(&text, Removed::User.placeholder(), |text, at| {
+            let inside = |c: char| c.is_alphanumeric() || c == '_';
+            word_len(text, at, (name, true), inside)
+        });
     }
     for (removed, marker) in [
         (Removed::Ip, &markers.ip),
@@ -580,7 +559,7 @@ pub(crate) mod tests {
             ),
             (
                 "banana anabela ana_backup Ana ANA",
-                "banana anabela [user]_backup [user] [user]",
+                "banana anabela ana_backup [user] [user]",
             ),
         ]);
     }
@@ -591,10 +570,6 @@ pub(crate) mod tests {
         check(&[
             ("AirPods de Ana Souza", "AirPods de [user] [user]"),
             ("SOUZA's speaker", "[user]'s speaker"),
-            (
-                "alsa_output.usb-Souza_Headset-00",
-                "alsa_output.usb-[user]_Headset-00",
-            ),
             ("Souzana and souzas", "Souzana and souzas"),
         ]);
         let accented = Identity {
@@ -604,10 +579,6 @@ pub(crate) mod tests {
         assert_eq!(
             redact("JOSÉ, josé and Maria", &accented, &markers()),
             "[user], [user] and [user]"
-        );
-        assert_eq!(
-            redact("alsa_output.usb-Fone_Jos___Maria-00", &accented, &markers()),
-            "alsa_output.usb-Fone_[user]_[user]-00"
         );
         let turkish = Identity {
             real_name: real_name_words("İrem Işıl"),

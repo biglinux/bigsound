@@ -30,7 +30,7 @@ fn even_out_about() -> gtk::MenuButton {
     let about = text(&[]);
     about.set_max_width_chars(40);
     about.set_text(&tr(
-        "Brings your voice to the ideal volume, as on the radio: raises it when it is low and lowers it when it is loud. At 0 % it is off.",
+        "Brings your voice to the ideal volume, as on the radio: raises it when it is low and lowers it when it is loud. At 0% it is off.",
     ));
     about.set_margin_top(6);
     about.set_margin_bottom(6);

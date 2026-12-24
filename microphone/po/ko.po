@@ -31,7 +31,7 @@ msgstr ""
 
 #: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:66
 msgid "The sound service did not restart."
-msgstr ""
+msgstr "사운드 서비스가 다시 시작되지 않았습니다."
 
 #: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:68
 msgid ""
@@ -74,9 +74,9 @@ msgid "Turn it on"
 msgstr "켜기"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:71
-#, fuzzy
 msgid "Could not read what is playing. Open settings for details."
-msgstr "마이크 상태를 읽을 수 없습니다. 자세한 내용은 설정을 열어 확인하세요."
+msgstr ""
+"재생 중인 항목을 읽을 수 없습니다. 자세한 내용은 설정을 열어 확인하세요."
 
 #: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:72
 msgid "Nothing is playing now. Start a call or a video and it shows here."
@@ -133,9 +133,8 @@ msgid "Off"
 msgstr "끔"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/main.qml:49
-#, fuzzy
 msgid "No microphone connected"
-msgstr "마이크 필터"
+msgstr "연결된 마이크 없음"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/main.qml:50
 msgid "Records without filters"
@@ -147,12 +146,11 @@ msgstr "통화와 녹음을 위해 목소리를 깨끗하게 합니다"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/main.qml:57
 msgid "Microphone filter off. Noise is removed from what you hear."
-msgstr ""
+msgstr "마이크 필터가 꺼져 있습니다. 듣는 소리의 잡음은 제거됩니다."
 
 #: applet/br.com.biglinux.micnoise/contents/ui/main.qml:58
-#, fuzzy
 msgid "Microphone filter off"
-msgstr "마이크 필터"
+msgstr "마이크 필터가 꺼져 있습니다"
 
 #: ../crates/biglinux-microphone/src/pipeline/voice_filter.rs:45
 msgid "Voice cleanup (BigLinux)"

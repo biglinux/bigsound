@@ -228,8 +228,16 @@ msgstr "Неуспешно четене на настройките на BigSoun
 msgid "BigSound could not read its settings."
 msgstr "BigSound не успя да прочете настройките си."
 
-msgid "BigSound reads its settings and the sound service to adjust the sound."
-msgstr "BigSound чете настройките си и звуковата услуга, за да настрои звука."
+msgid "Try again. If it stays like this, update BigSound: a newer one may have saved these settings. The support report says what is wrong."
+msgstr ""
+"Опитайте отново. Ако остане така, обновете BigSound: възможно е по-нова "
+"версия да е записала тези настройки. Докладът за поддръжката показва какво не "
+"е наред."
+
+msgid "Restart the computer. If the sound still does not come back, open the support report."
+msgstr ""
+"Рестартирайте компютъра. Ако звукът пак не се върне, отворете доклада за "
+"поддръжката."
 
 msgid "Try again"
 msgstr "Опитайте отново"
@@ -288,6 +296,11 @@ msgid ""
 msgstr ""
 "Звуковата услуга не е заредила конфигурацията на BigSound, затова никое "
 "устройство не се обработва."
+
+msgid "BigSound was updated. Restart the sound service to finish the update."
+msgstr ""
+"BigSound беше обновен. Рестартирайте звуковата услуга, за да завършите "
+"обновяването."
 
 msgid "{modules} stopped working on a device: its sound plays without them."
 msgstr ""
@@ -691,18 +704,13 @@ msgstr ""
 "може да бъде откроен."
 
 msgid ""
-"System-wide audio processing for BigCommunity. A Rust DSP chain runs inside "
-"the output device in use: bass and treble harmonics, stereo width, depth for "
-"speakers and headphones, a twelve-point equalizer and a peak limiter, tuned "
-"for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
-"cleans the voices of the programs you choose."
+"Makes speakers, headphones and the TV sound fuller and clearer, each with "
+"settings of its own, and removes noise from your microphone and from the "
+"voices of the programs you choose."
 msgstr ""
-"Обработка на звука за цялата система, създадена за BigCommunity. Верига за "
-"DSP, написана на Rust, работи в използваното изходно устройство: хармоници за"
-" баса и високите честоти, стерео ширина, дълбочина за тонколони и слушалки, "
-"еквалайзер с дванадесет точки и ограничител на пиковете, настроени за "
-"високоговорители на лаптоп, слушалки, Bluetooth, телевизори и настолни "
-"тонколони. Освен това изчиства гласовете в избраните от вас програми."
+"Прави звука на тонколоните, слушалките и телевизора по-плътен и по-ясен, като "
+"всяко устройство има свои настройки, и премахва шума от микрофона ви и от "
+"гласовете в избраните от вас програми."
 
 # === About dialog credit section titles ===
 msgid "Sound processing techniques (DSP)"
@@ -861,13 +869,10 @@ msgstr "Отказ"
 msgid "Save as profile"
 msgstr "Запазване като профил"
 
-msgid ""
-"Keeps the optimization, the depth, the quick and advanced settings, the "
-"equalizer and the depth simulation. Volumes and devices are left out."
+msgid "Keeps the type of device and what you changed in Adjust to my taste. Volumes and devices are left out."
 msgstr ""
-"Запазва оптимизацията, дълбочината, бързите и разширените настройки, "
-"еквалайзера и симулацията на дълбочина. Силата на звука и устройствата не се"
-" включват."
+"Запазва вида на устройството и промените ви в „Настройване по мой вкус“. "
+"Силата на звука и устройствата не се включват."
 
 msgid "Save"
 msgstr "Запазване"
@@ -933,6 +938,9 @@ msgstr "Звукът сякаш идва отпред, по-открит"
 msgid "Fuller sound from the front, each side in its place"
 msgstr "По-плътен звук отпред, всяка страна на мястото си"
 
+msgid "Works with 5.1 and 7.1 sound"
+msgstr "Работи с 5.1 и 7.1 звук"
+
 msgid "Reload"
 msgstr "Презареждане"
 
@@ -975,12 +983,17 @@ msgstr "Опции на {preset}"
 msgid "Profile saved by you"
 msgstr "Профил, запазен от вас"
 
-msgid ""
-"The system output is not a sound card or Bluetooth device. Choose one in the"
-" system sound menu."
+msgid "The output in use is not a sound card or Bluetooth device. Choose another one above."
 msgstr ""
-"Системният изход не е звукова карта или Bluetooth устройство. Изберете "
-"такова в менюто за звук на системата."
+"Използваният изход не е звукова карта или Bluetooth устройство. Изберете друг "
+"по-горе."
+
+msgid ""
+"The output in use is {program}'s, so BigSound does not process the sound. "
+"Choose another one above."
+msgstr ""
+"Използваният изход е на {program}, затова BigSound не обработва звука. "
+"Изберете друг по-горе."
 
 msgid "Back to the default of {target}"
 msgstr "Връщане към стандартните настройки на {target}"
@@ -1611,6 +1624,17 @@ msgstr "Звукът на микрофона спря за 3 секунди"
 msgid "The microphone changed while it listened"
 msgstr "Микрофонът се смени по време на слушането"
 
+msgid "The microphone is muted or its volume is at zero. Raise the volume and try again."
+msgstr ""
+"Микрофонът е заглушен или силата на звука му е нула. Увеличете я и опитайте "
+"отново."
+
+msgid "The volume was changed while it listened"
+msgstr "Силата на звука беше променена по време на слушането"
+
+msgid "Another volume adjustment is running"
+msgstr "В момента се извършва друго настройване на силата на звука"
+
 msgid "Too little voice was heard: keep talking until the bar fills"
 msgstr "Чу се твърде малко глас: продължете да говорите, докато лентата се запълни"
 
@@ -1633,49 +1657,134 @@ msgid "The microphone app printed no result"
 msgstr "Програмата за микрофона не изведе резултат"
 
 msgid "Automatic tone"
-msgstr ""
+msgstr "Автоматичен тембър"
 
 msgid "Learns your voice on this microphone and corrects a boomy, muffled or harsh sound in the next recordings"
 msgstr ""
+"Научава гласа ви на този микрофон и коригира бумтящ, приглушен или остър звук "
+"в следващите записи"
+
+msgid "A microphone setting changed during the recording. Try again and change nothing until it ends."
+msgstr ""
+"Настройка на микрофона се промени по време на записа. Опитайте отново и не "
+"променяйте нищо, докато той не приключи."
+
+msgid "Applies when the enhancements are on"
+msgstr "Важи, когато подобренията са включени"
+
+msgid "BigSound keeps at most {count} profiles. Delete one and import again."
+msgstr ""
+"BigSound пази най-много {count} профила. Изтрийте един и внесете отново."
+
+msgid "{name} is ready. Start the music or the video and look here again."
+msgstr "{name}: готово. Пуснете музиката или видеото и погледнете отново тук."
+
+msgid "No program is playing"
+msgstr "Никоя програма не възпроизвежда звук"
+
+msgid "{program} is at 0%"
+msgstr "{program} е на 0%"
+
+msgid "Set it to {base}%"
+msgstr "Задаване на {base}%"
+
+msgid "That low, the sound may play and not be heard."
+msgstr ""
+"При толкова ниска сила звукът може да се възпроизвежда, без да се чува."
+
+msgid "The microphone stopped sending sound. Check that it is connected and try again."
+msgstr ""
+"Микрофонът спря да изпраща звук. Проверете дали е свързан и опитайте отново."
+
+msgid "The volume of {name} is at {percent}%"
+msgstr "Силата на звука на {name} е {percent}%"
+
+msgid "Volume at 0%"
+msgstr "Сила на звука 0%"
+
+msgid "Your voice is being recorded in another window. Try again when it ends."
+msgstr ""
+"Гласът ви се записва в друг прозорец. Опитайте отново, когато записът "
+"приключи."
+
+msgid "Name"
+msgstr "Име"
+
+msgid "Original name"
+msgstr "Първоначално име"
+
+msgid "Change and restart"
+msgstr "Промяна и рестартиране"
+
+msgid "Every program shows the new name once the sound service restarts. The sound stops for a moment: finish calls and recordings first."
+msgstr ""
+"Всички програми показват новото име, след като звуковата услуга се "
+"рестартира. Звукът спира за момент: първо завършете разговорите и записите."
+
+msgid "Low volume, sound in the wrong place or no sound at all"
+msgstr "Слаб звук, звук на грешно място или никакъв звук"
+
+msgid "Sound"
+msgstr "Звук"
 
 msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
 msgstr ""
+"BigSound научава и тембъра на гласа ви, за да ви разпознава, когато "
+"собствената сила на звука на микрофона бъде намалена. Записва в {file} само "
+"обобщение на тоновете на гласа ви, никога запис или това, което казвате. То "
+"остава на този компютър и не се изпраща никъде. За да бъде забравен гласът "
+"ви, изтрийте файла."
 
 msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
 msgstr ""
+"Силата на звука е настроена. Продължете да говорите, за да научи BigSound "
+"тембъра на гласа ви, или завършете сега."
 
 msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
 msgstr ""
+"Научава тембъра на гласа ви и го записва в {file}. Той не се изпраща никъде."
 
 msgid "Learning the timbre of your voice"
-msgstr ""
+msgstr "Научаване на тембъра на гласа ви"
 
 msgid "Finish now"
-msgstr ""
+msgstr "Завършване сега"
 
 msgid "Finishing…"
-msgstr ""
+msgstr "Завършване…"
 
 msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
 msgstr ""
+"Тембърът на гласа ви е записан в {file}. Той остава на този компютър и не се "
+"изпраща никъде."
 
 msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
 msgstr ""
+"Тембърът на гласа ви не беше записан. За да го запишете, повторете "
+"настройването и продължете да говорите, докато лентата се запълни."
 
 msgid "Adjust the volume automatically"
-msgstr ""
+msgstr "Автоматично настройване на силата на звука"
 
 msgid "Keep the volume between two limits"
+msgstr "Задържане на силата на звука между две граници"
+
+msgid ""
+"While Even out is on, the volume goes no higher than 100%, and stays at 100%"
+" on a microphone with no volume control of its own"
 msgstr ""
+"Докато „Изравняване“ е включено, силата на звука не надвишава 100%, а при "
+"микрофон без собствено управление на силата на звука остава на 100%"
 
 msgid "Follows the voice nearest the microphone and ignores quieter ones"
-msgstr ""
+msgstr "Следва гласа, който е най-близо до микрофона, и пренебрегва по-тихите"
 
 msgid "The volume stays where you leave it"
-msgstr ""
+msgstr "Силата на звука остава там, където я оставите"
 
 msgid "Optional: measure your voice to start from the right volume"
 msgstr ""
+"По желание: измерете гласа си, за да започнете с правилната сила на звука"
 
 msgid "Minimum volume (%)"
 msgstr "Минимална сила на звука (%)"
@@ -2460,10 +2569,10 @@ msgstr ""
 "със своята сила на звука и мястото, където възпроизвежда."
 
 #, rust-format
-msgid "{count} using the microphone"
-msgid_plural "{count} using the microphone"
-msgstr[0] "{count} използва микрофона"
-msgstr[1] "{count} използват микрофона"
+msgid "{count} on the microphone"
+msgid_plural "{count} on the microphone"
+msgstr[0] "{count} на микрофона"
+msgstr[1] "{count} на микрофона"
 
 msgid "Only my voice"
 msgstr "Само моят глас"
@@ -2526,11 +2635,9 @@ msgstr "Подготвяне на микрофона…"
 msgid "Your voice was recorded"
 msgstr "Гласът ви беше записан"
 
-msgid ""
-"From now on, only your voice gets through. The recording stays on this "
-"computer only."
+msgid "Only my voice turns on with it. The recording stays on this computer only."
 msgstr ""
-"Отсега нататък преминава само вашият глас. Записът остава само на този "
+"„Само моят глас“ се включва заедно с него. Записът остава само на този "
 "компютър."
 
 msgid "Your voice was not recorded"
@@ -3841,8 +3948,8 @@ msgid_plural "About {count} minutes left"
 msgstr[0] "Остава около {count} минута"
 msgstr[1] "Остават около {count} минути"
 
-msgid "Open on a page: listen, speak, programs or devices"
-msgstr "Отваряне на страница: listen, speak, programs или devices"
+msgid "Open on a page: listen, speak, programs, devices or help"
+msgstr "Отваряне на страница: listen, speak, programs, devices или help"
 
 msgid "The sound service went down {count} time in the last minute"
 msgid_plural "The sound service went down {count} times in the last minute"
@@ -3857,8 +3964,10 @@ msgstr "Изравняване на речта и еквалайзер"
 
 msgid ""
 "Brings your voice to the ideal volume, as on the radio: raises it when it is"
-" low and lowers it when it is loud. At 0 % it is off."
+" low and lowers it when it is loud. At 0% it is off."
 msgstr ""
+"Довежда гласа ви до идеалната сила, както по радиото: усилва го, когато е "
+"тих, и го намалява, когато е силен. При 0% е изключено."
 
 msgid "What Even out does"
 msgstr "Какво прави Изравняването"
@@ -3944,6 +4053,12 @@ msgstr "Включване на подобренията"
 
 msgid "Turn on the enhancements on Listen to hear these settings."
 msgstr "Включете подобренията в „Слушане“, за да чуете тези настройки."
+
+msgid "More than two channels: BigSound plays each one as it comes"
+msgstr "Повече от два канала: BigSound възпроизвежда всеки така, както идва"
+
+msgid "BigSound corrects only outputs with two channels"
+msgstr "BigSound коригира само изходи с два канала"
 
 msgid "No enhancements: night mode, equalizer and adjustments are off"
 msgstr ""

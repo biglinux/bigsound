@@ -229,10 +229,16 @@ msgstr "Setările BigSound nu au putut fi citite"
 msgid "BigSound could not read its settings."
 msgstr "BigSound nu și-a putut citi setările."
 
-msgid "BigSound reads its settings and the sound service to adjust the sound."
+msgid "Try again. If it stays like this, update BigSound: a newer one may have saved these settings. The support report says what is wrong."
 msgstr ""
-"BigSound își citește setările și interoghează serviciul de sunet pentru a "
-"ajusta sunetul."
+"Încercați din nou. Dacă rămâne așa, actualizați BigSound: este posibil ca o "
+"versiune mai nouă să fi salvat aceste setări. Raportul pentru asistență spune "
+"ce nu este în regulă."
+
+msgid "Restart the computer. If the sound still does not come back, open the support report."
+msgstr ""
+"Reporniți calculatorul. Dacă sunetul tot nu revine, deschideți raportul "
+"pentru asistență."
 
 msgid "Try again"
 msgstr "Reîncearcă"
@@ -291,6 +297,11 @@ msgid ""
 msgstr ""
 "Serviciul de sunet nu a încărcat configurația BigSound, deci niciun "
 "dispozitiv nu este procesat."
+
+msgid "BigSound was updated. Restart the sound service to finish the update."
+msgstr ""
+"BigSound a fost actualizat. Reporniți serviciul de sunet pentru a finaliza "
+"actualizarea."
 
 msgid "{modules} stopped working on a device: its sound plays without them."
 msgstr ""
@@ -696,18 +707,13 @@ msgstr ""
 "fi evidențiată."
 
 msgid ""
-"System-wide audio processing for BigCommunity. A Rust DSP chain runs inside "
-"the output device in use: bass and treble harmonics, stereo width, depth for "
-"speakers and headphones, a twelve-point equalizer and a peak limiter, tuned "
-"for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
-"cleans the voices of the programs you choose."
+"Makes speakers, headphones and the TV sound fuller and clearer, each with "
+"settings of its own, and removes noise from your microphone and from the "
+"voices of the programs you choose."
 msgstr ""
-"Procesare audio la nivelul întregului sistem, pentru BigCommunity. Un lanț "
-"DSP scris în Rust rulează în dispozitivul de ieșire folosit: armonici de bas "
-"și de înalte, lățime stereo, profunzime pentru difuzoare și căști, un "
-"egalizator cu douăsprezece puncte și un limitator de vârfuri, reglate pentru "
-"difuzoarele laptopului, căști, Bluetooth, televizor și difuzoare de birou. "
-"Curăță și vocile din programele pe care le alegeți."
+"Face sunetul difuzoarelor, al căștilor și al televizorului mai plin și mai "
+"clar, fiecare cu propriile setări, și elimină zgomotul din microfonul "
+"dumneavoastră și din vocile programelor pe care le alegeți."
 
 # === About dialog credit section titles ===
 msgid "Sound processing techniques (DSP)"
@@ -867,13 +873,10 @@ msgstr "Anulează"
 msgid "Save as profile"
 msgstr "Salvează ca profil"
 
-msgid ""
-"Keeps the optimization, the depth, the quick and advanced settings, the "
-"equalizer and the depth simulation. Volumes and devices are left out."
+msgid "Keeps the type of device and what you changed in Adjust to my taste. Volumes and devices are left out."
 msgstr ""
-"Păstrează optimizarea, profunzimea, ajustările rapide și setările avansate, "
-"egalizatorul și simularea profunzimii. Volumele și dispozitivele nu sunt "
-"incluse."
+"Păstrează tipul aparatului și ce ați modificat în „Ajustare după gustul meu”. "
+"Volumele și dispozitivele nu sunt incluse."
 
 msgid "Save"
 msgstr "Salvează"
@@ -939,6 +942,9 @@ msgstr "Sunetul pare să vină din față, mai deschis"
 msgid "Fuller sound from the front, each side in its place"
 msgstr "Sunet mai plin din față, fiecare parte la locul ei"
 
+msgid "Works with 5.1 and 7.1 sound"
+msgstr "Funcționează cu sunet 5.1 și 7.1"
+
 msgid "Reload"
 msgstr "Reîncarcă"
 
@@ -981,12 +987,17 @@ msgstr "Opțiuni pentru {preset}"
 msgid "Profile saved by you"
 msgstr "Profil salvat de dumneavoastră"
 
-msgid ""
-"The system output is not a sound card or Bluetooth device. Choose one in the"
-" system sound menu."
+msgid "The output in use is not a sound card or Bluetooth device. Choose another one above."
 msgstr ""
-"Ieșirea sistemului nu este o placă de sunet sau un dispozitiv Bluetooth. "
-"Alegeți unul din meniul de sunet al sistemului."
+"Ieșirea folosită nu este o placă de sunet și nici un dispozitiv Bluetooth. "
+"Alegeți alta mai sus."
+
+msgid ""
+"The output in use is {program}'s, so BigSound does not process the sound. "
+"Choose another one above."
+msgstr ""
+"Ieșirea folosită este a programului {program}, așa că BigSound nu procesează "
+"sunetul. Alegeți alta mai sus."
 
 msgid "Back to the default of {target}"
 msgstr "Restabilește valorile implicite pentru {target}"
@@ -1617,6 +1628,17 @@ msgstr "Sunetul microfonului s-a oprit timp de 3 secunde"
 msgid "The microphone changed while it listened"
 msgstr "Microfonul s-a schimbat în timpul ascultării"
 
+msgid "The microphone is muted or its volume is at zero. Raise the volume and try again."
+msgstr ""
+"Microfonul are sonorul dezactivat sau volumul lui este zero. Măriți volumul "
+"și încercați din nou."
+
+msgid "The volume was changed while it listened"
+msgstr "Volumul a fost schimbat în timpul ascultării"
+
+msgid "Another volume adjustment is running"
+msgstr "O altă ajustare a volumului este în curs"
+
 msgid "Too little voice was heard: keep talking until the bar fills"
 msgstr "S-a auzit prea puțină voce: continuați să vorbiți până se umple bara"
 
@@ -1639,49 +1661,139 @@ msgid "The microphone app printed no result"
 msgstr "Aplicația microfonului nu a afișat niciun rezultat"
 
 msgid "Automatic tone"
-msgstr ""
+msgstr "Timbru automat"
 
 msgid "Learns your voice on this microphone and corrects a boomy, muffled or harsh sound in the next recordings"
 msgstr ""
+"Învață vocea dumneavoastră la acest microfon și corectează un sunet bubuitor, "
+"înfundat sau strident în următoarele înregistrări"
+
+msgid "A microphone setting changed during the recording. Try again and change nothing until it ends."
+msgstr ""
+"O setare a microfonului s-a schimbat în timpul înregistrării. Încercați din "
+"nou și nu schimbați nimic până la final."
+
+msgid "Applies when the enhancements are on"
+msgstr "Se aplică atunci când îmbunătățirile sunt pornite"
+
+msgid "BigSound keeps at most {count} profiles. Delete one and import again."
+msgstr ""
+"BigSound păstrează cel mult {count} de profiluri. Ștergeți unul și importați "
+"din nou."
+
+msgid "{name} is ready. Start the music or the video and look here again."
+msgstr ""
+"{name}: totul este pregătit. Porniți muzica sau videoclipul și priviți din "
+"nou aici."
+
+msgid "No program is playing"
+msgstr "Niciun program nu redă sunet"
+
+msgid "{program} is at 0%"
+msgstr "{program} este la 0%"
+
+msgid "Set it to {base}%"
+msgstr "Setează la {base}%"
+
+msgid "That low, the sound may play and not be heard."
+msgstr "La un volum atât de mic, sunetul poate fi redat fără să se audă."
+
+msgid "The microphone stopped sending sound. Check that it is connected and try again."
+msgstr ""
+"Microfonul nu mai trimite sunet. Verificați dacă este conectat și încercați "
+"din nou."
+
+msgid "The volume of {name} is at {percent}%"
+msgstr "Volumul pentru {name} este la {percent}%"
+
+msgid "Volume at 0%"
+msgstr "Volum la 0%"
+
+msgid "Your voice is being recorded in another window. Try again when it ends."
+msgstr ""
+"Vocea dumneavoastră este înregistrată în altă fereastră. Încercați din nou "
+"după ce se termină."
+
+msgid "Name"
+msgstr "Nume"
+
+msgid "Original name"
+msgstr "Numele original"
+
+msgid "Change and restart"
+msgstr "Schimbă și repornește"
+
+msgid "Every program shows the new name once the sound service restarts. The sound stops for a moment: finish calls and recordings first."
+msgstr ""
+"Toate programele afișează noul nume după ce serviciul de sunet repornește. "
+"Sunetul se oprește pentru o clipă: terminați mai întâi apelurile și "
+"înregistrările."
+
+msgid "Low volume, sound in the wrong place or no sound at all"
+msgstr "Volum mic, sunet din locul greșit sau niciun sunet"
+
+msgid "Sound"
+msgstr "Sunet"
 
 msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
 msgstr ""
+"BigSound învață și timbrul vocii dumneavoastră, ca să vă recunoască atunci "
+"când volumul propriu al microfonului este redus. Salvează în {file} doar un "
+"rezumat al tonurilor vocii, niciodată o înregistrare sau ceea ce spuneți. "
+"Acesta rămâne pe acest calculator și nu este trimis nicăieri. Pentru a uita "
+"vocea, ștergeți fișierul."
 
 msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
 msgstr ""
+"Volumul este setat. Continuați să vorbiți pentru ca BigSound să învețe "
+"timbrul vocii dumneavoastră sau încheiați acum."
 
 msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
 msgstr ""
+"Învață timbrul vocii dumneavoastră și îl salvează în {file}. Nu este trimis "
+"nicăieri."
 
 msgid "Learning the timbre of your voice"
-msgstr ""
+msgstr "Se învață timbrul vocii dumneavoastră"
 
 msgid "Finish now"
-msgstr ""
+msgstr "Încheie acum"
 
 msgid "Finishing…"
-msgstr ""
+msgstr "Se încheie…"
 
 msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
 msgstr ""
+"Timbrul vocii dumneavoastră este salvat în {file}. Rămâne pe acest calculator "
+"și nu este trimis nicăieri."
 
 msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
 msgstr ""
+"Timbrul vocii dumneavoastră nu a fost salvat. Pentru a-l salva, repetați "
+"ajustarea și continuați să vorbiți până se umple bara."
 
 msgid "Adjust the volume automatically"
-msgstr ""
+msgstr "Ajustează volumul automat"
 
 msgid "Keep the volume between two limits"
+msgstr "Păstrează volumul între două limite"
+
+msgid ""
+"While Even out is on, the volume goes no higher than 100%, and stays at 100%"
+" on a microphone with no volume control of its own"
 msgstr ""
+"Cât timp „Uniformizare” este pornită, volumul nu depășește 100%, iar la un "
+"microfon fără control propriu al volumului rămâne la 100%"
 
 msgid "Follows the voice nearest the microphone and ignores quieter ones"
 msgstr ""
+"Urmează vocea cea mai apropiată de microfon și le ignoră pe cele mai slabe"
 
 msgid "The volume stays where you leave it"
-msgstr ""
+msgstr "Volumul rămâne unde îl lăsați"
 
 msgid "Optional: measure your voice to start from the right volume"
-msgstr ""
+msgstr "Opțional: măsurați-vă vocea pentru a începe cu volumul potrivit"
 
 msgid "Minimum volume (%)"
 msgstr "Volum minim (%)"
@@ -2488,11 +2600,11 @@ msgstr ""
 "său și locul unde redă."
 
 #, rust-format
-msgid "{count} using the microphone"
-msgid_plural "{count} using the microphone"
-msgstr[0] "{count} folosește microfonul"
-msgstr[1] "{count} folosesc microfonul"
-msgstr[2] "{count} folosesc microfonul"
+msgid "{count} on the microphone"
+msgid_plural "{count} on the microphone"
+msgstr[0] "{count} pe microfon"
+msgstr[1] "{count} pe microfon"
+msgstr[2] "{count} pe microfon"
 
 msgid "Only my voice"
 msgstr "Doar vocea mea"
@@ -2555,11 +2667,9 @@ msgstr "Se pregătește microfonul…"
 msgid "Your voice was recorded"
 msgstr "Vocea dumneavoastră a fost înregistrată"
 
-msgid ""
-"From now on, only your voice gets through. The recording stays on this "
-"computer only."
+msgid "Only my voice turns on with it. The recording stays on this computer only."
 msgstr ""
-"De acum, doar vocea dumneavoastră trece. Înregistrarea rămâne doar pe acest "
+"„Doar vocea mea” se activează odată cu ea. Înregistrarea rămâne doar pe acest "
 "calculator."
 
 msgid "Your voice was not recorded"
@@ -3878,8 +3988,8 @@ msgstr[0] "A mai rămas aproximativ {count} minut"
 msgstr[1] "Au mai rămas aproximativ {count} minute"
 msgstr[2] "Au mai rămas aproximativ {count} de minute"
 
-msgid "Open on a page: listen, speak, programs or devices"
-msgstr "Deschide pe o pagină: listen, speak, programs sau devices"
+msgid "Open on a page: listen, speak, programs, devices or help"
+msgstr "Deschide pe o pagină: listen, speak, programs, devices sau help"
 
 msgid "The sound service went down {count} time in the last minute"
 msgid_plural "The sound service went down {count} times in the last minute"
@@ -3895,8 +4005,10 @@ msgstr "Uniformizarea vorbirii și egalizator"
 
 msgid ""
 "Brings your voice to the ideal volume, as on the radio: raises it when it is"
-" low and lowers it when it is loud. At 0 % it is off."
+" low and lowers it when it is loud. At 0% it is off."
 msgstr ""
+"Aduce vocea dumneavoastră la volumul ideal, ca la radio: o ridică atunci când "
+"este slabă și o coboară atunci când este puternică. La 0% este oprit."
 
 msgid "What Even out does"
 msgstr "Ce face Uniformizarea"
@@ -3984,6 +4096,12 @@ msgstr "Pornește îmbunătățirile"
 
 msgid "Turn on the enhancements on Listen to hear these settings."
 msgstr "Porniți îmbunătățirile în Ascultare ca să auziți aceste setări."
+
+msgid "More than two channels: BigSound plays each one as it comes"
+msgstr "Mai mult de două canale: BigSound redă fiecare canal așa cum vine"
+
+msgid "BigSound corrects only outputs with two channels"
+msgstr "BigSound corectează doar ieșirile cu două canale"
 
 msgid "No enhancements: night mode, equalizer and adjustments are off"
 msgstr ""

@@ -29,7 +29,7 @@ msgstr "BigSound 已更新。請重新啟動音訊服務以完成更新。"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:66
 msgid "The sound service did not restart."
-msgstr ""
+msgstr "音訊服務沒有重新啟動。"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:68
 msgid ""
@@ -69,9 +69,8 @@ msgid "Turn it on"
 msgstr "開啟"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:71
-#, fuzzy
 msgid "Could not read what is playing. Open settings for details."
-msgstr "無法讀取麥克風狀態。請開啟設定以查看詳細資訊。"
+msgstr "無法讀取正在播放的內容。請開啟設定以查看詳細資訊。"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:72
 msgid "Nothing is playing now. Start a call or a video and it shows here."
@@ -125,9 +124,8 @@ msgid "Off"
 msgstr "關閉"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/main.qml:49
-#, fuzzy
 msgid "No microphone connected"
-msgstr "麥克風濾鏡"
+msgstr "未連接麥克風"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/main.qml:50
 msgid "Records without filters"
@@ -139,12 +137,11 @@ msgstr "為通話與錄音淨化您的聲音"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/main.qml:57
 msgid "Microphone filter off. Noise is removed from what you hear."
-msgstr ""
+msgstr "麥克風濾鏡已關閉。所聽聲音中的雜訊會被消除。"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/main.qml:58
-#, fuzzy
 msgid "Microphone filter off"
-msgstr "麥克風濾鏡"
+msgstr "麥克風濾鏡已關閉"
 
 #: ../crates/biglinux-microphone/src/pipeline/voice_filter.rs:45
 msgid "Voice cleanup (BigLinux)"

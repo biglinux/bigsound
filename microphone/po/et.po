@@ -29,7 +29,7 @@ msgstr "BigSound uuendati. Uuenduse lõpuleviimiseks taaskäivita heliteenus."
 
 #: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:66
 msgid "The sound service did not restart."
-msgstr ""
+msgstr "Heliteenus ei taaskäivitunud."
 
 #: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:68
 msgid ""
@@ -75,10 +75,9 @@ msgid "Turn it on"
 msgstr "Lülita sisse"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:71
-#, fuzzy
 msgid "Could not read what is playing. Open settings for details."
 msgstr ""
-"Mikrofoni olekut ei õnnestunud lugeda. Üksikasjade nägemiseks ava seaded."
+"Mängiva heli andmeid ei õnnestunud lugeda. Üksikasjade nägemiseks ava seaded."
 
 #: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:72
 msgid "Nothing is playing now. Start a call or a video and it shows here."
@@ -137,9 +136,8 @@ msgid "Off"
 msgstr "Väljas"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/main.qml:49
-#, fuzzy
 msgid "No microphone connected"
-msgstr "Mikrofoni filter"
+msgstr "Ühtegi mikrofoni pole ühendatud"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/main.qml:50
 msgid "Records without filters"
@@ -151,12 +149,11 @@ msgstr "Puhastab su häält kõnede ja salvestuste jaoks"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/main.qml:57
 msgid "Microphone filter off. Noise is removed from what you hear."
-msgstr ""
+msgstr "Mikrofoni filter on väljas. Kuuldavast eemaldatakse müra."
 
 #: applet/br.com.biglinux.micnoise/contents/ui/main.qml:58
-#, fuzzy
 msgid "Microphone filter off"
-msgstr "Mikrofoni filter"
+msgstr "Mikrofoni filter on väljas"
 
 #: ../crates/biglinux-microphone/src/pipeline/voice_filter.rs:45
 msgid "Voice cleanup (BigLinux)"

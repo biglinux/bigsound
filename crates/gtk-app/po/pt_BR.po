@@ -3432,10 +3432,10 @@ msgstr "Igualar a voz e equalizador"
 
 msgid ""
 "Brings your voice to the ideal volume, as on the radio: raises it when it is"
-" low and lowers it when it is loud. At 0 % it is off."
+" low and lowers it when it is loud. At 0% it is off."
 msgstr ""
 "Leva a sua voz ao volume ideal, como no rádio: aumenta quando está baixa e "
-"diminui quando está alta. Em 0 % fica desligado."
+"diminui quando está alta. Em 0% fica desligado."
 
 msgid "What Even out does"
 msgstr "O que o Nivelar faz"

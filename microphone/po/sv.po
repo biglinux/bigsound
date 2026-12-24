@@ -31,7 +31,7 @@ msgstr ""
 
 #: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:66
 msgid "The sound service did not restart."
-msgstr ""
+msgstr "Ljudtjänsten startades inte om."
 
 #: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:68
 msgid ""
@@ -77,11 +77,9 @@ msgid "Turn it on"
 msgstr "Slå på"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:71
-#, fuzzy
 msgid "Could not read what is playing. Open settings for details."
 msgstr ""
-"Det gick inte att läsa mikrofonens status. Öppna inställningarna för "
-"detaljer."
+"Det gick inte att läsa vad som spelas. Öppna inställningarna för detaljer."
 
 #: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:72
 msgid "Nothing is playing now. Start a call or a video and it shows here."
@@ -141,9 +139,8 @@ msgid "Off"
 msgstr "Av"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/main.qml:49
-#, fuzzy
 msgid "No microphone connected"
-msgstr "Mikrofonfilter"
+msgstr "Ingen mikrofon ansluten"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/main.qml:50
 msgid "Records without filters"
@@ -155,12 +152,11 @@ msgstr "Rensar din röst för samtal och inspelningar"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/main.qml:57
 msgid "Microphone filter off. Noise is removed from what you hear."
-msgstr ""
+msgstr "Mikrofonfiltret är av. Brus tas bort från det du hör."
 
 #: applet/br.com.biglinux.micnoise/contents/ui/main.qml:58
-#, fuzzy
 msgid "Microphone filter off"
-msgstr "Mikrofonfilter"
+msgstr "Mikrofonfiltret är av"
 
 #: ../crates/biglinux-microphone/src/pipeline/voice_filter.rs:45
 msgid "Voice cleanup (BigLinux)"

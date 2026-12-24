@@ -31,7 +31,7 @@ msgstr ""
 
 #: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:66
 msgid "The sound service did not restart."
-msgstr ""
+msgstr "A hangszolgáltatás nem indult újra."
 
 #: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:68
 msgid ""
@@ -76,10 +76,9 @@ msgid "Turn it on"
 msgstr "Bekapcsolás"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:71
-#, fuzzy
 msgid "Could not read what is playing. Open settings for details."
 msgstr ""
-"Nem sikerült beolvasni a mikrofon állapotát. A részletekért nyissa meg a "
+"Nem sikerült beolvasni, mi szól éppen. A részletekért nyissa meg a "
 "beállításokat."
 
 #: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:72
@@ -142,9 +141,8 @@ msgid "Off"
 msgstr "Ki"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/main.qml:49
-#, fuzzy
 msgid "No microphone connected"
-msgstr "Mikrofonszűrő"
+msgstr "Nincs csatlakoztatott mikrofon"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/main.qml:50
 msgid "Records without filters"
@@ -157,11 +155,12 @@ msgstr "Megtisztítja a hangját hívásokhoz és felvételekhez"
 #: applet/br.com.biglinux.micnoise/contents/ui/main.qml:57
 msgid "Microphone filter off. Noise is removed from what you hear."
 msgstr ""
+"A mikrofonszűrő ki van kapcsolva. A program eltávolítja a zajt abból, amit "
+"hall."
 
 #: applet/br.com.biglinux.micnoise/contents/ui/main.qml:58
-#, fuzzy
 msgid "Microphone filter off"
-msgstr "Mikrofonszűrő"
+msgstr "A mikrofonszűrő ki van kapcsolva"
 
 #: ../crates/biglinux-microphone/src/pipeline/voice_filter.rs:45
 msgid "Voice cleanup (BigLinux)"

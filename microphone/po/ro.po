@@ -32,7 +32,7 @@ msgstr ""
 
 #: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:66
 msgid "The sound service did not restart."
-msgstr ""
+msgstr "Serviciul de sunet nu a repornit."
 
 #: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:68
 msgid ""
@@ -79,10 +79,8 @@ msgid "Turn it on"
 msgstr "Pornește"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:71
-#, fuzzy
 msgid "Could not read what is playing. Open settings for details."
-msgstr ""
-"Starea microfonului nu a putut fi citită. Deschideți setările pentru detalii."
+msgstr "Nu s-a putut citi ce se redă. Deschideți setările pentru detalii."
 
 #: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:72
 msgid "Nothing is playing now. Start a call or a video and it shows here."
@@ -141,9 +139,8 @@ msgid "Off"
 msgstr "Dezactivată"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/main.qml:49
-#, fuzzy
 msgid "No microphone connected"
-msgstr "Filtrul microfonului"
+msgstr "Niciun microfon conectat"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/main.qml:50
 msgid "Records without filters"
@@ -156,11 +153,11 @@ msgstr "Vă curăță vocea pentru apeluri și înregistrări"
 #: applet/br.com.biglinux.micnoise/contents/ui/main.qml:57
 msgid "Microphone filter off. Noise is removed from what you hear."
 msgstr ""
+"Filtrul microfonului este dezactivat. Zgomotul este eliminat din ce auziți."
 
 #: applet/br.com.biglinux.micnoise/contents/ui/main.qml:58
-#, fuzzy
 msgid "Microphone filter off"
-msgstr "Filtrul microfonului"
+msgstr "Filtrul microfonului este dezactivat"
 
 #: ../crates/biglinux-microphone/src/pipeline/voice_filter.rs:45
 msgid "Voice cleanup (BigLinux)"

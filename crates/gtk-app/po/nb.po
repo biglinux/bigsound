@@ -228,9 +228,15 @@ msgstr "Kunne ikke lese BigSounds innstillinger"
 msgid "BigSound could not read its settings."
 msgstr "BigSound kunne ikke lese innstillingene sine."
 
-msgid "BigSound reads its settings and the sound service to adjust the sound."
+msgid "Try again. If it stays like this, update BigSound: a newer one may have saved these settings. The support report says what is wrong."
 msgstr ""
-"BigSound leser innstillingene sine og lydtjenesten for å justere lyden."
+"Prøv igjen. Hvis det fortsetter slik, oppdater BigSound: en nyere versjon kan "
+"ha lagret disse innstillingene. Supportrapporten sier hva som er galt."
+
+msgid "Restart the computer. If the sound still does not come back, open the support report."
+msgstr ""
+"Start datamaskinen på nytt. Hvis lyden fortsatt ikke kommer tilbake, åpner du "
+"supportrapporten."
 
 msgid "Try again"
 msgstr "Prøv igjen"
@@ -289,6 +295,11 @@ msgid ""
 msgstr ""
 "Lydtjenesten har ikke lastet inn BigSounds konfigurasjon, så ingen enhet "
 "blir behandlet."
+
+msgid "BigSound was updated. Restart the sound service to finish the update."
+msgstr ""
+"BigSound er oppdatert. Start lydtjenesten på nytt for å fullføre "
+"oppdateringen."
 
 msgid "{modules} stopped working on a device: its sound plays without them."
 msgstr "{modules} sluttet å virke på en enhet: lyden spilles av uten dem."
@@ -683,18 +694,13 @@ msgstr ""
 "ikke framheves."
 
 msgid ""
-"System-wide audio processing for BigCommunity. A Rust DSP chain runs inside "
-"the output device in use: bass and treble harmonics, stereo width, depth for "
-"speakers and headphones, a twelve-point equalizer and a peak limiter, tuned "
-"for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
-"cleans the voices of the programs you choose."
+"Makes speakers, headphones and the TV sound fuller and clearer, each with "
+"settings of its own, and removes noise from your microphone and from the "
+"voices of the programs you choose."
 msgstr ""
-"Lydbehandling for hele systemet, laget for BigCommunity. En DSP-kjede skrevet"
-" i Rust kjører inne i utgangsenheten som er i bruk: bass- og "
-"diskantovertoner, stereobredde, dybde for høyttalere og hodetelefoner, en "
-"equalizer med tolv punkter og en topplimiter, tilpasset høyttalere i bærbare "
-"datamaskiner, hodetelefoner, Bluetooth, TV og skrivebordshøyttalere. Den "
-"renser også stemmene i programmene du velger."
+"Gir høyttalere, hodetelefoner og TV fyldigere og klarere lyd, hver med sine "
+"egne innstillinger, og fjerner støy fra mikrofonen din og fra stemmene i "
+"programmene du velger."
 
 # === About dialog credit section titles ===
 msgid "Sound processing techniques (DSP)"
@@ -853,12 +859,10 @@ msgstr "Avbryt"
 msgid "Save as profile"
 msgstr "Lagre som profil"
 
-msgid ""
-"Keeps the optimization, the depth, the quick and advanced settings, the "
-"equalizer and the depth simulation. Volumes and devices are left out."
+msgid "Keeps the type of device and what you changed in Adjust to my taste. Volumes and devices are left out."
 msgstr ""
-"Lagrer optimaliseringen, dybden, de raske og avanserte innstillingene, "
-"equalizeren og dybdesimuleringen. Volum og enheter blir ikke med."
+"Lagrer typen apparat og det du har endret i Tilpass etter min smak. Volum og "
+"enheter blir ikke med."
 
 msgid "Save"
 msgstr "Lagre"
@@ -924,6 +928,9 @@ msgstr "Lyden synes å komme forfra og er mer åpen"
 msgid "Fuller sound from the front, each side in its place"
 msgstr "Fyldigere lyd forfra, med hver side på sin plass"
 
+msgid "Works with 5.1 and 7.1 sound"
+msgstr "Fungerer med 5.1- og 7.1-lyd"
+
 msgid "Reload"
 msgstr "Last inn på nytt"
 
@@ -966,12 +973,17 @@ msgstr "Valg for {preset}"
 msgid "Profile saved by you"
 msgstr "Profil lagret av deg"
 
-msgid ""
-"The system output is not a sound card or Bluetooth device. Choose one in the"
-" system sound menu."
+msgid "The output in use is not a sound card or Bluetooth device. Choose another one above."
 msgstr ""
-"Systemets utgang er verken et lydkort eller en Bluetooth-enhet. Velg en i "
-"systemets lydmeny."
+"Utgangen i bruk er verken et lydkort eller en Bluetooth-enhet. Velg en annen "
+"ovenfor."
+
+msgid ""
+"The output in use is {program}'s, so BigSound does not process the sound. "
+"Choose another one above."
+msgstr ""
+"Utgangen i bruk tilhører {program}, så BigSound behandler ikke lyden. Velg en "
+"annen ovenfor."
 
 msgid "Back to the default of {target}"
 msgstr "Tilbake til standarden for {target}"
@@ -1594,6 +1606,17 @@ msgstr "Lyden fra mikrofonen stoppet i 3 sekunder"
 msgid "The microphone changed while it listened"
 msgstr "Mikrofonen ble byttet mens det ble lyttet"
 
+msgid "The microphone is muted or its volume is at zero. Raise the volume and try again."
+msgstr ""
+"Mikrofonen er dempet, eller volumet er på null. Skru opp volumet og prøv "
+"igjen."
+
+msgid "The volume was changed while it listened"
+msgstr "Volumet ble endret mens det ble lyttet"
+
+msgid "Another volume adjustment is running"
+msgstr "En annen volumjustering pågår"
+
 msgid "Too little voice was heard: keep talking until the bar fills"
 msgstr "For lite stemme ble hørt: fortsett å snakke til linjen er fylt"
 
@@ -1616,49 +1639,129 @@ msgid "The microphone app printed no result"
 msgstr "Mikrofonprogrammet ga ikke noe resultat"
 
 msgid "Automatic tone"
-msgstr ""
+msgstr "Automatisk klang"
 
 msgid "Learns your voice on this microphone and corrects a boomy, muffled or harsh sound in the next recordings"
 msgstr ""
+"Blir kjent med stemmen din på denne mikrofonen og retter opp buldrende, "
+"dempet eller skarp lyd i de neste opptakene"
+
+msgid "A microphone setting changed during the recording. Try again and change nothing until it ends."
+msgstr ""
+"En mikrofoninnstilling ble endret under opptaket. Prøv igjen, og ikke endre "
+"noe før det er ferdig."
+
+msgid "Applies when the enhancements are on"
+msgstr "Gjelder når forbedringene er slått på"
+
+msgid "BigSound keeps at most {count} profiles. Delete one and import again."
+msgstr "BigSound lagrer høyst {count} profiler. Slett en og importer på nytt."
+
+msgid "{name} is ready. Start the music or the video and look here again."
+msgstr "{name} er klar. Start musikken eller videoen og se her igjen."
+
+msgid "No program is playing"
+msgstr "Ingen programmer spiller av noe"
+
+msgid "{program} is at 0%"
+msgstr "{program} er på 0 %"
+
+msgid "Set it to {base}%"
+msgstr "Sett til {base} %"
+
+msgid "That low, the sound may play and not be heard."
+msgstr "Ved så lavt volum kan lyden spilles av uten at den høres."
+
+msgid "The microphone stopped sending sound. Check that it is connected and try again."
+msgstr ""
+"Mikrofonen sluttet å sende lyd. Sjekk at den er tilkoblet, og prøv igjen."
+
+msgid "The volume of {name} is at {percent}%"
+msgstr "Volumet for {name} er på {percent} %"
+
+msgid "Volume at 0%"
+msgstr "Volum på 0 %"
+
+msgid "Your voice is being recorded in another window. Try again when it ends."
+msgstr ""
+"Stemmen din blir tatt opp i et annet vindu. Prøv igjen når det er ferdig."
+
+msgid "Name"
+msgstr "Navn"
+
+msgid "Original name"
+msgstr "Opprinnelig navn"
+
+msgid "Change and restart"
+msgstr "Endre og start på nytt"
+
+msgid "Every program shows the new name once the sound service restarts. The sound stops for a moment: finish calls and recordings first."
+msgstr ""
+"Alle programmer viser det nye navnet når lydtjenesten har startet på nytt. "
+"Lyden stopper et øyeblikk: avslutt samtaler og opptak først."
+
+msgid "Low volume, sound in the wrong place or no sound at all"
+msgstr "Lavt volum, lyd på feil sted eller ingen lyd i det hele tatt"
+
+msgid "Sound"
+msgstr "Lyd"
 
 msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
 msgstr ""
+"BigSound lærer også klangen i stemmen din, for å kjenne deg igjen når "
+"mikrofonens eget volum skrus ned. Det lagrer bare et sammendrag av tonene i "
+"stemmen din, aldri et opptak eller det du sier, i {file}. Det blir på denne "
+"datamaskinen og sendes ikke noe sted. Slett filen for å glemme stemmen din."
 
 msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
 msgstr ""
+"Volumet er stilt inn. Fortsett å snakke så BigSound lærer klangen i stemmen "
+"din, eller avslutt nå."
 
 msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
 msgstr ""
+"Lærer klangen i stemmen din og lagrer den i {file}. Den sendes ikke noe sted."
 
 msgid "Learning the timbre of your voice"
-msgstr ""
+msgstr "Lærer klangen i stemmen din"
 
 msgid "Finish now"
-msgstr ""
+msgstr "Avslutt nå"
 
 msgid "Finishing…"
-msgstr ""
+msgstr "Avslutter…"
 
 msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
 msgstr ""
+"Klangen i stemmen din er lagret i {file}. Den blir på denne datamaskinen og "
+"sendes ikke noe sted."
 
 msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
 msgstr ""
+"Klangen i stemmen din ble ikke lagret. For å lagre den må du justere på nytt "
+"og fortsette å snakke til linjen er fylt."
 
 msgid "Adjust the volume automatically"
-msgstr ""
+msgstr "Juster volumet automatisk"
 
 msgid "Keep the volume between two limits"
+msgstr "Hold volumet mellom to grenser"
+
+msgid ""
+"While Even out is on, the volume goes no higher than 100%, and stays at 100%"
+" on a microphone with no volume control of its own"
 msgstr ""
+"Når Jevn ut er på, går ikke volumet over 100 %, og på en mikrofon uten egen "
+"volumkontroll blir det på 100 %"
 
 msgid "Follows the voice nearest the microphone and ignores quieter ones"
-msgstr ""
+msgstr "Følger stemmen som er nærmest mikrofonen, og ignorerer svakere stemmer"
 
 msgid "The volume stays where you leave it"
-msgstr ""
+msgstr "Volumet blir der du setter det"
 
 msgid "Optional: measure your voice to start from the right volume"
-msgstr ""
+msgstr "Valgfritt: mål stemmen din for å starte med riktig volum"
 
 msgid "Minimum volume (%)"
 msgstr "Minste volum (%)"
@@ -2433,10 +2536,10 @@ msgstr ""
 "volum og hvor det spiller."
 
 #, rust-format
-msgid "{count} using the microphone"
-msgid_plural "{count} using the microphone"
-msgstr[0] "{count} bruker mikrofonen"
-msgstr[1] "{count} bruker mikrofonen"
+msgid "{count} on the microphone"
+msgid_plural "{count} on the microphone"
+msgstr[0] "{count} på mikrofonen"
+msgstr[1] "{count} på mikrofonen"
 
 msgid "Only my voice"
 msgstr "Bare min stemme"
@@ -2499,12 +2602,9 @@ msgstr "Gjør mikrofonen klar…"
 msgid "Your voice was recorded"
 msgstr "Stemmen din ble tatt opp"
 
-msgid ""
-"From now on, only your voice gets through. The recording stays on this "
-"computer only."
+msgid "Only my voice turns on with it. The recording stays on this computer only."
 msgstr ""
-"Fra nå av slipper bare stemmen din gjennom. Opptaket blir bare på denne "
-"datamaskinen."
+"Bare min stemme slås på med det. Opptaket blir bare på denne datamaskinen."
 
 msgid "Your voice was not recorded"
 msgstr "Stemmen din ble ikke tatt opp"
@@ -3804,8 +3904,8 @@ msgid_plural "About {count} minutes left"
 msgstr[0] "Omtrent {count} minutt igjen"
 msgstr[1] "Omtrent {count} minutter igjen"
 
-msgid "Open on a page: listen, speak, programs or devices"
-msgstr "Åpne på en side: listen, speak, programs eller devices"
+msgid "Open on a page: listen, speak, programs, devices or help"
+msgstr "Åpne på en side: listen, speak, programs, devices eller help"
 
 msgid "The sound service went down {count} time in the last minute"
 msgid_plural "The sound service went down {count} times in the last minute"
@@ -3820,8 +3920,10 @@ msgstr "Jevn ut talen og equalizer"
 
 msgid ""
 "Brings your voice to the ideal volume, as on the radio: raises it when it is"
-" low and lowers it when it is loud. At 0 % it is off."
+" low and lowers it when it is loud. At 0% it is off."
 msgstr ""
+"Bringer stemmen din til ideelt volum, som på radioen: hever den når den er "
+"lav, og senker den når den er høy. På 0 % er det slått av."
 
 msgid "What Even out does"
 msgstr "Hva Jevn ut gjør"
@@ -3907,6 +4009,12 @@ msgstr "Slå på forbedringene"
 
 msgid "Turn on the enhancements on Listen to hear these settings."
 msgstr "Slå på forbedringene under Lytt for å høre disse innstillingene."
+
+msgid "More than two channels: BigSound plays each one as it comes"
+msgstr "Mer enn to kanaler: BigSound spiller av hver kanal slik den kommer"
+
+msgid "BigSound corrects only outputs with two channels"
+msgstr "BigSound korrigerer bare utganger med to kanaler"
 
 msgid "No enhancements: night mode, equalizer and adjustments are off"
 msgstr "Ingen forbedringer: nattmodus, equalizer og tilpasninger er slått av"

@@ -32,7 +32,7 @@ msgstr ""
 
 #: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:66
 msgid "The sound service did not restart."
-msgstr ""
+msgstr "Usluga zvuka nije se ponovno pokrenula."
 
 #: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:68
 msgid ""
@@ -77,10 +77,9 @@ msgid "Turn it on"
 msgstr "Uključi"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:71
-#, fuzzy
 msgid "Could not read what is playing. Open settings for details."
 msgstr ""
-"Stanje mikrofona nije moguće pročitati. Pojedinosti potražite u postavkama."
+"Nije moguće pročitati što se reproducira. Pojedinosti potražite u postavkama."
 
 #: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:72
 msgid "Nothing is playing now. Start a call or a video and it shows here."
@@ -137,9 +136,8 @@ msgid "Off"
 msgstr "Isključeno"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/main.qml:49
-#, fuzzy
 msgid "No microphone connected"
-msgstr "Filtar mikrofona"
+msgstr "Nema povezanog mikrofona"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/main.qml:50
 msgid "Records without filters"
@@ -151,12 +149,11 @@ msgstr "Čisti vaš glas za pozive i snimke"
 
 #: applet/br.com.biglinux.micnoise/contents/ui/main.qml:57
 msgid "Microphone filter off. Noise is removed from what you hear."
-msgstr ""
+msgstr "Filtar mikrofona je isključen. Šum se uklanja iz onoga što čujete."
 
 #: applet/br.com.biglinux.micnoise/contents/ui/main.qml:58
-#, fuzzy
 msgid "Microphone filter off"
-msgstr "Filtar mikrofona"
+msgstr "Filtar mikrofona je isključen"
 
 #: ../crates/biglinux-microphone/src/pipeline/voice_filter.rs:45
 msgid "Voice cleanup (BigLinux)"

@@ -228,10 +228,16 @@ msgstr "Kon de instellingen van BigSound niet lezen"
 msgid "BigSound could not read its settings."
 msgstr "BigSound kon zijn instellingen niet lezen."
 
-msgid "BigSound reads its settings and the sound service to adjust the sound."
+msgid "Try again. If it stays like this, update BigSound: a newer one may have saved these settings. The support report says what is wrong."
 msgstr ""
-"BigSound leest zijn instellingen en de geluidsdienst om het geluid aan te "
-"passen."
+"Probeer het opnieuw. Blijft het zo, werk BigSound dan bij: mogelijk heeft een "
+"nieuwere versie deze instellingen opgeslagen. Het ondersteuningsrapport "
+"vertelt wat er mis is."
+
+msgid "Restart the computer. If the sound still does not come back, open the support report."
+msgstr ""
+"Start de computer opnieuw op. Komt het geluid dan nog niet terug, open dan "
+"het ondersteuningsrapport."
 
 msgid "Try again"
 msgstr "Opnieuw proberen"
@@ -290,6 +296,10 @@ msgid ""
 msgstr ""
 "De geluidsdienst heeft de configuratie van BigSound niet geladen, dus er "
 "wordt geen apparaat verwerkt."
+
+msgid "BigSound was updated. Restart the sound service to finish the update."
+msgstr ""
+"BigSound is bijgewerkt. Herstart de geluidsdienst om de update te voltooien."
 
 msgid "{modules} stopped working on a device: its sound plays without them."
 msgstr ""
@@ -693,18 +703,13 @@ msgstr ""
 "stem kan niet worden benadrukt."
 
 msgid ""
-"System-wide audio processing for BigCommunity. A Rust DSP chain runs inside "
-"the output device in use: bass and treble harmonics, stereo width, depth for "
-"speakers and headphones, a twelve-point equalizer and a peak limiter, tuned "
-"for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
-"cleans the voices of the programs you choose."
+"Makes speakers, headphones and the TV sound fuller and clearer, each with "
+"settings of its own, and removes noise from your microphone and from the "
+"voices of the programs you choose."
 msgstr ""
-"Systeembrede audioverwerking voor BigCommunity. Een DSP-keten in Rust draait "
-"in het gebruikte uitvoerapparaat: boventonen voor bas en hoog, stereobreedte,"
-" diepte voor luidsprekers en koptelefoons, een equalizer met twaalf punten en"
-" een piekbegrenzer, afgestemd op laptopluidsprekers, koptelefoons, Bluetooth,"
-" tv's en desktopluidsprekers. Daarnaast reinigt hij de stemmen van de "
-"programma's die u kiest."
+"Laat luidsprekers, koptelefoon en tv voller en helderder klinken, elk met "
+"eigen instellingen, en verwijdert ruis uit uw microfoon en uit de stemmen van "
+"de programma's die u kiest."
 
 # === About dialog credit section titles ===
 msgid "Sound processing techniques (DSP)"
@@ -863,13 +868,10 @@ msgstr "Annuleren"
 msgid "Save as profile"
 msgstr "Opslaan als profiel"
 
-msgid ""
-"Keeps the optimization, the depth, the quick and advanced settings, the "
-"equalizer and the depth simulation. Volumes and devices are left out."
+msgid "Keeps the type of device and what you changed in Adjust to my taste. Volumes and devices are left out."
 msgstr ""
-"Bewaart de optimalisatie, de diepte, de snelle en geavanceerde instellingen,"
-" de equalizer en de dieptesimulatie. Volumes en apparaten worden niet "
-"opgeslagen."
+"Bewaart het soort apparaat en wat u hebt gewijzigd in ‘Aanpassen aan mijn "
+"smaak’. Volumes en apparaten worden niet opgeslagen."
 
 msgid "Save"
 msgstr "Opslaan"
@@ -935,6 +937,9 @@ msgstr "Het geluid lijkt van voren te komen, opener"
 msgid "Fuller sound from the front, each side in its place"
 msgstr "Voller geluid van voren, elke kant op zijn plaats"
 
+msgid "Works with 5.1 and 7.1 sound"
+msgstr "Werkt met 5.1- en 7.1-geluid"
+
 msgid "Reload"
 msgstr "Herladen"
 
@@ -977,12 +982,17 @@ msgstr "Opties van {preset}"
 msgid "Profile saved by you"
 msgstr "Profiel dat u hebt opgeslagen"
 
-msgid ""
-"The system output is not a sound card or Bluetooth device. Choose one in the"
-" system sound menu."
+msgid "The output in use is not a sound card or Bluetooth device. Choose another one above."
 msgstr ""
-"De systeemuitvoer is geen geluidskaart of Bluetooth-apparaat. Kies er een in"
-" het geluidsmenu van het systeem."
+"De uitvoer in gebruik is geen geluidskaart of Bluetooth-apparaat. Kies "
+"hierboven een andere."
+
+msgid ""
+"The output in use is {program}'s, so BigSound does not process the sound. "
+"Choose another one above."
+msgstr ""
+"De uitvoer in gebruik is van {program}, dus BigSound verwerkt het geluid "
+"niet. Kies hierboven een andere."
 
 msgid "Back to the default of {target}"
 msgstr "Terug naar de standaard voor {target}"
@@ -1616,6 +1626,17 @@ msgstr "Het geluid van de microfoon viel 3 seconden weg"
 msgid "The microphone changed while it listened"
 msgstr "De microfoon is gewisseld tijdens het luisteren"
 
+msgid "The microphone is muted or its volume is at zero. Raise the volume and try again."
+msgstr ""
+"De microfoon is gedempt of het volume staat op nul. Zet het volume hoger en "
+"probeer het opnieuw."
+
+msgid "The volume was changed while it listened"
+msgstr "Het volume is gewijzigd tijdens het luisteren"
+
+msgid "Another volume adjustment is running"
+msgstr "Er loopt al een andere volumeaanpassing"
+
 msgid "Too little voice was heard: keep talking until the bar fills"
 msgstr "Er was te weinig stem te horen: blijf praten tot de balk vol is"
 
@@ -1638,49 +1659,136 @@ msgid "The microphone app printed no result"
 msgstr "Het microfoonprogramma gaf geen resultaat"
 
 msgid "Automatic tone"
-msgstr ""
+msgstr "Automatische klank"
 
 msgid "Learns your voice on this microphone and corrects a boomy, muffled or harsh sound in the next recordings"
 msgstr ""
+"Leert uw stem op deze microfoon en corrigeert een dreunend, dof of schel "
+"geluid in de volgende opnamen"
+
+msgid "A microphone setting changed during the recording. Try again and change nothing until it ends."
+msgstr ""
+"Tijdens de opname is een microfooninstelling gewijzigd. Probeer het opnieuw "
+"en wijzig niets tot de opname klaar is."
+
+msgid "Applies when the enhancements are on"
+msgstr "Geldt wanneer de verbeteringen aanstaan"
+
+msgid "BigSound keeps at most {count} profiles. Delete one and import again."
+msgstr ""
+"BigSound bewaart maximaal {count} profielen. Verwijder er een en importeer "
+"opnieuw."
+
+msgid "{name} is ready. Start the music or the video and look here again."
+msgstr "{name} is klaar. Start de muziek of de video en kijk hier opnieuw."
+
+msgid "No program is playing"
+msgstr "Geen enkel programma speelt iets af"
+
+msgid "{program} is at 0%"
+msgstr "{program} staat op 0%"
+
+msgid "Set it to {base}%"
+msgstr "Op {base}% zetten"
+
+msgid "That low, the sound may play and not be heard."
+msgstr "Bij zo'n laag volume kan het geluid spelen zonder dat u het hoort."
+
+msgid "The microphone stopped sending sound. Check that it is connected and try again."
+msgstr ""
+"De microfoon stuurt geen geluid meer. Controleer of deze verbonden is en "
+"probeer het opnieuw."
+
+msgid "The volume of {name} is at {percent}%"
+msgstr "Het volume van {name} staat op {percent}%"
+
+msgid "Volume at 0%"
+msgstr "Volume op 0%"
+
+msgid "Your voice is being recorded in another window. Try again when it ends."
+msgstr ""
+"Uw stem wordt opgenomen in een ander venster. Probeer het opnieuw als dat "
+"klaar is."
+
+msgid "Name"
+msgstr "Naam"
+
+msgid "Original name"
+msgstr "Oorspronkelijke naam"
+
+msgid "Change and restart"
+msgstr "Wijzigen en herstarten"
+
+msgid "Every program shows the new name once the sound service restarts. The sound stops for a moment: finish calls and recordings first."
+msgstr ""
+"Alle programma's tonen de nieuwe naam zodra de geluidsdienst opnieuw is "
+"gestart. Het geluid stopt even: rond eerst gesprekken en opnamen af."
+
+msgid "Low volume, sound in the wrong place or no sound at all"
+msgstr "Laag volume, geluid op de verkeerde plek of helemaal geen geluid"
+
+msgid "Sound"
+msgstr "Geluid"
 
 msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
 msgstr ""
+"BigSound leert ook het timbre van uw stem, om u te herkennen wanneer het "
+"eigen volume van de microfoon lager wordt gezet. Het bewaart in {file} alleen "
+"een samenvatting van de tonen van uw stem, nooit een opname of wat u zegt. "
+"Die blijft op deze computer en wordt nergens naartoe gestuurd. Verwijder het "
+"bestand om uw stem te vergeten."
 
 msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
 msgstr ""
+"Het volume is ingesteld. Blijf praten zodat BigSound het timbre van uw stem "
+"leert, of rond nu af."
 
 msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
 msgstr ""
+"Leert het timbre van uw stem en bewaart het in {file}. Het wordt nergens "
+"naartoe gestuurd."
 
 msgid "Learning the timbre of your voice"
-msgstr ""
+msgstr "Het timbre van uw stem wordt geleerd"
 
 msgid "Finish now"
-msgstr ""
+msgstr "Nu afronden"
 
 msgid "Finishing…"
-msgstr ""
+msgstr "Bezig met afronden…"
 
 msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
 msgstr ""
+"Het timbre van uw stem is opgeslagen in {file}. Het blijft op deze computer "
+"en wordt nergens naartoe gestuurd."
 
 msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
 msgstr ""
+"Het timbre van uw stem is niet opgeslagen. Pas het volume opnieuw aan en "
+"blijf praten tot de balk vol is om het op te slaan."
 
 msgid "Adjust the volume automatically"
-msgstr ""
+msgstr "Volume automatisch aanpassen"
 
 msgid "Keep the volume between two limits"
+msgstr "Het volume tussen twee grenzen houden"
+
+msgid ""
+"While Even out is on, the volume goes no higher than 100%, and stays at 100%"
+" on a microphone with no volume control of its own"
 msgstr ""
+"Zolang ‘Egaliseren’ aanstaat, gaat het volume niet hoger dan 100% en blijft "
+"het op 100% bij een microfoon zonder eigen volumeregeling"
 
 msgid "Follows the voice nearest the microphone and ignores quieter ones"
 msgstr ""
+"Volgt de stem die het dichtst bij de microfoon is en negeert zachtere stemmen"
 
 msgid "The volume stays where you leave it"
-msgstr ""
+msgstr "Het volume blijft waar u het zet"
 
 msgid "Optional: measure your voice to start from the right volume"
-msgstr ""
+msgstr "Optioneel: meet uw stem om met het juiste volume te beginnen"
 
 msgid "Minimum volume (%)"
 msgstr "Minimaal volume (%)"
@@ -2465,10 +2573,10 @@ msgstr ""
 " volume en waar het afspeelt."
 
 #, rust-format
-msgid "{count} using the microphone"
-msgid_plural "{count} using the microphone"
-msgstr[0] "{count} gebruikt de microfoon"
-msgstr[1] "{count} gebruiken de microfoon"
+msgid "{count} on the microphone"
+msgid_plural "{count} on the microphone"
+msgstr[0] "{count} op de microfoon"
+msgstr[1] "{count} op de microfoon"
 
 msgid "Only my voice"
 msgstr "Alleen mijn stem"
@@ -2531,11 +2639,10 @@ msgstr "Microfoon gereedmaken…"
 msgid "Your voice was recorded"
 msgstr "Uw stem is opgenomen"
 
-msgid ""
-"From now on, only your voice gets through. The recording stays on this "
-"computer only."
+msgid "Only my voice turns on with it. The recording stays on this computer only."
 msgstr ""
-"Vanaf nu komt alleen uw stem door. De opname blijft alleen op deze computer."
+"‘Alleen mijn stem’ wordt daarmee ingeschakeld. De opname blijft alleen op "
+"deze computer."
 
 msgid "Your voice was not recorded"
 msgstr "Uw stem is niet opgenomen"
@@ -3848,8 +3955,8 @@ msgid_plural "About {count} minutes left"
 msgstr[0] "Nog ongeveer {count} minuut"
 msgstr[1] "Nog ongeveer {count} minuten"
 
-msgid "Open on a page: listen, speak, programs or devices"
-msgstr "Openen op een pagina: listen, speak, programs of devices"
+msgid "Open on a page: listen, speak, programs, devices or help"
+msgstr "Openen op een pagina: listen, speak, programs, devices of help"
 
 msgid "The sound service went down {count} time in the last minute"
 msgid_plural "The sound service went down {count} times in the last minute"
@@ -3864,8 +3971,10 @@ msgstr "Spraak egaliseren en equalizer"
 
 msgid ""
 "Brings your voice to the ideal volume, as on the radio: raises it when it is"
-" low and lowers it when it is loud. At 0 % it is off."
+" low and lowers it when it is loud. At 0% it is off."
 msgstr ""
+"Brengt uw stem naar het ideale volume, zoals op de radio: harder als die "
+"zacht is en zachter als die luid is. Bij 0% staat het uit."
 
 msgid "What Even out does"
 msgstr "Wat ‘Egaliseren’ doet"
@@ -3953,6 +4062,13 @@ msgstr "Verbeteringen inschakelen"
 msgid "Turn on the enhancements on Listen to hear these settings."
 msgstr ""
 "Schakel de verbeteringen in bij ‘Luisteren’ om deze instellingen te horen."
+
+msgid "More than two channels: BigSound plays each one as it comes"
+msgstr ""
+"Meer dan twee kanalen: BigSound speelt elk kanaal af zoals het binnenkomt"
+
+msgid "BigSound corrects only outputs with two channels"
+msgstr "BigSound corrigeert alleen uitvoer met twee kanalen"
 
 msgid "No enhancements: night mode, equalizer and adjustments are off"
 msgstr "Geen verbeteringen: nachtmodus, equalizer en aanpassingen staan uit"

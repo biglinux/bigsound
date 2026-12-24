@@ -211,8 +211,13 @@ msgstr "無法讀取 BigSound 的設定"
 msgid "BigSound could not read its settings."
 msgstr "BigSound 無法讀取其設定。"
 
-msgid "BigSound reads its settings and the sound service to adjust the sound."
-msgstr "BigSound 會讀取其設定與音訊服務來調整聲音。"
+msgid "Try again. If it stays like this, update BigSound: a newer one may have saved these settings. The support report says what is wrong."
+msgstr ""
+"請重試。如果問題依舊，請更新 BigSound：這些設定可能是由較新的版本儲存的。技術"
+"支援報告會說明問題所在。"
+
+msgid "Restart the computer. If the sound still does not come back, open the support report."
+msgstr "請重新啟動電腦。如果聲音仍未恢復，請開啟技術支援報告。"
 
 msgid "Try again"
 msgstr "重試"
@@ -259,6 +264,9 @@ msgid ""
 "The sound service has not loaded BigSound's configuration, so no device is "
 "processed."
 msgstr "音訊服務尚未載入 BigSound 的組態，因此沒有裝置經過處理。"
+
+msgid "BigSound was updated. Restart the sound service to finish the update."
+msgstr "BigSound 已更新。請重新啟動音訊服務以完成更新。"
 
 msgid "{modules} stopped working on a device: its sound plays without them."
 msgstr "{modules}在某個裝置上停止運作：該裝置的聲音在沒有它們的情況下播放。"
@@ -618,14 +626,12 @@ msgid ""
 msgstr "音訊服務尚未載入 BigSound 的組態，因此無法突顯人聲。"
 
 msgid ""
-"System-wide audio processing for BigCommunity. A Rust DSP chain runs inside "
-"the output device in use: bass and treble harmonics, stereo width, depth for "
-"speakers and headphones, a twelve-point equalizer and a peak limiter, tuned "
-"for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
-"cleans the voices of the programs you choose."
+"Makes speakers, headphones and the TV sound fuller and clearer, each with "
+"settings of its own, and removes noise from your microphone and from the "
+"voices of the programs you choose."
 msgstr ""
-"為 BigCommunity 打造的全系統音訊處理。一條 Rust DSP "
-"處理鏈在正在使用的輸出裝置內執行：低音與高音諧波、立體聲寬度、喇叭與耳機的深度、十二節點等化器以及峰值限幅器，並針對筆電喇叭、耳機、藍牙、電視與桌上型喇叭進行了調校。它還能淨化您所選程式中的人聲。"
+"讓喇叭、耳機和電視的聲音更飽滿、更清晰，每種裝置都有各自的設定，並消除麥克風"
+"以及您所選程式的人聲中的雜訊。"
 
 # === About dialog credit section titles ===
 msgid "Sound processing techniques (DSP)"
@@ -783,10 +789,8 @@ msgstr "取消"
 msgid "Save as profile"
 msgstr "另存為設定檔"
 
-msgid ""
-"Keeps the optimization, the depth, the quick and advanced settings, the "
-"equalizer and the depth simulation. Volumes and devices are left out."
-msgstr "儲存最佳化、深度、快速調整與進階設定、等化器以及深度模擬。不包括音量與裝置。"
+msgid "Keeps the type of device and what you changed in Adjust to my taste. Volumes and devices are left out."
+msgstr "儲存裝置類型以及您在「依我的喜好調整」中所做的變更。不包括音量與裝置。"
 
 msgid "Save"
 msgstr "儲存"
@@ -852,6 +856,9 @@ msgstr "聲音彷彿來自前方，更加開闊"
 msgid "Fuller sound from the front, each side in its place"
 msgstr "來自前方的聲音更飽滿，左右各就其位"
 
+msgid "Works with 5.1 and 7.1 sound"
+msgstr "支援 5.1 和 7.1 聲音"
+
 msgid "Reload"
 msgstr "重新載入"
 
@@ -890,10 +897,15 @@ msgstr "{preset} 的選項"
 msgid "Profile saved by you"
 msgstr "您儲存的設定檔"
 
+msgid "The output in use is not a sound card or Bluetooth device. Choose another one above."
+msgstr "正在使用的輸出不是音效卡或藍牙裝置。請在上方選擇其他輸出。"
+
 msgid ""
-"The system output is not a sound card or Bluetooth device. Choose one in the"
-" system sound menu."
-msgstr "系統輸出不是音效卡或藍牙裝置。請在系統聲音選單中選擇一個。"
+"The output in use is {program}'s, so BigSound does not process the sound. "
+"Choose another one above."
+msgstr ""
+"正在使用的輸出屬於 {program}，因此 BigSound 不處理聲音。請在上方選擇其他輸"
+"出。"
 
 msgid "Back to the default of {target}"
 msgstr "還原為 {target} 的預設值"
@@ -1500,6 +1512,15 @@ msgstr "麥克風的聲音中斷了 3 秒"
 msgid "The microphone changed while it listened"
 msgstr "聆聽期間麥克風發生了變化"
 
+msgid "The microphone is muted or its volume is at zero. Raise the volume and try again."
+msgstr "麥克風已靜音或音量為零。請調高音量後重試。"
+
+msgid "The volume was changed while it listened"
+msgstr "聆聽期間音量發生了變化"
+
+msgid "Another volume adjustment is running"
+msgstr "另一項音量調整正在進行"
+
 msgid "Too little voice was heard: keep talking until the bar fills"
 msgstr "聽到的人聲太少：請持續說話，直到進度列填滿"
 
@@ -1520,49 +1541,116 @@ msgid "The microphone app printed no result"
 msgstr "麥克風程式沒有輸出任何結果"
 
 msgid "Automatic tone"
-msgstr ""
+msgstr "自動音色"
 
 msgid "Learns your voice on this microphone and corrects a boomy, muffled or harsh sound in the next recordings"
 msgstr ""
+"學習您在此麥克風上的聲音，並在之後的錄音中校正低音過重、沉悶或刺耳的聲音"
+
+msgid "A microphone setting changed during the recording. Try again and change nothing until it ends."
+msgstr "錄音期間麥克風設定發生了變化。請重試，並在結束前不要變更任何設定。"
+
+msgid "Applies when the enhancements are on"
+msgstr "在音效增強開啟時生效"
+
+msgid "BigSound keeps at most {count} profiles. Delete one and import again."
+msgstr "BigSound 最多儲存 {count} 個設定檔。請刪除一個後重新匯入。"
+
+msgid "{name} is ready. Start the music or the video and look here again."
+msgstr "{name} 已就緒。請播放音樂或影片，然後再回到這裡查看。"
+
+msgid "No program is playing"
+msgstr "沒有程式正在播放"
+
+msgid "{program} is at 0%"
+msgstr "{program} 的音量為 0%"
+
+msgid "Set it to {base}%"
+msgstr "設為 {base}%"
+
+msgid "That low, the sound may play and not be heard."
+msgstr "音量這麼低時，聲音可能在播放卻聽不到。"
+
+msgid "The microphone stopped sending sound. Check that it is connected and try again."
+msgstr "麥克風停止傳送聲音。請檢查它是否已連接，然後重試。"
+
+msgid "The volume of {name} is at {percent}%"
+msgstr "{name} 的音量為 {percent}%"
+
+msgid "Volume at 0%"
+msgstr "音量為 0%"
+
+msgid "Your voice is being recorded in another window. Try again when it ends."
+msgstr "另一個視窗正在錄製您的聲音。請在錄製結束後重試。"
+
+msgid "Name"
+msgstr "名稱"
+
+msgid "Original name"
+msgstr "原始名稱"
+
+msgid "Change and restart"
+msgstr "變更並重新啟動"
+
+msgid "Every program shows the new name once the sound service restarts. The sound stops for a moment: finish calls and recordings first."
+msgstr ""
+"音訊服務重新啟動後，所有程式都會顯示新名稱。聲音會短暫中斷：請先結束通話與錄"
+"音。"
+
+msgid "Low volume, sound in the wrong place or no sound at all"
+msgstr "音量低、聲音位置不對或完全沒有聲音"
+
+msgid "Sound"
+msgstr "聲音"
 
 msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
 msgstr ""
+"BigSound 也會學習您的音色，以便在麥克風本身的音量被調低時辨識您。它只在 "
+"{file} 中儲存您音色特徵的摘要，絕不儲存錄音或您所說的內容。該摘要只儲存在這台"
+"電腦上，不會傳送到任何地方。要清除您的聲音資訊，請刪除該檔案。"
 
 msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
-msgstr ""
+msgstr "音量已設定好。請繼續說話，讓 BigSound 學習您的音色，或立即結束。"
 
 msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
-msgstr ""
+msgstr "學習您的音色並儲存在 {file} 中。它不會傳送到任何地方。"
 
 msgid "Learning the timbre of your voice"
-msgstr ""
+msgstr "正在學習您的音色"
 
 msgid "Finish now"
-msgstr ""
+msgstr "立即結束"
 
 msgid "Finishing…"
-msgstr ""
+msgstr "正在結束…"
 
 msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
-msgstr ""
+msgstr "您的音色已儲存在 {file} 中。它只儲存在這台電腦上，不會傳送到任何地方。"
 
 msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
-msgstr ""
+msgstr "您的音色未儲存。要儲存，請重新調整，並持續說話直到進度列填滿。"
 
 msgid "Adjust the volume automatically"
-msgstr ""
+msgstr "自動調整音量"
 
 msgid "Keep the volume between two limits"
+msgstr "將音量保持在兩個限制之間"
+
+msgid ""
+"While Even out is on, the volume goes no higher than 100%, and stays at 100%"
+" on a microphone with no volume control of its own"
 msgstr ""
+"開啟「平衡說話」時，音量不會超過 100%；對於沒有獨立音量控制的麥克風，音量保持"
+"在 100%"
 
 msgid "Follows the voice nearest the microphone and ignores quieter ones"
-msgstr ""
+msgstr "跟隨離麥克風最近的聲音，忽略較小的聲音"
 
 msgid "The volume stays where you leave it"
-msgstr ""
+msgstr "音量保持在您設定的位置"
 
 msgid "Optional: measure your voice to start from the right volume"
-msgstr ""
+msgstr "選用：測量您的聲音，以便從合適的音量開始"
 
 msgid "Minimum volume (%)"
 msgstr "最小音量（%）"
@@ -2252,8 +2340,8 @@ msgid ""
 msgstr "程式播放或錄製聲音時會顯示在這裡，並附帶各自的音量與播放位置。"
 
 #, rust-format
-msgid "{count} using the microphone"
-msgid_plural "{count} using the microphone"
+msgid "{count} on the microphone"
+msgid_plural "{count} on the microphone"
 msgstr[0] "{count} 個正在使用麥克風"
 
 msgid "Only my voice"
@@ -2311,10 +2399,8 @@ msgstr "正在準備麥克風…"
 msgid "Your voice was recorded"
 msgstr "您的聲音已錄製"
 
-msgid ""
-"From now on, only your voice gets through. The recording stays on this "
-"computer only."
-msgstr "從現在起，只有您的聲音能通過。錄音只儲存在這台電腦上。"
+msgid "Only my voice turns on with it. The recording stays on this computer only."
+msgstr "「僅限我的聲音」會隨之開啟。錄音只儲存在這台電腦上。"
 
 msgid "Your voice was not recorded"
 msgstr "未錄製到您的聲音"
@@ -3538,8 +3624,8 @@ msgid "About {count} minute left"
 msgid_plural "About {count} minutes left"
 msgstr[0] "大約還剩 {count} 分鐘"
 
-msgid "Open on a page: listen, speak, programs or devices"
-msgstr "在頁面中開啟：listen、speak、programs 或 devices"
+msgid "Open on a page: listen, speak, programs, devices or help"
+msgstr "在頁面中開啟：listen、speak、programs、devices 或 help"
 
 msgid "The sound service went down {count} time in the last minute"
 msgid_plural "The sound service went down {count} times in the last minute"
@@ -3553,8 +3639,10 @@ msgstr "說話平衡和等化器"
 
 msgid ""
 "Brings your voice to the ideal volume, as on the radio: raises it when it is"
-" low and lowers it when it is loud. At 0 % it is off."
+" low and lowers it when it is loud. At 0% it is off."
 msgstr ""
+"像電台那樣將您的聲音調到理想音量：聲音小時提高，聲音大時降低。設為 0% 時關"
+"閉。"
 
 msgid "What Even out does"
 msgstr "平衡說話的作用"
@@ -3639,6 +3727,12 @@ msgstr "開啟音效增強"
 
 msgid "Turn on the enhancements on Listen to hear these settings."
 msgstr "在「聆聽」中開啟音效增強，即可聽到這些設定的效果。"
+
+msgid "More than two channels: BigSound plays each one as it comes"
+msgstr "超過兩個聲道：BigSound 依原樣播放每個聲道"
+
+msgid "BigSound corrects only outputs with two channels"
+msgstr "BigSound 只校正雙聲道輸出"
 
 msgid "No enhancements: night mode, equalizer and adjustments are off"
 msgstr "無音效增強：夜間模式、等化器和調整皆已關閉"

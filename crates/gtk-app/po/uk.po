@@ -230,10 +230,16 @@ msgstr "Не вдалося прочитати налаштування BigSound
 msgid "BigSound could not read its settings."
 msgstr "BigSound не вдалося прочитати свої налаштування."
 
-msgid "BigSound reads its settings and the sound service to adjust the sound."
+msgid "Try again. If it stays like this, update BigSound: a newer one may have saved these settings. The support report says what is wrong."
 msgstr ""
-"BigSound зчитує свої налаштування та дані звукової служби, щоб налаштовувати"
-" звук."
+"Спробуйте ще раз. Якщо нічого не зміниться, оновіть BigSound: можливо, ці "
+"налаштування зберегла новіша версія. У звіті для підтримки вказано, що не "
+"так."
+
+msgid "Restart the computer. If the sound still does not come back, open the support report."
+msgstr ""
+"Перезавантажте комп'ютер. Якщо звук усе одно не повернеться, відкрийте звіт "
+"для підтримки."
 
 msgid "Try again"
 msgstr "Повторити"
@@ -292,6 +298,10 @@ msgid ""
 msgstr ""
 "Звукова служба не завантажила конфігурацію BigSound, тому жоден пристрій не "
 "обробляється."
+
+msgid "BigSound was updated. Restart the sound service to finish the update."
+msgstr ""
+"BigSound оновлено. Перезапустіть звукову службу, щоб завершити оновлення."
 
 msgid "{modules} stopped working on a device: its sound plays without them."
 msgstr ""
@@ -694,18 +704,13 @@ msgstr ""
 "неможливо."
 
 msgid ""
-"System-wide audio processing for BigCommunity. A Rust DSP chain runs inside "
-"the output device in use: bass and treble harmonics, stereo width, depth for "
-"speakers and headphones, a twelve-point equalizer and a peak limiter, tuned "
-"for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
-"cleans the voices of the programs you choose."
+"Makes speakers, headphones and the TV sound fuller and clearer, each with "
+"settings of its own, and removes noise from your microphone and from the "
+"voices of the programs you choose."
 msgstr ""
-"Загальносистемна обробка звуку для BigCommunity. Ланцюжок DSP на Rust працює "
-"всередині поточного пристрою виведення: гармоніки басу та високих частот, "
-"ширина стерео, глибина для колонок і навушників, еквалайзер із дванадцятьма "
-"точками і піковий лімітер, налаштовані для динаміків ноутбука, навушників, "
-"Bluetooth, телевізора та настільних колонок. Також очищає голоси у вибраних "
-"вами програмах."
+"Робить звук колонок, навушників і телевізора насиченішим і чистішим, для "
+"кожного з власними налаштуваннями, і прибирає шум із вашого мікрофона та з "
+"голосів у вибраних вами програмах."
 
 # === About dialog credit section titles ===
 msgid "Sound processing techniques (DSP)"
@@ -866,12 +871,10 @@ msgstr "Скасувати"
 msgid "Save as profile"
 msgstr "Зберегти як профіль"
 
-msgid ""
-"Keeps the optimization, the depth, the quick and advanced settings, the "
-"equalizer and the depth simulation. Volumes and devices are left out."
+msgid "Keeps the type of device and what you changed in Adjust to my taste. Volumes and devices are left out."
 msgstr ""
-"Зберігає оптимізацію, глибину, швидкі й розширені налаштування, еквалайзер "
-"та імітацію глибини. Гучність і пристрої не зберігаються."
+"Зберігає тип пристрою й те, що ви змінили в розділі «Налаштувати на свій "
+"смак». Гучність і пристрої не зберігаються."
 
 msgid "Save"
 msgstr "Зберегти"
@@ -937,6 +940,9 @@ msgstr "Звук ніби лунає спереду, відкритіший"
 msgid "Fuller sound from the front, each side in its place"
 msgstr "Повніший звук спереду, кожна сторона на своєму місці"
 
+msgid "Works with 5.1 and 7.1 sound"
+msgstr "Працює зі звуком 5.1 і 7.1"
+
 msgid "Reload"
 msgstr "Завантажити знову"
 
@@ -980,12 +986,17 @@ msgstr "Параметри «{preset}»"
 msgid "Profile saved by you"
 msgstr "Профіль, збережений вами"
 
-msgid ""
-"The system output is not a sound card or Bluetooth device. Choose one in the"
-" system sound menu."
+msgid "The output in use is not a sound card or Bluetooth device. Choose another one above."
 msgstr ""
-"Системний вихід — не звукова карта й не Bluetooth-пристрій. Виберіть один із"
-" них у системному меню звуку."
+"Вихід, що використовується, — не звукова карта і не Bluetooth-пристрій. "
+"Виберіть інший вище."
+
+msgid ""
+"The output in use is {program}'s, so BigSound does not process the sound. "
+"Choose another one above."
+msgstr ""
+"Вихід, що використовується, належить програмі {program}, тому BigSound не "
+"обробляє звук. Виберіть інший вище."
 
 msgid "Back to the default of {target}"
 msgstr "Скинути до типових налаштувань «{target}»"
@@ -1618,6 +1629,17 @@ msgstr "Звук мікрофона зник на 3 секунди"
 msgid "The microphone changed while it listened"
 msgstr "Мікрофон змінився під час прослуховування"
 
+msgid "The microphone is muted or its volume is at zero. Raise the volume and try again."
+msgstr ""
+"Мікрофон вимкнено або його гучність дорівнює нулю. Збільште гучність і "
+"спробуйте ще раз."
+
+msgid "The volume was changed while it listened"
+msgstr "Гучність змінилася під час прослуховування"
+
+msgid "Another volume adjustment is running"
+msgstr "Уже виконується інше налаштування гучності"
+
 msgid "Too little voice was heard: keep talking until the bar fills"
 msgstr "Голосу було чути замало: продовжуйте говорити, доки смуга не заповниться"
 
@@ -1640,49 +1662,135 @@ msgid "The microphone app printed no result"
 msgstr "Програма мікрофона не видала результату"
 
 msgid "Automatic tone"
-msgstr ""
+msgstr "Автоматичний тембр"
 
 msgid "Learns your voice on this microphone and corrects a boomy, muffled or harsh sound in the next recordings"
 msgstr ""
+"Запам'ятовує ваш голос на цьому мікрофоні й виправляє гулкий, глухий або "
+"різкий звук у наступних записах"
+
+msgid "A microphone setting changed during the recording. Try again and change nothing until it ends."
+msgstr ""
+"Під час запису змінилося налаштування мікрофона. Спробуйте ще раз і нічого не "
+"змінюйте до його завершення."
+
+msgid "Applies when the enhancements are on"
+msgstr "Діє, коли покращення ввімкнено"
+
+msgid "BigSound keeps at most {count} profiles. Delete one and import again."
+msgstr ""
+"Максимум профілів у BigSound: {count}. Видаліть один і імпортуйте ще раз."
+
+msgid "{name} is ready. Start the music or the video and look here again."
+msgstr ""
+"{name}: усе готово. Увімкніть музику або відео й знову подивіться сюди."
+
+msgid "No program is playing"
+msgstr "Жодна програма нічого не відтворює"
+
+msgid "{program} is at 0%"
+msgstr "{program}: гучність 0%"
+
+msgid "Set it to {base}%"
+msgstr "Установити {base}%"
+
+msgid "That low, the sound may play and not be heard."
+msgstr "За такої низької гучності звук може йти, але його не буде чути."
+
+msgid "The microphone stopped sending sound. Check that it is connected and try again."
+msgstr ""
+"Мікрофон перестав передавати звук. Перевірте, чи його під'єднано, і спробуйте "
+"ще раз."
+
+msgid "The volume of {name} is at {percent}%"
+msgstr "{name}: гучність {percent}%"
+
+msgid "Volume at 0%"
+msgstr "Гучність 0%"
+
+msgid "Your voice is being recorded in another window. Try again when it ends."
+msgstr ""
+"Ваш голос записується в іншому вікні. Спробуйте ще раз, коли запис "
+"завершиться."
+
+msgid "Name"
+msgstr "Назва"
+
+msgid "Original name"
+msgstr "Початкова назва"
+
+msgid "Change and restart"
+msgstr "Змінити й перезапустити"
+
+msgid "Every program shows the new name once the sound service restarts. The sound stops for a moment: finish calls and recordings first."
+msgstr ""
+"Усі програми покажуть нову назву після перезапуску звукової служби. Звук на "
+"мить перерветься: спершу завершіть дзвінки й записи."
+
+msgid "Low volume, sound in the wrong place or no sound at all"
+msgstr "Низька гучність, звук не там, де треба, або звуку немає зовсім"
+
+msgid "Sound"
+msgstr "Звук"
 
 msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
 msgstr ""
+"BigSound також запам'ятовує тембр вашого голосу, щоб упізнавати вас, коли "
+"власну гучність мікрофона зменшено. У файлі {file} зберігається лише зведення "
+"тонів вашого голосу, але ніколи не запис і не те, що ви говорите. Воно "
+"залишається на цьому комп'ютері й нікуди не надсилається. Щоб програма забула "
+"ваш голос, видаліть файл."
 
 msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
 msgstr ""
+"Гучність налаштовано. Продовжуйте говорити, щоб BigSound запам'ятав тембр "
+"вашого голосу, або завершіть зараз."
 
 msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
 msgstr ""
+"Запам'ятовує тембр вашого голосу й зберігає його у файлі {file}. Він нікуди "
+"не надсилається."
 
 msgid "Learning the timbre of your voice"
-msgstr ""
+msgstr "Запам'ятовування тембру вашого голосу"
 
 msgid "Finish now"
-msgstr ""
+msgstr "Завершити зараз"
 
 msgid "Finishing…"
-msgstr ""
+msgstr "Завершення…"
 
 msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
 msgstr ""
+"Тембр вашого голосу збережено у файлі {file}. Він залишається на цьому "
+"комп'ютері й нікуди не надсилається."
 
 msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
 msgstr ""
+"Тембр вашого голосу не збережено. Щоб зберегти його, повторіть налаштування й "
+"продовжуйте говорити, доки смуга не заповниться."
 
 msgid "Adjust the volume automatically"
-msgstr ""
+msgstr "Налаштовувати гучність автоматично"
 
 msgid "Keep the volume between two limits"
+msgstr "Утримувати гучність між двома межами"
+
+msgid ""
+"While Even out is on, the volume goes no higher than 100%, and stays at 100%"
+" on a microphone with no volume control of its own"
 msgstr ""
+"Поки ввімкнено «Вирівнювання», гучність не піднімається вище 100%, а на "
+"мікрофоні без власного регулювання гучності залишається на 100%"
 
 msgid "Follows the voice nearest the microphone and ignores quieter ones"
-msgstr ""
+msgstr "Стежить за голосом, який найближче до мікрофона, і не зважає на тихіші"
 
 msgid "The volume stays where you leave it"
-msgstr ""
+msgstr "Гучність залишається такою, якою ви її залишили"
 
 msgid "Optional: measure your voice to start from the right volume"
-msgstr ""
+msgstr "Необов'язково: виміряйте свій голос, щоб почати з правильної гучності"
 
 msgid "Minimum volume (%)"
 msgstr "Мінімальна гучність (%)"
@@ -2499,12 +2607,12 @@ msgstr ""
 "видно гучність і місце відтворення."
 
 #, rust-format
-msgid "{count} using the microphone"
-msgid_plural "{count} using the microphone"
-msgstr[0] "Використовує мікрофон: {count}"
-msgstr[1] "Використовують мікрофон: {count}"
-msgstr[2] "Використовують мікрофон: {count}"
-msgstr[3] "Використовує мікрофон: {count}"
+msgid "{count} on the microphone"
+msgid_plural "{count} on the microphone"
+msgstr[0] "На мікрофоні: {count}"
+msgstr[1] "На мікрофоні: {count}"
+msgstr[2] "На мікрофоні: {count}"
+msgstr[3] "На мікрофоні: {count}"
 
 msgid "Only my voice"
 msgstr "Лише мій голос"
@@ -2567,12 +2675,10 @@ msgstr "Підготовка мікрофона…"
 msgid "Your voice was recorded"
 msgstr "Ваш голос записано"
 
-msgid ""
-"From now on, only your voice gets through. The recording stays on this "
-"computer only."
+msgid "Only my voice turns on with it. The recording stays on this computer only."
 msgstr ""
-"Відтепер проходить лише ваш голос. Запис зберігається лише на цьому "
-"комп'ютері."
+"Разом із цим увімкнеться фільтр «Лише мій голос». Запис зберігається лише на "
+"цьому комп'ютері."
 
 msgid "Your voice was not recorded"
 msgstr "Ваш голос не записано"
@@ -3899,8 +4005,8 @@ msgstr[1] "Залишилося приблизно {count} хвилини"
 msgstr[2] "Залишилося приблизно {count} хвилин"
 msgstr[3] "Залишилася приблизно {count} хвилина"
 
-msgid "Open on a page: listen, speak, programs or devices"
-msgstr "Відкрити на сторінці: listen, speak, programs або devices"
+msgid "Open on a page: listen, speak, programs, devices or help"
+msgstr "Відкрити на сторінці: listen, speak, programs, devices або help"
 
 msgid "The sound service went down {count} time in the last minute"
 msgid_plural "The sound service went down {count} times in the last minute"
@@ -3917,8 +4023,10 @@ msgstr "Вирівнювання мовлення та еквалайзер"
 
 msgid ""
 "Brings your voice to the ideal volume, as on the radio: raises it when it is"
-" low and lowers it when it is loud. At 0 % it is off."
+" low and lowers it when it is loud. At 0% it is off."
 msgstr ""
+"Доводить ваш голос до ідеальної гучності, як на радіо: підсилює, коли він "
+"тихий, і послаблює, коли він гучний. На 0% функцію вимкнено."
 
 msgid "What Even out does"
 msgstr "Що робить Вирівнювання"
@@ -4004,6 +4112,12 @@ msgstr "Увімкнути покращення"
 
 msgid "Turn on the enhancements on Listen to hear these settings."
 msgstr "Увімкніть покращення в розділі «Слухати», щоб почути ці налаштування."
+
+msgid "More than two channels: BigSound plays each one as it comes"
+msgstr "Більше двох каналів: BigSound відтворює кожен таким, яким він є"
+
+msgid "BigSound corrects only outputs with two channels"
+msgstr "BigSound коригує лише виходи з двома каналами"
 
 msgid "No enhancements: night mode, equalizer and adjustments are off"
 msgstr "Без покращень: нічний режим, еквалайзер і підлаштування вимкнено"

@@ -644,7 +644,9 @@ impl Client {
             }
             if let Some(client) = client.upgrade() {
                 client.opening.set(false);
-                client.when_settled();
+                for waker in client.settling.take() {
+                    waker.wake();
+                }
             }
         });
     }
@@ -1159,12 +1161,15 @@ impl Client {
     /// its bands, for a comparison, or with `false` as its files hold it
     /// again (see [`Reading::compared_entry`]).
     /// After the writes queued: one reads back the entry it published, and
-    /// fails on another in its place.
+    /// fails on another in its place. After the window's opening too, whose
+    /// entries would replace the comparison's.
     pub fn compare_hearing(self: &Rc<Self>, comparing: bool) {
         self.comparing.set(comparing);
         let client = Rc::clone(self);
         glib::spawn_future_local(async move {
-            client.settled().await;
+            client
+                .once(|client| client.settled_now() && !client.opening.get())
+                .await;
             client.play_comparison();
         });
     }
@@ -1340,11 +1345,16 @@ impl Client {
         });
     }
 
-    /// Resolves once the writes queued so far have finished, those of the
-    /// window's opening included, which would replace what follows.
+    /// Resolves once the writes queued so far have finished.
     async fn settled(&self) {
+        self.once(Self::settled_now).await;
+    }
+
+    /// Resolves once `ready` holds, looked at again as the writes finish and
+    /// as the entries of the window's opening are published.
+    async fn once(&self, ready: impl Fn(&Self) -> bool) {
         poll_fn(|cx| {
-            if self.settled_now() && !self.opening.get() {
+            if ready(self) {
                 Poll::Ready(())
             } else {
                 self.settling.borrow_mut().push(cx.waker().clone());

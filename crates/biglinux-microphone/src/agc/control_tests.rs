@@ -867,13 +867,17 @@ fn volume_never_undoes_even_out() {
     }
 }
 
-/// Limits drawn above 100% give way to Even out instead of faulting.
+/// Limits drawn above 100% give way to Even out instead of faulting, drawn
+/// before it runs or while it does.
 #[test]
 fn drawn_limits_yield_to_even_out() {
-    let mut c = SourceController::new(1.3, -9.0, None).unwrap();
-    c.set_window(1.2, 1.5);
-    c.follow_even_out(true, false);
-    let step = c.observe(-90.0, 0.05, false, true).unwrap();
-    assert_eq!(step.requested_volume, Some(1.0));
-    c.acknowledge_volume(1.0, 1.0).unwrap();
+    for (volume, before) in [(1.3, (1.2, 1.5)), (0.8, (0.6, 0.9))] {
+        let mut c = SourceController::new(volume, -9.0, None).unwrap();
+        c.set_window(before.0, before.1);
+        c.follow_even_out(true, false);
+        c.set_window(1.2, 1.5);
+        let step = c.observe(-90.0, 0.05, false, true).unwrap();
+        assert_eq!(step.requested_volume, Some(1.0), "from {volume}");
+        c.acknowledge_volume(1.0, 1.0).unwrap();
+    }
 }

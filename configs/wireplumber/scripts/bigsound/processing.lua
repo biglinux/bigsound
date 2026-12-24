@@ -108,14 +108,16 @@
 --
 --   listening = { "key": <key>, "description": <node.description>,
 --                 "graph": <id>, "automatic": <profile>,
---                 "unknown": <bool>, "multichannel": <bool>, "fault": <label> }
+--                 "unknown": <bool>, "multichannel": <bool>, "surround": <bool>,
+--                 "fault": <label> }
 --
 -- where the id is the graph loaded, "<model>@<azimuth>,<elevation>" or
 -- "limiter", "original" for none, or "off" while processing is off, and
 -- the profile is the one Automatic picks for that output, whatever it
 -- plays; "unknown" is true while that is Original sound because no rule
 -- knows the output; "multichannel" is true on an output of more than two
--- channels; "fault" names a failed plugin its graph would hold
+-- channels; "surround" is true while a headphone shows itself as 7.1;
+-- "fault" names a failed plugin its graph would hold
 -- (see below).
 -- The entry is absent while the default sink is no ALSA or Bluetooth
 -- output.
@@ -1568,11 +1570,13 @@ local function publish_listening (source)
     local automatic, unknown = automatic_of (output)
     wanted = { key = output.key, description = output.description, graph = graph,
                automatic = automatic, unknown = unknown, multichannel = multichannel (output),
+               surround = output.wide or false,
                fault = key and refused [key] }
   end
   if wanted.key == listening.key and wanted.description == listening.description
       and wanted.graph == listening.graph and wanted.automatic == listening.automatic
       and wanted.unknown == listening.unknown and wanted.multichannel == listening.multichannel
+      and wanted.surround == listening.surround
       and wanted.fault == listening.fault
       and meta:find (0, "listening") == listening.text then
     return

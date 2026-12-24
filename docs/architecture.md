@@ -247,7 +247,8 @@ each with its own dynamics, would lose their balance.
 A stereo output that Automatic takes for a headphone, whatever profile it
 plays, shows itself as 7.1 while its graph holds an HRTF voicing. The
 `bigsound.surround-graph` section goes in front of its graph then and puts
-the side and rear channels around the listener. No virtual output is made: a
+the side and rear channels around the listener; `listening` tells it as
+`surround`. No virtual output is made: a
 second one would show in every sound menu and take a volume of its own.
 
 The change is made on the node as it is, with its name, its volume and its

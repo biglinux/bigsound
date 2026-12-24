@@ -418,6 +418,10 @@ pub struct Listening {
     /// the person chose.
     #[serde(default)]
     pub multichannel: bool,
+    /// It is a headphone that shows itself as 7.1, which its graph plays
+    /// around the listener.
+    #[serde(default)]
+    pub surround: bool,
     /// The label of a failed plugin its graph would hold, which keeps the
     /// graph out until the person resets the faults (see [`crate::faults`]).
     #[serde(default)]

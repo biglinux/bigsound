@@ -255,6 +255,9 @@ pub struct State {
     /// The device in use has more than two channels: it plays Original sound
     /// and takes no other profile.
     pub device_multichannel: bool,
+    /// The device in use is a headphone that plays 5.1 and 7.1 around the
+    /// listener.
+    pub device_surround: bool,
     /// BigSound asks whether the device in use is a speaker or a headphone:
     /// Automatic does not know it, and the person did not dismiss the
     /// question.
@@ -519,6 +522,7 @@ impl State {
         listening.key.clone_into(&mut self.device_key);
         self.device_unknown = listening.unknown;
         self.device_multichannel = listening.multichannel;
+        self.device_surround = listening.surround;
         let dismissed = reading.files.adjustments.output(&listening.key).dismissed;
         self.asks_kind = listening.unknown && !dismissed && !self.chosen;
         match &reading.runtime {

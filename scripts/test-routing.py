@@ -1521,6 +1521,7 @@ def check_headphone_goes_wide(m):
     m.start(['pw-metadata', '-m', '-n', 'default'], 'defaults')
     m.cli('device', 'headphone', JACK)
     wait_for(lambda: jack_takes(m, SURROUND), 'the headphone takes 7.1, the program linked to it')
+    wait_for(lambda: m.metadata()['listening']['surround'] is True, 'the headphone told as 7.1')
     # What a browser or a game reads of it, and sends.
     assert '8ch' in m.run('pactl', 'list', 'short', 'sinks')
     wait_for(lambda: m.inputs_of(REFERENCE)[0] == sorted(SURROUND), 'the reference takes 7.1')
@@ -1542,6 +1543,7 @@ def check_headphone_stays_default(m, wide):
     m.cli('outputs', JACK, INTERFACE)
     wait_for(lambda: jack_takes(m, ['FL', 'FR']) and m.targets('test-app') == {JACK, INTERFACE},
              'several outputs: the headphone takes stereo and the program plays on both')
+    wait_for(lambda: m.metadata()['listening']['surround'] is False, 'the headphone told as stereo')
     m.cli('outputs', 'single')
     wait_for(lambda: jack_takes(m, SURROUND), 'the headphone alone again takes 7.1')
     m.run('wpctl', 'settings', 'node.features.audio.mono', 'true')

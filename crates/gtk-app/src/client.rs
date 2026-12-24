@@ -25,6 +25,7 @@ use bigsound_core::head_model::HeadModel;
 use bigsound_core::heads;
 use bigsound_core::metadata::{
     CANCELER, CAPS, CAPTURING, CLEANING, DEVICES, Entries, LISTENING, METADATA, REVISION,
+    microphones_of,
 };
 use bigsound_core::microphone_chains::{self, Owner};
 use bigsound_core::microphone_leveling;
@@ -328,8 +329,25 @@ fn apply_one(sound: &mut Sound, command: Command) -> Result<(), Error> {
         Command::RestoreMicrophoneDefaults => microphone_chains::reset_preferences(),
         Command::Chain(owner, sets) => microphone_chains::set(&owner, &sets).inspect_err(|_| {
             // The mirror holds what was dragged: back to the files.
-            if let Err(e) = microphone_chains::publish_again() {
-                eprintln!("bigsound-app: the microphone plays what was dragged: {e}");
+            let restored = sound.change_mirror(|files, written| {
+                let owned = |key: &str| files.microphone_chains.get(key).is_some();
+                let entry = match &owner {
+                    Owner::Microphone(key) if !owned(key) => None,
+                    _ => Some(microphone_chains::render(&owner, &[])?),
+                };
+                let mut entries = vec![(owner.entry_key(), entry)];
+                if owner == Owner::Every {
+                    for key in microphones_of(written).filter(|key| !owned(key)) {
+                        let learned = Owner::Microphone(key.to_owned());
+                        let entry = microphone_chains::render(&learned, &[])?;
+                        entries.push((learned.entry_key(), Some(entry)));
+                    }
+                }
+                Ok(entries)
+            });
+            if let Err(e) = restored {
+                let entry = owner.entry_key();
+                eprintln!("bigsound-app: {entry} plays what was dragged: {e}");
             }
         }),
         Command::Chains(chains) => chains

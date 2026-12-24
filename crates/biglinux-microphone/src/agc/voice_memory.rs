@@ -55,6 +55,12 @@ pub(crate) fn kept<T: DeserializeOwned>(name: &str) -> BTreeMap<String, T> {
     file(name).map_or_else(BTreeMap::new, |path| read(&path))
 }
 
+/// Whether the state file `name` is not there; one that cannot be looked at is
+/// not taken for gone.
+pub(crate) fn gone(name: &str) -> bool {
+    file(name).is_some_and(|path| matches!(path.try_exists(), Ok(false)))
+}
+
 /// Replace what the state file `name` keeps.
 pub(crate) fn replace<T: Serialize>(name: &str, kept: &BTreeMap<String, T>) -> std::io::Result<()> {
     let path = file(name).ok_or_else(|| std::io::Error::other("there is no state folder"))?;

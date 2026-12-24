@@ -25,6 +25,7 @@ use bigsound_core::head_model::HeadModel;
 use bigsound_core::heads;
 use bigsound_core::metadata::{
     CANCELER, CAPS, CAPTURING, CLEANING, DEVICES, Entries, LISTENING, METADATA, REVISION,
+    microphones_of,
 };
 use bigsound_core::microphone_chains::{self, Owner};
 use bigsound_core::microphone_leveling;
@@ -328,17 +329,26 @@ fn apply_one(sound: &mut Sound, command: Command) -> Result<(), Error> {
         Command::RestoreMicrophoneDefaults => microphone_chains::reset_preferences(),
         Command::Chain(owner, sets) => microphone_chains::set(&owner, &sets).inspect_err(|_| {
             // The mirror holds what was dragged: back to the files.
-            let restored = sound.change_mirror(|files, _| {
-                let kept = match &owner {
-                    Owner::Every => true,
-                    Owner::Microphone(key) => files.microphone_chains.get(key).is_some(),
+            let restored = sound.change_mirror(|_, written| {
+                let mut entries = Vec::new();
+                let microphones: Vec<String> = match &owner {
+                    Owner::Every => {
+                        let every = microphone_chains::render(&owner, &[])?;
+                        entries.push((owner.entry_key(), Some(every)));
+                        microphones_of(written).map(str::to_owned).collect()
+                    }
+                    Owner::Microphone(key) => vec![key.clone()],
                 };
-                let entry = if kept {
-                    Some(microphone_chains::render(&owner, &[])?)
-                } else {
-                    None
-                };
-                Ok(vec![(owner.entry_key(), entry)])
+                for (key, view) in microphone_chains::show(&microphones)? {
+                    let microphone = Owner::Microphone(key);
+                    let entry = if view.own || !view.mic_eq_learned.is_empty() {
+                        Some(microphone_chains::render(&microphone, &[])?)
+                    } else {
+                        None
+                    };
+                    entries.push((microphone.entry_key(), entry));
+                }
+                Ok(entries)
             });
             if let Err(e) = restored {
                 let entry = owner.entry_key();
@@ -504,6 +514,8 @@ pub struct Client {
     queue: RefCell<VecDeque<Command>>,
     /// Writes accepted from the controls and not finished.
     pending: Cell<usize>,
+    /// The entries the files hold are being published as the window opens.
+    opening: Cell<bool>,
     writing: Cell<bool>,
     /// The files and the runtime metadata as read last.
     reading: RefCell<Option<Reading>>,
@@ -579,6 +591,7 @@ impl Client {
             audio: Rc::downgrade(audio),
             queue: RefCell::default(),
             pending: Cell::new(0),
+            opening: Cell::new(false),
             writing: Cell::new(false),
             reading: RefCell::default(),
             confirmed: RefCell::default(),
@@ -618,7 +631,9 @@ impl Client {
         self.ui().show(Some(Notice::Reading));
         self.refresh();
         glib::spawn_future_local(Rc::clone(self).watch_faults());
-        glib::spawn_future_local(async {
+        self.opening.set(true);
+        let client = Rc::downgrade(self);
+        glib::spawn_future_local(async move {
             // A window killed during a hearing test left its neutral chain on
             // the output: the entries go back to what the files hold.
             let published = off_main_loop(|| {
@@ -626,6 +641,9 @@ impl Client {
             });
             if let Err(error) = published.await {
                 eprintln!("bigsound-app: the devices' entries: {error}");
+            }
+            if let Some(client) = client.upgrade() {
+                client.opening.set(false);
             }
         });
     }
@@ -912,9 +930,9 @@ impl Client {
         self.settle_later();
     }
 
-    /// Setting `word` of `owner`'s chain moved to `value`: its entry in the
-    /// mirror takes it as the microphone app renders it, so the sound
-    /// follows the drag, and the files once it rests for [`SETTLE`]. A drag
+    /// Setting `word` of `owner`'s chain moved to `value`: the entries that
+    /// play it in the mirror take it as the microphone app renders it, so the
+    /// sound follows the drag, and the files once it rests for [`SETTLE`]. A drag
     /// of another chain writes the one before.
     fn drag_chain(self: &Rc<Self>, owner: &Owner, word: &'static str, value: String) {
         let other = self
@@ -942,7 +960,7 @@ impl Client {
         }
     }
 
-    /// Render the dragged chain's entry off the main loop and write it into
+    /// Render the dragged chain's entries off the main loop and write them into
     /// the mirror, again while the drag moved on meanwhile. A slider that
     /// rested meanwhile has its values written once the last one is in.
     async fn preview(self: Rc<Self>) {
@@ -952,8 +970,23 @@ impl Client {
             let Some((owner, sets)) = dragged.filter(|now| Some(now) != rendered.as_ref()) else {
                 break;
             };
-            let job = (owner.clone(), sets.clone());
-            let entry = off_main_loop(move || microphone_chains::render(&job.0, &job.1)).await;
+            let mut playing = vec![owner.clone()];
+            if owner == Owner::Every
+                && let Some(reading) = self.reading.borrow().as_ref()
+            {
+                playing.extend(reading.learned_over_every());
+            }
+            let making = sets.clone();
+            let entries = off_main_loop(move || {
+                playing
+                    .iter()
+                    .filter_map(|each| {
+                        let entry = microphone_chains::render(each, &making).ok()?;
+                        Some((each.entry_key(), entry))
+                    })
+                    .collect::<Vec<_>>()
+            })
+            .await;
             // [`Client::write`] previews the drag again once it is done.
             if self.writing.get() {
                 break;
@@ -965,12 +998,14 @@ impl Client {
                 .borrow()
                 .as_ref()
                 .is_some_and(|(dragged, _)| *dragged == owner);
-            if let (Ok(entry), Some(audio), true) = (entry, self.audio.upgrade(), still) {
-                audio.send(AudioCommand::SetMetadata {
-                    name: DEVICES.to_owned(),
-                    key: owner.entry_key(),
-                    value: Some(entry),
-                });
+            if let (Some(audio), true) = (self.audio.upgrade(), still) {
+                for (key, entry) in entries {
+                    audio.send(AudioCommand::SetMetadata {
+                        name: DEVICES.to_owned(),
+                        key,
+                        value: Some(entry),
+                    });
+                }
             }
             rendered = Some((owner, sets));
         }
@@ -1087,7 +1122,8 @@ impl Client {
         // A test waits for the writes before it, as one still queued would
         // replace its neutral chain, and on another output for the last
         // test's to be put back: starting would forget which it was.
-        if testing && (!self.settled_now() || self.hearing.borrow().refuses(output.as_deref())) {
+        let writing = self.opening.get() || !self.settled_now();
+        if testing && (writing || self.hearing.borrow().refuses(output.as_deref())) {
             return Err(busy());
         }
         // The output in use first, so a refused restore below leaves no more

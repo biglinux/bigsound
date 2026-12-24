@@ -646,10 +646,8 @@ impl Daemon<'_> {
         if self.paused_for_calibration {
             return;
         }
-        if self.metering && self.controller.heard_voice().is_some() {
-            // The pass may write a timbre over these, never the reverse.
-            self.curves.keep(&self.key);
-        }
+        // The pass may write a timbre over these, never the reverse.
+        self.keep_curves();
         self.monitor.set_active(false);
         self.controller.interrupt();
         self.clock.reset();
@@ -748,15 +746,26 @@ impl Daemon<'_> {
         }
     }
 
+    /// Keep the curves of a voice heard, unless the person deleted the file.
+    /// They are kept already once metering stopped: a pass may have enrolled a
+    /// timbre since.
+    fn keep_curves(&mut self) {
+        if self.curves.forget_deleted() {
+            self.curve_owed = true;
+        } else if self.metering && self.controller.heard_voice().is_some() {
+            self.curves.keep(&self.key);
+        }
+    }
+
     /// Keep the voice heard for this microphone's next capture, which plays
     /// the curve learned.
     fn keep_voice(&mut self) {
         if let Some(level) = self.controller.heard_voice() {
             voice_memory::keep(&self.key, level);
             // The tone of a recording never changes within it.
-            self.curve_owed |= !self.watch.has_consumer() && self.curves.settle();
-            self.curves.keep(&self.key);
+            self.curve_owed |= self.metering && !self.watch.has_consumer() && self.curves.settle();
         }
+        self.keep_curves();
         if !self.curve_owed {
             return;
         }
@@ -797,6 +806,7 @@ impl Daemon<'_> {
             if !self.metering {
                 self.metering = true;
                 // A pass, or a person deleting the file, changed it meanwhile.
+                self.curve_owed |= self.curves.forget_deleted();
                 self.curves = VoiceCurves::recall(&self.key);
                 self.monitor.set_active(true);
                 self.clock.reset();
@@ -811,9 +821,9 @@ impl Daemon<'_> {
         } else if self.idle_since.get_or_insert_with(Instant::now).elapsed() >= DEMAND_GRACE
             && self.metering
         {
-            self.metering = false;
             self.monitor.set_active(false);
             self.keep_voice();
+            self.metering = false;
             self.controller.interrupt();
             self.clock.reset();
         }

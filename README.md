@@ -33,7 +33,7 @@ processed from the next login on. To start now, without logging out:
 ```sh
 systemctl --user daemon-reload
 systemctl --user start bigsound-faults.path
-systemctl --user restart wireplumber.service
+systemctl --user restart pipewire.service pipewire-pulse.service wireplumber.service
 ```
 
 Requirements: PipeWire 1.6.10 or newer, WirePlumber 0.5.20, GTK 4.24,

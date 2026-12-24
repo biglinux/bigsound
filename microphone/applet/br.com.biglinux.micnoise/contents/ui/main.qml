@@ -97,6 +97,8 @@ PlasmoidItem {
                 return 2
             }
             lose(command)
+            // The answer lost never comes: the read below is the one awaited.
+            if (awaited[command] !== undefined) awaited[command] = 1
         }
         // The engine gives a source asked for again as it ends its old result:
         // the same command under another name runs.

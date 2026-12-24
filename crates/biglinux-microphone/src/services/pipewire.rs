@@ -6,6 +6,7 @@ mod module;
 mod source_watch;
 mod sources;
 pub(crate) use source_watch::SourceWatch;
+pub(crate) use sources::{canceler_recorded, node_links, node_properties};
 
 use big_os_kit::subprocess::BigSubprocessStatus;
 use bigsound_core::tool::ToolError;
@@ -13,10 +14,7 @@ use bigsound_core::tool::ToolError;
 pub use cards::recover_capture;
 pub(crate) use live::{graph_snapshot, live_control};
 pub use module::{AGC_UNIT, start_level_daemon};
-pub use sources::{
-    Source, canceler_recorded, link_dump, set_default_source, set_source_volume,
-    snapshot as snapshot_sources,
-};
+pub use sources::{Source, set_default_source, set_source_volume, snapshot as snapshot_sources};
 
 /// How a program that failed ended, for its error line.
 fn ended(status: BigSubprocessStatus) -> ToolError {

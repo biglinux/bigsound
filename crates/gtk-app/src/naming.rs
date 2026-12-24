@@ -547,9 +547,13 @@ fn joined(places: &[String]) -> String {
     match places {
         [] => String::new(),
         [one] => one.clone(),
+        // The last name goes into the sentence's own parts, never into a
+        // name that reads "{last}".
         [rest @ .., last] => tr("{list} and {last}")
-            .replace("{list}", &rest.join(", "))
-            .replace("{last}", last),
+            .split("{list}")
+            .map(|part| part.replace("{last}", last))
+            .collect::<Vec<_>>()
+            .join(&rest.join(", ")),
     }
 }
 
@@ -626,6 +630,14 @@ mod tests {
         let naming = naming(&graph, &node);
         assert_eq!((&*naming.name, &*naming.short), ("Sala", "Sala"));
         assert_eq!(naming.detail, "USB sound card · Dac 5");
+    }
+
+    #[test]
+    fn joined_names_stay_as_given() {
+        let named = |places: &[&str]| joined(&places.iter().map(|&p| p.into()).collect::<Vec<_>>());
+        assert_eq!(named(&["TV"]), "TV");
+        assert_eq!(named(&["Desk", "Sofa", "TV"]), "Desk, Sofa and TV");
+        assert_eq!(named(&["{last}", "{list}"]), "{last} and {list}");
     }
 
     /// Oracle: a USB microphone such as the AKG C44-USB lists ALSA's IEC958

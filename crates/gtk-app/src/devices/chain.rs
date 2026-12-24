@@ -611,7 +611,7 @@ impl Chain {
         for (amount, value) in self.amounts.iter().zip(amounts) {
             amount.scale.set_value(f64::from(value));
         }
-        self.quality.set_active_name(Some(&view.model));
+        crate::programs::show_quality(&self.quality, &view.model);
         self.updating.set(false);
         self.offer();
         self.shown.replace(Some(view.clone()));

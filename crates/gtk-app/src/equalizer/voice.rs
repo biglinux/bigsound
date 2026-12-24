@@ -192,7 +192,12 @@ impl VoiceEqualizer {
             if let Some(voice) = weak.upgrade()
                 && !voice.updating.get()
             {
-                (voice.writes.chain)(row.upcast_ref(), automatic_sets(row.is_active()));
+                let on = row.is_active();
+                if let Some(view) = voice.shown.borrow_mut().as_mut() {
+                    view.mic_eq_automatic = on;
+                    view.mic_equalizer &= !on;
+                }
+                (voice.writes.chain)(row.upcast_ref(), automatic_sets(on));
             }
         });
         let weak = Rc::downgrade(self);
@@ -202,14 +207,13 @@ impl VoiceEqualizer {
             };
             voice.automatic.set_visible(name == NATURAL);
             if !voice.updating.replace(true) {
-                // Natural turns the person's own equalizer off, so the learned
-                // tone plays before a reading says so.
-                let learns = voice
-                    .shown
-                    .borrow()
-                    .as_ref()
-                    .is_some_and(|view| view.mic_eq_automatic);
-                voice.automatic.set_active(learns && name == NATURAL);
+                // The next reading waits for every write queued.
+                let mut learned = false;
+                if let Some(view) = voice.shown.borrow_mut().as_mut() {
+                    view.mic_equalizer = name != NATURAL;
+                    learned = view.mic_eq_automatic && !view.mic_equalizer;
+                }
+                voice.automatic.set_active(learned);
                 voice.updating.set(false);
                 (voice.writes.chain)(toggles.upcast_ref(), sound_sets(&name));
             }

@@ -203,7 +203,7 @@ uma vez, primeiro a quantidade e embaixo os ajustes finos, fechados:
    cabeça, a **Quantidade** e a **Abertura**.
 4. **Equalizador**, que abre o [Equalizador](#equalizador).
 5. **Estéreo e proteção**: **Largura do estéreo** e **Proteção contra
-   distorção**; **Ajustes finos** têm **Teto de saída**, **Recuperação da
+   estouro**; **Ajustes finos** têm **Teto de saída**, **Recuperação da
    proteção** e **Ganho de entrada**.
 6. **Meus perfis**: **Salvar como perfil…** e **Perfis salvos**, a página
    dos perfis que você salvou. Um clique num deles o toca; cada um tem um

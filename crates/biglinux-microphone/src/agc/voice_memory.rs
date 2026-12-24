@@ -91,6 +91,16 @@ pub(super) fn keep(microphone: &str, level: f64) {
     }
 }
 
+/// Forget the level kept for `microphone`: a calibration measured the voice
+/// again.
+pub(super) fn forget(microphone: &str) -> std::io::Result<()> {
+    let mut levels = kept::<f64>(LEVELS);
+    if levels.remove(microphone).is_none() {
+        return Ok(());
+    }
+    replace(LEVELS, &levels)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

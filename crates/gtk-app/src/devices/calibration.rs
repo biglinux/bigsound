@@ -527,7 +527,7 @@ impl Calibration {
     fn finished(&self, result: Result<bool, String>) {
         if result.is_ok() {
             refresh(&self.client);
-        } else if self.cancelling.get() {
+        } else if self.cancelling.get() && !self.learning.get() {
             if let Some(dialog) = self.dialog.upgrade() {
                 dialog.close();
             }

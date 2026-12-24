@@ -583,7 +583,8 @@ fn calibrate(pass: Option<String>, microphone: Option<String>) -> ExitCode {
     // a second of speech heard or hundredth of the pass done, as lines the
     // window shows and fills its bar from.
     let told = std::cell::Cell::new((0.0, 0.0));
-    let timbre_told = std::cell::Cell::new(0.0);
+    // The first is told even with no voice heard.
+    let timbre_told = std::cell::Cell::new(-1.0);
     let progress = |progress: biglinux_microphone::agc::Progress| match progress {
         biglinux_microphone::agc::Progress::Measuring { filtered } => {
             println!(

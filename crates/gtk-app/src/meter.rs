@@ -504,12 +504,7 @@ impl Meter {
         if size == Size::Segments {
             let marks = SCALE_DB.map(|db| {
                 let mark = gtk::Label::builder()
-                    // The unit once: four of them touch each other in large text.
-                    .label(if db == 0 {
-                        "0 dB".to_owned()
-                    } else {
-                        db.to_string()
-                    })
+                    .label(format!("{db} dB"))
                     .css_classes(["meter-scale"])
                     .accessible_role(gtk::AccessibleRole::Presentation)
                     .build();

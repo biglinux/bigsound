@@ -9,9 +9,8 @@ use big_eq::parametric::Band;
 use big_eq::{POINT_FREQ_HZ, POINT_Q};
 use bigsound_audio::SPECTRUM_BANDS;
 use bigsound_core::microphone_chains::{
-    ChainView, EQUALIZER, EQUALIZER_AUTO_VOLUME, EQUALIZER_AUTOMATIC, EQUALIZER_LIMIT_DB,
-    EQUALIZER_POINTS, EQUALIZER_PRESET, EqPoint, LIMIT_CEILING_DB, points_text, voice_bands,
-    voice_points,
+    ChainView, EQUALIZER, EQUALIZER_AUTO_VOLUME, EQUALIZER_LIMIT_DB, EQUALIZER_POINTS,
+    EQUALIZER_PRESET, EqPoint, LIMIT_CEILING_DB, points_text, voice_bands, voice_points,
 };
 use gtk::prelude::*;
 use libadwaita as adw;
@@ -99,8 +98,6 @@ fn loud_of(peak: f32, limiter: bool) -> Option<Loud> {
 pub(crate) struct VoiceEqualizer {
     pub(crate) page: adw::PreferencesPage,
     sound: adw::ToggleGroup,
-    /// Shown with Natural, the sound it acts on.
-    automatic: adw::SwitchRow,
     panel: Rc<EqPanel>,
     /// The chain shown last.
     shown: RefCell<Option<ChainView>>,
@@ -143,13 +140,6 @@ impl VoiceEqualizer {
         let voice = Rc::new(VoiceEqualizer {
             page: adw::PreferencesPage::new(),
             sound: sound_toggles(),
-            automatic: adw::SwitchRow::builder()
-                .use_markup(false)
-                .title(tr("Automatic tone"))
-                .subtitle(tr(
-                    "Learns your voice on this microphone and corrects a boomy, muffled or harsh sound in the next recordings",
-                ))
-                .build(),
             panel,
             shown: RefCell::new(None),
             writes,
@@ -159,9 +149,6 @@ impl VoiceEqualizer {
         let top = adw::PreferencesGroup::new();
         top.add(&voice.sound);
         voice.page.add(&top);
-        let automatic = adw::PreferencesGroup::new();
-        automatic.add(&voice.automatic);
-        voice.page.add(&automatic);
         for group in &voice.panel.groups {
             voice.page.add(group);
         }
@@ -177,20 +164,10 @@ impl VoiceEqualizer {
             }
         });
         let weak = Rc::downgrade(self);
-        self.automatic.connect_active_notify(move |row| {
-            if let Some(voice) = weak.upgrade()
-                && !voice.updating.get()
-            {
-                let on = if row.is_active() { "on" } else { "off" };
-                (voice.writes.chain)(row.upcast_ref(), vec![(EQUALIZER_AUTOMATIC, on.to_owned())]);
-            }
-        });
-        let weak = Rc::downgrade(self);
         self.sound.connect_active_name_notify(move |toggles| {
             let (Some(voice), Some(name)) = (weak.upgrade(), toggles.active_name()) else {
                 return;
             };
-            voice.automatic.set_visible(name == NATURAL);
             if !voice.updating.get() {
                 (voice.writes.chain)(toggles.upcast_ref(), sound_sets(&name));
             }
@@ -248,13 +225,9 @@ impl VoiceEqualizer {
         self.sound.set_active_name(Some(sound));
         let points = if view.mic_equalizer {
             bands_of(&view.mic_eq_points)
-        } else if !view.mic_eq_learned.is_empty() {
-            bands_of(&view.mic_eq_learned)
         } else {
             bands_of(&voice_points())
         };
-        self.automatic.set_visible(sound == NATURAL);
-        self.automatic.set_active(view.mic_eq_automatic);
         self.panel.show(&points, view.mic_eq_auto_volume);
         self.updating.set(updating);
     }

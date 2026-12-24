@@ -14,14 +14,11 @@ use profile_tiles::{Tile, tile, tile_box};
 
 use crate::client::{Client, Command, send};
 use crate::controls::{Controls, switch_row};
-use crate::other_effects;
 use crate::presets::Presets;
 use crate::report::Fix;
 use crate::running::{Fault, Running};
 use crate::targets;
 use crate::{icon_tile, n, tr};
-use bigsound_audio::Node;
-use bigsound_core::controls::VOICE;
 use bigsound_core::state::{HEAD_MODEL, State};
 use gtk::prelude::*;
 use gtk::{gio, glib};
@@ -41,10 +38,6 @@ pub struct Processing {
     turn_on: gtk::Button,
     /// That the system output is no device BigSound processes.
     pub no_device: gtk::Box,
-    no_device_text: gtk::Label,
-    /// The state knows no device BigSound processes.
-    unprocessed: Cell<bool>,
-    any_output: Cell<bool>,
     night: gtk::Switch,
     /// Night mode's group on Listen.
     pub night_group: adw::PreferencesGroup,
@@ -58,9 +51,6 @@ pub struct Processing {
     /// Import.
     pub profiles_page: adw::PreferencesPage,
     profiles_box: gtk::FlowBox,
-    /// Why no tile applies while the enhancements are off.
-    profiles_off: gtk::Box,
-    profiles_original: OriginalNote,
     profiles_empty: gtk::Label,
     import: gtk::Button,
     presets: RefCell<Vec<Tile>>,
@@ -76,13 +66,6 @@ pub struct Processing {
 
 /// A note of `text` over settings that wait for something.
 pub fn info_note(text: &str) -> gtk::Box {
-    info_note_of(&gtk::Label::new(Some(text)))
-}
-
-/// [`info_note`] whose text is `label`'s.
-fn info_note_of(label: &gtk::Label) -> gtk::Box {
-    label.set_wrap(true);
-    label.set_xalign(0.0);
     let note = gtk::Box::builder()
         .spacing(8)
         .css_classes(["off-note"])
@@ -94,7 +77,13 @@ fn info_note_of(label: &gtk::Label) -> gtk::Box {
             .accessible_role(gtk::AccessibleRole::Presentation)
             .build(),
     );
-    note.append(label);
+    note.append(
+        &gtk::Label::builder()
+            .label(text)
+            .wrap(true)
+            .xalign(0.0)
+            .build(),
+    );
     note
 }
 
@@ -109,27 +98,10 @@ pub fn off_line() -> gtk::Box {
 
 /// Why the settings of a device playing Original sound are unavailable: the
 /// state refuses to change them.
-pub struct OriginalNote {
-    pub root: gtk::Box,
-    label: gtk::Label,
-}
-
-impl OriginalNote {
-    pub fn new() -> Self {
-        let label = gtk::Label::new(None);
-        let root = info_note_of(&label);
-        root.set_visible(false);
-        Self { root, label }
-    }
-
-    pub fn sync(&self, state: &State) {
-        self.root.set_visible(state.profile == targets::ORIGINAL);
-        self.label.set_text(&if state.device_multichannel {
-            targets::original_detail(state)
-        } else {
-            tr("This device plays the original sound.")
-        });
-    }
+pub fn original_note() -> gtk::Box {
+    let note = info_note(&tr("This device plays the original sound."));
+    note.set_visible(false);
+    note
 }
 
 /// "Enhancements are off", with the button that turns them on; hidden.
@@ -153,57 +125,6 @@ pub(crate) fn fault_banner() -> adw::Banner {
     let banner = adw::Banner::builder().css_classes(["error"]).build();
     banner.set_button_style(adw::BannerButtonStyle::Suggested);
     banner
-}
-
-/// Show `said`, a title and the button's label if any, on `banner`, or hide
-/// it for `None`. One that comes or changes in sight is told to a screen
-/// reader, and the focus it takes away goes to the next control.
-pub(crate) fn say_fault(banner: &adw::Banner, said: Option<(&str, Option<&str>)>) {
-    let focus = banner.root().and_then(|root| root.focus());
-    let held = focus.is_some_and(|focus| focus.is_ancestor(banner));
-    let news = if let Some((title, button)) = said {
-        // A banner's title is markup.
-        let title = glib::markup_escape_text(title);
-        let news = !banner.is_revealed() || banner.title() != title;
-        banner.set_title(&title);
-        banner.set_button_label(button);
-        news
-    } else {
-        false
-    };
-    banner.set_revealed(said.is_some());
-    let buttonless = said.is_none_or(|(_, button)| button.is_none());
-    if !banner.is_mapped() || !(news || held && buttonless) {
-        return;
-    }
-    let (weak, said) = (
-        banner.downgrade(),
-        said.filter(|_| news).map(|(title, _)| title.to_owned()),
-    );
-    // Once the rest of the window took the same change, which can rest the
-    // control that has the focus.
-    glib::idle_add_local_once(move || {
-        let Some(banner) = weak.upgrade() else {
-            return;
-        };
-        let focus = || {
-            let focus = banner.root().and_then(|root| root.focus());
-            focus.filter(|focus| focus.is_sensitive() && focus.is_mapped())
-        };
-        if focus().is_none_or(|focus| buttonless && focus.is_ancestor(&banner))
-            && !(!buttonless && banner.child_focus(gtk::DirectionType::TabForward))
-            && let Some(page) = banner.parent()
-            && !page.child_focus(gtk::DirectionType::TabForward)
-            && let Some(root) = banner.root()
-        {
-            // Every control past the banner rests: from the window's first.
-            root.set_focus(None::<&gtk::Widget>);
-            root.child_focus(gtk::DirectionType::TabForward);
-        }
-        if let (Some(focus), Some(said)) = (focus(), said) {
-            crate::announce(&focus, &said);
-        }
-    });
 }
 
 /// A row that pushes subpage `tag`, with `icon`, `title` and `subtitle`.
@@ -255,17 +176,9 @@ pub(crate) fn back_to_normal(state: &State) -> Command {
 }
 
 /// Saved profiles: the profiles the person saved as tiles, what the page
-/// says without any, with the enhancements off and on an output of more than
-/// two channels, and Import; the page, the tiles' box, those three lines and
+/// says without any, and Import; the page, the tiles' box, that line and
 /// the button.
-fn profiles_page() -> (
-    adw::PreferencesPage,
-    gtk::FlowBox,
-    gtk::Label,
-    gtk::Box,
-    OriginalNote,
-    gtk::Button,
-) {
+fn profiles_page() -> (adw::PreferencesPage, gtk::FlowBox, gtk::Label, gtk::Button) {
     let tiles = tile_box();
     tiles.update_property(&[gtk::accessible::Property::Label(&tr("My profiles"))]);
     let empty = crate::layout::text(&["dim-label"]);
@@ -285,15 +198,11 @@ fn profiles_page() -> (
         .title(tr("My profiles"))
         .header_suffix(&import)
         .build();
-    let off = off_line();
     group.add(&empty);
-    let original = OriginalNote::new();
-    group.add(&off);
-    group.add(&original.root);
     group.add(&tiles);
     let page = adw::PreferencesPage::new();
     page.add(&group);
-    (page, tiles, empty, off, original, import)
+    (page, tiles, empty, import)
 }
 
 /// The rows of Listen into Adjust to my taste and into the settings of
@@ -321,7 +230,6 @@ pub(crate) fn changed_groups(changes: &[String]) -> String {
     let group = |name: &str| match name {
         "bigclarity:mix" => 0,
         "bigloud:level" => 1,
-        VOICE => 4,
         bigsound_core::controls::NIGHT => 2,
         "bigbass:mix" => 3,
         HEAD_MODEL => 5,
@@ -370,11 +278,11 @@ impl Processing {
         let night_group = adw::PreferencesGroup::new();
         night_group.add(&night_row);
         let (off_notice, turn_on) = off_notice();
-        let no_device_text = gtk::Label::new(None);
-        let no_device = info_note_of(&no_device_text);
+        let no_device = info_note(&tr(
+            "The system output is not a sound card or Bluetooth device. Choose one in the system sound menu.",
+        ));
         no_device.set_visible(false);
-        let (profiles_page, profiles_box, profiles_empty, profiles_off, profiles_original, import) =
-            profiles_page();
+        let (profiles_page, profiles_box, profiles_empty, import) = profiles_page();
         let banner = fault_banner();
         let fix_action = gio::SimpleAction::new("fix", None);
         let banner_actions = gio::SimpleActionGroup::new();
@@ -388,9 +296,6 @@ impl Processing {
             off_notice,
             turn_on,
             no_device,
-            no_device_text,
-            unprocessed: Cell::new(false),
-            any_output: Cell::new(false),
             night,
             night_group,
             kind_card: KindCard::new(client, state),
@@ -398,8 +303,6 @@ impl Processing {
             taste_row: taste_row(),
             profiles_page,
             profiles_box,
-            profiles_off,
-            profiles_original,
             profiles_empty,
             import,
             presets: RefCell::new(Vec::new()),
@@ -447,7 +350,18 @@ impl Processing {
                 return;
             };
             let enabled = page.state.borrow().enabled;
-            fix.press(client, enabled, page.banner.clone());
+            let banner = page.banner.clone();
+            glib::spawn_future_local(async move {
+                if let Err(error) = fix.apply(&client, enabled).await {
+                    let title = match fix {
+                        Fix::RestartWirePlumber | Fix::RestartSoundService => {
+                            tr("Could not restart the sound service")
+                        }
+                        Fix::Reload | Fix::TryAgain => tr("Could not apply the change"),
+                    };
+                    crate::show_error(&banner, &title, &crate::cause(&error));
+                }
+            });
         });
     }
 
@@ -469,8 +383,7 @@ impl Processing {
             return;
         };
         let state = self.state.borrow();
-        let usable = state.enabled && !state.device.is_empty();
-        if !usable || tile.profile == state.profile && state.chosen {
+        if tile.profile == state.profile && state.chosen {
             return;
         }
         send(&self.client, child, Command::Profile(tile.profile.clone()));
@@ -519,15 +432,6 @@ impl Processing {
     /// Realtek ALC257".
     pub fn set_device_line(&self, line: Option<String>) {
         self.device_line.replace(line);
-        self.name_device(&self.state.borrow());
-    }
-
-    /// Name the device in use where its type is asked and its profiles are
-    /// saved.
-    fn name_device(&self, state: &State) {
-        let name = self.device_name(state);
-        self.kind_card.name_device(&name);
-        self.presets_dialogs.name_device(&name);
     }
 
     /// The device in use of `state` as the person calls it, the one name
@@ -545,19 +449,11 @@ impl Processing {
     pub fn sync(&self, state: &State, device_line: Option<String>) {
         let device_known = !state.device.is_empty();
         self.device_line.replace(device_line);
-        self.name_device(state);
         self.show_enhance(state);
         self.device_kind.sync(state);
         self.kind_card.sync(state);
         let settings = state.enabled && device_known;
-        // A saved profile takes a stereo output out of Original sound, and no
-        // other.
-        self.profiles_original.sync(state);
-        self.profiles_original
-            .root
-            .set_visible(state.device_multichannel);
-        self.profiles_off
-            .set_visible(!state.enabled && !state.device_multichannel);
+        self.profiles_box.set_sensitive(settings);
         // BigSound refuses every write but the choice of profile while the
         // device plays Original sound.
         let original = state.profile == targets::ORIGINAL;
@@ -571,30 +467,25 @@ impl Processing {
     /// service stopped is the banner over every page.
     fn show_banner(&self, state: &State) {
         let away = crate::client::away(&self.client);
-        // WirePlumber in a loop loads nothing: the banner over every page
-        // says that.
-        let looping = crate::client::looping(&self.client);
         let problem = Fault::of_output(state, away)
-            .filter(|fault| *fault != Fault::Stopped && !(looping && *fault == Fault::NotLoaded));
-        // An update to finish is no failure.
-        set_class(&self.banner, "error", problem != Some(Fault::Outdated));
-        let problem = problem.map(|fault| (fault.sentence(), fault.fix()));
+            .filter(|fault| *fault != Fault::Stopped)
+            .map(|fault| (fault.sentence(), fault.fix()));
+        self.banner.set_revealed(problem.is_some());
         self.banner_fix.set(problem.as_ref().map(|(_, fix)| *fix));
         if let Some((title, fix)) = problem {
             let waiting =
                 fix == Fix::RestartSoundService && crate::client::restarting(&self.client);
             // While it restarts, the title says so and no button waits
-            // disabled.
+            // disabled; a banner's title is markup.
             let title = if waiting {
                 tr("Restarting the sound service…")
             } else {
                 title
             };
+            self.banner.set_title(&glib::markup_escape_text(&title));
             let label = (!waiting).then(|| fix.label());
-            say_fault(&self.banner, Some((&title, label.as_deref())));
+            self.banner.set_button_label(label.as_deref());
             self.fix_action.set_enabled(!waiting);
-        } else {
-            say_fault(&self.banner, None);
         }
     }
 
@@ -619,31 +510,7 @@ impl Processing {
                 }
             });
         }
-        self.unprocessed.set(running == Running::NoDevice);
-        self.show_no_device();
-    }
-
-    /// The system's `output` in use: without one, Listen's first card says so.
-    pub fn show_output(&self, output: Option<&Node>) {
-        self.any_output.set(output.is_some());
-        self.no_device_text
-            .set_text(&match output.and_then(other_effects::owner) {
-                Some(program) => tr(
-                    "The output in use is {program}'s, so BigSound does not process the sound. Choose another one above.",
-                )
-                .replace("{program}", program),
-                None => tr(
-                    "The output in use is not a sound card or Bluetooth device. Choose another one above.",
-                ),
-            });
-        self.show_banner(&self.state.borrow());
-        self.show_no_device();
-    }
-
-    /// That the output in use is no device BigSound processes.
-    fn show_no_device(&self) {
-        self.no_device
-            .set_visible(self.unprocessed.get() && self.any_output.get());
+        self.no_device.set_visible(running == Running::NoDevice);
     }
 
     /// The tiles of the saved profiles, the one playing marked, or that
@@ -657,9 +524,6 @@ impl Processing {
         for tile in presets.iter() {
             // The box selects nothing itself, since its arrows would choose
             // each tile they pass: the profile in use is marked here.
-            tile.set_usable(
-                state.enabled && !state.device.is_empty() && !state.device_multichannel,
-            );
             let chosen = state.chosen && tile.profile == state.profile;
             if chosen {
                 tile.child.set_state_flags(gtk::StateFlags::SELECTED, false);

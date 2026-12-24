@@ -1,8 +1,6 @@
 //! Adjust volume: the dialog in which the microphone app's calibration
 //! pass sets one microphone's volume while the person speaks, its bar
-//! filling with the speech the pass hears. Once the volume is set, the pass
-//! goes on to learn the timbre of the voice, which the person may end at
-//! once. It runs `calibrate quick` of the
+//! filling with the speech the pass hears. It runs `calibrate quick` of the
 //! app's command line for that microphone; Cancel, or closing the dialog,
 //! sends it SIGTERM, on which the pass puts back the volume it found. A
 //! window that goes while it runs leaves the pass to end by itself, which
@@ -11,7 +9,6 @@ use crate::client::{Client, refresh};
 use crate::layout::centered;
 use crate::tr;
 use big_gtk_kit::dialog::{Dialog, WeakDialog};
-use bigsound_core::microphone_leveling::{VOICE_CURVES, learned_voice_dir};
 use gtk::prelude::*;
 use gtk::{gio, glib};
 use libadwaita as adw;
@@ -24,9 +21,6 @@ const PREPARE: &str = "prepare";
 const LISTENING: &str = "listening";
 const ADJUSTED: &str = "adjusted";
 const FAILED: &str = "failed";
-/// The share of the bar that setting the volume fills; learning the timbre
-/// fills the rest.
-const VOLUME_SHARE: f64 = 0.25;
 
 /// What the dialog shows and the pass it runs.
 struct Calibration {
@@ -39,8 +33,6 @@ struct Calibration {
     progress: gtk::ProgressBar,
     cancel: gtk::Button,
     done: gtk::Button,
-    /// Whether the timbre of the voice was saved, and where.
-    timbre: gtk::Label,
     cause: gtk::Label,
     try_again: gtk::Button,
     /// The microphone's `node.name`.
@@ -49,22 +41,6 @@ struct Calibration {
     /// The pass running, with the task that waits for it.
     pass: RefCell<Option<(glib::JoinHandle<()>, gio::Subprocess)>>,
     cancelling: Cell<bool>,
-    /// The volume is set and stays; the pass learns the timbre of the voice.
-    learning: Cell<bool>,
-}
-
-/// The file that keeps the timbre of the voice, as the person reads it.
-fn timbre_file() -> String {
-    learned_voice_dir().map_or_else(String::new, |dir| {
-        let file = dir.join(VOICE_CURVES);
-        crate::report::doctor::shortened(&file.to_string_lossy(), &glib::home_dir())
-    })
-}
-
-/// What the automatic volume keeps of the voice, and where.
-pub(crate) fn timbre_notice() -> String {
-    tr("Learns the timbre of your voice and saves it in {file}. It is not sent anywhere.")
-        .replace("{file}", &timbre_file())
 }
 
 /// A vertical page of `spacing`, its children centered.
@@ -107,7 +83,6 @@ fn prepare_page(device: &str) -> (gtk::Box, gtk::Button) {
         .title(device)
         .use_markup(false)
         .activatable(false)
-        .focusable(false)
         .build();
     microphone.add_prefix(&gtk::Image::from_icon_name(
         "audio-input-microphone-symbolic",
@@ -120,13 +95,6 @@ fn prepare_page(device: &str) -> (gtk::Box, gtk::Button) {
     body.append(&tip(&tr(
         "Speak at the volume and distance you normally use in calls and recordings.",
     )));
-    let kept = centered(
-        &tr("BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file.")
-            .replace("{file}", &timbre_file()),
-        &["caption"],
-    );
-    kept.set_selectable(true);
-    body.append(&kept);
     let start = gtk::Button::builder()
         .label(tr("Start"))
         .css_classes(["pill", "suggested-action"])
@@ -166,9 +134,8 @@ fn listening_page() -> (
     (body, metered, hearing, progress, cancel)
 }
 
-/// After a pass that set the volume: what became of the timbre, Done and
-/// Adjust again.
-fn adjusted_page() -> (gtk::Box, gtk::Label, gtk::Button, gtk::Button) {
+/// After a pass that set the volume: Done and Adjust again.
+fn adjusted_page() -> (gtk::Box, gtk::Button, gtk::Button) {
     let body = page(14);
     body.append(&big_icon("object-select-symbolic", "success"));
     body.append(&centered(&tr("Your microphone is adjusted"), &["title-1"]));
@@ -176,9 +143,6 @@ fn adjusted_page() -> (gtk::Box, gtk::Label, gtk::Button, gtk::Button) {
         &tr("The volume was set for your voice and this microphone."),
         &["dim-label"],
     ));
-    let timbre = centered("", &["caption"]);
-    timbre.set_selectable(true);
-    body.append(&timbre);
     let done = gtk::Button::builder()
         .label(tr("Done"))
         .css_classes(["pill", "suggested-action"])
@@ -195,7 +159,7 @@ fn adjusted_page() -> (gtk::Box, gtk::Label, gtk::Button, gtk::Button) {
     buttons.append(&done);
     buttons.append(&again);
     body.append(&buttons);
-    (body, timbre, done, again)
+    (body, done, again)
 }
 
 /// After a pass that did not: why, and Try again.
@@ -206,13 +170,13 @@ fn failed_page() -> (gtk::Box, gtk::Label, gtk::Button) {
         &tr("I could not adjust the microphone"),
         &["title-1"],
     ));
-    let cause = centered("", &[]);
-    cause.set_selectable(true);
-    body.append(&cause);
     body.append(&centered(
         &tr("Check that the right microphone is selected and try again while speaking normally."),
-        &["caption", "dim-label"],
+        &["dim-label"],
     ));
+    let cause = centered("", &["caption", "dim-label"]);
+    cause.set_selectable(true);
+    body.append(&cause);
     let again = gtk::Button::builder()
         .label(tr("Try again"))
         .halign(gtk::Align::Center)
@@ -223,9 +187,9 @@ fn failed_page() -> (gtk::Box, gtk::Label, gtk::Button) {
 }
 
 /// What a pass that exited `succeeded`, having printed `stdout` and
-/// `stderr`, did: `Ok` when it set the volume, holding whether it saved the
-/// timbre of the voice, else why not, in the command line's words.
-fn outcome(succeeded: bool, stdout: &str, stderr: &str) -> Result<bool, String> {
+/// `stderr`, did: `Ok` when it set the volume, else why not, in the
+/// command line's words.
+fn outcome(succeeded: bool, stdout: &str, stderr: &str) -> Result<(), String> {
     // Its log, when one is asked for, goes to stderr before the error line.
     let said = stderr
         .lines()
@@ -253,13 +217,6 @@ fn outcome(succeeded: bool, stdout: &str, stderr: &str) -> Result<bool, String> 
             "microphone or meter changed during calibration" => {
                 tr("The microphone changed while it listened")
             }
-            "the microphone is muted or at zero volume" => tr(
-                "The microphone is muted or its volume is at zero. Raise the volume and try again.",
-            ),
-            "external volume/mute change interrupted calibration" => {
-                tr("The volume was changed while it listened")
-            }
-            "another volume adjustment is running" => tr("Another volume adjustment is running"),
             "too little speech was heard" => {
                 tr("Too little voice was heard: keep talking until the bar fills")
             }
@@ -270,7 +227,7 @@ fn outcome(succeeded: bool, stdout: &str, stderr: &str) -> Result<bool, String> 
         });
     }
     if printed["heard_speech"] == true {
-        Ok(printed["timbre_saved"] == true)
+        Ok(())
     } else {
         Err(tr("The microphone app printed no result"))
     }
@@ -287,7 +244,7 @@ pub(crate) fn open(
 ) {
     let (prepare, start) = prepare_page(device);
     let (listening, metered, hearing, progress, cancel) = listening_page();
-    let (adjusted, timbre, done, again) = adjusted_page();
+    let (adjusted, done, again) = adjusted_page();
     let (failed, cause, try_again) = failed_page();
     let pages = gtk::Stack::builder().vhomogeneous(false).build();
     for (child, name) in [
@@ -312,18 +269,14 @@ pub(crate) fn open(
         progress,
         cancel,
         done,
-        timbre,
         cause,
         try_again,
         microphone: microphone.to_owned(),
         client: client.clone(),
         pass: RefCell::default(),
         cancelling: Cell::new(false),
-        learning: Cell::new(false),
     });
     calibration.connect(&again);
-    dialog.dialog().set_default_widget(Some(&calibration.start));
-    adw::prelude::AdwDialogExt::set_focus(dialog.dialog(), Some(&calibration.start));
     dialog.connect_closed(move |_| calibration.stop());
     dialog.present();
 }
@@ -357,11 +310,8 @@ fn start_pass(microphone: &str) -> Result<gio::Subprocess, String> {
 enum Told {
     /// It meters from here on, through the noise filter when `filtered`.
     Measuring { filtered: bool },
-    /// The share of setting the volume done, from 0 to 1.
+    /// The share of the pass done, from 0 to 1.
     Heard { progress: f64 },
-    /// The volume is set; the share of the voice its timbre needs, from 0
-    /// to 1.
-    LearningTimbre { progress: f64 },
 }
 
 /// What `line` of `calibrate` tells; `None` for its report and anything
@@ -375,19 +325,13 @@ fn told(line: &[u8]) -> Option<Told> {
         "listening" => Some(Told::Heard {
             progress: told["progress"].as_f64()?,
         }),
-        "timbre" => Some(Told::LearningTimbre {
-            progress: told["voice_seconds"].as_f64()? / told["wanted_seconds"].as_f64()?,
-        }),
         _ => None,
     }
 }
 
 /// What `pass` did, once it ended, what it told shown on `calibration`
 /// meanwhile.
-async fn pass_outcome(
-    calibration: Weak<Calibration>,
-    pass: gio::Subprocess,
-) -> Result<bool, String> {
+async fn pass_outcome(calibration: Weak<Calibration>, pass: gio::Subprocess) -> Result<(), String> {
     let mut report = Vec::new();
     let said = crate::command_lines::drain_stderr(&pass);
     let whole = crate::command_lines::read_lines(&pass, |line| match told(line) {
@@ -445,7 +389,6 @@ impl Calibration {
             Err(cause) => return self.show(Err(cause)),
         };
         self.cancelling.set(false);
-        self.learning.set(false);
         self.cancel.set_label(&tr("Cancel"));
         self.cancel.set_sensitive(true);
         self.progress.set_fraction(0.0);
@@ -479,52 +422,30 @@ impl Calibration {
                 self.metered.set_visible(true);
             }
             Told::Heard { progress } => {
-                self.progress
-                    .set_fraction(progress.clamp(0.0, 1.0) * VOLUME_SHARE);
+                self.progress.set_fraction(progress.clamp(0.0, 1.0));
                 if !self.cancelling.get() {
                     self.hearing.set_text(&tr("Listening to your voice"));
-                }
-            }
-            Told::LearningTimbre { progress } => {
-                let rest = 1.0 - VOLUME_SHARE;
-                self.progress
-                    .set_fraction(VOLUME_SHARE + progress.clamp(0.0, 1.0) * rest);
-                if !self.learning.replace(true) && !self.cancelling.get() {
-                    let set = tr(
-                        "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now.",
-                    );
-                    self.metered.set_text(&set);
-                    self.hearing
-                        .set_text(&tr("Learning the timbre of your voice"));
-                    self.cancel.set_label(&tr("Finish now"));
-                    crate::announce(&self.pages, &set);
                 }
             }
         }
     }
 
-    /// End a pass that listens: until the volume is set it puts the volume
-    /// back and the dialog closes, from then on it keeps the volume, without
-    /// the timbre. Nothing when none runs.
+    /// Cancel a pass that listens: it puts the volume back, then the dialog
+    /// closes. Nothing when none runs.
     fn stop(&self) {
         let pass = self.pass.borrow();
         let Some((_, pass)) = pass.as_ref() else {
             return;
         };
         self.cancelling.set(true);
-        let ending = if self.learning.get() {
-            tr("Finishing…")
-        } else {
-            tr("Cancelling…")
-        };
-        self.cancel.set_label(&ending);
+        self.cancel.set_label(&tr("Cancelling…"));
         self.cancel.set_sensitive(false);
-        self.hearing.set_text(&ending);
+        self.hearing.set_text(&tr("Cancelling…"));
         pass.send_signal(libc::SIGTERM);
     }
 
     /// The pass ended with `result`.
-    fn finished(&self, result: Result<bool, String>) {
+    fn finished(&self, result: Result<(), String>) {
         if result.is_ok() {
             refresh(&self.client);
         } else if self.cancelling.get() {
@@ -537,21 +458,11 @@ impl Calibration {
     }
 
     /// Show what a pass gave, and say it to a screen reader.
-    fn show(&self, result: Result<bool, String>) {
+    fn show(&self, result: Result<(), String>) {
         let (page, said, focus) = match result {
-            Ok(timbre_saved) => {
+            Ok(()) => {
                 self.progress.set_fraction(1.0);
-                let timbre = if timbre_saved {
-                    tr("The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere.")
-                        .replace("{file}", &timbre_file())
-                } else {
-                    tr(
-                        "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills.",
-                    )
-                };
-                self.timbre.set_text(&timbre);
-                let said = format!("{}. {timbre}", tr("Your microphone is adjusted"));
-                (ADJUSTED, said, &self.done)
+                (ADJUSTED, tr("Your microphone is adjusted"), &self.done)
             }
             Err(cause) => {
                 self.cause.set_text(&cause);
@@ -563,11 +474,6 @@ impl Calibration {
             }
         };
         self.pages.set_visible_child_name(page);
-        // The page's selectable text takes the focus of the button that hid,
-        // and selects itself whole.
-        for text in [&self.timbre, &self.cause] {
-            text.select_region(0, 0);
-        }
         focus.grab_focus();
         crate::announce(&self.pages, &said);
     }
@@ -584,8 +490,6 @@ mod tests {
         let line =
             br#"{"step":"listening","voice_seconds":1.2,"wanted_seconds":3.0,"progress":0.4}"#;
         assert_eq!(told(line), Some(Told::Heard { progress: 0.4 }));
-        let line = br#"{"step":"timbre","voice_seconds":5.0,"wanted_seconds":20.0}"#;
-        assert_eq!(told(line), Some(Told::LearningTimbre { progress: 0.25 }));
         for filtered in [true, false] {
             let line = format!(r#"{{"step":"measuring","filtered":{filtered}}}"#);
             assert_eq!(told(line.as_bytes()), Some(Told::Measuring { filtered }));
@@ -603,9 +507,7 @@ mod tests {
     fn pass_outcomes() {
         let heard = r#"{"device":"mic","volume":1.4,"heard_speech":true,"volume_restored":false}"#;
         let silent = r#"{"device":"mic","volume":1.0,"heard_speech":false,"volume_restored":true}"#;
-        assert_eq!(outcome(true, heard, ""), Ok(false));
-        let learned = r#"{"device":"mic","volume":1.4,"heard_speech":true,"timbre_saved":true}"#;
-        assert_eq!(outcome(true, learned, ""), Ok(true));
+        assert_eq!(outcome(true, heard, ""), Ok(()));
         assert_eq!(
             outcome(
                 false,
@@ -639,22 +541,6 @@ mod tests {
             (
                 "microphone audio stalled for 3 seconds; initial volume NOT restored: busy",
                 "The microphone app could not adjust the volume",
-            ),
-            (
-                "the microphone is muted or at zero volume",
-                "The microphone is muted or its volume is at zero. Raise the volume and try again.",
-            ),
-            (
-                "external volume/mute change interrupted calibration; initial volume NOT restored: busy",
-                "The microphone app could not adjust the volume",
-            ),
-            (
-                "external volume/mute change interrupted calibration",
-                "The volume was changed while it listened",
-            ),
-            (
-                "another volume adjustment is running",
-                "Another volume adjustment is running",
             ),
             (
                 "settings lock: Resource busy",

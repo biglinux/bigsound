@@ -160,7 +160,12 @@ impl Hearing {
                 .line_spacing(4)
                 .visible(false)
                 .build(),
-            reply_text: gtk::Label::builder().xalign(0.0).wrap(true).build(),
+            reply_text: gtk::Label::builder()
+                .xalign(0.0)
+                .wrap(true)
+                .selectable(true)
+                .focusable(false)
+                .build(),
             reply_fix: silence::fix_button(),
             fix: RefCell::default(),
             stage: Cell::new(Stage::Idle),

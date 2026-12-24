@@ -112,11 +112,10 @@ fn note_row() -> (gtk::ListBoxRow, gtk::Label) {
     (row, label)
 }
 
-/// Light, High quality and, where this computer runs it, Maximum under
-/// their title.
+/// Light or High quality under their title.
 fn quality_row() -> (adw::PreferencesRow, adw::ToggleGroup) {
     let title = tr("Quality");
-    let quality = crate::programs::quality_group(&title, true);
+    let quality = crate::programs::quality_group(&title);
     quality.set_halign(gtk::Align::Start);
     let body = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
@@ -645,7 +644,6 @@ mod tests {
             fault: fault.map(str::to_owned),
             canceler,
             calibrating: false,
-            hardware_volume: None,
         };
         assert_eq!(live_note(&told("voice", None, false)), None);
         assert_eq!(

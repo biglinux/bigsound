@@ -9,17 +9,6 @@ use gtk::prelude::*;
 pub(super) struct Tile {
     pub(super) profile: String,
     pub(super) child: gtk::FlowBoxChild,
-    body: gtk::Box,
-}
-
-impl Tile {
-    /// Whether choosing the tile applies its profile; its menu, which
-    /// renames, exports and deletes it, works either way.
-    pub(super) fn set_usable(&self, usable: bool) {
-        self.body.set_sensitive(usable);
-        self.child
-            .update_state(&[gtk::accessible::State::Disabled(!usable)]);
-    }
 }
 
 /// The title of a tile over its subtitle.
@@ -87,7 +76,6 @@ pub(super) fn tile(name: &str, menu: &gtk::MenuButton) -> Tile {
     Tile {
         profile: name.to_string(),
         child,
-        body,
     }
 }
 

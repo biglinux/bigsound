@@ -420,12 +420,16 @@ impl DeviceHead {
         self.model.set_visible(!self.model.text().is_empty());
     }
 
-    /// Show `title` in place of the device in use, as Listen does while the
-    /// sound plays on several places; `None` leaves it to [`Self::show`].
-    pub fn show_title(&self, title: Option<&Naming>) {
+    /// Show `title` over `detail` with `icons` in place of the device in
+    /// use, as Listen does while the sound plays on several places; `None`
+    /// shows the device in use again from the next reading.
+    pub fn show_title(&self, title: Option<(&str, &str, &[&str])>) {
         self.own_title.set(title.is_none());
-        if title.is_some() {
-            self.show_device(title);
+        if let Some((name, detail, icons)) = title {
+            self.name.set_text(name);
+            self.model.set_text(detail);
+            self.model.set_visible(!detail.is_empty());
+            show_icon(&self.tile, icons);
         }
     }
 

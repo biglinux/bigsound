@@ -27,8 +27,8 @@ use bigsound_core::state::State;
 use bigsound_core::voice::{self, Readiness, readiness};
 use card::{Card, show_level};
 use cover::Covers;
+use gtk::glib;
 use gtk::prelude::*;
-use gtk::{gio, glib};
 use libadwaita as adw;
 use program::Program;
 use recorder::Recorder;
@@ -37,7 +37,6 @@ use sides::Sides;
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
 use std::rc::{Rc, Weak};
-use std::sync::OnceLock;
 use titles::{attributed, numbered, program_icons, program_name, titles};
 use voice_card::VoiceCard;
 
@@ -72,37 +71,6 @@ pub(crate) const LIGHT: &str = "dfn3";
 /// The noise models, as the microphone app names them, and what they are
 /// called here: Light and High quality.
 const MODELS: [&str; 2] = [LIGHT, "dpdfnet"];
-
-/// The Voice Isolator's model, Maximum, which only a microphone offers.
-const VOICE_ISOLATOR: &str = "voice-isolator";
-
-/// The same model on a graphics card.
-const VOICE_ISOLATOR_VULKAN: &str = "voice-isolator-vulkan";
-
-/// Whether `model` is the Voice Isolator, which has no voice gate.
-pub(crate) fn is_voice_isolator(model: &str) -> bool {
-    matches!(model, VOICE_ISOLATOR | VOICE_ISOLATOR_VULKAN)
-}
-
-/// Whether a graphics card here runs the Voice Isolator, asked once: it opens
-/// the card's driver, so never on the main loop.
-fn voice_isolator_gpu_runs() -> bool {
-    static RUNS: OnceLock<bool> = OnceLock::new();
-    *RUNS.get_or_init(|| {
-        bigsound_core::microphone_chains::voice_isolator_gpu()
-            .inspect_err(|e| eprintln!("bigsound-app: Voice Isolator on a graphics card: {e}"))
-            .is_ok()
-    })
-}
-
-/// Whether this computer runs Maximum: its plugin, from the optional
-/// voice-isolator-native package, is installed and the processor has AVX2
-/// and FMA, as the microphone app's `NoiseModel::plugin_available` asks.
-fn voice_isolator_runs() -> bool {
-    std::is_x86_feature_detected!("avx2")
-        && std::is_x86_feature_detected!("fma")
-        && std::path::Path::new("/usr/lib/ladspa/libvoice_isolator.so").is_file()
-}
 
 /// Why the voice cannot be highlighted while Voice is `readiness`, with
 /// the action that fixes it; `None` while nothing keeps it from running.
@@ -216,9 +184,8 @@ impl Listed for Recorder {
     }
 }
 
-/// Cards at the top of `list` for `nodes`, in that order; `new` makes one.
-/// Those still there stay in `list`, so what the person does on one, a drag,
-/// a number half typed or an open menu, goes on while another comes or goes.
+/// Cards at the top of `list` for `nodes`, in that order, reusing those
+/// still there; `new` makes one.
 fn rebuild<T: Listed>(
     cards: &RefCell<Vec<Rc<T>>>,
     list: &gtk::Box,
@@ -231,28 +198,20 @@ fn rebuild<T: Listed>(
         return;
     }
     let mut old: Vec<Rc<T>> = cards.borrow_mut().drain(..).collect();
-    for gone in old.extract_if(.., |card| !ids.contains(&card.node().get())) {
-        list.remove(gone.root());
+    for card in &old {
+        list.remove(card.root());
     }
     let mut last: Option<gtk::Box> = None;
     for id in ids {
         let card = match old.iter().position(|card| card.node().get() == id) {
-            Some(index) => {
-                let card = old.remove(index);
-                if card.root().prev_sibling().as_ref()
-                    != last.as_ref().map(|last| last.upcast_ref())
-                {
-                    list.reorder_child_after(card.root(), last.as_ref());
-                }
-                card
-            }
+            Some(index) => old.remove(index),
             None => {
                 let card = new();
                 card.node().set(id);
-                list.insert_child_after(card.root(), last.as_ref());
                 card
             }
         };
+        list.insert_child_after(card.root(), last.as_ref());
         last = Some(card.root().clone());
         cards.borrow_mut().push(card);
     }
@@ -308,23 +267,11 @@ fn system_card(audio: &Rc<Audio>) -> Rc<Card> {
     card
 }
 
-/// Each noise model, the quality it reads as and what that quality does:
-/// the Voice filter's two, then the microphones' Maximum, on the processor and
-/// on a graphics card.
-fn qualities() -> [(&'static str, String, String); 4] {
+/// Each noise model, the quality it reads as and what that quality does.
+fn qualities() -> [(&'static str, String, String); 2] {
     [
         (MODELS[0], tr("Light"), tr("Uses less processing")),
         (MODELS[1], tr("High quality"), tr("Cleans the voice better")),
-        (
-            VOICE_ISOLATOR,
-            tr("Maximum"),
-            tr("Removes everything but the voice; needs a fast processor"),
-        ),
-        (
-            VOICE_ISOLATOR_VULKAN,
-            tr("Maximum (GPU)"),
-            tr("Removes everything but the voice; needs a graphics card with Vulkan 1.3"),
-        ),
     ]
 }
 
@@ -337,38 +284,22 @@ pub(crate) fn quality_name(model: &str) -> Option<String> {
         .map(|(_, name, _)| name)
 }
 
-/// Light or High quality, as the Voice filter offers them, and for a
-/// `microphone` Maximum too where this computer runs it, the graphics card's
-/// disabled once no card is found to run it, each toggle
-/// named by its model, the group named `name` for a screen reader.
-pub(crate) fn quality_group(name: &str, microphone: bool) -> adw::ToggleGroup {
+/// Light or High quality, as the Voice filter and the microphones offer
+/// them, each toggle named by its model, the group named `name` for a
+/// screen reader.
+pub(crate) fn quality_group(name: &str) -> adw::ToggleGroup {
     let quality = adw::ToggleGroup::builder()
         .css_classes(["small"])
         .valign(gtk::Align::Center)
         .build();
-    let offered = if microphone && voice_isolator_runs() {
-        4
-    } else {
-        2
-    };
-    for (model, label, tip) in qualities().into_iter().take(offered) {
-        let toggle = adw::Toggle::builder()
-            .name(model)
-            .label(&label)
-            .tooltip(tip)
-            .build();
-        if model == VOICE_ISOLATOR_VULKAN {
-            // Usable until the answer: a disabled toggle cannot show that it
-            // is the one chosen, and the microphone app refuses it anyway.
-            let toggle = toggle.downgrade();
-            glib::spawn_future_local(async move {
-                let runs = gio::spawn_blocking(voice_isolator_gpu_runs).await;
-                if let (Ok(false), Some(toggle)) = (runs, toggle.upgrade()) {
-                    toggle.set_enabled(false);
-                }
-            });
-        }
-        quality.add(toggle);
+    for (model, label, tip) in qualities() {
+        quality.add(
+            adw::Toggle::builder()
+                .name(model)
+                .label(&label)
+                .tooltip(tip)
+                .build(),
+        );
     }
     quality
         .upcast_ref::<gtk::Widget>()
@@ -558,10 +489,6 @@ impl Programs {
         self.show_sections(graph.is_some(), playing.is_empty(), recording.is_empty());
         let Some(graph) = graph else {
             self.show_system(None);
-            // The window's own banner says the sound service stopped.
-            crate::processing::say_fault(&self.banner, None);
-            self.voice_card.show(false, (false, &[]), None);
-            self.voice_shown.replace(None);
             return;
         };
         let link = self.voice.upgrade();
@@ -618,7 +545,7 @@ impl Programs {
             .zip(&named)
         {
             program.show(
-                (graph, &state.multi_output.outputs),
+                graph,
                 node,
                 (&stream_voice(node), player),
                 titles,
@@ -729,40 +656,29 @@ impl Programs {
     /// shown: why it cannot act, and its settings while a program playing
     /// has its voice highlighted.
     fn show_filter(&self, shown: VoiceShown) {
-        let (readiness, settings, cleaned) = &shown;
-        self.show_voice_banner(readiness);
         if self.voice_shown.borrow().as_ref() == Some(&shown) {
             return;
         }
-        let shows = voice_usable(readiness) && !cleaned.is_empty() && settings.is_some();
-        let focus = self.page.root().and_then(|root| root.focus());
-        let focus_lost =
-            !shows && focus.is_some_and(|focus| focus.is_ancestor(&self.voice_card.root));
+        let (readiness, settings, cleaned) = &shown;
+        self.show_voice_banner(readiness);
         self.voice_card.show(
-            shows,
+            voice_usable(readiness) && !cleaned.is_empty() && settings.is_some(),
             (*readiness == Readiness::Starting, cleaned),
             settings.as_ref(),
         );
-        if focus_lost {
-            self.page.child_focus(gtk::DirectionType::TabForward);
-        }
         self.voice_shown.replace(Some(shown));
     }
 
     /// Why the voice cannot be highlighted, with the action that fixes it.
     fn show_voice_banner(&self, readiness: &Readiness) {
-        // WirePlumber in a loop loads nothing: the banner over every page
-        // says that.
-        let looping = self.audio.upgrade().is_some_and(|audio| audio.looping());
-        let problem = voice_problem(readiness)
-            .filter(|_| !(looping && *readiness == Readiness::NotLoaded))
-            .map(|(message, fix)| (message, fix.label()));
-        crate::processing::say_fault(
-            &self.banner,
-            problem
-                .as_ref()
-                .map(|(message, action)| (message.as_str(), Some(action.as_str()))),
-        );
+        let (message, action) = match voice_problem(readiness) {
+            Some((message, fix)) => (message, Some(fix.label())),
+            None => (String::new(), None),
+        };
+        // A banner's title is markup.
+        self.banner.set_title(&glib::markup_escape_text(&message));
+        self.banner.set_button_label(action.as_deref());
+        self.banner.set_revealed(!message.is_empty());
     }
 
     /// The media player of the program playing `node`, if one matches.
@@ -855,7 +771,7 @@ impl Programs {
         }
     }
 
-    /// What the sidebar says: "2 playing · 1 on the microphone · 1
+    /// What the sidebar says: "2 playing · 1 using the microphone · 1
     /// recording sound", the last of sound that plays, or "Nothing playing".
     pub fn summary(graph: &Graph) -> String {
         let counted = |count: usize, one: &str, many: &str| {
@@ -863,10 +779,7 @@ impl Programs {
             gettextrs::ngettext(one, many, forms).replace("{count}", &count.to_string())
         };
         let mut parts = Vec::new();
-        let playing = playing(graph)
-            .into_iter()
-            .filter(|node| node.state == NodeState::Running)
-            .count();
+        let playing = playing(graph).len();
         if playing > 0 {
             parts.push(counted(playing, "{count} playing", "{count} playing"));
         }
@@ -877,8 +790,8 @@ impl Programs {
         if !microphones.is_empty() {
             parts.push(counted(
                 microphones.len(),
-                "{count} on the microphone",
-                "{count} on the microphone",
+                "{count} using the microphone",
+                "{count} using the microphone",
             ));
         }
         if !outputs.is_empty() {

@@ -12,10 +12,8 @@
 use crate::client::{Client, Command, Failure};
 use crate::tr;
 use bigsound_core::voice::Readiness;
-use gtk::{gio, glib};
-use libadwaita as adw;
+use gtk::gio;
 use serde::Deserialize;
-use std::rc::Rc;
 
 /// One check of the doctor.
 #[derive(Debug, Default, PartialEq, Deserialize)]
@@ -70,19 +68,9 @@ impl Doctor {
         lines.join("\n") + "\n"
     }
 
-    /// The checks that found a problem, without the settings' while the sound
-    /// service, which holds them, does not answer.
+    /// The checks that found a problem.
     pub(crate) fn points(&self) -> impl Iterator<Item = &Check> {
-        let problem = |check: &&Check| check.status == "problem";
-        let away = self
-            .checks
-            .iter()
-            .filter(problem)
-            .any(|check| check.id == "pipewire.dump");
-        self.checks
-            .iter()
-            .filter(problem)
-            .filter(move |check| !(away && check.id == "state.read"))
+        self.checks.iter().filter(|check| check.status == "problem")
     }
 }
 
@@ -156,7 +144,7 @@ impl Fix {
 
     /// Carry it out through `client`; Reload leaves processing off when
     /// `enabled` is false.
-    pub async fn apply(self, client: &Rc<Client>, enabled: bool) -> Result<(), Failure> {
+    pub async fn apply(self, client: &Client, enabled: bool) -> Result<(), Failure> {
         match self {
             Fix::Reload => {
                 let mut reload = vec![Command::Enabled(false)];
@@ -169,24 +157,6 @@ impl Fix {
             Fix::RestartSoundService => client.restart_sound_service().await,
             Fix::TryAgain => client.call(vec![Command::ResetFaults]).await,
         }
-    }
-
-    /// Carry it out from the button of `banner`; a failure shows over it.
-    pub fn press(self, client: Rc<Client>, enabled: bool, banner: adw::Banner) {
-        glib::spawn_future_local(async move {
-            if let Err(error) = self.apply(&client, enabled).await {
-                match self {
-                    Fix::RestartWirePlumber | Fix::RestartSoundService => {
-                        crate::restart_failed(&banner, &error);
-                    }
-                    Fix::Reload | Fix::TryAgain => crate::show_error(
-                        &banner,
-                        &tr("Could not apply the change"),
-                        &crate::cause(&error),
-                    ),
-                }
-            }
-        });
     }
 }
 
@@ -227,7 +197,7 @@ fn file_point(check: &Check) -> String {
 
 /// The copy in use, which hides the package's, with `home` as ~ and
 /// isolated, so a right-to-left sentence keeps its words in their places.
-pub(crate) fn shortened(path: &str, home: &std::path::Path) -> String {
+fn shortened(path: &str, home: &std::path::Path) -> String {
     let path = match std::path::Path::new(path).strip_prefix(home) {
         Ok(inside) if !home.as_os_str().is_empty() => format!("~/{}", inside.display()),
         _ => path.to_owned(),
@@ -281,10 +251,7 @@ pub(crate) fn point(check: &Check) -> (String, Option<Fix>) {
     let (sentence, fix) = match check.id.as_str() {
         id if id.starts_with("files.") => (file_point(check), None),
         "device.graph" => graph_point(check),
-        "pipewire.dump" => (
-            tr("The sound service did not answer."),
-            Some(Fix::RestartSoundService),
-        ),
+        "pipewire.dump" => (tr("The sound service did not answer."), None),
         "plugins.load" => (tr("Part of BigSound's enhancements do not load."), None),
         "plugins.search-path" => (
             tr("The sound service does not find part of BigSound's enhancements."),
@@ -321,10 +288,6 @@ pub(crate) fn point(check: &Check) -> (String, Option<Fix>) {
             tr("One of the enhancements stopped working, and the sound plays without it."),
             Some(Fix::Reload),
         ),
-        "wireplumber.configuration" if check.values.get("outdated").is_some() => {
-            let fault = crate::running::Fault::Outdated;
-            (fault.sentence(), Some(fault.fix()))
-        }
         "wireplumber.configuration" => (
             tr(
                 "The sound service has not loaded BigSound's configuration, so no device is processed.",
@@ -644,12 +607,6 @@ mod tests {
                 "wireplumber.configuration",
                 json!({}),
                 "The sound service has not loaded BigSound's configuration, so no device is processed.",
-                Some(Fix::RestartWirePlumber),
-            ),
-            (
-                "wireplumber.configuration",
-                json!({"outdated": true}),
-                "BigSound was updated. Restart the sound service to finish the update.",
                 Some(Fix::RestartWirePlumber),
             ),
             (

@@ -4,7 +4,6 @@
 use crate::{n, naming, tr};
 pub use bigsound_core::profiles::ORIGINAL;
 use bigsound_core::profiles::Target as Bundled;
-use bigsound_core::state::State;
 use gtk::gio;
 
 /// One target: the profile behind it and the words of its choice, which
@@ -102,25 +101,6 @@ pub fn of_profile(profile: &str) -> Option<&'static Target> {
 /// How a profile reads on screen: a target's title, else the preset's name.
 pub fn title(profile: &str) -> String {
     of_profile(profile).map_or_else(|| profile.to_string(), Target::title)
-}
-
-/// What Original sound turns off on the device in use of `state`, and why
-/// where the person cannot choose otherwise.
-pub fn original_detail(state: &State) -> String {
-    if state.device_multichannel {
-        tr("More than two channels: BigSound plays each one as it comes")
-    } else {
-        tr("No enhancements: night mode, equalizer and adjustments are off")
-    }
-}
-
-/// Why the device in use of `state`, in Original sound, plays no correction.
-pub fn no_correction(state: &State) -> String {
-    if state.device_multichannel {
-        tr("BigSound corrects only outputs with two channels")
-    } else {
-        tr("Original sound plays no correction; choose another optimization to use one")
-    }
 }
 
 /// The icon of a saved preset's tile.

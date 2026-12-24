@@ -6,7 +6,7 @@ use crate::{announce, cause, refuse_file, show_error, targets, tr};
 use big_gtk_kit::alert::Alert;
 use big_gtk_kit::file_dialog::{self, FileRequest};
 use bigsound_core::Error;
-use bigsound_core::presets::{PRESETS_LIMIT, check_preset_name};
+use bigsound_core::presets::check_preset_name;
 use bigsound_core::state::State;
 use gtk::prelude::*;
 use gtk::{gio, glib};
@@ -225,8 +225,6 @@ fn next_name(state: &State) -> String {
 pub struct Presets {
     state: Rc<RefCell<State>>,
     client: Weak<Client>,
-    /// The output in use as every page names it.
-    device: RefCell<String>,
 }
 
 impl Presets {
@@ -234,13 +232,7 @@ impl Presets {
         Rc::new(Presets {
             state: state.clone(),
             client: client.clone(),
-            device: RefCell::default(),
         })
-    }
-
-    /// Name the output in use `device` where a saved profile is announced.
-    pub fn name_device(&self, device: &str) {
-        self.device.replace(device.to_owned());
     }
 
     /// The actions of the tile of preset `name`, whose menu is `menu`.
@@ -329,7 +321,7 @@ impl Presets {
             opener,
             &tr("Save as profile"),
             Some(&tr(
-                "Keeps the type of device and what you changed in Adjust to my taste. Volumes and devices are left out.",
+                "Keeps the optimization, the depth, the quick and advanced settings, the equalizer and the depth simulation. Volumes and devices are left out.",
             )),
             &name,
             &tr("Save"),
@@ -344,7 +336,7 @@ impl Presets {
                     let commands = vec![Command::SaveProfile(name.clone()), Command::Profile(name.clone())];
                     match client.call(commands).await {
                         Ok(()) => {
-                            let device = presets.device.borrow().clone();
+                            let device = presets.state.borrow().device_description.clone();
                             // The tile of the preset shows it chosen.
                             announce(
                                 &widget,
@@ -466,7 +458,6 @@ impl Presets {
             };
             // A preset file is read within its size limit, a SOFA file in it
             // included.
-            let unopened = format!("opening {}: ", path.display());
             match client.import_file(path).await {
                 // Choose shows its tile, focused, and says it was imported.
                 Ok(name) => opener
@@ -477,16 +468,6 @@ impl Presets {
                         tr("“{file}” is not a profile BigSound can use.").replace("{file}", &shown);
                     presets.refuse(&opener, &body, &import_refusal(&said));
                 }
-                Err(Failure::State(Error::Failed(said))) if said.starts_with(&unopened) => {
-                    let body = tr("Could not read “{file}”.").replace("{file}", &shown);
-                    presets.refuse(&opener, &body, &said);
-                }
-                Err(Failure::State(Error::LimitsExceeded(_))) => show_error(
-                    &opener,
-                    &tr("Could not import the profile"),
-                    &tr("BigSound keeps at most {count} profiles. Delete one and import again.")
-                        .replace("{count}", &PRESETS_LIMIT.to_string()),
-                ),
                 Err(error) => {
                     show_error(&opener, &tr("Could not import the profile"), &cause(&error))
                 }
@@ -547,7 +528,7 @@ impl Presets {
 
     /// Choose where preset `name` (the settings in use for `None`) goes,
     /// and write it there.
-    fn export(self: &Rc<Self>, name: Option<String>, opener: &gtk::Widget) {
+    fn export(&self, name: Option<String>, opener: &gtk::Widget) {
         let Some(window) = opener.root().and_downcast::<gtk::Window>() else {
             return;
         };
@@ -560,11 +541,9 @@ impl Presets {
         let shown = name
             .clone()
             .unwrap_or_else(|| next_name(&self.state.borrow()));
-        let presets = Rc::downgrade(self);
         glib::spawn_future_local(async move {
             let request = Self::file_request(
-                // A name may hold the separator of folders, a file's cannot.
-                FileRequest::save_file(format!("{}{EXTENSION}", shown.replace('/', "-"))),
+                FileRequest::save_file(format!("{shown}{EXTENSION}")),
                 &tr("Export profile"),
             );
             let file = file_dialog::present_future(Some(&window), request).await;
@@ -577,7 +556,7 @@ impl Presets {
                     tr("{uri} is not a file on this computer.").replace("{uri}", &file.uri());
                 return show_error(&opener, &tr("Could not export the profile"), &reason);
             };
-            match client.export_file(name.clone(), shown, path).await {
+            match client.export_file(name, shown, path).await {
                 Ok(()) => {
                     let base = |file: &gio::File| {
                         file.basename()
@@ -596,22 +575,7 @@ impl Presets {
                     );
                 }
                 Err(error) => {
-                    let body = tr("BigSound could not write {file}.")
-                        .replace("{file}", &file.parse_name());
-                    let again = opener.downgrade();
-                    refuse_file(
-                        &opener,
-                        &tr("Could not export the profile"),
-                        &body,
-                        &cause(&error),
-                        move || {
-                            if let (Some(presets), Some(opener)) =
-                                (presets.upgrade(), again.upgrade())
-                            {
-                                presets.export(name, &opener);
-                            }
-                        },
-                    );
+                    show_error(&opener, &tr("Could not export the profile"), &cause(&error));
                 }
             }
         });

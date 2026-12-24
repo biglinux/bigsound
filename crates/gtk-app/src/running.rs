@@ -64,8 +64,6 @@ pub enum Fault {
     Stopped,
     /// WirePlumber does not run BigSound's configuration.
     NotLoaded,
-    /// WirePlumber runs the scripts of an earlier BigSound.
-    Outdated,
     /// A failed plugin, by its label, keeps BigSound's graph out of the
     /// device in use.
     Device(String),
@@ -83,9 +81,6 @@ impl Fault {
             Running::NotLoaded => return Some(Fault::NotLoaded),
             _ => {}
         }
-        if state.enabled && state.scripts_outdated {
-            return Some(Fault::Outdated);
-        }
         if let Some(label) = state.device_fault.as_ref().filter(|_| state.enabled) {
             return Some(Fault::Device(label.clone()));
         }
@@ -99,9 +94,6 @@ impl Fault {
             Fault::NotLoaded => tr(
                 "The sound service has not loaded BigSound's configuration, so no device is processed.",
             ),
-            Fault::Outdated => {
-                tr("BigSound was updated. Restart the sound service to finish the update.")
-            }
             Fault::Device(label) => device_fault(label),
             Fault::Modules(modules) => modules_failure(modules),
         }
@@ -110,7 +102,7 @@ impl Fault {
     pub fn fix(&self) -> Fix {
         match self {
             Fault::Stopped => Fix::RestartSoundService,
-            Fault::NotLoaded | Fault::Outdated => Fix::RestartWirePlumber,
+            Fault::NotLoaded => Fix::RestartWirePlumber,
             Fault::Device(_) => Fix::TryAgain,
             Fault::Modules(_) => Fix::Reload,
         }
@@ -320,14 +312,6 @@ mod tests {
             assert_eq!(Fault::of_output(state, true), Some(Fault::Stopped));
         }
         assert_eq!(Fault::Stopped.fix(), Fix::RestartSoundService);
-        // Scripts of an earlier release may not know the failed plugin.
-        let outdated = State {
-            scripts_outdated: true,
-            device_fault: Some("big_loud".into()),
-            ..live()
-        };
-        assert_eq!(Fault::of_output(&outdated, false), Some(Fault::Outdated));
-        assert_eq!(Fault::Outdated.fix(), Fix::RestartWirePlumber);
     }
 
     /// A mark that keeps the echo canceler out, as `processing.lua` tells

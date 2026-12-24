@@ -80,37 +80,20 @@ pub(super) async fn change(
             tr("Remove and restart"),
         )
     };
-    let owned = node.to_owned();
-    write_and_restart(
-        widget,
-        client,
-        (&body.replace("{device}", device), &accept),
-        move || device_rules::set(&owned, adjustment, wanted),
-    )
-    .await
-}
-
-/// Ask over `widget` with `body` and the button `accept`, then run `write` and
-/// restart WirePlumber through `client`; the answer is [`change`]'s.
-pub(crate) async fn write_and_restart(
-    widget: &gtk::Widget,
-    client: &Weak<Client>,
-    (body, accept): (&str, &str),
-    write: impl FnOnce() -> std::io::Result<()> + Send + 'static,
-) -> Option<bool> {
     let alert = Alert::new(
         Some(widget),
         Some(&tr("Restart the sound service?")),
-        Some(body),
+        Some(&body.replace("{device}", device)),
     );
     alert.add_response("cancel", &tr("Cancel"));
-    alert.add_response("restart", accept);
+    alert.add_response("restart", &accept);
     alert.set_default_response(Some("cancel"));
     alert.set_close_response("cancel");
     if alert.choose_future().await != "restart" {
         return None;
     }
-    let written = gio::spawn_blocking(write)
+    let owned = node.to_owned();
+    let written = gio::spawn_blocking(move || device_rules::set(&owned, adjustment, wanted))
         .await
         .unwrap_or_else(|_| Err(std::io::Error::other("the change did not finish")));
     if let Err(error) = written {

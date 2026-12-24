@@ -303,9 +303,8 @@ impl EqPanel {
         let gain = f64::from(limits.gain);
         let freq = (f64::from(limits.freq.0), f64::from(limits.freq.1));
         let q = (f64::from(limits.q.0), f64::from(limits.q.1));
-        let titled = |title: String, unit| format!("{title} ({})", with_unit("", unit).trim());
-        let frequency = spin(&titled(tr("Frequency"), Unit::Hz), freq, 1.0, 0);
-        let gain = spin(&titled(tr("Gain"), Unit::Db), (-gain, gain), 0.1, 1);
+        let frequency = spin(&tr("Frequency"), freq, 1.0, 0);
+        let gain = spin(&tr("Gain"), (-gain, gain), 0.1, 1);
         let width = spin(&tr("Width"), q, 0.01, 2);
         let auto_volume = adw::SwitchRow::builder()
             .use_markup(false)

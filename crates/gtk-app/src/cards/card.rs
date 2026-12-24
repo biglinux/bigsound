@@ -69,19 +69,18 @@ fn head() -> (gtk::Box, gtk::Image, gtk::Label, gtk::Label) {
     (head, tile, title, model)
 }
 
-/// A choice of the card: `words` over its dropdown and what follows it, each
-/// as wide as the card, so none cuts the name of what is chosen.
-fn captioned(words: &str, parts: &[&gtk::Widget]) -> gtk::Box {
+/// "Mode of this device" over the mode's dropdown and what the mode
+/// costs.
+fn mode_column(profile: &gtk::DropDown, consequence: &gtk::Label) -> gtk::Box {
     let caption = text(&["caption", "dim-label"]);
-    caption.set_text(words);
+    caption.set_text(&tr("Mode of this device"));
     let column = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .spacing(4)
         .build();
     column.append(&caption);
-    for part in parts {
-        column.append(*part);
-    }
+    column.append(profile);
+    column.append(consequence);
     column
 }
 
@@ -113,6 +112,19 @@ fn formats_link() -> gtk::Button {
         words.set_xalign(0.0);
     }
     link
+}
+
+/// "Wireless sound quality (codec)" with its choice, `codec`, at the end of the line.
+fn codec_line(codec: &gtk::DropDown) -> gtk::Box {
+    codec.add_css_class("flat");
+    // A title as the microphone's feature line under it has.
+    let name = text(&["heading"]);
+    name.set_text(&tr("Wireless sound quality (codec)"));
+    name.set_hexpand(true);
+    let line = gtk::Box::builder().spacing(10).build();
+    line.append(&name);
+    line.append(codec);
+    line
 }
 
 /// What to check when the mode in use of `card` cannot be used now.
@@ -159,7 +171,7 @@ impl Card {
         let codecs = gtk::StringList::new(&[]);
         let codec_choices: Rc<RefCell<Vec<Choice>>> = Rc::default();
         let codec = dropdown(&codecs, &codec_choices);
-        let codec_line = captioned(&tr("Wireless sound quality (codec)"), &[codec.upcast_ref()]);
+        let codec_line = codec_line(&codec);
         let (microphone_line, microphone, microphone_note) =
             feature_line(&tr("Turn on the headset's microphone by itself"), "");
         let separator = gtk::Separator::new(gtk::Orientation::Horizontal);
@@ -175,11 +187,7 @@ impl Card {
             gtk::AccessibleRole::Group,
             &[
                 head.upcast_ref(),
-                captioned(
-                    &tr("Mode of this device"),
-                    &[profile.upcast_ref(), consequence.upcast_ref()],
-                )
-                .upcast_ref(),
+                mode_column(&profile, &consequence).upcast_ref(),
                 warning.upcast_ref(),
                 no_microphone.upcast_ref(),
                 link.upcast_ref(),

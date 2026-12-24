@@ -104,7 +104,7 @@ fn diagnosed(outcome: &Outcome) -> Vec<Section> {
         Outcome::Failed { cause, .. } => {
             return vec![Section {
                 title: tr("The diagnostic did not run: {cause}").replace("{cause}", cause),
-                lines: vec![format!("BigSound {}", bigsound_core::VERSION)],
+                lines: vec![format!("BigSound {}", env!("CARGO_PKG_VERSION"))],
             }];
         }
     };
@@ -144,31 +144,9 @@ fn diagnosed(outcome: &Outcome) -> Vec<Section> {
     vec![system, points]
 }
 
-/// The plugins that failed: those of the fault files `standing`, which go
-/// with the graph, and those the doctor's `outcome` says a mark keeps out.
-fn faults(standing: &[String], outcome: &Outcome) -> Vec<String> {
-    let mut labels = standing.to_vec();
-    if let Outcome::Report(doctor) = outcome {
-        for check in doctor.points() {
-            let value = |name| check.values.get(name).and_then(|value| value.as_str());
-            labels.extend(
-                match check.id.as_str() {
-                    "device.fault" => value("plugin"),
-                    "microphone.capturing" | "microphone.echo-canceler" => value("fault"),
-                    _ => None,
-                }
-                .map(str::to_owned),
-            );
-        }
-    }
-    labels.sort();
-    labels.dedup();
-    labels
-}
-
-/// What `gathered` read of the units, the plugins that failed as `faults`
-/// names them, and the journal's lines; what could not be read says why.
-fn read_here(gathered: &Gathered, faults: Vec<String>) -> (Vec<Section>, Vec<String>) {
+/// What `gathered` read of the units and the plugin faults, and the
+/// journal's lines; what could not be read says why.
+fn read_here(gathered: &Gathered) -> (Vec<Section>, Vec<String>) {
     let titled = |title: String| Section {
         title,
         lines: Vec::new(),
@@ -183,12 +161,12 @@ fn read_here(gathered: &Gathered, faults: Vec<String>) -> (Vec<Section>, Vec<Str
             titled(tr("Units: could not be read ({cause})").replace("{cause}", &error.to_string()))
         }
     };
-    let faults = if faults.is_empty() {
+    let faults = if gathered.faults.is_empty() {
         titled(tr("BigSound plugin faults: none"))
     } else {
         Section {
             title: tr("BigSound plugin faults"),
-            lines: faults,
+            lines: gathered.faults.clone(),
         }
     };
     let mut sections = vec![units, faults];
@@ -236,7 +214,7 @@ fn draft(
     }
     let mut sections = diagnosed(outcome);
     sections.push(devices(graph));
-    let (read, journal) = read_here(gathered, faults(&gathered.faults, outcome));
+    let (read, journal) = read_here(gathered);
     sections.extend(read);
     Draft {
         opening,

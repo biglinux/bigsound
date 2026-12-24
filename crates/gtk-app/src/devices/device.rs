@@ -10,7 +10,6 @@ use super::formats::formats_row;
 use super::hearing_test::HearingTest;
 use super::leveling::{Leveling, follows};
 use super::listen_back::ListenBack;
-use super::name::GivenName;
 use crate::audio::Audio;
 use crate::choices::{Choice, choices_factory, replace_strings};
 use crate::client::{Command, HEADPHONE, SPEAKER};
@@ -111,7 +110,6 @@ pub(super) struct Device {
     pub(super) node: Rc<Cell<GlobalId>>,
     /// The node's name, which BigSound's question names.
     pub(super) node_name: RefCell<String>,
-    given_name: Rc<GivenName>,
     /// The card and the socket in use, for the writes of ⌄.
     socket: Cell<Option<(GlobalId, i32)>>,
     port: adw::ComboRow,
@@ -420,8 +418,6 @@ impl Device {
             .selection_mode(gtk::SelectionMode::None)
             .css_classes(["strip-details"])
             .build();
-        let given_name = GivenName::new(&page.client);
-        list.append(&given_name.row);
         list.append(&strip.channels_section());
         list.append(&port);
         let leveling = (!output).then(|| Leveling::new(&page.client));
@@ -455,7 +451,6 @@ impl Device {
             more_icon,
             node,
             node_name: RefCell::default(),
-            given_name,
             socket: Cell::new(None),
             port,
             ports,
@@ -726,10 +721,6 @@ impl Device {
         } else {
             tr("In use")
         });
-        // The protection plays only in the graph of the output in use.
-        self.strip
-            .protection
-            .set_visible(in_use && node.name == state.device && state.enabled && !original);
         self.strip.show(graph.volume_of(node.id));
         self.strip.tone(tone_on(graph, node));
         self.clips.set(takes_clip_mark(node, in_use, state));
@@ -745,7 +736,6 @@ impl Device {
                 )]);
             hearing.show(graph, in_use.then_some(node));
         }
-        self.given_name.show(node, &naming.name);
         self.show_details(graph, node, &naming.name);
         if let Some(leveling) = &self.leveling {
             let volume = graph.volume_of(node.id);
@@ -754,11 +744,7 @@ impl Device {
                 volume.is_some_and(|volume| volume.muted),
             );
             leveling.show(&node.name, &naming.name, reading, in_use, state);
-            let range = state
-                .levels
-                .get(&node.name)
-                .filter(|kept| kept.automatic)
-                .and_then(|kept| kept.range);
+            let range = state.levels.get(&node.name).and_then(|kept| kept.range);
             let said = range.map(|(low, high)| {
                 let shown = tr("Automatic, {low}–{high}%")
                     .replace("{low}", &low.to_string())

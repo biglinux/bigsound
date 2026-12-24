@@ -17,7 +17,6 @@ use crate::client::{Client, Command, drag_chain, send};
 use crate::equalizer::voice::{VoiceEqualizer, Writes};
 use crate::naming::naming;
 use crate::report::Fix;
-use crate::running::Fault;
 use crate::tr;
 use bigsound_audio::{GlobalId, Graph, SPECTRUM_BANDS};
 use bigsound_core::metadata::{Capturing, Hosted};
@@ -27,6 +26,7 @@ use bigsound_core::microphone_chains::{
 use bigsound_core::state::State;
 use card::MicrophoneCard;
 use cleaning::Cleaning;
+use gtk::glib;
 use gtk::prelude::*;
 use libadwaita as adw;
 use std::cell::{Cell, RefCell};
@@ -152,18 +152,13 @@ fn echo_off() -> String {
 }
 
 /// What echo removal does now, as `processing.lua` tells in `told`, for
-/// the settings `shared`, while BigSound's configuration is `loaded`.
-fn canceler_note(shared: &SharedView, told: Option<&Hosted>, loaded: bool) -> String {
+/// the settings `shared`.
+fn canceler_note(shared: &SharedView, told: Option<&Hosted>) -> String {
     if !shared.mic {
         return tr("Off while the microphone filters are off");
     }
     let Some(told) = told else {
-        // Without BigSound's configuration no answer comes.
-        return if loaded {
-            tr("Checking")
-        } else {
-            tr("Not running")
-        };
+        return tr("Checking");
     };
     match (told.loaded, told.reason.as_str()) {
         (true, _) => tr("People on the call do not hear their own voice back"),
@@ -242,10 +237,9 @@ type InUse = Option<(GlobalId, String, String)>;
 
 pub struct Speak {
     pub page: gtk::ScrolledWindow,
-    /// What keeps the filters out of the microphone in use, with the button
-    /// that fixes it, as Listen's banner says it.
+    /// A failed plugin that keeps the filters out of the microphone in use,
+    /// with Try again, as Listen's banner says it.
     banner: adw::Banner,
-    banner_fix: Rc<Cell<Fix>>,
     /// The voice's equalizer, a page of its own.
     pub voice_equalizer: Rc<VoiceEqualizer>,
     card: Rc<MicrophoneCard>,
@@ -273,6 +267,7 @@ impl Speak {
         let cleaning = Cleaning::new(&writer);
         let voice_equalizer = VoiceEqualizer::new(writes(&writer));
         let banner = crate::processing::fault_banner();
+        banner.set_button_label(Some(&Fix::TryAgain.label()));
         let page = crate::layout::scrolled_column(
             crate::layout::PAGE_TOP,
             &[
@@ -284,19 +279,11 @@ impl Speak {
                 cleaning.voice_card.upcast_ref(),
             ],
         );
-        let banner_fix = Rc::new(Cell::new(Fix::TryAgain));
-        let (pressed, fixing) = (Rc::clone(&banner_fix), client.clone());
-        banner.connect_button_clicked(move |banner| {
-            if let Some(client) = fixing.upgrade() {
-                // Only Reload, no fix of a microphone, asks whether
-                // processing is on.
-                pressed.get().press(client, true, banner.clone());
-            }
-        });
+        let try_again = client.clone();
+        banner.connect_button_clicked(move |banner| send(&try_again, banner, Command::ResetFaults));
         let speak = Rc::new(Speak {
             page,
             banner,
-            banner_fix,
             voice_equalizer,
             card,
             cleaning,
@@ -352,16 +339,10 @@ impl Speak {
             .and_then(|(_, name, _)| Capturing::of(&state.microphones, name))
             .map(|(_, told)| told);
         let canceler = state.canceler.as_ref();
-        let label = told
-            .and_then(|told| told.fault.as_deref())
-            .or_else(|| canceler?.fault.as_deref());
-        // An update to finish is no failure.
-        crate::processing::set_class(&self.banner, "error", !state.scripts_outdated);
-        self.show_fault(if state.scripts_outdated {
-            Some((Fault::Outdated.sentence(), Fault::Outdated.fix()))
-        } else {
-            label.map(|label| (crate::running::microphone_fault(label), Fix::TryAgain))
-        });
+        self.show_fault(
+            told.and_then(|told| told.fault.as_deref())
+                .or_else(|| canceler?.fault.as_deref()),
+        );
         let fallback = told.and_then(|told| told.fallback.as_deref());
         let device = in_use.as_ref().map(|(_, _, device)| device.clone());
         let read = Some((chain.clone(), state.shared.clone()));
@@ -379,7 +360,6 @@ impl Speak {
             (device.as_deref(), fallback),
         );
         self.card.show_chain(chain.as_ref(), fresh, again);
-        self.card.show_automatic(&state);
         self.voice_equalizer
             .show(chain.as_ref().map(|chain| &chain.view));
         // Unread settings are the app's defaults, the limiter on.
@@ -388,28 +368,21 @@ impl Speak {
         self.writer.updating.set(false);
     }
 
-    /// Whether the banner shows.
+    /// Whether the banner says a microphone's filters failed.
     pub fn faulted(&self) -> bool {
         self.banner.is_revealed()
     }
 
-    /// The banner with a `fault`'s sentence and fix; it takes no room
-    /// without one.
-    fn show_fault(&self, fault: Option<(String, Fix)>) {
-        let label = fault.as_ref().map(|(_, fix)| fix.label());
-        if fault.is_some() {
-            self.banner.set_visible(true);
-        }
-        crate::processing::say_fault(
-            &self.banner,
-            fault
-                .as_ref()
-                .map(|(said, _)| (said.as_str(), label.as_deref())),
-        );
-        if let Some((_, fix)) = fault {
-            self.banner_fix.set(fix);
-        } else {
-            self.banner.set_visible(false);
+    /// The banner while the plugin `fault` keeps the filters out of the
+    /// microphone in use, or the echo canceler out; it takes no room
+    /// otherwise.
+    fn show_fault(&self, fault: Option<&str>) {
+        let said = fault.map(crate::running::microphone_fault);
+        self.banner.set_visible(said.is_some());
+        self.banner.set_revealed(said.is_some());
+        if let Some(said) = said {
+            // A banner's title is markup.
+            self.banner.set_title(&glib::markup_escape_text(&said));
         }
     }
 
@@ -486,15 +459,14 @@ mod tests {
         ];
         for (loaded, reason, said) in rows {
             assert_eq!(
-                canceler_note(&on, Some(&told(loaded, reason)), true),
+                canceler_note(&on, Some(&told(loaded, reason))),
                 said,
                 "{reason}"
             );
         }
-        assert_eq!(canceler_note(&on, None, true), "Checking");
-        assert_eq!(canceler_note(&on, None, false), "Not running");
+        assert_eq!(canceler_note(&on, None), "Checking");
         assert_eq!(
-            canceler_note(&SharedView::default(), Some(&told(true, "on")), true),
+            canceler_note(&SharedView::default(), Some(&told(true, "on"))),
             "Off while the microphone filters are off"
         );
     }

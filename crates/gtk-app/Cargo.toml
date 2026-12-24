@@ -31,8 +31,6 @@ zbus.workspace = true
 gettext-rs = { version = "0.8", features = ["gettext-system"] }
 # SIGTERM for the calibration and voice recording the window cancels.
 libc = "0.2"
-# What the crates above warn about.
-log = "0.4"
 serde.workspace = true
 serde_json.workspace = true
 

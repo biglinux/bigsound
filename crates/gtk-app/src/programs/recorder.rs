@@ -8,7 +8,7 @@ use super::Programs;
 use super::card::{LEAD_SIZE, card_box, show_level};
 use super::route::{self, RouteMenu, Section};
 use super::sides::{Moved, Sides};
-use crate::layout::{card_head, set_menu_usable, text};
+use crate::layout::{card_head, text};
 use crate::meter::{Meter, Size};
 use crate::naming::{naming, show_icon};
 use crate::tr;
@@ -331,7 +331,7 @@ impl Recorder {
         let mut sources: Vec<route::Place> = Vec::new();
         let mut chosen: Vec<String> = Vec::new();
         for stream in streams {
-            let (place, pinned) = route::place(graph, stream, (true, false), &[]);
+            let (place, pinned) = route::place(graph, stream, true, false);
             if !chosen.contains(&pinned) {
                 chosen.push(pinned);
             }
@@ -400,7 +400,7 @@ impl Recorder {
             self.from_word.set_text(&from);
         }
         let button = &self.from.button;
-        set_menu_usable(&self.from.button, !sources.is_empty());
+        self.from.set_usable(!sources.is_empty());
         let said = tr("Record from: {device}").replace("{device}", &from);
         big_gtk_kit::tooltip::name_control(button, &said);
         // Recordings sent to different places tick no choice.

@@ -470,9 +470,7 @@ pub(crate) enum Align {
 pub(crate) fn caption(widget: &impl IsA<gtk::Widget>, text: &str) -> gtk::pango::Layout {
     let layout = widget.create_pango_layout(Some(text));
     let mut font = layout.context().font_description().unwrap_or_default();
-    // GTK gives the size in pixels, the text's scale in it: set in points it
-    // would be scaled again.
-    font.set_absolute_size(f64::from(font.size()) * 0.8);
+    font.set_size(font.size() * 4 / 5);
     layout.set_font_description(Some(&font));
     layout
 }

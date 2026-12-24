@@ -10,7 +10,7 @@ use crate::controls::{
 };
 use crate::head_models::HeadModels;
 use crate::presets::Presets;
-use crate::processing::{OriginalNote, back_to_normal, changed_groups, way_row};
+use crate::processing::{back_to_normal, changed_groups, way_row};
 use crate::{n, targets, tr};
 use big_bass::control::{Control, hrtf};
 use bigsound_core::state::State;
@@ -127,7 +127,7 @@ fn head_group() -> (
     adw::PreferencesGroup,
     adw::ActionRow,
     gtk::Button,
-    OriginalNote,
+    gtk::Box,
     gtk::Box,
 ) {
     let restore = gtk::Button::builder()
@@ -144,12 +144,10 @@ fn head_group() -> (
     head.add_suffix(&restore);
     let group = adw::PreferencesGroup::new();
     group.add(&head);
-    let original = OriginalNote::new();
+    let original = crate::processing::original_note();
     let off = crate::processing::off_line();
-    for note in [&original.root, &off] {
-        note.set_margin_top(10);
-        group.add(note);
-    }
+    group.add(&original);
+    group.add(&off);
     (group, head, restore, original, off)
 }
 
@@ -223,13 +221,12 @@ fn amount_row(controls: &Controls) -> (adw::PreferencesRow, gtk::Scale) {
 }
 
 /// Enveloping sound's parts: its group, the four values with the line that
-/// describes the one chosen, the line about 5.1 and 7.1 on a headphone,
-/// and its fine settings: the head model, Amount and Speaker angle.
+/// describes the one chosen, and its fine settings: the head model,
+/// Amount and Speaker angle.
 struct Surround {
     group: adw::PreferencesGroup,
     depth: adw::ToggleGroup,
     hint: gtk::Label,
-    films: gtk::Label,
     head_models: Rc<HeadModels>,
     amount: (adw::PreferencesRow, gtk::Scale),
     angle: Rc<Angle>,
@@ -259,9 +256,6 @@ impl Surround {
             .build();
         values.append(&depth);
         values.append(&hint);
-        let films = crate::layout::text(&["caption", "dim-label"]);
-        films.set_text(&tr("Works with 5.1 and 7.1 sound"));
-        values.append(&films);
         let head_models = HeadModels::new(client, updating);
         let amount = amount_row(controls);
         let angle = Angle::new(
@@ -300,7 +294,6 @@ impl Surround {
             group,
             depth,
             hint,
-            films,
             head_models,
             amount,
             angle,
@@ -310,21 +303,19 @@ impl Surround {
 
 /// Stereo and protection: the stereo width and Clipping protection, and
 /// under them the fine settings, the ceiling and the release applying with
-/// the protection on: the group, the switch, the width's slider and those
-/// two rows with their sliders.
+/// the protection on: the group, the switch and those two rows with their
+/// sliders.
 fn protection_group(
     controls: &Controls,
 ) -> (
     adw::PreferencesGroup,
     gtk::Switch,
-    gtk::Scale,
     [(adw::PreferencesRow, gtk::Scale); 2],
 ) {
     let group = adw::PreferencesGroup::builder()
         .title(tr("Stereo and protection"))
         .build();
-    let width = controls.slider(detail("bigspace:width"), gtk::Orientation::Horizontal, true);
-    group.add(&value_row(&width));
+    group.add(&detail_row(controls, "bigspace:width"));
     let limiter = controls.switch("bigloud:limiter");
     group.add(&switch_row(
         &limiter,
@@ -343,7 +334,7 @@ fn protection_group(
     });
     fine.add_row(&detail_row(controls, "bigbass:loudness_db"));
     group.add(&fine);
-    (group, limiter, width.scale.clone(), limited)
+    (group, limiter, limited)
 }
 
 /// My profiles: Save as profile… and the way to the saved ones.
@@ -375,13 +366,11 @@ pub struct Taste {
     pub page: adw::PreferencesPage,
     /// Clipping protection, where the note above 100 % leads.
     pub limiter: gtk::Switch,
-    /// Stereo width.
-    width: gtk::Scale,
     /// The output over what the person changed, and Back to normal.
     head: adw::ActionRow,
     restore: gtk::Button,
     /// Why the settings are unavailable while the device plays Original sound.
-    original_note: OriginalNote,
+    original_note: gtk::Box,
     /// Why nothing here is heard while processing is off.
     off_note: gtk::Box,
     /// The groups of settings under the head, unavailable in either case.
@@ -425,14 +414,13 @@ impl Taste {
             &tr("Draw the sound's curve or correct your headphones' sound"),
         ));
         page.add(&equalizer);
-        let (protection, limiter, width, limited) = protection_group(controls);
+        let (protection, limiter, limited) = protection_group(controls);
         page.add(&protection);
         let (profiles, save) = profiles_group(presets);
         page.add(&profiles);
         let taste = Rc::new(Taste {
             page,
             limiter,
-            width,
             head,
             restore,
             original_note,
@@ -487,9 +475,7 @@ impl Taste {
 
     /// Name the output the settings apply to as the person calls it.
     pub fn show_device(&self, name: &str) {
-        let none = tr("No output");
-        self.head
-            .set_title(if name.is_empty() { &none } else { name });
+        self.head.set_title(name);
     }
 
     /// Show `state`; called with the shared `updating` flag set.
@@ -505,9 +491,9 @@ impl Taste {
         // BigSound refuses every write while the device plays Original
         // sound, and nothing here is heard while processing is off.
         let original = state.profile == targets::ORIGINAL;
-        self.original_note.sync(state);
+        self.original_note.set_visible(original);
         self.off_note.set_visible(!state.enabled && !original);
-        let settings = state.enabled && !original && !state.device.is_empty();
+        let settings = state.enabled && !original;
         self.save.set_sensitive(settings);
         self.restore.set_sensitive(settings);
         for group in &self.groups {
@@ -527,13 +513,12 @@ impl Taste {
         if held {
             big_gtk_kit::switch::set_active(&self.limiter, true);
         }
-        // A screen reader is told that a control rests only by the control
-        // itself, not by its group.
-        self.limiter.set_sensitive(settings && !held);
-        self.width.set_sensitive(settings);
+        self.limiter.set_sensitive(!held);
         for (row, scale) in &self.limited {
             row.set_sensitive(limiter);
-            scale.set_sensitive(settings && limiter);
+            // GTK reports a widget disabled to a screen reader only when the
+            // widget itself is insensitive, not its row.
+            scale.set_sensitive(limiter);
         }
         let note = if held {
             Some(tr("This output keeps it on so its sound does not distort"))
@@ -547,7 +532,6 @@ impl Taste {
         surround
             .depth
             .set_active_name(Some(&(depth.round().clamp(0.0, 3.0) as u32).to_string()));
-        surround.films.set_visible(state.device_surround);
         // The angle places the speakers of a voicing: Soft, Natural or Intense.
         let voiced = state
             .parameters
@@ -556,8 +540,9 @@ impl Taste {
         surround.angle.sync(state, voiced);
         let (row, scale) = &surround.amount;
         row.set_sensitive(voiced);
-        scale.set_sensitive(settings && voiced);
-        surround.depth.set_sensitive(settings);
+        // A screen reader hears a slider disabled only when the slider
+        // itself is insensitive, not its row.
+        scale.set_sensitive(voiced);
         surround.group.set_description(
             (!voiced)
                 .then(|| tr("Amount and speaker angle apply with Soft, Natural or Intense depth"))

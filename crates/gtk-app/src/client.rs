@@ -24,7 +24,7 @@ use bigsound_core::equalizer_apo;
 use bigsound_core::head_model::HeadModel;
 use bigsound_core::heads;
 use bigsound_core::metadata::{
-    CANCELER, CAPS, CAPTURING, CLEANING, DEVICES, Entries, LISTENING, METADATA, REVISION,
+    CANCELER, CAPS, CAPTURING, CLEANING, DEVICES, LISTENING, METADATA, REVISION,
 };
 use bigsound_core::microphone_chains::{self, Owner};
 use bigsound_core::microphone_leveling;
@@ -96,12 +96,9 @@ pub enum Command {
     /// The microphone, by its key, follows the microphone app's settings
     /// again.
     ChainDefault(String),
-    /// The microphone app's level daemon moves the volume of the
-    /// microphone, by its `node.name`, with the voice, or leaves it (see
-    /// [`microphone_leveling::set_automatic`]).
-    AutomaticVolume(String, bool),
-    /// It keeps that volume between two in percent, or has no limits (see
-    /// [`microphone_leveling::set_range`]).
+    /// The microphone app's level daemon follows the voice on the
+    /// microphone, by its `node.name`, between two volumes in percent, or
+    /// keeps its volume still (see [`microphone_leveling::set_range`]).
     LevelRange(String, Option<(u32, u32)>),
     /// A change of the corrections of the output by its key, the one in use
     /// without one.
@@ -350,9 +347,6 @@ fn apply_one(sound: &mut Sound, command: Command) -> Result<(), Error> {
             .try_for_each(|(owner, sets)| microphone_chains::set(owner, sets)),
         Command::ChainDefault(key) => microphone_chains::reset(&key),
         Command::PublishMicrophones => microphone_chains::publish_again(),
-        Command::AutomaticVolume(microphone, automatic) => {
-            microphone_leveling::set_automatic(&microphone, automatic)
-        }
         Command::LevelRange(microphone, range) => {
             microphone_leveling::set_range(&microphone, range)
         }
@@ -403,17 +397,13 @@ struct Followed {
 
 impl Followed {
     fn of(graph: &Graph) -> Self {
+        let entry = |name: &str, key: &str| graph.metadata(name)?.get(key).cloned();
         Followed {
-            runtime: graph.metadata(METADATA).map(Followed::told),
-            revision: graph
-                .metadata(DEVICES)
-                .and_then(|devices| devices.get(REVISION).cloned()),
+            runtime: graph.metadata(METADATA).map(|_| {
+                [LISTENING, CAPS, CAPTURING, CANCELER, CLEANING].map(|key| entry(METADATA, key))
+            }),
+            revision: entry(DEVICES, REVISION),
         }
-    }
-
-    /// What `runtime`, BigSound's runtime metadata, tells of the state.
-    fn told(runtime: &Entries) -> [Option<String>; 5] {
-        [LISTENING, CAPS, CAPTURING, CANCELER, CLEANING].map(|key| runtime.get(key).cloned())
     }
 }
 
@@ -436,9 +426,7 @@ pub struct Ui {
     pub detail: gtk::Label,
     /// Reads the state again.
     pub again: gtk::Button,
-    /// Opens the support report.
-    pub report: gtk::Button,
-    pub control_actions: Vec<gio::SimpleAction>,
+    pub view_actions: Vec<gio::SimpleAction>,
     /// Shows a state on the controls, with the values of its profile,
     /// which the sliders mark.
     pub sync: StateListener,
@@ -451,7 +439,7 @@ impl Ui {
         let Some(notice) = notice else {
             self.spinner.set_spinning(false);
             self.pages.set_visible_child_name("controls");
-            self.enable_control_actions(true);
+            self.enable_views(true);
             return;
         };
         let (icon, title, description, error) = match notice {
@@ -460,7 +448,7 @@ impl Ui {
                 Some("dialog-warning-symbolic"),
                 tr("Could not read BigSound's settings"),
                 Some(tr(
-                    "Try again. If it stays like this, update BigSound: a newer one may have saved these settings. The support report says what is wrong.",
+                    "BigSound reads its settings and the sound service to adjust the sound.",
                 )),
                 Some(error),
             ),
@@ -480,18 +468,14 @@ impl Ui {
         self.detail.set_visible(error.is_some());
         self.detail.set_text(error.as_deref().unwrap_or_default());
         self.again.set_visible(error.is_some());
-        self.report.set_visible(error.is_some());
         self.pages.set_visible_child_name("status");
-        if self.again.is_visible() {
-            self.again.grab_focus();
-        }
-        self.enable_control_actions(false);
+        self.enable_views(false);
     }
 
-    /// The preset actions and those that focus a control act on the controls
-    /// only.
-    fn enable_control_actions(&self, enabled: bool) {
-        for action in &self.control_actions {
+    /// The shortcuts to the pages and the preset actions act on the
+    /// controls only.
+    fn enable_views(&self, enabled: bool) {
+        for action in &self.view_actions {
             action.set_enabled(enabled);
         }
     }
@@ -512,10 +496,8 @@ pub struct Client {
     confirmed: RefCell<Option<(State, bool, Option<String>)>>,
     /// Numbers the readings; only the newest is taken.
     requests: Cell<u64>,
-    /// [`Client::refresh`] was asked for since its last reading began.
-    unread: Cell<bool>,
-    /// A reading of [`Client::refresh`] runs.
-    refreshing: Cell<bool>,
+    /// The number of the last reading [`Client::refresh`] asked for.
+    refreshed: Cell<u64>,
     /// What the graph said of BigSound's state at the last reading.
     followed: RefCell<Option<Followed>>,
     /// Slider values moved since the last rest, in order, not yet queued.
@@ -530,12 +512,8 @@ pub struct Client {
     previewing: Cell<bool>,
     /// Runs once the slider rests.
     settle: big_gtk_kit::timer::OnceTimer,
-    /// The hearing adjustment plays without its bands, for a comparison.
-    comparing: Cell<bool>,
     /// Tasks waiting for the queued writes to finish.
     settling: RefCell<Vec<Waker>>,
-    /// Changes and files that [`Client::call`] and its like are making.
-    calls: Cell<usize>,
     /// The watch on the plugins' fault files: a plugin failing or its
     /// graph going changes the state.
     faults: OnceCell<gio::FileMonitor>,
@@ -547,23 +525,6 @@ pub struct Client {
     /// How the last restart ended: the cause of its failure, in words.
     restarted: RefCell<Result<(), String>>,
     ui: OnceCell<Ui>,
-}
-
-/// One of [`Client::calls`], counted while it lives: a close waits for it.
-struct Call<'a>(&'a Client);
-
-impl<'a> Call<'a> {
-    fn start(client: &'a Client) -> Self {
-        client.calls.set(client.calls.get() + 1);
-        Self(client)
-    }
-}
-
-impl Drop for Call<'_> {
-    fn drop(&mut self) {
-        self.0.calls.set(self.0.calls.get() - 1);
-        self.0.close_if_asked();
-    }
 }
 
 /// Put `(name, value)` last in `values`, in place of an earlier value of
@@ -583,17 +544,14 @@ impl Client {
             reading: RefCell::default(),
             confirmed: RefCell::default(),
             requests: Cell::new(0),
-            unread: Cell::new(false),
-            refreshing: Cell::new(false),
+            refreshed: Cell::new(0),
             followed: RefCell::default(),
             dragged: RefCell::default(),
             unwritten: RefCell::default(),
             chain_dragged: RefCell::default(),
             previewing: Cell::new(false),
             settle: big_gtk_kit::timer::OnceTimer::new(),
-            comparing: Cell::default(),
             settling: RefCell::default(),
-            calls: Cell::default(),
             faults: OnceCell::new(),
             hearing: RefCell::default(),
             restarting: RefCell::default(),
@@ -618,16 +576,6 @@ impl Client {
         self.ui().show(Some(Notice::Reading));
         self.refresh();
         glib::spawn_future_local(Rc::clone(self).watch_faults());
-        glib::spawn_future_local(async {
-            // A window killed during a hearing test left its neutral chain on
-            // the output: the entries go back to what the files hold.
-            let published = off_main_loop(|| {
-                Sound::connect(BIGSOUND).and_then(|mut sound| sound.change(|_, _, _| Ok(())))
-            });
-            if let Err(error) = published.await {
-                eprintln!("bigsound-app: the devices' entries: {error}");
-            }
-        });
     }
 
     /// Read the state again whenever a fault file comes or goes. The
@@ -667,7 +615,7 @@ impl Client {
     }
 
     pub fn writes_pending(&self) -> bool {
-        !self.settled_now() || self.calls.get() > 0
+        !self.settled_now()
     }
 
     pub fn ui(&self) -> &Ui {
@@ -714,69 +662,30 @@ impl Client {
         }
     }
 
-    /// Read the state again, off the main loop, one reading at a time: the
-    /// one that ends last is the newest. Asked for while one runs, it reads
-    /// once more after it; so does a reading a change's own overtook, which
-    /// may have begun after that one did.
+    /// Read the state again, off the main loop; only the newest reading
+    /// asked for is taken. One a change's own reading overtook is asked
+    /// again: it may have begun after that reading did.
     fn refresh(self: &Rc<Self>) {
-        self.unread.set(true);
-        if self.refreshing.replace(true) {
-            return;
-        }
+        let request = self.requests.get() + 1;
+        self.requests.set(request);
+        self.refreshed.set(request);
+        let away = self.away();
         let client = Rc::clone(self);
         glib::spawn_future_local(async move {
-            while client.unread.replace(false) {
-                let request = client.requests.get() + 1;
-                client.requests.set(request);
-                let away = client.away();
-                let reading = off_main_loop(move || read(away)).await;
-                if client.requests.get() == request {
-                    client.take(reading);
-                } else {
-                    client.unread.set(true);
-                }
-            }
-            client.refreshing.set(false);
-        });
-    }
-
-    /// Have the graph read BigSound's runtime metadata again when it still
-    /// tells otherwise than the last reading once the server's word is in:
-    /// it missed a change made while a reading bound the metadata, and
-    /// would miss as well one that brings back what it holds.
-    fn mend_graph(self: &Rc<Self>) {
-        let differs = |client: &Client, audio: &Audio| {
-            let reading = client.reading.borrow();
-            let (Some(reading), Some(graph)) = (reading.as_ref(), &*audio.graph()) else {
-                return false;
-            };
-            !client.unread.get()
-                && graph.metadata(METADATA).map(Followed::told)
-                    != reading.runtime.as_ref().map(Followed::told)
-        };
-        let Some(audio) = self.audio.upgrade().filter(|audio| differs(self, audio)) else {
-            return;
-        };
-        let client = Rc::downgrade(self);
-        audio.after_roundtrip(move || {
-            let client = client.upgrade();
-            let audio = client.as_ref().and_then(|client| client.audio.upgrade());
-            if let (Some(client), Some(audio)) = (client, audio)
-                && differs(&client, &audio)
-            {
-                audio.send(AudioCommand::RereadMetadata {
-                    name: METADATA.to_owned(),
-                });
+            let reading = off_main_loop(move || read(away)).await;
+            if client.requests.get() == request {
+                client.take(reading);
+            } else if client.refreshed.get() == request {
+                client.refresh();
             }
         });
     }
 
     /// Keep `reading` and show it, unless writes are still to finish.
-    fn take(self: &Rc<Self>, reading: Result<Reading, Error>) {
+    fn take(&self, reading: Result<Reading, Error>) {
         match reading {
             Ok(reading) => {
                 self.reading.replace(Some(reading));
-                self.mend_graph();
                 if self.settled_now() {
                     self.present();
                 }
@@ -853,7 +762,7 @@ impl Client {
         ui.show(None);
         // A preset keeps the adjustments, and Original sound has none.
         let save = ui
-            .control_actions
+            .view_actions
             .iter()
             .find(|action| action.name() == "save-preset");
         if let Some(save) = save {
@@ -906,9 +815,7 @@ impl Client {
             set_last(&mut self.dragged.borrow_mut(), name, *value);
             set_last(&mut self.unwritten.borrow_mut(), name, *value);
         }
-        if !self.writing.get() {
-            self.publish_entry();
-        }
+        self.publish_entry();
         self.settle_later();
     }
 
@@ -930,16 +837,10 @@ impl Client {
         sets.retain(|(each, _)| *each != word);
         sets.push((word, value));
         drop(dragged);
-        self.preview_drag();
-        self.settle_later();
-    }
-
-    /// Start [`Client::preview`], unless it runs or a write does: a write
-    /// reads back the entry it published, and fails on another in its place.
-    fn preview_drag(self: &Rc<Self>) {
-        if !self.writing.get() && !self.previewing.replace(true) {
+        if !self.previewing.replace(true) {
             glib::spawn_future_local(Rc::clone(self).preview());
         }
+        self.settle_later();
     }
 
     /// Render the dragged chain's entry off the main loop and write it into
@@ -954,10 +855,6 @@ impl Client {
             };
             let job = (owner.clone(), sets.clone());
             let entry = off_main_loop(move || microphone_chains::render(&job.0, &job.1)).await;
-            // [`Client::write`] previews the drag again once it is done.
-            if self.writing.get() {
-                break;
-            }
             // A refusal shows once the values are written; values already
             // on their way to the files are not overtaken.
             let still = self
@@ -1121,19 +1018,8 @@ impl Client {
     /// Play the device in use's hearing adjustment level-matched without
     /// its bands, for a comparison, or with `false` as its files hold it
     /// again (see [`Reading::compared_entry`]).
-    /// After the writes queued: one reads back the entry it published, and
-    /// fails on another in its place.
-    pub fn compare_hearing(self: &Rc<Self>, comparing: bool) {
-        self.comparing.set(comparing);
-        let client = Rc::clone(self);
-        glib::spawn_future_local(async move {
-            client.settled().await;
-            client.play_comparison();
-        });
-    }
-
-    fn play_comparison(&self) {
-        if !self.comparing.get() {
+    pub fn compare_hearing(&self, comparing: bool) {
+        if !comparing {
             self.publish_entry();
             return;
         }
@@ -1188,13 +1074,6 @@ impl Client {
             let batch: Vec<Command> = self.queue.borrow_mut().drain(..).collect();
             if batch.is_empty() {
                 self.writing.set(false);
-                // The sliders moved during the writes.
-                if !self.dragged.borrow().is_empty() {
-                    self.publish_entry();
-                }
-                if self.chain_dragged.borrow().is_some() {
-                    self.preview_drag();
-                }
                 return;
             }
             for (job, completed) in coalesce(batch, Command::slider) {
@@ -1217,7 +1096,8 @@ impl Client {
         self.confirmed.replace(None);
         self.take(done.reading);
         if let Err(error) = done.changed {
-            self.stay_open();
+            ui.closing.set(false);
+            ui.window.set_cursor_from_name(None);
             if matches!(error, Error::Unpublished(_)) {
                 self.offer_publish(error);
             } else {
@@ -1247,27 +1127,11 @@ impl Client {
         for waker in self.settling.take() {
             waker.wake();
         }
-        self.close_if_asked();
-    }
-
-    /// Close a window that waits for the writes, with none left. The close
-    /// comes in a later turn of the main loop: a caller that makes one call
-    /// after another starts the next before it.
-    fn close_if_asked(&self) {
         let ui = self.ui();
-        if ui.closing.get() && !self.writes_pending() {
+        if ui.closing.get() {
             ui.window.set_cursor_from_name(None);
-            let window = ui.window.clone();
-            glib::idle_add_local_once(move || window.close());
+            ui.window.close();
         }
-    }
-
-    /// Keep the window open after a close that waited for a change that
-    /// failed, so its message is read.
-    fn stay_open(&self) {
-        let ui = self.ui();
-        ui.closing.set(false);
-        ui.window.set_cursor_from_name(None);
     }
 
     /// Say that the microphone app saved a change it could not publish,
@@ -1313,8 +1177,7 @@ impl Client {
 
     /// Make `commands` in order after the queued writes; the first failure
     /// stops them. The state they leave shows.
-    pub async fn call(self: &Rc<Self>, commands: Vec<Command>) -> Result<(), Failure> {
-        let _call = Call::start(self);
+    pub async fn call(&self, commands: Vec<Command>) -> Result<(), Failure> {
         self.settled().await;
         for command in commands {
             let away = self.away();
@@ -1322,9 +1185,6 @@ impl Client {
             self.requests.set(self.requests.get() + 1);
             self.confirmed.replace(None);
             self.take(done.reading);
-            if done.changed.is_err() {
-                self.stay_open();
-            }
             done.changed?;
         }
         Ok(())
@@ -1340,26 +1200,16 @@ impl Client {
         preset_name: String,
         path: PathBuf,
     ) -> Result<(), Failure> {
-        let _call = Call::start(self);
         self.settled().await;
-        let done = off_main_loop(move || export(name.as_deref(), &preset_name, &path)).await;
-        if done.is_err() {
-            self.stay_open();
-        }
-        done
+        off_main_loop(move || export(name.as_deref(), &preset_name, &path)).await
     }
 
     /// Add the preset the file at `path` holds, after the queued writes;
     /// the name it took. A SOFA file it carries is stored and built first
     /// (see [`change::imported_profile`]).
     pub async fn import_file(&self, path: PathBuf) -> Result<String, Failure> {
-        let _call = Call::start(self);
         self.settled().await;
-        let done = off_main_loop(move || import(&path)).await;
-        if done.is_err() {
-            self.stay_open();
-        }
-        done
+        off_main_loop(move || import(&path)).await
     }
 
     /// Restart WirePlumber through systemd. The state that follows comes
@@ -1562,21 +1412,17 @@ pub fn away(client: &Weak<Client>) -> bool {
     client.upgrade().is_some_and(|client| client.away())
 }
 
-/// Whether WirePlumber restarts in a loop, which the window's banner says.
-pub fn looping(client: &Weak<Client>) -> bool {
-    client
-        .upgrade()
-        .and_then(|client| client.audio.upgrade())
-        .is_some_and(|audio| audio.looping())
-}
-
 /// Restart WirePlumber, which loads BigSound's configuration; a failure
 /// shows over `widget`.
 pub fn restart_wireplumber(widget: &impl IsA<gtk::Widget>) {
     let widget = widget.clone().upcast::<gtk::Widget>();
     glib::spawn_future_local(async move {
         if let Err(error) = restart_units(&[WIREPLUMBER]).await {
-            crate::restart_failed(&widget, &error);
+            show_error(
+                &widget,
+                &tr("Could not restart the sound service"),
+                &crate::cause(&error),
+            );
         }
     });
 }

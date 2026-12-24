@@ -107,11 +107,11 @@ impl DeviceKind {
             self.row.set_selected(selected);
         }
         self.row
-            .set_sensitive(state.enabled && !state.device.is_empty() && !state.device_multichannel);
+            .set_sensitive(state.enabled && !state.device.is_empty());
         // Original sound turns off what Listen offers besides: it says so here,
         // where it is chosen.
         let subtitle = if state.profile == targets::ORIGINAL {
-            targets::original_detail(state)
+            tr("No enhancements: night mode, equalizer and adjustments are off")
         } else {
             tr("Chosen by itself; change it if it is wrong")
         };

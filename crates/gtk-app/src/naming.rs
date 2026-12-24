@@ -33,17 +33,6 @@ pub struct Naming {
     pub icons: &'static [&'static str],
 }
 
-impl Naming {
-    /// The name with its detail: "Laptop speakers · Realtek ALC257".
-    fn whole(self) -> String {
-        if self.detail.is_empty() {
-            self.name
-        } else {
-            format!("{} · {}", self.name, self.detail)
-        }
-    }
-}
-
 pub(crate) const SPEAKER_ICONS: &[&str] = &["audio-speakers-symbolic"];
 pub(crate) const LAPTOP_ICONS: &[&str] = &["laptop-symbolic", "computer-symbolic"];
 pub(crate) const HEADPHONE_ICONS: &[&str] = &["audio-headphones-symbolic"];
@@ -81,24 +70,9 @@ fn chip(card: &bigsound_audio::Device) -> Option<String> {
         .filter(|name| !name.is_empty() && name != "USB Mixer")
 }
 
-/// How a device node reads: by the name the person gave it, with what it is
-/// after it, else by [`own_naming`].
+/// How a device node reads. The kind of device comes first, the product
+/// after it: "Laptop speakers · Realtek ALC257".
 pub fn naming(graph: &Graph, node: &Node) -> Naming {
-    let own = own_naming(graph, node);
-    match &node.given_name {
-        Some(given) => Naming {
-            name: given.clone(),
-            short: given.clone(),
-            icons: own.icons,
-            detail: own.whole(),
-        },
-        None => own,
-    }
-}
-
-/// How a device node reads with no name given. The kind of device comes first,
-/// the product after it: "Laptop speakers · Realtek ALC257".
-fn own_naming(graph: &Graph, node: &Node) -> Naming {
     let output = node.kind == NodeKind::Sink;
     let card = node.device_id.and_then(|id| graph.card(id));
     let route = graph.route_of(node.id);
@@ -542,50 +516,18 @@ fn screen_played_on(graph: &Graph, card: GlobalId) -> Option<String> {
     (!parts.is_empty()).then(|| parts.join(" · "))
 }
 
-/// What a person calls `places`: "Alto-falantes e TV".
-fn joined(places: &[String]) -> String {
-    match places {
-        [] => String::new(),
-        [one] => one.clone(),
-        [rest @ .., last] => tr("{list} and {last}")
-            .replace("{list}", &rest.join(", "))
-            .replace("{last}", last),
-    }
-}
-
-/// "2 places": how many `count` outputs the sound plays on together.
-pub fn places_count(count: usize) -> String {
-    gettextrs::ngettext(
-        "{count} place",
-        "{count} places",
-        u32::try_from(count).unwrap_or(u32::MAX),
-    )
-    .replace("{count}", &count.to_string())
-}
-
-/// How `outputs` read while the sound plays on them together: "2 places"
-/// over their names.
-pub fn places(graph: &Graph, outputs: &[&Node]) -> Naming {
-    let names: Vec<String> = outputs
-        .iter()
-        .map(|node| naming(graph, node).name)
-        .collect();
-    let count = places_count(names.len());
-    Naming {
-        name: count.clone(),
-        short: count,
-        detail: joined(&names),
-        icons: SPEAKER_ICONS,
-    }
-}
-
 /// The device line of the status card: "Laptop speakers · Realtek
 /// ALC257" for the output named `device`.
 pub fn described(graph: &Graph, device: &str) -> Option<String> {
     let node = graph
         .nodes()
         .find(|node| node.name == device && node.kind == NodeKind::Sink)?;
-    Some(naming(graph, node).whole())
+    let naming = naming(graph, node);
+    Some(if naming.detail.is_empty() {
+        naming.name
+    } else {
+        format!("{} · {}", naming.name, naming.detail)
+    })
 }
 
 #[cfg(test)]
@@ -606,26 +548,6 @@ mod tests {
             sources,
             devices: Vec::new(),
         }
-    }
-
-    #[test]
-    fn given_name_keeps_the_device_beside_it() {
-        let mut graph = Graph::default();
-        graph.upsert_device(Device {
-            id: 40,
-            bus: Some("usb".to_owned()),
-            description: "Dac 5".to_owned(),
-            ..Device::default()
-        });
-        let node = Node {
-            kind: NodeKind::Sink,
-            device_id: Some(40),
-            given_name: Some("Sala".to_owned()),
-            ..Node::default()
-        };
-        let naming = naming(&graph, &node);
-        assert_eq!((&*naming.name, &*naming.short), ("Sala", "Sala"));
-        assert_eq!(naming.detail, "USB sound card · Dac 5");
     }
 
     /// Oracle: a USB microphone such as the AKG C44-USB lists ALSA's IEC958

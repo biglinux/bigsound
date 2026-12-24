@@ -23,8 +23,9 @@ impl HearingTest {
     pub(super) fn show(&self, shown: bool, state: &State) {
         self.row.set_visible(shown);
         self.row.set_subtitle(&match &state.hearing {
-            _ if !state.takes_corrections() => crate::targets::no_correction(state),
-            _ if !state.enabled => tr("Turn on the enhancements on Listen to hear these settings."),
+            _ if state.profile == crate::targets::ORIGINAL => {
+                tr("Original sound plays no correction; choose another optimization to use one")
+            }
             None => tr("A 4-minute test · changes only the sound of these headphones"),
             Some(hearing) if hearing.off => tr("Off · your test is kept"),
             Some(_) => tr("On · only on these headphones"),

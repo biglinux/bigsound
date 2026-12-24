@@ -22,9 +22,7 @@ use std::rc::{Rc, Weak};
 
 const MONO: &str = "node.features.audio.mono";
 const BLUETOOTH_MICROPHONE: &str = "bluetooth.autoswitch-to-headset-profile";
-/// BigDesktop's Bluetooth settings, which open only while it runs.
-const BIG_BLUETOOTH: &str = "br.com.biglinux.BigShell.Bluetooth.desktop";
-/// The desktop entries that open another desktop's Bluetooth settings: Plasma's
+/// The desktop entries that open a desktop's Bluetooth settings: Plasma's
 /// module, Blueman and GNOME's panel, which starts only in GNOME.
 const BLUETOOTH_SETTINGS: [&str; 3] = [
     "kcm_bluetooth.desktop",
@@ -34,9 +32,8 @@ const BLUETOOTH_SETTINGS: [&str; 3] = [
 
 /// The installed desktop entry that opens the Bluetooth settings, if any.
 fn bluetooth_settings() -> Option<&'static str> {
-    let big = big_os_kit::compositor_session::on_big_compositor().then_some(BIG_BLUETOOTH);
-    big.into_iter()
-        .chain(BLUETOOTH_SETTINGS)
+    BLUETOOTH_SETTINGS
+        .into_iter()
         .find(|entry| desktop_app::installed(entry))
 }
 
@@ -206,8 +203,10 @@ pub struct Cards {
 
 impl Cards {
     pub fn new(audio: &Rc<Audio>, open_output: impl Fn(GlobalId) + 'static) -> Rc<Self> {
+        // Every card as tall as the tallest, so the grid reads as one set.
         let grid = gtk::Grid::builder()
             .column_homogeneous(true)
+            .row_homogeneous(true)
             .column_spacing(12)
             .row_spacing(12)
             .build();

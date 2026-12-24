@@ -1506,9 +1506,13 @@ def check_calibration_learns_timbre(s):
     """A pass that heard a voice goes on to learn its timbre once the volume
     is set. SIGTERM from there on ends it as a success that keeps the volume
     and no timbre; a whole pass writes the timbre under the microphone, to a
-    file only its user reads (oracle: the settings and the state file)."""
+    file only its user reads, and the level daemon, which heard the voice before
+    the pass, leaves it there as it moves on to another microphone. Deleting
+    the file while the daemon listens takes its curve out of the microphone and
+    writes nothing back (oracle: the settings, the state file and the mirror)."""
     curves = Path(s.env['XDG_STATE_HOME']) / 'biglinux-microphone/voice-curves.json'
     curves.unlink(missing_ok=True)
+    default = s.run('pactl', 'get-default-source').strip()
 
     def heard(name, finish_early):
         listening = s.start([str(s.target / 'biglinux-microphone-cli'), 'calibrate', 'quick', PIPE_MIC], name)
@@ -1516,6 +1520,9 @@ def check_calibration_learns_timbre(s):
         wait_for(lambda: '"step":"timbre"' in log.read_text(encoding='utf-8'), 'the volume set', seconds=40)
         if finish_early:
             listening.terminate()
+        else:
+            # The level daemon leaves this microphone while the pass has it.
+            s.run('pactl', 'set-default-source', default)
         assert listening.wait(timeout=10 if finish_early else 70) == 0, log.read_text(errors='replace')
         said = log.read_text(encoding='utf-8')
         return json.loads([line for line in said.splitlines() if line.startswith('{')][-1]), said
@@ -1529,12 +1536,50 @@ def check_calibration_learns_timbre(s):
     kept = calibrations(s)[PIPE_MIC]['volume']
     assert abs(kept - report['volume']) < 1e-6 and abs(source_percent(s, PIPE_MIC) - 100 * kept) <= 1, (kept, report)
     assert not curves.exists(), curves.read_text()
+    # Recorders of a microphone that was the default follow it to this one.
+    others = [child for child in s.children if child.args[0] == 'pw-record' and child.poll() is None]
+    for other in others:
+        other.terminate()
+        other.wait(timeout=5)
+    s.run('pactl', 'set-default-source', PIPE_MIC)
+    recorder = s.start(['pw-record', '--target', PIPE_MIC, os.devnull], 'calibrate-recorder')
+    daemon = s.start([str(s.target / 'biglinux-microphone-cli'), 'agc'], 'agc-calibrated')
+    s.run('pactl', 'set-source-volume', PIPE_MIC, '40%')
+    wait_for(lambda: source_percent(s, PIPE_MIC) > 45, 'the level daemon following the voice', 30)
+    # It counts the voice as the person's after 2 s of speech near one level.
+    time.sleep(10)
+    recorder.terminate()
+    recorder.wait(timeout=5)
+    # The daemon keeps what it learned 2 s after the last recorder left.
+    wait_for(curves.exists, 'the voice the daemon learned')
+    voices = json.loads(curves.read_text(encoding='utf-8'))
+    for way in ('direct', 'canceled'):
+        voices[PIPE_MIC][way]['gains'] = [-3, -4, 1, 0, 0, 0.5, 2, 0, -1]
+    curves.write_text(json.dumps(voices), encoding='utf-8')
+    assert microphone_cli(s, 'set', 'mic-eq-automatic', 'on').returncode == 0
+    wait_for(lambda: PIPE_MIC in own_entries(s), 'the curve of the pipe microphone')
+    recorder = s.start(['pw-record', '--target', PIPE_MIC, os.devnull], 'calibrate-recorder-forgetting')
+    time.sleep(5)
+    curves.unlink()
+    recorder.terminate()
+    recorder.wait(timeout=5)
+    wait_for(lambda: PIPE_MIC not in own_entries(s), 'the curve gone with its file')
+    assert not curves.exists(), curves.read_text()
     report, said = heard('calibrate-timbre', False)
     s.microphone_sound = spoken
     assert report['timbre_saved'] is True, said
-    assert PIPE_MIC in curves.read_text(encoding='utf-8') and curves.stat().st_mode & 0o777 == 0o600, \
-        (curves.read_text(), oct(curves.stat().st_mode))
-    print('Calibration: the timbre learned after the volume is kept in a private file, SIGTERM keeps the volume alone')
+    # The daemon takes the pass's end within a quarter of a second.
+    time.sleep(1)
+    assert daemon.poll() is None, (s.tmp / 'agc-calibrated.log').read_text(errors='replace')
+    daemon.terminate()
+    daemon.wait(timeout=5)
+    for index, other in enumerate(others):
+        s.start(other.args, f'recorder-calibrated-{index}')
+    saved = json.loads(curves.read_text(encoding='utf-8'))[PIPE_MIC]
+    assert any(saved.get(way, {}).get('enrolled') for way in ('direct', 'canceled')), saved
+    assert curves.stat().st_mode & 0o777 == 0o600, oct(curves.stat().st_mode)
+    print('Calibration: the timbre learned after the volume is kept in a private file, SIGTERM keeps the volume alone, '
+          'the level daemon leaves the timbre')
 
 
 def check_level_range_named(s):

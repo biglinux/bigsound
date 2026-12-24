@@ -852,8 +852,10 @@ fn volume_never_undoes_even_out() {
     {
         let mut c = SourceController::new(started, -9.0, None).unwrap();
         c.follow_even_out(true, software_only);
-        let step = c.observe(-90.0, 0.05, false, true).unwrap();
-        assert_eq!(step.requested_volume, Some(expected), "{started}");
+        for peak in [-90.0, -1.0] {
+            let step = c.observe(peak, 0.05, false, true).unwrap();
+            assert_eq!(step.requested_volume, Some(expected), "{started} {peak}");
+        }
     }
     let mut c = SourceController::new(1.0, -9.0, None).unwrap();
     c.follow_even_out(true, false);

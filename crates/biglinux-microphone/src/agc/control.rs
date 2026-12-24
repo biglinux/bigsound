@@ -288,9 +288,7 @@ impl SourceController {
         }
         self.policy.interrupt_tracking();
         // Cancel a correction accumulated against audio that has gone.
-        let _ = self
-            .policy
-            .synchronize_external_gain(self.applied_db - self.base_db);
+        self.policy.drop_pending(self.applied_db - self.base_db);
         self.last_request = None;
     }
 
@@ -552,7 +550,7 @@ impl SourceController {
             && pending > applied_gain
             && guard_peak + pending > ceiling
         {
-            self.policy.synchronize_external_gain(applied_gain)?;
+            self.policy.drop_pending(applied_gain);
         }
         let mut decision = if paused {
             let guard = peak_dbfs.is_finite().then_some((guard_peak, ceiling));

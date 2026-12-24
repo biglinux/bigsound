@@ -1121,13 +1121,12 @@ fn settings_and_monitor_writes_land(audio: &AudioConnection, graph: &Graph, spea
 /// leave the reading following what another program writes next.
 fn alert_level_echoed(audio: &AudioConnection) {
     const KEY: &str = "restore.stream.Output/Audio.media.role:Notification";
-    let reads = |what: &str, channels: [f32; 2]| {
-        wait_for_graph(audio, what, |graph| {
-            graph
-                .system_sounds()
-                .is_some_and(|level| level.channels == channels)
-        });
+    let holds = |graph: &Graph, channels: [f32; 2]| {
+        graph
+            .system_sounds()
+            .is_some_and(|level| level.channels == channels)
     };
+    let mut latest = None;
     // The echo of the first two is in before the third, which changes nothing.
     for levels in [&[0.25, 0.75][..], &[0.75]] {
         for level in levels {
@@ -1136,11 +1135,21 @@ fn alert_level_echoed(audio: &AudioConnection) {
             });
         }
         audio.send(AudioCommand::Roundtrip);
-        wait_for(audio, "the echo", |event| {
-            matches!(event, AudioEvent::RoundtripDone).then_some(())
+        wait_for(audio, "the echo", |event| match event {
+            AudioEvent::Graph(graph) => {
+                latest = Some(graph);
+                None
+            }
+            AudioEvent::RoundtripDone => Some(()),
+            _ => None,
         });
     }
-    reads("the last level sent", [0.75; 2]);
+    // The graph with the last level may have come before the roundtrip ended.
+    if !latest.is_some_and(|graph| holds(&graph, [0.75; 2])) {
+        wait_for_graph(audio, "the last level sent", |graph| {
+            holds(graph, [0.75; 2])
+        });
+    }
     let seen = witness(&["pw-metadata", "-n", "route-settings", "0", KEY]);
     assert!(seen.contains("0.75"), "{seen}");
     witness(&[
@@ -1152,5 +1161,7 @@ fn alert_level_echoed(audio: &AudioConnection) {
         r#"{"volumes":[0.125,0.125],"mute":false,"channels":["FL","FR"]}"#,
         "Spa:String:JSON",
     ]);
-    reads("another program's level", [0.125; 2]);
+    wait_for_graph(audio, "another program's level", |graph| {
+        holds(graph, [0.125; 2])
+    });
 }

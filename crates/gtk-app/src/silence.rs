@@ -76,6 +76,11 @@ pub fn silence(graph: &Graph) -> Option<Silence> {
             return Some(Silence::Zero(in_use.id));
         }
     }
+    silent_program(graph)
+}
+
+/// The one program playing, when it is muted or at 0 %.
+fn silent_program(graph: &Graph) -> Option<Silence> {
     let [program] = crate::programs::playing(graph)[..] else {
         return None;
     };
@@ -208,17 +213,20 @@ impl Silence {
             }
         }
     }
+}
 
-    /// Say the silence of the output in use while the sound is heard on
-    /// another place: that it is muted, or nothing, its volume being in
-    /// sight.
-    pub fn say_of_one_place(self, graph: &Graph) -> Option<Said> {
-        let Silence::Muted(node) = self else {
-            return None;
-        };
+/// Say what is silent in `graph` while another place plays too: the output in
+/// use when it is muted, nothing else of it, its volume being in sight, or the
+/// one program playing, silent on every place.
+pub fn say_beside_another_place(
+    graph: &Graph,
+    program_name: &dyn Fn(&Node) -> String,
+) -> Option<Said> {
+    if let Some(Silence::Muted(node)) = silence(graph) {
         let name = graph.node(node).map(|node| naming(graph, node).name)?;
-        Some(Said::muted(&name, node))
+        return Some(Said::muted(&name, node));
     }
+    silent_program(graph).map(|silence| silence.say(graph, program_name))
 }
 
 /// The button of a fix, which its owner labels from [`Said`].
@@ -454,5 +462,18 @@ mod tests {
         }
         let said = Silence::ProgramMuted(GAME).say(&graph, &name);
         assert_eq!(said.sentence, "Jogo is muted");
+    }
+
+    #[test]
+    fn silent_program_told_beside_another_place() {
+        let fix = |in_use, programs| {
+            let graph = graph_of((Some(1), Some(in_use), programs));
+            say_beside_another_place(&graph, &|_| String::from("Jogo")).map(|said| said.fix)
+        };
+        assert_eq!(fix((0.0, false), &[(GAME, 100.0, false)]), None);
+        let muted = &[(GAME, 100.0, true)];
+        assert_eq!(fix((0.0, false), muted), Some(Fix::Unmute(GAME)));
+        assert_eq!(fix((50.0, false), muted), Some(Fix::Unmute(GAME)));
+        assert_eq!(fix((50.0, true), muted), Some(Fix::Unmute(SINK)));
     }
 }

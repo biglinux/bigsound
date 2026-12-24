@@ -1507,8 +1507,9 @@ def check_calibration_learns_timbre(s):
     is set. SIGTERM from there on ends it as a success that keeps the volume
     and no timbre; a whole pass writes the timbre under the microphone, to a
     file only its user reads, and the level daemon, which heard the voice before
-    the pass, leaves it there as it moves on to another microphone (oracle: the
-    settings and the state file)."""
+    the pass, leaves it there as it moves on to another microphone. Deleting
+    the file while the daemon listens takes its curve out of the microphone and
+    writes nothing back (oracle: the settings, the state file and the mirror)."""
     curves = Path(s.env['XDG_STATE_HOME']) / 'biglinux-microphone/voice-curves.json'
     curves.unlink(missing_ok=True)
     default = s.run('pactl', 'get-default-source').strip()
@@ -1551,6 +1552,19 @@ def check_calibration_learns_timbre(s):
     recorder.wait(timeout=5)
     # The daemon keeps what it learned 2 s after the last recorder left.
     wait_for(curves.exists, 'the voice the daemon learned')
+    voices = json.loads(curves.read_text(encoding='utf-8'))
+    for way in ('direct', 'canceled'):
+        voices[PIPE_MIC][way]['gains'] = [-3, -4, 1, 0, 0, 0.5, 2, 0, -1]
+    curves.write_text(json.dumps(voices), encoding='utf-8')
+    assert microphone_cli(s, 'set', 'mic-eq-automatic', 'on').returncode == 0
+    wait_for(lambda: PIPE_MIC in own_entries(s), 'the curve of the pipe microphone')
+    recorder = s.start(['pw-record', '--target', PIPE_MIC, os.devnull], 'calibrate-recorder-forgetting')
+    time.sleep(5)
+    curves.unlink()
+    recorder.terminate()
+    recorder.wait(timeout=5)
+    wait_for(lambda: PIPE_MIC not in own_entries(s), 'the curve gone with its file')
+    assert not curves.exists(), curves.read_text()
     report, said = heard('calibrate-timbre', False)
     s.microphone_sound = spoken
     assert report['timbre_saved'] is True, said

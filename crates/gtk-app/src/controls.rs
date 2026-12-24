@@ -126,7 +126,7 @@ fn parse(text: &str) -> Option<f64> {
 
 /// The number of `text`, snapped to `step`; none when `min` to `max` does not
 /// hold it: a slip, 900 for 90, is no way to ask for the loudest.
-fn typed_within(text: &str, (min, max): (f64, f64), step: f64) -> Option<f64> {
+pub(crate) fn typed_within(text: &str, (min, max): (f64, f64), step: f64) -> Option<f64> {
     parse(text)
         .filter(|typed| (min..=max).contains(typed))
         .map(|typed| ((typed / step).round() * step).clamp(min, max))

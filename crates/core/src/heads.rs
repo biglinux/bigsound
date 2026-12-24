@@ -385,8 +385,10 @@ fn store(
     let model = models.join(&sha256);
     // Another program storing the same model waits, so neither removes what
     // the other has just moved in.
-    let storing = std::fs::File::open(models).map_err(|e| failed("opening", models, e))?;
-    storing.lock().map_err(|e| failed("locking", models, e))?;
+    let lock = models.join(".lock");
+    let storing =
+        big_os_kit::file_io::open_lock_file(&lock).map_err(|e| failed("opening", &lock, e))?;
+    storing.lock().map_err(|e| failed("locking", &lock, e))?;
     // A directory without its SOFA file or name is what an interrupted
     // removal left: it would refuse the model for good.
     if find_in(models, &sha256).is_none() {

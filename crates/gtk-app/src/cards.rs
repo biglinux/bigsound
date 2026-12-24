@@ -206,10 +206,8 @@ pub struct Cards {
 
 impl Cards {
     pub fn new(audio: &Rc<Audio>, open_output: impl Fn(GlobalId) + 'static) -> Rc<Self> {
-        // Every card as tall as the tallest, so the grid reads as one set.
         let grid = gtk::Grid::builder()
             .column_homogeneous(true)
-            .row_homogeneous(true)
             .column_spacing(12)
             .row_spacing(12)
             .build();

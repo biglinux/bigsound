@@ -333,6 +333,11 @@ impl Evener {
         self.share == 0.0 && self.gain == 1.0 && self.ramp == 0.0
     }
 
+    /// Off, its last gain still ramping away.
+    pub(crate) fn leaving(&self) -> bool {
+        self.share == 0.0 && !self.idle()
+    }
+
     pub(crate) fn lift_db(&self) -> f32 {
         self.ride.lift_db
     }

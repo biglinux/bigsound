@@ -41,7 +41,8 @@ pub enum Progress {
     /// only as the pass ends.
     Heard { voice_s: f64, done: f64 },
     /// The volume is set and stays, however the pass ends; the seconds of
-    /// speech heard toward [`TIMBRE_VOICE_S`], each time they grow.
+    /// speech heard toward [`TIMBRE_VOICE_S`], as this starts and each time
+    /// they grow.
     LearningTimbre { voice_s: f64 },
 }
 
@@ -231,6 +232,8 @@ impl<'a> Pass<'a> {
         events: &async_channel::Receiver<Event>,
     ) -> Result<Option<Timbre>, String> {
         self.volume_set = true;
+        // Told at once: the person may finish now without another word.
+        self.report_timbre();
         let deadline = Instant::now() + TIMBRE_WITHIN;
         while self.timbre.seconds() < TIMBRE_VOICE_S {
             let tick = Instant::now();
@@ -242,6 +245,12 @@ impl<'a> Pass<'a> {
             std::thread::sleep(TICK.saturating_sub(tick.elapsed()));
         }
         Ok(Some(std::mem::take(&mut self.timbre)))
+    }
+
+    fn report_timbre(&self) {
+        (self.report)(Progress::LearningTimbre {
+            voice_s: self.timbre.seconds(),
+        });
     }
 
     /// Fold in what came since the last tick, unless the sound stopped or
@@ -344,9 +353,7 @@ impl<'a> Pass<'a> {
         }
         if self.volume_set {
             if trusted {
-                (self.report)(Progress::LearningTimbre {
-                    voice_s: self.timbre.seconds(),
-                });
+                self.report_timbre();
             }
             return Ok(self.timbre.seconds() >= TIMBRE_VOICE_S);
         }

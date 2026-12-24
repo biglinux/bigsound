@@ -67,7 +67,9 @@ class Pipe:
         with open(self.path, 'rb') as fifo:
             # The sink drops what does not fit: on a busy machine this thread
             # falls behind by more than the 0.17 s of the default 64 KiB.
-            fcntl.fcntl(fifo, fcntl.F_SETPIPE_SZ, 1024 * 1024)
+            # Refused past the person's quota of pipe memory.
+            with contextlib.suppress(PermissionError):
+                fcntl.fcntl(fifo, fcntl.F_SETPIPE_SZ, 1024 * 1024)
             while chunk := fifo.read(8 * 1024):
                 with self.lock:
                     self.data += chunk

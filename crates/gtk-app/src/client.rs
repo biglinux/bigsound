@@ -328,21 +328,8 @@ fn apply_one(sound: &mut Sound, command: Command) -> Result<(), Error> {
         Command::RestoreMicrophoneDefaults => microphone_chains::reset_preferences(),
         Command::Chain(owner, sets) => microphone_chains::set(&owner, &sets).inspect_err(|_| {
             // The mirror holds what was dragged: back to the files.
-            let restored = sound.change_mirror(|files, _| {
-                let kept = match &owner {
-                    Owner::Every => true,
-                    Owner::Microphone(key) => files.microphone_chains.get(key).is_some(),
-                };
-                let entry = if kept {
-                    Some(microphone_chains::render(&owner, &[])?)
-                } else {
-                    None
-                };
-                Ok(vec![(owner.entry_key(), entry)])
-            });
-            if let Err(e) = restored {
-                let entry = owner.entry_key();
-                eprintln!("bigsound-app: {entry} plays what was dragged: {e}");
+            if let Err(e) = microphone_chains::publish_again() {
+                eprintln!("bigsound-app: the microphone plays what was dragged: {e}");
             }
         }),
         Command::Chains(chains) => chains
@@ -912,9 +899,9 @@ impl Client {
         self.settle_later();
     }
 
-    /// Setting `word` of `owner`'s chain moved to `value`: its entry in the
-    /// mirror takes it as the microphone app renders it, so the sound
-    /// follows the drag, and the files once it rests for [`SETTLE`]. A drag
+    /// Setting `word` of `owner`'s chain moved to `value`: the entries that
+    /// play it in the mirror take it as the microphone app renders it, so the
+    /// sound follows the drag, and the files once it rests for [`SETTLE`]. A drag
     /// of another chain writes the one before.
     fn drag_chain(self: &Rc<Self>, owner: &Owner, word: &'static str, value: String) {
         let other = self
@@ -942,7 +929,7 @@ impl Client {
         }
     }
 
-    /// Render the dragged chain's entry off the main loop and write it into
+    /// Render the dragged chain's entries off the main loop and write them into
     /// the mirror, again while the drag moved on meanwhile. A slider that
     /// rested meanwhile has its values written once the last one is in.
     async fn preview(self: Rc<Self>) {
@@ -952,8 +939,23 @@ impl Client {
             let Some((owner, sets)) = dragged.filter(|now| Some(now) != rendered.as_ref()) else {
                 break;
             };
-            let job = (owner.clone(), sets.clone());
-            let entry = off_main_loop(move || microphone_chains::render(&job.0, &job.1)).await;
+            let mut playing = vec![owner.clone()];
+            if owner == Owner::Every
+                && let Some(reading) = self.reading.borrow().as_ref()
+            {
+                playing.extend(reading.learned_over_every());
+            }
+            let making = sets.clone();
+            let entries = off_main_loop(move || {
+                playing
+                    .iter()
+                    .filter_map(|each| {
+                        let entry = microphone_chains::render(each, &making).ok()?;
+                        Some((each.entry_key(), entry))
+                    })
+                    .collect::<Vec<_>>()
+            })
+            .await;
             // [`Client::write`] previews the drag again once it is done.
             if self.writing.get() {
                 break;
@@ -965,12 +967,14 @@ impl Client {
                 .borrow()
                 .as_ref()
                 .is_some_and(|(dragged, _)| *dragged == owner);
-            if let (Ok(entry), Some(audio), true) = (entry, self.audio.upgrade(), still) {
-                audio.send(AudioCommand::SetMetadata {
-                    name: DEVICES.to_owned(),
-                    key: owner.entry_key(),
-                    value: Some(entry),
-                });
+            if let (Some(audio), true) = (self.audio.upgrade(), still) {
+                for (key, entry) in entries {
+                    audio.send(AudioCommand::SetMetadata {
+                        name: DEVICES.to_owned(),
+                        key,
+                        value: Some(entry),
+                    });
+                }
             }
             rendered = Some((owner, sets));
         }

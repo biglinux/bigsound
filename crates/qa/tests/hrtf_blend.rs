@@ -274,6 +274,29 @@ fn blend_level_stays_between_endpoints() {
     }
 }
 
+/// Pink noise from one side or rear speaker of 7.1 reaches both ears with
+/// the power it has through the dry path, within a tenth of a decibel, and
+/// the ear on its side louder.
+#[test]
+fn surround_speakers_play_at_dry_level() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/hrir");
+    for name in ["d1-side", "d1-rear", "d2-side", "d2-rear"] {
+        let ears = ears(&dir.join(format!("sadie-{name}.wav")));
+        let power = |path: &[Complex]| {
+            let powers: Vec<f64> = path.iter().map(|h| h.power()).collect();
+            pink(&powers)
+        };
+        // Left and right ear at mono input; the side input repeats the paths.
+        let (left, right) = (&ears[0], &ears[2]);
+        let near = power(&left.direct) + power(&right.direct);
+        let far = power(&left.cross) + power(&right.cross);
+        let level = db((near + far) / 2.0);
+        eprintln!("{name}: {level:+.3} dB, near ear {:+.1} dB", db(near / far));
+        assert!(level.abs() < 0.1, "{name} {level:+.3} dB");
+        assert!(near > far, "{name}");
+    }
+}
+
 /// The lowest 1/3-octave power of `total` against the power of `parts`
 /// summed, 100 Hz to 10 kHz, in dB: how deep its parts cancel.
 fn cancellation(total: &[Complex], parts: [&[Complex]; 2], gains: (f64, f64)) -> f64 {

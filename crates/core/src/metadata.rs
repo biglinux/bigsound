@@ -12,11 +12,11 @@
 //! sink ([`Listening`]) and publishes the bounds of each kind of output
 //! ([`Caps`]); the window writes its Voice choices per stream there.
 
-use crate::adjustments::Adjustments;
+use crate::adjustments::{Adjustment, Adjustments};
 use crate::controls::{HRTF_MODE, all_values, correction_values, hrtf_voicing, with_defaults};
 use crate::correction::Corrections;
 use crate::head_model::{Angle, HeadModel};
-use crate::profiles::{ORIGINAL, Profile, restore};
+use crate::profiles::{ORIGINAL, Profile, Target, restore};
 use crate::state_files::Files;
 use crate::voice;
 use serde::Deserialize;
@@ -61,6 +61,11 @@ pub const ENTRY_PREFIX: &str = "device.";
 /// Automatic.
 pub const ANSWER_PREFIX: &str = "output.";
 
+/// What starts the [`DEVICES`] entry of a profile the person keeps under an
+/// included one's name, which follows: a [`device_entry`], which
+/// `processing.lua` plays where Automatic picks that name.
+const PROFILE_PREFIX: &str = "profile.";
+
 /// The [`DEVICES`] entry of the outputs the sound plays on at once,
 /// `{"outputs": [<node.name>, ...], "sync_ms": <ms>}`, absent while it plays
 /// on the output in use alone: `multi-output.lua` links every stream that
@@ -86,7 +91,8 @@ const HELD_CEILING_DB: f64 = -1.0;
 /// The entry `processing.lua` applies to the converter of a device (see
 /// [`entry_key`]) that plays `profile` with `controls` (complete, see
 /// [`crate::controls::with_defaults`]), head model `model` and
-/// `corrections`: for Original sound only the graph, [`ORIGINAL_GRAPH`]; for
+/// `corrections`: for Original sound the graph, [`ORIGINAL_GRAPH`], and the
+/// values the corrections set over the profile Automatic picks next; for
 /// every other profile [`CHAIN_GRAPH`], the head model, angle and voicing
 /// whose impulse responses it loads (no voicing: none), and the values of
 /// its internal controls,
@@ -104,7 +110,9 @@ pub fn device_entry(
     corrections: &Corrections,
 ) -> serde_json::Value {
     if profile == ORIGINAL {
-        return serde_json::json!({ "graph": ORIGINAL_GRAPH });
+        let mut entry = serde_json::json!({ "graph": ORIGINAL_GRAPH });
+        carry(&mut entry, corrections);
+        return entry;
     }
     let angle = Angle::of(controls);
     let mut params: BTreeMap<String, f64> = all_values(controls)
@@ -129,10 +137,15 @@ pub fn device_entry(
     if let Some((voicing, _)) = hrtf_voicing(controls[HRTF_MODE]) {
         entry["voicing"] = voicing.into();
     }
+    carry(&mut entry, corrections);
+    entry
+}
+
+/// Give `entry` the [`carried_values`] of `corrections`, when there are any.
+fn carry(entry: &mut serde_json::Value, corrections: &Corrections) {
     if !corrections.is_empty() {
         entry["carried"] = serde_json::json!(carried_values(corrections));
     }
-    entry
 }
 
 /// The values `corrections` set over whichever profile plays: the
@@ -189,7 +202,7 @@ pub fn choice_entry(
 /// entry to remove, as `(name, None)`. Removed are the entries of devices
 /// neither in `devices` nor remembered in `adjustments` (see
 /// [`crate::adjustments::LIMIT`]), and the answers of outputs the person no
-/// longer said anything of.
+/// longer said anything of, and the profiles that are gone.
 ///
 /// # Panics
 ///
@@ -226,7 +239,11 @@ pub fn entry_writes(
         let stale = !devices.contains_key(name)
             && match name.strip_prefix(ENTRY_PREFIX) {
                 Some(key) => adjustments.get(key).is_none(),
-                None => name.starts_with(ANSWER_PREFIX) || name == MULTI_OUTPUT,
+                None => {
+                    name.starts_with(ANSWER_PREFIX)
+                        || name.starts_with(PROFILE_PREFIX)
+                        || name == MULTI_OUTPUT
+                }
             };
         if stale {
             writes.push((name.clone(), None));
@@ -235,35 +252,74 @@ pub fn entry_writes(
     writes
 }
 
-/// The entry of every device `files` remember whose profile is there (see
-/// [`restore`]), by its [`entry_key`], with each SOFA head model as
-/// `playable` makes it (one whose sets are missing cannot load).
+/// The entry of every device `files` remember whose profile is there, by its
+/// [`entry_key`] (see [`remembered_entry`]).
 fn remembered_entries(
     files: &Files,
     profiles: &HashMap<String, Profile>,
     playable: &impl Fn(&HeadModel) -> HeadModel,
 ) -> BTreeMap<String, serde_json::Value> {
-    let mut entries = BTreeMap::new();
-    for entry in files.adjustments.devices() {
-        let Some(base) = profiles.get(&entry.profile) else {
-            continue;
-        };
-        let (profile, chosen) = restore(profiles, Some(entry), base);
-        // An entry from before version 2 counts as chosen whenever Automatic
-        // picks something else, and as Automatic's own pick when it picks
-        // this: either way the output plays this profile, as a chosen
-        // entry always does, and `processing.lua` alone knows the pick.
-        let chosen = chosen || entry.chosen.is_none();
-        let controls = with_defaults(&profile.params);
-        let model = if profile.name == ORIGINAL {
-            profile.hrtf.model.clone()
-        } else {
-            playable(&profile.hrtf.model)
-        };
-        let value = choice_entry(&profile.name, chosen, &model, &controls, &entry.corrections);
-        entries.insert(entry_key(&entry.device), value);
-    }
-    entries
+    files
+        .adjustments
+        .devices()
+        .iter()
+        .filter_map(|entry| {
+            let value = remembered_entry(entry, profiles, playable)?;
+            Some((entry_key(&entry.device), value))
+        })
+        .collect()
+}
+
+/// The entry of the device remembered as `entry` (see [`restore`]), with a
+/// SOFA head model as `playable` makes it (one whose sets are missing cannot
+/// load); `None` while its profile is not there.
+pub(crate) fn remembered_entry(
+    entry: &Adjustment,
+    profiles: &HashMap<String, Profile>,
+    playable: &impl Fn(&HeadModel) -> HeadModel,
+) -> Option<serde_json::Value> {
+    let base = profiles.get(&entry.profile)?;
+    let (profile, chosen) = restore(profiles, Some(entry), base);
+    // An entry from before version 2 counts as chosen whenever Automatic
+    // picks something else, and as Automatic's own pick when it picks
+    // this: either way the output plays this profile, as a chosen
+    // entry always does, and `processing.lua` alone knows the pick.
+    let chosen = chosen || entry.chosen.is_none();
+    let controls = with_defaults(&profile.params);
+    let model = if profile.name == ORIGINAL {
+        profile.hrtf.model.clone()
+    } else {
+        playable(&profile.hrtf.model)
+    };
+    Some(choice_entry(
+        &profile.name,
+        chosen,
+        &model,
+        &controls,
+        &entry.corrections,
+    ))
+}
+
+/// The entry of each profile of the person's that takes an included one's
+/// name, by its key (see [`PROFILE_PREFIX`]).
+fn included_copies(
+    profiles: &HashMap<String, Profile>,
+    playable: &impl Fn(&HeadModel) -> HeadModel,
+) -> BTreeMap<String, serde_json::Value> {
+    Target::PROCESSED
+        .iter()
+        .filter_map(|target| profiles.get(target.bundled_profile()))
+        .filter(|profile| profile.own)
+        .map(|profile| {
+            let entry = device_entry(
+                &profile.name,
+                &playable(&profile.hrtf.model),
+                &with_defaults(&profile.params),
+                &Corrections::default(),
+            );
+            (format!("{PROFILE_PREFIX}{}", profile.name), entry)
+        })
+        .collect()
 }
 
 /// The writes that bring the Voice entries of `written`, the subject-0
@@ -293,7 +349,9 @@ fn voice_writes(
 
 /// The writes that bring `written`, the subject-0 entries of [`DEVICES`],
 /// in line with `files`, in this order: `extra`, the writes of keys no file
-/// of BigSound renders itself, the entry of every device they remember and what the person said of each output (see [`entry_writes`]),
+/// of BigSound renders itself, the entry of every device they remember, of
+/// each profile of the person's under an included one's name and what the
+/// person said of each output (see [`entry_writes`]),
 /// the programs Voice remembers (see [`crate::voice`]), then [`ENABLED`],
 /// before which a device in Original sound never gets the chain, then, when
 /// `files` changed (see [`Files::changed`]) or any of these writes is due,
@@ -308,7 +366,8 @@ pub fn mirror_writes(
     profiles: &HashMap<String, Profile>,
     playable: impl Fn(&HeadModel) -> HeadModel,
 ) -> Vec<(String, Option<String>)> {
-    let devices = remembered_entries(files, profiles, &playable);
+    let mut devices = remembered_entries(files, profiles, &playable);
+    devices.extend(included_copies(profiles, &playable));
     let mut writes = extra;
     writes.extend(entry_writes(written, devices, &files.adjustments));
     writes.extend(voice_writes(written, &files.voice_programs));
@@ -355,6 +414,14 @@ pub struct Listening {
     /// is: BigSound asks the person.
     #[serde(default)]
     pub unknown: bool,
+    /// It has more than two channels, so it plays Original sound whatever
+    /// the person chose.
+    #[serde(default)]
+    pub multichannel: bool,
+    /// It is a headphone that shows itself as 7.1, which its graph plays
+    /// around the listener.
+    #[serde(default)]
+    pub surround: bool,
     /// The label of a failed plugin its graph would hold, which keeps the
     /// graph out until the person resets the faults (see [`crate::faults`]).
     #[serde(default)]
@@ -428,10 +495,14 @@ pub struct Capturing {
     #[serde(default, deserialize_with = "word")]
     pub fallback: Option<String>,
     /// The controls of the microphone's entry marked `calibrating` went out:
-    /// a calibration measures through them from here on, and Follow my voice
-    /// bounds itself by them.
+    /// a calibration measures through them from here on, and the automatic
+    /// volume bounds itself by them.
     #[serde(default)]
     pub calibrating: bool,
+    /// Whether the microphone's card has a volume, from its Route; `None`
+    /// where no Route tells. Without one PipeWire applies all of it.
+    #[serde(default)]
+    pub hardware_volume: Option<bool>,
 }
 
 /// A string, or `None` for any other JSON value.
@@ -515,7 +586,7 @@ pub fn describe_fallback(word: &str) -> String {
 
 /// The [`DEVICES`] entry of what the microphone app asks of the echo
 /// canceler `processing.lua` loads: a JSON object of its `mode`, `auto`,
-/// `on` or `off`, and its experimental GTCRN switches.
+/// `on` or `off`.
 pub const ECHO_CANCEL: &str = "echo-cancel";
 
 /// The [`DEVICES`] entry `bigsound notify-faults` writes anew, `<boot
@@ -533,8 +604,8 @@ pub const CANCELER: &str = "canceller";
 
 /// The [`DEVICES`] entry of what the microphone app asks of the Voice filter
 /// `processing.lua` loads (see [`crate::voice`]): a JSON object of
-/// `enabled`, the noise `model`, `channels`, `intensity`, the sink's
-/// `description` and the `params` of the filter's graph.
+/// the noise `model`, `channels`, `intensity`, the sink's `description` and
+/// the `params` of the filter's graph.
 pub const VOICE_FILTER: &str = "voice-filter";
 
 /// The settings of the Voice filter as [`VOICE_FILTER`] holds them.
@@ -559,8 +630,8 @@ impl VoiceFilter {
 
 /// The [`METADATA`] entry where `processing.lua` tells whether it loaded
 /// the Voice filter, and why (see [`Hosted`]): loaded, `chosen` (a program or
-/// stream plays through it); otherwise `none` (nothing chosen), `off` (the
-/// microphone app's switch is off), `fault` or `failed`.
+/// stream plays through it); otherwise `none` (nothing chosen), `fault` or
+/// `failed`.
 pub const CLEANING: &str = "cleaning";
 
 /// What `processing.lua` tells of a module it hosts inside WirePlumber, in
@@ -589,6 +660,25 @@ impl Hosted {
 /// configuration's `bigsound.device-caps`: by `device.api`, the [`Caps`]
 /// of the outputs.
 pub const CAPS: &str = "device-caps";
+
+/// The [`METADATA`] entry where `processing.lua` publishes its
+/// [`SCRIPTS_VERSION`], before [`CAPS`].
+pub const SCRIPTS: &str = "scripts";
+
+/// The scripts these programs were written for: raised here and in
+/// `processing.lua` when a program asks something that the scripts of
+/// earlier releases ignore.
+pub const SCRIPTS_VERSION: u32 = 1;
+
+/// Whether WirePlumber still runs the scripts of an earlier release, by the
+/// entries `runtime` they published: it keeps them until it restarts.
+pub fn scripts_outdated(runtime: &Entries) -> bool {
+    runtime.contains_key(CAPS)
+        && runtime
+            .get(SCRIPTS)
+            .and_then(|version| version.parse::<u32>().ok())
+            .is_none_or(|version| version < SCRIPTS_VERSION)
+}
 
 /// What the graph of an output holds whatever its entry asks: each control
 /// in `max` at most its value, each in `min` at least. [`Caps::hold`] is the
@@ -649,6 +739,32 @@ mod tests {
             .collect()
     }
 
+    /// The version both sides hold, and the scripts of a release that
+    /// published none; nothing is said before the scripts published.
+    #[test]
+    fn earlier_scripts_told_apart() {
+        let script = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../configs/wireplumber/scripts/bigsound/processing.lua"
+        );
+        let script = std::fs::read_to_string(script).unwrap();
+        assert!(script.contains(&format!("local SCRIPTS_VERSION = \"{SCRIPTS_VERSION}\"\n")));
+
+        let current = SCRIPTS_VERSION.to_string();
+        let earlier = (SCRIPTS_VERSION - 1).to_string();
+        let later = (SCRIPTS_VERSION + 1).to_string();
+        for (runtime, outdated) in [
+            (mirror(&[]), false),
+            (mirror(&[(SCRIPTS, &current)]), false),
+            (mirror(&[(SCRIPTS, &current), (CAPS, "{}")]), false),
+            (mirror(&[(SCRIPTS, &later), (CAPS, "{}")]), false),
+            (mirror(&[(SCRIPTS, &earlier), (CAPS, "{}")]), true),
+            (mirror(&[(CAPS, "{}")]), true),
+        ] {
+            assert_eq!(scripts_outdated(&runtime), outdated, "{runtime:?}");
+        }
+    }
+
     /// `written` after the server took `writes`.
     fn publish(written: &mut BTreeMap<String, String>, writes: Vec<(String, Option<String>)>) {
         for (key, value) in writes {
@@ -667,9 +783,11 @@ mod tests {
             r#"{"alsa_input.a::mic": {"graph": "voice", "model": "dfn3",
                  "fallback": "a-word"},
                 "alsa_input.b": {"graph": "voice", "model": "dfn3", "fallback": 1},
-                "alsa_input.c": {"graph": "original"}}"#,
+                "alsa_input.c": {"graph": "original", "hardware_volume": false}}"#,
         )]);
         let told = Capturing::told(&runtime);
+        assert_eq!(told["alsa_input.c"].hardware_volume, Some(false));
+        assert_eq!(told["alsa_input.b"].hardware_volume, None);
         let fallback = |key| told.get(key).and_then(|told| told.fallback.as_deref());
         assert_eq!(fallback("alsa_input.a::mic"), Some("a-word"));
         for key in ["alsa_input.b", "alsa_input.c", "alsa_input.absent"] {
@@ -709,11 +827,11 @@ mod tests {
             if name == ORIGINAL {
                 assert_eq!(entry.as_object().unwrap().len(), 1, "{name}");
             } else {
-                // 66 chain controls, the voicing's 12 gains, and the
+                // 74 chain controls, the voicing's 12 gains, and the
                 // flat correction's preamp and 16 gains per channel.
                 assert_eq!(
                     entry["params"].as_object().unwrap().len(),
-                    66 + 12 + 34,
+                    74 + 12 + 34,
                     "{name}"
                 );
                 assert_eq!(
@@ -727,6 +845,35 @@ mod tests {
                 );
             }
         }
+    }
+
+    /// A device left on Original sound by Automatic keeps its correction for
+    /// the profile the rules pick later.
+    #[test]
+    fn original_carries_corrections() {
+        use crate::correction::{Answer, Hearing, Taken};
+        let profile = &crate::profiles::bundled_profiles()[ORIGINAL];
+        let corrections = Corrections {
+            headphone: None,
+            hearing: Some(Hearing::tested(
+                [[-40.0; 6], [-70.0; 6]].map(|ear| ear.map(Answer::Heard)),
+                Taken::default(),
+            )),
+        };
+        let controls = with_defaults(&profile.params);
+        let entry = choice_entry(
+            ORIGINAL,
+            false,
+            &profile.hrtf.model,
+            &controls,
+            &corrections,
+        );
+        assert_eq!(entry["graph"], ORIGINAL_GRAPH);
+        assert_eq!(entry["carried"][LIMITER], 1.0);
+        assert!(
+            entry["carried"]["correction_l:1 gain"].is_number(),
+            "{entry}"
+        );
     }
 
     /// The outputs played on at once reach the mirror as one entry, which
@@ -762,7 +909,7 @@ mod tests {
     #[test]
     fn remembered_device_keeps_its_entry() {
         let mut adjustments = Adjustments::default();
-        adjustments.remember(crate::adjustments::Adjustment {
+        adjustments.remember(Adjustment {
             device: "alsa_output.b".into(),
             profile: "Removed preset".into(),
             ..Default::default()
@@ -798,6 +945,22 @@ mod tests {
         }
     }
 
+    /// One microphone's name may start another's: each finds its own entry.
+    #[test]
+    fn capturing_found_by_whole_name() {
+        let capturing: BTreeMap<String, Capturing> =
+            ["alsa_input.usb-Mic", "alsa_input.usb-Mic.2::mic-input"]
+                .map(|key| (key.to_owned(), Capturing::default()))
+                .into();
+        let found = |name: &str| Capturing::of(&capturing, name).map(|(key, _)| key.as_str());
+        assert_eq!(found("alsa_input.usb-Mic"), Some("alsa_input.usb-Mic"));
+        assert_eq!(
+            found("alsa_input.usb-Mic.2"),
+            Some("alsa_input.usb-Mic.2::mic-input")
+        );
+        assert_eq!(found("alsa_input.usb"), None);
+    }
+
     /// A change writes the entry of each device remembered, removes those
     /// of devices not remembered, then `enabled`, then the revision
     /// one up, last; the same files, published again, write nothing.
@@ -805,7 +968,7 @@ mod tests {
     fn mirror_follows_files_revision_last() {
         let profiles = crate::profiles::bundled_profiles();
         let mut adjustments = Adjustments::default();
-        adjustments.remember(crate::adjustments::Adjustment {
+        adjustments.remember(Adjustment {
             device: "alsa_output.a::[Out] Speaker".into(),
             profile: "Headphones".into(),
             chosen: Some(true),
@@ -858,6 +1021,22 @@ mod tests {
             mirror_writes(&written, Vec::new(), &unchanged, &profiles, Clone::clone),
             wanted
         );
+        // A copy of the person's under an included name plays where
+        // Automatic picks that name, until its file goes.
+        publish(&mut written, wanted.to_vec());
+        let mut copied = profiles.clone();
+        let bluetooth = copied.get_mut("Bluetooth").unwrap();
+        bluetooth.own = true;
+        bluetooth.params.insert("bigbass:mix".into(), 0.9);
+        let writes = mirror_writes(&written, Vec::new(), &unchanged, &copied, Clone::clone);
+        let keys: Vec<&str> = writes.iter().map(|(key, _)| key.as_str()).collect();
+        assert_eq!(keys, ["profile.Bluetooth", REVISION]);
+        let held: serde_json::Value =
+            serde_json::from_str(writes[0].1.as_deref().unwrap()).unwrap();
+        assert_eq!(held["params"]["bigbass:mix"], 0.9);
+        publish(&mut written, writes);
+        let writes = mirror_writes(&written, Vec::new(), &unchanged, &profiles, Clone::clone);
+        assert_eq!(writes[0], ("profile.Bluetooth".to_string(), None));
     }
 
     /// An entry saved before version 2 says nothing of who chose it; the
@@ -868,7 +1047,7 @@ mod tests {
     fn unversioned_entry_published_chosen() {
         let profiles = crate::profiles::bundled_profiles();
         let mut adjustments = Adjustments::default();
-        adjustments.remember(crate::adjustments::Adjustment {
+        adjustments.remember(Adjustment {
             device: "alsa_output.a".into(),
             profile: "Studio Reference".into(),
             chosen: None,
@@ -937,6 +1116,7 @@ mod tests {
         let boosted = render(-40.0, 0.0);
         assert_eq!(boosted["params"]["bigloud:limiter"], 1.0);
         assert_eq!(boosted["params"]["bigloud:ceiling_db"], -1.0);
+        assert_eq!(boosted["carried"][LIMITER], 1.0);
         let flat = render(-70.0, -3.0);
         assert_eq!(flat["params"]["bigloud:limiter"], 0.0);
         assert_eq!(flat["params"]["bigloud:ceiling_db"], 0.0);
@@ -977,7 +1157,7 @@ mod tests {
             assert_eq!(value(&format!("{node}:2 kind")), Some(0.0));
             assert_eq!(value(&format!("{node}:16 gain")), Some(0.0));
         }
-        assert_eq!(entry["params"].as_object().unwrap().len(), 66 + 12 + 2 * 65);
+        assert_eq!(entry["params"].as_object().unwrap().len(), 74 + 12 + 2 * 65);
         let flat = device_entry(
             "Headphones",
             &profile.hrtf.model,

@@ -1,6 +1,6 @@
 [Unit]
 Description=Watch BigSound's audio plugins for failures
-Documentation=https://github.com/big-comm/bigsound
+Documentation=https://github.com/biglinux/bigsound
 # Greeters and system accounts have no sound to process.
 ConditionUser=!@system
 

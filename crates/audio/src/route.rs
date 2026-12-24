@@ -35,8 +35,8 @@ pub struct Volume {
 }
 
 impl Volume {
-    /// The highest level a write sets: pavucontrol's limit, +11.1 dB.
-    pub const MAX_PERCENT: f64 = 153.0;
+    /// The highest level a write sets: eight times the samples, +18.1 dB.
+    pub const MAX_PERCENT: f64 = 200.0;
 
     /// What to show a person for one channel's linear `level`: its cube root,
     /// as a percentage. Negative and NaN levels read as silence; a level above

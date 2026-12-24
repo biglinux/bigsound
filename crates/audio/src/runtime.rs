@@ -138,8 +138,7 @@ pub enum AudioCommand {
     /// One list rather than an add and a remove: what the caller knows is which
     /// rows are on screen, and a tap that survives from one reading to the next
     /// is a tap that does not churn the graph. **An empty list stops metering**,
-    /// which is what closing the card does: a tap on a sink's monitor holds
-    /// that device awake.
+    /// which is what closing the card does.
     WatchLevels {
         /// The node, and whether it is an output (metered on what it plays)
         /// rather than an input (metered on what it hears).
@@ -345,6 +344,15 @@ pub enum AudioCommand {
         /// Its new value, written without a type; `None` removes it.
         value: Option<String>,
     },
+    /// Read the entries of the metadata object `name` again, one
+    /// [`crate::Graph::metadata`] reads: an [`AudioEvent::Graph`] follows
+    /// with them. For a reader that learned that this one missed a change,
+    /// as PipeWire tells none of a client while another binds the object
+    /// (see [`crate::read_metadata`]). Dropped without such an object.
+    RereadMetadata {
+        /// `metadata.name` of the object.
+        name: String,
+    },
     /// Ask the server for a roundtrip: [`AudioEvent::RoundtripDone`]
     /// follows once every event the server sent before answering has been
     /// read, after the [`AudioEvent::Graph`] that holds them, if any
@@ -406,6 +414,7 @@ impl AudioCommand {
             | Self::SetSystemSoundsMuted { .. }
             | Self::SetSystemSoundsChannels { .. }
             | Self::SetMetadata { .. }
+            | Self::RereadMetadata { .. }
             | Self::Roundtrip
             | Self::Extension(_)
             | Self::Reconnect
@@ -1199,6 +1208,10 @@ fn read_node(id: u32, props: &DictRef) -> Node {
         media_class: props.get(*pw::keys::MEDIA_CLASS).map(str::to_owned),
         name,
         label,
+        given_name: props
+            .get("bigsound.given-name")
+            .filter(|name| !name.trim().is_empty())
+            .map(str::to_owned),
         media_role: props.get(*pw::keys::MEDIA_ROLE).map(str::to_owned),
         media_name: props.get(*pw::keys::MEDIA_NAME).map(str::to_owned),
         app_id: props.get(*pw::keys::APP_ID).map(str::to_owned),
@@ -1426,6 +1439,17 @@ mod tests {
                 destination,
                 "{class} {mark:?}"
             );
+        }
+    }
+
+    #[test]
+    fn blank_given_name_is_none() {
+        for (given, read) in [("Sala", Some("Sala")), (" ", None), ("", None)] {
+            let props = pw::properties::properties! {
+                *pw::keys::NODE_NAME => "alsa_output.usb-Dac-00.analog-stereo",
+                "bigsound.given-name" => given,
+            };
+            assert_eq!(read_node(7, props.dict()).given_name.as_deref(), read);
         }
     }
 

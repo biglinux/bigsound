@@ -79,7 +79,7 @@ fn keep(sound: &mut Sound, serials: &[u64], chosen: bool) -> Result<()> {
     }
     // Without BigSound's metadata, `set_runtime` refuses.
     if let Some(runtime) = sound.runtime_entries()
-        && !voice::keeps_choices(runtime)
+        && bigsound_core::metadata::scripts_outdated(runtime)
     {
         return Err(OldScripts.into());
     }

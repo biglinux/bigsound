@@ -104,6 +104,9 @@ pub struct Node {
     /// What to show a person: `node.description`, then the application's name,
     /// then whatever is left. Never empty for a node worth drawing.
     pub label: String,
+    /// `bigsound.given-name`: what the person called this device, in the rule
+    /// BigSound wrote for it.
+    pub given_name: Option<String>,
     /// `node.nick`: a short name the driver gave this node, when it gave one.
     ///
     /// **The one place a screen's own name arrives.** The HDA driver writes the monitor's
@@ -900,6 +903,13 @@ impl Graph {
             .map(|(_, entries)| entries)
     }
 
+    /// The global of the metadata object [`Graph::metadata`] reads as `name`.
+    pub(crate) fn metadata_id(&self, name: &str) -> Option<GlobalId> {
+        self.named_metadata
+            .iter()
+            .find_map(|(id, (of, _))| (of == name).then_some(*id))
+    }
+
     /// Start reading metadata object `id`, called `name`, with no entries.
     pub(crate) fn hold_metadata(&mut self, id: GlobalId, name: String) {
         self.named_metadata.insert(id, (name, BTreeMap::new()));
@@ -966,12 +976,13 @@ impl Graph {
     }
 
     /// Whether anything is playing into this node right now: a sink some
-    /// program's sound reaches, however many hops away.
+    /// running program's sound reaches, however many hops away. A program
+    /// paused stays linked and plays nothing.
     ///
     /// This is what the mixer's "In use" says, what decides whether a meter is
     /// worth opening, and what keeps an output on the card when the list is
     /// summarized: a sink nothing feeds is silence by construction, and a tap on
-    /// it would keep the device awake to measure nothing.
+    /// it would measure nothing.
     ///
     /// **Through the filters, not only the direct link.** This desktop ships a
     /// filter chain, so a card playing a video reads
@@ -1002,7 +1013,7 @@ impl Graph {
                 let Some(source) = self.nodes.get(&link.output_node) else {
                     continue;
                 };
-                if source.kind == NodeKind::PlaybackStream {
+                if source.kind == NodeKind::PlaybackStream && source.state == NodeState::Running {
                     return true;
                 }
                 if !seen.contains(&link.output_node) {

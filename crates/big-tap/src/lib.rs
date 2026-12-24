@@ -8,6 +8,8 @@
 //! the window reads the ring at its own pace. Writing costs two stores a
 //! frame and no system call; with the control at 0 nothing is written.
 
+pub mod lift;
+
 use std::fs::{DirBuilder, OpenOptions};
 use std::io;
 use std::os::fd::AsRawFd;
@@ -41,13 +43,33 @@ struct TapRing {
 /// Where the ring lives: `$XDG_RUNTIME_DIR/bigsound/tap`; `None` without a
 /// runtime directory.
 pub fn path() -> Option<PathBuf> {
-    std::env::var_os("XDG_RUNTIME_DIR").map(|dir| PathBuf::from(dir).join("bigsound/tap"))
+    runtime_file("tap")
 }
 
-/// The ring's file, mapped read and write and shared.
-struct Mapping(NonNull<TapRing>);
+fn runtime_file(name: &str) -> Option<PathBuf> {
+    std::env::var_os("XDG_RUNTIME_DIR").map(|dir| PathBuf::from(dir).join("bigsound").join(name))
+}
 
-impl Mapping {
+/// What a file of the session may be mapped as.
+///
+/// # Safety
+///
+/// Every byte pattern is a valid value, aligned to at most a page, and the
+/// type is written through atomics alone: other processes write it too.
+unsafe trait Shared {}
+
+// SAFETY: nothing but atomics, `repr(C)`.
+unsafe impl Shared for TapRing {}
+
+/// A file holding a `T`, mapped read and write and shared.
+#[derive(Debug)]
+struct Mapping<T: Shared>(NonNull<T>);
+
+// SAFETY: the mapping belongs to the process, not to a thread, and a
+// `Shared` type is read and written through atomics alone.
+unsafe impl<T: Shared> Send for Mapping<T> {}
+
+impl<T: Shared> Mapping<T> {
     /// Map the file at `path`, made for the owner alone, with its pages
     /// reserved.
     fn open(path: &Path) -> io::Result<Self> {
@@ -61,7 +83,7 @@ impl Mapping {
             .truncate(false)
             .mode(0o600)
             .open(path)?;
-        let len = size_of::<TapRing>();
+        let len = size_of::<T>();
         // Pages reserved here fail now, in the open: a write through the
         // mapping into a hole a full runtime directory cannot fill is a
         // SIGBUS in the audio thread.
@@ -73,7 +95,7 @@ impl Mapping {
         }
         // SAFETY: a new shared mapping of `len` bytes of a file at least that
         // long, at an address the kernel chooses; `Drop` unmaps exactly it.
-        // Every byte pattern is a valid `TapRing`, all atomics.
+        // `Shared` has every byte pattern be a valid `T`.
         let start = unsafe {
             libc::mmap(
                 std::ptr::null_mut(),
@@ -87,28 +109,28 @@ impl Mapping {
         if start == libc::MAP_FAILED {
             return Err(io::Error::last_os_error());
         }
-        NonNull::new(start.cast::<TapRing>())
+        NonNull::new(start.cast::<T>())
             .map(Self)
             .ok_or_else(|| io::Error::other("the mapping came back at address 0"))
     }
 
-    fn ring(&self) -> &TapRing {
-        // SAFETY: the mapping holds a whole page-aligned `TapRing` until `Drop`;
+    fn get(&self) -> &T {
+        // SAFETY: the mapping holds a whole page-aligned `T` until `Drop`;
         // every access goes through its atomics.
         unsafe { self.0.as_ref() }
     }
 }
 
-impl Drop for Mapping {
+impl<T: Shared> Drop for Mapping<T> {
     fn drop(&mut self) {
         // SAFETY: the mapping `open` made, unmapped once.
-        unsafe { libc::munmap(self.0.as_ptr().cast(), size_of::<TapRing>()) };
+        unsafe { libc::munmap(self.0.as_ptr().cast(), size_of::<T>()) };
     }
 }
 
 /// BigLoud's end of the ring.
 pub struct TapWriter {
-    mapping: Option<Mapping>,
+    mapping: Option<Mapping<TapRing>>,
     /// Where the next frame goes, while a run writes.
     next: u64,
     peak: f32,
@@ -134,7 +156,7 @@ impl TapWriter {
     #[inline]
     pub fn begin(&mut self) {
         if let Some(mapping) = &self.mapping {
-            self.next = mapping.ring().written.load(Ordering::Relaxed);
+            self.next = mapping.get().written.load(Ordering::Relaxed);
             self.peak = 0.0;
         }
     }
@@ -145,7 +167,7 @@ impl TapWriter {
         let Some(mapping) = &self.mapping else {
             return;
         };
-        let slot = &mapping.ring().samples[self.next as usize % FRAMES];
+        let slot = &mapping.get().samples[self.next as usize % FRAMES];
         slot[0].store(frame[0].to_bits(), Ordering::Relaxed);
         slot[1].store(frame[1].to_bits(), Ordering::Relaxed);
         self.next += 1;
@@ -159,7 +181,7 @@ impl TapWriter {
         let Some(mapping) = &self.mapping else {
             return;
         };
-        let ring = mapping.ring();
+        let ring = mapping.get();
         ring.token.store(token, Ordering::Relaxed);
         ring.rate.store(rate, Ordering::Relaxed);
         ring.peak.fetch_max(self.peak.to_bits(), Ordering::Relaxed);
@@ -185,7 +207,7 @@ pub struct TapReading {
 
 /// The window's end of the ring.
 pub struct TapReader {
-    mapping: Mapping,
+    mapping: Mapping<TapRing>,
     token: u32,
     read: u64,
     /// The frame count when this reader first found its token: what came
@@ -206,8 +228,8 @@ impl TapReader {
     }
 
     fn at(path: &Path, token: u32) -> io::Result<Self> {
-        let mapping = Mapping::open(path)?;
-        let read = mapping.ring().written.load(Ordering::Acquire);
+        let mapping: Mapping<TapRing> = Mapping::open(path)?;
+        let read = mapping.get().written.load(Ordering::Acquire);
         Ok(Self {
             mapping,
             token,
@@ -221,7 +243,7 @@ impl TapReader {
     /// reader's token. Frames from before the first read that found the
     /// token read as silence, and that read reports no peak or limiting.
     pub fn read(&mut self, mono: &mut [f32]) -> Option<TapReading> {
-        let ring = self.mapping.ring();
+        let ring = self.mapping.get();
         if ring.token.load(Ordering::Relaxed) != self.token {
             return None;
         }

@@ -47,4 +47,9 @@ both subjects, at azimuth 15, 20, 25, 30, 35, 40, 45, 47, 50, 55, 60, 65,
   truncated to 1024 taps with a 32-sample fade.
 - Each set is moved by a few samples, all four paths together, so that a dry
   path delayed by 99 samples blends with it with the least cancellation.
+- The files sadie-d1-{side,rear}.wav and sadie-d2-{side,rear}.wav use the
+  measurements of the same subjects at azimuth 100° (side) and 140° (rear) and
+  elevation 0°, filtered by the equalizer of Separated at 47° and moved by as many
+  samples as it. The result is truncated to 1024 taps with a 32-sample fade
+  and scaled to unit pink-noise power.
 - The sets are stored as 32-bit float.

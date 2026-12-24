@@ -263,7 +263,7 @@ Under the card, one card per filter:
   quality**, the 48 kHz DPDFNet-2, which removes more for some 5 times the
   processor. Either also silences the microphone while you do not speak,
   about 66 ms of delay in all. With the optional `voice-isolator-native`
-  package and a processor with AVX2, **Maximum**, the Inworld Voice
+  package and a processor with AVX2 and FMA, **Maximum**, the Inworld Voice
   Isolator ("AI model Voice Isolator: removes everything but your voice,
   using about 4 processor cores"), keeps the voice alone, quieter voices
   around it removed too, with about 140 ms of delay and no voice detection:
@@ -775,8 +775,8 @@ your voice from another when you turn the microphone itself down. It is 18
 numbers for each microphone, how strong your voice is on average from its
 lowest to its highest tones: no recording, and nothing of what you say.
 BigSound keeps it, with the tone **Automatic tone** learned, in
-`~/.local/state/biglinux-microphone/voice-curves.json`, which only your user
-account can read. It stays on this computer and is not sent anywhere.
+`~/.local/state/biglinux-microphone/voice-curves.json` (under
+`$XDG_STATE_HOME` where that is set), which only your user account can read. It stays on this computer and is not sent anywhere.
 Without **Adjust volume**, the automatic volume, whose switch names the file
 too, learns the same summary from the nearest voice while a program records;
 after it, only speech like yours refines it. To forget it, delete the file

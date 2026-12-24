@@ -262,7 +262,7 @@ Embaixo do cartão, um cartão por filtro:
   processador"), ou **Alta qualidade**, o DPDFNet-2 de 48 kHz, que tira
   mais por umas 5 vezes o processador. Os dois também silenciam o
   microfone enquanto você não fala, com cerca de 66 ms de atraso no total.
-  Com o pacote opcional `voice-isolator-native` e um processador com AVX2,
+  Com o pacote opcional `voice-isolator-native` e um processador com AVX2 e FMA,
   **Máxima**, o Inworld Voice Isolator ("Modelo de IA Voice Isolator:
   remove tudo menos a sua voz e usa cerca de 4 núcleos do processador"),
   mantém só a voz, tirando também vozes mais baixas em volta, com cerca de
@@ -769,8 +769,9 @@ voz de outra quando você abaixa o próprio microfone. Ele são 18 números para
 cada microfone, a força média da sua voz do tom mais grave ao mais agudo:
 nenhuma gravação, e nada do que você diz. O BigSound guarda esses números,
 junto com o que o **Tom automático** aprendeu, em
-`~/.local/state/biglinux-microphone/voice-curves.json`, que só a sua conta de
-usuário pode ler. O arquivo fica neste computador e não é enviado para nenhum
+`~/.local/state/biglinux-microphone/voice-curves.json` (dentro de
+`$XDG_STATE_HOME`, onde ela estiver definida), que só a sua conta de usuário
+pode ler. O arquivo fica neste computador e não é enviado para nenhum
 lugar. Sem o **Ajustar volume**, o volume automático, cuja chave também mostra
 o arquivo, aprende o mesmo resumo
 com a voz mais próxima enquanto um programa grava; depois dele, só uma fala

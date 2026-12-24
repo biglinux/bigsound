@@ -352,6 +352,9 @@ aparecer, saem dele:
 | a sua pasta pessoal, e a de qualquer usuário em `/home` | `~` |
 | números de série de dispositivos | `[número de série removido]` |
 
+Uma palavra do seu nome real com menos de três letras, como "Li", fica no
+texto: leia-o antes de copiar.
+
 **Copiar** copia exatamente o que está na tela e vira **Copiado**. O
 BigSound não envia nada a lugar nenhum: a área de transferência é a única
 saída, e quem cola o texto no site é você. O doutor, o `systemctl` e o

@@ -321,9 +321,10 @@ COMMANDS:
                     silence-gate, compressor-intensity. model takes dfn3, dpdfnet,
                     voice-isolator or voice-isolator-vulkan, the last two
                     refused without the voice-isolator-native package or on
-                    a processor without AVX2, and the last without a
-                    graphics card with Vulkan 1.3; another model sets voice-sensitivity to its own, 3
-                    for dfn3 and voice-isolator and 1 for dpdfnet, unless
+                    a processor without AVX2 and FMA, and the last without
+                    F16C or a graphics card with Vulkan 1.3; another model
+                    sets voice-sensitivity to its own, 3 for dfn3 and
+                    voice-isolator and 1 for dpdfnet, unless
                     voice-sensitivity comes after it. voice-isolator keeps the
                     voice alone, has no voice gate and takes about four
                     processor cores; voice-isolator-vulkan is the same on the
@@ -364,8 +365,10 @@ EXIT STATUS:
     0               Done
     1               Refused or failed; the line on standard error says why
     10 to 14        As set only-my-voice on and voice-print record name them
-    15              Another program is changing the settings: nothing
-                    changed, try again
+    15              Another program is changing the settings, or another
+                    calibrate runs: nothing was saved, try again. A
+                    calibrate that could not save may have changed the
+                    volume already, and says so
     16              The settings are saved, but the microphones do not
                     follow them yet; apply publishes them again
     17              The settings file cannot be read: nothing changed;

@@ -207,7 +207,6 @@ fn tap_properties(
         // Never the reason a device stays awake or a graph keeps running,
         // unless asked to.
         "node.passive" => if wakes { "false" } else { "true" },
-        "stream.dont-remix" => "true",
         // That node or none, as pavucontrol's peak streams ask for it
         // (`PA_STREAM_DONT_MOVE`). Without these WirePlumber moves the tap
         // to the default output when its node goes, and turns a tap on the

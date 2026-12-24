@@ -207,6 +207,7 @@ fn core_survives_pipewire_restart() {
     recorder_moved(&audio, recorder, speakers, microphone);
     end_takes_only_streams(&audio, recorder, speakers);
     tone_on_one_channel(&audio, hdmi);
+    center_heard(&audio);
     idle_microphone_woken(&audio);
     meters_close(&audio);
 
@@ -911,6 +912,38 @@ fn tone_on_one_channel(audio: &AudioConnection, hdmi: u32) {
     wait_for_graph(audio, "the tone to stop by itself", |graph| {
         named(graph, bigsound_audio::TEST_TONE_NODE).is_none()
     });
+}
+
+/// A film's voices play on the center alone: the meter of an output of eight
+/// channels hears them.
+fn center_heard(audio: &AudioConnection) {
+    witness(&[
+        "pw-cli",
+        "create-node",
+        "adapter",
+        "{ factory.name=support.null-audio-sink node.name=test_surround media.class=Audio/Sink \
+         audio.position=[ FL FR FC LFE RL RR SL SR ] object.linger=true }",
+    ]);
+    let graph = wait_for_graph(audio, "the output of eight channels", |graph| {
+        named(graph, "test_surround").is_some()
+    });
+    let surround = named(&graph, "test_surround").expect("waited for it").id;
+    audio.send(AudioCommand::WatchLevels {
+        nodes: vec![(surround, true)],
+        waking: None,
+    });
+    audio.send(AudioCommand::TestTone {
+        device: surround,
+        position: pipewire::spa::sys::SPA_AUDIO_CHANNEL_FC,
+    });
+    wait_for(audio, "the center on the output's meter", |event| {
+        matches!(event, AudioEvent::Level { node, peak } if node == surround && peak > 0.1)
+            .then_some(())
+    });
+    wait_for_graph(audio, "the tone to stop by itself", |graph| {
+        named(graph, bigsound_audio::TEST_TONE_NODE).is_none()
+    });
+    witness(&["pw-cli", "destroy", "test_surround"]);
 }
 
 /// A microphone nothing records stays asleep under a passive tap, which

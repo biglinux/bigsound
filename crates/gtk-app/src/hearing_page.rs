@@ -562,7 +562,10 @@ impl HearingPage {
             Some(hearing) => {
                 self.page.set_visible_child_name("result");
                 self.switch.set_active(!hearing.off);
-                self.switch.set_subtitle(&if hearing.off {
+                self.switch.set_sensitive(!original);
+                self.switch.set_subtitle(&if original {
+                    crate::targets::no_correction(state)
+                } else if hearing.off {
                     tr("The sound is as it was before this adjustment. Your test stays kept.")
                 } else {
                     tr("Nothing gets louder than these headphones already played; the sound may seem a little quieter.")

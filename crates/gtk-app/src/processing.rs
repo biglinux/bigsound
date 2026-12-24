@@ -60,6 +60,7 @@ pub struct Processing {
     profiles_box: gtk::FlowBox,
     /// Why no tile applies while the enhancements are off.
     profiles_off: gtk::Box,
+    profiles_original: OriginalNote,
     profiles_empty: gtk::Label,
     import: gtk::Button,
     presets: RefCell<Vec<Tile>>,
@@ -108,10 +109,27 @@ pub fn off_line() -> gtk::Box {
 
 /// Why the settings of a device playing Original sound are unavailable: the
 /// state refuses to change them.
-pub fn original_note() -> gtk::Box {
-    let note = info_note(&tr("This device plays the original sound."));
-    note.set_visible(false);
-    note
+pub struct OriginalNote {
+    pub root: gtk::Box,
+    label: gtk::Label,
+}
+
+impl OriginalNote {
+    pub fn new() -> Self {
+        let label = gtk::Label::new(None);
+        let root = info_note_of(&label);
+        root.set_visible(false);
+        Self { root, label }
+    }
+
+    pub fn sync(&self, state: &State) {
+        self.root.set_visible(state.profile == targets::ORIGINAL);
+        self.label.set_text(&if state.device_multichannel {
+            targets::original_detail(state)
+        } else {
+            tr("This device plays the original sound.")
+        });
+    }
 }
 
 /// "Enhancements are off", with the button that turns them on; hidden.
@@ -237,13 +255,15 @@ pub(crate) fn back_to_normal(state: &State) -> Command {
 }
 
 /// Saved profiles: the profiles the person saved as tiles, what the page
-/// says without any and with the enhancements off, and Import; the page, the
-/// tiles' box, those two lines and the button.
+/// says without any, with the enhancements off and on an output of more than
+/// two channels, and Import; the page, the tiles' box, those three lines and
+/// the button.
 fn profiles_page() -> (
     adw::PreferencesPage,
     gtk::FlowBox,
     gtk::Label,
     gtk::Box,
+    OriginalNote,
     gtk::Button,
 ) {
     let tiles = tile_box();
@@ -267,11 +287,13 @@ fn profiles_page() -> (
         .build();
     let off = off_line();
     group.add(&empty);
+    let original = OriginalNote::new();
     group.add(&off);
+    group.add(&original.root);
     group.add(&tiles);
     let page = adw::PreferencesPage::new();
     page.add(&group);
-    (page, tiles, empty, off, import)
+    (page, tiles, empty, off, original, import)
 }
 
 /// The rows of Listen into Adjust to my taste and into the settings of
@@ -351,7 +373,8 @@ impl Processing {
         let no_device_text = gtk::Label::new(None);
         let no_device = info_note_of(&no_device_text);
         no_device.set_visible(false);
-        let (profiles_page, profiles_box, profiles_empty, profiles_off, import) = profiles_page();
+        let (profiles_page, profiles_box, profiles_empty, profiles_off, profiles_original, import) =
+            profiles_page();
         let banner = fault_banner();
         let fix_action = gio::SimpleAction::new("fix", None);
         let banner_actions = gio::SimpleActionGroup::new();
@@ -376,6 +399,7 @@ impl Processing {
             profiles_page,
             profiles_box,
             profiles_off,
+            profiles_original,
             profiles_empty,
             import,
             presets: RefCell::new(Vec::new()),
@@ -526,7 +550,14 @@ impl Processing {
         self.device_kind.sync(state);
         self.kind_card.sync(state);
         let settings = state.enabled && device_known;
-        self.profiles_off.set_visible(!state.enabled);
+        // A saved profile takes a stereo output out of Original sound, and no
+        // other.
+        self.profiles_original.sync(state);
+        self.profiles_original
+            .root
+            .set_visible(state.device_multichannel);
+        self.profiles_off
+            .set_visible(!state.enabled && !state.device_multichannel);
         // BigSound refuses every write but the choice of profile while the
         // device plays Original sound.
         let original = state.profile == targets::ORIGINAL;

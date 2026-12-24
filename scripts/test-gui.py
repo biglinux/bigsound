@@ -2196,6 +2196,12 @@ def hearing_test(gui, work):
     wait_for(lambda: kept().get('off') is True
              and all(entry()['params'].get(f'correction_l:{band} gain', 0) == 0 for band in range(1, 17)),
              'turned off, kept, and out of the graph')
+    # Original sound plays no adjustment, so it would refuse to turn it on.
+    switch = accessible('Usar o ajuste à minha audição', 'switch')
+    gui.cli('profile', 'apply', 'original')
+    wait_for(lambda: not switch.get_state_set().contains(Atspi.StateType.SENSITIVE), 'the switch at rest')
+    gui.cli('profile', 'auto')
+    wait_for(lambda: switch.get_state_set().contains(Atspi.StateType.SENSITIVE), 'the switch in use again')
     # The graph of an adjustment turned off is dimmed: a drag moves nothing.
     offsets = kept()['offset_db']
     point = accessible('Ouvido esquerdo, Graves (250 Hz)', 'slider')
@@ -3010,28 +3016,51 @@ def kind_question(gui):
     return captures
 
 
+def connect_output(run, name, description, position, props=''):
+    """Connect an output of channels `position` and put it in use."""
+    spec = (f'{{ factory.name = support.null-audio-sink node.name = {name} node.description = "{description}" '
+            f'media.class = Audio/Sink audio.position = [ {position} ] object.linger = true '
+            f'device.api = alsa priority.session = 700 priority.driver = 700 {props} }}')
+    run(['pw-cli', 'create-node', 'adapter', spec])
+    wait_for(lambda: name in run(['pactl', 'list', 'short', 'sinks']), name)
+    run(['pactl', 'set-default-sink', name])
+
+
+def disconnect_output(run, name):
+    """Put the speakers in use again and take output `name` out."""
+    run(['pactl', 'set-default-sink', SINK])
+    node = next(o['id'] for o in json.loads(run(['pw-dump'])) if o['type'].endswith('Node')
+                and o['info']['props'].get('node.name') == name)
+    run(['pw-cli', 'destroy', str(node)])
+
+
 def multichannel_output(gui):
     """An output of six channels, in use: Listen says that each channel plays
     as it comes and offers no other type, and the hearing test waits."""
     run, view, shot, cli = gui.run, gui.view, gui.shot, gui.cli
     receiver = routing.RECEIVER
-    spec = (f'{{ factory.name = support.null-audio-sink node.name = {receiver} node.description = "Receiver" '
-            f'media.class = Audio/Sink audio.position = [ {routing.POSITION[receiver]} ] object.linger = true '
-            'device.api = alsa priority.session = 700 priority.driver = 700 }')
-    run(['pw-cli', 'create-node', 'adapter', spec])
-    wait_for(lambda: receiver in run(['pactl', 'list', 'short', 'sinks']), 'the receiver')
-    run(['pactl', 'set-default-sink', receiver])
     view('listen-view')
+    # The control that goes gives the focus to one that stays.
+    with eis_input().Keyboard() as keys:
+        for _ in range(60):
+            if ('toggle button', 'Trocar') in focused_controls(keys, 1):
+                break
+        else:
+            raise AssertionError('Tab never reaches Change')
+    connect_output(run, receiver, 'Receiver', routing.POSITION[receiver])
     says = 'Mais de dois canais: o BigSound toca cada um como ele vem'
     wait_for(lambda: accessible(says, 'label') and 'profile: original' in cli('status'), 'why the original sound plays')
     captures = [shot('listen-multichannel')]
     assert accessible('Trocar', 'toggle button') is None, 'a type offered for the receiver'
     for name, role in (('Modo noite', 'switch'), ('Ajustar à minha audição', 'button'), ('Equalizador', 'button')):
         assert not sensitive(name, role), name
-    run(['pactl', 'set-default-sink', SINK])
-    node = next(o['id'] for o in json.loads(run(['pw-dump'])) if o['type'].endswith('Node')
-                and o['info']['props'].get('node.name') == receiver)
-    run(['pw-cli', 'destroy', str(node)])
+    wait_for(lambda: any(node.get_state_set().contains(Atspi.StateType.FOCUSED)
+                         for node in accessibles('Ajustar ao meu gosto', 'list item')), 'the focus on the row after the card')
+    for page in ('taste-view', 'equalizer-view'):
+        view(page)
+        wait_for(lambda: accessible(says, 'label'), f'why {page} waits')
+    disconnect_output(run, receiver)
+    view('listen-view')
     wait_for(lambda: accessible(says, 'label') is None, 'the speakers in use again')
     return captures
 
@@ -3130,17 +3159,22 @@ def depth_controls(gui):
              == [.5, 47, 0] and loaded_graph(gui) == 'KEMAR@47,0/separated', 'Back to normal')
     wait_for(lambda: not any(node.get_name().startswith('Você mudou: ') for node in accessibles(None, 'label')),
              'the profile as it is')
-    # 5.1 and 7.1 play around the listener on headphones, with a voicing.
+    # A headphone plays 5.1 and 7.1 around the listener with a voicing, alone.
     films = 'Filmes e jogos em 5.1 ou 7.1 tocam ao seu redor'
     assert accessible(films, 'label') is None
-    cli('device', 'headphone', SINK)
+    jack = 'alsa_output.fake_jack.analog-stereo'
+    connect_output(gui.run, jack, 'Fone', 'FL FR', 'api.alsa.open.ucm = true')
+    cli('device', 'headphone', jack)
     wait_for(lambda: accessible(films, 'label'), 'the line about 5.1 and 7.1 on headphones')
     scroll_to(accessible(films, 'label'))
     captures.append(shot('depth-films'))
+    cli('outputs', jack, SINK)
+    wait_for(lambda: accessible(films, 'label') is None, 'no such line with several outputs')
+    cli('outputs', 'single')
+    wait_for(lambda: accessible(films, 'label'), 'the line again')
     cli('set', 'depth', '0')
     wait_for(lambda: accessible(films, 'label') is None, 'no such line with the depth Off')
-    press('Voltar ao normal', 'button')
-    cli('device', 'unset', SINK)
+    disconnect_output(gui.run, jack)
     wait_for(lambda: described('Som mais cheio vindo da frente, cada lado no seu lugar'), 'the speakers as before')
     return captures
 

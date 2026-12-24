@@ -232,12 +232,15 @@ impl KindCard {
         self.sync_menu(state);
         let asking = state.asks_kind && !state.device_key.is_empty();
         let returns = !asking && state.chosen;
-        // An answer, or Back to automatic, hides the button that holds the
-        // focus: Change takes it.
+        // An answer, Back to automatic or an output of more channels hides
+        // the button that holds the focus: Change takes it, or what follows
+        // the card where Change is hidden too.
         let focus = self.root.root().and_then(|root| root.focus());
         let focus_lost = !asking
             && focus.is_some_and(|focus| {
-                focus.is_ancestor(&self.answers) || !returns && focus == self.back
+                focus.is_ancestor(&self.answers)
+                    || !returns && focus == self.back
+                    || state.device_multichannel && focus.is_ancestor(&self.change)
             });
         self.answers.set_visible(asking);
         self.change
@@ -256,10 +259,10 @@ impl KindCard {
         } else if let Some(target) = target {
             // Original sound says what it turns off below; Back to
             // automatic shows whether the person chose it.
-            let detail = if !state.enabled {
-                tr("Applies when the enhancements are on")
-            } else if original {
+            let detail = if original {
                 targets::original_detail(state)
+            } else if !state.enabled {
+                tr("Applies when the enhancements are on")
             } else if state.chosen {
                 tr("Chosen by you · {what}")
             } else {
@@ -288,10 +291,21 @@ impl KindCard {
             set_menu_usable(menu, state.enabled);
         }
         if focus_lost {
-            let change = self.change.downgrade();
+            let (change, root) = (self.change.downgrade(), self.root.downgrade());
             glib::idle_add_local_once(move || {
-                if let Some(change) = change.upgrade() {
+                let (Some(change), Some(root)) = (change.upgrade(), root.upgrade()) else {
+                    return;
+                };
+                if change.get_visible() {
                     change.grab_focus();
+                    return;
+                }
+                let mut next = root.next_sibling();
+                while let Some(widget) = next {
+                    if widget.child_focus(gtk::DirectionType::TabForward) {
+                        return;
+                    }
+                    next = widget.next_sibling();
                 }
             });
         }

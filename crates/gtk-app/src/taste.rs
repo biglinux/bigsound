@@ -10,10 +10,9 @@ use crate::controls::{
 };
 use crate::head_models::HeadModels;
 use crate::presets::Presets;
-use crate::processing::{back_to_normal, changed_groups, way_row};
+use crate::processing::{OriginalNote, back_to_normal, changed_groups, way_row};
 use crate::{n, targets, tr};
 use big_bass::control::{Control, hrtf};
-use bigsound_core::profiles::Target;
 use bigsound_core::state::State;
 use gtk::prelude::*;
 use libadwaita as adw;
@@ -128,7 +127,7 @@ fn head_group() -> (
     adw::PreferencesGroup,
     adw::ActionRow,
     gtk::Button,
-    gtk::Box,
+    OriginalNote,
     gtk::Box,
 ) {
     let restore = gtk::Button::builder()
@@ -145,9 +144,9 @@ fn head_group() -> (
     head.add_suffix(&restore);
     let group = adw::PreferencesGroup::new();
     group.add(&head);
-    let original = crate::processing::original_note();
+    let original = OriginalNote::new();
     let off = crate::processing::off_line();
-    for note in [&original, &off] {
+    for note in [&original.root, &off] {
         note.set_margin_top(10);
         group.add(note);
     }
@@ -382,7 +381,7 @@ pub struct Taste {
     head: adw::ActionRow,
     restore: gtk::Button,
     /// Why the settings are unavailable while the device plays Original sound.
-    original_note: gtk::Box,
+    original_note: OriginalNote,
     /// Why nothing here is heard while processing is off.
     off_note: gtk::Box,
     /// The groups of settings under the head, unavailable in either case.
@@ -506,7 +505,7 @@ impl Taste {
         // BigSound refuses every write while the device plays Original
         // sound, and nothing here is heard while processing is off.
         let original = state.profile == targets::ORIGINAL;
-        self.original_note.set_visible(original);
+        self.original_note.sync(state);
         self.off_note.set_visible(!state.enabled && !original);
         let settings = state.enabled && !original && !state.device.is_empty();
         self.save.set_sensitive(settings);
@@ -548,9 +547,7 @@ impl Taste {
         surround
             .depth
             .set_active_name(Some(&(depth.round().clamp(0.0, 3.0) as u32).to_string()));
-        surround
-            .films
-            .set_visible(depth > 0.0 && state.auto_profile == Target::Headphones.bundled_profile());
+        surround.films.set_visible(state.device_surround);
         // The angle places the speakers of a voicing: Soft, Natural or Intense.
         let voiced = state
             .parameters

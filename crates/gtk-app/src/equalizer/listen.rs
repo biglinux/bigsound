@@ -9,6 +9,7 @@ use crate::client::{Client, Command, drag_all, send};
 use crate::devices::headphone_correction::HeadphoneCorrection;
 use crate::eq_graph::Limits;
 use crate::naming::{LAPTOP_ICONS, SCREEN_ICONS, naming};
+use crate::processing::OriginalNote;
 use crate::{targets, tr};
 use big_eq::parametric::Band;
 use big_eq::{LISTEN_POINTS, POINT_FREQ_HZ, POINT_GAIN_DB, POINT_Q};
@@ -126,7 +127,7 @@ pub struct ListenEqualizer {
     pub page: adw::PreferencesPage,
     /// Why nothing here plays: the device plays Original sound, or
     /// processing is off.
-    notes: (gtk::Box, gtk::Box),
+    notes: (OriginalNote, gtk::Box),
     /// The curve's choice and the points, unavailable in either case.
     controls: gtk::Box,
     head: gtk::Label,
@@ -172,10 +173,7 @@ impl ListenEqualizer {
         );
         let equalizer = Rc::new(ListenEqualizer {
             page: adw::PreferencesPage::new(),
-            notes: (
-                crate::processing::original_note(),
-                crate::processing::off_line(),
-            ),
+            notes: (OriginalNote::new(), crate::processing::off_line()),
             controls: gtk::Box::builder()
                 .orientation(gtk::Orientation::Vertical)
                 .spacing(10)
@@ -213,7 +211,7 @@ impl ListenEqualizer {
 
     fn assemble(&self) {
         let top = adw::PreferencesGroup::new();
-        top.add(&self.notes.0);
+        top.add(&self.notes.0.root);
         top.add(&self.notes.1);
         self.controls.append(&self.head);
         self.controls.append(&self.curve);
@@ -347,7 +345,7 @@ impl ListenEqualizer {
         self.sent.replace(self.panel.graph.points());
         self.show_curve(&self.panel.graph.points());
         let original = state.profile == targets::ORIGINAL;
-        self.notes.0.set_visible(original);
+        self.notes.0.sync(state);
         self.notes.1.set_visible(!state.enabled && !original);
         let playing = state.enabled && !original;
         self.controls.set_sensitive(playing);

@@ -233,17 +233,7 @@ impl SourceController {
         }
         let changed = self.window.is_some_and(|old| old != (low, high));
         self.window = Some((low, high));
-        if self
-            .policy
-            .set_external_gain_bounds(
-                wpctl_to_db(low) - self.base_db,
-                wpctl_to_db(high) - self.base_db,
-            )
-            .is_err()
-        {
-            self.actuator_fault();
-            return false;
-        }
+        self.bound_policy();
         if changed && !self.faulted {
             // Redrawing the range is explicit consent, unlike a timer/reconnect.
             self.policy.rearm();

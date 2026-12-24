@@ -383,19 +383,21 @@ fn store(
     let named = building.join("name");
     std::fs::write(&named, name).map_err(|e| failed("writing", &named, e))?;
     let model = models.join(&sha256);
+    // Another program storing the same model waits, so neither removes what
+    // the other has just moved in.
+    let lock = models.join(".lock");
+    let storing =
+        big_os_kit::file_io::open_lock_file(&lock).map_err(|e| failed("opening", &lock, e))?;
+    storing.lock().map_err(|e| failed("locking", &lock, e))?;
     // A directory without its SOFA file or name is what an interrupted
     // removal left: it would refuse the model for good.
-    if find_in(models, &sha256).is_none()
-        && let Err(e) = std::fs::remove_dir_all(&model)
-        && e.kind() != std::io::ErrorKind::NotFound
-    {
-        return Err(failed("removing", &model, e));
-    }
-    if let Err(e) = big_os_kit::file_io::rename(&building, &model)
-        // Loaded at the same time by another program, which won.
-        && find_in(models, &sha256).is_none()
-    {
-        return Err(failed("storing", &model, e));
+    if find_in(models, &sha256).is_none() {
+        if let Err(e) = std::fs::remove_dir_all(&model)
+            && e.kind() != std::io::ErrorKind::NotFound
+        {
+            return Err(failed("removing", &model, e));
+        }
+        big_os_kit::file_io::rename(&building, &model).map_err(|e| failed("storing", &model, e))?;
     }
     find_in(models, &sha256)
         .ok_or_else(|| Error::Failed(format!("{sha256} is incomplete after building")))
@@ -860,7 +862,7 @@ mod tests {
                 sha256: sha256(BYTES),
             }
         );
-        assert_eq!(entries(models), std::slice::from_ref(&sofa.sha256));
+        assert_eq!(entries(models), [".lock", &sofa.sha256]);
         let model = models.join(&sofa.sha256);
         assert_eq!(
             entries(&model),
@@ -888,12 +890,12 @@ mod tests {
             rebuild(models, refuses, TIMEOUT, &sofa.sha256),
             Err(Error::Refused(_))
         ));
-        assert_eq!(entries(models), std::slice::from_ref(&sofa.sha256));
+        assert_eq!(entries(models), [".lock", &sofa.sha256]);
         rebuild(models, &grid_builder, TIMEOUT, &sofa.sha256).unwrap();
         let mut expected: Vec<String> = grid_files();
         expected.extend(["head.sofa".into(), "name".into()]);
         expected.sort();
         assert_eq!(entries(&model), expected);
-        assert_eq!(entries(models), [sofa.sha256]);
+        assert_eq!(entries(models), [".lock", &sofa.sha256]);
     }
 }

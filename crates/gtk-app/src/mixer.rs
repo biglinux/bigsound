@@ -64,6 +64,15 @@ pub fn muted_text() -> String {
     gettextrs::pgettext("volume", "Muted")
 }
 
+/// The volumes a number typed may ask for, and their step.
+const VOLUMES: (f64, f64) = (0.0, MAX);
+const VOLUME_STEP: f64 = 1.0;
+
+/// The volume `text` asks for; none for what [`volume_number`] refuses.
+pub fn volume_typed(text: &str) -> Option<f64> {
+    controls::typed_within(text, VOLUMES, VOLUME_STEP)
+}
+
 /// The volume number of `adjustment`, typed from 0 to [`MAX`] with the
 /// range in `hint`, as wide as it is when it says [`muted_text`]. It rests
 /// while `scale`, the scale or the widget holding it, rests: a number typed
@@ -79,7 +88,14 @@ pub fn volume_number(
         .sync_create()
         .build();
     value.set_valign(gtk::Align::Center);
-    controls::typed_number((0.0, MAX), 1.0, Unit::Percent, &value, hint, adjustment);
+    controls::typed_number(
+        VOLUMES,
+        VOLUME_STEP,
+        Unit::Percent,
+        &value,
+        hint,
+        adjustment,
+    );
     let chars = muted_text()
         .chars()
         .count()

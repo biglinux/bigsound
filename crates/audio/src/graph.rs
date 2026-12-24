@@ -694,6 +694,14 @@ impl Graph {
         self.nodes.get(&node)?.target.as_deref()
     }
 
+    /// The device this stream was sent to, by its serial or node name, one that
+    /// is away included; `None` when it follows the default.
+    #[must_use]
+    pub fn sent_to(&self, stream: GlobalId) -> Option<&str> {
+        self.target_of(stream)
+            .filter(|target| !target.is_empty() && *target != "-1")
+    }
+
     /// The device this stream is pinned to, or `None` when it follows the
     /// default output (or input, for a recording).
     ///
@@ -703,7 +711,7 @@ impl Graph {
     /// default is what is happening.
     #[must_use]
     pub fn pinned_to(&self, stream: GlobalId) -> Option<GlobalId> {
-        let target = self.target_of(stream).filter(|target| *target != "-1")?;
+        let target = self.sent_to(stream)?;
         let serial: Option<u64> = target.parse().ok();
         self.nodes
             .values()

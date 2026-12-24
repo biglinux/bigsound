@@ -75,6 +75,8 @@ pub(crate) fn ear_name(ear: usize) -> String {
 #[derive(Clone, Debug, PartialEq)]
 struct Seen {
     node: GlobalId,
+    /// Another node may take the id of one that is gone, never its serial.
+    serial: Option<u64>,
     /// The positions of its left and right channels.
     ears: [u32; 2],
     route: Option<i32>,
@@ -93,6 +95,7 @@ impl Seen {
         };
         Some(Seen {
             node: node.id,
+            serial: node.serial,
             ears: [position("FL")?, position("FR")?],
             route: graph.route_of(node.id).map(|route| route.index),
         })
@@ -168,6 +171,8 @@ struct Run {
     locked: Cell<Option<f64>>,
     /// The volume the output had before the test set its own.
     before: Cell<Option<f64>>,
+    /// The test's volume slider took the mute off the output.
+    unmuted: Cell<bool>,
     /// The volume slider shows a reading, which it then does not write.
     following: Cell<bool>,
     session: RefCell<Session>,
@@ -595,6 +600,7 @@ impl HearingTest {
             seen: RefCell::default(),
             locked: Cell::new(None),
             before: Cell::new(None),
+            unmuted: Cell::new(false),
             following: Cell::new(false),
             session: RefCell::new(Session::new(0)),
             ascent: RefCell::new(Ascent::new(REFERENCE_DB)),
@@ -688,6 +694,7 @@ impl HearingTest {
                 // Turning a muted volume means to hear it.
                 if run.pages.volume_muted.is_visible() {
                     audio.send(AudioCommand::SetMuted { node, muted: false });
+                    run.unmuted.set(true);
                 }
             }
         });
@@ -1270,8 +1277,9 @@ impl HearingTest {
         }
     }
 
-    /// The test put its volume on: the output's comes back, unless another
-    /// socket of it plays, whose volume is its own.
+    /// The test put its volume on: the output's comes back, and the mute the
+    /// test took off, unless another socket of it plays, whose volume is its
+    /// own.
     fn put_volume_back(&self, run: &Run) {
         let (Some(percent), Some(seen), Some(audio)) = (
             run.before.get(),
@@ -1288,6 +1296,12 @@ impl HearingTest {
                 == Some(&seen)
         });
         if same {
+            if run.unmuted.get() {
+                audio.send(AudioCommand::SetMuted {
+                    node: seen.node,
+                    muted: true,
+                });
+            }
             audio.send(AudioCommand::SetVolume {
                 node: seen.node,
                 percent,

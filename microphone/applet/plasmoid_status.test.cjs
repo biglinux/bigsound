@@ -190,3 +190,30 @@ for (const [folder, saved] of [
     assert.equal(printed.trim(), saved);
   });
 }
+
+// The controls wait for the answers counted in `awaited`: a read given up
+// for a new one counts as one answer, not as the two asked for before.
+test("a read that never answered leaves only the new one awaited", () => {
+  const taken = ["read", "answered", "lose"].map((name) =>
+    source.match(new RegExp(`^    function ${name}\\(.*?^    }`, "ms"))[0]).join("\n");
+  let now = 0, released = 0;
+  const executable = {
+    connectedSources: [],
+    exec(name) { this.connectedSources.push(name); },
+    disconnectSource(name) { this.connectedSources = this.connectedSources.filter((each) => each !== name); },
+  };
+  const applet = {
+    executable, Date: { now: () => now }, asked: {}, readAgain: {}, awaited: {},
+    statusCommand: "status", programsCommand: "programs",
+    release() { released += 1; },
+  };
+  runInNewContext(taken, applet);
+  applet.read("status");
+  now = 9000;
+  applet.awaited = { status: applet.read("status") };
+  assert.equal(applet.awaited.status, 2);
+  now = 11000;
+  assert.equal(applet.read("status"), 1);
+  applet.answered("status");
+  assert.equal(released, 1);
+});

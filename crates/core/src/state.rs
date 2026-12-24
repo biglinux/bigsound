@@ -16,7 +16,7 @@ use crate::metadata::{
     CANCELER, CLEANING, Caps, Capturing, Entries, Hosted, Listening, ORIGINAL_GRAPH, choice_entry,
     entry_key, remembered_entry,
 };
-use crate::microphone_chains::{self, ChainView, SharedView};
+use crate::microphone_chains::{self, ChainView, Owner, SharedView};
 use crate::microphone_leveling::{self, Leveling};
 use crate::profiles::{Profile, Target, changes_from, corrected_base, load_profiles};
 use crate::state_files::Files;
@@ -52,6 +52,16 @@ pub struct Reading {
 }
 
 impl Reading {
+    /// The microphones that play every microphone's chain from an entry of
+    /// their own, with the curve learned from the voice.
+    pub fn learned_over_every(&self) -> Vec<Owner> {
+        let chains = self.chains.iter().flatten();
+        chains
+            .filter(|(_, view)| !view.own && !view.mic_eq_learned.is_empty())
+            .map(|(key, _)| Owner::Microphone(key.clone()))
+            .collect()
+    }
+
     /// Read the files, the profiles, the faults and the SOFA files loaded,
     /// with `runtime` as read from PipeWire.
     ///
@@ -537,6 +547,7 @@ mod tests {
     use super::{BTreeMap, HEAD_MODEL, HeadModel, Reading, State, worn_on_head};
     use crate::adjustments::{Adjustment, Adjustments};
     use crate::heads::Sofa;
+    use crate::microphone_chains::{ChainView, EqPoint, Owner};
     use crate::state_files::Files;
 
     const KEY: &str = "alsa_output.pci::analog-output-speaker";
@@ -599,6 +610,33 @@ mod tests {
         assert_eq!(shown(true, &renamed), (chosen.id(), false));
         assert_eq!(shown(false, &[]), (HeadModel::default().id(), false));
         assert_eq!(shown(true, &[]), (HeadModel::default().id(), false));
+    }
+
+    /// A slider of every microphone's chain writes the entry of each
+    /// microphone whose learned curve plays over it, and no chain of its own.
+    #[test]
+    fn learned_microphones_follow_every_chain() {
+        let view = |own, learned: &[EqPoint]| ChainView {
+            own,
+            mic_eq_learned: learned.to_vec(),
+            ..ChainView::default()
+        };
+        let curve = [EqPoint {
+            freq: 100.0,
+            q: 1.0,
+            gain: 2.0,
+        }];
+        let mut reading = reading();
+        reading.chains = Ok([
+            ("learned".to_owned(), view(false, &curve)),
+            ("own".to_owned(), view(true, &curve)),
+            ("plain".to_owned(), view(false, &[])),
+        ]
+        .into());
+        assert_eq!(
+            reading.learned_over_every(),
+            [Owner::Microphone("learned".into())]
+        );
     }
 
     /// Guards: regression: the files' entry of a device they do not remember

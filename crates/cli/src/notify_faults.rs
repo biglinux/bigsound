@@ -494,10 +494,12 @@ fn watch(dirs: &[&Path], events: mpsc::Sender<Event>) -> Result<()> {
                     }
                 };
                 // The latest reset holds for every file written before it; it
-                // goes first, so no other change marks them again.
+                // goes first, so no other change marks them again. The removal
+                // of its file asks for nothing.
                 let reset = names(&buffer[..read])
                     .into_iter()
-                    .filter_map(faults::reset_time)
+                    .filter(|(mask, _)| mask & libc::IN_CLOSE_WRITE != 0)
+                    .filter_map(|(_, name)| faults::reset_time(name))
                     .max();
                 let event = reset.map_or(Event::Folder, Event::Reset);
                 if events.send(event).is_err() {
@@ -509,13 +511,15 @@ fn watch(dirs: &[&Path], events: mpsc::Sender<Event>) -> Result<()> {
     Ok(())
 }
 
-/// The file names in `events`, whole `struct inotify_event` records as
-/// `inotify(7)` lays them out: a header of four 32-bit fields, the last the
-/// length of the name after it, which NUL bytes pad.
-fn names(mut events: &[u8]) -> Vec<&str> {
+/// The mask and the file name of each of `events`, whole `struct
+/// inotify_event` records as `inotify(7)` lays them out: a header of four
+/// 32-bit fields, the second the mask and the last the length of the name
+/// after it, which NUL bytes pad.
+fn names(mut events: &[u8]) -> Vec<(u32, &str)> {
     let mut names = Vec::new();
     while let Some((header, rest)) = events.split_first_chunk::<16>() {
-        let [.., a, b, c, d] = *header;
+        let [_, _, _, _, e, f, g, h, .., a, b, c, d] = *header;
+        let mask = u32::from_ne_bytes([e, f, g, h]);
         let length = u32::from_ne_bytes([a, b, c, d]) as usize;
         let Some((name, after)) = rest.split_at_checked(length) else {
             break;
@@ -523,7 +527,7 @@ fn names(mut events: &[u8]) -> Vec<&str> {
         names.extend(
             std::ffi::CStr::from_bytes_until_nul(name)
                 .ok()
-                .and_then(|name| name.to_str().ok()),
+                .and_then(|name| Some((mask, name.to_str().ok()?))),
         );
         events = after;
     }
@@ -812,9 +816,17 @@ mod tests {
         let next = || events.recv_timeout(Duration::from_secs(5)).unwrap();
         std::fs::write(dir.path().join("12-ab"), b"big_loud").unwrap();
         assert!(matches!(next(), Event::Folder));
-        std::fs::write(dir.path().join("reset-1700000000123456789"), b"").unwrap();
-        let at = std::time::UNIX_EPOCH + Duration::from_nanos(1_700_000_000_123_456_789);
-        assert!(matches!(next(), Event::Reset(told) if told == at));
+        let nanos = [1_700_000_000_123_456_789, 1_700_000_000_123_456_790];
+        let files = nanos.map(|nanos| dir.path().join(format!("reset-{nanos}")));
+        for (file, nanos) in files.iter().zip(nanos) {
+            std::fs::write(file, b"").unwrap();
+            let at = std::time::UNIX_EPOCH + Duration::from_nanos(nanos);
+            assert!(matches!(next(), Event::Reset(told) if told == at));
+        }
+        for file in &files {
+            std::fs::remove_file(file).unwrap();
+            assert!(matches!(next(), Event::Folder), "one file is one reset");
+        }
     }
 
     #[test]

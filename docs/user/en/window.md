@@ -272,7 +272,7 @@ Under the card, one card per filter:
   which saves processing and battery; a very quiet voice may be cut.
   **Maximum (GPU)** runs it on
   a graphics card with Vulkan 1.3 instead, using little processor; it stays
-  unavailable while no card here runs it. While the filter is off, a
+  unavailable while no card here runs it, or on a processor without F16C. While the filter is off, a
   microphone set to Maximum plays Light's graph, which costs little. Turning it on turns the microphone filters
   on, if they were off. **Intensity** says how much of the noise goes;
   less keeps the voice more natural. **Voice
@@ -778,8 +778,9 @@ BigSound keeps it, with the tone **Automatic tone** learned, in
 `~/.local/state/biglinux-microphone/voice-curves.json` (under
 `$XDG_STATE_HOME` where that is set), which only your user account can read. It stays on this computer and is not sent anywhere.
 Without **Adjust volume**, the automatic volume, whose switch names the file
-too, learns the same summary from the nearest voice while a program records;
-after it, only speech like yours refines it. To forget it, delete the file
+too, learns the same summary from the nearest voice while a program records,
+whoever is speaking. After **Adjust volume**, only speech like yours refines
+it. To forget it, delete the file
 while no program records.
 
 ## The tray applet

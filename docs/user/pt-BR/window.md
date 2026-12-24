@@ -272,7 +272,8 @@ Embaixo do cartão, um cartão por filtro:
   o que economiza processamento e bateria; uma voz muito baixa pode ser
   cortada. **Máxima (GPU)** roda o mesmo modelo em uma placa de
   vídeo com Vulkan 1.3, usando pouco do processador; fica indisponível
-  enquanto nenhuma placa deste computador o roda. Com o filtro desligado, um microfone na Máxima toca o grafo do
+  enquanto nenhuma placa deste computador o roda, ou num processador sem
+  F16C. Com o filtro desligado, um microfone na Máxima toca o grafo do
   Leve, que custa pouco.
   Ligá-lo liga os filtros do microfone, se estavam desligados. A
   **Intensidade** diz quanto do ruído sai; menos deixa a voz mais natural.
@@ -765,8 +766,8 @@ botão passa a ser **Terminar agora**: ele, ou fechar o diálogo, mantém o
 volume e não salva o timbre.
 
 É pelo timbre que [o volume automático](#o--de-cada-microfone) separa a sua
-voz de outra quando você abaixa o próprio microfone. Ele são 18 números para
-cada microfone, a força média da sua voz do tom mais grave ao mais agudo:
+voz de outra quando você abaixa o próprio microfone. São 18 números para
+cada microfone: a força média da sua voz do tom mais grave ao mais agudo:
 nenhuma gravação, e nada do que você diz. O BigSound guarda esses números,
 junto com o que o **Tom automático** aprendeu, em
 `~/.local/state/biglinux-microphone/voice-curves.json` (dentro de
@@ -774,8 +775,8 @@ junto com o que o **Tom automático** aprendeu, em
 pode ler. O arquivo fica neste computador e não é enviado para nenhum
 lugar. Sem o **Ajustar volume**, o volume automático, cuja chave também mostra
 o arquivo, aprende o mesmo resumo
-com a voz mais próxima enquanto um programa grava; depois dele, só uma fala
-parecida com a sua o refina. Para esquecer, apague o arquivo enquanto nenhum
+com a voz mais próxima enquanto um programa grava, seja de quem for. Depois
+de **Ajustar volume**, só uma fala parecida com a sua o refina. Para esquecer, apague o arquivo enquanto nenhum
 programa grava.
 
 ## O applet da bandeja

@@ -505,7 +505,7 @@ pub fn adjustment(
 }
 
 /// The profiles in `data/profiles`, as the package installs them, and Original
-/// original.
+/// sound.
 #[cfg(test)]
 #[expect(
     clippy::disallowed_methods,

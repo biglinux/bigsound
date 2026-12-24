@@ -12,7 +12,7 @@
 //! sink ([`Listening`]) and publishes the bounds of each kind of output
 //! ([`Caps`]); the window writes its Voice choices per stream there.
 
-use crate::adjustments::Adjustments;
+use crate::adjustments::{Adjustment, Adjustments};
 use crate::controls::{HRTF_MODE, all_values, correction_values, hrtf_voicing, with_defaults};
 use crate::correction::Corrections;
 use crate::head_model::{Angle, HeadModel};
@@ -252,35 +252,52 @@ pub fn entry_writes(
     writes
 }
 
-/// The entry of every device `files` remember whose profile is there (see
-/// [`restore`]), by its [`entry_key`], with each SOFA head model as
-/// `playable` makes it (one whose sets are missing cannot load).
+/// The entry of every device `files` remember whose profile is there, by its
+/// [`entry_key`] (see [`remembered_entry`]).
 fn remembered_entries(
     files: &Files,
     profiles: &HashMap<String, Profile>,
     playable: &impl Fn(&HeadModel) -> HeadModel,
 ) -> BTreeMap<String, serde_json::Value> {
-    let mut entries = BTreeMap::new();
-    for entry in files.adjustments.devices() {
-        let Some(base) = profiles.get(&entry.profile) else {
-            continue;
-        };
-        let (profile, chosen) = restore(profiles, Some(entry), base);
-        // An entry from before version 2 counts as chosen whenever Automatic
-        // picks something else, and as Automatic's own pick when it picks
-        // this: either way the output plays this profile, as a chosen
-        // entry always does, and `processing.lua` alone knows the pick.
-        let chosen = chosen || entry.chosen.is_none();
-        let controls = with_defaults(&profile.params);
-        let model = if profile.name == ORIGINAL {
-            profile.hrtf.model.clone()
-        } else {
-            playable(&profile.hrtf.model)
-        };
-        let value = choice_entry(&profile.name, chosen, &model, &controls, &entry.corrections);
-        entries.insert(entry_key(&entry.device), value);
-    }
-    entries
+    files
+        .adjustments
+        .devices()
+        .iter()
+        .filter_map(|entry| {
+            let value = remembered_entry(entry, profiles, playable)?;
+            Some((entry_key(&entry.device), value))
+        })
+        .collect()
+}
+
+/// The entry of the device remembered as `entry` (see [`restore`]), with a
+/// SOFA head model as `playable` makes it (one whose sets are missing cannot
+/// load); `None` while its profile is not there.
+pub(crate) fn remembered_entry(
+    entry: &Adjustment,
+    profiles: &HashMap<String, Profile>,
+    playable: &impl Fn(&HeadModel) -> HeadModel,
+) -> Option<serde_json::Value> {
+    let base = profiles.get(&entry.profile)?;
+    let (profile, chosen) = restore(profiles, Some(entry), base);
+    // An entry from before version 2 counts as chosen whenever Automatic
+    // picks something else, and as Automatic's own pick when it picks
+    // this: either way the output plays this profile, as a chosen
+    // entry always does, and `processing.lua` alone knows the pick.
+    let chosen = chosen || entry.chosen.is_none();
+    let controls = with_defaults(&profile.params);
+    let model = if profile.name == ORIGINAL {
+        profile.hrtf.model.clone()
+    } else {
+        playable(&profile.hrtf.model)
+    };
+    Some(choice_entry(
+        &profile.name,
+        chosen,
+        &model,
+        &controls,
+        &entry.corrections,
+    ))
 }
 
 /// The entry of each profile of the person's that takes an included one's
@@ -888,7 +905,7 @@ mod tests {
     #[test]
     fn remembered_device_keeps_its_entry() {
         let mut adjustments = Adjustments::default();
-        adjustments.remember(crate::adjustments::Adjustment {
+        adjustments.remember(Adjustment {
             device: "alsa_output.b".into(),
             profile: "Removed preset".into(),
             ..Default::default()
@@ -947,7 +964,7 @@ mod tests {
     fn mirror_follows_files_revision_last() {
         let profiles = crate::profiles::bundled_profiles();
         let mut adjustments = Adjustments::default();
-        adjustments.remember(crate::adjustments::Adjustment {
+        adjustments.remember(Adjustment {
             device: "alsa_output.a::[Out] Speaker".into(),
             profile: "Headphones".into(),
             chosen: Some(true),
@@ -1026,7 +1043,7 @@ mod tests {
     fn unversioned_entry_published_chosen() {
         let profiles = crate::profiles::bundled_profiles();
         let mut adjustments = Adjustments::default();
-        adjustments.remember(crate::adjustments::Adjustment {
+        adjustments.remember(Adjustment {
             device: "alsa_output.a".into(),
             profile: "Studio Reference".into(),
             chosen: None,

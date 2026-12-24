@@ -14,7 +14,7 @@ use crate::correction::{Headphone, Hearing};
 use crate::head_model::{Bundled, HeadModel};
 use crate::metadata::{
     CANCELER, CLEANING, Caps, Capturing, Entries, Hosted, Listening, ORIGINAL_GRAPH, choice_entry,
-    entry_key,
+    entry_key, remembered_entry,
 };
 use crate::microphone_chains::{self, ChainView, SharedView};
 use crate::microphone_leveling::{self, Leveling};
@@ -132,19 +132,29 @@ impl Reading {
     }
 
     /// The entry the files hold for the device in use, by its
-    /// [`entry_key`]: none for a device they do not remember, of which the
-    /// mirror holds no entry either (see
+    /// [`entry_key`], whatever it plays now: none for a device they do not
+    /// remember, of which the mirror holds no entry either (see
     /// [`crate::metadata::entry_writes`]).
     ///
     /// # Errors
     ///
     /// Those of [`in_use`].
     pub fn held_entry(&self) -> Result<(String, Option<String>), Error> {
-        let (key, entry) = self.entry_playing(&[], false)?;
-        let remembered = self
-            .listening()
-            .is_some_and(|listening| self.files.adjustments.get(&listening.key).is_some());
-        Ok((key, remembered.then_some(entry)))
+        let now = in_use(&self.files, &self.profiles, self.runtime.as_ref())?;
+        let Some(remembered) = self.files.adjustments.get(&now.key) else {
+            return Ok((entry_key(&now.key), None));
+        };
+        let playable = |model: &HeadModel| match &self.played_model {
+            Some(played) if *model == now.profile.hrtf.model => played.clone(),
+            _ => playable(model),
+        };
+        match remembered_entry(remembered, &self.profiles, &playable) {
+            Some(entry) => Ok((entry_key(&now.key), Some(entry.to_string()))),
+            // Its profile's file is gone: it plays Automatic's pick.
+            None => self
+                .entry_playing(&[], false)
+                .map(|(key, entry)| (key, Some(entry))),
+        }
     }
 
     /// The entry of the device in use as the files hold it, its hearing
@@ -606,6 +616,44 @@ mod tests {
         crate::change::set_controls(files, profiles, runtime.as_ref(), &[("bigbass:mix", 0.2)])
             .unwrap();
         assert!(reading.held_entry().unwrap().1.is_some());
+    }
+
+    /// Guards: regression: putting the files' entry back while the output
+    /// plays something else, for its channels or for another pick of
+    /// Automatic's, writes the entry the mirror held, the person's changes in
+    /// it.
+    #[test]
+    fn held_entry_is_the_mirrors() {
+        for (chosen, automatic, multichannel) in [
+            (Some(true), "original", true),
+            (Some(false), "original", true),
+            (Some(false), "Headphones", false),
+        ] {
+            let mut reading = reading();
+            reading.files.adjustments.remember(Adjustment {
+                device: KEY.into(),
+                profile: "Laptop Speaker".into(),
+                changes: [("bigbass:mix".to_string(), 0.2)].into(),
+                chosen,
+                ..Default::default()
+            });
+            let listening = serde_json::json!({ "key": KEY, "automatic": automatic,
+                "multichannel": multichannel, "graph": "original" });
+            reading.runtime.as_mut().unwrap().insert(
+                crate::metadata::LISTENING.to_string(),
+                listening.to_string(),
+            );
+            let mirror = crate::metadata::mirror_writes(
+                &BTreeMap::new(),
+                Vec::new(),
+                &reading.files,
+                &reading.profiles,
+                Clone::clone,
+            );
+            let (key, held) = reading.held_entry().unwrap();
+            assert!(held.is_some());
+            assert!(mirror.contains(&(key, held)), "{chosen:?} {automatic}");
+        }
     }
 
     /// The `device.form-factor` values of PipeWire's ALSA and libspa-bluez5

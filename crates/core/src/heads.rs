@@ -383,6 +383,10 @@ fn store(
     let named = building.join("name");
     std::fs::write(&named, name).map_err(|e| failed("writing", &named, e))?;
     let model = models.join(&sha256);
+    // Another program storing the same model waits, so neither removes what
+    // the other has just moved in.
+    let storing = std::fs::File::open(models).map_err(|e| failed("opening", models, e))?;
+    storing.lock().map_err(|e| failed("locking", models, e))?;
     // A directory without its SOFA file or name is what an interrupted
     // removal left: it would refuse the model for good.
     if find_in(models, &sha256).is_none()
@@ -391,11 +395,8 @@ fn store(
     {
         return Err(failed("removing", &model, e));
     }
-    if let Err(e) = big_os_kit::file_io::rename(&building, &model)
-        // Loaded at the same time by another program, which won.
-        && find_in(models, &sha256).is_none()
-    {
-        return Err(failed("storing", &model, e));
+    if find_in(models, &sha256).is_none() {
+        big_os_kit::file_io::rename(&building, &model).map_err(|e| failed("storing", &model, e))?;
     }
     find_in(models, &sha256)
         .ok_or_else(|| Error::Failed(format!("{sha256} is incomplete after building")))

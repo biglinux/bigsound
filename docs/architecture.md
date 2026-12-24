@@ -665,7 +665,8 @@ Quieter speech is compared with it every 6 s, and when it matches, up to
 30 dB under, the daemon levels from it at once, with no such bound. Until a
 capture has heard a minute of speech near that level, the volume rises at
 most 12 dB, or back to 100% from below, because whoever speaks first may not
-be the person. The level is kept for the next capture.
+be the person. The level is kept for the next capture, until a calibration
+measures the voice again.
 A volume write that fails, as when a busy machine keeps `wpctl` over 3 s,
 rests the daemon for 5 s; it then goes on from the volume the microphone
 reports.

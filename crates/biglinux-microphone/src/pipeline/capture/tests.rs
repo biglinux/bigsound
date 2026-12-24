@@ -405,7 +405,7 @@ fn own_chain_renders_as_global() {
     );
 }
 
-/// The controls of each graph's text are what [`every_microphone`] renders
+/// The controls of each graph's text are what [`entry_of`] renders
 /// for the defaults of its model and of Only my voice: a microphone plays
 /// the same before the app published anything. The text adds the startup
 /// mute and the mixdown, which no setting moves.
@@ -447,7 +447,7 @@ fn graph_texts_start_at_rendered_defaults() {
     ] {
         let settings: AppSettings =
             serde_json::from_value(json!({ "noise_reduction": noise })).unwrap();
-        let rendered = every_microphone(&settings, None);
+        let rendered = entry_of(&settings, None);
         assert_eq!(rendered["model"], model);
         let nr = &settings.noise_reduction;
         assert_eq!(

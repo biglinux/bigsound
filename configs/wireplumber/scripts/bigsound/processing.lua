@@ -832,6 +832,11 @@ local function entry_of (output)
       corrected.params [name] = held
     end
   end
+  -- As `device_entry` in the core holds it under a correction that boosts.
+  if entry.carried ["bigloud:limiter"] == 1 then
+    corrected.params ["bigloud:ceiling_db"] =
+        math.min (corrected.params ["bigloud:ceiling_db"] or -1.0, -1.0)
+  end
   return corrected
 end
 

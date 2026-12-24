@@ -1517,6 +1517,7 @@ def headphone_scenario(m):
     wait_for(lambda: m.graph_holds(JACK, m.profiles['Headphones']), 'the jack holds the chosen profile')
     wide = check_headphone_goes_wide(m)
     check_headphone_stays_default(m, wide)
+    check_moves_from_surround(m)
     check_surround_places(m)
     check_headphone_back_to_stereo(m)
 
@@ -1578,6 +1579,20 @@ def check_headphone_stays_default(m, wide):
     assert len(chosen) == 1 and JACK in chosen.pop(), chosen
     print('ok - a headphone takes stereo beside another output, and one channel with all outputs in mono, '
           'always the default')
+
+
+def check_moves_from_surround(m):
+    """A program moved between the headphone in 7.1 and a stereo output plays each time. Each move makes its
+    ports anew, and about one in ten finds WirePlumber linking the old ones."""
+    m.connect(INTERFACE)
+    program = str(m.nodes()['test-app'])
+    for output in (INTERFACE, JACK) * 25:
+        m.run('pw-metadata', '-n', 'default', program, 'target.object', output)
+        wait_for(lambda output=output: m.targets('test-app') == {output}, f'the program moved to {output} plays')
+        time.sleep(.1)
+    m.run('pw-metadata', '-n', 'default', '-d', program, 'target.object')
+    m.disconnect(INTERFACE)
+    print('ok - a program moved between 7.1 and stereo never loses its sound')
 
 
 def check_surround_places(m):
@@ -1834,7 +1849,7 @@ def multi_scenario(m):
 
 def main(target):
     root = Path(__file__).resolve().parents[1]
-    for run, voice in ((scenario, False), (mono_setting_scenario, False), (headphone_scenario, False),
+    for run, voice in ((scenario, False), (mono_setting_scenario, False), (headphone_scenario, True),
                        (headphone_without_surround_scenario, False), (voice_scenario, True), (multi_scenario, False),
                        (broken_policy_scenario, True), (malformed_choice_scenario, False)):
         with tempfile.TemporaryDirectory(prefix='bigsound-routing-') as temporary:

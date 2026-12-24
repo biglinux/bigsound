@@ -474,6 +474,9 @@ local SETTLE_MS = 500
 -- How long WirePlumber waits at most for the ports of a headphone going to
 -- 7.1 or back, which take some 20 ms.
 local PORTS_MS = 1000
+-- How long after a failed link WirePlumber links again: by then the ports
+-- made anew are there.
+local RELINK_MS = 100
 local MODES = { auto = true, on = true, off = true }
 local canceler_section = Conf.get_section_as_json ("bigsound.echo-cancel")
 if canceler_section == nil then
@@ -1343,6 +1346,29 @@ SimpleEventHook {
   end
 }:register ()
 
+-- A program that moves between stereo and 7.1 gets its ports anew, and
+-- WirePlumber may link the old ones as they go: the link fails, and with no
+-- other try the program stays silent. link-target.lua gives a target up
+-- once it failed six times.
+SimpleEventHook {
+  name = "bigsound/link-failed",
+  after = "linking/link-target",
+  interests = {
+    EventInterest {
+      Constraint { "event.type", "=", "select-target" },
+    },
+  },
+  execute = function (event)
+    local source, _, _, _, flags = lutils:unwrap_select_target_event (event)
+    if flags.failed_peer_id and not flags.peer_id and flags.failed_count <= 5 then
+      Core.timeout_add (RELINK_MS, function ()
+        source:call ("schedule-rescan", "linking")
+        return false
+      end)
+    end
+  end
+}:register ()
+
 -- Bring the converter of output or reference `key` in line with its entry
 -- while processing is `on`.
 local function apply (source, key, on)
@@ -2089,7 +2115,10 @@ changed ("item-changed", {
       local added = event:get_properties () ["event.type"] == "session-item-added"
       node.item = added and item or nil
       if added then
-        node.wide = nil
+        -- An item made anew takes the ports of a stereo output by itself.
+        if node.wide then
+          node.wide = nil
+        end
         -- A BlueZ node names no channels: the item's ports are its device's,
         -- but for the one of all outputs in mono.
         if node.channels == 0 and not takes_mono (item) then

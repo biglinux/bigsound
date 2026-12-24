@@ -651,7 +651,7 @@ fn calibrate(pass: Option<String>, microphone: Option<String>) -> ExitCode {
     report["timbre_saved"] = completed
         .keep_voice()
         .unwrap_or_else(|error| {
-            eprintln!("warning: the voice heard was not saved: {error}");
+            eprintln!("warning: the timbre of the voice was not saved: {error}");
             false
         })
         .into();

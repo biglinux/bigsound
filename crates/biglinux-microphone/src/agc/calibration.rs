@@ -69,9 +69,11 @@ impl CompletedCalibration {
     ///
     /// # Errors
     ///
-    /// When a file of learned voices cannot be written.
+    /// When the timbre cannot be written.
     pub fn keep_voice(&mut self) -> std::io::Result<bool> {
-        voice_memory::forget(&self.voice.microphone)?;
+        if let Err(error) = voice_memory::forget(&self.voice.microphone) {
+            warn!("calibration: the voice's earlier level was not forgotten: {error}");
+        }
         let Some(timbre) = self.voice.timbre.take() else {
             return Ok(false);
         };

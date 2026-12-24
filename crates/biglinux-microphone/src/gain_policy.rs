@@ -273,6 +273,12 @@ impl GainPolicy {
         Ok(())
     }
 
+    /// Forget the gain not applied yet: go on from `applied_db`, or from the
+    /// bound nearest to it.
+    pub fn drop_pending(&mut self, applied_db: f64) {
+        self.gain_db = applied_db.clamp(self.config.min_digital_db, self.config.max_boost_db);
+    }
+
     pub fn update(&mut self, features: &Features, dt: f64) -> Result<Decision, String> {
         self.update_impl(features, dt, None)
     }

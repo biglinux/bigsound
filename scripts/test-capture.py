@@ -552,18 +552,23 @@ def check_low_microphone_leveled(s):
     s.set_entry(SWITCH, 1)
 
 
-def check_only_recorders_wake_the_level(s):
-    """With nobody recording the default microphone, the level daemon opens
-    and adjusts nothing: not for a program that records another microphone,
-    not for a volume meter, whether it keeps the microphone running or not."""
-    default = ('pw-metadata', '-n', 'default', '0', 'default.configured.audio.source')
-    # WirePlumber moves these with the default: one's microphone went, the
-    # other's was the default itself (linking.follow-default-target).
+def end_moving_recorders(s):
+    """End the recorders WirePlumber moves with the default microphone: one's
+    microphone went, the other's was the default itself
+    (linking.follow-default-target)."""
     for recorder in s.children:
         if recorder.args[:2] == ['pw-record', '--target'] and recorder.args[2] in (TONE_SOURCE, MONO_MIC) \
                 and recorder.poll() is None:
             recorder.terminate()
             recorder.wait(timeout=5)
+
+
+def check_only_recorders_wake_the_level(s):
+    """With nobody recording the default microphone, the level daemon opens
+    and adjusts nothing: not for a program that records another microphone,
+    not for a volume meter, whether it keeps the microphone running or not."""
+    default = ('pw-metadata', '-n', 'default', '0', 'default.configured.audio.source')
+    end_moving_recorders(s)
     s.run('pactl', 'set-source-volume', PIPE_MIC, '40%')
     s.run(*default, json.dumps({'name': PIPE_MIC}), 'Spa:String:JSON')
     wait_for(lambda: s.node_state(PIPE_MIC) != 'running', 'the default microphone at rest')
@@ -1506,9 +1511,12 @@ def check_calibration_learns_timbre(s):
     """A pass that heard a voice goes on to learn its timbre once the volume
     is set. SIGTERM from there on ends it as a success that keeps the volume
     and no timbre; a whole pass writes the timbre under the microphone, to a
-    file only its user reads (oracle: the settings and the state file)."""
+    file only its user reads, and the level daemon, which heard the voice before
+    the pass, leaves it there as it moves on to another microphone (oracle: the
+    settings and the state file)."""
     curves = Path(s.env['XDG_STATE_HOME']) / 'biglinux-microphone/voice-curves.json'
     curves.unlink(missing_ok=True)
+    default = s.run('pactl', 'get-default-source').strip()
 
     def heard(name, finish_early):
         listening = s.start([str(s.target / 'biglinux-microphone-cli'), 'calibrate', 'quick', PIPE_MIC], name)
@@ -1516,6 +1524,9 @@ def check_calibration_learns_timbre(s):
         wait_for(lambda: '"step":"timbre"' in log.read_text(encoding='utf-8'), 'the volume set', seconds=40)
         if finish_early:
             listening.terminate()
+        else:
+            # The level daemon leaves this microphone while the pass has it.
+            s.run('pactl', 'set-default-source', default)
         assert listening.wait(timeout=10 if finish_early else 70) == 0, log.read_text(errors='replace')
         said = log.read_text(encoding='utf-8')
         return json.loads([line for line in said.splitlines() if line.startswith('{')][-1]), said
@@ -1529,12 +1540,32 @@ def check_calibration_learns_timbre(s):
     kept = calibrations(s)[PIPE_MIC]['volume']
     assert abs(kept - report['volume']) < 1e-6 and abs(source_percent(s, PIPE_MIC) - 100 * kept) <= 1, (kept, report)
     assert not curves.exists(), curves.read_text()
+    end_moving_recorders(s)
+    s.run('pactl', 'set-default-source', PIPE_MIC)
+    recorder = s.start(['pw-record', '--target', PIPE_MIC, os.devnull], 'calibrate-recorder')
+    daemon = s.start([str(s.target / 'biglinux-microphone-cli'), 'agc'], 'agc-calibrated')
+    s.run('pactl', 'set-source-volume', PIPE_MIC, '40%')
+    wait_for(lambda: source_percent(s, PIPE_MIC) > 45, 'the level daemon following the voice', 30)
+    # It counts the voice as the person's after 2 s of speech near one level.
+    time.sleep(10)
+    recorder.terminate()
+    recorder.wait(timeout=5)
+    # The daemon keeps what it learned 2 s after the last recorder left.
+    wait_for(curves.exists, 'the voice the daemon learned')
     report, said = heard('calibrate-timbre', False)
     s.microphone_sound = spoken
     assert report['timbre_saved'] is True, said
+    # The daemon takes the pass's end within a quarter of a second.
+    time.sleep(1)
+    daemon.terminate()
+    daemon.wait(timeout=5)
+    s.start(['pw-record', '--target', MONO_MIC, os.devnull], 'recorder-mono-calibrated')
+    saved = json.loads(curves.read_text(encoding='utf-8'))[PIPE_MIC]
+    assert any(saved.get(way, {}).get('enrolled') for way in ('direct', 'canceled')), saved
     assert PIPE_MIC in curves.read_text(encoding='utf-8') and curves.stat().st_mode & 0o777 == 0o600, \
         (curves.read_text(), oct(curves.stat().st_mode))
-    print('Calibration: the timbre learned after the volume is kept in a private file, SIGTERM keeps the volume alone')
+    print('Calibration: the timbre learned after the volume is kept in a private file, SIGTERM keeps the volume alone, '
+          'the level daemon leaves the timbre')
 
 
 def check_level_range_named(s):

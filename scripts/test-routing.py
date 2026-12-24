@@ -483,12 +483,11 @@ class AudioSession:
 class Machine(AudioSession):
     """The routing session: fake output devices, BigSound and an app playing a tone."""
 
-    def __init__(self, target, root, tmp, voice=False):
+    def __init__(self, target, root, tmp):
         super().__init__(target, root, tmp)
         self.pipes = {}
         self.adjustments = self.config / 'bigsound/device-controls.json'
-        if voice:
-            self.install_microphone_policy()
+        self.install_microphone_policy()
         profiles = self.config / 'bigsound/profiles'
         profiles.mkdir(parents=True)
         self.profiles = {}
@@ -506,8 +505,9 @@ class Machine(AudioSession):
                                               for i in range(RATE * 2 * 600))).tobytes())
 
     def install_microphone_policy(self):
-        """The microphone app's WirePlumber policy, among it the hook that
-        keeps the Voice filter's sink from becoming the default."""
+        """The microphone app's WirePlumber policy, over the one the host has
+        installed, among it the hook that keeps the Voice filter's sink from
+        becoming the default."""
         share = self.root / 'crates/biglinux-microphone/data/wireplumber'
         for conf in (share / 'wireplumber.conf.d').glob('*.conf'):
             shutil.copy(conf, self.config / 'wireplumber/wireplumber.conf.d')
@@ -627,8 +627,8 @@ class Machine(AudioSession):
 
     def start_reference(self, device):
         """An echo canceler's reference, as the microphone app's loader names it, capturing the monitor of
-        `device`. The app's WirePlumber policy, when it is installed on the host, links the reference only
-        while a program records the canceler."""
+        `device`. The app's WirePlumber policy links the reference only while a program
+        records the canceler."""
         self.run('pw-cli', 'create-node', 'adapter', '{ factory.name = support.null-audio-sink '
                  'node.name = echo-cancel-source media.class = Audio/Source/Virtual audio.position = [ MONO ] '
                  'object.linger = true }')
@@ -643,8 +643,7 @@ class Machine(AudioSession):
     def expect_reference(self, why):
         """The canceler reference holds the controls of the device it captures.
 
-        Its own target picks the laptop; the microphone app's policy, when
-        the host has it installed, picks a device itself."""
+        The microphone app's policy picks the device, over its own target."""
         def matches():
             captured = self.sources(REFERENCE)
             if len(captured) != 1:
@@ -1849,11 +1848,10 @@ def multi_scenario(m):
 
 def main(target):
     root = Path(__file__).resolve().parents[1]
-    for run, voice in ((scenario, False), (mono_setting_scenario, False), (headphone_scenario, True),
-                       (headphone_without_surround_scenario, False), (voice_scenario, True), (multi_scenario, False),
-                       (broken_policy_scenario, True), (malformed_choice_scenario, False)):
+    for run in (scenario, mono_setting_scenario, headphone_scenario, headphone_without_surround_scenario,
+                voice_scenario, multi_scenario, broken_policy_scenario, malformed_choice_scenario):
         with tempfile.TemporaryDirectory(prefix='bigsound-routing-') as temporary:
-            machine = Machine(target, root, Path(temporary), voice)
+            machine = Machine(target, root, Path(temporary))
             try:
                 run(machine)
                 wireplumber = (machine.tmp / 'wireplumber.log').read_text(errors='replace')

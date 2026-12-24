@@ -222,6 +222,10 @@ fn failed_page() -> (gtk::Box, gtk::Label, gtk::Button) {
     (body, cause, again)
 }
 
+/// How a pass ends its error where somebody else moved the volume meanwhile.
+const LEFT_AS_SET: &str =
+    "; initial volume NOT restored: last applied volume is unknown; preserving external ownership";
+
 /// What a pass that exited `succeeded`, having printed `stdout` and
 /// `stderr`, did: `Ok` when it set the volume, holding whether it saved the
 /// timbre of the voice, else why not, in the command line's words.
@@ -234,8 +238,11 @@ fn outcome(succeeded: bool, stdout: &str, stderr: &str) -> Result<bool, String> 
         .unwrap_or(stderr)
         .trim();
     // A pass that changed the volume puts it back before it says why it
-    // stopped; one that could not leaves the whole line to the log.
-    let said = said.trim_suffix("; initial volume restored and verified");
+    // stopped, or leaves the one somebody else set; one that could not leaves
+    // the whole line to the log.
+    let said = said
+        .trim_suffix("; initial volume restored and verified")
+        .trim_suffix(LEFT_AS_SET);
     let printed: serde_json::Value = serde_json::from_str(stdout.trim()).unwrap_or_default();
     if !succeeded && printed["heard_speech"] == false {
         return Err(tr("No voice was heard while it listened"));
@@ -257,7 +264,9 @@ fn outcome(succeeded: bool, stdout: &str, stderr: &str) -> Result<bool, String> 
             "the microphone is at zero volume" => tr(
                 "The microphone is muted or its volume is at zero. Raise the volume and try again.",
             ),
-            "external volume/mute change interrupted calibration" => {
+            "external volume/mute change interrupted calibration"
+            | "microphone volume or mute changed outside calibration"
+            | "microphone changed before calibration completed" => {
                 tr("The volume was changed while it listened")
             }
             "another volume adjustment is running" => tr("Another volume adjustment is running"),
@@ -654,7 +663,16 @@ mod tests {
                 "The microphone app could not adjust the volume",
             ),
             (
-                "external volume/mute change interrupted calibration",
+                "external volume/mute change interrupted calibration; initial volume NOT restored: \
+                 last applied volume is unknown; preserving external ownership",
+                "The volume was changed while it listened",
+            ),
+            (
+                "microphone volume or mute changed outside calibration",
+                "The volume was changed while it listened",
+            ),
+            (
+                "microphone changed before calibration completed",
                 "The volume was changed while it listened",
             ),
             (

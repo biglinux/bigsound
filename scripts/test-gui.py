@@ -2859,7 +2859,7 @@ def sofa_in_window(gui, work):
     wait_for(lambda: accessible('Arquivo próprio: minha-cabeca.sofa', 'label'), 'the SOFA model in use', seconds=60)
     assert cli('head-model') == 'sofa:' + sha
     assert '(adjusted)' in cli('status')
-    assert [p.name for p in store.iterdir()] == [sha]
+    assert {p.name for p in store.iterdir()} == {'.lock', sha}
     assert len(list((store / sha).iterdir())) == 2 + 17 * 4 * 2, 'the file, its name and every set of the grid'
     cli('head-model', 'KEMAR')
     wait_for(lambda: accessible('KEMAR (padrão)', 'label'), 'KEMAR shown again')

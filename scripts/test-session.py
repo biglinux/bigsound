@@ -123,8 +123,9 @@ class Notifications:
         self.sent, self.closed, self.lock = [], [], threading.Lock()
         # A frozen desktop's server: it takes calls and answers none.
         self.frozen = False
-        # Until this time (`time.monotonic`) it closes no notification.
-        self.refuses_until = 0.0
+        # How long it refuses to close a notification from the first time it
+        # is asked to, in seconds, and when that ends.
+        self.refuses, self.refuses_until = 0, 0.0
         ready = threading.Event()
         threading.Thread(target=self.serve, args=(ready,), daemon=True).start()
         assert ready.wait(5), 'notification server'
@@ -150,7 +151,9 @@ class Notifications:
             if method == 'Notify':
                 self.sent.append(params.unpack())
                 reply = self.glib.Variant('(u)', (len(self.sent),))
-            elif time.monotonic() < self.refuses_until:
+            elif self.refuses or time.monotonic() < self.refuses_until:
+                if self.refuses:
+                    self.refuses, self.refuses_until = 0, time.monotonic() + self.refuses
                 invocation.return_dbus_error('org.freedesktop.DBus.Error.AccessDenied', 'busy')
                 return
             else:
@@ -680,8 +683,6 @@ def check_fault_marks_alone(s, manager, server, faults):
                     'the failure told once the server came')
     for file in (*failing.values(), loud, late):
         file.unlink()
-    # No event follows the refusals: only another try withdraws it.
-    server.refuses_until = time.monotonic() + 3
     reset = s.cli('reset-faults').split()
     assert reset == ['big_bass', 'big_clarity', 'big_eq', 'big_loud'], reset
     wait_for(lambda: told in server.counts()[1], 'the notification withdrawn by the command')
@@ -692,22 +693,27 @@ def check_fault_marks_alone(s, manager, server, faults):
     wait_for(lambda: manager.ran('bigsound-faults.service', after=first), 'notify-faults exits after the command')
     print('Units: plugins are marked beside a frozen notification server and a damaged settings file, told of '
           'once a server that was not there came, and '
-          'bigsound reset-faults withdraws the notification, again where the server refused')
+          'bigsound reset-faults withdraws the notification')
 
 
 def check_reset_overtaken(s, manager, server, faults):
     """A reset that read the mirror before a mark landed is told, and leaves
-    that mark: the notifier removes it before it withdraws the notification."""
+    that mark: the notifier removes it before it withdraws the notification,
+    again where the server refused."""
     first = manager.show('bigsound-faults.service', 'InvocationID')['InvocationID']
     told = server.counts()[0]
     failing = faults / f'{s.pipewire.pid}-7f01aa'
     failing.write_bytes(b'big_loud')
     wait_for(lambda: server.counts()[0] == told + 1, 'the failure told')
     assert 'fault.big_loud' in s.metadata(DEVICES)
+    # No event follows the refusal, and the failed instance's file stands:
+    # only another try withdraws the notification.
+    server.refuses = 3
     reset = faults / f'reset-{time.time_ns()}'
     reset.write_bytes(b'')
     reset.unlink(missing_ok=True)
     wait_for(lambda: told + 1 in server.counts()[1], 'the notification withdrawn')
+    assert server.refuses_until, 'the server refused no close'
     assert 'fault.big_loud' not in s.metadata(DEVICES), 'the mark outlived the reset'
     failing.unlink()
     wait_for(lambda: manager.ran('bigsound-faults.service', after=first), 'notify-faults exits after the reset')

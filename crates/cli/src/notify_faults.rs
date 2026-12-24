@@ -186,21 +186,23 @@ pub fn run(identity: Identity) -> Result<()> {
         // A reset made elsewhere may have read the mirror before a mark made
         // here reached it, so its marks are removed here too.
         if marks_left {
-            if forget_marks(identity, &conn, &shown) {
+            if forget_marks(identity) {
                 marks_left = false;
                 // What fails again is told again.
                 told = Told::default();
             } else {
                 marks_left = tried < TRIES;
                 if !marks_left {
-                    // No reset after all: what still stands counts again.
+                    // No reset after all: what still stands counts again,
+                    // with tries of its own.
                     reset.clear();
+                    tried = 0;
                 }
             }
         }
         let labels = not_reset(&standing, &mut reset);
         let marked = mark(identity, &labels);
-        let withdrawn = !standing.is_empty()
+        let withdrawn = !labels.is_empty()
             || shown.load(Ordering::Acquire) == 0
             || marks_stand(identity)
             || withdraw(&conn, &shown);
@@ -276,16 +278,14 @@ fn marks_stand(identity: Identity) -> bool {
         .map_or(true, |written| faults::marked(&written))
 }
 
-/// Remove every mark, then withdraw the notification; whether the marks
-/// went. A reset that fails is told on stderr and leaves the notification
-/// standing.
-fn forget_marks(identity: Identity, conn: &zbus::Connection, shown: &AtomicU32) -> bool {
+/// Remove every mark; whether they went. A reset that fails is told on
+/// stderr.
+fn forget_marks(identity: Identity) -> bool {
     let removed = Sound::connect(identity).and_then(|mut sound| faults::remove_marks(&mut sound));
     if let Err(e) = removed {
         redact::warn(&format!("removing the fault marks: {e}"));
         return false;
     }
-    withdraw(conn, shown);
     true
 }
 

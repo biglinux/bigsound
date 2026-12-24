@@ -485,6 +485,7 @@ fn watch(dirs: &[&Path], events: mpsc::Sender<Event>) -> Result<()> {
         .name("bigsound-faults".into())
         .spawn(move || {
             let mut buffer = [0_u8; 4096];
+            let mut last_reset = None;
             loop {
                 let read = match inotify.read(&mut buffer) {
                     Ok(read) => read,
@@ -498,7 +499,9 @@ fn watch(dirs: &[&Path], events: mpsc::Sender<Event>) -> Result<()> {
                 let reset = names(&buffer[..read])
                     .into_iter()
                     .filter_map(faults::reset_time)
-                    .max();
+                    .max()
+                    // Its file is written and then removed, each an event.
+                    .filter(|at| last_reset.replace(*at) != Some(*at));
                 let event = reset.map_or(Event::Folder, Event::Reset);
                 if events.send(event).is_err() {
                     return;

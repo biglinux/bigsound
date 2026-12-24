@@ -163,7 +163,8 @@ pub struct LoudnessParams {
     pub release_ms: f32,
     /// Off, the limiter only delays the audio: peaks pass unchanged, above
     /// 0 dBFS when the input has them. Turned off while running, it holds
-    /// the ceiling for 100 ms more, until the update's other ramps settle.
+    /// the ceiling for 100 ms more, until the update's other ramps settle,
+    /// and until Even volume and Even out turned off are back at unity.
     pub limiter: bool,
     /// Bypass the entire processor.
     pub bypass: bool,
@@ -489,6 +490,10 @@ impl LoudnessProcessor {
         let mixed_l = ((1.0 - m) * dry_l + m * cl) * self.volume_l.tick();
         let mixed_r = ((1.0 - m) * dry_r + m * cr) * self.volume_r.tick();
 
+        // Both ease back to unity slower than the limiter's own delay.
+        if self.leveler.leaving() || self.evener.leaving() {
+            self.limiter.wait();
+        }
         self.limiter.process_stereo(mixed_l, mixed_r)
     }
 }
@@ -885,8 +890,17 @@ mod tests {
         assert!(loudest <= 2.0 * params.largest_gain() * 1.0001, "{loudest}");
     }
 
-    /// As above after a soft voice Even out raised: a 332 Hz tone with the
-    /// pauses of one.
+    /// Frame `n` of a 332 Hz tone of `peak` with the pauses of a voice.
+    fn voice(n: u32, peak: f32) -> (f32, f32) {
+        let turns = (f64::from(n) * 332.0 / f64::from(SR)).fract();
+        let x = match n % 11_520 {
+            0..7_680 => peak * (turns * std::f64::consts::TAU).sin() as f32,
+            _ => 0.0,
+        };
+        (x, x)
+    }
+
+    /// As above after a soft voice Even out raised.
     #[test]
     fn sudden_peak_over_evened_voice() {
         let params = LoudnessParams {
@@ -899,13 +913,12 @@ mod tests {
         let mut p = LoudnessProcessor::new(SR, params);
         let mut loudest = 0.0_f32;
         for n in 0..(8 * 48_000) {
-            let turns = (f64::from(n) * 332.0 / f64::from(SR)).fract();
-            let x = match n % 11_520 {
-                _ if n > 380_000 => 2.0,
-                0..7_680 => 0.005 * (turns * std::f64::consts::TAU).sin() as f32,
-                _ => 0.0,
+            let (l, r) = if n > 380_000 {
+                (2.0, 2.0)
+            } else {
+                voice(n, 0.005)
             };
-            loudest = loudest.max(p.process_stereo(x, x).0.abs());
+            loudest = loudest.max(p.process_stereo(l, r).0.abs());
         }
         assert!(loudest > 2.0 * 4.0, "{loudest}");
         assert!(loudest <= 2.0 * params.largest_gain() * 1.0001, "{loudest}");
@@ -1043,6 +1056,38 @@ mod tests {
             "limiter still on: peak {}",
             peak(&after)
         );
+    }
+
+    /// A soft voice raised by either stage, then both it and the limiter off
+    /// with full-scale peaks right after.
+    #[test]
+    fn limiter_outlasts_a_raise_turned_off() {
+        for (level, even) in [(1.0, 0.0), (0.0, 1.0)] {
+            let on = LoudnessParams {
+                level,
+                even,
+                amount: 0.0,
+                ceiling_db: 0.0,
+                limiter: true,
+                ..Default::default()
+            };
+            let mut p = LoudnessProcessor::new(SR, on);
+            let soft: Vec<_> = (0..8 * 48_000).map(|n| voice(n, 0.02)).collect();
+            process(&mut p, &soft);
+            p.set_params(LoudnessParams {
+                level: 0.0,
+                even: 0.0,
+                limiter: false,
+                ..on
+            });
+            let full: Vec<_> = (0..3 * 48_000).map(|n| voice(n, 0.99)).collect();
+            let loudest = |out: &[(f32, f32)]| out.iter().fold(0.0_f32, |m, x| m.max(x.0.abs()));
+            let peak = loudest(&process(&mut p, &full));
+            assert!(peak <= 1.0, "level {level}, even {even}: {peak}");
+            let hot: Vec<_> = (0..11_520).map(|n| voice(n, 1.5)).collect();
+            let peak = loudest(&process(&mut p, &hot));
+            assert!(peak > 1.4, "limiter still on: {peak}");
+        }
     }
 
     #[test]

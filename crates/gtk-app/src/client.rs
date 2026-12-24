@@ -453,7 +453,7 @@ pub struct Ui {
     /// which the sliders mark.
     pub sync: StateListener,
     /// A close waits for accepted writes.
-    pub closing: Cell<bool>,
+    pub closing: Rc<Cell<bool>>,
 }
 
 impl Ui {
@@ -644,6 +644,9 @@ impl Client {
             }
             if let Some(client) = client.upgrade() {
                 client.opening.set(false);
+                for waker in client.settling.take() {
+                    waker.wake();
+                }
             }
         });
     }
@@ -1158,12 +1161,15 @@ impl Client {
     /// its bands, for a comparison, or with `false` as its files hold it
     /// again (see [`Reading::compared_entry`]).
     /// After the writes queued: one reads back the entry it published, and
-    /// fails on another in its place.
+    /// fails on another in its place. After the window's opening too, whose
+    /// entries would replace the comparison's.
     pub fn compare_hearing(self: &Rc<Self>, comparing: bool) {
         self.comparing.set(comparing);
         let client = Rc::clone(self);
         glib::spawn_future_local(async move {
-            client.settled().await;
+            client
+                .once(|client| client.settled_now() && !client.opening.get())
+                .await;
             client.play_comparison();
         });
     }
@@ -1288,13 +1294,18 @@ impl Client {
 
     /// Close a window that waits for the writes, with none left. The close
     /// comes in a later turn of the main loop: a caller that makes one call
-    /// after another starts the next before it.
+    /// after another starts the next before it, whose failure calls the close
+    /// off.
     fn close_if_asked(&self) {
         let ui = self.ui();
         if ui.closing.get() && !self.writes_pending() {
             ui.window.set_cursor_from_name(None);
-            let window = ui.window.clone();
-            glib::idle_add_local_once(move || window.close());
+            let (window, closing) = (ui.window.clone(), Rc::clone(&ui.closing));
+            glib::idle_add_local_once(move || {
+                if closing.get() {
+                    window.close();
+                }
+            });
         }
     }
 
@@ -1336,8 +1347,14 @@ impl Client {
 
     /// Resolves once the writes queued so far have finished.
     async fn settled(&self) {
+        self.once(Self::settled_now).await;
+    }
+
+    /// Resolves once `ready` holds, looked at again as the writes finish and
+    /// as the entries of the window's opening are published.
+    async fn once(&self, ready: impl Fn(&Self) -> bool) {
         poll_fn(|cx| {
-            if self.settled_now() {
+            if ready(self) {
                 Poll::Ready(())
             } else {
                 self.settling.borrow_mut().push(cx.waker().clone());

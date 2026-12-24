@@ -1395,7 +1395,7 @@ pub fn build_window(app: &adw::Application, page: u32) {
         report,
         control_actions,
         sync: Box::new(move |state, reference| followers.sync(state, reference)),
-        closing: Cell::new(false),
+        closing: Rc::default(),
     });
     window.present();
 }

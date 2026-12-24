@@ -880,7 +880,7 @@ same holds when it runs in the echo canceler, inside WirePlumber.
 | `/usr/share/bigsound/profiles/` | profiles bundled in the package |
 | `/usr/share/bigsound/hrir/` | impulse responses of the KU100 and the KEMAR |
 | `~/.config/biglinux-microphone/settings.json` | settings of the microphone filter |
-| `~/.local/state/biglinux-microphone/voice-levels.json` | the level of the person's voice on each microphone, for the automatic volume; deleting it makes the level be learned again |
-| `~/.local/state/biglinux-microphone/voice-curves.json` | the average voice heard on each microphone, with and without the echo canceler, the equalizer points learned from it and the timbre that tells the person's voice from another; mode 0600, sent nowhere; deleting it makes them be learned again |
+| `$XDG_STATE_HOME/biglinux-microphone/voice-levels.json`, in `~/.local/state` by default | the level of the person's voice on each microphone, for the automatic volume; deleting it makes the level be learned again |
+| `$XDG_STATE_HOME/biglinux-microphone/voice-curves.json`, in `~/.local/state` by default | the average voice heard on each microphone, with and without the echo canceler, the equalizer points learned from it and the timbre that tells the person's voice from another; mode 0600, sent nowhere; deleting it makes them be learned again |
 | `~/.local/share/voxlock-native/voice.f32` | the voice recorded for Only my voice, for the owner only; the `voxlock-native` plugin reads it |
 | `~/.cache/biglinux-microphone/voxlock-speed.json` | the VoxLock real-time measurement on this computer, measured again when the plugin changes |

@@ -726,8 +726,8 @@ bigsound.device-caps = {
 # voice-isolator is the Inworld Voice Isolator (the optional
 # voice-isolator-native package), which keeps the voice alone, has no voice
 # gate and takes about four processor cores. The microphone app names it only
-# while it removes noise, its plugin is installed and the processor has AVX2,
-# and the Clearer voice filter never. voice-isolator-vulkan is the same network
+# while it removes noise, its plugin is installed and the processor has AVX2
+# and FMA, and the Clearer voice filter never. voice-isolator-vulkan is the same network
 # on a graphics card, named once the person chose it, which the microphone app
 # refuses without a card that runs it.
 bigsound.capture-graphs = {

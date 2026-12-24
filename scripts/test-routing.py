@@ -280,9 +280,14 @@ class Pipe:
                     self.frames += len(samples) // self.channels
 
     def level(self, channel=0):
+        return self.levels()[channel]
+
+    def levels(self):
+        """Every channel's level over the same half second: samples a busy
+        machine loses are lost to all of them alike."""
         time.sleep(.6)
         with self.lock:
-            return level_db(self.tail[channel::self.channels])
+            return [level_db(self.tail[channel::self.channels]) for channel in range(self.channels)]
 
 
 class Card(Pipe):
@@ -1195,8 +1200,8 @@ def mono_setting_scenario(m):
         # Levels of audio played after the switch, never the half second kept from before it.
         start = m.pipes[LAPTOP].frames
         wait_for(lambda start=start: m.pipes[LAPTOP].frames - start >= RATE, 'a second played after the switch')
-        left = m.settled_level()
-        right = m.pipes[LAPTOP].level(1)
+        m.settled_level()
+        left, right = m.pipes[LAPTOP].levels()
         print(f'ok - mono {value}: the laptop plays {left:.1f} and {right:.1f} dBFS, {stereo:.1f} before')
         assert abs(left - right) < .5 and abs(left - stereo) < 2, (value, left, right, stereo)
 

@@ -165,7 +165,7 @@ canceler or the Clearer voice filter should be.
 | LADSPA ABI | actual .so lifecycle, null controls/audio, invalid rates, in-place buffers and irregular block sizes; BigLoud's ceiling at limiter releases of 5 to 200 ms, and with the limiter off its input unchanged, delayed | assumes host supplies valid non-null pointers and adequate buffer lengths |
 | Stress/performance | complete chain with profile switches and resets, blocks of 64/256/1024 at four rates | offline throughput on one machine, not a hard real-time guarantee |
 | Private session | real CLI, alone, WirePlumber script and device graphs, live controls and the depth alias, Automatic and the headphone answer, presets (save, rename, import, delete), concurrent requests, failed-write rollback, plugin faults reported and cleared, `bigsound doctor` on the live graph, 26 device recreations, captured processed audio, impulse responses of every HRTF mode against the shipped files of both head models, the device key `<sink>::<active port>` across an ALSA-profile and a UCM socket, each socket's own entry applied with no BigSound program running, an HRTF mode change without a bend above 0.08, the KEMAR switch (graph loaded again with the controls of its entry, a device coming back playing KEMAR, carried by a preset), a SOFA file loaded with `bigsound head-model load`, refused when damaged, carried by an exported preset and its grid rebuilt when chosen (with `BIGSOUND_SADIE_DIR`), BigEq's live response, a headphone correction imported from an Equalizer APO file playing the cookbook response of its filters and preamp on both channels within 0.1 dB, refused for a `Channel` line, and flat again bit-exact once removed, Original sound (an impulse bit-exact with no BigSound node in the converter, controls refused, no graph back when another device's angle changes, nor when the device comes back or WirePlumber restarts, the limiter alone on a Bluetooth output, also when it comes back, the whole graph back with BigSound) | null and pipe sinks, not physical ALSA/Bluetooth/HDMI devices |
-| Private routing | real WirePlumber policy and pipewire-pulse: sound-menu choices, a speaker in mono playing its graph at the stereo level, Bluetooth device appearing and reconnecting, USB microphone ignored, live on/off with measured dry and processed levels, a device playing again after a suspend reported live with no later event, per-device profiles in every graph, a Bluetooth device holding its limiter on at −1.5 dB under a 0 dB profile, a Bluetooth speaker taken for a headphone, a pro-audio interface in Original sound with no graph while it plays, a USB microphone asked once whether it records and played in Original sound on the answer, the echo canceler reference's graph, voice cleanup per tab and per program, the Clearer voice filter's sink and chain loaded, reloaded, refused and marked | fake null and pipe sinks, not physical devices; the WirePlumber version is the distribution's |
+| Private routing | real WirePlumber policy and pipewire-pulse: sound-menu choices, a speaker in mono playing its graph at the stereo level, Bluetooth device appearing and reconnecting, USB microphone ignored, live on/off with measured dry and processed levels, a device playing again after a suspend reported live with no later event, per-device profiles in every graph, a Bluetooth device holding its limiter on at −1.5 dB under a 0 dB profile, a Bluetooth speaker taken for a headphone, a headphone taking 7.1 while a program plays (the program still linked, the stereo sound at the same level, the side and rear channels within 0.5 dB of the interaural difference of their sets at 1 kHz, the output always the default, stereo beside another output, one channel with all outputs in mono, stereo with no voicing, with processing off, on a speaker and where the device does not open as 7.1), a Bluetooth headphone taking 7.1, a pro-audio interface in Original sound with no graph while it plays, a USB microphone asked once whether it records and played in Original sound on the answer, the echo canceler reference's graph, voice cleanup per tab and per program, the Clearer voice filter's sink and chain loaded, reloaded, refused and marked | fake null and pipe sinks and an ALSA output over a file, not physical devices: neither the rule that opens a UCM headphone without its prefix nor a real Bluetooth headphone in 7.1; the WirePlumber version is the distribution's |
 | GTK | Broadway startup and hidden-Wayland 2× captures of every page with page/profile synchronization; the mixer pages driven through AT-SPI against fake sound cards, each write checked in `pw-dump`; write coalescence/order, number formats, the volume in dB, channel names and the bundled profiles against the slider ranges as unit tests | fake cards, not physical ALSA/Bluetooth/HDMI devices; radios, check boxes and dropdown choices checked by hand; no prolonged interactive regression coverage |
 | Security | RustSec and heuristic publication scan of candidates and reachable history | a clean scan does not prove absence of confidential context |
 
@@ -292,7 +292,8 @@ from automated validation and must be recorded honestly.
 `data/hrir/` holds the impulse responses of the spatialization stage, one
 intense and one separated set per head model and speaker angle (azimuth 15
 to 90° in steps of 5 and 47°, elevation -15, 0, 15 and 30°: 272 files,
-4.5 MB, about 3.2 MB compressed), generated from the SADIE II D1 (Neumann KU100) and
+4.5 MB, about 3.2 MB compressed) and one set per head model for the side and
+for the rear speakers of 7.1 (4 files), generated from the SADIE II D1 (Neumann KU100) and
 D2 (KEMAR) HRIRs; `data/hrir/NOTICE` lists the source, license and
 modifications. SADIE II measures no elevation of -20, -10, 10, 20 or 40°, so
 the grid takes the measured ones in that range rather than interpolating. To
@@ -437,8 +438,8 @@ repositories. No AI coauthor trailer is added by these workflows.
 
 ## Arch package recipe
 
-`pkgbuild/PKGBUILD` follows the layout of the other `big-comm` packages. It
-clones `big-comm/bigsound` (build-package points testing builds at the
+`pkgbuild/PKGBUILD` follows the layout of the other BigLinux packages. It
+clones `biglinux/bigsound` (build-package points testing builds at the
 `dev-*` branch) and versions the package by build date. To package the
 committed state of your own branch instead, use the recipe copy in
 [CONTRIBUTING.md](../CONTRIBUTING.md#build-and-install-from-source).
@@ -725,16 +726,19 @@ inside the collapsed expander, and the remember mark under a program are
 checked with real pointer and keyboard input in a hidden session, by hand.
 The test picks a card's mode in Devices with the real pointer.
 
-The audio crate's own test runs against the private session of
-`scripts/audio-session.sh`. It is ignored by default, so a plain `cargo test`
-lists it as ignored rather than passed; `BIGSOUND_TEST_SESSION=1
-scripts/validate.sh` runs it:
+The audio crate's own test and one of the core run against the private session
+of `scripts/audio-session.sh`. They are ignored by default, so a plain `cargo
+test` lists them as ignored rather than passed; `BIGSOUND_TEST_SESSION=1
+scripts/validate.sh` runs them:
 
 ```bash
 scripts/audio-session.sh --fixtures cargo test -p bigsound-audio --test live_session -- --ignored --test-threads=1
+scripts/audio-session.sh cargo test -p bigsound-core --test slow_server -- --ignored --test-threads=1
 ```
 
-It follows a PipeWire restart, writes volume and mute against `pactl`, hears
+The second stops that PipeWire for a while: a command still connects, and a
+reset of the fault marks that fails is not told. The first follows a PipeWire
+restart, writes volume and mute against `pactl`, hears
 a test tone loudest in the band of its 440 Hz in a tap's spectrum, and
 writes a WirePlumber setting and an output's monitor mute, which `pactl`
 reports on the monitor source while the output keeps playing.

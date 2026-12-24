@@ -228,8 +228,15 @@ msgstr "BigSoundin asetuksia ei voitu lukea"
 msgid "BigSound could not read its settings."
 msgstr "BigSound ei voinut lukea asetuksiaan."
 
-msgid "BigSound reads its settings and the sound service to adjust the sound."
-msgstr "BigSound lukee asetuksensa ja äänipalvelun tiedot säätääkseen ääntä."
+msgid "Try again. If it stays like this, update BigSound: a newer one may have saved these settings. The support report says what is wrong."
+msgstr ""
+"Yritä uudelleen. Jos tilanne ei muutu, päivitä BigSound: uudempi versio on "
+"voinut tallentaa nämä asetukset. Tukiraportti kertoo, mikä on vialla."
+
+msgid "Restart the computer. If the sound still does not come back, open the support report."
+msgstr ""
+"Käynnistä tietokone uudelleen. Jos ääni ei vieläkään palaa, avaa "
+"tukiraportti."
 
 msgid "Try again"
 msgstr "Yritä uudelleen"
@@ -288,6 +295,11 @@ msgid ""
 msgstr ""
 "Äänipalvelu ei ole ladannut BigSoundin määrityksiä, joten mitään laitetta ei"
 " käsitellä."
+
+msgid "BigSound was updated. Restart the sound service to finish the update."
+msgstr ""
+"BigSound päivitettiin. Viimeistele päivitys käynnistämällä äänipalvelu "
+"uudelleen."
 
 msgid "{modules} stopped working on a device: its sound plays without them."
 msgstr ""
@@ -687,18 +699,13 @@ msgstr ""
 "korostaa."
 
 msgid ""
-"System-wide audio processing for BigCommunity. A Rust DSP chain runs inside "
-"the output device in use: bass and treble harmonics, stereo width, depth for "
-"speakers and headphones, a twelve-point equalizer and a peak limiter, tuned "
-"for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
-"cleans the voices of the programs you choose."
+"Makes speakers, headphones and the TV sound fuller and clearer, each with "
+"settings of its own, and removes noise from your microphone and from the "
+"voices of the programs you choose."
 msgstr ""
-"Järjestelmänlaajuinen äänenkäsittely BigCommunitylle. Rust-kielinen DSP-ketju"
-" toimii käytössä olevan ulostulolaitteen sisällä: basson ja diskantin "
-"yläsävelet, stereoleveys, syvyys kaiuttimille ja kuulokkeille, kahdentoista "
-"pisteen taajuuskorjain ja huipunrajoitin, viritettyinä kannettavien "
-"kaiuttimille, kuulokkeille, Bluetoothille, televisioille ja "
-"pöytäkaiuttimille. Se myös puhdistaa puheen valitsemissasi ohjelmissa."
+"Tekee kaiuttimien, kuulokkeiden ja television äänestä täyteläisemmän ja "
+"selkeämmän, kullekin omilla asetuksillaan, ja poistaa kohinan mikrofonistasi "
+"ja valitsemiesi ohjelmien puheäänistä."
 
 # === About dialog credit section titles ===
 msgid "Sound processing techniques (DSP)"
@@ -857,12 +864,10 @@ msgstr "Peru"
 msgid "Save as profile"
 msgstr "Tallenna profiiliksi"
 
-msgid ""
-"Keeps the optimization, the depth, the quick and advanced settings, the "
-"equalizer and the depth simulation. Volumes and devices are left out."
+msgid "Keeps the type of device and what you changed in Adjust to my taste. Volumes and devices are left out."
 msgstr ""
-"Tallentaa optimoinnin, syvyyden, pika- ja lisäasetukset, taajuuskorjaimen ja"
-" syvyyssimulaation. Äänenvoimakkuudet ja laitteet jätetään pois."
+"Tallentaa laitteen tyypin ja sen, mitä muutit kohdassa Säädä makuni mukaan. "
+"Äänenvoimakkuudet ja laitteet jätetään pois."
 
 msgid "Save"
 msgstr "Tallenna"
@@ -928,6 +933,9 @@ msgstr "Ääni tuntuu tulevan edestä, avarampana"
 msgid "Fuller sound from the front, each side in its place"
 msgstr "Täyteläisempi ääni edestä, kumpikin puoli omalla paikallaan"
 
+msgid "Works with 5.1 and 7.1 sound"
+msgstr "Toimii 5.1- ja 7.1-äänen kanssa"
+
 msgid "Reload"
 msgstr "Lataa uudelleen"
 
@@ -970,12 +978,17 @@ msgstr "{preset}: asetukset"
 msgid "Profile saved by you"
 msgstr "Itse tallentamasi profiili"
 
-msgid ""
-"The system output is not a sound card or Bluetooth device. Choose one in the"
-" system sound menu."
+msgid "The output in use is not a sound card or Bluetooth device. Choose another one above."
 msgstr ""
-"Järjestelmän ulostulo ei ole äänikortti eikä Bluetooth-laite. Valitse "
-"sellainen järjestelmän äänivalikosta."
+"Käytössä oleva ulostulo ei ole äänikortti eikä Bluetooth-laite. Valitse yltä "
+"toinen."
+
+msgid ""
+"The output in use is {program}'s, so BigSound does not process the sound. "
+"Choose another one above."
+msgstr ""
+"Käytössä oleva ulostulo kuuluu ohjelmalle {program}, joten BigSound ei "
+"käsittele ääntä. Valitse yltä toinen."
 
 msgid "Back to the default of {target}"
 msgstr "Palauta oletus: {target}"
@@ -1036,6 +1049,20 @@ msgstr "Korkea laatu"
 
 msgid "Cleans the voice better"
 msgstr "Puhdistaa puheen paremmin"
+
+msgid "Maximum"
+msgstr "Maksimi"
+
+msgid "Removes everything but the voice; needs a fast processor"
+msgstr "Poistaa kaiken paitsi puheen; vaatii nopean suorittimen"
+
+#: crates/gtk-app/src/programs.rs
+msgid "Maximum (GPU)"
+msgstr "Maksimi (GPU)"
+
+#: crates/gtk-app/src/programs.rs
+msgid "Removes everything but the voice; needs a graphics card with Vulkan 1.3"
+msgstr "Poistaa kaiken paitsi puheen; vaatii näytönohjaimen, joka tukee Vulkan 1.3:a"
 
 msgid "Joins both sides into one and uses half the processing"
 msgstr "Yhdistää molemmat puolet yhdeksi ja käyttää puolet laskentatehosta"
@@ -1507,9 +1534,6 @@ msgctxt "echo cancellation"
 msgid "Off"
 msgstr "Pois päältä"
 
-msgid "Microphone filters"
-msgstr "Mikrofonisuodattimet"
-
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
 msgstr "Äänenvoimakkuus äänellesi"
@@ -1591,6 +1615,17 @@ msgstr "Mikrofonin ääni katkesi 3 sekunniksi"
 msgid "The microphone changed while it listened"
 msgstr "Mikrofoni vaihtui kuuntelun aikana"
 
+msgid "The microphone is muted or its volume is at zero. Raise the volume and try again."
+msgstr ""
+"Mikrofoni on mykistetty tai sen äänenvoimakkuus on nollassa. Lisää "
+"äänenvoimakkuutta ja yritä uudelleen."
+
+msgid "The volume was changed while it listened"
+msgstr "Äänenvoimakkuutta muutettiin kuuntelun aikana"
+
+msgid "Another volume adjustment is running"
+msgstr "Toinen äänenvoimakkuuden säätö on käynnissä"
+
 msgid "Too little voice was heard: keep talking until the bar fills"
 msgstr "Puhetta kuului liian vähän: jatka puhumista, kunnes palkki täyttyy"
 
@@ -1612,8 +1647,136 @@ msgstr ""
 msgid "The microphone app printed no result"
 msgstr "Mikrofonisovellus ei antanut tulosta"
 
-msgid "Follow my voice"
-msgstr "Seuraa ääntäni"
+msgid "Automatic tone"
+msgstr "Automaattinen sointi"
+
+msgid "Learns your voice on this microphone and corrects a boomy, muffled or harsh sound in the next recordings"
+msgstr ""
+"Oppii äänesi tällä mikrofonilla ja korjaa kumisevan, tukkoisen tai terävän "
+"äänen seuraavissa nauhoituksissa"
+
+msgid "A microphone setting changed during the recording. Try again and change nothing until it ends."
+msgstr ""
+"Mikrofonin asetus muuttui nauhoituksen aikana. Yritä uudelleen äläkä muuta "
+"mitään ennen kuin se päättyy."
+
+msgid "Applies when the enhancements are on"
+msgstr "Pätee, kun parannukset ovat päällä"
+
+msgid "BigSound keeps at most {count} profiles. Delete one and import again."
+msgstr ""
+"BigSound säilyttää enintään {count} profiilia. Poista yksi ja tuo uudelleen."
+
+msgid "{name} is ready. Start the music or the video and look here again."
+msgstr ""
+"{name} on valmis. Käynnistä musiikki tai video ja katso tänne uudelleen."
+
+msgid "No program is playing"
+msgstr "Mikään ohjelma ei toista ääntä"
+
+msgid "{program} is at 0%"
+msgstr "{program}: 0 %"
+
+msgid "Set it to {base}%"
+msgstr "Aseta arvoon {base} %"
+
+msgid "That low, the sound may play and not be heard."
+msgstr "Näin hiljaisella ääni voi soida ilman, että sitä kuulee."
+
+msgid "The microphone stopped sending sound. Check that it is connected and try again."
+msgstr ""
+"Mikrofoni lakkasi lähettämästä ääntä. Tarkista, että se on kytkettynä, ja "
+"yritä uudelleen."
+
+msgid "The volume of {name} is at {percent}%"
+msgstr "Laitteen {name} äänenvoimakkuus on {percent} %"
+
+msgid "Volume at 0%"
+msgstr "Äänenvoimakkuus 0 %"
+
+msgid "Your voice is being recorded in another window. Try again when it ends."
+msgstr ""
+"Ääntäsi nauhoitetaan toisessa ikkunassa. Yritä uudelleen, kun se päättyy."
+
+msgid "Name"
+msgstr "Nimi"
+
+msgid "Original name"
+msgstr "Alkuperäinen nimi"
+
+msgid "Change and restart"
+msgstr "Muuta ja käynnistä uudelleen"
+
+msgid "Every program shows the new name once the sound service restarts. The sound stops for a moment: finish calls and recordings first."
+msgstr ""
+"Kaikki ohjelmat näyttävät uuden nimen, kun äänipalvelu on käynnistynyt "
+"uudelleen. Ääni katkeaa hetkeksi: lopeta puhelut ja nauhoitukset ensin."
+
+msgid "Low volume, sound in the wrong place or no sound at all"
+msgstr "Hiljainen ääni, ääni väärässä paikassa tai ei ääntä lainkaan"
+
+msgid "Sound"
+msgstr "Ääni"
+
+msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
+msgstr ""
+"BigSound oppii myös äänesi sointivärin tunnistaakseen sinut, kun mikrofonin "
+"omaa äänenvoimakkuutta vähennetään. Se tallentaa tiedostoon {file} vain "
+"yhteenvedon äänesi sävyistä, ei koskaan nauhoitusta tai sitä, mitä sanot. Se "
+"säilyy tällä tietokoneella, eikä sitä lähetetä minnekään. Jos haluat, että "
+"äänesi unohdetaan, poista tiedosto."
+
+msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
+msgstr ""
+"Äänenvoimakkuus on asetettu. Jatka puhumista, jotta BigSound oppii äänesi "
+"sointivärin, tai lopeta nyt."
+
+msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
+msgstr ""
+"Oppii äänesi sointivärin ja tallentaa sen tiedostoon {file}. Sitä ei lähetetä "
+"minnekään."
+
+msgid "Learning the timbre of your voice"
+msgstr "Opetellaan äänesi sointiväriä"
+
+msgid "Finish now"
+msgstr "Lopeta nyt"
+
+msgid "Finishing…"
+msgstr "Lopetetaan…"
+
+msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
+msgstr ""
+"Äänesi sointiväri on tallennettu tiedostoon {file}. Se säilyy tällä "
+"tietokoneella, eikä sitä lähetetä minnekään."
+
+msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
+msgstr ""
+"Äänesi sointiväriä ei tallennettu. Tallenna se säätämällä uudelleen ja "
+"jatkamalla puhumista, kunnes palkki täyttyy."
+
+msgid "Adjust the volume automatically"
+msgstr "Säädä äänenvoimakkuutta automaattisesti"
+
+msgid "Keep the volume between two limits"
+msgstr "Pidä äänenvoimakkuus kahden rajan välissä"
+
+msgid ""
+"While Even out is on, the volume goes no higher than 100%, and stays at 100%"
+" on a microphone with no volume control of its own"
+msgstr ""
+"Kun Tasaus on päällä, äänenvoimakkuus ei nouse yli 100 %:n, ja mikrofonissa, "
+"jolla ei ole omaa äänenvoimakkuuden säätöä, se pysyy 100 %:ssa"
+
+msgid "Follows the voice nearest the microphone and ignores quieter ones"
+msgstr ""
+"Seuraa mikrofonia lähimpänä olevaa ääntä ja jättää hiljaisemmat huomiotta"
+
+msgid "The volume stays where you leave it"
+msgstr "Äänenvoimakkuus pysyy siinä, mihin sen jätät"
+
+msgid "Optional: measure your voice to start from the right volume"
+msgstr "Valinnainen: mittaa äänesi, niin aloitat oikealla äänenvoimakkuudella"
 
 msgid "Minimum volume (%)"
 msgstr "Vähimmäisäänenvoimakkuus (%)"
@@ -1623,12 +1786,6 @@ msgstr "Enimmäisäänenvoimakkuus (%)"
 
 msgid "Apply volume limits"
 msgstr "Käytä äänenvoimakkuuden rajoja"
-
-msgid "Moves the volume with your voice, between two limits"
-msgstr "Muuttaa äänenvoimakkuutta äänesi mukaan kahden rajan välillä"
-
-msgid "Adjust the volume first"
-msgstr "Säädä äänenvoimakkuus ensin"
 
 msgid "Follows your voice between {low}% and {high}%"
 msgstr "Seuraa ääntäsi välillä {low}–{high} %"
@@ -2400,8 +2557,8 @@ msgstr ""
 "äänenvoimakkuutensa ja toistokohteensa kanssa."
 
 #, rust-format
-msgid "{count} using the microphone"
-msgid_plural "{count} using the microphone"
+msgid "{count} on the microphone"
+msgid_plural "{count} on the microphone"
 msgstr[0] "{count} käyttää mikrofonia"
 msgstr[1] "{count} käyttää mikrofonia"
 
@@ -2466,11 +2623,9 @@ msgstr "Valmistellaan mikrofonia…"
 msgid "Your voice was recorded"
 msgstr "Äänesi nauhoitettiin"
 
-msgid ""
-"From now on, only your voice gets through. The recording stays on this "
-"computer only."
+msgid "Only my voice turns on with it. The recording stays on this computer only."
 msgstr ""
-"Tästä lähtien vain äänesi pääsee läpi. Nauhoitus säilyy vain tällä "
+"Vain oma ääneni kytkeytyy samalla päälle. Nauhoitus säilyy vain tällä "
 "tietokoneella."
 
 msgid "Your voice was not recorded"
@@ -2921,12 +3076,6 @@ msgid ""
 msgstr ""
 "Palkki täyttyy, kun puhut. Vain äänesi lasketaan: kohinasuodatin ja puheen "
 "havaitsin ovat päällä, kun äänenvoimakkuutta asetetaan."
-
-msgid "Voice heard"
-msgstr "Puhe havaittu"
-
-msgid "Setting the volume…"
-msgstr "Asetetaan äänenvoimakkuutta…"
 
 msgctxt "volume"
 msgid "Muted"
@@ -3789,8 +3938,8 @@ msgid_plural "About {count} minutes left"
 msgstr[0] "Noin {count} minuutti jäljellä"
 msgstr[1] "Noin {count} minuuttia jäljellä"
 
-msgid "Open on a page: listen, speak, programs or devices"
-msgstr "Avaa sivulle: listen, speak, programs tai devices"
+msgid "Open on a page: listen, speak, programs, devices or help"
+msgstr "Avaa sivulle: listen, speak, programs, devices tai help"
 
 msgid "The sound service went down {count} time in the last minute"
 msgid_plural "The sound service went down {count} times in the last minute"
@@ -3804,11 +3953,12 @@ msgid "Even out speech and equalizer"
 msgstr "Puheen tasaus ja taajuuskorjain"
 
 msgid ""
-"Brings loud and quiet speech closer together, as a compressor does. At 0 % it"
-" is off."
+"Brings your voice to the ideal volume, as on the radio: raises it when it is"
+" low and lowers it when it is loud. At 0% it is off."
 msgstr ""
-"Tuo kovan ja hiljaisen puheen lähemmäs toisiaan, kuten kompressori. Arvolla 0"
-" % se on pois päältä."
+"Tuo äänesi ihanteelliseen voimakkuuteen kuten radiossa: nostaa sitä, kun se "
+"on hiljainen, ja laskee sitä, kun se on voimakas. Arvolla 0 % se on pois "
+"päältä."
 
 msgid "What Even out does"
 msgstr "Mitä Tasaus tekee"
@@ -3895,6 +4045,12 @@ msgstr "Kytke parannukset päälle"
 
 msgid "Turn on the enhancements on Listen to hear these settings."
 msgstr "Kytke parannukset päälle Kuuntele-sivulla kuullaksesi nämä asetukset."
+
+msgid "More than two channels: BigSound plays each one as it comes"
+msgstr "Yli kaksi kanavaa: BigSound toistaa jokaisen sellaisena kuin se tulee"
+
+msgid "BigSound corrects only outputs with two channels"
+msgstr "BigSound korjaa vain kaksikanavaisia ulostuloja"
 
 msgid "No enhancements: night mode, equalizer and adjustments are off"
 msgstr "Ei parannuksia: yötila, taajuuskorjain ja säädöt ovat pois päältä"
@@ -4129,6 +4285,22 @@ msgstr[1] "{count} nauhoittaa ääntä"
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DFN3: light on the processor"
 msgstr "Tekoälymalli DFN3: kevyt suorittimelle"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model Voice Isolator: removes everything but your voice, using about 4 processor cores"
+msgstr "Tekoälymalli Voice Isolator: poistaa kaiken paitsi oman äänesi ja käyttää noin 4 suoritinydintä"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Pause in silence"
+msgstr "Tauko hiljaisuudessa"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Saves processing and battery while no one speaks. A very quiet voice may be cut."
+msgstr "Säästää suoritinta ja akkua, kun kukaan ei puhu. Hyvin hiljainen puhe voi katketa."
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model Voice Isolator: removes everything but your voice, using the graphics card"
+msgstr "Tekoälymalli Voice Isolator: poistaa kaiken paitsi oman äänesi ja käyttää näytönohjainta"
 
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DPDFNet: removes more noise, using about 5 times the processor"

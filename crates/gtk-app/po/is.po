@@ -228,9 +228,15 @@ msgstr "Ekki tókst að lesa stillingar BigSound"
 msgid "BigSound could not read its settings."
 msgstr "BigSound gat ekki lesið stillingarnar sínar."
 
-msgid "BigSound reads its settings and the sound service to adjust the sound."
+msgid "Try again. If it stays like this, update BigSound: a newer one may have saved these settings. The support report says what is wrong."
 msgstr ""
-"BigSound les stillingarnar sínar og hljóðþjónustuna til að stilla hljóðið."
+"Reyndu aftur. Ef þetta helst svona skaltu uppfæra BigSound: nýrri útgáfa gæti "
+"hafa vistað þessar stillingar. Stuðningsskýrslan segir hvað er að."
+
+msgid "Restart the computer. If the sound still does not come back, open the support report."
+msgstr ""
+"Endurræstu tölvuna. Ef hljóðið kemur samt ekki aftur skaltu opna "
+"stuðningsskýrsluna."
 
 msgid "Try again"
 msgstr "Reyna aftur"
@@ -289,6 +295,10 @@ msgid ""
 msgstr ""
 "Hljóðþjónustan hefur ekki hlaðið inn uppsetningu BigSound, svo ekkert tæki "
 "fær hljóðvinnslu."
+
+msgid "BigSound was updated. Restart the sound service to finish the update."
+msgstr ""
+"BigSound var uppfært. Endurræstu hljóðþjónustuna til að ljúka uppfærslunni."
 
 msgid "{modules} stopped working on a device: its sound plays without them."
 msgstr "{modules} hættu að virka á tæki: hljóð þess spilast án þeirra."
@@ -676,18 +686,13 @@ msgstr ""
 "að draga röddina fram."
 
 msgid ""
-"System-wide audio processing for BigCommunity. A Rust DSP chain runs inside "
-"the output device in use: bass and treble harmonics, stereo width, depth for "
-"speakers and headphones, a twelve-point equalizer and a peak limiter, tuned "
-"for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
-"cleans the voices of the programs you choose."
+"Makes speakers, headphones and the TV sound fuller and clearer, each with "
+"settings of its own, and removes noise from your microphone and from the "
+"voices of the programs you choose."
 msgstr ""
-"Hljóðvinnsla fyrir allt kerfið, gerð fyrir BigCommunity. DSP-keðja skrifuð í "
-"Rust keyrir inni í úttakstækinu sem er í notkun: yfirtónar í bassa og "
-"diskanti, steríóbreidd, dýpt fyrir hátalara og heyrnartól, tónjafnari með "
-"tólf punktum og toppatakmarkari, stillt fyrir fartölvuhátalara, heyrnartól, "
-"Bluetooth, sjónvörp og borðhátalara. Hún hreinsar líka raddirnar í forritunum"
-" sem þú velur."
+"Gerir hljóðið í hátölurum, heyrnartólum og sjónvarpi fyllra og skýrara, hvert "
+"með sínar eigin stillingar, og fjarlægir suð úr hljóðnemanum þínum og úr "
+"röddum forritanna sem þú velur."
 
 # === About dialog credit section titles ===
 msgid "Sound processing techniques (DSP)"
@@ -846,12 +851,10 @@ msgstr "Hætta við"
 msgid "Save as profile"
 msgstr "Vista sem prófíl"
 
-msgid ""
-"Keeps the optimization, the depth, the quick and advanced settings, the "
-"equalizer and the depth simulation. Volumes and devices are left out."
+msgid "Keeps the type of device and what you changed in Adjust to my taste. Volumes and devices are left out."
 msgstr ""
-"Geymir bestunina, dýptina, flýtistillingarnar og ítarlegu stillingarnar, "
-"tónjafnarann og dýptarhermunina. Hljóðstyrkur og tæki eru ekki tekin með."
+"Geymir tegund tækisins og það sem þú breyttir í Laga að mínum smekk. "
+"Hljóðstyrkur og tæki eru ekki tekin með."
 
 msgid "Save"
 msgstr "Vista"
@@ -917,6 +920,9 @@ msgstr "Hljóðið virðist koma að framan, opnara"
 msgid "Fuller sound from the front, each side in its place"
 msgstr "Fyllra hljóð að framan, hvor hlið á sínum stað"
 
+msgid "Works with 5.1 and 7.1 sound"
+msgstr "Virkar með 5.1 og 7.1 hljóði"
+
 msgid "Reload"
 msgstr "Endurhlaða"
 
@@ -959,12 +965,17 @@ msgstr "Valkostir fyrir {preset}"
 msgid "Profile saved by you"
 msgstr "Prófíll sem þú vistaðir"
 
-msgid ""
-"The system output is not a sound card or Bluetooth device. Choose one in the"
-" system sound menu."
+msgid "The output in use is not a sound card or Bluetooth device. Choose another one above."
 msgstr ""
-"Úttak kerfisins er hvorki hljóðkort né Bluetooth-tæki. Veldu eitt í "
-"hljóðvalmynd kerfisins."
+"Úttakið sem er í notkun er hvorki hljóðkort né Bluetooth-tæki. Veldu annað "
+"hér að ofan."
+
+msgid ""
+"The output in use is {program}'s, so BigSound does not process the sound. "
+"Choose another one above."
+msgstr ""
+"Úttakið sem er í notkun tilheyrir {program}, svo BigSound vinnur ekki úr "
+"hljóðinu. Veldu annað hér að ofan."
 
 msgid "Back to the default of {target}"
 msgstr "Aftur í sjálfgefið fyrir {target}"
@@ -1025,6 +1036,20 @@ msgstr "Mikil gæði"
 
 msgid "Cleans the voice better"
 msgstr "Hreinsar röddina betur"
+
+msgid "Maximum"
+msgstr "Hámarksgæði"
+
+msgid "Removes everything but the voice; needs a fast processor"
+msgstr "Fjarlægir allt nema röddina; þarf hraðan örgjörva"
+
+#: crates/gtk-app/src/programs.rs
+msgid "Maximum (GPU)"
+msgstr "Hámarks (GPU)"
+
+#: crates/gtk-app/src/programs.rs
+msgid "Removes everything but the voice; needs a graphics card with Vulkan 1.3"
+msgstr "Fjarlægir allt nema röddina; þarf skjákort með Vulkan 1.3"
 
 msgid "Joins both sides into one and uses half the processing"
 msgstr "Sameinar báðar hliðar í eina og notar helming reiknigetunnar"
@@ -1496,9 +1521,6 @@ msgctxt "echo cancellation"
 msgid "Off"
 msgstr "Slökkt"
 
-msgid "Microphone filters"
-msgstr "Hljóðnemasíur"
-
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
 msgstr "Hljóðstyrkur fyrir röddina þína"
@@ -1581,6 +1603,17 @@ msgstr "Hljóð hljóðnemans rofnaði í 3 sekúndur"
 msgid "The microphone changed while it listened"
 msgstr "Skipt var um hljóðnema á meðan hlustað var"
 
+msgid "The microphone is muted or its volume is at zero. Raise the volume and try again."
+msgstr ""
+"Hljóðneminn er þaggaður eða hljóðstyrkur hans er á núlli. Hækkaðu "
+"hljóðstyrkinn og reyndu aftur."
+
+msgid "The volume was changed while it listened"
+msgstr "Hljóðstyrknum var breytt á meðan hlustað var"
+
+msgid "Another volume adjustment is running"
+msgstr "Önnur stilling á hljóðstyrk er í gangi"
+
 msgid "Too little voice was heard: keep talking until the bar fills"
 msgstr "Röddin heyrðist of stutt: haltu áfram að tala þar til stikan fyllist"
 
@@ -1602,8 +1635,138 @@ msgstr ""
 msgid "The microphone app printed no result"
 msgstr "Hljóðnemaforritið skilaði engri niðurstöðu"
 
-msgid "Follow my voice"
-msgstr "Fylgja röddinni minni"
+msgid "Automatic tone"
+msgstr "Sjálfvirkur hljómblær"
+
+msgid "Learns your voice on this microphone and corrects a boomy, muffled or harsh sound in the next recordings"
+msgstr ""
+"Lærir röddina þína á þessum hljóðnema og leiðréttir drynjandi, kæft eða "
+"hvasst hljóð í næstu upptökum"
+
+msgid "A microphone setting changed during the recording. Try again and change nothing until it ends."
+msgstr ""
+"Hljóðnemastilling breyttist meðan á upptöku stóð. Reyndu aftur og breyttu "
+"engu þar til henni lýkur."
+
+msgid "Applies when the enhancements are on"
+msgstr "Gildir þegar kveikt er á endurbótunum"
+
+msgid "BigSound keeps at most {count} profiles. Delete one and import again."
+msgstr ""
+"BigSound geymir í mesta lagi {count} prófíla. Eyddu einum og flyttu aftur "
+"inn."
+
+msgid "{name} is ready. Start the music or the video and look here again."
+msgstr ""
+"{name} er tilbúið. Settu tónlistina eða myndbandið af stað og líttu aftur "
+"hingað."
+
+msgid "No program is playing"
+msgstr "Ekkert forrit er að spila"
+
+msgid "{program} is at 0%"
+msgstr "{program} er í 0%"
+
+msgid "Set it to {base}%"
+msgstr "Stilla á {base}%"
+
+msgid "That low, the sound may play and not be heard."
+msgstr "Við svo lágan hljóðstyrk getur hljóðið spilast án þess að það heyrist."
+
+msgid "The microphone stopped sending sound. Check that it is connected and try again."
+msgstr ""
+"Hljóðneminn hætti að senda hljóð. Athugaðu hvort hann sé tengdur og reyndu "
+"aftur."
+
+msgid "The volume of {name} is at {percent}%"
+msgstr "Hljóðstyrkur fyrir {name} er {percent}%"
+
+msgid "Volume at 0%"
+msgstr "Hljóðstyrkur í 0%"
+
+msgid "Your voice is being recorded in another window. Try again when it ends."
+msgstr ""
+"Verið er að taka röddina þína upp í öðrum glugga. Reyndu aftur þegar því "
+"lýkur."
+
+msgid "Name"
+msgstr "Heiti"
+
+msgid "Original name"
+msgstr "Upprunalegt heiti"
+
+msgid "Change and restart"
+msgstr "Breyta og endurræsa"
+
+msgid "Every program shows the new name once the sound service restarts. The sound stops for a moment: finish calls and recordings first."
+msgstr ""
+"Öll forrit sýna nýja heitið þegar hljóðþjónustan hefur endurræst sig. Hljóðið "
+"stöðvast í smástund: ljúktu fyrst símtölum og upptökum."
+
+msgid "Low volume, sound in the wrong place or no sound at all"
+msgstr "Lágur hljóðstyrkur, hljóð á röngum stað eða ekkert hljóð"
+
+msgid "Sound"
+msgstr "Hljóð"
+
+msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
+msgstr ""
+"BigSound lærir líka hljómblæ raddarinnar þinnar til að þekkja þig þegar "
+"lækkað er í hljóðstyrk hljóðnemans sjálfs. Það vistar aðeins samantekt á "
+"tónum raddarinnar, aldrei upptöku eða það sem þú segir, í {file}. Hún er "
+"aðeins geymd á þessari tölvu og er ekki send neitt. Eyddu skránni til að "
+"gleyma röddinni."
+
+msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
+msgstr ""
+"Hljóðstyrkurinn er stilltur. Haltu áfram að tala svo að BigSound læri "
+"hljómblæ raddarinnar þinnar, eða ljúktu núna."
+
+msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
+msgstr ""
+"Lærir hljómblæ raddarinnar þinnar og vistar hann í {file}. Hann er ekki "
+"sendur neitt."
+
+msgid "Learning the timbre of your voice"
+msgstr "Lærir hljómblæ raddarinnar þinnar"
+
+msgid "Finish now"
+msgstr "Ljúka núna"
+
+msgid "Finishing…"
+msgstr "Verið er að ljúka…"
+
+msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
+msgstr ""
+"Hljómblær raddarinnar þinnar er vistaður í {file}. Hann er aðeins geymdur á "
+"þessari tölvu og er ekki sendur neitt."
+
+msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
+msgstr ""
+"Hljómblær raddarinnar þinnar var ekki vistaður. Til að vista hann skaltu "
+"stilla aftur og halda áfram að tala þar til stikan fyllist."
+
+msgid "Adjust the volume automatically"
+msgstr "Stilla hljóðstyrkinn sjálfkrafa"
+
+msgid "Keep the volume between two limits"
+msgstr "Halda hljóðstyrknum á milli tveggja marka"
+
+msgid ""
+"While Even out is on, the volume goes no higher than 100%, and stays at 100%"
+" on a microphone with no volume control of its own"
+msgstr ""
+"Þegar kveikt er á Jöfnun fer hljóðstyrkurinn ekki yfir 100% og helst í 100% á "
+"hljóðnema sem hefur enga eigin hljóðstyrksstillingu"
+
+msgid "Follows the voice nearest the microphone and ignores quieter ones"
+msgstr "Fylgir röddinni sem er næst hljóðnemanum og hunsar lægri raddir"
+
+msgid "The volume stays where you leave it"
+msgstr "Hljóðstyrkurinn helst þar sem þú stillir hann"
+
+msgid "Optional: measure your voice to start from the right volume"
+msgstr "Valfrjálst: mældu röddina þína til að byrja með réttum hljóðstyrk"
 
 msgid "Minimum volume (%)"
 msgstr "Lágmarkshljóðstyrkur (%)"
@@ -1613,12 +1776,6 @@ msgstr "Hámarkshljóðstyrkur (%)"
 
 msgid "Apply volume limits"
 msgstr "Beita hljóðstyrksmörkum"
-
-msgid "Moves the volume with your voice, between two limits"
-msgstr "Færir hljóðstyrkinn með röddinni þinni, á milli tveggja marka"
-
-msgid "Adjust the volume first"
-msgstr "Stilltu hljóðstyrkinn fyrst"
 
 msgid "Follows your voice between {low}% and {high}%"
 msgstr "Fylgir röddinni þinni á milli {low}% og {high}%"
@@ -2391,10 +2548,10 @@ msgstr ""
 "hljóðstyrk og hvar það spilar."
 
 #, rust-format
-msgid "{count} using the microphone"
-msgid_plural "{count} using the microphone"
-msgstr[0] "{count} notar hljóðnemann"
-msgstr[1] "{count} nota hljóðnemann"
+msgid "{count} on the microphone"
+msgid_plural "{count} on the microphone"
+msgstr[0] "{count} á hljóðnemanum"
+msgstr[1] "{count} á hljóðnemanum"
 
 msgid "Only my voice"
 msgstr "Aðeins mín rödd"
@@ -2457,12 +2614,10 @@ msgstr "Geri hljóðnemann tilbúinn…"
 msgid "Your voice was recorded"
 msgstr "Röddin þín var tekin upp"
 
-msgid ""
-"From now on, only your voice gets through. The recording stays on this "
-"computer only."
+msgid "Only my voice turns on with it. The recording stays on this computer only."
 msgstr ""
-"Héðan í frá kemst aðeins röddin þín í gegn. Upptakan er aðeins geymd á "
-"þessari tölvu."
+"Um leið er kveikt á Aðeins mín rödd. Upptakan er aðeins geymd á þessari "
+"tölvu."
 
 msgid "Your voice was not recorded"
 msgstr "Röddin þín var ekki tekin upp"
@@ -2905,12 +3060,6 @@ msgid ""
 msgstr ""
 "Stikan fyllist á meðan þú talar. Aðeins röddin þín telst með: suðsían og "
 "raddgreiningin eru virkar á meðan hljóðstyrkurinn er stilltur."
-
-msgid "Voice heard"
-msgstr "Rödd heyrðist"
-
-msgid "Setting the volume…"
-msgstr "Stilli hljóðstyrkinn…"
 
 msgctxt "volume"
 msgid "Muted"
@@ -3772,8 +3921,8 @@ msgid_plural "About {count} minutes left"
 msgstr[0] "Um {count} mínúta eftir"
 msgstr[1] "Um {count} mínútur eftir"
 
-msgid "Open on a page: listen, speak, programs or devices"
-msgstr "Opna á síðu: listen, speak, programs eða devices"
+msgid "Open on a page: listen, speak, programs, devices or help"
+msgstr "Opna á síðu: listen, speak, programs, devices eða help"
 
 msgid "The sound service went down {count} time in the last minute"
 msgid_plural "The sound service went down {count} times in the last minute"
@@ -3787,11 +3936,11 @@ msgid "Even out speech and equalizer"
 msgstr "Jafna tal og tónjafnari"
 
 msgid ""
-"Brings loud and quiet speech closer together, as a compressor does. At 0 % it"
-" is off."
+"Brings your voice to the ideal volume, as on the radio: raises it when it is"
+" low and lowers it when it is loud. At 0% it is off."
 msgstr ""
-"Færir hátt og lágt tal nær hvort öðru, eins og þjappa gerir. Við 0 % er "
-"slökkt á því."
+"Færir röddina þína í kjörhljóðstyrk, eins og í útvarpi: hækkar hana þegar hún "
+"er lág og lækkar hana þegar hún er há. Við 0% er slökkt á þessu."
 
 msgid "What Even out does"
 msgstr "Hvað Jöfnun gerir"
@@ -3877,6 +4026,12 @@ msgstr "Kveikja á endurbótum"
 
 msgid "Turn on the enhancements on Listen to hear these settings."
 msgstr "Kveiktu á endurbótum í Hlusta til að heyra þessar stillingar."
+
+msgid "More than two channels: BigSound plays each one as it comes"
+msgstr "Fleiri en tvær rásir: BigSound spilar hverja þeirra eins og hún kemur"
+
+msgid "BigSound corrects only outputs with two channels"
+msgstr "BigSound leiðréttir aðeins úttök með tveimur rásum"
 
 msgid "No enhancements: night mode, equalizer and adjustments are off"
 msgstr "Engar endurbætur: slökkt er á næturstillingu, tónjafnara og aðlögunum"
@@ -4108,6 +4263,22 @@ msgstr[1] "{count} taka upp hljóð"
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DFN3: light on the processor"
 msgstr "Gervigreindarlíkanið DFN3: létt fyrir örgjörvann"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model Voice Isolator: removes everything but your voice, using about 4 processor cores"
+msgstr "Gervigreindarlíkanið Voice Isolator: fjarlægir allt nema röddina þína og notar um 4 örgjörvakjarna"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Pause in silence"
+msgstr "Hlé í þögn"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Saves processing and battery while no one speaks. A very quiet voice may be cut."
+msgstr "Sparar örgjörva og rafhlöðu á meðan enginn talar. Mjög lág rödd gæti klippst af."
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model Voice Isolator: removes everything but your voice, using the graphics card"
+msgstr "Gervigreindarlíkanið Voice Isolator: fjarlægir allt nema röddina þína og notar skjákortið"
 
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DPDFNet: removes more noise, using about 5 times the processor"

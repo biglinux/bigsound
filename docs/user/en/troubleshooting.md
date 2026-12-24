@@ -11,17 +11,17 @@ sound service stopped**, and the pages show only a dash in the list.
 **Restart the sound service** restarts PipeWire, pipewire-pulse and
 WirePlumber through your user's systemd, as `systemctl --user restart
 pipewire.service pipewire-pulse.service wireplumber.service` does;
-meanwhile the banner says **Restarting the sound service…**, and a failure
-shows with systemd's own words. When PipeWire
-comes back, through the button or by itself, the window comes back with it,
+meanwhile the banner says **Restarting the sound service…**. A restart that
+fails says what to do next, with systemd's own words to copy and a button
+to the support report. When PipeWire comes back, through the button or by itself, the window comes back with it,
 without being opened again.
 
 ## The sound service keeps restarting
 
 When WirePlumber, which chooses where the sound plays, crashes 3 times or
 more in one minute, the banner says how many times it went down in the last
-minute, and the list says "Unstable" next to the microphone in Speak. The
-window sees WirePlumber leave and return through PipeWire itself, without
+minute, and the list says "Unstable" next to the output in Listen and the
+microphone in Speak. The window sees WirePlumber leave and return through PipeWire itself, without
 polling anything. **Restart the sound service** restarts the three
 services. If WirePlumber keeps crashing after that, the banner says it
 keeps going down after restarting, with **Ask an AI for help**, which
@@ -40,15 +40,16 @@ sound service** restarts WirePlumber, which reads the configuration again.
 ## The window cannot read the settings
 
 If the window cannot read BigSound's settings, it shows **Could not read
-BigSound's settings** in place of the controls, with the reason and the
-**Try again** button.
+BigSound's settings** in place of the controls, with the reason, what to
+do, and the **Try again** and **Support report…** buttons. A newer BigSound
+that saved the settings before a downgrade is one reason: update it again.
 
 ## No sound comes out
 
 The first card of **Listen** says why there is no sound when the computer
 sees the reason: no sound device, a card that is off, nothing plugged in
 where the output plays, the output muted or at 0%, or the only program that
-plays muted. Each reason comes with the button that fixes it, and the
+plays muted or at 0%. Each reason comes with the button that fixes it, and the
 [window guide](window.md#listen) lists them all. Without any of these
 reasons, the line does not appear, and with nothing playing the meter says
 **Nothing playing**.
@@ -217,6 +218,15 @@ and the `XDG_CURRENT_DESKTOP` variable. After them, each line starts with
 the [command line reference](command-line.md#exit-status) lists the
 statuses.
 
+## JamesDSP or EasyEffects is running
+
+Both change the sound of the whole system, so their effects add up with
+BigSound's. When one of them runs as the window opens, a dialog says so: turn
+it off while you use BigSound. **Remove JamesDSP** opens the system's
+installer to remove it, where it came from a package. **Don't warn again**
+keeps the dialog away for that program; to see it again, delete
+`~/.config/bigsound/quiet-jamesdsp` or `~/.config/bigsound/quiet-easyeffects`.
+
 ## What is happening?
 
 **Something wrong with the sound?**, in the main menu, opens a dialog for what only
@@ -271,7 +281,7 @@ At the end, **None of this solved it?** leads to
 
 ## Report a problem
 
-Open an issue at <https://github.com/big-comm/bigsound/issues> with the
+Open an issue at <https://github.com/biglinux/bigsound/issues> with the
 model of the sound device and the output of these two commands. The output
 of `bigsound doctor` already includes the versions, the system and the
 names of your sound devices, and nothing else from your machine.
@@ -341,7 +351,7 @@ removed from it:
 | IPv4 and IPv6 addresses | `[IP removed]` |
 | MAC and Bluetooth addresses, also inside names such as `bluez_output.AA_BB_…` | `[MAC removed]` |
 | the computer name | `[computer]` |
-| your user name | `[user]` |
+| your user name and the words of your real name | `[user]` |
 | your home folder, and that of any user in `/home` | `~` |
 | device serial numbers | `[serial number removed]` |
 

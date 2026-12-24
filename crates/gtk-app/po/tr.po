@@ -227,8 +227,14 @@ msgstr "BigSound ayarları okunamadı"
 msgid "BigSound could not read its settings."
 msgstr "BigSound kendi ayarlarını okuyamadı."
 
-msgid "BigSound reads its settings and the sound service to adjust the sound."
-msgstr "BigSound, sesi ayarlamak için kendi ayarlarını ve ses hizmetini okur."
+msgid "Try again. If it stays like this, update BigSound: a newer one may have saved these settings. The support report says what is wrong."
+msgstr ""
+"Yeniden deneyin. Böyle kalırsa BigSound'u güncelleyin: bu ayarları daha yeni "
+"bir sürüm kaydetmiş olabilir. Destek raporu neyin yanlış olduğunu söyler."
+
+msgid "Restart the computer. If the sound still does not come back, open the support report."
+msgstr ""
+"Bilgisayarı yeniden başlatın. Ses hâlâ geri gelmezse destek raporunu açın."
 
 msgid "Try again"
 msgstr "Yeniden dene"
@@ -287,6 +293,11 @@ msgid ""
 msgstr ""
 "Ses hizmeti BigSound yapılandırmasını yüklemedi, bu yüzden hiçbir aygıt "
 "işlenmiyor."
+
+msgid "BigSound was updated. Restart the sound service to finish the update."
+msgstr ""
+"BigSound güncellendi. Güncellemeyi tamamlamak için ses hizmetini yeniden "
+"başlatın."
 
 msgid "{modules} stopped working on a device: its sound plays without them."
 msgstr ""
@@ -690,18 +701,13 @@ msgstr ""
 "çıkarılamıyor."
 
 msgid ""
-"System-wide audio processing for BigCommunity. A Rust DSP chain runs inside "
-"the output device in use: bass and treble harmonics, stereo width, depth for "
-"speakers and headphones, a twelve-point equalizer and a peak limiter, tuned "
-"for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
-"cleans the voices of the programs you choose."
+"Makes speakers, headphones and the TV sound fuller and clearer, each with "
+"settings of its own, and removes noise from your microphone and from the "
+"voices of the programs you choose."
 msgstr ""
-"BigCommunity için sistem genelinde ses işleme. Kullanımdaki çıkış aygıtının "
-"içinde Rust ile yazılmış bir DSP zinciri çalışır: bas ve tiz harmonikleri, "
-"stereo genişliği, hoparlörler ve kulaklıklar için derinlik, on iki noktalı "
-"bir ekolayzır ve bir tepe sınırlayıcı; dizüstü hoparlörleri, kulaklıklar, "
-"Bluetooth, TV ve masaüstü hoparlörleri için ayarlanmıştır. Ayrıca seçtiğiniz "
-"programlardaki sesleri de temizler."
+"Hoparlörlerin, kulaklıkların ve TV'nin sesini, her birine özel ayarlarla daha "
+"dolgun ve net yapar; mikrofonunuzdaki ve seçtiğiniz programların konuşma "
+"seslerindeki gürültüyü kaldırır."
 
 # === About dialog credit section titles ===
 msgid "Sound processing techniques (DSP)"
@@ -859,12 +865,10 @@ msgstr "İptal"
 msgid "Save as profile"
 msgstr "Profil olarak kaydet"
 
-msgid ""
-"Keeps the optimization, the depth, the quick and advanced settings, the "
-"equalizer and the depth simulation. Volumes and devices are left out."
+msgid "Keeps the type of device and what you changed in Adjust to my taste. Volumes and devices are left out."
 msgstr ""
-"Optimizasyonu, derinliği, hızlı ve gelişmiş ayarları, ekolayzırı ve derinlik"
-" simülasyonunu saklar. Ses düzeyleri ve aygıtlar dahil edilmez."
+"Aygıt türünü ve “Zevkime göre ayarla” bölümünde değiştirdiklerinizi saklar. "
+"Ses düzeyleri ve aygıtlar dahil edilmez."
 
 msgid "Save"
 msgstr "Kaydet"
@@ -930,6 +934,9 @@ msgstr "Ses önden geliyor gibi, daha açık"
 msgid "Fuller sound from the front, each side in its place"
 msgstr "Önden daha dolgun ses, her taraf kendi yerinde"
 
+msgid "Works with 5.1 and 7.1 sound"
+msgstr "5.1 ve 7.1 sesle çalışır"
+
 msgid "Reload"
 msgstr "Yeniden yükle"
 
@@ -972,12 +979,17 @@ msgstr "{preset} seçenekleri"
 msgid "Profile saved by you"
 msgstr "Sizin kaydettiğiniz profil"
 
-msgid ""
-"The system output is not a sound card or Bluetooth device. Choose one in the"
-" system sound menu."
+msgid "The output in use is not a sound card or Bluetooth device. Choose another one above."
 msgstr ""
-"Sistem çıkışı bir ses kartı ya da Bluetooth aygıtı değil. Sistem ses "
-"menüsünden birini seçin."
+"Kullanımdaki çıkış bir ses kartı ya da Bluetooth aygıtı değil. Yukarıdan "
+"başka birini seçin."
+
+msgid ""
+"The output in use is {program}'s, so BigSound does not process the sound. "
+"Choose another one above."
+msgstr ""
+"Kullanımdaki çıkış {program} programına ait, bu yüzden BigSound sesi "
+"işlemiyor. Yukarıdan başka birini seçin."
 
 msgid "Back to the default of {target}"
 msgstr "{target} varsayılanına dön"
@@ -1038,6 +1050,20 @@ msgstr "Yüksek kalite"
 
 msgid "Cleans the voice better"
 msgstr "Konuşmayı daha iyi temizler"
+
+msgid "Maximum"
+msgstr "En yüksek"
+
+msgid "Removes everything but the voice; needs a fast processor"
+msgstr "Konuşma dışındaki her şeyi kaldırır; hızlı bir işlemci gerekir"
+
+#: crates/gtk-app/src/programs.rs
+msgid "Maximum (GPU)"
+msgstr "En yüksek (GPU)"
+
+#: crates/gtk-app/src/programs.rs
+msgid "Removes everything but the voice; needs a graphics card with Vulkan 1.3"
+msgstr "Konuşma dışındaki her şeyi kaldırır; Vulkan 1.3 destekli bir ekran kartı gerekir"
 
 msgid "Joins both sides into one and uses half the processing"
 msgstr ""
@@ -1511,9 +1537,6 @@ msgctxt "echo cancellation"
 msgid "Off"
 msgstr "Kapalı"
 
-msgid "Microphone filters"
-msgstr "Mikrofon filtreleri"
-
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
 msgstr "Sesinize göre ses düzeyi"
@@ -1595,6 +1618,17 @@ msgstr "Mikrofonun sesi 3 saniye kesildi"
 msgid "The microphone changed while it listened"
 msgstr "Mikrofon, dinleme sırasında değişti"
 
+msgid "The microphone is muted or its volume is at zero. Raise the volume and try again."
+msgstr ""
+"Mikrofon sessize alınmış ya da ses düzeyi sıfırda. Ses düzeyini yükseltip "
+"yeniden deneyin."
+
+msgid "The volume was changed while it listened"
+msgstr "Ses düzeyi, dinleme sırasında değiştirildi"
+
+msgid "Another volume adjustment is running"
+msgstr "Başka bir ses düzeyi ayarı sürüyor"
+
 msgid "Too little voice was heard: keep talking until the bar fills"
 msgstr "Çok az konuşma duyuldu: çubuk dolana kadar konuşmaya devam edin"
 
@@ -1616,8 +1650,133 @@ msgstr ""
 msgid "The microphone app printed no result"
 msgstr "Mikrofon uygulaması hiçbir sonuç vermedi"
 
-msgid "Follow my voice"
-msgstr "Sesimi izle"
+msgid "Automatic tone"
+msgstr "Otomatik tını"
+
+msgid "Learns your voice on this microphone and corrects a boomy, muffled or harsh sound in the next recordings"
+msgstr ""
+"Bu mikrofonda sesinizi öğrenir ve sonraki kayıtlarda uğultulu, boğuk ya da "
+"cırtlak sesi düzeltir"
+
+msgid "A microphone setting changed during the recording. Try again and change nothing until it ends."
+msgstr ""
+"Kayıt sırasında bir mikrofon ayarı değişti. Yeniden deneyin ve kayıt bitene "
+"kadar hiçbir şeyi değiştirmeyin."
+
+msgid "Applies when the enhancements are on"
+msgstr "İyileştirmeler açıkken geçerlidir"
+
+msgid "BigSound keeps at most {count} profiles. Delete one and import again."
+msgstr ""
+"BigSound en fazla {count} profil saklar. Birini silip yeniden içe aktarın."
+
+msgid "{name} is ready. Start the music or the video and look here again."
+msgstr "{name} hazır. Müziği ya da videoyu başlatıp yeniden buraya bakın."
+
+msgid "No program is playing"
+msgstr "Hiçbir program ses çalmıyor"
+
+msgid "{program} is at 0%"
+msgstr "{program} %0 düzeyinde"
+
+msgid "Set it to {base}%"
+msgstr "%{base} yap"
+
+msgid "That low, the sound may play and not be heard."
+msgstr "Bu kadar kısıkken ses çalıyor olsa da duyulmayabilir."
+
+msgid "The microphone stopped sending sound. Check that it is connected and try again."
+msgstr ""
+"Mikrofon ses göndermeyi durdurdu. Bağlı olduğunu denetleyin ve yeniden "
+"deneyin."
+
+msgid "The volume of {name} is at {percent}%"
+msgstr "{name} ses düzeyi %{percent}"
+
+msgid "Volume at 0%"
+msgstr "Ses düzeyi %0"
+
+msgid "Your voice is being recorded in another window. Try again when it ends."
+msgstr "Sesiniz başka bir pencerede kaydediliyor. Bittiğinde yeniden deneyin."
+
+msgid "Name"
+msgstr "Ad"
+
+msgid "Original name"
+msgstr "Özgün ad"
+
+msgid "Change and restart"
+msgstr "Değiştir ve yeniden başlat"
+
+msgid "Every program shows the new name once the sound service restarts. The sound stops for a moment: finish calls and recordings first."
+msgstr ""
+"Ses hizmeti yeniden başladığında tüm programlar yeni adı gösterir. Ses bir "
+"anlığına kesilir: önce görüşmeleri ve kayıtları bitirin."
+
+msgid "Low volume, sound in the wrong place or no sound at all"
+msgstr "Kısık ses, yanlış yerden gelen ses ya da hiç ses yok"
+
+msgid "Sound"
+msgstr "Ses"
+
+msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
+msgstr ""
+"BigSound, mikrofonun kendi ses düzeyi kısıldığında sizi tanımak için "
+"sesinizin tınısını da öğrenir. {file} dosyasına yalnızca sesinizin tonlarının "
+"bir özetini kaydeder; hiçbir zaman bir kayıt ya da söylediklerinizi "
+"kaydetmez. Bu özet bu bilgisayarda kalır ve hiçbir yere gönderilmez. "
+"Sesinizin unutulması için dosyayı silin."
+
+msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
+msgstr ""
+"Ses düzeyi ayarlandı. BigSound'un sesinizin tınısını öğrenmesi için konuşmaya "
+"devam edin ya da şimdi bitirin."
+
+msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
+msgstr ""
+"Sesinizin tınısını öğrenir ve {file} dosyasına kaydeder. Hiçbir yere "
+"gönderilmez."
+
+msgid "Learning the timbre of your voice"
+msgstr "Sesinizin tınısı öğreniliyor"
+
+msgid "Finish now"
+msgstr "Şimdi bitir"
+
+msgid "Finishing…"
+msgstr "Bitiriliyor…"
+
+msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
+msgstr ""
+"Sesinizin tınısı {file} dosyasına kaydedildi. Bu bilgisayarda kalır ve hiçbir "
+"yere gönderilmez."
+
+msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
+msgstr ""
+"Sesinizin tınısı kaydedilmedi. Kaydetmek için ayarı yineleyin ve çubuk dolana "
+"kadar konuşmaya devam edin."
+
+msgid "Adjust the volume automatically"
+msgstr "Ses düzeyini otomatik ayarla"
+
+msgid "Keep the volume between two limits"
+msgstr "Ses düzeyini iki sınır arasında tut"
+
+msgid ""
+"While Even out is on, the volume goes no higher than 100%, and stays at 100%"
+" on a microphone with no volume control of its own"
+msgstr ""
+"“Dengele” açıkken ses düzeyi %100'ün üzerine çıkmaz ve kendi ses düzeyi "
+"denetimi olmayan mikrofonda %100'de kalır"
+
+msgid "Follows the voice nearest the microphone and ignores quieter ones"
+msgstr "Mikrofona en yakın sesi izler ve daha kısık olanları yok sayar"
+
+msgid "The volume stays where you leave it"
+msgstr "Ses düzeyi bıraktığınız yerde kalır"
+
+msgid "Optional: measure your voice to start from the right volume"
+msgstr "İsteğe bağlı: doğru ses düzeyiyle başlamak için sesinizi ölçün"
 
 msgid "Minimum volume (%)"
 msgstr "En düşük ses düzeyi (%)"
@@ -1627,12 +1786,6 @@ msgstr "En yüksek ses düzeyi (%)"
 
 msgid "Apply volume limits"
 msgstr "Ses düzeyi sınırlarını uygula"
-
-msgid "Moves the volume with your voice, between two limits"
-msgstr "Ses düzeyini, iki sınır arasında sesinize göre ayarlar"
-
-msgid "Adjust the volume first"
-msgstr "Önce ses düzeyini ayarlayın"
 
 msgid "Follows your voice between {low}% and {high}%"
 msgstr "Sesinizi %{low} ile %{high} arasında izler"
@@ -2388,9 +2541,9 @@ msgstr ""
 "çaldığı yerle burada görünür."
 
 #, rust-format
-msgid "{count} using the microphone"
-msgid_plural "{count} using the microphone"
-msgstr[0] "{count} mikrofonu kullanıyor"
+msgid "{count} on the microphone"
+msgid_plural "{count} on the microphone"
+msgstr[0] "Mikrofonda {count}"
 
 msgid "Only my voice"
 msgstr "Yalnızca benim sesim"
@@ -2452,11 +2605,9 @@ msgstr "Mikrofon hazırlanıyor…"
 msgid "Your voice was recorded"
 msgstr "Sesiniz kaydedildi"
 
-msgid ""
-"From now on, only your voice gets through. The recording stays on this "
-"computer only."
+msgid "Only my voice turns on with it. The recording stays on this computer only."
 msgstr ""
-"Bundan sonra yalnızca sizin sesiniz geçer. Kayıt yalnızca bu bilgisayarda "
+"“Yalnızca benim sesim” onunla birlikte açılır. Kayıt yalnızca bu bilgisayarda "
 "kalır."
 
 msgid "Your voice was not recorded"
@@ -2894,12 +3045,6 @@ msgid ""
 msgstr ""
 "Çubuk siz konuştukça dolar. Yalnızca sesiniz sayılır: ses düzeyi "
 "ayarlanırken gürültü filtresi ve konuşma algılayıcı açıktır."
-
-msgid "Voice heard"
-msgstr "Konuşma duyuldu"
-
-msgid "Setting the volume…"
-msgstr "Ses düzeyi ayarlanıyor…"
 
 msgctxt "volume"
 msgid "Muted"
@@ -3748,8 +3893,8 @@ msgid "About {count} minute left"
 msgid_plural "About {count} minutes left"
 msgstr[0] "Yaklaşık {count} dakika kaldı"
 
-msgid "Open on a page: listen, speak, programs or devices"
-msgstr "Bir sayfada aç: listen, speak, programs veya devices"
+msgid "Open on a page: listen, speak, programs, devices or help"
+msgstr "Bir sayfada aç: listen, speak, programs, devices veya help"
 
 msgid "The sound service went down {count} time in the last minute"
 msgid_plural "The sound service went down {count} times in the last minute"
@@ -3762,11 +3907,11 @@ msgid "Even out speech and equalizer"
 msgstr "Konuşmayı dengele ve ekolayzır"
 
 msgid ""
-"Brings loud and quiet speech closer together, as a compressor does. At 0 % it"
-" is off."
+"Brings your voice to the ideal volume, as on the radio: raises it when it is"
+" low and lowers it when it is loud. At 0% it is off."
 msgstr ""
-"Yüksek ve alçak konuşmayı bir sıkıştırıcı gibi birbirine yaklaştırır. %0'da "
-"kapalıdır."
+"Sesinizi radyodaki gibi ideal düzeye getirir: kısıkken yükseltir, yüksekken "
+"alçaltır. %0 değerinde kapalıdır."
 
 msgid "What Even out does"
 msgstr "Dengele ne yapar"
@@ -3851,6 +3996,12 @@ msgstr "İyileştirmeleri aç"
 
 msgid "Turn on the enhancements on Listen to hear these settings."
 msgstr "Bu ayarları duymak için “Dinle” sayfasında iyileştirmeleri açın."
+
+msgid "More than two channels: BigSound plays each one as it comes"
+msgstr "İkiden fazla kanal: BigSound her birini geldiği gibi çalar"
+
+msgid "BigSound corrects only outputs with two channels"
+msgstr "BigSound yalnızca iki kanallı çıkışları düzeltir"
 
 msgid "No enhancements: night mode, equalizer and adjustments are off"
 msgstr "İyileştirme yok: gece modu, ekolayzır ve ayarlar kapalı"
@@ -4083,6 +4234,22 @@ msgstr[0] "{count} ses kaydediyor"
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DFN3: light on the processor"
 msgstr "Yapay zekâ modeli DFN3: işlemciyi az yorar"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model Voice Isolator: removes everything but your voice, using about 4 processor cores"
+msgstr "Yapay zekâ modeli Voice Isolator: sesiniz dışındaki her şeyi kaldırır, yaklaşık 4 işlemci çekirdeği kullanır"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Pause in silence"
+msgstr "Sessizlikte duraklat"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Saves processing and battery while no one speaks. A very quiet voice may be cut."
+msgstr "Kimse konuşmazken işlemciden ve pilden tasarruf eder. Çok kısık bir ses kesilebilir."
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model Voice Isolator: removes everything but your voice, using the graphics card"
+msgstr "Yapay zekâ modeli Voice Isolator: sesiniz dışındaki her şeyi kaldırır, ekran kartını kullanır"
 
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DPDFNet: removes more noise, using about 5 times the processor"

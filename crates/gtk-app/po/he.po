@@ -220,8 +220,13 @@ msgstr "לא ניתן היה לקרוא את ההגדרות של BigSound"
 msgid "BigSound could not read its settings."
 msgstr "BigSound לא הצליח לקרוא את ההגדרות שלו."
 
-msgid "BigSound reads its settings and the sound service to adjust the sound."
-msgstr "BigSound קורא את ההגדרות שלו ואת שירות השמע כדי לכוונן את הצליל."
+msgid "Try again. If it stays like this, update BigSound: a newer one may have saved these settings. The support report says what is wrong."
+msgstr ""
+"נסו שוב. אם זה נשאר כך, עדכנו את BigSound: ייתכן שגרסה חדשה יותר שמרה את "
+"ההגדרות האלה. דוח התמיכה מציין מה לא תקין."
+
+msgid "Restart the computer. If the sound still does not come back, open the support report."
+msgstr "הפעילו מחדש את המחשב. אם הצליל עדיין לא חוזר, פתחו את דוח התמיכה."
 
 msgid "Try again"
 msgstr "ניסיון חוזר"
@@ -276,6 +281,9 @@ msgid ""
 "The sound service has not loaded BigSound's configuration, so no device is "
 "processed."
 msgstr "שירות השמע לא טען את התצורה של BigSound, ולכן אף התקן אינו מעובד."
+
+msgid "BigSound was updated. Restart the sound service to finish the update."
+msgstr "BigSound עודכן. יש להפעיל מחדש את שירות השמע כדי להשלים את העדכון."
 
 msgid "{modules} stopped working on a device: its sound plays without them."
 msgstr "{modules} הפסיקו לפעול בהתקן: הצליל שלו מתנגן בלעדיהם."
@@ -644,17 +652,12 @@ msgid ""
 msgstr "שירות השמע לא טען את התצורה של BigSound, ולכן אי אפשר להבליט את הקול."
 
 msgid ""
-"System-wide audio processing for BigCommunity. A Rust DSP chain runs inside "
-"the output device in use: bass and treble harmonics, stereo width, depth for "
-"speakers and headphones, a twelve-point equalizer and a peak limiter, tuned "
-"for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
-"cleans the voices of the programs you choose."
+"Makes speakers, headphones and the TV sound fuller and clearer, each with "
+"settings of its own, and removes noise from your microphone and from the "
+"voices of the programs you choose."
 msgstr ""
-"עיבוד שמע לכל המערכת, עבור BigCommunity. שרשרת DSP שנכתבה ב-Rust פועלת בתוך "
-"התקן הפלט שבשימוש: הרמוניות של בס ושל צלילים גבוהים, רוחב סטריאו, עומק "
-"לרמקולים ולאוזניות, אקולייזר בן שתים־עשרה נקודות ומגביל שיאים, מכווננים "
-"לרמקולי מחשב נייד, לאוזניות, ל-Bluetooth, לטלוויזיה ולרמקולים שולחניים. הוא "
-"גם מנקה את הקולות בתוכניות שתבחרו."
+"הופך את הצליל של הרמקולים, האוזניות והטלוויזיה למלא וברור יותר, לכל אחד עם "
+"הגדרות משלו, ומסיר רעשים מהמיקרופון שלכם ומהקולות בתוכניות שתבחרו."
 
 # === About dialog credit section titles ===
 msgid "Sound processing techniques (DSP)"
@@ -815,12 +818,10 @@ msgstr "ביטול"
 msgid "Save as profile"
 msgstr "שמירה כפרופיל"
 
-msgid ""
-"Keeps the optimization, the depth, the quick and advanced settings, the "
-"equalizer and the depth simulation. Volumes and devices are left out."
+msgid "Keeps the type of device and what you changed in Adjust to my taste. Volumes and devices are left out."
 msgstr ""
-"שומר את המיטוב, את העומק, את ההגדרות המהירות והמתקדמות, את האקולייזר ואת "
-"הדמיית העומק. עוצמות השמע וההתקנים לא נכללים."
+"שומר את סוג המכשיר ואת מה ששיניתם ב\"התאמה לטעם שלי\". עוצמות השמע וההתקנים "
+"לא נכללים."
 
 msgid "Save"
 msgstr "שמירה"
@@ -886,6 +887,9 @@ msgstr "הצליל נשמע כאילו הוא מגיע מלפנים, פתוח י
 msgid "Fuller sound from the front, each side in its place"
 msgstr "צליל מלא יותר מלפנים, כל צד במקומו"
 
+msgid "Works with 5.1 and 7.1 sound"
+msgstr "עובד עם צליל 5.1 ו-7.1"
+
 msgid "Reload"
 msgstr "טעינה מחדש"
 
@@ -928,12 +932,15 @@ msgstr "אפשרויות של {preset}"
 msgid "Profile saved by you"
 msgstr "פרופיל ששמרתם"
 
+msgid "The output in use is not a sound card or Bluetooth device. Choose another one above."
+msgstr "הפלט שבשימוש אינו כרטיס קול או התקן Bluetooth. בחרו פלט אחר למעלה."
+
 msgid ""
-"The system output is not a sound card or Bluetooth device. Choose one in the"
-" system sound menu."
+"The output in use is {program}'s, so BigSound does not process the sound. "
+"Choose another one above."
 msgstr ""
-"פלט המערכת אינו כרטיס קול או התקן Bluetooth. בחרו אחד מהם בתפריט הצליל של "
-"המערכת."
+"הפלט שבשימוש שייך לתוכנית {program}, ולכן BigSound לא מעבד את הצליל. בחרו פלט "
+"אחר למעלה."
 
 msgid "Back to the default of {target}"
 msgstr "חזרה לברירת המחדל של {target}"
@@ -994,6 +1001,20 @@ msgstr "איכות גבוהה"
 
 msgid "Cleans the voice better"
 msgstr "מנקה את הקול טוב יותר"
+
+msgid "Maximum"
+msgstr "מרבית"
+
+msgid "Removes everything but the voice; needs a fast processor"
+msgstr "מסיר הכול מלבד הקול; דורש מעבד מהיר"
+
+#: crates/gtk-app/src/programs.rs
+msgid "Maximum (GPU)"
+msgstr "מרבית (GPU)"
+
+#: crates/gtk-app/src/programs.rs
+msgid "Removes everything but the voice; needs a graphics card with Vulkan 1.3"
+msgstr "מסיר הכול מלבד הקול; דורש כרטיס מסך עם Vulkan 1.3"
 
 msgid "Joins both sides into one and uses half the processing"
 msgstr "מאחד את שני הצדדים לאחד ומשתמש בחצי מהעיבוד"
@@ -1463,9 +1484,6 @@ msgctxt "echo cancellation"
 msgid "Off"
 msgstr "כבוי"
 
-msgid "Microphone filters"
-msgstr "מסנני המיקרופון"
-
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
 msgstr "עוצמת שמע לקול שלכם"
@@ -1543,6 +1561,16 @@ msgstr "הצליל של המיקרופון נעצר ל-3 שניות"
 msgid "The microphone changed while it listened"
 msgstr "המיקרופון התחלף בזמן ההאזנה"
 
+msgid "The microphone is muted or its volume is at zero. Raise the volume and try again."
+msgstr ""
+"המיקרופון מושתק או שעוצמת השמע שלו היא אפס. הגבירו את עוצמת השמע ונסו שוב."
+
+msgid "The volume was changed while it listened"
+msgstr "עוצמת השמע השתנתה בזמן ההאזנה"
+
+msgid "Another volume adjustment is running"
+msgstr "כוונון אחר של עוצמת השמע כבר פועל"
+
 msgid "Too little voice was heard: keep talking until the bar fills"
 msgstr "נשמע מעט מדי קול: המשיכו לדבר עד שהפס יתמלא"
 
@@ -1564,8 +1592,124 @@ msgstr ""
 msgid "The microphone app printed no result"
 msgstr "יישום המיקרופון לא הדפיס תוצאה"
 
-msgid "Follow my voice"
-msgstr "מעקב אחרי הקול שלי"
+msgid "Automatic tone"
+msgstr "גוון אוטומטי"
+
+msgid "Learns your voice on this microphone and corrects a boomy, muffled or harsh sound in the next recordings"
+msgstr ""
+"לומד את הקול שלכם במיקרופון הזה ומתקן צליל עמום, צורם או עם יותר מדי בס "
+"בהקלטות הבאות"
+
+msgid "A microphone setting changed during the recording. Try again and change nothing until it ends."
+msgstr ""
+"הגדרה של המיקרופון השתנתה במהלך ההקלטה. נסו שוב ואל תשנו דבר עד שהיא תסתיים."
+
+msgid "Applies when the enhancements are on"
+msgstr "חל כשהשיפורים מופעלים"
+
+msgid "BigSound keeps at most {count} profiles. Delete one and import again."
+msgstr "BigSound שומר לכל היותר {count} פרופילים. מחקו אחד וייבאו שוב."
+
+msgid "{name} is ready. Start the music or the video and look here again."
+msgstr "{name}: הכול מוכן. הפעילו את המוזיקה או הסרטון והביטו כאן שוב."
+
+msgid "No program is playing"
+msgstr "אף תוכנית לא מנגנת"
+
+msgid "{program} is at 0%"
+msgstr "{program} בעוצמה של 0%"
+
+msgid "Set it to {base}%"
+msgstr "הגדרה ל-{base}%"
+
+msgid "That low, the sound may play and not be heard."
+msgstr "בעוצמה כזו נמוכה, ייתכן שהצליל מתנגן אבל לא נשמע."
+
+msgid "The microphone stopped sending sound. Check that it is connected and try again."
+msgstr "המיקרופון הפסיק לשלוח צליל. ודאו שהוא מחובר ונסו שוב."
+
+msgid "The volume of {name} is at {percent}%"
+msgstr "עוצמת השמע של {name} היא {percent}%"
+
+msgid "Volume at 0%"
+msgstr "עוצמת השמע 0%"
+
+msgid "Your voice is being recorded in another window. Try again when it ends."
+msgstr "הקול שלכם מוקלט בחלון אחר. נסו שוב כשההקלטה תסתיים."
+
+msgid "Name"
+msgstr "שם"
+
+msgid "Original name"
+msgstr "השם המקורי"
+
+msgid "Change and restart"
+msgstr "שינוי והפעלה מחדש"
+
+msgid "Every program shows the new name once the sound service restarts. The sound stops for a moment: finish calls and recordings first."
+msgstr ""
+"כל התוכניות יציגו את השם החדש אחרי ששירות השמע יופעל מחדש. הצליל ייעצר לרגע: "
+"סיימו קודם שיחות והקלטות."
+
+msgid "Low volume, sound in the wrong place or no sound at all"
+msgstr "עוצמה נמוכה, צליל במקום הלא נכון או שאין צליל בכלל"
+
+msgid "Sound"
+msgstr "צליל"
+
+msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
+msgstr ""
+"BigSound לומד גם את גוון הקול שלכם, כדי לזהות אתכם כשמנמיכים את עוצמת השמע של "
+"המיקרופון עצמו. הוא שומר ב-{file} רק סיכום של הצלילים בקול שלכם, לעולם לא "
+"הקלטה או את מה שאתם אומרים. הסיכום נשאר במחשב הזה ולא נשלח לשום מקום. כדי "
+"שהקול שלכם יישכח, מחקו את הקובץ."
+
+msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
+msgstr ""
+"עוצמת השמע הוגדרה. המשיכו לדבר כדי ש-BigSound ילמד את גוון הקול שלכם, או "
+"סיימו עכשיו."
+
+msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
+msgstr "לומד את גוון הקול שלכם ושומר אותו ב-{file}. הוא לא נשלח לשום מקום."
+
+msgid "Learning the timbre of your voice"
+msgstr "לימוד גוון הקול שלכם"
+
+msgid "Finish now"
+msgstr "סיום עכשיו"
+
+msgid "Finishing…"
+msgstr "מסיים…"
+
+msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
+msgstr "גוון הקול שלכם שמור ב-{file}. הוא נשאר במחשב הזה ולא נשלח לשום מקום."
+
+msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
+msgstr ""
+"גוון הקול שלכם לא נשמר. כדי לשמור אותו, בצעו שוב את הכוונון והמשיכו לדבר עד "
+"שהפס יתמלא."
+
+msgid "Adjust the volume automatically"
+msgstr "כוונון אוטומטי של עוצמת השמע"
+
+msgid "Keep the volume between two limits"
+msgstr "שמירה על עוצמת השמע בין שני גבולות"
+
+msgid ""
+"While Even out is on, the volume goes no higher than 100%, and stays at 100%"
+" on a microphone with no volume control of its own"
+msgstr ""
+"כש\"איזון\" פועל, עוצמת השמע לא עולה מעל 100%, ובמיקרופון ללא בקרת עוצמה משלו "
+"היא נשארת על 100%"
+
+msgid "Follows the voice nearest the microphone and ignores quieter ones"
+msgstr "עוקב אחרי הקול הקרוב ביותר למיקרופון ומתעלם מקולות חלשים יותר"
+
+msgid "The volume stays where you leave it"
+msgstr "עוצמת השמע נשארת היכן שתשאירו אותה"
+
+msgid "Optional: measure your voice to start from the right volume"
+msgstr "לא חובה: מדדו את הקול שלכם כדי להתחיל מעוצמת השמע הנכונה"
 
 msgid "Minimum volume (%)"
 msgstr "עוצמת שמע מזערית (%)"
@@ -1575,12 +1719,6 @@ msgstr "עוצמת שמע מרבית (%)"
 
 msgid "Apply volume limits"
 msgstr "החלת גבולות לעוצמת השמע"
-
-msgid "Moves the volume with your voice, between two limits"
-msgstr "מזיז את עוצמת השמע לפי הקול שלכם, בין שני גבולות"
-
-msgid "Adjust the volume first"
-msgstr "כוונו קודם את עוצמת השמע"
 
 msgid "Follows your voice between {low}% and {high}%"
 msgstr "עוקב אחרי הקול שלכם בין {low}% ל-{high}%"
@@ -2358,12 +2496,12 @@ msgstr ""
 "והמקום שבו היא מנגנת."
 
 #, rust-format
-msgid "{count} using the microphone"
-msgid_plural "{count} using the microphone"
-msgstr[0] "{count} משתמשת במיקרופון"
-msgstr[1] "{count} משתמשות במיקרופון"
-msgstr[2] "{count} משתמשות במיקרופון"
-msgstr[3] "{count} משתמשות במיקרופון"
+msgid "{count} on the microphone"
+msgid_plural "{count} on the microphone"
+msgstr[0] "{count} במיקרופון"
+msgstr[1] "{count} במיקרופון"
+msgstr[2] "{count} במיקרופון"
+msgstr[3] "{count} במיקרופון"
 
 msgid "Only my voice"
 msgstr "רק הקול שלי"
@@ -2424,10 +2562,8 @@ msgstr "מכין את המיקרופון…"
 msgid "Your voice was recorded"
 msgstr "הקול שלכם הוקלט"
 
-msgid ""
-"From now on, only your voice gets through. The recording stays on this "
-"computer only."
-msgstr "מעכשיו, רק הקול שלכם עובר. ההקלטה נשארת במחשב הזה בלבד."
+msgid "Only my voice turns on with it. The recording stays on this computer only."
+msgstr "\"רק הקול שלי\" יופעל יחד איתה. ההקלטה נשארת במחשב הזה בלבד."
 
 msgid "Your voice was not recorded"
 msgstr "הקול שלכם לא הוקלט"
@@ -2870,12 +3006,6 @@ msgid ""
 msgstr ""
 "הפס מתמלא בזמן שאתם מדברים. רק הקול שלכם נחשב: מסנן הרעשים וגלאי הקול פועלים"
 " בזמן שעוצמת השמע נקבעת."
-
-msgid "Voice heard"
-msgstr "נשמע קול"
-
-msgid "Setting the volume…"
-msgstr "עוצמת השמע נקבעת…"
 
 msgctxt "volume"
 msgid "Muted"
@@ -3735,8 +3865,8 @@ msgstr[1] "נותרו בערך {count} דקות"
 msgstr[2] "נותרו בערך {count} דקות"
 msgstr[3] "נותרו בערך {count} דקות"
 
-msgid "Open on a page: listen, speak, programs or devices"
-msgstr "פתיחה בדף: listen, speak, programs או devices"
+msgid "Open on a page: listen, speak, programs, devices or help"
+msgstr "פתיחה בעמוד: listen, speak, programs, devices או help"
 
 msgid "The sound service went down {count} time in the last minute"
 msgid_plural "The sound service went down {count} times in the last minute"
@@ -3752,9 +3882,11 @@ msgid "Even out speech and equalizer"
 msgstr "איזון דיבור ואקולייזר"
 
 msgid ""
-"Brings loud and quiet speech closer together, as a compressor does. At 0 % it"
-" is off."
-msgstr "מקרב דיבור חזק ודיבור שקט זה לזה, כמו מדחס. ב־0 % הוא כבוי."
+"Brings your voice to the ideal volume, as on the radio: raises it when it is"
+" low and lowers it when it is loud. At 0% it is off."
+msgstr ""
+"מביא את הקול שלכם לעוצמה האידיאלית, כמו ברדיו: מגביר אותו כשהוא חלש ומנמיך "
+"אותו כשהוא חזק. ב-0% זה כבוי."
 
 msgid "What Even out does"
 msgstr "מה עושה איזון"
@@ -3839,6 +3971,12 @@ msgstr "הפעלת השיפורים"
 
 msgid "Turn on the enhancements on Listen to hear these settings."
 msgstr "הפעילו את השיפורים בעמוד \"האזנה\" כדי לשמוע את ההגדרות האלה."
+
+msgid "More than two channels: BigSound plays each one as it comes"
+msgstr "יותר משני ערוצים: BigSound מנגן כל אחד כפי שהוא מגיע"
+
+msgid "BigSound corrects only outputs with two channels"
+msgstr "BigSound מתקן רק פלטים עם שני ערוצים"
 
 msgid "No enhancements: night mode, equalizer and adjustments are off"
 msgstr "בלי שיפורים: מצב לילה, אקולייזר והתאמות כבויים"
@@ -4053,6 +4191,22 @@ msgstr[3] "{count} מקליטות צליל"
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DFN3: light on the processor"
 msgstr "מודל AI ‏DFN3: חסכוני במעבד"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model Voice Isolator: removes everything but your voice, using about 4 processor cores"
+msgstr "מודל AI ‏Voice Isolator: מסיר הכול מלבד הקול שלכם, תוך שימוש בכ-4 ליבות מעבד"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Pause in silence"
+msgstr "השהיה בזמן שקט"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Saves processing and battery while no one speaks. A very quiet voice may be cut."
+msgstr "חוסך בעיבוד ובסוללה כשאף אחד לא מדבר. קול חלש מאוד עלול להיקטע."
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model Voice Isolator: removes everything but your voice, using the graphics card"
+msgstr "מודל AI ‏Voice Isolator: מסיר הכול מלבד הקול שלכם, תוך שימוש בכרטיס המסך"
 
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DPDFNet: removes more noise, using about 5 times the processor"

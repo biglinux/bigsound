@@ -11,16 +11,16 @@ parou**, e as páginas mostram só um traço na lista. **Reiniciar o serviço
 de som** reinicia o PipeWire, o pipewire-pulse e o WirePlumber pelo systemd
 do seu usuário, como `systemctl --user restart pipewire.service
 pipewire-pulse.service wireplumber.service`; enquanto isso a faixa diz
-**Reiniciando o serviço de som…**, e uma falha aparece com a palavra do
-systemd. Quando o PipeWire
-volta, pelo botão ou sozinho, a janela volta junto, sem precisar abrir de
+**Reiniciando o serviço de som…**. Quando o reinício falha, um aviso diz o
+que fazer, com a palavra do systemd para copiar e um botão para o relatório
+para o suporte. Quando o PipeWire volta, pelo botão ou sozinho, a janela volta junto, sem precisar abrir de
 novo.
 
 ## O serviço de som está reiniciando sem parar
 
 Quando o WirePlumber, que escolhe onde o som toca, cai 3 vezes ou mais em
 um minuto, a faixa diz quantas vezes ele caiu no último minuto, e a lista
-diz "Instável" ao lado do microfone em Falar. A janela vê o WirePlumber
+diz "Instável" ao lado da saída em Ouvir e do microfone em Falar. A janela vê o WirePlumber
 sair e voltar pelo próprio PipeWire, sem consultar nada de tempos em
 tempos. **Reiniciar o serviço de som** reinicia os três serviços. Se
 depois disso ele continua caindo, a faixa diz que ele continua caindo
@@ -41,14 +41,16 @@ som** reinicia o WirePlumber, que lê a configuração de novo.
 
 Se a janela não consegue ler as configurações do BigSound, ela mostra
 **Não foi possível ler as configurações do BigSound** no lugar dos controles,
-com o motivo e o botão **Tentar de novo**.
+com o motivo, o que fazer e os botões **Tentar de novo** e **Relatório para
+o suporte…**. Um motivo é um BigSound mais novo ter salvo as configurações
+antes de você voltar para uma versão anterior: atualize-o de novo.
 
 ## Não sai som
 
 O primeiro cartão de **Ouvir** diz por que não há som quando o
 computador vê o motivo: nenhum dispositivo de som, uma placa desligada, nada
 conectado onde a saída toca, a saída no mudo ou em 0 %, ou o único
-programa que toca no mudo. Cada motivo vem com o botão que resolve, e a
+programa que toca no mudo ou em 0 %. Cada motivo vem com o botão que resolve, e a
 [janela](window.md#ouvir) lista todos. Sem nenhum desses motivos, a linha
 não aparece, e com nada tocando o medidor diz **Nada tocando**.
 
@@ -212,6 +214,16 @@ ou `problem`. O comando termina com código 1 quando encontra um problema; a
 [referência da linha de comando](command-line.md#código-de-saída)
 lista os códigos.
 
+## O JamesDSP ou o EasyEffects está em execução
+
+Os dois alteram o som do sistema inteiro, então os efeitos deles se somam aos
+do BigSound. Quando um deles está em execução ao abrir a janela, um diálogo
+avisa: desative-o enquanto usa o BigSound. **Remover JamesDSP** abre o
+instalador do sistema para removê-lo, quando ele veio de um pacote. **Não
+avisar mais** dispensa o diálogo para aquele programa; para vê-lo de novo,
+apague `~/.config/bigsound/quiet-jamesdsp` ou
+`~/.config/bigsound/quiet-easyeffects`.
+
 ## O que está acontecendo?
 
 **Algo errado com o som?**, no menu principal, abre um diálogo para o
@@ -265,7 +277,7 @@ IA](#pedir-ajuda-a-uma-ia).
 
 ## Relatar um problema
 
-Abra uma issue em <https://github.com/big-comm/bigsound/issues> com o modelo
+Abra uma issue em <https://github.com/biglinux/bigsound/issues> com o modelo
 do dispositivo de som e a saída destes dois comandos. A de `bigsound doctor`
 já traz as versões, o sistema e os nomes dos seus dispositivos de som, e
 nada mais da sua máquina.
@@ -336,7 +348,7 @@ aparecer, saem dele:
 | endereços IPv4 e IPv6 | `[IP removido]` |
 | endereços MAC e Bluetooth, também dentro de nomes como `bluez_output.AA_BB_…` | `[MAC removido]` |
 | o nome do computador | `[computador]` |
-| o seu nome de usuário | `[usuário]` |
+| o seu nome de usuário e as palavras do seu nome real | `[usuário]` |
 | a sua pasta pessoal, e a de qualquer usuário em `/home` | `~` |
 | números de série de dispositivos | `[número de série removido]` |
 

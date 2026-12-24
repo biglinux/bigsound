@@ -228,8 +228,13 @@ msgstr "BigSoundi seadeid ei õnnestunud lugeda"
 msgid "BigSound could not read its settings."
 msgstr "BigSound ei suutnud oma seadeid lugeda."
 
-msgid "BigSound reads its settings and the sound service to adjust the sound."
-msgstr "BigSound loeb heli reguleerimiseks oma seadeid ja heliteenust."
+msgid "Try again. If it stays like this, update BigSound: a newer one may have saved these settings. The support report says what is wrong."
+msgstr ""
+"Proovi uuesti. Kui see nii jääb, uuenda BigSoundi: need seaded võis "
+"salvestada uuem versioon. Tugiaruanne ütleb, mis on valesti."
+
+msgid "Restart the computer. If the sound still does not come back, open the support report."
+msgstr "Taaskäivita arvuti. Kui heli ikka ei taastu, ava tugiaruanne."
 
 msgid "Try again"
 msgstr "Proovi uuesti"
@@ -288,6 +293,9 @@ msgid ""
 msgstr ""
 "Heliteenus pole BigSoundi seadistust laadinud, seega ühtegi seadet ei "
 "töödelda."
+
+msgid "BigSound was updated. Restart the sound service to finish the update."
+msgstr "BigSound uuendati. Uuenduse lõpuleviimiseks taaskäivita heliteenus."
 
 msgid "{modules} stopped working on a device: its sound plays without them."
 msgstr ""
@@ -684,18 +692,13 @@ msgstr ""
 "tõsta."
 
 msgid ""
-"System-wide audio processing for BigCommunity. A Rust DSP chain runs inside "
-"the output device in use: bass and treble harmonics, stereo width, depth for "
-"speakers and headphones, a twelve-point equalizer and a peak limiter, tuned "
-"for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
-"cleans the voices of the programs you choose."
+"Makes speakers, headphones and the TV sound fuller and clearer, each with "
+"settings of its own, and removes noise from your microphone and from the "
+"voices of the programs you choose."
 msgstr ""
-"Kogu süsteemi hõlmav helitöötlus BigCommunity jaoks. Rustis kirjutatud DSP-"
-"ahel töötab kasutusel oleva väljundseadme sees: bassi ja kõrgete helide "
-"ülemhelid, stereolaius, sügavus kõlaritele ja kõrvaklappidele, kaheteistkümne"
-" punktiga ekvalaiser ja tipupiiraja, häälestatud sülearvuti kõlaritele, "
-"kõrvaklappidele, Bluetoothile, teleritele ja lauakõlaritele. Lisaks puhastab "
-"see sinu valitud programmide hääli."
+"Muudab kõlarite, kõrvaklappide ja teleri heli täidlasemaks ja selgemaks, "
+"igaühel oma seaded, ning eemaldab müra sinu mikrofonist ja valitud "
+"programmide häältest."
 
 # === About dialog credit section titles ===
 msgid "Sound processing techniques (DSP)"
@@ -854,12 +857,10 @@ msgstr "Loobu"
 msgid "Save as profile"
 msgstr "Salvesta profiilina"
 
-msgid ""
-"Keeps the optimization, the depth, the quick and advanced settings, the "
-"equalizer and the depth simulation. Volumes and devices are left out."
+msgid "Keeps the type of device and what you changed in Adjust to my taste. Volumes and devices are left out."
 msgstr ""
-"Säilitab optimeerimise, sügavuse, kiir- ja täpsemad seaded, ekvalaiseri ja "
-"sügavuse simulatsiooni. Helitugevused ja seadmed jäetakse välja."
+"Säilitab seadme tüübi ja selle, mida muutsid jaotises Kohanda oma maitse "
+"järgi. Helitugevused ja seadmed jäetakse välja."
 
 msgid "Save"
 msgstr "Salvesta"
@@ -925,6 +926,9 @@ msgstr "Heli näib tulevat eest, avaramalt"
 msgid "Fuller sound from the front, each side in its place"
 msgstr "Täidlasem heli eest, kumbki pool oma kohal"
 
+msgid "Works with 5.1 and 7.1 sound"
+msgstr "Töötab 5.1- ja 7.1-heliga"
+
 msgid "Reload"
 msgstr "Laadi uuesti"
 
@@ -967,12 +971,16 @@ msgstr "{preset}: valikud"
 msgid "Profile saved by you"
 msgstr "Sinu salvestatud profiil"
 
-msgid ""
-"The system output is not a sound card or Bluetooth device. Choose one in the"
-" system sound menu."
+msgid "The output in use is not a sound card or Bluetooth device. Choose another one above."
 msgstr ""
-"Süsteemi väljund ei ole helikaart ega Bluetooth-seade. Vali üks süsteemi "
-"helimenüüst."
+"Kasutatav väljund ei ole helikaart ega Bluetooth-seade. Vali ülalt mõni muu."
+
+msgid ""
+"The output in use is {program}'s, so BigSound does not process the sound. "
+"Choose another one above."
+msgstr ""
+"Kasutatav väljund kuulub programmile {program}, seega BigSound heli ei "
+"töötle. Vali ülalt mõni muu."
 
 msgid "Back to the default of {target}"
 msgstr "Taasta vaikeväärtus: {target}"
@@ -1033,6 +1041,20 @@ msgstr "Kõrge kvaliteet"
 
 msgid "Cleans the voice better"
 msgstr "Puhastab häält paremini"
+
+msgid "Maximum"
+msgstr "Maksimaalne"
+
+msgid "Removes everything but the voice; needs a fast processor"
+msgstr "Eemaldab kõik peale hääle; vajab kiiret protsessorit"
+
+#: crates/gtk-app/src/programs.rs
+msgid "Maximum (GPU)"
+msgstr "Maksimaalne (GPU)"
+
+#: crates/gtk-app/src/programs.rs
+msgid "Removes everything but the voice; needs a graphics card with Vulkan 1.3"
+msgstr "Eemaldab kõik peale hääle; vajab graafikakaarti, mis toetab Vulkan 1.3"
 
 msgid "Joins both sides into one and uses half the processing"
 msgstr "Ühendab mõlemad pooled üheks ja kasutab poole vähem arvutusvõimsust"
@@ -1505,9 +1527,6 @@ msgctxt "echo cancellation"
 msgid "Off"
 msgstr "Väljas"
 
-msgid "Microphone filters"
-msgstr "Mikrofonifiltrid"
-
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
 msgstr "Helitugevus sinu häälele"
@@ -1589,6 +1608,17 @@ msgstr "Mikrofoni heli katkes 3 sekundiks"
 msgid "The microphone changed while it listened"
 msgstr "Mikrofon vahetus kuulamise ajal"
 
+msgid "The microphone is muted or its volume is at zero. Raise the volume and try again."
+msgstr ""
+"Mikrofon on vaigistatud või selle helitugevus on null. Suurenda helitugevust "
+"ja proovi uuesti."
+
+msgid "The volume was changed while it listened"
+msgstr "Helitugevust muudeti kuulamise ajal"
+
+msgid "Another volume adjustment is running"
+msgstr "Käimas on teine helitugevuse reguleerimine"
+
 msgid "Too little voice was heard: keep talking until the bar fills"
 msgstr "Häält kuuldi liiga vähe: räägi edasi, kuni riba täitub"
 
@@ -1610,8 +1640,133 @@ msgstr ""
 msgid "The microphone app printed no result"
 msgstr "Mikrofonirakendus ei väljastanud tulemust"
 
-msgid "Follow my voice"
-msgstr "Järgi minu häält"
+msgid "Automatic tone"
+msgstr "Automaatne tämber"
+
+msgid "Learns your voice on this microphone and corrects a boomy, muffled or harsh sound in the next recordings"
+msgstr ""
+"Õpib sinu häält sellel mikrofonil ja parandab järgmistes salvestistes "
+"kumiseva, summutatud või terava heli"
+
+msgid "A microphone setting changed during the recording. Try again and change nothing until it ends."
+msgstr ""
+"Mikrofoni seade muutus salvestamise ajal. Proovi uuesti ja ära muuda midagi "
+"enne selle lõppu."
+
+msgid "Applies when the enhancements are on"
+msgstr "Kehtib, kui täiustused on sisse lülitatud"
+
+msgid "BigSound keeps at most {count} profiles. Delete one and import again."
+msgstr "BigSound hoiab kuni {count} profiili. Kustuta üks ja impordi uuesti."
+
+msgid "{name} is ready. Start the music or the video and look here again."
+msgstr "{name} on valmis. Käivita muusika või video ja vaata siia uuesti."
+
+msgid "No program is playing"
+msgstr "Ükski programm ei mängi"
+
+msgid "{program} is at 0%"
+msgstr "{program} on 0% peal"
+
+msgid "Set it to {base}%"
+msgstr "Sea {base}% peale"
+
+msgid "That low, the sound may play and not be heard."
+msgstr ""
+"Nii väikese helitugevuse juures võib heli mängida, ilma et seda kuuleks."
+
+msgid "The microphone stopped sending sound. Check that it is connected and try again."
+msgstr ""
+"Mikrofon lõpetas heli saatmise. Kontrolli, kas see on ühendatud, ja proovi "
+"uuesti."
+
+msgid "The volume of {name} is at {percent}%"
+msgstr "Seadme {name} helitugevus on {percent}%"
+
+msgid "Volume at 0%"
+msgstr "Helitugevus on 0%"
+
+msgid "Your voice is being recorded in another window. Try again when it ends."
+msgstr "Sinu häält salvestatakse teises aknas. Proovi uuesti, kui see lõpeb."
+
+msgid "Name"
+msgstr "Nimi"
+
+msgid "Original name"
+msgstr "Algne nimi"
+
+msgid "Change and restart"
+msgstr "Muuda ja taaskäivita"
+
+msgid "Every program shows the new name once the sound service restarts. The sound stops for a moment: finish calls and recordings first."
+msgstr ""
+"Kõik programmid näitavad uut nime pärast heliteenuse taaskäivitamist. Heli "
+"katkeb hetkeks: lõpeta enne kõned ja salvestused."
+
+msgid "Low volume, sound in the wrong place or no sound at all"
+msgstr "Vaikne heli, heli vales kohas või heli pole üldse"
+
+msgid "Sound"
+msgstr "Heli"
+
+msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
+msgstr ""
+"BigSound õpib ära ka sinu hääle tämbri, et sind ära tunda, kui mikrofoni enda "
+"helitugevust vähendatakse. See salvestab faili {file} ainult kokkuvõtte sinu "
+"hääle toonidest, mitte kunagi salvestist ega seda, mida ütled. See jääb "
+"sellesse arvutisse ja seda ei saadeta kuhugi. Oma hääle unustamiseks kustuta "
+"fail."
+
+msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
+msgstr ""
+"Helitugevus on seatud. Räägi edasi, et BigSound õpiks ära sinu hääle tämbri, "
+"või lõpeta kohe."
+
+msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
+msgstr ""
+"Õpib ära sinu hääle tämbri ja salvestab selle faili {file}. Seda ei saadeta "
+"kuhugi."
+
+msgid "Learning the timbre of your voice"
+msgstr "Sinu hääle tämbri õppimine"
+
+msgid "Finish now"
+msgstr "Lõpeta kohe"
+
+msgid "Finishing…"
+msgstr "Lõpetamine…"
+
+msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
+msgstr ""
+"Sinu hääle tämber on salvestatud faili {file}. See jääb sellesse arvutisse ja "
+"seda ei saadeta kuhugi."
+
+msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
+msgstr ""
+"Sinu hääle tämbrit ei salvestatud. Selle salvestamiseks reguleeri uuesti ja "
+"räägi, kuni riba täitub."
+
+msgid "Adjust the volume automatically"
+msgstr "Reguleeri helitugevust automaatselt"
+
+msgid "Keep the volume between two limits"
+msgstr "Hoia helitugevus kahe piiri vahel"
+
+msgid ""
+"While Even out is on, the volume goes no higher than 100%, and stays at 100%"
+" on a microphone with no volume control of its own"
+msgstr ""
+"Kui Ühtlustamine on sees, ei tõuse helitugevus üle 100% ja püsib 100% peal "
+"mikrofonil, millel pole oma helitugevuse regulaatorit"
+
+msgid "Follows the voice nearest the microphone and ignores quieter ones"
+msgstr "Järgib mikrofonile lähimat häält ja eirab vaiksemaid"
+
+msgid "The volume stays where you leave it"
+msgstr "Helitugevus jääb sinna, kuhu selle jätad"
+
+msgid "Optional: measure your voice to start from the right volume"
+msgstr "Valikuline: mõõda oma häält, et alustada õige helitugevusega"
 
 msgid "Minimum volume (%)"
 msgstr "Väikseim helitugevus (%)"
@@ -1621,12 +1776,6 @@ msgstr "Suurim helitugevus (%)"
 
 msgid "Apply volume limits"
 msgstr "Rakenda helitugevuse piirid"
-
-msgid "Moves the volume with your voice, between two limits"
-msgstr "Muudab helitugevust koos sinu häälega kahe piiri vahel"
-
-msgid "Adjust the volume first"
-msgstr "Reguleeri esmalt helitugevust"
 
 msgid "Follows your voice between {low}% and {high}%"
 msgstr "Järgib sinu häält vahemikus {low}–{high}%"
@@ -2394,10 +2543,10 @@ msgstr ""
 "helitugevuse ja esituskohaga."
 
 #, rust-format
-msgid "{count} using the microphone"
-msgid_plural "{count} using the microphone"
-msgstr[0] "{count} kasutab mikrofoni"
-msgstr[1] "{count} kasutavad mikrofoni"
+msgid "{count} on the microphone"
+msgid_plural "{count} on the microphone"
+msgstr[0] "{count} mikrofonil"
+msgstr[1] "{count} mikrofonil"
 
 msgid "Only my voice"
 msgstr "Ainult minu hääl"
@@ -2460,11 +2609,9 @@ msgstr "Mikrofoni ettevalmistamine…"
 msgid "Your voice was recorded"
 msgstr "Sinu hääl salvestati"
 
-msgid ""
-"From now on, only your voice gets through. The recording stays on this "
-"computer only."
+msgid "Only my voice turns on with it. The recording stays on this computer only."
 msgstr ""
-"Nüüdsest pääseb läbi ainult sinu hääl. Salvestus jääb ainult sellesse "
+"Koos sellega lülitub sisse Ainult minu hääl. Salvestus jääb ainult sellesse "
 "arvutisse."
 
 msgid "Your voice was not recorded"
@@ -2910,12 +3057,6 @@ msgid ""
 msgstr ""
 "Riba täitub, kui räägid. Arvesse läheb ainult sinu hääl: helitugevuse "
 "seadmise ajal on mürafilter ja hääldetektor sees."
-
-msgid "Voice heard"
-msgstr "Hääl kuuldud"
-
-msgid "Setting the volume…"
-msgstr "Helitugevuse seadmine…"
 
 msgctxt "volume"
 msgid "Muted"
@@ -3770,8 +3911,8 @@ msgid_plural "About {count} minutes left"
 msgstr[0] "Jäänud umbes {count} minut"
 msgstr[1] "Jäänud umbes {count} minutit"
 
-msgid "Open on a page: listen, speak, programs or devices"
-msgstr "Ava lehel: listen, speak, programs või devices"
+msgid "Open on a page: listen, speak, programs, devices or help"
+msgstr "Ava lehel: listen, speak, programs, devices või help"
 
 msgid "The sound service went down {count} time in the last minute"
 msgid_plural "The sound service went down {count} times in the last minute"
@@ -3785,11 +3926,11 @@ msgid "Even out speech and equalizer"
 msgstr "Kõne ühtlustamine ja ekvalaiser"
 
 msgid ""
-"Brings loud and quiet speech closer together, as a compressor does. At 0 % it"
-" is off."
+"Brings your voice to the ideal volume, as on the radio: raises it when it is"
+" low and lowers it when it is loud. At 0% it is off."
 msgstr ""
-"Toob valju ja vaikse kõne teineteisele lähemale, nagu kompressor. 0 % juures "
-"on see väljas."
+"Viib sinu hääle ideaalse helitugevuseni nagu raadios: tõstab seda, kui see on "
+"vaikne, ja langetab, kui see on vali. 0% juures on see väljas."
 
 msgid "What Even out does"
 msgstr "Mida Ühtlustamine teeb"
@@ -3874,6 +4015,13 @@ msgstr "Lülita täiustused sisse"
 
 msgid "Turn on the enhancements on Listen to hear these settings."
 msgstr "Nende sätete kuulmiseks lülita täiustused sisse lehel Kuula."
+
+msgid "More than two channels: BigSound plays each one as it comes"
+msgstr ""
+"Rohkem kui kaks kanalit: BigSound esitab iga kanali nii, nagu see tuleb"
+
+msgid "BigSound corrects only outputs with two channels"
+msgstr "BigSound korrigeerib ainult kahe kanaliga väljundeid"
 
 msgid "No enhancements: night mode, equalizer and adjustments are off"
 msgstr ""
@@ -4107,6 +4255,22 @@ msgstr[1] "{count} salvestavad heli"
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DFN3: light on the processor"
 msgstr "Tehisintellekti mudel DFN3: säästab protsessorit"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model Voice Isolator: removes everything but your voice, using about 4 processor cores"
+msgstr "Tehisintellekti mudel Voice Isolator: eemaldab kõik peale sinu hääle, kasutades umbes 4 protsessorituuma"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Pause in silence"
+msgstr "Peata vaikuse ajal"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Saves processing and battery while no one speaks. A very quiet voice may be cut."
+msgstr "Säästab protsessorit ja akut, kui keegi ei räägi. Väga vaikne hääl võib katkeda."
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model Voice Isolator: removes everything but your voice, using the graphics card"
+msgstr "Tehisintellekti mudel Voice Isolator: eemaldab kõik peale sinu hääle, kasutades graafikakaarti"
 
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DPDFNet: removes more noise, using about 5 times the processor"

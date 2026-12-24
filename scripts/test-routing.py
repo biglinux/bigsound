@@ -991,6 +991,8 @@ def check_device_finite_controls(m):
     # profile chosen before: the output plays Automatic's pick with what the
     # entry's corrections carry, which belongs to the device.
     carried = {'correction_l:1 gain': 3.0, 'bigloud:limiter': 1.0}
+    own = json.dumps(dict(entry, automatic=None, params=dict(entry['params'], **{'bigloud:ceiling_db': 0.0})))
+    m.run('pw-metadata', '-n', 'bigsound-devices', '0', 'profile.Laptop Speaker', own, 'Spa:String:JSON')
     stale = dict(entry, automatic='BigSound', carried=carried,
                  params=dict(entry['params'], **{'bigbass:mix': 0.25}))
     m.run('pw-metadata', '-n', 'bigsound-devices', '0', key, json.dumps(stale), 'Spa:String:JSON')
@@ -998,7 +1000,9 @@ def check_device_finite_controls(m):
              'the correction of a stale entry over the pick')
     controls = m.graph_controls(LAPTOP)
     assert controls['bigloud:limiter'] == 1.0, controls
+    assert controls['bigloud:ceiling_db'] == -1.0, 'the ceiling of a profile of the person\'s own held'
     assert controls['bigbass:mix'] != 0.25, 'the pick, not the stale profile'
+    m.run('pw-metadata', '-n', 'bigsound-devices', '-d', '0', 'profile.Laptop Speaker')
     m.run('pw-metadata', '-n', 'bigsound-devices', '0', key, written, 'Spa:String:JSON')
     wait_for(lambda: m.graph_controls(LAPTOP) == before, 'the graph back on its entry')
     print("ok - an output keeps the graph's value for an infinite control in its entry, and a stale "

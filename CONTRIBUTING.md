@@ -122,7 +122,7 @@ processing without logging out:
 ```sh
 systemctl --user daemon-reload
 systemctl --user start bigsound-faults.path
-systemctl --user restart wireplumber.service
+systemctl --user restart pipewire.service pipewire-pulse.service wireplumber.service
 ```
 
 ## Commits

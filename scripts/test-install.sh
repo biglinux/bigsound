@@ -3,8 +3,8 @@
 # links older packages left in /etc/systemd/user for units no package ships
 # any more go, the others stay, and a second run changes nothing. Then
 # scripts/install.sh into a scratch home, over stand-in builds: the
-# microphone filter comes along. systemctl and cargo are stubs that log what
-# they are asked; nothing outside the scratch root is touched.
+# microphone filter comes along. systemctl, cargo and sudo are stubs that log
+# what they are asked; nothing outside the scratch root is touched.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 root=$(mktemp -d)
@@ -128,7 +128,7 @@ printf 'Install: %d links of retired units removed, %d others and a plain file k
 # scripts/install.sh for a person: the stand-ins take the place of the build,
 # which a stub cargo skips. The stubs are exported functions, not files on
 # PATH: bash skips a file on a noexec mount, such as /tmp when TMPDIR is
-# unset, and runs the next cargo or systemctl it finds.
+# unset, and runs the next cargo, systemctl or sudo it finds.
 home=$root/home built=$root/target/release
 mkdir -p "$home" "$built"
 for name in bass clarity space cross eq loud; do
@@ -140,10 +140,11 @@ done
 export stubs_log=$root/stubs.log
 cargo() { printf '%s\n' "cargo $*" >>"$stubs_log"; }
 systemctl() { printf '%s\n' "systemctl $*" >>"$stubs_log"; }
-export -f cargo systemctl
-bash -c 'cargo stub-check; systemctl stub-check' || :
-if [[ $(<"$stubs_log") != $'cargo stub-check\nsystemctl stub-check' ]]; then
-    echo 'a stub did not answer: install.sh would run the real program' >&2
+sudo() { printf '%s\n' "sudo $*" >>"$stubs_log"; }
+export -f cargo systemctl sudo
+bash -c 'cargo stub-check; systemctl stub-check; sudo stub-check' || :
+if [[ $(<"$stubs_log") != $'cargo stub-check\nsystemctl stub-check\nsudo stub-check' ]]; then
+    echo 'a stub did not answer: the real program would run' >&2
     exit 1
 fi
 HOME=$home CARGO_TARGET_DIR=$root/target scripts/install.sh >"$root/install.log"
@@ -209,6 +210,10 @@ own=$home/.config/bigsound/profiles/99-user-mine.json
 : >"$own"
 sed -e '1,/^To uninstall everything:$/d' -e $'s/\e\\[[0-9;]*m//g' "$root/install.log" >"$root/uninstall.sh"
 HOME=$home bash -eu "$root/uninstall.sh"
+if [[ $(grep '^sudo ' "$stubs_log") != $'sudo stub-check\nsudo rm -f /etc/alsa/conf.d/70-bigsound-surround.conf' ]]; then
+    printf 'the commands ask sudo for more than the ALSA file:\n%s\n' "$(grep '^sudo ' "$stubs_log")" >&2
+    exit 1
+fi
 left=$(find "$home" -type f ! -name '*.cache')
 if [[ $left != "$own" ]]; then
     printf 'the uninstall commands leave:\n%s\n' "$left" >&2

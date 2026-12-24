@@ -207,24 +207,21 @@ fn voxlock_controls(nr: &NoiseReductionConfig, lead: u32) -> [(&'static str, f64
 /// says.
 #[must_use]
 pub fn every_microphone(settings: &AppSettings, missing: Option<Missing>) -> Value {
+    let chosen = settings.noise_reduction.model;
+    let model = chosen.played(ai_node_in_mic_chain(settings));
+    if model == chosen {
+        return entry_of(settings, missing);
+    }
+    let mut played = settings.clone();
+    played.noise_reduction.model = model;
+    entry_of(&played, missing)
+}
+
+/// [`every_microphone`] of `settings` whose model plays as chosen.
+fn entry_of(settings: &AppSettings, missing: Option<Missing>) -> Value {
     if !filter_wanted(settings) {
         return json!({ "graph": ORIGINAL_GRAPH });
     }
-    let chosen = settings.noise_reduction.model;
-    let played_model = chosen.played(ai_node_in_mic_chain(settings));
-    let played;
-    let settings = if played_model == chosen {
-        settings
-    } else {
-        played = AppSettings {
-            noise_reduction: NoiseReductionConfig {
-                model: played_model,
-                ..settings.noise_reduction.clone()
-            },
-            ..settings.clone()
-        };
-        &played
-    };
     let nr = &settings.noise_reduction;
     let voice = !settings.mic_bypass && nr.only_my_voice;
     let fallback = missing.filter(|_| voice);

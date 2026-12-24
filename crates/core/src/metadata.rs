@@ -468,6 +468,13 @@ pub fn microphone_key(key: &str) -> String {
     format!("{MICROPHONE_PREFIX}{key}")
 }
 
+/// The keys of the microphones with an entry of their own in `devices`.
+pub fn microphones_of(devices: &Entries) -> impl Iterator<Item = &str> {
+    devices
+        .keys()
+        .filter_map(|entry| entry.strip_prefix(MICROPHONE_PREFIX))
+}
+
 /// The [`METADATA`] entry where `processing.lua` tells what each ALSA
 /// microphone's converter holds, by its key (see [`Capturing`]); absent
 /// while the [`MICROPHONE_SWITCH`] is off.

@@ -862,7 +862,7 @@ mod tests {
                 sha256: sha256(BYTES),
             }
         );
-        assert_eq!(entries(models), std::slice::from_ref(&sofa.sha256));
+        assert_eq!(entries(models), [".lock", &sofa.sha256]);
         let model = models.join(&sofa.sha256);
         assert_eq!(
             entries(&model),
@@ -890,12 +890,12 @@ mod tests {
             rebuild(models, refuses, TIMEOUT, &sofa.sha256),
             Err(Error::Refused(_))
         ));
-        assert_eq!(entries(models), std::slice::from_ref(&sofa.sha256));
+        assert_eq!(entries(models), [".lock", &sofa.sha256]);
         rebuild(models, &grid_builder, TIMEOUT, &sofa.sha256).unwrap();
         let mut expected: Vec<String> = grid_files();
         expected.extend(["head.sofa".into(), "name".into()]);
         expected.sort();
         assert_eq!(entries(&model), expected);
-        assert_eq!(entries(models), [sofa.sha256]);
+        assert_eq!(entries(models), [".lock", &sofa.sha256]);
     }
 }

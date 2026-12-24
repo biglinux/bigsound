@@ -337,10 +337,12 @@ fn scan(dir: &Path) -> (Vec<Fault>, Vec<PathBuf>) {
             .and_then(|(pid, _)| pid.parse::<u32>().ok());
         match pid {
             Some(pid) if Path::new(&format!("/proc/{pid}")).exists() => {
-                let written = entry.metadata().and_then(|meta| meta.modified()).ok();
+                let gone = |e: &std::io::Error| e.kind() == std::io::ErrorKind::NotFound;
+                let written = entry.metadata().and_then(|meta| meta.modified());
                 let text = read_regular_file(&path, 64);
-                if matches!(&text, Err(e) if e.kind() == std::io::ErrorKind::NotFound) {
-                    // Removed since the folder was listed.
+                // Removed since the folder was listed, even if made again
+                // between the two: the folder watch tells of the new one.
+                if written.as_ref().is_err_and(gone) || text.as_ref().is_err_and(gone) {
                     continue;
                 }
                 let label = text
@@ -350,7 +352,7 @@ fn scan(dir: &Path) -> (Vec<Fault>, Vec<PathBuf>) {
                     .unwrap_or_else(|| "unknown".into());
                 faults.push(Fault {
                     file: path,
-                    written,
+                    written: written.ok(),
                     label,
                 });
             }

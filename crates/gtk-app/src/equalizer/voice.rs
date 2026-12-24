@@ -67,6 +67,17 @@ pub(crate) fn sound_sets(name: &str) -> Vec<(&'static str, String)> {
     ]
 }
 
+/// What the automatic tone turned `on` or off sets. The tone learned plays only
+/// with the person's own equalizer off, one left on and flat included.
+fn automatic_sets(on: bool) -> Vec<(&'static str, String)> {
+    let automatic = if on { "on" } else { "off" };
+    let mut sets = vec![(EQUALIZER_AUTOMATIC, automatic.to_owned())];
+    if on {
+        sets.push((EQUALIZER, "off".to_owned()));
+    }
+    sets
+}
+
 fn bands_of(points: &[EqPoint]) -> Vec<Band> {
     voice_bands(points).map_or_else(Vec::new, |bands| bands.to_vec())
 }
@@ -181,8 +192,7 @@ impl VoiceEqualizer {
             if let Some(voice) = weak.upgrade()
                 && !voice.updating.get()
             {
-                let on = if row.is_active() { "on" } else { "off" };
-                (voice.writes.chain)(row.upcast_ref(), vec![(EQUALIZER_AUTOMATIC, on.to_owned())]);
+                (voice.writes.chain)(row.upcast_ref(), automatic_sets(row.is_active()));
             }
         });
         let weak = Rc::downgrade(self);
@@ -254,7 +264,8 @@ impl VoiceEqualizer {
             bands_of(&voice_points())
         };
         self.automatic.set_visible(sound == NATURAL);
-        self.automatic.set_active(view.mic_eq_automatic);
+        self.automatic
+            .set_active(view.mic_eq_automatic && !view.mic_equalizer);
         self.panel.show(&points, view.mic_eq_auto_volume);
         self.updating.set(updating);
     }
@@ -333,5 +344,17 @@ mod tests {
             sound_sets(CUSTOM)[0],
             (EQUALIZER_PRESET, "custom".to_owned())
         );
+    }
+
+    #[test]
+    fn automatic_tone_ends_a_flat_equalizer() {
+        let sets = |on| {
+            automatic_sets(on)
+                .into_iter()
+                .map(|(key, value)| format!("{key} {value}"))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(sets(true), ["mic-eq-automatic on", "mic-equalizer off"]);
+        assert_eq!(sets(false), ["mic-eq-automatic off"]);
     }
 }

@@ -514,6 +514,8 @@ pub struct Client {
     queue: RefCell<VecDeque<Command>>,
     /// Writes accepted from the controls and not finished.
     pending: Cell<usize>,
+    /// The entries the files hold are being published as the window opens.
+    opening: Cell<bool>,
     writing: Cell<bool>,
     /// The files and the runtime metadata as read last.
     reading: RefCell<Option<Reading>>,
@@ -589,6 +591,7 @@ impl Client {
             audio: Rc::downgrade(audio),
             queue: RefCell::default(),
             pending: Cell::new(0),
+            opening: Cell::new(false),
             writing: Cell::new(false),
             reading: RefCell::default(),
             confirmed: RefCell::default(),
@@ -628,7 +631,9 @@ impl Client {
         self.ui().show(Some(Notice::Reading));
         self.refresh();
         glib::spawn_future_local(Rc::clone(self).watch_faults());
-        glib::spawn_future_local(async {
+        self.opening.set(true);
+        let client = Rc::downgrade(self);
+        glib::spawn_future_local(async move {
             // A window killed during a hearing test left its neutral chain on
             // the output: the entries go back to what the files hold.
             let published = off_main_loop(|| {
@@ -636,6 +641,9 @@ impl Client {
             });
             if let Err(error) = published.await {
                 eprintln!("bigsound-app: the devices' entries: {error}");
+            }
+            if let Some(client) = client.upgrade() {
+                client.opening.set(false);
             }
         });
     }
@@ -1114,7 +1122,8 @@ impl Client {
         // A test waits for the writes before it, as one still queued would
         // replace its neutral chain, and on another output for the last
         // test's to be put back: starting would forget which it was.
-        if testing && (!self.settled_now() || self.hearing.borrow().refuses(output.as_deref())) {
+        let writing = self.opening.get() || !self.settled_now();
+        if testing && (writing || self.hearing.borrow().refuses(output.as_deref())) {
             return Err(busy());
         }
         // The output in use first, so a refused restore below leaves no more

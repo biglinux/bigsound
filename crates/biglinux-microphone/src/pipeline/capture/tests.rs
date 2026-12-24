@@ -447,7 +447,7 @@ fn graph_texts_start_at_rendered_defaults() {
     ] {
         let settings: AppSettings =
             serde_json::from_value(json!({ "noise_reduction": noise })).unwrap();
-        let rendered = every_microphone(&settings, None);
+        let rendered = entry_of(&settings, None);
         assert_eq!(rendered["model"], model);
         let nr = &settings.noise_reduction;
         assert_eq!(

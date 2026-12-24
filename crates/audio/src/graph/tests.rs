@@ -307,11 +307,11 @@ fn pinned_device_by_serial_or_name() {
 
     graph.set_target(1, Some("-1".to_owned()));
     assert_eq!(graph.pinned_to(1), None);
-    assert!(!graph.targeted(1));
+    assert_eq!(graph.sent_to(1), None);
 
     graph.set_target(1, Some("9999".to_owned()));
     assert_eq!(graph.pinned_to(1), None, "unplugged plays on the default");
-    assert!(graph.targeted(1), "and is still sent there");
+    assert_eq!(graph.sent_to(1), Some("9999"), "and is still sent there");
 }
 
 /// Each program on the crate knows its own taps and tones by the identity it

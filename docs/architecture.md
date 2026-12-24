@@ -426,8 +426,8 @@ package, with its own processes and settings:
   autostart` at each WirePlumber start (`WantedBy=wireplumber.service`),
   and never for a system or login-screen account
   (`ConditionUser=!@system`). The command retires what old versions left in
-  the account, publishes the settings and starts or stops the automatic
-  level unit. With that unit stopped, nothing of the filter keeps running. A
+  the account, publishes the settings and starts the automatic level unit,
+  the only part of the filter that keeps running. A
   change made in the window, in the applet or with
   `biglinux-microphone-cli set` applies in the same command, which then
   publishes the microphones' entries (see "The filter inside the

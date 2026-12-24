@@ -1581,17 +1581,17 @@ def check_headphone_stays_default(m, wide):
 
 
 def check_moves_from_surround(m):
-    """A program moved between the headphone in 7.1 and a stereo output plays each time. Each move makes its
+    """A program moved between the headphone in 7.1 and a stereo output is linked each time. Each move makes its
     ports anew, and about one in ten finds WirePlumber linking the old ones."""
     m.connect(INTERFACE)
     program = str(m.nodes()['test-app'])
     for output in (INTERFACE, JACK) * 25:
         m.run('pw-metadata', '-n', 'default', program, 'target.object', output)
-        wait_for(lambda output=output: m.targets('test-app') == {output}, f'the program moved to {output} plays')
-        time.sleep(.1)
+        assert holds_for(lambda output=output: m.targets('test-app') == {output}
+                         and (output != JACK or jack_takes(m, SURROUND)), .3, seconds=10), (output, m.targets('test-app'))
     m.run('pw-metadata', '-n', 'default', '-d', program, 'target.object')
     m.disconnect(INTERFACE)
-    print('ok - a program moved between 7.1 and stereo never loses its sound')
+    print('ok - a program moved between 7.1 and stereo stays linked')
 
 
 def check_surround_places(m):

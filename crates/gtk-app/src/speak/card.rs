@@ -289,7 +289,8 @@ impl MicrophoneCard {
         let name = &self.microphone.borrow().0;
         let leveling = state.levels.get(name).copied();
         let automatic = leveling.unwrap_or_else(|| Leveling::unset(name)).automatic;
-        // Settings nobody read: the switch would say a default as theirs.
+        // With the settings unread, the switch would show a default as the
+        // person's choice.
         self.automatic
             .set_sensitive(!name.is_empty() && state.levels_error.is_none());
         big_gtk_kit::switch::set_active(&self.automatic, !name.is_empty() && automatic);

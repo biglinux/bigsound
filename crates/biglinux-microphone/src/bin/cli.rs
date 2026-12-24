@@ -221,7 +221,7 @@ USAGE:
 COMMANDS:
     settings        Dump persisted settings as JSON (default)
     apply           Publish the saved settings to BigSound's WirePlumber
-                    script and start or stop the level daemon
+                    script and start the level daemon
     calibrate [quick|position] [<microphone>]
                     Level the default microphone, or the one whose node.name
                     is <microphone>, while somebody speaks, for a few
@@ -472,6 +472,9 @@ fn autostart() -> ExitCode {
     // A failed reconcile keeps its status, which the unit reads: the mirror
     // reads the same settings and would only fail with them.
     if code != ExitCode::SUCCESS {
+        // The daemon waits for settings it can read, so whoever mends the
+        // file needs no other login.
+        run_level_daemon();
         return code;
     }
     reported(
@@ -790,8 +793,7 @@ fn listen_back(microphone: Option<String>) -> ExitCode {
     }
 }
 
-/// Set the named settings of `pairs` and bring the graph in line with
-/// them, all or none.
+/// Save the named settings of `pairs`, all or none.
 ///
 /// Switches take `on`/`off` rather than flipping, because a caller that
 /// draws the current state can be looking at a stale read: the value it

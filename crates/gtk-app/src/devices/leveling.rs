@@ -240,7 +240,8 @@ impl Leveling {
         self.adjusted.set_subtitle(&subtitle);
         self.adjust.set_sensitive(!muted);
         self.show_automatic(name, percent, in_use, leveling);
-        // Settings nobody read: the switch would say a default as theirs.
+        // With the settings unread, the switch would show a default as the
+        // person's choice.
         let read = state.levels_error.is_none();
         self.automatic_row.set_sensitive(read);
         if !read {

@@ -9,13 +9,13 @@ The microphone filter has no window of its own. BigSound's window (page Speak, `
 | `biglinux-microphone-cli` | Short-lived commands, systemd reconciliation, the level daemon | Read and change the settings, calibrate, diagnose, apply the saved state |
 | `biglinux-microphone-probe` | Short-lived | Diagnostic measurements |
 
-Only the level daemon stays resident. `biglinux-microphone.service` runs `autostart` once at each start of WirePlumber, and the daemon (`biglinux-microphone-agc.service`, the internal `agc` command) runs with it. It levels each microphone unless somebody turned that off, and sleeps until the graph, the settings file or its own audio frames give it something to do, reads volume and mute from the microphone's `Props` and writes through `wpctl`, so WirePlumber keeps the ALSA mixer policy.
+Only the level daemon stays resident. `biglinux-microphone.service` runs `autostart` once at each start of WirePlumber, and the daemon (`biglinux-microphone-agc.service`, the internal `agc` command) runs with it. It levels the default microphone unless its automatic volume is off, as it starts on an interface in the Pro Audio profile, and sleeps until the graph, the settings file or its own audio frames give it something to do, reads volume and mute from the microphone's `Props` and writes through `wpctl`, so WirePlumber keeps the ALSA mixer policy.
 
 ## Settings
 
 The settings live in `$XDG_CONFIG_HOME/biglinux-microphone/settings.json`, else `~/.config`; the applet resolves the same place. A lock file beside it serializes writers. Edits are merged against their original snapshot: unrelated fields another program changed survive, and a conflicting change to the same field is reported. A malformed file is reported and left untouched; `settings` and `status` load strictly too.
 
-Saved intent, effective settings and the observed graph are three readings. A master bypass changes the effective settings without erasing each effect's choice. The saved model is the person's choice and the running graph reports the model it loaded: the settings know DFN3 and DPDFNet, and a file naming any other loads as DFN3.
+Saved intent, effective settings and the observed graph are three readings. A master bypass changes the effective settings without erasing each effect's choice. The saved model is the person's choice and the running graph reports the model it loaded: the settings know DFN3, DPDFNet and the two builds of the Voice Isolator, and a file naming any other loads as DFN3.
 
 ## Applying changes
 

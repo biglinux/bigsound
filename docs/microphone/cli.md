@@ -25,7 +25,7 @@ BigSound's mirror, which WirePlumber's script plays.
 | `microphone render <key> [<setting> <value>]...` | Prints the entry the microphone would play, changing nothing |
 | `microphone set <key> <setting> <value>...` | Changes the microphone's own chain, starting from the shared settings, and publishes it |
 | `microphone reset <key>` | The microphone follows the shared settings again |
-| `apply` | Publishes the saved settings again and starts or stops the level daemon |
+| `apply` | Publishes the saved settings again and starts the level daemon |
 | `autostart` | What the user unit runs as WirePlumber starts: retires what older releases left, then `apply` |
 | `calibrate [quick\|position] [<microphone>]` | Levels a microphone while someone speaks and saves where it landed; `quick` goes on to learn the timbre of the voice, and SIGTERM from there on keeps the volume |
 | `level-range <low%> <high%>\|off [<microphone>]` | Sets by hand the range the level daemon moves the capture volume in; `off` drops the range |

@@ -507,8 +507,8 @@ local voice = {}
 local devices = nil
 -- serial → each output, canceler reference (`reference` true) and
 -- microphone: its proxy, its node id, whether an output or reference takes
--- one channel or 7.1 (`mono`, `wide`, see the top; `wide` is nil while an
--- output's session item is new and its ports unknown), and for an output
+-- one channel or 7.1 (`mono`, `wide`, see the top; `wide` is nil once an
+-- output shown as 7.1 has a new session item), and for an output
 -- (`output` true) or a microphone (`microphone` true) its node.name,
 -- node.description, the bound id of its card, its card.profile.device, its
 -- device.api, the name of the Route it plays or records through, its key
@@ -1348,8 +1348,9 @@ SimpleEventHook {
 
 -- A program that moves between stereo and 7.1 gets its ports anew, and
 -- WirePlumber may link the old ones as they go: the link fails, and with no
--- other try the program stays silent. link-target.lua gives a target up
--- once it failed six times.
+-- other try the program stays silent. Three tries here leave some to
+-- WirePlumber's own rescans: link-target.lua gives a target up at the sixth
+-- failure. A stream with node.dont-reconnect would be destroyed by another.
 SimpleEventHook {
   name = "bigsound/link-failed",
   after = "linking/link-target",
@@ -1359,8 +1360,9 @@ SimpleEventHook {
     },
   },
   execute = function (event)
-    local source, _, _, _, flags = lutils:unwrap_select_target_event (event)
-    if flags.failed_peer_id and not flags.peer_id and flags.failed_count <= 5 then
+    local source, _, _, props, flags, target = lutils:unwrap_select_target_event (event)
+    if target and flags.failed_peer_id == target.id and not flags.peer_id
+        and flags.failed_count <= 3 and not props:get_boolean ("node.dont-reconnect") then
       Core.timeout_add (RELINK_MS, function ()
         source:call ("schedule-rescan", "linking")
         return false
@@ -2115,7 +2117,8 @@ changed ("item-changed", {
       local added = event:get_properties () ["event.type"] == "session-item-added"
       node.item = added and item or nil
       if added then
-        -- An item made anew takes the ports of a stereo output by itself.
+        -- A new item comes up in stereo: only an output shown as 7.1 has its
+        -- ports set again.
         if node.wide then
           node.wide = nil
         end

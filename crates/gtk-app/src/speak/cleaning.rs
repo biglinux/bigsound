@@ -747,7 +747,7 @@ impl Cleaning {
         if let Some(chain) = chain {
             let model = chain.view.model.as_str();
             if self.quality.active_name().as_deref() != Some(model) {
-                self.quality.set_active_name(Some(model));
+                crate::programs::show_quality(&self.quality, model);
             }
             self.quality_note.set_text(&model_note(model));
             let scale = &self.intensity.scale;

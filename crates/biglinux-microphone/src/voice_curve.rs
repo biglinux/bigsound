@@ -61,20 +61,38 @@ const SAME_CURVE_DB: f64 = 0.5;
 pub(crate) struct VoiceCurves {
     direct: VoiceCurve,
     canceled: VoiceCurve,
+    /// The file was there, so its absence later means that the person deleted
+    /// it.
+    #[serde(skip)]
+    file_seen: bool,
 }
 
 impl VoiceCurves {
     /// The curves kept for `microphone`, its key in BigSound's script.
     pub(crate) fn recall(microphone: &str) -> Self {
-        voice_memory::kept(VOICE_CURVES)
-            .remove(microphone)
-            .unwrap_or_default()
+        let file_seen = !voice_memory::gone(VOICE_CURVES);
+        let curves = voice_memory::kept(VOICE_CURVES).remove(microphone);
+        Self {
+            file_seen,
+            ..curves.unwrap_or_default()
+        }
+    }
+
+    /// Forget these curves where the person deleted the file since they were
+    /// recalled or kept; whether they did.
+    pub(crate) fn forget_deleted(&mut self) -> bool {
+        let deleted = self.file_seen && voice_memory::gone(VOICE_CURVES);
+        if deleted {
+            *self = Self::default();
+        }
+        deleted
     }
 
     /// Keep these curves for `microphone`.
-    pub(crate) fn keep(&self, microphone: &str) {
-        if let Err(error) = self.write(microphone) {
-            warn!("voice: what was learned was not kept: {error}");
+    pub(crate) fn keep(&mut self, microphone: &str) {
+        match self.write(microphone) {
+            Ok(()) => self.file_seen = true,
+            Err(error) => warn!("voice: what was learned was not kept: {error}"),
         }
     }
 

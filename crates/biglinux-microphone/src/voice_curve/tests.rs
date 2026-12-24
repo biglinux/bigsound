@@ -114,6 +114,7 @@ fn canceler_plays_its_own_curve() {
     let voice = VoiceCurves {
         direct: learned(|_| 0.0),
         canceled: learned(boom),
+        ..VoiceCurves::default()
     };
     let curves = Curves(BTreeMap::from([("mic".to_owned(), voice.clone())]));
     let played = curves.over("mic", &AppSettings::default()).unwrap();

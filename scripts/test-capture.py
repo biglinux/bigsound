@@ -294,7 +294,8 @@ def recorded_levels(s, name):
     path = s.tmp / f'{name}.wav'
     recorder = s.start(['pw-record', '--target', PIPE_MIC, '--rate', str(RATE), '--channels', '1',
                         '--format', 'f32', str(path)], name)
-    time.sleep(10)
+    # A loaded host starts it late: ten seconds of sound, not of the clock.
+    wait_for(lambda: path.exists() and path.stat().st_size > RATE * 4 * 10, 'ten seconds recorded', 40)
     recorder.terminate()
     recorder.wait(timeout=5)
     raw = path.read_bytes()
@@ -706,6 +707,12 @@ def told_canceler(s, loaded, reason, what):
              and bool(s.props_of(CANCELER)) == loaded, what)
 
 
+def smart_target(s):
+    """The microphone the canceler is the filter of; None while it is loaded again."""
+    props = s.props_of(CANCELER)
+    return props and json.loads(props['filter.smart.target'])
+
+
 def links_into(s, name):
     """The node.name of each node linked into node `name`."""
     dump = json.loads(s.run('pw-dump', timeout=3))
@@ -835,7 +842,7 @@ def check_canceler_follows_default(s):
     microphone = chosen()
     assert microphone_cli(s, 'set', 'echo', 'on').returncode == 0
     told_canceler(s, True, 'on', 'the canceler loaded')
-    wait_for(lambda: json.loads(s.props_of(CANCELER)['filter.smart.target']) == {'node.name': microphone},
+    wait_for(lambda: smart_target(s) == {'node.name': microphone},
              f'the canceler made the filter of {microphone}')
     wait_for(lambda: links_into(s, CANCELER_CAPTURE) == {microphone}, f'the canceler recording {microphone}')
     print(f'Canceler: records {microphone}, as WirePlumber does, not the configured one with nothing plugged in')
@@ -845,7 +852,7 @@ def check_canceler_follows_default(s):
     # The pipe microphone says it is virtual: the canceler made its filter
     # still records it, never another microphone in its place.
     s.run('pactl', 'set-default-source', PIPE_MIC)
-    wait_for(lambda: json.loads(s.props_of(CANCELER)['filter.smart.target']) == {'node.name': PIPE_MIC},
+    wait_for(lambda: smart_target(s) == {'node.name': PIPE_MIC},
              'the canceler made the filter of the pipe microphone')
     wait_for(lambda: links_into(s, CANCELER_CAPTURE) == {PIPE_MIC}, 'the canceler recording the pipe microphone')
     s.run('pactl', 'set-default-source', MONO_MIC)
@@ -1924,9 +1931,10 @@ def check_canceler_optional_canary(s, name, label, entry, control):
 def check_canceler_on_demand(s):
     """The canceler loaded and no program recording a microphone: the
     default microphone stays suspended while a tone plays, while a volume
-    meter reads a microphone, while a program records what the output plays
-    and while one records another microphone. A recorder of the microphone
-    runs it, and so does one of a loopback that records it, until it ends."""
+    meter reads it, while a program records what the output plays and while
+    one records another microphone. A recorder of the microphone runs it, and
+    so do one moved to it, one linked by hand and one of a loopback that
+    records it, until it leaves."""
     for recorder in s.children:
         if recorder.args[0] == 'pw-record' and recorder.poll() is None:
             recorder.terminate()
@@ -1943,17 +1951,37 @@ def check_canceler_on_demand(s):
     s.start(['pw-cat', '--playback', '--target', OUTPUT, str(s.tmp / 'silence.wav')], 'player-on-demand')
     wait_for(lambda: s.node_state(OUTPUT) == 'running', 'the output playing')
     wait_for(lambda: s.node_state(MONO_MIC) == 'suspended', 'the microphone suspended while the output plays')
-    for what, target, props in (('a volume meter', STEREO_MIC, {'stream.monitor': 'true'}),
+    for what, target, props in (('a volume meter', MONO_MIC, {'stream.monitor': 'true'}),
                                 ('a recorder of the output', OUTPUT, {'stream.capture.sink': 'true'}),
                                 ('a recorder of another microphone', STEREO_MIC, {})):
         name = 'qa-listener'
         listener = s.start(['pw-record', '--target', target, '--properties', json.dumps({**props, 'node.name': name}),
                             os.devnull], 'listener')
-        wait_for(lambda target=target: links_into(s, name) == {target}, f'{what} linked')
+        heard = CANCELER if target == MONO_MIC else target
+        wait_for(lambda heard=heard: links_into(s, name) == {heard}, f'{what} linked')
         assert not routing.holds_for(lambda: s.node_state(MONO_MIC) != 'suspended', 0, 3), f'{what} runs the microphone'
         listener.terminate()
         listener.wait(timeout=5)
-    other = s.start(['pw-record', '--target', STEREO_MIC, os.devnull], 'recorder-other')
+    # No recorder arrives in either: one is patched by hand, one is moved.
+    patched = s.start(['pw-record', '--target', '0', '--properties', '{ node.name = qa-patched }', os.devnull],
+                      'recorder-patched')
+    wait_for(lambda: s.props_of('qa-patched'), 'the recorder nothing links')
+    assert links_into(s, 'qa-patched') == set()
+    s.run('pw-link', CANCELER, 'qa-patched')
+    wait_for(lambda: s.node_state(MONO_MIC) == 'running' and links_into(s, CANCELER_CAPTURE) == {MONO_MIC},
+             'a recorder linked by hand runs the microphone and the canceler')
+    s.run('pw-link', '-d', CANCELER, 'qa-patched')
+    wait_for(lambda: s.node_state(MONO_MIC) == 'suspended' and links_into(s, CANCELER_CAPTURE) == set(),
+             'the microphone suspended once it is unlinked by hand')
+    patched.terminate()
+    patched.wait(timeout=5)
+    other = s.start(['pw-record', '--target', STEREO_MIC, '--properties', '{ node.name = qa-moved }', os.devnull],
+                    'recorder-other')
+    wait_for(lambda: links_into(s, 'qa-moved') == {STEREO_MIC}, 'the recorder of another microphone')
+    for target, runs in ((MONO_MIC, True), (STEREO_MIC, False)):
+        s.run('pactl', 'move-source-output', str(s.props_of('qa-moved')['object.serial']), target)
+        wait_for(lambda runs=runs: links_into(s, CANCELER_CAPTURE) == ({MONO_MIC} if runs else set())
+                 and s.node_state(MONO_MIC) == ('running' if runs else 'suspended'), f'a recorder moved to {target}')
     loopback = s.start(['pw-loopback', '--capture', MONO_MIC, '--capture-props', '{ node.passive = true }',
                         '--playback-props', f'{{ node.name = {LOOPBACK_MIC} media.class = Audio/Source }}'], 'loopback')
     wait_for(lambda: s.props_of(LOOPBACK_MIC), 'the loopback microphone')
@@ -1971,7 +1999,7 @@ def check_canceler_on_demand(s):
     s.set_entry(ECHO_CANCEL, None)
     told_canceler(s, False, 'off', 'the canceler off')
     print('Canceler: the microphone stays suspended while sound plays, is metered or is recorded and while another '
-          'microphone is, and runs only while a recorder of its own or of a loopback of it does')
+          'microphone is, and runs only while a recorder of its own, moved, linked by hand or of a loopback, does')
 
 
 def check_told_kept(s):

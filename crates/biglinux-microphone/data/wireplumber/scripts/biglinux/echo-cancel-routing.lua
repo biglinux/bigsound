@@ -81,11 +81,6 @@ local function is_real_capture_stream (props)
   if props ["stream.monitor"] == "true" then
     return false
   end
-  -- A program recording what an output plays, as a screen recorder does,
-  -- hears no microphone.
-  if props ["stream.capture.sink"] == "true" then
-    return false
-  end
   if props ["node.link-group"] ~= nil then
     return false
   end
@@ -96,24 +91,23 @@ local function is_real_capture_stream (props)
   return true
 end
 
-local function lookup_item (om, id)
-  return om:lookup { type = "SiLinkable", Constraint { "id", "=", id, type = "gobject" } }
-end
-
--- Whether a recording stream hears the source `si`: linked to it, or to
--- the source of a filter that records it, whose two nodes share a
--- `node.link-group`. `heard` holds the items already asked about.
--- `gone_id` is a link that is being removed right now, which the object
--- manager still holds.
-local function is_recorded (om, si, gone_id, heard)
+-- Whether a recording stream hears the source `si`: linked to it, by
+-- WirePlumber or by hand, or to the source of a filter that records it,
+-- whose two nodes share a `node.link-group`. `heard` holds the items
+-- already asked about. `gone` is the object.serial of a link that is being
+-- removed right now, which the object manager still holds.
+local function is_recorded (source, om, si, gone, heard)
   if heard [si.id] then
     return false
   end
   heard [si.id] = true
-  for silink in om:iterate { type = "SiLink" } do
-    local recorder = silink.id ~= gone_id
-        and silink.properties:get_int ("out.item.id") == si.id
-        and lookup_item (om, silink.properties:get_int ("in.item.id"))
+  for link in source:call ("get-object-manager", "link"):iterate {
+    Constraint { "link.output.node", "=", si.properties ["node.id"], type = "pw-global" },
+  } do
+    local recorder = link.properties ["object.serial"] ~= gone and om:lookup {
+      type = "SiLinkable",
+      Constraint { "node.id", "=", link.properties ["link.input.node"] },
+    }
     if recorder then
       if is_real_capture_stream (recorder.properties) then
         return true
@@ -122,7 +116,7 @@ local function is_recorded (om, si, gone_id, heard)
       if group ~= nil then
         for other in om:iterate { type = "SiLinkable" } do
           if other.properties ["node.link-group"] == group
-              and is_recorded (om, other, gone_id, heard) then
+              and is_recorded (source, om, other, gone, heard) then
             return true
           end
         end
@@ -211,9 +205,9 @@ local function lookup_node_by_name (om, name)
   return nil
 end
 
-local function is_canceler_recorded (om, gone_id)
+local function is_canceler_recorded (source, om, gone)
   local canceler = lookup_node_by_name (om, EC_SOURCE_NAME)
-  return canceler ~= nil and is_recorded (om, canceler, gone_id, {})
+  return canceler ~= nil and is_recorded (source, om, canceler, gone, {})
 end
 
 local function is_physical_sink (si)
@@ -377,7 +371,7 @@ SimpleEventHook {
       return
     end
 
-    if not is_canceler_recorded (om) then
+    if not is_canceler_recorded (source, om) then
       -- Nobody records from the canceler: leave its capture unlinked so
       -- the physical mic can suspend. The aec-gate hooks below schedule a
       -- rescan the moment a recording stream is linked to it.
@@ -453,7 +447,7 @@ SimpleEventHook {
       return
     end
 
-    if not is_canceler_recorded (om) then
+    if not is_canceler_recorded (source, om) then
       -- Keeping the reference tap linked would drag the module's
       -- link-group (and the physical mic) into RUNNING whenever audio
       -- plays. Gate it together with the capture side.
@@ -534,8 +528,7 @@ SimpleEventHook {
   name = "biglinux/aec-gate-link-added",
   interests = {
     EventInterest {
-      Constraint { "event.type", "=", "session-item-added" },
-      Constraint { "event.session-item.interface", "=", "link" },
+      Constraint { "event.type", "=", "link-added" },
     },
   },
   execute = function (event)
@@ -543,7 +536,7 @@ SimpleEventHook {
     local om = source:call ("get-object-manager", "session-item")
     local capture = lookup_node_by_name (om, EC_CAPTURE_NODE_NAME)
     if capture == nil or lutils:get_flags (capture.id).peer_id ~= nil
-        or not is_canceler_recorded (om) then
+        or not is_canceler_recorded (source, om) then
       return
     end
     source:call ("schedule-rescan", "linking")
@@ -559,13 +552,13 @@ SimpleEventHook {
   name = "biglinux/aec-gate-link-removed",
   interests = {
     EventInterest {
-      Constraint { "event.type", "=", "session-item-removed" },
-      Constraint { "event.session-item.interface", "=", "link" },
+      Constraint { "event.type", "=", "link-removed" },
     },
   },
   execute = function (event)
-    local om = event:get_source ():call ("get-object-manager", "session-item")
-    if is_canceler_recorded (om, event:get_subject ().id) then
+    local source = event:get_source ()
+    local om = source:call ("get-object-manager", "session-item")
+    if is_canceler_recorded (source, om, event:get_subject ().properties ["object.serial"]) then
       return
     end
     for _, name in ipairs { EC_CAPTURE_NODE_NAME, EC_SINK_NODE_NAME } do

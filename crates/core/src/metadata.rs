@@ -152,8 +152,9 @@ fn carry(entry: &mut serde_json::Value, corrections: &Corrections) {
 /// correction nodes, the equalizer curve and headphone voicing off under a
 /// headphone correction (see `crate::profiles::corrected_base`), and the
 /// limiter on while they hold peaks. `processing.lua` lays them over
-/// Automatic's pick when it is another profile than the entry plays; the
-/// ceiling stays the pick's, at or below [`HELD_CEILING_DB`] in each.
+/// Automatic's pick when it is another profile than the entry plays, and
+/// with the limiter on holds the pick's ceiling at [`HELD_CEILING_DB`] or
+/// below.
 fn carried_values(corrections: &Corrections) -> BTreeMap<String, f64> {
     let mut carried: BTreeMap<String, f64> = correction_values(corrections.channels().as_ref())
         .into_iter()

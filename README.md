@@ -41,7 +41,7 @@ libadwaita 1.10, libmysofa, FFTW and the noise reduction models of
 `speech-enhancement-native`; the package installs what is missing. The
 optional `voxlock-native` adds **Only my voice** to the microphone.
 The optional `voice-isolator-native` adds **Maximum**, a noise filter quality
-that keeps your voice alone, on a processor with AVX2.
+that keeps your voice alone, on a processor with AVX2 and FMA.
 
 The `bigsound` package replaces `biglinux-noise-reduction-pipewire` and
 `biglinux-microphone`: the microphone's noise filter comes with it, with the
@@ -67,7 +67,8 @@ To build and install from source, see
    with its AI model, **Light** (DFN3), **High quality** (DPDFNet) or
    **Maximum** (Voice Isolator, an optional package), and turn on **Only my
    voice**, which records your voice once and keeps other voices out.
-   The microphone's volume follows the nearest voice while a program records.
+   With **Adjust the volume automatically** on, the microphone's volume
+   follows the nearest voice while a program records.
 6. In **Programs**, change each program's volume and device, and turn on
    **Voice** to clean up the voice of a program or tab.
 7. In **Devices**, see the sound cards and the Bluetooth headphones, with

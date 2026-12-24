@@ -53,7 +53,7 @@ BigSound's mirror, which WirePlumber's script plays.
 | 12 | `set only-my-voice on` before a voice is recorded |
 | 13 | `voice-print record` heard less than 3 s of voice; the earlier voice stays |
 | 14 | `voice-print record` was cancelled; the earlier voice stays |
-| 15 | Another program holds the lock of the settings, or another `calibrate` runs: nothing changed, try again |
+| 15 | Another program holds the lock of the settings, or another `calibrate` runs: nothing was saved, try again. A `calibrate` that could not save may have changed the microphone's volume already, and says so |
 | 16 | The settings are saved, but the microphones do not follow them yet; `apply` publishes them again |
 | 17 | The settings file cannot be read: nothing changed; mend the file or move it away |
 
@@ -67,7 +67,7 @@ field of `settings.json`; `microphone set` takes the chain keys only (marked
 | --- | --- | --- |
 | `mic` | `mic_bypass` (inverted); turning it on also turns `noise_reduction.enabled` on when no effect would run | switch |
 | `denoiser` *chain* | `noise_reduction.enabled`; on also clears `mic_bypass` | switch |
-| `model` *chain* | `noise_reduction.model`; another model also sets `noise_reduction.voice_sensitivity` to its own, 3 for `dfn3` and `voice-isolator` and 1 for `dpdfnet`, unless `voice-sensitivity` comes after it. `voice-isolator` (Maximum) is refused without its plugin, from the optional `voice-isolator-native` package, or on a processor without AVX2; it plays only while the noise filter is on, `dfn3` in its place otherwise. `voice-isolator-vulkan` is the same on a graphics card, refused also without one that has Vulkan 1.3 | `dfn3`, `dpdfnet`, `voice-isolator`, `voice-isolator-vulkan` |
+| `model` *chain* | `noise_reduction.model`; another model also sets `noise_reduction.voice_sensitivity` to its own, 3 for `dfn3` and `voice-isolator` and 1 for `dpdfnet`, unless `voice-sensitivity` comes after it. `voice-isolator` (Maximum) is refused without its plugin, from the optional `voice-isolator-native` package, or on a processor without AVX2 and FMA; it plays only while the noise filter is on, `dfn3` in its place otherwise. `voice-isolator-vulkan` is the same on a graphics card, refused also without F16C or a card that has Vulkan 1.3 | `dfn3`, `dpdfnet`, `voice-isolator`, `voice-isolator-vulkan` |
 | `only-my-voice` *chain* | `noise_reduction.only_my_voice`: VoxLock after the noise filter, or alone while it is off; on also clears `mic_bypass` | switch (statuses 10 to 12) |
 | `mic-intensity` *chain* | `noise_reduction.strength` | percentage |
 | `silence-gate` | `noise_reduction.silence_depth`, 0 to 40 dB | percentage |

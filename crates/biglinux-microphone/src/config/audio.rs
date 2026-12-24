@@ -266,7 +266,7 @@ impl DeviceCalibration {
     }
 
     /// Forget the window. The everyday volume stays: it is a different fact.
-    pub fn clear_window(&mut self) {
+    fn clear_window(&mut self) {
         self.min_volume = None;
         self.max_volume = None;
     }
@@ -323,6 +323,22 @@ pub struct MicCalibrationConfig {
 }
 
 impl MicCalibrationConfig {
+    /// Forget the window of the microphone `name`, which stays leveled where
+    /// the window alone turned that on.
+    pub fn clear_window(&mut self, name: &str) {
+        let followed = self.follows(name);
+        let Some(device) = self.devices.get_mut(name) else {
+            return;
+        };
+        device.clear_window();
+        if followed
+            && !self.follows(name)
+            && let Some(device) = self.devices.get_mut(name)
+        {
+            device.automatic = Some(true);
+        }
+    }
+
     /// Whether the level daemon moves the volume of the microphone `name`, a
     /// `node.name`: what the person chose, else yes where they drew limits
     /// or where [`leveled_by_default`](bigsound_core::microphone_leveling::leveled_by_default).
@@ -827,6 +843,8 @@ mod tests {
         let device = kept.devices.entry(PRO.into()).or_default();
         device.set_window_percent(80.0, 120.0).unwrap();
         assert!(kept.follows(PRO));
+        kept.clear_window(PRO);
+        assert!(kept.follows(PRO), "dropping the limits keeps the leveling");
         let device = kept.devices.entry(PRO.into()).or_default();
         device.automatic = Some(false);
         device.start_round(1.0, None);

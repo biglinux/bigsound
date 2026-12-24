@@ -1557,13 +1557,13 @@ def check_calibration_learns_timbre(s):
     assert report['timbre_saved'] is True, said
     # The daemon takes the pass's end within a quarter of a second.
     time.sleep(1)
+    assert daemon.poll() is None, (s.tmp / 'agc-calibrated.log').read_text(errors='replace')
     daemon.terminate()
     daemon.wait(timeout=5)
     s.start(['pw-record', '--target', MONO_MIC, os.devnull], 'recorder-mono-calibrated')
     saved = json.loads(curves.read_text(encoding='utf-8'))[PIPE_MIC]
     assert any(saved.get(way, {}).get('enrolled') for way in ('direct', 'canceled')), saved
-    assert PIPE_MIC in curves.read_text(encoding='utf-8') and curves.stat().st_mode & 0o777 == 0o600, \
-        (curves.read_text(), oct(curves.stat().st_mode))
+    assert curves.stat().st_mode & 0o777 == 0o600, oct(curves.stat().st_mode)
     print('Calibration: the timbre learned after the volume is kept in a private file, SIGTERM keeps the volume alone, '
           'the level daemon leaves the timbre')
 

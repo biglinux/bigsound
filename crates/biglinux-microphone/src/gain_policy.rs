@@ -269,13 +269,13 @@ impl GainPolicy {
         {
             return Err("external gain is outside the configured actuator range".into());
         }
-        self.gain_db = applied_db.clamp(self.config.min_digital_db, self.config.max_boost_db);
+        self.drop_pending(applied_db);
         Ok(())
     }
 
     /// Forget the gain not applied yet: go on from `applied_db`, or from the
     /// bound nearest to it.
-    pub fn drop_pending(&mut self, applied_db: f64) {
+    pub(crate) fn drop_pending(&mut self, applied_db: f64) {
         self.gain_db = applied_db.clamp(self.config.min_digital_db, self.config.max_boost_db);
     }
 

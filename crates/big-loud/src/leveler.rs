@@ -157,6 +157,11 @@ impl Leveler {
         self.amount == 0.0 && self.gain_db == 0.0
     }
 
+    /// Off, its last gain still easing back to unity.
+    pub(crate) fn leaving(&self) -> bool {
+        self.amount == 0.0 && !self.idle()
+    }
+
     /// The loudness of the last `blocks` blocks, in LUFS.
     fn loudness(&self, blocks: usize) -> f32 {
         let blocks = blocks.min(self.count);

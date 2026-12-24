@@ -270,6 +270,10 @@ that prefix. A Bluetooth headphone and an ALSA one still behind a prefix
 get only the eight ports: programs read two channels of them, and those that
 send more are placed all the same.
 
+The card's `Route` keeps two volumes, so a mixer that lists every channel
+shows the headphone's other six at 0 %. Nothing plays quieter for it: the
+graph has placed them in the front pair before the volume.
+
 A device that does not open that way, as when the ALSA file is not
 installed, fails once: the script puts the output back in stereo and leaves
 it there while its node lives. While several outputs play at once, headphones

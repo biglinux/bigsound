@@ -101,6 +101,10 @@ fn main_pkgbuild_installs_wireplumber_files() {
             "crates/biglinux-microphone/data/wireplumber/wireplumber.conf.d/60-biglinux-echo-cancel-routing.conf",
             "usr/share/wireplumber/wireplumber.conf.d/60-biglinux-echo-cancel-routing.conf",
         ),
+        (
+            "configs/alsa/70-bigsound-surround.conf",
+            "usr/share/alsa/alsa.conf.d/70-bigsound-surround.conf",
+        ),
     ] {
         let original = root.join(source);
         let installed = package.join(path);
@@ -115,6 +119,11 @@ fn main_pkgbuild_installs_wireplumber_files() {
         assert_eq!(mode & 0o444, 0o444, "{path} must be readable");
         assert_eq!(mode & 0o6022, 0, "unsafe installed permissions for {path}");
     }
+    assert_eq!(
+        fs::read_link(package.join("etc/alsa/conf.d/70-bigsound-surround.conf")).unwrap(),
+        Path::new("/usr/share/alsa/alsa.conf.d/70-bigsound-surround.conf"),
+        "ALSA reads what /etc/alsa/conf.d links"
+    );
     // Every script, configuration and unit of the checkout ships.
     for (source, installed) in [
         (

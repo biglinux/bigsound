@@ -346,8 +346,15 @@ async fn add_player(
                 return;
             };
             let mut list = players.players.borrow_mut();
-            // Reading outlives a page hidden meanwhile, which followed it.
-            if players.connection.borrow().is_none() || list.len() >= PLAYERS_LIMIT {
+            // Reading outlives a page hidden meanwhile, which followed it, and
+            // may end once the page shows again, following on another
+            // connection.
+            let followed = players
+                .connection
+                .borrow()
+                .as_ref()
+                .is_some_and(|now| now.unique_name() == connection.unique_name());
+            if !followed || list.len() >= PLAYERS_LIMIT {
                 return;
             }
             list.insert(bus, player);

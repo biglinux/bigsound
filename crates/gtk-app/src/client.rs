@@ -329,19 +329,24 @@ fn apply_one(sound: &mut Sound, command: Command) -> Result<(), Error> {
         Command::RestoreMicrophoneDefaults => microphone_chains::reset_preferences(),
         Command::Chain(owner, sets) => microphone_chains::set(&owner, &sets).inspect_err(|_| {
             // The mirror holds what was dragged: back to the files.
-            let restored = sound.change_mirror(|files, written| {
-                let owned = |key: &str| files.microphone_chains.get(key).is_some();
-                let entry = match &owner {
-                    Owner::Microphone(key) if !owned(key) => None,
-                    _ => Some(microphone_chains::render(&owner, &[])?),
-                };
-                let mut entries = vec![(owner.entry_key(), entry)];
-                if owner == Owner::Every {
-                    for key in microphones_of(written).filter(|key| !owned(key)) {
-                        let learned = Owner::Microphone(key.to_owned());
-                        let entry = microphone_chains::render(&learned, &[])?;
-                        entries.push((learned.entry_key(), Some(entry)));
+            let restored = sound.change_mirror(|_, written| {
+                let mut entries = Vec::new();
+                let microphones: Vec<String> = match &owner {
+                    Owner::Every => {
+                        let every = microphone_chains::render(&owner, &[])?;
+                        entries.push((owner.entry_key(), Some(every)));
+                        microphones_of(written).map(str::to_owned).collect()
                     }
+                    Owner::Microphone(key) => vec![key.clone()],
+                };
+                for (key, view) in microphone_chains::show(&microphones)? {
+                    let microphone = Owner::Microphone(key);
+                    let entry = if view.own || !view.mic_eq_learned.is_empty() {
+                        Some(microphone_chains::render(&microphone, &[])?)
+                    } else {
+                        None
+                    };
+                    entries.push((microphone.entry_key(), entry));
                 }
                 Ok(entries)
             });

@@ -189,7 +189,7 @@ fn check_loaded_canceler(report: &mut Report) {
         AecReference::Linked => report.check(
             "AEC reference linked to physical ALSA sink",
             true,
-            "pw-link -l echo-cancel-sink",
+            "pw-link -l | grep -A1 echo-cancel-sink",
         ),
         AecReference::NothingPlaying => println!(
             "[skip] AEC reference: nothing is playing, so there is no speaker \
@@ -202,7 +202,7 @@ fn check_loaded_canceler(report: &mut Report) {
         AecReference::Missing => report.check(
             "AEC reference linked to physical ALSA sink",
             false,
-            "pw-link -l echo-cancel-sink",
+            "pw-link -l | grep -A1 echo-cancel-sink",
         ),
     }
 }

@@ -123,6 +123,8 @@ class Notifications:
         self.sent, self.closed, self.lock = [], [], threading.Lock()
         # A frozen desktop's server: it takes calls and answers none.
         self.frozen = False
+        # Until this time (`time.monotonic`) it closes no notification.
+        self.refuses_until = 0.0
         ready = threading.Event()
         threading.Thread(target=self.serve, args=(ready,), daemon=True).start()
         assert ready.wait(5), 'notification server'
@@ -148,6 +150,9 @@ class Notifications:
             if method == 'Notify':
                 self.sent.append(params.unpack())
                 reply = self.glib.Variant('(u)', (len(self.sent),))
+            elif time.monotonic() < self.refuses_until:
+                invocation.return_dbus_error('org.freedesktop.DBus.Error.AccessDenied', 'busy')
+                return
             else:
                 self.closed.append(params.unpack()[0])
                 reply = None
@@ -675,6 +680,8 @@ def check_fault_marks_alone(s, manager, server, faults):
                     'the failure told once the server came')
     for file in (*failing.values(), loud, late):
         file.unlink()
+    # No event follows the refusals: only another try withdraws it.
+    server.refuses_until = time.monotonic() + 3
     reset = s.cli('reset-faults').split()
     assert reset == ['big_bass', 'big_clarity', 'big_eq', 'big_loud'], reset
     wait_for(lambda: told in server.counts()[1], 'the notification withdrawn by the command')
@@ -685,7 +692,7 @@ def check_fault_marks_alone(s, manager, server, faults):
     wait_for(lambda: manager.ran('bigsound-faults.service', after=first), 'notify-faults exits after the command')
     print('Units: plugins are marked beside a frozen notification server and a damaged settings file, told of '
           'once a server that was not there came, and '
-          'bigsound reset-faults withdraws the notification')
+          'bigsound reset-faults withdraws the notification, again where the server refused')
 
 
 def check_reset_overtaken(s, manager, server, faults):

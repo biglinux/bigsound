@@ -183,7 +183,6 @@ pub fn run(identity: Identity) -> Result<()> {
     loop {
         let deferred = restart_canceler(identity, &canceler);
         let standing = faults::standing(&dir);
-        let labels = not_reset(&standing, &mut reset);
         // A reset made elsewhere may have read the mirror before a mark made
         // here reached it, so its marks are removed here too.
         if marks_left {
@@ -193,12 +192,18 @@ pub fn run(identity: Identity) -> Result<()> {
                 told = Told::default();
             } else {
                 marks_left = tried < TRIES;
+                if !marks_left {
+                    // No reset after all: what still stands counts again.
+                    reset.clear();
+                }
             }
         }
+        let labels = not_reset(&standing, &mut reset);
         let marked = mark(identity, &labels);
-        if standing.is_empty() && shown.load(Ordering::Acquire) != 0 && !marks_stand(identity) {
-            withdraw(&conn, &shown);
-        }
+        let withdrawn = !standing.is_empty()
+            || shown.load(Ordering::Acquire) == 0
+            || marks_stand(identity)
+            || withdraw(&conn, &shown);
         let failed = faults::modules(&labels);
         let newly = told.newly(&failed);
         // systemd starts this again while any file stands, a reset one too.
@@ -208,7 +213,7 @@ pub fn run(identity: Identity) -> Result<()> {
             && shown.load(Ordering::Acquire) == 0
             && deferred.is_none()
             && !marks_left;
-        let mut done = marked && !marks_left;
+        let mut done = marked && withdrawn && !marks_left;
         if !newly.is_empty() && !tell(&conn, &shown, &newly) {
             told.forget(&newly);
             done = false;
@@ -284,24 +289,23 @@ fn forget_marks(identity: Identity, conn: &zbus::Connection, shown: &AtomicU32) 
     true
 }
 
-/// Close the notification on screen, if any.
-fn withdraw(conn: &zbus::Connection, shown: &AtomicU32) {
+/// Close the notification on screen, if any; whether none is left.
+fn withdraw(conn: &zbus::Connection, shown: &AtomicU32) -> bool {
     // Forgotten only once the server holds it no more: one still on screen
     // keeps its id, so its signals are still heard and the process waits for
     // it.
     let id = shown.load(Ordering::Acquire);
-    if id != 0 {
-        let forget = match zbus::block_on(close(conn, id)) {
-            Ok(()) => true,
-            Err(e) => {
-                redact::warn(&format!("withdrawing the failure notification: {e}"));
-                gone(&e)
-            }
-        };
-        if forget {
-            let _ = shown.compare_exchange(id, 0, Ordering::AcqRel, Ordering::Acquire);
+    if id == 0 {
+        return true;
+    }
+    if let Err(e) = zbus::block_on(close(conn, id)) {
+        redact::warn(&format!("withdrawing the failure notification: {e}"));
+        if !gone(&e) {
+            return false;
         }
     }
+    let _ = shown.compare_exchange(id, 0, Ordering::AcqRel, Ordering::Acquire);
+    true
 }
 
 /// Whether a call to the notification server that failed with `e` leaves no

@@ -815,9 +815,12 @@ mod tests {
         let next = || events.recv_timeout(Duration::from_secs(5)).unwrap();
         std::fs::write(dir.path().join("12-ab"), b"big_loud").unwrap();
         assert!(matches!(next(), Event::Folder));
-        std::fs::write(dir.path().join("reset-1700000000123456789"), b"").unwrap();
+        let reset = dir.path().join("reset-1700000000123456789");
+        std::fs::write(&reset, b"").unwrap();
         let at = std::time::UNIX_EPOCH + Duration::from_nanos(1_700_000_000_123_456_789);
         assert!(matches!(next(), Event::Reset(told) if told == at));
+        std::fs::remove_file(&reset).unwrap();
+        assert!(matches!(next(), Event::Folder), "one file is one reset");
     }
 
     #[test]

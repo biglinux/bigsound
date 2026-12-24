@@ -811,7 +811,10 @@ local function entry_of (output)
     return entry
   end
   local own = automatic and devices:get (PROFILE .. automatic)
-  local pick = own and Json.Raw (own):parse () or automatic and bundled [automatic]
+  local pick = own and Json.Raw (own):parse ()
+  if type (pick) ~= "table" then
+    pick = automatic and bundled [automatic]
+  end
   if not pick or automatic == ORIGINAL or type (entry) ~= "table"
       or type (entry.carried) ~= "table" then
     return pick
@@ -2064,6 +2067,15 @@ local function widening_of (properties)
   return true, path, wide
 end
 
+-- Note that `node` has `channels`, 0 while nothing told them, and whether
+-- it can show itself as 7.1.
+local function note_channels (node, channels)
+  node.channels, node.widens = channels, false
+  if node.output and channels == #STEREO then
+    node.widens, node.device_path, node.wide_device = widening_of (node.proxy.properties)
+  end
+end
+
 -- WirePlumber makes an output's session item after its node, and sets it up
 -- again, with the ports its device has then, for a node.features.audio
 -- setting; only through it the ports can be set.
@@ -2082,6 +2094,13 @@ changed ("item-changed", {
       if added then
         if node.wide then
           node.wide = nil
+        end
+        -- A BlueZ node names no channels: the item's ports are its device's,
+        -- but for the one of all outputs in mono.
+        if node.channels == 0 and not takes_mono (item) then
+          local format = item:get_ports_format ()
+          format = format and format:parse ().properties
+          note_channels (node, format and format.channels or 0)
         end
         sync (event:get_source ())
       end
@@ -2159,11 +2178,8 @@ changed ("node-added", { output ("node-added"), reference ("node-added"), microp
     node.form_factor = device and device.properties ["device.form-factor"]
     -- ALSA's nodes name both; audio.position is "[ FL FR ]" or "FL,FR".
     local _, positions = (properties ["audio.position"] or ""):gsub ("%w+", "")
-    node.channels = tonumber (properties ["audio.channels"]) or positions
-    node.wide, node.widens = false, false
-    if node.output and node.channels == #STEREO then
-      node.widens, node.device_path, node.wide_device = widening_of (properties)
-    end
+    node.wide = false
+    note_channels (node, tonumber (properties ["audio.channels"]) or positions)
     follow_route (event:get_source (), node)
   else
     node.reference = true

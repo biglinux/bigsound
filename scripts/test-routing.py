@@ -577,10 +577,13 @@ class Machine(AudioSession):
                           'audio.position': '[ FL FR ]'})
             self.run('pw-cli', 'create-node', 'adapter', json.dumps(props))
         else:
+            # A BlueZ node names no channels.
+            if device != SPEAKER:
+                props['audio.position'] = f"[ {POSITION.get(device, 'FL FR')} ]"
             self.run('pw-cli', 'create-node', 'adapter',
                      '{ factory.name = support.null-audio-sink node.name = %s node.description = %s '
-                     'media.class = Audio/Sink audio.position = [ %s ] object.linger = true %s }'
-                     % (device, device, POSITION.get(device, 'FL FR'), ' '.join(f'{k} = {v}' for k, v in props.items())))
+                     'media.class = Audio/Sink object.linger = true %s }'
+                     % (device, device, ' '.join(f'{k} = {v}' for k, v in props.items())))
         # pipewire-pulse lists a sink after PipeWire does; choosing it before
         # then fails.
         wait_for(lambda: device in self.nodes() and device in self.sinks(), device + ' appears')
@@ -860,21 +863,25 @@ def check_mono_speaker(m):
 
 def check_own_included_profile(m):
     """A file of the person's under an included profile's name plays in
-    Automatic, once published."""
-    m.cli('profile', 'auto')
-    assert 'choice: automatic' in m.cli('status')
+    Automatic, once published, on a speaker nobody chose anything for; what
+    is published under that name and is no profile leaves the included one."""
     own = next(path for path in (m.config / 'bigsound/profiles').glob('*.json')
-               if json.loads(path.read_text(encoding='utf-8'))['name'] == PROFILE[LAPTOP])
+               if json.loads(path.read_text(encoding='utf-8'))['name'] == PROFILE[SPEAKER])
     kept = own.read_text(encoding='utf-8')
     profile = json.loads(kept)
     profile['params']['bigbass:mix'] = 0.9
     own.write_text(json.dumps(profile), encoding='utf-8')
     m.cli('sync')
-    wait_for(lambda: m.graph_holds(LAPTOP, profile['params']), 'the person\'s own Laptop Speaker plays in Automatic')
+    m.connect(SPEAKER)
+    m.sound_menu(SPEAKER)
+    wait_for(lambda: m.graph_holds(SPEAKER, profile['params']), 'the person\'s own Bluetooth plays in Automatic')
+    m.run('pw-metadata', '-n', 'bigsound-devices', '0', f'profile.{PROFILE[SPEAKER]}', '5', 'Spa:String:JSON')
+    m.expect(SPEAKER, 'a number published as a profile: the included one plays', others=[SPEAKER])
     own.write_text(kept, encoding='utf-8')
     m.cli('sync')
-    m.expect(LAPTOP, 'the person\'s copy of an included profile plays in Automatic')
-    m.cli('profile', 'apply', PROFILE[LAPTOP])
+    m.sound_menu(LAPTOP)
+    m.disconnect(SPEAKER)
+    m.expect(LAPTOP, 'the laptop again after the speaker')
 
 
 def check_graph_while_suspended(m):
@@ -926,6 +933,7 @@ def check_bluetooth(m):
     held = dict(m.profiles['Headphones'], **{'bigloud:limiter': 1, 'bigloud:ceiling_db': -1.5})
     wait_for(lambda: m.cli('profile', 'active').strip() == 'Headphones' and m.graph_holds(SPEAKER, held),
              'the speaker taken for a headphone plays Headphones, its limiter held for Bluetooth')
+    wait_for(lambda: m.inputs_of(SPEAKER)[0] == sorted(SURROUND), 'the Bluetooth headphone takes 7.1')
     status = m.cli('status')
     assert 'kind:' not in status and 'choice: automatic' in status, status
     print('ok - a Bluetooth output taken for a headphone plays the Headphones profile in Automatic')
@@ -933,6 +941,7 @@ def check_bluetooth(m):
     m.cli('device', 'dismiss', SPEAKER)
     assert 'kind:' not in m.cli('status')
     m.expect(SPEAKER, 'back to its kind: the Bluetooth profile, and the question dismissed', others=[SPEAKER])
+    wait_for(lambda: m.inputs_of(SPEAKER)[0] == ['FL', 'FR'], 'the Bluetooth speaker takes stereo')
     m.sound_menu(LAPTOP)
     m.expect(LAPTOP, 'laptop chosen again: it stays the output and the speaker keeps its own profile',
              others=[SPEAKER])

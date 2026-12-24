@@ -1862,8 +1862,8 @@ def check_canary(s):
     wait_for(lambda: mirror_saved(s), 'the mirror saved')
     for count in (1, 2):
         crash_and_restart(s)
-        wait_for(lambda count=count: canary_count(s) == count, f'start {count} counted')
-        assert s.canary_counts().get(LOUD_LABEL) == count, s.canary_counts()
+        wait_for(lambda count=count: canary_count(s) == count and s.canary_counts().get(LOUD_LABEL) == count,
+                 f'start {count} counted for every plugin')
     crash_and_restart(s)
     wait_for(lambda: str(s.metadata(DEVICES).get(MARK)) == '1', 'the canary marks the filter')
     wait_for(lambda: s.node_state(MONO_MIC) == 'running', 'the microphone recorded')

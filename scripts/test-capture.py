@@ -552,23 +552,18 @@ def check_low_microphone_leveled(s):
     s.set_entry(SWITCH, 1)
 
 
-def end_moving_recorders(s):
-    """End the recorders WirePlumber moves with the default microphone: one's
-    microphone went, the other's was the default itself
-    (linking.follow-default-target)."""
-    for recorder in s.children:
-        if recorder.args[:2] == ['pw-record', '--target'] and recorder.args[2] in (TONE_SOURCE, MONO_MIC) \
-                and recorder.poll() is None:
-            recorder.terminate()
-            recorder.wait(timeout=5)
-
-
 def check_only_recorders_wake_the_level(s):
     """With nobody recording the default microphone, the level daemon opens
     and adjusts nothing: not for a program that records another microphone,
     not for a volume meter, whether it keeps the microphone running or not."""
     default = ('pw-metadata', '-n', 'default', '0', 'default.configured.audio.source')
-    end_moving_recorders(s)
+    # WirePlumber moves these with the default: one's microphone went, the
+    # other's was the default itself (linking.follow-default-target).
+    for recorder in s.children:
+        if recorder.args[:2] == ['pw-record', '--target'] and recorder.args[2] in (TONE_SOURCE, MONO_MIC) \
+                and recorder.poll() is None:
+            recorder.terminate()
+            recorder.wait(timeout=5)
     s.run('pactl', 'set-source-volume', PIPE_MIC, '40%')
     s.run(*default, json.dumps({'name': PIPE_MIC}), 'Spa:String:JSON')
     wait_for(lambda: s.node_state(PIPE_MIC) != 'running', 'the default microphone at rest')
@@ -1540,7 +1535,11 @@ def check_calibration_learns_timbre(s):
     kept = calibrations(s)[PIPE_MIC]['volume']
     assert abs(kept - report['volume']) < 1e-6 and abs(source_percent(s, PIPE_MIC) - 100 * kept) <= 1, (kept, report)
     assert not curves.exists(), curves.read_text()
-    end_moving_recorders(s)
+    # Recorders of a microphone that was the default follow it to this one.
+    others = [child for child in s.children if child.args[0] == 'pw-record' and child.poll() is None]
+    for other in others:
+        other.terminate()
+        other.wait(timeout=5)
     s.run('pactl', 'set-default-source', PIPE_MIC)
     recorder = s.start(['pw-record', '--target', PIPE_MIC, os.devnull], 'calibrate-recorder')
     daemon = s.start([str(s.target / 'biglinux-microphone-cli'), 'agc'], 'agc-calibrated')
@@ -1560,7 +1559,8 @@ def check_calibration_learns_timbre(s):
     assert daemon.poll() is None, (s.tmp / 'agc-calibrated.log').read_text(errors='replace')
     daemon.terminate()
     daemon.wait(timeout=5)
-    s.start(['pw-record', '--target', MONO_MIC, os.devnull], 'recorder-mono-calibrated')
+    for index, other in enumerate(others):
+        s.start(other.args, f'recorder-calibrated-{index}')
     saved = json.loads(curves.read_text(encoding='utf-8'))[PIPE_MIC]
     assert any(saved.get(way, {}).get('enrolled') for way in ('direct', 'canceled')), saved
     assert curves.stat().st_mode & 0o777 == 0o600, oct(curves.stat().st_mode)

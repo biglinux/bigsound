@@ -176,7 +176,7 @@ impl Plugin<PORT_COUNT> for Instance {
         if reset || microphone != self.microphone {
             self.microphone = microphone;
             self.processor
-                .expect_even_lift_db(self.lift.read(microphone).unwrap_or(0.0));
+                .expect_even_lift_db(self.lift.begin(microphone).unwrap_or(0.0));
         }
         if microphone != 0
             && let Some(lift_db) = self.processor.even_lift_db()

@@ -209,15 +209,26 @@ impl Silence {
         }
     }
 
-    /// Say the silence of the output in use while the sound is heard on
-    /// another place: that it is muted, or nothing, its volume being in
-    /// sight.
-    pub fn say_of_one_place(self, graph: &Graph) -> Option<Said> {
-        let Silence::Muted(node) = self else {
-            return None;
-        };
-        let name = graph.node(node).map(|node| naming(graph, node).name)?;
-        Some(Said::muted(&name, node))
+    /// Say the silence while another place plays too: that the output in use
+    /// is muted, or nothing of it else, its volume being in sight; a silent
+    /// program is silent on every place.
+    pub fn say_of_one_place(
+        self,
+        graph: &Graph,
+        program_name: &dyn Fn(&Node) -> String,
+    ) -> Option<Said> {
+        match self {
+            Silence::Muted(node) => {
+                let name = graph.node(node).map(|node| naming(graph, node).name)?;
+                Some(Said::muted(&name, node))
+            }
+            Silence::ProgramMuted(_) | Silence::ProgramZero(_) => {
+                Some(self.say(graph, program_name))
+            }
+            Silence::NoOutput | Silence::CardOff(..) | Silence::Unplugged(_) | Silence::Zero(_) => {
+                None
+            }
+        }
     }
 }
 
@@ -451,6 +462,16 @@ mod tests {
             let said = silence.say(&graph, &name);
             assert_eq!(said.fix, fix, "{silence:?}");
             assert!(!said.sentence.is_empty() && !said.action.is_empty());
+        }
+        // While another place plays too, only what silences it as well.
+        for (silence, told) in [
+            (Silence::Zero(SINK), false),
+            (Silence::Muted(SINK), true),
+            (Silence::ProgramMuted(GAME), true),
+            (Silence::ProgramZero(GAME), true),
+        ] {
+            let said = silence.say_of_one_place(&graph, &name);
+            assert_eq!(said.is_some(), told, "{silence:?}");
         }
         let said = Silence::ProgramMuted(GAME).say(&graph, &name);
         assert_eq!(said.sentence, "Jogo is muted");

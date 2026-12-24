@@ -594,7 +594,7 @@ impl Hero {
             .then(|| silence::silence(graph))
             .flatten();
         let said = if self.heard_elsewhere(sink.map(|sink| sink.id)) {
-            silence.and_then(|silence| silence.say_of_one_place(graph))
+            silence.and_then(|silence| silence.say_of_one_place(graph, &*self.program_name))
         } else {
             silence.map(|silence| silence.say(graph, &*self.program_name))
         };

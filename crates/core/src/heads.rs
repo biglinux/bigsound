@@ -389,13 +389,12 @@ fn store(
     storing.lock().map_err(|e| failed("locking", models, e))?;
     // A directory without its SOFA file or name is what an interrupted
     // removal left: it would refuse the model for good.
-    if find_in(models, &sha256).is_none()
-        && let Err(e) = std::fs::remove_dir_all(&model)
-        && e.kind() != std::io::ErrorKind::NotFound
-    {
-        return Err(failed("removing", &model, e));
-    }
     if find_in(models, &sha256).is_none() {
+        if let Err(e) = std::fs::remove_dir_all(&model)
+            && e.kind() != std::io::ErrorKind::NotFound
+        {
+            return Err(failed("removing", &model, e));
+        }
         big_os_kit::file_io::rename(&building, &model).map_err(|e| failed("storing", &model, e))?;
     }
     find_in(models, &sha256)

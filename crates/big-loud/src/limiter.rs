@@ -216,6 +216,14 @@ impl LookaheadLimiter {
         }
     }
 
+    /// A requested off takes effect one sample later.
+    #[inline]
+    pub(crate) fn wait(&mut self) {
+        if self.off_in > 0 {
+            self.off_in += 1;
+        }
+    }
+
     /// The gain it plays now, linear.
     pub(crate) fn gain(&self) -> f32 {
         self.gain

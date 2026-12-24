@@ -1470,7 +1470,7 @@ def check_sofa_loaded(s, d2):
         assert result.returncode == 1 and result.stderr.startswith('bigsound: '), (path, result)
         print(f'SOFA: {path.name} refused: {result.stderr.strip().removeprefix("bigsound: ")}')
     assert s.cli('head-model') == model
-    assert [p.name for p in store.iterdir()] == [sha]
+    assert {p.name for p in store.iterdir()} == {'.lock', sha}
     return mine, sofa, model
 
 

@@ -355,6 +355,9 @@ removed from it:
 | your home folder, and that of any user in `/home` | `~` |
 | device serial numbers | `[serial number removed]` |
 
+A word of your real name shorter than three letters, such as "Li", stays:
+read the text before you copy it.
+
 **Copy** copies exactly what is on the screen and turns into **Copied**.
 BigSound sends nothing anywhere: the clipboard is the only way out, and you
 are the one who pastes the text into the site. The doctor, `systemctl` and

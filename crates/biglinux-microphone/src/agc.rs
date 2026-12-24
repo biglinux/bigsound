@@ -753,9 +753,13 @@ impl Daemon<'_> {
     fn keep_voice(&mut self) {
         if let Some(level) = self.controller.heard_voice() {
             voice_memory::keep(&self.key, level);
-            // The tone of a recording never changes within it.
-            self.curve_owed |= !self.watch.has_consumer() && self.curves.settle();
-            self.curves.keep(&self.key);
+            // Kept already once metering stopped: a pass may have enrolled a
+            // timbre since.
+            if self.metering {
+                // The tone of a recording never changes within it.
+                self.curve_owed |= !self.watch.has_consumer() && self.curves.settle();
+                self.curves.keep(&self.key);
+            }
         }
         if !self.curve_owed {
             return;
@@ -811,9 +815,9 @@ impl Daemon<'_> {
         } else if self.idle_since.get_or_insert_with(Instant::now).elapsed() >= DEMAND_GRACE
             && self.metering
         {
-            self.metering = false;
             self.monitor.set_active(false);
             self.keep_voice();
+            self.metering = false;
             self.controller.interrupt();
             self.clock.reset();
         }

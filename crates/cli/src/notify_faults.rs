@@ -485,6 +485,7 @@ fn watch(dirs: &[&Path], events: mpsc::Sender<Event>) -> Result<()> {
         .name("bigsound-faults".into())
         .spawn(move || {
             let mut buffer = [0_u8; 4096];
+            let mut last_reset = None;
             loop {
                 let read = match inotify.read(&mut buffer) {
                     Ok(read) => read,
@@ -498,7 +499,9 @@ fn watch(dirs: &[&Path], events: mpsc::Sender<Event>) -> Result<()> {
                 let reset = names(&buffer[..read])
                     .into_iter()
                     .filter_map(faults::reset_time)
-                    .max();
+                    .max()
+                    // Its file is written and then removed, each an event.
+                    .filter(|at| last_reset.replace(*at) != Some(*at));
                 let event = reset.map_or(Event::Folder, Event::Reset);
                 if events.send(event).is_err() {
                     return;
@@ -812,9 +815,12 @@ mod tests {
         let next = || events.recv_timeout(Duration::from_secs(5)).unwrap();
         std::fs::write(dir.path().join("12-ab"), b"big_loud").unwrap();
         assert!(matches!(next(), Event::Folder));
-        std::fs::write(dir.path().join("reset-1700000000123456789"), b"").unwrap();
+        let reset = dir.path().join("reset-1700000000123456789");
+        std::fs::write(&reset, b"").unwrap();
         let at = std::time::UNIX_EPOCH + Duration::from_nanos(1_700_000_000_123_456_789);
         assert!(matches!(next(), Event::Reset(told) if told == at));
+        std::fs::remove_file(&reset).unwrap();
+        assert!(matches!(next(), Event::Folder), "one file is one reset");
     }
 
     #[test]

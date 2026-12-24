@@ -171,15 +171,19 @@ pub struct LoudnessParams {
 
 impl LoudnessParams {
     /// The largest gain the processor applies ahead of its limiter at unit
-    /// volume: Even volume's largest raise and the compressor's whole
-    /// makeup, which a sudden peak meets before they pull back.
+    /// volume: Even volume's largest raise, Even out's and the compressor's
+    /// whole makeup, which a sudden peak meets before they pull back.
     #[must_use]
     pub fn largest_gain(&self) -> f32 {
         let (_, _, makeup_db) = curve(
             AMOUNT.sanitize(self.amount),
             CEILING_DB.sanitize(self.ceiling_db),
         );
-        db_to_gain(makeup_db + even_volume(self.level, self.night) * leveler::MOST_RAISE_DB)
+        db_to_gain(
+            makeup_db
+                + even_volume(self.level, self.night) * leveler::MOST_RAISE_DB
+                + evener::most_lift_db(self.even),
+        )
     }
 }
 
@@ -876,6 +880,32 @@ mod tests {
             let x = if n < 95_000 { 0.02 } else { 2.0 };
             let (l, r) = p.process_stereo(x, x);
             loudest = loudest.max(l.abs()).max(r.abs());
+        }
+        assert!(loudest > 2.0 * 4.0, "{loudest}");
+        assert!(loudest <= 2.0 * params.largest_gain() * 1.0001, "{loudest}");
+    }
+
+    /// As above after a soft voice Even out raised: a 332 Hz tone with the
+    /// pauses of one.
+    #[test]
+    fn sudden_peak_over_evened_voice() {
+        let params = LoudnessParams {
+            level: 0.0,
+            even: 1.0,
+            amount: 0.0,
+            limiter: false,
+            ..Default::default()
+        };
+        let mut p = LoudnessProcessor::new(SR, params);
+        let mut loudest = 0.0_f32;
+        for n in 0..(8 * 48_000) {
+            let turns = (f64::from(n) * 332.0 / f64::from(SR)).fract();
+            let x = match n % 11_520 {
+                _ if n > 380_000 => 2.0,
+                0..7_680 => 0.005 * (turns * std::f64::consts::TAU).sin() as f32,
+                _ => 0.0,
+            };
+            loudest = loudest.max(p.process_stereo(x, x).0.abs());
         }
         assert!(loudest > 2.0 * 4.0, "{loudest}");
         assert!(loudest <= 2.0 * params.largest_gain() * 1.0001, "{loudest}");

@@ -823,10 +823,7 @@ local function entry_of (output)
   for field, held in pairs (pick) do
     corrected [field] = held
   end
-  corrected.params = {}
-  for name, held in pairs (pick.params or {}) do
-    corrected.params [name] = held
-  end
+  corrected.params = params_of (pick)
   for name, held in pairs (entry.carried) do
     if type (name) == "string" and type (held) == "number" then
       corrected.params [name] = held

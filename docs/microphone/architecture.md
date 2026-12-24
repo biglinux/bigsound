@@ -29,7 +29,7 @@ The voice filter is BigSound's: its WirePlumber script makes a sink, `output-big
 
 ## Calibration and listening back
 
-`calibrate` sets a microphone's volume while somebody speaks. A saved range (`level-range`) bounds the level daemon, `level-range off` clears it, and `automatic-volume off` stops the daemon from moving that microphone's volume. `listen-back` plays the processed microphone two seconds late until its standard input closes or SIGTERM arrives, so it ends with the window that started it. A calibration pass that receives SIGTERM tries to put the volume back; SIGKILL or a power loss cannot.
+`calibrate` sets a microphone's volume while somebody speaks. A saved range (`level-range`) bounds the level daemon, `level-range off` clears it, and `automatic-volume off` stops the daemon from moving that microphone's volume. `listen-back` plays the processed microphone two seconds late until its standard input closes or SIGTERM arrives, so it ends with the window that started it. While a calibration pass listens, SIGTERM tries to put the volume back; once `calibrate quick` has set the volume and learns the timbre, SIGTERM keeps it. SIGKILL or a power loss leaves the volume where the pass had it.
 
 ## Latency
 

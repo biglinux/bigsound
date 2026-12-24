@@ -53,7 +53,7 @@ BigSound's mirror, which WirePlumber's script plays.
 | 12 | `set only-my-voice on` before a voice is recorded |
 | 13 | `voice-print record` heard less than 3 s of voice; the earlier voice stays |
 | 14 | `voice-print record` was cancelled; the earlier voice stays |
-| 15 | Another program holds the lock of the settings, or another `calibrate` runs: nothing changed, try again |
+| 15 | Another program holds the lock of the settings, or another `calibrate` runs: nothing was saved, try again. A `calibrate` that could not save may have changed the microphone's volume already, and says so |
 | 16 | The settings are saved, but the microphones do not follow them yet; `apply` publishes them again |
 | 17 | The settings file cannot be read: nothing changed; mend the file or move it away |
 

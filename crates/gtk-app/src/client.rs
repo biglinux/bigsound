@@ -453,7 +453,7 @@ pub struct Ui {
     /// which the sliders mark.
     pub sync: StateListener,
     /// A close waits for accepted writes.
-    pub closing: Cell<bool>,
+    pub closing: Rc<Cell<bool>>,
 }
 
 impl Ui {
@@ -644,6 +644,7 @@ impl Client {
             }
             if let Some(client) = client.upgrade() {
                 client.opening.set(false);
+                client.when_settled();
             }
         });
     }
@@ -1288,13 +1289,18 @@ impl Client {
 
     /// Close a window that waits for the writes, with none left. The close
     /// comes in a later turn of the main loop: a caller that makes one call
-    /// after another starts the next before it.
+    /// after another starts the next before it, whose failure calls the close
+    /// off.
     fn close_if_asked(&self) {
         let ui = self.ui();
         if ui.closing.get() && !self.writes_pending() {
             ui.window.set_cursor_from_name(None);
-            let window = ui.window.clone();
-            glib::idle_add_local_once(move || window.close());
+            let (window, closing) = (ui.window.clone(), Rc::clone(&ui.closing));
+            glib::idle_add_local_once(move || {
+                if closing.get() {
+                    window.close();
+                }
+            });
         }
     }
 
@@ -1334,10 +1340,11 @@ impl Client {
         });
     }
 
-    /// Resolves once the writes queued so far have finished.
+    /// Resolves once the writes queued so far have finished, those of the
+    /// window's opening included, which would replace what follows.
     async fn settled(&self) {
         poll_fn(|cx| {
-            if self.settled_now() {
+            if self.settled_now() && !self.opening.get() {
                 Poll::Ready(())
             } else {
                 self.settling.borrow_mut().push(cx.waker().clone());

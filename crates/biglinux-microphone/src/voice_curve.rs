@@ -61,35 +61,39 @@ const SAME_CURVE_DB: f64 = 0.5;
 pub(crate) struct VoiceCurves {
     direct: VoiceCurve,
     canceled: VoiceCurve,
-    /// The file holds curves of this microphone, so finding none there later
-    /// means that the person deleted it.
+    /// The file was there, so its absence later means that the person deleted
+    /// it.
     #[serde(skip)]
-    in_file: bool,
+    file_seen: bool,
 }
 
 impl VoiceCurves {
     /// The curves kept for `microphone`, its key in BigSound's script.
     pub(crate) fn recall(microphone: &str) -> Self {
-        voice_memory::kept(VOICE_CURVES)
-            .remove(microphone)
-            .map_or_else(Self::default, |curves: Self| Self {
-                in_file: true,
-                ..curves
-            })
+        let file_seen = !voice_memory::gone(VOICE_CURVES);
+        let curves = voice_memory::kept(VOICE_CURVES).remove(microphone);
+        Self {
+            file_seen,
+            ..curves.unwrap_or_default()
+        }
     }
 
-    /// Keep these curves for `microphone`, or forget them where the person
-    /// deleted the file meanwhile; whether they were forgotten.
-    pub(crate) fn keep(&mut self, microphone: &str) -> bool {
-        if self.in_file && !voice_memory::kept::<Self>(VOICE_CURVES).contains_key(microphone) {
+    /// Forget these curves where the person deleted the file since they were
+    /// recalled or kept; whether they did.
+    pub(crate) fn forget_deleted(&mut self) -> bool {
+        let deleted = self.file_seen && voice_memory::gone(VOICE_CURVES);
+        if deleted {
             *self = Self::default();
-            return true;
         }
+        deleted
+    }
+
+    /// Keep these curves for `microphone`.
+    pub(crate) fn keep(&mut self, microphone: &str) {
         match self.write(microphone) {
-            Ok(()) => self.in_file = true,
+            Ok(()) => self.file_seen = true,
             Err(error) => warn!("voice: what was learned was not kept: {error}"),
         }
-        false
     }
 
     fn write(&self, microphone: &str) -> std::io::Result<()> {

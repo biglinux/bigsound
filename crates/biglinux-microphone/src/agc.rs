@@ -646,9 +646,9 @@ impl Daemon<'_> {
         if self.paused_for_calibration {
             return;
         }
-        if self.metering && self.controller.heard_voice().is_some() {
+        if self.metering {
             // The pass may write a timbre over these, never the reverse.
-            self.curve_owed |= self.curves.keep(&self.key);
+            self.keep_curves();
         }
         self.monitor.set_active(false);
         self.controller.interrupt();
@@ -748,18 +748,27 @@ impl Daemon<'_> {
         }
     }
 
+    /// Keep the curves of a voice heard, unless the person deleted the file.
+    fn keep_curves(&mut self) {
+        if self.curves.forget_deleted() {
+            self.curve_owed = true;
+        } else if self.controller.heard_voice().is_some() {
+            self.curves.keep(&self.key);
+        }
+    }
+
     /// Keep the voice heard for this microphone's next capture, which plays
     /// the curve learned.
     fn keep_voice(&mut self) {
         if let Some(level) = self.controller.heard_voice() {
             voice_memory::keep(&self.key, level);
-            // Kept already once metering stopped: a pass may have enrolled a
-            // timbre since.
-            if self.metering {
-                // The tone of a recording never changes within it.
-                self.curve_owed |= !self.watch.has_consumer() && self.curves.settle();
-                self.curve_owed |= self.curves.keep(&self.key);
-            }
+            // The tone of a recording never changes within it.
+            self.curve_owed |= self.metering && !self.watch.has_consumer() && self.curves.settle();
+        }
+        // Kept already once metering stopped: a pass may have enrolled a
+        // timbre since.
+        if self.metering {
+            self.keep_curves();
         }
         if !self.curve_owed {
             return;
@@ -801,6 +810,7 @@ impl Daemon<'_> {
             if !self.metering {
                 self.metering = true;
                 // A pass, or a person deleting the file, changed it meanwhile.
+                self.curve_owed |= self.curves.forget_deleted();
                 self.curves = VoiceCurves::recall(&self.key);
                 self.monitor.set_active(true);
                 self.clock.reset();

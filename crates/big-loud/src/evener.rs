@@ -69,6 +69,13 @@ const RELEASE_S: f32 = 0.2;
 const PRESSED: f32 = 0.6;
 const MOST_PRESSED: f32 = 0.75;
 
+/// The most the ride raises a voice for `share`: from the softest level
+/// that is one.
+pub(crate) fn most_lift_db(share: f32) -> f32 {
+    let whole = (EVEN.sanitize(share) / WHOLE_SHARE).min(1.0);
+    (whole * (TARGET_LUFS - FLOOR_LUFS)).min(MOST_LIFT_DB)
+}
+
 /// Tells a voiced sound, which repeats at the pitch of a voice, from breaths,
 /// keys and fans.
 #[derive(Debug)]

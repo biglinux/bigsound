@@ -454,22 +454,22 @@ impl Pages {
                     processing.set_device_line(None);
                 }
             }
-            show_listen_item(&listen_item, (&hero, &outputs), graph, &shown.borrow());
+            // WirePlumber in a loop: the devices come and go.
+            let looping = audio.upgrade().is_some_and(|audio| audio.looping());
+            show_listen_item(
+                &listen_item,
+                (&hero, &outputs),
+                (graph, looping),
+                &shown.borrow(),
+            );
             taste.show_device(&processing.device_name(&shown.borrow()));
             processing.show_output(graph.and_then(Graph::default_sink));
             show_speak_item(&input_item, &speak);
-            // WirePlumber in a loop: the devices come and go.
-            let unstable = graph.filter(|_| audio.upgrade().is_some_and(|audio| audio.looping()));
-            if let Some(graph) = unstable {
-                for (item, device) in [
-                    (&listen_item, graph.default_sink()),
-                    (&input_item, graph.default_source()),
-                ] {
-                    if let Some(device) = device {
-                        let name = naming::naming(graph, device).name;
-                        show_item(item, &(name, tr("Unstable")));
-                    }
-                }
+            if let Some(graph) = graph.filter(|_| looping)
+                && let Some(source) = graph.default_source()
+            {
+                let name = naming::naming(graph, source).name;
+                show_item(&input_item, &(name, tr("Unstable")));
             }
             meters();
         });
@@ -591,16 +591,23 @@ fn sidebar_items(sidebar: &adw::Sidebar) -> [adw::SidebarItem; 4] {
 }
 
 /// Listen's sidebar item: the output in use and its volume, or how many
-/// places the sound plays on, and an error icon while something keeps
-/// processing from running, which its banner explains.
+/// places the sound plays on, or that it is unstable while WirePlumber is
+/// `looping`, and an error icon while something keeps processing from
+/// running, which its banner explains.
 fn show_listen_item(
     item: &adw::SidebarItem,
     (hero, outputs): (&Hero, &Devices),
-    graph: Option<&Graph>,
+    (graph, looping): (Option<&Graph>, bool),
     state: &State,
 ) {
+    let unstable = graph
+        .filter(|_| looping)
+        .and_then(|graph| Some((graph, graph.default_sink()?)));
     let shown = match graph {
         None => (NO_SERVICE.to_owned(), String::new()),
+        _ if let Some((graph, sink)) = unstable => {
+            (naming::naming(graph, sink).name, tr("Unstable"))
+        }
         Some(_) if hero.places() >= 2 => (naming::places_count(hero.places()), String::new()),
         Some(graph) => outputs.summary(graph),
     };
@@ -1275,7 +1282,12 @@ impl Followers {
         self.hearing.sync(state);
         self.programs.sync(state);
         self.hero.sync(state);
-        show_listen_item(&self.listen_item, (&self.hero, &self.outputs), graph, state);
+        show_listen_item(
+            &self.listen_item,
+            (&self.hero, &self.outputs),
+            (graph, audio.as_ref().is_some_and(|audio| audio.looping())),
+            state,
+        );
         *self.shown.borrow_mut() = state.clone();
         self.status.show(graph);
         self.updating.set(false);

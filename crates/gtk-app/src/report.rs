@@ -450,7 +450,7 @@ impl Report {
                 for (row, fact) in details.facts.iter().zip(facts.unwrap_or_default()) {
                     row.set_subtitle(&fact);
                 }
-                (summary(doctor.problems), doctor.text(), false)
+                (summary(doctor.points().count()), doctor.text(), false)
             }
             Outcome::Failed { cause, text } => {
                 details.microphone.set_visible(false);

@@ -142,11 +142,11 @@ fn remember(
                 .iter()
                 .all(|(name, gain)| name == VOICE || played.params.get(name) == Some(gain))
         };
-        entry.changes.get(VOICE) == Some(&0.0)
+        entry.changes.contains_key(VOICE)
             || entry.custom_curve.get(VOICE) == Some(&0.0) && plays_custom()
     });
     if voiced && corrections.headphone_playing().is_some() && next.shaped() {
-        next.changes.insert(VOICE.to_string(), 0.0);
+        next.changes.entry(VOICE.to_string()).or_insert(0.0);
     }
     files.adjustments.remember(next);
     Ok(())
@@ -1088,6 +1088,13 @@ mod tests {
         import(&mut files, None, None).unwrap();
         assert_eq!(played(&files), (-1.2, 0.0));
 
+        // A voicing the person turns on over the correction plays.
+        import(&mut files, None, Some(headphone())).unwrap();
+        set(&mut files, VOICE, 0.5);
+        assert_eq!(played(&files).1, 0.5);
+        set(&mut files, VOICE, 0.0);
+        import(&mut files, None, None).unwrap();
+
         choose(&mut files, Curve::Standard);
         import(&mut files, None, Some(headphone())).unwrap();
         choose(&mut files, Curve::Custom);
@@ -1122,6 +1129,17 @@ mod tests {
         set(&mut files, "bigeq:3_gain", 2.0);
         import(&mut files, None, None).unwrap();
         assert_eq!(played(&files), (2.0, 1.0));
+
+        // Turned off before the correction and again over it.
+        let empty = (true, Adjustments::default());
+        let mut files = Files::changed_to(empty.clone(), empty);
+        set(&mut files, "bigeq:3_gain", 2.0);
+        set(&mut files, VOICE, 0.0);
+        import(&mut files, None, Some(headphone())).unwrap();
+        set(&mut files, VOICE, 0.5);
+        set(&mut files, VOICE, 0.0);
+        import(&mut files, None, None).unwrap();
+        assert_eq!(played(&files), (2.0, 0.0));
     }
 
     /// Importing on the device in use remembers it with the correction and

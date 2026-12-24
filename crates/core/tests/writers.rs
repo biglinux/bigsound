@@ -23,12 +23,9 @@ const ROLE: &str = "BIGSOUND_WRITER_ROLE";
 /// Writes each child makes in [`concurrent_writers_lose_nothing`].
 const WRITES: u32 = 200;
 
-/// A new, empty configuration directory for `test`.
-fn config_dir(test: &str) -> PathBuf {
-    let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("writers-{test}"));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).expect("the target directory is writable");
-    dir
+/// A new, empty configuration directory, gone when dropped.
+fn config_dir() -> tempfile::TempDir {
+    tempfile::tempdir_in(env!("CARGO_TARGET_TMPDIR")).expect("the target directory is writable")
 }
 
 /// This test binary running role test `role` with `dir` as
@@ -97,14 +94,15 @@ fn concurrent_writers_lose_nothing() {
     if acting() {
         return;
     }
-    let dir = config_dir("concurrent");
+    let folder = config_dir();
+    let dir = folder.path();
     let mut writers: Vec<_> = (0..2)
-        .map(|_| child("role_increments", &dir).spawn().unwrap())
+        .map(|_| child("role_increments", dir).spawn().unwrap())
         .collect();
     for writer in &mut writers {
         assert!(writer.wait().unwrap().success());
     }
-    let bytes = std::fs::read(adjustments_file(&dir)).unwrap();
+    let bytes = std::fs::read(adjustments_file(dir)).unwrap();
     let adjustments = bigsound_core::adjustments::Adjustments::parse(&bytes).unwrap();
     let count = adjustments.get("counter").unwrap().changes["count"];
     assert_eq!(count, f64::from(2 * WRITES));
@@ -147,10 +145,11 @@ fn killed_writer_leaves_valid_file() {
     if acting() {
         return;
     }
-    let dir = config_dir("killed");
-    let file = adjustments_file(&dir);
+    let folder = config_dir();
+    let dir = folder.path();
+    let file = adjustments_file(dir);
     for kill in 0..40u64 {
-        let mut writer = child("role_writes_forever", &dir).spawn().unwrap();
+        let mut writer = child("role_writes_forever", dir).spawn().unwrap();
         // A loaded machine starts the writer late: kill it once it wrote.
         while !file.exists() {
             std::thread::sleep(Duration::from_millis(5));
@@ -173,7 +172,7 @@ fn killed_writer_leaves_valid_file() {
         let file = std::fs::File::options().write(true).open(path).unwrap();
         file.set_modified(long_ago).unwrap();
     }
-    assert!(child("role_writes_once", &dir).status().unwrap().success());
+    assert!(child("role_writes_once", dir).status().unwrap().success());
     assert_eq!((dead.exists(), live.exists()), (false, true));
 }
 
@@ -202,23 +201,25 @@ fn newer_version_refused() {
             r#"{"version": 2, "programs": ["firefox"]}"#,
         ),
     ] {
-        let dir = config_dir("newer");
+        let folder = config_dir();
+        let dir = folder.path();
         let path = dir.join("bigsound").join(file);
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(&path, newer).unwrap();
-        let output = child("role_writes_once", &dir).output().unwrap();
+        let output = child("role_writes_once", dir).output().unwrap();
         let said = String::from_utf8_lossy(&output.stdout);
         assert!(said.contains("result: Newer {"), "{file}: {said}");
         assert_eq!(std::fs::read_to_string(&path).unwrap(), newer, "{file}");
         if file != "device-controls.json" {
-            assert!(!adjustments_file(&dir).exists(), "{file}");
+            assert!(!adjustments_file(dir).exists(), "{file}");
         }
     }
-    let dir = config_dir("unversioned");
+    let folder = config_dir();
+    let dir = folder.path();
     let path = dir.join("bigsound/voice-programs.json");
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(&path, r#"["firefox"]"#).unwrap();
-    let output = child("role_writes_once", &dir).output().unwrap();
+    let output = child("role_writes_once", dir).output().unwrap();
     assert!(String::from_utf8_lossy(&output.stdout).contains("result: ok"));
 }
 
@@ -229,13 +230,14 @@ fn older_settings_kept_beside() {
     if acting() {
         return;
     }
-    let dir = config_dir("older");
-    let path = adjustments_file(&dir);
+    let folder = config_dir();
+    let dir = folder.path();
+    let path = adjustments_file(dir);
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     let older = r#"{"version": 5, "devices": [{"device": "a", "profile": "Headphones"}]}"#;
     std::fs::write(&path, older).unwrap();
     for _ in 0..2 {
-        let output = child("role_writes_once", &dir).output().unwrap();
+        let output = child("role_writes_once", dir).output().unwrap();
         assert!(String::from_utf8_lossy(&output.stdout).contains("result: ok"));
     }
     let kept = path.with_file_name("device-controls.version-5.json");
@@ -262,11 +264,12 @@ fn malformed_file_refused() {
             r#"{"version": 1, "microphones": []}"#,
         ),
     ] {
-        let dir = config_dir("malformed");
+        let folder = config_dir();
+        let dir = folder.path();
         let path = dir.join("bigsound").join(file);
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(&path, malformed).unwrap();
-        let output = child("role_writes_once", &dir).output().unwrap();
+        let output = child("role_writes_once", dir).output().unwrap();
         let said = String::from_utf8_lossy(&output.stdout);
         assert!(
             said.contains("result: Failed(") && said.contains(file),
@@ -274,7 +277,7 @@ fn malformed_file_refused() {
         );
         assert_eq!(std::fs::read_to_string(&path).unwrap(), malformed, "{file}");
         if file != "device-controls.json" {
-            assert!(!adjustments_file(&dir).exists(), "{file}");
+            assert!(!adjustments_file(dir).exists(), "{file}");
         }
     }
 }
@@ -309,10 +312,11 @@ fn failed_publish_undoes_files() {
     if acting() {
         return;
     }
-    let dir = config_dir("failed-publish");
+    let folder = config_dir();
+    let dir = folder.path();
     std::fs::create_dir_all(dir.join("bigsound/profiles")).unwrap();
     std::fs::write(dir.join("bigsound/enabled"), "1\n").unwrap();
-    let output = child("role_fails_to_publish", &dir).output().unwrap();
+    let output = child("role_fails_to_publish", dir).output().unwrap();
     let said = String::from_utf8_lossy(&output.stdout);
     assert!(said.contains("result: Err(Failed(\"injected\"))"), "{said}");
     assert!(
@@ -356,7 +360,8 @@ fn failed_change_undoes_files() {
     if acting() {
         return;
     }
-    let dir = config_dir("failed-change");
+    let folder = config_dir();
+    let dir = folder.path();
     let presets = dir.join("bigsound/profiles");
     std::fs::create_dir_all(&presets).unwrap();
     std::fs::write(dir.join("bigsound/enabled"), "1\n").unwrap();
@@ -364,7 +369,7 @@ fn failed_change_undoes_files() {
     let newer = format!(r#"{{"version": {}, "name": "Newer"}}"#, PROFILE_VERSION + 1);
     std::fs::write(presets.join("99-user-old.json"), old).unwrap();
     std::fs::write(presets.join("99-user-newer.json"), &newer).unwrap();
-    let output = child("role_fails_to_change", &dir).output().unwrap();
+    let output = child("role_fails_to_change", dir).output().unwrap();
     let said = String::from_utf8_lossy(&output.stdout);
     assert!(said.contains("result: Err(Refused("), "{said}");
     assert!(said.contains("newer: true"), "{said}");
@@ -390,7 +395,8 @@ fn voice_programs_bounded_when_read() {
     if acting() {
         return;
     }
-    let dir = config_dir("voice-programs");
+    let folder = config_dir();
+    let dir = folder.path();
     std::fs::create_dir_all(dir.join("bigsound")).unwrap();
     let mut names: Vec<String> = (0..65).map(|n| format!("program-{n}")).collect();
     names.push("a\u{1b}b".into());
@@ -399,7 +405,7 @@ fn voice_programs_bounded_when_read() {
         serde_json::json!({ "version": 1, "programs": names }).to_string(),
     )
     .unwrap();
-    let output = child("role_tells_programs", &dir).output().unwrap();
+    let output = child("role_tells_programs", dir).output().unwrap();
     let said = String::from_utf8_lossy(&output.stdout);
     assert!(said.contains("programs: 64\nescape: false"), "{said}");
 }
@@ -430,8 +436,9 @@ fn absent_model_stays_chosen() {
     if acting() {
         return;
     }
-    let dir = config_dir("absent-model");
-    let file = adjustments_file(&dir);
+    let folder = config_dir();
+    let dir = folder.path();
+    let file = adjustments_file(dir);
     let mut adjustments = Adjustments::default();
     adjustments.remember(Adjustment {
         device: "headphones".into(),
@@ -450,7 +457,7 @@ fn absent_model_stays_chosen() {
         preset.to_string(),
     )
     .unwrap();
-    let status = child("role_keeps_absent_model", &dir).status().unwrap();
+    let status = child("role_keeps_absent_model", dir).status().unwrap();
     assert!(status.success());
     let written = Adjustments::parse(&std::fs::read(&file).unwrap()).unwrap();
     assert_eq!(count(&written), 1, "the writer wrote");

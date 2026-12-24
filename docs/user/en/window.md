@@ -197,8 +197,10 @@ once, its amount first and its finer settings, closed, under it:
 2. **Bass**, in words, which strengthens the bass the speaker plays and
    recreates what it cannot.
 3. **Enveloping sound**: Off, Soft, Natural or Intense, with the line that
-   says what the choice does; **Fine enveloping sound settings** hold the
-   head model, **Amount** and **Speaker angle**.
+   says what the choice does and, on headphones, that
+   [films and games in 5.1 or 7.1](profiles.md#films-and-games-in-51-and-71)
+   play all around you; **Fine enveloping sound settings** hold the head
+   model, **Amount** and **Speaker angle**.
 4. **Equalizer**, which opens the [Equalizer](#equalizer).
 5. **Stereo and protection**: **Stereo width** and **Clipping protection**;
    **Fine settings** hold **Output ceiling**, **Protection release** and

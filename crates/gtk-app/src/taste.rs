@@ -13,6 +13,7 @@ use crate::presets::Presets;
 use crate::processing::{back_to_normal, changed_groups, way_row};
 use crate::{n, targets, tr};
 use big_bass::control::{Control, hrtf};
+use bigsound_core::profiles::Target;
 use bigsound_core::state::State;
 use gtk::prelude::*;
 use libadwaita as adw;
@@ -223,12 +224,13 @@ fn amount_row(controls: &Controls) -> (adw::PreferencesRow, gtk::Scale) {
 }
 
 /// Enveloping sound's parts: its group, the four values with the line that
-/// describes the one chosen, and its fine settings: the head model,
-/// Amount and Speaker angle.
+/// describes the one chosen, the line about 5.1 and 7.1 on a headphone,
+/// and its fine settings: the head model, Amount and Speaker angle.
 struct Surround {
     group: adw::PreferencesGroup,
     depth: adw::ToggleGroup,
     hint: gtk::Label,
+    films: gtk::Label,
     head_models: Rc<HeadModels>,
     amount: (adw::PreferencesRow, gtk::Scale),
     angle: Rc<Angle>,
@@ -258,6 +260,9 @@ impl Surround {
             .build();
         values.append(&depth);
         values.append(&hint);
+        let films = crate::layout::text(&["caption", "dim-label"]);
+        films.set_text(&tr("Films and games in 5.1 or 7.1 play all around you"));
+        values.append(&films);
         let head_models = HeadModels::new(client, updating);
         let amount = amount_row(controls);
         let angle = Angle::new(
@@ -296,6 +301,7 @@ impl Surround {
             group,
             depth,
             hint,
+            films,
             head_models,
             amount,
             angle,
@@ -542,6 +548,9 @@ impl Taste {
         surround
             .depth
             .set_active_name(Some(&(depth.round().clamp(0.0, 3.0) as u32).to_string()));
+        surround
+            .films
+            .set_visible(depth > 0.0 && state.auto_profile == Target::Headphones.bundled_profile());
         // The angle places the speakers of a voicing: Soft, Natural or Intense.
         let voiced = state
             .parameters

@@ -3130,6 +3130,18 @@ def depth_controls(gui):
              == [.5, 47, 0] and loaded_graph(gui) == 'KEMAR@47,0/separated', 'Back to normal')
     wait_for(lambda: not any(node.get_name().startswith('Você mudou: ') for node in accessibles(None, 'label')),
              'the profile as it is')
+    # 5.1 and 7.1 play around the listener on headphones, with a voicing.
+    films = 'Filmes e jogos em 5.1 ou 7.1 tocam ao seu redor'
+    assert accessible(films, 'label') is None
+    cli('device', 'headphone', SINK)
+    wait_for(lambda: accessible(films, 'label'), 'the line about 5.1 and 7.1 on headphones')
+    scroll_to(accessible(films, 'label'))
+    captures.append(shot('depth-films'))
+    cli('set', 'depth', '0')
+    wait_for(lambda: accessible(films, 'label') is None, 'no such line with the depth Off')
+    press('Voltar ao normal', 'button')
+    cli('device', 'unset', SINK)
+    wait_for(lambda: described('Som mais cheio vindo da frente, cada lado no seu lugar'), 'the speakers as before')
     return captures
 
 

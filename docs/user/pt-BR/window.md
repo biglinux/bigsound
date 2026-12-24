@@ -197,8 +197,10 @@ uma vez, primeiro a quantidade e embaixo os ajustes finos, fechados:
 2. **Grave**, em palavras, que reforça o grave que a caixa toca e recria o
    que ela não toca.
 3. **Som envolvente**: Desligado, Suave, Natural ou Intensa, com a linha
-   que diz o que a escolha faz; **Ajustes finos do som envolvente** têm o
-   modelo de cabeça, a **Quantidade** e a **Abertura**.
+   que diz o que a escolha faz e, no fone, que
+   [filmes e jogos em 5.1 ou 7.1](profiles.md#filmes-e-jogos-em-51-e-71)
+   tocam ao seu redor; **Ajustes finos do som envolvente** têm o modelo de
+   cabeça, a **Quantidade** e a **Abertura**.
 4. **Equalizador**, que abre o [Equalizador](#equalizador).
 5. **Estéreo e proteção**: **Largura do estéreo** e **Proteção contra
    distorção**; **Ajustes finos** têm **Teto de saída**, **Recuperação da

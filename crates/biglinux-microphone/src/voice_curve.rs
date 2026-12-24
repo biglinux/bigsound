@@ -45,8 +45,8 @@ const COMPARED_EVERY_S: f64 = 6.0;
 /// spectrum, short enough to let go of a colleague who spoke first.
 const QUIETER_MEMORY_S: f64 = 24.0;
 /// How far two spectra of one voice may be, the root mean square over the
-/// bands, in dB. In meetings recorded on headsets no colleague came this near
-/// the wearer in two minutes; of voices recorded all as near, 1 in 20 did.
+/// bands, in dB. A colleague a headset picks up from afar stays past it; a
+/// different voice as near as the person's seldom comes under it.
 const SAME_TIMBRE_DB: f64 = 2.6;
 /// The most a voice falls, in dB, and is still taken for the person's on a
 /// microphone turned down. The spectra read a fall about 5 dB larger, since

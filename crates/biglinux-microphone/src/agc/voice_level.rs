@@ -296,8 +296,7 @@ mod tests {
         assert!(level.reported(-90.0) < -17.0);
     }
 
-    /// Guards: regression: a shout set the level, and 6 dB under it was the
-    /// least the person's own voice counted for until the recording ended.
+    /// Guards: regression: the person's own voice counts in full after a shout.
     #[test]
     fn shout_leaves_the_level() {
         let mut level = learned();

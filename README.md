@@ -64,8 +64,9 @@ To build and install from source, see
 4. In **Listen**, adjust the result, the equalizer and your headphones'
    correction, and keep it all with **Save as profile…** in the main menu.
 5. In **Speak**, pick the microphone, turn on **Reduce background noise**
-   with its AI model, **Light** (DFN3) or **High quality** (DPDFNet), and turn on **Only my voice**, which records your voice
-   once and keeps other voices out.
+   with its AI model, **Light** (DFN3), **High quality** (DPDFNet) or
+   **Maximum** (Voice Isolator, an optional package), and turn on **Only my
+   voice**, which records your voice once and keeps other voices out.
    The microphone's volume follows the nearest voice while a program records.
 6. In **Programs**, change each program's volume and device, and turn on
    **Voice** to clean up the voice of a program or tab.

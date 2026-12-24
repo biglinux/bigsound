@@ -2089,9 +2089,7 @@ changed ("item-changed", {
       local added = event:get_properties () ["event.type"] == "session-item-added"
       node.item = added and item or nil
       if added then
-        if node.wide then
-          node.wide = nil
-        end
+        node.wide = nil
         -- A BlueZ node names no channels: the item's ports are its device's,
         -- but for the one of all outputs in mono.
         if node.channels == 0 and not takes_mono (item) then

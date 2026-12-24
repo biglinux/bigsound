@@ -1,5 +1,5 @@
-/// The reconciler starts the level daemon only for a calibrated device: an
-/// `[Install]` section would start it in every session of every user.
+/// The reconciler starts the level daemon at each start of WirePlumber: an
+/// `[Install]` section would start it also where no WirePlumber runs.
 #[test]
 fn level_daemon_has_no_install_section() {
     let unit = include_str!("../data/systemd/biglinux-microphone-agc.service");

@@ -684,8 +684,8 @@ fn recording(volume: f32) -> SourceController {
     c
 }
 
-/// Guards: regression: somebody distant speaking first took a microphone to
-/// 236%, and the person's first second came out distorted.
+/// Guards: regression: a distant voice heard first raises the volume only as
+/// far as the person's own voice then stays clear of distortion.
 #[test]
 fn distant_first_voice_bounded() {
     let mut c = recording(1.0);
@@ -710,8 +710,8 @@ fn weak_microphone_unbounded_once_proven() {
     assert!((c.applied_db() - 25.0).abs() < 3.0, "{}", c.applied_db());
 }
 
-/// Guards: regression: with nobody speaking, what the noise filter leaves of a
-/// room walked the volume toward the level kept of the person.
+/// Guards: regression: what the noise filter leaves of an empty room moves no
+/// volume, a level kept of the person or not.
 #[test]
 fn room_murmur_moves_nothing() {
     for kept in [None, Some(-20.0)] {
@@ -739,8 +739,8 @@ fn low_microphone_rises_at_once() {
     assert!(c.applied_volume() > 0.95, "{}", c.applied_volume());
 }
 
-/// Guards: regression: one volume write that timed out stopped the automatic
-/// volume until the daemon started again. The write landed late.
+/// Guards: regression: a volume write that times out and lands late leaves
+/// the automatic volume running.
 #[test]
 fn failed_write_recovers() {
     let mut c = recording(1.0);

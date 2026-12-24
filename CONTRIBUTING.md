@@ -170,7 +170,7 @@ word there before it reaches the screen. The terms specific to BigSound:
 | Depth of the virtual speakers | Enveloping sound | Som envolvente | |
 | Head model of the virtual speakers | Depth simulation (HRTF) | Simulação de profundidade (HRTF) | |
 | SOFA file | Your head measurements (SOFA) | Medições da sua cabeça (SOFA) | |
-| Microphone noise filter | Reduce background noise | Reduzir ruído de fundo | Off / Economical / High quality |
+| Microphone noise filter | Reduce background noise | Reduzir ruído de fundo | Off / Light / High quality / Maximum / Maximum (GPU) |
 | VoxLock | Only my voice | Só a minha voz | Removes other voices, not the noise; runs after Reduce background noise when both are on |
 | Echo cancellation | Reduce room echo | Reduzir eco do ambiente | Automatic / Always / Off |
 | Level daemon of the microphone | Adjust the volume automatically | Ajustar o volume automaticamente | Follows the nearest voice; "Adjust volume" is the one-time measurement |

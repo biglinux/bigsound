@@ -23,8 +23,8 @@ const WRITE_THRESHOLD_DB: f64 = 0.4;
 /// distant voice led the volume here comes out loud, not distorted.
 const UNPROVEN_RISE_DB: f64 = 12.0;
 /// The faintest voice the daemon follows, as a peak at 100% volume. The voice
-/// gate leaves what is no voice under it; the voice of the weakest microphone
-/// measured peaks 13 dB over it.
+/// gate leaves what is no voice under it, and a weak microphone's voice stays
+/// well over it.
 const FAINTEST_VOICE_DBFS: f64 = -60.0;
 
 pub(super) fn wpctl_to_db(frac: f32) -> f64 {

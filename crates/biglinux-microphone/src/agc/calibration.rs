@@ -41,7 +41,7 @@ pub enum Progress {
     /// only as the pass ends.
     Heard { voice_s: f64, done: f64 },
     /// The volume is set and stays, however the pass ends; the seconds of
-    /// speech heard toward [`TIMBRE_VOICE_S`], each time they grow.
+    /// speech heard toward [`TIMBRE_VOICE_S`], as this starts and each time they grow.
     LearningTimbre { voice_s: f64 },
 }
 

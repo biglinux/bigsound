@@ -644,18 +644,14 @@ fn player_pinned(audio: &AudioConnection, speakers: u32, hdmi: u32) -> (Daemon, 
         stream: player,
         device: Some(speakers),
     });
-    let graph = wait_for_graph(audio, "the player to move", |graph| {
-        graph
+    // The channels move one by one: both arrive, and none stays behind.
+    let graph = wait_for_graph(audio, "the player to move whole", |graph| {
+        let sinks: Vec<u32> = graph
             .links_out_of(player)
-            .next()
-            .is_some_and(|link| link.input_node == speakers)
+            .map(|link| link.input_node)
+            .collect();
+        sinks == [speakers; 2]
     });
-    assert!(
-        graph
-            .links_out_of(player)
-            .all(|link| link.input_node == speakers),
-        "moved whole, not one channel at a time"
-    );
     // And the witness sees a stream on the sink we named.
     let playing = witness(&["pactl", "list", "short", "sink-inputs"]);
     assert!(!playing.is_empty(), "pactl sees no stream at all");

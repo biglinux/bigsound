@@ -590,13 +590,13 @@ impl Hero {
             .replace(sink.and_then(|sink| self.program_into(graph, sink.id)));
         self.show_call(call_on_headset(graph));
         self.say();
-        let silence = silence::described(graph)
-            .then(|| silence::silence(graph))
-            .flatten();
-        let said = if self.heard_elsewhere(sink.map(|sink| sink.id)) {
-            silence.and_then(|silence| silence.say_of_one_place(graph, &*self.program_name))
+        let program_name = &*self.program_name;
+        let said = if !silence::described(graph) {
+            None
+        } else if self.heard_elsewhere(sink.map(|sink| sink.id)) {
+            silence::say_beside_another_place(graph, program_name)
         } else {
-            silence.map(|silence| silence.say(graph, &*self.program_name))
+            silence::silence(graph).map(|silence| silence.say(graph, program_name))
         };
         self.said.replace(said);
         self.show_problem();

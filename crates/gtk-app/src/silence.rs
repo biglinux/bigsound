@@ -76,6 +76,11 @@ pub fn silence(graph: &Graph) -> Option<Silence> {
             return Some(Silence::Zero(in_use.id));
         }
     }
+    silent_program(graph)
+}
+
+/// The one program playing, when it is muted or at 0 %.
+fn silent_program(graph: &Graph) -> Option<Silence> {
     let [program] = crate::programs::playing(graph)[..] else {
         return None;
     };
@@ -208,28 +213,20 @@ impl Silence {
             }
         }
     }
+}
 
-    /// Say the silence while another place plays too: that the output in use
-    /// is muted, or nothing of it else, its volume being in sight; a silent
-    /// program is silent on every place.
-    pub fn say_of_one_place(
-        self,
-        graph: &Graph,
-        program_name: &dyn Fn(&Node) -> String,
-    ) -> Option<Said> {
-        match self {
-            Silence::Muted(node) => {
-                let name = graph.node(node).map(|node| naming(graph, node).name)?;
-                Some(Said::muted(&name, node))
-            }
-            Silence::ProgramMuted(_) | Silence::ProgramZero(_) => {
-                Some(self.say(graph, program_name))
-            }
-            Silence::NoOutput | Silence::CardOff(..) | Silence::Unplugged(_) | Silence::Zero(_) => {
-                None
-            }
-        }
+/// Say what is silent in `graph` while another place plays too: the output in
+/// use when it is muted, nothing else of it, its volume being in sight, or the
+/// one program playing, silent on every place.
+pub fn say_beside_another_place(
+    graph: &Graph,
+    program_name: &dyn Fn(&Node) -> String,
+) -> Option<Said> {
+    if let Some(Silence::Muted(node)) = silence(graph) {
+        let name = graph.node(node).map(|node| naming(graph, node).name)?;
+        return Some(Said::muted(&name, node));
     }
+    silent_program(graph).map(|silence| silence.say(graph, program_name))
 }
 
 /// The button of a fix, which its owner labels from [`Said`].
@@ -463,17 +460,20 @@ mod tests {
             assert_eq!(said.fix, fix, "{silence:?}");
             assert!(!said.sentence.is_empty() && !said.action.is_empty());
         }
-        // While another place plays too, only what silences it as well.
-        for (silence, told) in [
-            (Silence::Zero(SINK), false),
-            (Silence::Muted(SINK), true),
-            (Silence::ProgramMuted(GAME), true),
-            (Silence::ProgramZero(GAME), true),
-        ] {
-            let said = silence.say_of_one_place(&graph, &name);
-            assert_eq!(said.is_some(), told, "{silence:?}");
-        }
         let said = Silence::ProgramMuted(GAME).say(&graph, &name);
         assert_eq!(said.sentence, "Jogo is muted");
+    }
+
+    #[test]
+    fn silent_program_told_beside_another_place() {
+        let fix = |in_use, programs| {
+            let graph = graph_of((Some(1), Some(in_use), programs));
+            say_beside_another_place(&graph, &|_| String::from("Jogo")).map(|said| said.fix)
+        };
+        assert_eq!(fix((0.0, false), &[(GAME, 100.0, false)]), None);
+        let muted = &[(GAME, 100.0, true)];
+        assert_eq!(fix((0.0, false), muted), Some(Fix::Unmute(GAME)));
+        assert_eq!(fix((50.0, false), muted), Some(Fix::Unmute(GAME)));
+        assert_eq!(fix((50.0, true), muted), Some(Fix::Unmute(SINK)));
     }
 }

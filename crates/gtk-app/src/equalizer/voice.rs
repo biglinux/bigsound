@@ -201,7 +201,16 @@ impl VoiceEqualizer {
                 return;
             };
             voice.automatic.set_visible(name == NATURAL);
-            if !voice.updating.get() {
+            if !voice.updating.replace(true) {
+                // Natural turns the person's own equalizer off, so the learned
+                // tone plays before a reading says so.
+                let learns = voice
+                    .shown
+                    .borrow()
+                    .as_ref()
+                    .is_some_and(|view| view.mic_eq_automatic);
+                voice.automatic.set_active(learns && name == NATURAL);
+                voice.updating.set(false);
                 (voice.writes.chain)(toggles.upcast_ref(), sound_sets(&name));
             }
         });

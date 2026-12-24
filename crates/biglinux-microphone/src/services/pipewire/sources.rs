@@ -10,10 +10,12 @@
 //! routing loop and they're not "the real microphone in use" the user
 //! is choosing from.
 
+use std::collections::{HashMap, HashSet};
 use std::io;
 
 use big_os_kit::subprocess::{BigSubprocessOutputMode, BigSubprocessSpec};
 use log::{debug, warn};
+use serde_json::Value;
 
 use crate::pipeline::{EC_CAPTURE_NODE_NAME, EC_SOURCE_NAME, OUTPUT_NODE_NAME};
 use crate::services::audio_monitor::METER_NODE_NAME;
@@ -52,45 +54,46 @@ impl Source {
 /// for staying open, and the microphone would never be released.
 pub(super) const CHAIN_NODES: [&str; 3] = [EC_CAPTURE_NODE_NAME, EC_SOURCE_NAME, METER_NODE_NAME];
 
-/// Dump the graph's links (`pw-link -l`). Empty on failure: callers treat an
-/// unreadable graph as "no consumer", which only ever errs toward doing less.
+/// Whether a program records from the echo canceler, by the rule of the
+/// routing hook's gate: a recording stream that is no volume meter, linked to
+/// its source or to that of a filter which records it.
 #[must_use]
-pub fn link_dump() -> String {
-    BigSubprocessSpec::builder()
-        .program("/usr/bin/pw-link")
-        .arg("-l")
-        .stderr(BigSubprocessOutputMode::Null)
-        .allow_list(["/usr/bin/pw-link"])
-        .timeout(std::time::Duration::from_secs(1))
-        .unix_process_group(true)
-        .build()
-        .run()
-        .ok()
-        .filter(|o| o.status.success() && !o.stdout_truncated)
-        .map_or_default(|o| o.stdout_lossy())
-}
-
-/// Is an application recording from the echo canceler?
-///
-/// A consumer is a link *out* of the canceler's source into a node that is
-/// not itself part of the chain: a program recording another microphone is
-/// none. Decided from a `pw-link -l` dump alone, so the rule can be tested
-/// without a graph.
-#[must_use]
-pub fn canceler_recorded(lines: &[&str]) -> bool {
-    lines.iter().enumerate().any(|(index, line)| {
-        line.starts_with(&format!("{EC_SOURCE_NAME}:"))
-            && lines
-                .iter()
-                .skip(index + 1)
-                .take_while(|next| next.starts_with(' '))
-                .any(|next| {
-                    next.contains("|->")
-                        && !CHAIN_NODES
-                            .iter()
-                            .any(|node| next.contains(&format!("{node}:")))
-                })
-    })
+pub(crate) fn canceler_recorded(graph: &[Value]) -> bool {
+    let nodes: HashMap<u64, &Value> = graph
+        .iter()
+        .filter(|object| object["type"] == "PipeWire:Interface:Node")
+        .filter_map(|node| Some((node["id"].as_u64()?, &node["info"]["props"])))
+        .collect();
+    let mut sources: Vec<u64> = nodes
+        .iter()
+        .filter(|(_, props)| props["node.name"] == EC_SOURCE_NAME)
+        .map(|(id, _)| *id)
+        .collect();
+    let mut heard = HashSet::new();
+    while let Some(source) = sources.pop() {
+        if !heard.insert(source) {
+            continue;
+        }
+        let recorders = graph
+            .iter()
+            .filter(|object| object["type"] == "PipeWire:Interface:Link")
+            .filter(|link| link["info"]["output-node-id"].as_u64() == Some(source))
+            .filter_map(|link| nodes.get(&link["info"]["input-node-id"].as_u64()?));
+        for props in recorders {
+            let group = &props["node.link-group"];
+            if !group.is_null() {
+                let of_group = nodes
+                    .iter()
+                    .filter(|(_, other)| other["node.link-group"] == *group);
+                sources.extend(of_group.map(|(id, _)| *id));
+            } else if props["media.class"] == "Stream/Input/Audio"
+                && props["stream.monitor"] != true
+            {
+                return true;
+            }
+        }
+    }
+    false
 }
 
 /// Enumerate every real `Audio/Source` node, that is hardware mics,
@@ -354,6 +357,7 @@ fn graph_source(node: &serde_json::Value, cookie: Option<u32>) -> Option<Source>
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::json;
 
     fn fixture() -> &'static str {
         "\tid 67, type PipeWire:Interface:Node/3\n\
@@ -450,51 +454,65 @@ mod tests {
         }
     }
 
-    /// `pw-link -l` with the canceler loaded and nothing recording: the
-    /// microphone feeds the canceler's capture side, and the canceler's
-    /// source has no outgoing link at all.
-    const IDLE_GRAPH: &str = "\
-alsa_input.usb-AKG_C44-USB_Microphone-00.analog-stereo:capture_FL
-  |-> echo-cancel-capture:input_MONO
-echo-cancel-capture:input_MONO
-  |<- alsa_input.usb-AKG_C44-USB_Microphone-00.analog-stereo:capture_FL";
-
-    const MICROPHONE_PORT: &str =
-        "alsa_input.usb-AKG_C44-USB_Microphone-00.analog-stereo:capture_FL";
-
-    fn consumer(dump: &str) -> bool {
-        canceler_recorded(&dump.lines().collect::<Vec<_>>())
+    /// The canceler heard by `recorders`, each a node's properties, and by
+    /// the capture side of a filter whose source node 4 is.
+    fn canceler_graph(recorders: &[Value]) -> Vec<Value> {
+        let node = |id: usize, props: &Value| json!({"id": id, "type": "PipeWire:Interface:Node", "info": {"props": props}});
+        let link = |from: usize, to: usize| {
+            json!({"type": "PipeWire:Interface:Link",
+                   "info": {"output-node-id": from, "input-node-id": to}})
+        };
+        let mut graph = vec![
+            node(
+                1,
+                &json!({"node.name": "alsa_input.test", "media.class": "Audio/Source"}),
+            ),
+            node(
+                2,
+                &json!({"node.name": EC_SOURCE_NAME, "node.link-group": "echo-cancel-1"}),
+            ),
+            node(
+                3,
+                &json!({"node.link-group": "filter-1", "media.class": "Stream/Input/Audio"}),
+            ),
+            node(
+                4,
+                &json!({"node.link-group": "filter-1", "media.class": "Audio/Source"}),
+            ),
+            link(2, 3),
+        ];
+        for (index, props) in recorders.iter().enumerate() {
+            graph.push(node(10 + index, props));
+            graph.push(link(2, 10 + index));
+        }
+        graph
     }
 
+    /// As the routing hook's gate, which leaves the reference unlinked for
+    /// what is no recorder.
     #[test]
-    fn idle_chain_has_no_consumer() {
-        assert!(!consumer(IDLE_GRAPH));
-        assert!(!consumer(""));
+    fn only_recorders_use_the_canceler() {
+        let stream = json!({"node.name": "Firefox", "media.class": "Stream/Input/Audio"});
+        let mut meter = stream.clone();
+        meter["stream.monitor"] = json!(true);
+        assert!(!canceler_recorded(&[]));
+        assert!(!canceler_recorded(&canceler_graph(&[])));
+        assert!(!canceler_recorded(&canceler_graph(std::slice::from_ref(
+            &meter
+        ))));
+        assert!(canceler_recorded(&canceler_graph(&[meter, stream.clone()])));
+
+        for (from, recorded) in [(1, false), (4, true)] {
+            let mut graph = canceler_graph(&[]);
+            graph.push(
+                json!({"id": 10, "type": "PipeWire:Interface:Node", "info": {"props": stream}}),
+            );
+            graph.push(json!({"type": "PipeWire:Interface:Link",
+                              "info": {"output-node-id": from, "input-node-id": 10}}));
+            assert_eq!(canceler_recorded(&graph), recorded, "{from}");
+        }
     }
 
-    #[test]
-    fn recording_application_is_consumer() {
-        let dump = format!("{IDLE_GRAPH}\n{MICROPHONE_PORT}\n  |-> Firefox:input_FL");
-        assert!(!consumer(&dump));
-        let dump = format!("{IDLE_GRAPH}\n{EC_SOURCE_NAME}:capture_MONO\n  |-> Firefox:input_FL");
-        assert!(consumer(&dump));
-    }
-
-    #[test]
-    fn own_meter_never_counts_as_consumer() {
-        // The routing hook's gate passes over a meter too, so with one alone
-        // the reference is rightly unlinked.
-        let dump = format!(
-            "{IDLE_GRAPH}\n{EC_SOURCE_NAME}:capture_MONO\n  |-> {METER_NODE_NAME}:input_FL"
-        );
-        assert!(!consumer(&dump));
-    }
-
-    #[test]
-    fn chain_feeding_itself_has_no_consumer() {
-        let dump = format!("{MICROPHONE_PORT}\n  |-> {EC_CAPTURE_NODE_NAME}:input_MONO");
-        assert!(!consumer(&dump));
-    }
     fn graph_fixture() -> Vec<serde_json::Value> {
         serde_json::from_value(serde_json::json!([
             {"id":0,"type":"PipeWire:Interface:Core","info":{"cookie":123}},

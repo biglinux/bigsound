@@ -18,7 +18,7 @@ use big_os_kit::subprocess::{BigSubprocessOutputMode, BigSubprocessSpec};
 
 use crate::config::{AppSettings, NoiseModel};
 use crate::pipeline;
-use crate::services::pipewire::canceler_recorded;
+use crate::services::pipewire::{canceler_recorded, graph_snapshot};
 use bigsound_core::metadata::{CANCELER, CLEANING, ECHO_CANCEL, Hosted, VOICE_FILTER};
 
 const EC_NODE_TAG: &str = "\"echo-cancel-source\"";
@@ -188,7 +188,9 @@ fn check_loaded_canceler(report: &mut Report) {
         .ok()
         .filter(|o| !o.stdout_truncated)
         .map_or_default(|o| o.stdout_lossy());
-    match aec_reference_state(&link_dump) {
+    // A graph that cannot be read has no recorder to tell of.
+    let recorded = || graph_snapshot().is_ok_and(|graph| canceler_recorded(&graph));
+    match aec_reference_state(&link_dump, recorded) {
         AecReference::Linked => report.check(
             "AEC reference linked to physical ALSA sink",
             true,
@@ -225,12 +227,13 @@ enum AecReference {
     Missing,
 }
 
-/// Decide from a `pw-link -l` dump alone, so the rule can be tested.
+/// Decide from a `pw-link -l` dump and whether a program records from the
+/// canceler, asked only when it matters.
 ///
 /// The reference only exists while something plays, so its absence on an
 /// idle desktop is no failure: a `doctor` that fails there is one people learn
 /// to ignore.
-fn aec_reference_state(link_dump: &str) -> AecReference {
+fn aec_reference_state(link_dump: &str, recorded: impl FnOnce() -> bool) -> AecReference {
     let lines: Vec<&str> = link_dump.lines().collect();
     let monitor_into_sink = lines.iter().enumerate().any(|(index, line)| {
         line.contains("alsa_output.")
@@ -262,7 +265,7 @@ fn aec_reference_state(link_dump: &str) -> AecReference {
     // fail on a desktop that was working correctly, observed here with a
     // browser playing and nothing recording, and green the moment a recorder
     // appeared.
-    if !canceler_recorded(&lines) {
+    if !recorded() {
         return AecReference::NothingRecording;
     }
     AecReference::Missing
@@ -365,18 +368,6 @@ alsa_output.pci-0000_00_1f.3.analog-stereo:playback_FL
 alsa_output.pci-0000_00_1f.3.analog-stereo:playback_FL
   |<- Firefox:output_FL
 echo-cancel-sink:input_FL
-echo-cancel-source:capture_MONO
-  |-> pw-record:input_FL
-";
-
-    /// A browser playing, nothing recording, and the routing hook holding the
-    /// reference open.
-    const PLAYING_WITHOUT_A_RECORDER: &str = "\
-alsa_output.pci-0000_00_1f.3.analog-stereo:playback_FL
-  |<- Google Chrome:output_FL
-alsa_input.usb-AKG:capture_AUX0
-  |-> echo-cancel-capture:input_FL
-echo-cancel-source:capture_MONO
 ";
 
     const IDLE_DESKTOP: &str = "\
@@ -387,31 +378,37 @@ echo-cancel-source:capture_MONO
 
     #[test]
     fn reference_linked_from_either_direction() {
-        assert_eq!(aec_reference_state(MONITOR_LINKED), AecReference::Linked);
+        assert_eq!(
+            aec_reference_state(MONITOR_LINKED, || true),
+            AecReference::Linked
+        );
         let reversed = "\
 echo-cancel-sink:input_FL
   |<- alsa_output.pci-0000_00_1f.3.analog-stereo:monitor_FL
 ";
-        assert_eq!(aec_reference_state(reversed), AecReference::Linked);
+        assert_eq!(aec_reference_state(reversed, || true), AecReference::Linked);
     }
 
     #[test]
     fn missing_reference_fails_only_during_playback() {
         assert_eq!(
-            aec_reference_state(PLAYING_WITHOUT_REFERENCE),
+            aec_reference_state(PLAYING_WITHOUT_REFERENCE, || true),
             AecReference::Missing
         );
         assert_eq!(
-            aec_reference_state(IDLE_DESKTOP),
+            aec_reference_state(IDLE_DESKTOP, || false),
             AecReference::NothingPlaying
         );
-        assert_eq!(aec_reference_state(""), AecReference::NothingPlaying);
+        assert_eq!(
+            aec_reference_state("", || false),
+            AecReference::NothingPlaying
+        );
     }
 
     #[test]
     fn refused_reference_never_demanded() {
         assert_eq!(
-            aec_reference_state(PLAYING_WITHOUT_A_RECORDER),
+            aec_reference_state(PLAYING_WITHOUT_REFERENCE, || false),
             AecReference::NothingRecording
         );
     }

@@ -78,23 +78,22 @@ struct Calibration {
 
 impl Calibration {
     fn leveling(&self, name: &str) -> Leveling {
-        let percent = |fraction: f64| {
-            (fraction.is_finite() && (0.0..=3.0).contains(&fraction))
-                .then(|| (fraction * 100.0).round() as u32)
-        };
-        let range = match (
-            self.min_volume.and_then(percent),
-            self.max_volume.and_then(percent),
-        ) {
-            // Bounds that round to one percentage are one level, no range.
-            (Some(low), Some(high)) if low < high => Some((low, high)),
-            _ => None,
-        };
+        let sane = |fraction: &f64| (0.0..=3.0).contains(fraction);
+        let bounds = self
+            .min_volume
+            .filter(sane)
+            .zip(self.max_volume.filter(sane))
+            .filter(|(low, high)| low <= high);
+        let percent = |fraction: f64| (fraction * 100.0).round() as u32;
+        // Bounds that round to one percentage are one level, no range.
+        let range = bounds
+            .map(|(low, high)| (percent(low), percent(high)))
+            .filter(|(low, high)| low < high);
         Leveling {
             calibrated: self.volume.is_finite() && self.volume > 0.0,
             automatic: self
                 .automatic
-                .unwrap_or_else(|| range.is_some() || leveled_by_default(name)),
+                .unwrap_or_else(|| bounds.is_some() || leveled_by_default(name)),
             range,
         }
     }
@@ -177,6 +176,7 @@ mod tests {
             "past 300 %":{"volume":1.0,"min_volume":0.5,"max_volume":3.5},
             "still":{"volume":1.0,"automatic":false,"min_volume":0.5,"max_volume":1.0},
             "alsa_input.usb-x.pro-input-0":{"volume":1.0},
+            "alsa_input.usb-w.pro-input-0":{"volume":1.0,"min_volume":1.001,"max_volume":1.004},
             "alsa_input.usb-y.pro-input-0":{"volume":1.0,"automatic":true}
         }},"noise_reduction":{"enabled":true}}"#;
         let read = parse(printed).unwrap();
@@ -194,6 +194,7 @@ mod tests {
         assert!(!read["still"].automatic, "turned off, with its limits kept");
         assert!(!read["alsa_input.usb-x.pro-input-0"].automatic);
         assert!(read["alsa_input.usb-y.pro-input-0"].automatic);
+        assert_eq!(read["alsa_input.usb-w.pro-input-0"], leveling(true, None));
         assert!(!Leveling::unset("alsa_input.usb-z.pro-input-0").automatic);
         assert!(Leveling::unset("alsa_input.pci-0.analog-stereo").automatic);
         assert!(parse(b"{}").unwrap().is_empty());

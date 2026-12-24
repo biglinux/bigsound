@@ -6,7 +6,7 @@ mod module;
 mod source_watch;
 mod sources;
 pub(crate) use source_watch::SourceWatch;
-pub(crate) use sources::canceler_recorded;
+pub(crate) use sources::{canceler_recorded, node_links, node_properties};
 
 use big_os_kit::subprocess::BigSubprocessStatus;
 use bigsound_core::tool::ToolError;

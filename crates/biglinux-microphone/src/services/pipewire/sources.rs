@@ -54,16 +54,31 @@ impl Source {
 /// for staying open, and the microphone would never be released.
 pub(super) const CHAIN_NODES: [&str; 3] = [EC_CAPTURE_NODE_NAME, EC_SOURCE_NAME, METER_NODE_NAME];
 
-/// Whether a program records from the echo canceler, by the rule of the
-/// routing hook's gate: a recording stream that is no volume meter, linked to
-/// its source or to that of a filter which records it.
-#[must_use]
-pub(crate) fn canceler_recorded(graph: &[Value]) -> bool {
-    let nodes: HashMap<u64, &Value> = graph
+/// The properties of each node of a `pw-dump` graph, by its id.
+pub(crate) fn node_properties(graph: &[Value]) -> HashMap<u64, &Value> {
+    graph
         .iter()
         .filter(|object| object["type"] == "PipeWire:Interface:Node")
         .filter_map(|node| Some((node["id"].as_u64()?, &node["info"]["props"])))
-        .collect();
+        .collect()
+}
+
+/// The nodes each link of a `pw-dump` graph goes from and to.
+pub(crate) fn node_links(graph: &[Value]) -> Vec<(u64, u64)> {
+    graph
+        .iter()
+        .filter(|object| object["type"] == "PipeWire:Interface:Link")
+        .filter_map(|link| {
+            let node = |end: &str| link["info"][end].as_u64();
+            Some((node("output-node-id")?, node("input-node-id")?))
+        })
+        .collect()
+}
+
+/// Whether a program records from the echo canceler, by the rule of the
+/// routing hook's gate: a recording stream that is no volume meter, linked to
+/// its source or to that of a filter which records it.
+pub(crate) fn canceler_recorded(nodes: &HashMap<u64, &Value>, links: &[(u64, u64)]) -> bool {
     let mut sources: Vec<u64> = nodes
         .iter()
         .filter(|(_, props)| props["node.name"] == EC_SOURCE_NAME)
@@ -74,11 +89,10 @@ pub(crate) fn canceler_recorded(graph: &[Value]) -> bool {
         if !heard.insert(source) {
             continue;
         }
-        let recorders = graph
+        let recorders = links
             .iter()
-            .filter(|object| object["type"] == "PipeWire:Interface:Link")
-            .filter(|link| link["info"]["output-node-id"].as_u64() == Some(source))
-            .filter_map(|link| nodes.get(&link["info"]["input-node-id"].as_u64()?));
+            .filter(|(output, _)| *output == source)
+            .filter_map(|(_, input)| nodes.get(input));
         for props in recorders {
             let group = &props["node.link-group"];
             if !group.is_null() {
@@ -88,6 +102,9 @@ pub(crate) fn canceler_recorded(graph: &[Value]) -> bool {
                 sources.extend(of_group.map(|(id, _)| *id));
             } else if props["media.class"] == "Stream/Input/Audio"
                 && props["stream.monitor"] != true
+                && props["node.name"]
+                    .as_str()
+                    .is_some_and(|name| !is_virtual_source(name))
             {
                 return true;
             }
@@ -492,24 +509,24 @@ mod tests {
     /// what is no recorder.
     #[test]
     fn only_recorders_use_the_canceler() {
+        let recorded =
+            |graph: &[Value]| canceler_recorded(&node_properties(graph), &node_links(graph));
         let stream = json!({"node.name": "Firefox", "media.class": "Stream/Input/Audio"});
         let mut meter = stream.clone();
         meter["stream.monitor"] = json!(true);
-        assert!(!canceler_recorded(&[]));
-        assert!(!canceler_recorded(&canceler_graph(&[])));
-        assert!(!canceler_recorded(&canceler_graph(std::slice::from_ref(
-            &meter
-        ))));
-        assert!(canceler_recorded(&canceler_graph(&[meter, stream.clone()])));
+        assert!(!recorded(&[]));
+        assert!(!recorded(&canceler_graph(&[])));
+        assert!(!recorded(&canceler_graph(std::slice::from_ref(&meter))));
+        assert!(recorded(&canceler_graph(&[meter, stream.clone()])));
 
-        for (from, recorded) in [(1, false), (4, true)] {
+        for (from, wanted) in [(1, false), (4, true)] {
             let mut graph = canceler_graph(&[]);
             graph.push(
                 json!({"id": 10, "type": "PipeWire:Interface:Node", "info": {"props": stream}}),
             );
             graph.push(json!({"type": "PipeWire:Interface:Link",
                               "info": {"output-node-id": from, "input-node-id": 10}}));
-            assert_eq!(canceler_recorded(&graph), recorded, "{from}");
+            assert_eq!(recorded(&graph), wanted, "{from}");
         }
     }
 

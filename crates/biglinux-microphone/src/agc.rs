@@ -646,7 +646,8 @@ impl Daemon<'_> {
         if self.paused_for_calibration {
             return;
         }
-        // The pass may write a timbre over these, never the reverse.
+        // The pass may write what it hears over these, never the reverse.
+        self.keep_level();
         self.keep_curves();
         self.monitor.set_active(false);
         self.controller.interrupt();
@@ -746,9 +747,19 @@ impl Daemon<'_> {
         }
     }
 
-    /// Keep the curves of a voice heard, unless the person deleted the file.
-    /// They are kept already once metering stopped: a pass may have enrolled a
-    /// timbre since.
+    /// Keep the level of a voice heard. Once metering stopped it is kept
+    /// already: a pass may have measured another since, or the person deleted
+    /// the file.
+    fn keep_level(&self) {
+        if self.metering
+            && let Some(level) = self.controller.heard_voice()
+        {
+            voice_memory::keep(&self.key, level);
+        }
+    }
+
+    /// Keep the curves of a voice heard, as [`Self::keep_level`] does its
+    /// level, unless the person deleted the file.
     fn keep_curves(&mut self) {
         if self.curves.forget_deleted() {
             self.curve_owed = true;
@@ -760,11 +771,11 @@ impl Daemon<'_> {
     /// Keep the voice heard for this microphone's next capture, which plays
     /// the curve learned.
     fn keep_voice(&mut self) {
-        if let Some(level) = self.controller.heard_voice() {
-            voice_memory::keep(&self.key, level);
-            // The tone of a recording never changes within it.
-            self.curve_owed |= self.metering && !self.watch.has_consumer() && self.curves.settle();
+        // The tone of a recording never changes within it.
+        if self.metering && !self.watch.has_consumer() && self.controller.heard_voice().is_some() {
+            self.curve_owed |= self.curves.settle();
         }
+        self.keep_level();
         self.keep_curves();
         if !self.curve_owed {
             return;
@@ -787,7 +798,7 @@ impl Daemon<'_> {
         }
         let (actual, is_muted) = session::read_owned(self.source, self.watch)?;
         self.controller.adopt_calibrated_volume(actual)?;
-        if let Some(level) = self.measured.map(measured_level) {
+        if let Some(level) = known_level(&self.key, self.measured) {
             self.controller.remember_voice(level);
         }
         self.muted = is_muted;
@@ -1089,6 +1100,13 @@ fn measured_level(voice: VoiceProfile) -> f64 {
     f64::from(voice.floor_dbfs + VOICE_LEVEL_MARGIN_DB)
 }
 
+/// The level at 100% volume, in dBFS, a daemon starts from on the microphone
+/// `key`: the last one heard, which a saved calibration forgets, else the one
+/// `measured`.
+fn known_level(key: &str, measured: Option<VoiceProfile>) -> Option<f64> {
+    voice_memory::recall(key).or_else(|| measured.map(measured_level))
+}
+
 /// Whether two chains play the voice through the same filters.
 fn same_filters(one: Option<&AppSettings>, other: Option<&AppSettings>) -> bool {
     let filters = |chain: &AppSettings| MicrophoneChain::of(chain);
@@ -1165,7 +1183,7 @@ fn drive(
     let mut controller = daemon_controller(volume, window, chain.as_ref())?;
     let key = microphone_key(&source.node_name, told.as_deref());
     let measured = voice_profile(&settings, &source.node_name, chain.as_ref());
-    if let Some(level) = voice_memory::recall(&key).or_else(|| measured.map(measured_level)) {
+    if let Some(level) = known_level(&key, measured) {
         controller.remember_voice(level);
     }
     let config = agc_monitor_config(&meter, filters_noise(chain.as_ref()))?;

@@ -137,12 +137,17 @@ impl DeviceCalibration {
     /// previous one lets a measurement nobody remembers taking decide how far
     /// the level may travel, which is how a single measurement came to be
     /// reported on screen as a window from 300% to 300%.
-    pub fn start_round(&mut self, volume: f32, voice: Option<VoiceEvidence>) {
+    ///
+    /// The microphone `name`, whose calibration this is, stays leveled where
+    /// the previous window alone turned that on.
+    pub fn start_round(&mut self, name: &str, volume: f32, voice: Option<VoiceEvidence>) {
+        let leveled = self.leveled(name);
         *self = Self {
             volume,
             automatic: self.automatic,
             ..Self::default()
         };
+        self.stay_leveled(name, leveled);
         if let Some(voice) = voice {
             self.voice_low_dbfs = Some(voice.dbfs);
             self.voice_high_dbfs = Some(voice.dbfs);
@@ -265,10 +270,30 @@ impl DeviceCalibration {
         Ok(())
     }
 
-    /// Forget the window. The everyday volume stays: it is a different fact.
-    fn clear_window(&mut self) {
+    /// Forget the window of the microphone `name`, whose calibration this is
+    /// and which stays leveled where the window alone turned that on. The
+    /// everyday volume stays: it is a different fact.
+    pub fn clear_window(&mut self, name: &str) {
+        let leveled = self.leveled(name);
         self.min_volume = None;
         self.max_volume = None;
+        self.stay_leveled(name, leveled);
+    }
+
+    /// [`MicCalibrationConfig::follows`] for the microphone `name`, whose
+    /// calibration this is.
+    fn leveled(&self, name: &str) -> bool {
+        self.automatic.unwrap_or_else(|| {
+            self.window().is_some() || bigsound_core::microphone_leveling::leveled_by_default(name)
+        })
+    }
+
+    /// Choose the leveling of the microphone `name`, which was `leveled`, when
+    /// it would stop without a choice.
+    fn stay_leveled(&mut self, name: &str, leveled: bool) {
+        if leveled && !self.leveled(name) {
+            self.automatic = Some(true);
+        }
     }
 
     /// The window the daemon may work inside, if this device has one.
@@ -323,34 +348,15 @@ pub struct MicCalibrationConfig {
 }
 
 impl MicCalibrationConfig {
-    /// Forget the window of the microphone `name`, which stays leveled where
-    /// the window alone turned that on.
-    pub fn clear_window(&mut self, name: &str) {
-        let followed = self.follows(name);
-        let Some(device) = self.devices.get_mut(name) else {
-            return;
-        };
-        device.clear_window();
-        if followed
-            && !self.follows(name)
-            && let Some(device) = self.devices.get_mut(name)
-        {
-            device.automatic = Some(true);
-        }
-    }
-
     /// Whether the level daemon moves the volume of the microphone `name`, a
     /// `node.name`: what the person chose, else yes where they drew limits
     /// or where [`leveled_by_default`](bigsound_core::microphone_leveling::leveled_by_default).
     #[must_use]
     pub fn follows(&self, name: &str) -> bool {
-        let device = self.devices.get(name);
-        device
-            .and_then(|device| device.automatic)
-            .unwrap_or_else(|| {
-                device.is_some_and(|device| device.window().is_some())
-                    || bigsound_core::microphone_leveling::leveled_by_default(name)
-            })
+        self.devices.get(name).map_or_else(
+            || bigsound_core::microphone_leveling::leveled_by_default(name),
+            |device| device.leveled(name),
+        )
     }
 }
 
@@ -789,7 +795,7 @@ mod tests {
     #[test]
     fn round_keeps_quietest_and_loudest() {
         let mut device = DeviceCalibration::default();
-        device.start_round(1.0, None);
+        device.start_round("mic", 1.0, None);
         assert_eq!(device.window(), None, "one place is not a window");
 
         device.add_place(1.6, None);
@@ -811,7 +817,7 @@ mod tests {
             "a quieter place moves the low end"
         );
 
-        device.start_round(2.0, None);
+        device.start_round("mic", 2.0, None);
         assert_eq!(
             device.window(),
             None,
@@ -842,12 +848,13 @@ mod tests {
         assert!(!kept.follows(PRO));
         let device = kept.devices.entry(PRO.into()).or_default();
         device.set_window_percent(80.0, 120.0).unwrap();
-        assert!(kept.follows(PRO));
-        kept.clear_window(PRO);
-        assert!(kept.follows(PRO), "dropping the limits keeps the leveling");
-        let device = kept.devices.entry(PRO.into()).or_default();
+        let mut measured = *device;
+        device.clear_window(PRO);
+        assert!(device.leveled(PRO), "dropping the limits");
+        measured.start_round(PRO, 1.0, None);
+        assert!(measured.leveled(PRO), "a new measurement drops them too");
         device.automatic = Some(false);
-        device.start_round(1.0, None);
+        device.start_round(PRO, 1.0, None);
         assert!(!kept.follows(PRO));
     }
 
@@ -871,7 +878,7 @@ mod tests {
     fn voice_matches_calibration() {
         let played = equalized(0.0);
         let mut device = DeviceCalibration::default();
-        device.start_round(1.57, Some(denoised(-24.0, -8.0)));
+        device.start_round("mic", 1.57, Some(denoised(-24.0, -8.0)));
         device.add_place(2.08, Some(denoised(-31.0, -14.0)));
 
         let profile = device
@@ -931,7 +938,7 @@ mod tests {
     #[test]
     fn chain_moves_floor_and_tilt() {
         let mut device = DeviceCalibration::default();
-        device.start_round(1.0, Some(denoised(-20.0, -8.0)));
+        device.start_round("mic", 1.0, Some(denoised(-20.0, -8.0)));
         let profile = |played: &AppSettings| device.voice_profile(Some(played)).expect("a voice");
         let floor = -20.0 - VOICE_LEVEL_MARGIN_DB;
 
@@ -975,7 +982,7 @@ mod tests {
                 device.add_place(1.2, Some(denoised(-30.0, -10.0)));
             }),
             ("a round", |device| {
-                device.start_round(1.2, Some(denoised(-30.0, -10.0)));
+                device.start_round("mic", 1.2, Some(denoised(-30.0, -10.0)));
             }),
         ];
         for kept in ["", r#", "voice_denoised": true"#] {
@@ -1042,7 +1049,7 @@ mod tests {
             Some((1.2, 2.0)),
             "a refused range changes nothing"
         );
-        device.clear_window();
+        device.clear_window("mic");
         assert_eq!(device.window(), None);
         assert!(
             (device.volume - 1.2).abs() < f32::EPSILON,

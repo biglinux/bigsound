@@ -36,9 +36,7 @@ use std::process::ExitCode;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
-use biglinux_microphone::config::{
-    AppSettings, MicCalibrationConfig, MicrophoneChain, shared_view,
-};
+use biglinux_microphone::config::{AppSettings, DeviceCalibration, MicrophoneChain, shared_view};
 use biglinux_microphone::pipeline;
 use biglinux_microphone::services::pipewire::{
     recover_capture, snapshot_sources, start_level_daemon,
@@ -677,7 +675,7 @@ fn save_calibration(
     if position {
         device.add_place(outcome.volume, outcome.voice);
     } else {
-        device.start_round(outcome.volume, outcome.voice);
+        device.start_round(&outcome.device, outcome.volume, outcome.voice);
     }
     // Save the number, and touch nothing else. A calibration changes no graph
     // topology, so reconciling the whole graph here tears down and re-routes
@@ -728,12 +726,11 @@ fn level_range(args: &[String]) -> ExitCode {
         }
         _ => return exit_with_error("level-range: give a low and a high percentage, or `off`"),
     };
-    change_leveling("level-range", microphone, |kept, name| {
+    change_leveling("level-range", microphone, |device, name| {
         if let Some((low, high)) = bounds {
-            let device = kept.devices.entry(name.to_owned()).or_default();
             return device.set_window_percent(low, high);
         }
-        kept.clear_window(name);
+        device.clear_window(name);
         Ok(())
     })
 }
@@ -747,8 +744,8 @@ fn automatic_volume(args: &[String]) -> ExitCode {
         }
         _ => return exit_with_error("automatic-volume: give `on` or `off`"),
     };
-    change_leveling("automatic-volume", microphone, |kept, name| {
-        kept.devices.entry(name.to_owned()).or_default().automatic = Some(automatic);
+    change_leveling("automatic-volume", microphone, |device, _| {
+        device.automatic = Some(automatic);
         Ok(())
     })
 }
@@ -760,7 +757,7 @@ fn automatic_volume(args: &[String]) -> ExitCode {
 fn change_leveling(
     command: &str,
     microphone: Option<&String>,
-    change: impl FnOnce(&mut MicCalibrationConfig, &str) -> Result<(), String>,
+    change: impl FnOnce(&mut DeviceCalibration, &str) -> Result<(), String>,
 ) -> ExitCode {
     let device = match range_microphone(microphone) {
         Ok(device) => device,
@@ -774,7 +771,12 @@ fn change_leveling(
         Ok(settings) => settings,
         Err(error) => return settings_unreadable(&error),
     };
-    if let Err(error) = change(&mut settings.mic_calibration, &device) {
+    let calibration = settings
+        .mic_calibration
+        .devices
+        .entry(device.clone())
+        .or_default();
+    if let Err(error) = change(calibration, &device) {
         return exit_with_error(&format!("{command}: {error}"));
     }
     if let Err(error) = settings.save() {

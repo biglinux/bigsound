@@ -1728,12 +1728,8 @@ msgstr "Prilagođavaj glasnoću automatski"
 msgid "Keep the volume between two limits"
 msgstr "Drži glasnoću između dvije granice"
 
-msgid ""
-"While Even out is on, the volume goes no higher than 100%, and stays at 100%"
-" on a microphone with no volume control of its own"
+msgid "While it is automatic, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
 msgstr ""
-"Dok je uključeno „Ujednačavanje“, glasnoća ne prelazi 100 %, a na mikrofonu "
-"bez vlastite kontrole glasnoće ostaje na 100 %"
 
 msgid "Keeps your voice at an even loudness"
 msgstr ""

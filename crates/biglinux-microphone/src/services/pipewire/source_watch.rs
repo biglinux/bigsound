@@ -58,9 +58,6 @@ pub(crate) struct Reading {
     pub(crate) software: f32,
     /// How many channels the volume holds.
     pub(crate) channels: usize,
-    /// The `wpctl` fraction at which the hardware's own part is 0 dB, where
-    /// the driver tells it.
-    pub(crate) base_volume: Option<f32>,
 }
 
 /// The cache, and what wakes whoever waits on it.
@@ -175,7 +172,6 @@ impl SourceWatch {
             muted,
             software: 1.0,
             channels: 1,
-            base_volume: None,
         };
         state.volumes.insert(microphone.node_id, reading);
         Self {
@@ -640,7 +636,6 @@ fn volume_reading(pod: &Pod) -> Option<Reading> {
     };
     let mut volume = None;
     let mut channels = 0;
-    let mut base_volume = None;
     let mut mute = None;
     let mut software = 1.0;
     for property in object.properties {
@@ -652,9 +647,6 @@ fn volume_reading(pod: &Pod) -> Option<Reading> {
             (pw::spa::sys::SPA_PROP_softVolumes, Value::ValueArray(ValueArray::Float(v))) => {
                 software = v.first().copied().filter(|v| v.is_finite()).unwrap_or(1.0);
             }
-            (pw::spa::sys::SPA_PROP_volumeBase, Value::Float(linear)) => {
-                base_volume = (linear.is_finite() && linear > 0.0).then(|| linear.cbrt());
-            }
             (pw::spa::sys::SPA_PROP_mute, Value::Bool(muted)) => mute = Some(muted),
             _ => {}
         }
@@ -664,7 +656,6 @@ fn volume_reading(pod: &Pod) -> Option<Reading> {
         muted: mute?,
         software,
         channels,
-        base_volume,
     })
 }
 

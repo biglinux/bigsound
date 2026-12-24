@@ -1611,12 +1611,8 @@ msgstr "自动调整音量"
 msgid "Keep the volume between two limits"
 msgstr "将音量保持在两个限值之间"
 
-msgid ""
-"While Even out is on, the volume goes no higher than 100%, and stays at 100%"
-" on a microphone with no volume control of its own"
+msgid "While it is automatic, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
 msgstr ""
-"开启“均衡说话”时，音量不会超过 100%；对于没有自身音量控制的麦克风，音量保持在 "
-"100%"
 
 msgid "Keeps your voice at an even loudness"
 msgstr ""

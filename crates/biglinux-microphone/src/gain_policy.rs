@@ -1,7 +1,7 @@
 //! Microphone level policy behind the AGC daemon and the calibration passes.
 //!
 //! It turns pre-gain dBFS features into a gain in dB. It processes no PCM and
-//! touches no device: `agc::control::SourceController` applies the decision as
+//! touches no device: `agc::control::PassController` applies the decision as
 //! the source's capture volume through WirePlumber and reads it back.
 //! Constants are engineering starting points, not acoustically validated.
 //!

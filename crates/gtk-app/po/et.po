@@ -1720,12 +1720,8 @@ msgstr "Reguleeri helitugevust automaatselt"
 msgid "Keep the volume between two limits"
 msgstr "Hoia helitugevus kahe piiri vahel"
 
-msgid ""
-"While Even out is on, the volume goes no higher than 100%, and stays at 100%"
-" on a microphone with no volume control of its own"
+msgid "While it is automatic, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
 msgstr ""
-"Kui Ühtlustamine on sees, ei tõuse helitugevus üle 100% ja püsib 100% peal "
-"mikrofonil, millel pole oma helitugevuse regulaatorit"
 
 msgid "Keeps your voice at an even loudness"
 msgstr ""

@@ -23,7 +23,6 @@ const RIDE: Placement = Placement {
     ridden: true,
     mixed: false,
     software_only: false,
-    base_volume: None,
 };
 
 impl Microphone {
@@ -209,23 +208,73 @@ fn distant_voice_between_sentences_raises_nothing() {
     }
 }
 
-/// A recording starts from half the volume or more, or from what gives the
-/// microphone 0 dB where that is lower, with nobody speaking yet.
+/// A recording starts from half the volume or more, with nobody speaking yet,
+/// or from less where that was measured to fit the voice, also once somebody
+/// turns it down further.
 #[test]
 fn recording_starts_audible() {
-    for (volume, base_volume, expected) in [
-        (0.2, None, 0.5),
-        (0.2, Some(0.35), 0.35),
-        (0.7, None, 0.7),
-        (0.2, Some(0.9), 0.5),
+    for (volume, measured, expected) in [
+        (0.2, 0.0, 0.5),
+        (0.2, 0.35, 0.35),
+        (0.7, 0.35, 0.7),
+        (0.2, 0.9, 0.5),
     ] {
-        let placement = Placement {
-            base_volume,
-            ..RIDE
-        };
-        let mut microphone = Microphone::new(volume, placement);
+        let mut microphone = Microphone::new(volume, RIDE);
+        microphone.level.measured(measured);
         microphone.silence(1.0);
-        assert_eq!(microphone.volume(), expected, "{volume} {base_volume:?}");
+        assert_eq!(microphone.volume(), expected, "{volume} {measured}");
+    }
+    let mut turned = Microphone::new(0.35, RIDE);
+    turned.level.measured(0.35);
+    for (by_hand, expected) in [(0.25, 0.35), (0.4, 0.5), (0.25, 0.5)] {
+        turned.turn(by_hand);
+        turned.level.begin_recording();
+        turned.silence(1.0);
+        assert_eq!(turned.volume(), expected, "{by_hand} by hand");
+    }
+}
+
+/// Guards: regression: each recording of a hot microphone began at 50%,
+/// clipped, until the voice was cut again.
+#[test]
+fn cut_volume_kept_between_recordings() {
+    let mut microphone = Microphone::new(0.5, RIDE);
+    microphone.level.measured(0.45);
+    microphone.hear(20.0, 20.0);
+    let cut = microphone.volume();
+    assert!(cut < 0.45, "{cut}");
+    microphone.writes.clear();
+    microphone.level.begin_recording();
+    microphone.hear(20.0, 20.0);
+    assert_eq!(microphone.writes, []);
+    // The settings are read again with the pass saved before the cut.
+    microphone.level.measured(0.45);
+    microphone.level.begin_recording();
+    microphone.hear(20.0, 20.0);
+    assert_eq!(microphone.writes, []);
+}
+
+/// Guards: regression: a mixer with coarse steps was moved up and down across
+/// the aim for the whole recording.
+#[test]
+fn volume_settles_on_any_mixer() {
+    for step_db in [0.0, 1.5, 3.0, 6.0, 10.0, 20.0] {
+        for at_unity in (-40..=6).step_by(2) {
+            for started in [0.3, 1.0] {
+                for placement in [RIDE, Placement::default()] {
+                    let mut microphone = Microphone::stepped(started, placement, step_db, 0.0);
+                    // Past the minute of speech that tells its level.
+                    microphone.hear(f64::from(at_unity), 90.0);
+                    microphone.writes.clear();
+                    microphone.hear(f64::from(at_unity), 60.0);
+                    assert_eq!(
+                        microphone.writes,
+                        [],
+                        "steps of {step_db} dB, {at_unity} dBFS from {started}, {placement:?}"
+                    );
+                }
+            }
+        }
     }
 }
 
@@ -336,6 +385,34 @@ fn drawn_limits_bind() {
         let (low, high) = microphone.level.bounds();
         assert!((low..=high).contains(&microphone.volume()));
     }
+    for widened in [None, Some((0.2, 1.0))] {
+        let mut faint = Microphone::new(0.5, RIDE);
+        assert!(faint.level.set_limits(0.2, 0.6));
+        faint.hear(-40.0, 30.0);
+        assert_eq!(faint.volume(), 0.6);
+        match widened {
+            Some((low, high)) => assert!(faint.level.set_limits(low, high)),
+            None => faint.level.clear_limits(),
+        }
+        faint.hear(-40.0, 30.0);
+        assert_eq!(faint.volume(), 1.0, "raised on with {widened:?}");
+    }
+    let mut cut_short = Microphone::new(0.5, RIDE);
+    assert!(cut_short.level.set_limits(0.2, 0.8));
+    cut_short.hear(-13.0, 30.0);
+    assert_eq!(cut_short.volume(), 0.8);
+    cut_short.level.clear_limits();
+    cut_short.hear(-13.0, 30.0);
+    assert!(
+        cut_short.volume() > 0.9,
+        "a raise the limits cut short goes on"
+    );
+    let mut freed = Microphone::new(0.7, RIDE);
+    assert!(freed.level.set_limits(0.6, 0.8));
+    freed.turn(0.3);
+    freed.level.clear_limits();
+    freed.silence(5.0);
+    assert_eq!(freed.volume(), 0.3, "still as set by hand");
     let mut level = InputLevel::new(1.0, 0.0).unwrap();
     for (low, high) in [(0.8, 0.6), (f32::NAN, 1.0), (0.0, 0.004), (0.5, 4.0)] {
         assert!(!level.set_limits(low, high), "{low} {high}");

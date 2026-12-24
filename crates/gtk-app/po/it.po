@@ -1748,12 +1748,8 @@ msgstr "Regola il volume automaticamente"
 msgid "Keep the volume between two limits"
 msgstr "Mantieni il volume tra due limiti"
 
-msgid ""
-"While Even out is on, the volume goes no higher than 100%, and stays at 100%"
-" on a microphone with no volume control of its own"
+msgid "While it is automatic, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
 msgstr ""
-"Con Uniforma attivo, il volume non supera il 100% e, su un microfono senza "
-"controllo del volume proprio, resta al 100%"
 
 msgid "Keeps your voice at an even loudness"
 msgstr ""

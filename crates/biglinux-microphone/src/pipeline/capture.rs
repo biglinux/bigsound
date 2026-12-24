@@ -111,7 +111,7 @@ const HPF_Q: f64 = 0.707;
 const HPF_OFF_HZ: f64 = 5.0;
 
 /// Whether `settings` ask the microphone's graph for a filter. The automatic
-/// volume asks for the graph without one (see [`entry_of`]).
+/// volume asks for the graph without one.
 #[must_use]
 pub fn filter_wanted(settings: &AppSettings) -> bool {
     let nr = &settings.noise_reduction;

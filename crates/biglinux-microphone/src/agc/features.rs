@@ -18,9 +18,7 @@ use crate::gain_policy::Features;
 
 pub(crate) struct FeatureExtractor {
     noise_floor: Option<f64>,
-    // Deliberate calibration may inspect any non-censored signal. The daemon
-    // retains its conservative existing audibility floor until hardware VAD
-    // validation establishes a safe replacement.
+    /// Peaks at or under this are not heard.
     audibility_floor: f64,
     noise_is_bound: bool,
     /// Peak-follower envelope of the speaking level, in the baseline's dB frame.

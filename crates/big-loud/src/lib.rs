@@ -560,7 +560,6 @@ mod tests {
                 target_lufs: TARGET_LUFS.default as f32,
                 night: false,
                 even: 0.0,
-                ride: false,
                 bypass: true,
                 ..Default::default()
             },
@@ -776,7 +775,6 @@ mod tests {
                     target_lufs: TARGET_LUFS.default as f32,
                     night: false,
                     even: 0.0,
-                    ride: false,
                     release_ms: 5.0,
                     ..slow
                 });
@@ -929,7 +927,6 @@ mod tests {
         let params = LoudnessParams {
             level: 0.0,
             even: 1.0,
-            ride: false,
             amount: 0.0,
             limiter: false,
             ..Default::default()
@@ -957,7 +954,6 @@ mod tests {
                 target_lufs: TARGET_LUFS.default as f32,
                 night: false,
                 even: 0.0,
-                ride: false,
                 amount: 1.0,
                 ..LoudnessParams::default()
             },
@@ -999,7 +995,6 @@ mod tests {
                 target_lufs: TARGET_LUFS.default as f32,
                 night: false,
                 even: 0.0,
-                ride: false,
                 amount: 1.0,
                 ..LoudnessParams::default()
             },
@@ -1062,7 +1057,6 @@ mod tests {
             target_lufs: TARGET_LUFS.default as f32,
             night: false,
             even: 0.0,
-            ride: false,
             limiter: false,
             ..on
         });
@@ -1094,7 +1088,6 @@ mod tests {
             let on = LoudnessParams {
                 level,
                 even,
-                ride: false,
                 amount: 0.0,
                 ceiling_db: 0.0,
                 limiter: true,
@@ -1106,7 +1099,6 @@ mod tests {
             p.set_params(LoudnessParams {
                 level: 0.0,
                 even: 0.0,
-                ride: false,
                 limiter: false,
                 ..on
             });

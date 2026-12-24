@@ -244,9 +244,9 @@ sobre uma escala de −30 a 0 dB. Depois vêm:
   fica desligado. Uma voz baixa sobe e uma voz alta desce em cerca de um
   segundo, tanto mais quanto maior o valor, e as palavras mantêm a forma
   natural. Respiração e ruídos entre elas não mudam o ajuste. Quem fala
-  perto do microfone também sobe: **Só a minha voz** tira essas pessoas. Com
-  o Nivelar ligado, **Ajustar o volume automaticamente** nunca passa o
-  microfone de 100 %, onde o som poderia distorcer.
+  perto do microfone também sobe: **Só a minha voz** tira essas pessoas.
+  **Ajustar o volume automaticamente** nunca passa o microfone de 100 %, onde o
+  som poderia distorcer.
 - **Ouvir minha voz**, que toca o microfone 2 s depois na saída em uso e
   vira **Parar de ouvir**. Fica ligado até você desligar ou fechar o
   BigSound. Use fones: pelas caixas, o som volta para o microfone.

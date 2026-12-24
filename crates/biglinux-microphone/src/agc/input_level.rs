@@ -50,8 +50,8 @@ const REST_S: f64 = 0.5;
 /// its own goes back to 100%: the time to finish moving a slider.
 const HAND_REST_S: f64 = 3.0;
 
-/// The lowest volume a recording starts from, where the microphone's own volume
-/// does not reach 0 dB under it.
+/// The lowest volume a recording starts from, unless the voice is known to need
+/// less (see [`InputLevel::fits_at`]).
 const START_VOLUME: f32 = 0.5;
 /// Volumes under this are the person's silence.
 const LEAST_VOLUME: f32 = 0.01;
@@ -120,8 +120,6 @@ pub(super) struct Placement {
     pub(super) mixed: bool,
     /// PipeWire applies the whole volume: the microphone has none.
     pub(super) software_only: bool,
-    /// The volume at which its own is 0 dB, where it tells one.
-    pub(super) base_volume: Option<f32>,
 }
 
 /// A raise the mixer has not answered yet.
@@ -167,6 +165,9 @@ pub(super) struct InputLevel {
     trimmed: bool,
     /// Raise the volume to where recordings start.
     starting: bool,
+    start_volume: f32,
+    /// See [`Self::measured`].
+    measured: f32,
     last_request: Option<f32>,
     /// The volume is unknown after a failed write.
     faulted: bool,
@@ -203,6 +204,8 @@ impl InputLevel {
             topped: false,
             trimmed: false,
             starting: false,
+            start_volume: START_VOLUME,
+            measured: 0.0,
             last_request: None,
             faulted: false,
         })
@@ -233,10 +236,38 @@ impl InputLevel {
             return false;
         }
         if self.limits != Some((low, high)) {
-            self.limits = Some((low, high));
+            self.change_limits(Some((low, high)));
             self.by_hand = false;
         }
         true
+    }
+
+    pub(super) fn clear_limits(&mut self) {
+        if self.limits.is_some() {
+            self.change_limits(None);
+        }
+    }
+
+    fn change_limits(&mut self, limits: Option<(f32, f32)>) {
+        self.limits = limits;
+        self.climb = None;
+        self.topped = false;
+    }
+
+    /// The volume the last saved pass measured, 0 while none did.
+    pub(super) fn measured(&mut self, volume: f32) {
+        if volume != self.measured {
+            self.measured = volume;
+            self.fits_at(volume);
+        }
+    }
+
+    /// The voice fits the converter at `volume`: no recording is raised past
+    /// it to start.
+    fn fits_at(&mut self, volume: f32) {
+        if volume >= LEAST_VOLUME {
+            self.start_volume = START_VOLUME.min(volume);
+        }
     }
 
     pub(super) fn place(&mut self, placement: Placement) {
@@ -312,6 +343,9 @@ impl InputLevel {
         self.walking = false;
         self.climb = None;
         self.ceiling_db = f64::INFINITY;
+        if volume > self.start_volume {
+            self.start_volume = START_VOLUME;
+        }
         self.last_request = None;
         self.rest_s = HAND_REST_S;
         Ok(())
@@ -412,9 +446,7 @@ impl InputLevel {
             return None;
         }
         if self.starting {
-            let start = START_VOLUME
-                .min(self.placement.base_volume.unwrap_or(START_VOLUME))
-                .clamp(low, high);
+            let start = self.start_volume.clamp(low, high);
             if self.volume < start {
                 return Some(start);
             }
@@ -466,7 +498,9 @@ impl InputLevel {
         self.climb = None;
         self.trimmed = false;
         self.rest_s = REST_S;
-        Some(db_to_wpctl(self.ceiling_db))
+        let cut = db_to_wpctl(self.ceiling_db);
+        self.fits_at(cut);
+        Some(cut)
     }
 
     /// The volume without PipeWire's part of it, which leaves the mixer at the
@@ -491,7 +525,10 @@ impl InputLevel {
         let level = self.loudest.level()? + reached_db;
         self.walking |= level < range.least || level > range.most;
         let left = range.aim - level;
-        if !self.walking || left.abs() < 0.5 {
+        // With the ride, a mixer's coarse step past the aim is close enough:
+        // going back would take the same step again.
+        let near = left < 0.5 && (self.placement.ridden || left > -0.5);
+        if !self.walking || near {
             self.walking = false;
             return self.climb.take().map(|climb| climb.from);
         }

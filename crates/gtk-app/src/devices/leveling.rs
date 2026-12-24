@@ -97,7 +97,7 @@ impl Leveling {
         let limits_row = crate::layout::expander(
             &tr("Keep the volume between two limits"),
             &tr(
-                "While Even out is on, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own",
+                "While it is automatic, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own",
             ),
         );
         limits_row.set_show_enable_switch(true);

@@ -1636,12 +1636,8 @@ msgstr "音量を自動で調整"
 msgid "Keep the volume between two limits"
 msgstr "音量を上限と下限の間に保つ"
 
-msgid ""
-"While Even out is on, the volume goes no higher than 100%, and stays at 100%"
-" on a microphone with no volume control of its own"
+msgid "While it is automatic, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
 msgstr ""
-"「均一化」がオンの間、音量は100%を超えません。独自の音量調節がないマイクでは"
-"100%のままになります"
 
 msgid "Keeps your voice at an even loudness"
 msgstr ""

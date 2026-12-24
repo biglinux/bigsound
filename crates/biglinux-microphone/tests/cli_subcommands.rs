@@ -260,7 +260,7 @@ fn autostart_damaged_settings_final() {
     std::fs::create_dir_all(&config).unwrap();
     std::fs::write(config.join("settings.json"), "{broken").unwrap();
     // Already purged: no `systemctl --user` reaches the session running the test.
-    std::fs::write(config.join("legacy-purged-4"), "").unwrap();
+    std::fs::write(config.join("legacy-purged-5"), "").unwrap();
     let runtime = dir.path().join("runtime");
     std::fs::create_dir(&runtime).unwrap();
     let program = cli_path();

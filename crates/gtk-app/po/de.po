@@ -1760,12 +1760,8 @@ msgstr "Lautstärke automatisch anpassen"
 msgid "Keep the volume between two limits"
 msgstr "Lautstärke zwischen zwei Grenzen halten"
 
-msgid ""
-"While Even out is on, the volume goes no higher than 100%, and stays at 100%"
-" on a microphone with no volume control of its own"
+msgid "While it is automatic, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
 msgstr ""
-"Solange „Ausgleichen“ eingeschaltet ist, steigt die Lautstärke nicht über 100 "
-"% und bleibt bei einem Mikrofon ohne eigenen Lautstärkeregler auf 100 %"
 
 msgid "Keeps your voice at an even loudness"
 msgstr ""

@@ -1762,12 +1762,8 @@ msgstr "Αυτόματη ρύθμιση της έντασης"
 msgid "Keep the volume between two limits"
 msgstr "Διατήρηση της έντασης μεταξύ δύο ορίων"
 
-msgid ""
-"While Even out is on, the volume goes no higher than 100%, and stays at 100%"
-" on a microphone with no volume control of its own"
+msgid "While it is automatic, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
 msgstr ""
-"Όσο η «Εξομάλυνση» είναι ενεργή, η ένταση δεν ξεπερνά το 100% και σε "
-"μικρόφωνο χωρίς δικό του έλεγχο έντασης μένει στο 100%"
 
 msgid "Keeps your voice at an even loudness"
 msgstr ""

@@ -1759,12 +1759,8 @@ msgstr "Régler le volume automatiquement"
 msgid "Keep the volume between two limits"
 msgstr "Garder le volume entre deux limites"
 
-msgid ""
-"While Even out is on, the volume goes no higher than 100%, and stays at 100%"
-" on a microphone with no volume control of its own"
+msgid "While it is automatic, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
 msgstr ""
-"Quand « Égaliser » est activé, le volume ne dépasse pas 100 % et reste à 100 "
-"% sur un microphone qui n'a pas son propre réglage de volume"
 
 msgid "Keeps your voice at an even loudness"
 msgstr ""

@@ -1727,12 +1727,8 @@ msgstr "Justér lydstyrken automatisk"
 msgid "Keep the volume between two limits"
 msgstr "Hold lydstyrken mellem to grænser"
 
-msgid ""
-"While Even out is on, the volume goes no higher than 100%, and stays at 100%"
-" on a microphone with no volume control of its own"
+msgid "While it is automatic, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
 msgstr ""
-"Når Udjævn er slået til, kommer lydstyrken ikke over 100 %, og på en mikrofon "
-"uden egen lydstyrkekontrol bliver den på 100 %"
 
 msgid "Keeps your voice at an even loudness"
 msgstr ""

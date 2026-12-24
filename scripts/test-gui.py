@@ -1150,7 +1150,7 @@ def microphone_calibration(gui, work):
     unreached = 'Os filtros do BigSound não chegam a este microfone'
     beside = len(list(accessibles(unreached, 'label')))
     press('Tentar de novo', 'button')
-    wait_for(lambda: abs(accessible('Ajustar volume', 'progress bar').get_value_iface().get_current_value() - 0.1) < 0.01,
+    wait_for(lambda: abs(accessible('Ajustar volume', 'progress bar').get_value_iface().get_current_value() - 0.4) < 0.01,
              'the bar showed how far the pass went')
     assert len(list(accessibles(unreached, 'label'))) == beside + 1, 'the unfiltered pass told'
     assert accessible(FILTERED_PASS, 'label') is None, 'the filter claimed on an unfiltered pass'
@@ -1558,7 +1558,7 @@ def speak_page(gui, work):
 
     # The noise filter's card, its intensity at the default 100 %.
     intensity = wait_for(lambda: accessible('Intensidade', 'slider', showing=False), 'the intensity')
-    assert intensity.get_value_iface().get_current_value() == 90, 'the intensity at its default'
+    assert intensity.get_value_iface().get_current_value() == 100, 'the intensity at its default'
     noise_filter('Desligado')
     wait_for(lambda: saved('noise_reduction', 'enabled') is False, 'the noise filter off in the settings')
     wait_for(lambda: accessible('Intensidade', 'slider', showing=False) is None, 'the intensity waits for the filter')

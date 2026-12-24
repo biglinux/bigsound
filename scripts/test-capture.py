@@ -18,8 +18,10 @@ import array
 import fcntl
 import importlib.util
 import json
+import math
 import os
 import queue
+import re
 import shutil
 import struct
 import subprocess
@@ -607,14 +609,20 @@ def check_only_recorders_wake_the_level(s):
     passive.wait(timeout=5)
     recorder = s.start(['pw-record', '--target', PIPE_MIC, os.devnull], 'recorder-of-the-default')
     wait_for(lambda: s.node_state(METER) == 'running', 'the level measured again', 15)
-    # The daemon starts over on limits drawn: the meter that follows stays.
+    # Limits drawn while a program records are the running meter's to follow;
+    # a meter that takes the noise out itself is another one, which stays.
     def meter():
         return s.props_of(METER) and s.props_of(METER)['object.serial']
     before = meter()
-    microphone_cli(s, 'level-range', '20', '150', PIPE_MIC)
+    assert microphone_cli(s, 'level-range', '20', '80', PIPE_MIC).returncode == 0
+    wait_for(lambda: source_percent(s, PIPE_MIC) == 80, 'the volume inside the limits')
+    assert microphone_cli(s, 'level-range', 'off', PIPE_MIC).returncode == 0
+    wait_for(lambda: source_percent(s, PIPE_MIC) > 80, 'the volume raised past them')
+    assert meter() == before, 'limits replaced the meter'
+    assert microphone_cli(s, 'set', 'denoiser', 'off').returncode == 0
     after = wait_for(lambda: s.node_state(METER) == 'running' and meter() != before and meter(), 'a meter of its own')
     assert not routing.holds_for(lambda: meter() != after, 0, 4), 'the new meter was replaced'
-    microphone_cli(s, 'level-range', 'off', PIPE_MIC)
+    assert microphone_cli(s, 'set', 'denoiser', 'on').returncode == 0
     recorder.terminate()
     recorder.wait(timeout=5)
     wait_for(lambda: s.node_state(PIPE_MIC) != 'running', 'the microphone at rest again', 15)
@@ -623,7 +631,7 @@ def check_only_recorders_wake_the_level(s):
     s.run('pactl', 'set-source-volume', PIPE_MIC, '100%')
     s.run(*default, json.dumps({'name': MONO_MIC}), 'Spa:String:JSON')
     s.start(['pw-record', '--target', MONO_MIC, os.devnull], 'recorder-mono-again')
-    print('Level: a recorder of another microphone and a volume meter leave the default one closed')
+    print('Level: a recorder of another microphone and a volume meter leave the default one closed; limits keep the meter')
 
 
 def bigsound_sync(s):
@@ -783,6 +791,44 @@ def check_canceler(s):
     assert s.controls(MONO_MIC)[SNR_GATE] == -10, s.controls(MONO_MIC)
     assert short_sources(s) == before
     print('Canceler: hosted by WirePlumber, the graph moves into echo-cancel-source while it runs and back after')
+
+
+def check_level_through_canceler(s):
+    """A soft voice brought to its loudness is still judged as soft as the
+    microphone takes it, in the microphone's graph and in the canceler's
+    (oracle: the voice fed to it). Guards: regression: behind the canceler
+    the level daemon heard the voice already evened out."""
+    s.run('pactl', 'set-default-source', PIPE_MIC)
+    s.run('pactl', 'set-default-sink', CARD_SINK)
+    kept = s.microphone_sound
+    samples = array.array('f', kept)
+    soft = array.array('f', (sample / 16 for sample in samples))
+    s.microphone_sound = soft.tobytes()
+    fed = 20 * math.log10(max(map(abs, soft)))
+    heard = {}
+    for mode in ('off', 'on'):
+        assert microphone_cli(s, 'set', 'echo', mode).returncode == 0
+        told_canceler(s, mode == 'on', mode, f'the canceler {mode}')
+        recorder = s.start(['pw-record', '--target', PIPE_MIC, os.devnull], f'soft-{mode}')
+        daemon = s.start([str(s.target / 'biglinux-microphone-cli'), 'agc'], f'agc-soft-{mode}',
+                         env=s.env | {'BIGLINUX_MICROPHONE_LOG': 'debug'})
+        log = s.tmp / f'agc-soft-{mode}.log'
+
+        def peaks(log=log):
+            return [float(peak) for peak in re.findall(r'peak=(-?[0-9.]+)', log.read_text(errors='replace'))]
+        # It logs one 50 ms frame a second, most of them between the bursts.
+        wait_for(lambda: len(peaks()) >= 20, 'the daemon hearing the voice', 40)
+        for process in (daemon, recorder):
+            process.terminate()
+            process.wait(timeout=5)
+        heard[mode] = max(peaks())
+    print(f'Level: a voice fed at {fed:.1f} dBFS is heard at {heard["off"]:.1f} dBFS, '
+          f'{heard["on"]:.1f} dBFS through the canceler')
+    assert all(abs(peak - fed) < 8 for peak in heard.values()), (fed, heard)
+    s.microphone_sound = kept
+    assert microphone_cli(s, 'set', 'echo', 'off').returncode == 0
+    told_canceler(s, False, 'off', 'the canceler gone')
+    s.run('pactl', 'set-default-source', MONO_MIC)
 
 
 def check_canceler_after_setting(s):
@@ -2083,6 +2129,7 @@ def scenario(s):
     check_every_preset(s)
     check_learned_curve(s)
     check_canceler(s)
+    check_level_through_canceler(s)
     check_canceler_after_setting(s)
     check_reference_physical(s)
     check_canceler_follows_default(s)

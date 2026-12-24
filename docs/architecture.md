@@ -661,9 +661,10 @@ The daemon's rules (`agc/input_level.rs`):
   3 dB each half a second at most. Somebody farther away, or a television
   between two sentences, does not lower that loudest second, so neither raises
   anything. A mixer that answers none of four raises goes back to where it was.
+  With a mixer of coarse steps, the first step past −15 dBFS ends the rise.
 - Between the two nothing moves.
-- A recording starts from 50% or more, or from the volume that gives the
-  microphone 0 dB where that is lower (`volumeBase`).
+- A recording starts from 50% or more, or from less where **Adjust volume** or
+  an earlier overload found that the voice fits there.
 - Where no graph plays, as on a microphone the filters do not reach, the volume
   alone sets the loudness: it keeps the peaks from −13 to −6 dBFS, up to 300%.
 - Limits somebody drew bind each of them.

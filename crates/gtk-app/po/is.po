@@ -1720,12 +1720,8 @@ msgstr "Stilla hljóðstyrkinn sjálfkrafa"
 msgid "Keep the volume between two limits"
 msgstr "Halda hljóðstyrknum á milli tveggja marka"
 
-msgid ""
-"While Even out is on, the volume goes no higher than 100%, and stays at 100%"
-" on a microphone with no volume control of its own"
+msgid "While it is automatic, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
 msgstr ""
-"Þegar kveikt er á Jöfnun fer hljóðstyrkurinn ekki yfir 100% og helst í 100% á "
-"hljóðnema sem hefur enga eigin hljóðstyrksstillingu"
 
 msgid "Keeps your voice at an even loudness"
 msgstr ""

@@ -583,17 +583,16 @@ impl Daemon<'_> {
     }
 
     /// Re-read the settings when the file changes, and after a calibration.
-    /// Returns false when the microphone is no longer followed, gained or
-    /// lost its limits or its noise filter, or listens to another port:
-    /// [`drive`] starts over.
+    /// Returns false when the microphone is no longer followed or listens to
+    /// another port: [`drive`] starts over.
     fn reload_settings(&mut self) -> Result<bool, String> {
         let settings = AppSettings::load_strict().map_err(|e| e.to_string())?;
         let name = &self.source.node_name;
-        let window = calibration_for(&settings, name).and_then(|d| d.window());
+        let calibration = calibration_for(&settings, name);
+        let window = calibration.and_then(|device| device.window());
         let (told, revision) = self.watch.capturing();
         let old = self.level.limits();
         if !settings.mic_calibration.follows(name)
-            || window.is_some() != old.is_some()
             || microphone_key(name, told.as_deref()) != self.key
         {
             return Ok(false);
@@ -603,12 +602,13 @@ impl Daemon<'_> {
                 return Err("invalid live gain window".into());
             }
             self.enforce_range |= self.level.limits() != old;
+        } else {
+            self.level.clear_limits();
         }
+        self.level
+            .measured(calibration.map_or(0.0, |device| device.volume));
         let chain = crate::services::mirror::voice_graph_settings(name, &settings, told.as_deref())
             .map_err(|e| e.to_string())?;
-        if meter_denoises(filters_noise(chain.as_ref())) != self.config.denoise {
-            return Ok(false);
-        }
         self.capturing_revision = revision;
         if !same_filters(chain.as_ref(), self.chain.as_ref()) {
             self.level.filters_changed();
@@ -618,6 +618,11 @@ impl Daemon<'_> {
         self.applied = Applied::of(chain.as_ref(), &self.config.analyzer);
         self.chain = chain;
         self.follow_placement();
+        let denoise = meter_denoises(filters_noise(self.chain.as_ref()));
+        if denoise != self.config.denoise {
+            self.config.denoise = denoise;
+            self.replace_monitor();
+        }
         Ok(true)
     }
 
@@ -638,13 +643,8 @@ impl Daemon<'_> {
             ridden: self.chain.is_some(),
             mixed: reading.is_some_and(|now| now.channels > 1),
             software_only: self.software_only,
-            base_volume: reading.and_then(|now| now.base_volume),
         });
-        let wanted = self
-            .chain
-            .as_ref()
-            .filter(|_| !self.canceled)
-            .map(|chain| chain.compressor);
+        let wanted = self.chain.as_ref().map(|chain| chain.compressor);
         let name = &self.source.node_name;
         let mut undo = self
             .config
@@ -657,7 +657,8 @@ impl Daemon<'_> {
                 .map(|compressor| even_undo(compressor, self.config.analyzer.sample_rate, name));
         }
         if let (Some(undo), Some(now)) = (undo.as_mut(), reading) {
-            undo.undo.set_later_volume(now.software);
+            undo.undo
+                .set_later_volume(if self.canceled { 1.0 } else { now.software });
         }
     }
 
@@ -811,14 +812,18 @@ impl Daemon<'_> {
         if Instant::now() < at {
             return false;
         }
+        self.replace_monitor();
+        true
+    }
+
+    fn replace_monitor(&mut self) {
         let old = std::mem::replace(&mut self.monitor, AudioMonitor::start(self.config.clone()));
         old.shutdown();
         self.bridge_monitor();
-        self.monitor.set_active(true);
+        self.monitor.set_active(self.metering);
         self.restart_at = None;
         self.last_audio = Instant::now();
         self.clock.reset();
-        true
     }
 
     fn schedule_restart(&mut self) {
@@ -992,7 +997,8 @@ fn drive(
         }
         return Ok(());
     }
-    let window = calibration_for(&settings, &source.node_name).and_then(|d| d.window());
+    let calibration = calibration_for(&settings, &source.node_name);
+    let window = calibration.and_then(|device| device.window());
     let meter = watch
         .meter_source(&source)
         .ok_or("no unambiguous microphone meter")?;
@@ -1010,6 +1016,7 @@ fn drive(
     {
         return Err("range contains no writable nonzero volume".into());
     }
+    level.measured(calibration.map_or(0.0, |device| device.volume));
     let key = microphone_key(&source.node_name, told.as_deref());
     let config = agc_monitor_config(&meter, filters_noise(chain.as_ref()))?;
     let applied = Applied::of(chain.as_ref(), &config.analyzer);

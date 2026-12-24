@@ -245,8 +245,8 @@ from −30 to 0 dB. Then come:
   a second, more as you raise the control, and your words keep their natural
   shape. Breaths and noises between them do not move it. Somebody
   speaking near the microphone is raised too: **Only my voice** keeps them
-  out. While Even out is on, **Adjust the volume automatically** never takes
-  the microphone past 100%, where the sound could distort.
+  out. **Adjust the volume automatically** never takes the microphone past
+  100%, where the sound could distort.
 - **Hear my voice**, which plays the microphone 2 s later on the output in
   use and turns into **Stop listening**. It stays on until you turn it off
   or close BigSound. Use headphones: through speakers, the sound goes back

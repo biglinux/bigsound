@@ -65,7 +65,7 @@ const RETIRED_ARGS: &[&str] = &["mic.args", "aec.args", "output.args", "output-s
 /// place and is reported in the log. Rename the marker when the lists below
 /// grow, so accounts that already ran the purge run it again.
 pub fn purge_legacy_files() {
-    let marker = args_dir().join("legacy-purged-4");
+    let marker = args_dir().join("legacy-purged-5");
     if marker.exists() {
         return;
     }
@@ -77,6 +77,9 @@ pub fn purge_legacy_files() {
     }
     for name in RETIRED_ARGS {
         let _ = big_os_kit::file_io::remove_file_if_exists(&args_dir().join(name));
+    }
+    if let Some(state) = bigsound_core::microphone_leveling::learned_voice_dir() {
+        let _ = big_os_kit::file_io::remove_file_if_exists(&state.join("voice-levels.json"));
     }
     purge_legacy_services();
     retire_user_units(&config);

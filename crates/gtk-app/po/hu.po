@@ -1730,12 +1730,8 @@ msgstr "Hangerő automatikus beállítása"
 msgid "Keep the volume between two limits"
 msgstr "Hangerő tartása két határ között"
 
-msgid ""
-"While Even out is on, the volume goes no higher than 100%, and stays at 100%"
-" on a microphone with no volume control of its own"
+msgid "While it is automatic, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
 msgstr ""
-"Amíg a „Kiegyenlítés” be van kapcsolva, a hangerő nem megy 100% fölé, és "
-"saját hangerőszabályzó nélküli mikrofonon 100%-on marad"
 
 msgid "Keeps your voice at an even loudness"
 msgstr ""

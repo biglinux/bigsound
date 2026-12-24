@@ -1741,12 +1741,8 @@ msgstr "Volume automatisch aanpassen"
 msgid "Keep the volume between two limits"
 msgstr "Het volume tussen twee grenzen houden"
 
-msgid ""
-"While Even out is on, the volume goes no higher than 100%, and stays at 100%"
-" on a microphone with no volume control of its own"
+msgid "While it is automatic, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
 msgstr ""
-"Zolang ‘Egaliseren’ aanstaat, gaat het volume niet hoger dan 100% en blijft "
-"het op 100% bij een microfoon zonder eigen volumeregeling"
 
 msgid "Keeps your voice at an even loudness"
 msgstr ""

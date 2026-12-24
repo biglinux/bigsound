@@ -1734,12 +1734,8 @@ msgstr "Nastavovať hlasitosť automaticky"
 msgid "Keep the volume between two limits"
 msgstr "Udržiavať hlasitosť medzi dvoma limitmi"
 
-msgid ""
-"While Even out is on, the volume goes no higher than 100%, and stays at 100%"
-" on a microphone with no volume control of its own"
+msgid "While it is automatic, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
 msgstr ""
-"Keď je zapnuté Vyrovnanie, hlasitosť neprekročí 100 % a pri mikrofóne bez "
-"vlastného ovládania hlasitosti zostáva na 100 %"
 
 msgid "Keeps your voice at an even loudness"
 msgstr ""

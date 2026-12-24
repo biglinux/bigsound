@@ -203,6 +203,9 @@ echo -e "To activate it, log out and back in, or run:"
 echo -e "  ${C_DIM}systemctl --user daemon-reload${C_RST}"
 echo -e "  ${C_DIM}systemctl --user restart pipewire.service pipewire-pulse.service wireplumber.service${C_RST}"
 echo
+echo -e "Wired headphones play films and games in 5.1 or 7.1 around you once ALSA has BigSound's device, a system file:"
+echo -e "  ${C_DIM}sudo install -Dm644 \"$BIGSOUND_DIR/configs/alsa/70-bigsound-surround.conf\" /etc/alsa/conf.d/70-bigsound-surround.conf${C_RST}"
+echo
 echo -e "GTK frontend: open ${C_OK}'BigSound'${C_RST} from the application menu, or from the terminal:"
 echo -e "  ${C_DIM}bigsound-app${C_RST}"
 echo
@@ -230,3 +233,4 @@ echo -e "  ${C_DIM}rm \"$LOCALE_BASE\"/*/LC_MESSAGES/{bigsound,biglinux-micropho
 echo -e "  ${C_DIM}rm \"$ICON_SCALABLE/com.bigcommunity.BigSound.svg\" \"$ICON_SYMBOLIC/com.bigcommunity.BigSound-symbolic.svg\"${C_RST}"
 echo -e "  ${C_DIM}rm \"$APPS_DIR/com.bigcommunity.BigSound.desktop\"${C_RST}"
 echo -e "  ${C_DIM}rm \"$METAINFO_DIR/com.bigcommunity.BigSound.metainfo.xml\"${C_RST}"
+echo -e "  ${C_DIM}sudo rm -f /etc/alsa/conf.d/70-bigsound-surround.conf${C_RST}"

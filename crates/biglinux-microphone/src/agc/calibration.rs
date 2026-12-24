@@ -45,36 +45,37 @@ pub enum Progress {
     LearningTimbre { voice_s: f64 },
 }
 
-/// The timbre of the voice a pass heard, and where it was heard.
-struct HeardTimbre {
+/// Where a pass heard the voice, and its timbre when it heard enough of one.
+struct HeardVoice {
     /// The microphone's key in BigSound's script.
     microphone: String,
     canceled: bool,
-    timbre: Timbre,
+    timbre: Option<Timbre>,
 }
 
 /// Retains exclusive actuator ownership until the caller has persisted the
 /// outcome. Dropping this value releases the lease; no audio worker remains.
 pub struct CompletedCalibration {
     pub outcome: Outcome,
-    timbre: Option<HeardTimbre>,
+    voice: HeardVoice,
     /// Held, never read: dropping it is what releases the actuator lease.
     #[expect(dead_code, reason = "RAII lease; its only job is to be dropped")]
     owner: crate::config::storage::SettingsLock,
 }
 
 impl CompletedCalibration {
-    /// Keep the timbre of the voice the pass heard; whether it heard enough
-    /// of one.
+    /// Keep the voice the pass heard in place of the one learned before, once
+    /// its measurement is saved; whether it heard enough for a timbre.
     ///
     /// # Errors
     ///
-    /// When the file of learned voices cannot be written.
-    pub fn keep_timbre(&mut self) -> std::io::Result<bool> {
-        let Some(heard) = self.timbre.take() else {
+    /// When a file of learned voices cannot be written.
+    pub fn keep_voice(&mut self) -> std::io::Result<bool> {
+        voice_memory::forget(&self.voice.microphone)?;
+        let Some(timbre) = self.voice.timbre.take() else {
             return Ok(false);
         };
-        VoiceCurves::enroll(&heard.microphone, heard.canceled, heard.timbre)?;
+        VoiceCurves::enroll(&self.voice.microphone, self.voice.canceled, timbre)?;
         Ok(true)
     }
 }
@@ -542,7 +543,7 @@ pub fn calibrate_held(
         _ => e,
     })?;
     let settings = AppSettings::load_strict()?;
-    let (outcome, timbre) = listen(
+    let (outcome, voice) = listen(
         seconds,
         microphone,
         &settings,
@@ -552,7 +553,7 @@ pub fn calibrate_held(
     .map_err(Error::other)?;
     Ok(CompletedCalibration {
         outcome,
-        timbre,
+        voice,
         owner,
     })
 }
@@ -565,7 +566,7 @@ fn listen(
     settings: &AppSettings,
     learn_timbre: bool,
     (cancel, report): (&AtomicBool, &dyn Fn(Progress)),
-) -> Result<(Outcome, Option<HeardTimbre>), String> {
+) -> Result<(Outcome, HeardVoice), String> {
     let watch = SourceWatch::start(microphone)?;
     let (source, meter, entry_volume) = claim_microphone(&watch, microphone)?;
     let key = mirror::script_key(&source.node_name);
@@ -668,7 +669,7 @@ fn measure(
     (played, evened): (Played<'_>, bool),
     learn_timbre: bool,
     (cancel, report): (&AtomicBool, &dyn Fn(Progress)),
-) -> Result<(Outcome, Option<HeardTimbre>), String> {
+) -> Result<(Outcome, HeardVoice), String> {
     let filtered = played.filtered;
     let canceled = played.canceled;
     let key = played.key.unwrap_or(&source.node_name).to_owned();
@@ -706,12 +707,12 @@ fn measure(
     monitor.shutdown();
     let volume_restored = pass.conclude(result, entry_volume)?;
     let outcome = pass.outcome(entry_volume, base_db, filtered, volume_restored);
-    let timbre = timbre.map(|timbre| HeardTimbre {
+    let voice = HeardVoice {
         microphone: key,
         canceled,
         timbre,
-    });
-    Ok((outcome, timbre))
+    };
+    Ok((outcome, voice))
 }
 
 fn restore(

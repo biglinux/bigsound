@@ -646,7 +646,10 @@ impl Daemon<'_> {
         if self.paused_for_calibration {
             return;
         }
-        // The pass may write a timbre over these, never the reverse.
+        // The pass may write what it hears over these, never the reverse.
+        if let Some(level) = self.controller.heard_voice() {
+            voice_memory::keep(&self.key, level);
+        }
         self.keep_curves();
         self.monitor.set_active(false);
         self.controller.interrupt();
@@ -760,7 +763,9 @@ impl Daemon<'_> {
     /// Keep the voice heard for this microphone's next capture, which plays
     /// the curve learned.
     fn keep_voice(&mut self) {
-        if let Some(level) = self.controller.heard_voice() {
+        if !self.paused_for_calibration
+            && let Some(level) = self.controller.heard_voice()
+        {
             voice_memory::keep(&self.key, level);
             // The tone of a recording never changes within it.
             self.curve_owed |= self.metering && !self.watch.has_consumer() && self.curves.settle();

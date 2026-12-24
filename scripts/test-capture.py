@@ -1507,7 +1507,8 @@ def check_calibration_learns_timbre(s):
     is set. SIGTERM from there on ends it as a success that keeps the volume
     and no timbre; a whole pass writes the timbre under the microphone, to a
     file only its user reads, and the level daemon, which heard the voice before
-    the pass, leaves it there as it moves on to another microphone. Deleting
+    the pass, leaves it there as it moves on to another microphone, and the
+    level that daemon had kept goes, so the next one starts from the pass. Deleting
     the file while the daemon listens takes its curve out of the microphone and
     writes nothing back (oracle: the settings, the state file and the mirror)."""
     curves = Path(s.env['XDG_STATE_HOME']) / 'biglinux-microphone/voice-curves.json'
@@ -1565,6 +1566,8 @@ def check_calibration_learns_timbre(s):
     recorder.wait(timeout=5)
     wait_for(lambda: PIPE_MIC not in own_entries(s), 'the curve gone with its file')
     assert not curves.exists(), curves.read_text()
+    levels = curves.with_name('voice-levels.json')
+    assert PIPE_MIC in json.loads(levels.read_text(encoding='utf-8')), levels.read_text()
     report, said = heard('calibrate-timbre', False)
     s.microphone_sound = spoken
     assert report['timbre_saved'] is True, said
@@ -1575,6 +1578,7 @@ def check_calibration_learns_timbre(s):
     daemon.wait(timeout=5)
     for index, other in enumerate(others):
         s.start(other.args, f'recorder-calibrated-{index}')
+    assert PIPE_MIC not in json.loads(levels.read_text(encoding='utf-8')), levels.read_text()
     saved = json.loads(curves.read_text(encoding='utf-8'))[PIPE_MIC]
     assert any(saved.get(way, {}).get('enrolled') for way in ('direct', 'canceled')), saved
     assert curves.stat().st_mode & 0o777 == 0o600, oct(curves.stat().st_mode)

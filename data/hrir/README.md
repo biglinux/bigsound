@@ -1,7 +1,7 @@
 # HRIR sets
 
-The impulse responses BigSound plays on headphones to put speakers
-around you come from the [SADIE II database](https://www.york.ac.uk/sadie-project/database.html),
+The impulse responses BigSound plays on headphones to put two speakers in
+front of you come from the [SADIE II database](https://www.york.ac.uk/sadie-project/database.html),
 measured by the AudioLab of the Department of Electronic Engineering at the
 University of York and published under the Apache License 2.0 (Zenodo
 record [12092466](https://doi.org/10.5281/zenodo.12092466)).
@@ -11,9 +11,7 @@ record [12092466](https://doi.org/10.5281/zenodo.12092466)).
 
 Each file is one speaker angle (`az`, 15° to 90°) and height (`el`, -15° to
 30°) in one voicing, `intense` or `separated`: four channels at
-48 kHz, the paths from the left and right speakers to each ear. The `side`
-and `rear` files hold the same four paths for the speakers of 7.1 beside
-(100°) and behind (140°) the listener.
+48 kHz, the paths from the left and right speakers to each ear.
 `scripts/make-hrir.py` builds them from the two SOFA files of the database;
 [NOTICE](NOTICE) says what it changes, and [LICENSE](LICENSE) is the
 database's license.

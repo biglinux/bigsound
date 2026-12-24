@@ -211,13 +211,8 @@ msgstr "无法读取 BigSound 的设置"
 msgid "BigSound could not read its settings."
 msgstr "BigSound 无法读取其设置。"
 
-msgid "Try again. If it stays like this, update BigSound: a newer one may have saved these settings. The support report says what is wrong."
-msgstr ""
-"请重试。如果问题依旧，请更新 BigSound：这些设置可能是由较新的版本保存的。技术"
-"支持报告会说明问题所在。"
-
-msgid "Restart the computer. If the sound still does not come back, open the support report."
-msgstr "请重启电脑。如果声音仍未恢复，请打开技术支持报告。"
+msgid "BigSound reads its settings and the sound service to adjust the sound."
+msgstr "BigSound 会读取其设置和音频服务来调整声音。"
 
 msgid "Try again"
 msgstr "重试"
@@ -264,9 +259,6 @@ msgid ""
 "The sound service has not loaded BigSound's configuration, so no device is "
 "processed."
 msgstr "音频服务尚未载入 BigSound 的配置，因此没有设备经过处理。"
-
-msgid "BigSound was updated. Restart the sound service to finish the update."
-msgstr "BigSound 已更新。请重启音频服务以完成更新。"
 
 msgid "{modules} stopped working on a device: its sound plays without them."
 msgstr "{modules}在某个设备上停止工作：该设备的声音在没有它们的情况下播放。"
@@ -626,12 +618,14 @@ msgid ""
 msgstr "音频服务尚未载入 BigSound 的配置，因此无法突出人声。"
 
 msgid ""
-"Makes speakers, headphones and the TV sound fuller and clearer, each with "
-"settings of its own, and removes noise from your microphone and from the "
-"voices of the programs you choose."
+"System-wide audio processing for BigCommunity. A Rust DSP chain runs inside "
+"the output device in use: bass and treble harmonics, stereo width, depth for "
+"speakers and headphones, a twelve-point equalizer and a peak limiter, tuned "
+"for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
+"cleans the voices of the programs you choose."
 msgstr ""
-"让扬声器、耳机和电视的声音更饱满、更清晰，每种设备都有各自的设置，并消除麦克"
-"风以及您所选程序的人声中的噪声。"
+"为 BigCommunity 打造的全系统音频处理。一条 Rust DSP "
+"处理链在正在使用的输出设备内运行：低音和高音谐波、立体声宽度、扬声器和耳机的深度、十二节点均衡器以及峰值限幅器，并针对笔记本电脑扬声器、耳机、蓝牙、电视和桌面扬声器进行了调校。它还能净化您所选程序中的人声。"
 
 # === About dialog credit section titles ===
 msgid "Sound processing techniques (DSP)"
@@ -789,8 +783,10 @@ msgstr "取消"
 msgid "Save as profile"
 msgstr "另存为配置方案"
 
-msgid "Keeps the type of device and what you changed in Adjust to my taste. Volumes and devices are left out."
-msgstr "保存设备类型以及您在“按我的喜好调整”中所做的更改。不包括音量和设备。"
+msgid ""
+"Keeps the optimization, the depth, the quick and advanced settings, the "
+"equalizer and the depth simulation. Volumes and devices are left out."
+msgstr "保存优化、深度、快速调整和高级设置、均衡器以及深度模拟。不包括音量和设备。"
 
 msgid "Save"
 msgstr "保存"
@@ -856,9 +852,6 @@ msgstr "声音仿佛来自前方，更加开阔"
 msgid "Fuller sound from the front, each side in its place"
 msgstr "来自前方的声音更饱满，左右各就其位"
 
-msgid "Works with 5.1 and 7.1 sound"
-msgstr "支持 5.1 和 7.1 声音"
-
 msgid "Reload"
 msgstr "重新载入"
 
@@ -897,15 +890,10 @@ msgstr "{preset} 的选项"
 msgid "Profile saved by you"
 msgstr "您保存的配置方案"
 
-msgid "The output in use is not a sound card or Bluetooth device. Choose another one above."
-msgstr "正在使用的输出不是声卡或蓝牙设备。请在上方选择其他输出。"
-
 msgid ""
-"The output in use is {program}'s, so BigSound does not process the sound. "
-"Choose another one above."
-msgstr ""
-"正在使用的输出属于 {program}，因此 BigSound 不处理声音。请在上方选择其他输"
-"出。"
+"The system output is not a sound card or Bluetooth device. Choose one in the"
+" system sound menu."
+msgstr "系统输出不是声卡或蓝牙设备。请在系统声音菜单中选择一个。"
 
 msgid "Back to the default of {target}"
 msgstr "恢复为 {target} 的默认设置"
@@ -966,20 +954,6 @@ msgstr "高质量"
 
 msgid "Cleans the voice better"
 msgstr "人声净化效果更好"
-
-msgid "Maximum"
-msgstr "最高"
-
-msgid "Removes everything but the voice; needs a fast processor"
-msgstr "去除人声以外的所有声音；需要快速的处理器"
-
-#: crates/gtk-app/src/programs.rs
-msgid "Maximum (GPU)"
-msgstr "最高 (GPU)"
-
-#: crates/gtk-app/src/programs.rs
-msgid "Removes everything but the voice; needs a graphics card with Vulkan 1.3"
-msgstr "去除人声以外的所有声音；需要支持 Vulkan 1.3 的显卡"
 
 msgid "Joins both sides into one and uses half the processing"
 msgstr "将左右两侧合并为单声道，只占用一半的处理资源"
@@ -1437,6 +1411,9 @@ msgctxt "echo cancellation"
 msgid "Off"
 msgstr "关闭"
 
+msgid "Microphone filters"
+msgstr "麦克风滤镜"
+
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
 msgstr "适合您声音的音量"
@@ -1512,15 +1489,6 @@ msgstr "麦克风的声音中断了 3 秒"
 msgid "The microphone changed while it listened"
 msgstr "聆听期间麦克风发生了变化"
 
-msgid "The microphone is muted or its volume is at zero. Raise the volume and try again."
-msgstr "麦克风已静音或音量为零。请调高音量后重试。"
-
-msgid "The volume was changed while it listened"
-msgstr "聆听期间音量发生了变化"
-
-msgid "Another volume adjustment is running"
-msgstr "另一项音量调整正在进行"
-
 msgid "Too little voice was heard: keep talking until the bar fills"
 msgstr "听到的人声太少：请持续说话，直到进度条填满"
 
@@ -1540,116 +1508,8 @@ msgstr "无法读取 {file}，因此未做任何更改：请修复该文件或�
 msgid "The microphone app printed no result"
 msgstr "麦克风程序没有输出任何结果"
 
-msgid "Automatic tone"
-msgstr "自动音色"
-
-msgid "Learns your voice on this microphone and corrects a boomy, muffled or harsh sound in the next recordings"
-msgstr ""
-"学习您在此麦克风上的声音，并在之后的录音中校正低音过重、沉闷或刺耳的声音"
-
-msgid "A microphone setting changed during the recording. Try again and change nothing until it ends."
-msgstr "录音期间麦克风设置发生了变化。请重试，并在结束前不要更改任何设置。"
-
-msgid "Applies when the enhancements are on"
-msgstr "在音效增强打开时生效"
-
-msgid "BigSound keeps at most {count} profiles. Delete one and import again."
-msgstr "BigSound 最多保存 {count} 个配置方案。请删除一个后重新导入。"
-
-msgid "{name} is ready. Start the music or the video and look here again."
-msgstr "{name} 已就绪。请播放音乐或视频，然后再回到这里查看。"
-
-msgid "No program is playing"
-msgstr "没有程序正在播放"
-
-msgid "{program} is at 0%"
-msgstr "{program} 的音量为 0%"
-
-msgid "Set it to {base}%"
-msgstr "设为 {base}%"
-
-msgid "That low, the sound may play and not be heard."
-msgstr "音量这么低时，声音可能在播放却听不到。"
-
-msgid "The microphone stopped sending sound. Check that it is connected and try again."
-msgstr "麦克风停止发送声音。请检查它是否已连接，然后重试。"
-
-msgid "The volume of {name} is at {percent}%"
-msgstr "{name} 的音量为 {percent}%"
-
-msgid "Volume at 0%"
-msgstr "音量为 0%"
-
-msgid "Your voice is being recorded in another window. Try again when it ends."
-msgstr "另一个窗口正在录制您的声音。请在录制结束后重试。"
-
-msgid "Name"
-msgstr "名称"
-
-msgid "Original name"
-msgstr "原始名称"
-
-msgid "Change and restart"
-msgstr "更改并重启"
-
-msgid "Every program shows the new name once the sound service restarts. The sound stops for a moment: finish calls and recordings first."
-msgstr ""
-"音频服务重启后，所有程序都会显示新名称。声音会短暂中断：请先结束通话和录音。"
-
-msgid "Low volume, sound in the wrong place or no sound at all"
-msgstr "音量低、声音位置不对或完全没有声音"
-
-msgid "Sound"
-msgstr "声音"
-
-msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
-msgstr ""
-"BigSound 还会学习您的音色，以便在麦克风自身的音量被调低时识别您。它只在 "
-"{file} 中保存您音色特征的摘要，绝不保存录音或您所说的内容。该摘要只保存在这台"
-"电脑上，不会发送到任何地方。要清除您的声音信息，请删除该文件。"
-
-msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
-msgstr "音量已设置好。请继续说话，让 BigSound 学习您的音色，或立即结束。"
-
-msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
-msgstr "学习您的音色并保存在 {file} 中。它不会发送到任何地方。"
-
-msgid "Learning the timbre of your voice"
-msgstr "正在学习您的音色"
-
-msgid "Finish now"
-msgstr "立即结束"
-
-msgid "Finishing…"
-msgstr "正在结束…"
-
-msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
-msgstr "您的音色已保存在 {file} 中。它只保存在这台电脑上，不会发送到任何地方。"
-
-msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
-msgstr "您的音色未保存。要保存，请重新调整，并持续说话直到进度条填满。"
-
-msgid "Adjust the volume automatically"
-msgstr "自动调整音量"
-
-msgid "Keep the volume between two limits"
-msgstr "将音量保持在两个限值之间"
-
-msgid ""
-"While Even out is on, the volume goes no higher than 100%, and stays at 100%"
-" on a microphone with no volume control of its own"
-msgstr ""
-"开启“均衡说话”时，音量不会超过 100%；对于没有自身音量控制的麦克风，音量保持在 "
-"100%"
-
-msgid "Follows the voice nearest the microphone and ignores quieter ones"
-msgstr "跟随离麦克风最近的声音，忽略较小的声音"
-
-msgid "The volume stays where you leave it"
-msgstr "音量保持在您设定的位置"
-
-msgid "Optional: measure your voice to start from the right volume"
-msgstr "可选：测量您的声音，以便从合适的音量开始"
+msgid "Follow my voice"
+msgstr "跟随我的声音"
 
 msgid "Minimum volume (%)"
 msgstr "最小音量（%）"
@@ -1659,6 +1519,12 @@ msgstr "最大音量（%）"
 
 msgid "Apply volume limits"
 msgstr "应用音量限制"
+
+msgid "Moves the volume with your voice, between two limits"
+msgstr "在两个限值之间随您的声音调节音量"
+
+msgid "Adjust the volume first"
+msgstr "请先调整音量"
 
 msgid "Follows your voice between {low}% and {high}%"
 msgstr "在 {low}% 到 {high}% 之间跟随您的声音"
@@ -2339,8 +2205,8 @@ msgid ""
 msgstr "程序播放或录制声音时会显示在这里，并附带各自的音量和播放位置。"
 
 #, rust-format
-msgid "{count} on the microphone"
-msgid_plural "{count} on the microphone"
+msgid "{count} using the microphone"
+msgid_plural "{count} using the microphone"
 msgstr[0] "{count} 个正在使用麦克风"
 
 msgid "Only my voice"
@@ -2398,8 +2264,10 @@ msgstr "正在准备麦克风…"
 msgid "Your voice was recorded"
 msgstr "您的声音已录制"
 
-msgid "Only my voice turns on with it. The recording stays on this computer only."
-msgstr "“仅限我的声音”会随之打开。录音只保存在这台电脑上。"
+msgid ""
+"From now on, only your voice gets through. The recording stays on this "
+"computer only."
+msgstr "从现在起，只有您的声音能通过。录音只保存在这台电脑上。"
 
 msgid "Your voice was not recorded"
 msgstr "未录制到您的声音"
@@ -2816,6 +2684,12 @@ msgid ""
 "The bar fills while you talk. Only your voice counts: the noise filter and "
 "the voice detector are on while the volume is set."
 msgstr "进度条会在您说话时填满。只有您的声音才算数：设置音量期间，降噪和人声检测都会开启。"
+
+msgid "Voice heard"
+msgstr "已听到人声"
+
+msgid "Setting the volume…"
+msgstr "正在设置音量…"
 
 msgctxt "volume"
 msgid "Muted"
@@ -3623,8 +3497,8 @@ msgid "About {count} minute left"
 msgid_plural "About {count} minutes left"
 msgstr[0] "大约还剩 {count} 分钟"
 
-msgid "Open on a page: listen, speak, programs, devices or help"
-msgstr "在页面中打开：listen、speak、programs、devices 或 help"
+msgid "Open on a page: listen, speak, programs or devices"
+msgstr "在页面中打开：listen、speak、programs 或 devices"
 
 msgid "The sound service went down {count} time in the last minute"
 msgid_plural "The sound service went down {count} times in the last minute"
@@ -3637,11 +3511,9 @@ msgid "Even out speech and equalizer"
 msgstr "说话均衡和均衡器"
 
 msgid ""
-"Brings your voice to the ideal volume, as on the radio: raises it when it is"
-" low and lowers it when it is loud. At 0% it is off."
-msgstr ""
-"像电台那样将您的声音调到理想音量：声音小时提高，声音大时降低。设为 0% 时关"
-"闭。"
+"Brings loud and quiet speech closer together, as a compressor does. At 0 % it"
+" is off."
+msgstr "像压缩器一样拉近大声与小声说话的差距。为 0 % 时关闭。"
 
 msgid "What Even out does"
 msgstr "均衡说话的作用"
@@ -3726,12 +3598,6 @@ msgstr "打开音效增强"
 
 msgid "Turn on the enhancements on Listen to hear these settings."
 msgstr "在“聆听”中打开音效增强，即可听到这些设置的效果。"
-
-msgid "More than two channels: BigSound plays each one as it comes"
-msgstr "超过两个声道：BigSound 按原样播放每个声道"
-
-msgid "BigSound corrects only outputs with two channels"
-msgstr "BigSound 只校正双声道输出"
 
 msgid "No enhancements: night mode, equalizer and adjustments are off"
 msgstr "无音效增强：夜间模式、均衡器和调整均已关闭"
@@ -3923,22 +3789,6 @@ msgstr[0] "{count} 个正在录制声音"
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DFN3: light on the processor"
 msgstr "AI 模型 DFN3：占用处理器少"
-
-#: crates/gtk-app/src/speak/cleaning.rs
-msgid "AI model Voice Isolator: removes everything but your voice, using about 4 processor cores"
-msgstr "AI 模型 Voice Isolator：去除您的声音以外的所有声音，占用约 4 个处理器核心"
-
-#: crates/gtk-app/src/speak/cleaning.rs
-msgid "Pause in silence"
-msgstr "安静时暂停"
-
-#: crates/gtk-app/src/speak/cleaning.rs
-msgid "Saves processing and battery while no one speaks. A very quiet voice may be cut."
-msgstr "无人说话时节省处理器资源和电量。非常轻的说话声可能会被截断。"
-
-#: crates/gtk-app/src/speak/cleaning.rs
-msgid "AI model Voice Isolator: removes everything but your voice, using the graphics card"
-msgstr "AI 模型 Voice Isolator：去除您的声音以外的所有声音，使用显卡"
 
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DPDFNet: removes more noise, using about 5 times the processor"

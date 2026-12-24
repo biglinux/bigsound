@@ -230,16 +230,9 @@ msgstr "Não foi possível ler as definições do BigSound"
 msgid "BigSound could not read its settings."
 msgstr "O BigSound não conseguiu ler as próprias definições."
 
-msgid "Try again. If it stays like this, update BigSound: a newer one may have saved these settings. The support report says what is wrong."
+msgid "BigSound reads its settings and the sound service to adjust the sound."
 msgstr ""
-"Tente novamente. Se continuar assim, atualize o BigSound: uma versão mais "
-"recente pode ter guardado estas definições. O relatório para o suporte diz o "
-"que está errado."
-
-msgid "Restart the computer. If the sound still does not come back, open the support report."
-msgstr ""
-"Reinicie o computador. Se o som ainda não voltar, abra o relatório para o "
-"suporte."
+"O BigSound lê as próprias definições e o serviço de som para ajustar o som."
 
 msgid "Try again"
 msgstr "Tentar novamente"
@@ -298,11 +291,6 @@ msgid ""
 msgstr ""
 "O serviço de som não carregou a configuração do BigSound, por isso nenhum "
 "dispositivo é processado."
-
-msgid "BigSound was updated. Restart the sound service to finish the update."
-msgstr ""
-"O BigSound foi atualizado. Reinicie o serviço de som para concluir a "
-"atualização."
 
 msgid "{modules} stopped working on a device: its sound plays without them."
 msgstr ""
@@ -705,13 +693,18 @@ msgstr ""
 "possível realçar a voz."
 
 msgid ""
-"Makes speakers, headphones and the TV sound fuller and clearer, each with "
-"settings of its own, and removes noise from your microphone and from the "
-"voices of the programs you choose."
+"System-wide audio processing for BigCommunity. A Rust DSP chain runs inside "
+"the output device in use: bass and treble harmonics, stereo width, depth for "
+"speakers and headphones, a twelve-point equalizer and a peak limiter, tuned "
+"for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
+"cleans the voices of the programs you choose."
 msgstr ""
-"Deixa o som das colunas, dos auscultadores e da TV mais encorpado e nítido, "
-"cada um com as suas próprias definições, e remove o ruído do seu microfone e "
-"das vozes dos programas que escolher."
+"Processamento de áudio em todo o sistema para o BigCommunity. Uma cadeia de "
+"DSP em Rust é executada dentro do dispositivo de saída em uso: harmónicos de "
+"graves e agudos, largura estéreo, profundidade para colunas e auscultadores, "
+"um equalizador de doze pontos e um limitador de picos, ajustados para "
+"altifalantes de portátil, auscultadores, Bluetooth, TV e colunas de "
+"secretária. Também limpa as vozes dos programas que escolher."
 
 # === About dialog credit section titles ===
 msgid "Sound processing techniques (DSP)"
@@ -870,10 +863,13 @@ msgstr "Cancelar"
 msgid "Save as profile"
 msgstr "Guardar como perfil"
 
-msgid "Keeps the type of device and what you changed in Adjust to my taste. Volumes and devices are left out."
+msgid ""
+"Keeps the optimization, the depth, the quick and advanced settings, the "
+"equalizer and the depth simulation. Volumes and devices are left out."
 msgstr ""
-"Guarda o tipo de aparelho e o que alterou em «Ajustar ao meu gosto». Os "
-"volumes e os dispositivos ficam de fora."
+"Guarda a otimização, a profundidade, os ajustes rápidos e as definições "
+"avançadas, o equalizador e a simulação de profundidade. Os volumes e os "
+"dispositivos ficam de fora."
 
 msgid "Save"
 msgstr "Guardar"
@@ -939,9 +935,6 @@ msgstr "O som parece vir da frente, mais aberto"
 msgid "Fuller sound from the front, each side in its place"
 msgstr "Som mais cheio vindo da frente, cada lado no seu lugar"
 
-msgid "Works with 5.1 and 7.1 sound"
-msgstr "Funciona com som 5.1 e 7.1"
-
 msgid "Reload"
 msgstr "Recarregar"
 
@@ -984,17 +977,12 @@ msgstr "Opções de {preset}"
 msgid "Profile saved by you"
 msgstr "Perfil guardado por si"
 
-msgid "The output in use is not a sound card or Bluetooth device. Choose another one above."
-msgstr ""
-"A saída em uso não é uma placa de som nem um dispositivo Bluetooth. Escolha "
-"outra acima."
-
 msgid ""
-"The output in use is {program}'s, so BigSound does not process the sound. "
-"Choose another one above."
+"The system output is not a sound card or Bluetooth device. Choose one in the"
+" system sound menu."
 msgstr ""
-"A saída em uso é a do {program}, por isso o BigSound não processa o som. "
-"Escolha outra acima."
+"A saída do sistema não é uma placa de som nem um dispositivo Bluetooth. "
+"Escolha um no menu de som do sistema."
 
 msgid "Back to the default of {target}"
 msgstr "Repor a predefinição de {target}"
@@ -1056,20 +1044,6 @@ msgstr "Alta qualidade"
 
 msgid "Cleans the voice better"
 msgstr "Limpa melhor a voz"
-
-msgid "Maximum"
-msgstr "Máxima"
-
-msgid "Removes everything but the voice; needs a fast processor"
-msgstr "Remove tudo menos a voz; precisa de um processador rápido"
-
-#: crates/gtk-app/src/programs.rs
-msgid "Maximum (GPU)"
-msgstr "Máxima (GPU)"
-
-#: crates/gtk-app/src/programs.rs
-msgid "Removes everything but the voice; needs a graphics card with Vulkan 1.3"
-msgstr "Remove tudo menos a voz; precisa de uma placa gráfica com Vulkan 1.3"
 
 msgid "Joins both sides into one and uses half the processing"
 msgstr "Junta os dois lados num só e usa metade do processamento"
@@ -1545,6 +1519,9 @@ msgctxt "echo cancellation"
 msgid "Off"
 msgstr "Desligado"
 
+msgid "Microphone filters"
+msgstr "Filtros dos microfones"
+
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
 msgstr "Volume para a sua voz"
@@ -1625,17 +1602,6 @@ msgstr "O som do microfone parou durante 3 segundos"
 msgid "The microphone changed while it listened"
 msgstr "O microfone mudou durante a escuta"
 
-msgid "The microphone is muted or its volume is at zero. Raise the volume and try again."
-msgstr ""
-"O microfone está silenciado ou com o volume a zero. Aumente o volume e tente "
-"novamente."
-
-msgid "The volume was changed while it listened"
-msgstr "O volume foi alterado durante a escuta"
-
-msgid "Another volume adjustment is running"
-msgstr "Está em curso outro ajuste de volume"
-
 msgid "Too little voice was heard: keep talking until the bar fills"
 msgstr "Ouviu-se pouca voz: continue a falar até a barra encher"
 
@@ -1657,132 +1623,8 @@ msgstr ""
 msgid "The microphone app printed no result"
 msgstr "A aplicação do microfone não devolveu nenhum resultado"
 
-msgid "Automatic tone"
-msgstr "Tom automático"
-
-msgid "Learns your voice on this microphone and corrects a boomy, muffled or harsh sound in the next recordings"
-msgstr ""
-"Aprende a sua voz neste microfone e corrige um som com graves a mais, abafado "
-"ou estridente nas próximas gravações"
-
-msgid "A microphone setting changed during the recording. Try again and change nothing until it ends."
-msgstr ""
-"Uma definição do microfone mudou durante a gravação. Tente novamente e não "
-"altere nada até terminar."
-
-msgid "Applies when the enhancements are on"
-msgstr "Aplica-se quando as melhorias estão ligadas"
-
-msgid "BigSound keeps at most {count} profiles. Delete one and import again."
-msgstr ""
-"O BigSound guarda no máximo {count} perfis. Elimine um e importe novamente."
-
-msgid "{name} is ready. Start the music or the video and look here again."
-msgstr "{name}: tudo pronto. Inicie a música ou o vídeo e volte a ver aqui."
-
-msgid "No program is playing"
-msgstr "Nenhum programa está a reproduzir som"
-
-msgid "{program} is at 0%"
-msgstr "{program} está a 0%"
-
-msgid "Set it to {base}%"
-msgstr "Pôr a {base}%"
-
-msgid "That low, the sound may play and not be heard."
-msgstr "Tão baixo, o som pode estar a tocar sem se ouvir."
-
-msgid "The microphone stopped sending sound. Check that it is connected and try again."
-msgstr ""
-"O microfone deixou de enviar som. Verifique se está ligado e tente novamente."
-
-msgid "The volume of {name} is at {percent}%"
-msgstr "O volume de {name} está a {percent}%"
-
-msgid "Volume at 0%"
-msgstr "Volume a 0%"
-
-msgid "Your voice is being recorded in another window. Try again when it ends."
-msgstr ""
-"A sua voz está a ser gravada noutra janela. Tente novamente quando terminar."
-
-msgid "Name"
-msgstr "Nome"
-
-msgid "Original name"
-msgstr "Nome original"
-
-msgid "Change and restart"
-msgstr "Mudar e reiniciar"
-
-msgid "Every program shows the new name once the sound service restarts. The sound stops for a moment: finish calls and recordings first."
-msgstr ""
-"Todos os programas mostram o novo nome depois de o serviço de som reiniciar. "
-"O som para por um momento: termine primeiro as chamadas e gravações."
-
-msgid "Low volume, sound in the wrong place or no sound at all"
-msgstr "Volume baixo, som no sítio errado ou nenhum som"
-
-msgid "Sound"
-msgstr "Som"
-
-msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
-msgstr ""
-"O BigSound também aprende o timbre da sua voz, para o reconhecer quando o "
-"volume do próprio microfone é baixado. Guarda apenas um resumo dos tons da "
-"sua voz, nunca uma gravação nem o que diz, em {file}. Fica neste computador e "
-"não é enviado para lado nenhum. Para esquecer a sua voz, elimine o ficheiro."
-
-msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
-msgstr ""
-"O volume está ajustado. Continue a falar para que o BigSound aprenda o timbre "
-"da sua voz, ou termine agora."
-
-msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
-msgstr ""
-"Aprende o timbre da sua voz e guarda-o em {file}. Não é enviado para lado "
-"nenhum."
-
-msgid "Learning the timbre of your voice"
-msgstr "A aprender o timbre da sua voz"
-
-msgid "Finish now"
-msgstr "Terminar agora"
-
-msgid "Finishing…"
-msgstr "A terminar…"
-
-msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
-msgstr ""
-"O timbre da sua voz está guardado em {file}. Fica neste computador e não é "
-"enviado para lado nenhum."
-
-msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
-msgstr ""
-"O timbre da sua voz não foi guardado. Para o guardar, ajuste novamente e "
-"continue a falar até a barra encher."
-
-msgid "Adjust the volume automatically"
-msgstr "Ajustar o volume automaticamente"
-
-msgid "Keep the volume between two limits"
-msgstr "Manter o volume entre dois limites"
-
-msgid ""
-"While Even out is on, the volume goes no higher than 100%, and stays at 100%"
-" on a microphone with no volume control of its own"
-msgstr ""
-"Com «Igualar» ligado, o volume não passa de 100% e, num microfone sem "
-"controlo de volume próprio, fica a 100%"
-
-msgid "Follows the voice nearest the microphone and ignores quieter ones"
-msgstr "Segue a voz mais próxima do microfone e ignora as mais baixas"
-
-msgid "The volume stays where you leave it"
-msgstr "O volume fica onde o deixar"
-
-msgid "Optional: measure your voice to start from the right volume"
-msgstr "Opcional: meça a sua voz para começar no volume certo"
+msgid "Follow my voice"
+msgstr "Seguir a minha voz"
 
 msgid "Minimum volume (%)"
 msgstr "Volume mínimo (%)"
@@ -1792,6 +1634,12 @@ msgstr "Volume máximo (%)"
 
 msgid "Apply volume limits"
 msgstr "Aplicar limites de volume"
+
+msgid "Moves the volume with your voice, between two limits"
+msgstr "Ajusta o volume com a sua voz, entre dois limites"
+
+msgid "Adjust the volume first"
+msgstr "Ajuste primeiro o volume"
 
 msgid "Follows your voice between {low}% and {high}%"
 msgstr "Segue a sua voz entre {low}% e {high}%"
@@ -2568,10 +2416,10 @@ msgstr ""
 "seu volume e o local onde é reproduzido."
 
 #, rust-format
-msgid "{count} on the microphone"
-msgid_plural "{count} on the microphone"
-msgstr[0] "{count} no microfone"
-msgstr[1] "{count} no microfone"
+msgid "{count} using the microphone"
+msgid_plural "{count} using the microphone"
+msgstr[0] "{count} a usar o microfone"
+msgstr[1] "{count} a usar o microfone"
 
 msgid "Only my voice"
 msgstr "Só a minha voz"
@@ -2633,9 +2481,12 @@ msgstr "A preparar o microfone…"
 msgid "Your voice was recorded"
 msgstr "A sua voz foi gravada"
 
-msgid "Only my voice turns on with it. The recording stays on this computer only."
+msgid ""
+"From now on, only your voice gets through. The recording stays on this "
+"computer only."
 msgstr ""
-"«Só a minha voz» é ligado com ela. A gravação fica apenas neste computador."
+"A partir de agora, só a sua voz passa. A gravação fica apenas neste "
+"computador."
 
 msgid "Your voice was not recorded"
 msgstr "A sua voz não foi gravada"
@@ -3079,6 +2930,12 @@ msgid ""
 msgstr ""
 "A barra enche enquanto fala. Só a sua voz conta: o filtro de ruído e o "
 "detetor de voz ficam ligados enquanto o volume é ajustado."
+
+msgid "Voice heard"
+msgstr "Voz ouvida"
+
+msgid "Setting the volume…"
+msgstr "A ajustar o volume…"
 
 msgctxt "volume"
 msgid "Muted"
@@ -3933,8 +3790,8 @@ msgid_plural "About {count} minutes left"
 msgstr[0] "Falta cerca de {count} minuto"
 msgstr[1] "Faltam cerca de {count} minutos"
 
-msgid "Open on a page: listen, speak, programs, devices or help"
-msgstr "Abrir numa página: listen, speak, programs, devices ou help"
+msgid "Open on a page: listen, speak, programs or devices"
+msgstr "Abrir numa página: listen, speak, programs ou devices"
 
 msgid "The sound service went down {count} time in the last minute"
 msgid_plural "The sound service went down {count} times in the last minute"
@@ -3948,11 +3805,11 @@ msgid "Even out speech and equalizer"
 msgstr "Igualar a fala e equalizador"
 
 msgid ""
-"Brings your voice to the ideal volume, as on the radio: raises it when it is"
-" low and lowers it when it is loud. At 0% it is off."
+"Brings loud and quiet speech closer together, as a compressor does. At 0 % it"
+" is off."
 msgstr ""
-"Leva a sua voz ao volume ideal, como na rádio: aumenta-a quando está baixa e "
-"diminui-a quando está alta. A 0% fica desligado."
+"Aproxima a fala alta da fala baixa, como um compressor. Em 0 % fica "
+"desligado."
 
 msgid "What Even out does"
 msgstr "O que faz o Igualar"
@@ -4037,12 +3894,6 @@ msgstr "Ligar as melhorias"
 
 msgid "Turn on the enhancements on Listen to hear these settings."
 msgstr "Ligue as melhorias em Ouvir para ouvir estas definições."
-
-msgid "More than two channels: BigSound plays each one as it comes"
-msgstr "Mais de dois canais: o BigSound reproduz cada um tal como vem"
-
-msgid "BigSound corrects only outputs with two channels"
-msgstr "O BigSound só corrige saídas com dois canais"
 
 msgid "No enhancements: night mode, equalizer and adjustments are off"
 msgstr ""
@@ -4275,22 +4126,6 @@ msgstr[1] "{count} a gravar o som"
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DFN3: light on the processor"
 msgstr "Modelo de IA DFN3: leve para o processador"
-
-#: crates/gtk-app/src/speak/cleaning.rs
-msgid "AI model Voice Isolator: removes everything but your voice, using about 4 processor cores"
-msgstr "Modelo de IA Voice Isolator: remove tudo menos a sua voz e usa cerca de 4 núcleos do processador"
-
-#: crates/gtk-app/src/speak/cleaning.rs
-msgid "Pause in silence"
-msgstr "Pausar no silêncio"
-
-#: crates/gtk-app/src/speak/cleaning.rs
-msgid "Saves processing and battery while no one speaks. A very quiet voice may be cut."
-msgstr "Poupa processamento e bateria enquanto ninguém fala. Uma voz muito baixa pode ser cortada."
-
-#: crates/gtk-app/src/speak/cleaning.rs
-msgid "AI model Voice Isolator: removes everything but your voice, using the graphics card"
-msgstr "Modelo de IA Voice Isolator: remove tudo menos a sua voz e usa a placa gráfica"
 
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DPDFNet: removes more noise, using about 5 times the processor"

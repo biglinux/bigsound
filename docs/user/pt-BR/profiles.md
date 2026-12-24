@@ -82,12 +82,6 @@ comando, `bigsound device speaker <saída>` e `bigsound device headphone
 Importar uma correção de fone ou fazer o teste de audição nessa saída
 responde que ela é um fone.
 
-Uma saída que tem mesmo mais de dois canais, como um receiver no HDMI ou uma saída de
-linha 5.1, sempre toca em Som original: os efeitos do BigSound são para
-estéreo, e cada canal chega à sua caixa como o programa mandou. A janela diz
-isso e não oferece outro tipo para ela. O perfil escolhido antes continua
-lembrado e volta a tocar quando a saída volta a ser estéreo.
-
 Em **Automático**, o padrão, cada dispositivo toca o perfil do seu tipo.
 Escolher um perfil, na janela ou com `bigsound profile apply`, vale para
 aquele dispositivo e fica lembrado até você voltar ao Automático
@@ -144,36 +138,19 @@ Com Suave, Natural ou Intensa, dois controles ajustam a HRTF:
   junta no centro. A Intensa leva o timbre às mesmas curvas em todos os
   ângulos, então nela a abertura muda sobretudo a largura, não o timbre.
 
-Mudar a abertura carrega de novo
+Não há caixas atrás da cabeça. Mudar a abertura carrega de novo
 o grafo do dispositivo com as medições daquele ângulo, então o som pausa por
 cerca de um segundo; a barra aplica o ângulo quando você a solta, ou meio
 segundo depois da última tecla, e mostra um indicador de carregamento até o
 grafo tocar no ângulo novo. Com Desligado, a Abertura fica indisponível,
 com uma linha que explica por quê.
 
-### Filmes e jogos em 5.1 e 7.1
-
-No fone, com Suave, Natural ou Intensa, o BigSound informa aos programas que
-a saída tem os oito canais do 7.1. Um filme, um jogo ou um navegador que
-tenha 5.1 ou 7.1 passa a mandar todos os canais, e você ouve cada um no seu
-lugar: o par da frente onde a Abertura o põe, o canal central no meio, os
-laterais ao seu lado e os traseiros atrás de você. O som estéreo toca como
-antes. Não há nada para ligar, e nenhum dispositivo a mais aparece.
-
-Um programa lê os canais quando começa a tocar, e alguns têm um ajuste
-próprio para 5.1 ou 7.1. A saída volta sozinha a estéreo com Desligado, em
-Som original, em caixas de som e enquanto você toca em várias saídas ao
-mesmo tempo. Em fones Bluetooth e em algumas placas de som, os programas
-continuam lendo dois canais: o que manda 5.1 ou 7.1 mesmo assim é ouvido no
-lugar certo, e os outros mandam estéreo. Enquanto toca em 7.1, o **Formato em
-uso** do dispositivo mostra oito canais.
-
 ## Simulação de profundidade (HRTF)
 
 A HRTF simula as caixas com medições feitas numa cabeça artificial. Há duas,
-do banco SADIE II: a KEMAR, que todo perfil incluído toca, e a Neumann
-KU100. Escolha em Ajustar ao meu gosto ou com
-`bigsound head-model "Neumann KU100"`.
+do banco SADIE II: a Neumann KU100, padrão nos fones, com fio ou Bluetooth,
+por soar mais plana neles, e a KEMAR, padrão nas caixas. Escolha em Ajustar
+ao meu gosto ou com `bigsound head-model KEMAR`.
 
 Trocar de modelo carrega de novo o grafo do dispositivo, então o som pausa
 por um instante. O modelo faz parte do perfil: um perfil seu o guarda pelo
@@ -252,7 +229,7 @@ janela fechada. Vale a última regra que reconhece a saída. Uma regra compara
 as propriedades do nó da saída (`node.name`, `device.api`,
 `device.form-factor`, `device.profile.pro`...), o nome do conector em uso
 (`route.name`) e o que você disse da saída (`bigsound.answer`, `headphone`
-ou `speaker`). Um valor que começa com `~` é uma expressão regular POSIX
+ou `recording`). Um valor que começa com `~` é uma expressão regular POSIX
 estendida, e `null` reconhece uma propriedade ausente.
 
 Para mudar a escolha, acrescente regras num arquivo seu em

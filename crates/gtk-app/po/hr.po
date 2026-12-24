@@ -228,15 +228,8 @@ msgstr "Nije moguće pročitati postavke BigSounda"
 msgid "BigSound could not read its settings."
 msgstr "BigSound nije mogao pročitati svoje postavke."
 
-msgid "Try again. If it stays like this, update BigSound: a newer one may have saved these settings. The support report says what is wrong."
-msgstr ""
-"Pokušajte ponovno. Ako ostane tako, ažurirajte BigSound: možda je novija "
-"verzija spremila ove postavke. Izvješće za podršku govori što nije u redu."
-
-msgid "Restart the computer. If the sound still does not come back, open the support report."
-msgstr ""
-"Ponovno pokrenite računalo. Ako se zvuk ni tada ne vrati, otvorite izvješće "
-"za podršku."
+msgid "BigSound reads its settings and the sound service to adjust the sound."
+msgstr "BigSound čita svoje postavke i uslugu zvuka kako bi prilagodio zvuk."
 
 msgid "Try again"
 msgstr "Pokušaj ponovno"
@@ -294,11 +287,6 @@ msgid ""
 msgstr ""
 "Usluga zvuka nije učitala konfiguraciju BigSounda, pa se nijedan uređaj ne "
 "obrađuje."
-
-msgid "BigSound was updated. Restart the sound service to finish the update."
-msgstr ""
-"BigSound je ažuriran. Ponovno pokrenite uslugu zvuka kako biste dovršili "
-"ažuriranje."
 
 msgid "{modules} stopped working on a device: its sound plays without them."
 msgstr ""
@@ -698,13 +686,18 @@ msgstr ""
 "istaknuti."
 
 msgid ""
-"Makes speakers, headphones and the TV sound fuller and clearer, each with "
-"settings of its own, and removes noise from your microphone and from the "
-"voices of the programs you choose."
+"System-wide audio processing for BigCommunity. A Rust DSP chain runs inside "
+"the output device in use: bass and treble harmonics, stereo width, depth for "
+"speakers and headphones, a twelve-point equalizer and a peak limiter, tuned "
+"for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
+"cleans the voices of the programs you choose."
 msgstr ""
-"Zvučnicima, slušalicama i televizoru daje puniji i jasniji zvuk, svakome s "
-"vlastitim postavkama, i uklanja šum iz vašeg mikrofona i iz glasova programa "
-"koje odaberete."
+"Obrada zvuka na razini cijelog sustava, napravljena za BigCommunity. DSP "
+"lanac napisan u Rustu radi unutar izlaznog uređaja u upotrebi: harmonici basa"
+" i visokih tonova, širina stereo slike, dubina za zvučnike i slušalice, "
+"ekvilizator s dvanaest točaka i limiter vrhova, prilagođeni za zvučnike "
+"prijenosnika, slušalice, Bluetooth, televizore i stolne zvučnike. Također "
+"čisti glasove u programima koje odaberete."
 
 # === About dialog credit section titles ===
 msgid "Sound processing techniques (DSP)"
@@ -864,10 +857,12 @@ msgstr "Odustani"
 msgid "Save as profile"
 msgstr "Spremi kao profil"
 
-msgid "Keeps the type of device and what you changed in Adjust to my taste. Volumes and devices are left out."
+msgid ""
+"Keeps the optimization, the depth, the quick and advanced settings, the "
+"equalizer and the depth simulation. Volumes and devices are left out."
 msgstr ""
-"Sprema vrstu uređaja i ono što ste promijenili u odjeljku „Prilagodi mom "
-"ukusu“. Glasnoće i uređaji nisu uključeni."
+"Sprema optimizaciju, dubinu, brze prilagodbe, napredne postavke, ekvilizator"
+" i simulaciju dubine. Glasnoće i uređaji nisu uključeni."
 
 msgid "Save"
 msgstr "Spremi"
@@ -933,9 +928,6 @@ msgstr "Zvuk kao da dolazi sprijeda, otvoreniji"
 msgid "Fuller sound from the front, each side in its place"
 msgstr "Puniji zvuk sprijeda, svaka strana na svom mjestu"
 
-msgid "Works with 5.1 and 7.1 sound"
-msgstr "Radi sa zvukom 5.1 i 7.1"
-
 msgid "Reload"
 msgstr "Ponovno učitaj"
 
@@ -978,17 +970,12 @@ msgstr "Mogućnosti: {preset}"
 msgid "Profile saved by you"
 msgstr "Profil koji ste spremili"
 
-msgid "The output in use is not a sound card or Bluetooth device. Choose another one above."
-msgstr ""
-"Izlaz u upotrebi nije zvučna kartica ni Bluetooth uređaj. Odaberite drugi "
-"iznad."
-
 msgid ""
-"The output in use is {program}'s, so BigSound does not process the sound. "
-"Choose another one above."
+"The system output is not a sound card or Bluetooth device. Choose one in the"
+" system sound menu."
 msgstr ""
-"Izlaz u upotrebi pripada programu {program}, pa BigSound ne obrađuje zvuk. "
-"Odaberite drugi iznad."
+"Izlaz sustava nije zvučna kartica ni Bluetooth uređaj. Odaberite jedno od "
+"toga u izborniku zvuka sustava."
 
 msgid "Back to the default of {target}"
 msgstr "Vrati zadano: {target}"
@@ -1049,20 +1036,6 @@ msgstr "Visoka kvaliteta"
 
 msgid "Cleans the voice better"
 msgstr "Bolje čisti glas"
-
-msgid "Maximum"
-msgstr "Maksimalna"
-
-msgid "Removes everything but the voice; needs a fast processor"
-msgstr "Uklanja sve osim glasa; treba brz procesor"
-
-#: crates/gtk-app/src/programs.rs
-msgid "Maximum (GPU)"
-msgstr "Maksimalna (GPU)"
-
-#: crates/gtk-app/src/programs.rs
-msgid "Removes everything but the voice; needs a graphics card with Vulkan 1.3"
-msgstr "Uklanja sve osim glasa; treba grafičku karticu s Vulkanom 1.3"
 
 msgid "Joins both sides into one and uses half the processing"
 msgstr "Spaja obje strane u jednu i koristi upola manje obrade"
@@ -1535,6 +1508,9 @@ msgctxt "echo cancellation"
 msgid "Off"
 msgstr "Isključeno"
 
+msgid "Microphone filters"
+msgstr "Filtri mikrofona"
+
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
 msgstr "Glasnoća za vaš glas"
@@ -1616,17 +1592,6 @@ msgstr "Zvuk mikrofona prekinuo se na 3 sekunde"
 msgid "The microphone changed while it listened"
 msgstr "Mikrofon se promijenio tijekom slušanja"
 
-msgid "The microphone is muted or its volume is at zero. Raise the volume and try again."
-msgstr ""
-"Mikrofon je utišan ili mu je glasnoća na nuli. Pojačajte glasnoću i pokušajte "
-"ponovno."
-
-msgid "The volume was changed while it listened"
-msgstr "Glasnoća se promijenila tijekom slušanja"
-
-msgid "Another volume adjustment is running"
-msgstr "U tijeku je drugo prilagođavanje glasnoće"
-
 msgid "Too little voice was heard: keep talking until the bar fills"
 msgstr "Čulo se premalo glasa: nastavite govoriti dok se traka ne ispuni"
 
@@ -1648,132 +1613,8 @@ msgstr ""
 msgid "The microphone app printed no result"
 msgstr "Aplikacija mikrofona nije ispisala rezultat"
 
-msgid "Automatic tone"
-msgstr "Automatska boja zvuka"
-
-msgid "Learns your voice on this microphone and corrects a boomy, muffled or harsh sound in the next recordings"
-msgstr ""
-"Uči vaš glas na ovom mikrofonu i ispravlja tutnjav, prigušen ili oštar zvuk u "
-"sljedećim snimkama"
-
-msgid "A microphone setting changed during the recording. Try again and change nothing until it ends."
-msgstr ""
-"Postavka mikrofona promijenila se tijekom snimanja. Pokušajte ponovno i ne "
-"mijenjajte ništa dok ne završi."
-
-msgid "Applies when the enhancements are on"
-msgstr "Primjenjuje se kad su poboljšanja uključena"
-
-msgid "BigSound keeps at most {count} profiles. Delete one and import again."
-msgstr ""
-"BigSound čuva najviše ovoliko profila: {count}. Izbrišite jedan i ponovno "
-"uvezite."
-
-msgid "{name} is ready. Start the music or the video and look here again."
-msgstr ""
-"{name}: spremno. Pokrenite glazbu ili videozapis i ponovno pogledajte ovdje."
-
-msgid "No program is playing"
-msgstr "Nijedan program ne reproducira zvuk"
-
-msgid "{program} is at 0%"
-msgstr "Glasnoća programa {program} je na 0 %"
-
-msgid "Set it to {base}%"
-msgstr "Postavi na {base} %"
-
-msgid "That low, the sound may play and not be heard."
-msgstr "Pri tako maloj glasnoći zvuk može svirati, a da se ne čuje."
-
-msgid "The microphone stopped sending sound. Check that it is connected and try again."
-msgstr ""
-"Mikrofon je prestao slati zvuk. Provjerite je li povezan i pokušajte ponovno."
-
-msgid "The volume of {name} is at {percent}%"
-msgstr "Glasnoća uređaja {name} je na {percent} %"
-
-msgid "Volume at 0%"
-msgstr "Glasnoća na 0 %"
-
-msgid "Your voice is being recorded in another window. Try again when it ends."
-msgstr "Vaš se glas snima u drugom prozoru. Pokušajte ponovno kad završi."
-
-msgid "Name"
-msgstr "Naziv"
-
-msgid "Original name"
-msgstr "Izvorni naziv"
-
-msgid "Change and restart"
-msgstr "Promijeni i ponovno pokreni"
-
-msgid "Every program shows the new name once the sound service restarts. The sound stops for a moment: finish calls and recordings first."
-msgstr ""
-"Svi programi prikazuju novi naziv nakon što se usluga zvuka ponovno pokrene. "
-"Zvuk će na trenutak stati: najprije završite pozive i snimanja."
-
-msgid "Low volume, sound in the wrong place or no sound at all"
-msgstr "Mala glasnoća, zvuk na pogrešnom mjestu ili nikakav zvuk"
-
-msgid "Sound"
-msgstr "Zvuk"
-
-msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
-msgstr ""
-"BigSound uči i boju vašeg glasa kako bi vas prepoznao kad se stiša vlastita "
-"glasnoća mikrofona. U datoteku {file} sprema samo sažetak tonova vašeg glasa, "
-"nikad snimku ni ono što govorite. Ostaje na ovom računalu i nikamo se ne "
-"šalje. Da bi vaš glas bio zaboravljen, izbrišite datoteku."
-
-msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
-msgstr ""
-"Glasnoća je postavljena. Nastavite govoriti kako bi BigSound naučio boju "
-"vašeg glasa ili završite sada."
-
-msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
-msgstr ""
-"Uči boju vašeg glasa i sprema je u datoteku {file}. Nikamo se ne šalje."
-
-msgid "Learning the timbre of your voice"
-msgstr "Učenje boje vašeg glasa"
-
-msgid "Finish now"
-msgstr "Završi sada"
-
-msgid "Finishing…"
-msgstr "Završavanje…"
-
-msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
-msgstr ""
-"Boja vašeg glasa spremljena je u datoteku {file}. Ostaje na ovom računalu i "
-"nikamo se ne šalje."
-
-msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
-msgstr ""
-"Boja vašeg glasa nije spremljena. Da biste je spremili, ponovite prilagodbu i "
-"nastavite govoriti dok se traka ne ispuni."
-
-msgid "Adjust the volume automatically"
-msgstr "Prilagođavaj glasnoću automatski"
-
-msgid "Keep the volume between two limits"
-msgstr "Drži glasnoću između dvije granice"
-
-msgid ""
-"While Even out is on, the volume goes no higher than 100%, and stays at 100%"
-" on a microphone with no volume control of its own"
-msgstr ""
-"Dok je uključeno „Ujednačavanje“, glasnoća ne prelazi 100 %, a na mikrofonu "
-"bez vlastite kontrole glasnoće ostaje na 100 %"
-
-msgid "Follows the voice nearest the microphone and ignores quieter ones"
-msgstr "Prati glas najbliži mikrofonu i zanemaruje tiše glasove"
-
-msgid "The volume stays where you leave it"
-msgstr "Glasnoća ostaje gdje je ostavite"
-
-msgid "Optional: measure your voice to start from the right volume"
-msgstr "Neobavezno: izmjerite svoj glas kako biste počeli s pravom glasnoćom"
+msgid "Follow my voice"
+msgstr "Prati moj glas"
 
 msgid "Minimum volume (%)"
 msgstr "Najmanja glasnoća (%)"
@@ -1783,6 +1624,12 @@ msgstr "Najveća glasnoća (%)"
 
 msgid "Apply volume limits"
 msgstr "Primijeni ograničenja glasnoće"
+
+msgid "Moves the volume with your voice, between two limits"
+msgstr "Mijenja glasnoću prema vašem glasu, između dvije granice"
+
+msgid "Adjust the volume first"
+msgstr "Najprije prilagodite glasnoću"
 
 msgid "Follows your voice between {low}% and {high}%"
 msgstr "Prati vaš glas između {low} % i {high} %"
@@ -2566,11 +2413,11 @@ msgstr ""
 "svojom glasnoćom i mjestom reprodukcije."
 
 #, rust-format
-msgid "{count} on the microphone"
-msgid_plural "{count} on the microphone"
-msgstr[0] "{count} na mikrofonu"
-msgstr[1] "{count} na mikrofonu"
-msgstr[2] "{count} na mikrofonu"
+msgid "{count} using the microphone"
+msgid_plural "{count} using the microphone"
+msgstr[0] "{count} koristi mikrofon"
+msgstr[1] "{count} koriste mikrofon"
+msgstr[2] "{count} koristi mikrofon"
 
 msgid "Only my voice"
 msgstr "Samo moj glas"
@@ -2633,10 +2480,10 @@ msgstr "Priprema mikrofona…"
 msgid "Your voice was recorded"
 msgstr "Vaš glas je snimljen"
 
-msgid "Only my voice turns on with it. The recording stays on this computer only."
-msgstr ""
-"„Samo moj glas“ uključuje se zajedno s njom. Snimka ostaje samo na ovom "
-"računalu."
+msgid ""
+"From now on, only your voice gets through. The recording stays on this "
+"computer only."
+msgstr "Od sada prolazi samo vaš glas. Snimka ostaje samo na ovom računalu."
 
 msgid "Your voice was not recorded"
 msgstr "Vaš glas nije snimljen"
@@ -3083,6 +2930,12 @@ msgid ""
 msgstr ""
 "Traka se puni dok govorite. Računa se samo vaš glas: filtar buke i "
 "otkrivanje glasa uključeni su dok se glasnoća postavlja."
+
+msgid "Voice heard"
+msgstr "Glas je čujan"
+
+msgid "Setting the volume…"
+msgstr "Postavljanje glasnoće…"
 
 msgctxt "volume"
 msgid "Muted"
@@ -3945,8 +3798,8 @@ msgstr[0] "Preostala je otprilike {count} minuta"
 msgstr[1] "Preostale su otprilike {count} minute"
 msgstr[2] "Preostalo je otprilike {count} minuta"
 
-msgid "Open on a page: listen, speak, programs, devices or help"
-msgstr "Otvori na stranici: listen, speak, programs, devices ili help"
+msgid "Open on a page: listen, speak, programs or devices"
+msgstr "Otvori na stranici: listen, speak, programs ili devices"
 
 msgid "The sound service went down {count} time in the last minute"
 msgid_plural "The sound service went down {count} times in the last minute"
@@ -3961,11 +3814,9 @@ msgid "Even out speech and equalizer"
 msgstr "Ujednačavanje govora i ekvilizator"
 
 msgid ""
-"Brings your voice to the ideal volume, as on the radio: raises it when it is"
-" low and lowers it when it is loud. At 0% it is off."
-msgstr ""
-"Dovodi vaš glas na idealnu glasnoću, kao na radiju: pojačava ga kad je tih i "
-"stišava kad je glasan. Na 0 % je isključeno."
+"Brings loud and quiet speech closer together, as a compressor does. At 0 % it"
+" is off."
+msgstr "Približava glasan i tih govor, kao kompresor. Na 0 % je isključeno."
 
 msgid "What Even out does"
 msgstr "Što radi Ujednačavanje"
@@ -4051,12 +3902,6 @@ msgstr "Uključi poboljšanja"
 msgid "Turn on the enhancements on Listen to hear these settings."
 msgstr ""
 "Uključite poboljšanja na stranici „Slušaj“ kako biste čuli ove postavke."
-
-msgid "More than two channels: BigSound plays each one as it comes"
-msgstr "Više od dva kanala: BigSound reproducira svaki onako kako dolazi"
-
-msgid "BigSound corrects only outputs with two channels"
-msgstr "BigSound ispravlja samo izlaze s dva kanala"
 
 msgid "No enhancements: night mode, equalizer and adjustments are off"
 msgstr "Bez poboljšanja: noćni način, ekvilizator i prilagodbe su isključeni"
@@ -4286,22 +4131,6 @@ msgstr[2] "{count} snima zvuk"
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DFN3: light on the processor"
 msgstr "AI model DFN3: štedi procesor"
-
-#: crates/gtk-app/src/speak/cleaning.rs
-msgid "AI model Voice Isolator: removes everything but your voice, using about 4 processor cores"
-msgstr "AI model Voice Isolator: uklanja sve osim vašeg glasa, koristeći oko 4 jezgre procesora"
-
-#: crates/gtk-app/src/speak/cleaning.rs
-msgid "Pause in silence"
-msgstr "Pauziraj u tišini"
-
-#: crates/gtk-app/src/speak/cleaning.rs
-msgid "Saves processing and battery while no one speaks. A very quiet voice may be cut."
-msgstr "Štedi procesor i bateriju dok nitko ne govori. Vrlo tih glas može biti odrezan."
-
-#: crates/gtk-app/src/speak/cleaning.rs
-msgid "AI model Voice Isolator: removes everything but your voice, using the graphics card"
-msgstr "AI model Voice Isolator: uklanja sve osim vašeg glasa, koristeći grafičku karticu"
 
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DPDFNet: removes more noise, using about 5 times the processor"

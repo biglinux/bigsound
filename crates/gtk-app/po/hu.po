@@ -230,16 +230,10 @@ msgstr "Nem sikerült beolvasni a BigSound beállításait"
 msgid "BigSound could not read its settings."
 msgstr "A BigSound nem tudta beolvasni a beállításait."
 
-msgid "Try again. If it stays like this, update BigSound: a newer one may have saved these settings. The support report says what is wrong."
+msgid "BigSound reads its settings and the sound service to adjust the sound."
 msgstr ""
-"Próbálja újra. Ha így marad, frissítse a BigSoundot: lehet, hogy egy újabb "
-"verzió mentette ezeket a beállításokat. A támogatási jelentés megmutatja, mi "
-"a hiba."
-
-msgid "Restart the computer. If the sound still does not come back, open the support report."
-msgstr ""
-"Indítsa újra a számítógépet. Ha a hang még mindig nem tér vissza, nyissa meg "
-"a támogatási jelentést."
+"A BigSound a beállításai és a hangszolgáltatás adatai alapján állítja be a "
+"hangot."
 
 msgid "Try again"
 msgstr "Újrapróbálás"
@@ -298,11 +292,6 @@ msgid ""
 msgstr ""
 "A hangszolgáltatás nem töltötte be a BigSound konfigurációját, így egyetlen "
 "eszköz hangját sem dolgozza fel."
-
-msgid "BigSound was updated. Restart the sound service to finish the update."
-msgstr ""
-"A BigSound frissült. A frissítés befejezéséhez indítsa újra a "
-"hangszolgáltatást."
 
 msgid "{modules} stopped working on a device: its sound plays without them."
 msgstr "Egy eszközön leállt: {modules}. Az eszköz hangja ezek nélkül szól."
@@ -695,13 +684,18 @@ msgstr ""
 "nem emelhető ki."
 
 msgid ""
-"Makes speakers, headphones and the TV sound fuller and clearer, each with "
-"settings of its own, and removes noise from your microphone and from the "
-"voices of the programs you choose."
+"System-wide audio processing for BigCommunity. A Rust DSP chain runs inside "
+"the output device in use: bass and treble harmonics, stereo width, depth for "
+"speakers and headphones, a twelve-point equalizer and a peak limiter, tuned "
+"for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
+"cleans the voices of the programs you choose."
 msgstr ""
-"Teltebbé és tisztábbá teszi a hangszórók, a fejhallgatók és a tévé hangját, "
-"mindegyiket saját beállításokkal, és eltávolítja a zajt a mikrofonjából és az "
-"Ön által választott programok beszédhangjaiból."
+"Rendszerszintű hangfeldolgozás a BigCommunity számára. Egy Rust nyelvű DSP-"
+"lánc fut a használt kimeneti eszközön: basszus- és magas felharmonikusok, "
+"sztereó szélesség, mélység hangszórókhoz és fejhallgatókhoz, tizenkét pontos "
+"hangszínszabályzó és csúcskorlátozó, laptophangszórókra, fejhallgatókra, "
+"Bluetooth-eszközökre, tévékre és asztali hangszórókra hangolva. A "
+"kiválasztott programok beszédhangját is megtisztítja."
 
 # === About dialog credit section titles ===
 msgid "Sound processing techniques (DSP)"
@@ -860,10 +854,13 @@ msgstr "Mégse"
 msgid "Save as profile"
 msgstr "Mentés profilként"
 
-msgid "Keeps the type of device and what you changed in Adjust to my taste. Volumes and devices are left out."
+msgid ""
+"Keeps the optimization, the depth, the quick and advanced settings, the "
+"equalizer and the depth simulation. Volumes and devices are left out."
 msgstr ""
-"Megőrzi az eszköz típusát és azt, amit az „Ízlésem szerinti beállítás” alatt "
-"módosított. A hangerők és az eszközök nem kerülnek bele."
+"Megőrzi az optimalizálást, a mélységet, a gyors és a speciális "
+"beállításokat, a hangszínszabályzót és a mélységszimulációt. A hangerők és "
+"az eszközök nem kerülnek bele."
 
 msgid "Save"
 msgstr "Mentés"
@@ -929,9 +926,6 @@ msgstr "A hang mintha elölről jönne, nyitottabban"
 msgid "Fuller sound from the front, each side in its place"
 msgstr "Teltebb hang elölről, minden oldal a helyén"
 
-msgid "Works with 5.1 and 7.1 sound"
-msgstr "5.1-es és 7.1-es hanggal is működik"
-
 msgid "Reload"
 msgstr "Újratöltés"
 
@@ -974,17 +968,12 @@ msgstr "Beállítások: {preset}"
 msgid "Profile saved by you"
 msgstr "Ön által mentett profil"
 
-msgid "The output in use is not a sound card or Bluetooth device. Choose another one above."
-msgstr ""
-"A használt kimenet nem hangkártya és nem Bluetooth-eszköz. Válasszon másikat "
-"fent."
-
 msgid ""
-"The output in use is {program}'s, so BigSound does not process the sound. "
-"Choose another one above."
+"The system output is not a sound card or Bluetooth device. Choose one in the"
+" system sound menu."
 msgstr ""
-"A használt kimenet a következő programé: {program}, ezért a BigSound nem "
-"dolgozza fel a hangot. Válasszon másikat fent."
+"A rendszer kimenete nem hangkártya vagy Bluetooth-eszköz. Válasszon egyet a "
+"rendszer hangmenüjében."
 
 msgid "Back to the default of {target}"
 msgstr "Alapértelmezés visszaállítása ehhez: {target}"
@@ -1046,20 +1035,6 @@ msgstr "Magas minőség"
 
 msgid "Cleans the voice better"
 msgstr "Jobban megtisztítja a beszédet"
-
-msgid "Maximum"
-msgstr "Maximális"
-
-msgid "Removes everything but the voice; needs a fast processor"
-msgstr "A beszéden kívül mindent eltávolít; gyors processzort igényel"
-
-#: crates/gtk-app/src/programs.rs
-msgid "Maximum (GPU)"
-msgstr "Maximális (GPU)"
-
-#: crates/gtk-app/src/programs.rs
-msgid "Removes everything but the voice; needs a graphics card with Vulkan 1.3"
-msgstr "A beszéden kívül mindent eltávolít; Vulkan 1.3-at támogató videokártyát igényel"
 
 msgid "Joins both sides into one and uses half the processing"
 msgstr "A két oldalt egybe vonja, és fele annyi számítást igényel"
@@ -1536,6 +1511,9 @@ msgctxt "echo cancellation"
 msgid "Off"
 msgstr "Ki"
 
+msgid "Microphone filters"
+msgstr "Mikrofonszűrők"
+
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
 msgstr "Hangerő az Ön hangjához"
@@ -1617,17 +1595,6 @@ msgstr "A mikrofon hangja 3 másodpercre megszakadt"
 msgid "The microphone changed while it listened"
 msgstr "A mikrofon megváltozott hallgatás közben"
 
-msgid "The microphone is muted or its volume is at zero. Raise the volume and try again."
-msgstr ""
-"A mikrofon némítva van, vagy a hangereje nulla. Növelje a hangerőt, és "
-"próbálja újra."
-
-msgid "The volume was changed while it listened"
-msgstr "A hangerő megváltozott hallgatás közben"
-
-msgid "Another volume adjustment is running"
-msgstr "Egy másik hangerő-beállítás van folyamatban"
-
 msgid "Too little voice was heard: keep talking until the bar fills"
 msgstr "Túl kevés beszéd hallatszott: beszéljen tovább, amíg a sáv meg nem telik"
 
@@ -1649,136 +1616,8 @@ msgstr ""
 msgid "The microphone app printed no result"
 msgstr "A mikrofonalkalmazás nem adott eredményt"
 
-msgid "Automatic tone"
-msgstr "Automatikus hangszín"
-
-msgid "Learns your voice on this microphone and corrects a boomy, muffled or harsh sound in the next recordings"
-msgstr ""
-"Megtanulja a hangját ezen a mikrofonon, és a következő felvételeken kijavítja "
-"a dübörgő, tompa vagy éles hangzást"
-
-msgid "A microphone setting changed during the recording. Try again and change nothing until it ends."
-msgstr ""
-"A mikrofon egyik beállítása megváltozott a felvétel közben. Próbálja újra, és "
-"ne módosítson semmit, amíg véget nem ér."
-
-msgid "Applies when the enhancements are on"
-msgstr "Akkor érvényes, ha a hangjavítások be vannak kapcsolva"
-
-msgid "BigSound keeps at most {count} profiles. Delete one and import again."
-msgstr ""
-"A BigSound legfeljebb {count} profilt tárol. Töröljön egyet, és importáljon "
-"újra."
-
-msgid "{name} is ready. Start the music or the video and look here again."
-msgstr ""
-"{name} készen áll. Indítsa el a zenét vagy a videót, és nézzen ide újra."
-
-msgid "No program is playing"
-msgstr "Egyik program sem játszik le semmit"
-
-msgid "{program} is at 0%"
-msgstr "{program}: a hangerő 0%"
-
-msgid "Set it to {base}%"
-msgstr "Beállítás {base}%-ra"
-
-msgid "That low, the sound may play and not be heard."
-msgstr "Ilyen halkan előfordulhat, hogy a hang szól, de nem hallható."
-
-msgid "The microphone stopped sending sound. Check that it is connected and try again."
-msgstr ""
-"A mikrofon már nem küld hangot. Ellenőrizze, hogy csatlakoztatva van-e, és "
-"próbálja újra."
-
-msgid "The volume of {name} is at {percent}%"
-msgstr "{name} hangereje {percent}%"
-
-msgid "Volume at 0%"
-msgstr "A hangerő 0%"
-
-msgid "Your voice is being recorded in another window. Try again when it ends."
-msgstr "A hangját egy másik ablakban rögzítik. Próbálja újra, ha befejeződött."
-
-msgid "Name"
-msgstr "Név"
-
-msgid "Original name"
-msgstr "Eredeti név"
-
-msgid "Change and restart"
-msgstr "Módosítás és újraindítás"
-
-msgid "Every program shows the new name once the sound service restarts. The sound stops for a moment: finish calls and recordings first."
-msgstr ""
-"A hangszolgáltatás újraindulása után minden program az új nevet mutatja. A "
-"hang egy pillanatra megáll: előbb fejezze be a hívásokat és a felvételeket."
-
-msgid "Low volume, sound in the wrong place or no sound at all"
-msgstr "Alacsony hangerő, rossz helyen szóló hang vagy egyáltalán nincs hang"
-
-msgid "Sound"
-msgstr "Hang"
-
-msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
-msgstr ""
-"A BigSound megtanulja a hangja hangszínét is, hogy felismerje Önt, amikor a "
-"mikrofon saját hangerejét leveszik. Csak a hangja tónusainak összegzését "
-"menti ide: {file}, soha nem felvételt vagy azt, amit mond. Ez ezen a "
-"számítógépen marad, és nem kerül elküldésre sehová. Ha azt szeretné, hogy a "
-"program elfelejtse a hangját, törölje a fájlt."
-
-msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
-msgstr ""
-"A hangerő be van állítva. Beszéljen tovább, hogy a BigSound megtanulja a "
-"hangja hangszínét, vagy fejezze be most."
-
-msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
-msgstr ""
-"Megtanulja a hangja hangszínét, és ide menti: {file}. Nem küldi el sehová."
-
-msgid "Learning the timbre of your voice"
-msgstr "A hangja hangszínének megtanulása"
-
-msgid "Finish now"
-msgstr "Befejezés most"
-
-msgid "Finishing…"
-msgstr "Befejezés…"
-
-msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
-msgstr ""
-"A hangja hangszíne ide van mentve: {file}. Ezen a számítógépen marad, és nem "
-"kerül elküldésre sehová."
-
-msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
-msgstr ""
-"A hangja hangszíne nem lett elmentve. A mentéshez végezze el újra a "
-"beállítást, és beszéljen, amíg a sáv meg nem telik."
-
-msgid "Adjust the volume automatically"
-msgstr "Hangerő automatikus beállítása"
-
-msgid "Keep the volume between two limits"
-msgstr "Hangerő tartása két határ között"
-
-msgid ""
-"While Even out is on, the volume goes no higher than 100%, and stays at 100%"
-" on a microphone with no volume control of its own"
-msgstr ""
-"Amíg a „Kiegyenlítés” be van kapcsolva, a hangerő nem megy 100% fölé, és "
-"saját hangerőszabályzó nélküli mikrofonon 100%-on marad"
-
-msgid "Follows the voice nearest the microphone and ignores quieter ones"
-msgstr ""
-"A mikrofonhoz legközelebbi hangot követi, és figyelmen kívül hagyja a "
-"halkabbakat"
-
-msgid "The volume stays where you leave it"
-msgstr "A hangerő ott marad, ahová állítja"
-
-msgid "Optional: measure your voice to start from the right volume"
-msgstr "Nem kötelező: mérje meg a hangját, hogy a megfelelő hangerővel kezdjen"
+msgid "Follow my voice"
+msgstr "Hangom követése"
 
 msgid "Minimum volume (%)"
 msgstr "Minimális hangerő (%)"
@@ -1788,6 +1627,12 @@ msgstr "Maximális hangerő (%)"
 
 msgid "Apply volume limits"
 msgstr "Hangerőkorlátok alkalmazása"
+
+msgid "Moves the volume with your voice, between two limits"
+msgstr "A hangerőt az Ön hangjához igazítja, két határ között"
+
+msgid "Adjust the volume first"
+msgstr "Először állítsa be a hangerőt"
 
 msgid "Follows your voice between {low}% and {high}%"
 msgstr "Követi a hangját {low}% és {high}% között"
@@ -2568,10 +2413,10 @@ msgstr ""
 "mindegyik a saját hangerejével és lejátszási helyével."
 
 #, rust-format
-msgid "{count} on the microphone"
-msgid_plural "{count} on the microphone"
-msgstr[0] "{count} a mikrofonon"
-msgstr[1] "{count} a mikrofonon"
+msgid "{count} using the microphone"
+msgid_plural "{count} using the microphone"
+msgstr[0] "{count} használja a mikrofont"
+msgstr[1] "{count} használja a mikrofont"
 
 msgid "Only my voice"
 msgstr "Csak a saját hangom"
@@ -2634,10 +2479,12 @@ msgstr "A mikrofon előkészítése…"
 msgid "Your voice was recorded"
 msgstr "A hangja rögzítve"
 
-msgid "Only my voice turns on with it. The recording stays on this computer only."
+msgid ""
+"From now on, only your voice gets through. The recording stays on this "
+"computer only."
 msgstr ""
-"Vele együtt bekapcsol a „Csak a saját hangom” funkció. A felvétel csak ezen a "
-"számítógépen marad."
+"Mostantól csak az Ön hangja jut át. A felvétel csak ezen a számítógépen "
+"marad."
 
 msgid "Your voice was not recorded"
 msgstr "A hangja nem lett rögzítve"
@@ -3088,6 +2935,12 @@ msgid ""
 msgstr ""
 "A sáv beszéd közben telik meg. Csak az Ön hangja számít: a hangerő "
 "beállítása alatt a zajszűrő és a beszédérzékelő be van kapcsolva."
+
+msgid "Voice heard"
+msgstr "Beszéd észlelve"
+
+msgid "Setting the volume…"
+msgstr "Hangerő beállítása…"
 
 msgctxt "volume"
 msgid "Muted"
@@ -3950,8 +3803,8 @@ msgid_plural "About {count} minutes left"
 msgstr[0] "Még körülbelül {count} perc"
 msgstr[1] "Még körülbelül {count} perc"
 
-msgid "Open on a page: listen, speak, programs, devices or help"
-msgstr "Megnyitás egy oldalon: listen, speak, programs, devices vagy help"
+msgid "Open on a page: listen, speak, programs or devices"
+msgstr "Megnyitás egy oldalon: listen, speak, programs vagy devices"
 
 msgid "The sound service went down {count} time in the last minute"
 msgid_plural "The sound service went down {count} times in the last minute"
@@ -3965,11 +3818,11 @@ msgid "Even out speech and equalizer"
 msgstr "Beszéd kiegyenlítése és hangszínszabályzó"
 
 msgid ""
-"Brings your voice to the ideal volume, as on the radio: raises it when it is"
-" low and lowers it when it is loud. At 0% it is off."
+"Brings loud and quiet speech closer together, as a compressor does. At 0 % it"
+" is off."
 msgstr ""
-"Ideális hangerőre hozza a hangját, mint a rádióban: felerősíti, ha halk, és "
-"lehalkítja, ha hangos. 0%-on ki van kapcsolva."
+"Közelebb hozza egymáshoz a hangos és a halk beszédet, ahogy egy kompresszor. "
+"0 %-on ki van kapcsolva."
 
 msgid "What Even out does"
 msgstr "Mit csinál a Kiegyenlítés"
@@ -4058,13 +3911,6 @@ msgid "Turn on the enhancements on Listen to hear these settings."
 msgstr ""
 "Kapcsolja be a hangjavításokat a Hallgatás oldalon, hogy hallja ezeket a "
 "beállításokat."
-
-msgid "More than two channels: BigSound plays each one as it comes"
-msgstr ""
-"Kettőnél több csatorna: a BigSound mindegyiket úgy játssza le, ahogy érkezik"
-
-msgid "BigSound corrects only outputs with two channels"
-msgstr "A BigSound csak a kétcsatornás kimeneteket korrigálja"
 
 msgid "No enhancements: night mode, equalizer and adjustments are off"
 msgstr ""
@@ -4304,22 +4150,6 @@ msgstr[1] "{count} hangot vesz fel"
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DFN3: light on the processor"
 msgstr "DFN3 MI-modell: kíméli a processzort"
-
-#: crates/gtk-app/src/speak/cleaning.rs
-msgid "AI model Voice Isolator: removes everything but your voice, using about 4 processor cores"
-msgstr "Voice Isolator MI-modell: az Ön hangján kívül mindent eltávolít, körülbelül 4 processzormagot használva"
-
-#: crates/gtk-app/src/speak/cleaning.rs
-msgid "Pause in silence"
-msgstr "Szüneteltetés csend esetén"
-
-#: crates/gtk-app/src/speak/cleaning.rs
-msgid "Saves processing and battery while no one speaks. A very quiet voice may be cut."
-msgstr "Kíméli a processzort és az akkumulátort, amíg senki sem beszél. A nagyon halk beszéd levágódhat."
-
-#: crates/gtk-app/src/speak/cleaning.rs
-msgid "AI model Voice Isolator: removes everything but your voice, using the graphics card"
-msgstr "Voice Isolator MI-modell: az Ön hangján kívül mindent eltávolít, a videokártyát használva"
 
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DPDFNet: removes more noise, using about 5 times the processor"

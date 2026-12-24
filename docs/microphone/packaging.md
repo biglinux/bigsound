@@ -14,11 +14,11 @@ conflicts with and replaces `biglinux-noise-reduction-pipewire` and
 - the Plasma applet with its status icons from `microphone/applet/`;
 - only the catalogs `microphone/po/LINGUAS` approves, under
   `/usr/share/locale`;
-- this documentation under `/usr/share/doc/bigsound/docs/microphone/`, preserving
+- this documentation under `/usr/share/doc/bigsound/microphone/`, preserving
   relative links.
 
 The package ships no Python: the filter's window is BigSound's own
-(`bigsound-app`, page Speak).
+(`bigsound-app`, page Falar).
 
 ## Upgrades
 

@@ -232,16 +232,10 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση των ρυθμίσεω
 msgid "BigSound could not read its settings."
 msgstr "Το BigSound δεν μπόρεσε να διαβάσει τις ρυθμίσεις του."
 
-msgid "Try again. If it stays like this, update BigSound: a newer one may have saved these settings. The support report says what is wrong."
+msgid "BigSound reads its settings and the sound service to adjust the sound."
 msgstr ""
-"Δοκιμάστε ξανά. Αν παραμείνει έτσι, ενημερώστε το BigSound: ίσως μια νεότερη "
-"έκδοση να αποθήκευσε αυτές τις ρυθμίσεις. Η αναφορά για υποστήριξη λέει τι "
-"δεν πάει καλά."
-
-msgid "Restart the computer. If the sound still does not come back, open the support report."
-msgstr ""
-"Επανεκκινήστε τον υπολογιστή. Αν ο ήχος εξακολουθεί να μην επιστρέφει, "
-"ανοίξτε την αναφορά για υποστήριξη."
+"Το BigSound διαβάζει τις ρυθμίσεις του και την υπηρεσία ήχου για να ρυθμίσει"
+" τον ήχο."
 
 msgid "Try again"
 msgstr "Δοκιμάστε ξανά"
@@ -300,11 +294,6 @@ msgid ""
 msgstr ""
 "Η υπηρεσία ήχου δεν έχει φορτώσει τη διαμόρφωση του BigSound, οπότε δεν "
 "γίνεται επεξεργασία σε καμία συσκευή."
-
-msgid "BigSound was updated. Restart the sound service to finish the update."
-msgstr ""
-"Το BigSound ενημερώθηκε. Επανεκκινήστε την υπηρεσία ήχου για να ολοκληρωθεί η "
-"ενημέρωση."
 
 msgid "{modules} stopped working on a device: its sound plays without them."
 msgstr ""
@@ -716,13 +705,18 @@ msgstr ""
 "δεν μπορεί να αναδειχθεί."
 
 msgid ""
-"Makes speakers, headphones and the TV sound fuller and clearer, each with "
-"settings of its own, and removes noise from your microphone and from the "
-"voices of the programs you choose."
+"System-wide audio processing for BigCommunity. A Rust DSP chain runs inside "
+"the output device in use: bass and treble harmonics, stereo width, depth for "
+"speakers and headphones, a twelve-point equalizer and a peak limiter, tuned "
+"for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
+"cleans the voices of the programs you choose."
 msgstr ""
-"Κάνει τον ήχο των ηχείων, των ακουστικών και της τηλεόρασης πιο γεμάτο και "
-"καθαρό, το καθένα με τις δικές του ρυθμίσεις, και αφαιρεί τον θόρυβο από το "
-"μικρόφωνό σας και από τις φωνές των προγραμμάτων που επιλέγετε."
+"Επεξεργασία ήχου για όλο το σύστημα, φτιαγμένη για το BigCommunity. Μια "
+"αλυσίδα DSP γραμμένη σε Rust εκτελείται μέσα στη συσκευή εξόδου σε χρήση: "
+"αρμονικές για μπάσα και πρίμα, στερεοφωνικό εύρος, βάθος για ηχεία και "
+"ακουστικά, ισοσταθμιστής δώδεκα σημείων και περιοριστής κορυφών, ρυθμισμένα "
+"για ηχεία φορητών, ακουστικά, Bluetooth, τηλεοράσεις και ηχεία γραφείου. "
+"Καθαρίζει επίσης τις φωνές στα προγράμματα που επιλέγετε."
 
 # === About dialog credit section titles ===
 msgid "Sound processing techniques (DSP)"
@@ -881,10 +875,13 @@ msgstr "Ακύρωση"
 msgid "Save as profile"
 msgstr "Αποθήκευση ως προφίλ"
 
-msgid "Keeps the type of device and what you changed in Adjust to my taste. Volumes and devices are left out."
+msgid ""
+"Keeps the optimization, the depth, the quick and advanced settings, the "
+"equalizer and the depth simulation. Volumes and devices are left out."
 msgstr ""
-"Κρατά τον τύπο της συσκευής και όσα αλλάξατε στην «Προσαρμογή στο γούστο "
-"μου». Οι εντάσεις και οι συσκευές δεν περιλαμβάνονται."
+"Κρατά τη βελτιστοποίηση, το βάθος, τις γρήγορες και τις προχωρημένες "
+"ρυθμίσεις, τον ισοσταθμιστή και την προσομοίωση βάθους. Οι εντάσεις και οι "
+"συσκευές δεν περιλαμβάνονται."
 
 msgid "Save"
 msgstr "Αποθήκευση"
@@ -951,9 +948,6 @@ msgstr "Ο ήχος μοιάζει να έρχεται από μπροστά, π
 msgid "Fuller sound from the front, each side in its place"
 msgstr "Πιο γεμάτος ήχος από μπροστά, κάθε πλευρά στη θέση της"
 
-msgid "Works with 5.1 and 7.1 sound"
-msgstr "Λειτουργεί με ήχο 5.1 και 7.1"
-
 msgid "Reload"
 msgstr "Επαναφόρτωση"
 
@@ -996,17 +990,12 @@ msgstr "Επιλογές: {preset}"
 msgid "Profile saved by you"
 msgstr "Προφίλ που αποθηκεύσατε"
 
-msgid "The output in use is not a sound card or Bluetooth device. Choose another one above."
-msgstr ""
-"Η έξοδος που χρησιμοποιείται δεν είναι κάρτα ήχου ούτε συσκευή Bluetooth. "
-"Επιλέξτε άλλη παραπάνω."
-
 msgid ""
-"The output in use is {program}'s, so BigSound does not process the sound. "
-"Choose another one above."
+"The system output is not a sound card or Bluetooth device. Choose one in the"
+" system sound menu."
 msgstr ""
-"Η έξοδος που χρησιμοποιείται ανήκει στο {program}, οπότε το BigSound δεν "
-"επεξεργάζεται τον ήχο. Επιλέξτε άλλη παραπάνω."
+"Η έξοδος του συστήματος δεν είναι κάρτα ήχου ή συσκευή Bluetooth. Επιλέξτε "
+"μία στο μενού ήχου του συστήματος."
 
 msgid "Back to the default of {target}"
 msgstr "Επαναφορά των προεπιλογών του προφίλ {target}"
@@ -1069,20 +1058,6 @@ msgstr "Υψηλή ποιότητα"
 
 msgid "Cleans the voice better"
 msgstr "Καθαρίζει καλύτερα τη φωνή"
-
-msgid "Maximum"
-msgstr "Μέγιστη"
-
-msgid "Removes everything but the voice; needs a fast processor"
-msgstr "Αφαιρεί τα πάντα εκτός από τη φωνή· χρειάζεται γρήγορο επεξεργαστή"
-
-#: crates/gtk-app/src/programs.rs
-msgid "Maximum (GPU)"
-msgstr "Μέγιστη (GPU)"
-
-#: crates/gtk-app/src/programs.rs
-msgid "Removes everything but the voice; needs a graphics card with Vulkan 1.3"
-msgstr "Αφαιρεί τα πάντα εκτός από τη φωνή· χρειάζεται κάρτα γραφικών με Vulkan 1.3"
 
 msgid "Joins both sides into one and uses half the processing"
 msgstr ""
@@ -1565,6 +1540,9 @@ msgctxt "echo cancellation"
 msgid "Off"
 msgstr "Ανενεργή"
 
+msgid "Microphone filters"
+msgstr "Φίλτρα μικροφώνου"
+
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
 msgstr "Ένταση για τη φωνή σας"
@@ -1647,17 +1625,6 @@ msgstr "Ο ήχος του μικροφώνου σταμάτησε για 3 δε
 msgid "The microphone changed while it listened"
 msgstr "Το μικρόφωνο άλλαξε ενώ γινόταν η ακρόαση"
 
-msgid "The microphone is muted or its volume is at zero. Raise the volume and try again."
-msgstr ""
-"Το μικρόφωνο είναι σε σίγαση ή η έντασή του είναι στο μηδέν. Αυξήστε την "
-"ένταση και δοκιμάστε ξανά."
-
-msgid "The volume was changed while it listened"
-msgstr "Η ένταση άλλαξε ενώ γινόταν η ακρόαση"
-
-msgid "Another volume adjustment is running"
-msgstr "Εκτελείται ήδη άλλη ρύθμιση έντασης"
-
 msgid "Too little voice was heard: keep talking until the bar fills"
 msgstr "Ακούστηκε πολύ λίγη φωνή: συνεχίστε να μιλάτε μέχρι να γεμίσει η γραμμή"
 
@@ -1679,139 +1646,8 @@ msgstr ""
 msgid "The microphone app printed no result"
 msgstr "Η εφαρμογή μικροφώνου δεν έδωσε αποτέλεσμα"
 
-msgid "Automatic tone"
-msgstr "Αυτόματη χροιά"
-
-msgid "Learns your voice on this microphone and corrects a boomy, muffled or harsh sound in the next recordings"
-msgstr ""
-"Μαθαίνει τη φωνή σας σε αυτό το μικρόφωνο και διορθώνει ήχο με υπερβολικά "
-"μπάσα, πνιχτό ή τραχύ στις επόμενες ηχογραφήσεις"
-
-msgid "A microphone setting changed during the recording. Try again and change nothing until it ends."
-msgstr ""
-"Μια ρύθμιση του μικροφώνου άλλαξε κατά την ηχογράφηση. Δοκιμάστε ξανά και μην "
-"αλλάξετε τίποτα μέχρι να τελειώσει."
-
-msgid "Applies when the enhancements are on"
-msgstr "Ισχύει όταν οι βελτιώσεις είναι ενεργές"
-
-msgid "BigSound keeps at most {count} profiles. Delete one and import again."
-msgstr ""
-"Το BigSound κρατά το πολύ {count} προφίλ. Διαγράψτε ένα και κάντε ξανά "
-"εισαγωγή."
-
-msgid "{name} is ready. Start the music or the video and look here again."
-msgstr ""
-"{name}: έτοιμο. Ξεκινήστε τη μουσική ή το βίντεο και κοιτάξτε ξανά εδώ."
-
-msgid "No program is playing"
-msgstr "Κανένα πρόγραμμα δεν παίζει"
-
-msgid "{program} is at 0%"
-msgstr "{program}: στο 0%"
-
-msgid "Set it to {base}%"
-msgstr "Ρύθμιση στο {base}%"
-
-msgid "That low, the sound may play and not be heard."
-msgstr "Τόσο χαμηλά, ο ήχος μπορεί να παίζει χωρίς να ακούγεται."
-
-msgid "The microphone stopped sending sound. Check that it is connected and try again."
-msgstr ""
-"Το μικρόφωνο σταμάτησε να στέλνει ήχο. Ελέγξτε ότι είναι συνδεδεμένο και "
-"δοκιμάστε ξανά."
-
-msgid "The volume of {name} is at {percent}%"
-msgstr "{name}: η ένταση είναι στο {percent}%"
-
-msgid "Volume at 0%"
-msgstr "Ένταση στο 0%"
-
-msgid "Your voice is being recorded in another window. Try again when it ends."
-msgstr ""
-"Η φωνή σας ηχογραφείται σε άλλο παράθυρο. Δοκιμάστε ξανά όταν τελειώσει."
-
-msgid "Name"
-msgstr "Όνομα"
-
-msgid "Original name"
-msgstr "Αρχικό όνομα"
-
-msgid "Change and restart"
-msgstr "Αλλαγή και επανεκκίνηση"
-
-msgid "Every program shows the new name once the sound service restarts. The sound stops for a moment: finish calls and recordings first."
-msgstr ""
-"Όλα τα προγράμματα δείχνουν το νέο όνομα μόλις επανεκκινηθεί η υπηρεσία ήχου. "
-"Ο ήχος σταματά για λίγο: ολοκληρώστε πρώτα κλήσεις και ηχογραφήσεις."
-
-msgid "Low volume, sound in the wrong place or no sound at all"
-msgstr "Χαμηλή ένταση, ήχος από λάθος σημείο ή καθόλου ήχος"
-
-msgid "Sound"
-msgstr "Ήχος"
-
-msgid "BigSound also learns the timbre of your voice, to recognize you when the microphone's own volume is turned down. It saves only a summary of the tones of your voice, never a recording or what you say, in {file}. It stays on this computer and is not sent anywhere. To forget it, delete the file."
-msgstr ""
-"Το BigSound μαθαίνει επίσης τη χροιά της φωνής σας, για να σας αναγνωρίζει "
-"όταν χαμηλώνει η ένταση του ίδιου του μικροφώνου. Αποθηκεύει στο {file} μόνο "
-"μια σύνοψη των τόνων της φωνής σας, ποτέ ηχογράφηση ή όσα λέτε. Μένει σε "
-"αυτόν τον υπολογιστή και δεν αποστέλλεται πουθενά. Για να ξεχαστεί η φωνή "
-"σας, διαγράψτε το αρχείο."
-
-msgid "The volume is set. Keep talking so that BigSound learns the timbre of your voice, or finish now."
-msgstr ""
-"Η ένταση ρυθμίστηκε. Συνεχίστε να μιλάτε για να μάθει το BigSound τη χροιά "
-"της φωνής σας ή ολοκληρώστε τώρα."
-
-msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
-msgstr ""
-"Μαθαίνει τη χροιά της φωνής σας και την αποθηκεύει στο {file}. Δεν "
-"αποστέλλεται πουθενά."
-
-msgid "Learning the timbre of your voice"
-msgstr "Εκμάθηση της χροιάς της φωνής σας"
-
-msgid "Finish now"
-msgstr "Ολοκλήρωση τώρα"
-
-msgid "Finishing…"
-msgstr "Ολοκλήρωση…"
-
-msgid "The timbre of your voice is saved in {file}. It stays on this computer and is not sent anywhere."
-msgstr ""
-"Η χροιά της φωνής σας είναι αποθηκευμένη στο {file}. Μένει σε αυτόν τον "
-"υπολογιστή και δεν αποστέλλεται πουθενά."
-
-msgid "The timbre of your voice was not saved. To save it, adjust again and keep talking until the bar fills."
-msgstr ""
-"Η χροιά της φωνής σας δεν αποθηκεύτηκε. Για να αποθηκευτεί, κάντε ξανά τη "
-"ρύθμιση και συνεχίστε να μιλάτε μέχρι να γεμίσει η γραμμή."
-
-msgid "Adjust the volume automatically"
-msgstr "Αυτόματη ρύθμιση της έντασης"
-
-msgid "Keep the volume between two limits"
-msgstr "Διατήρηση της έντασης μεταξύ δύο ορίων"
-
-msgid ""
-"While Even out is on, the volume goes no higher than 100%, and stays at 100%"
-" on a microphone with no volume control of its own"
-msgstr ""
-"Όσο η «Εξομάλυνση» είναι ενεργή, η ένταση δεν ξεπερνά το 100% και σε "
-"μικρόφωνο χωρίς δικό του έλεγχο έντασης μένει στο 100%"
-
-msgid "Follows the voice nearest the microphone and ignores quieter ones"
-msgstr ""
-"Ακολουθεί τη φωνή που είναι πιο κοντά στο μικρόφωνο και αγνοεί τις πιο "
-"σιγανές"
-
-msgid "The volume stays where you leave it"
-msgstr "Η ένταση μένει εκεί που την αφήνετε"
-
-msgid "Optional: measure your voice to start from the right volume"
-msgstr ""
-"Προαιρετικά: μετρήστε τη φωνή σας για να ξεκινήσετε από τη σωστή ένταση"
+msgid "Follow my voice"
+msgstr "Να ακολουθεί τη φωνή μου"
 
 msgid "Minimum volume (%)"
 msgstr "Ελάχιστη ένταση (%)"
@@ -1821,6 +1657,12 @@ msgstr "Μέγιστη ένταση (%)"
 
 msgid "Apply volume limits"
 msgstr "Εφαρμογή ορίων έντασης"
+
+msgid "Moves the volume with your voice, between two limits"
+msgstr "Μετακινεί την ένταση μαζί με τη φωνή σας, ανάμεσα σε δύο όρια"
+
+msgid "Adjust the volume first"
+msgstr "Ρυθμίστε πρώτα την ένταση"
 
 msgid "Follows your voice between {low}% and {high}%"
 msgstr "Ακολουθεί τη φωνή σας μεταξύ {low}% και {high}%"
@@ -2612,10 +2454,10 @@ msgstr ""
 "την έντασή του και το σημείο όπου παίζει."
 
 #, rust-format
-msgid "{count} on the microphone"
-msgid_plural "{count} on the microphone"
-msgstr[0] "{count} στο μικρόφωνο"
-msgstr[1] "{count} στο μικρόφωνο"
+msgid "{count} using the microphone"
+msgid_plural "{count} using the microphone"
+msgstr[0] "{count} χρησιμοποιεί το μικρόφωνο"
+msgstr[1] "{count} χρησιμοποιούν το μικρόφωνο"
 
 msgid "Only my voice"
 msgstr "Μόνο η φωνή μου"
@@ -2678,10 +2520,12 @@ msgstr "Προετοιμασία του μικροφώνου…"
 msgid "Your voice was recorded"
 msgstr "Η φωνή σας ηχογραφήθηκε"
 
-msgid "Only my voice turns on with it. The recording stays on this computer only."
+msgid ""
+"From now on, only your voice gets through. The recording stays on this "
+"computer only."
 msgstr ""
-"Το «Μόνο η φωνή μου» ενεργοποιείται μαζί της. Η ηχογράφηση μένει μόνο σε "
-"αυτόν τον υπολογιστή."
+"Από εδώ και πέρα περνά μόνο η φωνή σας. Η ηχογράφηση μένει μόνο σε αυτόν τον"
+" υπολογιστή."
 
 msgid "Your voice was not recorded"
 msgstr "Η φωνή σας δεν ηχογραφήθηκε"
@@ -3133,6 +2977,12 @@ msgid ""
 msgstr ""
 "Η γραμμή γεμίζει όσο μιλάτε. Μετρά μόνο η φωνή σας: το φίλτρο θορύβου και η "
 "ανίχνευση φωνής είναι ενεργά όσο ρυθμίζεται η ένταση."
+
+msgid "Voice heard"
+msgstr "Ακούστηκε φωνή"
+
+msgid "Setting the volume…"
+msgstr "Ρύθμιση της έντασης…"
 
 msgctxt "volume"
 msgid "Muted"
@@ -4000,8 +3850,8 @@ msgid_plural "About {count} minutes left"
 msgstr[0] "Απομένει περίπου {count} λεπτό"
 msgstr[1] "Απομένουν περίπου {count} λεπτά"
 
-msgid "Open on a page: listen, speak, programs, devices or help"
-msgstr "Άνοιγμα σε σελίδα: listen, speak, programs, devices ή help"
+msgid "Open on a page: listen, speak, programs or devices"
+msgstr "Άνοιγμα σε σελίδα: listen, speak, programs ή devices"
 
 msgid "The sound service went down {count} time in the last minute"
 msgid_plural "The sound service went down {count} times in the last minute"
@@ -4015,11 +3865,11 @@ msgid "Even out speech and equalizer"
 msgstr "Εξομάλυνση ομιλίας και ισοσταθμιστής"
 
 msgid ""
-"Brings your voice to the ideal volume, as on the radio: raises it when it is"
-" low and lowers it when it is loud. At 0% it is off."
+"Brings loud and quiet speech closer together, as a compressor does. At 0 % it"
+" is off."
 msgstr ""
-"Φέρνει τη φωνή σας στην ιδανική ένταση, όπως στο ραδιόφωνο: την ανεβάζει όταν "
-"είναι χαμηλή και την κατεβάζει όταν είναι δυνατή. Στο 0% είναι ανενεργό."
+"Φέρνει πιο κοντά τη δυνατή και τη σιγανή ομιλία, όπως ένας συμπιεστής. Στο 0 "
+"% είναι ανενεργό."
 
 msgid "What Even out does"
 msgstr "Τι κάνει η Εξομάλυνση"
@@ -4108,12 +3958,6 @@ msgid "Turn on the enhancements on Listen to hear these settings."
 msgstr ""
 "Ενεργοποιήστε τις βελτιώσεις στην «Ακρόαση» για να ακούσετε αυτές τις "
 "ρυθμίσεις."
-
-msgid "More than two channels: BigSound plays each one as it comes"
-msgstr "Περισσότερα από δύο κανάλια: το BigSound παίζει το καθένα όπως έρχεται"
-
-msgid "BigSound corrects only outputs with two channels"
-msgstr "Το BigSound διορθώνει μόνο εξόδους με δύο κανάλια"
 
 msgid "No enhancements: night mode, equalizer and adjustments are off"
 msgstr ""
@@ -4351,22 +4195,6 @@ msgstr[1] "{count} ηχογραφούν ήχο"
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DFN3: light on the processor"
 msgstr "Μοντέλο AI DFN3: ελαφρύ για τον επεξεργαστή"
-
-#: crates/gtk-app/src/speak/cleaning.rs
-msgid "AI model Voice Isolator: removes everything but your voice, using about 4 processor cores"
-msgstr "Μοντέλο AI Voice Isolator: αφαιρεί τα πάντα εκτός από τη φωνή σας, χρησιμοποιώντας περίπου 4 πυρήνες του επεξεργαστή"
-
-#: crates/gtk-app/src/speak/cleaning.rs
-msgid "Pause in silence"
-msgstr "Παύση στη σιωπή"
-
-#: crates/gtk-app/src/speak/cleaning.rs
-msgid "Saves processing and battery while no one speaks. A very quiet voice may be cut."
-msgstr "Εξοικονομεί επεξεργαστική ισχύ και μπαταρία όσο δεν μιλά κανείς. Μια πολύ σιγανή φωνή μπορεί να κοπεί."
-
-#: crates/gtk-app/src/speak/cleaning.rs
-msgid "AI model Voice Isolator: removes everything but your voice, using the graphics card"
-msgstr "Μοντέλο AI Voice Isolator: αφαιρεί τα πάντα εκτός από τη φωνή σας, χρησιμοποιώντας την κάρτα γραφικών"
 
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DPDFNet: removes more noise, using about 5 times the processor"

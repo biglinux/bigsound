@@ -11,7 +11,7 @@ e, em Ouvir e Falar, o volume no fim da linha:
 |---|---|---|
 | Ouvir | onde o som toca, ou em quantos lugares | Notebook 72%, 2 lugares |
 | Falar | o microfone em uso | Microfone interno 100% |
-| Programas | quantos programas tocam, usam o microfone e gravam o som | 2 tocando · 1 no microfone |
+| Programas | quantos programas tocam, usam o microfone e gravam o som | 2 tocando · 1 usando o microfone |
 | Dispositivos | quantas placas de som e fones Bluetooth estão conectados | 3 conectados |
 
 A janela abre em **Ouvir**. Quando o serviço de som para, ou o
@@ -23,11 +23,10 @@ de erro no lugar do seu; um silêncio, como a saída no mudo, aparece no
 primeiro cartão de Ouvir com o botão que resolve.
 
 O menu principal (☰, ou `F10`) tem **Salvar como perfil…**, **Importar
-perfil…**, **Exportar perfil…** e **Restaurar o padrão…**; depois **Algo errado com o som?** e
+perfil…** e **Exportar perfil…**; depois **Algo errado com o som?** e
 **Relatório para o suporte…**; e **Atalhos de teclado** e **Sobre o
-BigSound**. Restaurar o padrão… pergunta antes e diz o que volta e o que
-fica. Algo errado com o som? abre "O que está acontecendo?", que lista
-sintomas e o que fazer com cada um; está em
+BigSound**. O primeiro abre "O que está acontecendo?", que lista sintomas
+e o que fazer com cada um; está em
 [Diagnóstico](troubleshooting.md#o-que-está-acontecendo). O relatório confere a
 instalação com `bigsound doctor` para quem ajuda você; está em
 [Relatar um problema](troubleshooting.md#relatar-um-problema). Sobre traz, em
@@ -35,15 +34,13 @@ Créditos, os projetos que criaram os modelos dos filtros de voz. Os
 atalhos de teclado estão no [README](../../../README.md#use).
 
 `bigsound-app --page listen`, `speak`, `programs` ou `devices` abre a
-janela nessa página, ou leva a ela a janela que já está aberta; `--page
-help` abre "O que está acontecendo?".
+janela nessa página, ou leva a ela a janela que já está aberta.
 `bigsound-app --input` faz o mesmo com **Falar**. O botão de configurações
 do applet BigSound, na bandeja do Plasma, abre a janela.
 
 Todo número ao lado de uma barra aceita digitação: clique nele, ou chegue
 a ele com `Tab` e aperte `Enter`, digite o valor e confirme com `Enter`;
-`Esc` desiste. Embaixo aparece a faixa aceita ("De 0% a 200%"), e um número
-fora dela deixa o valor como estava. Um volume
+`Esc` desiste. Embaixo aparece a faixa aceita ("De 0% a 153%"). Um volume
 no mudo diz **Mudo** no lugar da porcentagem, na cor de aviso; mudar o
 volume tira do mudo. Mudar o volume de uma saída toca um clique curto por
 ela, para você ouvir quão alto está; no BigDesktop o clique segue a
@@ -124,7 +121,6 @@ já lê do serviço de som:
 | Sem som: … está no mudo | a saída em uso está no mudo | **Ativar o som** |
 | Sem som: o volume está em 0 % | o volume da saída em uso é 0 % | **Mostrar o volume** põe o foco no volume |
 | … está no mudo | o único programa que toca está no mudo | **Ativar o som** tira o programa do mudo |
-| … está em 0% | o único programa que toca está em 0 % | **Ver o programa em Programas** abre Programas |
 
 Uma saída padrão que não é placa de som nem Bluetooth, como um filtro, não
 é conferida. A linha some assim que o motivo deixa de valer.
@@ -197,13 +193,11 @@ uma vez, primeiro a quantidade e embaixo os ajustes finos, fechados:
 2. **Grave**, em palavras, que reforça o grave que a caixa toca e recria o
    que ela não toca.
 3. **Som envolvente**: Desligado, Suave, Natural ou Intensa, com a linha
-   que diz o que a escolha faz e, no fone, que
-   [filmes e jogos em 5.1 ou 7.1](profiles.md#filmes-e-jogos-em-51-e-71)
-   tocam ao seu redor; **Ajustes finos do som envolvente** têm o modelo de
-   cabeça, a **Quantidade** e a **Abertura**.
+   que diz o que a escolha faz; **Ajustes finos do som envolvente** têm o
+   modelo de cabeça, a **Quantidade** e a **Abertura**.
 4. **Equalizador**, que abre o [Equalizador](#equalizador).
 5. **Estéreo e proteção**: **Largura do estéreo** e **Proteção contra
-   estouro**; **Ajustes finos** têm **Teto de saída**, **Recuperação da
+   distorção**; **Ajustes finos** têm **Teto de saída**, **Recuperação da
    proteção** e **Ganho de entrada**.
 6. **Meus perfis**: **Salvar como perfil…** e **Perfis salvos**, a página
    dos perfis que você salvou. Um clique num deles o toca; cada um tem um
@@ -236,17 +230,8 @@ indicador de microfone do sistema mostra o BigSound usando-o; ou "Mudo",
 "Sem entrada" ou "Sem serviço de som". Ao lado, o nível acende em blocos
 sobre uma escala de −30 a 0 dB. Depois vêm:
 - **Volume**, o volume do microfone.
-- **Ajustar o volume automaticamente**, a mesma chave
-  [do ⌄ de cada microfone](#o--de-cada-microfone). Funciona também sem
-  **Reduzir ruído de fundo**: nesse caso o BigSound tira o ruído só do que
-  ele escuta para achar a sua voz, não do que os programas gravam.
-- **Nivelar** (ⓘ): leva a sua voz ao volume ideal, como no rádio; em 0 %
-  fica desligado. Uma voz baixa sobe e uma voz alta desce em cerca de um
-  segundo, tanto mais quanto maior o valor, e as palavras mantêm a forma
-  natural. Respiração e ruídos entre elas não mudam o ajuste. Quem fala
-  perto do microfone também sobe: **Só a minha voz** tira essas pessoas. Com
-  o Nivelar ligado, **Ajustar o volume automaticamente** nunca passa o
-  microfone de 100 %, onde o som poderia distorcer.
+- **Nivelar** (ⓘ): aproxima a fala alta da fala baixa, como um compressor;
+  em 0 % fica desligado.
 - **Ouvir minha voz**, que toca o microfone 2 s depois na saída em uso e
   vira **Parar de ouvir**. Fica ligado até você desligar ou fechar o
   BigSound. Use fones: pelas caixas, o som volta para o microfone.
@@ -262,18 +247,6 @@ Embaixo do cartão, um cartão por filtro:
   processador"), ou **Alta qualidade**, o DPDFNet-2 de 48 kHz, que tira
   mais por umas 5 vezes o processador. Os dois também silenciam o
   microfone enquanto você não fala, com cerca de 66 ms de atraso no total.
-  Com o pacote opcional `voice-isolator-native` e um processador com AVX2,
-  **Máxima**, o Inworld Voice Isolator ("Modelo de IA Voice Isolator:
-  remove tudo menos a sua voz e usa cerca de 4 núcleos do processador"),
-  mantém só a voz, tirando também vozes mais baixas em volta, com cerca de
-  140 ms de atraso e sem detecção de voz: o próprio modelo silencia as
-  pausas. **Pausar no silêncio**, desligado de início, deixa o modelo
-  descansar de um segundo depois que você para de falar até voltar a falar,
-  o que economiza processamento e bateria; uma voz muito baixa pode ser
-  cortada. **Máxima (GPU)** roda o mesmo modelo em uma placa de
-  vídeo com Vulkan 1.3, usando pouco do processador; fica indisponível
-  enquanto nenhuma placa deste computador o roda. Com o filtro desligado, um microfone na Máxima toca o grafo do
-  Leve, que custa pouco.
   Ligá-lo liga os filtros do microfone, se estavam desligados. A
   **Intensidade** diz quanto do ruído sai; menos deixa a voz mais natural.
   A **Detecção de voz**: "Deixa mudo enquanto
@@ -297,7 +270,7 @@ Embaixo do cartão, um cartão por filtro:
   ele limpa o som primeiro e o VoxLock deixa passar só a sua voz;
   desligado, o VoxLock roda sozinho.
 
-Sem nenhuma configuração sua, Nivelar começa em 50%, Reduzir ruído de
+Sem nenhuma configuração sua, Nivelar começa em 30%, Reduzir ruído de
 fundo no Leve com a intensidade em 90%, e Reduzir eco do ambiente no
 Automático.
 
@@ -308,17 +281,17 @@ rode o VoxLock sem atrasar o som. A janela pergunta isso ao
 `biglinux-microphone-cli voice-print show` cada vez que Falar aparece e
 depois de gravar ou apagar a voz; a primeira pergunta depois de instalar
 ou atualizar o pacote mede o processador por alguns segundos. Sem o
-pacote, o interruptor fica indisponível e a linha diz "Precisa do pacote
-voxlock-native, que não está instalado."; num computador lento demais,
-"Este computador é lento demais para usar sem atrasar a voz.".
+pacote, o interruptor fica indisponível com a linha "Só a minha voz: Não
+instalado."; num computador lento demais, com "Só a minha voz: Este
+computador não consegue usar isto sem atrasar o som.".
 
 Ligar Só a minha voz sem uma voz gravada abre **Gravar sua voz**:
 leia em voz alta, sozinho, o texto do cartão. O medidor mostra o nível,
 a barra enche só enquanto ele ouve voz, até 6 s de voz (20 s no máximo),
 e a linha embaixo diz "Ouvindo sua voz…" ou, em negrito, "Fale um pouco
 mais alto". **Cancelar**, fechar o diálogo ou fechar a janela param a
-gravação e deixam a voz que havia. No fim, "Sua voz foi gravada" liga
-Só a minha voz, com **Pronto**, que fecha, e **Gravar de novo**. Se ele ouviu
+gravação e deixam a voz que havia. No fim, "Sua voz foi gravada" traz
+**Usar**, que liga Só a minha voz, e **Gravar de novo**. Se ele ouviu
 voz de menos, ou a gravação falhou, a página diz por quê, com **Tentar de
 novo**. A gravação fica só neste computador, em
 `~/.local/share/voxlock-native/voice.f32`. Com uma voz gravada, o
@@ -340,24 +313,15 @@ alto de Falar diz qual, como em Ouvir, com **Tentar de novo**.
 
 Estes controles mudam os filtros que o microfone em uso toca: os de todos
 os microfones, ou os próprios dele, se ele tem. Neste caso, a página diz
-"Só para …, que tem filtros próprios". Reduzir eco do ambiente é de
-todos os microfones.
+"Só para …, que tem filtros próprios". Reduzir eco do ambiente e Silenciar
+quando não falo são de todos os microfones.
 
 ### Equalizador da voz
 
 O **Equalizador**, em Falar, abre o da voz: **Natural** ("Sua voz como ela
-é", nenhum ponto seu), **Podcast** ("Mais corpo e presença, como no
+é", o equalizador desligado), **Podcast** ("Mais corpo e presença, como no
 rádio") ou **Personalizado** ("Moldado por você no equalizador"), e doze pontos de −20 a +20 dB sobre o espectro do
 que o microfone grava, com as mesmas regras do [Equalizador](#equalizador).
-
-Com Natural escolhido, o **Tom automático**, ligado por padrão, corrige um som
-abafado, estridente ou com graves demais. Ele aprende com cerca de um minuto
-da sua voz em cada microfone enquanto os programas gravam, ignora as vozes
-mais baixas, e o que aprendeu toca a partir da próxima gravação: o tom nunca
-muda durante uma. Ele corta no máximo 6 dB, reforça no máximo 3 dB e não mexe
-em nada acima de 8 kHz. Os pontos mostram o que toca; mover um deles torna a
-curva sua. Ele só aprende nos microfones cujo volume se ajusta
-automaticamente.
 
 ### Os ajustes finos do som envolvente
 
@@ -427,7 +391,7 @@ e **Notificações do computador** no fim. **Gravando** aparece quando algum
 programa grava, com um cartão para cada um. Sem nada tocando nem gravando,
 a página mostra o cartão **Nada tocando**, e Notificações do computador continua
 embaixo dele. Na barra lateral, Programas diz quantos tocam e quantos
-gravam: "2 tocando · 1 no microfone".
+gravam: "2 tocando · 1 gravando".
 
 Um cartão de Tocando tem, na primeira linha:
 
@@ -458,7 +422,7 @@ aviso e de notificação. O medidor dele mostra o aviso que toca.
 
 O cartão de um programa que grava tem o nome, o que ele ouve ("Ouvindo o
 Microfone interno" ou "Gravando o que toca em Alto-falantes"), o ponto
-vermelho com "Usando o microfone" ou "Gravando o som" e o medidor do som que ele recebe. Embaixo:
+vermelho com "Gravando" e o medidor do som que ele recebe. Embaixo:
 
 - **Gravar de**, com os microfones e "O que toca em …" para cada saída; com
   o processamento ligado, essa escolha diz "(sem as melhorias do BigSound)",
@@ -490,7 +454,7 @@ dá ao som, quando ele dá um.
 
 Estas páginas fazem o que o pavucontrol faz. Todo volume é a mesma faixa:
 nome e detalhe do aparelho, "Em uso", as ferramentas e, embaixo, o mudo, a
-barra de 0 a 200 % com uma marca em 100 % e o nível do som dentro dela. O
+barra de 0 a 153 % com uma marca em 100 % e o nível do som dentro dela. O
 número aceita digitação, e a dica dele mostra o valor em dB; a dica da
 barra mostra o pico do som que chega, em dBFS ("Pico: −12,3 dBFS"). Acima
 de 100 %, a nota "Acima de 100%, o som pode distorcer." leva à **Proteção
@@ -523,11 +487,8 @@ uma delas sozinha, como a página dela:
   saída e em que volume, e pede para conferir se a TV, a caixa ou o fone
   está ligado e com o volume aberto, com **Tentar outro aparelho**,
   que abre **Escolher outro** em Ouvir.
-- **Mais configurações** abre, primeiro, em todo aparelho que não seja
-  Bluetooth, **Nome**: escreva como quer chamar o aparelho e aperte `Enter`. Todo programa passa a mostrar esse nome
-  depois que o serviço de som reinicia, o que a janela pergunta antes de
-  fazer; **Nome original** volta ao nome do aparelho. Depois vem **Volume de
-  cada lado** (num aparelho de dois canais) ou **Volume de cada caixa** (num de mais canais, como um
+- **Mais configurações** abre, primeiro, **Volume de cada lado** (num aparelho
+  de dois canais) ou **Volume de cada caixa** (num de mais canais, como um
   5.1); um aparelho de um canal só não tem essa parte. Ligada, ela dá um
   volume a cada canal do perfil atual, e numa saída cada canal tem
   **Testar**: um som de um segundo só naquele canal, que passa pelo
@@ -538,9 +499,8 @@ uma delas sozinha, como a página dela:
   **Formato em uso**, em que o PipeWire abriu o aparelho, como "2 canais,
   48 kHz, S32LE"; um aparelho que ninguém usa fica suspenso e mostra
   "nenhum, nada tocando". Microfones tem a mesma linha.
-- Na saída em uso, a menos que seja um alto-falante embutido ou uma tela,
-  **Mais configurações** tem também **Ajustar à minha audição**, descrito
-  abaixo.
+- Na saída em uso, **Mais configurações** tem também **Ajustar à minha
+  audição**, descrito abaixo.
 - Uma saída que o BigSound não reconhece pergunta "Caixa de som ou fone?".
 - Tocar em vários lugares fica em Escolher outro, em
   [Ouvir](#ouvir).
@@ -647,8 +607,8 @@ headsets, que não têm conector digital, não aparecem. Um modo que a placa
 não pode usar agora aparece apagado na lista, com "(indisponível)", e não
 pode ser escolhido.
 
-- Num Bluetooth, uma linha embaixo do modo diz o que ele custa: "Som
-  melhor; o microfone do fone fica desligado" em Só para ouvir, e "Para chamadas; o som perde
+- Num Bluetooth, uma linha embaixo do modo diz o que ele custa: "Melhor
+  som, sem microfone" em Só para ouvir, e "Para chamadas; o som perde
   qualidade" em Ouvir e falar.
 - Quando o modo em uso não tem microfone e nenhum outro aparelho tem, o
   cartão avisa "Este modo não tem microfone: sua voz não chega às
@@ -673,9 +633,8 @@ pode ser escolhido.
   não aparece.
 
 O último cartão, **Conectar um fone Bluetooth…**, "Abre o Bluetooth do
-sistema": o das configurações do BigDesktop, nele, e nos outros o módulo
-Bluetooth do Plasma, o Blueman ou o painel do GNOME, o primeiro que estiver
-instalado. Sem nenhum deles, o cartão não aparece.
+sistema": o módulo Bluetooth do Plasma, o Blueman ou o painel do GNOME, o
+primeiro que estiver instalado. Sem nenhum deles, o cartão não aparece.
 
 Sem placa de som e sem Bluetooth, a página mostra **Nenhum dispositivo de
 som**, "O computador não encontrou placa de som, caixa nem fone. Conecte
@@ -698,36 +657,23 @@ da bandeja e o `biglinux-microphone-cli` mudam.
 
 Depois do conector, o ⌄ de um microfone tem:
 
-- **Ajustar o volume automaticamente**, ligado desde o início: enquanto um
-  programa grava, o volume segue a voz mais próxima do microfone, e vozes
-  mais baixas, como a de um colega em outra mesa, quase não o aumentam. Não
-  é preciso medir nada antes. Se você mudar o volume, ele espera 3 s e volta
-  a se ajustar à sua voz. Se você baixar o botão de ganho do próprio
-  microfone, ele reconhece a sua voz e compensa depois de alguns segundos de
-  fala, em geral em até meio minuto. Desligado, "O volume fica onde você deixar".
-  Um microfone num modo pro-audio começa com ele desligado. Quem fala tão
-  alto e tão perto quanto você é tomado por você: para isso, use **Só a
-  minha voz**.
-- **Manter o volume entre dois limites**, para quem quer restringi-lo: o
-  volume fica entre **Volume mínimo (%)** e **Volume máximo (%)**, de 0 a
-  300 %. Ao ligar, os limites começam 20 pontos abaixo e acima do volume
-  atual; **Aplicar limites de volume** grava os que você mudar. O
-  **Nivelar** vem antes, porque outro volume desfaria o que ele faz:
-  com ele ligado, um limite acima de 100 % vale 100 %, e um microfone sem
-  controle de volume próprio fica em 100 % seja qual for o limite. Só o
-  microfone em uso é seguido: num outro, a linha diz "enquanto está em
-  uso".
 - **Volume para sua voz**, que diz se o volume já foi ajustado para a sua
-  voz, com **Ajustar volume**. Com o volume automático ligado, medir é
-  opcional: só faz o volume começar no ponto certo. Com o microfone no
-  mudo, o botão fica indisponível.
+  voz ("Ajustado para sua voz" ou "Ainda não ajustado: faça uma medição
+  para este microfone"), com **Ajustar volume**. Com o microfone no mudo, o
+  botão fica indisponível.
+- **Seguir minha voz**, depois de uma medição: o volume sobe e desce com a
+  sua voz, entre **Volume mínimo (%)** e **Volume máximo (%)**, de 0 a
+  300 %. Ao ligar, os limites começam 20 pontos abaixo e acima do volume
+  atual; **Aplicar limites de volume** grava os que você mudar. Só o
+  microfone em uso é seguido: num outro, a linha diz "enquanto está em
+  uso". Antes de uma medição, ela diz "Ajuste o volume primeiro".
 - **Ouvir o microfone**, que toca o microfone 2 s depois na saída em uso,
   para você ouvir como ele soa. Use fones de ouvido: nas caixas, o som
   volta para o microfone. Ele para quando você o desliga, quando o
   microfone sai ou quando a janela fecha; se parar sozinho, a linha diz
   por quê ("Parou: …").
-- **Filtros deste microfone**: **Filtro de ruído**, **Qualidade** (Leve,
-  Alta qualidade ou, onde roda, Máxima, no processador ou na placa de vídeo), **Intensidade**, **Só a minha voz**, que pergunta e grava
+- **Filtros deste microfone**: **Filtro de ruído**, **Qualidade** (Leve ou
+  Alta qualidade), **Intensidade**, **Só a minha voz**, que pergunta e grava
   a voz como em [Falar](#só-a-minha-voz), e **Mais filtros**, com o
   **Igualar voz alta e baixa** e o **Equalizador** com
   **Ajustar o equalizador**. O microfone segue os filtros de todos os
@@ -744,9 +690,8 @@ Depois do conector, o ⌄ de um microfone tem:
 
 **Ajustar volume** mede a sua voz e acerta o volume daquele microfone.
 Clique em **Começar** e continue falando, na altura e na distância de
-sempre, até a barra encher. O primeiro quarto acerta o volume, depois de
-ouvir pelo menos 3 segundos de voz; o resto aprende o timbre da sua voz, até
-somar 20 segundos de fala. Durante a
+sempre, até a barra encher: ela cresce enquanto você fala, e enche depois
+de ouvir pelo menos 3 segundos de voz, com o volume já acertado. Durante a
 medição o microfone toca só o filtro de ruído, em Alta qualidade e 100 %, e
 o detector de voz dele silencia todo o resto, mesmo onde os filtros do
 microfone estão desligados, para que só a sua voz acerte o volume.
@@ -760,28 +705,13 @@ enquanto ouve, e outros sons também podem mexer no volume. Aparece então
 menos de 3 segundos dela em 20 segundos, o BigSound tenta devolver o volume
 ao que era e aparece "Não foi possível ajustar o microfone", com o motivo e
 **Tentar de novo**. **Cancelar**, ou fechar o diálogo, interrompe a medição e
-tenta devolver o volume e os ajustes de antes. Com o volume já ajustado, o
-botão passa a ser **Terminar agora**: ele, ou fechar o diálogo, mantém o
-volume e não salva o timbre.
-
-É pelo timbre que [o volume automático](#o--de-cada-microfone) separa a sua
-voz de outra quando você abaixa o próprio microfone. Ele são 18 números para
-cada microfone, a força média da sua voz do tom mais grave ao mais agudo:
-nenhuma gravação, e nada do que você diz. O BigSound guarda esses números,
-junto com o que o **Tom automático** aprendeu, em
-`~/.local/state/biglinux-microphone/voice-curves.json`, que só a sua conta de
-usuário pode ler. O arquivo fica neste computador e não é enviado para nenhum
-lugar. Sem o **Ajustar volume**, o volume automático, cuja chave também mostra
-o arquivo, aprende o mesmo resumo
-com a voz mais próxima enquanto um programa grava; depois dele, só uma fala
-parecida com a sua o refina. Para esquecer, apague o arquivo enquanto nenhum
-programa grava.
+tenta devolver o volume e os ajustes de antes.
 
 ## O applet da bandeja
 
 O applet **BigSound**, na bandeja do Plasma, deixa os botões do dia a dia a um
 clique. Um clique do meio no ícone liga ou desliga o filtro do microfone sem
-abrir o applet, e o ícone continua na bandeja com tudo desligado. O botão de configurações no topo do applet abre esta janela,
+abrir o applet. O botão de configurações no topo do applet abre esta janela,
 onde estão todos os outros ajustes.
 
 - **Filtro do microfone**: a chave principal do filtro.
@@ -790,6 +720,7 @@ onde estão todos os outros ajustes.
   quando o navegador não diz o nome deles. O botão vale até o som terminar.
   **Sempre no** programa limpa os sons dele daqui em diante, também nas
   próximas vezes: desmarque para parar. Desligar um som não desliga os
-  próximos. Os programas escolhidos antes que não tocam nada também aparecem,
-  para esquecer. Só as vozes são mantidas, então use em chamadas, aulas e
-  vídeos, não em músicas ou jogos.
+  próximos. Os programas
+  escolhidos antes que não tocam nada também aparecem, para esquecer. Só as
+  vozes são mantidas, então use em chamadas, aulas e vídeos, não em músicas ou
+  jogos.

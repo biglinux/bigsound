@@ -81,12 +81,6 @@ headphone <output>` answer it, and `bigsound device dismiss <output>` stops
 the question. Importing a headphone correction or taking the hearing test
 on such an output answers that it is headphones.
 
-An output that really has more than two channels, such as a receiver on HDMI or a 5.1
-line-out, always plays the Original sound: BigSound's effects are for
-stereo, and each channel reaches its speaker as the program sent it. The
-window says so and offers no other type for it. A profile chosen before
-stays remembered and plays again when the output goes back to stereo.
-
 In **Automatic**, the default, each device plays the profile for its type.
 Choosing a profile, in the window or with `bigsound profile apply`, applies
 to that device and stays remembered until you return to Automatic
@@ -144,35 +138,19 @@ With Soft, Natural or Intense, two controls adjust the HRTF:
   the same curves at every angle, so there the angle mostly changes the
   width, not the timbre.
 
-Changing the angle loads the device's graph again with the measurements for that angle, so the
+There are no speakers behind the head. Changing the angle loads the device's graph again with the measurements for that angle, so the
 sound pauses for about 1 second. The slider applies the angle when you
 release it, or half a second after the last key, and shows a loading
 indicator until the graph plays at the new angle. With Off, Speaker angle
 is unavailable, with a line that explains why.
 
-### Films and games in 5.1 and 7.1
-
-On headphones, with Soft, Natural or Intense, BigSound tells programs that
-the output has the eight channels of 7.1. A film, a game or a browser that
-has 5.1 or 7.1 then sends every channel, and you hear each one in its place:
-the front pair where Speaker angle puts it, the center channel in the
-middle, the sides beside you and the rears behind you. Stereo sound plays
-as before. There is nothing to turn on, and no extra device shows up.
-
-A program reads the channels when it starts playing, and some have a setting
-of their own for 5.1 or 7.1. The output goes back to stereo by itself
-with Off, in Original sound, on speakers and while you play on several
-outputs at once. On Bluetooth headphones and on some sound cards, programs
-still read two channels: one that sends 5.1 or 7.1 anyway is heard in place,
-and the others send stereo. While it plays in 7.1, the device's
-**Format in use** shows eight channels.
-
 ## Depth simulation (HRTF)
 
 The HRTF simulates the speakers with measurements made on an artificial
-head. There are two, from the SADIE II database: the KEMAR, which every
-included profile plays, and the Neumann KU100. Choose in Adjust to my taste
-or with `bigsound head-model "Neumann KU100"`.
+head. There are two, from the SADIE II database: the Neumann KU100, the
+default on headphones, wired or Bluetooth, where it sounds flatter, and the
+KEMAR, the default on speakers. Choose in Adjust to my taste or with
+`bigsound head-model KEMAR`.
 
 Changing the model loads the device's graph again, so the sound pauses for
 a moment. The model is part of the profile: a profile of yours keeps it by
@@ -254,7 +232,7 @@ closed. The last rule that recognizes the output wins. A rule compares the
 properties of the output's node (`node.name`, `device.api`,
 `device.form-factor`, `device.profile.pro`...), the name of the connector in
 use (`route.name`) and what you said about the output (`bigsound.answer`,
-`headphone` or `speaker`). A value that starts with `~` is a POSIX
+`headphone` or `recording`). A value that starts with `~` is a POSIX
 extended regular expression, and `null` matches a missing property.
 
 To change the choice, add rules in a file of yours in

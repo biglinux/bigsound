@@ -728,15 +728,13 @@ fn level_range(args: &[String]) -> ExitCode {
         }
         _ => return exit_with_error("level-range: give a low and a high percentage, or `off`"),
     };
-    change_leveling("level-range", microphone, |kept, name| match bounds {
-        Some((low, high)) => {
+    change_leveling("level-range", microphone, |kept, name| {
+        if let Some((low, high)) = bounds {
             let device = kept.devices.entry(name.to_owned()).or_default();
-            device.set_window_percent(low, high)
+            return device.set_window_percent(low, high);
         }
-        None => {
-            kept.clear_window(name);
-            Ok(())
-        }
+        kept.clear_window(name);
+        Ok(())
     })
 }
 

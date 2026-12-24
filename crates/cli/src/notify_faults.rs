@@ -4,8 +4,8 @@
 //! the processing, and the plugin marked failed in the `bigsound-devices`
 //! mirror (see [`bigsound_core::faults::mark`]), so `processing.lua`
 //! loads no graph holding it until the person runs `bigsound reset-faults`.
-//! One notification per module that newly fails, never again while its
-//! fault stands, sent through `org.freedesktop.Notifications` on the
+//! One notification per module that newly fails, again while its fault
+//! stands only when a reset could not remove its mark, sent through `org.freedesktop.Notifications` on the
 //! session bus, and skipped while the window is open, which shows the
 //! failure itself: the window is a `GApplication` and owns its application
 //! id on the bus while it runs. Its default action opens the window; its
@@ -69,9 +69,9 @@ const ANSWER_TIMEOUT: Duration = Duration::from_secs(5);
 /// How long this runs on once nothing stands: a start for each of a few
 /// failures in a row would reach systemd's limit, which ends the watch.
 const LINGER: Duration = Duration::from_secs(3);
-/// When a mark PipeWire did not take, or a notification the desktop did not,
-/// is tried again: either may be busy or still starting, and no file changes
-/// after.
+/// When a mark PipeWire did not take or remove, or a notification the desktop
+/// did not show or close, is tried again: either may be busy or still
+/// starting, and no file changes after.
 const AGAIN: Duration = Duration::from_secs(5);
 /// How many times in a row it is tried again: a session without BigSound's
 /// configuration or a notification server takes none until something changes.
@@ -188,13 +188,14 @@ pub fn run(identity: Identity) -> Result<()> {
         if marks_left {
             if forget_marks(identity) {
                 marks_left = false;
+                tried = 0;
                 // What fails again is told again.
                 told = Told::default();
             } else {
                 marks_left = tried < TRIES;
                 if !marks_left {
-                    // No reset after all: what still stands counts again,
-                    // with tries of its own.
+                    // No reset after all: what still stands is marked and
+                    // told again, with tries of its own.
                     reset.clear();
                     tried = 0;
                 }
@@ -204,8 +205,7 @@ pub fn run(identity: Identity) -> Result<()> {
         let marked = mark(identity, &labels);
         let withdrawn = !labels.is_empty()
             || shown.load(Ordering::Acquire) == 0
-            || marks_stand(identity)
-            || withdraw(&conn, &shown);
+            || withdraw_unmarked(identity, &conn, &shown);
         let failed = faults::modules(&labels);
         let newly = told.newly(&failed);
         // systemd starts this again while any file stands, a reset one too.
@@ -270,12 +270,17 @@ fn not_reset(standing: &[faults::Fault], reset: &mut Vec<faults::Fault>) -> Vec<
         .collect()
 }
 
-/// Whether the mirror marks a plugin; true as well when it cannot be read,
-/// so a notification is not withdrawn for a fault that may stand.
-fn marks_stand(identity: Identity) -> bool {
-    Sound::connect(identity)
-        .and_then(|mut sound| sound.device_entries())
-        .map_or(true, |written| faults::marked(&written))
+/// Close the notification on screen unless the mirror marks a plugin;
+/// whether that is settled. A mirror that cannot be read leaves it for
+/// another try: a mark may stand.
+fn withdraw_unmarked(identity: Identity, conn: &zbus::Connection, shown: &AtomicU32) -> bool {
+    match Sound::connect(identity).and_then(|mut sound| sound.device_entries()) {
+        Ok(written) => faults::marked(&written) || withdraw(conn, shown),
+        Err(e) => {
+            redact::warn(&format!("reading the fault marks: {e}"));
+            false
+        }
+    }
 }
 
 /// Remove every mark; whether they went. A reset that fails is told on

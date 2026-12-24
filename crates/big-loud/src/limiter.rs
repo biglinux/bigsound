@@ -2,7 +2,7 @@
 
 use big_bass::smooth::{Smoothed, one_pole_coef};
 
-/// How long the limiter stays on after it is turned off: the controls of
+/// The least the limiter stays on after it is turned off: the controls of
 /// the same update, here and in the modules before it, ramp with a 20 ms
 /// time constant and settle within five.
 const LIMITER_OFF_DELAY_MS: f32 = 100.0;

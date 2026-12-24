@@ -156,9 +156,8 @@ fn bigsound_installed() -> bool {
 /// report the settings as unapplied. It is logged and left for the next
 /// reconcile.
 pub fn apply() {
-    let unit = pipewire::AGC_UNIT;
-    if let Err(error) = pipewire::set_unit_running(unit, true) {
-        log::warn!("{unit} could not be started: {error}");
+    if let Err(error) = pipewire::start_level_daemon() {
+        log::warn!("{} could not be started: {error}", pipewire::AGC_UNIT);
     }
 }
 

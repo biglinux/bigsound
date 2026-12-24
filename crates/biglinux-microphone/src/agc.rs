@@ -1022,7 +1022,7 @@ impl Daemon<'_> {
         }
     }
 
-    /// Whether the volume a failed write set is unknown: nothing moves until
+    /// The volume a failed write set is unknown: nothing moves until
     /// [`Self::recover_from_failed_write`].
     fn write_failed(&mut self) {
         self.controller.actuator_fault();
@@ -1128,8 +1128,16 @@ fn drive(
         .ok_or("no unambiguous real default microphone")?;
     let settings = AppSettings::load_strict().map_err(|e| e.to_string())?;
     if !settings.mic_calibration.follows(&source.node_name) {
-        // Nothing to do until the default or the settings change.
-        let _ = wakes.recv();
+        // Nothing to do until the default or the settings change; most
+        // changes of the graph are neither.
+        while let Ok(Wake::Graph) = wakes.recv() {
+            if watch
+                .actuated()
+                .is_none_or(|now| now.node_name != source.node_name)
+            {
+                break;
+            }
+        }
         return Ok(());
     }
     let window = calibration_for(&settings, &source.node_name).and_then(|d| d.window());

@@ -9,23 +9,15 @@ use big_os_kit::subprocess::{BigSubprocessOutputMode, BigSubprocessSpec};
 
 use log::debug;
 
-/// A unit that follows a single setting: it runs exactly while its feature
-/// is on, which keeps it out of a session where the user never enabled it.
+/// The level daemon's unit. It runs all session and sleeps while no program
+/// records from a microphone it levels.
 pub const AGC_UNIT: &str = "biglinux-microphone-agc.service";
 
-/// Bring `unit` to `running`. Idempotent: systemd treats a `start` on a running
-/// unit and a `stop` on a stopped one as no-ops.
-pub fn set_unit_running(unit: &str, running: bool) -> io::Result<()> {
-    if running {
-        let _ = run_systemctl(["--user", "reset-failed", unit]);
-        run_systemctl(["--user", "start", unit])?;
-    } else {
-        run_systemctl(["--user", "stop", unit])?;
-    }
-    debug!(
-        "pipewire: {unit} {}",
-        if running { "started" } else { "stopped" }
-    );
+/// Start the level daemon, unless it runs already.
+pub fn start_level_daemon() -> io::Result<()> {
+    let _ = run_systemctl(["--user", "reset-failed", AGC_UNIT]);
+    run_systemctl(["--user", "start", AGC_UNIT])?;
+    debug!("pipewire: {AGC_UNIT} started");
     Ok(())
 }
 

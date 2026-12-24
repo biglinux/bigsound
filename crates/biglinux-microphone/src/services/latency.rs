@@ -53,14 +53,12 @@ const PW_TOP: &str = "/usr/bin/pw-top";
 /// The plugins' own delay at 48 kHz (see [`NoiseModel::delay_samples`]).
 fn model_delay(model: NoiseModel) -> (f64, &'static str) {
     let source = match model {
-        NoiseModel::Dfn3 => {
-            "native DFN3 W8A16 plugin, 1919 samples measured at 48 kHz; live build not verified"
-        }
+        NoiseModel::Dfn3 => "native DFN3 W8A16 plugin, 1919 samples measured at 48 kHz",
         NoiseModel::Dpdfnet => {
-            "native DPDFNet-2 48 kHz HR plugin, 2880 samples declared and measured at 48 kHz; live build not verified"
+            "native DPDFNet-2 48 kHz HR plugin, 2880 samples declared and measured at 48 kHz"
         }
         NoiseModel::VoiceIsolator | NoiseModel::VoiceIsolatorVulkan => {
-            "native Voice Isolator plugin, 3007 samples declared on its latency port at its 20 ms look-ahead at 48 kHz; live build not verified"
+            "native Voice Isolator plugin, 3007 samples declared on its latency port at its 20 ms look-ahead at 48 kHz"
         }
     };
     (f64::from(model.delay_samples()), source)

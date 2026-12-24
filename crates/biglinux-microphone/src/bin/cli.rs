@@ -38,7 +38,9 @@ use std::time::Duration;
 
 use biglinux_microphone::config::{AppSettings, DeviceCalibration, MicrophoneChain, shared_view};
 use biglinux_microphone::pipeline;
-use biglinux_microphone::services::pipewire::{AGC_UNIT, recover_capture, snapshot_sources};
+use biglinux_microphone::services::pipewire::{
+    recover_capture, snapshot_sources, start_level_daemon,
+};
 use biglinux_microphone::services::{listen_back, mirror, voice_print};
 use bigsound_core::microphone_chains::{EXIT_BUSY, EXIT_UNPUBLISHED};
 
@@ -258,7 +260,7 @@ COMMANDS:
     autostart       Retire what older releases left, then apply (runs at
                     each start of WirePlumber via the systemd user unit)
     agc             Internal: the level daemon biglinux-microphone-agc.service
-                    runs while a program records
+                    runs all session, asleep while no program records
     show            Print, as one JSON object, the settings every microphone
                     without its own chain follows, in the words set takes:
                     mic, echo and the chain as microphone show prints
@@ -684,7 +686,7 @@ fn save_calibration(
 /// Start the level daemon, which reads the settings itself; a failure is
 /// only a warning, as they are saved.
 fn run_level_daemon() {
-    if let Err(error) = biglinux_microphone::services::pipewire::set_unit_running(AGC_UNIT, true) {
+    if let Err(error) = start_level_daemon() {
         eprintln!("warning: the level daemon could not be started: {error}");
     }
 }
@@ -824,7 +826,7 @@ fn set_settings(pairs: &[String]) -> ExitCode {
     if let Err(code) = set_keys(&sets, &mut settings) {
         return code;
     }
-    if let Err(error) = apply_settings(&mut settings) {
+    if let Err(error) = settings.save() {
         return exit_with_error(&format!("set: {error}"));
     }
     for (_, name, value) in &sets {
@@ -995,14 +997,8 @@ fn print_status() -> ExitCode {
     ExitCode::SUCCESS
 }
 
-fn apply_settings(settings: &mut AppSettings) -> Result<(), String> {
-    settings.save().map_err(|error| error.to_string())?;
-    run_level_daemon();
-    Ok(())
-}
-
-/// Start the level daemon, then publish
-/// the microphones' entries and the voice filter's.
+/// Start the level daemon, then publish the microphones' entries and the
+/// voice filter's.
 fn reconcile_saved() -> ExitCode {
     published(reconcile_saved_locked())
 }
@@ -1012,15 +1008,14 @@ fn reconcile_saved_locked() -> ExitCode {
         Ok(guard) => guard,
         Err(error) => return io_failed(&error),
     };
-    let mut settings = match AppSettings::load_strict() {
+    let settings = match AppSettings::load_strict() {
         Ok(settings) => settings,
         Err(error) => return settings_unreadable(&error),
     };
-    match apply_settings(&mut settings) {
-        Ok(()) => {
-            println!("audio settings applied");
-            ExitCode::SUCCESS
-        }
-        Err(error) => exit_with_error(&error),
+    if let Err(error) = settings.save() {
+        return exit_with_error(&error.to_string());
     }
+    run_level_daemon();
+    println!("audio settings applied");
+    ExitCode::SUCCESS
 }

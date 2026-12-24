@@ -9,7 +9,7 @@ The microphone filter has no window of its own. BigSound's window (page Speak, `
 | `biglinux-microphone-cli` | Short-lived commands, systemd reconciliation, the level daemon | Read and change the settings, calibrate, diagnose, apply the saved state |
 | `biglinux-microphone-probe` | Short-lived | Diagnostic measurements |
 
-Nothing of the filter stays resident: `biglinux-microphone.service` runs `autostart` once at each start of WirePlumber, and the level daemon (`biglinux-microphone-agc.service`, the internal `agc` command) runs with it. It levels each microphone unless somebody turned that off, and sleeps until the graph, the settings file or its own audio frames give it something to do, reads volume and mute from the microphone's `Props` and writes through `wpctl`, so WirePlumber keeps the ALSA mixer policy.
+Only the level daemon stays resident. `biglinux-microphone.service` runs `autostart` once at each start of WirePlumber, and the daemon (`biglinux-microphone-agc.service`, the internal `agc` command) runs with it. It levels each microphone unless somebody turned that off, and sleeps until the graph, the settings file or its own audio frames give it something to do, reads volume and mute from the microphone's `Props` and writes through `wpctl`, so WirePlumber keeps the ALSA mixer policy.
 
 ## Settings
 

@@ -12,7 +12,7 @@ use bigsound_core::tool::ToolError;
 
 pub use cards::recover_capture;
 pub(crate) use live::{graph_snapshot, live_control};
-pub use module::{AGC_UNIT, set_unit_running};
+pub use module::{AGC_UNIT, start_level_daemon};
 pub use sources::{
     Source, canceler_recorded, link_dump, set_default_source, set_source_volume,
     snapshot as snapshot_sources,

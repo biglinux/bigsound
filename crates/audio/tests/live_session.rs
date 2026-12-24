@@ -196,7 +196,6 @@ fn core_survives_pipewire_restart() {
     server_version_read(&graph);
     named_metadata_written(&audio, &graph);
     settings_and_monitor_writes_land(&audio, &graph, speakers);
-    alert_level_echoed(&audio);
     level_and_mute_land(&audio, speakers);
     let (_player, player) = player_pinned(&audio, speakers, hdmi);
     health_read_and_stopped();
@@ -207,7 +206,6 @@ fn core_survives_pipewire_restart() {
     recorder_moved(&audio, recorder, speakers, microphone);
     end_takes_only_streams(&audio, recorder, speakers);
     tone_on_one_channel(&audio, hdmi);
-    center_heard(&audio);
     idle_microphone_woken(&audio);
     meters_close(&audio);
 
@@ -644,14 +642,18 @@ fn player_pinned(audio: &AudioConnection, speakers: u32, hdmi: u32) -> (Daemon, 
         stream: player,
         device: Some(speakers),
     });
-    // The channels move one by one: both arrive, and none stays behind.
-    let graph = wait_for_graph(audio, "the player to move whole", |graph| {
-        let sinks: Vec<u32> = graph
+    let graph = wait_for_graph(audio, "the player to move", |graph| {
+        graph
             .links_out_of(player)
-            .map(|link| link.input_node)
-            .collect();
-        sinks == [speakers; 2]
+            .next()
+            .is_some_and(|link| link.input_node == speakers)
     });
+    assert!(
+        graph
+            .links_out_of(player)
+            .all(|link| link.input_node == speakers),
+        "moved whole, not one channel at a time"
+    );
     // And the witness sees a stream on the sink we named.
     let playing = witness(&["pactl", "list", "short", "sink-inputs"]);
     assert!(!playing.is_empty(), "pactl sees no stream at all");
@@ -910,38 +912,6 @@ fn tone_on_one_channel(audio: &AudioConnection, hdmi: u32) {
     });
 }
 
-/// A film's voices play on the center alone: the meter of an output of eight
-/// channels hears them.
-fn center_heard(audio: &AudioConnection) {
-    witness(&[
-        "pw-cli",
-        "create-node",
-        "adapter",
-        "{ factory.name=support.null-audio-sink node.name=test_surround media.class=Audio/Sink \
-         audio.position=[ FL FR FC LFE RL RR SL SR ] object.linger=true }",
-    ]);
-    let graph = wait_for_graph(audio, "the output of eight channels", |graph| {
-        named(graph, "test_surround").is_some()
-    });
-    let surround = named(&graph, "test_surround").expect("waited for it").id;
-    audio.send(AudioCommand::WatchLevels {
-        nodes: vec![(surround, true)],
-        waking: None,
-    });
-    audio.send(AudioCommand::TestTone {
-        device: surround,
-        position: pipewire::spa::sys::SPA_AUDIO_CHANNEL_FC,
-    });
-    wait_for(audio, "the center on the output's meter", |event| {
-        matches!(event, AudioEvent::Level { node, peak } if node == surround && peak > 0.1)
-            .then_some(())
-    });
-    wait_for_graph(audio, "the tone to stop by itself", |graph| {
-        named(graph, bigsound_audio::TEST_TONE_NODE).is_none()
-    });
-    witness(&["pw-cli", "destroy", "test_surround"]);
-}
-
 /// A microphone nothing records stays asleep under a passive tap, which
 /// then reads no level; a woken tap runs it and reads its tone.
 fn idle_microphone_woken(audio: &AudioConnection) {
@@ -1034,8 +1004,7 @@ const FILTERS: &str = "filters";
 const PROBE: &str = "live-session.probe";
 
 /// A named metadata object is read, an entry written lands where
-/// `pw-metadata` sees it and comes back in a reading, also in one asked
-/// again, and a roundtrip ends
+/// `pw-metadata` sees it and comes back in a reading, and a roundtrip ends
 /// after the reading that holds what the server said before it.
 fn named_metadata_written(audio: &AudioConnection, graph: &Graph) {
     assert!(
@@ -1062,12 +1031,6 @@ fn named_metadata_written(audio: &AudioConnection, graph: &Graph) {
             bigsound_audio::read_metadata(TESTED, FILTERS, PATIENCE).expect("the graph answers");
         let read = read.expect("the filters metadata is there");
         assert_eq!(read.get(PROBE).map(String::as_str), value, "{read:?}");
-        audio.send(AudioCommand::RereadMetadata {
-            name: FILTERS.to_owned(),
-        });
-        let again = wait_for_graph(audio, "the entries read again", |_| true);
-        let again = again.metadata(FILTERS).expect("still read");
-        assert_eq!(again.get(PROBE).map(String::as_str), value, "{again:?}");
     }
     let absent = bigsound_audio::read_metadata(TESTED, "no-such-metadata", PATIENCE);
     assert_eq!(absent, Ok(None));
@@ -1115,42 +1078,4 @@ fn settings_and_monitor_writes_land(audio: &AudioConnection, graph: &Graph, spea
             .monitor_volume_of(speakers)
             .is_some_and(|level| !level.muted)
     });
-}
-
-/// Two levels for notification sounds sent in a row, then the last again,
-/// leave the reading following what another program writes next.
-fn alert_level_echoed(audio: &AudioConnection) {
-    const KEY: &str = "restore.stream.Output/Audio.media.role:Notification";
-    let reads = |what: &str, channels: [f32; 2]| {
-        wait_for_graph(audio, what, |graph| {
-            graph
-                .system_sounds()
-                .is_some_and(|level| level.channels == channels)
-        });
-    };
-    // The echo of the first two is in before the third, which changes nothing.
-    for levels in [&[0.25, 0.75][..], &[0.75]] {
-        for level in levels {
-            audio.send(AudioCommand::SetSystemSoundsChannels {
-                channels: vec![*level; 2],
-            });
-        }
-        audio.send(AudioCommand::Roundtrip);
-        wait_for(audio, "the echo", |event| {
-            matches!(event, AudioEvent::RoundtripDone).then_some(())
-        });
-    }
-    reads("the last level sent", [0.75; 2]);
-    let seen = witness(&["pw-metadata", "-n", "route-settings", "0", KEY]);
-    assert!(seen.contains("0.75"), "{seen}");
-    witness(&[
-        "pw-metadata",
-        "-n",
-        "route-settings",
-        "0",
-        KEY,
-        r#"{"volumes":[0.125,0.125],"mute":false,"channels":["FL","FR"]}"#,
-        "Spa:String:JSON",
-    ]);
-    reads("another program's level", [0.125; 2]);
 }

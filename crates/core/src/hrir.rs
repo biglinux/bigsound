@@ -738,20 +738,6 @@ mod tests {
     }
 
     #[test]
-    fn dry_path_blends_at_its_delay() {
-        let mut builder = Builder::new();
-        let pair = [
-            impulse(10, 256),
-            vec![0.0; 256],
-            vec![0.0; 256],
-            impulse(10, 256),
-        ];
-        for set in [builder.intense(&pair), builder.separated(&pair)] {
-            assert_eq!(builder.blend_delay(&set), DRY_DELAY);
-        }
-    }
-
-    #[test]
     fn alignment_moves_late_arrivals_together() {
         let paths = [
             impulse(300, 400),

@@ -78,9 +78,6 @@ if [[ "${BIGSOUND_TEST_SESSION:-0}" == 1 ]]; then
     scripts/audio-session.sh --fixtures cargo test --locked --target-dir "$target_dir" \
         -p bigsound-audio --test live_session -- --ignored --test-threads=1 \
         | tee "$evidence_dir/live-session.txt"
-    scripts/audio-session.sh cargo test --locked --target-dir "$target_dir" \
-        -p bigsound-core --test slow_server -- --ignored --test-threads=1 \
-        | tee "$evidence_dir/slow-server.txt"
 fi
 if command -v cargo-audit >/dev/null; then
     audit_args=(--deny warnings)

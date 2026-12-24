@@ -56,7 +56,6 @@ EVERY = routing.EVERY_MICROPHONE
 MONO_MIC = 'alsa_input.qa-mono'
 STEREO_MIC = 'alsa_input.qa-stereo'
 PRO_MIC = 'alsa_input.qa-pro'
-LOOPBACK_MIC = 'qa-loopback-mic'
 PIPE_MIC = 'alsa_input.qa-pipe'
 CARD_MIC = 'alsa_input.fake_internal.analog-stereo'
 INTERNAL, JACK = f'{CARD_MIC}::analog-input-internal-mic', f'{CARD_MIC}::analog-input-mic'
@@ -90,12 +89,6 @@ VOICE_SINK = 'output-biglinux'
 VOXLOCK_PLUGIN = Path('/usr/lib/ladspa/libvoxlock.so')
 VOXLOCK_LABEL = 'voxlock_native_raw'
 VOXLOCK_MARK = f'fault.{VOXLOCK_LABEL}'
-# The Voice Isolator, from the optional voice-isolator-native package.
-ISOLATOR_PLUGIN = Path('/usr/lib/ladspa/libvoice_isolator.so')
-ISOLATOR_LABEL = 'voice_isolator_native'
-# A microphone graph of test_exit alone (scripts/test-plugins.c), added to
-# the drop-in's.
-EXIT_MODEL, EXIT_LABEL = 'qa-exit', 'test_exit'
 # A control only VoxLock's graph has.
 RAW_LEAD = 'voxlock:Raw lead (samples)'
 VOICE_MISSING = 'voxlock-voice-missing'
@@ -120,10 +113,6 @@ class Session(routing.AudioSession):
         # PipeWire maps no factory name to audiotestsrc by itself.
         (dropins / '50-test-libs.conf').write_text(
             'context.spa-libs = { audiotestsrc = audiotestsrc/libspa-audiotestsrc }\n', encoding='utf-8')
-        (self.config / 'wireplumber/wireplumber.conf.d/85-qa-exit.conf').write_text(
-            'bigsound.capture-graphs = { models = { %s = { mono = { nodes = [ { type = ladspa name = voice plugin = "%s" '
-            'label = %s } ] inputs = [ "voice:In" ] outputs = [ "voice:Out" ] } } } }\n'
-            % (EXIT_MODEL, self.plugin, EXIT_LABEL), encoding='utf-8')
         (tmp / 'silence.wav').write_bytes(silence_wav(600))
         # The microphone app's policy: the echo canceler's capture and links.
         share = root / 'crates/biglinux-microphone/data/wireplumber'
@@ -268,7 +257,7 @@ def pipe_microphone(s):
     fifo = s.tmp / 'microphone.fifo'
     s.run('pactl', 'load-module', 'module-pipe-source', f'file={fifo}', f'source_name={PIPE_MIC}',
           'format=float32le', f'rate={RATE}', 'channels=1', 'source_properties=device.api=alsa')
-    s.microphone_sound = routing.voice_signal(4)
+    data = routing.voice_signal(4)
     block = RATE // 100 * 4
 
     def feed():
@@ -276,9 +265,8 @@ def pipe_microphone(s):
             with open(fifo, 'wb') as out:
                 start, n = time.monotonic(), 0
                 while True:
-                    sound = s.microphone_sound
-                    offset = n * block % len(sound)
-                    out.write(sound[offset:offset + block])
+                    offset = n * block % len(data)
+                    out.write(data[offset:offset + block])
                     out.flush()
                     n += 1
                     time.sleep(max(0, start + n / 100 - time.monotonic()))
@@ -294,8 +282,7 @@ def recorded_levels(s, name):
     path = s.tmp / f'{name}.wav'
     recorder = s.start(['pw-record', '--target', PIPE_MIC, '--rate', str(RATE), '--channels', '1',
                         '--format', 'f32', str(path)], name)
-    # A loaded host starts it late: ten seconds of sound, not of the clock.
-    wait_for(lambda: path.exists() and path.stat().st_size > RATE * 4 * 10, 'ten seconds recorded', 40)
+    time.sleep(10)
     recorder.terminate()
     recorder.wait(timeout=5)
     raw = path.read_bytes()
@@ -372,15 +359,13 @@ def check_graph_per_microphone(s):
 
 def check_route_rekeys(s):
     """A socket switched on the card's input gives its microphone another key
-    and the entry of that key; capturing tells the volume the card has for
-    it."""
+    and the entry of that key."""
     s.set_entry(f'capture.{INTERNAL}', {'graph': 'voice', 'params': {ATTENUATION: 12}})
     s.set_entry(f'capture.{JACK}', {'graph': 'original'})
-    original = {'graph': 'original', 'hardware_volume': True}
     wait_for(lambda: s.controls(CARD_MIC).get(ATTENUATION) == 12, 'the internal microphone entry')
     s.run('pactl', 'set-source-port', CARD_MIC, 'analog-input-mic')
     wait_for(lambda: not s.controls(CARD_MIC), 'no graph on the jack')
-    capturing = wait_for(lambda: (now := s.capturing() or {}).get(JACK) == original and now,
+    capturing = wait_for(lambda: (now := s.capturing() or {}).get(JACK) == {'graph': 'original'} and now,
                          'capturing names the jack key')
     assert INTERNAL not in capturing, capturing
     s.run('pactl', 'set-source-port', CARD_MIC, 'analog-input-internal-mic')
@@ -394,8 +379,8 @@ def check_noise_floor(s):
     s.set_entry(f'capture.{PIPE_MIC}', {'graph': 'original'})
     wait_for(lambda: (s.capturing() or {}).get(PIPE_MIC) == {'graph': 'original'}, 'the pipe microphone original')
     floor, voice = recorded_levels(s, 'original')
-    # The noise filter alone: the graph's text holds Even out.
-    s.set_entry(f'capture.{PIPE_MIC}', {'graph': 'voice', 'params': {'bigloud:even': 0}})
+    # The noise filter alone: the compressor the graph's text holds raises the voice.
+    s.set_entry(f'capture.{PIPE_MIC}', {'graph': 'voice', 'params': {'bigloud:amount': 0}})
     wait_for(lambda: (s.capturing() or {}).get(PIPE_MIC, {}).get('graph') == 'voice', 'the voice graph')
     filtered_floor, filtered_voice = recorded_levels(s, 'voice')
     print(f'Noise floor: {floor:.1f} -> {filtered_floor:.1f} dBFS; voice {voice:.1f} -> {filtered_voice:.1f} dBFS')
@@ -403,21 +388,6 @@ def check_noise_floor(s):
     assert filtered_floor < floor - 20, (floor, filtered_floor)
     # The filter takes 1 to 4 dB off this voice; the noise falls by 150 dB.
     assert abs(filtered_voice - voice) < 6, (voice, filtered_voice)
-
-
-def check_quiet_voice_kept(s):
-    """A voice too quiet for DeepFilterNet3's own scale leaves the filter as
-    it came in (oracle: the voice spoken 30 dB louder)."""
-    spoken = s.microphone_sound
-    s.set_entry(f'capture.{PIPE_MIC}', {'graph': 'voice', 'model': 'dfn3', 'params': {'bigloud:even': 0}})
-    wait_for(lambda: (s.capturing() or {}).get(PIPE_MIC, {}).get('graph') == 'voice', 'the voice graph')
-    quiet = array.array('f', spoken)
-    s.microphone_sound = array.array('f', (sample * 10 ** (-30 / 20) for sample in quiet)).tobytes()
-    time.sleep(3)
-    voice = recorded_levels(s, 'quiet-voice')[1]
-    s.microphone_sound = spoken
-    print(f'Quiet voice: {VOICE_DB - 30:.1f} dBFS spoken, {voice:.1f} dBFS after the filter')
-    assert abs(voice - (VOICE_DB - 30)) < 6, voice
 
 
 def check_gate_switched_live(s):
@@ -512,106 +482,6 @@ def check_settings_publish(s):
     print('Publish: a setting written by biglinux-microphone-cli reaches the mirror and every microphone')
 
 
-def check_volume_after_even_out(s):
-    """PipeWire applies a microphone's software volume after its graph (its
-    converter's order), so a volume past 100% would undo Even out: the level
-    daemon takes it back, and programs record the voice at its loudness."""
-    default = ('pw-metadata', '-n', 'default', '0', 'default.configured.audio.source')
-    s.run(*default, json.dumps({'name': PIPE_MIC}), 'Spa:String:JSON')
-    s.run('pactl', 'set-source-volume', PIPE_MIC, '150%')
-    louder = recorded_levels(s, 'past-even-out')[1]
-    daemon = s.start([str(s.target / 'biglinux-microphone-cli'), 'agc'], 'agc')
-    voice = recorded_levels(s, 'even-out-held')[1]
-    volume = s.run('pactl', 'get-source-volume', PIPE_MIC)
-    daemon.terminate()
-    daemon.wait(timeout=5)
-    print(f'Even out: voice {louder:.1f} dBFS at 150%, {voice:.1f} dBFS once the daemon took it back to 100%')
-    assert '100%' in volume, volume
-    assert louder > voice + 6 and abs(voice + 18) < 3, (louder, voice)
-    s.run(*default, json.dumps({'name': MONO_MIC}), 'Spa:String:JSON')
-
-
-def check_low_microphone_leveled(s):
-    """With no filter on the microphone, the level daemon still hears the
-    voice of one left at 40%, and brings its volume back."""
-    default = ('pw-metadata', '-n', 'default', '0', 'default.configured.audio.source')
-    s.set_entry(SWITCH, 0)
-    wait_for(lambda: not s.controls(PIPE_MIC), 'the pipe microphone unfiltered')
-    s.run('pactl', 'set-source-volume', PIPE_MIC, '40%')
-    wait_for(lambda: source_percent(s, PIPE_MIC) == 40, 'the microphone at 40%')
-    s.run(*default, json.dumps({'name': PIPE_MIC}), 'Spa:String:JSON')
-    recorder = s.start(['pw-record', '--target', PIPE_MIC, os.devnull], 'low-microphone')
-    daemon = s.start([str(s.target / 'biglinux-microphone-cli'), 'agc'], 'agc-low')
-    wait_for(lambda: source_percent(s, PIPE_MIC) >= 90, 'the low microphone brought back', 30)
-    for process in (daemon, recorder):
-        process.terminate()
-        process.wait(timeout=5)
-    print(f'Low microphone: from 40% to {source_percent(s, PIPE_MIC)}% with no filter on it')
-    s.run('pactl', 'set-source-volume', PIPE_MIC, '100%')
-    s.run(*default, json.dumps({'name': MONO_MIC}), 'Spa:String:JSON')
-    s.set_entry(SWITCH, 1)
-
-
-def check_only_recorders_wake_the_level(s):
-    """With nobody recording the default microphone, the level daemon opens
-    and adjusts nothing: not for a program that records another microphone,
-    not for a volume meter, whether it keeps the microphone running or not."""
-    default = ('pw-metadata', '-n', 'default', '0', 'default.configured.audio.source')
-    # WirePlumber moves these with the default: one's microphone went, the
-    # other's was the default itself (linking.follow-default-target).
-    for recorder in s.children:
-        if recorder.args[:2] == ['pw-record', '--target'] and recorder.args[2] in (TONE_SOURCE, MONO_MIC) \
-                and recorder.poll() is None:
-            recorder.terminate()
-            recorder.wait(timeout=5)
-    s.run('pactl', 'set-source-volume', PIPE_MIC, '40%')
-    s.run(*default, json.dumps({'name': PIPE_MIC}), 'Spa:String:JSON')
-    wait_for(lambda: s.node_state(PIPE_MIC) != 'running', 'the default microphone at rest')
-    daemon = s.start([str(s.target / 'biglinux-microphone-cli'), 'agc'], 'agc-idle')
-    for what, target, props in (('a recorder of another microphone', STEREO_MIC, {}),
-                                ('a passive volume meter', PIPE_MIC,
-                                 {'stream.monitor': 'true', 'node.passive': 'true'}),
-                                ('a running volume meter', PIPE_MIC, {'stream.monitor': 'true'})):
-        name = 'qa-not-a-recorder'
-        listener = s.start(['pw-record', '--target', target, '--properties', json.dumps({**props, 'node.name': name}),
-                            os.devnull], name)
-        wait_for(lambda target=target: links_into(s, name) == {target}, f'{what} linked')
-        assert not routing.holds_for(lambda: s.props_of(METER), 0, 5), f'{what} opens the microphone'
-        assert source_percent(s, PIPE_MIC) == 40, f'{what} moves the volume to {source_percent(s, PIPE_MIC)}%'
-        listener.terminate()
-        listener.wait(timeout=5)
-    passive = s.start(['pw-record', '--target', PIPE_MIC, '--properties',
-                       json.dumps({'node.passive': 'true', 'node.name': 'qa-passive'}), os.devnull], 'passive-meter')
-    wait_for(lambda: links_into(s, 'qa-passive') == {PIPE_MIC}, 'a passive meter linked')
-    recorder = s.start(['pw-record', '--target', PIPE_MIC, os.devnull], 'recorder-of-the-default')
-    wait_for(lambda: s.node_state('qa-passive') == 'running', 'the passive meter runs with the recorder')
-    wait_for(lambda: source_percent(s, PIPE_MIC) != 40, 'the volume follows a recorder', 30)
-    recorder.terminate()
-    recorder.wait(timeout=5)
-    wait_for(lambda: s.node_state(PIPE_MIC) != 'running', 'the microphone at rest beside a passive meter', 15)
-    passive.terminate()
-    passive.wait(timeout=5)
-    recorder = s.start(['pw-record', '--target', PIPE_MIC, os.devnull], 'recorder-of-the-default')
-    wait_for(lambda: s.node_state(METER) == 'running', 'the level measured again', 15)
-    # The daemon starts over on limits drawn: the meter that follows stays.
-    def meter():
-        return s.props_of(METER) and s.props_of(METER)['object.serial']
-    before = meter()
-    microphone_cli(s, 'level-range', '20', '150', PIPE_MIC)
-    after = wait_for(lambda: s.node_state(METER) == 'running' and meter() != before and meter(), 'a meter of its own')
-    assert not routing.holds_for(lambda: meter() != after, 0, 4), 'the new meter was replaced'
-    microphone_cli(s, 'level-range', 'off', PIPE_MIC)
-    recorder.terminate()
-    recorder.wait(timeout=5)
-    wait_for(lambda: s.node_state(PIPE_MIC) != 'running', 'the microphone at rest again', 15)
-    daemon.terminate()
-    daemon.wait(timeout=5)
-    s.run('pactl', 'set-source-volume', PIPE_MIC, '100%')
-    s.run(*default, json.dumps({'name': MONO_MIC}), 'Spa:String:JSON')
-    s.start(['pw-record', '--target', MONO_MIC, os.devnull], 'recorder-mono-again')
-    print('Level: a recorder of another microphone and a volume meter leave the default one closed')
-
-
 def bigsound_sync(s):
     """`bigsound sync` as bigsound-sync.service runs it, with this build's microphone command first on PATH."""
     env = dict(s.env, PATH=f'{s.target}:{s.env["PATH"]}')
@@ -623,19 +493,6 @@ def configured_source(s):
     """The name default.configured.audio.source holds; None for none."""
     value = s.metadata('default').get('default.configured.audio.source')
     return value.get('name') if isinstance(value, dict) else None
-
-
-def even_out_lift(s, node_name):
-    """The decibels BigLoud tells it adds to microphone `node_name`, under
-    the FNV-1a hash of the name."""
-    token = 0x811c9dc5
-    for byte in node_name.encode():
-        token = (token ^ byte) * 0x01000193 & 0xffffffff
-    token = token % 0xffffff + 1
-    said = (s.runtime / 'bigsound' / 'even-out').read_bytes()
-    bits, name = struct.unpack_from('=II', said, token % 64 * 8)
-    assert name == token, (node_name, token, name)
-    return struct.unpack('=f', struct.pack('=I', bits))[0]
 
 
 def check_default_user(s):
@@ -670,12 +527,12 @@ def check_default_user(s):
     floor, voice = recorded_levels(s, 'default-user')
     print(f'Default user: DFN3 in every microphone; noise floor {NOISE_DB} -> {floor:.1f} dBFS, voice {voice:.1f} dBFS; '
           f'{RETIRED_SOURCE} forgotten as the default')
-    # Even out, on by default, brings the soft voice to about -20 LUFS, its
-    # loudest tenth a few decibels over that.
-    assert entry['params']['bigloud:even'] > 0, entry
-    assert floor < NOISE_DB - 20 and abs(voice + 18) < 3, (floor, voice)
-    lift = even_out_lift(s, PIPE_MIC)
-    assert 5 < lift < 24, (lift, voice)
+    # BigLoud raises a voice under its threshold by its makeup: the ceiling plus
+    # the reduction its threshold and ratio give a 0 dBFS peak (crates/big-loud, curve).
+    amount, ceiling = entry['params']['bigloud:amount'], entry['params']['bigloud:ceiling_db']
+    threshold, ratio = -6 - 18 * amount, 1 + 5 * amount
+    makeup = ceiling - threshold * (1 - 1 / ratio)
+    assert floor < NOISE_DB - 20 and abs(voice - (VOICE_DB + makeup)) < 3, (floor, voice, makeup)
     assert as_json(s.metadata(DEVICES).get(ECHO_CANCEL))['mode'] == 'auto'
     told_canceler(s, False, 'headphones', 'no canceler for a default user on headphones')
     # The checks up to check_canceler run each graph in its microphone.
@@ -705,12 +562,6 @@ def told_canceler(s, loaded, reason, what):
     """Wait until processing.lua tells `loaded` for `reason`, and the graph agrees."""
     wait_for(lambda: (canceler(s) or {}).get('loaded') == loaded and canceler(s).get('reason') == reason
              and bool(s.props_of(CANCELER)) == loaded, what)
-
-
-def smart_target(s):
-    """The microphone the canceler is the filter of; None while it is loaded again."""
-    props = s.props_of(CANCELER)
-    return props and json.loads(props['filter.smart.target'])
 
 
 def links_into(s, name):
@@ -842,7 +693,7 @@ def check_canceler_follows_default(s):
     microphone = chosen()
     assert microphone_cli(s, 'set', 'echo', 'on').returncode == 0
     told_canceler(s, True, 'on', 'the canceler loaded')
-    wait_for(lambda: smart_target(s) == {'node.name': microphone},
+    wait_for(lambda: json.loads(s.props_of(CANCELER)['filter.smart.target']) == {'node.name': microphone},
              f'the canceler made the filter of {microphone}')
     wait_for(lambda: links_into(s, CANCELER_CAPTURE) == {microphone}, f'the canceler recording {microphone}')
     print(f'Canceler: records {microphone}, as WirePlumber does, not the configured one with nothing plugged in')
@@ -852,7 +703,7 @@ def check_canceler_follows_default(s):
     # The pipe microphone says it is virtual: the canceler made its filter
     # still records it, never another microphone in its place.
     s.run('pactl', 'set-default-source', PIPE_MIC)
-    wait_for(lambda: smart_target(s) == {'node.name': PIPE_MIC},
+    wait_for(lambda: json.loads(s.props_of(CANCELER)['filter.smart.target']) == {'node.name': PIPE_MIC},
              'the canceler made the filter of the pipe microphone')
     wait_for(lambda: links_into(s, CANCELER_CAPTURE) == {PIPE_MIC}, 'the canceler recording the pipe microphone')
     s.run('pactl', 'set-default-source', MONO_MIC)
@@ -1015,7 +866,7 @@ def check_lock_order(s):
     assert elapsed < 15, elapsed
     assert every_entry(s) == before, every_entry(s)
     microphone_cli(s, 'set', 'compressor', 'off')
-    wait_for(lambda: every_entry(s)['params']['bigloud:even'] == 0, 'the compressor off published by the next write')
+    wait_for(lambda: every_entry(s)['params']['bigloud:amount'] == 0, 'the compressor off published by the next write')
     microphone_cli(s, 'set', 'compressor', 'on')
     microphone_cli(s, 'set', 'mic-intensity', '100')
 
@@ -1069,8 +920,7 @@ def check_dragged_every(s):
     assert graph_loads(s) == loads, f'{graph_loads(s) - loads} graphs loaded while dragging'
     result = microphone_cli(s, 'set', 'model', 'dfn3', 'mic-intensity', '50')
     assert result.returncode == 0, result.stderr
-    # WirePlumber owns the metadata: it may apply the write after `set` returns.
-    wait_for(lambda: written(s, EVERY) == rendered, 'the entry the last step wrote')
+    assert written(s, EVERY) == rendered, (written(s, EVERY), rendered)
     shown = shown_every(s)
     assert (shown['chain']['mic-intensity'], shown['chain']['own']) == (50, False), shown
     refused = microphone_cli(s, 'set', 'mic-intensity', '30', 'model', 'nonsense')
@@ -1097,45 +947,6 @@ def check_every_preset(s):
     wait_for(lambda: all(s.controls(MONO_MIC).get(f'voiceeq:{n} gain') == 0 for n in range(1, 13)),
              'a flat equalizer in the mono microphone')
     print('Preset: Podcast shapes every microphone with its curve, Natural takes it out')
-
-
-CURVES = 'state/biglinux-microphone/voice-curves.json'
-
-
-def equalizer_gains(s, name):
-    return [s.controls(name).get(f'voiceeq:{n} gain') for n in range(1, 13)]
-
-
-def check_learned_curve(s):
-    """The curve kept for a microphone plays on it alone, and is told apart
-    from a chain of its own; the person's equalizer and the switch each take
-    it out, and with no filter on it loads none."""
-    path = s.tmp / CURVES
-    path.parent.mkdir(parents=True, exist_ok=True)
-    gains = [-3, -4, 1, 0, 0, 0.5, 2, 0, -1]
-    path.write_text(json.dumps({MONO_MIC: {'direct': {'seconds': 60, 'bands': [1] * 18, 'gains': gains}}}))
-    learned, flat = [0, 0, *gains, 0], [0] * 12
-    podcast = [0, 0, 3, 1, -1, 0, 2, 3, 2, 0, 0, -2]
-    loads = graph_loads(s)
-    for sets, played in ((('mic-eq-automatic', 'on'), learned),
-                         (('mic-eq-preset', 'podcast', 'mic-equalizer', 'on'), podcast),
-                         (('mic-eq-preset', 'flat', 'mic-equalizer', 'off'), learned),
-                         (('mic-eq-automatic', 'off'), flat),
-                         (('mic-eq-automatic', 'on'), learned)):
-        result = microphone_cli(s, 'set', *sets)
-        assert result.returncode == 0, result.stderr
-        wait_for(lambda played=played: equalizer_gains(s, MONO_MIC) == played, f'the mono microphone after {sets}')
-        if played is not podcast:
-            assert equalizer_gains(s, STEREO_MIC) == flat, equalizer_gains(s, STEREO_MIC)
-    assert graph_loads(s) == loads, f'{graph_loads(s) - loads} graphs loaded by the curve'
-    shown = json.loads(chain_cli(s, 'show', MONO_MIC, STEREO_MIC))
-    assert not shown[MONO_MIC]['own'] and not shown[MONO_MIC]['mic-equalizer'], shown
-    assert [point['gain'] for point in shown[MONO_MIC]['mic-eq-learned']] == learned, shown
-    assert shown[STEREO_MIC]['mic-eq-learned'] == [], shown
-    path.unlink()
-    microphone_cli(s, 'set', 'mic-eq-automatic', 'on')
-    wait_for(lambda: own_entries(s) == set(), 'no entry without a curve')
-    print('Learned curve: plays on its microphone alone with no graph load; the equalizer and the switch take it out')
 
 
 def own_entries(s):
@@ -1195,11 +1006,11 @@ def check_listen_back(s):
     print(f'Listen back: {MONO_MIC} delayed into {sink}, gone when its input closes and on SIGTERM')
 
 
-def record_voice(s, meanwhile=None):
+def record_voice(s, cancel=False):
     """`voice-print record` of the pipe microphone, its input held open as a
     window holds it: the exit status, the steps it printed, and what
-    capturing told of the microphone while it listened. Once it listens,
-    `meanwhile` is called with its process."""
+    capturing told of the microphone while it listened. With `cancel`,
+    SIGTERM once it listens."""
     command = [str(s.target / 'biglinux-microphone-cli'), 'voice-print', 'record', PIPE_MIC]
     steps, told = [], None
     deadline = time.monotonic() + 30
@@ -1226,8 +1037,8 @@ def record_voice(s, meanwhile=None):
                 steps.append(json.loads(line))
                 if steps[-1]['step'] == 'listening' and told is None:
                     told = (s.capturing() or {}).get(PIPE_MIC)
-                    if meanwhile:
-                        meanwhile(recording)
+                    if cancel:
+                        recording.terminate()
             status = recording.wait(timeout=max(1, deadline - time.monotonic()))
         finally:
             if recording.poll() is None:
@@ -1239,8 +1050,7 @@ def record_voice(s, meanwhile=None):
 def voxlock_voice_recorded(s, voice):
     """Record the voice into `voice` and return its seconds: the pipe
     microphone unfiltered while it listens, the file whole and the owner's
-    alone; a cancelled recording then leaves it as it is, and so does one
-    whose microphone took its filters back for a setting changed meanwhile."""
+    alone; a cancelled recording then leaves it as it is."""
     status, steps, told = record_voice(s)
     assert status == 0 and steps[0] == {'step': 'preparing'} and steps[-1]['step'] == 'saved', (status, steps[-3:])
     listened = [step for step in steps if step['step'] == 'listening']
@@ -1251,12 +1061,8 @@ def voxlock_voice_recorded(s, voice):
     assert (voice.stat().st_mode & 0o777, voice.parent.stat().st_mode & 0o777) == (0o600, 0o700)
     assert [entry.name for entry in voice.parent.iterdir()] == ['voice.f32']
     kept = voice.read_bytes()
-    status, steps, _ = record_voice(s, lambda recording: recording.terminate())
+    status, steps, _ = record_voice(s, cancel=True)
     assert status == 14 and steps[-1] == {'step': 'failed', 'cause': 'cancelled'}, (status, steps[-2:])
-    intensity = json.loads(chain_cli(s, 'show', PIPE_MIC))[PIPE_MIC]['compressor-intensity']
-    status, steps, _ = record_voice(s, lambda _: microphone_cli(s, 'set', 'compressor-intensity', '40'))
-    assert microphone_cli(s, 'set', 'compressor-intensity', str(intensity)).returncode == 0
-    assert status == 1 and 'settings changed' in steps[-1]['message'], (status, steps[-2:])
     assert voice.read_bytes() == kept and [entry.name for entry in voice.parent.iterdir()] == ['voice.f32']
     return seconds
 
@@ -1491,8 +1297,7 @@ def check_calibration_chain_edited(s):
     log = s.tmp / (name + '.log')
     wait_for(lambda: '"step":"measuring"' in log.read_text(encoding='utf-8').replace(' ', ''), 'the pass measuring')
     wait_for(lambda: s.capturing()[MONO_MIC].get('calibrating'), 'the pass playing its entry')
-    edited = microphone_cli(s, 'set', 'compressor', 'off')
-    assert edited.returncode == 0, edited.stderr
+    assert microphone_cli(s, 'set', 'compressor', 'off').returncode == 0
     # Within a tick, not at the end of the 8-second pass, which a tone runs to.
     assert listening.wait(timeout=6) == 1
     said = log.read_text(errors='replace')
@@ -1502,46 +1307,10 @@ def check_calibration_chain_edited(s):
     print('Calibration: a setting saved while a pass listens fails it, nothing saved, the volume as it was')
 
 
-def check_calibration_learns_timbre(s):
-    """A pass that heard a voice goes on to learn its timbre once the volume
-    is set. SIGTERM from there on ends it as a success that keeps the volume
-    and no timbre; a whole pass writes the timbre under the microphone, to a
-    file only its user reads (oracle: the settings and the state file)."""
-    curves = Path(s.env['XDG_STATE_HOME']) / 'biglinux-microphone/voice-curves.json'
-    curves.unlink(missing_ok=True)
-
-    def heard(name, finish_early):
-        listening = s.start([str(s.target / 'biglinux-microphone-cli'), 'calibrate', 'quick', PIPE_MIC], name)
-        log = s.tmp / (name + '.log')
-        wait_for(lambda: '"step":"timbre"' in log.read_text(encoding='utf-8'), 'the volume set', seconds=40)
-        if finish_early:
-            listening.terminate()
-        assert listening.wait(timeout=10 if finish_early else 70) == 0, log.read_text(errors='replace')
-        said = log.read_text(encoding='utf-8')
-        return json.loads([line for line in said.splitlines() if line.startswith('{')][-1]), said
-
-    # Half a second of pause for each 2 s of speech: with the 2 s of the other
-    # checks the timbre takes most of the 60 s a pass waits for it.
-    spoken = s.microphone_sound
-    s.microphone_sound = spoken[:RATE * 4 * 5 // 2]
-    report, _ = heard('calibrate-finished-early', True)
-    assert report['heard_speech'] and report['timbre_saved'] is False, report
-    kept = calibrations(s)[PIPE_MIC]['volume']
-    assert abs(kept - report['volume']) < 1e-6 and abs(source_percent(s, PIPE_MIC) - 100 * kept) <= 1, (kept, report)
-    assert not curves.exists(), curves.read_text()
-    report, said = heard('calibrate-timbre', False)
-    s.microphone_sound = spoken
-    assert report['timbre_saved'] is True, said
-    assert PIPE_MIC in curves.read_text(encoding='utf-8') and curves.stat().st_mode & 0o777 == 0o600, \
-        (curves.read_text(), oct(curves.stat().st_mode))
-    print('Calibration: the timbre learned after the volume is kept in a private file, SIGTERM keeps the volume alone')
-
-
 def check_level_range_named(s):
     """`level-range <low> <high> <node.name>` keeps the range the level
     daemon follows the voice inside for that microphone, not the default
-    one, and `level-range off <node.name>` drops it without turning the
-    automatic volume off, which `automatic-volume` does (oracle: the settings
+    one, and `level-range off <node.name>` drops it (oracle: the settings
     file); a name no microphone has is refused."""
     default = s.run('pactl', 'get-default-source').strip()
     s.run('pactl', 'set-default-source', STEREO_MIC)
@@ -1555,11 +1324,6 @@ def check_level_range_named(s):
     assert dropped.returncode == 0, dropped.stderr
     mono = calibrations(s)[MONO_MIC]
     assert mono.get('min_volume') is None and mono.get('max_volume') is None, mono
-    assert 'automatic' not in mono or mono['automatic'] is None, mono
-    for word, chosen in (('off', False), ('on', True)):
-        turned = microphone_cli(s, 'automatic-volume', word, MONO_MIC)
-        assert turned.returncode == 0, turned.stderr
-        assert calibrations(s)[MONO_MIC]['automatic'] is chosen, calibrations(s)
     refused = microphone_cli(s, 'level-range', 'off', 'qa-no-such-microphone')
     assert refused.returncode == 1 and 'qa-no-such-microphone is no real microphone' in refused.stderr, \
         refused.stderr
@@ -1623,7 +1387,7 @@ def check_dragged_chain(s):
 def check_socket_chain(s):
     """A chain of the card's internal microphone: switching to the jack
     plays the app's settings, and back the internal one's."""
-    amount = 'bigloud:even'
+    amount = 'bigloud:amount'
     # The app's own compressor, on by default, would sound on the jack too.
     microphone_cli(s, 'set', 'compressor', 'off')
     chain_cli(s, 'set', INTERNAL, 'compressor', 'on', 'compressor-intensity', '100')
@@ -1736,15 +1500,15 @@ def check_fault_blocks_output(s):
     print('Faults: a mark of big_loud keeps the chain out of the output, listening names it, reset-faults ends it')
 
 
-def canary_count(s, label=DFN3_LABEL):
-    """The starts of plugin `label` the canary holds; 0 for none."""
-    return s.canary_counts().get(label, 0)
+def canary_count(s):
+    """The starts of the noise filter the canary holds; 0 for none."""
+    return s.canary_counts().get(DFN3_LABEL, 0)
 
 
-def crash_and_restart(s, stereo=False, record=True):
+def crash_and_restart(s, stereo=False):
     """PipeWire killed as a crashing plugin kills it, then the session
-    started again with the mono microphone, recorded when `record`, and
-    before it the stereo one when `stereo`."""
+    started again with the mono microphone recorded, and before it the
+    stereo one when `stereo`."""
     s.pipewire.kill()
     s.pipewire.wait(timeout=5)
     # A killed PipeWire leaves its sockets, which start_audio waits for.
@@ -1760,8 +1524,7 @@ def crash_and_restart(s, stereo=False, record=True):
     if stereo:
         s.create(**common, **{'node.name': STEREO_MIC, 'audio.position': '[ FL FR ]', 'audio.channels': 2})
     s.create(**common, **{'node.name': MONO_MIC, 'audio.position': '[ MONO ]', 'audio.channels': 1})
-    if record:
-        s.start(['pw-record', '--target', MONO_MIC, os.devnull], 'recorder-after-crash')
+    s.start(['pw-record', '--target', MONO_MIC, os.devnull], 'recorder-after-crash')
 
 
 def mirror_saved(s):
@@ -1833,37 +1596,6 @@ def check_canary(s):
           'reset-faults brings the whole graph back')
 
 
-def check_start_canary(s):
-    """A plugin that ends PipeWire while it starts, before the microphone is
-    said to run, is counted too, though a volume meter links before each and
-    starts nothing: two such starts mark it at the third, and the microphone
-    records without it."""
-    recorder = next(p for p in reversed(s.children) if p.args[0] == 'pw-record' and p.poll() is None)
-    recorder.terminate()
-    recorder.wait(timeout=5)
-    wait_for(lambda: s.node_state(MONO_MIC) == 'suspended', 'the microphone suspended')
-    s.set_entry(f'capture.{MONO_MIC}', {'graph': 'voice', 'model': EXIT_MODEL, 'params': {}})
-    wait_for(lambda: (s.capturing() or {}).get(MONO_MIC) == {'graph': 'voice', 'model': EXIT_MODEL},
-             'the graph waiting in the microphone')
-    wait_for(lambda: mirror_saved(s) and not s.canary_counts(), 'the mirror saved and nothing counted')
-    for count in (1, 2):
-        s.start(['pw-record', '--target', MONO_MIC, '--properties',
-                 json.dumps({'stream.monitor': 'true', 'node.passive': 'true'}), os.devnull], f'meter-exit-{count}')
-        wait_for(lambda count=count: canary_count(s, EXIT_LABEL) == count, f'link {count} of the meter counted')
-        wait_for(lambda count=count: canary_count(s, EXIT_LABEL) == count - 1,
-                 f'the count of link {count} taken back', 10)
-        assert s.node_state(MONO_MIC) == 'suspended' and s.pipewire.poll() is None, 'the meter started the microphone'
-        s.start(['pw-record', '--target', MONO_MIC, os.devnull], f'recorder-exit-{count}')
-        wait_for(lambda: s.pipewire.poll() is not None, f'start {count} ends PipeWire')
-        wait_for(lambda count=count: canary_count(s, EXIT_LABEL) == count, f'start {count} counted')
-        crash_and_restart(s, record=count == 2)
-    wait_for(lambda: s.node_state(MONO_MIC) == 'running', 'the microphone recorded without the plugin')
-    assert str(s.metadata(DEVICES).get(f'fault.{EXIT_LABEL}')) == '1', s.metadata(DEVICES)
-    s.set_entry(f'capture.{MONO_MIC}', None)
-    assert s.cli('reset-faults') == EXIT_LABEL
-    print('Canary: a plugin that ends PipeWire as it starts is marked at its third start')
-
-
 def check_voxlock_canary(s, kept):
     """Two crashes of a graph that holds VoxLock after DFN3 mark VoxLock,
     the optional plugin, and not the noise filter every microphone plays,
@@ -1896,122 +1628,37 @@ def check_voxlock_canary(s, kept):
           'with another microphone on DFN3 alone seen first')
 
 
-def check_canceler_optional_canary(s, name, label, entry, control):
-    """While the canceler's converter holds a graph of the optional plugin
-    `label`, two WirePlumber crashes within 5 s of its load mark that
-    plugin, not GTCRN: the canceler loads again and the microphone plays
-    without the graph. `control` is one that only its graph, `entry`, sets
-    to the value it asks."""
-    mark = f'fault.{label}'
-    value = entry['params'][control]
+def check_canceler_voxlock_canary(s, kept):
+    """While the canceler's converter holds a graph of VoxLock, two
+    WirePlumber crashes within 5 s of its load mark VoxLock, not GTCRN: the
+    canceler loads again and the microphone plays without the graph. Runs
+    after check_voxlock_canary, which put the voice back."""
+    if kept is None:
+        print('Canary: VoxLock in the canceler skipped with check_voxlock')
+        return
     s.run('pactl', 'set-default-source', MONO_MIC)
-    s.set_entry(f'capture.{MONO_MIC}', entry)
+    s.set_entry(f'capture.{MONO_MIC}', {'graph': 'voice', 'model': 'dfn3-voxlock',
+                                         'params': {ATTENUATION: 30, RAW_LEAD: 1919}})
     s.set_entry(ECHO_CANCEL, {'mode': 'on'})
     told_canceler(s, True, 'on', 'the canceler loaded')
-    wait_for(lambda: s.controls(CANCELER).get(control) == value, f'{name} in the canceler')
+    wait_for(lambda: s.controls(CANCELER).get(RAW_LEAD) == 1919, 'VoxLock after DFN3 in the canceler')
     wait_for(lambda: not s.canary_counts(), 'every start counted clean')
     wait_for(lambda: mirror_saved(s), 'the mirror saved')
     for count in (1, 2):
         s.kill_wireplumber()
         wait_for(lambda count=count: s.canary_counts().get(GTCRN_LABEL) == count
-                 and s.controls(CANCELER).get(control) == value, f'load {count} counted with {name} in it')
+                 and s.controls(CANCELER).get(RAW_LEAD) == 1919, f'load {count} counted with VoxLock in it')
     s.kill_wireplumber()
-    wait_for(lambda: str(s.metadata(DEVICES).get(mark)) == '1', f'the canary marks {name}')
+    wait_for(lambda: str(s.metadata(DEVICES).get(VOXLOCK_MARK)) == '1', 'the canary marks VoxLock')
     assert GTCRN_MARK not in s.metadata(DEVICES), s.metadata(DEVICES)
     told_canceler(s, True, 'on', 'the canceler loaded again')
-    refused = {'graph': 'original', 'fault': label}
-    wait_for(lambda: (s.capturing() or {}).get(MONO_MIC) == refused, f'capturing tells the fault of {name}')
-    assert s.cli('reset-faults') == label
+    refused = {'graph': 'original', 'fault': VOXLOCK_LABEL}
+    wait_for(lambda: (s.capturing() or {}).get(MONO_MIC) == refused, 'capturing tells the VoxLock fault')
+    assert s.cli('reset-faults') == VOXLOCK_LABEL
     s.set_entry(ECHO_CANCEL, None)
     told_canceler(s, False, 'off', 'the canceler off')
     s.set_entry(f'capture.{MONO_MIC}', None)
-    print(f'Canary: two WirePlumber crashes while the canceler holds a graph of {name} mark {name}, not GTCRN')
-
-
-def check_canceler_on_demand(s):
-    """The canceler loaded and no program recording a microphone: the
-    default microphone stays suspended while a tone plays, while a volume
-    meter reads it, while a program records what the output plays and while
-    one records another microphone. A recorder of the microphone runs it, and
-    so do one moved to it, one linked by hand and one of a loopback that
-    records it, until it leaves."""
-    for recorder in s.children:
-        if recorder.args[0] == 'pw-record' and recorder.poll() is None:
-            recorder.terminate()
-            recorder.wait(timeout=5)
-    if not s.props_of(STEREO_MIC):
-        s.create(**{'factory.name': 'audiotestsrc', 'node.name': STEREO_MIC, 'media.class': 'Audio/Source',
-                    'device.api': 'alsa', 'node.driver': True, 'audio.position': '[ FL FR ]', 'audio.channels': 2})
-    s.create(**{'factory.name': 'support.null-audio-sink', 'node.name': OUTPUT, 'media.class': 'Audio/Sink',
-                'device.api': 'alsa', 'audio.position': '[ FL FR ]', 'priority.driver': 1009})
-    s.run('pactl', 'set-default-source', MONO_MIC)
-    s.run('pactl', 'set-default-sink', OUTPUT)
-    s.set_entry(ECHO_CANCEL, {'mode': 'on'})
-    told_canceler(s, True, 'on', 'the canceler loaded')
-    s.start(['pw-cat', '--playback', '--target', OUTPUT, str(s.tmp / 'silence.wav')], 'player-on-demand')
-    wait_for(lambda: s.node_state(OUTPUT) == 'running', 'the output playing')
-    wait_for(lambda: s.node_state(MONO_MIC) == 'suspended', 'the microphone suspended while the output plays')
-    for what, target, props in (('a volume meter', MONO_MIC, {'stream.monitor': 'true'}),
-                                ('a recorder of the output', OUTPUT, {'stream.capture.sink': 'true'}),
-                                ('a recorder of another microphone', STEREO_MIC, {})):
-        name = 'qa-listener'
-        listener = s.start(['pw-record', '--target', target, '--properties', json.dumps({**props, 'node.name': name}),
-                            os.devnull], 'listener')
-        heard = CANCELER if target == MONO_MIC else target
-        wait_for(lambda heard=heard: links_into(s, name) == {heard}, f'{what} linked')
-        assert not routing.holds_for(lambda: s.node_state(MONO_MIC) != 'suspended', 0, 3), f'{what} runs the microphone'
-        listener.terminate()
-        listener.wait(timeout=5)
-    # No recorder arrives in either: one is patched by hand, one is moved.
-    patched = s.start(['pw-record', '--target', '0', '--properties', '{ node.name = qa-patched }', os.devnull],
-                      'recorder-patched')
-    wait_for(lambda: s.props_of('qa-patched'), 'the recorder nothing links')
-    assert links_into(s, 'qa-patched') == set()
-    s.run('pw-link', CANCELER, 'qa-patched')
-    wait_for(lambda: s.node_state(MONO_MIC) == 'running' and links_into(s, CANCELER_CAPTURE) == {MONO_MIC},
-             'a recorder linked by hand runs the microphone and the canceler')
-    s.run('pw-link', '-d', CANCELER, 'qa-patched')
-    wait_for(lambda: s.node_state(MONO_MIC) == 'suspended' and links_into(s, CANCELER_CAPTURE) == set(),
-             'the microphone suspended once it is unlinked by hand')
-    patched.terminate()
-    patched.wait(timeout=5)
-    other = s.start(['pw-record', '--target', STEREO_MIC, '--properties', '{ node.name = qa-moved }', os.devnull],
-                    'recorder-other')
-    wait_for(lambda: links_into(s, 'qa-moved') == {STEREO_MIC}, 'the recorder of another microphone')
-    for target, runs in ((MONO_MIC, True), (STEREO_MIC, False)):
-        s.run('pactl', 'move-source-output', str(s.props_of('qa-moved')['object.serial']), target)
-        wait_for(lambda runs=runs: links_into(s, CANCELER_CAPTURE) == ({MONO_MIC} if runs else set())
-                 and s.node_state(MONO_MIC) == ('running' if runs else 'suspended'), f'a recorder moved to {target}')
-    loopback = s.start(['pw-loopback', '--capture', MONO_MIC, '--capture-props', '{ node.passive = true }',
-                        '--playback-props', f'{{ node.name = {LOOPBACK_MIC} media.class = Audio/Source }}'], 'loopback')
-    wait_for(lambda: s.props_of(LOOPBACK_MIC), 'the loopback microphone')
-    for target in (MONO_MIC, LOOPBACK_MIC):
-        recorder = s.start(['pw-record', '--target', target, os.devnull], 'recorder-on-demand')
-        wait_for(lambda: s.node_state(MONO_MIC) == 'running' and links_into(s, CANCELER_CAPTURE) == {MONO_MIC},
-                 f'a recorder of {target} runs the microphone and the canceler')
-        recorder.terminate()
-        recorder.wait(timeout=5)
-        wait_for(lambda: s.node_state(MONO_MIC) == 'suspended' and links_into(s, CANCELER_CAPTURE) == set(),
-                 f'the microphone suspended once nothing records {target}')
-    for program in (loopback, other):
-        program.terminate()
-        program.wait(timeout=5)
-    s.set_entry(ECHO_CANCEL, None)
-    told_canceler(s, False, 'off', 'the canceler off')
-    print('Canceler: the microphone stays suspended while sound plays, is metered or is recorded and while another '
-          'microphone is, and runs only while a recorder of its own, moved, linked by hand or of a loopback, does')
-
-
-def check_told_kept(s):
-    """What another client clears or writes over comes back at the next change."""
-    wait_for(lambda: s.metadata().get('listening') and s.capturing(), 'both told')
-    told = {key: s.metadata()[key] for key in ('listening', 'capturing')}
-    s.run('pw-metadata', '-n', 'bigsound', '-d', '0', 'listening')
-    s.run('pw-metadata', '-n', 'bigsound', '0', 'capturing', '{}', 'Spa:String:JSON')
-    s.set_entry('capture.qa-absent', {'graph': 'original'})
-    wait_for(lambda: {key: s.metadata().get(key) for key in told} == told, 'both told again')
-    s.set_entry('capture.qa-absent', None)
-    print('Told: listening and capturing come back after another client cleared them')
+    print('Canary: two WirePlumber crashes while the canceler holds a graph of VoxLock mark VoxLock, not GTCRN')
 
 
 def silence_wav(seconds):
@@ -2032,22 +1679,17 @@ def scenario(s):
     check_graph_per_microphone(s)
     check_route_rekeys(s)
     check_noise_floor(s)
-    check_quiet_voice_kept(s)
     check_gate_switched_live(s)
     check_fault_blocks_microphones(s)
     check_entry_words(s)
     check_fault_blocks_output(s)
     check_switch_off(s)
     check_default_user(s)
-    check_volume_after_even_out(s)
-    check_low_microphone_leveled(s)
-    check_only_recorders_wake_the_level(s)
     check_settings_publish(s)
     check_lock_order(s)
     check_own_chains(s)
     check_dragged_every(s)
     check_every_preset(s)
-    check_learned_curve(s)
     check_canceler(s)
     check_canceler_after_setting(s)
     check_reference_physical(s)
@@ -2062,28 +1704,14 @@ def scenario(s):
     check_calibration_named(s)
     check_calibration_filtered(s)
     check_calibration_chain_edited(s)
-    check_calibration_learns_timbre(s)
     check_level_range_named(s)
     check_listen_back(s)
     kept = check_voxlock(s)
     # Last: they restart the session.
     check_sync_renders_chains(s)
     check_canary(s)
-    check_start_canary(s)
     check_voxlock_canary(s, kept)
-    if kept:
-        # check_voxlock_canary put the voice back.
-        check_canceler_optional_canary(s, 'VoxLock', VOXLOCK_LABEL, {
-            'graph': 'voice', 'model': 'dfn3-voxlock', 'params': {ATTENUATION: 30, RAW_LEAD: 1919}}, RAW_LEAD)
-    else:
-        print('Canary: VoxLock in the canceler skipped with check_voxlock')
-    if ISOLATOR_PLUGIN.exists():
-        check_canceler_optional_canary(s, 'Voice Isolator', ISOLATOR_LABEL, {
-            'graph': 'voice', 'model': 'voice-isolator', 'params': {'bigloud:ceiling_db': -3}}, 'bigloud:ceiling_db')
-    else:
-        print(f'Canary: Voice Isolator in the canceler skipped, {ISOLATOR_PLUGIN} is not installed')
-    check_canceler_on_demand(s)
-    check_told_kept(s)
+    check_canceler_voxlock_canary(s, kept)
     s.assert_no_alsa_path()
 
 

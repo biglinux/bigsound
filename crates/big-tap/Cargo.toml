@@ -1,6 +1,6 @@
 [package]
 name = "big-tap"
-description = "What BigLoud tells the rest of BigSound through shared memory: what an output plays, and what Even out adds"
+description = "What an output plays after BigSound's graph, handed from BigLoud to the window through a shared ring"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,7 +9,7 @@ publish = false
 repository.workspace = true
 
 [dependencies]
-# mmap of the shared files, which std has no call for.
+# mmap of the ring's file, which std has no call for.
 libc = "0.2"
 
 [dev-dependencies]

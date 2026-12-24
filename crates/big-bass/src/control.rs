@@ -110,11 +110,4 @@ pub mod hrtf {
         let scale = (voicing.power.powf(amount) / level).sqrt();
         (dry * scale, wet * scale)
     }
-
-    /// The gain of a side or rear speaker of 7.1 beside the blend of
-    /// [`blend_gains`]: the blend's pink-noise level, which those sets,
-    /// shipped at the dry path's level, then share.
-    pub fn surround_gain(voicing: &Voicing, amount: f64) -> f64 {
-        voicing.power.powf(amount / 2.0)
-    }
 }

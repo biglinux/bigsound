@@ -8,7 +8,7 @@ use std::time::Instant;
 use pipewire as pw;
 use pw::spa::param::ParamType;
 
-use super::watch::{watch_named_metadata, write_system_sounds};
+use super::watch::write_system_sounds;
 use super::{AudioCommand, Building, Watched, with_metadata};
 use crate::graph::{GlobalId, Graph, NodeKind, PortDirection};
 use crate::route::{Iec958Codec, Volume};
@@ -90,7 +90,6 @@ pub(super) fn apply(building: &Rc<Building>, command: &AudioCommand) {
         AudioCommand::SetMetadata { name, key, value } => {
             set_metadata(building, name, key, value.as_deref());
         }
-        AudioCommand::RereadMetadata { name } => reread_metadata(building, name),
         // Changed above, by `level_change`.
         AudioCommand::SetVolume { .. }
         | AudioCommand::SetMuted { .. }
@@ -120,30 +119,6 @@ fn set_metadata(building: &Building, name: &str, key: &str, value: Option<&str>)
     with_metadata(building, name, |metadata| {
         metadata.set_property(0, key, None, value);
     });
-}
-
-/// Bind metadata object `name` anew, one read as it is: its owner tells a
-/// new listener every entry.
-fn reread_metadata(building: &Rc<Building>, name: &str) {
-    let Some(id) = building.graph.borrow().metadata_id(name) else {
-        return;
-    };
-    let (core, registry) = (
-        building.core.borrow().clone(),
-        building.registry.borrow().clone(),
-    );
-    let (Some(core), Some(registry)) = (core, registry) else {
-        return;
-    };
-    let global = pw::registry::GlobalObject {
-        id,
-        permissions: pw::permissions::PermissionFlags::empty(),
-        type_: pw::types::ObjectType::Metadata,
-        version: 0,
-        props: None,
-    };
-    // In place of the listener and the proxy held so far, which go.
-    watch_named_metadata(building, &core, &registry, &global, name);
 }
 
 /// A level a command can change.
@@ -223,7 +198,6 @@ fn level_change(command: &AudioCommand) -> Option<(Level, LevelChange<'_>)> {
         | AudioCommand::HearingTone { .. }
         | AudioCommand::End { .. }
         | AudioCommand::SetMetadata { .. }
-        | AudioCommand::RereadMetadata { .. }
         | AudioCommand::Roundtrip
         | AudioCommand::Extension(_)
         | AudioCommand::Reconnect

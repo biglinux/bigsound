@@ -142,14 +142,11 @@ impl MicrophoneChains {
 /// The words of the microphone app's `set` for the chain, each a field of
 /// [`ChainView`]: the noise filter, on or off.
 pub const DENOISER: &str = "denoiser";
-/// The noise model, `dfn3`, `dpdfnet`, `voice-isolator` or
-/// `voice-isolator-vulkan`.
+/// The noise model, `dfn3` or `dpdfnet`.
 pub const MODEL: &str = "model";
 /// Only my voice, on or off: VoxLock keeps the person's recorded voice and
 /// removes other voices, after the noise filter or alone while it is off.
 pub const ONLY_MY_VOICE: &str = "only-my-voice";
-/// Whether the Voice Isolator rests while no one speaks, on or off.
-pub const PAUSE_IN_SILENCE: &str = "pause-in-silence";
 /// The noise filter's intensity, 0 to 100.
 pub const INTENSITY: &str = "mic-intensity";
 /// The compressor, on or off.
@@ -170,12 +167,6 @@ pub const EQUALIZER_CUSTOM: &str = "mic-eq-custom";
 /// Whether the equalizer's preamp takes back the loudness its points add
 /// (see [`big_eq::loudness_added_db`]), on or off.
 pub const EQUALIZER_AUTO_VOLUME: &str = "mic-eq-auto-volume";
-/// Whether the microphone plays the curve learned from the voice on it while
-/// [`EQUALIZER`] is off, on or off.
-pub const EQUALIZER_AUTOMATIC: &str = "mic-eq-automatic";
-/// The points learned that play in place of the equalizer's; shown, never
-/// set.
-pub const EQUALIZER_LEARNED: &str = "mic-eq-learned";
 
 /// The microphone app's master switch, on or off: off, no microphone
 /// plays a filter, its own chain's included, and echo cancellation stops.
@@ -323,8 +314,6 @@ pub struct ChainView {
     pub only_my_voice: bool,
     /// [`VOICE_SENSITIVITY`].
     pub voice_sensitivity: u8,
-    /// [`PAUSE_IN_SILENCE`].
-    pub pause_in_silence: bool,
     /// [`COMPRESSOR`].
     pub compressor: bool,
     /// [`COMPRESSOR_INTENSITY`].
@@ -339,10 +328,6 @@ pub struct ChainView {
     pub mic_eq_custom: Vec<EqPoint>,
     /// [`EQUALIZER_AUTO_VOLUME`].
     pub mic_eq_auto_volume: bool,
-    /// [`EQUALIZER_AUTOMATIC`].
-    pub mic_eq_automatic: bool,
-    /// [`EQUALIZER_LEARNED`]; empty while none plays.
-    pub mic_eq_learned: Vec<EqPoint>,
 }
 
 /// The microphone app's settings every microphone without a chain of its
@@ -566,22 +551,6 @@ pub fn voice_print() -> Result<VoicePrint, Error> {
         .map_err(|e| Error::Failed(format!("{} voice-print show: {e}", tool::MICROPHONE_CLI)))
 }
 
-/// The Voice Isolator's own program, of the optional voice-isolator-native.
-const VOICE_ISOLATOR: &str = "/usr/bin/voice-isolator-enhance";
-
-/// Whether the Voice Isolator runs on a graphics card here. It opens the
-/// card's driver, which can take a second.
-///
-/// # Errors
-///
-/// [`Error::Failed`] with the reason it does not, or when its program is not
-/// installed or predates the question.
-pub fn voice_isolator_gpu() -> Result<(), Error> {
-    tool::output(VOICE_ISOLATOR, &["--vulkan-device"], CHANGE_TIMEOUT)
-        .map(drop)
-        .map_err(|e| Error::Failed(e.to_string()))
-}
-
 /// Forget the recorded voice; every chain turns [`ONLY_MY_VOICE`] off
 /// first.
 ///
@@ -702,7 +671,6 @@ mod tests {
             MODEL,
             INTENSITY,
             ONLY_MY_VOICE,
-            PAUSE_IN_SILENCE,
             COMPRESSOR,
             COMPRESSOR_INTENSITY,
             EQUALIZER,
@@ -710,8 +678,6 @@ mod tests {
             EQUALIZER_POINTS,
             EQUALIZER_CUSTOM,
             EQUALIZER_AUTO_VOLUME,
-            EQUALIZER_AUTOMATIC,
-            EQUALIZER_LEARNED,
         ] {
             assert!(view.get(word).is_some(), "{word}");
         }

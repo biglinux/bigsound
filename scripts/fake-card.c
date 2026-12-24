@@ -216,11 +216,6 @@ static struct spa_pod *build_route(struct spa_pod_builder *b, struct card *card,
 		SPA_PARAM_ROUTE_description, SPA_POD_String(s->description),
 		SPA_PARAM_ROUTE_priority, SPA_POD_Int(100 - index),
 		SPA_PARAM_ROUTE_available, SPA_POD_Id(s->plugged ? SPA_PARAM_AVAILABILITY_yes : SPA_PARAM_AVAILABILITY_no), 0);
-	spa_pod_builder_prop(b, SPA_PARAM_ROUTE_info, 0);
-	spa_pod_builder_push_struct(b, &f[1]);
-	spa_pod_builder_add(b, SPA_POD_Int(1),
-		SPA_POD_String("route.hw-volume"), SPA_POD_String("true"), NULL);
-	spa_pod_builder_pop(b, &f[1]);
 	if (id == SPA_PARAM_EnumRoute) {
 		int device = s->device;
 		spa_pod_builder_add(b,

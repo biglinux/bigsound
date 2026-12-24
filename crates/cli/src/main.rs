@@ -151,7 +151,7 @@ enum Cmd {
     /// WirePlumber does
     Sync,
     /// Voice cleanup: remembered programs play through the noise filter
-    /// WirePlumber hosts (`voice stream` and the window choose single sounds)
+    /// WirePlumber hosts (single tabs are chosen in the window)
     Voice {
         #[command(subcommand)]
         cmd: VoiceCmd,
@@ -503,8 +503,8 @@ fn sync() -> Result<ExitCode> {
     Ok(ExitCode::SUCCESS)
 }
 
-/// `reset-faults`: remove every fault mark from the mirror and print the
-/// plugin of each.
+/// `reset-faults`: remove every fault mark from the mirror, under the
+/// files' lock, and print the plugin of each.
 fn reset_faults() -> Result<()> {
     for label in faults::reset(&mut connect()?)? {
         println!("{label}");
@@ -543,12 +543,6 @@ fn print_status(out: &mut impl Write, state: &State) -> std::io::Result<()> {
         if !state.device_key.is_empty() {
             writeln!(out, "key: {}", state.device_key)?;
         }
-    }
-    if state.scripts_outdated {
-        writeln!(
-            out,
-            "scripts: older than this BigSound; run systemctl --user restart wireplumber.service"
-        )?;
     }
     if state.enabled && !state.device.is_empty() {
         print_graph(out, state)?;
@@ -618,8 +612,6 @@ fn print_graph(out: &mut impl Write, state: &State) -> std::io::Result<()> {
     // A graph reports its controls once it has run.
     let graph = if state.profile == ORIGINAL && state.device_bluetooth {
         "the limiter alone (Original sound keeps it on Bluetooth)"
-    } else if state.device_multichannel {
-        "none (more than two channels: each plays as it comes)"
     } else if state.profile == ORIGINAL {
         "none (Original sound: the sound plays as it comes)"
     } else if state.live {
@@ -670,11 +662,7 @@ fn reset(yes: bool) -> Result<()> {
         std::io::stdout().flush()?;
         let mut answer = String::new();
         std::io::stdin().read_line(&mut answer)?;
-        let answer = answer.trim();
-        if !["y", "yes"]
-            .iter()
-            .any(|yes| answer.eq_ignore_ascii_case(yes))
-        {
+        if !matches!(answer.trim(), "y" | "Y" | "yes") {
             println!("nothing changed");
             return Ok(());
         }
@@ -1065,11 +1053,6 @@ mod tests {
             (
                 "dpdfnet-voxlock",
                 "filtered, noise model dpdfnet, then only my voice",
-            ),
-            ("voice-isolator", "filtered, noise model voice-isolator"),
-            (
-                "voice-isolator-voxlock",
-                "filtered, noise model voice-isolator, then only my voice",
             ),
         ] {
             let microphone = bigsound_core::metadata::Capturing {

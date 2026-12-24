@@ -144,26 +144,17 @@ fn check_microphones(report: &mut Report, state: &State) {
 /// the processed device.
 fn check_configuration(report: &mut Report, state: &State, dump: Option<&[serde_json::Value]>) {
     const ID: &str = "wireplumber.configuration";
-    if !state.configuration_loaded {
+    if state.configuration_loaded {
+        report.ok(ID, "WirePlumber runs BigSound's configuration", json!({}));
+        check_device(report, state, dump);
+    } else {
         report.problem(
             ID,
             "WirePlumber has not loaded BigSound's configuration, so no device is processed; \
              run systemctl --user restart wireplumber.service",
             json!({}),
         );
-        return;
     }
-    if state.scripts_outdated {
-        report.problem(
-            ID,
-            "WirePlumber still runs the scripts of an earlier BigSound; \
-             run systemctl --user restart wireplumber.service",
-            json!({"outdated": true}),
-        );
-    } else {
-        report.ok(ID, "WirePlumber runs BigSound's configuration", json!({}));
-    }
-    check_device(report, state, dump);
 }
 
 /// The check of the device in use's graph.
@@ -208,16 +199,9 @@ fn original_verdict(report: &mut Report, state: &State, name: &str) {
     } else {
         report.ok(
             ID,
-            &if state.device_multichannel {
-                format!(
-                    "device {name}: more than two channels, each as it comes, without \
-                     BigSound's graph"
-                )
-            } else {
-                format!(
-                    "device {name}: Original sound, the sound as it comes, without BigSound's graph"
-                )
-            },
+            &format!(
+                "device {name}: Original sound, the sound as it comes, without BigSound's graph"
+            ),
             graph_values(state, "original"),
         );
     }
@@ -417,7 +401,7 @@ mod tests {
         &'static str,
     );
 
-    const VERDICTS: [Case; 9] = [
+    const VERDICTS: [Case; 8] = [
         (
             "all good",
             |_| {},
@@ -431,13 +415,6 @@ mod tests {
             "idle",
             ExitCode::FAILURE,
             "systemctl --user restart wireplumber.service",
-        ),
-        (
-            "scripts of an earlier release",
-            |s| s.scripts_outdated = true,
-            "running",
-            ExitCode::FAILURE,
-            "scripts of an earlier BigSound",
         ),
         (
             "plugin failed",

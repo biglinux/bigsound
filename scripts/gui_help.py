@@ -68,17 +68,6 @@ def children(app):
     return sorted(found)
 
 
-def nothing_left(gui, app, starter):
-    """Wait for every process `starter` had the app start to end. One that ran
-    before, as `gui.idle_children` holds them, may have ended since."""
-    def started():
-        return [child for child in children(app) if child not in gui.idle_children]
-    try:
-        wait_for(lambda: not started(), 'its processes ended')
-    except AssertionError:
-        raise AssertionError(f'{starter} left {started()}') from None
-
-
 def is_inside(node, ancestor):
     while node is not None:
         if node == ancestor:
@@ -339,7 +328,7 @@ def assistant_text(gui, app, name, symptom=None):
     (gui.capture / f'{name}-{gui.theme}.txt').write_text(text, encoding='utf-8')
     captures.append(gui.shot(name + '-copied'))
     close_dialog(ASSISTANT_TITLE)
-    nothing_left(gui, app, 'the dialog')
+    wait_for(lambda: children(app) == gui.idle_children, 'nothing the dialog started is left')
     return captures
 
 
@@ -470,7 +459,7 @@ def support_report(gui, app, rule):
     open_row('Sem ninguém para ajudar agora?')
     captures += assistant_text(gui, app, 'help-assistant')
     close_dialog('Relatório para o suporte', REPORT_INTRO)
-    nothing_left(gui, app, 'the report')
+    wait_for(lambda: children(app) == gui.idle_children, 'nothing the report started is left')
     return captures
 
 

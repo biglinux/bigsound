@@ -74,7 +74,7 @@ fn route_write_round_trips() {
     );
 }
 
-/// No write goes past 200% or below silence, whichever way it is asked for.
+/// No write goes past 153% or below silence, whichever way it is asked for.
 #[test]
 fn writes_stop_at_the_limit() {
     let stereo = Volume {
@@ -82,10 +82,10 @@ fn writes_stop_at_the_limit() {
         muted: false,
         positions: Vec::new(),
     };
-    assert!((stereo.at_percent(400.0).percent() - 200.0).abs() < 0.01);
+    assert!((stereo.at_percent(400.0).percent() - 153.0).abs() < 0.01);
     assert!((stereo.at_percent(-5.0).percent()).abs() < 0.01);
     let wild = stereo.with_channels(&[9.0, -1.0, f32::NAN]);
-    assert!((wild.percent() - 200.0).abs() < 0.01);
+    assert!((wild.percent() - 153.0).abs() < 0.01);
     assert_eq!(&wild.channels[1..], &[0.0, 0.0]);
 }
 

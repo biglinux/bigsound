@@ -21,13 +21,8 @@ in the center and keeps the head's own crosstalk at the sides. Every set is then
 a dry path delayed by DRY_DELAY samples blends with it without combing (see
 `blend_delay`), which lets one fixed delay serve the whole grid.
 
-Writes data/hrir/sadie-<subject>-{side,rear}.wav too, the same four channels
-for the side and the rear speakers of 7.1 (SURROUND): under the equalizer
-and the move of the separated set at the front, so all speakers share one
-timbre, and at the level of the dry path (see `surround`).
-
-BigSound builds the sets of the grid from a SOFA file the person loads
-(crates/core/src/hrir.rs); a change to them goes there too, and its test
+BigSound builds the same sets from a SOFA file the person loads
+(crates/core/src/hrir.rs); a change here goes there too, and its test
 compares both on the SADIE II files.
 """
 import hashlib
@@ -58,9 +53,6 @@ INTENSE_TAPS = 1024
 # was tuned at; the elevations are those SADIE II measures in -20..40.
 AZIMUTHS = (15, 20, 25, 30, 35, 40, 45, 47, 50, 55, 60, 65, 70, 75, 80, 85, 90)
 ELEVATIONS = (-15, 0, 15, 30)
-# The speakers of 7.1 beside and behind the listener: name, azimuth in degrees.
-# ITU-R BS.2051 puts them at 90 to 110 and at 120 to 150.
-SURROUND = (('side', 100), ('rear', 140))
 # The sample every set's blend alignment lands on, and the delay of the dry
 # path in the graph: the KU100's intense set at 47° already sits there.
 DRY_DELAY = 99
@@ -191,34 +183,9 @@ def separated(paths):
     path, so a sound panned to one side reaches the far ear no louder than
     from two real speakers.
     """
-    return equalized(paths, mono_equalizer(paths))
-
-
-def mono_equalizer(paths):
-    """The minimum-phase filter that turns the smoothed mono power of `paths` into MONO_DB."""
     gain = np.sqrt(target_power(MONO_DB) / third_octave(mono_side(paths)[0]))
-    return minimum_phase(np.clip(gain, 10 ** -1.5, 10 ** 1.5), FFT)
-
-
-def equalized(paths, equalizer):
+    equalizer = minimum_phase(np.clip(gain, 10 ** -1.5, 10 ** 1.5), FFT)
     return tuple(np.convolve(x, equalizer)[:FFT] for x in paths)
-
-
-def pink(power):
-    """The pink-noise power of a response: its 1/3-octave power averaged over the 31 bands
-    from 20 Hz to 20 kHz."""
-    centers = np.round(1000 * 2 ** (np.arange(-17, 14) / 3) * FFT / RATE).astype(int)
-    return float(np.mean(third_octave(power)[centers]))
-
-
-def surround(measured, front, move):
-    """The pair `measured` beside or behind the listener under the equalizer of the pair in
-    `front` and its `move`, scaled so that pink noise from one of its speakers reaches both
-    ears with the power it has through the dry path."""
-    paths = equalized(measured, mono_equalizer(front))
-    paths = tuple(faded(shifted(x, move), INTENSE_TAPS) for x in paths)
-    power = sum(pink(abs(spectrum(x)) ** 2) for x in paths) / 2
-    return tuple(x / np.sqrt(power) for x in paths)
 
 
 def blend_delay(paths):
@@ -356,8 +323,6 @@ def build(sofa):
                 report(f'SOFA {azimuth}°', measured, reference)
                 report('Intense 47°', intense, 0)
                 report('Separated 47°', apart, 0)
-                for name, behind in SURROUND:
-                    files[f'sadie-{subject}-{name}.wav'] = surround(pair(behind, 0), measured, apart_move)
     print(f'{subject}: {len(files)} sets; moved {min(moves):+d} to {max(moves):+d} samples to blend at {DRY_DELAY}')
     print(f'{subject}: intense mono and side within {max(errors):.2f} dB of the targets, '
           f'separated mono within {max(mono_errors):.2f} dB, 30 Hz–16 kHz')
@@ -381,7 +346,7 @@ def main(arguments):
                 (out / name).write_bytes(data)
     if different:
         raise SystemExit(f'{len(different)} files differ from {out}, the first {different[0]}')
-    print(f'{"Checked" if check else "Wrote"} {out}/sadie-*.wav')
+    print(f'{"Checked" if check else "Wrote"} {out}/sadie-*-az*-el*-{{intense,separated}}.wav')
 
 
 if __name__ == '__main__':

@@ -3,9 +3,9 @@
 //!
 //! **A tap is not free and the cost is not CPU.** Taking `max(abs)` over a
 //! quantum is noise next to what the graph is already doing. What a tap costs is
-//! that it is a node with ports and links: churn in the graph every time a card
-//! opens. A tap is passive, so its device still suspends, except the one that
-//! wakes a microphone nothing records ([`crate::AudioCommand::WatchLevels`]).
+//! that it is a node with ports and links (churn in the graph every time a card
+//! opens), and that **a tap on a sink's monitor holds that device awake**, so a
+//! meter left running is a laptop that never suspends its sound card.
 //!
 //! So a tap exists only while a row that can have signal is on screen, and it
 //! goes when the row does. And it says whose it is from its very first frame:
@@ -207,6 +207,7 @@ fn tap_properties(
         // Never the reason a device stays awake or a graph keeps running,
         // unless asked to.
         "node.passive" => if wakes { "false" } else { "true" },
+        "stream.dont-remix" => "true",
         // That node or none, as pavucontrol's peak streams ask for it
         // (`PA_STREAM_DONT_MOVE`). Without these WirePlumber moves the tap
         // to the default output when its node goes, and turns a tap on the

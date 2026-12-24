@@ -81,11 +81,8 @@ post_upgrade() {
         fi
         echo '==>   systemctl --user daemon-reload'
         echo '==>   systemctl --user start bigsound-faults.path'
-    else
-        echo '==> A session open during the upgrade keeps the earlier BigSound in'
-        echo '==> its sound service until the next login. To finish now, run:'
+        echo '==>   systemctl --user restart wireplumber.service'
     fi
-    echo '==>   systemctl --user restart wireplumber.service'
 }
 
 pre_remove() {

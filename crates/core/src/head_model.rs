@@ -79,6 +79,27 @@ impl HeadModel {
                 .map(HeadModel::Bundled),
         }
     }
+
+    /// `self` as stored, or the default when it names a SOFA file that is
+    /// not; `source` says where it was read.
+    pub(crate) fn or_default(self, source: &std::path::Path) -> Self {
+        let HeadModel::Own { sofa } = &self else {
+            return self;
+        };
+        match heads::find(&sofa.sha256) {
+            Some(sofa) => HeadModel::Own { sofa },
+            None => {
+                crate::redact::warn(&format!(
+                    "{}: head model file '{}' ({}) is not in {}; playing the default",
+                    source.display(),
+                    sofa.name,
+                    sofa.sha256,
+                    heads::dir().display()
+                ));
+                HeadModel::default()
+            }
+        }
+    }
 }
 
 /// Where the virtual speakers stand, a point of the grid of

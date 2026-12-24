@@ -5,6 +5,7 @@
 use crate::layout::{text, tile_content};
 use crate::processing::set_class;
 use gtk::prelude::*;
+use libadwaita as adw;
 
 /// How the device in use is, as the pill's dot colors it.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -40,7 +41,13 @@ impl Pill {
             .accessible_role(gtk::AccessibleRole::Presentation)
             .build();
         let state = text(&["status-state"]);
-        let detail = text(&[]);
+        // Neither breaks inside a word when the card is narrow.
+        state.set_wrap(false);
+        let detail = gtk::Label::builder()
+            .xalign(0.0)
+            .ellipsize(gtk::pango::EllipsizeMode::End)
+            .max_width_chars(28)
+            .build();
         let root = gtk::Box::builder()
             .spacing(8)
             .valign(gtk::Align::Center)
@@ -64,11 +71,26 @@ impl Pill {
         }
         self.state.set_text(state);
         self.detail.set_text(detail);
+        self.detail.set_tooltip_text(Some(detail));
         self.root
             .update_property(&[gtk::accessible::Property::Label(&format!(
                 "{state}, {detail}"
             ))]);
     }
+}
+
+/// `pill` at the start and `meter` at the end of one line, or under it where
+/// the card has no room for both.
+pub(crate) fn status_line(pill: &Pill, meter: &impl IsA<gtk::Widget>) -> adw::WrapBox {
+    let line = adw::WrapBox::builder()
+        .child_spacing(16)
+        .line_spacing(12)
+        .justify(adw::JustifyMode::Spread)
+        .justify_last_line(true)
+        .build();
+    line.append(&pill.root);
+    line.append(meter);
+    line
 }
 
 /// A line of the card: `title` at the start, then `control`.

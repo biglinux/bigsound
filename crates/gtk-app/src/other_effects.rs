@@ -4,10 +4,10 @@
 //! from the warning, through pamac's own review of the removal.
 
 use crate::audio::{Audio, GraphFollower};
-use crate::{show_error, silence, tr};
+use crate::{show_error, show_error_then, silence, tr};
 use big_gtk_kit::alert::Alert;
 use big_os_kit::settings::config_home;
-use bigsound_audio::Graph;
+use bigsound_audio::{Graph, Node};
 use gtk::prelude::*;
 use gtk::{gio, glib};
 use libadwaita as adw;
@@ -59,6 +59,14 @@ impl Other {
         };
         config_home().join("bigsound").join(name)
     }
+}
+
+/// The name of the program that made `node`, one of [`Other::ALL`].
+pub(crate) fn owner(node: &Node) -> Option<&'static str> {
+    Other::ALL
+        .into_iter()
+        .find(|other| other.nodes().contains(&node.name.as_str()))
+        .map(Other::name)
 }
 
 /// The programs of [`Other::ALL`] with a node in `graph`.
@@ -148,12 +156,20 @@ fn warn_each(window: &adw::ApplicationWindow, mut others: Vec<Other>) {
                 if let Err(error) = big_os_kit::storage::atomic_write_private(&file, b"") {
                     // The system's words for the error are English: the log's.
                     eprintln!("bigsound-app: {}: {error}", file.display());
-                    show_error(
+                    let weak = window.downgrade();
+                    // The next warning would open over this one.
+                    show_error_then(
                         &window,
                         &tr("Could not save this choice"),
                         &tr("BigSound could not write {file}.")
                             .replace("{file}", &file.display().to_string()),
+                        move || {
+                            if let Some(window) = weak.upgrade() {
+                                warn_each(&window, others);
+                            }
+                        },
                     );
+                    return;
                 }
             }
             "remove" => remove_jamesdsp(&window),

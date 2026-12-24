@@ -61,7 +61,7 @@ impl VoiceCard {
     pub(super) fn new(link: &Weak<VoiceLink>) -> Rc<Self> {
         let updating = Rc::new(Cell::new(false));
         let (head, about) = head();
-        let quality = quality_group(&tr("Quality of Voice in the programs"));
+        let quality = quality_group(&tr("Quality of Voice in the programs"), false);
         let mut spec = Spec::new("intensity", "", "", 0.0, 100.0, 1.0, 1.0, Unit::Percent);
         spec.title = tr("Intensity of Voice in the programs");
         let (writes, shown) = (link.clone(), updating.clone());

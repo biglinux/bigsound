@@ -120,9 +120,7 @@ impl HeadphoneCorrection {
         let original = !state.takes_corrections();
         let headphone = state.headphone.as_ref();
         self.row.set_subtitle(&match (headphone, original) {
-            (_, true) => {
-                tr("Original sound plays no correction; choose another optimization to use one")
-            }
+            (_, true) => crate::targets::no_correction(state),
             (Some(headphone), false) => summary(headphone),
             (None, false) => invitation(),
         });

@@ -25,6 +25,15 @@ pub(crate) fn centered(words: &str, classes: &[&str]) -> gtk::Label {
     label
 }
 
+/// Whether the menu `button` opens. The toggle inside it too, which is what
+/// a screen reader reads: GTK tells it nothing of its parent's state.
+pub(crate) fn set_menu_usable(button: &gtk::MenuButton, usable: bool) {
+    button.set_sensitive(usable);
+    if let Some(toggle) = button.first_child() {
+        toggle.set_sensitive(usable);
+    }
+}
+
 /// `title` over `note`, which take the rest of their line.
 pub(crate) fn titled(title: &impl IsA<gtk::Widget>, note: &impl IsA<gtk::Widget>) -> gtk::Box {
     let words = gtk::Box::builder()

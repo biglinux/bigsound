@@ -57,6 +57,31 @@ fn step(line: &[u8]) -> Option<Step> {
     serde_json::from_slice(line).ok()
 }
 
+/// A recording that failed as `message` says in English: in the person's
+/// words where they can act on it, else with `message` under them.
+fn failed(message: &str) -> Ended {
+    match message {
+        "pw-cat stopped recording" | "the microphone sent no audio" => Ended::Failed(
+            tr("The microphone stopped sending sound. Check that it is connected and try again."),
+            None,
+        ),
+        "the microphone's settings changed during the recording" => Ended::Failed(
+            tr(
+                "A microphone setting changed during the recording. Try again and change nothing until it ends.",
+            ),
+            None,
+        ),
+        "another voice recording is running" => Ended::Failed(
+            tr("Your voice is being recorded in another window. Try again when it ends."),
+            None,
+        ),
+        message => Ended::Failed(
+            tr("Something went wrong while recording your voice."),
+            Some(message.to_owned()),
+        ),
+    }
+}
+
 /// How the recording ended, from the `last` step it told, whether it
 /// exited `succeeded`, and its `stderr`.
 fn ended(last: Option<&Step>, succeeded: bool, stderr: &str) -> Ended {
@@ -75,10 +100,7 @@ fn ended(last: Option<&Step>, succeeded: bool, stderr: &str) -> Ended {
         Some(Step::Failed {
             message: Some(message),
             ..
-        }) => Ended::Failed(
-            tr("Something went wrong while recording your voice."),
-            Some(message.clone()),
-        ),
+        }) => failed(message),
         _ => Ended::Failed(
             tr("Something went wrong while recording your voice."),
             Some(said.unwrap_or_else(|| tr("The microphone app stopped without saying why"))),
@@ -184,9 +206,7 @@ fn saved_page() -> (gtk::Box, gtk::Button, gtk::Button) {
     body.append(&calibration::big_icon("object-select-symbolic", "success"));
     body.append(&centered(&tr("Your voice was recorded"), &["title-2"]));
     body.append(&centered(
-        &tr(
-            "From now on, only your voice gets through. The recording stays on this computer only.",
-        ),
+        &tr("Only my voice turns on with it. The recording stays on this computer only."),
         &["dim-label"],
     ));
     // Saving switched Only my voice on, as the page says: Done closes.
@@ -420,7 +440,8 @@ impl Recording {
                 self.cause.set_text(cause);
                 self.detail.set_text(detail.as_deref().unwrap_or_default());
                 self.detail.set_visible(detail.is_some());
-                (FAILED, tr("Your voice was not recorded"), &self.try_again)
+                let said = format!("{}. {cause}", tr("Your voice was not recorded"));
+                (FAILED, said, &self.try_again)
             }
             Ended::Cancelled | Ended::Failed(..) => {
                 if let Some(dialog) = self.dialog.upgrade() {
@@ -488,10 +509,14 @@ mod tests {
             ended(Some(&failed("cancelled", None)), false, ""),
             Ended::Cancelled
         );
-        assert!(matches!(
-            ended(Some(&failed("voice-too-short", None)), false, "error: x"),
-            Ended::Failed(_, None)
-        ));
+        for (cause, message) in [
+            ("voice-too-short", None),
+            ("error", Some("pw-cat stopped recording")),
+            ("error", Some("another voice recording is running")),
+        ] {
+            let end = ended(Some(&failed(cause, message)), false, "error: x");
+            assert!(matches!(end, Ended::Failed(_, None)), "{message:?}");
+        }
         assert_eq!(
             ended(Some(&failed("error", Some("no microphone"))), false, ""),
             Ended::Failed(

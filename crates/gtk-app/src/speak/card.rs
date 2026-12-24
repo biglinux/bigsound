@@ -1,12 +1,15 @@
 //! Speak's first card: the microphone in use with its device menu over the
 //! accent, then whether it is ready with what its level means and the level
-//! in blocks, its volume with mute, Even out (the compressor, off at 0 %),
+//! in blocks, its volume with mute and whether it follows the voice, Even out
+//! (the compressor, off at 0 %),
 //! and the tiles "Hear my voice", "Adjust volume" and "Equalizer".
 use super::{ECHO_OFF, MicrophoneChain, Writer, switch_word};
 use crate::audio::Audio;
-use crate::client::Client;
+use crate::client::{Client, Command, send};
 use crate::controls::{Slider, Spec, Unit};
-use crate::device_card::{Pill, Readiness, in_use_card, line, line_title, tile, tiles};
+use crate::device_card::{
+    Pill, Readiness, in_use_card, line, line_title, status_line, tile, tiles,
+};
 use crate::device_head::DeviceHead;
 use crate::devices::{calibration, listen_back::ListenBack};
 use crate::layout::text;
@@ -16,6 +19,7 @@ use crate::tr;
 use crate::volume_line::VolumeLine;
 use bigsound_audio::{GlobalId, Graph, NodeKind};
 use bigsound_core::microphone_chains::{COMPRESSOR, COMPRESSOR_INTENSITY, Owner};
+use bigsound_core::microphone_leveling::Leveling;
 use bigsound_core::state::State;
 use gtk::prelude::*;
 use std::cell::{Cell, RefCell};
@@ -26,7 +30,7 @@ fn even_out_about() -> gtk::MenuButton {
     let about = text(&[]);
     about.set_max_width_chars(40);
     about.set_text(&tr(
-        "Brings loud and quiet speech closer together, as a compressor does. At 0 % it is off.",
+        "Brings your voice to the ideal volume, as on the radio: raises it when it is low and lowers it when it is loud. At 0% it is off.",
     ));
     about.set_margin_top(6);
     about.set_margin_bottom(6);
@@ -48,6 +52,8 @@ pub(super) struct MicrophoneCard {
     pill: Pill,
     meter: Meter,
     volume: Rc<VolumeLine>,
+    /// The volume follows the voice, whichever filters are on.
+    automatic: gtk::Switch,
     /// Even out: the compressor's intensity, off at 0.
     even_out: Rc<Slider>,
     /// Whether the compressor of the chain shown runs, and whose chain that is.
@@ -68,17 +74,38 @@ impl MicrophoneCard {
         let head = DeviceHead::new(NodeKind::Source, (audio, client));
         let pill = Pill::new();
         let meter = Meter::new(Size::Segments, &tr("Microphone not in use now"));
-        meter.set_hexpand(true);
-        meter.set_halign(gtk::Align::End);
         meter.set_valign(gtk::Align::Center);
-        let status = gtk::Box::builder().spacing(16).build();
-        status.append(&pill.root);
-        status.append(&meter);
+        let status = status_line(&pill, &meter);
         let titles = gtk::SizeGroup::new(gtk::SizeGroupMode::Horizontal);
         let volume = VolumeLine::new(false, audio);
-        // The pill says when it is muted; the sidebar and the system menu mute it.
-        volume.mute.set_visible(false);
         let volume_line = line(&line_title(&tr("Volume"), &titles), &volume.root);
+        let automatic = gtk::Switch::builder().valign(gtk::Align::Center).build();
+        let automatic_words = tr("Adjust the volume automatically");
+        automatic.update_property(&[gtk::accessible::Property::Label(&automatic_words)]);
+        let automatic_title = gtk::Label::builder()
+            .label(automatic_words)
+            .xalign(0.0)
+            .hexpand(true)
+            .wrap(true)
+            .build();
+        let kept = gtk::Label::builder()
+            .label(calibration::timbre_notice())
+            .xalign(0.0)
+            .wrap(true)
+            .wrap_mode(gtk::pango::WrapMode::WordChar)
+            .css_classes(["dim-label", "caption"])
+            .build();
+        automatic
+            .bind_property("active", &kept, "visible")
+            .sync_create()
+            .build();
+        let automatic_words = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .hexpand(true)
+            .build();
+        automatic_words.append(&automatic_title);
+        automatic_words.append(&kept);
+        let automatic_line = line(&automatic_words, &automatic);
         let weak_writer = Rc::downgrade(writer);
         let mut spec = Spec::new(
             COMPRESSOR_INTENSITY,
@@ -137,6 +164,7 @@ impl MicrophoneCard {
             &[
                 status.upcast_ref(),
                 volume_line.upcast_ref(),
+                automatic_line.upcast_ref(),
                 gtk::Separator::new(gtk::Orientation::Horizontal).upcast_ref(),
                 even_line.upcast_ref(),
                 gtk::Separator::new(gtk::Orientation::Horizontal).upcast_ref(),
@@ -154,6 +182,7 @@ impl MicrophoneCard {
             pill,
             meter,
             volume,
+            automatic,
             even_out,
             compressing: Cell::new(false),
             compressing_of: RefCell::default(),
@@ -164,11 +193,22 @@ impl MicrophoneCard {
             stopped: Cell::new(false),
         });
         card_weak.replace(Rc::downgrade(&card));
-        let (weak, client) = (Rc::downgrade(&card), client.clone());
+        let (weak, adjusted) = (Rc::downgrade(&card), client.clone());
         card.adjust.connect_clicked(move |button| {
             if let Some(card) = weak.upgrade() {
                 let (name, device) = card.microphone.borrow().clone();
-                calibration::open(button, &name, &device, &client);
+                calibration::open(button, &name, &device, &adjusted);
+            }
+        });
+        let (weak, client) = (Rc::downgrade(&card), client.clone());
+        let writer = Rc::downgrade(writer);
+        card.automatic.connect_active_notify(move |automatic| {
+            if let (Some(card), Some(writer)) = (weak.upgrade(), writer.upgrade())
+                && !writer.updating.get()
+            {
+                let microphone = card.microphone.borrow().0.clone();
+                let command = Command::AutomaticVolume(microphone, automatic.is_active());
+                send(&client, automatic, command);
             }
         });
         card
@@ -243,6 +283,19 @@ impl MicrophoneCard {
         }
     }
 
+    /// Whether the volume of the microphone in use follows the voice, as
+    /// `state` tells.
+    pub(super) fn show_automatic(&self, state: &State) {
+        let name = &self.microphone.borrow().0;
+        let leveling = state.levels.get(name).copied();
+        let automatic = leveling.unwrap_or_else(|| Leveling::unset(name)).automatic;
+        // With the settings unread, the switch would show a default as the
+        // person's choice.
+        self.automatic
+            .set_sensitive(!name.is_empty() && state.levels_error.is_none());
+        big_gtk_kit::switch::set_active(&self.automatic, !name.is_empty() && automatic);
+    }
+
     /// The microphone in use in `graph`, or that PipeWire is away.
     pub(super) fn show(self: &Rc<Self>, graph: Option<&Graph>) {
         self.stopped.set(graph.is_none());
@@ -307,6 +360,8 @@ impl MicrophoneCard {
             (Readiness::Missing, tr("No input"))
         } else if self.volume.muted() {
             (Readiness::Muted, tr("Muted"))
+        } else if !self.volume.heard() {
+            (Readiness::Muted, tr("Volume at 0%"))
         } else {
             (Readiness::Ready, tr("Ready"))
         };

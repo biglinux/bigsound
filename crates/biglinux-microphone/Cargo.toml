@@ -59,6 +59,9 @@ big-os-kit.workspace = true
 bigsound-core = { path = "../core" }
 # The equalizer's points and loudness, which BigEq's plugin plays.
 big-eq = { path = "../big-eq" }
+big-loud = { path = "../big-loud" }
+# What Even out adds to a microphone, told by BigLoud's plugin.
+big-tap = { path = "../big-tap" }
 bigsound-audio = { path = "../audio" }
 
 [dev-dependencies]

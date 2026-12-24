@@ -33,6 +33,8 @@ pub struct NoiseReductionConfig {
     pub voice_gate_depth_db: u8,
     /// How readily the gate's detector hears a voice, 1..=5 (3 = normal).
     pub voice_sensitivity: u8,
+    /// The Voice Isolator's network rests while its detector hears no speech.
+    pub pause_in_silence: bool,
     /// How hard the plugin's silence expander ducks the residual floor in pauses,
     /// in dB (0 = off). The plugin caps it by the attenuation limit.
     pub silence_depth: u8,
@@ -76,9 +78,12 @@ pub const CALIBRATION_TARGET_DBFS: f32 = -9.0;
 pub struct DeviceCalibration {
     /// Capture volume the quick pass settled on (the `wpctl` fraction, 0..=3).
     pub volume: f32,
-    /// The window a daemon may move inside, from the advanced two-point pass:
-    /// speaking far away sets the loud end, speaking close sets the quiet end.
-    /// Both or neither: one bound alone describes no window.
+    /// Whether the level daemon moves the volume; `None` while nobody chose
+    /// (see [`MicCalibrationConfig::follows`]).
+    pub automatic: Option<bool>,
+    /// The limits the daemon moves inside, drawn by hand or by the two-point
+    /// pass: speaking far away sets the loud end, speaking close the quiet
+    /// one. Both or neither: one bound alone describes no window.
     pub min_volume: Option<f32>,
     pub max_volume: Option<f32>,
     /// What this person's voice looked like while it was being measured, so a
@@ -135,6 +140,7 @@ impl DeviceCalibration {
     pub fn start_round(&mut self, volume: f32, voice: Option<VoiceEvidence>) {
         *self = Self {
             volume,
+            automatic: self.automatic,
             ..Self::default()
         };
         if let Some(voice) = voice {
@@ -250,6 +256,10 @@ impl DeviceCalibration {
         if low >= high {
             return Err("the lowest level must be below the highest".into());
         }
+        // Read as whole percentages, where these two are one level.
+        if low_percent.round() >= high_percent.round() {
+            return Err("the two levels must be at least 1% apart".into());
+        }
         self.min_volume = Some(low);
         self.max_volume = Some(high);
         Ok(())
@@ -313,11 +323,18 @@ pub struct MicCalibrationConfig {
 }
 
 impl MicCalibrationConfig {
-    /// Whether some microphone has a [`DeviceCalibration::window`], which is
-    /// what the level daemon runs for.
+    /// Whether the level daemon moves the volume of the microphone `name`, a
+    /// `node.name`: what the person chose, else yes where they drew limits
+    /// or where [`leveled_by_default`](bigsound_core::microphone_leveling::leveled_by_default).
     #[must_use]
-    pub fn any_window(&self) -> bool {
-        self.devices.values().any(|d| d.window().is_some())
+    pub fn follows(&self, name: &str) -> bool {
+        let device = self.devices.get(name);
+        device
+            .and_then(|device| device.automatic)
+            .unwrap_or_else(|| {
+                device.is_some_and(|device| device.window().is_some())
+                    || bigsound_core::microphone_leveling::leveled_by_default(name)
+            })
     }
 }
 
@@ -454,13 +471,20 @@ impl NoiseReductionConfig {
     }
 
     /// The voice gate's ports beside the attenuation: the sensitivity, and
-    /// DPDFNet's depth, which DFN3 takes with its extension controls. The
-    /// plugin follows both while its gate runs; whether it runs is decided as
-    /// it starts, so moving the depth between 0 and above 0 loads the graph
-    /// again.
+    /// DPDFNet's depth, which DFN3 takes with its extension controls; on the
+    /// Voice Isolator, which has no gate, whether it rests in the pauses. The plugin follows both while
+    /// its gate runs; whether it runs is decided as it starts, so moving the
+    /// depth between 0 and above 0 loads the graph again.
     #[must_use]
     pub fn voice_gate_controls(&self, gate: bool) -> Vec<(&'static str, f64)> {
         let mut controls = Vec::new();
+        if !self.model.has_voice_gate() {
+            controls.push((
+                "Pause in silence",
+                f64::from(u8::from(self.pause_in_silence)),
+            ));
+            return controls;
+        }
         if !self.model.is_dfn3() {
             controls.push(("Voice gate depth (dB)", self.gate_depth(gate)));
         }
@@ -499,6 +523,7 @@ impl Default for NoiseReductionConfig {
             strength: STRENGTH_DEFAULT,
             voice_gate_depth_db: VOICE_GATE_DEPTH_DEFAULT,
             voice_sensitivity: NoiseModel::default().voice_sensitivity(),
+            pause_in_silence: false,
             silence_depth: SILENCE_DEPTH_DEFAULT,
             min_snr_override_db: None,
             post_filter_beta: 0.0,
@@ -668,6 +693,15 @@ mod tests {
         );
         assert_eq!(nr.dfn_extension_controls(true), []);
         assert_eq!(nr.attenuation_controls(100.0, true).len(), 1);
+        nr.model = NoiseModel::VoiceIsolator;
+        assert_eq!(nr.voice_gate_controls(true), [("Pause in silence", 0.0)]);
+        nr.pause_in_silence = true;
+        assert_eq!(nr.voice_gate_controls(true), [("Pause in silence", 1.0)]);
+        assert_eq!(
+            nr.attenuation_controls(100.0, true),
+            [("Attenuation Limit (dB)", 100.0)]
+        );
+        nr.model = NoiseModel::Dpdfnet;
         nr.min_snr_override_db = Some(-15.0);
         nr.silence_depth = 40;
         assert_eq!(nr.min_snr_gate_db(true), -15.0);
@@ -725,6 +759,7 @@ mod tests {
         for (model, full, half) in [
             (NoiseModel::Dfn3, 30.0, 8.3),
             (NoiseModel::Dpdfnet, 48.0, 9.5),
+            (NoiseModel::VoiceIsolator, 100.0, 10.0),
         ] {
             assert_eq!(model.attenuation_db(0.0), 0.0);
             assert_eq!(model.attenuation_db(1.0), full);
@@ -778,6 +813,24 @@ mod tests {
             point.gain = gain;
         }
         played
+    }
+
+    /// On until somebody turns it off, except in a pro-audio profile; limits
+    /// drawn before the choice existed mean yes, and a new measurement keeps
+    /// what was chosen.
+    #[test]
+    fn microphones_followed_by_default() {
+        const PRO: &str = "alsa_input.usb-x.pro-input-0";
+        let mut kept = MicCalibrationConfig::default();
+        assert!(kept.follows("alsa_input.pci-0.analog-stereo"));
+        assert!(!kept.follows(PRO));
+        let device = kept.devices.entry(PRO.into()).or_default();
+        device.set_window_percent(80.0, 120.0).unwrap();
+        assert!(kept.follows(PRO));
+        let device = kept.devices.entry(PRO.into()).or_default();
+        device.automatic = Some(false);
+        device.start_round(1.0, None);
+        assert!(!kept.follows(PRO));
     }
 
     fn denoised(dbfs: f32, tilt_db: f32) -> VoiceEvidence {
@@ -954,6 +1007,10 @@ mod tests {
         assert_eq!(device.window(), Some((1.2, 2.0)));
         assert!(device.set_window_percent(200.0, 120.0).is_err(), "inverted");
         assert!(device.set_window_percent(150.0, 150.0).is_err(), "no width");
+        assert!(
+            device.set_window_percent(50.6, 50.9).is_err(),
+            "one percentage once rounded"
+        );
         assert!(
             device.set_window_percent(10.0, 400.0).is_err(),
             "past the actuator"

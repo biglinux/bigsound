@@ -308,7 +308,7 @@ fn manual_change_holds_and_resets() {
     assert_eq!(c.policy.current_gain_db(), 0.0);
     assert_eq!(c.applied_volume(), 0.7);
     c.interrupt();
-    for i in 0..1200 {
+    for i in 0..(HAND_REST_S / DT) as usize - 1 {
         let step = c.observe(peak(i, 20.0), DT, false, true).unwrap();
         assert_eq!(step.decision.state, "manual_hold");
         assert!(step.requested_volume.is_none());
@@ -431,7 +431,12 @@ fn hiss_vetoes_boost_only_when_heard() {
     speak(&mut vetoed);
     let mut delivered_clean = SourceController::new(1.0, -12.0, None).unwrap();
     speak(&mut delivered_clean);
-    assert!(vetoed.applied_db() < 8.0, "vetoed {}", vetoed.applied_db());
+    // The ceiling sits 10 dB over the hiss.
+    assert!(
+        vetoed.applied_db() <= 10.0,
+        "vetoed {}",
+        vetoed.applied_db()
+    );
     assert!(
         delivered_clean.applied_db() > 12.0,
         "clean {}",
@@ -493,6 +498,17 @@ fn external_low_change_stays_valid() {
         let step = controller.observe(0.0, 0.05, false, true).unwrap();
         assert!(step.requested_volume.is_none());
     }
+}
+
+/// Guards: regression: under load a write may land after its readback, and
+/// the volume that comes then is the daemon's own.
+#[test]
+fn late_write_keeps_wheel() {
+    let mut controller = SourceController::new(1.0, -12.0, None).unwrap();
+    controller.acknowledge_volume(1.2, 1.0).unwrap();
+    assert!(!controller.external_volume_change(1.2).unwrap());
+    assert_eq!(controller.applied_volume(), 1.2);
+    assert!(controller.external_volume_change(1.0).unwrap());
 }
 
 /// Settle on a voice at -30 dBFS at unity, inside a window that leaves room
@@ -658,4 +674,204 @@ fn loud_voice_never_raised() {
         loudest <= bigsound_audio::ALMOST_TOO_LOUD_DBFS,
         "loudest frame at {loudest:.2} dBFS"
     );
+}
+
+/// A controller with no limits drawn, recording at `volume`.
+fn recording(volume: f32) -> SourceController {
+    let mut c = SourceController::new(volume, -9.0, None).unwrap();
+    c.begin_capture();
+    background(&mut c, -80.0);
+    c
+}
+
+/// Guards: regression: a distant voice heard first raises the volume only as
+/// far as the person's own voice then stays clear of distortion.
+#[test]
+fn distant_first_voice_bounded() {
+    let mut c = recording(1.0);
+    for i in 0..1000 {
+        tick(&mut c, peak(i, -45.0));
+    }
+    assert!(c.applied_db() <= 12.1, "{}", c.applied_db());
+    for i in 0..300 {
+        tick(&mut c, peak(i, -15.0));
+    }
+    assert!((c.applied_db() - 6.0).abs() < 3.0, "{}", c.applied_db());
+}
+
+/// The bound of an unproven voice lifts for a weak microphone whose person
+/// keeps speaking.
+#[test]
+fn weak_microphone_unbounded_once_proven() {
+    let mut c = recording(1.0);
+    for i in 0..3000 {
+        tick(&mut c, peak(i, -34.0));
+    }
+    assert!((c.applied_db() - 25.0).abs() < 3.0, "{}", c.applied_db());
+}
+
+/// Guards: regression: what the noise filter leaves of an empty room moves no
+/// volume, a level kept of the person or not.
+#[test]
+fn room_murmur_moves_nothing() {
+    for kept in [None, Some(-20.0)] {
+        let mut c = SourceController::new(1.0, -9.0, None).unwrap();
+        if let Some(level) = kept {
+            c.remember_voice(level);
+        }
+        c.begin_capture();
+        background(&mut c, -100.0);
+        for i in 0..2400 {
+            tick(&mut c, peak(i, -62.0));
+        }
+        assert!(c.applied_db().abs() < 1e-9, "{kept:?}: {}", c.applied_db());
+    }
+}
+
+/// A microphone found at 30% needs no proof of who speaks to come back to
+/// 100%.
+#[test]
+fn low_microphone_rises_at_once() {
+    let mut c = recording(0.3);
+    for i in 0..400 {
+        tick(&mut c, peak(i, -15.0));
+    }
+    assert!(c.applied_volume() > 0.95, "{}", c.applied_volume());
+}
+
+/// Guards: regression: a volume write that times out and lands late leaves
+/// the automatic volume running.
+#[test]
+fn failed_write_recovers() {
+    let mut c = recording(1.0);
+    for i in 0..1200 {
+        tick(&mut c, peak(i, -15.0));
+    }
+    c.actuator_fault();
+    for i in 0..100 {
+        let step = tick(&mut c, peak(i, -15.0));
+        assert_eq!(step.requested_volume, None);
+    }
+    let heard = c.heard_voice().unwrap();
+    c.recover(0.6).unwrap();
+    assert!((c.heard_voice().unwrap() - heard).abs() < 1e-6);
+    background(&mut c, -80.0);
+    for i in 0..600 {
+        tick(&mut c, peak(i, -15.0));
+    }
+    assert!((c.applied_db() - 6.0).abs() < 3.0, "{}", c.applied_db());
+}
+
+/// A volume set by hand, too low or too high for the voice, is leveled from
+/// there within the same capture.
+#[test]
+fn hand_set_volume_levels_again() {
+    // The voice needs 6 dB to reach the target.
+    for volume in [0.5, 1.45] {
+        let mut c = recording(1.0);
+        for i in 0..1200 {
+            tick(&mut c, peak(i, -15.0));
+        }
+        c.external_volume_change(volume).unwrap();
+        for i in 0..1200 {
+            tick(&mut c, peak(i, -15.0));
+        }
+        assert!(
+            (c.applied_db() - 6.0).abs() < 3.0,
+            "{volume}: {}",
+            c.applied_db()
+        );
+    }
+}
+
+/// The microphone moved away and the person raised its volume: the voice kept
+/// from before does not bring it back down.
+#[test]
+fn hand_raised_volume_follows_farther_voice() {
+    let mut c = recording(1.0);
+    for i in 0..1200 {
+        tick(&mut c, peak(i, -15.0));
+    }
+    c.external_volume_change(1.5).unwrap();
+    for i in 0..1200 {
+        tick(&mut c, peak(i, -35.0));
+    }
+    assert!(c.applied_volume() > 1.5, "{}", c.applied_volume());
+}
+
+/// The microphone's own knob turned down 15 dB: once the quieter voice is
+/// known to be the person's, the volume makes up for it, the bound of an
+/// unproven voice included. Until then it stays.
+#[test]
+fn turned_down_microphone_made_up_for() {
+    let mut c = recording(1.0);
+    for i in 0..600 {
+        tick(&mut c, peak(i, -15.0));
+    }
+    let before = c.applied_db();
+    let mut speaker = None;
+    for i in 0..400 {
+        speaker = tick(&mut c, peak(i, -30.0)).speaker.or(speaker);
+    }
+    assert_eq!(speaker, Some(Speaker::Quieter));
+    assert!((c.applied_db() - before).abs() < 1.0, "{}", c.applied_db());
+    c.person_is_quieter();
+    for i in 0..600 {
+        tick(&mut c, peak(i, -30.0));
+    }
+    assert!((c.applied_db() - 21.0).abs() < 3.0, "{}", c.applied_db());
+}
+
+/// The level heard at one volume is the same voice at another: what the next
+/// capture starts from.
+#[test]
+fn voice_kept_whatever_the_volume() {
+    let mut c = recording(0.6);
+    for i in 0..600 {
+        tick(&mut c, peak(i, -15.0));
+    }
+    let heard = c.heard_voice().unwrap();
+    assert!((heard + 15.0).abs() < 3.0, "{heard}");
+    let mut next = recording(1.5);
+    next.remember_voice(heard);
+    let start = next.applied_db();
+    for i in 0..500 {
+        tick(&mut next, peak(i, -40.0));
+    }
+    assert!(next.applied_db() <= start + 0.5, "{}", next.applied_db());
+    assert_eq!(next.heard_voice(), None, "only a distant voice spoke");
+}
+
+/// Even out brings the voice to its loudness before PipeWire's part of the
+/// volume: a soft voice raises nothing past 100%, and a volume left above
+/// comes back at once, with nobody speaking.
+#[test]
+fn volume_never_undoes_even_out() {
+    for (software_only, started, expected) in
+        [(false, 1.5, 1.0), (true, 0.6, 1.0), (true, 1.5, 1.0)]
+    {
+        let mut c = SourceController::new(started, -9.0, None).unwrap();
+        c.follow_even_out(true, software_only);
+        let step = c.observe(-90.0, 0.05, false, true).unwrap();
+        assert_eq!(step.requested_volume, Some(expected), "{started}");
+    }
+    let mut c = SourceController::new(1.0, -9.0, None).unwrap();
+    c.follow_even_out(true, false);
+    c.begin_capture();
+    for i in 0..1200 {
+        let voice = -40.0 + [-6.0, -3.0, 0.0, -3.0][(i / 3) % 4];
+        let step = c.observe(voice, 0.05, false, true).unwrap();
+        assert_eq!(step.requested_volume.filter(|&v| v > 1.0), None);
+    }
+}
+
+/// Limits drawn above 100% give way to Even out instead of faulting.
+#[test]
+fn drawn_limits_yield_to_even_out() {
+    let mut c = SourceController::new(1.3, -9.0, None).unwrap();
+    c.set_window(1.2, 1.5);
+    c.follow_even_out(true, false);
+    let step = c.observe(-90.0, 0.05, false, true).unwrap();
+    assert_eq!(step.requested_volume, Some(1.0));
+    c.acknowledge_volume(1.0, 1.0).unwrap();
 }

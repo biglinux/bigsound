@@ -14,10 +14,13 @@ PlasmoidItem {
     // The programs whose noise can be removed; null until the popup reads them.
     property var hearing: null
     property string hearingText: ""
+    property bool hearingFailed: false
     property string failure: ""
     property bool busy: false
-    // The change that runs, how it went, and the reads the controls wait for.
+    // The change that runs, the last one, how it went, and the reads the
+    // controls wait for.
     property string running: ""
+    property string changed: ""
     // {program, serial, enabled, always} when it is of noise removal.
     property var changedProgram: null
     property int exitCode: 0
@@ -28,19 +31,31 @@ PlasmoidItem {
     property int watcherBackoff: 1000
     // Reads asked for while one ran: that one may predate the change.
     property var readAgain: ({})
+    // The source each read last ran as, and when.
+    property var asked: ({})
 
     readonly property bool loading: mic === null && !statusFailed
     readonly property bool attention: statusFailed || (mic !== null && Status.needsAttention(mic))
     readonly property bool anyEnabled: mic !== null && (mic.micEnabled || mic.outputEnabled)
     readonly property string iconName: attention ? "bigsound-noise-attention" : (anyEnabled ? "bigsound-noise" : "bigsound-noise-off")
+    readonly property bool micAttention: statusFailed || (mic !== null && Status.micNeedsAttention(mic))
+    readonly property string notReadyText: i18nd("biglinux-microphone", "Some audio filters are not ready. Open settings to check them.")
     // One line that says what the microphone filter is doing.
-    readonly property string stateText: {
+    readonly property string micText: {
         if (statusFailed) return i18nd("biglinux-microphone", "Could not read the microphone status. Open settings for details.")
         if (mic === null) return ""
-        if (Status.needsAttention(mic)) return i18nd("biglinux-microphone", "Some audio filters are not ready. Open settings to check them.")
+        if (micAttention) return notReadyText
         if (!mic.micEnabled) return i18nd("biglinux-microphone", "Off")
+        if (!mic.micPresent) return i18nd("biglinux-microphone", "No microphone connected")
         if (!mic.micRunning) return i18nd("biglinux-microphone", "Records without filters")
         return i18nd("biglinux-microphone", "Cleans your voice for calls and recordings")
+    }
+    // The same away from the card's title, what is heard included.
+    readonly property string stateText: {
+        if (attention && !micAttention) return notReadyText
+        if (mic === null || micAttention || mic.micEnabled) return micText
+        return mic.outputEnabled ? i18nd("biglinux-microphone", "Microphone filter off. Noise is removed from what you hear.")
+            : i18nd("biglinux-microphone", "Microphone filter off")
     }
 
     readonly property string microphoneCli: "/usr/bin/biglinux-microphone-cli"
@@ -50,24 +65,45 @@ PlasmoidItem {
     // kstart returns once the window started, so the source ends and the
     // next Open settings… runs again, raising the window already open.
     readonly property string openConfigCommand: "kstart -- /usr/bin/bigsound-app"
+    // WirePlumber loads the scripts an update installed. The command ends once
+    // bigsound-sync.service, which follows WirePlumber's restart, published the
+    // settings again, so the state read after it is not the restart's.
+    readonly property string restartCommand: "systemctl --user restart wireplumber.service && systemctl --user start bigsound-sync.service"
     // The state is read when the applet loads, when the saved settings change,
-    // when an action finishes and when the popup opens. A program that starts to
-    // play and a filter that fails change none of these files: the open popup
-    // asks again for the programs.
-    // The files are replaced through temporary ones beside them, and the locks
+    // when a filter fails or is reset, when an action finishes and when the
+    // popup opens. A program that starts to play and a microphone unplugged
+    // change none of these files: the open popup asks again.
+    // A filter that fails leaves a file in the faults folder, and Try again
+    // makes one there. The settings are replaced through temporary ones beside them, and the locks
     // are touched on every save, so only their names are watched. Missing
     // optional tools stop this lane; other failures back off instead of
     // spawning every 100 ms.
-    readonly property string watchCommand: "sh -c 'command -v inotifywait >/dev/null 2>&1 || exit 78; c=\"${XDG_CONFIG_HOME:-$HOME/.config}\"; test -d \"$c/biglinux-microphone\" || exit 75; set -- \"$c/biglinux-microphone\"; test -d \"$c/bigsound\" && set -- \"$@\" \"$c/bigsound\"; exec inotifywait -q --include \"/(settings[.]json|enabled|device-controls[.]json|microphone-chains[.]json|voice-programs[.]json)$\" -e close_write,moved_to,create,delete --format=%f \"$@\" 2>/dev/null'"
+    readonly property string watchCommand: "sh -c 'command -v inotifywait >/dev/null 2>&1 || exit 78; c=\"${XDG_CONFIG_HOME:-$HOME/.config}\"; f=\"$XDG_RUNTIME_DIR/bigsound/faults\"; test -d \"$c/biglinux-microphone\" || exit 75; set -- \"$c/biglinux-microphone\"; test -d \"$c/bigsound\" && set -- \"$@\" \"$c/bigsound\"; test -d \"$f\" && set -- \"$@\" \"$f\"; exec inotifywait -q --include \"/(settings[.]json|enabled|device-controls[.]json|microphone-chains[.]json|voice-programs[.]json|faults/[^/.]+)$\" -e close_write,moved_to,create,delete --format=%f \"$@\" 2>/dev/null'"
 
     Plasmoid.icon: iconName
-    Plasmoid.status: attention ? PlasmaCore.Types.NeedsAttentionStatus : (anyEnabled ? PlasmaCore.Types.ActiveStatus : PlasmaCore.Types.PassiveStatus)
+    // Active while everything is off too: the tray hides a passive applet, and
+    // with it the icon whose middle click turns the filter on.
+    Plasmoid.status: attention ? PlasmaCore.Types.NeedsAttentionStatus : (mic !== null ? PlasmaCore.Types.ActiveStatus : PlasmaCore.Types.PassiveStatus)
     toolTipMainText: "BigSound"
     toolTipSubText: stateText
 
+    // Read `command` now, or once more after the read that runs; how many
+    // answers come until the one asked for.
     function read(command) {
-        if (executable.connectedSources.indexOf(command) === -1) executable.exec(command)
-        else readAgain[command] = true
+        const last = asked[command]
+        if (last !== undefined && executable.connectedSources.indexOf(last.source) !== -1) {
+            if (Date.now() - last.at < 10000) {
+                readAgain[command] = true
+                return 2
+            }
+            lose(command)
+        }
+        // The engine gives a source asked for again as it ends its old result:
+        // the same command under another name runs.
+        const source = last !== undefined && last.source === command ? command + " " : command
+        asked[command] = { source: source, at: Date.now() }
+        executable.exec(source)
+        return 1
     }
     function refresh() {
         read(statusCommand)
@@ -81,6 +117,7 @@ PlasmoidItem {
         changedProgram = program === undefined ? null : program
         unread = false
         running = command
+        changed = command
         stuck.interval = 60000
         stuck.restart()
         executable.exec(command)
@@ -93,11 +130,12 @@ PlasmoidItem {
         const reads = expanded ? [statusCommand, programsCommand] : [statusCommand]
         const waiting = {}
         // A read already running may have the old state: the one after counts.
-        for (const command of reads) waiting[command] = executable.connectedSources.indexOf(command) === -1 ? 1 : 2
+        for (const command of reads) waiting[command] = read(command)
         awaited = waiting
         stuck.interval = 10000
         stuck.restart()
-        refresh()
+        // The filter of what is heard loads or goes after the change.
+        if (changedProgram !== null) settled.restart()
     }
     function answered(command) {
         if (awaited[command] === undefined || --awaited[command] > 0) return
@@ -110,6 +148,7 @@ PlasmoidItem {
         let kind = changedProgram === null ? Status.actionFailure(exitCode)
             : Status.programFailure(exitCode, changedProgram, hearing !== null ? hearing.programs : null)
         if (kind === "" && unread) kind = "unread"
+        if (kind === "failed" && changed === restartCommand) kind = "restart"
         busy = false
         failure = kind
     }
@@ -130,7 +169,7 @@ PlasmoidItem {
     // What a read that never answered would have said is not known: the old
     // state must not pass for the one after the change.
     function lose(command) {
-        executable.disconnectSource(command)
+        executable.disconnectSource(asked[command].source)
         delete readAgain[command]
         if (command === statusCommand) {
             mic = null
@@ -138,6 +177,7 @@ PlasmoidItem {
         } else if (command === programsCommand) {
             hearing = null
             hearingText = ""
+            hearingFailed = true
         }
     }
     function setMicrophone(key, value) { change(microphoneCli + " set " + key + " " + value) }
@@ -175,12 +215,7 @@ PlasmoidItem {
         }
         change(command, { program: program, serial: -1, enabled: enabled, always: true })
     }
-    // WirePlumber loads the scripts an update installed. The command ends once
-    // bigsound-sync.service, which follows WirePlumber's restart, published the
-    // settings again, so the state read after it is not the restart's.
-    function restartSoundService() {
-        change("systemctl --user restart wireplumber.service && systemctl --user start bigsound-sync.service")
-    }
+    function restartSoundService() { change(restartCommand) }
     function openSettings() {
         executable.exec(openConfigCommand)
         expanded = false
@@ -197,6 +232,7 @@ PlasmoidItem {
             if (code !== 0 || stdout !== hearingText) {
                 hearingText = code === 0 ? stdout : ""
                 hearing = code === 0 ? Status.parsePrograms(stdout) : null
+                hearingFailed = hearing === null
             }
         } else if (command === running) {
             finished(code)
@@ -214,10 +250,11 @@ PlasmoidItem {
         }
         onNewData: function(sourceName, data) {
             disconnectSource(sourceName)
-            root.received(sourceName, data["exit code"], data["stdout"])
-            if (root.readAgain[sourceName]) {
-                delete root.readAgain[sourceName]
-                exec(sourceName)
+            const command = sourceName.trim()
+            root.received(command, data["exit code"], data["stdout"])
+            if (root.readAgain[command]) {
+                delete root.readAgain[command]
+                root.read(command)
             }
         }
     }
@@ -232,6 +269,8 @@ PlasmoidItem {
             if (code === 0) {
                 root.watcherBackoff = 1000
                 root.refresh()
+                // A file of the faults folder: no setting's name starts so.
+                if (/^(reset-|[0-9])/.test(data["stdout"])) settled.restart()
                 respawn.interval = 250
             } else {
                 respawn.interval = root.watcherBackoff
@@ -242,11 +281,16 @@ PlasmoidItem {
     }
     // A save while the watch was away raises no event: read the state again.
     Timer { id: respawn; repeat: false; onTriggered: { root.startWatch(); root.refresh() } }
+    // A failed filter is marked, and a changed one loaded or gone, a moment
+    // after the file that told of it.
+    Timer { id: settled; interval: 2000; onTriggered: root.refresh() }
+    // At login the sound service may answer only after the first read.
+    Timer { interval: 15000; running: true; onTriggered: if (root.attention) root.refresh() }
     Timer {
         interval: 3000
         repeat: true
         running: root.expanded
-        onTriggered: root.read(root.programsCommand)
+        onTriggered: root.refresh()
     }
     Timer { id: stuck; repeat: false; onTriggered: root.giveUp() }
     // The gear at the top of the popup, and "configure" in the menu, open
@@ -264,7 +308,7 @@ PlasmoidItem {
     }
     // A failure met while closed, such as a middle click's, shows on opening.
     onExpandedChanged: {
-        if (expanded) refresh()
+        if (root.expanded) refresh()
         else if (!busy) failure = ""
     }
 

@@ -239,9 +239,8 @@ fn noise_ceiling() {
         },
         1000,
     );
-    // Noise at -40 caps desired at noise_ceiling - noise = -10 dB; the gain cuts
-    // toward it and settles at the comfort-zone edge (~ -10 + deadband = -6),
-    // i.e. it reduces gain rather than boosting the noise floor.
+    // The ceiling asks for a cut, so the gain falls rather than boosting the
+    // noise floor.
     assert!(p.gain_db <= -5.0);
 }
 
@@ -396,6 +395,27 @@ fn unfinished_cut_walking() {
             .unwrap();
     }
     assert!(!policy.walking(), "a finished cut still walking");
+}
+
+#[test]
+fn started_walk_ends_near_target() {
+    let target = Config::default().target_speech_dbfs;
+    // The level's error, and how far from the target the gain leaves it.
+    for (error, left) in [(-6.0, 0.5), (6.0, 0.5), (-1.9, 1.9), (1.9, 1.9)] {
+        let mut policy = GainPolicy::new(Config {
+            noise_ceiling_dbfs: None,
+            ..Config::default()
+        })
+        .unwrap();
+        let voice = Features {
+            speech_dbfs: target + error,
+            noise_dbfs: -90.0,
+            ..voice()
+        };
+        run(&mut policy, &voice, 3000);
+        let end = (error + policy.current_gain_db()).abs();
+        assert!((end - left).abs() < 0.02, "{error}: {end}");
+    }
 }
 
 /// A trusted frame that peak safety cuts still sets the level the gaps after

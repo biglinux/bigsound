@@ -13,7 +13,8 @@ runInNewContext(applet("code/status.js"), Status);
 
 const microphone = (extra) => JSON.stringify({
   mic_enabled: true, output_enabled: false, audio_available: true,
-  mic_running: true, output_running: false, ...extra,
+  mic_running: true, output_running: false, mic_state: "idle",
+  canceller: { loaded: false, reason: "off", fault: null }, ...extra,
 });
 
 test("a status that cannot be read is told apart from one that can", () => {
@@ -38,6 +39,20 @@ test("the applet warns on a fault, not on nothing to filter", () => {
   assert.equal(attention({ audio_available: false }), true);
   assert.equal(attention({ output_enabled: true }), true);
   assert.equal(attention({ output_enabled: true, output_running: true }), false);
+  // WirePlumber without BigSound's scripts tells no canceler.
+  assert.equal(attention({ canceller: null }), true);
+});
+
+test("a filter of what is heard that failed is not the microphone's", () => {
+  const state = Status.parseMicrophone(microphone({ output_enabled: true }));
+  assert.equal(Status.needsAttention(state), true);
+  assert.equal(Status.micNeedsAttention(state), false);
+});
+
+test("a computer without a microphone is told apart from one unfiltered", () => {
+  const present = (extra) => Status.parseMicrophone(microphone({ mic_running: false, ...extra })).micPresent;
+  assert.equal(present({ mic_state: null }), false);
+  assert.equal(present({}), true);
 });
 
 // The exit statuses of docs/microphone/cli.md: 16 is a change saved
@@ -139,6 +154,8 @@ for (const [folder, saved] of [
   ["bigsound", "device-controls.json"],
   ["bigsound", "microphone-chains.json"],
   ["bigsound", "voice-programs.json"],
+  ["bigsound/faults", "1234-55d0"],
+  ["bigsound/faults", "reset-1700000000123456789"],
 ]) {
   test(`the watcher reports a save of ${saved}`, { timeout: 10000 }, async (t) => {
     const { spawn, spawnSync } = require("node:child_process");
@@ -154,9 +171,9 @@ for (const [folder, saved] of [
     const config = mkdtempSync(resolve(process.env.TMPDIR || tmpdir(), "applet-watch-"));
     t.after(() => rmSync(config, { recursive: true, force: true }));
     mkdirSync(resolve(config, "biglinux-microphone"));
-    mkdirSync(resolve(config, "bigsound"));
+    mkdirSync(resolve(config, "bigsound/faults"), { recursive: true });
     const dir = resolve(config, folder);
-    const watcher = spawn("sh", ["-c", command], { env: { ...process.env, XDG_CONFIG_HOME: config } });
+    const watcher = spawn("sh", ["-c", command], { env: { ...process.env, XDG_CONFIG_HOME: config, XDG_RUNTIME_DIR: config } });
     t.after(() => watcher.kill());
     let printed = "";
     watcher.stdout.on("data", (chunk) => { printed += chunk; });

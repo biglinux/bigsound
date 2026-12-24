@@ -26,7 +26,8 @@ pub struct Config {
     pub noise_ceiling_dbfs: Option<f64>,
     /// Comfort-zone half-width. While the (integrated) speech level is within this
     /// many dB of target the gain is frozen, so natural vocal dynamics and passing
-    /// intonation do not move it: a broadcast leveler's "window".
+    /// intonation do not move it: a broadcast leveler's "window". A walk that a
+    /// level outside it started ends within `SETTLED_DB` of the target instead.
     pub deadband_db: f64,
     /// Gentle rates at the edge of the comfort zone (dB/s). A level just outside the
     /// window creeps; it does not lurch. `rise` = boost (too quiet), `fall` = cut.
@@ -155,6 +156,9 @@ pub struct GainPolicy {
     /// Whether the last walk left the level outside the comfort zone, short
     /// of the gain it heads for (see [`GainPolicy::walking`]).
     walking: bool,
+    /// A level outside the comfort zone started a walk that has not yet come
+    /// within `SETTLED_DB` of the target.
+    centering: bool,
     manual_hold: bool,
     settle_until: f64,
 }
@@ -162,6 +166,10 @@ pub struct GainPolicy {
 /// The longest pause, in seconds, that a run of trusted speech carries
 /// across, as between words; after a longer one the voice qualifies again.
 const WORD_GAP_S: f64 = 0.3;
+
+/// How near the target, in dB, a walk ends. Stopping at the edge of the comfort
+/// zone would leave every voice that far off, on the side it came from.
+const SETTLED_DB: f64 = 0.5;
 
 /// How far over the noise floor, in dB, a voice the controller follows sits.
 pub(crate) const TRUSTED_SNR_DB: f64 = 10.0;
@@ -190,6 +198,7 @@ impl GainPolicy {
             trusted_levels: None,
             paused: 0.0,
             walking: false,
+            centering: false,
             manual_hold: false,
             settle_until: 0.0,
         })
@@ -207,6 +216,7 @@ impl GainPolicy {
         self.speech_time = 0.0;
         self.since_trusted = f64::INFINITY;
         self.trusted_levels = None;
+        self.centering = false;
     }
 
     /// Bind the software integrator to the actual external actuator window.
@@ -365,8 +375,10 @@ impl GainPolicy {
         // the zone. The comfort zone belongs to the level error, not the
         // physical stop. Otherwise a weak mic needing MORE than the available
         // gain would always stop deadband_db short of its actual 300% ceiling.
-        let excess = (requested - self.gain_db).abs() - c.deadband_db;
-        if excess > 0.0 && delta != 0.0 {
+        let error = (requested - self.gain_db).abs();
+        let excess = error - c.deadband_db;
+        self.centering = excess > 0.0 || (self.centering && error > SETTLED_DB);
+        if self.centering && delta != 0.0 {
             let (floor, ceil) = if delta > 0.0 {
                 (c.rise_db_per_s, c.rise_ceil_db_per_s)
             } else {

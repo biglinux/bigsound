@@ -253,7 +253,8 @@ fn outcome(succeeded: bool, stdout: &str, stderr: &str) -> Result<bool, String> 
             "microphone or meter changed during calibration" => {
                 tr("The microphone changed while it listened")
             }
-            "the microphone is muted or at zero volume" => tr(
+            "the microphone is muted" => tr("Unmute the microphone to adjust its volume"),
+            "the microphone is at zero volume" => tr(
                 "The microphone is muted or its volume is at zero. Raise the volume and try again.",
             ),
             "external volume/mute change interrupted calibration" => {
@@ -641,7 +642,11 @@ mod tests {
                 "The microphone app could not adjust the volume",
             ),
             (
-                "the microphone is muted or at zero volume",
+                "the microphone is muted",
+                "Unmute the microphone to adjust its volume",
+            ),
+            (
+                "the microphone is at zero volume",
                 "The microphone is muted or its volume is at zero. Raise the volume and try again.",
             ),
             (

@@ -61,16 +61,15 @@ Card {
     }
 
     Kirigami.InlineMessage {
-        text: card.applet.notReadyText
+        text: i18nd("biglinux-microphone", "Some audio filters are not ready. Open settings to check them.")
         visible: card.hearing !== null && card.hearing.broken && card.anyDenoised
         type: Kirigami.MessageType.Warning
         Layout.fillWidth: true
     }
 
     PlasmaComponents.Label {
-        text: card.applet.hearingFailed ? i18nd("biglinux-microphone", "Could not read what is playing. Open settings for details.")
-            : i18nd("biglinux-microphone", "Nothing is playing now. Start a call or a video and it shows here.")
-        visible: card.applet.hearingFailed || (card.hearing !== null && card.sounds.length === 0)
+        text: i18nd("biglinux-microphone", "Nothing is playing now. Start a call or a video and it shows here.")
+        visible: card.hearing !== null && card.sounds.length === 0
         opacity: 0.75
         wrapMode: Text.WordWrap
         Layout.fillWidth: true
@@ -135,43 +134,26 @@ Card {
                     // whether the filter's noise removal is on.
                     enabled: !card.applet.busy && (row.denoised || card.applet.mic !== null)
                     Accessible.name: i18nd("biglinux-microphone", "Remove noise from what you hear") + ": " + row.title
-                        + (row.media !== "" ? ", " + row.media : "")
                     onToggled: {
                         if (row.playing) card.applet.setStreamNoise(row.program, row.serial, checked)
                         else card.applet.setProgramNoise(row.program, checked)
                     }
                 }
             }
-            RowLayout {
+            PlasmaComponents.CheckBox {
+                id: always
                 visible: row.offerAlways
-                spacing: 0
+                text: i18nd("biglinux-microphone", "Always in %1", row.name)
+                checked: row.remembered
+                enabled: !card.applet.busy && (row.remembered || card.applet.mic !== null)
                 Layout.fillWidth: true
                 Layout.leftMargin: Kirigami.Units.iconSizes.smallMedium + Kirigami.Units.smallSpacing
-
-                PlasmaComponents.CheckBox {
-                    id: always
-                    checked: row.remembered
-                    enabled: !card.applet.busy && (row.remembered || card.applet.mic !== null)
-                    Accessible.name: alwaysText.text
-                    onToggled: card.applet.setProgramNoise(row.program, checked)
-                    Connections {
-                        target: card.applet
-                        function onBusyChanged() {
-                            if (!card.applet.busy) always.checked = Qt.binding(() => row.remembered)
-                        }
+                onToggled: card.applet.setProgramNoise(row.program, checked)
+                Connections {
+                    target: card.applet
+                    function onBusyChanged() {
+                        if (!card.applet.busy) always.checked = Qt.binding(() => row.remembered)
                     }
-                }
-                // Apart from the box, whose own text reads a program's name as
-                // markup and "&" as a shortcut.
-                PlasmaComponents.Label {
-                    id: alwaysText
-                    text: i18nd("biglinux-microphone", "Always in %1", row.name)
-                    textFormat: Text.PlainText
-                    elide: Text.ElideRight
-                    enabled: always.enabled
-                    Accessible.ignored: true
-                    Layout.fillWidth: true
-                    TapHandler { onTapped: always.click() }
                 }
             }
         }

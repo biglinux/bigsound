@@ -21,7 +21,6 @@ fn save_then_load_restores_every_field() {
     s.noise_reduction.strength = 0.42;
     s.noise_reduction.model = biglinux_microphone::config::NoiseModel::Dpdfnet;
     s.noise_reduction.voice_sensitivity = 4;
-    s.noise_reduction.pause_in_silence = true;
     s.compressor = CompressorConfig {
         enabled: true,
         intensity: 0.55,

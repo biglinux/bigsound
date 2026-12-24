@@ -18,7 +18,7 @@ use big_os_kit::subprocess::{BigSubprocessOutputMode, BigSubprocessSpec};
 
 use crate::config::{AppSettings, NoiseModel};
 use crate::pipeline;
-use crate::services::pipewire::canceler_recorded;
+use crate::services::pipewire::has_capture_consumer;
 use bigsound_core::metadata::{CANCELER, CLEANING, ECHO_CANCEL, Hosted, VOICE_FILTER};
 
 const EC_NODE_TAG: &str = "\"echo-cancel-source\"";
@@ -42,7 +42,7 @@ pub fn doctor() -> ExitCode {
     let settings = AppSettings::load_strict();
     println!(
         "biglinux-microphone-cli doctor {}\n",
-        bigsound_core::VERSION
+        env!("CARGO_PKG_VERSION")
     );
 
     check_ladspa_plugins(&mut report);
@@ -199,8 +199,8 @@ fn check_loaded_canceler(report: &mut Report) {
              signal to cancel yet"
         ),
         AecReference::NothingRecording => println!(
-            "[skip] AEC reference: no application records from the canceler, and the \
-             routing hook keeps the reference unlinked until one is"
+            "[skip] AEC reference: no application is recording, and the routing \
+             hook keeps the reference unlinked until one is"
         ),
         AecReference::Missing => report.check(
             "AEC reference linked to physical ALSA sink",
@@ -217,10 +217,10 @@ enum AecReference {
     Linked,
     /// No application is playing, so WirePlumber has no reference to route.
     NothingPlaying,
-    /// Nothing records from the canceler, so the routing hook's own gate
-    /// keeps the reference unlinked on purpose.
+    /// Nothing is recording, so the routing hook's own gate keeps the
+    /// reference unlinked on purpose.
     NothingRecording,
-    /// Something is playing, something records from the canceler, and the reference is
+    /// Something is playing, something is recording, and the reference is
     /// still absent.
     Missing,
 }
@@ -256,13 +256,13 @@ fn aec_reference_state(link_dump: &str) -> AecReference {
     if !playback_running {
         return AecReference::NothingPlaying;
     }
-    // The routing hook unlinks the reference tap whenever no application
-    // records from the canceler, so that playing music does not drag the physical microphone
+    // The routing hook unlinks the reference tap whenever no application is
+    // recording, so that playing music does not drag the physical microphone
     // into RUNNING. Demanding the link while that gate is closed made `doctor`
     // fail on a desktop that was working correctly, observed here with a
     // browser playing and nothing recording, and green the moment a recorder
     // appeared.
-    if !canceler_recorded(&lines) {
+    if !has_capture_consumer(&lines) {
         return AecReference::NothingRecording;
     }
     AecReference::Missing

@@ -43,7 +43,6 @@ use crate::config::{
     AppSettings, CompressorConfig, EchoMode, EqualizerConfig, GainSafety, GateConfig, NoiseModel,
     NoiseReductionConfig, VOICE_SENSITIVITY_MAX,
 };
-use crate::services::audio_monitor::BeforeEvening;
 use big_eq::parametric::{BAND_PORTS, PREAMP_PORT};
 use bigsound_core::microphone_chains::voice_bands;
 
@@ -59,8 +58,6 @@ fn chained_graph(model: NoiseModel) -> &'static str {
     match model {
         NoiseModel::Dfn3 => "dfn3-voxlock",
         NoiseModel::Dpdfnet => "dpdfnet-voxlock",
-        NoiseModel::VoiceIsolator => "voice-isolator-voxlock",
-        NoiseModel::VoiceIsolatorVulkan => "voice-isolator-vulkan-voxlock",
     }
 }
 
@@ -203,28 +200,12 @@ fn voxlock_controls(nr: &NoiseReductionConfig, lead: u32) -> [(&'static str, f64
 /// VoxLock's, and in `canceller` the controls that take other values while
 /// the graph runs after the echo canceler. Only my voice while VoxLock lacks
 /// `missing` plays without it, and the entry's [`FALLBACK`] tells which (see
-/// [`Missing::word`]). The Voice Isolator plays as [`NoiseModel::played`]
-/// says.
+/// [`Missing::word`]).
 #[must_use]
 pub fn every_microphone(settings: &AppSettings, missing: Option<Missing>) -> Value {
     if !filter_wanted(settings) {
         return json!({ "graph": ORIGINAL_GRAPH });
     }
-    let chosen = settings.noise_reduction.model;
-    let played_model = chosen.played(ai_node_in_mic_chain(settings));
-    let played;
-    let settings = if played_model == chosen {
-        settings
-    } else {
-        played = AppSettings {
-            noise_reduction: NoiseReductionConfig {
-                model: played_model,
-                ..settings.noise_reduction.clone()
-            },
-            ..settings.clone()
-        };
-        &played
-    };
     let nr = &settings.noise_reduction;
     let voice = !settings.mic_bypass && nr.only_my_voice;
     let fallback = missing.filter(|_| voice);
@@ -238,34 +219,18 @@ pub fn every_microphone(settings: &AppSettings, missing: Option<Missing>) -> Val
         nr.model.word()
     } else if ai_node_in_mic_chain(settings) {
         voxlock(nr.model.delay_samples());
-        if nr.model.has_voice_gate() {
-            params.insert(DENOISER_GATE_DEPTH.to_owned(), 0.0);
-        }
+        params.insert(DENOISER_GATE_DEPTH.to_owned(), 0.0);
         chained_graph(nr.model)
     } else {
         voxlock(0);
         params.retain(|key, _| !key.starts_with("voice:"));
         VOXLOCK_GRAPH
     };
-    let mut canceler: BTreeMap<String, f64> = params
+    let canceler: BTreeMap<&str, f64> = params
         .get(MIN_SNR_GATE)
-        .map(|gate| {
-            (
-                MIN_SNR_GATE.to_owned(),
-                gate.min(MIN_SNR_GATE_AFTER_CANCELER_DB),
-            )
-        })
+        .map(|gate| (MIN_SNR_GATE, gate.min(MIN_SNR_GATE_AFTER_CANCELER_DB)))
         .into_iter()
         .collect();
-    if let Some(points) = &settings.equalizer.canceled_points {
-        let mut after = settings.equalizer.clone();
-        after.points.clone_from(points);
-        canceler.extend(
-            equalizer_controls(&after)
-                .into_iter()
-                .filter(|(control, value)| params.get(control) != Some(value)),
-        );
-    }
     let mut entry = json!({
         "graph": VOICE_GRAPH,
         "model": model,
@@ -416,36 +381,26 @@ fn gate_controls(gate: GateConfig) -> [(&'static str, f64); 5] {
     ]
 }
 
-/// BigLoud's Even out for the compressor; 0 while off. The root gives the
-/// middle of the slider most of the evening, as speech needs.
-fn even_share(compressor: CompressorConfig) -> f64 {
-    if !compressor.enabled || compressor.intensity.is_nan() {
-        return 0.0;
-    }
-    0.9 * f64::from(compressor.intensity.clamp(0.0, 1.0)).sqrt()
-}
-
-/// Recovers the voice before `compressor` from what the voice graph plays at
-/// `sample_rate` on the microphone named `node_name`; `None` while it is off.
-pub(crate) fn even_undo(
-    compressor: CompressorConfig,
-    sample_rate: u32,
-    node_name: &str,
-) -> Option<BeforeEvening> {
-    let share = even_share(compressor);
-    (share > 0.0).then(|| BeforeEvening::new(sample_rate as f32, share as f32, node_name))
-}
-
-/// The compressor and gain safety as BigLoud: the slider as Even out, and gain
+/// The compressor and gain safety as BigLoud: the slider's 0 to 1 as amount
+/// 0.2 to 1 (ratio 1 + 5 × amount), amount 0 (unity) while off, and gain
 /// safety as its limiter.
-fn loudness_controls(compressor: CompressorConfig, safety: GainSafety) -> [(&'static str, f64); 6] {
+fn loudness_controls(compressor: CompressorConfig, safety: GainSafety) -> [(&'static str, f64); 5] {
+    let intensity = if compressor.intensity.is_nan() {
+        0.0
+    } else {
+        f64::from(compressor.intensity.clamp(0.0, 1.0))
+    };
+    let amount = if compressor.enabled {
+        0.2 + 0.8 * intensity
+    } else {
+        0.0
+    };
     let limiter = match safety {
         GainSafety::Automatic => 1.0,
         GainSafety::Unrestricted => 0.0,
     };
     [
-        ("amount", 0.0),
-        ("even", even_share(compressor)),
+        ("amount", amount),
         ("ceiling_db", super::gain_safety::CEILING_DB),
         ("mix", 1.0),
         ("release_ms", super::gain_safety::RELEASE_S * 1000.0),

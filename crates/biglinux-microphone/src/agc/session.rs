@@ -197,11 +197,11 @@ mod tests {
         clock.after_write();
         assert_eq!(clock.take(&frame, 0.05, Instant::now()), None);
     }
-    /// A muted microphone, one the person moved and one whose meter changed
-    /// generation are left alone: no write runs. A node id no graph has keeps
-    /// one that does run away from the session's microphones.
+    /// The meter's node changed generation after the volume was read: the
+    /// write stops before wpctl runs. A node id no graph has keeps a write
+    /// that does run away from the session's microphones.
     #[test]
-    fn volume_not_ours_left_alone() {
+    fn meter_change_refuses_write() {
         let microphone = Source {
             node_id: u32::MAX,
             object_serial: Some("7".into()),
@@ -209,23 +209,17 @@ mod tests {
             node_name: "alsa_input.test".into(),
             description: "test".into(),
         };
+        let watch = SourceWatch::of_microphone(&microphone, 1.0);
         let stale_meter = Source {
             object_serial: Some("6".into()),
             ..microphone.clone()
         };
-        let refused = || Err("meter generation changed before write".to_owned());
-        for (volume, muted, meter, expected, applied) in [
-            (1.0, true, &microphone, Ok(WriteResult::Muted), 1.0),
-            (0.0, false, &microphone, Ok(WriteResult::Muted), 1.0),
-            (0.7, false, &microphone, Ok(WriteResult::External), 0.7),
-            (1.0, false, &stale_meter, refused(), 1.0),
-        ] {
-            let watch = SourceWatch::of_microphone(&microphone, volume, muted);
-            let mut controller = SourceController::new(1.0, -12.0, Some(-50.0)).unwrap();
-            let written = write_owned(&microphone, meter, &watch, &mut controller, 1.2);
-            assert_eq!(written, expected, "at {volume}, muted {muted}");
-            assert_eq!(controller.applied_volume(), applied);
-        }
+        let mut controller = SourceController::new(1.0, -12.0, Some(-50.0)).unwrap();
+        assert_eq!(
+            write_owned(&microphone, &stale_meter, &watch, &mut controller, 1.2),
+            Err("meter generation changed before write".into())
+        );
+        assert_eq!(controller.applied_volume(), 1.0);
     }
     #[test]
     fn calibrations_never_share_lock() {

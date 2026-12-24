@@ -20,8 +20,8 @@ pub(crate) fn graph_snapshot() -> io::Result<Vec<Value>> {
         .map_err(io::Error::other)?;
     if !output.status.success() {
         return Err(io::Error::other(format!(
-            "pw-dump {}",
-            super::ended(output.status)
+            "pw-dump exited with {:?}",
+            output.status.code(),
         )));
     }
     serde_json::from_slice(&output.stdout).map_err(io::Error::other)

@@ -259,8 +259,8 @@ fn cards_json() -> io::Result<Vec<Value>> {
         .map_err(io::Error::other)?;
     if !output.status.success() {
         return Err(io::Error::other(format!(
-            "pactl list cards {}",
-            super::ended(output.status)
+            "pactl list cards exited with {:?}",
+            output.status.code()
         )));
     }
     serde_json::from_str(&output.stdout_lossy()).map_err(io::Error::other)
@@ -278,8 +278,8 @@ fn set_profile(card: &str, profile: &str) -> io::Result<()> {
         .map_err(io::Error::other)?;
     if !output.status.success() {
         return Err(io::Error::other(format!(
-            "pactl set-card-profile {card} {profile} {}",
-            super::ended(output.status)
+            "pactl set-card-profile {card} {profile} exited with {:?}",
+            output.status.code()
         )));
     }
     Ok(())

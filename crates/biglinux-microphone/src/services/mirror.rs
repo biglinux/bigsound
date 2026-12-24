@@ -13,7 +13,7 @@ use std::time::{Duration, Instant};
 use bigsound_audio::Identity;
 use bigsound_core::Error;
 use bigsound_core::metadata::{Capturing, Entries};
-use bigsound_core::microphone_chains::{Chain, EqPoint, MicrophoneChains};
+use bigsound_core::microphone_chains::{Chain, MicrophoneChains};
 use bigsound_core::sound::Sound;
 use bigsound_core::state_files::Files;
 
@@ -22,7 +22,6 @@ use crate::config::{
     VOICE_GATE_DEPTH_MAX,
 };
 use crate::pipeline::capture::{self, Missing};
-use crate::voice_curve::Curves;
 
 /// The microphone app on PipeWire.
 pub const IDENTITY: Identity = Identity {
@@ -219,9 +218,8 @@ fn load_settings() -> Result<AppSettings, Error> {
         .map_err(|e| Error::Failed(format!("reading the microphone settings: {e}")))
 }
 
-/// What each microphone with its own chain of `chains`, or a curve learned
-/// from the voice on it, plays, by its key: `settings` with them in place of
-/// theirs.
+/// What each microphone with its own chain of `chains` plays, by its key:
+/// `settings` with that chain in place of theirs.
 ///
 /// # Errors
 ///
@@ -230,45 +228,10 @@ fn played(
     settings: &AppSettings,
     chains: &MicrophoneChains,
 ) -> Result<BTreeMap<String, AppSettings>, Error> {
-    let curves = Curves::kept();
-    let mut own = chains
+    chains
         .iter()
         .map(|(key, chain)| Ok((key.clone(), chain_of(key, chain)?.over(settings))))
-        .collect::<Result<BTreeMap<_, _>, Error>>()?;
-    for key in curves.microphones() {
-        if let Some(learned) = curves.over(key, own.get(key).unwrap_or(settings)) {
-            own.insert(key.clone(), learned);
-        }
-    }
-    Ok(own)
-}
-
-/// The points learned that microphone `key` plays under `settings`, its own
-/// chain's; empty while none does.
-#[must_use]
-pub fn learned_points(key: &str, settings: &AppSettings) -> Vec<EqPoint> {
-    let Some(learned) = Curves::kept().over(key, settings) else {
-        return Vec::new();
-    };
-    let canceled = bigsound_core::sound::read_runtime(IDENTITY)
-        .ok()
-        .flatten()
-        .is_some_and(|runtime| {
-            Capturing::told(&runtime)
-                .get(key)
-                .is_some_and(|told| told.canceler)
-        });
-    as_heard(learned, canceled).equalizer.points
-}
-
-/// `settings` with the points that play, after the echo canceler while
-/// `canceled`, as its only ones.
-fn as_heard(mut settings: AppSettings, canceled: bool) -> AppSettings {
-    let after = settings.equalizer.canceled_points.take();
-    if canceled && let Some(points) = after {
-        settings.equalizer.points = points;
-    }
-    settings
+        .collect()
 }
 
 fn chain_of(key: &str, chain: &Chain) -> Result<MicrophoneChain, Error> {
@@ -308,8 +271,7 @@ pub fn changed_settings(
     let (mut settings, own) =
         microphone_settings(&load_settings()?, &Files::read()?.microphone_chains, key)?;
     change(&mut settings).map_err(Error::Refused)?;
-    let learned = Curves::kept().over(key, &settings);
-    Ok((learned.unwrap_or(settings), own))
+    Ok((settings, own))
 }
 
 /// Make `change` on the chain microphone `key` plays, which becomes its
@@ -410,11 +372,7 @@ pub fn voice_graph_settings(
     let (played, _) = microphone_settings(settings, &chains, key)?;
     // A switch just turned off reaches the files before the script drops
     // the graph.
-    if !capture::filter_wanted(&played) {
-        return Ok(None);
-    }
-    let learned = Curves::kept().over(key, &played);
-    Ok(Some(as_heard(learned.unwrap_or(played), told.canceler)))
+    Ok(capture::filter_wanted(&played).then_some(played))
 }
 
 /// Whether BigSound's script tells that the microphone `name` plays its
@@ -476,7 +434,7 @@ mod tests {
         assert_eq!(param("hpf_pre:Freq"), 5.0);
         assert_eq!(param("hpf:Freq"), 5.0);
         assert_eq!(param("gate:Open Threshold"), 0.0);
-        assert_eq!(param("bigloud:even"), 0.0);
+        assert_eq!(param("bigloud:amount"), 0.0);
         assert_eq!(param("bigloud:limiter"), 0.0);
         let gains: Vec<_> = params
             .iter()

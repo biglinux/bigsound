@@ -24,10 +24,10 @@ pub fn settings_file() -> PathBuf {
     config_dir().join("settings.json")
 }
 
-/// The version BigSound tells people, [`bigsound_core::VERSION`].
+/// Package version read from `Cargo.toml`.
 #[must_use]
 pub fn app_version() -> &'static str {
-    bigsound_core::VERSION
+    env!("CARGO_PKG_VERSION")
 }
 
 /// Application id (`br.com.biglinux.microphone`).

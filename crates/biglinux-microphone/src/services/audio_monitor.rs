@@ -29,9 +29,7 @@ use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
 use async_channel::Sender as AsyncSender;
-use big_loud::EvenUndo;
 use big_os_kit::subprocess::BigSubprocessChild;
-use big_tap::lift::LiftReader;
 use log::warn;
 
 pub use analyzer::{
@@ -67,42 +65,6 @@ pub struct MonitorConfig {
     /// pw-cat `--target`: a node name (e.g. the denoised virtual source) or the
     /// default `@DEFAULT_SOURCE@`.
     pub target: String,
-    /// Take the noise out of what is metered, not of what programs record.
-    pub denoise: bool,
-    /// Undoes Even out, which the target plays, so frames tell the sound before
-    /// it. Every clone of the configuration shares it, and a running monitor
-    /// follows what is put here.
-    pub compression: Arc<Mutex<Option<BeforeEvening>>>,
-}
-
-/// Tells the voice before Even out: [`EvenUndo`], and what BigLoud says it
-/// adds to the voice.
-#[derive(Debug)]
-pub struct BeforeEvening {
-    pub undo: EvenUndo,
-    lift: Option<LiftReader>,
-}
-
-impl BeforeEvening {
-    /// For the share `even` on the microphone named `node_name`.
-    #[must_use]
-    pub fn new(sample_rate: f32, even: f32, node_name: &str) -> Self {
-        let lift = LiftReader::open(node_name)
-            .inspect_err(|error| log::warn!("level: what Even out adds is not told: {error}"))
-            .ok();
-        Self {
-            undo: EvenUndo::new(sample_rate, even),
-            lift,
-        }
-    }
-
-    /// Take what Even out adds now. The value read last stays while another
-    /// microphone holds this one's place in the file; 0 until one is read.
-    fn follow(&mut self) {
-        if let Some(lift_db) = self.lift.as_ref().and_then(LiftReader::read) {
-            self.undo.set_lift_db(lift_db);
-        }
-    }
 }
 
 impl Default for MonitorConfig {
@@ -113,8 +75,6 @@ impl Default for MonitorConfig {
             hop_levels: false,
             latency_ms: 100,
             target: "@DEFAULT_SOURCE@".to_string(),
-            denoise: false,
-            compression: Arc::default(),
         }
     }
 }
@@ -327,7 +287,6 @@ impl Worker {
             self.config.hop_size,
             &self.config.target,
             self.config.latency_ms,
-            self.config.denoise,
         ) {
             Ok(next) => {
                 self.capture_epoch = self.capture_epoch.wrapping_add(1);
@@ -358,7 +317,7 @@ impl Worker {
         let Some(current) = self.capture.as_mut() else {
             return Step::Next;
         };
-        if let Err(error) = current.pump(&self.config.compression) {
+        if let Err(error) = current.pump() {
             self.release_capture();
             if self.active.load(Ordering::Acquire) && !self.stop.load(Ordering::Acquire) {
                 return self.recover(format!("Microphone monitoring interrupted: {error}"));

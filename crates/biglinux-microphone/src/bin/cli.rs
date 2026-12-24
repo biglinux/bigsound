@@ -36,11 +36,9 @@ use std::process::ExitCode;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
-use biglinux_microphone::config::{AppSettings, DeviceCalibration, MicrophoneChain, shared_view};
+use biglinux_microphone::config::{AppSettings, MicrophoneChain, shared_view};
 use biglinux_microphone::pipeline;
-use biglinux_microphone::services::pipewire::{
-    recover_capture, snapshot_sources, start_level_daemon,
-};
+use biglinux_microphone::services::pipewire::{AGC_UNIT, recover_capture, snapshot_sources};
 use biglinux_microphone::services::{listen_back, mirror, voice_print};
 use bigsound_core::microphone_chains::{EXIT_BUSY, EXIT_UNPUBLISHED};
 
@@ -60,7 +58,6 @@ enum Cmd {
     Apply,
     Calibrate,
     LevelRange,
-    AutomaticVolume,
     ListenBack,
     Profile,
     Defaults,
@@ -84,7 +81,6 @@ impl Cmd {
             "apply" => Self::Apply,
             "calibrate" => Self::Calibrate,
             "level-range" => Self::LevelRange,
-            "automatic-volume" => Self::AutomaticVolume,
             "listen-back" => Self::ListenBack,
             "profile" => Self::Profile,
             "defaults" => Self::Defaults,
@@ -112,7 +108,6 @@ impl Cmd {
             Self::Apply => reconcile_saved(),
             Self::Calibrate => published(calibrate(args.next(), args.next())),
             Self::LevelRange => published(level_range(&args.collect::<Vec<_>>())),
-            Self::AutomaticVolume => published(automatic_volume(&args.collect::<Vec<_>>())),
             Self::ListenBack => listen_back(args.next()),
             Self::Profile => profile(args.next(), args.next()),
             Self::Defaults => published(match biglinux_microphone::services::profiles::reset() {
@@ -221,7 +216,7 @@ USAGE:
 COMMANDS:
     settings        Dump persisted settings as JSON (default)
     apply           Publish the saved settings to BigSound's WirePlumber
-                    script and start the level daemon
+                    script and start or stop the level daemon
     calibrate [quick|position] [<microphone>]
                     Level the default microphone, or the one whose node.name
                     is <microphone>, while somebody speaks, for a few
@@ -230,17 +225,13 @@ COMMANDS:
                     measures another place the same person speaks from and
                     widens the window the level daemon works inside. SIGTERM
                     or Ctrl+C (SIGINT) while it listens cancels it and puts
-                    the volume back; once quick set the volume it learns
-                    the timbre of the voice, and either signal then keeps
-                    the volume
+                    the volume back
     level-range <low%> <high%>|off [<microphone>]
-                    Keep the automatic volume between two limits, for the
-                    default microphone or the one whose node.name is
-                    <microphone>. `off` drops the limits, not the automatic
-                    volume
-    automatic-volume on|off [<microphone>]
-                    Let the volume follow the voice nearest the microphone
-                    while a program records, or leave it where it is
+                    Draw by hand the range the level daemon may move the capture
+                    volume inside, for the default microphone or the one whose
+                    node.name is <microphone>. Two measurements draw it
+                    automatically; this is the fine adjustment, and `off`
+                    gives up following the voice at all
     listen-back <microphone>
                     Play the microphone whose node.name is <microphone>
                     through the output in use two seconds late, until
@@ -260,7 +251,7 @@ COMMANDS:
     autostart       Retire what older releases left, then apply (runs at
                     each start of WirePlumber via the systemd user unit)
     agc             Internal: the level daemon biglinux-microphone-agc.service
-                    runs all session, asleep while no program records
+                    runs while a microphone has a range
     show            Print, as one JSON object, the settings every microphone
                     without its own chain follows, in the words set takes:
                     mic, echo and the chain as microphone show prints
@@ -284,9 +275,9 @@ COMMANDS:
                     Change the microphone's own chain, starting from these
                     settings when it has none, and apply. Settings: denoiser,
                     model, mic-intensity, only-my-voice,
-                    voice-sensitivity, pause-in-silence, compressor, compressor-intensity,
+                    voice-sensitivity, compressor, compressor-intensity,
                     mic-equalizer, mic-eq-preset, mic-eq-points,
-                    mic-eq-auto-volume, mic-eq-automatic, as set takes them
+                    mic-eq-auto-volume, as set takes them
     microphone reset <key>
                     The microphone follows these settings again
     voice-print show
@@ -315,20 +306,12 @@ COMMANDS:
                     off first
     set <key> <value> [<key> <value>]...
                     Set named settings and apply, all or none. On/off keys: mic,
-                    denoiser, only-my-voice, pause-in-silence,
-                    output-voices, equalizer. echo
+                    denoiser, only-my-voice, output-voices, equalizer. echo
                     takes auto, on or off. Percentage keys, 0 to 100: mic-intensity,
-                    silence-gate, compressor-intensity. model takes dfn3, dpdfnet,
-                    voice-isolator or voice-isolator-vulkan, the last two
-                    refused without the voice-isolator-native package or on
-                    a processor without AVX2, and the last without a
-                    graphics card with Vulkan 1.3; another model sets voice-sensitivity to its own, 3
-                    for dfn3 and voice-isolator and 1 for dpdfnet, unless
-                    voice-sensitivity comes after it. voice-isolator keeps the
-                    voice alone, has no voice gate and takes about four
-                    processor cores; voice-isolator-vulkan is the same on the
-                    graphics card. Both rest while no one speaks with
-                    pause-in-silence on.
+                    silence-gate, compressor-intensity. model takes dfn3 or dpdfnet;
+                    another model sets voice-sensitivity to its own, 3 for
+                    dfn3 and 1 for dpdfnet, unless voice-sensitivity comes
+                    after it.
                     only-my-voice on runs VoxLock, which keeps the one voice
                     recorded for it and removes other voices, after the noise
                     filter or alone while it is off; refused with exit code 10
@@ -342,8 +325,8 @@ COMMANDS:
                     or off. DFN3's tuning: dfn-post-filter 0 to 1,
                     dfn-snr-gate -40 to 0 dB or auto, dfn-startup-mute
                     0 to 1000 ms. On/off keys: compressor,
-                    mic-equalizer, mic-eq-auto-volume, mic-eq-automatic
-                    and output-filter-notice.
+                    mic-equalizer, mic-eq-auto-volume and
+                    output-filter-notice.
                     mic-eq-preset (mic) takes a preset's name, or custom
                     for the curve shaped last, and eq-preset (output) a
                     preset's name; another word is refused with the names.
@@ -370,7 +353,7 @@ EXIT STATUS:
                     follow them yet; apply publishes them again
     17              The settings file cannot be read: nothing changed;
                     mend the file or move it away",
-        version = bigsound_core::VERSION,
+        version = env!("CARGO_PKG_VERSION"),
     );
 }
 
@@ -472,9 +455,6 @@ fn autostart() -> ExitCode {
     // A failed reconcile keeps its status, which the unit reads: the mirror
     // reads the same settings and would only fail with them.
     if code != ExitCode::SUCCESS {
-        // The daemon waits for settings it can read, so whoever mends the
-        // file needs no other login.
-        run_level_daemon();
         return code;
     }
     reported(
@@ -580,7 +560,6 @@ fn calibrate(pass: Option<String>, microphone: Option<String>) -> ExitCode {
     // a second of speech heard or hundredth of the pass done, as lines the
     // window shows and fills its bar from.
     let told = std::cell::Cell::new((0.0, 0.0));
-    let timbre_told = std::cell::Cell::new(0.0);
     let progress = |progress: biglinux_microphone::agc::Progress| match progress {
         biglinux_microphone::agc::Progress::Measuring { filtered } => {
             println!(
@@ -601,40 +580,25 @@ fn calibrate(pass: Option<String>, microphone: Option<String>) -> ExitCode {
                 );
             }
         }
-        biglinux_microphone::agc::Progress::LearningTimbre { voice_s } => {
-            let tenths = (voice_s * 10.0).floor() / 10.0;
-            if tenths > timbre_told.get() {
-                timbre_told.set(tenths);
-                let wanted = biglinux_microphone::agc::TIMBRE_VOICE_S;
-                println!(
-                    "{}",
-                    serde_json::json!({"step": "timbre", "voice_seconds": tenths.min(wanted), "wanted_seconds": wanted})
-                );
-            }
-        }
     };
-    let mut completed = match biglinux_microphone::agc::calibrate_held(
+    let completed = match biglinux_microphone::agc::calibrate_held(
         CALIBRATION_SECONDS,
         microphone.as_deref(),
-        pass == "quick",
         catch_termination(),
         &progress,
     ) {
         Ok(outcome) => outcome,
-        Err(error) if error.kind() == std::io::ErrorKind::InvalidData => {
-            return settings_unreadable(&error);
-        }
-        Err(error) => return io_failed(&error),
+        Err(error) => return exit_with_error(&error),
     };
     let outcome = &completed.outcome;
-    let mut report = serde_json::json!(outcome);
+    let report = serde_json::to_string(outcome).unwrap_or_default();
     if !outcome.heard_speech {
         println!("{report}");
         // Saving this would record the room, not the person. The pass has already
         // restored an owned change when it was safe; see volume_restored.
         return exit_with_error("no speech was heard; nothing was saved");
     }
-    let _lock = match save_calibration(pass == "position", outcome) {
+    let (_lock, settings) = match save_calibration(pass == "position", outcome) {
         Ok(saved) => saved,
         Err(error) => {
             return exit_with(
@@ -645,17 +609,12 @@ fn calibrate(pass: Option<String>, microphone: Option<String>) -> ExitCode {
             );
         }
     };
-    report["timbre_saved"] = completed
-        .keep_timbre()
-        .unwrap_or_else(|error| {
-            eprintln!("warning: the timbre of the voice was not saved: {error}");
-            false
-        })
-        .into();
     // Success becomes visible only after persistence completed.
     println!("{report}");
     drop(completed); // the daemon may resume only after the new range was saved
-    run_level_daemon();
+    // The one thing that does depend on this file: the level daemon exists only
+    // while some device has a window for it to work inside.
+    run_level_daemon(&settings);
     ExitCode::SUCCESS
 }
 
@@ -664,7 +623,13 @@ fn calibrate(pass: Option<String>, microphone: Option<String>) -> ExitCode {
 fn save_calibration(
     position: bool,
     outcome: &biglinux_microphone::agc::Outcome,
-) -> std::io::Result<biglinux_microphone::config::storage::SettingsLock> {
+) -> Result<
+    (
+        biglinux_microphone::config::storage::SettingsLock,
+        AppSettings,
+    ),
+    std::io::Error,
+> {
     let lock = biglinux_microphone::config::storage::SettingsLock::acquire()?;
     let mut settings = AppSettings::load_strict()?;
     let device = settings
@@ -683,14 +648,20 @@ fn save_calibration(
     // every pass stopped the route watcher and restarted output units
     // underneath whatever was playing.
     settings.save()?;
-    Ok(lock)
+    Ok((lock, settings))
 }
 
-/// Start the level daemon, which reads the settings itself; a failure is
-/// only a warning, as they are saved.
-fn run_level_daemon() {
-    if let Err(error) = start_level_daemon() {
-        eprintln!("warning: the level daemon could not be started: {error}");
+/// Start the level daemon while some microphone has a window for it to work
+/// inside, and stop it otherwise; a failure is only a warning, as the
+/// settings are saved.
+fn run_level_daemon(settings: &AppSettings) {
+    let wanted = settings.mic_calibration.any_window();
+    if let Err(error) = biglinux_microphone::services::pipewire::set_unit_running(AGC_UNIT, wanted)
+    {
+        eprintln!(
+            "warning: the level daemon could not be {}: {error}",
+            if wanted { "started" } else { "stopped" }
+        );
     }
 }
 
@@ -707,12 +678,18 @@ fn range_microphone(microphone: Option<&String>) -> Result<String, String> {
         .map(|s| s.node_name)
         .ok_or_else(|| match microphone {
             Some(name) => format!("{name} is no real microphone of this session"),
-            None => "no default microphone in this session".to_owned(),
+            None => "no default microphone to draw a range for".to_owned(),
         })
 }
 
-/// Draw the limits the level daemon keeps to by hand, for the default
-/// microphone or the one whose `node.name` ends `args`, or drop them.
+/// Draw the level daemon's window by hand, for the default microphone or the
+/// one whose `node.name` ends `args`.
+///
+/// Saves and touches nothing else, for the same reason the calibration pass
+/// does not: a window is a number in a file, no graph changes with it, and
+/// reconciling the whole graph here tears down playback that has nothing to do
+/// with the microphone. The one thing that does follow is the daemon itself,
+/// which exists only while some device has a window for it to work inside.
 fn level_range(args: &[String]) -> ExitCode {
     let (bounds, microphone) = match args {
         [off, rest @ ..] if off == "off" && rest.len() <= 1 => (None, rest.first()),
@@ -726,42 +703,9 @@ fn level_range(args: &[String]) -> ExitCode {
         }
         _ => return exit_with_error("level-range: give a low and a high percentage, or `off`"),
     };
-    change_leveling("level-range", microphone, |device| {
-        if let Some((low, high)) = bounds {
-            return device.set_window_percent(low, high);
-        }
-        device.clear_window();
-        Ok(())
-    })
-}
-
-/// Have the level daemon move the volume of the default microphone, or of the
-/// one whose `node.name` ends `args`, or leave it alone.
-fn automatic_volume(args: &[String]) -> ExitCode {
-    let (automatic, microphone) = match args {
-        [word, rest @ ..] if rest.len() <= 1 && (word == "on" || word == "off") => {
-            (word == "on", rest.first())
-        }
-        _ => return exit_with_error("automatic-volume: give `on` or `off`"),
-    };
-    change_leveling("automatic-volume", microphone, |device| {
-        device.automatic = Some(automatic);
-        Ok(())
-    })
-}
-
-/// Save what `change` does to the leveling of `microphone`, or the default
-/// one, and touch nothing else: no graph changes with it, and reconciling the
-/// whole graph tears down playback that has nothing to do with the microphone.
-/// The level daemon follows the settings file by itself.
-fn change_leveling(
-    command: &str,
-    microphone: Option<&String>,
-    change: impl FnOnce(&mut DeviceCalibration) -> Result<(), String>,
-) -> ExitCode {
     let device = match range_microphone(microphone) {
         Ok(device) => device,
-        Err(error) => return exit_with_error(&format!("{command}: {error}")),
+        Err(error) => return exit_with_error(&format!("level-range: {error}")),
     };
     let _lock = match biglinux_microphone::config::storage::SettingsLock::acquire() {
         Ok(lock) => lock,
@@ -771,13 +715,18 @@ fn change_leveling(
         Ok(settings) => settings,
         Err(error) => return settings_unreadable(&error),
     };
-    if let Err(error) = change(settings.mic_calibration.devices.entry(device).or_default()) {
-        return exit_with_error(&format!("{command}: {error}"));
+    let entry = settings.mic_calibration.devices.entry(device).or_default();
+    if let Some((low, high)) = bounds {
+        if let Err(error) = entry.set_window_percent(low, high) {
+            return exit_with_error(&format!("level-range: {error}"));
+        }
+    } else {
+        entry.clear_window();
     }
     if let Err(error) = settings.save() {
         return exit_with_error(&error.to_string());
     }
-    run_level_daemon();
+    run_level_daemon(&settings);
     ExitCode::SUCCESS
 }
 
@@ -793,7 +742,8 @@ fn listen_back(microphone: Option<String>) -> ExitCode {
     }
 }
 
-/// Save the named settings of `pairs`, all or none.
+/// Set the named settings of `pairs` and bring the graph in line with
+/// them, all or none.
 ///
 /// Switches take `on`/`off` rather than flipping, because a caller that
 /// draws the current state can be looking at a stale read: the value it
@@ -828,7 +778,7 @@ fn set_settings(pairs: &[String]) -> ExitCode {
     if let Err(code) = set_keys(&sets, &mut settings) {
         return code;
     }
-    if let Err(error) = settings.save() {
+    if let Err(error) = apply_settings(&mut settings) {
         return exit_with_error(&format!("set: {error}"));
     }
     for (_, name, value) in &sets {
@@ -970,9 +920,7 @@ fn show_chains(keys: &[String]) -> ExitCode {
     for key in keys {
         match mirror::microphone_settings(&settings, &chains, key) {
             Ok((played, own)) => {
-                let mut view = MicrophoneChain::of(&played).view(own);
-                view.mic_eq_learned = mirror::learned_points(key, &played);
-                shown.insert(key, view);
+                shown.insert(key, MicrophoneChain::of(&played).view(own));
             }
             Err(error) => return exit_with_error(&error.to_string()),
         }
@@ -999,8 +947,14 @@ fn print_status() -> ExitCode {
     ExitCode::SUCCESS
 }
 
-/// Start the level daemon, then publish the microphones' entries and the
-/// voice filter's.
+fn apply_settings(settings: &mut AppSettings) -> Result<(), String> {
+    settings.save().map_err(|error| error.to_string())?;
+    run_level_daemon(settings);
+    Ok(())
+}
+
+/// Start or stop the level daemon as the saved settings ask, then publish
+/// the microphones' entries and the voice filter's.
 fn reconcile_saved() -> ExitCode {
     published(reconcile_saved_locked())
 }
@@ -1010,14 +964,15 @@ fn reconcile_saved_locked() -> ExitCode {
         Ok(guard) => guard,
         Err(error) => return io_failed(&error),
     };
-    let settings = match AppSettings::load_strict() {
+    let mut settings = match AppSettings::load_strict() {
         Ok(settings) => settings,
         Err(error) => return settings_unreadable(&error),
     };
-    if let Err(error) = settings.save() {
-        return exit_with_error(&error.to_string());
+    match apply_settings(&mut settings) {
+        Ok(()) => {
+            println!("audio settings applied");
+            ExitCode::SUCCESS
+        }
+        Err(error) => exit_with_error(&error),
     }
-    run_level_daemon();
-    println!("audio settings applied");
-    ExitCode::SUCCESS
 }

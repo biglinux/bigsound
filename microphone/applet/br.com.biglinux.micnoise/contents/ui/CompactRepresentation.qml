@@ -3,8 +3,7 @@ import QtQuick
 import org.kde.plasma.plasmoid
 import org.kde.kirigami as Kirigami
 
-// The icon fills the tray's cell, with no button around it to pad it. Plasma's
-// own button for the applet, around this one, is what a screen reader reads.
+// The icon fills the tray's cell, with no button around it to pad it.
 MouseArea {
     id: compact
 
@@ -18,6 +17,13 @@ MouseArea {
         if (mouse.button === Qt.MiddleButton) applet.toggleMicrophone()
         else applet.expanded = !wasExpanded
     }
+
+    Accessible.role: Accessible.Button
+    Accessible.name: "BigSound"
+    Accessible.description: applet.attention
+        ? i18nd("biglinux-microphone", "Audio needs attention. Open the controls for details.")
+        : i18nd("biglinux-microphone", "Open audio filter controls")
+    Accessible.onPressAction: applet.expanded = !applet.expanded
 
     Kirigami.Icon {
         anchors.fill: parent

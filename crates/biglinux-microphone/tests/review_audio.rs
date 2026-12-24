@@ -19,7 +19,7 @@ fn standalone_compressor_keeps_denoiser_off() {
                     denoise,
                     "{model:?}"
                 );
-                assert_eq!(controls["bigloud:even"] > 0.0, compressor);
+                assert_eq!(controls["bigloud:amount"] > 0.0, compressor);
             }
         }
     }

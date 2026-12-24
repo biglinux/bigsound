@@ -14,12 +14,7 @@
 
 use std::io::{self, BufReader, Read};
 use std::process::ChildStdout;
-use std::sync::{Mutex, PoisonError};
 
-use crate::config::NoiseModel;
-use big_loud::EvenUndo;
-
-use super::BeforeEvening;
 use big_os_kit::subprocess::{BigSubprocessChild, BigSubprocessOutputMode, BigSubprocessSpec};
 use log::debug;
 
@@ -63,38 +58,13 @@ fn meter_properties(target: &str) -> String {
     }
 }
 
-/// The gain before the meter's noise filter, which takes a voice that peaks
-/// under -30 dBFS for noise, and its inverse after.
-const DENOISER_GAIN_DB: f64 = 24.0;
-
-/// The light noise filter at full strength, in the meter's own converter. Its
-/// plugin runs in `pw-cat`, whose lateness no other program waits for.
-fn denoiser() -> String {
-    let model = NoiseModel::Dfn3;
-    let (plugin, label) = model.plugin_and_label();
-    let limit = model.attenuation_db(1.0);
-    let louder = 10.0_f64.powf(DENOISER_GAIN_DB / 20.0);
-    let quieter = louder.recip();
-    let nodes = format!(
-        r#"{{ type = builtin name = louder label = linear control = {{ "Mult" = {louder:.6} }} }} {{ type = ladspa name = voice plugin = "{plugin}" label = {label} control = {{ "Attenuation Limit (dB)" = {limit:.1} }} }} {{ type = builtin name = quieter label = linear control = {{ "Mult" = {quieter:.8} }} }}"#
-    );
-    let links = r#"{ output = "louder:Out" input = "voice:Audio In" } { output = "voice:Audio Out" input = "quieter:In" }"#;
-    format!(
-        r#"audioconvert.filter-graph.0 = {{ nodes = [ {nodes} ] links = [ {links} ] inputs = [ "louder:In" ] outputs = [ "quieter:Out" ] }}"#
-    )
-}
-
 /// The command that reads `target` (a node name or `@DEFAULT_SOURCE@`), marked as
 /// the meter it is.
-fn spec(sample_rate: u32, target: &str, latency_ms: u32, denoise: bool) -> BigSubprocessSpec {
+fn spec(sample_rate: u32, target: &str, latency_ms: u32) -> BigSubprocessSpec {
     let target = match target {
         "@DEFAULT_SOURCE@" | "@DEFAULT_AUDIO_SOURCE@" => "auto",
         other => other,
     };
-    let mut properties = meter_properties(target);
-    if denoise {
-        properties = format!("{} {} }}", properties.trim_end_matches('}'), denoiser());
-    }
     BigSubprocessSpec::builder()
         .program(crate::services::PW_CAT)
         .args([
@@ -112,7 +82,7 @@ fn spec(sample_rate: u32, target: &str, latency_ms: u32, denoise: bool) -> BigSu
             "--channels",
             "1",
             "-P",
-            &properties,
+            &meter_properties(target),
         ])
         .stdout(BigSubprocessOutputMode::Capture)
         .stderr(BigSubprocessOutputMode::Null)
@@ -147,7 +117,6 @@ impl Capture {
         hop_size: usize,
         target: &str,
         latency_ms: u32,
-        denoise: bool,
     ) -> io::Result<Self> {
         if fft_size < 4
             || hop_size == 0
@@ -160,7 +129,7 @@ impl Capture {
             ));
         }
 
-        let mut child = spec(sample_rate, target, latency_ms, denoise)
+        let mut child = spec(sample_rate, target, latency_ms)
             .spawn()
             .map_err(io::Error::other)?;
 
@@ -203,9 +172,9 @@ impl Capture {
     }
 
     /// Read the next `hop_size` samples from `pw-cat` and slide them into
-    /// the ring buffer, as they were before `compression`. Returns the number
-    /// of samples actually read (0 only on EOF).
-    pub(super) fn pump(&mut self, compression: &Mutex<Option<BeforeEvening>>) -> io::Result<usize> {
+    /// the ring buffer. Returns the number of samples actually read (0
+    /// only on EOF).
+    pub(super) fn pump(&mut self) -> io::Result<usize> {
         self.stdout.read_exact(&mut self.read_buf).map_err(|e| {
             if e.kind() == io::ErrorKind::UnexpectedEof {
                 io::Error::new(io::ErrorKind::BrokenPipe, "pw-cat closed stdout")
@@ -215,16 +184,7 @@ impl Capture {
         })?;
 
         self.captured_at = std::time::Instant::now();
-        let mut undo = compression.lock().unwrap_or_else(PoisonError::into_inner);
-        let (rms_db, peak_db) = decode_hop(
-            &self.read_buf,
-            &mut self.ring,
-            &mut self.write_pos,
-            undo.as_mut().map(|before| {
-                before.follow();
-                &mut before.undo
-            }),
-        )?;
+        let (rms_db, peak_db) = decode_hop(&self.read_buf, &mut self.ring, &mut self.write_pos)?;
         self.rms_db = rms_db;
         self.peak_db = peak_db;
         self.samples_read = self.samples_read.saturating_add(self.hop_size);
@@ -242,12 +202,7 @@ impl Capture {
 /// Decode without per-hop allocation. Levels cover the entire hop, while the
 /// ring retains only its latest FFT window. Reject invalid PCM rather than
 /// turning NaN into silence that might authorize an upward gain correction.
-fn decode_hop(
-    bytes: &[u8],
-    ring: &mut [f32],
-    write_pos: &mut usize,
-    mut undo: Option<&mut EvenUndo>,
-) -> io::Result<(f32, f32)> {
+fn decode_hop(bytes: &[u8], ring: &mut [f32], write_pos: &mut usize) -> io::Result<(f32, f32)> {
     let mut square = 0.0_f64;
     let mut peak = 0.0_f32;
     for chunk in bytes.as_chunks::<4>().0 {
@@ -258,7 +213,6 @@ fn decode_hop(
                 "non-finite microphone PCM",
             ));
         }
-        let sample = undo.as_mut().map_or(sample, |undo| undo.process(sample));
         square += f64::from(sample).powi(2);
         peak = peak.max(sample.abs());
         ring[*write_pos] = sample;
@@ -291,7 +245,7 @@ mod tests {
 
     #[test]
     fn explicit_meter_stays_on_its_microphone() {
-        let argv = spec(48_000, "alsa_input.test", 50, false).resolved().argv;
+        let argv = spec(48_000, "alsa_input.test", 50).resolved().argv;
         let at = argv.iter().position(|arg| arg == "-P").unwrap();
         for property in [
             "node.dont-fallback=true",
@@ -303,33 +257,13 @@ mod tests {
         assert!(argv.contains(&String::from("alsa_input.test")));
     }
 
-    #[test]
-    fn denoised_meter_stays_marked() {
-        let properties = |denoise| {
-            let argv = spec(48_000, "alsa_input.test", 50, denoise).resolved().argv;
-            let at = argv.iter().position(|arg| arg == "-P").unwrap();
-            argv[at + 1].clone()
-        };
-        let plain = properties(false);
-        assert!(!plain.contains("filter-graph"), "{plain}");
-        let denoised = properties(true);
-        assert!(denoised.starts_with(plain.trim_end_matches('}')));
-        // DFN3's cap at 100% strength.
-        assert!(denoised.contains(r#""Attenuation Limit (dB)" = 30.0"#));
-        assert_eq!(
-            denoised.matches('{').count(),
-            denoised.matches('}').count(),
-            "{denoised}"
-        );
-    }
-
     /// The mark travels with the command, and it has to be exactly the one the
     /// shell's classifier looks for. Checked here because the alternative is
     /// finding out from a desktop that says somebody is recording you whenever
     /// this window is open, as it does for any unmarked capture.
     #[test]
     fn spectrum_stream_marked_as_meter() {
-        let argv = spec(48_000, "@DEFAULT_SOURCE@", 100, false).resolved().argv;
+        let argv = spec(48_000, "@DEFAULT_SOURCE@", 100).resolved().argv;
         let marks = argv
             .iter()
             .position(|arg| arg == "-P")
@@ -356,7 +290,7 @@ mod tests {
         samples[0] = 1.0; // This impulse is outside the final 2048-sample FFT.
         let bytes: Vec<u8> = samples.iter().flat_map(|s| s.to_ne_bytes()).collect();
         let mut ring = vec![0.0; 2048];
-        let (rms, peak) = super::decode_hop(&bytes, &mut ring, &mut 0, None).unwrap();
+        let (rms, peak) = super::decode_hop(&bytes, &mut ring, &mut 0).unwrap();
         assert_eq!(peak, 0.0);
         assert!((rms - 10.0 * (1.0_f32 / 2400.0).log10()).abs() < 1e-4);
         assert!(ring.iter().all(|v| *v == 0.0));
@@ -365,7 +299,7 @@ mod tests {
     #[test]
     fn nonfinite_pcm_never_reads_as_silence() {
         for sample in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
-            assert!(super::decode_hop(&sample.to_ne_bytes(), &mut [0.0; 4], &mut 0, None).is_err());
+            assert!(super::decode_hop(&sample.to_ne_bytes(), &mut [0.0; 4], &mut 0).is_err());
         }
     }
 }

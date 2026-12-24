@@ -25,7 +25,6 @@ pub(super) enum Key {
     OnlyMyVoice,
     VoiceGateDepth,
     VoiceSensitivity,
-    PauseInSilence,
     Echo,
     OutputModel,
     OutputIntensity,
@@ -40,7 +39,6 @@ pub(super) enum Key {
     MicEqPreset,
     MicEqPoints,
     MicEqAutoVolume,
-    MicEqAutomatic,
     EqualizerPreset,
 }
 
@@ -58,7 +56,6 @@ impl Key {
             chain::ONLY_MY_VOICE => Self::OnlyMyVoice,
             "voice-gate-depth" => Self::VoiceGateDepth,
             chain::VOICE_SENSITIVITY => Self::VoiceSensitivity,
-            chain::PAUSE_IN_SILENCE => Self::PauseInSilence,
             chain::ECHO => Self::Echo,
             "output-model" => Self::OutputModel,
             "output-intensity" => Self::OutputIntensity,
@@ -73,7 +70,6 @@ impl Key {
             chain::EQUALIZER_PRESET => Self::MicEqPreset,
             chain::EQUALIZER_POINTS => Self::MicEqPoints,
             chain::EQUALIZER_AUTO_VOLUME => Self::MicEqAutoVolume,
-            chain::EQUALIZER_AUTOMATIC => Self::MicEqAutomatic,
             "eq-preset" => Self::EqualizerPreset,
             _ => return None,
         })
@@ -90,20 +86,18 @@ impl Key {
                 | Self::MicIntensity
                 | Self::OnlyMyVoice
                 | Self::VoiceSensitivity
-                | Self::PauseInSilence
                 | Self::Compressor
                 | Self::CompressorIntensity
                 | Self::MicEqualizer
                 | Self::MicEqPreset
                 | Self::MicEqPoints
                 | Self::MicEqAutoVolume
-                | Self::MicEqAutomatic
         )
     }
 
-    pub(super) const NAMES: &'static str = "mic, denoiser, silence-gate, silence-curve, dfn-post-filter, dfn-snr-gate, dfn-startup-mute, mic-intensity, only-my-voice, voice-gate-depth, voice-sensitivity, pause-in-silence, echo, output-model, output-intensity, output-channels, output-filter-notice, output-voices, \
+    pub(super) const NAMES: &'static str = "mic, denoiser, silence-gate, silence-curve, dfn-post-filter, dfn-snr-gate, dfn-startup-mute, mic-intensity, only-my-voice, voice-gate-depth, voice-sensitivity, echo, output-model, output-intensity, output-channels, output-filter-notice, output-voices, \
                                  equalizer, model, compressor, compressor-intensity, mic-equalizer, \
-                                 mic-eq-preset, mic-eq-points, mic-eq-auto-volume, mic-eq-automatic, eq-preset";
+                                 mic-eq-preset, mic-eq-points, mic-eq-auto-volume, eq-preset";
 }
 
 /// What one group of `set` keys did with the value it was handed.
@@ -196,10 +190,6 @@ fn set_denoiser(key: Key, name: &str, value: &str, settings: &mut AppSettings) -
             }
             None => return Set::Rejected(not_a_percentage(name, value)),
         },
-        Key::PauseInSilence => match on_or_off(value) {
-            Some(on) => settings.noise_reduction.pause_in_silence = on,
-            None => return Set::Rejected(not_a_switch(name, value)),
-        },
         Key::MicIntensity => match fraction(value) {
             Some(part) => settings.noise_reduction.strength = part,
             None => return Set::Rejected(not_a_percentage(name, value)),
@@ -220,42 +210,20 @@ fn set_denoiser(key: Key, name: &str, value: &str, settings: &mut AppSettings) -
         // model brings its own voice sensitivity; the same one keeps the
         // person's.
         Key::Model => match NoiseModel::parse(value) {
-            Some(model) if !model.plugin_available() => {
-                let (plugin, _) = model.plugin_and_label();
-                return Set::Rejected(exit_with_error(&format!(
-                    "set {name}: {value} needs its plugin, {plugin}, and a processor that runs it"
-                )));
-            }
             Some(model) if model != settings.noise_reduction.model => {
-                if model == NoiseModel::VoiceIsolatorVulkan
-                    && let Err(error) = voice_isolator_gpu()
-                {
-                    return Set::Rejected(exit_with_error(&format!("set {name}: {error}")));
-                }
                 settings.noise_reduction.model = model;
                 settings.noise_reduction.voice_sensitivity = model.voice_sensitivity();
             }
             Some(_) => {}
             None => {
-                let words: Vec<&str> = NoiseModel::ALL.iter().map(|m| m.word()).collect();
                 return Set::Rejected(exit_with_error(&format!(
-                    "set {name}: `{value}` is not one of {}",
-                    words.join(", ")
+                    "set {name}: `{value}` is not one of dfn3, dpdfnet"
                 )));
             }
         },
         _ => return Set::Other,
     }
     Set::Applied
-}
-
-/// [`chain::voice_isolator_gpu`], asked once: a graphics driver may take
-/// seconds to answer, and the answer on the scratch settings holds for the
-/// change made under the lock.
-fn voice_isolator_gpu() -> &'static Result<(), bigsound_core::Error> {
-    static ANSWER: std::sync::OnceLock<Result<(), bigsound_core::Error>> =
-        std::sync::OnceLock::new();
-    ANSWER.get_or_init(chain::voice_isolator_gpu)
 }
 
 /// Whether Only my voice can be turned on here; else its refusal, told on
@@ -430,7 +398,7 @@ fn set_output_filter(key: Key, name: &str, value: &str, settings: &mut AppSettin
         // The denoisers only: VoxLock keeps the voice of the microphone's owner.
         Key::OutputModel => match NoiseModel::ALL
             .into_iter()
-            .find(|model| model.word() == value && !model.is_voice_isolator())
+            .find(|model| model.word() == value)
         {
             Some(model) => settings.output_filter.noise_reduction.model = model,
             None => {
@@ -527,10 +495,6 @@ fn set_mic_equalizer(key: Key, name: &str, value: &str, settings: &mut AppSettin
                 return Set::Rejected(exit_with_error(&format!("set {name}: {why}")));
             }
         },
-        Key::MicEqAutomatic => match on_or_off(value) {
-            Some(on) => settings.equalizer.automatic = on,
-            None => return Set::Rejected(not_a_switch(name, value)),
-        },
         Key::MicEqAutoVolume => match on_or_off(value) {
             Some(on) => settings.equalizer.auto_volume = on,
             None => return Set::Rejected(not_a_switch(name, value)),
@@ -602,24 +566,5 @@ mod tests {
             assert!(set_key(key, name, value, &mut settings).is_ok(), "{name}");
         }
         assert!(!settings.noise_reduction.dfn3_tuned());
-    }
-    /// Voice Isolator is for microphones only; programs keep the two models
-    /// docs/microphone/cli.md names.
-    #[test]
-    fn output_takes_program_models() {
-        let mut settings = AppSettings::default();
-        for (value, taken) in [
-            ("dpdfnet", true),
-            ("dfn3", true),
-            ("voice-isolator", false),
-            ("voice-isolator-vulkan", false),
-        ] {
-            let set = set_key(Key::OutputModel, "output-model", value, &mut settings);
-            assert_eq!(set.is_ok(), taken, "{value}");
-        }
-        assert_eq!(
-            settings.output_filter.noise_reduction.model,
-            NoiseModel::Dfn3
-        );
     }
 }

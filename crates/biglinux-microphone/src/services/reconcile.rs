@@ -149,15 +149,20 @@ fn bigsound_installed() -> bool {
         })
 }
 
-/// Run the level daemon, which sleeps until a program records from a
-/// microphone it levels.
+/// Run the level daemon exactly while it has something to do: it exists
+/// for devices whose owner drew a window by speaking close and far.
 ///
 /// It is not part of the audio path, so failing to start it is not a reason to
 /// report the settings as unapplied. It is logged and left for the next
 /// reconcile.
-pub fn apply() {
-    if let Err(error) = pipewire::start_level_daemon() {
-        log::warn!("{} could not be started: {error}", pipewire::AGC_UNIT);
+pub fn apply(settings: &AppSettings) {
+    let unit = pipewire::AGC_UNIT;
+    let wanted = settings.mic_calibration.any_window();
+    if let Err(error) = pipewire::set_unit_running(unit, wanted) {
+        log::warn!(
+            "{unit} could not be {}: {error}",
+            if wanted { "started" } else { "stopped" }
+        );
     }
 }
 

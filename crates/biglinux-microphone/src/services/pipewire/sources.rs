@@ -70,16 +70,20 @@ pub fn link_dump() -> String {
         .map_or_default(|o| o.stdout_lossy())
 }
 
-/// Is an application recording from the echo canceler?
+/// Is an application recording from a microphone?
 ///
-/// A consumer is a link *out* of the canceler's source into a node that is
-/// not itself part of the chain: a program recording another microphone is
-/// none. Decided from a `pw-link -l` dump alone, so the rule can be tested
-/// without a graph.
+/// A consumer is a link *out* of a microphone's ports (an ALSA or Bluetooth
+/// source, as WirePlumber names them, or the echo canceler's) into a node
+/// that is not itself part of the chain. Decided from a `pw-link -l` dump
+/// alone, so the rule can be tested without a graph.
 #[must_use]
-pub fn canceler_recorded(lines: &[&str]) -> bool {
+pub fn has_capture_consumer(lines: &[&str]) -> bool {
     lines.iter().enumerate().any(|(index, line)| {
-        line.starts_with(&format!("{EC_SOURCE_NAME}:"))
+        let source = ["alsa_input.", "bluez_input."]
+            .iter()
+            .any(|prefix| line.starts_with(prefix))
+            || line.starts_with(&format!("{EC_SOURCE_NAME}:"));
+        source
             && lines
                 .iter()
                 .skip(index + 1)
@@ -157,17 +161,16 @@ fn wpctl(args: &[&str]) -> io::Result<()> {
         .args(args)
         .stdout(BigSubprocessOutputMode::Null)
         .allow_list(["/usr/bin/wpctl"])
-        // Milliseconds when idle; a loaded session takes over a second.
-        .timeout(std::time::Duration::from_secs(3))
+        .timeout(std::time::Duration::from_secs(1))
         .unix_process_group(true)
         .build()
         .run()
         .map_err(io::Error::other)?;
     if !output.status.success() {
         return Err(io::Error::other(format!(
-            "wpctl {} {}",
+            "wpctl {} exited with {:?}",
             args.join(" "),
-            super::ended(output.status)
+            output.status.code()
         )));
     }
     Ok(())
@@ -189,8 +192,8 @@ pub(crate) fn pw_cli_ls_node() -> io::Result<String> {
         .map_err(io::Error::other)?;
     if !output.status.success() {
         return Err(io::Error::other(format!(
-            "pw-cli ls Node {}",
-            super::ended(output.status)
+            "pw-cli ls Node exited with {:?}",
+            output.status.code(),
         )));
     }
     if output.stdout_truncated {
@@ -463,7 +466,7 @@ echo-cancel-capture:input_MONO
         "alsa_input.usb-AKG_C44-USB_Microphone-00.analog-stereo:capture_FL";
 
     fn consumer(dump: &str) -> bool {
-        canceler_recorded(&dump.lines().collect::<Vec<_>>())
+        has_capture_consumer(&dump.lines().collect::<Vec<_>>())
     }
 
     #[test]
@@ -475,18 +478,17 @@ echo-cancel-capture:input_MONO
     #[test]
     fn recording_application_is_consumer() {
         let dump = format!("{IDLE_GRAPH}\n{MICROPHONE_PORT}\n  |-> Firefox:input_FL");
-        assert!(!consumer(&dump));
+        assert!(consumer(&dump));
         let dump = format!("{IDLE_GRAPH}\n{EC_SOURCE_NAME}:capture_MONO\n  |-> Firefox:input_FL");
         assert!(consumer(&dump));
     }
 
     #[test]
     fn own_meter_never_counts_as_consumer() {
-        // The routing hook's gate passes over a meter too, so with one alone
-        // the reference is rightly unlinked.
-        let dump = format!(
-            "{IDLE_GRAPH}\n{EC_SOURCE_NAME}:capture_MONO\n  |-> {METER_NODE_NAME}:input_FL"
-        );
+        // The AGC releases the microphone when nothing reads the chain. If its
+        // meter counted as a reader, enabling it once would pin the mic awake
+        // for the rest of the session.
+        let dump = format!("{IDLE_GRAPH}\n{MICROPHONE_PORT}\n  |-> {METER_NODE_NAME}:input_FL");
         assert!(!consumer(&dump));
     }
 

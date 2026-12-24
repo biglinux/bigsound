@@ -397,9 +397,9 @@ fn calibration_hears_below_daemon_floor() {
 }
 
 /// Guards: regression: a loud first frame that is not speech does not seed
-/// the person's level, which would hold quieter speech high for a minute.
+/// the settled level, which would hold quieter speech high for a minute.
 #[test]
-fn loud_start_leaves_voice_level_alone() {
+fn loud_start_leaves_settled_level_alone() {
     let mut fx = FeatureExtractor::new();
     fx.observe(-10.0, 0.0, DT, true);
     background(&mut fx, -60.0);

@@ -9,15 +9,23 @@ use big_os_kit::subprocess::{BigSubprocessOutputMode, BigSubprocessSpec};
 
 use log::debug;
 
-/// The level daemon's unit. It runs all session and sleeps while no program
-/// records from a microphone it levels.
+/// A unit that follows a single setting: it runs exactly while its feature
+/// is on, which keeps it out of a session where the user never enabled it.
 pub const AGC_UNIT: &str = "biglinux-microphone-agc.service";
 
-/// Start the level daemon, unless it runs already.
-pub fn start_level_daemon() -> io::Result<()> {
-    let _ = run_systemctl(["--user", "reset-failed", AGC_UNIT]);
-    run_systemctl(["--user", "start", AGC_UNIT])?;
-    debug!("pipewire: {AGC_UNIT} started");
+/// Bring `unit` to `running`. Idempotent: systemd treats a `start` on a running
+/// unit and a `stop` on a stopped one as no-ops.
+pub fn set_unit_running(unit: &str, running: bool) -> io::Result<()> {
+    if running {
+        let _ = run_systemctl(["--user", "reset-failed", unit]);
+        run_systemctl(["--user", "start", unit])?;
+    } else {
+        run_systemctl(["--user", "stop", unit])?;
+    }
+    debug!(
+        "pipewire: {unit} {}",
+        if running { "started" } else { "stopped" }
+    );
     Ok(())
 }
 
@@ -35,9 +43,8 @@ fn run_systemctl<const N: usize>(args: [&str; N]) -> io::Result<()> {
         Ok(())
     } else {
         Err(io::Error::other(format!(
-            "systemctl {} {}",
-            args.join(" "),
-            super::ended(output.status)
+            "systemctl {args:?} exited with {:?}",
+            output.status.code()
         )))
     }
 }

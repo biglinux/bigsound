@@ -360,10 +360,13 @@ pub(crate) fn quality_group(name: &str, microphone: bool) -> adw::ToggleGroup {
         if model == VOICE_ISOLATOR_VULKAN {
             // Usable until the answer: a disabled toggle cannot show that it
             // is the one chosen, and the microphone app refuses it anyway.
-            let toggle = toggle.downgrade();
+            let (toggle, quality) = (toggle.downgrade(), quality.downgrade());
             glib::spawn_future_local(async move {
                 let runs = gio::spawn_blocking(voice_isolator_gpu_runs).await;
-                if let (Ok(false), Some(toggle)) = (runs, toggle.upgrade()) {
+                if let (Ok(false), Some(toggle), Some(quality)) =
+                    (runs, toggle.upgrade(), quality.upgrade())
+                    && quality.active_name().as_deref() != Some(model)
+                {
                     toggle.set_enabled(false);
                 }
             });
@@ -374,6 +377,15 @@ pub(crate) fn quality_group(name: &str, microphone: bool) -> adw::ToggleGroup {
         .upcast_ref::<gtk::Widget>()
         .update_property(&[gtk::accessible::Property::Label(name)]);
     quality
+}
+
+/// Show `model` as the one chosen in `quality`, enabled even where no card
+/// runs it.
+pub(crate) fn show_quality(quality: &adw::ToggleGroup, model: &str) {
+    if let Some(toggle) = quality.toggle_by_name(model) {
+        toggle.set_enabled(true);
+    }
+    quality.set_active_name(Some(model));
 }
 
 /// `label` with a small "experimental" tag after it.

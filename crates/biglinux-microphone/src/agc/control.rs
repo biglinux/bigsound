@@ -29,8 +29,12 @@ pub(super) fn volume_changed(actual: f32, expected: f32) -> bool {
     (actual - expected).abs() > 0.005
 }
 
-fn valid_volume(volume: f32) -> bool {
-    volume.is_finite() && (0.0..=3.0).contains(&volume)
+pub(super) fn valid(volume: f32) -> Result<f32, String> {
+    if (0.0..=3.0).contains(&volume) {
+        Ok(volume)
+    } else {
+        Err("source volume unavailable or outside 0..300%; leaving it untouched".into())
+    }
 }
 
 /// Near the comfort zone a pass moves a few decibels a second, so a voice a
@@ -131,12 +135,7 @@ impl PassController {
         target_dbfs: f64,
         noise_ceiling_dbfs: Option<f64>,
     ) -> Result<Self, String> {
-        if !valid_volume(volume) {
-            return Err(
-                "source volume unavailable or outside 0..300%; leaving it untouched".into(),
-            );
-        }
-        let base_db = wpctl_to_db(volume);
+        let base_db = wpctl_to_db(valid(volume)?);
         Ok(Self {
             base_db,
             applied_db: base_db,
@@ -192,7 +191,7 @@ impl PassController {
     /// A failed/unknown write is not an ACK. No synchronization on sub-threshold
     /// ticks: otherwise the small rate-limited steps could never accumulate.
     pub(super) fn acknowledge_volume(&mut self, requested: f32, volume: f32) -> Result<(), String> {
-        if !valid_volume(requested) || !valid_volume(volume) || volume == 0.0 {
+        if valid(requested).is_err() || valid(volume).is_err() || volume == 0.0 {
             self.actuator_fault();
             return Err("invalid or zero actuator readback".into());
         }

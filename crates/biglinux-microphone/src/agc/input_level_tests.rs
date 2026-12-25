@@ -25,6 +25,11 @@ const RIDE: Placement = Placement {
     software_only: false,
 };
 
+const SOFTWARE: Placement = Placement {
+    software_only: true,
+    ..RIDE
+};
+
 impl Microphone {
     fn new(volume: f32, placement: Placement) -> Self {
         Self::stepped(volume, placement, 0.0, f64::INFINITY)
@@ -296,12 +301,8 @@ fn silenced_microphone_stays_silent() {
 /// 100%, once a hand on the slider has rested.
 #[test]
 fn software_volume_stays_whole() {
-    let software = Placement {
-        software_only: true,
-        ..RIDE
-    };
     for started in [0.4, 1.5] {
-        let mut microphone = Microphone::new(started, software);
+        let mut microphone = Microphone::new(started, SOFTWARE);
         microphone.silence(0.1);
         assert_eq!(microphone.volume(), 1.0, "from {started}");
         microphone.hear(3.0, 20.0);
@@ -365,6 +366,29 @@ fn hand_set_volume_stands() {
     assert_eq!(microphone.volume(), 0.5, "the next recording");
 }
 
+/// Guards: regression: past a volume set by hand, the sound still on its way
+/// through the filters when an overload was lowered lowered it again.
+#[test]
+fn overload_past_a_hand_lowered_once() {
+    let mut microphone = Microphone::new(0.4, RIDE);
+    microphone.hear(-20.0, 5.0);
+    microphone.turn(1.0);
+    let mut writes = Vec::new();
+    for i in 0..40 {
+        // The meter still hears the sound taken before the write.
+        if let Some(volume) = microphone.level.hear(word(i), DT, false).request {
+            microphone.level.asked(volume);
+            microphone.level.written(volume, 0.0).unwrap();
+            writes.push(i as f64 * DT);
+        }
+    }
+    assert!(writes.len() > 1, "{writes:?}");
+    assert!(
+        writes.windows(2).all(|pair| pair[1] - pair[0] >= REST_S),
+        "{writes:?}"
+    );
+}
+
 /// Drawn limits bind, up to 100% with the ride, and a new range binds a volume
 /// set by hand.
 #[test]
@@ -374,6 +398,7 @@ fn drawn_limits_bind() {
         (RIDE, (0.6, 0.8), 0.3, 0.6),
         (RIDE, (1.2, 1.5), 0.7, 1.0),
         (Placement::default(), (1.2, 1.5), 0.7, 1.2),
+        (SOFTWARE, (0.6, 0.8), 0.7, 1.0),
     ] {
         let mut microphone = Microphone::new(started, placement);
         microphone.turn(started);

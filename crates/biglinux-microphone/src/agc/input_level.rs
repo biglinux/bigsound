@@ -9,7 +9,7 @@
 
 use std::collections::VecDeque;
 
-use super::control::{db_to_wpctl, volume_changed, wpctl_to_db};
+use super::control::{db_to_wpctl, valid, volume_changed, wpctl_to_db};
 use super::features::FeatureExtractor;
 
 /// The voice levels, as the envelope of its peaks in dBFS, that move nothing,
@@ -152,7 +152,9 @@ pub(super) struct InputLevel {
     walking: bool,
     /// Since the last frame that overloaded the converter.
     since_hot_s: f64,
+    /// Until the next write, and until a volume set by hand has rested.
     rest_s: f64,
+    hand_rest_s: f64,
     /// The volume, in dB, a voice overloaded the converter over in this
     /// recording.
     ceiling_db: f64,
@@ -173,14 +175,6 @@ pub(super) struct InputLevel {
     faulted: bool,
 }
 
-fn valid(volume: f32) -> Result<f32, String> {
-    if volume.is_finite() && (0.0..=MOST_VOLUME).contains(&volume) {
-        Ok(volume)
-    } else {
-        Err("source volume unavailable or outside 0..300%; leaving it untouched".into())
-    }
-}
-
 /// `wpctl` reads and writes hundredths.
 fn hundredths(volume: f32) -> f32 {
     (volume * 100.0).round() / 100.0
@@ -198,6 +192,7 @@ impl InputLevel {
             walking: false,
             since_hot_s: f64::INFINITY,
             rest_s: 0.0,
+            hand_rest_s: 0.0,
             ceiling_db: f64::INFINITY,
             by_hand: false,
             climb: None,
@@ -285,22 +280,21 @@ impl InputLevel {
         self.walking = false;
     }
 
-    /// The volumes that may be written. Past 100% PipeWire amplifies after the
-    /// ride, which undoes it, so limits drawn up there end at 100%.
+    /// The volumes that may be written. What PipeWire amplifies or lowers after
+    /// the ride undoes it, so limits past 100% end there, and a microphone with
+    /// no volume of its own takes none.
     pub(super) fn bounds(&self) -> (f32, f32) {
+        if self.placement.ridden && self.placement.software_only {
+            return (WHOLE_VOLUME, WHOLE_VOLUME);
+        }
         let most = if self.placement.ridden {
             WHOLE_VOLUME
         } else {
             MOST_VOLUME
         };
-        let (low, high) = self.limits.map_or((LEAST_VOLUME, most), |(low, high)| {
+        self.limits.map_or((LEAST_VOLUME, most), |(low, high)| {
             (low.min(most), high.min(most))
-        });
-        if self.placement.ridden && self.placement.software_only {
-            (high, high)
-        } else {
-            (low, high)
-        }
+        })
     }
 
     pub(super) fn interrupt(&mut self) {
@@ -318,6 +312,7 @@ impl InputLevel {
         self.trimmed = false;
         self.walking = false;
         self.rest_s = 0.0;
+        self.hand_rest_s = 0.0;
         self.starting = true;
         self.ceiling_db = f64::INFINITY;
     }
@@ -347,7 +342,8 @@ impl InputLevel {
             self.start_volume = START_VOLUME;
         }
         self.last_request = None;
-        self.rest_s = HAND_REST_S;
+        self.rest_s = 0.0;
+        self.hand_rest_s = HAND_REST_S;
         Ok(())
     }
 
@@ -403,6 +399,7 @@ impl InputLevel {
         }
         let volume_db = self.volume_db();
         self.rest_s -= dt;
+        self.hand_rest_s -= dt;
         self.since_hot_s += dt;
         let audible = peak_dbfs - volume_db >= FAINTEST_VOICE_DBFS;
         let features = self.extractor.observe(peak_dbfs, volume_db, dt, audible);
@@ -468,7 +465,8 @@ impl InputLevel {
     /// Whether the bounds hold now: a volume set by hand past them stands,
     /// save where the microphone has none and the ride needs all of it.
     fn bound_now(&self) -> bool {
-        !self.by_hand || self.placement.ridden && self.placement.software_only && self.rest_s <= 0.0
+        !self.by_hand
+            || self.placement.ridden && self.placement.software_only && self.hand_rest_s <= 0.0
     }
 
     /// The volume 6 dB down once two frames overloaded the converter, which no
@@ -488,7 +486,7 @@ impl InputLevel {
         if converted < hot {
             return None;
         }
-        if self.since_hot_s > HOT_WITHIN_S || self.rest_s > 0.0 && !self.by_hand {
+        if self.since_hot_s > HOT_WITHIN_S || self.rest_s > 0.0 {
             self.since_hot_s = 0.0;
             return None;
         }

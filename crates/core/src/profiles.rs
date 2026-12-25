@@ -41,6 +41,15 @@ pub enum Target {
 }
 
 impl Target {
+    /// The targets Automatic may pick a profile with a graph for.
+    pub(crate) const PROCESSED: [Self; 5] = [
+        Target::Notebook,
+        Target::Headphones,
+        Target::Bluetooth,
+        Target::Tv,
+        Target::Speakers,
+    ];
+
     /// The bundled profile tuned for this target.
     pub const fn bundled_profile(self) -> &'static str {
         match self {
@@ -82,6 +91,7 @@ pub(crate) fn original_profile() -> Profile {
         hrtf: Hrtf::default(),
         version: PROFILE_VERSION,
         preset: None,
+        own: false,
     }
 }
 
@@ -112,6 +122,10 @@ pub struct Profile {
     /// RenameProfile write and DeleteProfile removes; `None` for the others.
     #[serde(skip)]
     pub preset: Option<PathBuf>,
+    /// Read from the person's folder: under an included profile's name it
+    /// plays in that one's place.
+    #[serde(skip)]
+    pub own: bool,
 }
 
 /// Version 1: `bigcross:delay_us` is the delay added to the head-shadow
@@ -126,6 +140,7 @@ pub struct Profile {
 /// Version 9: the equalizer has twelve points; the six gains it had are
 /// the gains of six of them. Profiles hold Even volume as a leveler, the
 /// bass shelf and night mode.
+/// Version 10: profiles hold the headphone voicing, `bighrtf:voice`.
 pub const PROFILE_VERSION: u32 = 10;
 
 /// The azimuth HRTF `mode` played at before the angle was a control: 30°
@@ -362,7 +377,7 @@ pub fn load_profiles() -> HashMap<String, Profile> {
                 p.version = PROFILE_VERSION;
             }
             sanitize_profile(&mut p, &path);
-            p.hrtf.model = p.hrtf.model.or_default(&path);
+            p.own = source == user_dir;
             map.insert(p.name.clone(), p);
         }
     }
@@ -482,7 +497,7 @@ pub fn adjustment(
         device: device.to_string(),
         profile: base.name.clone(),
         changes: changes_from(&played.params, base),
-        head_model: (*model != base.hrtf.model).then(|| model.clone()),
+        head_model: (model.id() != base.hrtf.model.id()).then(|| model.clone()),
         chosen: Some(chosen),
         corrections: crate::correction::Corrections::default(),
         custom_curve: std::collections::BTreeMap::new(),
@@ -490,7 +505,7 @@ pub fn adjustment(
 }
 
 /// The profiles in `data/profiles`, as the package installs them, and Original
-/// original.
+/// sound.
 #[cfg(test)]
 #[expect(
     clippy::disallowed_methods,
@@ -602,6 +617,7 @@ mod tests {
             hrtf: Hrtf::default(),
             version,
             preset: None,
+            own: false,
         }
     }
 

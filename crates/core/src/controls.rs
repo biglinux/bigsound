@@ -266,8 +266,8 @@ const OUTPUT_RELEASE: Control =
 /// Whether BigBass cuts the lows of the dry signal: 1 on, 0 off.
 pub(crate) const CUT_DRY_LOWS: &str = "bigbass:cut_dry_lows";
 /// How much of the headphone voicing's own curve plays, 0 to 1, while the
-/// HRTF plays the intense or the separated set (see [`voice_values`]).
-pub(crate) const VOICE: &str = "bighrtf:voice";
+/// HRTF plays the intense or the separated set.
+pub const VOICE: &str = "bighrtf:voice";
 const VOICE_SHARE: Control = Control::new(0.0, 1.0, 0.0);
 /// The headphone voicing's curve at the points of [`LISTEN_POINTS`]: the
 /// part of the reference timbre that `scripts/make-hrir.py` (`MONO_DB`)
@@ -292,13 +292,21 @@ const VOICE_PORTS: [&str; POINTS] = [
     "bigvoice:11 gain",
     "bigvoice:12 gain",
 ];
-pub(crate) const HRTF_GAINS: [&str; 6] = [
+pub(crate) const HRTF_GAINS: [&str; 14] = [
     "hrtf_l:Gain 1",
     "hrtf_l:Gain 2",
     "hrtf_l:Gain 3",
+    "hrtf_l:Gain 4",
+    "hrtf_l:Gain 5",
+    "hrtf_l:Gain 6",
+    "hrtf_l:Gain 7",
     "hrtf_r:Gain 1",
     "hrtf_r:Gain 2",
     "hrtf_r:Gain 3",
+    "hrtf_r:Gain 4",
+    "hrtf_r:Gain 5",
+    "hrtf_r:Gain 6",
+    "hrtf_r:Gain 7",
 ];
 
 /// The set HRTF `mode` plays, a name of [`crate::heads::VOICINGS`], and its
@@ -313,13 +321,15 @@ pub(crate) fn hrtf_voicing(mode: f64) -> Option<(&'static str, &'static hrtf::Vo
 
 /// Gains of each mixer's inputs at HRTF `mode` and `amount`: the dry path
 /// (delayed to the set's alignment), then the set from the left and right
-/// speaker.
-pub(crate) fn hrtf_gains(mode: f64, amount: f64) -> [f64; 3] {
+/// speaker, then the sets of the side and rear speakers, which only the
+/// graph of a headphone shown as 7.1 feeds.
+pub(crate) fn hrtf_gains(mode: f64, amount: f64) -> [f64; 7] {
     let Some((_, voicing)) = hrtf_voicing(mode) else {
-        return [1.0, 0.0, 0.0];
+        return [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
     };
     let (dry, wet) = hrtf::blend_gains(voicing, amount);
-    [dry, wet, wet]
+    let around = hrtf::surround_gain(voicing, amount);
+    [dry, wet, wet, around, around, around, around]
 }
 
 /// The internal control values that set `public` to its value in
@@ -682,28 +692,34 @@ mod tests {
         let mut controls = with_defaults(&HashMap::new());
         controls.insert(HRTF_AMOUNT.into(), 1.0);
         // Every voicing plays through inputs 2 and 3, from the set the
-        // graph loads for it.
-        for (mode, playing, voicing) in [
-            (0.0, "1", None),
-            (1.0, "23", Some("separated")),
-            (2.0, "23", Some("intense")),
-            (3.0, "23", Some("separated")),
+        // graph loads for it, and the speakers around through 4 to 7, at
+        // the level of the whole HRTF path.
+        let level = |voicing: &hrtf::Voicing| voicing.power.sqrt();
+        for (mode, playing, voicing, around) in [
+            (0.0, "1", None, 0.0),
+            (1.0, "23", Some("separated"), level(&hrtf::SEPARATED)),
+            (2.0, "23", Some("intense"), level(&hrtf::INTENSE)),
+            (3.0, "23", Some("separated"), level(&hrtf::SEPARATED)),
         ] {
             controls.insert(HRTF_MODE.into(), mode);
             assert_eq!(hrtf_voicing(mode).map(|(name, _)| name), voicing);
             let gains = internal_values(HRTF_AMOUNT, &controls);
             assert_eq!(gains, internal_values(HRTF_MODE, &controls));
-            assert_eq!(gains.len(), 6);
+            assert_eq!(gains.len(), 14);
             for (internal, gain) in gains {
                 let input = internal.chars().last().unwrap();
-                let wanted = if playing.contains(input) { 1.0 } else { 0.0 };
-                assert_eq!(gain, wanted, "mode {mode} {internal}");
+                let wanted = match input {
+                    '4'..='7' => around,
+                    _ if playing.contains(input) => 1.0,
+                    _ => 0.0,
+                };
+                assert!((gain - wanted).abs() < 1e-9, "mode {mode} {internal}");
             }
         }
         // No HRTF path: the dry one alone, whatever the voicing.
         controls.insert(HRTF_AMOUNT.into(), 0.0);
         for mode in [1.0, 2.0, 3.0] {
-            assert_eq!(hrtf_gains(mode, 0.0), [1.0, 0.0, 0.0]);
+            assert_eq!(hrtf_gains(mode, 0.0)[..3], [1.0, 0.0, 0.0]);
         }
         controls.insert("bigeq:3_gain".into(), -12.0);
         assert_eq!(

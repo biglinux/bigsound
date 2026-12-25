@@ -29,7 +29,10 @@ chosen, as the microphone app's request that `bigsound sync` publishes asks,
 and the session runs the microphone app's WirePlumber policy, which keeps
 the sink from becoming the default.
 
-A third session plays on two outputs at once: multi-output.lua links the
+In a session of its own a headphone shows itself as 7.1 and goes back to
+stereo: its card is ALSA's file plugin, which the test reads.
+
+Another session plays on two outputs at once: multi-output.lua links the
 application's stream to both, delays the faster one by the difference of
 the latencies their ports report, and moves the delays on a fine-tune
 without loading a graph.
@@ -41,6 +44,7 @@ Requires pipewire, pipewire-pulse, wireplumber, pactl, pw-cli/pw-link/
 pw-dump/pw-cat and dbus-run-session. No physical device is touched.
 """
 import array
+import cmath
 import itertools
 import json
 import math
@@ -58,10 +62,25 @@ import wave
 LAPTOP = 'alsa_output.pci-0000_00_1f.3-platform-skl_hda_dsp_generic.HiFi__Speaker__sink'
 SPEAKER = 'bluez_output.00_1A_7D_DA_71_13.1'
 USB_MICROPHONE = 'alsa_output.usb-Generic_USB_Microphone-00.analog-stereo'
+# A speaker that plays one channel, as WirePlumber's node.features.audio.mono
+# makes an ALSA output; the rules give it the laptop's profile.
+MONO_SPEAKER = 'alsa_output.qa-mono.HiFi__Speaker__sink'
 # An audio interface in its card's pro-audio profile, as PipeWire 1.6 names it.
 INTERFACE = 'alsa_output.usb-Focusrite_Scarlett_2i2_USB-00.pro-output-0'
-PRIORITY = {LAPTOP: 1009, SPEAKER: 1010, USB_MICROPHONE: 1109, INTERFACE: 1110}
-API = {LAPTOP: 'alsa', SPEAKER: 'bluez5', USB_MICROPHONE: 'alsa', INTERFACE: 'alsa'}
+# A headset in a call: one channel.
+HEADSET = 'bluez_output.00_11_22_33_44_55.1'
+# A receiver on HDMI with six channels, which a rule gives the HDMI / TV profile.
+RECEIVER = 'alsa_output.pci-0000_01_00.1.hdmi-surround'
+# A jack no rule knows, until the person says that it is a headphone.
+JACK = 'alsa_output.usb-Generic_USB_Audio-00.analog-stereo'
+PRIORITY = {LAPTOP: 1009, SPEAKER: 1010, USB_MICROPHONE: 1109, INTERFACE: 1110, HEADSET: 900, RECEIVER: 700,
+            JACK: 1109}
+API = {LAPTOP: 'alsa', SPEAKER: 'bluez5', USB_MICROPHONE: 'alsa', INTERFACE: 'alsa', HEADSET: 'bluez5',
+       RECEIVER: 'alsa', JACK: 'alsa'}
+# The speakers of 7.1, in the order of its files.
+SURROUND = ('FL', 'FR', 'FC', 'LFE', 'RL', 'RR', 'SL', 'SR')
+# Its channels, on an output that is not stereo.
+POSITION = {HEADSET: 'MONO', RECEIVER: 'FL FR FC LFE RL RR'}
 # BlueZ always declares one; the ALSA devices here declare none.
 FORM_FACTOR = {SPEAKER: 'speaker'}
 # What udev and the ALSA plugin say of the USB cards.
@@ -71,7 +90,8 @@ CARD = {USB_MICROPHONE: {'device.bus': 'usb'},
 # output declares nothing, so no rule knows it and it plays Original sound
 # until the person says what it is; the pro-audio interface plays Original
 # sound, without a graph.
-PROFILE = {LAPTOP: 'Laptop Speaker', SPEAKER: 'Bluetooth', USB_MICROPHONE: 'original', INTERFACE: 'original'}
+PROFILE = {LAPTOP: 'Laptop Speaker', SPEAKER: 'Bluetooth', USB_MICROPHONE: 'original', INTERFACE: 'original',
+           JACK: 'Headphones'}
 RATE = 48000
 TONE_DB = -23
 # Mirror keys: the microphones' switch, and the entry every microphone without
@@ -91,8 +111,12 @@ REFERENCE = 'echo-cancel-sink'
 # multi-output.lua's delay (SLOT).
 CHAIN_GRAPH = 'audioconvert.filter-graph.7'
 SYNC_GRAPH = 'audioconvert.filter-graph.8'
-# A voice: a buzz at -28 dBFS under noise at -45 dBFS.
+# A voice: speech at -28 dBFS under noise at -45 dBFS.
 VOICE_DB, NOISE_DB = -28, -45
+# 2 s of synthetic speech, mono signed 16-bit at 48 kHz, made byte for byte (eSpeak NG 1.52, FFmpeg 9.1) by
+#   espeak-ng -v en-us -s 150 --stdout 'Hello. This is a microphone test.' | ffmpeg -nostdin -v error -i - \
+#       -af silenceremove=start_periods=1:start_threshold=-40dB -t 2 -ar 48000 -ac 1 -f s16le speech.pcm
+SPEECH = Path(__file__).with_name('speech.pcm')
 
 
 def write_dropin(config_home, data_home, target, root):
@@ -145,32 +169,31 @@ def private_bus(script):
 
 
 def voice_signal(seconds):
-    """A vowel-like buzz at 150 Hz in 2 s bursts with 2 s gaps, under white
-    noise, as float32 bytes: DFN3's voice gate takes a pure tone for noise."""
+    """SPEECH every 4 s, its voice level (floor_and_voice) at VOICE_DB, under
+    white noise, as float32 bytes. The noise filters' voice gates hear
+    speech: a buzz or a tone they take for noise."""
+    speech = array.array('h', SPEECH.read_bytes())
+    voice = array.array('f', bytes(4 * int(seconds * RATE)))
+    for n in range(len(voice)):
+        if n % (4 * RATE) < len(speech):
+            voice[n] = speech[n % (4 * RATE)] / 32768
+    gain = 10 ** ((VOICE_DB - floor_and_voice(voice)[1]) / 20)
     rng = random.Random(7)
     noise = 10 ** (NOISE_DB / 20) * math.sqrt(3)
-    peak = 10 ** (VOICE_DB / 20) * 2.2
-    samples = array.array('f')
-    for n in range(int(seconds * RATE)):
-        t = n / RATE
-        sample = rng.uniform(-noise, noise)
-        if t % 4 < 2:
-            envelope = 0.5 - 0.5 * math.cos(2 * math.pi * 4 * t)
-            sample += peak * envelope * sum(math.sin(2 * math.pi * 150 * k * t) / k for k in (1, 2, 3, 5, 7)) / 1.9
-        samples.append(sample)
-    return samples.tobytes()
+    return array.array('f', (gain * x + rng.uniform(-noise, noise) for x in voice)).tobytes()
 
 
-def floor_and_voice(samples):
-    """The floor (lower quartile) and the voice (90th percentile) of the levels
-    of `samples` over 100 ms windows every 10 ms, in dBFS. A window every 10 ms
-    reads the voice's 250 ms envelope at any phase, so the voice level does not
-    depend on where the recording started."""
+def floor_and_voice(samples, floor=0.25):
+    """The floor (the `floor` quantile, the lower quartile unless given) and
+    the voice (90th percentile) of the levels of `samples` over 100 ms windows
+    every 10 ms, in dBFS. A window every 10 ms reads the voice's envelope at
+    any phase, so the voice level does not depend on where the recording
+    started."""
     window, hop = RATE // 10, RATE // 100
     energy = array.array('d', itertools.accumulate((x * x for x in samples), initial=0.0))
     levels = sorted(10 * math.log10(max((energy[i + window] - energy[i]) / window, 1e-20))
                     for i in range(0, len(samples) - window + 1, hop))
-    return levels[len(levels) // 4], levels[len(levels) * 9 // 10]
+    return levels[int(len(levels) * floor)], levels[len(levels) * 9 // 10]
 
 
 def level_db(samples):
@@ -180,19 +203,20 @@ def level_db(samples):
 
 def hrtf_gains(mode, amount):
     """The gains of the HRTF mixers' inputs (dry, then the set of the
-    mode's voicing from the left and right speaker) at `mode` and `amount`,
-    by `hrtf::blend_gains` in crates/big-bass/src/control.rs with its
+    mode's voicing from the left and right speaker, then the four side and
+    rear speakers) at `mode` and `amount`, by `hrtf::blend_gains` and
+    `hrtf::surround_gain` in crates/big-bass/src/control.rs with its
     voicing constants."""
     source = (Path(__file__).resolve().parents[1] / 'crates/big-bass/src/control.rs').read_text(encoding='utf-8')
     name = {1: 'SEPARATED', 2: 'INTENSE', 3: 'SEPARATED'}.get(mode)
     if name is None:
-        return (1, 0, 0)
+        return (1, 0, 0, 0, 0, 0, 0)
     voicing = source.split(f'pub const {name}: Voicing = Voicing {{', 1)[1].split('}', 1)[0]
     fields = dict(line.strip().rstrip(',').split(': ') for line in voicing.strip().splitlines())
     power, cross = float(fields['power']), float(fields['cross'])
     dry, wet = 1 - amount, amount
     scale = math.sqrt(power ** amount / (dry * dry + wet * wet * power + 2 * dry * wet * cross))
-    return (dry * scale, wet * scale, wet * scale)
+    return (dry * scale, wet * scale, wet * scale) + (math.sqrt(power ** amount),) * 4
 
 
 VOICE_CURVE_DB = (-2.9, -2.5, -1.2, 1.2, 2.4, 2.5, 4.4, 2.1, 2.0, 0.5, 0.1, 0.0)
@@ -235,27 +259,61 @@ def internal_controls(params):
 
 
 class Pipe:
-    """Reads a pipe sink's output and keeps its last half second, left channel."""
+    """Reads a pipe sink's output of `channels`, keeps its last half second and counts its frames."""
 
-    def __init__(self, path):
-        self.path, self.tail, self.lock = path, array.array('f'), threading.Lock()
+    def __init__(self, path, channels=2):
+        self.path, self.channels, self.tail, self.lock = path, channels, array.array('f'), threading.Lock()
+        self.frames = 0
         threading.Thread(target=self.read, daemon=True).start()
 
     def read(self):
+        frame = 4 * self.channels
         while not self.path.exists():
             time.sleep(.05)
         with open(self.path, 'rb') as fifo:
             while chunk := fifo.read(8 * 1024):
                 samples = array.array('f')
-                samples.frombytes(chunk[:len(chunk) // 8 * 8])
+                samples.frombytes(chunk[:len(chunk) // frame * frame])
                 with self.lock:
-                    self.tail.extend(samples[0::2])
-                    del self.tail[:-RATE // 2]
+                    self.tail.extend(samples)
+                    del self.tail[:-RATE // 2 * self.channels]
+                    self.frames += len(samples) // self.channels
 
-    def level(self):
+    def level(self, channel=0):
+        return self.levels()[channel]
+
+    def levels(self):
+        """Every channel's level over the same half second: samples a busy
+        machine loses are lost to all of them alike."""
         time.sleep(.6)
         with self.lock:
-            return level_db(self.tail)
+            return [level_db(self.tail[channel::self.channels]) for channel in range(self.channels)]
+
+
+class Card(Pipe):
+    """A stereo sound card of ALSA's own plugins: what its PCM plays goes to a file, read as a pipe sink's."""
+
+    ASOUND = """
+pcm.front {
+    @args [ CARD ]
+    @args.CARD { type string }
+    type file
+    file "%s"
+    format raw
+    slave.pcm { type null }
+}
+"""
+
+    def __init__(self, path):
+        self.path, self.channels = path, 2
+
+    def level(self, channel=0):
+        time.sleep(.6)
+        size = self.path.stat().st_size
+        with open(self.path, 'rb') as file:
+            file.seek(max(size // 8 - RATE // 2, 0) * 8)
+            samples = array.array('i', file.read(min(size // 8, RATE // 2) * 8))
+        return level_db([x / 2 ** 31 for x in samples[channel::2]])
 
 
 def wait_for(predicate, what, seconds=15, transient=()):
@@ -357,6 +415,22 @@ class AudioSession:
             return []
         return [o for o in dump if o.get('type') == 'PipeWire:Interface:Node' and o.get('info')]
 
+    def inputs_of(self, name):
+        """The audio.channel of each input port of node `name`, sorted, and the number of links into
+        them; none while the node is gone, as a canceler being loaded again is."""
+        dump = json.loads(self.run('pw-dump', timeout=3))
+        node = next((o['id'] for o in dump if o.get('type') == 'PipeWire:Interface:Node' and o.get('info')
+                     and o['info']['props'].get('node.name') == name), None)
+        if node is None:
+            return [], 0
+        channels = sorted(o['info']['props'].get('audio.channel') for o in dump
+                          if o.get('type') == 'PipeWire:Interface:Port' and o.get('info')
+                          and o['info']['props'].get('node.id') == node
+                          and o['info']['props'].get('port.direction') == 'in')
+        links = sum(1 for o in dump if o.get('type') == 'PipeWire:Interface:Link' and o.get('info')
+                    and o['info']['input-node-id'] == node)
+        return channels, links
+
     def serial(self, name):
         return next(o['info']['props']['object.serial'] for o in self.node_objects()
                     if o['info']['props'].get('node.name') == name)
@@ -414,12 +488,11 @@ class AudioSession:
 class Machine(AudioSession):
     """The routing session: fake output devices, BigSound and an app playing a tone."""
 
-    def __init__(self, target, root, tmp, voice=False):
+    def __init__(self, target, root, tmp):
         super().__init__(target, root, tmp)
         self.pipes = {}
         self.adjustments = self.config / 'bigsound/device-controls.json'
-        if voice:
-            self.install_microphone_policy()
+        self.install_microphone_policy()
         profiles = self.config / 'bigsound/profiles'
         profiles.mkdir(parents=True)
         self.profiles = {}
@@ -437,8 +510,9 @@ class Machine(AudioSession):
                                               for i in range(RATE * 2 * 600))).tobytes())
 
     def install_microphone_policy(self):
-        """The microphone app's WirePlumber policy, among it the hook that
-        keeps the Voice filter's sink from becoming the default."""
+        """The microphone app's WirePlumber policy, over the one the host has
+        installed, among it the hook that keeps the Voice filter's sink from
+        becoming the default."""
         share = self.root / 'crates/biglinux-microphone/data/wireplumber'
         for conf in (share / 'wireplumber.conf.d').glob('*.conf'):
             shutil.copy(conf, self.config / 'wireplumber/wireplumber.conf.d')
@@ -481,6 +555,12 @@ class Machine(AudioSession):
         self.app.wait(timeout=5)
         wait_for(lambda: 'test-app' not in self.nodes(), 'application stream gone')
 
+    def connect_card(self, surround):
+        """JACK's card in the session's ALSA configuration, beside `surround`, the one BigSound installs."""
+        asound = self.tmp / 'asound.conf'
+        asound.write_text(surround + Card.ASOUND % (self.tmp / 'jack.raw'))
+        self.env['ALSA_CONFIG_PATH'] = str(asound)
+
     # User actions
     def connect(self, device):
         props = {'device.api': API[device], 'priority.session': PRIORITY[device],
@@ -494,10 +574,20 @@ class Machine(AudioSession):
                      'format=float32le', f'rate={RATE}', 'channels=2',
                      'sink_properties=' + ' '.join(f'{k}={v}' for k, v in props.items()))
             self.pipes[device] = Pipe(fifo)
+        elif device == JACK:
+            self.pipes[device] = Card(self.tmp / 'jack.raw')
+            props.update({'factory.name': 'api.alsa.pcm.sink', 'node.name': device, 'node.description': device,
+                          'media.class': 'Audio/Sink', 'object.linger': 'true', 'api.alsa.path': 'front:0',
+                          'audio.format': 'S32LE', 'audio.rate': RATE, 'audio.channels': 2,
+                          'audio.position': '[ FL FR ]'})
+            self.run('pw-cli', 'create-node', 'adapter', json.dumps(props))
         else:
+            # A BlueZ node names no channels.
+            if device != SPEAKER:
+                props['audio.position'] = f"[ {POSITION.get(device, 'FL FR')} ]"
             self.run('pw-cli', 'create-node', 'adapter',
                      '{ factory.name = support.null-audio-sink node.name = %s node.description = %s '
-                     'media.class = Audio/Sink audio.position = [ FL FR ] object.linger = true %s }'
+                     'media.class = Audio/Sink object.linger = true %s }'
                      % (device, device, ' '.join(f'{k} = {v}' for k, v in props.items())))
         # pipewire-pulse lists a sink after PipeWire does; choosing it before
         # then fails.
@@ -540,11 +630,25 @@ class Machine(AudioSession):
                 return controls_of(o) or None
         return None
 
+    def start_reference(self, device):
+        """An echo canceler's reference, as the microphone app's loader names it, capturing the monitor of
+        `device`. The app's WirePlumber policy links the reference only while a program
+        records the canceler."""
+        self.run('pw-cli', 'create-node', 'adapter', '{ factory.name = support.null-audio-sink '
+                 'node.name = echo-cancel-source media.class = Audio/Source/Virtual audio.position = [ MONO ] '
+                 'object.linger = true }')
+        wait_for(lambda: 'echo-cancel-source' in self.nodes(), 'the canceler appears')
+        self.start(['pw-record', '--target', 'echo-cancel-source', '-P', '{ node.name = call }',
+                    str(self.tmp / 'call.wav')], 'call')
+        wait_for(lambda: self.targets('echo-cancel-source') == {'call'}, 'a program records the canceler')
+        self.start(['pw-record', '--target', device, '--channels', '1', '-P',
+                    '{ node.name = echo-cancel-sink node.link-group = echo-cancel-test '
+                    'stream.capture.sink = true stream.monitor = true }', str(self.tmp / 'reference.wav')], 'reference')
+
     def expect_reference(self, why):
         """The canceler reference holds the controls of the device it captures.
 
-        Its own target picks the laptop; the microphone app's policy, when
-        the host has it installed, picks a device itself."""
+        The microphone app's policy picks the device, over its own target."""
         def matches():
             captured = self.sources(REFERENCE)
             if len(captured) != 1:
@@ -627,7 +731,8 @@ class Machine(AudioSession):
         saves a second after the last change, and a WirePlumber killed before
         restarts with older values."""
         lines = (self.tmp / 'state/wireplumber/bigsound-devices').read_text(encoding='utf-8').splitlines()[1:]
-        saved = dict(line.split('=', 1) for line in lines)
+        # WirePlumber writes a key's space, as in a profile's name, as \s.
+        saved = {key.replace('\\s', ' '): value for key, value in (line.split('=', 1) for line in lines)}
 
         def parsed(value):
             try:
@@ -673,18 +778,18 @@ class Machine(AudioSession):
         print(f'ok - {why} ({level:.1f} dBFS, tone at {TONE_DB} dBFS)')
         return level
 
-    def settled_level(self):
-        """The laptop pipe's level once two readings a second apart agree."""
-        last = self.pipes[LAPTOP].level()
+    def settled_level(self, device=LAPTOP):
+        """The level of `device`'s pipe once two readings a second apart agree."""
+        last = self.pipes[device].level()
 
         def settled():
             nonlocal last
             time.sleep(1)
-            level = self.pipes[LAPTOP].level()
+            level = self.pipes[device].level()
             steady, last = abs(level - last) < .05, level
             return steady
 
-        wait_for(settled, 'the laptop level settled', seconds=30)
+        wait_for(settled, f'the level of {device} settled', seconds=30)
         return last
 
     def dump_logs(self):
@@ -696,10 +801,10 @@ class Machine(AudioSession):
 
 def check_default_device(m):
     """Processing on by default, the echo canceler's reference and the
-    device volume; returns the processed level of the tone."""
+    device volume; returns the level the processed tone settles at."""
     m.boot([LAPTOP])
     m.expect(LAPTOP, 'processing on by default: the app plays on the laptop speakers with their profile')
-    processed = m.expect_level(True, 'the laptop speakers play the tone through the BigSound graph')
+    m.expect_level(True, 'the laptop speakers play the tone through the BigSound graph')
     # A suspended device that plays again sets its graph up anew, which
     # reports its controls a moment after the events of the start. Nothing
     # the session does after the start sends an event: the command sees the
@@ -713,16 +818,7 @@ def check_default_device(m):
     assert m.processing_entry() is True
     check_graph_while_suspended(m)
 
-    # An echo canceler's reference, as the microphone app's loader names it,
-    # capturing the laptop's monitor. The app's WirePlumber policy, when it
-    # is installed on the host, links the reference only while a program
-    # records.
-    m.run('pw-cli', 'create-node', 'adapter', '{ factory.name = support.null-audio-sink node.name = microphone '
-          'media.class = Audio/Source/Virtual audio.position = [ MONO ] object.linger = true }')
-    m.start(['pw-record', '-P', '{ node.name = call }', str(m.tmp / 'call.wav')], 'call')
-    m.start(['pw-record', '--target', LAPTOP, '--channels', '1', '-P',
-             '{ node.name = echo-cancel-sink node.link-group = echo-cancel-test '
-             'stream.capture.sink = true stream.monitor = true }', str(m.tmp / 'reference.wav')], 'reference')
+    m.start_reference(LAPTOP)
     m.expect_reference('the canceler reference runs the BigSound graph with the controls of the device it captures')
     m.cli('set', 'bigclarity:mix', '0.3')
     m.expect_reference('a control changed live reaches the reference')
@@ -739,7 +835,57 @@ def check_default_device(m):
     print('ok - the sink volume is applied once, outside the BigSound graph')
     m.run('pactl', 'set-sink-volume', LAPTOP, '100%')
     m.expect_level(True, 'full volume again')
-    return processed
+    return full
+
+
+def check_mono_speaker(m):
+    """A speaker with one channel: its graph takes that channel on both
+    inputs, so the tone plays at the level the stereo laptop plays it with
+    the same profile (oracle: the laptop's pipe), not with one side of the
+    graph silent.
+
+    Guards: regression: an output in mono 6 dB quieter, its processing fed one side."""
+    stereo = m.settled_level()
+    fifo = m.tmp / 'mono.fifo'
+    module = m.run('pactl', 'load-module', 'module-pipe-sink', f'file={fifo}', f'sink_name={MONO_SPEAKER}',
+                   'format=float32le', f'rate={RATE}', 'channels=1', 'channel_map=mono',
+                   'sink_properties=device.api=alsa').strip()
+    m.pipes[MONO_SPEAKER] = Pipe(fifo, channels=1)
+    wait_for(lambda: MONO_SPEAKER in m.nodes() and MONO_SPEAKER in m.sinks(), 'the mono speaker appears')
+    m.sound_menu(MONO_SPEAKER)
+    wait_for(lambda: m.targets('test-app') == {MONO_SPEAKER}
+             and m.cli('profile', 'active').strip() == PROFILE[LAPTOP], 'the tone on the mono speaker')
+    mono = m.settled_level(MONO_SPEAKER)
+    print(f'ok - a mono speaker plays the processed tone at {mono:.1f} dBFS, the stereo laptop at {stereo:.1f}')
+    assert abs(mono - stereo) < 1.5, (mono, stereo)
+    m.sound_menu(LAPTOP)
+    m.run('pactl', 'unload-module', module)
+    wait_for(lambda: MONO_SPEAKER not in m.nodes(), 'the mono speaker gone')
+    del m.pipes[MONO_SPEAKER]
+    m.expect_level(True, 'the laptop plays processed again after the mono speaker')
+
+
+def check_own_included_profile(m):
+    """A file of the person's under an included profile's name plays in
+    Automatic, once published, on a speaker nobody chose anything for; what
+    is published under that name and is no profile leaves the included one."""
+    own = next(path for path in (m.config / 'bigsound/profiles').glob('*.json')
+               if json.loads(path.read_text(encoding='utf-8'))['name'] == PROFILE[SPEAKER])
+    kept = own.read_text(encoding='utf-8')
+    profile = json.loads(kept)
+    profile['params']['bigbass:mix'] = 0.9
+    own.write_text(json.dumps(profile), encoding='utf-8')
+    m.cli('sync')
+    m.connect(SPEAKER)
+    m.sound_menu(SPEAKER)
+    wait_for(lambda: m.graph_holds(SPEAKER, profile['params']), 'the person\'s own Bluetooth plays in Automatic')
+    m.run('pw-metadata', '-n', 'bigsound-devices', '0', f'profile.{PROFILE[SPEAKER]}', '5', 'Spa:String:JSON')
+    m.expect(SPEAKER, 'a number published as a profile: the included one plays', others=[SPEAKER])
+    own.write_text(kept, encoding='utf-8')
+    m.cli('sync')
+    m.sound_menu(LAPTOP)
+    m.disconnect(SPEAKER)
+    m.expect(LAPTOP, 'the laptop again after the speaker')
 
 
 def check_graph_while_suspended(m):
@@ -791,6 +937,7 @@ def check_bluetooth(m):
     held = dict(m.profiles['Headphones'], **{'bigloud:limiter': 1, 'bigloud:ceiling_db': -1.5})
     wait_for(lambda: m.cli('profile', 'active').strip() == 'Headphones' and m.graph_holds(SPEAKER, held),
              'the speaker taken for a headphone plays Headphones, its limiter held for Bluetooth')
+    wait_for(lambda: m.inputs_of(SPEAKER)[0] == sorted(SURROUND), 'the Bluetooth headphone takes 7.1')
     status = m.cli('status')
     assert 'kind:' not in status and 'choice: automatic' in status, status
     print('ok - a Bluetooth output taken for a headphone plays the Headphones profile in Automatic')
@@ -798,6 +945,7 @@ def check_bluetooth(m):
     m.cli('device', 'dismiss', SPEAKER)
     assert 'kind:' not in m.cli('status')
     m.expect(SPEAKER, 'back to its kind: the Bluetooth profile, and the question dismissed', others=[SPEAKER])
+    wait_for(lambda: m.inputs_of(SPEAKER)[0] == ['FL', 'FR'], 'the Bluetooth speaker takes stereo')
     m.sound_menu(LAPTOP)
     m.expect(LAPTOP, 'laptop chosen again: it stays the output and the speaker keeps its own profile',
              others=[SPEAKER])
@@ -848,6 +996,8 @@ def check_device_finite_controls(m):
     # profile chosen before: the output plays Automatic's pick with what the
     # entry's corrections carry, which belongs to the device.
     carried = {'correction_l:1 gain': 3.0, 'bigloud:limiter': 1.0}
+    own = json.dumps(dict(entry, automatic=None, params=dict(entry['params'], **{'bigloud:ceiling_db': 0.0})))
+    m.run('pw-metadata', '-n', 'bigsound-devices', '0', 'profile.Laptop Speaker', own, 'Spa:String:JSON')
     stale = dict(entry, automatic='BigSound', carried=carried,
                  params=dict(entry['params'], **{'bigbass:mix': 0.25}))
     m.run('pw-metadata', '-n', 'bigsound-devices', '0', key, json.dumps(stale), 'Spa:String:JSON')
@@ -855,7 +1005,9 @@ def check_device_finite_controls(m):
              'the correction of a stale entry over the pick')
     controls = m.graph_controls(LAPTOP)
     assert controls['bigloud:limiter'] == 1.0, controls
+    assert controls['bigloud:ceiling_db'] == -1.0, 'the ceiling of a profile of the person\'s own held'
     assert controls['bigbass:mix'] != 0.25, 'the pick, not the stale profile'
+    m.run('pw-metadata', '-n', 'bigsound-devices', '-d', '0', 'profile.Laptop Speaker')
     m.run('pw-metadata', '-n', 'bigsound-devices', '0', key, written, 'Spa:String:JSON')
     wait_for(lambda: m.graph_controls(LAPTOP) == before, 'the graph back on its entry')
     print("ok - an output keeps the graph's value for an infinite control in its entry, and a stale "
@@ -950,6 +1102,35 @@ def check_unknown_devices(m):
     m.expect(LAPTOP, 'the laptop again, with its profile', others=[SPEAKER])
 
 
+def check_multichannel(m):
+    """An output of six channels plays Original sound, without a graph, in
+    Automatic and with a profile its entry chose, and refuses a profile."""
+    def plays_original():
+        return (m.targets('test-app') == {RECEIVER} and m.cli('profile', 'active').strip() == 'original'
+                and m.graph_controls(RECEIVER) is None and m.node_state(RECEIVER) == 'running')
+    m.connect(RECEIVER)
+    m.sound_menu(RECEIVER)
+    if not holds_for(plays_original, 1, seconds=25):
+        raise AssertionError(f'six channels in Automatic\n  {m.describe([RECEIVER])}')
+    status = m.cli('status')
+    assert 'graph: none (more than two channels' in status and 'kind:' not in status, status
+    refused = m.call(str(m.target / 'bigsound'), 'profile', 'apply', 'BigSound')
+    assert refused.returncode != 0 and 'more than two channels' in refused.stderr, refused
+    key = m.metadata('bigsound')['listening']['key']
+    entries = m.metadata('bigsound-devices')
+    entry = next(entries[name] for name in entries if name.startswith(f'device.{LAPTOP}'))
+    entry = entry if isinstance(entry, str) else json.dumps(entry)
+    m.run('pw-metadata', '-n', 'bigsound-devices', '0', f'device.{key}', entry, 'Spa:String:JSON')
+    if not holds_for(plays_original, 2, seconds=25):
+        raise AssertionError(f'six channels with a chosen graph\n  {m.describe([RECEIVER])}')
+    m.run('pw-metadata', '-n', 'bigsound-devices', '-d', '0', f'device.{key}')
+    print('ok - an output of six channels plays Original sound in Automatic and with a chosen profile, '
+          'and refuses one')
+    m.sound_menu(LAPTOP)
+    m.disconnect(RECEIVER)
+    m.expect(LAPTOP, 'the laptop again after the receiver', others=[SPEAKER])
+
+
 def check_off_and_on(m, processed):
     """Processing off and on again while the tone plays, and a device that
     comes back."""
@@ -960,7 +1141,8 @@ def check_off_and_on(m, processed):
              'off removes every graph, the reference\'s too', seconds=5)
     assert 'processing: off' in m.cli('status')
     m.cli('enable')
-    level = m.expect_level(True, 'processing on again with the tone playing')
+    m.expect_level(True, 'processing on again with the tone playing')
+    level = m.settled_level()
     # A new graph starts from the template's controls; processing.lua sets
     # the laptop's own at once.
     assert abs(level - processed) < .5, (level, processed)
@@ -981,13 +1163,47 @@ def check_off_and_on(m, processed):
 
 def scenario(m):
     processed = check_default_device(m)
+    check_own_included_profile(m)
+    check_mono_speaker(m)
     check_bluetooth(m)
     check_adjusted_controls(m)
     check_device_finite_controls(m)
     check_unknown_voicing(m)
     check_malformed_default(m)
     check_unknown_devices(m)
+    check_multichannel(m)
     check_off_and_on(m, processed)
+
+
+def mono_setting_scenario(m):
+    """All outputs in mono switched on and off while the laptop plays the
+    tone through its graph. WirePlumber gives the setting to ALSA and
+    Bluetooth sinks only: its own create-item.lua, copied into this session
+    with that test widened to every sink, gives the laptop's pipe sink one
+    MONO port as it would an ALSA output. Both channels then play the tone
+    alike, near the stereo level (oracle: the pipe), and again once the
+    setting goes back.
+
+    Guards: regression: the graph fed one side, its two outputs playing unequal."""
+    script = Path('/usr/share/wireplumber/scripts/node/create-item.lua').read_text()
+    sinks = '(factory_name == "api.alsa.pcm.sink" or factory_name == "api.bluez5.a2dp.sink") and'
+    assert sinks in script, 'WirePlumber no longer picks the sinks of the mono setting in create-item.lua'
+    scripts = m.tmp / 'data/wireplumber/scripts/node'
+    scripts.mkdir(parents=True)
+    (scripts / 'create-item.lua').write_text(script.replace(sinks, 'media_class == "Audio/Sink" and'))
+    m.boot([LAPTOP])
+    m.expect(LAPTOP, 'the laptop plays its profile')
+    stereo = m.settled_level()
+    for value, ports in (('true', ['MONO']), ('false', ['FL', 'FR'])):
+        m.run('wpctl', 'settings', 'node.features.audio.mono', value)
+        wait_for(lambda ports=ports: m.inputs_of(LAPTOP)[0] == ports, f'the laptop takes {ports}')
+        # Levels of audio played after the switch, never the half second kept from before it.
+        start = m.pipes[LAPTOP].frames
+        wait_for(lambda start=start: m.pipes[LAPTOP].frames - start >= RATE, 'a second played after the switch')
+        m.settled_level()
+        left, right = m.pipes[LAPTOP].levels()
+        print(f'ok - mono {value}: the laptop plays {left:.1f} and {right:.1f} dBFS, {stereo:.1f} before')
+        assert abs(left - right) < .5 and abs(left - stereo) < 2, (value, left, right, stereo)
 
 
 def check_voice_filter(m):
@@ -1057,7 +1273,6 @@ def check_tab_choice(m):
                if line.startswith('Output/Audio:application.name:Browser=')]
     assert all('"target"' not in line for line in browser), browser
     print('ok - WirePlumber stored no target for the browser')
-    assert str(m.metadata('bigsound').get('voice-kept')) == '1', m.metadata('bigsound')
     m.cli('voice', 'stream', str(c), 'on')
     m.expect_voice('`voice stream` chooses one tab, as the window does',
                    lambda: m.voice_links()['tab-c'] == FILTER_SINK and m.voice_links()['tab-b'] == LAPTOP)
@@ -1183,7 +1398,8 @@ def check_filter_settings(m):
 def check_filter_finite_controls(m):
     """The Voice filter takes a control from its entry only as a finite
     number: an infinite one leaves the graph's value (Gain 0 dB), while a
-    finite one beside it reloads the chain with it."""
+    finite one beside it reloads the chain with it. A model it does not know
+    loads the default one."""
     written = m.metadata('bigsound-devices')[VOICE_FILTER_ENTRY]
     entry = json.loads(written) if isinstance(written, str) else written
     before = m.graph_controls(FILTER_CAPTURE)
@@ -1195,10 +1411,15 @@ def check_filter_finite_controls(m):
     wait_for(lambda: (m.graph_controls(FILTER_CAPTURE) or {}).get('voiceeq:4 gain') == 1.5, 'the finite control applied')
     controls = m.graph_controls(FILTER_CAPTURE)
     assert controls.get('voiceeq:3 gain') == 0.0, controls
+    assert 'louder:Mult' not in controls, controls
+    m.run('pw-metadata', '-n', 'bigsound-devices', '0', VOICE_FILTER_ENTRY, json.dumps(dict(entry, model='qa-none')),
+          'Spa:String:JSON')
+    wait_for(lambda: 'louder:Mult' in (m.graph_controls(FILTER_CAPTURE) or {}), 'DeepFilterNet3 for a model nobody knows')
     # bigsound writes its entry again: pw-dump rounds the numbers it shows.
     m.cli('sync')
     wait_for(lambda: m.graph_controls(FILTER_CAPTURE) == before, 'the chain back on its entry')
-    print('ok - the filter keeps the graph\'s value for an infinite control in its entry')
+    print('ok - the filter keeps the graph\'s value for an infinite control in its entry, and the default model '
+          'for an unknown one')
 
 
 def check_filter_default(m):
@@ -1274,6 +1495,176 @@ def check_voice_restarts(m, c):
                    and m.cleaning() == {'loaded': False, 'reason': 'none'}, settle=.5)
     programs = json.loads((m.config / 'bigsound/voice-programs.json').read_text())
     assert programs == {'version': 1, 'programs': []} and m.voice_entries('bigsound-devices') == {}, programs
+
+
+def ear_levels(name, speaker, frequency):
+    """The levels at the left and the right ear, in dB, of a tone from `speaker` (0 left, 1 right) of a
+    shipped set, whose channels are left ear from the left and the right speaker, then the right ear."""
+    raw = (Path(__file__).resolve().parents[1] / 'data/hrir' / name).read_bytes()
+    samples = array.array('f', raw[raw.find(b'data') + 8:])
+    levels = []
+    for ear in (0, 2):
+        path = samples[ear + speaker::4]
+        turn = -2j * math.pi * frequency / RATE
+        levels.append(20 * math.log10(abs(sum(x * cmath.exp(turn * n) for n, x in enumerate(path)))))
+    return levels
+
+
+def jack_takes(m, positions):
+    """Whether JACK's ports are those of `positions`, with the program linked to them."""
+    channels, links = m.inputs_of(JACK)
+    return channels == sorted(positions) and links >= 2 and JACK in m.targets('test-app')
+
+
+def headphone_scenario(m):
+    """A jack that plays the Headphones profile, then is said to be a headphone while a program plays."""
+    m.connect_card((m.root / 'configs/alsa/70-bigsound-surround.conf').read_text())
+    m.boot([JACK])
+    m.start_reference(JACK)
+    m.cli('profile', 'apply', 'Headphones')
+    wait_for(lambda: m.graph_holds(JACK, m.profiles['Headphones']), 'the jack holds the chosen profile')
+    wide = check_headphone_goes_wide(m)
+    check_headphone_stays_default(m, wide)
+    check_moves_from_surround(m)
+    check_surround_places(m)
+    check_headphone_back_to_stereo(m)
+
+
+def check_headphone_goes_wide(m):
+    """It takes 7.1 with the program still linked, its stereo sound as it was and the canceler's reference
+    along; returns the level the program plays at in each ear."""
+    assert jack_takes(m, ['FL', 'FR']), m.inputs_of(JACK)
+    m.settled_level(JACK)
+    stereo = [m.pipes[JACK].level(ear) for ear in (0, 1)]
+    m.start(['pw-metadata', '-m', '-n', 'default'], 'defaults')
+    m.cli('device', 'headphone', JACK)
+    wait_for(lambda: jack_takes(m, SURROUND), 'the headphone takes 7.1, the program linked to it')
+    wait_for(lambda: m.metadata()['listening']['surround'] is True, 'the headphone told as 7.1')
+    # What a browser or a game reads of it, and sends.
+    assert '8ch' in m.run('pactl', 'list', 'short', 'sinks')
+    wait_for(lambda: m.inputs_of(REFERENCE)[0] == sorted(SURROUND), 'the reference takes 7.1')
+    m.expect_reference('the canceler reference follows the headphone to 7.1')
+    m.settled_level(JACK)
+    wide = [m.pipes[JACK].level(ear) for ear in (0, 1)]
+    assert all(abs(a - b) < .2 for a, b in zip(stereo, wide)), (stereo, wide)
+    assert m.graph_holds(JACK, m.profiles['Headphones']), m.graph_controls(JACK)
+    print(f'ok - a headphone takes 7.1 while a program plays, whose stereo stays at {wide[0]:.1f} dBFS')
+    return wide
+
+
+def check_headphone_stays_default(m, wide):
+    """Stereo beside another output, which would get the front pair alone of a program sending 7.1, and one
+    channel with all outputs in mono. The other output never becomes the default while the ports change.
+
+    Guards: concurrency: the default chosen, and the sound sent elsewhere, while the headphone has no ports."""
+    m.connect(INTERFACE)
+    m.cli('outputs', JACK, INTERFACE)
+    wait_for(lambda: jack_takes(m, ['FL', 'FR']) and m.targets('test-app') == {JACK, INTERFACE},
+             'several outputs: the headphone takes stereo and the program plays on both')
+    wait_for(lambda: m.metadata()['listening']['surround'] is False, 'the headphone told as stereo')
+    m.cli('outputs', 'single')
+    wait_for(lambda: jack_takes(m, SURROUND), 'the headphone alone again takes 7.1')
+    m.run('wpctl', 'settings', 'node.features.audio.mono', 'true')
+    wait_for(lambda: m.inputs_of(JACK) == (['MONO'], 1), 'all outputs in mono: the headphone takes one channel')
+    m.settled_level(JACK)
+    mono = [m.pipes[JACK].level(ear) for ear in (0, 1)]
+    assert abs(mono[0] - mono[1]) < .5 and abs(mono[0] - wide[0]) < 2, (mono, wide)
+    m.run('wpctl', 'settings', 'node.features.audio.mono', 'false')
+    wait_for(lambda: jack_takes(m, SURROUND), 'mono off again: the headphone takes 7.1')
+
+    # Each change of the configured source makes WirePlumber choose every default again, the output's too.
+    loop = ('while :; do for source in one two; do pw-metadata -n default 0 default.configured.audio.source '
+            '"{\\"name\\":\\"$source\\"}" Spa:String:JSON; sleep .01; done; done')
+    rescans = m.start(['sh', '-c', loop], 'rescans')
+    for kind, positions in (('speaker', ['FL', 'FR']), ('headphone', SURROUND)) * 3:
+        m.cli('device', kind, JACK)
+        wait_for(lambda positions=positions: jack_takes(m, positions),
+                 f'a {kind} while WirePlumber chooses its defaults')
+    rescans.terminate()
+    rescans.wait(timeout=5)
+    m.disconnect(INTERFACE)
+    chosen = {line for line in (m.tmp / 'defaults.log').read_text().splitlines() if "key:'default.audio.sink'" in line}
+    assert len(chosen) == 1 and JACK in chosen.pop(), chosen
+    print('ok - a headphone takes stereo beside another output, and one channel with all outputs in mono, '
+          'always the default')
+
+
+def check_moves_from_surround(m):
+    """A program moved between the headphone in 7.1 and a stereo output is linked each time. Each move makes its
+    ports anew, and about one in ten finds WirePlumber linking the old ones."""
+    m.connect(INTERFACE)
+    program = str(m.nodes()['test-app'])
+    for output in (INTERFACE, JACK) * 25:
+        m.run('pw-metadata', '-n', 'default', program, 'target.object', output)
+        assert holds_for(lambda output=output: m.targets('test-app') == {output}
+                         and (output != JACK or jack_takes(m, SURROUND)), .3, seconds=10), (output, m.targets('test-app'))
+    m.run('pw-metadata', '-n', 'default', '-d', program, 'target.object')
+    m.disconnect(INTERFACE)
+    print('ok - a program moved between 7.1 and stereo stays linked')
+
+
+def check_surround_places(m):
+    """A side or rear channel reaches the ears as its shipped set does: the difference between them at 1 kHz."""
+    m.stop_playing()
+    sound = m.tmp / 'surround.wav'
+    amplitude = 10 ** (TONE_DB / 20) * 32767
+    tone = array.array('h', (int(amplitude * math.sin(2 * math.pi * 1000 * n / RATE)) for n in range(RATE)))
+    for position, name, speaker in (('SL', 'side', 0), ('SR', 'side', 1), ('RL', 'rear', 0), ('RR', 'rear', 1)):
+        frames = array.array('h', bytes(2 * len(SURROUND) * RATE))
+        frames[SURROUND.index(position)::len(SURROUND)] = tone
+        with wave.open(str(sound), 'wb') as wav:
+            wav.setnchannels(len(SURROUND))
+            wav.setsampwidth(2)
+            wav.setframerate(RATE)
+            wav.writeframes(frames.tobytes() * 60)
+        player = m.start(['pw-cat', '--playback', '--channel-map', ','.join(SURROUND), '--properties',
+                          '{ node.name = film }', str(sound)], 'film')
+        wait_for(lambda: m.targets('film') == {JACK}, 'the film plays on the headphone')
+        set_left, set_right = ear_levels(f'sadie-d2-{name}.wav', speaker, 1000)
+        wanted = set_left - set_right
+
+        def placed(wanted=wanted):
+            left, right = (m.pipes[JACK].level(ear) for ear in (0, 1))
+            return left > -60 and abs(left - right - wanted) < .5
+        wait_for(placed, f'{position} {wanted:+.1f} dB louder in the left ear, as in its set')
+        print(f'ok - {position} plays {wanted:+.1f} dB louder in the left ear, as in its set')
+        player.terminate()
+        player.wait(timeout=5)
+        wait_for(lambda: 'film' not in m.nodes(), 'the film gone')
+    m.play()
+
+
+def check_headphone_back_to_stereo(m):
+    """Stereo with no voicing, with processing off and on a speaker; 7.1 again after each, and after
+    WirePlumber starts again."""
+    m.cli('set', 'bighrtf:mode', '0')
+    wait_for(lambda: jack_takes(m, ['FL', 'FR']), 'no voicing: the headphone takes stereo')
+    m.cli('set', 'bighrtf:mode', '1')
+    wait_for(lambda: jack_takes(m, SURROUND), 'the voicing back: the headphone takes 7.1')
+    m.cli('disable')
+    wait_for(lambda: jack_takes(m, ['FL', 'FR']), 'processing off: the headphone takes stereo')
+    m.cli('enable')
+    wait_for(lambda: jack_takes(m, SURROUND), 'processing on: the headphone takes 7.1')
+    m.stop_wireplumber()
+    m.start_wireplumber()
+    m.cli('sync')
+    wait_for(lambda: jack_takes(m, SURROUND), 'WirePlumber started again: the headphone takes 7.1')
+    assert m.settled_level(JACK) > -60
+    m.cli('device', 'speaker', JACK)
+    wait_for(lambda: jack_takes(m, ['FL', 'FR']), 'said to be a speaker: the output takes stereo')
+    print('ok - a headphone takes stereo with no voicing, with processing off and once it is a speaker')
+
+
+def headphone_without_surround_scenario(m):
+    """Without the ALSA configuration of 7.1, a headphone stays in stereo and plays processed."""
+    m.connect_card('')
+    m.boot([JACK])
+    m.cli('device', 'headphone', JACK)
+    wait_for(lambda: 'does not open as 7.1' in (m.tmp / 'wireplumber.log').read_text(errors='replace'),
+             'the headphone fails to open as 7.1')
+    m.expect(JACK, 'a headphone that does not open as 7.1 plays its profile')
+    assert m.inputs_of(JACK)[0] == ['FL', 'FR'] and m.settled_level(JACK) > -60, m.inputs_of(JACK)
+    print('ok - it plays in stereo')
 
 
 def voice_scenario(m):
@@ -1442,6 +1833,16 @@ def multi_scenario(m):
     wait_for(lambda: m.targets('test-app') == {LAPTOP, INTERFACE}, 'the interface back: the app plays on both')
     wait_for(lambda: delays(.020 - wanted, 0), 'the interface back: the delays as before')
     print('ok - an output that leaves and comes back is linked and delayed again')
+    m.connect(HEADSET)
+    m.cli('outputs', LAPTOP, INTERFACE, HEADSET)
+    wait_for(lambda: m.targets('test-app') == {LAPTOP, INTERFACE, HEADSET}, 'the app plays on a headset in a call too')
+    level = recorded_level(m, HEADSET)
+    assert level > TONE_DB - 1, level
+    ports = m.run('pw-link', '-l')
+    assert ports.count(f'|-> {INTERFACE}:') % 2 == 0, ports
+    m.cli('outputs', LAPTOP, INTERFACE)
+    m.disconnect(HEADSET)
+    print(f'ok - a mono output gets every channel ({level:.1f} dBFS)')
 
     removed = converter_graph_loads(m, SYNC_REMOVED)
     m.cli('outputs', 'single')
@@ -1456,10 +1857,10 @@ def multi_scenario(m):
 
 def main(target):
     root = Path(__file__).resolve().parents[1]
-    for run, voice in ((scenario, False), (voice_scenario, True), (multi_scenario, False),
-                       (broken_policy_scenario, True), (malformed_choice_scenario, False)):
+    for run in (scenario, mono_setting_scenario, headphone_scenario, headphone_without_surround_scenario,
+                voice_scenario, multi_scenario, broken_policy_scenario, malformed_choice_scenario):
         with tempfile.TemporaryDirectory(prefix='bigsound-routing-') as temporary:
-            machine = Machine(target, root, Path(temporary), voice)
+            machine = Machine(target, root, Path(temporary))
             try:
                 run(machine)
                 wireplumber = (machine.tmp / 'wireplumber.log').read_text(errors='replace')
@@ -1471,7 +1872,7 @@ def main(target):
             finally:
                 machine.close()
     print('Routing: the default device processed; sound-menu choices, Bluetooth and USB devices, '
-          'live on/off, per-device profiles and adjusted controls, the echo '
+          'live on/off, per-device profiles and adjusted controls, all outputs in mono, 7.1 on headphones, the echo '
           'canceler reference, voice cleanup per tab and per program, several outputs at once, a broken '
           'microphone policy script, damaged configured defaults OK')
 

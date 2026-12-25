@@ -145,36 +145,37 @@ local function ports_of (source, node, direction)
 end
 
 -- Link each port of stream `stream` to the port of the same channel of
--- sink `sink`, for `pair`; the links made. One that fails forgets the
--- pair's, so the next change links it again.
+-- sink `sink`, and every port to or from a mono one, for `pair`, but the
+-- links made already: the ports of a node come one by one. A link that fails
+-- forgets the pair's, so the next change links it again.
 local function link (source, pair, stream, sink)
-  local inputs = {}
-  for _, port in ipairs (ports_of (source, sink, "in")) do
-    inputs [port.properties ["audio.channel"]] = port ["bound-id"]
-  end
-  local links = {}
+  made [pair] = made [pair] or {}
+  local links = made [pair]
+  local inputs = ports_of (source, sink, "in")
   for _, port in ipairs (ports_of (source, stream, "out")) do
-    local input = inputs [port.properties ["audio.channel"]]
-    if input then
-      local made_link = Link ("link-factory", {
-        ["link.output.node"] = tostring (stream), ["link.output.port"] = tostring (port ["bound-id"]),
-        ["link.input.node"] = tostring (sink), ["link.input.port"] = tostring (input),
-        ["object.linger"] = "false",
-      })
-      made_link:activate (Feature.Proxy.BOUND, function (_, e)
-        if e then
-          log:info ("a link to an extra output failed: " .. tostring (e))
-          made [pair] = nil
-        end
-      end)
-      table.insert (links, made_link)
+    local from = port.properties ["audio.channel"]
+    for _, input in ipairs (inputs) do
+      local into = input.properties ["audio.channel"]
+      local ends = port ["bound-id"] .. ":" .. input ["bound-id"]
+      if not links [ends] and (from == into or from == "MONO" or into == "MONO") then
+        links [ends] = Link ("link-factory", {
+          ["link.output.node"] = tostring (stream), ["link.output.port"] = tostring (port ["bound-id"]),
+          ["link.input.node"] = tostring (sink), ["link.input.port"] = tostring (input ["bound-id"]),
+          ["object.linger"] = "false",
+        })
+        links [ends]:activate (Feature.Proxy.BOUND, function (_, e)
+          if e then
+            log:info ("a link to an extra output failed: " .. tostring (e))
+            made [pair] = nil
+          end
+        end)
+      end
     end
   end
-  return links
 end
 
 local function unlink (pair)
-  for _, made_link in ipairs (made [pair]) do
+  for _, made_link in pairs (made [pair]) do
     made_link:request_destroy ()
   end
   made [pair] = nil
@@ -294,10 +295,8 @@ resync = function (source)
         for _, sink in ipairs (sinks) do
           local pair = stream.properties ["object.serial"] .. ">" .. sink.properties ["object.serial"]
           wanted [pair] = true
-          if made [pair] == nil and not linked (source, id, sink ["bound-id"]) then
-            -- None before the sink has ports; their port-added links it.
-            local links = link (source, pair, id, sink ["bound-id"])
-            made [pair] = links [1] and links or nil
+          if made [pair] or not linked (source, id, sink ["bound-id"]) then
+            link (source, pair, id, sink ["bound-id"])
           end
         end
       end
@@ -424,6 +423,15 @@ SimpleEventHook {
     if properties ["event.type"] == "port-removed" then
       local id = tonumber (properties ["object.id"])
       watched [id], latencies [id] = nil, nil
+      -- PipeWire gives a port's id to a new one, whose link is due.
+      for _, links in pairs (made) do
+        for ends in pairs (links) do
+          local from, into = ends:match ("^(%d+):(%d+)$")
+          if tonumber (from) == id or tonumber (into) == id then
+            links [ends] = nil
+          end
+        end
+      end
       return
     end
     local key = properties ["object.serial"]

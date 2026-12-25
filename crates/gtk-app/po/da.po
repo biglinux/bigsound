@@ -228,9 +228,15 @@ msgstr "Kunne ikke læse BigSounds indstillinger"
 msgid "BigSound could not read its settings."
 msgstr "BigSound kunne ikke læse sine indstillinger."
 
-msgid "BigSound reads its settings and the sound service to adjust the sound."
+msgid "Try again. If it stays like this, update BigSound: a newer one may have saved these settings. The support report says what is wrong."
 msgstr ""
-"BigSound læser sine indstillinger og lydtjenesten for at justere lyden."
+"Prøv igen. Hvis det bliver ved, så opdatér BigSound: en nyere version kan "
+"have gemt disse indstillinger. Supportrapporten fortæller, hvad der er galt."
+
+msgid "Restart the computer. If the sound still does not come back, open the support report."
+msgstr ""
+"Genstart computeren. Hvis lyden stadig ikke kommer tilbage, så åbn "
+"supportrapporten."
 
 msgid "Try again"
 msgstr "Prøv igen"
@@ -289,6 +295,11 @@ msgid ""
 msgstr ""
 "Lydtjenesten har ikke indlæst BigSounds konfiguration, så ingen enhed bliver"
 " behandlet."
+
+msgid "BigSound was updated. Restart the sound service to finish the update."
+msgstr ""
+"BigSound er blevet opdateret. Genstart lydtjenesten for at fuldføre "
+"opdateringen."
 
 msgid "{modules} stopped working on a device: its sound plays without them."
 msgstr ""
@@ -690,18 +701,13 @@ msgstr ""
 "fremhæves."
 
 msgid ""
-"System-wide audio processing for BigCommunity. A Rust DSP chain runs inside "
-"the output device in use: bass and treble harmonics, stereo width, depth for "
-"speakers and headphones, a twelve-point equalizer and a peak limiter, tuned "
-"for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
-"cleans the voices of the programs you choose."
+"Makes speakers, headphones and the TV sound fuller and clearer, each with "
+"settings of its own, and removes noise from your microphone and from the "
+"voices of the programs you choose."
 msgstr ""
-"Lydbehandling for hele systemet, lavet til BigCommunity. En DSP-kæde skrevet "
-"i Rust kører inde i den udgangsenhed, der er i brug: bas- og "
-"diskantovertoner, stereobredde, dybde til højttalere og hovedtelefoner, en "
-"equalizer med tolv punkter og en peak-limiter, tilpasset bærbares højttalere,"
-" hovedtelefoner, Bluetooth, TV og computerhøjttalere. Den renser også "
-"stemmerne i de programmer, du vælger."
+"Giver højttalere, hovedtelefoner og tv en fyldigere og klarere lyd, hver med "
+"sine egne indstillinger, og fjerner støj fra din mikrofon og fra stemmerne i "
+"de programmer, du vælger."
 
 # === About dialog credit section titles ===
 msgid "Sound processing techniques (DSP)"
@@ -860,12 +866,10 @@ msgstr "Annullér"
 msgid "Save as profile"
 msgstr "Gem som profil"
 
-msgid ""
-"Keeps the optimization, the depth, the quick and advanced settings, the "
-"equalizer and the depth simulation. Volumes and devices are left out."
+msgid "Keeps the type of device and what you changed in Adjust to my taste. Volumes and devices are left out."
 msgstr ""
-"Gemmer optimeringen, dybden, de hurtige og avancerede indstillinger, "
-"equalizeren og dybdesimuleringen. Lydstyrker og enheder kommer ikke med."
+"Gemmer typen af apparat og det, du har ændret i Tilpas efter min smag. "
+"Lydstyrker og enheder kommer ikke med."
 
 msgid "Save"
 msgstr "Gem"
@@ -931,6 +935,9 @@ msgstr "Lyden synes at komme forfra og er mere åben"
 msgid "Fuller sound from the front, each side in its place"
 msgstr "Fyldigere lyd forfra, med hver side på sin plads"
 
+msgid "Works with 5.1 and 7.1 sound"
+msgstr "Virker med 5.1- og 7.1-lyd"
+
 msgid "Reload"
 msgstr "Genindlæs"
 
@@ -973,12 +980,17 @@ msgstr "Indstillinger for {preset}"
 msgid "Profile saved by you"
 msgstr "Profil gemt af dig"
 
-msgid ""
-"The system output is not a sound card or Bluetooth device. Choose one in the"
-" system sound menu."
+msgid "The output in use is not a sound card or Bluetooth device. Choose another one above."
 msgstr ""
-"Systemets udgang er hverken et lydkort eller en Bluetooth-enhed. Vælg en i "
-"systemets lydmenu."
+"Udgangen i brug er hverken et lydkort eller en Bluetooth-enhed. Vælg en anden "
+"ovenfor."
+
+msgid ""
+"The output in use is {program}'s, so BigSound does not process the sound. "
+"Choose another one above."
+msgstr ""
+"Udgangen i brug tilhører {program}, så BigSound behandler ikke lyden. Vælg en "
+"anden ovenfor."
 
 msgid "Back to the default of {target}"
 msgstr "Tilbage til standarden for {target}"
@@ -1040,6 +1052,20 @@ msgstr "Høj kvalitet"
 
 msgid "Cleans the voice better"
 msgstr "Renser stemmen bedre"
+
+msgid "Maximum"
+msgstr "Maksimal"
+
+msgid "Removes everything but the voice; needs a fast processor"
+msgstr "Fjerner alt undtagen stemmen; kræver en hurtig processor"
+
+#: crates/gtk-app/src/programs.rs
+msgid "Maximum (GPU)"
+msgstr "Maksimal (GPU)"
+
+#: crates/gtk-app/src/programs.rs
+msgid "Removes everything but the voice; needs a graphics card with Vulkan 1.3"
+msgstr "Fjerner alt undtagen stemmen; kræver et grafikkort med Vulkan 1.3"
 
 msgid "Joins both sides into one and uses half the processing"
 msgstr "Samler begge sider til én og bruger halvt så meget regnekraft"
@@ -1510,9 +1536,6 @@ msgctxt "echo cancellation"
 msgid "Off"
 msgstr "Fra"
 
-msgid "Microphone filters"
-msgstr "Mikrofonfiltre"
-
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
 msgstr "Lydstyrke til din stemme"
@@ -1592,6 +1615,20 @@ msgstr "Mikrofonens lyd stoppede i 3 sekunder"
 msgid "The microphone changed while it listened"
 msgstr "Mikrofonen skiftede, mens der blev lyttet"
 
+msgid "The microphone is muted or its volume is at zero. Raise the volume and try again."
+msgstr ""
+"Mikrofonen er lydløs, eller dens lydstyrke er på nul. Skru op for lydstyrken, "
+"og prøv igen."
+
+msgid "The volume was changed while it listened"
+msgstr "Lydstyrken blev ændret, mens der blev lyttet"
+
+msgid "Another volume adjustment is running"
+msgstr "En anden justering af lydstyrken er i gang"
+
+msgid "Too little voice was heard: keep talking until the bar fills"
+msgstr "Der blev hørt for lidt stemme: bliv ved med at tale, indtil bjælken er fyldt"
+
 msgid "The microphone app could not adjust the volume"
 msgstr "Mikrofonprogrammet kunne ikke justere lydstyrken"
 
@@ -1609,8 +1646,98 @@ msgstr ""
 msgid "The microphone app printed no result"
 msgstr "Mikrofonprogrammet gav intet resultat"
 
-msgid "Follow my voice"
-msgstr "Følg min stemme"
+msgid "Automatic tone"
+msgstr "Automatisk klang"
+
+msgid "Learns your voice on this microphone and corrects a boomy, muffled or harsh sound in the next recordings"
+msgstr ""
+"Lærer din stemme at kende på denne mikrofon og retter en buldrende, dæmpet "
+"eller skarp lyd i de næste optagelser"
+
+msgid "A microphone setting changed during the recording. Try again and change nothing until it ends."
+msgstr ""
+"En mikrofonindstilling blev ændret under optagelsen. Prøv igen, og ændr ikke "
+"noget, før den er færdig."
+
+msgid "Applies when the enhancements are on"
+msgstr "Gælder, når forbedringerne er slået til"
+
+msgid "BigSound keeps at most {count} profiles. Delete one and import again."
+msgstr "BigSound gemmer højst {count} profiler. Slet en, og importér igen."
+
+msgid "{name} is ready. Start the music or the video and look here again."
+msgstr "{name} er klar. Start musikken eller videoen, og kig her igen."
+
+msgid "No program is playing"
+msgstr "Ingen programmer afspiller noget"
+
+msgid "{program} is at 0%"
+msgstr "{program} er på 0 %"
+
+msgid "Set it to {base}%"
+msgstr "Sæt til {base} %"
+
+msgid "That low, the sound may play and not be heard."
+msgstr "Ved så lav en lydstyrke kan lyden spille, uden at den kan høres."
+
+msgid "The microphone stopped sending sound. Check that it is connected and try again."
+msgstr ""
+"Mikrofonen holdt op med at sende lyd. Tjek, at den er tilsluttet, og prøv "
+"igen."
+
+msgid "The volume of {name} is at {percent}%"
+msgstr "Lydstyrken for {name} er på {percent} %"
+
+msgid "Volume at 0%"
+msgstr "Lydstyrke på 0 %"
+
+msgid "Your voice is being recorded in another window. Try again when it ends."
+msgstr ""
+"Din stemme er ved at blive optaget i et andet vindue. Prøv igen, når det er "
+"færdigt."
+
+msgid "Name"
+msgstr "Navn"
+
+msgid "Original name"
+msgstr "Oprindeligt navn"
+
+msgid "Change and restart"
+msgstr "Skift og genstart"
+
+msgid "Every program shows the new name once the sound service restarts. The sound stops for a moment: finish calls and recordings first."
+msgstr ""
+"Alle programmer viser det nye navn, når lydtjenesten er genstartet. Lyden "
+"stopper et øjeblik: afslut opkald og optagelser først."
+
+msgid "Low volume, sound in the wrong place or no sound at all"
+msgstr "Lav lydstyrke, lyd det forkerte sted eller slet ingen lyd"
+
+msgid "Sound"
+msgstr "Lyd"
+
+msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
+msgstr ""
+"Lærer klangen i din stemme og gemmer den i {file}. Den sendes ikke nogen "
+"steder hen."
+
+msgid "Adjust the volume automatically"
+msgstr "Justér lydstyrken automatisk"
+
+msgid "Keep the volume between two limits"
+msgstr "Hold lydstyrken mellem to grænser"
+
+msgid "While it is automatic, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
+msgstr "Når lydstyrken justeres automatisk, kommer den ikke over 100 %, og på en mikrofon uden egen lydstyrkekontrol bliver den på 100 %"
+
+msgid "Keeps your voice at an even loudness"
+msgstr "Holder din stemme på en jævn lydstyrke"
+
+msgid "The volume stays where you leave it"
+msgstr "Lydstyrken bliver, hvor du sætter den"
+
+msgid "Optional: measure your voice to start from the right volume"
+msgstr "Valgfrit: mål din stemme for at starte med den rigtige lydstyrke"
 
 msgid "Minimum volume (%)"
 msgstr "Minimal lydstyrke (%)"
@@ -1620,12 +1747,6 @@ msgstr "Maksimal lydstyrke (%)"
 
 msgid "Apply volume limits"
 msgstr "Anvend lydstyrkegrænser"
-
-msgid "Moves the volume with your voice, between two limits"
-msgstr "Flytter lydstyrken med din stemme mellem to grænser"
-
-msgid "Adjust the volume first"
-msgstr "Justér lydstyrken først"
 
 msgid "Follows your voice between {low}% and {high}%"
 msgstr "Følger din stemme mellem {low} % og {high} %"
@@ -2396,10 +2517,10 @@ msgstr ""
 "lydstyrke og det sted, hvor det spiller."
 
 #, rust-format
-msgid "{count} using the microphone"
-msgid_plural "{count} using the microphone"
-msgstr[0] "{count} bruger mikrofonen"
-msgstr[1] "{count} bruger mikrofonen"
+msgid "{count} on the microphone"
+msgid_plural "{count} on the microphone"
+msgstr[0] "{count} på mikrofonen"
+msgstr[1] "{count} på mikrofonen"
 
 msgid "Only my voice"
 msgstr "Kun min stemme"
@@ -2462,12 +2583,9 @@ msgstr "Gør mikrofonen klar…"
 msgid "Your voice was recorded"
 msgstr "Din stemme blev optaget"
 
-msgid ""
-"From now on, only your voice gets through. The recording stays on this "
-"computer only."
+msgid "Only my voice turns on with it. The recording stays on this computer only."
 msgstr ""
-"Fra nu af kommer kun din stemme igennem. Optagelsen bliver kun på denne "
-"computer."
+"Kun min stemme slås til med den. Optagelsen bliver kun på denne computer."
 
 msgid "Your voice was not recorded"
 msgstr "Din stemme blev ikke optaget"
@@ -2911,12 +3029,6 @@ msgid ""
 msgstr ""
 "Bjælken fyldes, mens du taler. Kun din stemme tæller: støjfilteret og "
 "stemmedetektoren er slået til, mens lydstyrken indstilles."
-
-msgid "Voice heard"
-msgstr "Stemme hørt"
-
-msgid "Setting the volume…"
-msgstr "Indstiller lydstyrken…"
 
 msgctxt "volume"
 msgid "Muted"
@@ -3775,8 +3887,8 @@ msgid_plural "About {count} minutes left"
 msgstr[0] "Cirka {count} minut tilbage"
 msgstr[1] "Cirka {count} minutter tilbage"
 
-msgid "Open on a page: listen, speak, programs or devices"
-msgstr "Åbn på en side: listen, speak, programs eller devices"
+msgid "Open on a page: listen, speak, programs, devices or help"
+msgstr "Åbn på en side: listen, speak, programs, devices eller help"
 
 msgid "The sound service went down {count} time in the last minute"
 msgid_plural "The sound service went down {count} times in the last minute"
@@ -3790,11 +3902,11 @@ msgid "Even out speech and equalizer"
 msgstr "Udjævn tale og equalizer"
 
 msgid ""
-"Brings loud and quiet speech closer together, as a compressor does. At 0 % it"
-" is off."
+"Brings your voice to the ideal volume, as on the radio: raises it when it is"
+" low and lowers it when it is loud. At 0% it is off."
 msgstr ""
-"Bringer høj og lav tale tættere på hinanden, som en kompressor gør. Ved 0 % "
-"er den slået fra."
+"Bringer din stemme op på den ideelle lydstyrke, som i radioen: hæver den, når "
+"den er lav, og sænker den, når den er høj. Ved 0 % er det slået fra."
 
 msgid "What Even out does"
 msgstr "Hvad Udjævn gør"
@@ -3881,6 +3993,12 @@ msgstr "Slå forbedringerne til"
 
 msgid "Turn on the enhancements on Listen to hear these settings."
 msgstr "Slå forbedringerne til under Lytning for at høre disse indstillinger."
+
+msgid "More than two channels: BigSound plays each one as it comes"
+msgstr "Mere end to kanaler: BigSound afspiller hver kanal, som den kommer"
+
+msgid "BigSound corrects only outputs with two channels"
+msgstr "BigSound korrigerer kun udgange med to kanaler"
 
 msgid "No enhancements: night mode, equalizer and adjustments are off"
 msgstr ""
@@ -4115,6 +4233,22 @@ msgstr[1] "{count} optager lyd"
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DFN3: light on the processor"
 msgstr "AI-modellen DFN3: skåner processoren"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model Voice Isolator: removes everything but your voice, using about 4 processor cores"
+msgstr "AI-modellen Voice Isolator: fjerner alt undtagen din stemme og bruger omkring 4 processorkerner"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Pause in silence"
+msgstr "Pause ved stilhed"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Saves processing and battery while no one speaks. A very quiet voice may be cut."
+msgstr "Sparer processorkraft og batteri, mens ingen taler. En meget svag stemme kan blive klippet af."
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model Voice Isolator: removes everything but your voice, using the graphics card"
+msgstr "AI-modellen Voice Isolator: fjerner alt undtagen din stemme og bruger grafikkortet"
 
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DPDFNet: removes more noise, using about 5 times the processor"

@@ -5,7 +5,7 @@
 //! headphones?" instead, with both answers and Other…; until the person
 //! answers, the output plays Original sound.
 use crate::client::{Client, Command, HEADPHONE, SPEAKER, send};
-use crate::layout::{icon_button, text};
+use crate::layout::{icon_button, set_menu_usable, text};
 use crate::{naming, targets, tr};
 use bigsound_core::state::State;
 use gtk::prelude::*;
@@ -75,6 +75,7 @@ pub(crate) struct KindCard {
     back: gtk::Button,
     /// Change, beside a type, and Other…, beside the question's answers.
     change: gtk::MenuButton,
+    other: gtk::MenuButton,
     answers: gtk::Box,
     speaker: gtk::Button,
     headphone: gtk::Button,
@@ -84,6 +85,8 @@ pub(crate) struct KindCard {
     /// The menu's items as last built: each label and its profile.
     items: RefCell<Vec<(String, String)>>,
     choose: gio::SimpleAction,
+    /// The output in use as every page names it.
+    device: RefCell<String>,
 }
 
 impl KindCard {
@@ -161,18 +164,20 @@ impl KindCard {
             detail,
             back,
             change,
+            other,
             answers,
             speaker,
             headphone,
             sections,
             items: RefCell::default(),
             choose,
+            device: RefCell::default(),
         });
         card.connect(client, state);
         card
     }
 
-    fn connect(&self, client: &Weak<Client>, state: &Rc<RefCell<State>>) {
+    fn connect(self: &Rc<Self>, client: &Weak<Client>, state: &Rc<RefCell<State>>) {
         let (weak_client, root) = (client.clone(), self.root.downgrade());
         self.choose.connect_activate(move |_, target| {
             let (Some(profile), Some(root)) = (target.and_then(|t| t.str()), root.upgrade()) else {
@@ -192,22 +197,19 @@ impl KindCard {
         for (button, kind) in [(&self.speaker, SPEAKER), (&self.headphone, HEADPHONE)] {
             // The card stays shown while Speaker and Headphones hide, so a
             // screen reader hears the outcome from it.
-            let (client, weak_state, card) =
-                (client.clone(), Rc::downgrade(state), self.root.downgrade());
+            let (client, state, card) = (client.clone(), Rc::downgrade(state), Rc::downgrade(self));
             button.connect_clicked(move |button| {
-                let (Some(state), Some(card)) = (weak_state.upgrade(), card.upgrade()) else {
+                let (Some(state), Some(card)) = (state.upgrade(), card.upgrade()) else {
                     return;
                 };
-                let (key, device) = {
-                    let state = state.borrow();
-                    (state.device_key.clone(), state.device_description.clone())
-                };
+                let key = state.borrow().device_key.clone();
+                let device = card.device.borrow().clone();
                 answer_kind(
                     &client,
                     key,
                     kind,
                     &device,
-                    card.upcast_ref(),
+                    card.root.upcast_ref(),
                     button.upcast_ref(),
                 );
             });
@@ -229,21 +231,25 @@ impl KindCard {
     pub(super) fn sync(&self, state: &State) {
         self.sync_menu(state);
         let asking = state.asks_kind && !state.device_key.is_empty();
-        // An answer hides the button that holds the focus: Change takes it.
-        let answered = !asking
-            && self.answers.get_visible()
-            && self
-                .root
-                .root()
-                .and_then(|root| root.focus())
-                .is_some_and(|focus| focus.is_ancestor(&self.answers));
+        let returns = !asking && state.chosen;
+        // An answer, Back to automatic or an output of more channels hides
+        // the button that holds the focus: Change takes it, or what follows
+        // the card where Change is hidden too.
+        let focus = self.root.root().and_then(|root| root.focus());
+        let focus_lost = !asking
+            && focus.is_some_and(|focus| {
+                focus.is_ancestor(&self.answers)
+                    || !returns && focus == self.back
+                    || state.device_multichannel && focus.is_ancestor(&self.change)
+            });
         self.answers.set_visible(asking);
-        self.change.set_visible(!asking);
-        self.back.set_visible(!asking && state.chosen);
+        self.change
+            .set_visible(!asking && !state.device_multichannel);
+        self.back.set_visible(returns);
         let target = targets::of_profile(&state.profile);
         let original = state.profile == targets::ORIGINAL;
         self.caption
-            .set_visible(!asking && !original && target.is_some());
+            .set_visible(state.enabled && !asking && !original && target.is_some());
         let (icons, title, detail) = if asking {
             (
                 &["dialog-question-symbolic"][..],
@@ -254,7 +260,9 @@ impl KindCard {
             // Original sound says what it turns off below; Back to
             // automatic shows whether the person chose it.
             let detail = if original {
-                tr("No enhancements: night mode, equalizer and adjustments are off")
+                targets::original_detail(state)
+            } else if !state.enabled {
+                tr("Applies when the enhancements are on")
             } else if state.chosen {
                 tr("Chosen by you · {what}")
             } else {
@@ -276,7 +284,40 @@ impl KindCard {
         naming::show_icon(&self.icon, icons);
         self.title.set_text(&title);
         self.detail.set_text(&detail);
-        let device = &state.device_description;
+        // Without a device there is no type to show or change.
+        self.root.set_visible(!state.device.is_empty());
+        self.root.set_sensitive(state.enabled);
+        for menu in [&self.change, &self.other] {
+            set_menu_usable(menu, state.enabled);
+        }
+        if focus_lost {
+            let (change, root) = (self.change.downgrade(), self.root.downgrade());
+            glib::idle_add_local_once(move || {
+                let (Some(change), Some(root)) = (change.upgrade(), root.upgrade()) else {
+                    return;
+                };
+                if change.get_visible() {
+                    change.grab_focus();
+                    return;
+                }
+                let mut next = root.next_sibling();
+                while let Some(widget) = next {
+                    if widget.child_focus(gtk::DirectionType::TabForward) {
+                        return;
+                    }
+                    next = widget.next_sibling();
+                }
+            });
+        }
+    }
+
+    /// Name the output in use `device` where its answers and what a screen
+    /// reader hears of them name it.
+    pub(super) fn name_device(&self, device: &str) {
+        if *self.device.borrow() == device {
+            return;
+        }
+        self.device.replace(device.to_owned());
         for (button, name) in [
             (&self.speaker, tr("{device} is a speaker")),
             (&self.headphone, tr("{device} is headphones")),
@@ -284,16 +325,6 @@ impl KindCard {
             button.update_property(&[gtk::accessible::Property::Label(
                 &name.replace("{device}", device),
             )]);
-        }
-        self.root
-            .set_sensitive(state.enabled && !state.device.is_empty());
-        if answered {
-            let change = self.change.downgrade();
-            glib::idle_add_local_once(move || {
-                if let Some(change) = change.upgrade() {
-                    change.grab_focus();
-                }
-            });
         }
     }
 

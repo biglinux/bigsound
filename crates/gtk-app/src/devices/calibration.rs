@@ -9,6 +9,7 @@ use crate::client::{Client, refresh};
 use crate::layout::centered;
 use crate::tr;
 use big_gtk_kit::dialog::{Dialog, WeakDialog};
+use bigsound_core::microphone_leveling::{VOICE_CURVES, learned_voice_dir};
 use gtk::prelude::*;
 use gtk::{gio, glib};
 use libadwaita as adw;
@@ -41,6 +42,20 @@ struct Calibration {
     /// The pass running, with the task that waits for it.
     pass: RefCell<Option<(glib::JoinHandle<()>, gio::Subprocess)>>,
     cancelling: Cell<bool>,
+}
+
+/// The file that keeps the timbre of the voice, as the person reads it.
+fn timbre_file() -> String {
+    learned_voice_dir().map_or_else(String::new, |dir| {
+        let file = dir.join(VOICE_CURVES);
+        crate::report::doctor::shortened(&file.to_string_lossy(), &glib::home_dir())
+    })
+}
+
+/// What the automatic volume keeps of the voice, and where.
+pub(crate) fn timbre_notice() -> String {
+    tr("Learns the timbre of your voice and saves it in {file}. It is not sent anywhere.")
+        .replace("{file}", &timbre_file())
 }
 
 /// A vertical page of `spacing`, its children centered.
@@ -83,6 +98,7 @@ fn prepare_page(device: &str) -> (gtk::Box, gtk::Button) {
         .title(device)
         .use_markup(false)
         .activatable(false)
+        .focusable(false)
         .build();
     microphone.add_prefix(&gtk::Image::from_icon_name(
         "audio-input-microphone-symbolic",
@@ -170,13 +186,13 @@ fn failed_page() -> (gtk::Box, gtk::Label, gtk::Button) {
         &tr("I could not adjust the microphone"),
         &["title-1"],
     ));
-    body.append(&centered(
-        &tr("Check that the right microphone is selected and try again while speaking normally."),
-        &["dim-label"],
-    ));
-    let cause = centered("", &["caption", "dim-label"]);
+    let cause = centered("", &[]);
     cause.set_selectable(true);
     body.append(&cause);
+    body.append(&centered(
+        &tr("Check that the right microphone is selected and try again while speaking normally."),
+        &["caption", "dim-label"],
+    ));
     let again = gtk::Button::builder()
         .label(tr("Try again"))
         .halign(gtk::Align::Center)
@@ -186,12 +202,26 @@ fn failed_page() -> (gtk::Box, gtk::Label, gtk::Button) {
     (body, cause, again)
 }
 
+/// How a pass ends its error where somebody else moved the volume meanwhile.
+const LEFT_AS_SET: &str =
+    "; initial volume NOT restored: last applied volume is unknown; preserving external ownership";
+
 /// What a pass that exited `succeeded`, having printed `stdout` and
-/// `stderr`, did: `Ok` when it set the volume, else why not, in the
-/// command line's words.
+/// `stderr`, did: `Ok` when it set the volume, else why not, in the command line's words.
 fn outcome(succeeded: bool, stdout: &str, stderr: &str) -> Result<(), String> {
-    let said = stderr.trim();
-    let said = said.strip_prefix("error: ").unwrap_or(said);
+    // Its log, when one is asked for, goes to stderr before the error line.
+    let said = stderr
+        .lines()
+        .rev()
+        .find_map(|line| line.strip_prefix("error: "))
+        .unwrap_or(stderr)
+        .trim();
+    // A pass that changed the volume puts it back before it says why it
+    // stopped, or leaves the one somebody else set; one that could not leaves
+    // the whole line to the log.
+    let said = said
+        .trim_suffix("; initial volume restored and verified")
+        .trim_suffix(LEFT_AS_SET);
     let printed: serde_json::Value = serde_json::from_str(stdout.trim()).unwrap_or_default();
     if !succeeded && printed["heard_speech"] == false {
         return Err(tr("No voice was heard while it listened"));
@@ -208,6 +238,19 @@ fn outcome(succeeded: bool, stdout: &str, stderr: &str) -> Result<(), String> {
             }
             "microphone or meter changed during calibration" => {
                 tr("The microphone changed while it listened")
+            }
+            "the microphone is muted" => tr("Unmute the microphone to adjust its volume"),
+            "the microphone is at zero volume" => tr(
+                "The microphone is muted or its volume is at zero. Raise the volume and try again.",
+            ),
+            "external volume/mute change interrupted calibration"
+            | "microphone volume or mute changed outside calibration"
+            | "microphone changed before calibration completed" => {
+                tr("The volume was changed while it listened")
+            }
+            "another volume adjustment is running" => tr("Another volume adjustment is running"),
+            "too little speech was heard" => {
+                tr("Too little voice was heard: keep talking until the bar fills")
             }
             _ => {
                 eprintln!("bigsound-app: adjusting the volume: {said}");
@@ -266,6 +309,8 @@ pub(crate) fn open(
         cancelling: Cell::new(false),
     });
     calibration.connect(&again);
+    dialog.dialog().set_default_widget(Some(&calibration.start));
+    adw::prelude::AdwDialogExt::set_focus(dialog.dialog(), Some(&calibration.start));
     dialog.connect_closed(move |_| calibration.stop());
     dialog.present();
 }
@@ -299,7 +344,7 @@ fn start_pass(microphone: &str) -> Result<gio::Subprocess, String> {
 enum Told {
     /// It meters from here on, through the noise filter when `filtered`.
     Measuring { filtered: bool },
-    /// The share of the pass done, from 0 to 1.
+    /// The share of setting the volume done, from 0 to 1.
     Heard { progress: f64 },
 }
 
@@ -419,17 +464,18 @@ impl Calibration {
         }
     }
 
-    /// Cancel a pass that listens: it puts the volume back, then the dialog
-    /// closes. Nothing when none runs.
+    /// End a pass that listens: it puts the volume back and the dialog closes.
+    /// Nothing when none runs.
     fn stop(&self) {
         let pass = self.pass.borrow();
         let Some((_, pass)) = pass.as_ref() else {
             return;
         };
         self.cancelling.set(true);
-        self.cancel.set_label(&tr("Cancelling…"));
+        let ending = tr("Cancelling…");
+        self.cancel.set_label(&ending);
         self.cancel.set_sensitive(false);
-        self.hearing.set_text(&tr("Cancelling…"));
+        self.hearing.set_text(&ending);
         pass.send_signal(libc::SIGTERM);
     }
 
@@ -463,6 +509,9 @@ impl Calibration {
             }
         };
         self.pages.set_visible_child_name(page);
+        // The page's selectable text takes the focus of the button that hid,
+        // and selects itself whole.
+        self.cause.select_region(0, 0);
         focus.grab_focus();
         crate::announce(&self.pages, &said);
     }
@@ -520,6 +569,47 @@ mod tests {
                 "The microphone changed while it listened",
             ),
             (
+                "too little speech was heard; initial volume restored and verified",
+                "Too little voice was heard: keep talking until the bar fills",
+            ),
+            (
+                "microphone audio stalled for 3 seconds; initial volume restored and verified",
+                "The microphone's sound stopped for 3 seconds",
+            ),
+            (
+                "microphone audio stalled for 3 seconds; initial volume NOT restored: busy",
+                "The microphone app could not adjust the volume",
+            ),
+            (
+                "the microphone is muted",
+                "Unmute the microphone to adjust its volume",
+            ),
+            (
+                "the microphone is at zero volume",
+                "The microphone is muted or its volume is at zero. Raise the volume and try again.",
+            ),
+            (
+                "external volume/mute change interrupted calibration; initial volume NOT restored: busy",
+                "The microphone app could not adjust the volume",
+            ),
+            (
+                "external volume/mute change interrupted calibration; initial volume NOT restored: \
+                 last applied volume is unknown; preserving external ownership",
+                "The volume was changed while it listened",
+            ),
+            (
+                "microphone volume or mute changed outside calibration",
+                "The volume was changed while it listened",
+            ),
+            (
+                "microphone changed before calibration completed",
+                "The volume was changed while it listened",
+            ),
+            (
+                "another volume adjustment is running",
+                "Another volume adjustment is running",
+            ),
+            (
                 "settings lock: Resource busy",
                 "The microphone app could not adjust the volume",
             ),
@@ -529,6 +619,16 @@ mod tests {
                 Err(shown.to_owned())
             );
         }
+        assert_eq!(
+            outcome(
+                false,
+                "",
+                "[WARN biglinux_microphone] calibration: no echo of the calibrating entry\n\
+                 error: microphone audio stalled for 3 seconds\n"
+            ),
+            Err("The microphone's sound stopped for 3 seconds".to_owned()),
+            "the error line after the log"
+        );
         assert_eq!(
             outcome(false, "", ""),
             Err("The microphone app stopped without saying why".to_owned())

@@ -74,7 +74,9 @@ through the chain.
   so the window asks about it; one that a `node.software-dsp.rules` filter
   of WirePlumber processes plays Original sound too. The profile comes from the `bigsound.profiles`
   section, which holds each bundled profile as `bigsound-core` builds it
-  into an entry; a cargo test checks that both match. An entry the person
+  into an entry; a cargo test checks that both match. The person's own
+  profile of the same name, the `profile.<name>` entry, plays in its place.
+  An entry the person
   chose (`chosen`) always applies. An entry written for the Automatic
   profile (`automatic`) applies while the rules pick that same profile;
   after that, the script plays the profile the rules pick now.
@@ -85,7 +87,8 @@ through the chain.
   `enabled`; the entry of each device where the person left a setting or a
   choice (at most the 16 of `device-controls.json`: the graph, the head
   model, the angle, the value of each control and whether the person chose
-  the profile); what the person said about each output; the programs
+  the profile); what the person said about each output; the person's own
+  profiles under a bundled one's name (`profile.<name>`); the programs
   remembered in **Clearer voice** (`voice.program.<program>`); and
   `revision`. A device without an entry plays what Automatic picks.
 - **bigsound-core** is the library with the BigSound state that does not
@@ -207,6 +210,15 @@ script publishes the section in the `bigsound` metadata, in `device-caps`,
 and `bigsound status`, the window and `bigsound doctor` use it to say what
 the graph actually has.
 
+WirePlumber keeps the scripts it loaded until it restarts, so after an update
+the programs may be newer than them. The script publishes the version of what
+the programs may ask of it, `scripts`, in the `bigsound` metadata
+(`SCRIPTS_VERSION`, in `processing.lua` and in `metadata.rs`). Raise both when
+a program asks something that the scripts of earlier releases ignore: a graph
+they do not know, an entry they do not read. With a lower version, or none,
+the window's banner, `bigsound status` and `bigsound doctor` ask for the sound
+service to be restarted.
+
 ## Original sound
 
 A device in Original sound (the `original` profile) does not load the
@@ -224,6 +236,49 @@ device in use is in Original sound. The Automatic rules pick Original sound
 for a card in the pro-audio profile (`device.profile.pro` on the node),
 unless the person said what it is, for a Bluetooth device in a call, and
 for an output no rule knows.
+
+An output of more than two channels plays Original sound whatever its entry
+names, and `listening` tells it as `multichannel`. The chain is stereo:
+PipeWire's converter would run it once per pair of channels, and the pairs,
+each with its own dynamics, would lose their balance.
+
+## 5.1 and 7.1 on headphones
+
+A stereo output that Automatic takes for a headphone, whatever profile it
+plays, shows itself as 7.1 while its graph holds an HRTF voicing. The
+`bigsound.surround-graph` section goes in front of its graph then and puts
+the side and rear channels around the listener; `listening` tells it as
+`surround`. No virtual output is made: a
+second one would show in every sound menu and take a volume of its own.
+
+The change is made on the node as it is, with its name, its volume and its
+place as the default. The script removes the output's links, suspends the
+node, gives its ALSA device the eight channels in `Props`, sets its ports anew
+through WirePlumber's session item and asks for the links again. While
+the ports are missing, about 20 ms, WirePlumber chooses no default output
+and links nothing: an output without ports is no candidate, and the sound
+would jump to another one.
+
+pipewire-pulse tells programs the channels of the device, not of the ports,
+and browsers and games send what they read there. So an ALSA headphone opens
+its device through the PCM `bigsound71` of
+`configs/alsa/70-bigsound-surround.conf`, which has eight channels and plays the
+first two: the graph has mixed the others into them by then. ALSA
+finds no PCM of ours behind the prefix of a UCM profile, so a rule in
+`80-bigsound.conf` opens the plain `hw:` device of UCM headphones without
+that prefix. A Bluetooth headphone and an ALSA one still behind a prefix
+get only the eight ports: programs read two channels of them, and those that
+send more are placed all the same.
+
+The card's `Route` keeps two volumes, so a mixer that lists every channel
+shows the headphone's other six at 0 %. Nothing plays quieter for it: the
+graph has placed them in the front pair before the volume.
+
+A device that does not open that way, as when the ALSA file is not
+installed, fails once: the script puts the output back in stereo and leaves
+it there while its node lives. While several outputs play at once, headphones
+stay stereo too: a program sends the channels of the output in use, and a
+stereo output beside it would get the front pair alone.
 
 ## Several outputs at once
 
@@ -304,7 +359,7 @@ No BigSound process stays running for **Clearer voice**. The rules live in
   `bigsound voice stream`, which the applet runs, writes
   `voice.kept.<object.serial>` and removes the window's entry; the window
   never touches it, and refuses to write it while the scripts loaded in
-  WirePlumber predate it (they publish `voice-kept` once they read it). The
+  WirePlumber are those of an earlier release (see `scripts` above). The
   script deletes both entries of each stream that ends, so a window that did
   not close leaves none behind.
 
@@ -371,14 +426,14 @@ package, with its own processes and settings:
   autostart` at each WirePlumber start (`WantedBy=wireplumber.service`),
   and never for a system or login-screen account
   (`ConditionUser=!@system`). The command retires what old versions left in
-  the account, publishes the settings and starts or stops the automatic
-  level unit. With that unit stopped, nothing of the filter keeps running. A
+  the account, publishes the settings and starts the automatic level unit,
+  the only part of the filter that keeps running. A
   change made in the window, in the applet or with
   `biglinux-microphone-cli set` applies in the same command, which then
   publishes the microphones' entries (see "The filter inside the
   microphones").
 - **The echo canceler runs inside WirePlumber.** The command publishes the
-  `echo-cancel` entry (the mode and the experimental GTCRN options), and
+  `echo-cancel` entry (the mode), and
   `processing.lua` loads `libpipewire-module-echo-cancel` as a
   `LocalModule` when the mode is `on`, or `auto` with an output the
   microphone hears: not with headphones or a headset, by the form factor or
@@ -393,7 +448,10 @@ package, with its own processes and settings:
 - **The WirePlumber policy** links the canceler's capture to the
   microphone whose smart filter is `echo-cancel-source`, pins the
   canceler's reference to a physical output, and keeps the
-  `output-biglinux` output filter from becoming the default output. While
+  `output-biglinux` output filter from becoming the default output. Capture
+  and reference are linked only while a program records from the canceler,
+  directly or through a loopback or filter: the microphone closes with the
+  last one, whatever records another microphone or only shows a level. While
   the canceler runs, whoever records from that microphone records from
   `echo-cancel-source`, and `processing.lua` puts the microphone's graph on
   its converter, after the cancellation: one graph per microphone, in a
@@ -449,8 +507,9 @@ own `noisegate`, which the graph shares with the Clearer voice filter, stay
 open on the microphone. Then come the controls of the microphone's
 `capture.<key>` entry, with the key built like that of the outputs, or of
 the `capture` entry, which applies to every microphone without an entry of
-its own. Each setting of the app reaches the graph as a control, without
-reloading it. The noise models and VoxLock load as `<label>_deferred` of
+its own. A setting of the app reaches the graph as a control, without
+reloading it; another model, or a voice gate switched on or off, loads the
+graph again. The noise models and VoxLock load as `<label>_deferred` of
 their packages: each runs on a worker thread of its own, so a model late
 under load delays the voice instead of cutting the audio: the worker plays
 silence only while its delay grows, keeps that delay while the load returns,
@@ -521,33 +580,118 @@ effects. It publishes that chain in the microphone's entry marked
 `"calibrating": true`
 and measures once the script echoes the mark in `capturing`, or, when no
 echo comes within 3 seconds (a WirePlumber started before an update), from
-the graph `capturing` tells. It then prints
+the graph `capturing` tells. A setting saved meanwhile puts the
+microphone's own chain back: the pass fails as a changed meter once the
+script stops echoing the mark, or, when the mirror no longer holds the
+marked entry, before it measures without an echo and at its end. It then
+prints
 `{"step":"measuring","filtered":…}`, false where the microphone's graph
 cannot run (no key in `capturing`, a pro-audio profile, a refused plugin),
 so other sounds count too and the dialog says so. While it listens, it
 prints a line
 `{"step":"listening","voice_seconds":…,"wanted_seconds":3.0,"progress":…}`
 for each tenth of a second of voice or hundredth of the pass done;
-`progress` reaches 1 only as the pass ends. `quick`, the default, starts a
-round and sets the everyday volume. `position` measures another place the
-same person speaks from and widens the range the automatic level works in.
-A SIGTERM during the measurement cancels it and restores the volume. `level-range
-<min%> <max%>|off [<node.name>]` sets that range by hand, and `off` stops
-following the voice. Without `<node.name>`, both apply to the default
-microphone. `listen-back <node.name>` plays the microphone on the output in
-use two seconds later, until the command's standard input closes or a
-SIGTERM arrives. In a microphone's ⌄, **Adjust volume** runs `calibrate
-quick` with its `node.name`, **Follow my voice** writes the range with
-`level-range`, and **Listen to the microphone** runs `listen-back` and
-closes its input to stop, which also happens when the window exits.
-`microphone_leveling` of `bigsound-core` reads from `settings` whether a
-measurement happened and what the range is. The automatic level follows
-only the microphone in use.
+`progress` reaches 1 as the volume is set. `quick`, the default, starts a
+round and sets the everyday volume. `position` measures another
+place the same person speaks from and widens the range the automatic level
+works in. A SIGTERM while the volume is measured cancels it and tries to
+restore the volume. `level-range <min%> <max%>|off [<node.name>]` sets that range by
+hand, and `off` drops it. `automatic-volume on|off [<node.name>]` says
+whether the level daemon moves the volume at all: on until somebody turns it
+off, except for a microphone in a pro-audio profile, and a measurement is
+not required. Without `<node.name>`, the three apply to the default
+microphone. `listen-back <node.name>` plays the
+microphone on the output in use two seconds later, until the command's
+standard input closes or a SIGTERM arrives. In a microphone's ⌄, **Adjust
+volume** runs `calibrate quick` with its `node.name`, **Adjust the volume
+automatically** runs `automatic-volume`, **Keep the volume between two
+limits** writes the range with `level-range`, and **Listen to the microphone** runs
+`listen-back` and closes its input to stop, which also happens when the
+window exits. `microphone_leveling` of `bigsound-core` reads from
+`settings` whether a measurement happened, whether the volume is automatic
+and what the range is. The automatic level follows only the microphone in
+use, while a program records from it.
+
+The voice's loudness is Even out's ride's to set: `processing.lua` turns
+`bigloud:ride` on for each microphone whose volume is automatic, which the app
+tells in the `leveling` entry where it differs from the default. With every
+filter off the `capture` entry then still asks for the voice graph, marked
+`for-leveling`, and the script loads it only where the volume is automatic.
+The master switch alone gives the original sound.
+
+The daemon only keeps the voice inside what the microphone's converter takes,
+so it judges the voice as it was before the ride. It undoes the ride and Even
+out on the sound it already records (`EvenUndo` in `big-loud`). How far Even out's ride moves the
+voice cannot be worked out from that sound, so BigLoud tells it:
+`processing.lua` sets each microphone's `bigloud:even_tap` to a hash of its
+`node.name`, and BigLoud writes the decibels under that token in
+`$XDG_RUNTIME_DIR/bigsound/even-out` (`big-tap`), one store a run.
+
+PipeWire applies its own part of a microphone's volume (`softVolumes` in the
+microphone's `Props`) after the filter graph, except where the graph runs in
+the echo canceler: raised past the microphone's own range, it undoes what Even
+out did and clips. So while the ride plays before it, the daemon and a
+calibration pass never set more than 100%, and a microphone with no volume of
+its own stays at 100%: the ride raises a soft voice instead. A mixer with
+coarse steps leaves PipeWire the remainder, which the daemon trims past
+0.5 dB. The card says
+whether it has one (`route.hw-volume` of its Route), which `capturing` passes
+on as `hardware_volume`; where the card does not say, a volume under 100% that
+PipeWire applies whole tells it has none.
+
+Without the noise filter the microphone plays its noise, and the daemon
+would take that noise for part of the voice. Its own recording then runs DFN3
+at full strength (`audioconvert.filter-graph.0` of the `pw-cat` stream), and
+so does a calibration pass. Programs still record the microphone unfiltered.
+
+DFN3 reads the level of a sound as well as its shape: a voice that peaks
+under about −30 dBFS, as from a microphone left low, it takes for noise and
+removes. So each `dfn3` graph raises the sound 18 dB before it and lowers it
+as much after (`louder` and `quieter`), and the daemon's recording, which
+also hears the volume, 24 dB. DPDFNet needs neither.
+
+The daemon's rules (`agc/input_level.rs`):
+
+- Two frames of speech over −3 dBFS within a second overload the converter:
+  the volume falls 6 dB at once, and rises no further than that until the
+  recording ends or somebody sets it. In a graph that mixes two channels down
+  the bar is −9 dBFS, since a voice that arrives in one is halved.
+- A voice whose loudest second of the last minute of speech peaks under
+  −30 dBFS is too faint for the converter: the volume rises toward −15 dBFS,
+  3 dB each half a second at most. Somebody farther away, or a television
+  between two sentences, does not lower that loudest second, so neither raises
+  anything. A mixer that answers none of four raises goes back to where it was.
+  With a mixer of coarse steps, the first step past −15 dBFS ends the rise.
+- Between the two nothing moves.
+- A recording starts from 50% or more, or from less where **Adjust volume** or
+  an earlier overload found that the voice fits there.
+- Where no graph plays, as on a microphone the filters do not reach, the volume
+  alone sets the loudness: it keeps the peaks from −13 to −6 dBFS, up to 300%.
+- Limits somebody drew bind each of them.
+
+Speech is told by its rhythm, and nothing recognizes who speaks. The daemon
+also learns the tone of the voice on each microphone, for **Automatic tone**,
+from speech within 7 dB of the loudest, and keeps it in `voice-curves.json` in
+the state folder, mode 0600; it reads the file as each capture starts, so
+deleting it forgets the voice.
+
+A volume write that fails, as when a busy machine keeps `wpctl` over 3 s,
+rests the daemon for 5 s; it then goes on from the volume the microphone
+reports.
+After somebody sets the volume by hand, the daemon leaves it there until the
+recording ends, unless the voice overloads the converter; a microphone with no
+volume of its own goes back to 100% after 3 s, since the ride needs all of it.
+
+Browsers and Electron programs also move the microphone's volume, up when
+only a distant voice speaks. `60-bigsound-keep-microphone-volume.conf`, in
+`pipewire-pulse.conf.d`, gives their recording client the PipeWire quirk
+`block-source-volume`, so only the person and BigSound set it. The gain a
+browser applies to the sound it already recorded is its own and stays.
 
 Without `settings.json`, the default settings apply: the DFN3 filter turns
 on for every microphone, also for someone who never had the filter package.
-With noise reduction and the other effects off, the `capture` entry says
-`original` and no graph loads. The old `mic-biglinux` source no longer
+With noise reduction, the other effects and the automatic volume off, no graph
+loads. The old `mic-biglinux` source no longer
 exists. `bigsound sync` deletes a chosen default microphone that still
 names it, and the filter of each microphone and the AGC state in
 `capturing` whether the voice is filtered.
@@ -564,8 +708,9 @@ switch of a microphone's chain, apart from the noise filter: the
 `voxlock_native_raw_deferred` plugin of the optional `voxlock-native`
 package, which keeps one person's voice and removes the other voices. It
 does not remove the noise. With the noise filter on, it runs after it: the
-`dfn3-voxlock` and `dpdfnet-voxlock` graphs of `bigsound.capture-graphs` put
-VoxLock between the denoiser and the gate. With the filter off, the
+`dfn3-voxlock`, `dpdfnet-voxlock`, `voice-isolator-voxlock` and
+`voice-isolator-vulkan-voxlock` graphs of
+`bigsound.capture-graphs` put VoxLock between the denoiser and the gate. With the filter off, the
 `voxlock` graph puts it in the denoiser's place. Its `Raw` input takes the
 microphone, the mixdown of a stereo one: as it arrives when VoxLock runs
 alone, and after a denoiser the denoiser's `(delayed)` copy of its input,
@@ -575,8 +720,9 @@ worker fell behind, or caught up in a pause) the gate looks one lead across
 the change, which its 320 ms hold bridges in the middle of speech. The
 plugin's voice gate listens there, lowers the pauses and lets the network
 rest. After a denoiser, `Raw lead` is the denoiser's delay without its gate
-(DFN3 1919 samples, DPDFNet 2880) and VoxLock runs the gate the person chose
-for the model in the denoiser's place, whose own gate stays off: its
+(DFN3 1919 samples, DPDFNet 2880, the Voice Isolator 3007) and VoxLock runs
+the gate the person chose for the model in the denoiser's place, whose own
+gate stays off: its
 look-ahead would add to the delay, where `Raw lead` and VoxLock's own 36 ms
 already cover the 66 ms (3168 samples) the voice gate waits to decide. The
 plugin has no attenuation limit, so the intensity (`mic-intensity`) reaches
@@ -724,9 +870,11 @@ runs `bigsound reset-faults` or uses **Try again**, in the window or in the
 notification, which make the same change (`bigsound_core::faults::reset`).
 A plugin that brings down PipeWire leaves no file. For that case, the
 script counts in WirePlumber's `bigsound-canary` state, written at once,
-each time a microphone with the graph leaves suspend, and subtracts the
-count 5 seconds later. Two starts in a row that did not reach 5 seconds
-mark the plugin on the third.
+the first time a program is about to record a microphone with the graph,
+and subtracts the count 5 seconds later. Two starts in a row that did not
+reach 5 seconds mark the plugin on the third. When the graph holds an
+optional plugin, Voice Isolator or VoxLock, the mark goes to it, and the
+same holds when it runs in the echo canceler, inside WirePlumber.
 
 ## Where the data lives
 
@@ -735,12 +883,13 @@ mark the plugin on the third.
 | `~/.config/bigsound/.lock` | the lock every program that changes the files of this folder holds while it changes them |
 | `~/.config/bigsound/enabled` | `0` when the person turned processing off |
 | `~/.config/bigsound/profiles/` | the person's own profiles, each in a file |
-| `~/.config/bigsound/device-controls.json` | settings per device, for the 16 most recent, with each one's headphone correction and hearing adjustment; what the person said about each output (headphones, a device to record with, a question dismissed), for the 32 most recent; and the outputs that play at the same time, with the sync offset |
+| `~/.config/bigsound/device-controls.json` | settings per device, for the 16 most recent, with each one's headphone correction and hearing adjustment; what the person said about each output (headphones, a device to record with, a question dismissed), for the 32 most recent; and the outputs that play at the same time, with the sync offset. The file of an earlier version is kept beside it as `device-controls.version-<n>.json` |
 | `~/.config/bigsound/voice-programs.json` | programs remembered in **Clearer voice** |
 | `~/.local/share/bigsound/hrtf/<sha256>/` | head models built from SOFA files |
 | `~/.local/state/wireplumber/bigsound-devices` | the copy WirePlumber keeps of the `bigsound-devices` metadata: `enabled`, the entry of each device, what the person said about each output, `revision`, and the `microphone` key with the `capture` entry for every microphone and the `capture.<key>` entries for each one |
 | `/usr/share/bigsound/profiles/` | profiles bundled in the package |
 | `/usr/share/bigsound/hrir/` | impulse responses of the KU100 and the KEMAR |
 | `~/.config/biglinux-microphone/settings.json` | settings of the microphone filter |
+| `$XDG_STATE_HOME/biglinux-microphone/voice-curves.json`, in `~/.local/state` by default | the average voice heard on each microphone, with and without the echo canceler, and the equalizer points learned from it; mode 0600, sent nowhere; deleting it makes them be learned again |
 | `~/.local/share/voxlock-native/voice.f32` | the voice recorded for Only my voice, for the owner only; the `voxlock-native` plugin reads it |
 | `~/.cache/biglinux-microphone/voxlock-speed.json` | the VoxLock real-time measurement on this computer, measured again when the plugin changes |

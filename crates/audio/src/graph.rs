@@ -104,6 +104,9 @@ pub struct Node {
     /// What to show a person: `node.description`, then the application's name,
     /// then whatever is left. Never empty for a node worth drawing.
     pub label: String,
+    /// `bigsound.given-name`: what the person called this device, in the rule
+    /// BigSound wrote for it.
+    pub given_name: Option<String>,
     /// `node.nick`: a short name the driver gave this node, when it gave one.
     ///
     /// **The one place a screen's own name arrives.** The HDA driver writes the monitor's
@@ -172,7 +175,7 @@ pub struct Node {
     /// `node.virtual=true`: a node with no hardware behind it: a loopback, a
     /// filter's endpoint. Shown apart from real devices.
     pub virtual_node: bool,
-    /// `biglinux.output.destination=true`: a sink with no hardware that a
+    /// `biglinux.output.destination=true` on a sink with no hardware that a
     /// person still picks as where sound goes (a screen shared over the
     /// network), so it is listed with the real outputs.
     pub destination: bool,
@@ -691,6 +694,14 @@ impl Graph {
         self.nodes.get(&node)?.target.as_deref()
     }
 
+    /// The device this stream was sent to, by its serial or node name, one that
+    /// is away included; `None` when it follows the default.
+    #[must_use]
+    pub fn sent_to(&self, stream: GlobalId) -> Option<&str> {
+        self.target_of(stream)
+            .filter(|target| !target.is_empty() && *target != "-1")
+    }
+
     /// The device this stream is pinned to, or `None` when it follows the
     /// default output (or input, for a recording).
     ///
@@ -700,7 +711,7 @@ impl Graph {
     /// default is what is happening.
     #[must_use]
     pub fn pinned_to(&self, stream: GlobalId) -> Option<GlobalId> {
-        let target = self.target_of(stream).filter(|target| *target != "-1")?;
+        let target = self.sent_to(stream)?;
         let serial: Option<u64> = target.parse().ok();
         self.nodes
             .values()
@@ -900,6 +911,13 @@ impl Graph {
             .map(|(_, entries)| entries)
     }
 
+    /// The global of the metadata object [`Graph::metadata`] reads as `name`.
+    pub(crate) fn metadata_id(&self, name: &str) -> Option<GlobalId> {
+        self.named_metadata
+            .iter()
+            .find_map(|(id, (of, _))| (of == name).then_some(*id))
+    }
+
     /// Start reading metadata object `id`, called `name`, with no entries.
     pub(crate) fn hold_metadata(&mut self, id: GlobalId, name: String) {
         self.named_metadata.insert(id, (name, BTreeMap::new()));
@@ -966,12 +984,13 @@ impl Graph {
     }
 
     /// Whether anything is playing into this node right now: a sink some
-    /// program's sound reaches, however many hops away.
+    /// running program's sound reaches, however many hops away. A program
+    /// paused stays linked and plays nothing.
     ///
     /// This is what the mixer's "In use" says, what decides whether a meter is
     /// worth opening, and what keeps an output on the card when the list is
     /// summarized: a sink nothing feeds is silence by construction, and a tap on
-    /// it would keep the device awake to measure nothing.
+    /// it would measure nothing.
     ///
     /// **Through the filters, not only the direct link.** This desktop ships a
     /// filter chain, so a card playing a video reads
@@ -1002,7 +1021,7 @@ impl Graph {
                 let Some(source) = self.nodes.get(&link.output_node) else {
                     continue;
                 };
-                if source.kind == NodeKind::PlaybackStream {
+                if source.kind == NodeKind::PlaybackStream && source.state == NodeState::Running {
                     return true;
                 }
                 if !seen.contains(&link.output_node) {

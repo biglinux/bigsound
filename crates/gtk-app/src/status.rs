@@ -178,11 +178,7 @@ impl Status {
                 status.show_again();
             }
             if let Err(error) = done {
-                crate::show_error(
-                    &banner,
-                    &tr("Could not restart the sound service"),
-                    &crate::cause(&error),
-                );
+                crate::restart_failed(&banner, &error);
             }
         });
         self.show_again();
@@ -224,14 +220,6 @@ impl Status {
         looping.map(|looping| looping.situation(departures.total()))
     }
 
-    /// WirePlumber restarts in a loop: the cards' devices come and go.
-    pub fn unstable(&self) -> bool {
-        matches!(
-            self.situation.get(),
-            Situation::Restarting(_) | Situation::StillRestarting
-        )
-    }
-
     fn show_again(&self) {
         if let Some(audio) = self.audio.upgrade() {
             self.show(audio.graph().as_ref());
@@ -243,6 +231,9 @@ impl Status {
         let heard = self.audio.upgrade().is_some_and(|audio| audio.heard());
         let looping = self.follow_loop();
         self.situation.set(Situation::of(graph, heard, looping));
+        if let Some(audio) = self.audio.upgrade() {
+            audio.set_looping(looping.is_some());
+        }
         for banner in self.banners.borrow().iter() {
             self.say(banner);
         }
@@ -253,7 +244,7 @@ impl Status {
     fn say(&self, banner: &adw::Banner) {
         let situation = self.situation.get();
         let Some(sentence) = situation.sentence() else {
-            banner.set_revealed(false);
+            crate::processing::say_fault(banner, None);
             return;
         };
         let waiting =
@@ -263,11 +254,8 @@ impl Status {
         } else {
             sentence
         };
-        // A banner's title is markup.
-        banner.set_title(&glib::markup_escape_text(&title));
         let action = (!waiting).then(|| situation.action());
-        banner.set_button_label(action.as_deref());
-        banner.set_revealed(true);
+        crate::processing::say_fault(banner, Some((&title, action.as_deref())));
     }
 }
 

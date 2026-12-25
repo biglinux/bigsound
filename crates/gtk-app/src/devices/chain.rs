@@ -112,10 +112,11 @@ fn note_row() -> (gtk::ListBoxRow, gtk::Label) {
     (row, label)
 }
 
-/// Light or High quality under their title.
+/// Light, High quality and, where this computer runs it, Maximum under
+/// their title.
 fn quality_row() -> (adw::PreferencesRow, adw::ToggleGroup) {
     let title = tr("Quality");
-    let quality = crate::programs::quality_group(&title);
+    let quality = crate::programs::quality_group(&title, true);
     quality.set_halign(gtk::Align::Start);
     let body = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
@@ -610,7 +611,7 @@ impl Chain {
         for (amount, value) in self.amounts.iter().zip(amounts) {
             amount.scale.set_value(f64::from(value));
         }
-        self.quality.set_active_name(Some(&view.model));
+        crate::programs::show_quality(&self.quality, &view.model);
         self.updating.set(false);
         self.offer();
         self.shown.replace(Some(view.clone()));
@@ -644,6 +645,7 @@ mod tests {
             fault: fault.map(str::to_owned),
             canceler,
             calibrating: false,
+            hardware_volume: None,
         };
         assert_eq!(live_note(&told("voice", None, false)), None);
         assert_eq!(

@@ -1,4 +1,4 @@
-//! Capture level: short calibration passes, and a daemon bounded by what they found.
+//! Capture level: short calibration passes, and a daemon that needs none.
 //!
 //! Two jobs, one loop, because both do the same thing: meter the raw source that
 //! is being actuated, normalize every observation before it becomes history, and
@@ -7,34 +7,38 @@
 //! What they do not share is authority. A pass runs for a few seconds while the
 //! person is speaking into their microphone on purpose, so it may move the
 //! volume anywhere. The daemon runs all day next to televisions, other people and
-//! open windows, so it may only move inside the window that person calibrated by
-//! speaking close and far, and it exists only for devices where somebody chose
-//! to draw that window.
+//! open windows, so it only keeps the voice inside what the microphone takes (see
+//! `input_level`), inside the limits somebody drew, where they drew any. The
+//! voice graph brings the voice to its loudness.
 
 mod calibration;
 mod control;
 mod features;
+mod input_level;
 mod session;
 pub use calibration::{CompletedCalibration, Progress, calibrate_held};
 
-use std::sync::mpsc;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{PoisonError, mpsc};
 use std::time::{Duration, Instant};
 
 use log::{debug, error, info, warn};
 
 use crate::config::{
-    AppSettings, CALIBRATION_TARGET_DBFS, DeviceCalibration, VoiceEvidence, VoiceProfile,
+    AppSettings, CALIBRATION_TARGET_DBFS, CompressorConfig, DeviceCalibration, MicrophoneChain,
+    NoiseModel,
 };
-#[cfg(test)]
-use crate::gain_policy::GainPolicy;
 use crate::gain_policy::NOISE_MARGIN_DB;
-use crate::services::audio_monitor::{
-    AnalyzerConfig, AudioMonitor, Event, MonitorConfig, SpectrumFrame, band_range_hz,
-};
-use crate::services::pipewire::Source;
+use crate::pipeline::capture::even_undo;
+use crate::services::audio_monitor::{AudioMonitor, Event, MonitorConfig, SpectrumFrame};
+use crate::services::pipewire::{Reading, Source};
+use bigsound_core::metadata::Capturing;
 
-use control::{SourceController, volume_changed};
+use crate::voice_curve::{Applied, VoiceCurves};
+use control::{PassController, volume_changed};
 pub(crate) use features::FeatureExtractor;
+use input_level::{InputLevel, Placement};
+use session::WriteResult;
 
 /// How often the daemon checks whether a calibration pass has released the
 /// capture volume. Only while a pass holds it; otherwise nothing wakes the
@@ -47,9 +51,11 @@ const STALE_AUDIO: Duration = Duration::from_millis(250);
 /// device can suspend. Holding the meter open costs about 331 wakeups/s
 /// and keeps the ALSA node out of `S` for as long as it lives.
 const DEMAND_GRACE: Duration = Duration::from_secs(2);
-// Keep 20 Hz decisions, but coalesce expensive CLI write/readback transactions.
-// Pending rate-limited steps accumulate; this is not a second gain controller.
+/// A pass writes no more often than this; its rate-limited steps accumulate.
 const WRITE_INTERVAL: Duration = Duration::from_millis(200);
+/// How long a failed volume write rests before the daemon reads the volume
+/// again and goes on from it: a busy session answers late.
+const WRITE_RETRY: Duration = Duration::from_secs(5);
 /// A pass ends early once the volume has stopped moving for this long. Nobody
 /// should stand there talking at a finished job.
 const SETTLED_FOR: Duration = Duration::from_millis(1500);
@@ -82,66 +88,40 @@ pub struct Outcome {
     /// True when the pass put the microphone back where it found it, because it
     /// never heard anybody and has no business changing anything.
     pub volume_restored: bool,
-    /// Spectral/level evidence for the daemon's conservative heuristic
-    /// later (not speaker identification). Absent when nobody spoke, since then nothing was observed.
-    #[serde(skip)]
-    pub voice: Option<VoiceEvidence>,
-}
-
-/// Split of the legacy spectral-shape index. The statistic is a difference of
-/// mean logarithmic band magnitudes, not a ratio of integrated band energies.
-/// Distance, reverberation, microphone direction and EQ can all change it.
-/// It cannot establish identity or reliably distinguish TV from a nearby voice.
-const TILT_SPLIT_HZ: f64 = 2000.0;
-
-/// Preserve the persisted index definition; changing to energy requires an
-/// explicit calibration format migration, not silently reusing old thresholds.
-fn tilt_db(frame: &SpectrumFrame, config: &AnalyzerConfig) -> Option<f64> {
-    let (mut low, mut low_n, mut high, mut high_n) = (0.0_f64, 0_u32, 0.0_f64, 0_u32);
-    for (index, band) in frame.bands_db.iter().enumerate() {
-        let Some((start, _end)) = band_range_hz(config, index) else {
-            continue;
-        };
-        let value = f64::from(*band);
-        if !value.is_finite() {
-            continue;
-        }
-        if start >= TILT_SPLIT_HZ {
-            high += value;
-            high_n += 1;
-        } else {
-            low += value;
-            low_n += 1;
-        }
-    }
-    (low_n > 0 && high_n > 0).then(|| high / f64::from(high_n) - low / f64::from(low_n))
 }
 
 /// The raw floor this controller measures is what the microphone's own converter
 /// produces, not what the chain delivers: with noise reduction on, that hiss is
 /// gone by the time anybody hears it. Vetoing a boost over it blocks every mic
-/// whose converter is noisy: most built-in and webcam microphones.
-fn noise_ceiling(settings: &AppSettings, metered_filtered: bool) -> Option<f64> {
-    noise_ceiling_after(
-        metered_filtered && !settings.mic_bypass && settings.noise_reduction.enabled,
-    )
+/// whose converter is noisy: most built-in and webcam microphones. The meter
+/// hears the noise filter's output when `filtered`: only a voice heard through
+/// its noise needs a ceiling.
+fn noise_ceiling(filtered: bool) -> Option<f64> {
+    // A margin under the level we are aiming for, not a fixed dBFS.
+    (!filtered && !meter_denoises(filtered))
+        .then(|| f64::from(CALIBRATION_TARGET_DBFS) - NOISE_MARGIN_DB)
 }
 
-/// The noise ceiling of a meter that hears the noise filter's output when
-/// `filtered`.
-fn noise_ceiling_after(filtered: bool) -> Option<f64> {
-    // A margin under the level we are aiming for, not a fixed dBFS.
-    (!filtered).then(|| f64::from(CALIBRATION_TARGET_DBFS) - NOISE_MARGIN_DB)
+/// Whether the voice graph of `chain` runs the noise filter.
+fn filters_noise(chain: Option<&AppSettings>) -> bool {
+    chain.is_some_and(|played| played.noise_reduction.enabled)
+}
+
+/// Whether the meter takes the noise out by itself: the voice is judged alone
+/// also where the microphone plays without the noise filter, `filtered` off.
+fn meter_denoises(filtered: bool) -> bool {
+    !filtered && NoiseModel::Dfn3.plugin_available()
 }
 
 /// Analyze at the same 20 Hz cadence as the controller instead of computing
 /// 93.75 spectra/s and discarding most of them. All 2400 new samples still
 /// contribute to peak/RMS safety, even though the FFT window remains 2048.
-fn agc_monitor_config(meter: &Source) -> Result<MonitorConfig, String> {
+fn agc_monitor_config(meter: &Source, filtered: bool) -> Result<MonitorConfig, String> {
     Ok(MonitorConfig {
         hop_size: 2400,
         hop_levels: true,
         latency_ms: 50,
+        denoise: meter_denoises(filtered),
         target: meter
             .object_serial
             .clone()
@@ -155,27 +135,11 @@ fn hop_seconds(config: &MonitorConfig) -> f64 {
     config.hop_size as f64 / f64::from(config.analyzer.sample_rate)
 }
 
-/// The controller settings a pass runs with: a correction bound wide enough to
-/// carry a weak microphone the whole way to 300%, and a boost extreme that gets
-/// it there while somebody is still talking.
-#[cfg(test)]
-fn pass_config(base_db: f64, noise_ceiling_dbfs: Option<f64>) -> crate::gain_policy::Config {
-    crate::gain_policy::Config {
-        target_speech_dbfs: f64::from(CALIBRATION_TARGET_DBFS),
-        noise_ceiling_dbfs,
-        max_boost_db: (control::MAX_VOL_DB - base_db).max(0.0),
-        min_digital_db: (control::MIN_VOL_DB - base_db).min(0.0),
-        rise_ceil_db_per_s: 8.0,
-        track_release_s: 0.0,
-        ..crate::gain_policy::Config::default()
-    }
-}
-
 /// What wakes the daemon. It sleeps until one of these arrives.
 enum Wake {
     /// The graph cache changed: a node, a link, the default or a volume.
     Graph,
-    /// A new `settings.json` was written.
+    /// A new `settings.json` or `microphone-chains.json` was written.
     Settings,
     /// An event from the audio monitor of the given generation.
     Audio(u64, Event),
@@ -183,12 +147,16 @@ enum Wake {
     AudioClosed(u64),
 }
 
-/// The bounded daemon: no graph client when nobody opted into a range.
+/// The daemon that levels the microphone in use while a program records.
 pub fn run() -> std::process::ExitCode {
-    info!("level: daemon started; acting only inside a calibrated window");
+    info!("level: daemon started");
     let (wake, wakes) = mpsc::channel();
-    if let Err(error) = watch_settings(wake.clone()) {
-        error!("level: cannot follow the settings file: {error}");
+    let followed = [
+        crate::config::settings_file(),
+        bigsound_core::state_files::microphone_chains_path(),
+    ];
+    if let Err(error) = watch_settings(wake.clone(), &followed) {
+        error!("level: cannot follow the settings files: {error}");
         return std::process::ExitCode::FAILURE;
     }
     let mut reported = String::new();
@@ -196,12 +164,6 @@ pub fn run() -> std::process::ExitCode {
     // `SourceWatch::connect` for what reconnecting on every retry did.
     let mut watch: Option<crate::services::pipewire::SourceWatch> = None;
     loop {
-        let enabled =
-            AppSettings::load_strict().is_ok_and(|settings| settings.mic_calibration.any_window());
-        if !enabled {
-            wait_for_settings(&wakes);
-            continue;
-        }
         if !watch
             .as_ref()
             .is_some_and(crate::services::pipewire::SourceWatch::is_alive)
@@ -241,32 +203,31 @@ pub fn run() -> std::process::ExitCode {
     }
 }
 
-/// Block until the settings file changes. Graph and stale audio events are
-/// dropped: with no window there is nothing for them to mean.
-fn wait_for_settings(wakes: &mpsc::Receiver<Wake>) {
-    while let Ok(wake) = wakes.recv() {
-        if matches!(wake, Wake::Settings) {
-            return;
-        }
-    }
-}
-
-/// Wake the daemon whenever `settings.json` is replaced. The file is written
-/// atomically, so a write closing in its directory or a rename into it is the
-/// event to follow.
-fn watch_settings(wake: mpsc::Sender<Wake>) -> std::io::Result<()> {
+/// Wake the daemon whenever one of `files` is replaced or removed:
+/// `settings.json` and BigSound's `microphone-chains.json`, each microphone's
+/// own chain. Both are written atomically, so a write closing in their
+/// directory or a rename into it is the event to follow. A directory that is
+/// missing, removed or renamed aside is followed again once its parent
+/// reports it made; the daemon makes none, which would take the place of one
+/// being moved in. The watch ends at the first event after the daemon is
+/// gone.
+fn watch_settings(
+    wake: mpsc::Sender<Wake>,
+    files: &[std::path::PathBuf],
+) -> std::io::Result<std::thread::JoinHandle<()>> {
+    use std::ffi::{CStr, CString};
     use std::io::Read;
     use std::os::fd::FromRawFd;
     use std::os::unix::ffi::OsStrExt;
 
-    let path = crate::config::settings_file();
-    let (Some(dir), Some(name)) = (path.parent(), path.file_name()) else {
-        return Err(std::io::Error::other("settings path has no directory"));
-    };
-    std::fs::create_dir_all(dir)?;
-    let name = name.as_bytes().to_vec();
-    let folder = dir.to_path_buf();
-    let dir = std::ffi::CString::new(dir.as_os_str().as_bytes())?;
+    const FOLDER_EVENTS: u32 = libc::IN_CLOSE_WRITE
+        | libc::IN_MOVED_TO
+        | libc::IN_DELETE
+        | libc::IN_MOVED_FROM
+        | libc::IN_MOVE_SELF
+        | libc::IN_ONLYDIR;
+    const PARENT_EVENTS: u32 = libc::IN_CREATE | libc::IN_MOVED_TO | libc::IN_ONLYDIR;
+
     // SAFETY: inotify_init1 takes only flags; a non-negative result is a new
     // descriptor this function owns.
     let fd = unsafe { libc::inotify_init1(libc::IN_CLOEXEC) };
@@ -275,52 +236,152 @@ fn watch_settings(wake: mpsc::Sender<Wake>) -> std::io::Result<()> {
     }
     // SAFETY: `fd` was just opened and is owned by nothing else.
     let mut events = unsafe { std::fs::File::from_raw_fd(fd) };
-    // SAFETY: `fd` is a live inotify descriptor for the thread's life and
-    // `dir` a NUL-terminated path.
-    let add_watch = move || unsafe {
-        libc::inotify_add_watch(fd, dir.as_ptr(), libc::IN_CLOSE_WRITE | libc::IN_MOVED_TO) >= 0
+    let add_watch = move |path: &CStr, mask: u32| {
+        // SAFETY: `fd` is a live inotify descriptor for the thread's life,
+        // which `events` owns, and `path` a NUL-terminated path.
+        let descriptor = unsafe { libc::inotify_add_watch(fd, path.as_ptr(), mask) };
+        if descriptor < 0 {
+            return Err(std::io::Error::last_os_error());
+        }
+        Ok(descriptor)
     };
-    if !add_watch() {
-        return Err(std::io::Error::last_os_error());
+    // The watch descriptor of directory `dir`, or -1 while it is missing or
+    // no directory, until its parent reports it made; any other refusal is
+    // logged.
+    let follow_dir = move |dir: &CStr| match add_watch(dir, FOLDER_EVENTS) {
+        Ok(descriptor) => descriptor,
+        Err(error) => {
+            if !matches!(error.raw_os_error(), Some(libc::ENOENT | libc::ENOTDIR)) {
+                warn!("level: cannot follow {}: {error}", dir.to_string_lossy());
+            }
+            -1
+        }
+    };
+    // Watch `target`'s directory as it is now, dropping the watch of the one
+    // it replaced; true when that gave the directory a new watch.
+    let refollow = move |target: &mut Followed| {
+        let descriptor = follow_dir(&target.dir);
+        if descriptor == target.descriptor {
+            return false;
+        }
+        if target.descriptor >= 0 {
+            // SAFETY: `fd` is live while `events` is, and the descriptor is
+            // one of its watches or one the kernel already dropped.
+            unsafe { libc::inotify_rm_watch(fd, target.descriptor) };
+        }
+        target.descriptor = descriptor;
+        descriptor >= 0
+    };
+    let mut followed = Vec::new();
+    for path in files {
+        let Some((dir, parent, dir_name, name)) = path
+            .parent()
+            .and_then(|dir| Some((dir, dir.parent()?, dir.file_name()?, path.file_name()?)))
+        else {
+            return Err(std::io::Error::other(format!(
+                "{} is not in a folder with a parent",
+                path.display()
+            )));
+        };
+        // The parent first, so a directory made before its own watch is
+        // reported.
+        let parent = match add_watch(&CString::new(parent.as_os_str().as_bytes())?, PARENT_EVENTS) {
+            Ok(descriptor) => descriptor,
+            Err(error) => {
+                warn!(
+                    "level: cannot follow the folders made in {}: {error}",
+                    parent.display()
+                );
+                -1
+            }
+        };
+        let dir = CString::new(dir.as_os_str().as_bytes())?;
+        let descriptor = follow_dir(&dir);
+        followed.push(Followed {
+            dir,
+            dir_name: dir_name.as_bytes().to_vec(),
+            name: name.as_bytes().to_vec(),
+            descriptor,
+            parent,
+        });
     }
-    std::thread::Builder::new()
+    let watcher = std::thread::Builder::new()
         .name("agc-settings-watch".into())
         .spawn(move || {
             // Room for several events; each is a 16-byte header and its name.
             let mut buffer = [0_u8; 4096];
             while let Ok(read) = events.read(&mut buffer) {
                 let mut changed = false;
-                let mut gone = false;
-                for (mask, file) in events_in(&buffer[..read]) {
-                    changed |= file == name.as_slice();
-                    gone |= mask & libc::IN_IGNORED != 0;
-                }
-                // The folder went, and its watch with it: watch the one made
-                // in its place, whose settings are new.
-                if gone {
-                    while std::fs::create_dir_all(&folder).is_err() || !add_watch() {
-                        std::thread::sleep(Duration::from_secs(1));
+                for (descriptor, mask, name) in events_in(&buffer[..read]) {
+                    // Events were lost: follow each directory as it is now.
+                    if mask & libc::IN_Q_OVERFLOW != 0 {
+                        for target in &mut followed {
+                            refollow(target);
+                        }
+                        changed = true;
+                        continue;
                     }
-                    changed = true;
+                    for target in &mut followed {
+                        changed |= target.changed_by(descriptor, mask, name, refollow);
+                    }
                 }
                 if changed && wake.send(Wake::Settings).is_err() {
                     return;
                 }
             }
         })?;
-    Ok(())
+    Ok(watcher)
 }
 
-/// The mask and file name of each `struct inotify_event` record in a buffer.
-fn events_in(buffer: &[u8]) -> impl Iterator<Item = (u32, &[u8])> {
+/// One file followed through the watch on its directory, and the
+/// directory through the watch on its parent; a negative descriptor is
+/// no watch.
+struct Followed {
+    dir: std::ffi::CString,
+    dir_name: Vec<u8>,
+    name: Vec<u8>,
+    descriptor: i32,
+    parent: i32,
+}
+
+impl Followed {
+    /// Whether the event `mask` on `name`, which the watch `descriptor`
+    /// reports, may have changed the file; `refollow` watches its directory
+    /// again once it was replaced.
+    fn changed_by(
+        &mut self,
+        descriptor: i32,
+        mask: u32,
+        name: &[u8],
+        refollow: impl Fn(&mut Self) -> bool,
+    ) -> bool {
+        if descriptor == self.descriptor {
+            // The directory went, and its file with it.
+            if mask & (libc::IN_IGNORED | libc::IN_MOVE_SELF) != 0 {
+                refollow(self);
+                return true;
+            }
+            return name == self.name;
+        }
+        // A directory removed while something holds it open reports no
+        // IN_IGNORED until it is closed.
+        descriptor == self.parent && name == self.dir_name && refollow(self)
+    }
+}
+
+/// The watch descriptor, mask and file name of each `struct inotify_event`
+/// record in a buffer.
+fn events_in(buffer: &[u8]) -> impl Iterator<Item = (i32, u32, &[u8])> {
     let mut rest = buffer;
     std::iter::from_fn(move || {
         let header = rest.get(..16)?;
+        let descriptor = i32::from_ne_bytes(header[..4].try_into().ok()?);
         let mask = u32::from_ne_bytes(header[4..8].try_into().ok()?);
         let len = u32::from_ne_bytes(header[12..16].try_into().ok()?) as usize;
         let name = rest.get(16..16 + len)?;
         rest = &rest[16 + len..];
         Some((
+            descriptor,
             mask,
             name.split(|byte| *byte == 0).next().unwrap_or_default(),
         ))
@@ -340,19 +401,42 @@ struct Daemon<'a> {
     meter: &'a Source,
     config: MonitorConfig,
     monitor: AudioMonitor,
-    /// Bumped with every monitor, so a late event of a replaced one is dropped.
+    /// Its own for every monitor, so a late event of a replaced one is dropped.
     monitor_generation: u64,
     wake: mpsc::Sender<Wake>,
-    controller: SourceController,
+    level: InputLevel,
     clock: session::FrameClock,
-    metering_filtered: bool,
-    voice_profile: Option<VoiceProfile>,
+    /// The microphone's key in BigSound's script, which names its input port.
+    key: String,
+    /// The settings of the voice graph the meter hears.
+    chain: Option<AppSettings>,
+    /// The curves learned from the voice on this microphone.
+    curves: VoiceCurves,
+    /// The meter hears the voice after the echo canceler.
+    canceled: bool,
+    /// The compressor of `chain` the meter undoes, with the ride before it;
+    /// `None` while it hears the sound as recorded.
+    undone: Option<CompressorConfig>,
+    /// PipeWire applies the whole volume: the microphone has none.
+    software_only: bool,
+    /// Whether the microphone's card says it has a volume; `None` while
+    /// nothing tells.
+    hardware_volume: Option<bool>,
+    /// What the equalizer of `chain` adds.
+    applied: Applied,
+    /// The curve changed and no publish has taken it yet.
+    curve_owed: bool,
+    /// The revision of `capturing` the bounds were last read at. The script
+    /// tells the voice graph after the files that ask for it are written, so
+    /// a new revision reads them again.
+    capturing_revision: u64,
     muted: bool,
     metering: bool,
     idle_since: Option<Instant>,
     last_audio: Instant,
     last_log: Instant,
-    last_write: Option<Instant>,
+    /// When to go on after a failed write.
+    recover_at: Option<Instant>,
     restart_at: Option<Instant>,
     readback_ok: bool,
     paused_for_calibration: bool,
@@ -383,8 +467,12 @@ impl Daemon<'_> {
                 return Ok(());
             }
             let resuming = self.paused_for_calibration;
-            if (resuming || matches!(wake, Some(Wake::Settings))) && !self.reload_settings()? {
-                return Ok(()); // the range was withdrawn; there is nothing to drive
+            let retold = matches!(wake, Some(Wake::Graph))
+                && self.watch.capturing_revision() != self.capturing_revision;
+            if (resuming || retold || matches!(wake, Some(Wake::Settings)))
+                && !self.reload_settings()?
+            {
+                return Ok(()); // another way to drive this microphone, or none
             }
             self.resume_from_calibration()?;
             self.follow_demand();
@@ -426,7 +514,7 @@ impl Daemon<'_> {
             }
             _ => {
                 if self.clock.stale() {
-                    self.controller.interrupt();
+                    self.level.interrupt();
                     self.clock.reset();
                 }
             }
@@ -460,7 +548,9 @@ impl Daemon<'_> {
     /// Start the monitor's bridge into the wake-up channel. It ends when the
     /// monitor's channel closes, after reporting that it did.
     fn bridge_monitor(&mut self) {
-        self.monitor_generation += 1;
+        // The channel outlives a session, and so do the events left in it.
+        static STARTED: AtomicU64 = AtomicU64::new(1);
+        self.monitor_generation = STARTED.fetch_add(1, Ordering::Relaxed);
         let generation = self.monitor_generation;
         let events = self.monitor.events();
         let wake = self.wake.clone();
@@ -482,8 +572,9 @@ impl Daemon<'_> {
         if self.paused_for_calibration {
             return;
         }
+        self.keep_curves();
         self.monitor.set_active(false);
-        self.controller.interrupt();
+        self.level.interrupt();
         self.clock.reset();
         self.metering = false;
         self.paused_for_calibration = true;
@@ -491,26 +582,114 @@ impl Daemon<'_> {
     }
 
     /// Re-read the settings when the file changes, and after a calibration.
-    /// Returns false when the device has no usable range left, which is the
-    /// daemon's cue to stop rather than an error.
+    /// Returns false when the microphone is no longer followed or listens to
+    /// another port: [`drive`] starts over.
     fn reload_settings(&mut self) -> Result<bool, String> {
         let settings = AppSettings::load_strict().map_err(|e| e.to_string())?;
-        let Some((low, high)) =
-            calibration_for(&settings, &self.source.node_name).and_then(|d| d.window())
-        else {
+        let name = &self.source.node_name;
+        let calibration = calibration_for(&settings, name);
+        let window = calibration.and_then(|device| device.window());
+        let (told, revision) = self.watch.capturing();
+        let old = self.level.limits();
+        if !settings.mic_calibration.follows(name)
+            || microphone_key(name, told.as_deref()) != self.key
+        {
             return Ok(false);
-        };
-        let old = self.controller.window();
-        if !self.controller.set_window(low, high) {
-            return Err("invalid live gain window".into());
         }
-        self.enforce_range |= self.controller.window() != old;
-        self.metering_filtered = crate::services::mirror::voice_graph_on(&self.source.node_name);
-        self.voice_profile = calibration_for(&settings, &self.source.node_name)
-            .and_then(|d| d.voice_profile(self.metering_filtered));
-        self.controller
-            .set_noise_ceiling(noise_ceiling(&settings, self.metering_filtered));
+        if let Some((low, high)) = window {
+            if !self.level.set_limits(low, high) {
+                return Err("invalid live gain window".into());
+            }
+            self.enforce_range |= self.level.limits() != old;
+        } else {
+            self.level.clear_limits();
+        }
+        self.level
+            .measured(calibration.map_or(0.0, |device| device.volume));
+        let chain = crate::services::mirror::voice_graph_settings(name, &settings, told.as_deref())
+            .map_err(|e| e.to_string())?;
+        self.capturing_revision = revision;
+        if !same_filters(chain.as_ref(), self.chain.as_ref()) {
+            self.level.filters_changed();
+        }
+        self.canceled = after_canceler(name, told.as_deref());
+        self.hardware_volume = hardware_volume(name, told.as_deref());
+        self.applied = Applied::of(chain.as_ref(), &self.config.analyzer);
+        self.chain = chain;
+        self.follow_placement();
+        let denoise = meter_denoises(filters_noise(self.chain.as_ref()));
+        if denoise != self.config.denoise {
+            self.config.denoise = denoise;
+            self.replace_monitor();
+        }
         Ok(true)
+    }
+
+    /// Judge the voice before the ride, which hides how loud it was picked up,
+    /// and tell the rules what plays after the microphone: PipeWire applies its
+    /// part of a microphone's volume after the filters, except where they run in
+    /// the echo canceler.
+    fn follow_placement(&mut self) {
+        let reading = self.watch.reading(self.source);
+        self.software_only = self.hardware_volume.map_or_else(
+            || {
+                self.software_only
+                    || reading.is_some_and(|now| no_volume_of_its_own(now.volume, now.software))
+            },
+            |own| !own,
+        );
+        self.level.place(Placement {
+            ridden: self.chain.is_some(),
+            mixed: reading.is_some_and(|now| now.channels > 1),
+            software_only: self.software_only,
+        });
+        let wanted = self.chain.as_ref().map(|chain| chain.compressor);
+        let name = &self.source.node_name;
+        let mut undo = self
+            .config
+            .compression
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        if wanted != self.undone {
+            self.undone = wanted;
+            *undo = wanted
+                .map(|compressor| even_undo(compressor, self.config.analyzer.sample_rate, name));
+        }
+        if let (Some(undo), Some(now)) = (undo.as_mut(), reading) {
+            undo.undo
+                .set_later_volume(if self.canceled { 1.0 } else { now.software });
+        }
+    }
+
+    /// Keep the curves of a voice heard, unless the person deleted the file.
+    /// Once metering stopped they are kept already.
+    fn keep_curves(&mut self) {
+        if self.curves.forget_deleted() {
+            self.curve_owed = true;
+        } else if self.metering && self.level.heard_voice() {
+            self.curves.keep(&self.key);
+        }
+    }
+
+    /// Keep the voice heard for this microphone's next capture, which plays
+    /// the curve learned.
+    fn keep_voice(&mut self) {
+        // The tone of a recording never changes within it.
+        if self.metering && !self.watch.has_consumer() && self.level.heard_voice() {
+            self.curve_owed |= self.curves.settle();
+        }
+        self.keep_curves();
+        if !self.curve_owed {
+            return;
+        }
+        match crate::services::mirror::publish_mirror() {
+            Ok(()) => {
+                self.curve_owed = false;
+                // The chain the meter hears changed with it.
+                let _ = self.wake.send(Wake::Settings);
+            }
+            Err(error) => warn!("level: the curve learned waits: {error}"),
+        }
     }
 
     /// Whatever the calibration left behind is the new truth: adopt the volume
@@ -519,9 +698,10 @@ impl Daemon<'_> {
         if !self.paused_for_calibration {
             return Ok(());
         }
-        let (actual, is_muted) = session::read_owned(self.source, self.watch)?;
-        self.controller.external_volume_change(actual)?;
-        self.muted = is_muted;
+        let now = session::read_owned(self.source, self.watch)?;
+        self.level.recover(now.volume, software_db(now))?;
+        self.level.begin_recording();
+        self.muted = now.muted;
         self.paused_for_calibration = false;
         self.readback_ok = true;
         self.clock.reset();
@@ -536,8 +716,10 @@ impl Daemon<'_> {
             self.idle_since = None;
             if !self.metering {
                 self.metering = true;
+                // A pass, or a person deleting the file, changed it meanwhile.
+                self.curve_owed |= self.curves.forget_deleted();
+                self.curves = VoiceCurves::recall(&self.key);
                 self.monitor.set_active(true);
-                self.controller.interrupt();
                 self.clock.reset();
                 self.last_audio = Instant::now();
                 // Resuming after idle requires a fresh volume/mute reading.
@@ -545,13 +727,15 @@ impl Daemon<'_> {
                 if let Err(error) = self.read_source() {
                     debug!("level: {error}");
                 }
+                self.level.begin_recording();
             }
         } else if self.idle_since.get_or_insert_with(Instant::now).elapsed() >= DEMAND_GRACE
             && self.metering
         {
-            self.metering = false;
             self.monitor.set_active(false);
-            self.controller.interrupt();
+            self.keep_voice();
+            self.metering = false;
+            self.level.interrupt();
             self.clock.reset();
         }
     }
@@ -563,30 +747,22 @@ impl Daemon<'_> {
             return Ok(());
         }
         self.enforce_range = false;
-        let Some((low, high)) = self.controller.window() else {
+        if self.level.limits().is_none() {
             return Ok(());
-        };
-        let (actual, is_muted) = session::read_owned(self.source, self.watch)?;
-        if is_muted
-            || actual <= 0.0
-            || volume_changed(actual, self.controller.applied_volume())
-            || (low..=high).contains(&actual)
+        }
+        let (low, high) = self.level.bounds();
+        let now = session::read_owned(self.source, self.watch)?;
+        if now.muted
+            || now.volume <= 0.0
+            || volume_changed(now.volume, self.level.volume())
+            || (low..=high).contains(&now.volume)
         {
             return Ok(());
         }
-        match session::write_owned(
-            self.source,
-            self.meter,
-            self.watch,
-            &mut self.controller,
-            actual.clamp(low, high),
-        ) {
-            Ok(_) => {
-                self.clock.after_write();
-                self.last_write = Some(Instant::now());
-            }
+        match self.write(now.volume.clamp(low, high)) {
+            Ok(_) => self.clock.after_write(),
             Err(error) => {
-                self.controller.actuator_fault();
+                self.write_failed();
                 warn!("level: range enforcement failed: {error}");
             }
         }
@@ -598,21 +774,27 @@ impl Daemon<'_> {
     /// accumulated.
     fn read_source(&mut self) -> Result<(), String> {
         match session::read_owned(self.source, self.watch) {
-            Ok((actual, is_muted)) => {
+            Ok(now) => {
                 self.readback_ok = true;
-                if self.muted != is_muted {
-                    self.controller.interrupt();
+                if self.muted != now.muted {
+                    self.level.interrupt();
                     self.clock.reset();
                 }
-                self.muted = is_muted;
-                if volume_changed(actual, self.controller.applied_volume()) {
-                    self.controller.external_volume_change(actual)?;
-                    self.clock.reset();
+                self.muted = now.muted;
+                if volume_changed(now.volume, self.level.volume()) {
+                    // While a failed write rests, a new volume may be its own.
+                    if self.recover_at.is_none() {
+                        self.level.moved(now.volume, software_db(now))?;
+                        self.clock.reset();
+                    }
+                } else {
+                    self.level.settle(now.volume, software_db(now));
                 }
+                self.follow_placement();
             }
             Err(error) => {
                 self.readback_ok = false;
-                self.controller.interrupt();
+                self.level.interrupt();
                 self.clock.reset();
                 debug!("level: {error}");
             }
@@ -629,18 +811,22 @@ impl Daemon<'_> {
         if Instant::now() < at {
             return false;
         }
-        let old = std::mem::replace(&mut self.monitor, AudioMonitor::start(self.config.clone()));
-        old.shutdown();
-        self.bridge_monitor();
-        self.monitor.set_active(true);
-        self.restart_at = None;
-        self.last_audio = Instant::now();
-        self.clock.reset();
+        self.replace_monitor();
         true
     }
 
+    fn replace_monitor(&mut self) {
+        let old = std::mem::replace(&mut self.monitor, AudioMonitor::start(self.config.clone()));
+        old.shutdown();
+        self.bridge_monitor();
+        self.monitor.set_active(self.metering);
+        self.restart_at = None;
+        self.last_audio = Instant::now();
+        self.clock.reset();
+    }
+
     fn schedule_restart(&mut self) {
-        self.controller.interrupt();
+        self.level.interrupt();
         self.clock.reset();
         self.monitor.set_active(false);
         self.restart_at = Some(Instant::now() + Duration::from_secs(2));
@@ -651,7 +837,7 @@ impl Daemon<'_> {
             Event::Frame(frame) if self.readback_ok => self.on_frame(&frame)?,
             Event::Frame(_) => {}
             Event::Recovering(message) => {
-                self.controller.interrupt();
+                self.level.interrupt();
                 self.clock.reset();
                 debug!("level: {message}");
             }
@@ -664,6 +850,7 @@ impl Daemon<'_> {
     }
 
     fn on_frame(&mut self, frame: &SpectrumFrame) -> Result<(), String> {
+        self.recover_from_failed_write()?;
         let Some((dt, discontinuity)) =
             self.clock
                 .take(frame, hop_seconds(&self.config), Instant::now())
@@ -672,95 +859,119 @@ impl Daemon<'_> {
         };
         self.last_audio = Instant::now();
         if discontinuity {
-            self.controller.interrupt();
+            self.level.interrupt();
         }
-        let tilt = tilt_db(frame, &self.config.analyzer);
-        let level_at_unity = f64::from(frame.peak_db) - self.controller.applied_db();
-        // A missing spectrum cannot satisfy an existing profile. This remains a
-        // heuristic, not speaker identification.
-        let admissible = self.voice_profile.is_none_or(|profile| {
-            tilt.is_some_and(|tilt| profile.admits(level_at_unity as f32, tilt as f32))
-        });
-        let step = self
-            .controller
-            .observe(f64::from(frame.peak_db), dt, self.muted, admissible)?;
-        self.log_step(frame, &step, admissible);
-        self.apply(step.requested_volume);
+        let peak_db = f64::from(frame.peak_db);
+        let volume_db = self.level.volume_db();
+        let heard = self.level.hear(peak_db, dt, self.muted);
+        if heard.person {
+            self.curves
+                .heard(self.canceled)
+                .hear(&frame.bands_db, &self.applied, dt);
+        }
+        if self.last_log.elapsed() >= Duration::from_secs(1) {
+            self.last_log = Instant::now();
+            debug!("level: peak={peak_db:.1} volume={volume_db:.1} dB {heard:?}");
+        }
+        self.apply(heard.request);
         Ok(())
     }
 
-    fn log_step(&mut self, frame: &SpectrumFrame, step: &control::ControlStep, admissible: bool) {
-        if self.last_log.elapsed() < Duration::from_secs(1) {
-            return;
-        }
-        self.last_log = Instant::now();
-        debug!(
-            "level: peak={:.1} speech={:.1} snr={:.1} p={:.2} volume={:.2} target={:.1} state={} admit={} modulation={:.1} primary={:?} floor_bound={}",
-            frame.peak_db,
-            step.features.speech_dbfs,
-            step.features.snr_db,
-            step.features.speech_probability,
-            self.controller.applied_volume(),
-            step.target_db,
-            step.decision.state,
-            admissible,
-            self.controller.modulation_db(),
-            self.controller.primary_dbfs(),
-            self.controller.noise_is_upper_bound()
-        );
-    }
-
-    /// Write the requested volume, no more often than the write interval. An
-    /// actuator failure faults the controller rather than propagating: the
-    /// daemon keeps metering and stops trying to move anything.
+    /// Write the requested volume. An actuator failure faults the rules rather
+    /// than propagating: the daemon keeps metering and stops trying to move
+    /// anything.
     fn apply(&mut self, requested: Option<f32>) {
         let Some(requested) = requested else { return };
-        if self
-            .last_write
-            .is_some_and(|at| at.elapsed() < WRITE_INTERVAL)
-        {
-            return;
-        }
-        self.last_write = Some(Instant::now());
-        match session::write_owned(
-            self.source,
-            self.meter,
-            self.watch,
-            &mut self.controller,
-            requested,
-        ) {
-            Ok(session::WriteResult::Applied) => self.clock.after_write(),
-            Ok(_) => {
-                self.controller.interrupt();
+        match self.write(requested) {
+            Ok(true) => self.clock.after_write(),
+            Ok(false) => {
+                self.level.interrupt();
                 self.clock.reset();
                 self.readback_ok = false;
             }
             Err(error) => {
-                self.controller.actuator_fault();
-                self.clock.reset();
-                warn!("level: actuator fault: {error}");
+                self.write_failed();
+                warn!("level: volume write failed: {error}");
             }
         }
     }
+
+    /// Write `volume` where nobody else moved or muted it; whether it was.
+    fn write(&mut self, volume: f32) -> Result<bool, String> {
+        let expected = self.level.volume();
+        self.level.asked(volume);
+        let written = session::write_owned(self.source, self.meter, self.watch, expected, volume)?;
+        match written {
+            WriteResult::Applied(now) => {
+                self.level.written(now.volume, software_db(now))?;
+            }
+            WriteResult::External(now) => self.level.moved(now.volume, software_db(now))?,
+            WriteResult::Muted => {}
+        }
+        Ok(matches!(written, WriteResult::Applied(_)))
+    }
+
+    /// The volume a failed write set is unknown: nothing moves until
+    /// [`Self::recover_from_failed_write`].
+    fn write_failed(&mut self) {
+        self.level.fault();
+        self.clock.reset();
+        self.recover_at = Some(Instant::now() + WRITE_RETRY);
+    }
+
+    /// Go on from the volume the microphone reports, once a failed write
+    /// rested.
+    fn recover_from_failed_write(&mut self) -> Result<(), String> {
+        if self.recover_at.is_none_or(|at| Instant::now() < at) {
+            return Ok(());
+        }
+        let now = session::read_owned(self.source, self.watch)?;
+        self.recover_at = None;
+        self.level.recover(now.volume, software_db(now))?;
+        self.muted = now.muted;
+        self.clock.reset();
+        Ok(())
+    }
 }
 
-/// A controller held inside the calibrated `(low, high)` window, starting at
-/// `volume`.
-fn window_controller(
-    settings: &AppSettings,
-    volume: f32,
-    (low, high): (f32, f32),
-    metering_filtered: bool,
-) -> Result<SourceController, String> {
-    let mut controller = SourceController::new(
-        volume,
-        f64::from(CALIBRATION_TARGET_DBFS),
-        noise_ceiling(settings, metering_filtered),
-    )?;
-    if !controller.set_window(low, high) {
-        return Err("range contains no writable nonzero volume".into());
-    }
-    Ok(controller)
+/// The key BigSound's script gives the microphone `name`, its `node.name` and
+/// port, as `capturing` tells it; the name alone while it tells none.
+fn microphone_key(name: &str, capturing: Option<&str>) -> String {
+    let told = capturing.map_or_default(Capturing::parse);
+    Capturing::of(&told, name).map_or_else(|| name.to_owned(), |(key, _)| key.clone())
+}
+
+/// Whether `capturing` tells the microphone `name`'s filters after the echo
+/// canceler.
+fn after_canceler(name: &str, capturing: Option<&str>) -> bool {
+    let told = capturing.map_or_default(Capturing::parse);
+    Capturing::of(&told, name).is_some_and(|(_, told)| told.canceler)
+}
+
+/// Whether the card of the microphone `name` has a volume, as `capturing`
+/// tells.
+fn hardware_volume(name: &str, capturing: Option<&str>) -> Option<bool> {
+    let told = capturing.map_or_default(Capturing::parse);
+    Capturing::of(&told, name)?.1.hardware_volume
+}
+
+/// PipeWire's part of a volume, in dB.
+fn software_db(now: Reading) -> f64 {
+    20.0 * f64::from(now.software.max(1e-6)).log10()
+}
+
+/// Whether two chains play the voice through the same filters.
+fn same_filters(one: Option<&AppSettings>, other: Option<&AppSettings>) -> bool {
+    let filters = |chain: &AppSettings| MicrophoneChain::of(chain);
+    one.map(filters) == other.map(filters)
+}
+
+/// Whether PipeWire applies all of `volume`, the `wpctl` fraction, of which
+/// `software` is its own part, linear. Only below 100% does it tell: past it
+/// PipeWire applies the excess on any microphone.
+fn no_volume_of_its_own(volume: f32, software: f32) -> bool {
+    let whole = volume.powi(3);
+    (1e-6..0.95).contains(&whole) && (software - whole).abs() <= 0.01 * whole
 }
 
 fn drive(
@@ -772,22 +983,42 @@ fn drive(
         .actuated()
         .ok_or("no unambiguous real default microphone")?;
     let settings = AppSettings::load_strict().map_err(|e| e.to_string())?;
-    let Some(window) = calibration_for(&settings, &source.node_name).and_then(|d| d.window())
-    else {
-        // Another microphone has a window, this one none: nothing to do
-        // until the default or the settings change.
-        let _ = wakes.recv();
+    if !settings.mic_calibration.follows(&source.node_name) {
+        // Nothing to do until the default or the settings change; most
+        // changes of the graph are neither.
+        while let Ok(Wake::Graph) = wakes.recv() {
+            if watch
+                .actuated()
+                .is_none_or(|now| now.node_name != source.node_name)
+            {
+                break;
+            }
+        }
         return Ok(());
-    };
+    }
+    let calibration = calibration_for(&settings, &source.node_name);
+    let window = calibration.and_then(|device| device.window());
     let meter = watch
         .meter_source(&source)
         .ok_or("no unambiguous microphone meter")?;
-    let metering_filtered = crate::services::mirror::voice_graph_on(&source.node_name);
-    let (volume, muted) = session::read_owned(&source, watch)?;
-    let controller = window_controller(&settings, volume, window, metering_filtered)?;
-    let config = agc_monitor_config(&meter)?;
-    let voice_profile = calibration_for(&settings, &source.node_name)
-        .and_then(|d| d.voice_profile(metering_filtered));
+    let (told, revision) = watch.capturing();
+    let chain = crate::services::mirror::voice_graph_settings(
+        &source.node_name,
+        &settings,
+        told.as_deref(),
+    )
+    .map_err(|e| e.to_string())?;
+    let now_at = session::read_owned(&source, watch)?;
+    let mut level = InputLevel::new(now_at.volume, software_db(now_at))?;
+    if let Some((low, high)) = window
+        && !level.set_limits(low, high)
+    {
+        return Err("range contains no writable nonzero volume".into());
+    }
+    level.measured(calibration.map_or(0.0, |device| device.volume));
+    let key = microphone_key(&source.node_name, told.as_deref());
+    let config = agc_monitor_config(&meter, filters_noise(chain.as_ref()))?;
+    let applied = Applied::of(chain.as_ref(), &config.analyzer);
     let monitor = AudioMonitor::start(config.clone());
     let mutex = session::ActuatorMutex::open().map_err(|e| e.to_string())?;
     let now = Instant::now();
@@ -799,23 +1030,33 @@ fn drive(
         monitor,
         monitor_generation: 0,
         wake: wake.clone(),
-        controller,
+        level,
         clock: session::FrameClock::default(),
-        metering_filtered,
-        voice_profile,
-        muted,
+        curves: VoiceCurves::recall(&key),
+        canceled: after_canceler(&source.node_name, told.as_deref()),
+        undone: None,
+        software_only: false,
+        hardware_volume: hardware_volume(&source.node_name, told.as_deref()),
+        applied,
+        curve_owed: false,
+        key,
+        chain,
+        capturing_revision: revision,
+        muted: now_at.muted,
         metering: false,
         idle_since: Some(now),
         last_audio: now,
         last_log: now,
-        last_write: None,
+        recover_at: None,
         restart_at: None,
         readback_ok: true,
         paused_for_calibration: false,
         enforce_range: true,
     };
+    daemon.follow_placement();
     daemon.bridge_monitor();
     let result = daemon.run(&mutex, wakes);
+    daemon.keep_voice();
     daemon.monitor.shutdown();
     result
 }
@@ -825,44 +1066,132 @@ mod tests {
     use super::*;
 
     #[test]
-    fn inotify_records_yield_their_names() {
+    fn inotify_buffer_yields_whole_records() {
         let mut buffer = Vec::new();
-        for (name, padded) in [("settings.json.tmp", 20), ("settings.json", 16)] {
-            buffer.extend_from_slice(&[0; 12]);
+        for (descriptor, name, padded) in [
+            (1_i32, "settings.json.tmp", 20),
+            (2, "microphone-chains.json", 24),
+        ] {
+            buffer.extend_from_slice(&descriptor.to_ne_bytes());
+            buffer.extend_from_slice(&[0; 8]);
             buffer.extend_from_slice(&(padded as u32).to_ne_bytes());
             let mut field = name.as_bytes().to_vec();
             field.resize(padded, 0);
             buffer.extend(field);
         }
-        let names: Vec<&[u8]> = events_in(&buffer).map(|(_, name)| name).collect();
-        assert_eq!(names, [&b"settings.json.tmp"[..], b"settings.json"]);
+        let records: Vec<(i32, &[u8])> = events_in(&buffer)
+            .map(|(descriptor, _, name)| (descriptor, name))
+            .collect();
+        assert_eq!(
+            records,
+            [
+                (1, &b"settings.json.tmp"[..]),
+                (2, b"microphone-chains.json")
+            ]
+        );
         assert_eq!(events_in(&buffer[..20]).count(), 0);
     }
 
-    /// The journey a pass exists for: a webcam left at 30% whose voice arrives at -45 dBFS when the
-    /// volume is at 100%. Nothing short of the top is enough for it.
     #[test]
-    fn pass_lifts_weak_microphone_while_talking() {
-        const DT: f64 = 0.05;
-        let base_db = control::wpctl_to_db(0.3);
-        let mut policy = GainPolicy::new(pass_config(base_db, None)).unwrap();
-        let mut extractor = FeatureExtractor::new();
-        let mut applied_db = base_db;
-        for _ in 0..40 {
-            extractor.observe(-95.0 + applied_db, applied_db - base_db, DT, true);
+    fn only_low_volumes_tell_a_software_volume() {
+        for (volume, software, expected) in [
+            (0.8, 0.512, true),
+            (0.8, 1.0, false),
+            (1.66, 4.574, false),
+            (1.0, 1.0, false),
+            (0.0, 0.0, false),
+        ] {
+            assert_eq!(
+                no_volume_of_its_own(volume, software),
+                expected,
+                "{volume} {software}"
+            );
         }
-        for i in 0..300 {
-            // 15 s of ordinary speech, as the converter reports it at whatever
-            // volume is currently set. A pass allows 8 s plus grace while it is
-            // still climbing, which is what this journey needs.
-            let voice = -45.0 + [-6.0, -3.0, 0.0, -3.0][(i / 3) % 4];
-            let gain = applied_db - base_db;
-            let features = extractor.observe(voice + applied_db, gain, DT, true);
-            let decision = policy.update(&features, DT).unwrap();
-            applied_db = (base_db + decision.digital_gain_db)
-                .clamp(control::MIN_VOL_DB, control::MAX_VOL_DB);
+    }
+
+    /// Replacing or removing a followed file wakes the daemon, in either
+    /// folder; another file beside it does not.
+    #[test]
+    fn followed_files_wake_daemon() {
+        let home = tempfile::tempdir().expect("a temporary folder");
+        let files = [
+            home.path().join("biglinux-microphone/settings.json"),
+            home.path().join("bigsound/microphone-chains.json"),
+        ];
+        for file in &files {
+            std::fs::create_dir(file.parent().unwrap()).expect("a folder");
         }
-        let volume = control::db_to_wpctl(applied_db);
-        assert!(volume > 2.9, "15 s of talking only reached {volume}");
+        let (wake, wakes) = mpsc::channel();
+        let watcher = watch_settings(wake, &files).expect("the folders are watched");
+        let replace = |path: &std::path::Path| {
+            big_os_kit::storage::atomic_write_private(path, b"{}").expect("an atomic replace");
+        };
+        let woken = |within| matches!(wakes.recv_timeout(within), Ok(Wake::Settings));
+        std::fs::write(home.path().join("bigsound/device-controls.json"), "{}")
+            .expect("a file beside them");
+        assert!(!woken(Duration::from_millis(300)), "another file");
+        for file in &files {
+            replace(file);
+            assert!(woken(Duration::from_secs(5)), "{}", file.display());
+        }
+        std::fs::remove_file(&files[1]).expect("a chain written");
+        assert!(woken(Duration::from_secs(5)), "the chains removed");
+        drop(wakes);
+        replace(&files[0]);
+        watcher.join().expect("the watch ends");
+    }
+
+    /// A folder missing at the start, renamed aside, removed, or removed
+    /// while something holds it open is followed again once it is made, and
+    /// the daemon makes none itself.
+    #[test]
+    fn moved_or_late_folders_followed_again() {
+        let home = tempfile::tempdir().expect("a temporary folder");
+        let folder = home.path().join("biglinux-microphone");
+        let files = [
+            folder.join("settings.json"),
+            home.path().join("bigsound/microphone-chains.json"),
+        ];
+        std::fs::create_dir(&folder).expect("the first folder");
+        std::fs::write(home.path().join("bigsound"), "").expect("a file in the folder's place");
+        let (wake, wakes) = mpsc::channel();
+        let watcher = watch_settings(wake, &files).expect("the watch starts");
+        let replace = |path: &std::path::Path| {
+            big_os_kit::storage::atomic_write_private(path, b"{}").expect("an atomic replace");
+        };
+        let woken = |within| matches!(wakes.recv_timeout(within), Ok(Wake::Settings));
+        let settle = || while woken(Duration::from_millis(300)) {};
+        // The first replace makes the folder, the second replaces the file.
+        let followed_again = |file: &std::path::Path, how: &str| {
+            settle();
+            replace(file);
+            assert!(woken(Duration::from_secs(5)), "the folder {how}, made");
+            settle();
+            replace(file);
+            assert!(
+                woken(Duration::from_secs(5)),
+                "the file in the folder {how}"
+            );
+        };
+        replace(&files[0]);
+        assert!(woken(Duration::from_secs(5)), "the first file");
+        std::fs::remove_file(home.path().join("bigsound")).expect("the file removed");
+        followed_again(&files[1], "missing at the start");
+        big_os_kit::file_io::rename(&folder, home.path().join("biglinux-microphone.old"))
+            .expect("the folder renamed aside");
+        // The wake is sent after the folder is followed again: a daemon that
+        // made one has made it by now.
+        assert!(woken(Duration::from_secs(5)), "the folder renamed aside");
+        assert!(!folder.exists(), "the daemon made no folder");
+        followed_again(&files[0], "renamed aside");
+        std::fs::remove_dir_all(&folder).expect("the folder removed");
+        followed_again(&files[0], "removed");
+        let held = std::fs::read_dir(&folder).expect("the folder held open");
+        std::fs::remove_dir_all(&folder).expect("the held folder removed");
+        followed_again(&files[0], "removed while held open");
+        drop(held);
+        drop(wakes);
+        replace(&files[0]);
+        watcher.join().expect("the watch ends");
     }
 }

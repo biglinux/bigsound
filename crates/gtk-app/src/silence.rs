@@ -32,6 +32,8 @@ pub enum Silence {
     Zero(GlobalId),
     /// The one program playing, `stream`, is muted.
     ProgramMuted(GlobalId),
+    /// The one program playing, `stream`, is at 0 %.
+    ProgramZero(GlobalId),
 }
 
 /// Whether `graph` says enough to judge a silence: the first reading after
@@ -74,13 +76,20 @@ pub fn silence(graph: &Graph) -> Option<Silence> {
             return Some(Silence::Zero(in_use.id));
         }
     }
+    silent_program(graph)
+}
+
+/// The one program playing, when it is muted or at 0 %.
+fn silent_program(graph: &Graph) -> Option<Silence> {
     let [program] = crate::programs::playing(graph)[..] else {
         return None;
     };
-    graph
-        .volume_of(program.id)
-        .is_some_and(|volume| volume.muted)
-        .then_some(Silence::ProgramMuted(program.id))
+    let volume = graph.volume_of(program.id)?;
+    if volume.muted {
+        Some(Silence::ProgramMuted(program.id))
+    } else {
+        (volume.percent() < 0.5).then_some(Silence::ProgramZero(program.id))
+    }
 }
 
 /// Where the focus goes in Listen for an action that opens it: the parameter
@@ -100,6 +109,8 @@ pub enum Fix {
     Output(&'static str),
     /// Open Devices.
     Cards,
+    /// Open Programs.
+    Programs,
 }
 
 /// A silence in words: the sentence, the action's label, the action's
@@ -127,6 +138,12 @@ impl Said {
             action,
             fix: Fix::Output(focus),
         }
+    }
+
+    /// `node`, named `name`, is muted, fixed by unmuting it.
+    fn muted(name: &str, node: GlobalId) -> Self {
+        let sentence = tr("{program} is muted").replace("{program}", name);
+        Said::unmute(sentence, name, node)
     }
 
     /// `sentence`, fixed by unmuting `node`, named `name`.
@@ -183,14 +200,33 @@ impl Silence {
             Silence::Zero(_) => open_output(tr("No sound: the volume is at 0%"), FOCUS_VOLUME),
             Silence::ProgramMuted(stream) => {
                 let name = graph.node(stream).map_or_else(String::new, program_name);
-                unmute(
-                    tr("{program} is muted").replace("{program}", &name),
-                    &name,
-                    stream,
-                )
+                Said::muted(&name, stream)
+            }
+            Silence::ProgramZero(stream) => {
+                let name = graph.node(stream).map_or_else(String::new, program_name);
+                Said {
+                    sentence: tr("{program} is at 0%").replace("{program}", &name),
+                    action: tr("See the program in Programs"),
+                    action_name: tr("See the program in Programs"),
+                    fix: Fix::Programs,
+                }
             }
         }
     }
+}
+
+/// Say what is silent in `graph` while another place plays too: the output in
+/// use when it is muted, nothing else of it, its volume being in sight, or the
+/// one program playing, silent on every place.
+pub fn say_beside_another_place(
+    graph: &Graph,
+    program_name: &dyn Fn(&Node) -> String,
+) -> Option<Said> {
+    if let Some(Silence::Muted(node)) = silence(graph) {
+        let name = graph.node(node).map(|node| naming(graph, node).name)?;
+        return Some(Said::muted(&name, node));
+    }
+    silent_program(graph).map(|silence| silence.say(graph, program_name))
 }
 
 /// The button of a fix, which its owner labels from [`Said`].
@@ -227,6 +263,9 @@ pub fn apply(fix: &Fix, audio: &Weak<Audio>, widget: &impl IsA<gtk::Widget>) {
         }
         Fix::Cards => {
             let _ = widget.activate_action("app.cards-view", None);
+        }
+        Fix::Programs => {
+            let _ = widget.activate_action("app.programs-view", None);
         }
     }
 }
@@ -298,8 +337,8 @@ mod tests {
         graph.set_default_sink(Some(SPEAKERS.into()));
     }
 
-    /// A program playing, muted or not.
-    fn program(graph: &mut Graph, id: GlobalId, muted: bool) {
+    /// A program playing at `percent`, muted or not.
+    fn program(graph: &mut Graph, id: GlobalId, percent: f64, muted: bool) {
         graph.upsert_node(Node {
             id,
             kind: NodeKind::PlaybackStream,
@@ -308,15 +347,15 @@ mod tests {
             client_id: Some(1),
             ..Node::default()
         });
-        graph.set_volume(id, volume(100.0, muted));
+        graph.set_volume(id, volume(percent, muted));
     }
 
     /// A graph of the table: the card's profile, the speakers in use at a
-    /// volume and muted or not, and the programs playing, each muted or not.
+    /// volume and muted or not, and the programs playing, each at its own.
     type Setup = (
         Option<i32>,
         Option<(f64, bool)>,
-        &'static [(GlobalId, bool)],
+        &'static [(GlobalId, f64, bool)],
     );
 
     fn graph_of((profile, in_use, programs): Setup) -> Graph {
@@ -327,8 +366,8 @@ mod tests {
         if let Some((percent, muted)) = in_use {
             speakers(&mut graph, percent, muted);
         }
-        for &(id, muted) in programs {
-            program(&mut graph, id, muted);
+        for &(id, percent, muted) in programs {
+            program(&mut graph, id, percent, muted);
         }
         graph
     }
@@ -338,9 +377,9 @@ mod tests {
     /// hand to each graph.
     #[test]
     fn silence_causes_in_order() {
-        use Silence::{CardOff, Muted, NoOutput, ProgramMuted, Unplugged, Zero};
+        use Silence::{CardOff, Muted, NoOutput, ProgramMuted, ProgramZero, Unplugged, Zero};
         let playing = Some((72.0, false));
-        let cases: [(&str, Setup, Option<Silence>); 9] = [
+        let cases: [(&str, Setup, Option<Silence>); 10] = [
             ("no card at all", (None, None, &[]), Some(NoOutput)),
             (
                 "card off",
@@ -370,12 +409,21 @@ mod tests {
             ("all clear", (Some(1), Some((1.0, false)), &[]), None),
             (
                 "the one program muted",
-                (Some(1), playing, &[(GAME, true)]),
+                (Some(1), playing, &[(GAME, 100.0, true)]),
                 Some(ProgramMuted(GAME)),
             ),
             (
+                "the one program at 0 %",
+                (Some(1), playing, &[(GAME, 0.0, false)]),
+                Some(ProgramZero(GAME)),
+            ),
+            (
                 "another program plays",
-                (Some(1), playing, &[(GAME, true), (RADIO, false)]),
+                (
+                    Some(1),
+                    playing,
+                    &[(GAME, 0.0, true), (RADIO, 100.0, false)],
+                ),
                 None,
             ),
         ];
@@ -396,7 +444,7 @@ mod tests {
         let mut graph = Graph::default();
         card(&mut graph, 1);
         speakers(&mut graph, 50.0, false);
-        program(&mut graph, GAME, false);
+        program(&mut graph, GAME, 100.0, false);
         let name = |_: &Node| String::from("Jogo");
         let fixes = [
             (Silence::NoOutput, Fix::Cards),
@@ -405,6 +453,7 @@ mod tests {
             (Silence::Muted(SINK), Fix::Unmute(SINK)),
             (Silence::Zero(SINK), Fix::Output(FOCUS_VOLUME)),
             (Silence::ProgramMuted(GAME), Fix::Unmute(GAME)),
+            (Silence::ProgramZero(GAME), Fix::Programs),
         ];
         for (silence, fix) in fixes {
             let said = silence.say(&graph, &name);
@@ -413,5 +462,18 @@ mod tests {
         }
         let said = Silence::ProgramMuted(GAME).say(&graph, &name);
         assert_eq!(said.sentence, "Jogo is muted");
+    }
+
+    #[test]
+    fn silent_program_told_beside_another_place() {
+        let fix = |in_use, programs| {
+            let graph = graph_of((Some(1), Some(in_use), programs));
+            say_beside_another_place(&graph, &|_| String::from("Jogo")).map(|said| said.fix)
+        };
+        assert_eq!(fix((0.0, false), &[(GAME, 100.0, false)]), None);
+        let muted = &[(GAME, 100.0, true)];
+        assert_eq!(fix((0.0, false), muted), Some(Fix::Unmute(GAME)));
+        assert_eq!(fix((50.0, false), muted), Some(Fix::Unmute(GAME)));
+        assert_eq!(fix((50.0, true), muted), Some(Fix::Unmute(SINK)));
     }
 }

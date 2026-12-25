@@ -11,7 +11,7 @@ use super::route::{self, RouteMenu, Section};
 use super::sides::Sides;
 use super::titles::program_icons;
 use super::{Programs, StreamVoice, send_audio};
-use crate::layout::{feature_line, text};
+use crate::layout::{feature_line, set_menu_usable, text};
 use crate::mpris::{Control, Player};
 use crate::naming::show_icon;
 use crate::tr;
@@ -300,11 +300,12 @@ impl Program {
         });
     }
 
-    /// Show the stream `node` of `graph` under `titles`, with its `voice`
+    /// Show the stream `node` of `graph` under `titles`, playing
+    /// on the outputs of `together` besides the one in use, with its `voice`
     /// and the `sections` of where it can play.
     pub(super) fn show(
         self: &Rc<Self>,
-        graph: &Graph,
+        (graph, together): (&Graph, &[String]),
         node: &Node,
         (voice, player): (&StreamVoice, Option<Player>),
         titles: &(String, String),
@@ -322,7 +323,7 @@ impl Program {
         self.show_track(player.as_ref());
         self.show_player(player, name);
         let filtered = route::filtered(graph, node);
-        self.show_route(graph, node, (name, filtered), sections);
+        self.show_route((graph, together), node, (name, filtered), sections);
         self.show_voice(voice, name);
         self.updating.set(false);
     }
@@ -420,12 +421,12 @@ impl Program {
     /// a `filtered` stream plays through the voice filter, and the menu waits.
     fn show_route(
         self: &Rc<Self>,
-        graph: &Graph,
+        (graph, together): (&Graph, &[String]),
         node: &Node,
         (name, filtered): (&str, bool),
         sections: &[Section],
     ) {
-        let (place, chosen) = route::place(graph, node, false, filtered);
+        let (place, chosen) = route::place(graph, node, (false, filtered), together);
         let device = place
             .as_ref()
             .map_or_else(|| tr("None"), |place| place.naming.name.clone());
@@ -441,7 +442,7 @@ impl Program {
         if let Some(place) = &place {
             show_icon(&self.place_icon, place.naming.icons);
         }
-        self.change.set_usable(!filtered && place.is_some());
+        set_menu_usable(&self.change.button, !filtered && place.is_some());
         self.change
             .button
             .update_property(&[gtk::accessible::Property::Label(
@@ -460,8 +461,10 @@ impl Program {
             cleaned,
             remembered,
         } = voice.clone();
+        // A program that does not say its name has none to remember.
+        self.voice.set_visible(!program.is_empty());
         self.voice
-            .set_sensitive(usable && !program.is_empty() && self.serial.get().is_some());
+            .set_sensitive(usable && self.serial.get().is_some());
         if self.voice.is_active() != cleaned {
             self.voice.set_active(cleaned);
         }

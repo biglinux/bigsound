@@ -54,7 +54,7 @@ fn voice_over_floor_heard_quickly() {
     for i in 0..20 {
         fx.observe(voice_peak(i, -19.0), 0.0, DT, true);
     }
-    let level = fx.primary_dbfs().unwrap();
+    let level = fx.speech_env.unwrap();
     assert!((level + 19.0).abs() < 2.0, "envelope {level}");
 }
 
@@ -167,9 +167,9 @@ fn slammed_door_leaves_speaking_level() {
     for i in 0..60 {
         fx.observe(voice_peak(i, -30.0), 0.0, DT, true);
     }
-    let speaking = fx.primary_dbfs().unwrap();
+    let speaking = fx.speech_env.unwrap();
     fx.observe(-2.0, 0.0, DT, true); // the door
-    let after = fx.primary_dbfs().unwrap();
+    let after = fx.speech_env.unwrap();
     assert!(
         after - speaking < 6.0,
         "one transient moved the level {} dB",
@@ -179,7 +179,7 @@ fn slammed_door_leaves_speaking_level() {
         fx.observe(voice_peak(i, -30.0), 0.0, DT, true);
     }
     assert!(
-        (fx.primary_dbfs().unwrap() - speaking).abs() < 3.0,
+        (fx.speech_env.unwrap() - speaking).abs() < 3.0,
         "it never came back"
     );
 }
@@ -201,11 +201,7 @@ fn word_gap_keeps_speech() {
     for _ in 0..6 {
         assert_eq!(fx.observe(-58.0, 0.0, DT, true).speech_probability, 1.0);
     }
-    assert!(
-        fx.primary_dbfs().unwrap() > -30.0,
-        "{:?}",
-        fx.primary_dbfs()
-    );
+    assert!(fx.speech_env.unwrap() > -30.0, "{:?}", fx.speech_env);
 }
 
 #[test]
@@ -220,11 +216,11 @@ fn real_silence_freezes_level() {
     for _ in 0..12 {
         fx.observe(-59.0, 0.0, DT, true);
     }
-    let speaking = fx.primary_dbfs().unwrap();
+    let speaking = fx.speech_env.unwrap();
     for _ in 0..600 {
         assert_eq!(fx.observe(-59.0, 0.0, DT, true).speech_probability, 0.0);
     }
-    assert!((fx.primary_dbfs().unwrap() - speaking).abs() < 0.01);
+    assert!((fx.speech_env.unwrap() - speaking).abs() < 0.01);
 }
 
 #[test]
@@ -259,26 +255,8 @@ fn normalize_before_history_on_volume_change() {
     for i in 0..60 {
         loud.observe(voice_peak(i, -20.0), 10.0, DT, true);
     }
-    let (a, b) = (quiet.primary_dbfs().unwrap(), loud.primary_dbfs().unwrap());
+    let (a, b) = (quiet.speech_env.unwrap(), loud.speech_env.unwrap());
     assert!((a - b).abs() < 0.5, "{a} vs {b}");
-}
-
-#[test]
-fn rebase_moves_only_coordinates() {
-    let mut fx = FeatureExtractor::new();
-    background(&mut fx, -70.0);
-    for i in 0..60 {
-        fx.observe(voice_peak(i, -35.0), 0.0, DT, true);
-    }
-    let before = fx.primary_dbfs().unwrap();
-    fx.rebase(8.0);
-    assert!((fx.primary_dbfs().unwrap() - (before + 8.0)).abs() < 1e-9);
-    fx.rebase(f64::NAN);
-    assert_eq!(
-        fx.primary_dbfs(),
-        None,
-        "a meaningless baseline keeps no level"
-    );
 }
 
 #[test]
@@ -290,9 +268,7 @@ fn censored_noise_bounds_without_boost() {
         let feature = fx.observe(-130.0, 12.0, DT, true);
         assert_eq!(feature.speech_probability, 0.0);
         assert!(feature.noise_dbfs.is_finite());
-        assert!(!feature.muted);
     }
-    assert!(fx.noise_is_upper_bound());
     assert!((fx.observe(-40.0, 12.0, DT, true).noise_dbfs + 132.0).abs() < 1.0);
 }
 
@@ -311,15 +287,6 @@ fn invalid_input_is_fail_closed() {
         assert!(feature.discontinuity);
         assert_eq!(feature.speech_probability, 0.0);
     }
-}
-
-#[test]
-fn muted_source_supplies_no_evidence() {
-    let mut fx = FeatureExtractor::new();
-    background(&mut fx, -60.0);
-    let feature = fx.source_muted();
-    assert!(feature.muted);
-    assert_eq!(feature.speech_probability, 0.0);
 }
 
 #[test]
@@ -349,21 +316,10 @@ fn probe_rate_of_each_shape() {
         }
         println!(
             "{name}: depth {:.3} dB, rate {:.2} Hz",
-            fx.modulation_db(),
+            fx.modulation_db,
             fx.cross_hz()
         );
     }
-}
-
-#[test]
-fn rebase_moves_history_without_modulation() {
-    let mut fx = FeatureExtractor::new();
-    background(&mut fx, -60.0);
-    let before = fx.modulation_db();
-    fx.rebase(18.0);
-    let result = fx.observe(-42.0, 0.0, DT, true);
-    assert!((fx.modulation_db() - before).abs() < 1e-9);
-    assert_eq!(result.speech_probability, 0.0);
 }
 
 #[test]
@@ -373,10 +329,10 @@ fn rejected_speaker_inherits_no_hold() {
     for i in 0..100 {
         fx.observe(voice_peak(i, -30.0), 0.0, DT, true);
     }
-    let reference = fx.primary_dbfs();
+    let reference = fx.speech_env;
     let result = fx.observe(-5.0, 0.0, DT, false);
     assert_eq!(result.speech_probability, 0.0);
-    assert_eq!(fx.primary_dbfs(), reference);
+    assert_eq!(fx.speech_env, reference);
 }
 
 #[test]
@@ -397,9 +353,9 @@ fn calibration_hears_below_daemon_floor() {
 }
 
 /// Guards: regression: a loud first frame that is not speech does not seed
-/// the settled level, which would hold quieter speech high for a minute.
+/// the person's level, which would hold quieter speech high for a minute.
 #[test]
-fn loud_start_leaves_settled_level_alone() {
+fn loud_start_leaves_voice_level_alone() {
     let mut fx = FeatureExtractor::new();
     fx.observe(-10.0, 0.0, DT, true);
     background(&mut fx, -60.0);
@@ -424,11 +380,11 @@ fn dips_keep_voice_level() {
     for i in 0..60 {
         fx.observe(voice_peak(i, -10.0), 0.0, DT, true);
     }
-    let voice = fx.primary_dbfs().unwrap();
+    let voice = fx.speech_env.unwrap();
     for gap in [-40.0, -70.0, -40.0, -85.0, -95.0, -105.0, -112.0, -117.0] {
         fx.observe(gap, 0.0, DT, true);
     }
-    let after = fx.primary_dbfs().unwrap();
+    let after = fx.speech_env.unwrap();
     assert!((after - voice).abs() < 0.5, "{voice:.1} -> {after:.1}");
     // In phrases of a second, each closed by the gate: the pauses between
     // them do not restart the count.
@@ -440,6 +396,6 @@ fn dips_keep_voice_level() {
             fx.observe(-130.0, 0.0, DT, true);
         }
     }
-    let quieter = fx.primary_dbfs().unwrap();
+    let quieter = fx.speech_env.unwrap();
     assert!(quieter < voice - 6.0, "{voice:.1} -> {quieter:.1}");
 }

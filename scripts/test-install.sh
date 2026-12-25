@@ -3,8 +3,8 @@
 # links older packages left in /etc/systemd/user for units no package ships
 # any more go, the others stay, and a second run changes nothing. Then
 # scripts/install.sh into a scratch home, over stand-in builds: the
-# microphone filter comes along. systemctl and cargo are stubs that log what
-# they are asked; nothing outside the scratch root is touched.
+# microphone filter comes along. systemctl, cargo and sudo are stubs that log
+# what they are asked; nothing outside the scratch root is touched.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 root=$(mktemp -d)
@@ -34,15 +34,17 @@ done
 # A file an administrator put at a retired unit's path is no link of ours.
 plain=pipewire.service.wants/biglinux-microphone-route.service
 printf '[Service]\n' >"$etc/$plain"
-upgrade() {
+# Run function $1 of the install script with the arguments pacman gives it.
+hook() {
     (
         # shellcheck disable=SC2329 # called by the sourced install script
         systemctl() { printf '%s\n' "$*" >>"$root/systemctl.log"; }
         # shellcheck source=/dev/null
         source "$root/bigsound.install"
-        post_upgrade 26.11.19-0000 "$1"
+        "$@"
     )
 }
+upgrade() { hook post_upgrade 26.11.19-0000 "$1"; }
 upgrade 26.11.18-0640
 for link in "${retired[@]}"; do
     if [[ -L $etc/$link ]]; then
@@ -83,6 +85,13 @@ if [[ -L $daemon || $(<"$root/systemctl.log") != *'--global preset bigsound-sync
     echo 'an upgrade from the daemon did not enable the units that replace it' >&2
     exit 1
 fi
+# Without its link an administrator had disabled the daemon.
+: >"$root/systemctl.log"
+upgrade 26.11.16-0000 >/dev/null
+if [[ $(<"$root/systemctl.log") == *bigsound-sync* ]]; then
+    echo 'an upgrade from a disabled daemon enabled the units that replace it' >&2
+    exit 1
+fi
 # Before 26.11.15 /usr/lib wanted the daemon, and a mask was the only way off.
 : >"$root/systemctl.log"
 ln -s /dev/null "$etc/bigsound-daemon.service"
@@ -91,13 +100,35 @@ if [[ $(<"$root/systemctl.log") == *bigsound-sync* ]]; then
     echo 'an upgrade from a masked daemon enabled the units that replace it' >&2
     exit 1
 fi
+rm "$etc/bigsound-daemon.service"
+# The microphone filter's unit is enabled coming from a BigSound without it,
+# or where its old package had enabled it.
+all='bigsound-sync.service bigsound-faults.path biglinux-microphone.service'
+expect_systemctl() {
+    if [[ $(<"$root/systemctl.log") != *"$1"* ]]; then
+        printf 'systemctl was not asked for "%s", %s\n' "$1" "$2" >&2
+        exit 1
+    fi
+    : >"$root/systemctl.log"
+}
+: >"$root/systemctl.log"
+upgrade 26.11.17-0000 >/dev/null
+expect_systemctl '--global preset biglinux-microphone.service' 'upgrading from a release without the microphone filter'
+ln -s /usr/lib/systemd/user/biglinux-microphone.service "$etc/default.target.wants/"
+upgrade 26.11.18-0640 >/dev/null
+expect_systemctl '--global preset biglinux-microphone.service' "upgrading over the old package's link"
+rm -f "$etc/default.target.wants/biglinux-microphone.service"
+hook post_install 26.11.19-0000 >/dev/null
+expect_systemctl "--global preset $all" 'installing'
+hook pre_remove 26.11.19-0000 >/dev/null
+expect_systemctl "--global disable $all" 'removing'
 printf 'Install: %d links of retired units removed, %d others and a plain file kept, a second upgrade changes nothing, units preset only coming from an unmasked daemon\n' \
     "${#retired[@]}" "${#kept[@]}"
 
 # scripts/install.sh for a person: the stand-ins take the place of the build,
 # which a stub cargo skips. The stubs are exported functions, not files on
 # PATH: bash skips a file on a noexec mount, such as /tmp when TMPDIR is
-# unset, and runs the next cargo or systemctl it finds.
+# unset, and runs the next cargo, systemctl or sudo it finds.
 home=$root/home built=$root/target/release
 mkdir -p "$home" "$built"
 for name in bass clarity space cross eq loud; do
@@ -109,10 +140,11 @@ done
 export stubs_log=$root/stubs.log
 cargo() { printf '%s\n' "cargo $*" >>"$stubs_log"; }
 systemctl() { printf '%s\n' "systemctl $*" >>"$stubs_log"; }
-export -f cargo systemctl
-bash -c 'cargo stub-check; systemctl stub-check' || :
-if [[ $(<"$stubs_log") != $'cargo stub-check\nsystemctl stub-check' ]]; then
-    echo 'a stub did not answer: install.sh would run the real program' >&2
+sudo() { printf '%s\n' "sudo $*" >>"$stubs_log"; }
+export -f cargo systemctl sudo
+bash -c 'cargo stub-check; systemctl stub-check; sudo stub-check' || :
+if [[ $(<"$stubs_log") != $'cargo stub-check\nsystemctl stub-check\nsudo stub-check' ]]; then
+    echo 'a stub did not answer: the real program would run' >&2
     exit 1
 fi
 HOME=$home CARGO_TARGET_DIR=$root/target scripts/install.sh >"$root/install.log"
@@ -121,7 +153,9 @@ for file in .local/bin/biglinux-microphone-cli .local/bin/biglinux-microphone-pr
     .local/share/wireplumber/scripts/biglinux/echo-cancel-routing.lua \
     .local/share/wireplumber/scripts/biglinux/output-filter-not-default.lua \
     .config/wireplumber/wireplumber.conf.d/60-biglinux-echo-cancel-routing.conf \
-    .config/wireplumber/wireplumber.conf.d/60-biglinux-output-filter-not-default.conf; do
+    .config/wireplumber/wireplumber.conf.d/60-biglinux-output-filter-not-default.conf \
+    .config/pipewire/pipewire.conf.d/60-bigsound-capture-loop.conf \
+    .config/pipewire/pipewire-pulse.conf.d/60-bigsound-keep-microphone-volume.conf; do
     if [[ ! -f $home/$file ]]; then
         printf 'install.sh left out %s\n' "$file" >&2
         exit 1
@@ -133,10 +167,12 @@ for unit in biglinux-microphone.service biglinux-microphone-agc.service; do
         exit 1
     fi
 done
-if [[ $(<"$stubs_log") != *'systemctl --user enable bigsound-sync.service biglinux-microphone.service'* ]]; then
-    echo 'install.sh did not enable biglinux-microphone.service' >&2
-    exit 1
-fi
+for enabled in 'bigsound-sync.service biglinux-microphone.service' '--now bigsound-faults.path'; do
+    if [[ $(<"$stubs_log") != *"systemctl --user enable --quiet $enabled"* ]]; then
+        printf 'install.sh did not enable %s\n' "$enabled" >&2
+        exit 1
+    fi
+done
 # BigSound's own part: the six plugins, the head models, the graph with
 # every path filled in, the search path, and its units on the copy.
 for name in bass clarity space cross eq loud; do
@@ -155,8 +191,11 @@ if [[ ! -f $graph ]] || grep -q '__BIG' "$graph"; then
     echo 'install.sh left 80-bigsound.conf out or a path in it unfilled' >&2
     exit 1
 fi
-if [[ ! -f $home/.config/environment.d/60-bigsound-ladspa.conf ]]; then
-    echo 'install.sh left out the plugins search path' >&2
+# LADSPA_PATH replaces PipeWire's own search path: the system's plugins stay in it.
+generator=/usr/lib/systemd/user-environment-generators/30-systemd-environment-d-generator
+searched=$(env -i HOME="$home" "$generator" | sed -n 's/^LADSPA_PATH=//p')
+if [[ $searched != "$home/.local/lib/ladspa:"*:/usr/lib/ladspa:* ]]; then
+    printf 'install.sh sets the plugins search path to "%s"\n' "$searched" >&2
     exit 1
 fi
 for unit in bigsound-sync.service bigsound-faults.service; do
@@ -165,4 +204,19 @@ for unit in bigsound-sync.service bigsound-faults.service; do
         exit 1
     fi
 done
-echo 'Source install: the microphone filter installed with BigSound, its units on the copy in ~/.local/bin'
+# What it prints to uninstall leaves a person's own profile and nothing of
+# BigSound's; the caches belong to the desktop.
+own=$home/.config/bigsound/profiles/99-user-mine.json
+: >"$own"
+sed -e '1,/^To uninstall everything:$/d' -e $'s/\e\\[[0-9;]*m//g' "$root/install.log" >"$root/uninstall.sh"
+HOME=$home bash -eu "$root/uninstall.sh"
+if [[ $(grep '^sudo ' "$stubs_log") != $'sudo stub-check\nsudo rm -f /etc/alsa/conf.d/70-bigsound-surround.conf' ]]; then
+    printf 'the commands ask sudo for more than the ALSA file:\n%s\n' "$(grep '^sudo ' "$stubs_log")" >&2
+    exit 1
+fi
+left=$(find "$home" -type f ! -name '*.cache')
+if [[ $left != "$own" ]]; then
+    printf 'the uninstall commands leave:\n%s\n' "$left" >&2
+    exit 1
+fi
+echo 'Source install: the microphone filter installed with BigSound, its units on the copy in ~/.local/bin, and uninstalled whole'

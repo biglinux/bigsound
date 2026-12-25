@@ -1,6 +1,6 @@
 [Unit]
 Description=BigSound microphone filter: automatic microphone level
-Documentation=https://github.com/big-comm/bigsound
+Documentation=https://github.com/biglinux/bigsound
 ConditionUser=!@system
 PartOf=pipewire.service
 After=pipewire.service wireplumber.service
@@ -11,6 +11,10 @@ Type=simple
 ExecStart=/usr/bin/biglinux-microphone-cli agc
 Restart=on-failure
 RestartSec=3s
+# A failure that stays, such as no inotify instance left, is tried again
+# ever more rarely.
+RestartSteps=6
+RestartMaxDelaySec=10min
 SuccessExitStatus=0
 TimeoutStartSec=15s
 StandardOutput=journal
@@ -42,6 +46,5 @@ RestrictAddressFamilies=AF_UNIX AF_NETLINK
 SystemCallFilter=@system-service
 SystemCallErrorNumber=EPERM
 
-# No [Install]: the reconciler starts and stops this unit with the Auto mic level
-# setting, the same way it owns the loader units. Enabling it would put the loop
-# back in every session of every user, including those who never turned Auto on.
+# No [Install]: the reconciler starts this unit.
+# It sleeps until a program records from a microphone it levels.

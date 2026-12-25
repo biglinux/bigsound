@@ -1,6 +1,6 @@
 [Unit]
 Description=BigSound microphone filter: apply the saved settings to PipeWire
-Documentation=https://github.com/big-comm/bigsound
+Documentation=https://github.com/biglinux/bigsound
 ConditionUser=!@system
 After=pipewire.service wireplumber.service
 Wants=pipewire.service wireplumber.service
@@ -11,8 +11,8 @@ StartLimitIntervalSec=0
 [Service]
 # Reconcile at each start of WirePlumber, then leave. Later changes are applied
 # by the command that saves them (`biglinux-microphone-cli set`, BigSound's
-# window and the applet all go through it). The reconciler starts the AGC when
-# it is on; with every filter off, nothing of ours stays resident.
+# window and the applet all go through it). The reconciler starts the level
+# daemon, which sleeps until a program records; nothing else stays resident.
 Type=oneshot
 ExecStart=/usr/bin/biglinux-microphone-cli autostart
 # A reconcile can fail while the graph is still coming up (PipeWire not yet
@@ -21,6 +21,8 @@ ExecStart=/usr/bin/biglinux-microphone-cli autostart
 # stays so until somebody mends it, and the command that saves it applies it.
 Restart=on-failure
 RestartSec=30s
+RestartSteps=6
+RestartMaxDelaySec=10min
 RestartPreventExitStatus=17
 SuccessExitStatus=0
 TimeoutStartSec=30s

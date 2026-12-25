@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 
 // Noise reduction
 
-pub const STRENGTH_DEFAULT: f32 = 0.9;
+pub const STRENGTH_DEFAULT: f32 = 1.0;
 /// Attenuation of the DeepFilterNet3 voice gate while nobody speaks, in dB.
 pub const VOICE_GATE_DEPTH_DEFAULT: u8 = 40;
 /// 60 dB and more mutes completely; the plugin accepts more, which changes nothing.
@@ -32,6 +32,8 @@ pub struct NoiseReductionConfig {
     pub voice_gate_depth_db: u8,
     /// How readily the gate's detector hears a voice, 1..=5 (3 = normal).
     pub voice_sensitivity: u8,
+    /// The Voice Isolator's network rests while its detector hears no speech.
+    pub pause_in_silence: bool,
     /// How hard the plugin's silence expander ducks the residual floor in pauses,
     /// in dB (0 = off). The plugin caps it by the attenuation limit.
     pub silence_depth: u8,
@@ -75,48 +77,14 @@ pub const CALIBRATION_TARGET_DBFS: f32 = -9.0;
 pub struct DeviceCalibration {
     /// Capture volume the quick pass settled on (the `wpctl` fraction, 0..=3).
     pub volume: f32,
-    /// The window a daemon may move inside, from the advanced two-point pass:
-    /// speaking far away sets the loud end, speaking close sets the quiet end.
-    /// Both or neither: one bound alone describes no window.
+    /// Whether the level daemon moves the volume; `None` while nobody chose
+    /// (see [`MicCalibrationConfig::follows`]).
+    pub automatic: Option<bool>,
+    /// The limits the daemon moves inside, drawn by hand or by the two-point
+    /// pass: speaking far away sets the loud end, speaking close the quiet
+    /// one. Both or neither: one bound alone describes no window.
     pub min_volume: Option<f32>,
     pub max_volume: Option<f32>,
-    /// What this person's voice looked like while it was being measured, so a
-    /// daemon can apply a conservative heuristic, not identify a speaker.
-    ///
-    /// Two numbers per axis, the quietest and the loudest across every situation
-    /// measured in the round. `voice_dbfs` is the level referred to unity gain,
-    /// so it says what reaches the capsule rather than where the knob happened
-    /// to be. `voice_tilt_db` is the energy above 2 kHz minus the energy below
-    /// it (legacy mean-log-band index, not integrated energy). Microphone
-    /// response, EQ, distance and room acoustics can all change this index; it
-    /// does not reliably distinguish an owner from television or other voices.
-    ///
-    /// `voice_metered_filtered` says which signal was measured (the filter
-    /// chain's output or the raw device), because the two are different signals
-    /// and the denoiser moves both numbers. Measured under one and metered under
-    /// the other, only the level still bounds the voice (see
-    /// [`Self::voice_profile`]). `voice_compressed` says whether a compressor
-    /// raised the signal measured, by a gain nothing records.
-    pub voice_low_dbfs: Option<f32>,
-    pub voice_high_dbfs: Option<f32>,
-    pub voice_tilt_low_db: Option<f32>,
-    pub voice_tilt_high_db: Option<f32>,
-    pub voice_metered_filtered: Option<bool>,
-    pub voice_compressed: Option<bool>,
-}
-
-/// What a calibration pass observed about the voice itself.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct VoiceEvidence {
-    /// Speaking level referred to unity gain, in dBFS.
-    pub dbfs: f32,
-    /// Legacy difference of mean log-band magnitudes above/below 2 kHz;
-    /// not integrated energy, distance or speaker identity.
-    pub tilt_db: f32,
-    /// True when the filter chain's output was the signal measured.
-    pub metered_filtered: bool,
-    /// True when a compressor in that chain raised it.
-    pub compressed: bool,
 }
 
 impl DeviceCalibration {
@@ -127,19 +95,17 @@ impl DeviceCalibration {
     /// previous one lets a measurement nobody remembers taking decide how far
     /// the level may travel, which is how a single measurement came to be
     /// reported on screen as a window from 300% to 300%.
-    pub fn start_round(&mut self, volume: f32, voice: Option<VoiceEvidence>) {
+    ///
+    /// The microphone `name`, whose calibration this is, stays leveled where
+    /// the previous window alone turned that on.
+    pub fn start_round(&mut self, name: &str, volume: f32) {
+        let leveled = self.leveled(name);
         *self = Self {
             volume,
+            automatic: self.automatic,
             ..Self::default()
         };
-        if let Some(voice) = voice {
-            self.voice_low_dbfs = Some(voice.dbfs);
-            self.voice_high_dbfs = Some(voice.dbfs);
-            self.voice_tilt_low_db = Some(voice.tilt_db);
-            self.voice_tilt_high_db = Some(voice.tilt_db);
-            self.voice_metered_filtered = Some(voice.metered_filtered);
-            self.voice_compressed = Some(voice.compressed);
-        }
+        self.stay_leveled(name, leveled);
     }
 
     /// Another place the same person speaks from: stretch the window to hold it.
@@ -148,80 +114,9 @@ impl DeviceCalibration {
     /// around the volume it settled on. Only the quietest and the loudest place
     /// matter (everything between them is inside the window already), so any
     /// number of places can be added and none of them has to be named.
-    pub fn add_place(&mut self, volume: f32, voice: Option<VoiceEvidence>) {
+    pub fn add_place(&mut self, volume: f32) {
         self.min_volume = Some(self.min_volume.unwrap_or(self.volume).min(volume));
         self.max_volume = Some(self.max_volume.unwrap_or(self.volume).max(volume));
-        let Some(voice) = voice else { return };
-        // A situation measured under the other meter, or compressed where the
-        // round was not, is not comparable with what the round already holds;
-        // it replaces rather than widens, and says so.
-        if self.voice_metered_filtered != Some(voice.metered_filtered)
-            || self.voice_compressed != Some(voice.compressed)
-        {
-            self.voice_low_dbfs = None;
-            self.voice_high_dbfs = None;
-            self.voice_tilt_low_db = None;
-            self.voice_tilt_high_db = None;
-        }
-        self.voice_metered_filtered = Some(voice.metered_filtered);
-        self.voice_compressed = Some(voice.compressed);
-        self.voice_low_dbfs = Some(self.voice_low_dbfs.unwrap_or(voice.dbfs).min(voice.dbfs));
-        self.voice_high_dbfs = Some(self.voice_high_dbfs.unwrap_or(voice.dbfs).max(voice.dbfs));
-        self.voice_tilt_low_db = Some(
-            self.voice_tilt_low_db
-                .unwrap_or(voice.tilt_db)
-                .min(voice.tilt_db),
-        );
-        self.voice_tilt_high_db = Some(
-            self.voice_tilt_high_db
-                .unwrap_or(voice.tilt_db)
-                .max(voice.tilt_db),
-        );
-    }
-
-    /// What this person's voice may look like, for a daemon metering the filter
-    /// chain's output when `metering_filtered`, else the raw device. `None` when
-    /// nothing was recorded or when the recording is half written.
-    ///
-    /// The bounds are generous. Level is open at the top: leaning
-    /// into the microphone is still the owner, and only what arrives far below
-    /// anything they were measured saying is refused. Tilt is bounded both ways:
-    /// a wall takes treble off a voice and a keyboard adds it. Under the other
-    /// meter the tilt is open: the noise the denoiser removes moves it. The
-    /// level still holds there, since a pass counts only speech 10 dB over the
-    /// noise and the denoiser takes a few decibels off a voice, well inside the
-    /// margin, unless a compressor raised the voice measured: its gain can
-    /// exceed the margin, and nothing bounds the voice on the raw device.
-    #[must_use]
-    pub fn voice_profile(&self, metering_filtered: bool) -> Option<VoiceProfile> {
-        let measured_filtered = self.voice_metered_filtered?;
-        // Unrecorded, as in a file written before the field, a compressor may
-        // have played.
-        if measured_filtered && !metering_filtered && self.voice_compressed != Some(false) {
-            return None;
-        }
-        let same_meter = measured_filtered == metering_filtered;
-        let (low, tilt_low, tilt_high) = (
-            self.voice_low_dbfs?,
-            self.voice_tilt_low_db?,
-            self.voice_tilt_high_db?,
-        );
-        let sane = |v: f32| v.is_finite();
-        let (tilt_low_db, tilt_high_db) = if same_meter {
-            (
-                tilt_low - VOICE_TILT_MARGIN_DB,
-                tilt_high + VOICE_TILT_MARGIN_DB,
-            )
-        } else {
-            (f32::NEG_INFINITY, f32::INFINITY)
-        };
-        (sane(low) && sane(tilt_low) && sane(tilt_high) && tilt_low <= tilt_high).then_some(
-            VoiceProfile {
-                floor_dbfs: low - VOICE_LEVEL_MARGIN_DB,
-                tilt_low_db,
-                tilt_high_db,
-            },
-        )
     }
 
     /// Draw the window by hand instead of measuring it, from the percentages a
@@ -246,15 +141,39 @@ impl DeviceCalibration {
         if low >= high {
             return Err("the lowest level must be below the highest".into());
         }
+        // Read as whole percentages, where these two are one level.
+        if low_percent.round() >= high_percent.round() {
+            return Err("the two levels must be at least 1% apart".into());
+        }
         self.min_volume = Some(low);
         self.max_volume = Some(high);
         Ok(())
     }
 
-    /// Forget the window. The everyday volume stays: it is a different fact.
-    pub fn clear_window(&mut self) {
+    /// Forget the window of the microphone `name`, whose calibration this is
+    /// and which stays leveled where the window alone turned that on. The
+    /// everyday volume stays: it is a different fact.
+    pub fn clear_window(&mut self, name: &str) {
+        let leveled = self.leveled(name);
         self.min_volume = None;
         self.max_volume = None;
+        self.stay_leveled(name, leveled);
+    }
+
+    /// [`MicCalibrationConfig::follows`] for the microphone `name`, whose
+    /// calibration this is.
+    fn leveled(&self, name: &str) -> bool {
+        self.automatic.unwrap_or_else(|| {
+            self.window().is_some() || bigsound_core::microphone_leveling::leveled_by_default(name)
+        })
+    }
+
+    /// Choose the leveling of the microphone `name`, which was `leveled`, when
+    /// it would stop without a choice.
+    fn stay_leveled(&mut self, name: &str, leveled: bool) {
+        if leveled && !self.leveled(name) {
+            self.automatic = Some(true);
+        }
     }
 
     /// The window the daemon may work inside, if this device has one.
@@ -270,37 +189,6 @@ impl DeviceCalibration {
     }
 }
 
-/// How far under the quietest measured voice something may still be that voice.
-///
-/// Speaking effort varies by a few decibels from day to day and a head turns
-/// without anybody thinking of it as a new situation; twelve decibels covers
-/// that and still sits far above a talker through a wall, who arrives thirty or
-/// more below. Being generous here costs a little noise immunity; being mean
-/// costs somebody their own microphone, which is not a trade this makes.
-pub const VOICE_LEVEL_MARGIN_DB: f32 = 12.0;
-/// The same idea for the spectral tilt, where the spread between one sitting
-/// position and another is smaller and the difference a wall makes is larger.
-pub const VOICE_TILT_MARGIN_DB: f32 = 6.0;
-
-/// The bounds a daemon admits a frame within. Level is one-sided.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct VoiceProfile {
-    pub floor_dbfs: f32,
-    pub tilt_low_db: f32,
-    pub tilt_high_db: f32,
-}
-
-impl VoiceProfile {
-    /// Could this frame be the voice the calibration measured?
-    #[must_use]
-    pub fn admits(&self, dbfs: f32, tilt_db: f32) -> bool {
-        dbfs.is_finite()
-            && tilt_db.is_finite()
-            && dbfs >= self.floor_dbfs
-            && (self.tilt_low_db..=self.tilt_high_db).contains(&tilt_db)
-    }
-}
-
 /// Per-device calibrations, keyed by PipeWire `node.name`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 #[serde(default)]
@@ -309,11 +197,15 @@ pub struct MicCalibrationConfig {
 }
 
 impl MicCalibrationConfig {
-    /// Whether some microphone has a [`DeviceCalibration::window`], which is
-    /// what the level daemon runs for.
+    /// Whether the level daemon moves the volume of the microphone `name`, a
+    /// `node.name`: what the person chose, else yes where they drew limits
+    /// or where [`leveled_by_default`](bigsound_core::microphone_leveling::leveled_by_default).
     #[must_use]
-    pub fn any_window(&self) -> bool {
-        self.devices.values().any(|d| d.window().is_some())
+    pub fn follows(&self, name: &str) -> bool {
+        self.devices.get(name).map_or_else(
+            || bigsound_core::microphone_leveling::leveled_by_default(name),
+            |device| device.leveled(name),
+        )
     }
 }
 
@@ -450,13 +342,20 @@ impl NoiseReductionConfig {
     }
 
     /// The voice gate's ports beside the attenuation: the sensitivity, and
-    /// DPDFNet's depth, which DFN3 takes with its extension controls. The
-    /// plugin follows both while its gate runs; whether it runs is decided as
-    /// it starts, so moving the depth between 0 and above 0 loads the graph
-    /// again.
+    /// DPDFNet's depth, which DFN3 takes with its extension controls; on the
+    /// Voice Isolator, which has no gate, whether it rests in the pauses. The plugin follows both while
+    /// its gate runs; whether it runs is decided as it starts, so moving the
+    /// depth between 0 and above 0 loads the graph again.
     #[must_use]
     pub fn voice_gate_controls(&self, gate: bool) -> Vec<(&'static str, f64)> {
         let mut controls = Vec::new();
+        if !self.model.has_voice_gate() {
+            controls.push((
+                "Pause in silence",
+                f64::from(u8::from(self.pause_in_silence)),
+            ));
+            return controls;
+        }
         if !self.model.is_dfn3() {
             controls.push(("Voice gate depth (dB)", self.gate_depth(gate)));
         }
@@ -495,6 +394,7 @@ impl Default for NoiseReductionConfig {
             strength: STRENGTH_DEFAULT,
             voice_gate_depth_db: VOICE_GATE_DEPTH_DEFAULT,
             voice_sensitivity: NoiseModel::default().voice_sensitivity(),
+            pause_in_silence: false,
             silence_depth: SILENCE_DEPTH_DEFAULT,
             min_snr_override_db: None,
             post_filter_beta: 0.0,
@@ -663,6 +563,15 @@ mod tests {
         );
         assert_eq!(nr.dfn_extension_controls(true), []);
         assert_eq!(nr.attenuation_controls(100.0, true).len(), 1);
+        nr.model = NoiseModel::VoiceIsolator;
+        assert_eq!(nr.voice_gate_controls(true), [("Pause in silence", 0.0)]);
+        nr.pause_in_silence = true;
+        assert_eq!(nr.voice_gate_controls(true), [("Pause in silence", 1.0)]);
+        assert_eq!(
+            nr.attenuation_controls(100.0, true),
+            [("Attenuation Limit (dB)", 100.0)]
+        );
+        nr.model = NoiseModel::Dpdfnet;
         nr.min_snr_override_db = Some(-15.0);
         nr.silence_depth = 40;
         assert_eq!(nr.min_snr_gate_db(true), -15.0);
@@ -720,6 +629,7 @@ mod tests {
         for (model, full, half) in [
             (NoiseModel::Dfn3, 30.0, 8.3),
             (NoiseModel::Dpdfnet, 48.0, 9.5),
+            (NoiseModel::VoiceIsolator, 100.0, 10.0),
         ] {
             assert_eq!(model.attenuation_db(0.0), 0.0);
             assert_eq!(model.attenuation_db(1.0), full);
@@ -733,29 +643,29 @@ mod tests {
     #[test]
     fn round_keeps_quietest_and_loudest() {
         let mut device = DeviceCalibration::default();
-        device.start_round(1.0, None);
+        device.start_round("mic", 1.0);
         assert_eq!(device.window(), None, "one place is not a window");
 
-        device.add_place(1.6, None);
+        device.add_place(1.6);
         assert_eq!(
             device.window(),
             Some((1.0, 1.6)),
             "the first place is an end"
         );
-        device.add_place(1.3, None);
+        device.add_place(1.3);
         assert_eq!(
             device.window(),
             Some((1.0, 1.6)),
             "a place inside changes nothing"
         );
-        device.add_place(0.4, None);
+        device.add_place(0.4);
         assert_eq!(
             device.window(),
             Some((0.4, 1.6)),
             "a quieter place moves the low end"
         );
 
-        device.start_round(2.0, None);
+        device.start_round("mic", 2.0);
         assert_eq!(
             device.window(),
             None,
@@ -764,129 +674,25 @@ mod tests {
         assert!((device.volume - 2.0).abs() < f32::EPSILON);
     }
 
+    /// On until somebody turns it off, except in a pro-audio profile; limits
+    /// drawn before the choice existed mean yes, and a new measurement keeps
+    /// what was chosen.
     #[test]
-    fn voice_matches_calibration() {
-        let near = VoiceEvidence {
-            dbfs: -24.0,
-            tilt_db: -8.0,
-            metered_filtered: true,
-            compressed: false,
-        };
-        let far = VoiceEvidence {
-            dbfs: -31.0,
-            tilt_db: -14.0,
-            metered_filtered: true,
-            compressed: false,
-        };
-        let mut device = DeviceCalibration::default();
-        device.start_round(1.57, Some(near));
-        device.add_place(2.08, Some(far));
-
-        let profile = device
-            .voice_profile(true)
-            .expect("two situations describe a voice");
-        assert!(
-            profile.admits(-24.0, -8.0),
-            "the situation it was measured in"
-        );
-        assert!(profile.admits(-31.0, -14.0), "and the other one");
-        assert!(
-            profile.admits(-10.0, -9.0),
-            "leaning into the microphone is still them"
-        );
-        assert!(
-            !profile.admits(-60.0, -10.0),
-            "a talker through a wall is not"
-        );
-        assert!(
-            !profile.admits(-25.0, -30.0),
-            "nor anything that lost its treble"
-        );
-        assert!(
-            !profile.admits(-25.0, 4.0),
-            "nor a keyboard, which is all treble"
-        );
-
-        // Measured through the filter chain, metered raw: the denoiser moved the
-        // tilt, so only the level bounds the voice.
-        let raw = device.voice_profile(false).expect("the level carries over");
-        assert!(raw.admits(-31.0, -14.0), "the voice it was measured saying");
-        assert!(raw.admits(-25.0, 4.0), "with any tilt");
-        assert!(
-            !raw.admits(-60.0, -10.0),
-            "a talker through a wall is still not"
-        );
-
-        // A situation measured under the other meter replaces the round rather
-        // than widening it with something not comparable.
-        device.add_place(
-            1.8,
-            Some(VoiceEvidence {
-                dbfs: -40.0,
-                tilt_db: -20.0,
-                metered_filtered: false,
-                compressed: false,
-            }),
-        );
-        let profile = device.voice_profile(false).expect("the new meter's round");
-        assert!(profile.admits(-40.0, -20.0));
-        assert!(
-            !profile.admits(-24.0, -8.0),
-            "the old meter's tilt did not carry over"
-        );
-    }
-
-    /// Guards: persisted data: the compressor's gain on a voice measured
-    /// through it is missing on the raw device.
-    #[test]
-    fn compressed_level_unbounded_raw() {
-        let compressed = VoiceEvidence {
-            dbfs: -20.0,
-            tilt_db: -8.0,
-            metered_filtered: true,
-            compressed: true,
-        };
-        let mut device = DeviceCalibration::default();
-        device.start_round(1.0, Some(compressed));
-        let filtered = device
-            .voice_profile(true)
-            .expect("the meter it was measured on");
-        assert!(!filtered.admits(-40.0, -8.0), "far under the voice");
-        assert!(device.voice_profile(false).is_none());
-
-        // The round's level was raised: one measured without the compressor
-        // replaces it.
-        device.add_place(
-            1.2,
-            Some(VoiceEvidence {
-                dbfs: -40.0,
-                compressed: false,
-                ..compressed
-            }),
-        );
-        let raw = device.voice_profile(false).expect("measured uncompressed");
-        assert!(raw.admits(-40.0, -8.0) && !raw.admits(-60.0, -8.0));
-    }
-
-    /// Guards: persisted data: a file written before the compressor was
-    /// recorded bounds nothing on the raw device after a measurement through
-    /// the chain, and keeps the level of a raw one under the chain.
-    #[test]
-    fn older_calibration_without_compressor() {
-        let mut device = DeviceCalibration {
-            voice_low_dbfs: Some(-20.0),
-            voice_high_dbfs: Some(-20.0),
-            voice_tilt_low_db: Some(-8.0),
-            voice_tilt_high_db: Some(-8.0),
-            voice_metered_filtered: Some(true),
-            ..DeviceCalibration::default()
-        };
-        assert!(device.voice_profile(true).is_some());
-        assert!(device.voice_profile(false).is_none());
-
-        device.voice_metered_filtered = Some(false);
-        let filtered = device.voice_profile(true).expect("a raw measurement");
-        assert!(!filtered.admits(-40.0, -8.0), "far under the voice");
+    fn microphones_followed_by_default() {
+        const PRO: &str = "alsa_input.usb-x.pro-input-0";
+        let mut kept = MicCalibrationConfig::default();
+        assert!(kept.follows("alsa_input.pci-0.analog-stereo"));
+        assert!(!kept.follows(PRO));
+        let device = kept.devices.entry(PRO.into()).or_default();
+        device.set_window_percent(80.0, 120.0).unwrap();
+        let mut measured = *device;
+        device.clear_window(PRO);
+        assert!(device.leveled(PRO), "dropping the limits");
+        measured.start_round(PRO, 1.0);
+        assert!(measured.leveled(PRO), "a new measurement drops them too");
+        device.automatic = Some(false);
+        device.start_round(PRO, 1.0);
+        assert!(!kept.follows(PRO));
     }
 
     #[test]
@@ -900,6 +706,10 @@ mod tests {
         assert!(device.set_window_percent(200.0, 120.0).is_err(), "inverted");
         assert!(device.set_window_percent(150.0, 150.0).is_err(), "no width");
         assert!(
+            device.set_window_percent(50.6, 50.9).is_err(),
+            "one percentage once rounded"
+        );
+        assert!(
             device.set_window_percent(10.0, 400.0).is_err(),
             "past the actuator"
         );
@@ -912,7 +722,7 @@ mod tests {
             Some((1.2, 2.0)),
             "a refused range changes nothing"
         );
-        device.clear_window();
+        device.clear_window("mic");
         assert_eq!(device.window(), None);
         assert!(
             (device.volume - 1.2).abs() < f32::EPSILON,

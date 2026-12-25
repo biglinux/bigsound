@@ -1,6 +1,6 @@
 [Unit]
 Description=Publish BigSound's settings to WirePlumber
-Documentation=https://github.com/big-comm/bigsound
+Documentation=https://github.com/biglinux/bigsound
 # Greeters and system accounts have no sound to process.
 ConditionUser=!@system
 # WirePlumber keeps the bigsound-devices mirror in its state directory, and

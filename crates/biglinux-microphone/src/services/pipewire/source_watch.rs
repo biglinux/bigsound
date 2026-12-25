@@ -4,15 +4,16 @@
 //! policy; the volume and mute WirePlumber leaves on each microphone are read
 //! back from the node's `Props` here, as `wpctl get-volume` reports them.
 use super::sources::{CHAIN_NODES, Source, is_virtual_source};
-use crate::pipeline::EC_SOURCE_NAME;
+use crate::pipeline::{EC_CAPTURE_NODE_NAME, EC_SOURCE_NAME};
+use bigsound_core::metadata::Capturing;
 use pipewire as pw;
 use pw::spa::{
     param::ParamType,
     pod::{Pod, Value, ValueArray},
 };
 use std::{
-    cell::RefCell,
-    collections::BTreeMap,
+    cell::{Cell, RefCell},
+    collections::{BTreeMap, BTreeSet},
     rc::Rc,
     sync::{Arc, Condvar, Mutex},
     thread::{self, JoinHandle},
@@ -21,7 +22,7 @@ use std::{
 
 /// Keep listeners and proxies on their owning thread; drop the listener first.
 type Metadata = (pw::metadata::MetadataListener, pw::metadata::Metadata);
-type Microphone = (pw::node::NodeListener, pw::node::Node);
+type Followed = (pw::node::NodeListener, pw::node::Node);
 
 #[derive(Default)]
 struct State {
@@ -29,12 +30,34 @@ struct State {
     cookie: Option<u32>,
     nodes: BTreeMap<u32, (Source, bool)>,
     links: BTreeMap<u32, (u32, u32)>,
+    /// The programs linked to a source that record it now (see
+    /// [`follow_recorder`]).
+    recording: BTreeSet<u32>,
     defaults: BTreeMap<u32, Option<String>>,
-    /// `wpctl` volume and mute of each hardware source, from its `Props`.
-    volumes: BTreeMap<u32, (f32, bool)>,
+    /// What each hardware source reports in its `Props`.
+    volumes: BTreeMap<u32, Reading>,
+    /// The text of the `capturing` entry of BigSound's runtime metadata, by
+    /// metadata id.
+    capturing: BTreeMap<u32, String>,
+    /// How many times `capturing` changed.
+    capturing_revision: u64,
     /// The `node.name` of the microphone this watch actuates; the default
     /// microphone while `None`.
     target: Option<String>,
+}
+
+/// A source's volume, as its `Props` report it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct Reading {
+    /// The `wpctl` fraction.
+    pub(crate) volume: f32,
+    pub(crate) muted: bool,
+    /// The part of the volume, linear, PipeWire applies itself for what the
+    /// hardware mixer lacks. Its converter does so after the filter graph it
+    /// runs.
+    pub(crate) software: f32,
+    /// How many channels the volume holds.
+    pub(crate) channels: usize,
 }
 
 /// The cache, and what wakes whoever waits on it.
@@ -51,6 +74,12 @@ impl Shared {
     }
 }
 impl State {
+    /// What the script's `capturing` text tells of microphone `name`.
+    fn told(&self, name: &str) -> Option<Capturing> {
+        let told = Capturing::parse(self.capturing.values().next()?);
+        Capturing::of(&told, name).map(|(_, entry)| entry.clone())
+    }
+
     fn named(&self, name: &str) -> Option<Source> {
         if !self.ready {
             return None;
@@ -76,18 +105,30 @@ impl State {
             .filter(|(_, hardware)| *hardware)?;
         Some(source)
     }
+    /// Whether a program records the actuated microphone, from it or from the
+    /// canceler that takes it.
     fn has_consumer(&self) -> bool {
-        self.ready
-            && self.links.values().any(|(output, input)| {
-                let Some((source, hardware)) = self.nodes.get(output) else {
-                    return false;
-                };
-                let Some((consumer, _)) = self.nodes.get(input) else {
-                    return false;
-                };
-                (*hardware || source.node_name == EC_SOURCE_NAME)
-                    && !CHAIN_NODES.contains(&consumer.node_name.as_str())
-            })
+        let Some(microphone) = self.actuated() else {
+            return false;
+        };
+        let name = |id: &u32| self.nodes.get(id).map(|(node, _)| node.node_name.as_str());
+        let canceled = self.links.values().any(|(output, input)| {
+            *output == microphone.node_id && name(input) == Some(EC_CAPTURE_NODE_NAME)
+        });
+        self.links.values().any(|(output, input)| {
+            (*output == microphone.node_id || canceled && name(output) == Some(EC_SOURCE_NAME))
+                && self.recording.contains(input)
+        })
+    }
+
+    /// The program link `id` takes a source's sound to, no part of the chain.
+    fn recorder_of(&self, id: u32) -> Option<u32> {
+        let (output, input) = self.links.get(&id)?;
+        let (source, hardware) = self.nodes.get(output)?;
+        let (program, _) = self.nodes.get(input)?;
+        ((*hardware || source.node_name == EC_SOURCE_NAME)
+            && !CHAIN_NODES.contains(&program.node_name.as_str()))
+        .then_some(*input)
     }
 }
 
@@ -113,9 +154,10 @@ impl SourceWatch {
         }
     }
 
-    /// A watch actuating `microphone` at `volume`, with no PipeWire behind it.
+    /// A watch actuating `microphone` at `volume`, or `muted`, with no PipeWire
+    /// behind it.
     #[cfg(test)]
-    pub(crate) fn of_microphone(microphone: &Source, volume: f32) -> Self {
+    pub(crate) fn of_microphone(microphone: &Source, volume: f32, muted: bool) -> Self {
         let mut state = State {
             ready: true,
             cookie: microphone.core_cookie,
@@ -125,7 +167,13 @@ impl SourceWatch {
         state
             .nodes
             .insert(microphone.node_id, (microphone.clone(), true));
-        state.volumes.insert(microphone.node_id, (volume, false));
+        let reading = Reading {
+            volume,
+            muted,
+            software: 1.0,
+            channels: 1,
+        };
+        state.volumes.insert(microphone.node_id, reading);
         Self {
             shared: Arc::new(Shared {
                 state: Mutex::new(state),
@@ -213,9 +261,49 @@ impl SourceWatch {
         self.shared.state.lock().ok()?.actuated()
     }
 
-    /// Volume (the `wpctl` fraction) and mute of `source`, while it is still
-    /// the actuated microphone of this graph generation.
-    pub(crate) fn volume_and_mute(&self, source: &Source) -> Option<(f32, bool)> {
+    /// What BigSound's WirePlumber script tells each microphone plays: the
+    /// text of `capturing`, `None` while it tells none, and its revision.
+    pub(crate) fn capturing(&self) -> (Option<String>, u64) {
+        self.shared.state.lock().map_or((None, 0), |state| {
+            let text = state.capturing.values().next().cloned();
+            (text, state.capturing_revision)
+        })
+    }
+
+    /// What BigSound's WirePlumber script tells of microphone `name`, a
+    /// `node.name`, once `accept` takes it, and the revision of the text that
+    /// told it; `None` when it did not within `timeout`.
+    pub(crate) fn wait_told(
+        &self,
+        name: &str,
+        timeout: Duration,
+        accept: impl Fn(&Capturing) -> bool,
+    ) -> Option<(Capturing, u64)> {
+        self.wait_for(timeout, |state| {
+            let told = state.told(name).filter(&accept)?;
+            Some((told, state.capturing_revision))
+        })
+    }
+
+    /// What BigSound's WirePlumber script tells of microphone `name` now, and
+    /// the revision of the text that tells it.
+    pub(crate) fn told(&self, name: &str) -> (Option<Capturing>, u64) {
+        self.shared.state.lock().map_or((None, 0), |state| {
+            (state.told(name), state.capturing_revision)
+        })
+    }
+
+    /// The revision of `capturing`, which grows with every new text.
+    pub(crate) fn capturing_revision(&self) -> u64 {
+        self.shared
+            .state
+            .lock()
+            .map_or(0, |state| state.capturing_revision)
+    }
+
+    /// What `source` reports, while it is still the actuated microphone of
+    /// this graph generation.
+    pub(crate) fn reading(&self, source: &Source) -> Option<Reading> {
         let state = self.shared.state.lock().ok()?;
         state
             .actuated()
@@ -230,12 +318,12 @@ impl SourceWatch {
         source: &Source,
         volume: f32,
         timeout: Duration,
-    ) -> Option<(f32, bool)> {
+    ) -> Option<Reading> {
         self.wait_for(timeout, |state| {
             let reading = state.volumes.get(&source.node_id).copied()?;
-            ((reading.0 - volume).abs() < 0.005 || reading.1).then_some(reading)
+            ((reading.volume - volume).abs() < 0.005 || reading.muted).then_some(reading)
         })
-        .or_else(|| self.volume_and_mute(source))
+        .or_else(|| self.reading(source))
     }
     /// Wait up to `timeout` for `source` to report a volume: its `Props`
     /// arrive after the graph reading [`Self::start`] waits for.
@@ -289,7 +377,7 @@ fn serve(shared: &Arc<Shared>, stop: pw::channel::Receiver<()>) -> Result<(), St
         core: core.clone(),
         boot: boot.clone(),
         metadata: Rc::new(RefCell::new(BTreeMap::new())),
-        microphones: Rc::new(RefCell::new(BTreeMap::new())),
+        followed: Rc::new(RefCell::new(BTreeMap::new())),
     };
     let _registry = follow_registry(binder, shared, &main_loop);
     *boot.borrow_mut() = Some(core.sync(0).map_err(|e| e.to_string())?);
@@ -306,7 +394,7 @@ fn follow_registry(
 ) -> pw::registry::Listener {
     let registry = binder.registry.clone();
     let removed_meta = binder.metadata.clone();
-    let removed_microphones = binder.microphones.clone();
+    let removed_nodes = binder.followed.clone();
     let added = shared.clone();
     let removed = shared.clone();
     let quit = main_loop.downgrade();
@@ -331,11 +419,15 @@ fn follow_registry(
             if let Ok(mut s) = removed.state.lock() {
                 s.nodes.remove(&id);
                 s.links.remove(&id);
+                s.recording.remove(&id);
                 s.defaults.remove(&id);
                 s.volumes.remove(&id);
+                if s.capturing.remove(&id).is_some() {
+                    s.capturing_revision += 1;
+                }
             }
             removed_meta.borrow_mut().remove(&id);
-            removed_microphones.borrow_mut().remove(&id);
+            removed_nodes.borrow_mut().remove(&id);
             removed.touch();
         })
         .register()
@@ -347,10 +439,50 @@ struct Binder {
     core: pw::core::CoreRc,
     boot: Rc<RefCell<Option<pw::spa::utils::result::AsyncSeq>>>,
     metadata: Rc<RefCell<BTreeMap<u32, Metadata>>>,
-    microphones: Rc<RefCell<BTreeMap<u32, Microphone>>>,
+    followed: Rc<RefCell<BTreeMap<u32, Followed>>>,
 }
 
 impl Binder {
+    /// Bind a metadata object and keep in the cache what `follow` takes from
+    /// its key `wanted` on subject 0: the metadata's id and the value, `None`
+    /// once the key is gone; `follow` says whether the cache changed. Returns
+    /// false if binding or the follow-up sync fails, which leaves the cache
+    /// incomplete. That sync completes after the metadata's initial
+    /// properties, so a cache waiting on it is never ready without them.
+    fn bind_metadata(
+        &self,
+        global: &pw::registry::GlobalObject<&pw::spa::utils::dict::DictRef>,
+        shared: &Arc<Shared>,
+        wanted: &'static str,
+        follow: impl Fn(&mut State, u32, Option<&str>) -> bool + 'static,
+    ) -> bool {
+        let Ok(proxy) = self.registry.bind::<pw::metadata::Metadata, _>(global) else {
+            return false;
+        };
+        let id = global.id;
+        let owner = shared.clone();
+        let listener = proxy
+            .add_listener_local()
+            .property(move |subject, key, _, value| {
+                if subject == 0
+                    && key.is_none_or(|key| key == wanted)
+                    && let Ok(mut s) = owner.state.lock()
+                    && follow(&mut s, id, key.and(value))
+                {
+                    drop(s);
+                    owner.touch();
+                }
+                0
+            })
+            .register();
+        self.metadata.borrow_mut().insert(id, (listener, proxy));
+        let Ok(sequence) = self.core.sync(0) else {
+            return false;
+        };
+        *self.boot.borrow_mut() = Some(sequence);
+        true
+    }
+
     /// Cache a new global and bind what it needs. Every branch answers the
     /// same question, whether the cached view is still whole; `None` when the
     /// cache is poisoned.
@@ -369,11 +501,19 @@ impl Binder {
                 .is_some_and(|(_, hardware)| *hardware);
             drop(s); // never hold a cache mutex while binding a proxy
             if hardware {
-                follow_volume(global, shared, &self.registry, &self.microphones);
+                follow_volume(global, shared, &self.registry, &self.followed);
             }
             Some(healthy)
         } else if global.type_ == pw::types::ObjectType::Link {
-            Some(cache_link(&mut s, global.id, props))
+            let healthy = cache_link(&mut s, global.id, props);
+            let recorder = s.recorder_of(global.id);
+            drop(s); // never hold a cache mutex while binding a proxy
+            if let Some(recorder) = recorder
+                && !self.followed.borrow().contains_key(&recorder)
+            {
+                follow_recorder(recorder, shared, &self.registry, &self.followed);
+            }
+            Some(healthy)
         } else if global.type_ == pw::types::ObjectType::Metadata
             && props.get("metadata.name") == Some("default")
         {
@@ -383,13 +523,22 @@ impl Binder {
             s.defaults.insert(global.id, None);
             s.ready = false;
             drop(s); // never hold a cache mutex while binding a proxy
-            Some(bind_default_metadata(
+            Some(
+                self.bind_metadata(global, shared, "default.audio.source", |s, id, value| {
+                    s.defaults
+                        .insert(id, value.and_then(bigsound_audio::metadata_name));
+                    true
+                }),
+            )
+        } else if global.type_ == pw::types::ObjectType::Metadata
+            && props.get("metadata.name") == Some(bigsound_core::metadata::METADATA)
+        {
+            drop(s); // never hold a cache mutex while binding a proxy
+            Some(self.bind_metadata(
                 global,
                 shared,
-                &self.registry,
-                &self.core,
-                &self.boot,
-                &self.metadata,
+                bigsound_core::metadata::CAPTURING,
+                follow_capturing,
             ))
         } else {
             Some(true)
@@ -404,7 +553,7 @@ fn follow_volume(
     global: &pw::registry::GlobalObject<&pw::spa::utils::dict::DictRef>,
     shared: &Arc<Shared>,
     registry: &pw::registry::RegistryRc,
-    store: &Rc<RefCell<BTreeMap<u32, Microphone>>>,
+    store: &Rc<RefCell<BTreeMap<u32, Followed>>>,
 ) {
     let Ok(node) = registry.bind::<pw::node::Node, _>(global) else {
         return;
@@ -417,7 +566,7 @@ fn follow_volume(
             if kind != ParamType::Props {
                 return;
             }
-            let Some(reading) = pod.and_then(volume_and_mute) else {
+            let Some(reading) = pod.and_then(volume_reading) else {
                 return;
             };
             if let Ok(mut s) = owner.state.lock() {
@@ -430,28 +579,90 @@ fn follow_volume(
     store.borrow_mut().insert(id, (listener, node));
 }
 
+/// Bind node `id`, linked to a source, and keep in the cache whether it
+/// records: a paused program keeps its links and stops running, and a volume
+/// meter, passive or marked so, would have the daemon hold the microphone open.
+fn follow_recorder(
+    id: u32,
+    shared: &Arc<Shared>,
+    registry: &pw::registry::RegistryRc,
+    store: &Rc<RefCell<BTreeMap<u32, Followed>>>,
+) {
+    let global = pw::registry::GlobalObject {
+        id,
+        permissions: pw::permissions::PermissionFlags::empty(),
+        type_: pw::types::ObjectType::Node,
+        version: 0,
+        props: None::<pw::properties::PropertiesBox>,
+    };
+    let Ok(node) = registry.bind::<pw::node::Node, _>(&global) else {
+        return;
+    };
+    let owner = shared.clone();
+    // An event of a state change alone carries no properties.
+    let meter = Cell::new(false);
+    let listener = node
+        .add_listener_local()
+        .info(move |info| {
+            if info.change_mask().contains(pw::node::NodeChangeMask::PROPS) {
+                let is_true = |key| {
+                    info.props()
+                        .and_then(|props| props.get(key))
+                        .is_some_and(|value| value == "true")
+                };
+                meter.set(is_true("node.passive") || is_true("stream.monitor"));
+            }
+            let recording =
+                info.as_raw().state == pw::sys::pw_node_state_PW_NODE_STATE_RUNNING && !meter.get();
+            let changed = owner.state.lock().is_ok_and(|mut s| {
+                if recording {
+                    s.recording.insert(id)
+                } else {
+                    s.recording.remove(&id)
+                }
+            });
+            if changed {
+                owner.touch();
+            }
+        })
+        .register();
+    store.borrow_mut().insert(id, (listener, node));
+}
+
 /// `wpctl get-volume` reports the cube root of the first channel volume.
-fn volume_and_mute(pod: &Pod) -> Option<(f32, bool)> {
+fn volume_reading(pod: &Pod) -> Option<Reading> {
     let Value::Object(object) = bigsound_audio::pod_value(pod.as_bytes())? else {
         return None;
     };
     let mut volume = None;
+    let mut channels = 0;
     let mut mute = None;
+    let mut software = 1.0;
     for property in object.properties {
         match (property.key, property.value) {
             (pw::spa::sys::SPA_PROP_channelVolumes, Value::ValueArray(ValueArray::Float(v))) => {
                 volume = v.first().map(|linear| linear.max(0.0).cbrt());
+                channels = v.len();
+            }
+            (pw::spa::sys::SPA_PROP_softVolumes, Value::ValueArray(ValueArray::Float(v))) => {
+                software = v.first().copied().filter(|v| v.is_finite()).unwrap_or(1.0);
             }
             (pw::spa::sys::SPA_PROP_mute, Value::Bool(muted)) => mute = Some(muted),
             _ => {}
         }
     }
-    Some((volume.filter(|v| v.is_finite())?, mute?))
+    Some(Reading {
+        volume: volume.filter(|v| v.is_finite())?,
+        muted: mute?,
+        software,
+        channels,
+    })
 }
 
 /// Follow the core itself: its cookie identifies this graph generation, its
 /// `done` for our boot sequence is what makes the cache readable, and any error
-/// means a subscription failed, which leaves the view incomplete.
+/// but a node gone before it was bound means a subscription failed, which
+/// leaves the view incomplete.
 fn watch_core(
     core: &pw::core::CoreRc,
     boot: &Rc<RefCell<Option<pw::spa::utils::result::AsyncSeq>>>,
@@ -481,7 +692,10 @@ fn watch_core(
             }
         })
         .register();
-    let errors = bigsound_audio::listen_core_errors(core, move |_, _, _| {
+    let errors = bigsound_audio::listen_core_errors(core, move |_, result, _| {
+        if result == -libc::ENOENT {
+            return; // its removal comes from the registry
+        }
         // Any failed subscription makes our view incomplete: fail closed.
         if let Ok(mut s) = error_state.state.lock() {
             s.ready = false;
@@ -544,50 +758,17 @@ fn cache_link(s: &mut State, id: u32, props: &pw::spa::utils::dict::DictRef) -> 
     true
 }
 
-/// Bind the default-metadata object and follow `default.audio.source` on it.
-/// Returns false if binding or the follow-up sync fails, which leaves the cache
-/// unable to name a default and so must fail closed.
-///
-/// Binding happens while processing registry globals, AFTER the initial sync
-/// request. The extra sync waits for metadata's own initial properties rather
-/// than exposing an apparently ready but incomplete default.
-fn bind_default_metadata(
-    global: &pw::registry::GlobalObject<&pw::spa::utils::dict::DictRef>,
-    state: &Arc<Shared>,
-    registry: &pw::registry::RegistryRc,
-    core: &pw::core::CoreRc,
-    boot: &Rc<RefCell<Option<pw::spa::utils::result::AsyncSeq>>>,
-    store: &Rc<RefCell<BTreeMap<u32, Metadata>>>,
-) -> bool {
-    let Ok(proxy) = registry.bind::<pw::metadata::Metadata, _>(global) else {
+/// Keep `told`, the `capturing` text of metadata `id` (`None` once it is
+/// gone), and count it when it is new; whether it was.
+fn follow_capturing(s: &mut State, id: u32, told: Option<&str>) -> bool {
+    if s.capturing.get(&id).map(String::as_str) == told {
         return false;
+    }
+    match told {
+        Some(text) => s.capturing.insert(id, text.to_owned()),
+        None => s.capturing.remove(&id),
     };
-    let id = global.id;
-    let owner = state.clone();
-    let listener = proxy
-        .add_listener_local()
-        .property(move |subject, key, _, value| {
-            if subject == 0
-                && (key.is_none() || key == Some("default.audio.source"))
-                && let Ok(mut s) = owner.state.lock()
-            {
-                let name = if key.is_none() {
-                    None
-                } else {
-                    value.and_then(bigsound_audio::metadata_name)
-                };
-                s.defaults.insert(id, name);
-                drop(s);
-                owner.touch();
-            }
-            0
-        })
-        .register();
-    store.borrow_mut().insert(id, (listener, proxy));
-    let Ok(sequence) = core.sync(0) else {
-        return false;
-    };
-    *boot.borrow_mut() = Some(sequence);
+    s.capturing_revision += 1;
     true
 }
 
@@ -639,26 +820,116 @@ mod tests {
         s.defaults.insert(4, Some("usb".into()));
         assert_eq!(s.actuated().unwrap().node_id, 3);
     }
+    /// The rows: what is linked, which programs record, and whether that is
+    /// somebody recording the default microphone.
     #[test]
-    fn own_meter_never_counts_as_demand() {
-        let mut s = State {
-            ready: true,
-            ..State::default()
-        };
-        s.nodes.insert(1, (source(1, "alsa_input.mic"), true));
-        s.nodes.insert(
-            2,
+    fn only_recorders_of_the_microphone_count() {
+        const MIC: u32 = 1;
+        const OTHER: u32 = 2;
+        const METER: u32 = 3;
+        const PROGRAM: u32 = 4;
+        const EC_CAPTURE: u32 = 5;
+        const EC_SOURCE: u32 = 6;
+        type Row<'a> = (&'a str, &'a [(u32, u32)], &'a [u32], bool);
+        let rows: [Row; 9] = [
+            ("nothing linked", &[], &[], false),
+            ("its own meter", &[(MIC, METER)], &[], false),
             (
-                source(2, crate::services::audio_monitor::METER_NODE_NAME),
+                "a recorder",
+                &[(MIC, METER), (MIC, PROGRAM)],
+                &[PROGRAM],
+                true,
+            ),
+            ("a meter or a paused one", &[(MIC, PROGRAM)], &[], false),
+            (
+                "another microphone's",
+                &[(OTHER, PROGRAM)],
+                &[PROGRAM],
                 false,
             ),
+            ("the canceler loaded", &[(MIC, EC_CAPTURE)], &[], false),
+            (
+                "through the canceler",
+                &[(MIC, EC_CAPTURE), (EC_SOURCE, PROGRAM)],
+                &[PROGRAM],
+                true,
+            ),
+            (
+                "paused behind the canceler",
+                &[(MIC, EC_CAPTURE), (EC_SOURCE, PROGRAM)],
+                &[],
+                false,
+            ),
+            (
+                "the canceler of another microphone",
+                &[(OTHER, EC_CAPTURE), (EC_SOURCE, PROGRAM)],
+                &[PROGRAM],
+                false,
+            ),
+        ];
+        for (what, links, recording, expected) in rows {
+            let mut s = State {
+                ready: true,
+                cookie: Some(10),
+                ..State::default()
+            };
+            for (id, name, hardware) in [
+                (MIC, "alsa_input.mic", true),
+                (OTHER, "alsa_input.other", true),
+                (
+                    METER,
+                    crate::services::audio_monitor::METER_NODE_NAME,
+                    false,
+                ),
+                (PROGRAM, "Firefox", false),
+                (EC_CAPTURE, EC_CAPTURE_NODE_NAME, false),
+                (EC_SOURCE, EC_SOURCE_NAME, false),
+            ] {
+                s.nodes.insert(id, (source(id, name), hardware));
+            }
+            s.defaults.insert(9, Some("alsa_input.mic".into()));
+            s.links.extend((20..).zip(links.iter().copied()));
+            s.recording.extend(recording);
+            assert_eq!(s.has_consumer(), expected, "{what}");
+            s.ready = false;
+            assert!(!s.has_consumer(), "{what}, with half a graph");
+        }
+    }
+
+    /// Guards: regression: a new `capturing` text left uncounted, the revision the level daemon
+    /// reads its bounds again on.
+    #[test]
+    fn capturing_revision_counts_new_text() {
+        let mut s = State::default();
+        assert!(follow_capturing(&mut s, 7, Some("{}")));
+        assert!(!follow_capturing(&mut s, 7, Some("{}")));
+        assert!(follow_capturing(
+            &mut s,
+            7,
+            Some(r#"{"mic":{"graph":"voice"}}"#)
+        ));
+        assert!(follow_capturing(&mut s, 7, None));
+        assert!(!follow_capturing(&mut s, 7, None));
+        assert_eq!((s.capturing_revision, s.capturing.len()), (3, 0));
+    }
+
+    /// What the script tells of one microphone, keyed by its name alone or
+    /// with its Route, and nothing once its entry is gone.
+    #[test]
+    fn told_reads_one_microphone() {
+        let mut s = State::default();
+        assert_eq!(s.told("alsa_input.a"), None);
+        let both = r#"{"alsa_input.a::mic": {"graph": "voice", "calibrating": true},
+                      "alsa_input.b": {"graph": "original"}}"#;
+        follow_capturing(&mut s, 7, Some(both));
+        assert!(s.told("alsa_input.a").is_some_and(|told| told.calibrating));
+        let b = s.told("alsa_input.b").expect("the second microphone");
+        assert_eq!((b.graph.as_str(), b.calibrating), ("original", false));
+        follow_capturing(
+            &mut s,
+            7,
+            Some(r#"{"alsa_input.b": {"graph": "original"}}"#),
         );
-        s.links.insert(3, (1, 2));
-        assert!(!s.has_consumer());
-        s.nodes.insert(4, (source(4, "Firefox"), false));
-        s.links.insert(5, (1, 4));
-        assert!(s.has_consumer());
-        s.ready = false;
-        assert!(!s.has_consumer());
+        assert_eq!(s.told("alsa_input.a"), None);
     }
 }

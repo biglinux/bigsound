@@ -229,10 +229,16 @@ msgstr "Не удалось прочитать настройки BigSound"
 msgid "BigSound could not read its settings."
 msgstr "BigSound не удалось прочитать свои настройки."
 
-msgid "BigSound reads its settings and the sound service to adjust the sound."
+msgid "Try again. If it stays like this, update BigSound: a newer one may have saved these settings. The support report says what is wrong."
 msgstr ""
-"BigSound считывает свои настройки и данные звуковой службы, чтобы "
-"настраивать звук."
+"Попробуйте снова. Если ничего не изменится, обновите BigSound: возможно, эти "
+"настройки сохранила более новая версия. В отчёте для поддержки указано, что "
+"не так."
+
+msgid "Restart the computer. If the sound still does not come back, open the support report."
+msgstr ""
+"Перезагрузите компьютер. Если звук всё равно не вернётся, откройте отчёт для "
+"поддержки."
 
 msgid "Try again"
 msgstr "Повторить"
@@ -291,6 +297,10 @@ msgid ""
 msgstr ""
 "Звуковая служба не загрузила конфигурацию BigSound, поэтому ни одно "
 "устройство не обрабатывается."
+
+msgid "BigSound was updated. Restart the sound service to finish the update."
+msgstr ""
+"BigSound обновлён. Перезапустите звуковую службу, чтобы завершить обновление."
 
 msgid "{modules} stopped working on a device: its sound plays without them."
 msgstr ""
@@ -694,18 +704,13 @@ msgstr ""
 "невозможно."
 
 msgid ""
-"System-wide audio processing for BigCommunity. A Rust DSP chain runs inside "
-"the output device in use: bass and treble harmonics, stereo width, depth for "
-"speakers and headphones, a twelve-point equalizer and a peak limiter, tuned "
-"for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
-"cleans the voices of the programs you choose."
+"Makes speakers, headphones and the TV sound fuller and clearer, each with "
+"settings of its own, and removes noise from your microphone and from the "
+"voices of the programs you choose."
 msgstr ""
-"Общесистемная обработка звука для BigCommunity. Цепочка DSP на Rust работает "
-"внутри используемого устройства вывода: гармоники баса и высоких частот, "
-"ширина стерео, глубина для колонок и наушников, эквалайзер с двенадцатью "
-"точками и пиковый лимитер, настроенные для динамиков ноутбука, наушников, "
-"Bluetooth, телевизора и настольных колонок. Также очищает голоса в выбранных "
-"вами программах."
+"Делает звук колонок, наушников и телевизора более насыщенным и чистым, для "
+"каждого со своими настройками, и убирает шум из вашего микрофона и из голосов "
+"в выбранных вами программах."
 
 # === About dialog credit section titles ===
 msgid "Sound processing techniques (DSP)"
@@ -865,12 +870,10 @@ msgstr "Отменить"
 msgid "Save as profile"
 msgstr "Сохранить как профиль"
 
-msgid ""
-"Keeps the optimization, the depth, the quick and advanced settings, the "
-"equalizer and the depth simulation. Volumes and devices are left out."
+msgid "Keeps the type of device and what you changed in Adjust to my taste. Volumes and devices are left out."
 msgstr ""
-"Сохраняет оптимизацию, глубину, быстрые и расширенные настройки, эквалайзер "
-"и имитацию глубины. Громкость и устройства не сохраняются."
+"Сохраняет тип устройства и то, что вы изменили в разделе «Настроить на свой "
+"вкус». Громкость и устройства не сохраняются."
 
 msgid "Save"
 msgstr "Сохранить"
@@ -936,6 +939,9 @@ msgstr "Звук словно идёт спереди, более открыты
 msgid "Fuller sound from the front, each side in its place"
 msgstr "Более полный звук спереди, каждая сторона на своём месте"
 
+msgid "Works with 5.1 and 7.1 sound"
+msgstr "Работает со звуком 5.1 и 7.1"
+
 msgid "Reload"
 msgstr "Загрузить заново"
 
@@ -979,12 +985,17 @@ msgstr "Параметры «{preset}»"
 msgid "Profile saved by you"
 msgstr "Профиль, сохранённый вами"
 
-msgid ""
-"The system output is not a sound card or Bluetooth device. Choose one in the"
-" system sound menu."
+msgid "The output in use is not a sound card or Bluetooth device. Choose another one above."
 msgstr ""
-"Системный выход — не звуковая карта и не Bluetooth-устройство. Выберите одно"
-" из них в системном меню звука."
+"Используемый выход — не звуковая карта и не Bluetooth-устройство. Выберите "
+"другой выше."
+
+msgid ""
+"The output in use is {program}'s, so BigSound does not process the sound. "
+"Choose another one above."
+msgstr ""
+"Используемый выход принадлежит программе {program}, поэтому BigSound не "
+"обрабатывает звук. Выберите другой выше."
 
 msgid "Back to the default of {target}"
 msgstr "Сбросить к стандартным настройкам «{target}»"
@@ -1045,6 +1056,20 @@ msgstr "Высокое качество"
 
 msgid "Cleans the voice better"
 msgstr "Лучше очищает голос"
+
+msgid "Maximum"
+msgstr "Максимальное"
+
+msgid "Removes everything but the voice; needs a fast processor"
+msgstr "Убирает всё, кроме голоса; нужен быстрый процессор"
+
+#: crates/gtk-app/src/programs.rs
+msgid "Maximum (GPU)"
+msgstr "Максимальное (GPU)"
+
+#: crates/gtk-app/src/programs.rs
+msgid "Removes everything but the voice; needs a graphics card with Vulkan 1.3"
+msgstr "Убирает всё, кроме голоса; нужна видеокарта с Vulkan 1.3"
 
 msgid "Joins both sides into one and uses half the processing"
 msgstr "Объединяет обе стороны в одну и вдвое снижает нагрузку"
@@ -1529,9 +1554,6 @@ msgctxt "echo cancellation"
 msgid "Off"
 msgstr "Выключено"
 
-msgid "Microphone filters"
-msgstr "Фильтры микрофонов"
-
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
 msgstr "Громкость для вашего голоса"
@@ -1613,6 +1635,20 @@ msgstr "Звук микрофона пропал на 3 секунды"
 msgid "The microphone changed while it listened"
 msgstr "Микрофон сменился во время прослушивания"
 
+msgid "The microphone is muted or its volume is at zero. Raise the volume and try again."
+msgstr ""
+"Микрофон выключен или его громкость равна нулю. Прибавьте громкость и "
+"попробуйте снова."
+
+msgid "The volume was changed while it listened"
+msgstr "Громкость изменилась во время прослушивания"
+
+msgid "Another volume adjustment is running"
+msgstr "Уже выполняется другая настройка громкости"
+
+msgid "Too little voice was heard: keep talking until the bar fills"
+msgstr "Голоса было слышно слишком мало: продолжайте говорить, пока полоса не заполнится"
+
 msgid "The microphone app could not adjust the volume"
 msgstr "Программе микрофона не удалось настроить громкость"
 
@@ -1631,8 +1667,100 @@ msgstr ""
 msgid "The microphone app printed no result"
 msgstr "Программа микрофона не выдала результат"
 
-msgid "Follow my voice"
-msgstr "Следовать за моим голосом"
+msgid "Automatic tone"
+msgstr "Автоматический тембр"
+
+msgid "Learns your voice on this microphone and corrects a boomy, muffled or harsh sound in the next recordings"
+msgstr ""
+"Запоминает ваш голос на этом микрофоне и исправляет гулкий, глухой или резкий "
+"звук в следующих записях"
+
+msgid "A microphone setting changed during the recording. Try again and change nothing until it ends."
+msgstr ""
+"Во время записи изменилась настройка микрофона. Попробуйте снова и ничего не "
+"меняйте до её окончания."
+
+msgid "Applies when the enhancements are on"
+msgstr "Действует, когда улучшения включены"
+
+msgid "BigSound keeps at most {count} profiles. Delete one and import again."
+msgstr ""
+"Максимум профилей в BigSound: {count}. Удалите один и импортируйте снова."
+
+msgid "{name} is ready. Start the music or the video and look here again."
+msgstr "{name}: всё готово. Включите музыку или видео и снова посмотрите сюда."
+
+msgid "No program is playing"
+msgstr "Ни одна программа ничего не воспроизводит"
+
+msgid "{program} is at 0%"
+msgstr "{program}: громкость 0%"
+
+msgid "Set it to {base}%"
+msgstr "Установить {base}%"
+
+msgid "That low, the sound may play and not be heard."
+msgstr "При такой низкой громкости звук может идти, но его не будет слышно."
+
+msgid "The microphone stopped sending sound. Check that it is connected and try again."
+msgstr ""
+"Микрофон перестал передавать звук. Проверьте, что он подключён, и попробуйте "
+"снова."
+
+msgid "The volume of {name} is at {percent}%"
+msgstr "{name}: громкость {percent}%"
+
+msgid "Volume at 0%"
+msgstr "Громкость 0%"
+
+msgid "Your voice is being recorded in another window. Try again when it ends."
+msgstr ""
+"Ваш голос записывается в другом окне. Попробуйте снова, когда запись "
+"закончится."
+
+msgid "Name"
+msgstr "Имя"
+
+msgid "Original name"
+msgstr "Исходное имя"
+
+msgid "Change and restart"
+msgstr "Изменить и перезапустить"
+
+msgid "Every program shows the new name once the sound service restarts. The sound stops for a moment: finish calls and recordings first."
+msgstr ""
+"Все программы покажут новое имя после перезапуска звуковой службы. Звук на "
+"мгновение прервётся: сначала завершите звонки и записи."
+
+msgid "Low volume, sound in the wrong place or no sound at all"
+msgstr "Низкая громкость, звук не там, где нужно, или звука нет совсем"
+
+msgid "Sound"
+msgstr "Звук"
+
+msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
+msgstr ""
+"Запоминает тембр вашего голоса и сохраняет его в файле {file}. Он никуда не "
+"отправляется."
+
+msgid "Adjust the volume automatically"
+msgstr "Настраивать громкость автоматически"
+
+msgid "Keep the volume between two limits"
+msgstr "Удерживать громкость между двумя пределами"
+
+msgid "While it is automatic, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
+msgstr "При автоматической настройке громкость не поднимается выше 100%, а на микрофоне без собственной регулировки громкости остаётся на 100%"
+
+msgid "Keeps your voice at an even loudness"
+msgstr "Поддерживает ровную громкость вашего голоса"
+
+msgid "The volume stays where you leave it"
+msgstr "Громкость остаётся такой, какой вы её оставили"
+
+msgid "Optional: measure your voice to start from the right volume"
+msgstr ""
+"Необязательно: измерьте свой голос, чтобы начать с подходящей громкости"
 
 msgid "Minimum volume (%)"
 msgstr "Минимальная громкость (%)"
@@ -1642,12 +1770,6 @@ msgstr "Максимальная громкость (%)"
 
 msgid "Apply volume limits"
 msgstr "Применять пределы громкости"
-
-msgid "Moves the volume with your voice, between two limits"
-msgstr "Меняет громкость вслед за вашим голосом в заданных пределах"
-
-msgid "Adjust the volume first"
-msgstr "Сначала настройте громкость"
 
 msgid "Follows your voice between {low}% and {high}%"
 msgstr "Следует за вашим голосом в пределах от {low}% до {high}%"
@@ -2445,11 +2567,11 @@ msgstr ""
 "каждой видны громкость и место воспроизведения."
 
 #, rust-format
-msgid "{count} using the microphone"
-msgid_plural "{count} using the microphone"
-msgstr[0] "Использует микрофон: {count}"
-msgstr[1] "Используют микрофон: {count}"
-msgstr[2] "Используют микрофон: {count}"
+msgid "{count} on the microphone"
+msgid_plural "{count} on the microphone"
+msgstr[0] "На микрофоне: {count}"
+msgstr[1] "На микрофоне: {count}"
+msgstr[2] "На микрофоне: {count}"
 
 msgid "Only my voice"
 msgstr "Только мой голос"
@@ -2512,11 +2634,10 @@ msgstr "Подготовка микрофона…"
 msgid "Your voice was recorded"
 msgstr "Ваш голос записан"
 
-msgid ""
-"From now on, only your voice gets through. The recording stays on this "
-"computer only."
+msgid "Only my voice turns on with it. The recording stays on this computer only."
 msgstr ""
-"Теперь проходит только ваш голос. Запись хранится только на этом компьютере."
+"Вместе с этим включится фильтр «Только мой голос». Запись хранится только на "
+"этом компьютере."
 
 msgid "Your voice was not recorded"
 msgstr "Ваш голос не записан"
@@ -2967,12 +3088,6 @@ msgid ""
 msgstr ""
 "Полоса заполняется, пока вы говорите. Учитывается только ваш голос: фильтр "
 "шума и детектор голоса включены, пока настраивается громкость."
-
-msgid "Voice heard"
-msgstr "Голос услышан"
-
-msgid "Setting the volume…"
-msgstr "Настройка громкости…"
 
 msgctxt "volume"
 msgid "Muted"
@@ -3839,8 +3954,8 @@ msgstr[0] "Осталась примерно {count} минута"
 msgstr[1] "Осталось примерно {count} минуты"
 msgstr[2] "Осталось примерно {count} минут"
 
-msgid "Open on a page: listen, speak, programs or devices"
-msgstr "Открыть на странице: listen, speak, programs или devices"
+msgid "Open on a page: listen, speak, programs, devices or help"
+msgstr "Открыть на странице: listen, speak, programs, devices или help"
 
 msgid "The sound service went down {count} time in the last minute"
 msgid_plural "The sound service went down {count} times in the last minute"
@@ -3855,9 +3970,11 @@ msgid "Even out speech and equalizer"
 msgstr "Выравнивание речи и эквалайзер"
 
 msgid ""
-"Brings loud and quiet speech closer together, as a compressor does. At 0 % it"
-" is off."
-msgstr "Сближает громкую и тихую речь, как компрессор. При 0 % выключено."
+"Brings your voice to the ideal volume, as on the radio: raises it when it is"
+" low and lowers it when it is loud. At 0% it is off."
+msgstr ""
+"Доводит ваш голос до идеальной громкости, как на радио: усиливает, когда он "
+"тихий, и ослабляет, когда он громкий. При 0% функция выключена."
 
 msgid "What Even out does"
 msgstr "Что делает Выравнивание"
@@ -3944,6 +4061,13 @@ msgstr "Включить улучшения"
 
 msgid "Turn on the enhancements on Listen to hear these settings."
 msgstr "Включите улучшения в разделе «Слушать», чтобы услышать эти настройки."
+
+msgid "More than two channels: BigSound plays each one as it comes"
+msgstr ""
+"Больше двух каналов: BigSound воспроизводит каждый таким, какой он есть"
+
+msgid "BigSound corrects only outputs with two channels"
+msgstr "BigSound корректирует только выходы с двумя каналами"
 
 msgid "No enhancements: night mode, equalizer and adjustments are off"
 msgstr "Без улучшений: ночной режим, эквалайзер и подстройки выключены"
@@ -4178,6 +4302,22 @@ msgstr[2] "Записывают звук: {count}"
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DFN3: light on the processor"
 msgstr "ИИ-модель DFN3: щадит процессор"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model Voice Isolator: removes everything but your voice, using about 4 processor cores"
+msgstr "ИИ-модель Voice Isolator: убирает всё, кроме вашего голоса, используя около 4 ядер процессора"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Pause in silence"
+msgstr "Пауза при тишине"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Saves processing and battery while no one speaks. A very quiet voice may be cut."
+msgstr "Экономит ресурсы процессора и заряд батареи, пока никто не говорит. Очень тихий голос может обрезаться."
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model Voice Isolator: removes everything but your voice, using the graphics card"
+msgstr "ИИ-модель Voice Isolator: убирает всё, кроме вашего голоса, используя видеокарту"
 
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DPDFNet: removes more noise, using about 5 times the processor"

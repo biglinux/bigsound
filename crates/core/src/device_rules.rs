@@ -5,7 +5,8 @@
 //! removed takes effect once it restarts.
 //!
 //! A file is BigSound's while it holds exactly the rule written: one
-//! changed by hand is reported and left alone.
+//! changed by hand is reported and left alone, but for a device's name, which
+//! the next one given replaces.
 
 use crate::state_files::read_regular_file;
 use big_os_kit::settings::config_home;
@@ -23,6 +24,13 @@ const RULE_LIMIT: usize = 4096;
 
 /// The longest node name a rule is written for.
 const NODE_LIMIT: usize = 240;
+
+/// The start of the name of the file with a device's given name.
+const NAME_PREFIX: &str = "50-bigsound-name-";
+
+/// The longest name given to a device, in characters: it is drawn beside a
+/// volume.
+pub const GIVEN_NAME_LIMIT: u16 = 60;
 
 /// What a rule changes on its device.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -70,6 +78,21 @@ fn rule(node: &str, adjustment: Adjustment) -> String {
         Adjustment::Headroom => format!("api.alsa.headroom = {HEADROOM}"),
         Adjustment::KeepAwake => String::from("session.suspend-timeout-seconds = 0"),
     };
+    rule_setting(node, &property)
+}
+
+/// The rule that calls `node` by `name`: in `node.description` for every
+/// program, and in a property of BigSound's own, which tells a given name from
+/// the driver's.
+fn name_rule(node: &str, name: &str) -> String {
+    let quoted = serde_json::Value::from(name);
+    rule_setting(
+        node,
+        &format!("node.description = {quoted} bigsound.given-name = {quoted}"),
+    )
+}
+
+fn rule_setting(node: &str, property: &str) -> String {
     format!(
         "# Written by BigSound at your request. Remove this file to undo it.\n\
          monitor.alsa.rules = [\n  {{\n    matches = [ {{ node.name = \"{node}\" }} ]\n    \
@@ -130,6 +153,43 @@ fn set_in(directory: &Path, node: &str, adjustment: Adjustment, wanted: bool) ->
 /// Those of [`in_force`], and when writing or removing the file fails.
 pub fn set(node: &str, adjustment: Adjustment, wanted: bool) -> Result<(), Error> {
     set_in(&directory(), node, adjustment, wanted)
+}
+
+fn give_name_in(directory: &Path, node: &str, name: Option<&str>) -> Result<(), Error> {
+    if !offered(node) {
+        return Err(Error::new(
+            ErrorKind::InvalidInput,
+            format!("no rule is written for the node {node:?}"),
+        ));
+    }
+    let path = directory.join(format!("{NAME_PREFIX}{node}.conf"));
+    let Some(name) = name else {
+        return match std::fs::remove_file(&path) {
+            Err(error) if error.kind() != ErrorKind::NotFound => Err(error),
+            _ => Ok(()),
+        };
+    };
+    let length = name.chars().count();
+    if length == 0 || length > usize::from(GIVEN_NAME_LIMIT) || name.contains(char::is_control) {
+        return Err(Error::new(
+            ErrorKind::InvalidInput,
+            "a device's name is one line of 1 to 60 characters",
+        ));
+    }
+    std::fs::create_dir_all(directory)?;
+    atomic_write_private(&path, name_rule(node, name).as_bytes())
+}
+
+/// Call `node` by `name` in every program, or by its driver's name again
+/// (`None`).
+///
+/// # Errors
+///
+/// When `node` is not [`offered`], when `name` is empty, longer than
+/// [`GIVEN_NAME_LIMIT`] or has a control character, and when the file cannot
+/// be written or removed.
+pub fn give_name(node: &str, name: Option<&str>) -> Result<(), Error> {
+    give_name_in(&directory(), node, name)
 }
 
 fn every_in_force_in(directory: &Path) -> Result<Vec<(String, Adjustment)>, Error> {
@@ -245,6 +305,30 @@ mod tests {
             "monitor.alsa.rules = []\n"
         );
         assert!(every_in_force_in(directory).unwrap().is_empty());
+    }
+
+    /// A given name reaches the rule quoted, whatever it holds, and goes with
+    /// its file. Oracle: SPA-JSON takes JSON's strings.
+    #[test]
+    fn given_name_written_and_removed() {
+        let scratch = tempfile::tempdir().unwrap();
+        let directory = scratch.path().join("wireplumber.conf.d");
+        let path = directory.join(format!("{NAME_PREFIX}{NODE}.conf"));
+        give_name_in(&directory, NODE, Some("Caixa \"da\" sala \\ TV")).unwrap();
+        let written = std::fs::read_to_string(&path).unwrap();
+        for property in ["node.description", "bigsound.given-name"] {
+            let line = format!(r#"{property} = "Caixa \"da\" sala \\ TV""#);
+            assert!(written.contains(&line), "{written}");
+        }
+        let long = "x".repeat(usize::from(GIVEN_NAME_LIMIT) + 1);
+        for refused in ["", "two\nlines", &long] {
+            assert!(give_name_in(&directory, NODE, Some(refused)).is_err());
+        }
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), written);
+        assert!(give_name_in(&directory, "bluez_output.00_11.1", Some("x")).is_err());
+        give_name_in(&directory, NODE, None).unwrap();
+        give_name_in(&directory, NODE, None).unwrap();
+        assert!(!path.exists());
     }
 
     /// Only a sound card's node with a plain name: a quote, a path or a

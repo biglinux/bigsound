@@ -56,3 +56,6 @@ pub mod gain_policy;
 
 /// Automatic mic-level control loop (off-RT; drives the policy + source volume).
 pub mod agc;
+
+/// The automatic equalizer: a curve learned from the voice on each microphone.
+pub mod voice_curve;

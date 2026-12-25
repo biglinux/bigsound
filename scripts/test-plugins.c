@@ -5,6 +5,9 @@
  * shared, read by the test), the name of the thread that ran it last and
  * the samples it ran on. The test takes differences between two readings.
  *
+ * test_exit ends the process that starts it, as a plugin that crashes in
+ * its instantiate does.
+ *
  * Build: cc -O2 -shared -fPIC -o test-plugins.so test-plugins.c
  */
 #define _GNU_SOURCE
@@ -100,6 +103,13 @@ static const LADSPA_PortRangeHint HINTS[N_PORTS] = {
 	{ LADSPA_HINT_BOUNDED_BELOW | LADSPA_HINT_BOUNDED_ABOVE | LADSPA_HINT_DEFAULT_0, 0, 100 },
 };
 
+static LADSPA_Handle exit_at_start(const LADSPA_Descriptor *descriptor, unsigned long rate)
+{
+	(void)descriptor;
+	(void)rate;
+	_exit(1);
+}
+
 static const LADSPA_Descriptor PROBE = {
 	.UniqueID = 4270101, .Label = "test_probe", .Name = "test_probe", .Maker = "BigSound tests",
 	.Copyright = "GPL-3.0-or-later", .PortCount = N_PORTS, .PortDescriptors = PORTS,
@@ -107,7 +117,14 @@ static const LADSPA_Descriptor PROBE = {
 	.connect_port = connect_port, .run = run, .cleanup = cleanup,
 };
 
+static const LADSPA_Descriptor EXIT = {
+	.UniqueID = 4270102, .Label = "test_exit", .Name = "test_exit", .Maker = "BigSound tests",
+	.Copyright = "GPL-3.0-or-later", .PortCount = N_PORTS, .PortDescriptors = PORTS,
+	.PortNames = NAMES, .PortRangeHints = HINTS, .instantiate = exit_at_start,
+	.connect_port = connect_port, .run = run, .cleanup = cleanup,
+};
+
 const LADSPA_Descriptor *ladspa_descriptor(unsigned long index)
 {
-	return index == 0 ? &PROBE : NULL;
+	return index == 0 ? &PROBE : index == 1 ? &EXIT : NULL;
 }

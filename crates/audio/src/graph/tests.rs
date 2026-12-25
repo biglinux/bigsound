@@ -6,6 +6,7 @@ fn node(id: GlobalId, kind: NodeKind, name: &str) -> Node {
         id,
         serial: Some(u64::from(id) + 1000),
         kind,
+        state: NodeState::Running,
         name: name.to_owned(),
         label: name.to_owned(),
         ..Node::default()
@@ -74,6 +75,11 @@ fn sink_in_use_while_playing() {
     assert!(graph.is_in_use(2));
     // The recorder is not use of the speakers; it is use of their output.
     assert!(!graph.is_in_use(3));
+    // A program paused keeps its link.
+    graph.set_state(1, NodeState::Suspended);
+    assert!(!graph.is_in_use(2), "the player is paused");
+    graph.set_state(1, NodeState::Running);
+    assert!(graph.is_in_use(2));
     graph.remove(1);
     assert!(!graph.is_in_use(2), "the player left and the sink is idle");
 }
@@ -301,9 +307,11 @@ fn pinned_device_by_serial_or_name() {
 
     graph.set_target(1, Some("-1".to_owned()));
     assert_eq!(graph.pinned_to(1), None);
+    assert_eq!(graph.sent_to(1), None);
 
     graph.set_target(1, Some("9999".to_owned()));
     assert_eq!(graph.pinned_to(1), None, "unplugged plays on the default");
+    assert_eq!(graph.sent_to(1), Some("9999"), "and is still sent there");
 }
 
 /// Each program on the crate knows its own taps and tones by the identity it
@@ -328,6 +336,7 @@ fn only_our_own_nodes_are_ours() {
         ("obs", Some(BIGSOUND.app_id), &BIGSOUND, true),
         ("obs", None, &BIGSOUND, false),
         (crate::TEST_TONE_NODE, None, &BIGSOUND, true),
+        (crate::VOLUME_CLICK_NODE, None, &BIGSOUND, true),
         ("bigshell.meter.3", None, &SHELL, true),
         ("bigsound.meter", None, &SHELL, false),
         ("bigsound.meter", Some(BIGSOUND.app_id), &SHELL, false),
@@ -933,4 +942,21 @@ fn program_name_skips_empty_names() {
     assert_eq!(program(Some(""), Some("recorder")), "recorder");
     assert_eq!(program(None, Some("")), "label");
     assert_eq!(program(None, None), "label");
+}
+
+/// The driver's placeholder names no screen; a screen's own nick does.
+#[test]
+fn placeholder_names_no_screen() {
+    let mut sink = node(1, NodeKind::Sink, "alsa_output.hdmi");
+    for (nick, wanted) in [
+        (None, None),
+        (Some(" "), None),
+        (Some("HDMI 1"), None),
+        (Some("HDMI"), None),
+        (Some("HDMI TV"), Some("HDMI TV")),
+        (Some("DELL U2720Q "), Some("DELL U2720Q")),
+    ] {
+        sink.nick = nick.map(str::to_owned);
+        assert_eq!(sink.screen_name().as_deref(), wanted, "{nick:?}");
+    }
 }

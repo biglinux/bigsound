@@ -28,7 +28,6 @@ use crate::{Error, confine, hrir, sofa};
 use big_os_kit::subprocess::{BigSubprocessError, BigSubprocessOutputMode, BigSubprocessSpec};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 /// The largest SOFA file accepted: SADIE II's 48 kHz sets are 36 MB.
@@ -258,6 +257,9 @@ pub fn grid_files() -> Vec<String> {
 /// Remove from stored model `sha256` the sets of the natural voicing, which
 /// no depth plays.
 pub fn remove_retired_sets(sha256: &str) {
+    if !valid_sha256(sha256) {
+        return;
+    }
     let model = dir().join(sha256);
     for angle in Angle::grid() {
         let _ = std::fs::remove_file(model.join(set_file(angle, "natural")));
@@ -331,26 +333,29 @@ fn failed(what: &str, path: &Path, e: std::io::Error) -> Error {
     Error::Failed(format!("{what} {}: {e}", path.display()))
 }
 
-/// A new, empty directory in `models`, for the sets of model `sha256`
-/// while they are built. Its name starts with a dot, which [`list`] skips.
-fn building_dir(models: &Path, sha256: &str) -> Result<PathBuf, Error> {
-    static NEXT: AtomicU64 = AtomicU64::new(0);
+/// A folder of this process in `models`, for a model while it is built, gone
+/// when dropped; one of a process killed meanwhile goes too. Its name starts
+/// with a dot, which [`list`] skips.
+fn staging(models: &Path) -> Result<big_os_kit::file_io::OwnedPrivateDirectory, Error> {
     let mut builder = std::fs::DirBuilder::new();
     std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
     builder
         .recursive(true)
         .create(models)
         .map_err(|e| failed("creating", models, e))?;
-    let building = models.join(format!(
-        ".{sha256}.{}-{}",
-        std::process::id(),
-        NEXT.fetch_add(1, Ordering::Relaxed)
-    ));
+    big_os_kit::file_io::OwnedPrivateDirectory::create(models, ".building")
+        .map_err(|e| failed("creating a folder in", models, e))
+}
+
+/// A new, empty folder in `staging` for the builder to write the sets in.
+fn sets_folder(staging: &Path) -> Result<PathBuf, Error> {
+    let folder = staging.join("sets");
+    let mut builder = std::fs::DirBuilder::new();
+    std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
     builder
-        .recursive(false)
-        .create(&building)
-        .map_err(|e| failed("creating", &building, e))?;
-    Ok(building)
+        .create(&folder)
+        .map_err(|e| failed("creating", &folder, e))?;
+    Ok(folder)
 }
 
 /// [`add`] into `models`, the sets built by `builder` within `timeout`.
@@ -366,30 +371,34 @@ fn store(
     if let Some(stored) = find_in(models, &sha256) {
         return Ok(stored);
     }
-    let building = building_dir(models, &sha256)?;
+    let staging = staging(models)?;
+    let building = sets_folder(staging.path())?;
     // The builder may write anywhere in `building`, so the SOFA file it
     // reads waits beside it and moves in once the sets are built.
-    let input = building.with_added_extension("sofa");
-    let result = (|| {
-        std::fs::write(&input, bytes).map_err(|e| failed("writing", &input, e))?;
-        build_in_child(builder, &input, &building, timeout)?;
-        let sofa = building.join("head.sofa");
-        big_os_kit::file_io::rename(&input, &sofa).map_err(|e| failed("storing", &sofa, e))?;
-        let named = building.join("name");
-        std::fs::write(&named, name).map_err(|e| failed("writing", &named, e))?;
-        let model = models.join(&sha256);
-        match big_os_kit::file_io::rename(&building, &model) {
-            Ok(()) => Ok(()),
-            // Loaded at the same time by another program, which won.
-            Err(_) if find_in(models, &sha256).is_some() => Ok(()),
-            Err(e) => Err(failed("storing", &model, e)),
+    let input = staging.path().join("head.sofa");
+    std::fs::write(&input, bytes).map_err(|e| failed("writing", &input, e))?;
+    build_in_child(builder, &input, &building, timeout)?;
+    let sofa = building.join("head.sofa");
+    big_os_kit::file_io::rename(&input, &sofa).map_err(|e| failed("storing", &sofa, e))?;
+    let named = building.join("name");
+    std::fs::write(&named, name).map_err(|e| failed("writing", &named, e))?;
+    let model = models.join(&sha256);
+    // Another program storing the same model waits, so neither removes what
+    // the other has just moved in.
+    let lock = models.join(".lock");
+    let storing =
+        big_os_kit::file_io::open_lock_file(&lock).map_err(|e| failed("opening", &lock, e))?;
+    storing.lock().map_err(|e| failed("locking", &lock, e))?;
+    // A directory without its SOFA file or name is what an interrupted
+    // removal left: it would refuse the model for good.
+    if find_in(models, &sha256).is_none() {
+        if let Err(e) = std::fs::remove_dir_all(&model)
+            && e.kind() != std::io::ErrorKind::NotFound
+        {
+            return Err(failed("removing", &model, e));
         }
-    })();
-    // What is left is a part of a model; the failure to report is the
-    // building's own.
-    let _ = std::fs::remove_file(&input);
-    let _ = std::fs::remove_dir_all(&building);
-    result?;
+        big_os_kit::file_io::rename(&building, &model).map_err(|e| failed("storing", &model, e))?;
+    }
     find_in(models, &sha256)
         .ok_or_else(|| Error::Failed(format!("{sha256} is incomplete after building")))
 }
@@ -397,20 +406,17 @@ fn store(
 /// [`ensure_sets`] for model `sha256` stored in `models`, which lacks them.
 fn rebuild(models: &Path, builder: &Path, timeout: Duration, sha256: &str) -> Result<(), Error> {
     let model = models.join(sha256);
-    let building = building_dir(models, sha256)?;
-    let result = (|| {
-        build_in_child(builder, &model.join("head.sofa"), &building, timeout)?;
-        for file in grid_files() {
-            let (from, to) = (building.join(&file), model.join(&file));
-            big_os_kit::file_io::rename(&from, &to).map_err(|e| failed("storing", &to, e))?;
-        }
-        for former in ["hrir-natural.wav", "hrir-intense.wav"] {
-            let _ = std::fs::remove_file(model.join(former));
-        }
-        Ok(())
-    })();
-    let _ = std::fs::remove_dir_all(&building);
-    result
+    let staging = staging(models)?;
+    let building = sets_folder(staging.path())?;
+    build_in_child(builder, &model.join("head.sofa"), &building, timeout)?;
+    for file in grid_files() {
+        let (from, to) = (building.join(&file), model.join(&file));
+        big_os_kit::file_io::rename(&from, &to).map_err(|e| failed("storing", &to, e))?;
+    }
+    for former in ["hrir-natural.wav", "hrir-intense.wav"] {
+        let _ = std::fs::remove_file(model.join(former));
+    }
+    Ok(())
 }
 
 /// Run [`build`] on `sofa` into `out` in a child of `builder`, in a process
@@ -478,6 +484,12 @@ pub(crate) fn sets(bytes: &[u8], angles: &[Angle]) -> Result<Vec<[hrir::Paths; 2
         .map(|&angle| pair(angle))
         .collect::<Result<Vec<_>, _>>()?;
     drop(sofa);
+    voiced(&measured)
+}
+
+/// The sets of each of [`VOICINGS`] of the pairs `measured`; see [`sets`]
+/// for the refusals.
+fn voiced(measured: &[hrir::Paths]) -> Result<Vec<[hrir::Paths; 2]>, String> {
     if measured.iter().flatten().flatten().all(|x| *x == 0.0) {
         return Err("the file's measurements in front of the head are silent".into());
     }
@@ -631,6 +643,18 @@ mod tests {
         }
     }
 
+    /// Measurements that are silent or not finite are refused, not played.
+    #[test]
+    fn unusable_measurements_refused() {
+        let flat = |value: f64| [const { Vec::new() }; 4].map(|_: Vec<f64>| vec![value; 256]);
+        let silent = voiced(&[flat(0.0)]).unwrap_err();
+        assert!(silent.contains("silent"), "{silent}");
+        let mut broken = flat(0.5);
+        broken[0][7] = f64::NAN;
+        let unusable = voiced(&[broken]).unwrap_err();
+        assert!(unusable.contains("no usable response"), "{unusable}");
+    }
+
     #[test]
     fn damaged_files_are_refused() {
         let angles: Vec<Angle> = Angle::grid().collect();
@@ -646,6 +670,13 @@ mod tests {
         let scratch = tempfile::tempdir().unwrap();
         std::fs::write(scratch.path().join("head.sofa"), b"sofa").unwrap();
         let elsewhere = scratch.path().to_str().unwrap();
+        let retired = scratch
+            .path()
+            .join(set_file(Angle::grid().next().unwrap(), "natural"));
+        std::fs::write(&retired, b"kept").unwrap();
+        for file in grid_files() {
+            std::fs::write(scratch.path().join(file), b"set").unwrap();
+        }
         for bad in [elsewhere, "../../etc", "", &"A1".repeat(32)] {
             assert!(open(bad).is_err(), "opened {bad:?}");
             let built = ensure_sets(bad);
@@ -653,7 +684,10 @@ mod tests {
                 matches!(built, Err(Error::Refused(_))),
                 "{bad:?}: {built:?}"
             );
+            assert!(!has_sets(bad), "{bad:?} has sets");
+            remove_retired_sets(bad);
         }
+        assert!(retired.exists());
     }
 
     #[test]
@@ -816,6 +850,10 @@ mod tests {
     /// keeps its former ones while `refuses` refuses to build them.
     fn built_model_whole_and_rebuilt(scripts: &Path, models: &Path, refuses: &Path) {
         let builds = fake_builder(scripts, "builds", &format!("{PARTIAL}; exit 0"));
+        // What an interrupted removal left of the model gives way to it.
+        let torn = models.join(sha256(BYTES));
+        std::fs::create_dir_all(&torn).unwrap();
+        std::fs::write(torn.join("name"), "minha cabeça.sofa").unwrap();
         let sofa = store(models, &builds, TIMEOUT, "minha cabeça.sofa", BYTES).unwrap();
         assert_eq!(
             sofa,
@@ -824,7 +862,7 @@ mod tests {
                 sha256: sha256(BYTES),
             }
         );
-        assert_eq!(entries(models), std::slice::from_ref(&sofa.sha256));
+        assert_eq!(entries(models), [".lock", &sofa.sha256]);
         let model = models.join(&sofa.sha256);
         assert_eq!(
             entries(&model),
@@ -852,12 +890,12 @@ mod tests {
             rebuild(models, refuses, TIMEOUT, &sofa.sha256),
             Err(Error::Refused(_))
         ));
-        assert_eq!(entries(models), std::slice::from_ref(&sofa.sha256));
+        assert_eq!(entries(models), [".lock", &sofa.sha256]);
         rebuild(models, &grid_builder, TIMEOUT, &sofa.sha256).unwrap();
         let mut expected: Vec<String> = grid_files();
         expected.extend(["head.sofa".into(), "name".into()]);
         expected.sort();
         assert_eq!(entries(&model), expected);
-        assert_eq!(entries(models), [sofa.sha256]);
+        assert_eq!(entries(models), [".lock", &sofa.sha256]);
     }
 }

@@ -212,8 +212,16 @@ msgstr "BigSoundの設定を読み込めませんでした"
 msgid "BigSound could not read its settings."
 msgstr "BigSoundが自身の設定を読み込めませんでした。"
 
-msgid "BigSound reads its settings and the sound service to adjust the sound."
-msgstr "BigSoundは設定とサウンドサービスを読み取って音を調整します。"
+msgid "Try again. If it stays like this, update BigSound: a newer one may have saved these settings. The support report says what is wrong."
+msgstr ""
+"もう一度お試しください。変わらない場合は、BigSoundを更新してください。新しい"
+"バージョンがこの設定を保存した可能性があります。問題の内容はサポートレポート"
+"で確認できます。"
+
+msgid "Restart the computer. If the sound still does not come back, open the support report."
+msgstr ""
+"コンピューターを再起動してください。それでも音が戻らない場合は、サポートレポ"
+"ートを開いてください。"
 
 msgid "Try again"
 msgstr "再試行"
@@ -261,6 +269,11 @@ msgid ""
 "The sound service has not loaded BigSound's configuration, so no device is "
 "processed."
 msgstr "サウンドサービスがBigSoundの構成を読み込んでいないため、どのデバイスも処理されていません。"
+
+msgid "BigSound was updated. Restart the sound service to finish the update."
+msgstr ""
+"BigSoundが更新されました。更新を完了するには、サウンドサービスを再起動してく"
+"ださい。"
 
 msgid "{modules} stopped working on a device: its sound plays without them."
 msgstr "あるデバイスで{modules}が動作を停止しました。そのデバイスの音はそれらの機能なしで再生されます。"
@@ -621,13 +634,12 @@ msgid ""
 msgstr "サウンドサービスがBigSoundの構成を読み込んでいないため、声を強調できません。"
 
 msgid ""
-"System-wide audio processing for BigCommunity. A Rust DSP chain runs inside "
-"the output device in use: bass and treble harmonics, stereo width, depth for "
-"speakers and headphones, a twelve-point equalizer and a peak limiter, tuned "
-"for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
-"cleans the voices of the programs you choose."
+"Makes speakers, headphones and the TV sound fuller and clearer, each with "
+"settings of its own, and removes noise from your microphone and from the "
+"voices of the programs you choose."
 msgstr ""
-"BigCommunityのためのシステム全体のオーディオ処理です。使用中の出力デバイス内でRust製のDSPチェーンが動作します：低音と高音の倍音、ステレオ幅、スピーカーとヘッドホン向けの奥行き、12ポイントのイコライザー、ピークリミッターを備え、ノートパソコンのスピーカー、ヘッドホン、Bluetooth、テレビ、デスクトップスピーカー向けに調整されています。選択したプログラムの声をクリーンにすることもできます。"
+"スピーカー、ヘッドホン、テレビの音を、それぞれ専用の設定でより豊かでクリアに"
+"し、マイクや選んだプログラムの声からノイズを除去します。"
 
 # === About dialog credit section titles ===
 msgid "Sound processing techniques (DSP)"
@@ -785,10 +797,10 @@ msgstr "キャンセル"
 msgid "Save as profile"
 msgstr "プロファイルとして保存"
 
-msgid ""
-"Keeps the optimization, the depth, the quick and advanced settings, the "
-"equalizer and the depth simulation. Volumes and devices are left out."
-msgstr "最適化、奥行き、クイック調整と詳細設定、イコライザー、奥行きシミュレーションを保存します。音量とデバイスは含まれません。"
+msgid "Keeps the type of device and what you changed in Adjust to my taste. Volumes and devices are left out."
+msgstr ""
+"機器の種類と、「好みに合わせて調整」で変更した内容を保存します。音量とデバイ"
+"スは含まれません。"
 
 msgid "Save"
 msgstr "保存"
@@ -854,6 +866,9 @@ msgstr "音が正面から、より開放的に聞こえます"
 msgid "Fuller sound from the front, each side in its place"
 msgstr "正面からのより豊かな音、左右はそれぞれの位置に"
 
+msgid "Works with 5.1 and 7.1 sound"
+msgstr "5.1chと7.1chの音声に対応"
+
 msgid "Reload"
 msgstr "再読み込み"
 
@@ -892,10 +907,17 @@ msgstr "{preset}のオプション"
 msgid "Profile saved by you"
 msgstr "保存したプロファイル"
 
+msgid "The output in use is not a sound card or Bluetooth device. Choose another one above."
+msgstr ""
+"使用中の出力は、サウンドカードでもBluetoothデバイスでもありません。上で別の出"
+"力を選んでください。"
+
 msgid ""
-"The system output is not a sound card or Bluetooth device. Choose one in the"
-" system sound menu."
-msgstr "システムの出力がサウンドカードでもBluetoothデバイスでもありません。システムのサウンドメニューでどちらかを選択してください。"
+"The output in use is {program}'s, so BigSound does not process the sound. "
+"Choose another one above."
+msgstr ""
+"使用中の出力は{program}のものなので、BigSoundは音を処理しません。上で別の出力"
+"を選んでください。"
 
 msgid "Back to the default of {target}"
 msgstr "{target}のデフォルトに戻す"
@@ -956,6 +978,20 @@ msgstr "高品質"
 
 msgid "Cleans the voice better"
 msgstr "声をよりきれいにします"
+
+msgid "Maximum"
+msgstr "最高"
+
+msgid "Removes everything but the voice; needs a fast processor"
+msgstr "声以外をすべて取り除きます。高速なプロセッサーが必要です"
+
+#: crates/gtk-app/src/programs.rs
+msgid "Maximum (GPU)"
+msgstr "最高 (GPU)"
+
+#: crates/gtk-app/src/programs.rs
+msgid "Removes everything but the voice; needs a graphics card with Vulkan 1.3"
+msgstr "声以外をすべて取り除きます。Vulkan 1.3 対応のグラフィックカードが必要です"
 
 msgid "Joins both sides into one and uses half the processing"
 msgstr "左右を1つにまとめ、処理を半分に抑えます"
@@ -1414,9 +1450,6 @@ msgctxt "echo cancellation"
 msgid "Off"
 msgstr "オフ"
 
-msgid "Microphone filters"
-msgstr "マイクのフィルター"
-
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
 msgstr "声に合わせた音量"
@@ -1492,6 +1525,20 @@ msgstr "マイクの音が3秒間途切れました"
 msgid "The microphone changed while it listened"
 msgstr "聞き取り中にマイクが変わりました"
 
+msgid "The microphone is muted or its volume is at zero. Raise the volume and try again."
+msgstr ""
+"マイクがミュートされているか、音量がゼロになっています。音量を上げて、もう一"
+"度お試しください。"
+
+msgid "The volume was changed while it listened"
+msgstr "聞き取り中に音量が変更されました"
+
+msgid "Another volume adjustment is running"
+msgstr "別の音量調整を実行中です"
+
+msgid "Too little voice was heard: keep talking until the bar fills"
+msgstr "聞き取れた声が少なすぎます。バーがいっぱいになるまで話し続けてください"
+
 msgid "The microphone app could not adjust the volume"
 msgstr "マイクアプリが音量を調整できませんでした"
 
@@ -1508,8 +1555,98 @@ msgstr "{file}を読み込めないため、何も変更されていません：
 msgid "The microphone app printed no result"
 msgstr "マイクアプリが結果を出力しませんでした"
 
-msgid "Follow my voice"
-msgstr "声に追従"
+msgid "Automatic tone"
+msgstr "自動トーン"
+
+msgid "Learns your voice on this microphone and corrects a boomy, muffled or harsh sound in the next recordings"
+msgstr ""
+"このマイクでの声を学習し、次回以降の録音で、低音がこもった音、くぐもった音、"
+"きつい音を補正します"
+
+msgid "A microphone setting changed during the recording. Try again and change nothing until it ends."
+msgstr ""
+"録音中にマイクの設定が変わりました。もう一度試し、終わるまで何も変更しないで"
+"ください。"
+
+msgid "Applies when the enhancements are on"
+msgstr "音質向上がオンのときに適用されます"
+
+msgid "BigSound keeps at most {count} profiles. Delete one and import again."
+msgstr ""
+"BigSoundが保存できるプロファイルは最大{count}件です。1件削除してから、もう一"
+"度インポートしてください。"
+
+msgid "{name} is ready. Start the music or the video and look here again."
+msgstr ""
+"{name}は準備できています。音楽や動画を再生してから、もう一度ここを確認してく"
+"ださい。"
+
+msgid "No program is playing"
+msgstr "再生中のプログラムはありません"
+
+msgid "{program} is at 0%"
+msgstr "{program}の音量は0%です"
+
+msgid "Set it to {base}%"
+msgstr "{base}%に設定"
+
+msgid "That low, the sound may play and not be heard."
+msgstr "ここまで小さいと、再生されていても聞こえないことがあります。"
+
+msgid "The microphone stopped sending sound. Check that it is connected and try again."
+msgstr ""
+"マイクから音が届かなくなりました。接続されているか確認して、もう一度お試しく"
+"ださい。"
+
+msgid "The volume of {name} is at {percent}%"
+msgstr "{name}の音量は{percent}%です"
+
+msgid "Volume at 0%"
+msgstr "音量0%"
+
+msgid "Your voice is being recorded in another window. Try again when it ends."
+msgstr "別のウィンドウで声を録音中です。終わってからもう一度お試しください。"
+
+msgid "Name"
+msgstr "名前"
+
+msgid "Original name"
+msgstr "元の名前"
+
+msgid "Change and restart"
+msgstr "変更して再起動"
+
+msgid "Every program shows the new name once the sound service restarts. The sound stops for a moment: finish calls and recordings first."
+msgstr ""
+"サウンドサービスが再起動すると、すべてのプログラムに新しい名前が表示されま"
+"す。音が一瞬止まるので、通話や録音を先に終えてください。"
+
+msgid "Low volume, sound in the wrong place or no sound at all"
+msgstr "音が小さい、違う場所から出る、まったく出ない"
+
+msgid "Sound"
+msgstr "サウンド"
+
+msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
+msgstr "声の音色を学習し、{file}に保存します。どこにも送信されません。"
+
+msgid "Adjust the volume automatically"
+msgstr "音量を自動で調整"
+
+msgid "Keep the volume between two limits"
+msgstr "音量を上限と下限の間に保つ"
+
+msgid "While it is automatic, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
+msgstr "自動調整中は、音量は100%を超えません。マイク本体に音量調節機能がない場合は、100%のままになります"
+
+msgid "Keeps your voice at an even loudness"
+msgstr "声の大きさを一定に保ちます"
+
+msgid "The volume stays where you leave it"
+msgstr "音量は設定した位置のまま変わりません"
+
+msgid "Optional: measure your voice to start from the right volume"
+msgstr "任意：声を測定して、適切な音量から始めます"
 
 msgid "Minimum volume (%)"
 msgstr "最小音量（%）"
@@ -1519,12 +1656,6 @@ msgstr "最大音量（%）"
 
 msgid "Apply volume limits"
 msgstr "音量の範囲を適用"
-
-msgid "Moves the volume with your voice, between two limits"
-msgstr "上限と下限の範囲内で、声に合わせて音量を動かします"
-
-msgid "Adjust the volume first"
-msgstr "先に音量を調整してください"
 
 msgid "Follows your voice between {low}% and {high}%"
 msgstr "{low}%～{high}%の範囲で声に追従します"
@@ -2212,8 +2343,8 @@ msgid ""
 msgstr "音を再生または録音しているプログラムが、それぞれの音量と再生先とともにここに表示されます。"
 
 #, rust-format
-msgid "{count} using the microphone"
-msgid_plural "{count} using the microphone"
+msgid "{count} on the microphone"
+msgid_plural "{count} on the microphone"
 msgstr[0] "{count}件がマイクを使用中"
 
 msgid "Only my voice"
@@ -2271,10 +2402,10 @@ msgstr "マイクを準備しています…"
 msgid "Your voice was recorded"
 msgstr "声を録音しました"
 
-msgid ""
-"From now on, only your voice gets through. The recording stays on this "
-"computer only."
-msgstr "今後は自分の声だけが通ります。録音はこのコンピューターにのみ保存されます。"
+msgid "Only my voice turns on with it. The recording stays on this computer only."
+msgstr ""
+"同時に「自分の声だけ」がオンになります。録音はこのコンピューターにのみ保存さ"
+"れます。"
 
 msgid "Your voice was not recorded"
 msgstr "声は録音されませんでした"
@@ -2691,12 +2822,6 @@ msgid ""
 "The bar fills while you talk. Only your voice counts: the noise filter and "
 "the voice detector are on while the volume is set."
 msgstr "話している間にバーがたまっていきます。カウントされるのは声だけです：音量の設定中は、ノイズフィルターと音声検出がオンになっています。"
-
-msgid "Voice heard"
-msgstr "声を検出しました"
-
-msgid "Setting the volume…"
-msgstr "音量を設定しています…"
 
 msgctxt "volume"
 msgid "Muted"
@@ -3505,8 +3630,8 @@ msgid "About {count} minute left"
 msgid_plural "About {count} minutes left"
 msgstr[0] "残り約{count}分"
 
-msgid "Open on a page: listen, speak, programs or devices"
-msgstr "ページを指定して開く：listen、speak、programs、devices"
+msgid "Open on a page: listen, speak, programs, devices or help"
+msgstr "ページを指定して開く：listen、speak、programs、devices、help"
 
 msgid "The sound service went down {count} time in the last minute"
 msgid_plural "The sound service went down {count} times in the last minute"
@@ -3519,9 +3644,11 @@ msgid "Even out speech and equalizer"
 msgstr "話し声の均一化とイコライザー"
 
 msgid ""
-"Brings loud and quiet speech closer together, as a compressor does. At 0 % it"
-" is off."
-msgstr "コンプレッサーのように、大きな話し声と小さな話し声を近づけます。0 % でオフです。"
+"Brings your voice to the ideal volume, as on the radio: raises it when it is"
+" low and lowers it when it is loud. At 0% it is off."
+msgstr ""
+"ラジオのように、声を理想的な音量に整えます。小さいときは上げ、大きいときは下"
+"げます。0%ではオフになります。"
 
 msgid "What Even out does"
 msgstr "均一化の働き"
@@ -3606,6 +3733,12 @@ msgstr "音質向上をオンにする"
 
 msgid "Turn on the enhancements on Listen to hear these settings."
 msgstr "これらの設定を聴くには「聴く」で音質向上をオンにしてください。"
+
+msgid "More than two channels: BigSound plays each one as it comes"
+msgstr "3チャンネル以上：BigSoundは各チャンネルをそのまま再生します"
+
+msgid "BigSound corrects only outputs with two channels"
+msgstr "BigSoundが補正するのは2チャンネルの出力だけです"
 
 msgid "No enhancements: night mode, equalizer and adjustments are off"
 msgstr "音質向上なし：ナイトモード、イコライザー、調整はオフです"
@@ -3798,6 +3931,22 @@ msgstr[0] "{count}件が音を録音中"
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DFN3: light on the processor"
 msgstr "AI モデル DFN3：プロセッサーへの負荷が軽い"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model Voice Isolator: removes everything but your voice, using about 4 processor cores"
+msgstr "AI モデル Voice Isolator：自分の声以外をすべて取り除き、プロセッサーのコアを約 4 個使う"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Pause in silence"
+msgstr "無音時に一時停止"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Saves processing and battery while no one speaks. A very quiet voice may be cut."
+msgstr "誰も話していない間、処理とバッテリーを節約します。とても小さな声は途切れることがあります。"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model Voice Isolator: removes everything but your voice, using the graphics card"
+msgstr "AI モデル Voice Isolator：自分の声以外をすべて取り除き、グラフィックカードを使う"
 
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DPDFNet: removes more noise, using about 5 times the processor"

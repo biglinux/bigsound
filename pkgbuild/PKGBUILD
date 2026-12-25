@@ -1,11 +1,11 @@
 # Maintainer: Leonardo Athayde <leoathayde@gmail.com>
 
 pkgname=bigsound
-pkgdesc="System-wide audio enhancement for BigCommunity (BigBass + BigClarity + BigSpace + BigCross + BigEq + BigLoud) with auto-profile per output device"
+pkgdesc="Enhance the sound of your speakers and headphones, and clean the microphone"
 depends=(
     # Converter filter graphs and the WirePlumber Lua API they are loaded with.
     'pipewire>=1:1.6.10'
-    'wireplumber>=0.5.18'
+    'wireplumber>=0.5.20'
     'pipewire-pulse'
     # Real-time priority for PipeWire's audio threads and the denoisers'
     # workers where the account has no realtime limits.
@@ -33,6 +33,7 @@ depends=(
 )
 optdepends=(
     'voxlock-native>=26.12.12-1425: Only my voice, which keeps the recorded voice of its owner and removes other voices from the microphone'
+    'voice-isolator-native: Maximum, the microphone noise filter quality that keeps the voice alone, on a processor with AVX2 and FMA, and on a graphics card with Vulkan 1.3'
     'pipewire-jack: replace JACK with PipeWire-JACK for compatibility'
     'inotify-tools: the Plasma applet follows at once a change made in BigSound or on the command line'
     'plasma-workspace: Plasma 6 system tray applet'
@@ -67,7 +68,7 @@ arch=('x86_64')
 # only GCC bytecode, which the lld that links Rust cannot read.
 options=('!lto')
 license=('GPL-3.0-or-later' 'Apache-2.0' 'MIT')
-url="https://github.com/big-comm/${pkgname}"
+url="https://github.com/biglinux/${pkgname}"
 source=("git+${url}.git")
 md5sums=('SKIP')
 
@@ -89,6 +90,8 @@ build() {
     cd "${srcdir}/${pkgname}"
     export RUSTUP_TOOLCHAIN=stable
     export CARGO_TARGET_DIR="${srcdir}/target"
+    # What About, the doctor and a support report say: this package's version.
+    export BIGSOUND_VERSION="${pkgver}"
     # Rust panic locations can embed build paths even in stripped binaries.
     # Keep the caller's flags and map the build paths to neutral ones.
     local _encoded_flags="${CARGO_ENCODED_RUSTFLAGS-}"
@@ -153,9 +156,19 @@ package() {
         -e "s|__BIGSOUND_HRIR_DIR__|/usr/share/bigsound/hrir|g"         \
         configs/wireplumber/80-bigsound.conf.in                         \
         > "${pkgdir}/usr/share/wireplumber/wireplumber.conf.d/80-bigsound.conf"
+    # The PCM processing.lua opens a headphone through to show it as 7.1.
+    # ALSA reads /etc/alsa/conf.d, where packages link what they ship.
+    install -Dm644 -t "${pkgdir}/usr/share/alsa/alsa.conf.d" configs/alsa/70-bigsound-surround.conf
+    install -dm755 "${pkgdir}/etc/alsa/conf.d"
+    ln -s /usr/share/alsa/alsa.conf.d/70-bigsound-surround.conf \
+        "${pkgdir}/etc/alsa/conf.d/70-bigsound-surround.conf"
     # The microphones' own data loop, from PipeWire's next start.
     install -Dm644 -t "${pkgdir}/usr/share/pipewire/pipewire.conf.d" \
         configs/pipewire/60-bigsound-capture-loop.conf
+    # Browsers leave the microphone's volume alone, from pipewire-pulse's next
+    # start.
+    install -Dm644 -t "${pkgdir}/usr/share/pipewire/pipewire-pulse.conf.d" \
+        configs/pipewire/60-bigsound-keep-microphone-volume.conf
     # The microphone filter's policy: the echo canceler's links, and its
     # output filter sink never made the default.
     install -Dm644 -t "${pkgdir}/usr/share/wireplumber/scripts/biglinux" \
@@ -231,9 +244,10 @@ package() {
     done < <(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' microphone/po/LINGUAS)
 
     install -Dm644 README.md "${pkgdir}/usr/share/doc/${pkgname}/README.md"
-    # The microphone filter's documents, with their research.
-    install -d "${pkgdir}/usr/share/doc/${pkgname}/microphone"
-    cp -a docs/microphone/. "${pkgdir}/usr/share/doc/${pkgname}/microphone/"
+    # The user guide and the microphone filter's documents, where the
+    # README's links look for them.
+    install -d "${pkgdir}/usr/share/doc/${pkgname}/docs"
+    cp -a docs/user docs/microphone "${pkgdir}/usr/share/doc/${pkgname}/docs/"
     install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
     # MIT code the microphone filter carries: model contracts it ported.
     install -Dm644 crates/biglinux-microphone/LICENSE-MIT \

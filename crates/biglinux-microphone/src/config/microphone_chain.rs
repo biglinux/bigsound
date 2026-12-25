@@ -92,6 +92,7 @@ impl MicrophoneChain {
             mic_intensity: percent(self.noise_reduction.strength),
             only_my_voice: self.noise_reduction.only_my_voice,
             voice_sensitivity: self.noise_reduction.voice_sensitivity,
+            pause_in_silence: self.noise_reduction.pause_in_silence,
             compressor: self.compressor.enabled,
             compressor_intensity: percent(self.compressor.intensity),
             mic_equalizer: self.equalizer.enabled,
@@ -99,6 +100,8 @@ impl MicrophoneChain {
             mic_eq_points: self.equalizer.points.clone(),
             mic_eq_custom: self.equalizer.custom.clone(),
             mic_eq_auto_volume: self.equalizer.auto_volume,
+            mic_eq_automatic: self.equalizer.automatic,
+            mic_eq_learned: Vec::new(),
         }
     }
 }

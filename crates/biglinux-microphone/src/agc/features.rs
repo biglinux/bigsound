@@ -1,16 +1,9 @@
-//! Level-only speech evidence for a short, deliberate calibration pass.
+//! The level of a voice, and whether one sounds, from the peaks of a meter.
 //!
-//! This is a peak follower and an energy gate, nothing more. It cannot tell who
-//! is speaking and does not try. A controller that runs all day has to defend
-//! itself against a television in the next room, and the sustained modulated
-//! evidence far above the noise it would demand is evidence an ordinary webcam
-//! in an ordinary room never produces, so it would learn nothing and the level
-//! would never move.
-//!
-//! A pass asks for a few seconds in which the person talks into their own
-//! microphone on purpose. Inside that window "somebody is speaking now" is the
-//! only question worth asking, and a peak standing clear of the floor answers it.
-//! This converges in seconds.
+//! A peak follower and an energy gate: it cannot tell who is speaking. A pass
+//! asks the person to speak, so there the question is only whether somebody
+//! does; through a recording, [`super::input_level`] keeps the loudest speaker
+//! apart from the others.
 
 use std::collections::VecDeque;
 
@@ -18,18 +11,10 @@ use crate::gain_policy::Features;
 
 pub(crate) struct FeatureExtractor {
     noise_floor: Option<f64>,
-    // Deliberate calibration may inspect any non-censored signal. The daemon
-    // retains its conservative existing audibility floor until hardware VAD
-    // validation establishes a safe replacement.
+    /// Peaks at or under this are not heard.
     audibility_floor: f64,
-    noise_is_bound: bool,
     /// Peak-follower envelope of the speaking level, in the baseline's dB frame.
     speech_env: Option<f64>,
-    /// The daemon's settled speaking level: the envelope as it holds for
-    /// seconds, which follows a quieter voice down only over a minute.
-    settled_env: Option<f64>,
-    /// Whether the settled level is reported: the daemon's, not a pass's.
-    settles: bool,
     /// Seconds of "still speaking" left, bridging the gaps between words.
     hold_s: f64,
     /// Seconds of voice heard as a dip under the envelope since a frame of
@@ -83,13 +68,6 @@ impl FeatureExtractor {
     /// away, while an actual voice reaches its level inside a second.
     const ATTACK_TAU_S: f64 = 0.3;
     const RELEASE_TAU_S: f64 = 5.0;
-    /// The settled level rises with a voice that stays louder for seconds and
-    /// falls with one that stays quieter for a minute: quieter speech for
-    /// seconds is mostly somebody else, a conversation or a television behind
-    /// the person. The daemon reports the louder of the two levels, so a
-    /// raised voice still lowers the volume at the envelope's pace.
-    const SETTLED_ATTACK_TAU_S: f64 = 2.0;
-    const SETTLED_RELEASE_TAU_S: f64 = 60.0;
     const HOLD_S: f64 = 0.5;
     /// A frame this far under the envelope is a gap between words or the voice
     /// gate closing, not a quieter voice, and does not pull the level down.
@@ -180,12 +158,9 @@ impl FeatureExtractor {
             noise_floor: None,
             audibility_floor: Self::SILENCE_DBFS,
             speech_env: None,
-            settled_env: None,
-            settles: true,
             hold_s: 0.0,
             dip_s: 0.0,
             dipped: false,
-            noise_is_bound: false,
             flat_level: None,
             flat_s: 0.0,
             band_fast: None,
@@ -200,22 +175,14 @@ impl FeatureExtractor {
     pub(super) fn for_calibration() -> Self {
         Self {
             audibility_floor: -120.0,
-            ..Self::without_settling()
-        }
-    }
-
-    /// An extractor that reports the envelope, not the settled level: each
-    /// stretch of speech judged on its own.
-    pub(crate) fn without_settling() -> Self {
-        Self {
-            settles: false,
             ..Self::new()
         }
     }
 
-    /// How strongly the level is being modulated in the syllabic band, in dB.
-    pub(super) fn modulation_db(&self) -> f64 {
-        self.modulation_db
+    /// A new recording starts, with none of the last one's envelope.
+    pub(super) fn begin_capture(&mut self) {
+        self.interrupt();
+        self.speech_env = None;
     }
 
     /// How often that modulation changes direction, in Hz: the rhythm.
@@ -304,35 +271,12 @@ impl FeatureExtractor {
         env
     }
 
-    /// The speaking level the daemon reports: the louder of the envelope and
-    /// the settled level, which follows the envelope while somebody speaks.
-    /// A pass reports the envelope.
-    fn advance_settled(&mut self, env: f64, dt: f64, active: bool) -> f64 {
-        if !self.settles {
-            return env;
-        }
-        // Only speech sets the level: a loud frame of noise would hold it
-        // high through the release.
-        if !active {
-            return self.settled_env.map_or(env, |level| env.max(level));
-        }
-        let level = self.settled_env.get_or_insert(env);
-        let tau = if env > *level {
-            Self::SETTLED_ATTACK_TAU_S
-        } else {
-            Self::SETTLED_RELEASE_TAU_S
-        };
-        *level += (env - *level) * (1.0 - (-dt / tau).exp());
-        env.max(*level)
-    }
-
     /// The floor follows the quietest level down quickly, and climbs only
     /// toward something that has held still. "Not speech" is not permission to
     /// climb: a voice the margin happened to miss would be absorbed, and then
     /// it could never clear the margin again.
     fn advance_floor(&mut self, floor: f64, peak: f64, dt: f64) -> f64 {
         let floor = if peak < floor {
-            self.noise_is_bound = false;
             floor + (peak - floor) * (1.0 - (1.0 - Self::FLOOR_FALL).powf(dt / 0.05))
         } else if self.flat_s >= Self::FLAT_S {
             floor + (peak - floor) * (1.0 - (1.0 - Self::FLOOR_RISE).powf(dt / 0.05))
@@ -343,30 +287,16 @@ impl FeatureExtractor {
         floor
     }
 
-    pub(super) fn primary_dbfs(&self) -> Option<f64> {
-        self.speech_env
-    }
-
     /// Whether the last frame was a dip the envelope ignored: a pause inside
     /// speech, which moves nothing.
     pub(super) fn dipped(&self) -> bool {
         self.dipped
     }
 
-    pub(super) fn noise_is_upper_bound(&self) -> bool {
-        self.noise_is_bound
-    }
-
-    pub(super) fn source_muted(&mut self) -> Features {
-        self.interrupt();
-        self.untrusted(true, false)
-    }
-
     /// Missing audio is not silence. Drop what a stopped capture cannot vouch
     /// for, and keep the level this microphone was already at.
     pub(super) fn interrupt(&mut self) {
         self.noise_floor = None;
-        self.noise_is_bound = false;
         self.hold_s = 0.0;
         self.dip_s = 0.0;
         self.dipped = false;
@@ -379,23 +309,7 @@ impl FeatureExtractor {
         self.crossings.clear();
     }
 
-    /// Changing the normalization baseline changes coordinates, not the voice.
-    pub(super) fn rebase(&mut self, delta_db: f64) {
-        if !delta_db.is_finite() {
-            self.interrupt();
-            self.speech_env = None;
-            self.settled_env = None;
-            return;
-        }
-        self.noise_floor = self.noise_floor.map(|v| v + delta_db);
-        self.speech_env = self.speech_env.map(|v| v + delta_db);
-        self.settled_env = self.settled_env.map(|v| v + delta_db);
-        self.flat_level = self.flat_level.map(|v| v + delta_db);
-        self.band_fast = self.band_fast.map(|v| v + delta_db);
-        self.band_slow = self.band_slow.map(|v| v + delta_db);
-    }
-
-    fn untrusted(&self, muted: bool, discontinuity: bool) -> Features {
+    fn untrusted(&self, discontinuity: bool) -> Features {
         // Finite placeholders that carry no evidence and cannot authorize a boost.
         let floor = self.noise_floor.unwrap_or(-120.0);
         Features {
@@ -403,9 +317,6 @@ impl FeatureExtractor {
             noise_dbfs: floor,
             speech_probability: 0.0,
             snr_db: 0.0,
-            muted,
-            far_end_only: false,
-            unreliable_double_talk: false,
             discontinuity,
         }
     }
@@ -414,11 +325,9 @@ impl FeatureExtractor {
     /// nonlinear: normalization is an approximation, not a raw-ADC measurement.
     /// Normalize BEFORE updating any history. `dt` is observed audio time.
     ///
-    /// `admissible` is the caller's judgment that this frame could be the voice
-    /// the calibration measured: level and spectral tilt inside what was
-    /// observed of it. An inadmissible frame still teaches the floor, because it
-    /// is genuinely part of the room; it simply never counts as somebody
-    /// speaking, so it cannot move the gain.
+    /// `admissible` is the caller's judgment that this frame is loud enough to be
+    /// a voice. An inadmissible one still teaches the floor, as part of the
+    /// room, but never counts as somebody speaking.
     pub(crate) fn observe(
         &mut self,
         measured_peak: f64,
@@ -434,7 +343,7 @@ impl FeatureExtractor {
             || dt > 0.1
         {
             self.interrupt();
-            return self.untrusted(false, true);
+            return self.untrusted(true);
         }
         // Test the analyzer floor before subtracting gain: -110 measured with +28
         // of gain is a valid -138 at baseline. On a raw source, <= -120 means
@@ -445,7 +354,7 @@ impl FeatureExtractor {
         let peak = measured_peak - applied_gain;
         if !peak.is_finite() {
             self.interrupt();
-            return self.untrusted(false, true);
+            return self.untrusted(true);
         }
         let floor = *self.noise_floor.get_or_insert(peak);
         // Until speech is heard the envelope is the frame itself: speech
@@ -473,19 +382,15 @@ impl FeatureExtractor {
         }
         self.dipped = below && self.dip_s < Self::DIP_FOLLOW_S;
 
-        let env = self.advance_envelope(env, peak, dt, active && !self.dipped);
+        let follows = active && !self.dipped;
+        let env = self.advance_envelope(env, peak, dt, follows);
         let floor = self.advance_floor(floor, peak, dt);
-        let level = self.advance_settled(env, dt, active);
-
         Features {
-            speech_dbfs: level,
+            speech_dbfs: env,
             noise_dbfs: floor,
             // Authorization, not a calibrated P(speech).
             speech_probability: if active { 1.0 } else { 0.0 },
-            snr_db: if active { level - floor } else { peak - floor },
-            muted: false,
-            far_end_only: false,
-            unreliable_double_talk: false,
+            snr_db: if active { env - floor } else { peak - floor },
             discontinuity: false,
         }
     }
@@ -494,12 +399,11 @@ impl FeatureExtractor {
     fn observe_censored(&mut self, applied_gain: f64) -> Features {
         let bound = -120.0 - applied_gain;
         self.noise_floor = Some(self.noise_floor.map_or(bound, |old| old.max(bound)));
-        self.noise_is_bound = true;
         self.hold_s = 0.0;
         self.dipped = false;
         self.flat_level = None;
         self.flat_s = 0.0;
-        self.untrusted(false, false)
+        self.untrusted(false)
     }
 
     /// Whether the envelope tracks this frame. The hold bridges the gaps between

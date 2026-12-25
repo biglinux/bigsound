@@ -2,7 +2,8 @@
 //! of where else, the button and menu that offer them, and the write that
 //! sends the program there.
 use crate::audio::Audio;
-use crate::naming::{Naming, icon, naming};
+use crate::devices;
+use crate::naming::{Naming, icon, naming, places};
 use crate::running;
 use crate::tr;
 use bigsound_audio::{AudioCommand, GlobalId, Graph, Node, NodeKind};
@@ -33,6 +34,18 @@ pub(super) fn device_naming(graph: &Graph, device: &Node, recording: bool) -> Na
         naming.short = tr("What plays on {device}").replace("{device}", &naming.short);
     }
     naming
+}
+
+/// How the device in use `in_use` reads on the card of a program that
+/// follows it: every place while the sound plays on several, those of
+/// `together` besides it.
+fn following(graph: &Graph, in_use: &Node, recording: bool, together: &[String]) -> Naming {
+    let playing = devices::playing_together(graph, together);
+    if !recording && playing.len() >= 2 {
+        places(graph, &playing)
+    } else {
+        device_naming(graph, in_use, recording)
+    }
 }
 
 /// The choices of a route menu for `nodes`, each named by the label `what`
@@ -77,19 +90,21 @@ pub(super) fn route_sections(graph: &Graph, state: &State, recording: bool) -> V
         graph.default_sink()
     };
     let follow = in_use.map(|in_use| Choice {
-        label: tr("Always the device in use (now {device})")
-            .replace("{device}", &device_naming(graph, in_use, recording).name),
+        label: tr("Always the device in use (now {device})").replace(
+            "{device}",
+            &following(graph, in_use, recording, &state.multi_output.outputs).name,
+        ),
         icons: &[],
         node: String::new(),
     });
     let mut sections: Vec<Section> = vec![(None, follow.into_iter().collect())];
     if recording {
-        let inputs = crate::devices::devices(graph, NodeKind::Source);
+        let inputs = devices::devices(graph, NodeKind::Source);
         sections.push((
             Some(tr("Microphones")),
             device_choices(graph, &inputs, |_| None),
         ));
-        let outputs: Vec<&Node> = crate::devices::devices(graph, NodeKind::Sink)
+        let outputs: Vec<&Node> = devices::devices(graph, NodeKind::Sink)
             .into_iter()
             .filter(|sink| graph.has_monitor(sink.id))
             .collect();
@@ -105,7 +120,7 @@ pub(super) fn route_sections(graph: &Graph, state: &State, recording: bool) -> V
             device_choices(graph, &outputs, what),
         ));
     } else {
-        let outputs = crate::devices::devices(graph, NodeKind::Sink);
+        let outputs = devices::devices(graph, NodeKind::Sink);
         sections.push((None, device_choices(graph, &outputs, |_| None)));
     }
     sections
@@ -128,13 +143,15 @@ pub(super) fn filtered(graph: &Graph, node: &Node) -> bool {
 }
 
 /// Where the stream `node` plays, or records from when `recording`, and the
-/// `node.name` of the device chosen for it, empty while it follows the
-/// device in use. A `filtered` stream plays on the device in use.
+/// device chosen for it: its `node.name`, the target as written for one that
+/// is away, empty while it follows the device in use. A `filtered` stream plays
+/// on the device in use. The sound plays on the outputs of `together` besides
+/// it.
 pub(super) fn place(
     graph: &Graph,
     node: &Node,
-    recording: bool,
-    filtered: bool,
+    (recording, filtered): (bool, bool),
+    together: &[String],
 ) -> (Option<Place>, String) {
     let in_use = if recording {
         graph.default_source()
@@ -142,11 +159,22 @@ pub(super) fn place(
         graph.default_sink()
     };
     let pinned = graph.pinned_to(node.id).and_then(|id| graph.node(id));
-    let place = pinned.filter(|_| !filtered).or(in_use).map(|device| Place {
+    let place = match pinned.filter(|_| !filtered) {
+        Some(device) => Some((device, device_naming(graph, device, recording))),
+        // Sent to a device that is away, it plays on the one in use alone.
+        None if !filtered && graph.sent_to(node.id).is_some() => {
+            in_use.map(|device| (device, device_naming(graph, device, recording)))
+        }
+        None => in_use.map(|device| (device, following(graph, device, recording, together))),
+    };
+    let place = place.map(|(device, naming)| Place {
         device: device.id,
-        naming: device_naming(graph, device, recording),
+        naming,
     });
-    let chosen = pinned.map(|device| device.name.clone()).unwrap_or_default();
+    let chosen = match pinned {
+        Some(device) => device.name.clone(),
+        None => graph.sent_to(node.id).unwrap_or_default().to_owned(),
+    };
     (place, chosen)
 }
 
@@ -211,15 +239,6 @@ impl RouteMenu {
             sections: RefCell::default(),
             choose: Box::new(choose),
         })
-    }
-
-    /// Whether the button opens the menu. The toggle inside it too, which is
-    /// what a screen reader reads: GTK tells it nothing of its parent's state.
-    pub(super) fn set_usable(&self, usable: bool) {
-        self.button.set_sensitive(usable);
-        if let Some(toggle) = self.button.first_child() {
-            toggle.set_sensitive(usable);
-        }
     }
 
     /// Show `sections`, rebuilt only when they change, with the choice of

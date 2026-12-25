@@ -228,9 +228,15 @@ msgstr "Nepodařilo se načíst nastavení BigSound"
 msgid "BigSound could not read its settings."
 msgstr "BigSound nemohl načíst své nastavení."
 
-msgid "BigSound reads its settings and the sound service to adjust the sound."
+msgid "Try again. If it stays like this, update BigSound: a newer one may have saved these settings. The support report says what is wrong."
 msgstr ""
-"BigSound načítá své nastavení a stav zvukové služby, aby mohl zvuk upravit."
+"Zkuste to znovu. Pokud to tak zůstane, aktualizujte BigSound: toto nastavení "
+"mohla uložit novější verze. Zpráva pro podporu uvádí, co je špatně."
+
+msgid "Restart the computer. If the sound still does not come back, open the support report."
+msgstr ""
+"Restartujte počítač. Pokud se zvuk ani potom nevrátí, otevřete zprávu pro "
+"podporu."
 
 msgid "Try again"
 msgstr "Zkusit znovu"
@@ -288,6 +294,11 @@ msgid ""
 msgstr ""
 "Zvuková služba nenačetla konfiguraci BigSound, takže se žádné zařízení "
 "nezpracovává."
+
+msgid "BigSound was updated. Restart the sound service to finish the update."
+msgstr ""
+"BigSound byl aktualizován. Restartujte zvukovou službu, abyste aktualizaci "
+"dokončili."
 
 msgid "{modules} stopped working on a device: its sound plays without them."
 msgstr ""
@@ -685,18 +696,13 @@ msgstr ""
 "Zvuková služba nenačetla konfiguraci BigSound, takže hlas nelze zvýraznit."
 
 msgid ""
-"System-wide audio processing for BigCommunity. A Rust DSP chain runs inside "
-"the output device in use: bass and treble harmonics, stereo width, depth for "
-"speakers and headphones, a twelve-point equalizer and a peak limiter, tuned "
-"for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also "
-"cleans the voices of the programs you choose."
+"Makes speakers, headphones and the TV sound fuller and clearer, each with "
+"settings of its own, and removes noise from your microphone and from the "
+"voices of the programs you choose."
 msgstr ""
-"Celosystémové zpracování zvuku pro BigCommunity. V používaném výstupním "
-"zařízení běží řetězec DSP napsaný v Rustu: harmonické složky basů a výšek, "
-"šířka sterea, hloubka pro reproduktory i sluchátka, ekvalizér s dvanácti body"
-" a omezovač špiček, vyladěné pro reproduktory notebooků, sluchátka, "
-"Bluetooth, televizory a stolní reproduktory. Také čistí hlasy v programech, "
-"které si zvolíte."
+"Dodává reproduktorům, sluchátkům a televizi plnější a čistší zvuk, každému s "
+"vlastním nastavením, a odstraňuje šum z vašeho mikrofonu a z hlasů v "
+"programech, které zvolíte."
 
 # === About dialog credit section titles ===
 msgid "Sound processing techniques (DSP)"
@@ -856,12 +862,10 @@ msgstr "Zrušit"
 msgid "Save as profile"
 msgstr "Uložit jako profil"
 
-msgid ""
-"Keeps the optimization, the depth, the quick and advanced settings, the "
-"equalizer and the depth simulation. Volumes and devices are left out."
+msgid "Keeps the type of device and what you changed in Adjust to my taste. Volumes and devices are left out."
 msgstr ""
-"Uloží optimalizaci, hloubku, rychlé úpravy, pokročilá nastavení, ekvalizér a"
-" simulaci hloubky. Hlasitosti a zařízení se neukládají."
+"Uloží typ zařízení a to, co jste změnili v části Upravit podle mého vkusu. "
+"Hlasitosti a zařízení se neukládají."
 
 msgid "Save"
 msgstr "Uložit"
@@ -927,6 +931,9 @@ msgstr "Zvuk jako by přicházel zepředu, otevřenější"
 msgid "Fuller sound from the front, each side in its place"
 msgstr "Plnější zvuk zepředu, každá strana na svém místě"
 
+msgid "Works with 5.1 and 7.1 sound"
+msgstr "Funguje se zvukem 5.1 a 7.1"
+
 msgid "Reload"
 msgstr "Znovu načíst"
 
@@ -969,12 +976,16 @@ msgstr "Možnosti profilu {preset}"
 msgid "Profile saved by you"
 msgstr "Vámi uložený profil"
 
-msgid ""
-"The system output is not a sound card or Bluetooth device. Choose one in the"
-" system sound menu."
+msgid "The output in use is not a sound card or Bluetooth device. Choose another one above."
 msgstr ""
-"Systémový výstup není zvuková karta ani zařízení Bluetooth. Zvolte některé v"
-" systémové nabídce zvuku."
+"Používaný výstup není zvuková karta ani zařízení Bluetooth. Zvolte výše jiný."
+
+msgid ""
+"The output in use is {program}'s, so BigSound does not process the sound. "
+"Choose another one above."
+msgstr ""
+"Používaný výstup patří programu {program}, takže BigSound zvuk nezpracovává. "
+"Zvolte výše jiný."
 
 msgid "Back to the default of {target}"
 msgstr "Zpět na výchozí nastavení pro {target}"
@@ -1035,6 +1046,20 @@ msgstr "Vysoká kvalita"
 
 msgid "Cleans the voice better"
 msgstr "Čistí hlas lépe"
+
+msgid "Maximum"
+msgstr "Maximální"
+
+msgid "Removes everything but the voice; needs a fast processor"
+msgstr "Odstraní vše kromě hlasu; vyžaduje rychlý procesor"
+
+#: crates/gtk-app/src/programs.rs
+msgid "Maximum (GPU)"
+msgstr "Maximální (GPU)"
+
+#: crates/gtk-app/src/programs.rs
+msgid "Removes everything but the voice; needs a graphics card with Vulkan 1.3"
+msgstr "Odstraní vše kromě hlasu; vyžaduje grafickou kartu s Vulkanem 1.3"
 
 msgid "Joins both sides into one and uses half the processing"
 msgstr "Spojí obě strany do jedné a zabere polovinu výkonu"
@@ -1507,9 +1532,6 @@ msgctxt "echo cancellation"
 msgid "Off"
 msgstr "Vypnuto"
 
-msgid "Microphone filters"
-msgstr "Filtry mikrofonu"
-
 # === Entrada: volume for the voice ===
 msgid "Volume for your voice"
 msgstr "Hlasitost pro váš hlas"
@@ -1591,6 +1613,20 @@ msgstr "Zvuk z mikrofonu se na 3 sekundy přerušil"
 msgid "The microphone changed while it listened"
 msgstr "Během poslechu se mikrofon změnil"
 
+msgid "The microphone is muted or its volume is at zero. Raise the volume and try again."
+msgstr ""
+"Mikrofon je ztlumený nebo má nulovou hlasitost. Zvyšte hlasitost a zkuste to "
+"znovu."
+
+msgid "The volume was changed while it listened"
+msgstr "Během poslechu se změnila hlasitost"
+
+msgid "Another volume adjustment is running"
+msgstr "Probíhá jiné nastavování hlasitosti"
+
+msgid "Too little voice was heard: keep talking until the bar fills"
+msgstr "Bylo zachyceno příliš málo hlasu: mluvte dál, dokud se pruh nezaplní"
+
 msgid "The microphone app could not adjust the volume"
 msgstr "Aplikace mikrofonu nemohla nastavit hlasitost"
 
@@ -1609,8 +1645,98 @@ msgstr ""
 msgid "The microphone app printed no result"
 msgstr "Aplikace mikrofonu nevypsala žádný výsledek"
 
-msgid "Follow my voice"
-msgstr "Sledovat můj hlas"
+msgid "Automatic tone"
+msgstr "Automatická barva zvuku"
+
+msgid "Learns your voice on this microphone and corrects a boomy, muffled or harsh sound in the next recordings"
+msgstr ""
+"Naučí se váš hlas na tomto mikrofonu a v dalších nahrávkách opraví dunivý, "
+"tlumený nebo ostrý zvuk"
+
+msgid "A microphone setting changed during the recording. Try again and change nothing until it ends."
+msgstr ""
+"Během nahrávání se změnilo nastavení mikrofonu. Zkuste to znovu a do konce "
+"nic neměňte."
+
+msgid "Applies when the enhancements are on"
+msgstr "Platí, když jsou vylepšení zapnutá"
+
+msgid "BigSound keeps at most {count} profiles. Delete one and import again."
+msgstr ""
+"BigSound uchovává nejvýše tolik profilů: {count}. Jeden smažte a importujte "
+"znovu."
+
+msgid "{name} is ready. Start the music or the video and look here again."
+msgstr "{name}: připraveno. Spusťte hudbu nebo video a podívejte se sem znovu."
+
+msgid "No program is playing"
+msgstr "Žádný program nic nepřehrává"
+
+msgid "{program} is at 0%"
+msgstr "Hlasitost programu {program} je na 0 %"
+
+msgid "Set it to {base}%"
+msgstr "Nastavit na {base} %"
+
+msgid "That low, the sound may play and not be heard."
+msgstr "Při tak nízké hlasitosti může zvuk hrát, aniž by byl slyšet."
+
+msgid "The microphone stopped sending sound. Check that it is connected and try again."
+msgstr ""
+"Mikrofon přestal posílat zvuk. Zkontrolujte, zda je připojený, a zkuste to "
+"znovu."
+
+msgid "The volume of {name} is at {percent}%"
+msgstr "Hlasitost zařízení {name} je na {percent} %"
+
+msgid "Volume at 0%"
+msgstr "Hlasitost na 0 %"
+
+msgid "Your voice is being recorded in another window. Try again when it ends."
+msgstr ""
+"Váš hlas se nahrává v jiném okně. Zkuste to znovu, až nahrávání skončí."
+
+msgid "Name"
+msgstr "Název"
+
+msgid "Original name"
+msgstr "Původní název"
+
+msgid "Change and restart"
+msgstr "Změnit a restartovat"
+
+msgid "Every program shows the new name once the sound service restarts. The sound stops for a moment: finish calls and recordings first."
+msgstr ""
+"Všechny programy ukážou nový název, jakmile se zvuková služba restartuje. "
+"Zvuk se na okamžik zastaví: nejprve dokončete hovory a nahrávání."
+
+msgid "Low volume, sound in the wrong place or no sound at all"
+msgstr "Nízká hlasitost, zvuk na špatném místě nebo vůbec žádný zvuk"
+
+msgid "Sound"
+msgstr "Zvuk"
+
+msgid "Learns the timbre of your voice and saves it in {file}. It is not sent anywhere."
+msgstr ""
+"Naučí se barvu vašeho hlasu a uloží ji do souboru {file}. Nikam se neodesílá."
+
+msgid "Adjust the volume automatically"
+msgstr "Nastavovat hlasitost automaticky"
+
+msgid "Keep the volume between two limits"
+msgstr "Udržovat hlasitost mezi dvěma mezemi"
+
+msgid "While it is automatic, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
+msgstr "Při automatickém nastavování hlasitost nepřekročí 100 % a u mikrofonu bez vlastního ovládání hlasitosti zůstává na 100 %"
+
+msgid "Keeps your voice at an even loudness"
+msgstr "Udržuje váš hlas na vyrovnané hlasitosti"
+
+msgid "The volume stays where you leave it"
+msgstr "Hlasitost zůstane tam, kde ji necháte"
+
+msgid "Optional: measure your voice to start from the right volume"
+msgstr "Volitelné: změřte svůj hlas a začněte se správnou hlasitostí"
 
 msgid "Minimum volume (%)"
 msgstr "Minimální hlasitost (%)"
@@ -1620,12 +1746,6 @@ msgstr "Maximální hlasitost (%)"
 
 msgid "Apply volume limits"
 msgstr "Použít limity hlasitosti"
-
-msgid "Moves the volume with your voice, between two limits"
-msgstr "Mění hlasitost podle vašeho hlasu mezi dvěma limity"
-
-msgid "Adjust the volume first"
-msgstr "Nejprve nastavte hlasitost"
 
 msgid "Follows your voice between {low}% and {high}%"
 msgstr "Sleduje váš hlas mezi {low} % a {high} %"
@@ -2407,11 +2527,11 @@ msgstr ""
 "hlasitostí a místem přehrávání."
 
 #, rust-format
-msgid "{count} using the microphone"
-msgid_plural "{count} using the microphone"
-msgstr[0] "{count} používá mikrofon"
-msgstr[1] "{count} používají mikrofon"
-msgstr[2] "{count} používá mikrofon"
+msgid "{count} on the microphone"
+msgid_plural "{count} on the microphone"
+msgstr[0] "{count} na mikrofonu"
+msgstr[1] "{count} na mikrofonu"
+msgstr[2] "{count} na mikrofonu"
 
 msgid "Only my voice"
 msgstr "Jen můj hlas"
@@ -2474,11 +2594,10 @@ msgstr "Připravuje se mikrofon…"
 msgid "Your voice was recorded"
 msgstr "Váš hlas byl nahrán"
 
-msgid ""
-"From now on, only your voice gets through. The recording stays on this "
-"computer only."
+msgid "Only my voice turns on with it. The recording stays on this computer only."
 msgstr ""
-"Od této chvíle projde jen váš hlas. Nahrávka zůstane pouze v tomto počítači."
+"Zároveň se zapne funkce Jen můj hlas. Nahrávka zůstane pouze v tomto "
+"počítači."
 
 msgid "Your voice was not recorded"
 msgstr "Váš hlas nebyl nahrán"
@@ -2925,12 +3044,6 @@ msgid ""
 msgstr ""
 "Pruh se plní, zatímco mluvíte. Počítá se jen váš hlas: během nastavování "
 "hlasitosti je zapnutý filtr šumu i detektor hlasu."
-
-msgid "Voice heard"
-msgstr "Hlas zachycen"
-
-msgid "Setting the volume…"
-msgstr "Nastavuje se hlasitost…"
 
 msgctxt "volume"
 msgid "Muted"
@@ -3792,8 +3905,8 @@ msgstr[0] "Zbývá asi {count} minuta"
 msgstr[1] "Zbývají asi {count} minuty"
 msgstr[2] "Zbývá asi {count} minut"
 
-msgid "Open on a page: listen, speak, programs or devices"
-msgstr "Otevřít na stránce: listen, speak, programs nebo devices"
+msgid "Open on a page: listen, speak, programs, devices or help"
+msgstr "Otevřít na stránce: listen, speak, programs, devices nebo help"
 
 msgid "The sound service went down {count} time in the last minute"
 msgid_plural "The sound service went down {count} times in the last minute"
@@ -3808,10 +3921,11 @@ msgid "Even out speech and equalizer"
 msgstr "Vyrovnání řeči a ekvalizér"
 
 msgid ""
-"Brings loud and quiet speech closer together, as a compressor does. At 0 % it"
-" is off."
+"Brings your voice to the ideal volume, as on the radio: raises it when it is"
+" low and lowers it when it is loud. At 0% it is off."
 msgstr ""
-"Přibližuje hlasitou a tichou řeč k sobě, jako kompresor. Na 0 % je vypnuto."
+"Přivede váš hlas na ideální hlasitost jako v rádiu: zesílí ho, když je tichý, "
+"a zeslabí ho, když je hlasitý. Při 0 % je funkce vypnutá."
 
 msgid "What Even out does"
 msgstr "Co dělá Vyrovnání"
@@ -3897,6 +4011,12 @@ msgstr "Zapnout vylepšení"
 
 msgid "Turn on the enhancements on Listen to hear these settings."
 msgstr "Zapněte vylepšení na stránce Poslech, abyste tato nastavení slyšeli."
+
+msgid "More than two channels: BigSound plays each one as it comes"
+msgstr "Více než dva kanály: BigSound přehrává každý tak, jak přichází"
+
+msgid "BigSound corrects only outputs with two channels"
+msgstr "BigSound opravuje jen výstupy se dvěma kanály"
 
 msgid "No enhancements: night mode, equalizer and adjustments are off"
 msgstr "Bez vylepšení: noční režim, ekvalizér a úpravy jsou vypnuté"
@@ -4128,6 +4248,22 @@ msgstr[2] "{count} nahrává zvuk"
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DFN3: light on the processor"
 msgstr "AI model DFN3: šetří procesor"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model Voice Isolator: removes everything but your voice, using about 4 processor cores"
+msgstr "AI model Voice Isolator: odstraní vše kromě vašeho hlasu, využívá asi 4 jádra procesoru"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Pause in silence"
+msgstr "Pozastavit při tichu"
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "Saves processing and battery while no one speaks. A very quiet voice may be cut."
+msgstr "Šetří procesor a baterii, když nikdo nemluví. Velmi tichý hlas může být useknutý."
+
+#: crates/gtk-app/src/speak/cleaning.rs
+msgid "AI model Voice Isolator: removes everything but your voice, using the graphics card"
+msgstr "AI model Voice Isolator: odstraní vše kromě vašeho hlasu, využívá grafickou kartu"
 
 #: crates/gtk-app/src/speak/cleaning.rs
 msgid "AI model DPDFNet: removes more noise, using about 5 times the processor"

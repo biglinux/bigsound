@@ -13,12 +13,16 @@ use std::time::{Duration, Instant};
 use bigsound_audio::Identity;
 use bigsound_core::Error;
 use bigsound_core::metadata::{Capturing, Entries};
-use bigsound_core::microphone_chains::{Chain, MicrophoneChains};
+use bigsound_core::microphone_chains::{Chain, EqPoint, MicrophoneChains};
 use bigsound_core::sound::Sound;
 use bigsound_core::state_files::Files;
 
-use crate::config::{APP_ID, AppSettings, MicrophoneChain};
+use crate::config::{
+    APP_ID, AppSettings, GainSafety, MicrophoneChain, NoiseModel, NoiseReductionConfig,
+    VOICE_GATE_DEPTH_MAX,
+};
 use crate::pipeline::capture::{self, Missing};
+use crate::voice_curve::Curves;
 
 /// The microphone app on PipeWire.
 pub const IDENTITY: Identity = Identity {
@@ -115,24 +119,20 @@ pub fn script_key(microphone: &str) -> Option<String> {
 }
 
 /// Publish the microphones' keys as [`publish_mirror`] does, for while the
-/// microphone whose key is `calibrated` is calibrated: its noise filter on
-/// at full strength with the voice gate, so the level measured is the voice
-/// alone, in an entry marked [`bigsound_core::metadata::CALIBRATING`]. Only
-/// the mirror changes, and the next publish puts its chain back. Returns
-/// whether that chain runs the compressor.
+/// microphone whose key is `calibrated` is calibrated: whatever its settings
+/// ask, it plays DPDFNet, the high-quality noise filter, at full strength
+/// with its voice gate, and nothing after it, in an entry marked
+/// [`bigsound_core::metadata::CALIBRATING`]. Only the mirror changes, and the
+/// next publish puts its chain back.
 ///
 /// # Errors
 ///
 /// Those of [`publish_mirror`].
-pub fn publish_for_calibration(calibrated: &str) -> Result<bool, Error> {
-    let mut compressor_on = false;
+pub fn publish_for_calibration(calibrated: &str) -> Result<(), Error> {
     Sound::connect(IDENTITY)?.change_mirror(|files, written| {
         let settings = load_settings()?;
         let mut own = played(&settings, &files.microphone_chains)?;
-        let (played, _) = microphone_settings(&settings, &files.microphone_chains, calibrated)?;
-        let calibrating = measured(played);
-        compressor_on = calibrating.compressor.enabled;
-        own.insert(calibrated.to_owned(), calibrating);
+        own.insert(calibrated.to_owned(), noise_filter_alone());
         Ok(capture::capture_writes(
             written,
             &settings,
@@ -140,29 +140,45 @@ pub fn publish_for_calibration(calibrated: &str) -> Result<bool, Error> {
             super::voice_print::missing(),
             Some(calibrated),
         ))
-    })?;
-    Ok(compressor_on)
+    })
 }
 
-/// What a microphone that plays `played` plays while it is calibrated: its
-/// noise filter, which runs the voice gate, at full strength, whatever the
-/// settings ask. With the microphones' switch off it plays that filter alone:
-/// the person records without effects, so none may move the level it sets.
-fn measured(mut played: AppSettings) -> AppSettings {
-    if played.mic_bypass {
-        crate::pipeline::cascade_mic_off(&mut played);
-        played.mic_bypass = false;
-    }
-    let noise = &mut played.noise_reduction;
-    noise.enabled = true;
-    // VoxLock keeps one voice, which a first calibration may not have.
-    noise.only_my_voice = false;
-    noise.strength = 1.0;
-    // A gate that only lowers what it takes for no voice leaves it loud enough
-    // for the pass to level: music 40 dB down is still far above the gate's
-    // silence. Muted whole, it leaves the pass nothing but the voice.
-    noise.voice_gate_depth_db = crate::config::VOICE_GATE_DEPTH_MAX;
-    played
+/// Whether the mirror still holds the entry [`publish_for_calibration`]
+/// marked for the microphone whose key is `calibrated`: only another publish
+/// takes the mark out.
+///
+/// # Errors
+///
+/// Those of [`Sound::connect`] and [`Sound::device_entries`].
+pub fn calibration_kept(calibrated: &str) -> Result<bool, Error> {
+    let entries = Sound::connect(IDENTITY)?.device_entries()?;
+    Ok(entries
+        .get(&bigsound_core::metadata::microphone_key(calibrated))
+        .and_then(|text| serde_json::from_str::<serde_json::Value>(text).ok())
+        .is_some_and(|entry| entry[bigsound_core::metadata::CALIBRATING] == true))
+}
+
+/// What a microphone plays while it is calibrated (see
+/// [`publish_for_calibration`]). The capture volume is set on the voice
+/// alone; the equalizer, compressor and limiter adjust it in software.
+fn noise_filter_alone() -> AppSettings {
+    let mut chain = AppSettings::default();
+    crate::pipeline::cascade_mic_off(&mut chain);
+    chain.gain_safety = GainSafety::Unrestricted;
+    let model = NoiseModel::Dpdfnet;
+    chain.noise_reduction = NoiseReductionConfig {
+        enabled: true,
+        model,
+        strength: 1.0,
+        // A gate that only lowers what it takes for no voice leaves it loud
+        // enough for the pass to level: music 40 dB down is still far above
+        // the gate's silence. Muted whole, it leaves the pass nothing but the
+        // voice.
+        voice_gate_depth_db: VOICE_GATE_DEPTH_MAX,
+        voice_sensitivity: model.voice_sensitivity(),
+        ..NoiseReductionConfig::default()
+    };
+    chain
 }
 
 /// Each chain of `chains` with Only my voice on turns it off, the rest of
@@ -203,8 +219,9 @@ fn load_settings() -> Result<AppSettings, Error> {
         .map_err(|e| Error::Failed(format!("reading the microphone settings: {e}")))
 }
 
-/// What each microphone with its own chain of `chains` plays, by its key:
-/// `settings` with that chain in place of theirs.
+/// What each microphone with its own chain of `chains`, or a curve learned
+/// from the voice on it, plays, by its key: `settings` with them in place of
+/// theirs.
 ///
 /// # Errors
 ///
@@ -213,10 +230,45 @@ fn played(
     settings: &AppSettings,
     chains: &MicrophoneChains,
 ) -> Result<BTreeMap<String, AppSettings>, Error> {
-    chains
+    let curves = Curves::kept();
+    let mut own = chains
         .iter()
         .map(|(key, chain)| Ok((key.clone(), chain_of(key, chain)?.over(settings))))
-        .collect()
+        .collect::<Result<BTreeMap<_, _>, Error>>()?;
+    for key in curves.microphones() {
+        if let Some(learned) = curves.over(key, own.get(key).unwrap_or(settings)) {
+            own.insert(key.clone(), learned);
+        }
+    }
+    Ok(own)
+}
+
+/// The points learned that microphone `key` plays under `settings`, its own
+/// chain's; empty while none does.
+#[must_use]
+pub fn learned_points(key: &str, settings: &AppSettings) -> Vec<EqPoint> {
+    let Some(learned) = Curves::kept().over(key, settings) else {
+        return Vec::new();
+    };
+    let canceled = bigsound_core::sound::read_runtime(IDENTITY)
+        .ok()
+        .flatten()
+        .is_some_and(|runtime| {
+            Capturing::told(&runtime)
+                .get(key)
+                .is_some_and(|told| told.canceler)
+        });
+    as_heard(learned, canceled).equalizer.points
+}
+
+/// `settings` with the points that play, after the echo canceler while
+/// `canceled`, as its only ones.
+fn as_heard(mut settings: AppSettings, canceled: bool) -> AppSettings {
+    let after = settings.equalizer.canceled_points.take();
+    if canceled && let Some(points) = after {
+        settings.equalizer.points = points;
+    }
+    settings
 }
 
 fn chain_of(key: &str, chain: &Chain) -> Result<MicrophoneChain, Error> {
@@ -256,7 +308,8 @@ pub fn changed_settings(
     let (mut settings, own) =
         microphone_settings(&load_settings()?, &Files::read()?.microphone_chains, key)?;
     change(&mut settings).map_err(Error::Refused)?;
-    Ok((settings, own))
+    let learned = Curves::kept().over(key, &settings);
+    Ok((learned.unwrap_or(settings), own))
 }
 
 /// Make `change` on the chain microphone `key` plays, which becomes its
@@ -329,6 +382,42 @@ pub fn wait_told(
     }
 }
 
+/// The settings the voice graph of microphone `name`, a `node.name`, plays,
+/// as `capturing`, the text of BigSound's script's entry, tells: the
+/// calibration's chain in an entry marked calibrating, otherwise `settings`
+/// under the microphone's own chain; `None` while the raw device plays.
+///
+/// # Errors
+///
+/// Those of [`bigsound_core::state_files::microphone_chains`], and
+/// [`Error::Failed`] when the microphone's chain does not read.
+pub fn voice_graph_settings(
+    name: &str,
+    settings: &AppSettings,
+    capturing: Option<&str>,
+) -> Result<Option<AppSettings>, Error> {
+    let told = capturing.map_or_default(Capturing::parse);
+    let Some((key, told)) =
+        Capturing::of(&told, name).filter(|(_, told)| told.graph == capture::VOICE_GRAPH)
+    else {
+        return Ok(None);
+    };
+    // A failed restore leaves the calibration's chain playing.
+    if told.calibrating {
+        return Ok(Some(noise_filter_alone()));
+    }
+    let chains = bigsound_core::state_files::microphone_chains()?;
+    let (played, _) = microphone_settings(settings, &chains, key)?;
+    // A switch just turned off reaches the files before the script drops
+    // the graph.
+    let leveled = !played.mic_bypass && settings.mic_calibration.follows(name);
+    if !leveled && !capture::filter_wanted(&played) {
+        return Ok(None);
+    }
+    let learned = Curves::kept().over(key, &played);
+    Ok(Some(as_heard(learned.unwrap_or(played), told.canceler)))
+}
+
 /// Whether BigSound's script tells that the microphone `name` plays its
 /// voice graph, in its converter or the echo canceler's; false while that
 /// cannot be read.
@@ -368,42 +457,49 @@ mod tests {
         }
     }
 
-    /// A calibration runs the noise filter at full strength, and with it the
-    /// voice gate muting whole, even where the microphone's own chain or the
-    /// microphones' switch turned the filter off; with the switch off it runs
-    /// that filter alone, the compressor and the equalizer that would change
-    /// the level out.
+    /// A calibration plays DPDFNet at its cap with the voice gate muting
+    /// whole, and every other filter at unity: no high-pass, gate,
+    /// compression, limiter or equalizer.
     #[test]
-    fn calibration_runs_the_voice_gate() {
-        let mut settings = AppSettings::default();
-        settings.noise_reduction.enabled = false;
-        settings.noise_reduction.strength = 0.5;
-        settings.equalizer.enabled = true;
-        assert!(settings.equalizer.choose("voice_boost"));
-        let own = MicrophoneChain::of(&settings).over(&settings);
-        let switched_off = AppSettings {
-            mic_bypass: true,
-            ..settings
-        };
-        let (mut amounts, mut shaped) = (Vec::new(), Vec::new());
-        for played in [own, switched_off] {
-            let entry = capture::every_microphone(&measured(played), None);
-            assert_eq!(entry["graph"], capture::VOICE_GRAPH);
-            // 60 dB and more mutes whole (VOICE_GATE_DEPTH_MAX).
-            assert_eq!(entry["params"]["voice:Voice gate depth (dB)"], 60.0);
-            assert_eq!(entry["params"]["voice:Attenuation Limit (dB)"], 30.0);
-            amounts.push(entry["params"]["bigloud:amount"].as_f64());
-            let params = entry["params"].as_object().unwrap();
-            shaped.push(params.iter().any(|(name, gain)| {
-                name.starts_with("voiceeq:") && name.ends_with(" gain") && gain != 0.0
-            }));
-        }
-        assert!(
-            amounts[0].unwrap() > 0.0,
-            "the own chain's compressor plays"
+    fn calibration_plays_noise_filter_alone() {
+        let entry = capture::every_microphone(&noise_filter_alone(), None);
+        assert_eq!(entry["graph"], capture::VOICE_GRAPH);
+        assert_eq!(entry["model"], "dpdfnet");
+        let params = entry["params"].as_object().unwrap();
+        let param = |name: &str| params[name].as_f64().unwrap();
+        // DPDFNet's 48 dB cap, and 60 dB and more mutes whole.
+        assert_eq!(param("voice:Attenuation Limit (dB)"), 48.0);
+        assert_eq!(param("voice:Voice gate depth (dB)"), 60.0);
+        assert_eq!(
+            param("voice:Voice sensitivity (1 sensitive, 3 normal, 5 strict)"),
+            1.0
         );
-        assert_eq!(amounts[1], Some(0.0), "the switched-off chain's does not");
-        assert_eq!(shaped, [true, false], "the equalizer, own and switched off");
+        assert_eq!(param("hpf_pre:Freq"), 5.0);
+        assert_eq!(param("hpf:Freq"), 5.0);
+        assert_eq!(param("gate:Open Threshold"), 0.0);
+        assert_eq!(param("bigloud:even"), 0.0);
+        assert_eq!(param("bigloud:limiter"), 0.0);
+        let gains: Vec<_> = params
+            .iter()
+            .filter(|(name, _)| name.starts_with("voiceeq:") && name.ends_with(" gain"))
+            .map(|(_, gain)| gain.as_f64().unwrap())
+            .collect();
+        assert_eq!(gains, [0.0; 12]);
+        assert_eq!(param("voiceeq:preamp"), 0.0);
+    }
+
+    /// A microphone whose entry still carries a calibration's chain plays
+    /// that chain, whatever its own settings ask.
+    #[test]
+    fn calibrating_entry_bounds_by_calibration() {
+        let mut settings = AppSettings::default();
+        settings.compressor.enabled = true;
+        let capturing = r#"{"alsa_input.a::mic": {"graph": "voice", "calibrating": true}}"#;
+        let played = voice_graph_settings("alsa_input.a", &settings, Some(capturing)).unwrap();
+        assert_eq!(played, Some(noise_filter_alone()));
+        let raw = r#"{"alsa_input.a::mic": {"graph": "original", "calibrating": true}}"#;
+        let played = voice_graph_settings("alsa_input.a", &settings, Some(raw)).unwrap();
+        assert_eq!(played, None, "the raw device plays");
     }
 
     /// While a voice is recorded its microphone plays no filter, the voice

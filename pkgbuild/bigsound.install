@@ -1,12 +1,13 @@
-# WirePlumber loads its scripts and configuration when it starts, and starts
-# bigsound-sync.service and biglinux-microphone.service each time.
+# PipeWire, its PulseAudio server and WirePlumber load their configuration when
+# they start, and WirePlumber then starts bigsound-sync.service and
+# biglinux-microphone.service.
 post_install() {
     _retire_microphone_links || :
     systemctl --global preset bigsound-sync.service bigsound-faults.path biglinux-microphone.service
     echo '==> BigSound processes the output device in use from the next login.'
     echo '==> To start now, run:'
     echo '==>   systemctl --user start bigsound-faults.path'
-    echo '==>   systemctl --user restart wireplumber.service'
+    echo '==>   systemctl --user restart pipewire.service pipewire-pulse.service wireplumber.service'
 }
 
 # biglinux-noise-reduction-pipewire, the microphone filter's package before it
@@ -81,8 +82,11 @@ post_upgrade() {
         fi
         echo '==>   systemctl --user daemon-reload'
         echo '==>   systemctl --user start bigsound-faults.path'
-        echo '==>   systemctl --user restart wireplumber.service'
+    else
+        echo '==> A session open during the upgrade keeps the earlier BigSound in'
+        echo '==> its sound service until the next login. To finish now, run:'
     fi
+    echo '==>   systemctl --user restart pipewire.service pipewire-pulse.service wireplumber.service'
 }
 
 pre_remove() {

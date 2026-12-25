@@ -17,7 +17,7 @@ use crate::naming::naming;
 use crate::tr;
 use ascent::{After, Ascent, Session};
 use big_gtk_kit::dialog::Dialog;
-use bigsound_audio::{AudioCommand, GlobalId, Graph, Node, channel_abbreviation};
+use bigsound_audio::{AudioCommand, GlobalId, Graph, Node, Volume, channel_abbreviation};
 use bigsound_core::correction::{Answer, Headphone, Hearing, Taken};
 use gtk::glib;
 use gtk::prelude::*;
@@ -35,6 +35,9 @@ const REFERENCE_DB: f64 = -45.0;
 const BEEP: Duration = Duration::from_millis(1125);
 /// How long after a beep a press still answers it.
 const REACTION: Duration = Duration::from_millis(1000);
+/// Beeps in a row that never showed in the graph before the test stops: a busy
+/// computer may show one too late.
+const LOST_BEEPS: u32 = 3;
 /// The silence after the reaction, drawn at random so the next beep cannot
 /// be timed: 1.2 to 2.5 s from the beep's end in all.
 const SILENCE_MS: (i32, i32) = (200, 1500);
@@ -72,6 +75,8 @@ pub(crate) fn ear_name(ear: usize) -> String {
 #[derive(Clone, Debug, PartialEq)]
 struct Seen {
     node: GlobalId,
+    /// Another node may take the id of one that is gone, never its serial.
+    serial: Option<u64>,
     /// The positions of its left and right channels.
     ears: [u32; 2],
     route: Option<i32>,
@@ -90,6 +95,7 @@ impl Seen {
         };
         Some(Seen {
             node: node.id,
+            serial: node.serial,
             ears: [position("FL")?, position("FR")?],
             route: graph.route_of(node.id).map(|route| route.index),
         })
@@ -130,6 +136,7 @@ struct Pages {
     volume: gtk::Scale,
     volume_value: gtk::Label,
     volume_note: gtk::Label,
+    volume_muted: gtk::Label,
     volume_go: gtk::Button,
     progress: gtk::ProgressBar,
     left: gtk::Label,
@@ -162,8 +169,12 @@ struct Run {
     seen: RefCell<Option<Seen>>,
     /// The volume locked for the test, in percent.
     locked: Cell<Option<f64>>,
-    /// The volume the output had before a retaken tone set the test's.
+    /// The volume the output had before the test set its own.
     before: Cell<Option<f64>>,
+    /// The test's volume slider took the mute off the output.
+    unmuted: Cell<bool>,
+    /// The volume slider shows a reading, which it then does not write.
+    following: Cell<bool>,
     session: RefCell<Session>,
     ascent: RefCell<Ascent>,
     /// Each scheduled step carries the run's step number; a later one
@@ -172,6 +183,8 @@ struct Run {
     pressed: Cell<bool>,
     /// The beep showed in the graph: one that never does did not play.
     tone_seen: Cell<bool>,
+    /// The beeps in a row that never did.
+    lost: Cell<u32>,
     /// The reference beep goes to this ear next.
     reference_ear: Cell<usize>,
     /// The least minutes said so far: the estimate only goes down.
@@ -324,6 +337,7 @@ fn pages() -> (Pages, adw::ToolbarView) {
             &tr("After this, do not touch the volume until the test ends."),
             &["caption", "dim-label"],
         ),
+        volume_muted: crate::layout::centered("", &["warning"]),
         volume_go: button(&tr("Ready, start"), true),
         progress: gtk::ProgressBar::new(),
         left: gtk::Label::builder()
@@ -356,11 +370,7 @@ fn pages() -> (Pages, adw::ToolbarView) {
         end_discard: button(&tr("Discard"), false),
         end_use: button(&tr("Use this adjustment"), true),
     };
-    pages
-        .heard
-        .update_property(&[gtk::accessible::Property::Description(&tr(
-            "Or press the space bar",
-        ))]);
+    pages.volume_muted.set_visible(false);
     let volume_line = gtk::Box::builder().spacing(12).build();
     volume_line.append(&pages.volume);
     volume_line.append(&pages.volume_value);
@@ -379,6 +389,7 @@ fn pages() -> (Pages, adw::ToolbarView) {
         )
         .upcast_ref(),
         volume_line.upcast_ref(),
+        pages.volume_muted.upcast_ref(),
         pages.volume_note.upcast_ref(),
         actions(&[&pages.volume_go]).upcast_ref(),
     ]);
@@ -450,8 +461,10 @@ fn pages() -> (Pages, adw::ToolbarView) {
     // would cover the beeps.
     pages
         .heard
-        .update_property(&[gtk::accessible::Property::Description(&tr(
-            "The beeps start faint and get stronger. Press Heard as soon as you hear the beep.",
+        .update_property(&[gtk::accessible::Property::Description(&format!(
+            "{} {}",
+            tr("The beeps start faint and get stronger. Press Heard as soon as you hear the beep."),
+            tr("Or press the space bar"),
         ))]);
     pages.stack.set_margin_top(12);
     pages.stack.set_margin_bottom(24);
@@ -587,11 +600,14 @@ impl HearingTest {
             seen: RefCell::default(),
             locked: Cell::new(None),
             before: Cell::new(None),
+            unmuted: Cell::new(false),
+            following: Cell::new(false),
             session: RefCell::new(Session::new(0)),
             ascent: RefCell::new(Ascent::new(REFERENCE_DB)),
             step: Cell::new(0),
             pressed: Cell::new(false),
             tone_seen: Cell::new(false),
+            lost: Cell::new(0),
             reference_ear: Cell::new(0),
             minutes: Cell::new(usize::MAX),
             found: RefCell::default(),
@@ -668,12 +684,18 @@ impl HearingTest {
                 .set_text(&format!("{:.0}%", scale.value()));
             let node = run.seen.borrow().as_ref().map(|seen| seen.node);
             if run.stage.get() == Stage::Volume
+                && !run.following.get()
                 && let (Some(audio), Some(node)) = (test.audio.upgrade(), node)
             {
                 audio.send(AudioCommand::SetVolume {
                     node,
                     percent: scale.value(),
                 });
+                // Turning a muted volume means to hear it.
+                if run.pages.volume_muted.is_visible() {
+                    audio.send(AudioCommand::SetMuted { node, muted: false });
+                    run.unmuted.set(true);
+                }
             }
         });
         // Space answers like Heard while a beep may be answered.
@@ -728,6 +750,12 @@ impl HearingTest {
         run.pages.pause.set_visible(measuring);
         if name == "test" {
             run.pages.heard.grab_focus();
+        } else if name == "prepare" {
+            // The page the dialog opens on, of which it says nothing itself.
+            run.pages.prepare_go.grab_focus();
+            if let Some(page) = run.pages.stack.visible_child() {
+                say_from_focus(&page, &page_text(&page));
+            }
         } else if changed && let Some(page) = run.pages.stack.visible_child() {
             say_from_focus(&page, &page_text(&page));
         }
@@ -785,12 +813,43 @@ impl HearingTest {
             let detail = crate::cause(&crate::client::Failure::from(error));
             return self.stop(run, Some(&detail));
         }
+        run.before.set(Some(percent));
         run.seen.replace(Some(seen));
-        run.stage.set(Stage::Volume);
-        run.pages.volume.set_value(percent);
-        run.pages.volume_value.set_text(&format!("{percent:.0}%"));
         self.show_page(run, "volume", Stage::Volume);
+        self.follow(graph.as_ref());
         self.reference(run);
+    }
+
+    /// The volume page shows the output's `volume`, whoever set it, and
+    /// takes one over the test's range down to it.
+    fn show_volume(&self, run: &Run, node: GlobalId, volume: &Volume, muted: Option<String>) {
+        let page = &run.pages;
+        let newly_muted = muted.is_some() && !page.volume_muted.is_visible();
+        page.volume_muted.set_visible(muted.is_some());
+        if let Some(muted) = muted {
+            page.volume_muted.set_text(&muted);
+            if newly_muted {
+                say_from_focus(&page.volume_muted, &muted);
+            }
+        }
+        if crate::mixer::held(&page.volume) {
+            return;
+        }
+        let percent = volume.percent();
+        let allowed = percent.clamp(VOLUME_PERCENT.0, VOLUME_PERCENT.1);
+        run.following.set(true);
+        page.volume.set_value(allowed);
+        run.following.set(false);
+        page.volume_value.set_text(&format!("{allowed:.0}%"));
+        // A card may give back a volume a hair off the one it took.
+        if percent - allowed >= 0.5
+            && let Some(audio) = self.audio.upgrade()
+        {
+            audio.send(AudioCommand::SetVolume {
+                node,
+                percent: allowed,
+            });
+        }
     }
 
     /// One reference beep, then the next after a while, while the volume
@@ -955,9 +1014,16 @@ impl HearingTest {
         self.later(run, BEEP + REACTION, |test, run| test.answered(run));
     }
 
-    /// The beep's window closed: the ascent takes the answer.
+    /// The beep's window closed: the ascent takes the answer. One that did not
+    /// play is no answer and plays again.
     fn answered(&self, run: &Rc<Run>) {
-        if !run.tone_seen.get() {
+        if run.tone_seen.get() {
+            run.lost.set(0);
+        } else {
+            run.lost.update(|lost| lost + 1);
+            if run.lost.get() < LOST_BEEPS {
+                return self.present_after_silence(run);
+            }
             return self.stop(
                 run,
                 Some(&tr("The beep did not play. Check that the output is still connected, then try again.")),
@@ -969,13 +1035,18 @@ impl HearingTest {
                 if run.ascent.borrow().confirming() {
                     run.pages.say.set_text(&tr("Right. Once more, to confirm."));
                 }
-                run.stage.set(Stage::Silent);
-                let silence = glib::random_int_range(SILENCE_MS.0, SILENCE_MS.1);
-                let silence = Duration::from_millis(u64::try_from(silence).unwrap_or(500));
-                self.later(run, silence, |test, run| test.present(run));
+                self.present_after_silence(run);
             }
             Some(answer) => self.found(run, answer),
         }
+    }
+
+    /// The next beep, after a silence of no foreseeable length.
+    fn present_after_silence(&self, run: &Rc<Run>) {
+        run.stage.set(Stage::Silent);
+        let silence = glib::random_int_range(SILENCE_MS.0, SILENCE_MS.1);
+        let silence = Duration::from_millis(u64::try_from(silence).unwrap_or(500));
+        self.later(run, silence, |test, run| test.present(run));
     }
 
     /// Heard, or Space.
@@ -1195,6 +1266,9 @@ impl HearingTest {
 
     /// Play the output as its files hold it again, at the volume it had.
     fn restore(&self, run: &Run) {
+        if run.seen.borrow().is_none() {
+            return;
+        }
         self.put_volume_back(run);
         if let Some(client) = self.client.upgrade()
             && let Err(error) = client.hearing_test_chain(false)
@@ -1203,13 +1277,35 @@ impl HearingTest {
         }
     }
 
-    /// A retaken tone put the test's volume on: the output's comes back.
+    /// The test put its volume on: the output's comes back, and the mute the
+    /// test took off, unless another socket of it plays, whose volume is its
+    /// own.
     fn put_volume_back(&self, run: &Run) {
-        let node = run.seen.borrow().as_ref().map(|seen| seen.node);
-        if let (Some(percent), Some(node), Some(audio)) =
-            (run.before.get(), node, self.audio.upgrade())
-        {
-            audio.send(AudioCommand::SetVolume { node, percent });
+        let (Some(percent), Some(seen), Some(audio)) = (
+            run.before.get(),
+            run.seen.borrow().clone(),
+            self.audio.upgrade(),
+        ) else {
+            return;
+        };
+        let same = audio.graph().as_ref().is_some_and(|graph| {
+            graph
+                .node(seen.node)
+                .and_then(|node| Seen::of(graph, node))
+                .as_ref()
+                == Some(&seen)
+        });
+        if same {
+            if run.unmuted.get() {
+                audio.send(AudioCommand::SetMuted {
+                    node: seen.node,
+                    muted: true,
+                });
+            }
+            audio.send(AudioCommand::SetVolume {
+                node: seen.node,
+                percent,
+            });
         }
     }
 
@@ -1249,12 +1345,16 @@ impl HearingTest {
         let Some(volume) = graph.volume_of(node.id) else {
             return;
         };
+        let muted = volume.muted.then(|| {
+            tr("No sound: {device} is muted").replace("{device}", &naming(graph, node).name)
+        });
+        if run.stage.get() == Stage::Volume {
+            return self.show_volume(&run, node.id, volume, muted);
+        }
         let listening = matches!(run.stage.get(), Stage::Listening | Stage::Silent);
         // A mute is the person's: the test waits for them to lift it.
-        if volume.muted {
+        if let Some(why) = muted {
             if listening {
-                let why = tr("No sound: {device} is muted")
-                    .replace("{device}", &naming(graph, node).name);
                 self.pause(&run, &why);
             }
             return;

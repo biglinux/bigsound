@@ -72,12 +72,37 @@ fn forget_voxlock(settings: &mut AppSettings) -> bool {
     std::mem::take(&mut settings.noise_reduction.only_my_voice)
 }
 
-/// Remove the voice file `path`; one that is not there is removed already.
+/// Remove the voice file `path` and the copies that writers killed before
+/// they put theirs in place left beside it: BigSound's `.voice.f32.tmp.*`
+/// (see [`big_os_kit::storage::atomic_write_private`]) and VoxLock's own
+/// `voice.f32.*.tmp`. One that stays does not keep the others.
 fn remove_voice(path: &Path) -> std::io::Result<()> {
-    match std::fs::remove_file(path) {
-        Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error),
-        _ => Ok(()),
+    let mut removed = big_os_kit::file_io::remove_file_if_exists(path);
+    let (Some(folder), Some(name)) = (path.parent(), path.file_name()) else {
+        return removed;
+    };
+    let entries = match std::fs::read_dir(folder) {
+        Ok(entries) => entries,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return removed,
+        Err(e) => return removed.and(Err(e)),
+    };
+    let staged = [
+        format!(".{}.tmp.", name.display()),
+        format!("{}.", name.display()),
+    ];
+    for entry in entries {
+        let gone = entry.and_then(|entry| {
+            let name = entry.file_name();
+            let name = name.to_string_lossy();
+            if staged.iter().any(|staged| name.starts_with(staged)) {
+                big_os_kit::file_io::remove_file_if_exists(&entry.path())
+            } else {
+                Ok(())
+            }
+        });
+        removed = removed.and(gone);
     }
+    removed
 }
 
 /// Forget the voice. First every chain turns Only my voice off, the one
@@ -89,10 +114,13 @@ fn remove_voice(path: &Path) -> std::io::Result<()> {
 ///
 /// When the settings cannot be changed or published: the voice is kept,
 /// and [`std::io::ErrorKind::WouldBlock`] says another program held their
-/// lock or BigSound's. When the file cannot be removed.
+/// lock or BigSound's, [`std::io::ErrorKind::ResourceBusy`] that one records
+/// a voice. When the file cannot be removed.
 pub fn delete() -> std::io::Result<()> {
     let path =
         voice_file().ok_or_else(|| std::io::Error::other("no data directory holds a voice"))?;
+    // A recording that ends later would put a voice back.
+    let _recording = recording::lock()?;
     {
         // Released before publishing: the settings' lock and BigSound's never nest.
         let _lock = SettingsLock::acquire()?;
@@ -267,9 +295,20 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("voice.f32");
         std::fs::write(&path, [0_u8; 8]).unwrap();
+        // As BigSound's writer and VoxLock's name theirs.
+        for staged in [".voice.f32.tmp.4194304.0", "voice.f32.4194304-0.tmp"] {
+            std::fs::write(dir.path().join(staged), [0_u8; 8]).unwrap();
+        }
+        let other = dir.path().join("model.bin");
+        std::fs::write(&other, [0_u8; 8]).unwrap();
         remove_voice(&path).unwrap();
-        assert!(!path.exists());
+        let left: Vec<_> = std::fs::read_dir(dir.path())
+            .unwrap()
+            .map(|entry| entry.unwrap().path())
+            .collect();
+        assert_eq!(left, [other]);
         remove_voice(&path).unwrap();
+        remove_voice(&dir.path().join("absent/voice.f32")).unwrap();
     }
 
     /// A voice is a file of whole samples, 3 to 30 s of them.

@@ -67,7 +67,8 @@
 //!   said in plain words with its fixes, its text behind an expander to
 //!   copy;
 //! - `assistant`: "Copy for an AI assistant", the text about this
-//!   computer's sound that a person pastes into an AI site.
+//!   computer's sound that a person pastes into an AI site;
+//! - `warnings`: the warnings of the crates used, on the standard error.
 use gettextrs::{bind_textdomain_codeset, bindtextdomain, gettext, textdomain};
 use gtk::prelude::*;
 use gtk::{gio, glib};
@@ -116,6 +117,7 @@ mod taste;
 mod voice;
 mod volume_click;
 mod volume_line;
+mod warnings;
 mod window;
 
 const APP_ID: &str = "com.bigcommunity.BigSound";
@@ -125,12 +127,15 @@ const INPUT_OPTION: &str = "input";
 const PAGE_OPTION: &str = "page";
 /// The pages `--page` takes, with the action that shows each in a window
 /// already open and the sidebar's page a new window opens on.
-const PAGE_VIEWS: [(&str, &str, u32); 4] = [
+const PAGE_VIEWS: [(&str, &str, u32); 5] = [
     ("listen", "listen-view", window::LISTEN_PAGE),
     ("speak", "input-view", window::SPEAK_PAGE),
     ("programs", "programs-view", window::PROGRAMS_PAGE),
     ("devices", "cards-view", window::CARDS_PAGE),
+    ("help", HELP_VIEW, window::LISTEN_PAGE),
 ];
+/// "What is happening?" over the window.
+const HELP_VIEW: &str = "help-view";
 const TEXT_DOMAIN: &str = "bigsound";
 
 /// Set up gettext so every `gettext("...")` lookup resolves against the
@@ -205,6 +210,8 @@ fn failed_cause(said: &str) -> String {
         unavailable_line(&Lack::TooSlow.said())
     } else if said.contains("voxlock-no-voice") {
         unavailable_line(&Lack::NoVoice.said())
+    } else if said.contains("another voice recording is running") {
+        tr("Your voice is being recorded in another window. Try again when it ends.")
     } else if let Some(damaged) = damaged_file(said) {
         damaged
     } else if said.starts_with(bigsound_core::tool::MICROPHONE_CLI) {
@@ -280,10 +287,42 @@ fn error_alert(
 
 /// Say that the action `title` names failed, and why: `detail`.
 fn show_error(widget: &impl IsA<gtk::Widget>, title: &str, detail: &str) {
+    show_error_then(widget, title, detail, || {});
+}
+
+/// [`show_error`], and `then` once the person closes it.
+fn show_error_then(
+    widget: &impl IsA<gtk::Widget>,
+    title: &str,
+    detail: &str,
+    then: impl FnOnce() + 'static,
+) {
     let alert = error_alert(widget, title, None, detail);
     alert.add_response("close", &tr("Close"));
     alert.set_close_response("close");
-    alert.present();
+    alert.choose(move |_| then());
+}
+
+/// Say over `widget` that the sound service did not restart, what to do, and
+/// systemd's `error` to copy.
+fn restart_failed(widget: &impl IsA<gtk::Widget>, error: &client::Failure) {
+    let alert = error_alert(
+        widget,
+        &tr("Could not restart the sound service"),
+        Some(&tr(
+            "Restart the computer. If the sound still does not come back, open the support report.",
+        )),
+        &cause(error),
+    );
+    alert.add_response("close", &tr("Close"));
+    alert.add_response("report", &tr("Support report…"));
+    alert.set_close_response("close");
+    let widget = widget.clone().upcast::<gtk::Widget>();
+    alert.choose(move |response| {
+        if response == "report" {
+            let _ = widget.activate_action("win.diagnostic-report", None);
+        }
+    });
 }
 
 /// Say that the file the person chose was refused: `title` names the
@@ -450,7 +489,7 @@ fn add_legal_sections(about: &adw::AboutDialog) {
 fn about_dialog() -> adw::AboutDialog {
     let comments = [
         tr(
-            "System-wide audio processing for BigCommunity. A Rust DSP chain runs inside the output device in use: bass and treble harmonics, stereo width, depth for speakers and headphones, a twelve-point equalizer and a peak limiter, tuned for laptop speakers, headphones, Bluetooth, TV and desktop speakers. It also cleans the voices of the programs you choose.",
+            "Makes speakers, headphones and the TV sound fuller and clearer, each with settings of its own, and removes noise from your microphone and from the voices of the programs you choose.",
         ),
         tr(
             "The voice cleaning uses models created and published by the projects in the credits. Thank you to those who made them.",
@@ -460,12 +499,12 @@ fn about_dialog() -> adw::AboutDialog {
     let about = adw::AboutDialog::builder()
         .application_name("BigSound")
         .application_icon("com.bigcommunity.BigSound")
-        .version(env!("CARGO_PKG_VERSION"))
+        .version(bigsound_core::VERSION)
         .developer_name("BigCommunity Team")
         .copyright("© 2026 BigCommunity Team")
         .license_type(gtk::License::Gpl30)
         .website("https://communitybig.org")
-        .issue_url("https://github.com/big-comm/bigsound/issues")
+        .issue_url("https://github.com/biglinux/bigsound/issues")
         .comments(comments.join("\n\n"))
         .build();
 
@@ -527,7 +566,14 @@ fn about_dialog() -> adw::AboutDialog {
     about
 }
 
+fn show_help(window: &gtk::Window) {
+    if gtk::prelude::WidgetExt::activate_action(window, "win.troubleshoot", None).is_err() {
+        eprintln!("bigsound-app: the window has no help to open");
+    }
+}
+
 fn main() -> glib::ExitCode {
+    warnings::print();
     init_i18n();
     let app = adw::Application::builder().application_id(APP_ID).build();
     app.add_main_option(
@@ -543,10 +589,10 @@ fn main() -> glib::ExitCode {
         glib::Char::from(0),
         glib::OptionFlags::NONE,
         glib::OptionArg::String,
-        &tr("Open on a page: listen, speak, programs or devices"),
+        &tr("Open on a page: listen, speak, programs, devices or help"),
         Some("PAGE"),
     );
-    let opening = Rc::new(Cell::new(window::LISTEN_PAGE));
+    let opening = Rc::new(Cell::new(("listen-view", window::LISTEN_PAGE)));
     let asked = opening.clone();
     app.connect_handle_local_options(move |app, options| {
         let page = match options.lookup::<String>(PAGE_OPTION) {
@@ -561,7 +607,7 @@ fn main() -> glib::ExitCode {
                 Some(&(_, view, page)) => (view, page),
                 None => {
                     eprintln!(
-                        "bigsound-app: --{PAGE_OPTION} takes listen, speak, programs or devices, not {page:?}"
+                        "bigsound-app: --{PAGE_OPTION} takes listen, speak, programs, devices or help, not {page:?}"
                     );
                     return ControlFlow::Break(glib::ExitCode::from(2));
                 }
@@ -575,21 +621,33 @@ fn main() -> glib::ExitCode {
             app.activate_action(view, None);
             return ControlFlow::Break(glib::ExitCode::SUCCESS);
         }
-        asked.set(page);
+        asked.set((view, page));
         ControlFlow::Continue(())
     });
-    app.connect_startup(|_| {
+    app.connect_startup(|app| {
         big_gtk_kit::install();
         big_gtk_kit::css::install(
             include_str!("style.css"),
             gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
         );
+        let help = gio::SimpleAction::new(HELP_VIEW, None);
+        let app_ref = app.downgrade();
+        help.connect_activate(move |_, _| {
+            if let Some(window) = app_ref.upgrade().and_then(|app| app.active_window()) {
+                show_help(&window);
+            }
+        });
+        app.add_action(&help);
     });
     app.connect_activate(move |app| {
         if let Some(window) = app.active_window() {
             window.present();
         } else {
-            window::build_window(app, opening.get());
+            let (view, page) = opening.get();
+            window::build_window(app, page);
+            if let Some(window) = app.active_window().filter(|_| view == HELP_VIEW) {
+                show_help(&window);
+            }
         }
     });
     app.run()

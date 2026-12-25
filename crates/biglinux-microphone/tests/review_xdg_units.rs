@@ -1,5 +1,5 @@
-/// The reconciler starts the level daemon only for a calibrated device: an
-/// `[Install]` section would start it in every session of every user.
+/// The reconciler starts the level daemon at each start of WirePlumber: an
+/// `[Install]` section would start it also where no WirePlumber runs.
 #[test]
 fn level_daemon_has_no_install_section() {
     let unit = include_str!("../data/systemd/biglinux-microphone-agc.service");
@@ -37,6 +37,8 @@ fn directives(unit: &str) -> Vec<&str> {
         .collect()
 }
 
+const RECONCILE: &str = include_str!("../data/systemd/biglinux-microphone.service");
+const LEVEL: &str = include_str!("../data/systemd/biglinux-microphone-agc.service");
 const SYNC: &str = include_str!("../../cli/data/bigsound-sync.service");
 const FAULTS: &str = include_str!("../../cli/data/bigsound-faults.service");
 const FAULTS_WATCH: &str = include_str!("../../cli/data/bigsound-faults.path");
@@ -47,14 +49,8 @@ const FAULTS_WATCH: &str = include_str!("../../cli/data/bigsound-faults.path");
 #[test]
 fn units_run_only_for_people() {
     for (unit, name) in [
-        (
-            include_str!("../data/systemd/biglinux-microphone.service"),
-            "reconcile",
-        ),
-        (
-            include_str!("../data/systemd/biglinux-microphone-agc.service"),
-            "agc",
-        ),
+        (RECONCILE, "reconcile"),
+        (LEVEL, "agc"),
         (SYNC, "bigsound-sync"),
         (FAULTS, "bigsound-faults.service"),
         (FAULTS_WATCH, "bigsound-faults.path"),
@@ -74,10 +70,10 @@ fn units_run_only_for_people() {
     }
 }
 
-/// Guards: security refusal: the sandbox of the units that run `bigsound`,
+/// Guards: security refusal: the sandbox of the units,
 /// which no test of their behavior misses.
 #[test]
-fn bigsound_units_keep_their_sandbox() {
+fn units_keep_their_sandbox() {
     for (unit, name) in [(SYNC, "bigsound-sync"), (FAULTS, "bigsound-faults")] {
         let directives = directives(unit);
         for line in [
@@ -95,6 +91,29 @@ fn bigsound_units_keep_their_sandbox() {
             "MemoryDenyWriteExecute=yes",
             "SystemCallArchitectures=native",
             "SystemCallErrorNumber=EPERM",
+            "SystemCallFilter=@system-service",
+        ] {
+            assert!(directives.contains(&line), "{name} lacks {line}");
+        }
+    }
+    for (unit, name) in [(RECONCILE, "reconcile"), (LEVEL, "agc")] {
+        let directives = directives(unit);
+        for line in [
+            "NoNewPrivileges=true",
+            "CapabilityBoundingSet=",
+            "AmbientCapabilities=",
+            "ProtectSystem=full",
+            "PrivateTmp=true",
+            "PrivateDevices=true",
+            "ProtectKernelTunables=true",
+            "ProtectKernelModules=true",
+            "ProtectControlGroups=true",
+            "RestrictNamespaces=true",
+            "RestrictSUIDSGID=true",
+            "RestrictAddressFamilies=AF_UNIX AF_NETLINK",
+            "SystemCallArchitectures=native",
+            "SystemCallErrorNumber=EPERM",
+            "SystemCallFilter=@system-service",
         ] {
             assert!(directives.contains(&line), "{name} lacks {line}");
         }

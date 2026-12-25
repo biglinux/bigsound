@@ -34,9 +34,6 @@ fn voice() -> Features {
         noise_dbfs: -70.0,
         speech_probability: 0.95,
         snr_db: 25.0,
-        muted: false,
-        far_end_only: false,
-        unreliable_double_talk: false,
         discontinuity: false,
     }
 }
@@ -45,52 +42,6 @@ fn policy() -> GainPolicy {
 }
 fn run(p: &mut GainPolicy, f: &Features, n: usize) -> Vec<Decision> {
     (0..n).map(|_| p.update(f, 0.01).unwrap()).collect()
-}
-#[test]
-fn tracking_continues_between_syllables() {
-    // Measured on this project's own hardware, someone speaking normally into
-    // the microphone: 6 of 195 frames cleared the trusted-speech bar. A gain
-    // that may only move on those frames crawls: 8.6 dB of correction took
-    // minutes, so moving the target slider looked like it did nothing at all.
-    let cfg = Config {
-        speech_hold_s: 0.1,
-        max_boost_db: 28.0,
-        ..Config::default()
-    };
-    let clean = Features {
-        noise_dbfs: -90.0,
-        ..voice()
-    }; // no noise-ceiling clamp
-    let speech = Features {
-        speech_dbfs: -35.0,
-        ..clean
-    };
-    let gap = Features {
-        speech_probability: 0.0,
-        snr_db: 3.0,
-        ..speech
-    };
-    let mut p = GainPolicy::new(cfg).unwrap();
-    // `run` steps 10 ms per frame: 0.12 s of trusted speech (barely past
-    // speech_hold_s), then 0.88 s that is not, 36 times.
-    for _ in 0..36 {
-        run(&mut p, &speech, 12);
-        run(&mut p, &gap, 88);
-    }
-    assert!(
-        p.gain_db > 9.0,
-        "36 s of conversation only reached {}",
-        p.gain_db
-    );
-    // A real pause still stops it: the release window is not a license to
-    // keep moving through silence.
-    let held = p.gain_db;
-    run(&mut p, &gap, 600);
-    assert!(
-        (p.gain_db - held).abs() < 1.5,
-        "kept moving in silence: {held} → {}",
-        p.gain_db
-    );
 }
 
 #[test]
@@ -108,48 +59,12 @@ fn silence_never_pumps() {
 }
 
 #[test]
-fn far_end_or_double_talk_freezes() {
-    for f in [
-        Features {
-            far_end_only: true,
-            ..voice()
-        },
-        Features {
-            unreliable_double_talk: true,
-            ..voice()
-        },
-    ] {
-        let mut p = policy();
-        run(&mut p, &f, 1000);
-        assert_eq!(p.gain_db, 0.0);
-    }
-}
-
-#[test]
-fn manual_lock_requires_rearm() {
+fn manual_change_locks() {
     let mut p = policy();
     p.user_changed_gain();
     run(&mut p, &voice(), 10000);
     assert_eq!(p.gain_db, 0.0);
     assert!(p.manual_hold);
-    p.rearm();
-    run(&mut p, &voice(), 100);
-    assert!(p.gain_db > 0.0);
-}
-
-#[test]
-fn mute_never_unmutes() {
-    let mut p = policy();
-    let ds = run(
-        &mut p,
-        &Features {
-            muted: true,
-            ..voice()
-        },
-        3000,
-    );
-    assert!(ds.iter().all(|d| d.mute));
-    assert_eq!(p.gain_db, 0.0);
 }
 
 #[test]
@@ -239,9 +154,8 @@ fn noise_ceiling() {
         },
         1000,
     );
-    // Noise at -40 caps desired at noise_ceiling - noise = -10 dB; the gain cuts
-    // toward it and settles at the comfort-zone edge (~ -10 + deadband = -6),
-    // i.e. it reduces gain rather than boosting the noise floor.
+    // The ceiling asks for a cut, so the gain falls rather than boosting the
+    // noise floor.
     assert!(p.gain_db <= -5.0);
 }
 
@@ -269,24 +183,6 @@ fn invalid_configuration() {
     assert!(
         GainPolicy::new(Config {
             rise_db_per_s: -1.0,
-            ..Config::default()
-        })
-        .is_err()
-    );
-    assert!(
-        GainPolicy::new(Config {
-            manual_hold_requires_rearm: false,
-            ..Config::default()
-        })
-        .is_err()
-    );
-}
-
-#[test]
-fn negative_tracking_release_is_rejected() {
-    assert!(
-        GainPolicy::new(Config {
-            track_release_s: -1.0,
             ..Config::default()
         })
         .is_err()
@@ -321,55 +217,6 @@ fn external_window_bounds_the_integrator_itself() {
     assert!(p.current_gain_db() <= 1.0);
 }
 
-/// A frame between syllables whose floor would cap the gain does not turn a
-/// rise into a cut: the walk keeps the last trusted frame's request.
-#[test]
-fn gap_keeps_trusted_request() {
-    // The default target asks +12 dB of the voice; its noise ceiling, -50
-    // dBFS, would ask -10 dB of the gap's -40 dBFS floor.
-    let mut policy = policy();
-    run(&mut policy, &voice(), 100);
-    let rising = policy.current_gain_db();
-    assert!(rising > 0.0, "{rising}");
-    let gap = Features {
-        noise_dbfs: -40.0,
-        speech_probability: 0.3,
-        ..voice()
-    };
-    run(&mut policy, &gap, 5);
-    assert!(
-        policy.current_gain_db() >= rising,
-        "{} < {rising}",
-        policy.current_gain_db()
-    );
-}
-
-/// A noise ceiling set during a pause bounds the walk at once: the levels
-/// of the last voice are judged again under it, rather than its old request.
-#[test]
-fn new_ceiling_bounds_the_pause() {
-    let mut policy = GainPolicy::new(Config {
-        noise_ceiling_dbfs: None,
-        ..Config::default()
-    })
-    .unwrap();
-    run(&mut policy, &voice(), 100);
-    let before = policy.current_gain_db();
-    assert!(before > 0.0, "{before}");
-    // The voice's -70 dBFS floor may rise no further than -70 + `before`.
-    policy.set_noise_ceiling_dbfs(Some(-70.0 + before));
-    let gap = Features {
-        speech_probability: 0.3,
-        ..voice()
-    };
-    run(&mut policy, &gap, 100);
-    assert!(
-        policy.current_gain_db() <= before + 1e-9,
-        "{} > {before}",
-        policy.current_gain_db()
-    );
-}
-
 /// Guards: regression: a cut peak safety has not finished is still a walk, so
 /// a pass does not settle with the voice over the guard's ceiling.
 #[test]
@@ -396,6 +243,27 @@ fn unfinished_cut_walking() {
             .unwrap();
     }
     assert!(!policy.walking(), "a finished cut still walking");
+}
+
+#[test]
+fn started_walk_ends_near_target() {
+    let target = Config::default().target_speech_dbfs;
+    // The level's error, and how far from the target the gain leaves it.
+    for (error, left) in [(-6.0, 0.5), (6.0, 0.5), (-1.9, 1.9), (1.9, 1.9)] {
+        let mut policy = GainPolicy::new(Config {
+            noise_ceiling_dbfs: None,
+            ..Config::default()
+        })
+        .unwrap();
+        let voice = Features {
+            speech_dbfs: target + error,
+            noise_dbfs: -90.0,
+            ..voice()
+        };
+        run(&mut policy, &voice, 3000);
+        let end = (error + policy.current_gain_db()).abs();
+        assert!((end - left).abs() < 0.02, "{error}: {end}");
+    }
 }
 
 /// A trusted frame that peak safety cuts still sets the level the gaps after

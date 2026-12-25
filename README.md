@@ -33,13 +33,15 @@ processed from the next login on. To start now, without logging out:
 ```sh
 systemctl --user daemon-reload
 systemctl --user start bigsound-faults.path
-systemctl --user restart wireplumber.service
+systemctl --user restart pipewire.service pipewire-pulse.service wireplumber.service
 ```
 
-Requirements: PipeWire 1.6.10 or newer, WirePlumber 0.5.18, GTK 4.24,
+Requirements: PipeWire 1.6.10 or newer, WirePlumber 0.5.20, GTK 4.24,
 libadwaita 1.10, libmysofa, FFTW and the noise reduction models of
 `speech-enhancement-native`; the package installs what is missing. The
 optional `voxlock-native` adds **Only my voice** to the microphone.
+The optional `voice-isolator-native` adds **Maximum**, a noise filter quality
+that keeps your voice alone, on a processor with AVX2 and FMA.
 
 The `bigsound` package replaces `biglinux-noise-reduction-pipewire` and
 `biglinux-microphone`: the microphone's noise filter comes with it, with the
@@ -62,8 +64,11 @@ To build and install from source, see
 4. In **Listen**, adjust the result, the equalizer and your headphones'
    correction, and keep it all with **Save as profile…** in the main menu.
 5. In **Speak**, pick the microphone, turn on **Reduce background noise**
-   with its AI model, **Light** (DFN3) or **High quality** (DPDFNet), and turn on **Only my voice**, which records your voice
-   once and keeps other voices out.
+   with its AI model, **Light** (DFN3), **High quality** (DPDFNet) or
+   **Maximum** (Voice Isolator, an optional package), and turn on **Only my
+   voice**, which records your voice once and keeps other voices out.
+   With **Adjust the volume automatically** on, your voice is recorded at an
+   even loudness, near the microphone or far from it.
 6. In **Programs**, change each program's volume and device, and turn on
    **Voice** to clean up the voice of a program or tab.
 7. In **Devices**, see the sound cards and the Bluetooth headphones, with
@@ -119,7 +124,7 @@ with no personal data, to paste into an AI site. The
 [diagnosis guide](docs/user/en/troubleshooting.md) explains each case.
 
 To report a problem, open an issue at
-<https://github.com/big-comm/bigsound/issues> with the text of **Support
+<https://github.com/biglinux/bigsound/issues> with the text of **Support
 report…**, in the main menu, or with the output of these commands:
 
 ```sh

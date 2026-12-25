@@ -53,11 +53,12 @@ const PW_TOP: &str = "/usr/bin/pw-top";
 /// The plugins' own delay at 48 kHz (see [`NoiseModel::delay_samples`]).
 fn model_delay(model: NoiseModel) -> (f64, &'static str) {
     let source = match model {
-        NoiseModel::Dfn3 => {
-            "native DFN3 W8A16 plugin, 1919 samples measured at 48 kHz; live build not verified"
-        }
+        NoiseModel::Dfn3 => "native DFN3 W8A16 plugin, 1919 samples measured at 48 kHz",
         NoiseModel::Dpdfnet => {
-            "native DPDFNet-2 48 kHz HR plugin, 2880 samples declared and measured at 48 kHz; live build not verified"
+            "native DPDFNet-2 48 kHz HR plugin, 2880 samples declared and measured at 48 kHz"
+        }
+        NoiseModel::VoiceIsolator | NoiseModel::VoiceIsolatorVulkan => {
+            "native Voice Isolator plugin, 3007 samples declared on its latency port at its 20 ms look-ahead at 48 kHz"
         }
     };
     (f64::from(model.delay_samples()), source)
@@ -221,7 +222,7 @@ fn capture_buffer_stage(frames: u32, realized: Option<u32>, running: bool) -> St
 }
 
 /// The denoiser's delay for `model`, and the voice gate's hold on top of it
-/// when the gate runs.
+/// when the gate runs and the model has one.
 fn push_model_stages(stages: &mut Vec<Stage>, model: NoiseModel, voice_gate: bool) {
     let (denoiser_samples, denoiser_source) = model_delay(model);
     stages.push(Stage {
@@ -235,7 +236,7 @@ fn push_model_stages(stages: &mut Vec<Stage>, model: NoiseModel, voice_gate: boo
         source: denoiser_source,
         frames: None,
     });
-    if voice_gate {
+    if voice_gate && model.has_voice_gate() {
         stages.push(Stage {
             stage: "voice-gate",
             ms: (VOICE_GATE_TOTAL_SAMPLES - denoiser_samples) / 48.0,
@@ -254,7 +255,7 @@ fn worker_stage(quantum_frames: u32, own_ms: f64) -> Stage {
         stage: "worker-thread",
         ms: frames_to_ms(quantum_frames) + own_ms,
         measured: false,
-        source: "the plugin's worker thread at its start: one assumed period, the least it runs on and 10 ms; it grows while the worker is behind",
+        source: "the plugin's worker thread at its start: one assumed period, the least it runs on and the time kept to compute it; it grows while the worker is behind",
         frames: None,
     }
 }
@@ -262,6 +263,10 @@ fn worker_stage(quantum_frames: u32, own_ms: f64) -> Stage {
 /// What a denoiser's worker adds to a period: speech-enhancement-native's
 /// `Pacing::PER_BLOCK` least run of one `WORK_BLOCK`, 10 ms, and one more.
 const DENOISER_WORKER_MS: f64 = 20.0;
+/// What the Voice Isolator's worker adds to a period: its least run and the
+/// time it keeps to compute one, 40 and 40 ms on the processor, 30 and 50 on a
+/// graphics card.
+const VOICE_ISOLATOR_WORKER_MS: f64 = 80.0;
 /// What VoxLock's worker adds to a period: its `LEAST_BLOCKS`, 40 ms, and one
 /// more `WORK_BLOCK`.
 const VOXLOCK_WORKER_MS: f64 = 50.0;
@@ -277,7 +282,12 @@ fn build_report(
     let effective = settings.runtime_settings();
     let include_ai = requested_model.is_some()
         || crate::pipeline::capture::denoiser_in_graph(&effective, missing);
-    let model = requested_model.unwrap_or(effective.noise_reduction.model);
+    let model = requested_model.unwrap_or_else(|| {
+        effective
+            .noise_reduction
+            .model
+            .played(crate::pipeline::ai_node_in_mic_chain(&effective))
+    });
     let (requested_frames, running) = observation;
     let quantum_frames = realized.unwrap_or(requested_frames);
 
@@ -302,7 +312,12 @@ fn build_report(
             model,
             !only_my_voice && crate::pipeline::ai_node_in_mic_chain(&effective),
         );
-        stages.push(worker_stage(quantum_frames, DENOISER_WORKER_MS));
+        let worker_ms = if model.is_voice_isolator() {
+            VOICE_ISOLATOR_WORKER_MS
+        } else {
+            DENOISER_WORKER_MS
+        };
+        stages.push(worker_stage(quantum_frames, worker_ms));
     }
     if only_my_voice {
         stages.push(Stage {
@@ -389,7 +404,15 @@ mod tests {
                 .filter(|stage| matches!(stage.stage, "denoiser" | "voice-gate"))
                 .map(|stage| stage.ms)
                 .sum();
-            assert!((delay - 66.0).abs() < 1e-9, "{model:?}: {delay}");
+            // The Voice Isolator has no gate: its own 3007 samples, which its
+            // latency port declares.
+            let want = if model.has_voice_gate() {
+                66.0
+            } else {
+                3007.0 / 48.0
+            };
+            assert!((delay - want).abs() < 1e-9, "{model:?}: {delay}");
+            assert_eq!(gate_stage(&settings, model), model.has_voice_gate());
         }
         settings.noise_reduction.enabled = false;
         for model in NoiseModel::ALL {

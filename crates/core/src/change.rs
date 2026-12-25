@@ -8,7 +8,7 @@
 
 use crate::adjustments::{Output, SYNC_MS, TOGETHER_LIMIT, valid_output_name};
 use crate::controls::{
-    AZIMUTH, DEPTH, ELEVATION, POINT_CONTROLS, control_value, depth_controls, with_defaults,
+    AZIMUTH, DEPTH, ELEVATION, POINT_CONTROLS, VOICE, control_value, depth_controls, with_defaults,
 };
 use crate::correction::{Corrections, Headphone, Hearing};
 use crate::head_model::{HeadModel, Hrtf};
@@ -42,6 +42,9 @@ pub struct Playing {
     /// The person chose `profile`; `false` while it plays what Automatic
     /// picks.
     pub chosen: bool,
+    /// It has more than two channels, so it takes no profile but Original
+    /// sound.
+    pub multichannel: bool,
 }
 
 /// What the device `listening` tells of plays, as `files` remember it (see
@@ -52,6 +55,14 @@ pub fn playing_now(
     listening: Option<&Listening>,
 ) -> Option<Playing> {
     let listening = listening?;
+    if listening.multichannel {
+        return Some(Playing {
+            key: listening.key.clone(),
+            profile: original_profile(),
+            chosen: false,
+            multichannel: true,
+        });
+    }
     let entry = files.adjustments.get(&listening.key);
     let (mut profile, chosen) = playing(profiles, entry, listening.automatic.as_deref())?;
     profile.params = with_defaults(&profile.params);
@@ -59,6 +70,7 @@ pub fn playing_now(
         key: listening.key.clone(),
         profile,
         chosen,
+        multichannel: false,
     })
 }
 
@@ -78,11 +90,22 @@ pub fn in_use(
     playing_now(files, profiles, Listening::told(runtime).as_ref()).ok_or(Error::NoDevice)
 }
 
-/// `model`, or the first model when it is a SOFA file whose sets are not
-/// built: choosing it builds them (see [`head_model`]), and so does `bigsound
-/// sync`; rendering an entry does not. What a device's entry plays.
+/// `model`, or the first model when it is a SOFA file not on this computer, or
+/// one whose sets are not built: choosing it builds them (see [`head_model`]),
+/// and so does `bigsound sync`; rendering an entry does not. What a device's
+/// entry plays, while its files keep the model chosen.
 pub fn playable(model: &HeadModel) -> HeadModel {
     match model {
+        HeadModel::Own { sofa } if heads::find(&sofa.sha256).is_none() => {
+            crate::redact::warn(&format!(
+                "head model file '{}' ({}) is not in {}; its device plays the first \
+                 model until it is loaded again",
+                sofa.name,
+                sofa.sha256,
+                heads::dir().display()
+            ));
+            HeadModel::default()
+        }
         HeadModel::Own { sofa } if !heads::has_sets(&sofa.sha256) => {
             crate::redact::warn(&format!(
                 "head model '{}' has no impulse responses built yet; its device plays \
@@ -107,10 +130,25 @@ fn remember(
     let base = profiles
         .get(&played.name)
         .ok_or_else(|| Error::Failed(format!("profile '{}' is gone", played.name)))?;
-    let base = corrected_base(base, &corrections_of(files, key));
-    files
-        .adjustments
-        .remember(adjustment(key, played, &base, chosen));
+    let corrections = corrections_of(files, key);
+    let mut next = adjustment(key, played, &corrected_base(base, &corrections), chosen);
+    // A headphone correction plays no voicing, so what plays does not tell
+    // that these points hold it: it would come back over them once the
+    // correction goes.
+    let voiced = files.adjustments.get(key).is_some_and(|entry| {
+        let plays_custom = || {
+            entry
+                .custom_curve
+                .iter()
+                .all(|(name, gain)| name == VOICE || played.params.get(name) == Some(gain))
+        };
+        entry.changes.contains_key(VOICE)
+            || entry.custom_curve.get(VOICE) == Some(&0.0) && plays_custom()
+    });
+    if voiced && corrections.headphone_playing().is_some() && next.shaped() {
+        next.changes.entry(VOICE.to_string()).or_insert(0.0);
+    }
+    files.adjustments.remember(next);
     Ok(())
 }
 
@@ -154,9 +192,23 @@ fn take_for_headphone(
     Ok(())
 }
 
+/// Refuse a profile on an output of more than two channels, which plays
+/// Original sound whatever is chosen.
+fn check_stereo(now: &Playing) -> Result<(), Error> {
+    if now.multichannel {
+        return Err(Error::Refused(
+            "the device in use has more than two channels, which BigSound plays as they come: \
+             its optimizations are for stereo"
+                .into(),
+        ));
+    }
+    Ok(())
+}
+
 /// Refuse a change of the controls, head model or a preset of them while
 /// `now` plays Original sound, which has nothing to adjust.
 fn check_tunable(now: &Playing, what: &str) -> Result<(), Error> {
+    check_stereo(now)?;
     if now.profile.name == ORIGINAL {
         return Err(Error::Refused(format!(
             "the device in use plays Original sound, which has {what}; \
@@ -265,9 +317,17 @@ pub fn set_controls(
         .iter()
         .any(|(name, _)| POINT_CONTROLS.as_flattened().contains(name));
     if shaped {
-        files
+        let mut curve = curve_of(&now.profile.params);
+        // A voicing the person did not change is the profile's or the headphone
+        // correction's, not the curve's.
+        if files
             .adjustments
-            .keep_curve(&now.key, curve_of(&now.profile.params));
+            .get(&now.key)
+            .is_none_or(|entry| !entry.changes.contains_key(VOICE))
+        {
+            curve.remove(VOICE);
+        }
+        files.adjustments.keep_curve(&now.key, curve);
     }
     Ok(())
 }
@@ -275,31 +335,38 @@ pub fn set_controls(
 /// A curve of the equalizer a device can play.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Curve {
-    /// The points of the profile it plays.
+    /// The points and the headphone voicing of the profile it plays.
     Standard,
-    /// Every point at 0 dB, where it starts.
+    /// Every point at 0 dB, where it starts, with the profile's voicing.
     Flat,
     /// The points the person last shaped on it.
     Custom,
 }
 
-/// The equalizer points of `params`, by control.
+/// The equalizer points of `params`, by control, and the share of the
+/// headphone voicing that plays with them.
 pub fn curve_of(params: &HashMap<String, f64>) -> BTreeMap<String, f64> {
     POINT_CONTROLS
         .as_flattened()
         .iter()
+        .chain([&VOICE])
         .filter_map(|name| Some(((*name).to_string(), *params.get(*name)?)))
         .collect()
 }
 
 /// The person's curve `custom` over `standard`: a control a stored curve
-/// lacks, as one migrated from the six bands does, plays the standard's.
+/// lacks, as one migrated from the six bands does, plays the standard's. The
+/// voicing plays no more than in the standard, which a headphone correction
+/// leaves without one.
 pub fn custom_over(
     standard: &BTreeMap<String, f64>,
     custom: &BTreeMap<String, f64>,
 ) -> BTreeMap<String, f64> {
     let mut curve = standard.clone();
     curve.extend(custom.iter().map(|(name, value)| (name.clone(), *value)));
+    if let (Some(voice), Some(most)) = (curve.get_mut(VOICE), standard.get(VOICE)) {
+        *voice = voice.min(*most);
+    }
     curve
 }
 
@@ -327,7 +394,11 @@ pub fn set_curve(
     let standard = curve_of(&with_defaults(&corrected_base(base, &corrections).params));
     let points = match curve {
         Curve::Standard => standard,
-        Curve::Flat => curve_of(&with_defaults(&HashMap::new())),
+        Curve::Flat => {
+            let mut flat = curve_of(&with_defaults(&HashMap::new()));
+            flat.extend(standard.get(VOICE).map(|voice| (VOICE.to_string(), *voice)));
+            flat
+        }
         Curve::Custom => {
             let custom = adjusted
                 .map(|entry| &entry.custom_curve)
@@ -388,7 +459,7 @@ pub fn set_head_model(
 /// # Errors
 ///
 /// Those of [`in_use`], and [`Error::Refused`] for a profile that is not
-/// there.
+/// there and on an output of more than two channels.
 pub fn apply_profile(
     files: &mut Files,
     profiles: &Profiles,
@@ -396,6 +467,7 @@ pub fn apply_profile(
     name: &str,
 ) -> Result<(), Error> {
     let now = in_use(files, profiles, runtime)?;
+    check_stereo(&now)?;
     let mut played = profiles
         .get(name)
         .cloned()
@@ -487,7 +559,10 @@ pub fn correct(
             }
             check_tunable(now, "no correction")?;
         }
-        remember(files, profiles, &now.key, &now.profile, now.chosen)?;
+        // What it plays there is not what its entry chose.
+        if !now.multichannel {
+            remember(files, profiles, &now.key, &now.profile, now.chosen)?;
+        }
     }
     if files.adjustments.get(&key).is_none() {
         if corrections.is_empty() {
@@ -706,6 +781,7 @@ fn snapshot(
         },
         version: PROFILE_VERSION,
         preset: None,
+        own: true,
     })
 }
 
@@ -805,8 +881,8 @@ pub fn import_profile(
     Ok(profile.name)
 }
 
-/// Remove user preset `name`. When the device in use plays it, the device
-/// first takes what [`after_deleting`] picks, in the same change.
+/// Remove user preset `name`. Each device that plays it, in use or
+/// remembered, first takes what [`after_deleting`] picks, in the same change.
 ///
 /// # Errors
 ///
@@ -819,15 +895,30 @@ pub fn delete_profile(
 ) -> Result<(), Error> {
     let (preset, path) = preset(profiles, name)?;
     let listening = runtime.and_then(Listening::told);
-    let now = playing_now(files, profiles, listening.as_ref());
-    if let Some(now) = now.filter(|now| now.profile.name == name) {
+    let now = playing_now(files, profiles, listening.as_ref())
+        .filter(|now| now.profile.name == name)
+        .map(|now| now.key);
+    // Oldest first and the one in use last: each remembered goes to the front.
+    let mut playing: Vec<(String, &str)> = files
+        .adjustments
+        .devices()
+        .iter()
+        .rev()
+        .filter(|entry| entry.profile == name && now.as_ref() != Some(&entry.device))
+        .map(|entry| (entry.device.clone(), ""))
+        .collect();
+    if let Some(key) = now {
         let automatic = listening
             .as_ref()
             .and_then(|told| told.automatic.as_deref());
-        let (mut next, chosen) = after_deleting(profiles, &preset, automatic.unwrap_or(""))
+        playing.push((key, automatic.unwrap_or("")));
+    }
+    for (key, automatic) in playing {
+        let (mut next, chosen) = after_deleting(profiles, &preset, automatic)
             .ok_or_else(|| Error::Failed("no profile is left to play instead".into()))?;
         next.params = with_defaults(&next.params);
-        remember(files, profiles, &now.key, &next, chosen)?;
+        let next = corrected_base(&next, &corrections_of(files, &key));
+        remember(files, profiles, &key, &next, chosen)?;
     }
     files.remove_preset(&path)
 }
@@ -865,20 +956,23 @@ pub fn export_current(
 
 /// The preset file of `profile`, with the SOFA file of its head model.
 fn preset_text(profile: &Profile) -> Result<String, Error> {
-    let sofa_file =
-        match &profile.hrtf.model {
-            HeadModel::Own { sofa } => {
-                let opened = heads::open(&sofa.sha256);
-                let bytes = opened.and_then(|file| {
-                    big_os_kit::file_io::read_bounded_from(file, heads::FILE_LIMIT as u64)
-                        .map_err(Into::into)
-                });
-                Some(bytes.map_err(|e| {
-                    Error::Failed(format!("reading head model {}: {e}", sofa.sha256))
-                })?)
-            }
-            HeadModel::Bundled(_) => None,
-        };
+    let sofa_file = match &profile.hrtf.model {
+        HeadModel::Own { sofa } => {
+            let opened = heads::open(&sofa.sha256);
+            let bytes = opened.and_then(|file| {
+                big_os_kit::file_io::read_bounded_from(file, heads::FILE_LIMIT as u64)
+                    .map_err(Into::into)
+            });
+            Some(bytes.map_err(|e| {
+                Error::Failed(format!(
+                    "the file of head model {} cannot be read, import it again or choose \
+                         another: {e}",
+                    sofa.name
+                ))
+            })?)
+        }
+        HeadModel::Bundled(_) => None,
+    };
     preset_file(profile, sofa_file.as_deref()).map_err(|e| Error::Failed(e.to_string()))
 }
 
@@ -948,10 +1042,104 @@ mod tests {
         };
         set_curve(&mut files, &profiles, Some(&runtime), Curve::Flat).unwrap();
         assert_eq!(gain(&files, "bigeq:10_gain"), 0.0);
+        assert_eq!(gain(&files, VOICE), 1.0);
         set_curve(&mut files, &profiles, Some(&runtime), Curve::Custom).unwrap();
         assert_eq!(gain(&files, "bigeq:10_gain"), 2.0);
         assert_eq!(gain(&files, "bigeq:3_gain"), -1.2);
         assert_eq!(gain(&files, "bigeq:3_q"), 1.4);
+        // The curve holds what the voicing plays: one of the two at a time.
+        assert_eq!(gain(&files, VOICE), 0.0);
+        set_curve(&mut files, &profiles, Some(&runtime), Curve::Standard).unwrap();
+        assert_eq!(gain(&files, "bigeq:3_gain"), 0.0);
+        assert_eq!(gain(&files, VOICE), 1.0);
+    }
+
+    /// A headphone correction tried and taken off gives back what played: a
+    /// curve that holds the voicing plays without it, and one shaped over the
+    /// correction plays with the profile's.
+    #[test]
+    fn curve_survives_a_correction_tried() {
+        let profiles = crate::profiles::bundled_profiles();
+        let runtime = runtime();
+        let played = |files: &Files| {
+            let params = in_use(files, &profiles, Some(&runtime))
+                .unwrap()
+                .profile
+                .params;
+            (params["bigeq:3_gain"], params[VOICE])
+        };
+        let set = |files: &mut Files, control: &str, value: f64| {
+            set_controls(files, &profiles, Some(&runtime), &[(control, value)]).unwrap();
+        };
+        let choose = |files: &mut Files, curve: Curve| {
+            set_curve(files, &profiles, Some(&runtime), curve).unwrap();
+        };
+        let old = format!(
+            r#"{{"version": 3, "devices": [{{"device": "{KEY}",
+            "profile": "Headphones", "changes": {{"bigeq:6k": 1.5}}}}]}}"#
+        );
+        let migrated = || {
+            let adjustments = Adjustments::parse(old.as_bytes()).unwrap();
+            Files::changed_to((true, adjustments.clone()), (true, adjustments))
+        };
+        let mut files = migrated();
+        import(&mut files, None, Some(headphone())).unwrap();
+        set(&mut files, "bigbass:mix", 0.2);
+        import(&mut files, None, None).unwrap();
+        assert_eq!(played(&files), (-1.2, 0.0));
+
+        // A voicing the person turns on over the correction plays.
+        import(&mut files, None, Some(headphone())).unwrap();
+        set(&mut files, VOICE, 0.5);
+        assert_eq!(played(&files).1, 0.5);
+        set(&mut files, VOICE, 0.0);
+        import(&mut files, None, None).unwrap();
+
+        choose(&mut files, Curve::Standard);
+        import(&mut files, None, Some(headphone())).unwrap();
+        choose(&mut files, Curve::Custom);
+        import(&mut files, None, None).unwrap();
+        assert_eq!(played(&files), (-1.2, 0.0));
+
+        let empty = (true, Adjustments::default());
+        let mut files = Files::changed_to(empty.clone(), empty);
+        import(&mut files, None, Some(headphone())).unwrap();
+        set(&mut files, "bigeq:3_gain", 2.0);
+        assert_eq!(played(&files), (2.0, 0.0));
+        import(&mut files, None, None).unwrap();
+        assert_eq!(played(&files), (2.0, 1.0));
+        choose(&mut files, Curve::Standard);
+        choose(&mut files, Curve::Custom);
+        assert_eq!(played(&files), (2.0, 1.0));
+
+        // Shaped on a profile without a voicing, then played on Headphones.
+        let apply = |files: &mut Files, name: &str| {
+            apply_profile(files, &profiles, Some(&runtime), name).unwrap();
+        };
+        apply(&mut files, "Studio Reference");
+        set(&mut files, "bigeq:3_gain", -2.0);
+        apply(&mut files, "Headphones");
+        choose(&mut files, Curve::Custom);
+        assert_eq!(played(&files), (-2.0, 1.0));
+
+        // An old curve put by does not speak for a new one.
+        let mut files = migrated();
+        choose(&mut files, Curve::Standard);
+        import(&mut files, None, Some(headphone())).unwrap();
+        set(&mut files, "bigeq:3_gain", 2.0);
+        import(&mut files, None, None).unwrap();
+        assert_eq!(played(&files), (2.0, 1.0));
+
+        // Turned off before the correction and again over it.
+        let empty = (true, Adjustments::default());
+        let mut files = Files::changed_to(empty.clone(), empty);
+        set(&mut files, "bigeq:3_gain", 2.0);
+        set(&mut files, VOICE, 0.0);
+        import(&mut files, None, Some(headphone())).unwrap();
+        set(&mut files, VOICE, 0.5);
+        set(&mut files, VOICE, 0.0);
+        import(&mut files, None, None).unwrap();
+        assert_eq!(played(&files), (2.0, 0.0));
     }
 
     /// Importing on the device in use remembers it with the correction and
@@ -1116,6 +1304,94 @@ mod tests {
             Ok(())
         });
         assert!(matches!(chosen, Err(Error::Refused(_))), "{chosen:?}");
+    }
+
+    /// An output of more than two channels plays Original sound whatever its
+    /// entry says, refuses a profile and a control, and keeps the entry for
+    /// when it is stereo again.
+    #[test]
+    fn multichannel_output_stays_original() {
+        const RECEIVER: &str = "alsa_output.pci-0000_01_00.1.hdmi-surround::hdmi-output-0";
+        let profiles = crate::profiles::bundled_profiles();
+        let runtime = |multichannel: bool| -> Entries {
+            let listening = serde_json::json!({ "key": RECEIVER, "automatic": "HDMI / TV",
+                "multichannel": multichannel, "graph": "original" });
+            [(
+                crate::metadata::LISTENING.to_string(),
+                listening.to_string(),
+            )]
+            .into()
+        };
+        let empty = (true, Adjustments::default());
+        let mut files = Files::changed_to(empty.clone(), empty);
+        apply_profile(&mut files, &profiles, Some(&runtime(false)), "BigSound").unwrap();
+        let plays = |files: &Files, multichannel| {
+            let now = in_use(files, &profiles, Some(&runtime(multichannel))).unwrap();
+            (now.profile.name, now.chosen)
+        };
+        assert_eq!(plays(&files, true), (ORIGINAL.to_string(), false));
+        let wide = runtime(true);
+        for refused in [
+            apply_profile(&mut files, &profiles, Some(&wide), "Headphones"),
+            set_controls(&mut files, &profiles, Some(&wide), &[("bigbass:mix", 0.2)]),
+        ] {
+            assert!(matches!(refused, Err(Error::Refused(_))), "{refused:?}");
+        }
+        assert_eq!(plays(&files, false), ("BigSound".to_string(), true));
+    }
+
+    /// Every device remembered on a deleted preset takes what the one in use
+    /// takes: the preset's target, or Automatic's pick without one, neither
+    /// taken for the person's changes where a headphone correction plays.
+    #[test]
+    fn deleted_preset_leaves_every_device() {
+        const DAC: &str = "alsa_output.usb-Dac-00.analog-stereo::analog-output";
+        const STUDIO: &str = "alsa_output.studio";
+        const CORRECTED: &str = "alsa_output.corrected";
+        let scratch = tempfile::tempdir().unwrap();
+        for (base, wanted) in [
+            (Some(Target::Headphones), ("Headphones", Some(true))),
+            (None, ("BigSound", Some(false))),
+        ] {
+            let path = scratch.path().join("99-user-mine.json");
+            std::fs::write(&path, "{}").unwrap();
+            let mut profiles = crate::profiles::bundled_profiles();
+            let mine = Profile {
+                name: "Mine".into(),
+                base,
+                preset: Some(path.clone()),
+                ..profiles["Headphones"].clone()
+            };
+            profiles.insert("Mine".into(), mine);
+            let mut adjustments = Adjustments::default();
+            for (device, profile, corrected) in [
+                (DAC, "Mine", None),
+                (CORRECTED, "Mine", Some(headphone())),
+                (STUDIO, "Studio Reference", None),
+            ] {
+                adjustments.remember(crate::adjustments::Adjustment {
+                    device: device.into(),
+                    profile: profile.into(),
+                    chosen: Some(true),
+                    corrections: Corrections {
+                        headphone: corrected,
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                });
+            }
+            let mut files = Files::changed_to((true, adjustments.clone()), (true, adjustments));
+            delete_profile(&mut files, &profiles, Some(&runtime()), "Mine").unwrap();
+            assert!(!path.exists());
+            for device in [DAC, CORRECTED] {
+                let entry = files.adjustments.get(device).unwrap();
+                assert_eq!((entry.profile.as_str(), entry.chosen), wanted, "{device}");
+                assert!(entry.changes.is_empty(), "{device}: {:?}", entry.changes);
+            }
+            let studio = files.adjustments.get(STUDIO).unwrap();
+            assert_eq!(studio.profile, "Studio Reference");
+            assert!(files.adjustments.get(KEY).is_none());
+        }
     }
 
     /// Two outputs or more play at once, none plays the one in use alone;

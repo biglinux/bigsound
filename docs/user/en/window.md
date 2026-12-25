@@ -11,7 +11,7 @@ Listen and Speak, the volume at the end of the row:
 |---|---|---|
 | Listen | where the sound plays, or in how many places | Laptop 72%, 2 places |
 | Speak | the microphone in use | Internal microphone 100% |
-| Programs | how many programs play, use the microphone and record sound | 2 playing · 1 recording |
+| Programs | how many programs play, use the microphone and record sound | 2 playing · 1 on the microphone |
 | Devices | how many sound cards and Bluetooth headphones are connected | 3 connected |
 
 The window opens on **Listen**. When the sound service stops, or
@@ -23,10 +23,11 @@ error icon in place of its own; a silence, such as the output muted, is
 said on Listen's first card with the button that fixes it.
 
 The main menu (☰, or `F10`) has **Save as profile…**, **Import
-profile…** and **Export profile…**; then **Something wrong with the
-sound?** and **Support report…**; and **Keyboard Shortcuts** and **About
-BigSound**. The first opens "What is happening?", which lists
-symptoms and what to do about each one; it is described in
+profile…**, **Export profile…** and **Restore defaults…**; then **Something
+wrong with the sound?** and **Support report…**; and **Keyboard Shortcuts**
+and **About BigSound**. Restore defaults… asks first and names what goes back
+and what stays. Something wrong with the sound? opens "What is happening?",
+which lists symptoms and what to do about each one; it is described in
 [Troubleshooting](troubleshooting.md#what-is-happening). The report checks
 the installation with `bigsound doctor` for whoever helps you; it is
 described in [Report a problem](troubleshooting.md#report-a-problem). About
@@ -34,13 +35,15 @@ lists, under Credits, the projects that created the models of the voice
 filters. The keyboard shortcuts are in the [README](../../../README.md#use).
 
 `bigsound-app --page listen`, `speak`, `programs` or `devices` opens the
-window on that page, or brings the window that is already open to it.
+window on that page, or brings the window that is already open to it;
+`--page help` opens "What is happening?".
 `bigsound-app --input` does the same for **Speak**. The settings button of the
 BigSound applet, in the Plasma system tray, opens the window.
 
 Every number next to a slider accepts typing: click it, or reach it with
 `Tab` and press `Enter`, type the value and confirm with `Enter`; `Esc`
-gives up. The accepted range shows below ("From 0% to 153%"). A muted
+gives up. The accepted range shows below ("From 0% to 200%"), and a number
+out of it leaves the value as it was. A muted
 volume says **Muted** in place of the percentage, in the warning color;
 changing it takes the mute off. Changing an output's volume plays a short
 click through it, so you hear how loud it is now; on BigDesktop the click
@@ -122,6 +125,7 @@ what it already reads from the sound service:
 | No sound: … is muted | the output in use is muted | **Unmute** |
 | No sound: the volume is at 0% | the volume of the output in use is 0% | **Show the volume** puts the focus on the volume |
 | … is muted | the only program that plays is muted | **Unmute** unmutes the program |
+| … is at 0% | the only program that plays is at 0% | **See the program in Programs** opens Programs |
 
 A default output that is neither a sound card nor a Bluetooth device, such
 as a filter, is not checked. The line goes away as soon as the reason no
@@ -193,8 +197,10 @@ once, its amount first and its finer settings, closed, under it:
 2. **Bass**, in words, which strengthens the bass the speaker plays and
    recreates what it cannot.
 3. **Enveloping sound**: Off, Soft, Natural or Intense, with the line that
-   says what the choice does; **Fine enveloping sound settings** hold the
-   head model, **Amount** and **Speaker angle**.
+   says what the choice does and, on headphones, that
+   [films and games in 5.1 or 7.1](profiles.md#films-and-games-in-51-and-71)
+   play all around you; **Fine enveloping sound settings** hold the head
+   model, **Amount** and **Speaker angle**.
 4. **Equalizer**, which opens the [Equalizer](#equalizer).
 5. **Stereo and protection**: **Stereo width** and **Clipping protection**;
    **Fine settings** hold **Output ceiling**, **Protection release** and
@@ -230,8 +236,17 @@ microphone indicator shows BigSound using it; or "Muted", "No input" or
 "No sound service". Beside it the level lights up in blocks over a scale
 from −30 to 0 dB. Then come:
 - **Volume**, the microphone's volume.
-- **Even out** (ⓘ): brings loud and quiet speech closer together, as a
-  compressor does; at 0% it is off.
+- **Adjust the volume automatically**, the switch that is also in
+  [the ⌄ of each microphone](#the--of-each-microphone). It works without
+  **Reduce background noise** too: BigSound then takes the noise out only of
+  what it listens to for finding your voice, not of what programs record.
+- **Even out** (ⓘ): brings your voice to the ideal volume, as on the radio;
+  at 0% it is off. A soft voice comes up and a loud one comes down in about
+  a second, more as you raise the control, and your words keep their natural
+  shape. Breaths and noises between them do not move it. Somebody
+  speaking near the microphone is raised too: **Only my voice** keeps them
+  out. **Adjust the volume automatically** never takes the microphone past
+  100%, where the sound could distort.
 - **Hear my voice**, which plays the microphone 2 s later on the output in
   use and turns into **Stop listening**. It stays on until you turn it off
   or close BigSound. Use headphones: through speakers, the sound goes back
@@ -247,7 +262,19 @@ Under the card, one card per filter:
   DeepFilterNet3 ("AI model DFN3: light on the processor"), or **High
   quality**, the 48 kHz DPDFNet-2, which removes more for some 5 times the
   processor. Either also silences the microphone while you do not speak,
-  about 66 ms of delay in all. Turning it on turns the microphone filters
+  about 66 ms of delay in all. With the optional `voice-isolator-native`
+  package and a processor with AVX2 and FMA, **Maximum**, the Inworld Voice
+  Isolator ("AI model Voice Isolator: removes everything but your voice,
+  using about 4 processor cores"), keeps the voice alone, quieter voices
+  around it removed too, with about 140 ms of delay and no voice detection:
+  the model itself silences the pauses. **Pause in silence**, off at first,
+  lets it rest from a second after you stop speaking until you speak again,
+  which saves processing and battery; a very quiet voice may be cut.
+  **Maximum (GPU)** runs it on
+  a graphics card with Vulkan 1.3 instead, using little of the processor,
+  which must have F16C; it stays unavailable while no card here runs it.
+  While the filter is off, a microphone set to Maximum plays Light's graph,
+  which costs little. Turning it on turns the microphone filters
   on, if they were off. **Intensity** says how much of the noise goes;
   less keeps the voice more natural. **Voice
   detection**: "Mutes the sound while no one speaks. 1 keeps quiet voices;
@@ -271,8 +298,8 @@ Under the card, one card per filter:
   cleans the sound first and VoxLock lets only your voice through; with it
   off, VoxLock runs alone.
 
-With no settings of yours, Even out starts at 30%, Reduce background noise
-on Light at 90% intensity, and Reduce room echo on Automatic.
+With no settings of yours, Even out starts at 50%, Reduce background noise
+on Light at 100% intensity, and Reduce room echo on Automatic.
 
 ### Only my voice
 
@@ -281,9 +308,9 @@ VoxLock without delaying the sound. The window asks
 `biglinux-microphone-cli voice-print show` about this each time Speak
 appears and after you record or delete the voice; the first question after
 you install or update the package measures the processor for a few seconds.
-Without the package, the switch is unavailable with the line "Only my
-voice: Not installed."; on a computer that is too slow, with "Only my
-voice: This computer cannot use this without delaying the sound.".
+Without the package, the switch is unavailable and the line says "It needs
+the voxlock-native package, which is not installed."; on a computer that is
+too slow, "This computer is too slow to use it without delaying the voice.".
 
 Turning Only my voice on without a recorded voice opens **Record your
 voice**: read the text on the card aloud, alone. The meter shows the level,
@@ -291,7 +318,7 @@ the bar fills only while it hears a voice, up to 6 s of voice (20 s at
 most), and the line below says "Listening to your voice…" or, in bold,
 "Speak a little louder". **Cancel**, closing the dialog or closing the
 window stop the recording and keep the voice there was. At the end, "Your
-voice was recorded" offers **Use**, which turns Only my voice on, and
+voice was recorded" turns Only my voice on, with **Done**, which closes, and
 **Record again**. If it heard too little voice, or the recording failed,
 the page says why, with **Try again**. The recording stays on this computer
 only, in `~/.local/share/voxlock-native/voice.f32`. With a recorded voice,
@@ -315,15 +342,23 @@ again**.
 
 These controls change the filters the microphone in use plays: those of
 every microphone, or its own, if it has them. In that case, the page says
-"Only for …, which has filters of its own". Reduce room echo and Silence
-when I'm not speaking are every microphone's.
+"Only for …, which has filters of its own". Reduce room echo is every
+microphone's.
 
 ### Voice equalizer
 
 **Equalizer**, on Speak, opens the voice's: **Natural** ("Your voice as it
-is", the equalizer off), **Podcast** ("More body and presence, as on the
+is", none of your own points), **Podcast** ("More body and presence, as on the
 radio") or **Custom** ("Shaped by you in the equalizer"), and twelve points from −20 to +20 dB over the spectrum of what the
 microphone records, with the same rules as the [Equalizer](#equalizer).
+
+With Natural chosen, **Automatic tone**, on by default, corrects a boomy,
+muffled or harsh sound. It learns from about one minute of your voice on each
+microphone while programs record, ignoring quieter voices, and what it learned
+plays from the next recording on: the tone never changes during one. It cuts
+at most 6 dB, boosts at most 3 dB and leaves everything above 8 kHz alone. The
+points show what plays; moving one makes the curve yours. It learns only on
+microphones whose volume adjusts automatically.
 
 ### Enveloping sound's fine settings
 
@@ -394,7 +429,7 @@ started, and **Computer alerts** at the end. **Recording** appears when a
 program records, with one card for each. With nothing playing or recording,
 the page shows the **Nothing playing** card, and Computer alerts stays
 below it. In the sidebar, Programs says how many play and how many record:
-"2 playing · 1 recording".
+"2 playing · 1 on the microphone".
 
 A Playing card has, on its first line:
 
@@ -424,7 +459,7 @@ sound starts with. Its meter shows the alert that plays.
 
 The card of a program that records has its name, what it hears ("Listening
 to Internal microphone" or "Recording what plays on Speakers"), the red dot
-with "Recording" and the meter of the sound it receives. Below:
+with "Using the microphone" or "Recording sound" and the meter of the sound it receives. Below:
 
 - **Record from**, with the microphones and "What plays on …" for each
   output; with processing on, that choice says "(without BigSound's
@@ -457,7 +492,7 @@ itself gives the sound, when it gives one.
 
 These pages do what pavucontrol does. Every volume is the same row: the
 device's name and detail, "In use", the tools and, below, the mute, the
-slider from 0 to 153% with a mark at 100% and the sound level inside it.
+slider from 0 to 200% with a mark at 100% and the sound level inside it.
 The number accepts typing, and its tooltip shows the value in dB; the
 slider's tooltip shows the peak of the incoming sound, in dBFS ("Peak:
 −12.3 dBFS"). Above 100%, the note "Above 100%, the sound may distort."
@@ -490,8 +525,11 @@ one of them alone, as its page:
   output and at what volume, and asks you to check that the TV, the speaker
   or the headphones are on with their volume up, with **Try another
   device**, which opens **Choose another** in Listen.
-- **More settings** opens, first, **Volume of each side** (on a two-channel
-  device) or **Volume of each speaker** (on one with more channels, such as
+- **More settings** opens, first, on every device but a Bluetooth one,
+  **Name**: type what you want to call the device and press `Enter`. Every program shows that name once the sound
+  service restarts, which the window asks about first; **Original name**
+  gives the device its own name back. Then comes **Volume of each side** (on
+  a two-channel device) or **Volume of each speaker** (on one with more channels, such as
   5.1); a one-channel device has no such part. When on, it gives a volume
   to each channel of the current profile, and on an output each channel has
   **Test**: a one-second sound on that channel only, which goes through the
@@ -502,8 +540,8 @@ one of them alone, as its page:
   **Format in use**, in which PipeWire opened the device, such as "2
   channels, 48 kHz, S32LE"; a device no one uses stays suspended and shows
   "none, nothing playing". Microphones has the same line.
-- On the output in use, **More settings** also has **Adjust to my
-  hearing**, described below.
+- On the output in use, unless it is built-in speakers or a screen, **More
+  settings** also has **Adjust to my hearing**, described below.
 - An output BigSound does not recognize asks "Speaker or headphones?".
 - Play on several places is in the output list, in [Listen](#listen).
 
@@ -613,8 +651,8 @@ system makes up for USB microphones, webcams and headsets, which have no
 digital connector, do not appear. A mode the card cannot use now appears
 grayed out in the list, with "(unavailable)", and cannot be chosen.
 
-- On a Bluetooth device, a line below the mode says what it costs: "Best
-  sound, no microphone" on Listening only, and "For calls; the sound loses
+- On a Bluetooth device, a line below the mode says what it costs: "Better
+  sound; the headphones' microphone stays off" on Listening only, and "For calls; the sound loses
   quality" on Listening and speaking.
 - When the mode in use has no microphone and no other device has one, the
   card warns "This mode has no microphone: your voice does not reach
@@ -640,8 +678,8 @@ grayed out in the list, with "(unavailable)", and cannot be chosen.
   Bluetooth headphones with a microphone connected, it does not appear.
 
 The last card, **Connect Bluetooth headphones…**, "Opens the system's
-Bluetooth": the Plasma Bluetooth module, Blueman or the GNOME panel,
-whichever is installed first. Without any of them, the card does not
+Bluetooth": the BigDesktop settings there and, elsewhere, the Plasma
+Bluetooth module, Blueman or the GNOME panel, whichever is installed first. Without any of them, the card does not
 appear.
 
 With no sound card and no Bluetooth device, the page shows **No sound
@@ -666,24 +704,41 @@ same ones the tray applet and `biglinux-microphone-cli` change.
 
 After the connector, the ⌄ of a microphone has:
 
+- **Adjust the volume automatically**, on from the start: your voice is
+  recorded at an even loudness, whether you speak softly or loudly, near the
+  microphone or far from it, also with every filter off. Nothing needs to be
+  measured first. While a program records, the volume of the microphone moves
+  only when it has to: down at once when your voice overloads the microphone,
+  up little by little when it arrives too faint. If you change the volume
+  yourself, it stays there until the recording ends, unless your voice
+  overloads the microphone; a microphone with no volume control of its own goes
+  back to 100% after 3 s. Turned off, "The volume stays where you leave it". A
+  microphone in a pro-audio mode starts with it off. Where BigSound's filters
+  do not play (**Microphone filter** off in the tray, a Bluetooth headset, a
+  microphone of more than two channels), the volume alone brings your voice to
+  its loudness, and may go up to 300%. Somebody else who speaks near the
+  microphone while you are silent is evened out too, after about 2 s: to leave
+  other voices out, use **Only my voice**.
+- **Keep the volume between two limits**, for whoever wants to bound it:
+  the volume stays between **Minimum volume (%)** and **Maximum volume
+  (%)**, from 0 to 300%. When you turn it on, the limits start 20 points
+  below and above the current volume; **Apply volume limits** saves the
+  ones you change. A volume above 100% would undo the even loudness of your
+  voice, so a limit above 100% counts as 100%, and a microphone with no volume
+  control of its own stays at 100% whatever the limits; where BigSound's
+  filters do not play, both limits hold as you set them. Only the microphone
+  in use is followed: on another one, the line says "while in use".
 - **Volume for your voice**, which says whether the volume has already been
-  adjusted for your voice ("Adjusted for your voice" or "Not adjusted yet:
-  measure once for this microphone"), with **Adjust volume**. With the
-  microphone muted, the button is unavailable.
-- **Follow my voice**, after a measurement: the volume goes up and down with
-  your voice, between **Minimum volume (%)** and **Maximum volume (%)**,
-  from 0 to 300%. When you turn it on, the limits start 20 points below and
-  above the current volume; **Apply volume limits** saves the ones you
-  change. Only the microphone in use is followed: on another one, the line
-  says "while in use". Before a measurement, it says "Adjust the volume
-  first".
+  adjusted for your voice, with **Adjust volume**. With the automatic
+  volume on, measuring is optional: it only makes the volume start right.
+  With the microphone muted, the button is unavailable.
 - **Listen to the microphone**, which plays the microphone 2 s later on the
   output in use, so you hear how it sounds. Use headphones: through
   speakers, the sound goes back into the microphone. It stops when you turn
   it off, when the microphone goes away or when the window closes; if it
   stops by itself, the line says why ("Stopped: …").
-- **Filters of this microphone**: **Noise filter**, **Quality** (Light or
-  High quality), **Intensity**, **Only my voice**, which asks for and
+- **Filters of this microphone**: **Noise filter**, **Quality** (Light,
+  High quality or, where it runs, Maximum, on the processor or on the graphics card), **Intensity**, **Only my voice**, which asks for and
   records the voice as in [Speak](#only-my-voice), and **More filters**, with **Even
   out loud and quiet speech** and the **Equalizer** with **Adjust equalizer**. The microphone follows the
   filters of every microphone until you change a filter here: the change
@@ -701,26 +756,37 @@ After the connector, the ⌄ of a microphone has:
 
 **Adjust volume** measures your voice and sets the volume of that
 microphone. Click **Start** and keep talking, at your usual loudness and
-distance, until the bar fills: it grows as you talk, and fills once it
-heard at least 3 seconds of voice and the volume has reached it. During the
-measurement the noise filter stays at 100% and the voice detector silences
-everything else, even where the
-microphone's filters are off, so only your voice counts; at the end the
-microphone goes back to its settings. The volume never goes up while your
+distance, until the bar fills: at least 3 seconds of voice, and until the
+volume has reached it. During the measurement the microphone plays only the noise filter, at High quality and
+100%, and its voice detector silences everything else, even where the
+microphone's filters are off, so only your voice sets the volume. **Even
+out**, the equalizer and the other filters change the sound after it, so
+they stay off until the microphone goes back to its settings at the end. The volume never goes up while your
 voice already reads loud, and it ends with the loudest moments of your
 voice at "Good level" on the meter. On a microphone BigSound's filters do
 not reach, the dialog says so while it listens, and other sounds can move
 the volume too. Then "Your microphone is adjusted"
 appears, with **Done** and **Adjust again**. If the measurement did not hear
-a voice, "I could not adjust the microphone" appears, with the reason and
-**Try again**. **Cancel**, or closing the dialog, stops the measurement and
-restores the earlier volume and settings.
+a voice, or heard less than 3 seconds of it in 20 seconds, BigSound tries to
+put the volume back to what it was, and "I could not adjust the microphone"
+appears, with the reason and **Try again**. **Cancel**, or closing the dialog,
+stops the measurement and tries to restore the earlier volume and settings.
+
+**Automatic tone** learns from your voice while a program records with the
+automatic volume on. It keeps 18 numbers for each microphone, how strong the
+voice is on average from its lowest to its highest tones: no recording, and
+nothing of what you say. They are in
+`~/.local/state/biglinux-microphone/voice-curves.json` (under
+`$XDG_STATE_HOME` where that is set), which only your user account can read,
+and are not sent anywhere. To forget them, delete the file while no program
+records.
 
 ## The tray applet
 
 The **BigSound** applet, in the Plasma system tray, keeps the everyday
 switches one click away. A middle click on its icon turns the microphone
-filter on or off without opening it. The settings button at the top of the
+filter on or off without opening it, and the icon stays in the tray while
+everything is off. The settings button at the top of the
 applet opens this window, where every other setting is.
 
 - **Microphone filter**: the filter's main switch.
@@ -728,6 +794,7 @@ applet opens this window, where every other setting is.
   switch, as on **Programs**: two tabs of a browser are two sounds, numbered
   when the browser does not name them. A switch there lasts until the sound
   ends. **Always in** the program cleans its sounds from now on, next times
-  too: clear it to stop. Turning one sound off does not stop the next ones. Programs chosen
-  before that play nothing are listed too, to forget them. Only voices are
-  kept, so use it for calls, classes and videos, not for music or games.
+  too: clear it to stop. Turning one sound off does not stop the next ones.
+  Programs chosen before that play nothing are listed too, to forget them. Only
+  voices are kept, so use it for calls, classes and videos, not for music or
+  games.

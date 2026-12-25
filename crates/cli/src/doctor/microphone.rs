@@ -4,20 +4,24 @@
 
 use super::{Report, printable};
 use biglinux_microphone::config::{AppSettings, NoiseModel};
-use biglinux_microphone::services::{latency, microphone, reconcile};
+use biglinux_microphone::services::{latency, microphone, mirror, reconcile};
 use serde_json::json;
 
 /// Check `microphone.in-use`, never a problem: the microphone the engine
 /// filters, from `dump` when `pw-dump` answered, and its noise models and
 /// estimated latency.
 pub(super) fn check_microphone(report: &mut Report, dump: Option<&[serde_json::Value]>) {
-    let settings = AppSettings::load();
-    let chosen = settings.noise_reduction.model;
-    let running = reconcile::status(&settings)["effective_model"]
+    let shared = AppSettings::load();
+    let running = reconcile::status(&shared)["effective_model"]
         .as_u64()
         .and_then(|id| u8::try_from(id).ok())
         .map(NoiseModel::from);
     let name = dump.and_then(microphone::selected_source_name);
+    let settings = name
+        .as_deref()
+        .and_then(|name| own_settings(&shared, name))
+        .unwrap_or(shared);
+    let chosen = settings.noise_reduction.model;
     let description = dump.zip(name.as_deref()).and_then(|(dump, name)| {
         dump.iter()
             .map(|object| &object["info"]["props"])
@@ -45,4 +49,13 @@ pub(super) fn check_microphone(report: &mut Report, dump: Option<&[serde_json::V
             "latency_ms": latency_ms,
         }),
     );
+}
+
+/// The settings microphone `name`, a `node.name`, plays: `shared` under its
+/// own chain. `None` while BigSound's script or files tell nothing of it.
+fn own_settings(shared: &AppSettings, name: &str) -> Option<AppSettings> {
+    let key = mirror::script_key(name)?;
+    let chains = bigsound_core::state_files::microphone_chains().ok()?;
+    let (settings, _) = mirror::microphone_settings(shared, &chains, &key).ok()?;
+    Some(settings)
 }

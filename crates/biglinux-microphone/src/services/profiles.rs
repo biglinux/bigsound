@@ -179,7 +179,7 @@ pub fn apply(name: &str) -> io::Result<Applied> {
     settings.profiles.active = Some(name.to_owned());
 
     settings.save()?;
-    reconcile::apply(&settings);
+    reconcile::apply();
 
     Ok(Applied {
         applied: name.to_owned(),
@@ -209,7 +209,7 @@ pub fn reset() -> io::Result<()> {
         ..AppSettings::default()
     };
     defaults.save()?;
-    reconcile::apply(&defaults);
+    reconcile::apply();
     Ok(())
 }
 

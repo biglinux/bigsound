@@ -176,7 +176,6 @@ list.speak-filter .slider-row { padding: 12px 18px 8px; }
 .advice.caution image { color: var(--warning-color); }
 .advice.note { background-color: alpha(var(--accent-bg-color), 0.10); }
 .advice.note image { color: var(--accent-color); }
-.listen-block { border-radius: 18px; padding: 16px 18px; }
 /* Speak: Only my voice, its tag in the accent, and the recording's warning
    in bold. */
 .status-tag {
@@ -228,7 +227,7 @@ button.connect-card {
   padding: 18px 20px;
   border-radius: 18px;
   font-weight: normal;
-  box-shadow: inset 0 0 0 2px alpha(currentColor, 0.12);
+  box-shadow: inset 0 0 0 2px var(--border-color);
 }
 
 /* The device picker's list: the outputs, then the check boxes of several

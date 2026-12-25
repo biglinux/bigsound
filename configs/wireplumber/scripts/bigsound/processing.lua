@@ -16,6 +16,8 @@
 --                    "params": { "<node>:<control>": <value>, ... },
 --                    "chosen": true | "automatic": <profile> }
 --   output.<key> = { "headphone": <bool>, "speaker": <bool> }
+--   profile.<name> = what an entry of `device.` holds, without "chosen" or
+--                    "automatic"
 --
 -- Its voice.program.* entries are voice-cleanup.lua's; the Clearer voice filter (see
 -- below) loads while one is "1".
@@ -25,7 +27,8 @@
 --
 -- Automatic is decided here: an output plays the profile of the last
 -- rule of the "bigsound.rules" section that matches it, as the section
--- "bigsound.profiles" renders it, or Original sound while no rule does,
+-- "bigsound.profiles" renders it, the person's own of that name in its
+-- place (the `profile.` entry), or Original sound while no rule does,
 -- unless its entry was chosen by the person ("chosen") or was written for
 -- the profile the rules pick now ("automatic"), which it plays instead. The
 -- `output.` entry says what the person told of the output on that Route: a
@@ -69,6 +72,33 @@
 -- It takes the entry of the output it is linked to, or of the default sink
 -- while it is linked to none (another filter's sink, or nothing yet).
 --
+-- An output whose only port is MONO, as WirePlumber's setting
+-- node.features.audio.mono makes an ALSA or Bluetooth output's, and its
+-- reference, get the graph with that channel fed to every input: the
+-- converter would leave the others silent. Its ports are followed as
+-- WirePlumber sets them.
+--
+-- A stereo headphone whose graph holds a voicing shows itself as 7.1, so
+-- programs send it 5.1 and 7.1, and the "bigsound.surround-graph" section
+-- goes in front of its graph: it puts the side and rear speakers around the
+-- listener. A headphone is an output the rules give the Headphones profile,
+-- whatever it plays. An ALSA output opens its device through the PCM
+-- `bigsound71` (70-bigsound-surround.conf), whose eight channels are what
+-- programs read of it; a Bluetooth output, and an ALSA one behind a UCM
+-- profile's prefix, keep their two there and take eight from the programs
+-- that send them. The change is made on the node as it is (see show_wide):
+-- its name, volume and place as the default stay, and its streams are
+-- linked again. An output whose device does not open that way goes back to
+-- stereo, for as long as its node lives. While several outputs play at once
+-- (multi-output.lua) headphones stay stereo: a program sends its channels
+-- as the output in use takes them, and a stereo output beside a 7.1 one
+-- would get the front pair alone.
+--
+-- An output of more than two channels, a receiver or a 5.1 line-out, plays
+-- Original sound whatever its entry says: the chain is stereo, and the
+-- converter would run it once per pair of channels, each pair with its own
+-- dynamics.
+--
 -- PipeWire keeps a converter's graph when WirePlumber stops. A node seen
 -- for the first time while processing is off, or in Original sound, has its
 -- graph taken out whether or not this script loaded one.
@@ -78,13 +108,16 @@
 --
 --   listening = { "key": <key>, "description": <node.description>,
 --                 "graph": <id>, "automatic": <profile>,
---                 "unknown": <bool>, "fault": <label> }
+--                 "unknown": <bool>, "multichannel": <bool>, "surround": <bool>,
+--                 "fault": <label> }
 --
 -- where the id is the graph loaded, "<model>@<azimuth>,<elevation>" or
 -- "limiter", "original" for none, or "off" while processing is off, and
 -- the profile is the one Automatic picks for that output, whatever it
 -- plays; "unknown" is true while that is Original sound because no rule
--- knows the output; "fault" names a failed plugin its graph would hold
+-- knows the output; "multichannel" is true on an output of more than two
+-- channels; "surround" is true while a headphone shows itself as 7.1;
+-- "fault" names a failed plugin its graph would hold
 -- (see below).
 -- The entry is absent while the default sink is no ALSA or Bluetooth
 -- output.
@@ -98,6 +131,15 @@
 -- the ring the window maps (see crates/big-tap); every other graph's
 -- `bigloud:tap` is 0, which writes nothing.
 --
+-- A microphone's graph has BigLoud tell the automatic volume what Even out
+-- adds, in `bigloud:even_tap`'s token (see crates/big-tap, lift.rs). Where the
+-- automatic volume is on, `bigloud:ride` brings the voice all the way to its
+-- loudness, whatever the entry asks of Even out. It is on for every microphone
+-- but those of a pro-audio profile, save where the person chose otherwise,
+-- which the microphone app writes in the `leveling` entry:
+--
+--   leveling = { "<node.name>": <bool>, ... }
+--
 -- The microphones have a switch of their own: while the `microphone`
 -- entry is "1", every ALSA microphone gets a graph of the
 -- "bigsound.capture-graphs" section in its converter, then the controls
@@ -110,7 +152,7 @@
 --   <entry> = { "graph": "voice" | "original", "model": <model>,
 --               "params": { "<node>:<control>": <value>, ... },
 --               "canceller": { "<node>:<control>": <value>, ... },
---               "fallback": <word> }
+--               "fallback": <word>, "for-leveling": <bool> }
 --
 -- The microphone app writes these from its settings, under the lock of
 -- BigSound's files. "voice" loads the section's graph of the model (its
@@ -118,7 +160,9 @@
 -- one, or two mixed down, filtered once and copied back to both. A
 -- voice gate's depth switched between 0 and more loads the graph again
 -- (see gate_of); other controls change in place.
--- "original", and a microphone of other channels, get no graph. A
+-- "original", and a microphone of other channels, get no graph, nor does an
+-- entry marked "for-leveling" where the automatic volume is off, unless a
+-- rule asks for "voice". A
 -- microphone without an entry of its own plays the graph of the last rule
 -- of "bigsound.capture-rules" that matches it, else the graph of
 -- `capture`, else "voice" with the controls of its text. While the switch
@@ -129,14 +173,17 @@
 --   capturing = { "<key>": { "graph": "voice" | "original",
 --                            "model": <model>, "fault": <label>,
 --                            "canceller": true, "fallback": <word>,
---                            "calibrating": true }, ... }
+--                            "calibrating": true,
+--                            "hardware_volume": <bool> }, ... }
 --
 -- where "canceller" says the echo canceler's converter holds the graph,
 -- "fallback" is the entry's: why its graph is not the one the person
 -- chose (Only my voice without VoxLock's plugin or a recorded voice plays
 -- the noise filter alone), and "calibrating" that the controls of an
 -- entry marked so went out, which a calibration waits for before it
--- measures.
+-- measures and the automatic volume bounds itself by. "hardware_volume"
+-- says whether the card has a volume for the microphone, where its Route
+-- tells.
 --
 -- The script hosts the echo canceler, libpipewire-module-echo-cancel
 -- loaded inside WirePlumber with the "bigsound.echo-cancel" section's
@@ -154,9 +201,14 @@
 -- it, so it estimates the echo's delay on the new path, and so does a new
 -- value of "canceller-restart" in "bigsound-devices": its plugin's notice
 -- that the module hands it the reference late, its ring read past what was
--- written, which only loading the module again realigns. It loads, unloads
--- or reloads once what it should be has held still SETTLE_MS. While it is
--- loaded its `echo-cancel-source` is the smart filter of that microphone
+-- written, which only loading the module again realigns. A change of a
+-- WirePlumber setting node.features.audio.* reloads it too: WirePlumber
+-- then configures every stream again in its own layout, and the
+-- canceler's capture and reference, MONO, would take only the left
+-- channel of a stereo microphone or output, whose layout their converter
+-- refuses once the canceler runs. It loads, unloads or reloads once what
+-- it should be has held still SETTLE_MS. While it is loaded its
+-- `echo-cancel-source` is the smart filter of that microphone
 -- (filter.smart.target names it): every recorder of the microphone
 -- records from the canceler, linked once one records
 -- (echo-cancel-routing.lua). The "bigsound" metadata tells why it is
@@ -206,24 +258,25 @@
 -- `bigsound notify-faults` marks the plugins that leave a fault file; this
 -- script marks one of a microphone's graph whose starts ended twice in a
 -- row before running cleanly, as a crash of the plugin takes PipeWire
--- down and leaves no file. Whenever a microphone leaves "suspended" with
+-- down and leaves no file. Before a recorder is linked to a microphone with
 -- such a graph, the first time in a run of WirePlumber, the script counts
 -- a start of each of its plugins in the "bigsound-canary" state, saved at
--- once, and takes it back CANARY_MS later; a count of two when a graph
+-- once, and takes it back CANARY_MS after they start; a link that starts none,
+-- a volume meter's, leaves the next one to count. A count of two when a graph
 -- loads marks the plugin instead. Counts a run left stand only when
--- PipeWire started again since. No graph holding a marked plugin loads: an output plays Som
--- original instead, a microphone no graph, and `listening` and
--- `capturing` name the plugin as "fault". A crash in the canceler takes
+-- PipeWire started again since. No graph holding a marked plugin loads: an
+-- output plays Original sound instead, a microphone no graph, and `listening`
+-- and `capturing` name the plugin as "fault". A crash in the canceler takes
 -- WirePlumber down instead, graph and all: it counts as the plugin
 -- spa_aec_gtcrn, at each load and each start not within CANARY_MS of the
--- last, and as VoxLock beside it while its converter holds a graph of
--- VoxLock; two counts left when it loads mark it, and no canceler loads
+-- last, and as each optional plugin of the graph its converter holds
+-- beside it; two counts left when it loads mark it, and no canceler loads
 -- while it is marked. A crash in the Clearer voice filter's chain takes WirePlumber
 -- down too: its loads and starts count as VOICE_CANARY, two left when it
 -- loads mark its noise model, and no chain holding a marked plugin loads.
--- VoxLock is judged first, once a run before any graph loads: two of its
--- starts left mark it, and every other count goes with its mark (see
--- blame_voxlock).
+-- The optional plugins, Voice Isolator and VoxLock, are judged first, once
+-- a run before any graph loads: two starts of one left mark it, and every
+-- other count goes with its mark (see blame_optional).
 --
 -- Everything is tracked by object.serial, which PipeWire never reuses, and
 -- the node id is read when the node is added: a removed node no longer
@@ -232,6 +285,7 @@
 -- removed, so a device that comes back at a reused address is taken for
 -- one already handled and gets no graph.
 
+lutils = require ("linking-utils")
 log = Log.open_topic ("s-bigsound")
 
 -- PipeWire keeps a converter's graphs in a table of 9 indexed by order,
@@ -244,8 +298,11 @@ local GRAPH_KEY = "audioconvert.filter-graph.7"
 -- PipeWire such a release ran with (see `legacy_graph`).
 local LEGACY_GRAPH_KEY = "audioconvert.filter-graph.100"
 local METADATA = "bigsound"
--- The entry of METADATA that says `voice.kept.` entries are read.
-local KEPT_SUPPORTED = "voice-kept"
+-- The entry of METADATA that tells BigSound's programs which of their
+-- requests these scripts carry out. SCRIPTS_VERSION is metadata.rs's, raised
+-- when a program asks something scripts loaded before the update ignore.
+local SCRIPTS = "scripts"
+local SCRIPTS_VERSION = "2"
 -- The entry of METADATA naming the output the window reads (see the top).
 local TAP = "tap"
 -- The largest token BigLoud's `tap` takes: every integer to it is exact in
@@ -253,6 +310,7 @@ local TAP = "tap"
 local TAP_TOKENS = 16777215
 local ENTRY = "device."
 local ANSWER = "output."
+local PROFILE = "profile."
 -- The HRTF mixers' gains change in up to `steps` steps `interval` ms
 -- apart, one step per sixteenth of the largest change: a large move of the
 -- amount takes them all, a small one none.
@@ -287,7 +345,8 @@ end
 -- The files of the section's graph, as a Lua pattern: the first model's
 -- prefix as plain text, every punctuation character escaped, then the
 -- angle and the voicing.
-local template_place = models [1].hrir:gsub ("%p", "%%%0") .. "%-az%-?%d+%-el%-?%d+%-"
+local template_prefix = models [1].hrir:gsub ("%p", "%%%0")
+local template_place = template_prefix .. "%-az%-?%d+%-el%-?%d+%-"
 local template_files = template_place .. "%a+%.wav"
 local default_graph = string.format ("%s@%d,%d/%s", models [1].name,
     angles.azimuth, angles.elevation, graph:match (template_place .. "(%a+)%.wav") or "")
@@ -309,6 +368,20 @@ else
   log:warning ("no bigsound.limiter-graph section: Bluetooth outputs in Original sound get the whole graph")
 end
 
+-- What goes in front of a headphone's graph while it shows itself as 7.1.
+local surround = Conf.get_section_as_json ("bigsound.surround-graph")
+if surround == nil then
+  log:warning ("no bigsound.surround-graph section: headphones stay stereo")
+end
+-- The mirror's entry of the outputs that play at once.
+local MULTI_OUTPUT = "multi-output"
+-- The profile the rules give headphones.
+local HEADPHONES = "Headphones"
+local STEREO = { "FL", "FR" }
+local SURROUND = { "FL", "FR", "FC", "LFE", "RL", "RR", "SL", "SR" }
+-- The longest device name PipeWire's ALSA node keeps.
+local DEVICE_NAME = 62
+
 local rules = Conf.get_section_as_json ("bigsound.rules")
 if rules == nil then
   log:warning ("no bigsound.rules section: an output without an entry gets the section's graph")
@@ -326,6 +399,8 @@ local CAPS = "device-caps"
 local SWITCH = "microphone"
 local CAPTURE = "capture."
 local EVERY_MICROPHONE = "capture"
+local LEVELING = "leveling"
+local FOR_LEVELING = "for-leveling"
 local CAPTURING = "capturing"
 local VOICE = "voice"
 -- The graph of a microphone of 1 or 2 channels, by the section's names.
@@ -350,11 +425,21 @@ local GTCRN = "spa_aec_gtcrn"
 -- The canary's count of the Clearer voice filter's starts, apart from the labels of
 -- the microphones' plugins, which run in PipeWire.
 local VOICE_CANARY = "voice-filter"
--- The label of VoxLock, Only my voice's plugin.
-local VOXLOCK = "voxlock_native_raw"
--- The canary's count of VoxLock's starts in the canceler's converter,
--- which runs in WirePlumber as GTCRN does.
-local CANCELER_VOXLOCK = "canceller-voxlock"
+-- The labels of the plugins a person installs for one choice, Voice
+-- Isolator and Only my voice's VoxLock, the heaviest first: the order they
+-- are judged in. `count` is the canary's count of a plugin's starts in the
+-- canceler's converter, which runs in WirePlumber as GTCRN does, and
+-- `armed` tells that one is counted.
+local OPTIONAL = {
+  { label = "voice_isolator_vulkan", count = "canceller-voice-isolator-vulkan" },
+  { label = "voice_isolator_native", count = "canceller-voice-isolator" },
+  { label = "voxlock_native_raw", count = "canceller-voxlock" },
+}
+-- The counts of starts in WirePlumber, not in PipeWire.
+local HOSTED = { [GTCRN] = true, [VOICE_CANARY] = true }
+for _, plugin in ipairs (OPTIONAL) do
+  HOSTED [plugin.count] = true
+end
 -- plugin label → the starts of graphs holding it not yet counted clean,
 -- as text, the one of this run included
 local starts = {}
@@ -373,7 +458,7 @@ local same_pipewire = last_run.cookie == cookie
 -- run takes them out of each node when it first handles it.
 local legacy_graph = same_pipewire and (last_run.graph ~= GRAPH_KEY or last_run.legacy == "true")
 for label, count in pairs (canary:load ()) do
-  if label == GTCRN or label == CANCELER_VOXLOCK or label == VOICE_CANARY or not same_pipewire then
+  if HOSTED [label] or not same_pipewire then
     starts [label] = count
   end
 end
@@ -383,10 +468,11 @@ end
 if not same_pipewire or last_run.graph ~= GRAPH_KEY then
   pipewire:save ({ cookie = cookie, graph = GRAPH_KEY, legacy = legacy_graph and "true" or nil })
 end
--- labels whose start this run counted
+-- plugin label → the start this run counted: whether a microphone ran the
+-- plugin since (`running`), and which timeout takes it back (`attempt`)
 local armed = {}
--- Whether this run judged VoxLock's starts (see blame_voxlock).
-local voxlock_judged = false
+-- Whether this run judged the starts of OPTIONAL (see blame_optional).
+local optional_judged = false
 
 local ECHO_CANCEL = "echo-cancel"
 local CANCELER = "canceller"
@@ -395,19 +481,25 @@ local CANCELER_RESTART = "canceller-restart"
 -- How long what the canceler or the Clearer voice filter should be must hold still
 -- before it loads, unloads or reloads: a burst of changes reloads it once.
 local SETTLE_MS = 500
+-- How long WirePlumber waits at most for the ports of a headphone going to
+-- 7.1 or back, which take some 20 ms.
+local PORTS_MS = 1000
+-- How long after a failed link WirePlumber links again: by then the ports
+-- made anew are there.
+local RELINK_MS = 100
 local MODES = { auto = true, on = true, off = true }
 local canceler_section = Conf.get_section_as_json ("bigsound.echo-cancel")
 if canceler_section == nil then
   log:warning ("no bigsound.echo-cancel section: no echo canceler loads")
 end
 -- The canceler loaded (`module`), what it was loaded or left out for
--- (`identity`), what `canceller` tells (`told`, and `written` as its
--- text), the settling timeout and the identity it settles to (`pending`),
--- and whether a start of it is counted in the canary (`armed`).
+-- (`identity`), what `canceller` tells (`told`), the settling timeout and
+-- the identity it settles to (`pending`), and whether a start of it is
+-- counted in the canary (`armed`).
 local echo = {}
--- Whether a start of VoxLock in the canceler's converter is counted in the
--- canary (`armed`).
-local echo_voxlock = {}
+-- How many times WirePlumber configured every stream again: part of what a
+-- loaded canceler is loaded for (see the top).
+local streams_reconfigured = 0
 
 local VOICE_FILTER = "voice-filter"
 local CLEANING = "cleaning"
@@ -424,11 +516,16 @@ local voice = {}
 -- What BigSound's programs wrote; nil until it is loaded.
 local devices = nil
 -- serial → each output, canceler reference (`reference` true) and
--- microphone: its proxy, its node id, and for an output (`output` true) or
--- a microphone (`microphone` true) its node.name, node.description, the
--- bound id of its card, its card.profile.device, its device.api, the name
--- of the Route it plays or records through and its key; for a microphone
--- its number of channels too.
+-- microphone: its proxy, its node id, whether an output or reference takes
+-- one channel or 7.1 (`mono`, `wide`, see the top; `wide` is nil once an
+-- output shown as 7.1 has a new session item), and for an output
+-- (`output` true) or a microphone (`microphone` true) its node.name,
+-- node.description, the bound id of its card, its card.profile.device, its
+-- device.api, the name of the Route it plays or records through, its key
+-- and its number of channels; for an output its session item (`item`) too,
+-- while WirePlumber has one, and whether it can show itself as 7.1
+-- (`widens`), with the ALSA device it opens then and otherwise
+-- (`wide_device`, `device_path`), nil for one that opens none.
 local nodes = {}
 -- serial → what a converter holds while it holds a graph of this script:
 -- the graph's id and text, the controls sent (`params`) and the entry's
@@ -442,14 +539,18 @@ local fallbacks = {}
 local calibrating = {}
 -- graph text → the labels of its LADSPA plugins
 local labels_cache = {}
+-- graph text → its text for a node that takes one channel
+local mono_texts = {}
+-- graph text → its text for a headphone shown as 7.1
+local surround_texts = {}
+-- output → the change of its ports under way (see show_wide)
+local turning = {}
 -- serial → the timeout of a crossfade running on that node
 local fades = {}
 -- serials of the nodes not handled since they were seen
 local unseen = {}
--- what `listening` holds, as its fields
+-- what `listening` holds, as its fields and its text (`text`)
 local listening = {}
--- what `capturing` holds, as its text; nil while it is absent
-local capturing = nil
 
 -- The event carries it after the node is gone; the node itself may not.
 local function serial (event)
@@ -615,15 +716,16 @@ local function same (a, b)
   return true
 end
 
--- The Route of the card that plays or records the output or microphone
--- `node`: the one on its card.profile.device, as pipewire-pulse picks the
--- active port.
 local function device_of (source, node)
   return node.device and source:call ("get-object-manager", "device"):lookup {
     Constraint { "bound-id", "=", node.device, type = "gobject" },
   }
 end
 
+-- The Route of the card that plays or records the output or microphone
+-- `node`: the one on its card.profile.device, as pipewire-pulse picks the
+-- active port. Then whether the card has a volume there, nil when the Route
+-- does not tell.
 local function route_of (source, node)
   if node.profile_device == nil then
     return nil
@@ -636,16 +738,33 @@ local function route_of (source, node)
     local route = param:parse ()
     if route.pod_type == "Object" and route.object_id == "Route"
         and route.properties.device == node.profile_device then
-      return route.properties.name
+      local hardware = nil
+      -- A count, then keys and values in turn.
+      local info = route.properties.info or {}
+      for at = 2, #info, 2 do
+        if info [at] == "route.hw-volume" then
+          hardware = info [at + 1] == "true"
+        end
+      end
+      return route.properties.name, hardware
     end
   end
   return nil
 end
 
--- Read the Route `node` plays or records through, which names its key.
+-- Read the Route `node` plays or records through, which names its key; true
+-- when it or whether it has a hardware volume changed.
 local function follow_route (source, node)
-  node.route = route_of (source, node)
-  node.key = node.route and (node.name .. "::" .. node.route) or node.name
+  local route, hardware_volume = route_of (source, node)
+  local changed = route ~= node.route or hardware_volume ~= node.hardware_volume
+  node.route, node.hardware_volume = route, hardware_volume
+  node.key = route and (node.name .. "::" .. route) or node.name
+  return changed
+end
+
+-- Whether `output` has more channels than the chain plays (see the top).
+local function multichannel (output)
+  return output.channels > 2
 end
 
 -- The profile Automatic picks for `output` (see the top), nil without
@@ -653,6 +772,8 @@ end
 local function automatic_of (output)
   if rules == nil then
     return nil, false
+  elseif multichannel (output) then
+    return ORIGINAL, false
   end
   local properties = output.proxy.properties:parse ()
   local filtered = false
@@ -688,17 +809,25 @@ end
 
 -- What `output` plays: its entry while it has no `automatic` (the person
 -- chose it) or Automatic still picks the profile it names, else
--- Automatic's pick as "bigsound.profiles" holds it, with the values the
+-- Automatic's pick as the person's file of that name or
+-- "bigsound.profiles" holds it, with the values the
 -- entry's corrections set over any profile ("carried"), which belong to
 -- the device and not to a pick.
 local function entry_of (output)
+  if multichannel (output) then
+    return { graph = ORIGINAL }
+  end
   local automatic = automatic_of (output)
   local value = devices:get (ENTRY .. output.key)
   local entry = value and Json.Raw (value):parse ()
   if type (entry) == "table" and (entry.automatic == nil or entry.automatic == automatic) then
     return entry
   end
-  local pick = automatic and bundled [automatic]
+  local own = automatic and devices:get (PROFILE .. automatic)
+  local pick = own and Json.Raw (own):parse ()
+  if type (pick) ~= "table" then
+    pick = automatic and bundled [automatic]
+  end
   if not pick or automatic == ORIGINAL or type (entry) ~= "table"
       or type (entry.carried) ~= "table" then
     return pick
@@ -707,14 +836,16 @@ local function entry_of (output)
   for field, held in pairs (pick) do
     corrected [field] = held
   end
-  corrected.params = {}
-  for name, held in pairs (pick.params or {}) do
-    corrected.params [name] = held
-  end
+  corrected.params = params_of (pick)
   for name, held in pairs (entry.carried) do
     if type (name) == "string" and type (held) == "number" then
       corrected.params [name] = held
     end
+  end
+  -- As `device_entry` in the core holds it under a correction that boosts.
+  if entry.carried ["bigloud:limiter"] == 1 then
+    corrected.params ["bigloud:ceiling_db"] =
+        math.min (corrected.params ["bigloud:ceiling_db"] or -1.0, -1.0)
   end
   return corrected
 end
@@ -846,26 +977,29 @@ local function save_canary ()
   end
 end
 
--- Mark VoxLock failed when its last two starts, in a microphone's
--- converter or in the canceler's, did not run cleanly (see the top), once
--- a run and before any graph loads, so neither a graph without it that
--- holds the denoiser it follows nor GTCRN is blamed in its place. It goes
--- first: the optional plugin, and the heaviest, whose crash most likely
--- means a processor short of what it needs, where the denoiser runs on
--- every microphone. The crashes are blamed on it alone, so every start
--- they counted goes with its mark.
-local function blame_voxlock ()
-  if voxlock_judged then
+-- Mark failed the first plugin of OPTIONAL whose last two starts, in a
+-- microphone's converter or in the canceler's, did not run cleanly (see the
+-- top), once a run and before any graph loads, so neither a graph without
+-- it that holds the denoiser it follows nor GTCRN is blamed in its place.
+-- They go first: their crash most likely means a processor or a graphics
+-- driver short of what they need, where the plugins beside them run on
+-- every microphone. The crashes are blamed on that one alone, so every
+-- start they counted goes with its mark.
+local function blame_optional ()
+  if optional_judged then
     return
   end
-  voxlock_judged = true
-  if (tonumber (starts [VOXLOCK]) or 0) < 2 and (tonumber (starts [CANCELER_VOXLOCK]) or 0) < 2 then
-    return
+  optional_judged = true
+  for _, plugin in ipairs (OPTIONAL) do
+    local label = plugin.label
+    if (tonumber (starts [label]) or 0) >= 2 or (tonumber (starts [plugin.count]) or 0) >= 2 then
+      log:warning ("plugin " .. label .. " stopped twice before running cleanly: marked failed")
+      devices:set (FAULT .. label, "1")
+      starts = {}
+      save_canary ()
+      return
+    end
   end
-  log:warning ("plugin " .. VOXLOCK .. " stopped twice before running cleanly: marked failed")
-  devices:set (FAULT .. VOXLOCK, "1")
-  starts = {}
-  save_canary ()
 end
 
 -- Mark failed the first plugin of `labels` whose last two starts did not
@@ -887,17 +1021,39 @@ local function canary_fault (labels)
   return nil
 end
 
--- Count a start of each of `labels` not counted in this run, and take it
--- back once it has run for CANARY_MS.
-local function arm (labels)
+-- Take back one start counted as `key`, whose plugin never ran: those a
+-- crash left stay.
+local function uncount (key)
+  local count = (tonumber (starts [key]) or 1) - 1
+  starts [key] = count > 0 and tostring (count) or nil
+end
+
+-- Count a start of each of `labels` not counted in this run, and CANARY_MS
+-- later forget every start of a plugin that ran. A start whose microphone was
+-- never `running` is taken back alone, and the next one counts again.
+local function arm (labels, running)
   for _, label in ipairs (labels) do
-    if not armed [label] then
-      armed [label] = true
+    local start = armed [label]
+    if not start then
+      start = { attempt = 0 }
+      armed [label] = start
       starts [label] = tostring ((tonumber (starts [label]) or 0) + 1)
       save_canary ()
+    end
+    if not start.running then
+      start.running = running
+      start.attempt = start.attempt + 1
+      local attempt = start.attempt
       Core.timeout_add (CANARY_MS, function ()
-        starts [label] = nil
-        save_canary ()
+        if start.attempt == attempt then
+          if start.running then
+            starts [label] = nil
+          else
+            uncount (label)
+            armed [label] = nil
+          end
+          save_canary ()
+        end
         return false
       end)
     end
@@ -932,23 +1088,36 @@ end
 local function disarm_refused (hosted, key)
   hosted.armed = false
   hosted.attempt = hosted.attempt + 1
-  local count = (tonumber (starts [key]) or 1) - 1
-  starts [key] = count > 0 and tostring (count) or nil
+  uncount (key)
   save_canary ()
 end
 
--- Count a start of VoxLock with the canceler's while the canceler's
--- converter, node `key`, holds a graph of it: a crash there takes
--- WirePlumber down as one in GTCRN does, and is VoxLock's to answer for
--- (see blame_voxlock).
-local function arm_canceler_voxlock (key)
-  if not echo.armed or held [key] == nil then
+-- Count a start of each plugin of OPTIONAL in graph `text` with the
+-- canceler's, whose converter holds or is about to load it: a crash there
+-- takes WirePlumber down as one in GTCRN does, and is that plugin's to
+-- answer for (see blame_optional).
+local function arm_canceler_optional (text)
+  if not echo.armed or text == nil then
     return
   end
-  for _, label in ipairs (labels_of (held [key].text)) do
-    if label == VOXLOCK then
-      arm_hosted (echo_voxlock, CANCELER_VOXLOCK)
+  for _, label in ipairs (labels_of (text)) do
+    for _, plugin in ipairs (OPTIONAL) do
+      if plugin.label == label then
+        arm_hosted (plugin, plugin.count)
+      end
     end
+  end
+end
+
+-- Count a start of what the converter of node `key`, a microphone or the
+-- canceler, is about to run.
+local function arm_node (key)
+  local text = held [key] and held [key].text
+  if nodes [key].canceller then
+    arm_hosted (echo, GTCRN)
+    arm_canceler_optional (text)
+  elseif nodes [key].microphone and text then
+    arm (labels_of (text), nodes [key].proxy:get_state () == "running")
   end
 end
 
@@ -1009,6 +1178,214 @@ local function tap_token (source, node)
   return token
 end
 
+-- The token BigLoud tells what Even out adds to microphone `name` under: its
+-- FNV-1a hash, as `token` of crates/big-tap/src/lift.rs computes it.
+local function lift_token (name)
+  local hash = 0x811c9dc5
+  for index = 1, #name do
+    hash = ((hash ~ name:byte (index)) * 0x01000193) & 0xffffffff
+  end
+  return hash % TAP_TOKENS + 1
+end
+
+-- Note in `mono` whether output or reference `node` takes one channel, its
+-- only port in MONO, and in `wide` whether a reference takes those of an
+-- output shown as 7.1; true when one changed.
+local function follow_ports (source, node)
+  local channels = {}
+  for port in source:call ("get-object-manager", "port"):iterate {
+    Constraint { "node.id", "=", tostring (node.id), type = "pw" },
+    Constraint { "port.direction", "=", "in", type = "pw" },
+  } do
+    table.insert (channels, port.properties ["audio.channel"])
+  end
+  local mono = #channels == 1 and channels [1] == "MONO"
+  local changed = mono ~= (node.mono or false)
+  node.mono = mono
+  if node.reference then
+    local wide = #channels == #SURROUND
+    changed = changed or wide ~= (node.wide or false)
+    node.wide = wide
+  end
+  return changed
+end
+
+-- Graph `text` for a node that takes one channel: the channel feeds every
+-- input, and the outputs go to the node's channels. Parsed two levels deep,
+-- its nodes and links stay the text they were, every digit of their
+-- controls kept.
+local function mono_text (text)
+  if mono_texts [text] == nil then
+    local graph = Json.Raw (text):parse (2)
+    local nodes = { Json.Object { type = "builtin", name = "mono", label = "copy" } }
+    for _, node in ipairs (graph.nodes) do
+      table.insert (nodes, Json.Raw (node))
+    end
+    local links = {}
+    for _, link in ipairs (graph.links or {}) do
+      table.insert (links, Json.Raw (link))
+    end
+    for _, input in ipairs (graph.inputs) do
+      table.insert (links, Json.Object { output = "mono:Out", input = input })
+    end
+    graph.nodes, graph.links, graph.inputs = Json.Array (nodes), Json.Array (links), { "mono:In" }
+    mono_texts [text] = json_of (graph):to_string ()
+  end
+  return mono_texts [text]
+end
+
+-- The head model of graph `id` when it holds a voicing; nil otherwise.
+local function voiced_model (id)
+  return id:match ("^(.+)@%-?%d+,%-?%d+/%a+$")
+end
+
+-- Graph `text` of head `model` behind the "bigsound.surround-graph"
+-- section, which feeds its inputs and its HRTF mixers from eight channels.
+-- A SOFA file holds the sets of the front only: the sides and rears are
+-- then the first bundled head's.
+local function surround_text (text, model)
+  if surround_texts [text] == nil then
+    local prefix = (prefixes [model] or models [1].hrir):gsub ("%%", "%%%%")
+    local front = Json.Raw ((surround:to_string ():gsub (template_prefix, prefix))):parse (2)
+    local graph = Json.Raw (text):parse (2)
+    for _, list in ipairs { "nodes", "links" } do
+      local items = {}
+      for _, item in ipairs (front [list]) do
+        table.insert (items, Json.Raw (item))
+      end
+      for _, item in ipairs (graph [list]) do
+        table.insert (items, Json.Raw (item))
+      end
+      front [list] = Json.Array (items)
+    end
+    front.outputs = graph.outputs
+    surround_texts [text] = json_of (front):to_string ()
+  end
+  return surround_texts [text]
+end
+
+-- Whether node.features.audio.mono gives session item `item` one channel.
+local function takes_mono (item)
+  return item.properties ["item.features.mono"] == "true"
+end
+
+-- Whether output `node`, about to hold graph `id`, shows itself as 7.1 (see
+-- the top).
+local function wants_surround (node, id)
+  return surround ~= nil and node.widens and not takes_mono (node.item)
+      and devices:get (MULTI_OUTPUT) == nil and id ~= nil and voiced_model (id) ~= nil
+      and automatic_of (node) == HEADPHONES
+end
+
+-- The format of a node's ports for `positions`.
+local function ports_format (positions)
+  return Pod.Object {
+    "Spa:Pod:Object:Param:Format", "Format",
+    mediaType = "audio", mediaSubtype = "raw", format = "F32P",
+    rate = tonumber (Core.get_info ().properties ["default.clock.rate"]) or 48000,
+    channels = #positions,
+    position = Pod.Array { "Spa:Enum:AudioChannel", table.unpack (positions) },
+  }
+end
+
+-- Show output `node` as 7.1 while `wide`, otherwise as the stereo or mono
+-- it is, on the node as it is (see the top). Its device is opened again on
+-- the next sound, and its ports are made anew: what is linked to them is
+-- unlinked first, and WirePlumber links it again once they are there. An
+-- output without ports is no candidate for the default, so until then
+-- WirePlumber chooses none and links nothing.
+local function show_wide (source, node, wide)
+  log:info (node.proxy, wide and "showing a headphone as 7.1" or "showing a headphone as stereo")
+  node.wide = wide
+  local item = node.item
+  for link in source:call ("get-object-manager", "session-item"):iterate { type = "SiLink" } do
+    local from, into = link.properties:get_int ("out.item.id"), link.properties:get_int ("in.item.id")
+    if from == item.id or into == item.id then
+      -- As linking/rescan.lua does for an item that goes: a peer kept here
+      -- counts as linked.
+      lutils:get_flags (from == item.id and into or from).peer_id = nil
+      link:remove ()
+    end
+  end
+  node.proxy:send_command ("Suspend")
+  -- The device has the front pair only: the other channels stay silent there.
+  local params = { "channelmix.upmix", not wide }
+  local props = { "Spa:Pod:Object:Param:Props", "Props" }
+  if node.wide_device then
+    local device = wide and SURROUND or STEREO
+    props.device = wide and node.wide_device or node.device_path
+    for _, value in ipairs { "audio.channels", #device,
+                             "audio.position", "[ " .. table.concat (device, " ") .. " ]" } do
+      table.insert (params, value)
+    end
+  end
+  props.params = Pod.Struct (params)
+  node.proxy:set_params ("Props", Pod.Object (props))
+  local change = {}
+  turning [node] = change
+  local function done (e)
+    if turning [node] ~= change then
+      return
+    end
+    turning [node] = nil
+    if e then
+      log:warning (node.proxy, "the ports of a headphone were not set: " .. tostring (e))
+    end
+    local events = Plugin.find ("standard-event-source")
+    events:call ("schedule-rescan", "default-nodes")
+    events:call ("schedule-rescan", "linking")
+  end
+  item:set_ports_format (ports_format (wide and SURROUND or takes_mono (item) and { "MONO" } or STEREO), "dsp",
+      function (_, e)
+    done (e)
+  end)
+  Core.timeout_add (PORTS_MS, function ()
+    done ("no answer")
+    return false
+  end)
+end
+
+SimpleEventHook {
+  name = "bigsound/ports-turning",
+  after = "m-standard-event-source/rescan-done",
+  before = { "default-nodes/rescan", "linking/rescan" },
+  interests = {
+    EventInterest {
+      Constraint { "event.type", "c", "rescan-for-default-nodes", "rescan-for-linking" },
+    },
+  },
+  execute = function (event)
+    if next (turning) ~= nil then
+      event:stop_processing ()
+    end
+  end
+}:register ()
+
+-- A program that moves between stereo and 7.1 gets its ports anew, and
+-- WirePlumber may link the old ones as they go: the link fails, and with no
+-- other try the program stays silent. Three tries here leave some to
+-- WirePlumber's own rescans: link-target.lua gives a target up at the sixth
+-- failure. A stream with node.dont-reconnect would be destroyed by another.
+SimpleEventHook {
+  name = "bigsound/link-failed",
+  after = "linking/link-target",
+  interests = {
+    EventInterest {
+      Constraint { "event.type", "=", "select-target" },
+    },
+  },
+  execute = function (event)
+    local source, _, _, props, flags, target = lutils:unwrap_select_target_event (event)
+    if target and flags.failed_peer_id == target.id and not flags.peer_id
+        and flags.failed_count <= 3 and not props:get_boolean ("node.dont-reconnect") then
+      Core.timeout_add (RELINK_MS, function ()
+        source:call ("schedule-rescan", "linking")
+        return false
+      end)
+    end
+  end
+}:register ()
+
 -- Bring the converter of output or reference `key` in line with its entry
 -- while processing is `on`.
 local function apply (source, key, on)
@@ -1037,7 +1414,20 @@ local function apply (source, key, on)
     -- Every graph an output loads ends in BigLoud.
     params ["bigloud:tap"] = tap_token (source, nodes [key])
   end
-  hold (key, id, id and graphs [id], params)
+  local node = nodes [key]
+  if node.item then
+    local wide = wants_surround (node, id)
+    if wide ~= node.wide then
+      show_wide (source, node, wide)
+    end
+  end
+  local text = id and graphs [id]
+  if text and node.mono then
+    text = mono_text (text)
+  elseif text and node.wide and voiced_model (id) then
+    text = surround_text (text, voiced_model (id))
+  end
+  hold (key, id, text, params, held [key] ~= nil and held [key].text ~= text)
 end
 
 -- The graph of the last rule of "bigsound.capture-rules" that matches
@@ -1066,6 +1456,16 @@ local function capture_entry (key)
   return type (entry) == "table" and entry or nil
 end
 
+-- Whether the automatic volume follows the microphone named `name`, as
+-- MicCalibrationConfig::follows has it.
+local function leveled (name)
+  local chosen = capture_entry (LEVELING)
+  if chosen and type (chosen [name]) == "boolean" then
+    return chosen [name]
+  end
+  return not name:find (".pro-input-", 1, true)
+end
+
 -- What microphone `mic` plays (see the top) on a node of `channels`: its
 -- entry, and the model of its voice graph with the graph's text, or nil for
 -- none.
@@ -1073,8 +1473,10 @@ local function capture_of (mic, channels)
   local own = capture_entry (CAPTURE .. mic.key)
   local every = capture_entry (EVERY_MICROPHONE)
   local entry = own or every
-  local graph = own and own.graph or ruled_graph (mic) or every and every.graph or VOICE
-  if graph == ORIGINAL then
+  local ruled = not (own and own.graph) and ruled_graph (mic) or nil
+  local graph = ruled or entry and entry.graph or every and every.graph or VOICE
+  if graph == ORIGINAL
+      or not ruled and entry and entry [FOR_LEVELING] == true and not leveled (mic.name) then
     return entry, nil
   elseif graph ~= VOICE then
     log:warning (mic.proxy, "unknown graph in a microphone's entry: loading the voice graph")
@@ -1156,17 +1558,24 @@ local function apply_microphone (key)
       params [name] = value
     end
   end
+  if text then
+    -- Every microphone's graph holds BigLoud.
+    params ["bigloud:even_tap"] = lift_token (nodes [key].name)
+    params ["bigloud:ride"] = not calibrating [key] and leveled (nodes [key].name) and 1 or 0
+  end
+  -- Counted before the graph is sent to a converter that runs, which loads
+  -- it at once. A crash in the canceler's converter takes WirePlumber down,
+  -- which the canceler's own count stands for, with those of the graph's
+  -- optional plugins beside it.
+  if holder ~= key then
+    arm_canceler_optional (text)
+  elseif text and nodes [key].proxy:get_state () ~= "suspended" then
+    arm (labels_of (text), true)
+  end
   local gate = gate_of (params)
   hold (holder, model, text, params, held [holder] ~= nil and held [holder].gate ~= gate)
   if held [holder] then
     held [holder].gate = gate
-  end
-  -- A crash in the canceler's converter takes WirePlumber down, which
-  -- the canceler's own count stands for, with VoxLock's beside it.
-  if holder ~= key then
-    arm_canceler_voxlock (holder)
-  elseif held [key] and nodes [key].proxy:get_state () ~= "suspended" then
-    arm (labels_of (text))
   end
 end
 
@@ -1187,21 +1596,19 @@ local function release_cancelers ()
   end
 end
 
--- Write `listening` when what it says changed, and the caps of the
--- outputs while the metadata does not hold them.
+-- Write `listening` when what it says changed or another client wrote over
+-- it, and the caps of the outputs while the metadata does not hold them.
 local function publish_listening (source)
   local meta = metadata (source, METADATA)
   if meta == nil then
     return
   end
+  -- Before CAPS, whose presence without it means older scripts.
+  if meta:find (0, SCRIPTS) ~= SCRIPTS_VERSION then
+    meta:set (0, SCRIPTS, "Spa:String", SCRIPTS_VERSION)
+  end
   if meta:find (0, CAPS) == nil then
     meta:set (0, CAPS, "Spa:String:JSON", json_of (caps):to_string ())
-  end
-  -- Tells the command line that voice-cleanup.lua reads `voice.kept.` entries:
-  -- scripts loaded before it do not, and an entry they ignore would only look
-  -- like a choice.
-  if meta:find (0, KEPT_SUPPORTED) == nil then
-    meta:set (0, KEPT_SUPPORTED, "Spa:String", "1")
   end
   local wanted = {}
   local output = default_output (source)
@@ -1218,22 +1625,25 @@ local function publish_listening (source)
     end
     local automatic, unknown = automatic_of (output)
     wanted = { key = output.key, description = output.description, graph = graph,
-               automatic = automatic, unknown = unknown, fault = key and refused [key] }
+               automatic = automatic, unknown = unknown, multichannel = multichannel (output),
+               surround = output.wide or false,
+               fault = key and refused [key] }
   end
   if wanted.key == listening.key and wanted.description == listening.description
       and wanted.graph == listening.graph and wanted.automatic == listening.automatic
-      and wanted.unknown == listening.unknown and wanted.fault == listening.fault then
+      and wanted.unknown == listening.unknown and wanted.multichannel == listening.multichannel
+      and wanted.surround == listening.surround
+      and wanted.fault == listening.fault
+      and meta:find (0, "listening") == listening.text then
     return
   end
+  local text = wanted.key and Json.Object (wanted):to_string ()
+  meta:set (0, "listening", text and "Spa:String:JSON", text)
+  wanted.text = text
   listening = wanted
-  if wanted.key == nil then
-    meta:set (0, "listening", nil, nil)
-  else
-    meta:set (0, "listening", "Spa:String:JSON", Json.Object (wanted):to_string ())
-  end
 end
 
--- Write `capturing` when what it says changed.
+-- Write `capturing` while the metadata does not hold what it says.
 local function publish_capturing (source)
   local meta = metadata (source, METADATA)
   if meta == nil then
@@ -1249,14 +1659,15 @@ local function publish_capturing (source)
         microphones [node.key] = now and { graph = VOICE, model = now.graph,
                                            canceller = holder ~= serial or nil,
                                            fallback = fallbacks [serial],
-                                           calibrating = calibrating [serial] }
-            or { graph = ORIGINAL, fault = refused [serial], calibrating = calibrating [serial] }
+                                           calibrating = calibrating [serial],
+                                           hardware_volume = node.hardware_volume }
+            or { graph = ORIGINAL, fault = refused [serial], calibrating = calibrating [serial],
+                 hardware_volume = node.hardware_volume }
       end
     end
     wanted = json_of (microphones):to_string ()
   end
-  if wanted ~= capturing then
-    capturing = wanted
+  if wanted ~= meta:find (0, CAPTURING) then
     meta:set (0, CAPTURING, wanted and "Spa:String:JSON", wanted)
   end
 end
@@ -1306,8 +1717,8 @@ end
 
 -- What the canceler should be: `args` to load it with, or none and
 -- `reason` (and `fault`) why not, as `canceller` tells it (see the top).
--- Mode and switches come from the mirror, text a file holds, so only
--- the words and booleans the args take are read from them.
+-- The mode comes from the mirror, text a file holds, so only its three
+-- words are taken.
 local function canceler_plan (source)
   local request = capture_entry (ECHO_CANCEL)
   local mode = request and MODES [request.mode] and request.mode or "off"
@@ -1332,7 +1743,7 @@ local function canceler_plan (source)
   -- The reference path is part of what it is loaded for: another output
   -- or Route reloads it, to estimate the delay of the new path again.
   local identity = { reason, microphone.name, output and output.key or "",
-                     devices:get (CANCELER_RESTART) or "" }
+                     devices:get (CANCELER_RESTART) or "", streams_reconfigured }
   return { reason = reason, args = json_of (args):to_string (), identity = table.concat (identity, "\n") }
 end
 
@@ -1341,15 +1752,14 @@ local function identity_of (plan)
 end
 
 -- Write what `hosted`, the canceler or the Clearer voice filter, tells in `key`
--- when it changed.
+-- while the metadata does not hold it.
 local function publish_told (source, hosted, key)
   local meta = metadata (source, METADATA)
   if meta == nil or hosted.told == nil then
     return
   end
   local text = Json.Object (hosted.told):to_string ()
-  if text ~= hosted.written then
-    hosted.written = text
+  if text ~= meta:find (0, key) then
     meta:set (0, key, "Spa:String:JSON", text)
   end
 end
@@ -1373,7 +1783,7 @@ local function settle_canceler (source, plan)
   if plan.args then
     log:info ("loading the echo canceler (" .. plan.reason .. ")")
     -- Blamed on GTCRN, whatever microphone graph its converter holds but
-    -- VoxLock (see arm_canceler_voxlock).
+    -- one of an optional plugin (see arm_canceler_optional).
     arm_hosted (echo, GTCRN)
     echo.module = LocalModule ("libpipewire-module-echo-cancel", plan.args, {})
     if echo.module == nil then
@@ -1524,7 +1934,7 @@ end
 
 local function sync (source)
   if devices ~= nil then
-    blame_voxlock ()
+    blame_optional ()
     local on = devices:get ("enabled") == "true"
     for key, node in pairs (nodes) do
       if node.microphone then
@@ -1594,6 +2004,50 @@ changed ("default-changed", {
   },
 })
 
+-- WirePlumber sets an output's ports after the node appears, and again for
+-- node.features.audio.mono: a port of an output or reference that makes it
+-- take one channel or two syncs it.
+changed ("port-added", {
+  EventInterest {
+    Constraint { "event.type", "=", "port-added" },
+    Constraint { "port.direction", "=", "in" },
+  },
+}, function (event)
+  local id = tonumber (event:get_properties () ["node.id"])
+  for _, node in pairs (nodes) do
+    if node.id == id then
+      if follow_ports (event:get_source (), node) then
+        sync (event:get_source ())
+      end
+      return
+    end
+  end
+end)
+
+-- After WirePlumber configured every stream again for a setting (see the
+-- top), a loaded canceler loads again with streams no one configured.
+SimpleEventHook {
+  name = "bigsound/streams-reconfigured",
+  after = "node/reconfigure-audio-adapters",
+  interests = {
+    EventInterest {
+      Constraint { "event.type", "=", "setting-changed" },
+      Constraint { "event.subject.key", "#", "node.features.audio.*" },
+    },
+  },
+  execute = function ()
+    local source = Plugin.find ("standard-event-source")
+    streams_reconfigured = streams_reconfigured + 1
+    -- Every port is set by now, the old ones gone.
+    for _, node in pairs (nodes) do
+      if node.output or node.reference then
+        follow_ports (source, node)
+      end
+    end
+    sync (source)
+  end
+}:register ()
+
 -- A stream chosen or refused sends it through the Clearer voice filter or not.
 changed ("stream-chosen", {
   EventInterest {
@@ -1628,7 +2082,8 @@ changed ("reference-linked", {
 end)
 
 -- A Route switched on a card: a jack plugged in, or the person picking
--- another port, gives the output or microphone on it another key.
+-- another port, gives the output or microphone on it another key. A card
+-- tells its Route again at each step of its volume, which changes nothing here.
 changed ("route-changed", {
   EventInterest {
     Constraint { "event.type", "=", "device-params-changed" },
@@ -1637,12 +2092,76 @@ changed ("route-changed", {
 }, function (event)
   local source = event:get_source ()
   local device = tostring (event:get_subject () ["bound-id"])
+  local switched = false
   for _, node in pairs (nodes) do
-    if node.device == device then
-      follow_route (source, node)
+    if node.device == device and follow_route (source, node) then
+      switched = true
     end
   end
-  sync (source)
+  if switched then
+    sync (source)
+  end
+end)
+
+-- Whether an output of `properties` can show itself as 7.1, and the ALSA
+-- device it opens otherwise and then. The PCM `bigsound71` takes the card's
+-- plain stereo device, not HDMI or S/PDIF.
+local function widening_of (properties)
+  local path = properties ["api.alsa.path"]
+  if properties ["device.api"] == "bluez5" or properties ["api.alsa.open.ucm"] == "true" then
+    return true
+  elseif path == nil then
+    return false
+  end
+  local wide = 'bigsound71:"' .. path .. '"'
+  if not (path:find ("^front:") or path:find ("^hw:")) or #wide > DEVICE_NAME then
+    return false
+  end
+  return true, path, wide
+end
+
+-- Note that `node` has `channels`, 0 while nothing told them, and whether
+-- it can show itself as 7.1.
+local function note_channels (node, channels)
+  node.channels, node.widens = channels, false
+  if node.output and channels == #STEREO then
+    node.widens, node.device_path, node.wide_device = widening_of (node.proxy.properties)
+  end
+end
+
+-- WirePlumber makes an output's session item after its node, and sets it up
+-- again, with the ports its device has then, for a node.features.audio
+-- setting; only through it the ports can be set.
+changed ("item-changed", {
+  EventInterest {
+    Constraint { "event.type", "c", "session-item-added", "session-item-removed" },
+    Constraint { "event.session-item.interface", "=", "linkable" },
+  },
+}, function (event)
+  local item = event:get_subject ()
+  local id = item.properties:get_int ("node.id")
+  for _, node in pairs (nodes) do
+    if node.output and node.id == id then
+      local added = event:get_properties () ["event.type"] == "session-item-added"
+      node.item = added and item or nil
+      if added then
+        -- A new item comes up in stereo: only an output shown as 7.1 has its
+        -- ports set again.
+        if node.wide then
+          node.wide = nil
+        end
+        -- A BlueZ node names no channels: the item's ports are its device's,
+        -- but for the one of all outputs in mono.
+        if node.channels == 0 and not takes_mono (item) then
+          local format = item:get_ports_format ()
+          format = format and format:parse ().properties
+          note_channels (node, format and format.channels or 0)
+        end
+        sync (event:get_source ())
+      end
+      return
+    end
+  end
 end)
 
 -- device.api is set by the ALSA and BlueZ device plugins; virtual sinks
@@ -1714,10 +2233,14 @@ changed ("node-added", { output ("node-added"), reference ("node-added"), microp
     node.form_factor = device and device.properties ["device.form-factor"]
     -- ALSA's nodes name both; audio.position is "[ FL FR ]" or "FL,FR".
     local _, positions = (properties ["audio.position"] or ""):gsub ("%w+", "")
-    node.channels = tonumber (properties ["audio.channels"]) or positions
+    node.wide = false
+    note_channels (node, tonumber (properties ["audio.channels"]) or positions)
     follow_route (event:get_source (), node)
   else
     node.reference = true
+  end
+  if node.output or node.reference then
+    follow_ports (event:get_source (), node)
   end
   nodes [key] = node
   unseen [key] = true
@@ -1738,7 +2261,31 @@ changed ("node-removed", { output ("node-removed"), reference ("node-removed"), 
   sync (event:get_source ())
 end)
 
--- A microphone that leaves "suspended" starts its plugins (see the top).
+-- PipeWire starts a converter's plugins once a recorder is linked, before it
+-- tells that the node left "suspended": the start counts before the link.
+SimpleEventHook {
+  name = "bigsound/count-start",
+  after = "linking/prepare-link",
+  before = "linking/link-target",
+  interests = {
+    EventInterest {
+      Constraint { "event.type", "=", "select-target" },
+    },
+  },
+  execute = function (event)
+    local target = event:get_data ("target")
+    local proxy = target and target:get_associated_proxy ("node")
+    local id = proxy and proxy ["bound-id"]
+    for key, node in pairs (nodes) do
+      if node.id == id then
+        arm_node (key)
+        return
+      end
+    end
+  end
+}:register ()
+
+-- A microphone linked by another program than WirePlumber counts here.
 -- A graph sent before its node had a format starts with it, but the
 -- controls sent with it are lost and Props keeps none: they go again as
 -- the node leaves "suspended".
@@ -1748,15 +2295,16 @@ changed ("node-started", { output ("node-state-changed"), reference ("node-state
   local properties = event:get_properties ()
   local key = serial (event)
   local node = nodes [key]
+  if node and node.output and node.wide and properties ["event.subject.new-state"] == "error" then
+    log:warning (node.proxy, "a headphone does not open as 7.1: it stays stereo")
+    node.widens = false
+    sync (event:get_source ())
+    return
+  end
   if node == nil or properties ["event.subject.new-state"] == "suspended" then
     return
-  elseif node.canceller then
-    arm_hosted (echo, GTCRN)
-    arm_canceler_voxlock (key)
-  elseif node.microphone then
-    if held [key] then
-      arm (labels_of (held [key].text))
-    end
+  elseif node.canceller or node.microphone then
+    arm_node (key)
   elseif properties ["event.subject.old-state"] ~= "suspended" then
     return
   end

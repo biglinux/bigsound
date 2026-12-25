@@ -44,7 +44,7 @@ pub(crate) const LIMITED_DB: f32 = 3.0;
 
 /// BS.1770's K-weighting at `sample_rate`: its high shelf and its high-pass,
 /// as libebur128 designs them for any rate.
-fn k_weighting(sample_rate: f32) -> (WideCoeffs, WideCoeffs) {
+pub(crate) fn k_weighting(sample_rate: f32) -> (WideCoeffs, WideCoeffs) {
     let rate = f64::from(sample_rate);
     let shelf = {
         let (f0, gain_db, q) = (
@@ -80,7 +80,7 @@ fn k_weighting(sample_rate: f32) -> (WideCoeffs, WideCoeffs) {
 }
 
 /// The loudness in LUFS of a mean K-weighted power summed over the channels.
-fn lufs(power: f64) -> f32 {
+pub(crate) fn lufs(power: f64) -> f32 {
     (-0.691 + 10.0 * power.log10()) as f32
 }
 
@@ -155,6 +155,11 @@ impl Leveler {
     /// Off and at 0 dB: nothing to measure or apply, so the caller skips it.
     pub(crate) fn idle(&self) -> bool {
         self.amount == 0.0 && self.gain_db == 0.0
+    }
+
+    /// Off, its last gain still easing back to unity.
+    pub(crate) fn leaving(&self) -> bool {
+        self.amount == 0.0 && !self.idle()
     }
 
     /// The loudness of the last `blocks` blocks, in LUFS.

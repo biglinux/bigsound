@@ -101,8 +101,11 @@ pub struct HearingPage {
     again: gtk::Button,
     missed: adw::PreferencesGroup,
     missed_rows: RefCell<Vec<adw::ActionRow>>,
-    /// The output plays Original sound, which takes no test.
-    original: Cell<bool>,
+    /// The answers `missed_rows` show, and whether their tests are refused.
+    missed_shown: RefCell<Option<([[Answer; 6]; 2], bool)>>,
+    /// No sound can be tested again: the output plays Original sound, or
+    /// processing is off.
+    refused: Cell<bool>,
     taken: adw::ActionRow,
     redo_all: adw::ButtonRow,
     remove: adw::ButtonRow,
@@ -288,7 +291,8 @@ impl HearingPage {
             again,
             missed,
             missed_rows: RefCell::default(),
-            original: Cell::new(false),
+            missed_shown: RefCell::default(),
+            refused: Cell::new(false),
             taken,
             redo_all,
             remove,
@@ -551,21 +555,27 @@ impl HearingPage {
         self.headphone.replace(headphone);
         self.hearing.replace(state.hearing.clone());
         let original = !state.takes_corrections();
-        self.original.set(original);
-        self.redo_all.set_sensitive(!original);
+        self.refused.set(original || !state.enabled);
+        self.redo_all.set_sensitive(!original && state.enabled);
         match state.hearing.as_ref() {
             None => self.page.set_visible_child_name("first"),
             Some(hearing) => {
                 self.page.set_visible_child_name("result");
                 self.switch.set_active(!hearing.off);
-                self.switch.set_subtitle(&if hearing.off {
+                self.switch.set_sensitive(!original);
+                self.switch.set_subtitle(&if original {
+                    crate::targets::no_correction(state)
+                } else if hearing.off {
                     tr("The sound is as it was before this adjustment. Your test stays kept.")
                 } else {
                     tr("Nothing gets louder than these headphones already played; the sound may seem a little quieter.")
                 });
-                self.compare_row.set_sensitive(!hearing.off && !original);
+                self.compare_row
+                    .set_sensitive(!hearing.off && !original && state.enabled);
                 self.compare_row.set_subtitle(&if original {
-                    tr("Original sound plays no correction; choose another optimization to use one")
+                    crate::targets::no_correction(state)
+                } else if !state.enabled {
+                    tr("Turn on the enhancements on Listen to hear these settings.")
                 } else {
                     tr("Leave something playing and switch")
                 });
@@ -576,9 +586,14 @@ impl HearingPage {
                 self.show_missed(hearing);
             }
         }
-        self.start.set_sensitive(!original);
+        self.start
+            .set_sensitive(!original && state.enabled && !state.device.is_empty());
         self.start_note.set_label(&if original {
-            tr("Original sound plays no correction; choose another optimization to use one")
+            crate::targets::no_correction(state)
+        } else if !state.enabled {
+            tr("Turn on the enhancements on Listen to hear these settings.")
+        } else if state.device.is_empty() {
+            tr("The test needs an output with a left and a right channel.")
         } else {
             tr("It takes about 4 minutes. It is not a medical exam.")
         });
@@ -654,7 +669,7 @@ impl HearingPage {
             button.set_visible(true);
             button.set_sensitive(editable);
         }
-        self.again.set_sensitive(editable && !self.original.get());
+        self.again.set_sensitive(editable && !self.refused.get());
         self.weaker
             .update_property(&[gtk::accessible::Property::Label(
                 &tr("Weaker: {sound}").replace("{sound}", &band_name(band)),
@@ -668,7 +683,13 @@ impl HearingPage {
     }
 
     /// A row with Test again for each sound the test got no answer for.
+    /// The rows stay while they say the same: one may hold the focus.
     fn show_missed(&self, hearing: &Hearing) {
+        let shown = Some((hearing.results, self.refused.get()));
+        if *self.missed_shown.borrow() == shown {
+            return;
+        }
+        self.missed_shown.replace(shown);
         for row in self.missed_rows.take() {
             self.missed.remove(&row);
         }
@@ -692,7 +713,7 @@ impl HearingPage {
                 let button = gtk::Button::builder()
                     .label(tr("Test again"))
                     .valign(gtk::Align::Center)
-                    .sensitive(!self.original.get())
+                    .sensitive(!self.refused.get())
                     .build();
                 let weak = self.this.clone();
                 button.connect_clicked(move |button| {

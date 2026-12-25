@@ -126,6 +126,9 @@ class Session(routing.AudioSession):
             'bigsound.capture-graphs = { models = { %s = { mono = { nodes = [ { type = ladspa name = voice plugin = "%s" '
             'label = %s } ] inputs = [ "voice:In" ] outputs = [ "voice:Out" ] } } } }\n'
             % (EXIT_MODEL, self.plugin, EXIT_LABEL), encoding='utf-8')
+        (self.config / 'wireplumber/wireplumber.conf.d/86-qa-rule.conf').write_text(
+            'bigsound.capture-rules = [ { matches = [ { node.name = "%s" } ] actions = { graph = "voice" } } ]\n'
+            % TONE_SOURCE, encoding='utf-8')
         (tmp / 'silence.wav').write_bytes(silence_wav(600))
         # The microphone app's policy: the echo canceler's capture and links.
         share = root / 'crates/biglinux-microphone/data/wireplumber'
@@ -515,6 +518,11 @@ def check_settings_publish(s):
     wait_for(lambda: not s.controls(STEREO_MIC), 'no graph with every effect and the automatic volume off')
     assert s.controls(MONO_MIC).get(RIDE) == 1, s.controls(MONO_MIC)
     assert microphone_cli(s, 'automatic-volume', 'on', STEREO_MIC).returncode == 0
+    assert microphone_cli(s, 'automatic-volume', 'off', TONE_SOURCE).returncode == 0
+    wait_for(lambda: as_json(s.metadata(DEVICES).get('leveling')) == {TONE_SOURCE: False}, 'the tone source not leveled')
+    time.sleep(1)
+    assert s.capturing()[TONE_SOURCE]['graph'] == 'voice', 'the rule that asks for the voice graph keeps it'
+    assert microphone_cli(s, 'automatic-volume', 'on', TONE_SOURCE).returncode == 0
     for setting in (('denoiser', 'on'), ('compressor', 'on'), ('mic-intensity', '50')):
         result = microphone_cli(s, 'set', *setting)
         assert 'do not follow' not in result.stderr, result.stderr

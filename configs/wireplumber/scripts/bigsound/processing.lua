@@ -161,7 +161,8 @@
 -- voice gate's depth switched between 0 and more loads the graph again
 -- (see gate_of); other controls change in place.
 -- "original", and a microphone of other channels, get no graph, nor does an
--- entry marked "for-leveling" where the automatic volume is off. A
+-- entry marked "for-leveling" where the automatic volume is off, unless a
+-- rule asks for "voice". A
 -- microphone without an entry of its own plays the graph of the last rule
 -- of "bigsound.capture-rules" that matches it, else the graph of
 -- `capture`, else "voice" with the controls of its text. While the switch
@@ -1472,8 +1473,10 @@ local function capture_of (mic, channels)
   local own = capture_entry (CAPTURE .. mic.key)
   local every = capture_entry (EVERY_MICROPHONE)
   local entry = own or every
-  local graph = own and own.graph or ruled_graph (mic) or every and every.graph or VOICE
-  if graph == ORIGINAL or entry and entry [FOR_LEVELING] == true and not leveled (mic.name) then
+  local ruled = not (own and own.graph) and ruled_graph (mic) or nil
+  local graph = ruled or entry and entry.graph or every and every.graph or VOICE
+  if graph == ORIGINAL
+      or not ruled and entry and entry [FOR_LEVELING] == true and not leveled (mic.name) then
     return entry, nil
   elseif graph ~= VOICE then
     log:warning (mic.proxy, "unknown graph in a microphone's entry: loading the voice graph")

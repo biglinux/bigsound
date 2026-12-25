@@ -11,14 +11,14 @@
 mod model;
 
 use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
 
 use big_eq::parametric::Response;
 use bigsound_core::microphone_chains::{EqPoint, voice_bands, voice_points};
-use bigsound_core::microphone_leveling::VOICE_CURVES;
+use bigsound_core::microphone_leveling::{VOICE_CURVES, learned_voice_dir};
 use log::warn;
 use serde::{Deserialize, Serialize};
 
-use crate::agc::voice_memory;
 use crate::config::{AppSettings, EqualizerConfig};
 use crate::pipeline::capture::filter_wanted;
 use crate::services::audio_monitor::{AnalyzerConfig, band_range_hz};
@@ -40,6 +40,63 @@ const LIMITS_DB: (f64, f64) = (-6.0, 3.0);
 /// Points closer than this to those that play are the same curve.
 const SAME_CURVE_DB: f64 = 0.5;
 
+const MAX_FILE_BYTES: u64 = 256 * 1024;
+
+fn file() -> Option<PathBuf> {
+    learned_voice_dir().map(|dir| dir.join(VOICE_CURVES))
+}
+
+/// The curves in `path`: a damaged file, or a microphone's damaged entry, only
+/// means that they are learned again.
+fn read(path: &Path) -> BTreeMap<String, VoiceCurves> {
+    let kept: Result<BTreeMap<String, serde_json::Value>, String> =
+        big_os_kit::file_io::read_bounded_if_exists(path, MAX_FILE_BYTES)
+            .map_err(|error| error.to_string())
+            .and_then(|text| {
+                text.map_or_else(
+                    || Ok(BTreeMap::new()),
+                    |text| serde_json::from_slice(&text).map_err(|error| error.to_string()),
+                )
+            });
+    let entries = kept.unwrap_or_else(|error| {
+        warn!("voice: {}: {error}; learning again", path.display());
+        BTreeMap::new()
+    });
+    entries
+        .into_iter()
+        .filter_map(|(microphone, entry)| {
+            serde_json::from_value(entry)
+                .map_err(|error| {
+                    warn!(
+                        "voice: {}: {microphone}: {error}; learning it again",
+                        path.display()
+                    );
+                })
+                .ok()
+                .map(|entry| (microphone, entry))
+        })
+        .collect()
+}
+
+/// The curves kept, by each microphone's key.
+fn kept() -> BTreeMap<String, VoiceCurves> {
+    file().map_or_else(BTreeMap::new, |path| read(&path))
+}
+
+/// Whether the file is not there; one that cannot be looked at is not taken for
+/// gone.
+fn gone() -> bool {
+    file().is_some_and(|path| matches!(path.try_exists(), Ok(false)))
+}
+
+fn replace(curves: &BTreeMap<String, VoiceCurves>) -> std::io::Result<()> {
+    let path = file().ok_or_else(|| std::io::Error::other("there is no state folder"))?;
+    if let Some(folder) = path.parent() {
+        std::fs::create_dir_all(folder)?;
+    }
+    big_os_kit::storage::atomic_write_private(&path, &serde_json::to_vec(curves)?)
+}
+
 /// One microphone's curves, as the state file keeps them.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -55,8 +112,8 @@ pub(crate) struct VoiceCurves {
 impl VoiceCurves {
     /// The curves kept for `microphone`, its key in BigSound's script.
     pub(crate) fn recall(microphone: &str) -> Self {
-        let file_seen = !voice_memory::gone(VOICE_CURVES);
-        let curves = voice_memory::kept(VOICE_CURVES).remove(microphone);
+        let file_seen = !gone();
+        let curves = kept().remove(microphone);
         Self {
             file_seen,
             ..curves.unwrap_or_default()
@@ -66,7 +123,7 @@ impl VoiceCurves {
     /// Forget these curves where the person deleted the file since they were
     /// recalled or kept; whether they did.
     pub(crate) fn forget_deleted(&mut self) -> bool {
-        let deleted = self.file_seen && voice_memory::gone(VOICE_CURVES);
+        let deleted = self.file_seen && gone();
         if deleted {
             *self = Self::default();
         }
@@ -82,9 +139,9 @@ impl VoiceCurves {
     }
 
     fn write(&self, microphone: &str) -> std::io::Result<()> {
-        let mut curves = voice_memory::kept(VOICE_CURVES);
+        let mut curves = kept();
         curves.insert(microphone.to_owned(), self.clone());
-        voice_memory::replace(VOICE_CURVES, &curves)
+        replace(&curves)
     }
 
     /// Take what was learned into the gains that play; whether they changed.
@@ -205,7 +262,7 @@ pub(crate) struct Curves(BTreeMap<String, VoiceCurves>);
 
 impl Curves {
     pub(crate) fn kept() -> Self {
-        Self(voice_memory::kept(VOICE_CURVES))
+        Self(kept())
     }
 
     /// The microphones with a curve.

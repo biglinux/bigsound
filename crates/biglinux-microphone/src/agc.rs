@@ -16,7 +16,6 @@ mod control;
 mod features;
 mod input_level;
 mod session;
-pub(crate) mod voice_memory;
 pub use calibration::{CompletedCalibration, Progress, calibrate_held};
 
 use std::sync::atomic::{AtomicU64, Ordering};

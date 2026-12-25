@@ -130,3 +130,21 @@ fn curve_round_trips() {
     let text = serde_json::to_string(&curve).unwrap();
     assert_eq!(serde_json::from_str::<VoiceCurve>(&text).unwrap(), curve);
 }
+
+/// Guards: persisted format: a damaged entry starts over alone, a damaged file
+/// whole.
+#[test]
+fn damaged_entries_learned_again() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("voice.json");
+    assert_eq!(read(&path), BTreeMap::new());
+    let curves = VoiceCurves {
+        direct: learned(boom),
+        ..VoiceCurves::default()
+    };
+    let entry = serde_json::to_string(&curves).unwrap();
+    std::fs::write(&path, format!(r#"{{"a":{entry},"b":null}}"#)).unwrap();
+    assert_eq!(read(&path), [("a".into(), curves)].into());
+    std::fs::write(&path, format!(r#"{{"a":{entry}"#)).unwrap();
+    assert_eq!(read(&path), BTreeMap::new());
+}

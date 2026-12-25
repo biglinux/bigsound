@@ -732,9 +732,9 @@ fn automatic_volume(args: &[String]) -> ExitCode {
 }
 
 /// Save what `change` does to the leveling of `microphone`, or the default
-/// one, and touch nothing else: reconciling the whole graph tears down playback
-/// that has nothing to do with the microphone.
-/// The level daemon follows the settings file by itself.
+/// one, without reconciling the whole graph, which would tear down playback that
+/// has nothing to do with the microphone. The level daemon follows the settings
+/// file by itself.
 fn change_leveling(
     command: &str,
     microphone: Option<&String>,

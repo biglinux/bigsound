@@ -713,18 +713,21 @@ After the connector, the ⌄ of a microphone has:
   yourself, it stays there until the recording ends, unless your voice
   overloads the microphone; a microphone with no volume control of its own goes
   back to 100% after 3 s. Turned off, "The volume stays where you leave it". A
-  microphone in a pro-audio mode starts with it off. Somebody else who speaks
-  near the microphone while you are silent is evened out too, after about 2 s:
-  to leave other voices out, use **Only my voice**.
+  microphone in a pro-audio mode starts with it off. Where BigSound's filters
+  do not play (**Microphone filter** off in the tray, a Bluetooth headset, a
+  microphone of more than two channels), the volume alone brings your voice to
+  its loudness, and may go up to 300%. Somebody else who speaks near the
+  microphone while you are silent is evened out too, after about 2 s: to leave
+  other voices out, use **Only my voice**.
 - **Keep the volume between two limits**, for whoever wants to bound it:
   the volume stays between **Minimum volume (%)** and **Maximum volume
   (%)**, from 0 to 300%. When you turn it on, the limits start 20 points
   below and above the current volume; **Apply volume limits** saves the
   ones you change. A volume above 100% would undo the even loudness of your
-  voice, so a limit above 100% counts as 100%, and a
-  microphone with no volume control of its own stays at 100% whatever the
-  limits. Only the microphone in use is followed: on another one,
-  the line says "while in use".
+  voice, so a limit above 100% counts as 100%, and a microphone with no volume
+  control of its own stays at 100% whatever the limits; where BigSound's
+  filters do not play, both limits hold as you set them. Only the microphone
+  in use is followed: on another one, the line says "while in use".
 - **Volume for your voice**, which says whether the volume has already been
   adjusted for your voice, with **Adjust volume**. With the automatic
   volume on, measuring is optional: it only makes the volume start right.

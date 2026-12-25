@@ -708,17 +708,21 @@ Depois do conector, o ⌄ de um microfone tem:
   você deixou até a gravação terminar, a não ser que a sua voz estoure no
   microfone; um microfone sem controle de volume próprio volta a 100 % depois
   de 3 s. Desligado, "O volume fica onde você deixar". Um microfone num modo
-  pro-audio começa com ele desligado. Outra pessoa que fale perto do microfone
-  enquanto você está em silêncio também fica no volume uniforme, depois de uns
-  2 s: para deixar outras vozes de fora, use **Só a minha voz**.
+  pro-audio começa com ele desligado. Onde os filtros do BigSound não
+  tocam (**Filtro do microfone** desligado na bandeja, um fone Bluetooth, um
+  microfone de mais de dois canais), só o volume do microfone ajusta a sua voz,
+  e pode ir até 300 %. Outra pessoa que fale perto do microfone enquanto você
+  está em silêncio também fica no volume uniforme, depois de uns 2 s: para
+  deixar outras vozes de fora, use **Só a minha voz**.
 - **Manter o volume entre dois limites**, para quem quer restringi-lo: o
   volume fica entre **Volume mínimo (%)** e **Volume máximo (%)**, de 0 a
   300 %. Ao ligar, os limites começam 20 pontos abaixo e acima do volume
   atual; **Aplicar limites de volume** grava os que você mudar. Um volume
   acima de 100 % desfaria o volume uniforme da sua voz, por isso um limite
   acima de 100 % vale 100 %, e um microfone sem
-  controle de volume próprio fica em 100 % seja qual for o limite. Só o
-  microfone em uso é seguido: num outro, a linha diz "enquanto está em
+  controle de volume próprio fica em 100 % seja qual for o limite; onde
+  os filtros do BigSound não tocam, os dois limites valem como você os definiu.
+  Só o microfone em uso é seguido: num outro, a linha diz "enquanto está em
   uso".
 - **Volume para sua voz**, que diz se o volume já foi ajustado para a sua
   voz, com **Ajustar volume**. Com o volume automático ligado, medir é

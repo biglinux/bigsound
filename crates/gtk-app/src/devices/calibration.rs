@@ -22,6 +22,7 @@ const PREPARE: &str = "prepare";
 const LISTENING: &str = "listening";
 const ADJUSTED: &str = "adjusted";
 const FAILED: &str = "failed";
+
 /// What the dialog shows and the pass it runs.
 struct Calibration {
     dialog: WeakDialog,

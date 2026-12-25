@@ -1638,10 +1638,10 @@ msgid "Keep the volume between two limits"
 msgstr "음량을 두 한계 사이로 유지"
 
 msgid "While it is automatic, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
-msgstr ""
+msgstr "자동으로 조정하는 동안 음량은 100%를 넘지 않으며, 자체 음량 조절 기능이 없는 마이크에서는 100%로 유지됩니다"
 
 msgid "Keeps your voice at an even loudness"
-msgstr ""
+msgstr "목소리 크기를 일정하게 유지합니다"
 
 msgid "The volume stays where you leave it"
 msgstr "음량은 설정한 그대로 유지됩니다"

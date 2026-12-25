@@ -1721,10 +1721,10 @@ msgid "Keep the volume between two limits"
 msgstr "Halda hljóðstyrknum á milli tveggja marka"
 
 msgid "While it is automatic, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
-msgstr ""
+msgstr "Þegar stillingin er sjálfvirk fer hljóðstyrkurinn ekki yfir 100% og helst í 100% á hljóðnema sem hefur enga eigin hljóðstyrksstillingu"
 
 msgid "Keeps your voice at an even loudness"
-msgstr ""
+msgstr "Heldur röddinni þinni á jöfnum hljóðstyrk"
 
 msgid "The volume stays where you leave it"
 msgstr "Hljóðstyrkurinn helst þar sem þú stillir hann"

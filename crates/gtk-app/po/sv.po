@@ -1723,10 +1723,10 @@ msgid "Keep the volume between two limits"
 msgstr "Håll volymen mellan två gränser"
 
 msgid "While it is automatic, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
-msgstr ""
+msgstr "När volymen justeras automatiskt går den inte över 100 %, och på en mikrofon utan egen volymkontroll ligger den kvar på 100 %"
 
 msgid "Keeps your voice at an even loudness"
-msgstr ""
+msgstr "Håller din röst på en jämn volym"
 
 msgid "The volume stays where you leave it"
 msgstr "Volymen stannar där du ställer den"

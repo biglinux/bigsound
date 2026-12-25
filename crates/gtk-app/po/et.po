@@ -1721,10 +1721,10 @@ msgid "Keep the volume between two limits"
 msgstr "Hoia helitugevus kahe piiri vahel"
 
 msgid "While it is automatic, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
-msgstr ""
+msgstr "Automaatsel reguleerimisel ei tõuse helitugevus üle 100% ning oma helitugevuse regulaatorita mikrofoni puhul püsib see 100% peal"
 
 msgid "Keeps your voice at an even loudness"
-msgstr ""
+msgstr "Hoiab sinu hääle ühtlaselt valjuna"
 
 msgid "The volume stays where you leave it"
 msgstr "Helitugevus jääb sinna, kuhu selle jätad"

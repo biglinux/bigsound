@@ -1763,10 +1763,10 @@ msgid "Keep the volume between two limits"
 msgstr "Διατήρηση της έντασης μεταξύ δύο ορίων"
 
 msgid "While it is automatic, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
-msgstr ""
+msgstr "Στην αυτόματη ρύθμιση, η ένταση δεν ξεπερνά το 100% και σε μικρόφωνο χωρίς δικό του έλεγχο έντασης μένει στο 100%"
 
 msgid "Keeps your voice at an even loudness"
-msgstr ""
+msgstr "Διατηρεί τη φωνή σας σε σταθερή ένταση"
 
 msgid "The volume stays where you leave it"
 msgstr "Η ένταση μένει εκεί που την αφήνετε"

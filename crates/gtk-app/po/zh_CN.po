@@ -1612,10 +1612,10 @@ msgid "Keep the volume between two limits"
 msgstr "将音量保持在两个限值之间"
 
 msgid "While it is automatic, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
-msgstr ""
+msgstr "自动调整时，音量不会超过 100%；对于自身没有音量控制的麦克风，音量保持在 100%"
 
 msgid "Keeps your voice at an even loudness"
-msgstr ""
+msgstr "让您的声音保持平稳的音量"
 
 msgid "The volume stays where you leave it"
 msgstr "音量保持在您设定的位置"

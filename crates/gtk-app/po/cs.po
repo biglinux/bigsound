@@ -1727,10 +1727,10 @@ msgid "Keep the volume between two limits"
 msgstr "Udržovat hlasitost mezi dvěma mezemi"
 
 msgid "While it is automatic, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
-msgstr ""
+msgstr "Při automatickém nastavování hlasitost nepřekročí 100 % a u mikrofonu bez vlastního ovládání hlasitosti zůstává na 100 %"
 
 msgid "Keeps your voice at an even loudness"
-msgstr ""
+msgstr "Udržuje váš hlas na vyrovnané hlasitosti"
 
 msgid "The volume stays where you leave it"
 msgstr "Hlasitost zůstane tam, kde ji necháte"

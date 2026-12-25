@@ -1730,10 +1730,10 @@ msgid "Keep the volume between two limits"
 msgstr "Pidä äänenvoimakkuus kahden rajan välissä"
 
 msgid "While it is automatic, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
-msgstr ""
+msgstr "Automaattisessa säädössä äänenvoimakkuus ei nouse yli 100 %:n, ja mikrofonissa, jolla ei ole omaa äänenvoimakkuuden säätöä, se pysyy 100 %:ssa"
 
 msgid "Keeps your voice at an even loudness"
-msgstr ""
+msgstr "Pitää puheäänesi tasaisen voimakkaana"
 
 msgid "The volume stays where you leave it"
 msgstr "Äänenvoimakkuus pysyy siinä, mihin sen jätät"

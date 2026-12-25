@@ -1750,10 +1750,10 @@ msgid "Keep the volume between two limits"
 msgstr "Удерживать громкость между двумя пределами"
 
 msgid "While it is automatic, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
-msgstr ""
+msgstr "При автоматической настройке громкость не поднимается выше 100%, а на микрофоне без собственной регулировки громкости остаётся на 100%"
 
 msgid "Keeps your voice at an even loudness"
-msgstr ""
+msgstr "Поддерживает ровную громкость вашего голоса"
 
 msgid "The volume stays where you leave it"
 msgstr "Громкость остаётся такой, какой вы её оставили"

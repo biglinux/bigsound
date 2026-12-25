@@ -6,9 +6,6 @@ fn feature(p: f64) -> Features {
         noise_dbfs: -100.0,
         speech_probability: p,
         snr_db: 45.0,
-        muted: false,
-        far_end_only: false,
-        unreliable_double_talk: false,
         discontinuity: false,
     }
 }
@@ -65,22 +62,17 @@ fn peak_guard_never_boosts_or_overrides() {
 }
 
 #[test]
-fn peak_guard_honors_mute_and_discontinuity() {
-    for f in [
-        Features {
-            muted: true,
-            ..feature(1.0)
-        },
-        Features {
-            discontinuity: true,
-            ..feature(1.0)
-        },
-    ] {
-        let mut p = GainPolicy::new(Config::default()).unwrap();
-        let d = p.update_with_peak_guard(&f, 0.05, 40.0, -3.0).unwrap();
-        assert_eq!(d.digital_gain_db, 0.0);
-        assert!(matches!(d.state, "muted" | "settling"));
-    }
+fn peak_guard_honors_discontinuity() {
+    let restarted = Features {
+        discontinuity: true,
+        ..feature(1.0)
+    };
+    let mut p = GainPolicy::new(Config::default()).unwrap();
+    let d = p
+        .update_with_peak_guard(&restarted, 0.05, 40.0, -3.0)
+        .unwrap();
+    assert_eq!(d.digital_gain_db, 0.0);
+    assert_eq!(d.state, "settling");
 }
 
 #[test]

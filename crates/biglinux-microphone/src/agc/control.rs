@@ -55,9 +55,6 @@ fn pass_config(target_dbfs: f64, base_db: f64, noise_ceiling_dbfs: Option<f64>) 
         // The extractor already requires 1.2 seconds of modulated evidence.
         // This short extra guard must not exclude ordinary short syllables.
         speech_hold_s: 0.1,
-        // The volume moves only while a voice is heard: a pause, which the
-        // voice gate leaves at the meter's floor, freezes it at once.
-        track_release_s: 0.0,
         ..Config::default()
     }
 }
@@ -152,6 +149,7 @@ impl PassController {
     pub(super) fn applied_volume(&self) -> f32 {
         self.applied_volume
     }
+
     /// Where the ride of the voice graph plays before the volume, one past the
     /// microphone's own range undoes it: 100% is the most.
     pub(super) fn stay_under_the_ride(&mut self) {
@@ -244,8 +242,7 @@ impl PassController {
         // hardware step, is dropped once it would carry this peak over the
         // ceiling. Pending downward steps are kept.
         let pending = self.policy.current_gain_db();
-        if !features.muted
-            && !features.discontinuity
+        if !features.discontinuity
             && !self.faulted
             && pending > applied_gain
             && guard_peak + pending > ceiling
@@ -261,7 +258,7 @@ impl PassController {
         } else {
             self.policy.update(features, dt)?
         };
-        if self.faulted && !decision.mute {
+        if self.faulted {
             decision.state = "actuator_fault";
         }
         Ok(decision)

@@ -1,4 +1,4 @@
-//! Microphone level policy behind the AGC daemon and the calibration passes.
+//! Microphone level policy behind the calibration passes.
 //!
 //! It turns pre-gain dBFS features into a gain in dB. It processes no PCM and
 //! touches no device: `agc::control::PassController` applies the decision as
@@ -41,16 +41,6 @@ pub struct Config {
     /// Error beyond the comfort zone at which the rate saturates to the ceiling.
     pub rate_span_db: f64,
     pub speech_hold_s: f64,
-    /// How long tracking continues after the last frame of trusted speech.
-    ///
-    /// Without it the gain moves only on trusted frames, and measured on a real
-    /// conversation that is 3% of them: a correction of 8.6 dB that the rate law
-    /// says should take ten seconds took minutes, so moving the target slider
-    /// looked like it did nothing at all. Nothing here reacts to a pause: the
-    /// reference and the target are unchanged, so the gain simply keeps walking
-    /// toward the value it was already walking toward. Silence with no reference
-    /// ever learned still freezes, as does a pause longer than this.
-    pub track_release_s: f64,
 }
 
 impl Config {
@@ -66,7 +56,6 @@ impl Config {
             self.fall_ceil_db_per_s,
             self.rate_span_db,
             self.speech_hold_s,
-            self.track_release_s,
         ];
         if !numeric
             .iter()
@@ -83,8 +72,7 @@ impl Config {
             && self.rise_ceil_db_per_s >= self.rise_db_per_s
             && self.fall_ceil_db_per_s >= self.fall_db_per_s
             && self.rate_span_db > 0.0
-            && self.speech_hold_s > 0.0
-            && self.track_release_s >= 0.0)
+            && self.speech_hold_s > 0.0)
         {
             return Err("invalid configuration bounds".into());
         }
@@ -108,7 +96,6 @@ impl Default for Config {
             fall_ceil_db_per_s: 10.0,
             rate_span_db: 15.0,
             speech_hold_s: 0.5,
-            track_release_s: 1.5,
         }
     }
 }
@@ -119,16 +106,12 @@ pub struct Features {
     pub noise_dbfs: f64,
     pub speech_probability: f64,
     pub snr_db: f64,
-    pub muted: bool,
-    pub far_end_only: bool,
-    pub unreliable_double_talk: bool,
     pub discontinuity: bool,
 }
 
 #[derive(Clone, Debug)]
 pub struct Decision {
     pub digital_gain_db: f64,
-    pub mute: bool,
     pub state: &'static str,
 }
 
@@ -139,12 +122,6 @@ pub struct GainPolicy {
     gain_db: f64,
     time: f64,
     speech_time: f64,
-    /// Seconds since the last frame of trusted speech; infinite until the first.
-    since_trusted: f64,
-    /// The speech and noise levels of the last trusted frame, in dBFS, whose
-    /// request the frames between syllables keep walking toward, under the
-    /// noise ceiling in force now.
-    trusted_levels: Option<(f64, f64)>,
     /// Seconds of the pause in progress (see [`GainPolicy::pause`]).
     paused: f64,
     /// Whether the last walk left the level outside the comfort zone, short
@@ -188,8 +165,6 @@ impl GainPolicy {
             gain_db: 0.0,
             time: 0.0,
             speech_time: 0.0,
-            since_trusted: f64::INFINITY,
-            trusted_levels: None,
             paused: 0.0,
             walking: false,
             centering: false,
@@ -208,8 +183,6 @@ impl GainPolicy {
     /// setting. A capture discontinuity or a rejected speaker is not a word gap.
     pub fn interrupt_tracking(&mut self) {
         self.speech_time = 0.0;
-        self.since_trusted = f64::INFINITY;
-        self.trusted_levels = None;
         self.centering = false;
     }
 
@@ -283,7 +256,6 @@ impl GainPolicy {
     fn steady(&self, state: &'static str) -> Decision {
         Decision {
             digital_gain_db: self.gain_db,
-            mute: false,
             state,
         }
     }
@@ -309,17 +281,13 @@ impl GainPolicy {
         Ok(())
     }
 
-    /// Every reason this frame decides nothing: the source is muted or just
-    /// restarted, or somebody is holding the volume by hand.
+    /// Every reason this frame decides nothing: the source just restarted, or
+    /// somebody is holding the volume by hand.
     fn halted(&mut self, features: &Features) -> Option<Decision> {
-        if features.muted || features.discontinuity {
+        if features.discontinuity {
             self.interrupt_tracking();
             self.settle_until = self.time + 0.5;
-            return Some(Decision {
-                digital_gain_db: self.gain_db,
-                mute: features.muted,
-                state: if features.muted { "muted" } else { "settling" },
-            });
+            return Some(self.steady("settling"));
         }
         if self.manual_hold {
             return Some(self.steady("manual_hold"));
@@ -331,8 +299,7 @@ impl GainPolicy {
     }
 
     /// A large peak can require a cut before enough evidence exists to permit a
-    /// boost. Mute, discontinuity and manual ownership are honored before this
-    /// runs.
+    /// boost. Discontinuity and manual ownership are honored before this runs.
     fn peak_safety(&mut self, peak_guard: Option<(f64, f64)>, dt: f64) -> Option<Decision> {
         let (peak, ceiling) = peak_guard?;
         let desired = (ceiling - peak).clamp(self.config.min_digital_db, self.config.max_boost_db);
@@ -420,62 +387,43 @@ impl GainPolicy {
             return Ok(decision);
         }
         self.paused = 0.0;
-        if features.far_end_only || features.unreliable_double_talk {
-            self.interrupt_tracking();
-        }
         let trusted_speech = self.is_trusted_speech(features);
         self.speech_time = if trusted_speech {
             self.speech_time + dt
         } else {
             0.0
         };
-        // A frame between syllables is no evidence of its own: its floor or
-        // level must not turn the walk around. A trusted one is, even when peak
-        // safety then cuts it.
-        if trusted_speech {
-            self.trusted_levels = Some((features.speech_dbfs, features.noise_dbfs));
-        }
         if let Some(decision) = self.peak_safety(peak_guard, dt) {
             return Ok(decision);
         }
-        if trusted_speech && self.speech_time >= self.config.speech_hold_s {
-            self.since_trusted = 0.0;
-        } else {
-            self.since_trusted += dt;
-        }
-        // Keep walking toward the same target through the gaps between
-        // syllables: a conversation supplies trusted frames in bursts, and
-        // stopping dead between them is what made the whole loop feel inert.
-        if self.since_trusted > self.config.track_release_s {
+        // Only a frame of the voice moves the gain: one between syllables is no
+        // evidence of its level.
+        if !trusted_speech || self.speech_time < self.config.speech_hold_s {
             return Ok(self.steady("frozen_no_trusted_speech"));
         }
-        let (speech_dbfs, noise_dbfs) = match (trusted_speech, self.trusted_levels) {
-            (false, Some(levels)) => levels,
-            _ => (features.speech_dbfs, features.noise_dbfs),
-        };
         // Never rise past what the guard allows: a voice already at the ceiling
         // is loud enough, whatever its level statistic says.
         let requested = match peak_guard {
-            Some((peak, ceiling)) => self.requested(speech_dbfs, noise_dbfs).min(ceiling - peak),
-            None => self.requested(speech_dbfs, noise_dbfs),
+            Some((peak, ceiling)) => self.requested(features).min(ceiling - peak),
+            None => self.requested(features),
         };
         Ok(self.track(requested, dt))
     }
 
-    /// The gain that brings speech at `speech_dbfs` to the target, short of
-    /// amplifying a noise floor at `noise_dbfs` past the ceiling.
-    fn requested(&self, speech_dbfs: f64, noise_dbfs: f64) -> f64 {
+    /// The gain that brings the speech to the target, short of amplifying the
+    /// noise floor past the ceiling.
+    fn requested(&self, features: &Features) -> f64 {
         let c = self.config;
         // The adapter defines its speech-level statistic and matching target. Do
         // not add another averaging stage here. The source AGC supplies a robust
         // primary peak reference; the optional current-peak guard handles
         // outliers.
-        let requested = c.target_speech_dbfs - speech_dbfs;
+        let requested = c.target_speech_dbfs - features.speech_dbfs;
         // Only refuse to amplify noise somebody will actually hear. With a
         // denoiser downstream the raw floor is not what leaves the chain, and
         // judging it there blocks every microphone whose own converter hisses.
         match c.noise_ceiling_dbfs {
-            Some(ceiling) => requested.min(ceiling - noise_dbfs),
+            Some(ceiling) => requested.min(ceiling - features.noise_dbfs),
             None => requested,
         }
     }
@@ -491,11 +439,7 @@ impl GainPolicy {
         // weak capsule that needs nearly all of it.
         let reachable = features.speech_dbfs
             >= self.config.target_speech_dbfs - (self.evidence_max_boost_db + UNREACHABLE_SLACK_DB);
-        reachable
-            && features.speech_probability >= 0.8
-            && features.snr_db >= TRUSTED_SNR_DB
-            && !features.far_end_only
-            && !features.unreliable_double_talk
+        reachable && features.speech_probability >= 0.8 && features.snr_db >= TRUSTED_SNR_DB
     }
 }
 

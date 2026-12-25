@@ -268,9 +268,7 @@ fn censored_noise_bounds_without_boost() {
         let feature = fx.observe(-130.0, 12.0, DT, true);
         assert_eq!(feature.speech_probability, 0.0);
         assert!(feature.noise_dbfs.is_finite());
-        assert!(!feature.muted);
     }
-    assert!(fx.noise_is_bound);
     assert!((fx.observe(-40.0, 12.0, DT, true).noise_dbfs + 132.0).abs() < 1.0);
 }
 

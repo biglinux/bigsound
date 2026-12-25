@@ -180,13 +180,9 @@ fn one_channel_overload_seen_through_mixdown() {
 #[test]
 fn faint_voice_raised_in_steps() {
     let mut microphone = Microphone::new(0.5, RIDE);
-    microphone.hear(-10.0 - 12.0, 60.0);
-    let peak = -22.0 + microphone.hardware_db();
-    assert!(
-        (-24.0..=-14.0).contains(&peak) || microphone.volume() == 1.0,
-        "{peak} dBFS at {}",
-        microphone.volume()
-    );
+    microphone.hear(-13.0, 60.0);
+    let peak = -13.0 + microphone.hardware_db();
+    assert!((-17.0..=-13.0).contains(&peak), "{peak} dBFS");
     let mut before = 0.5;
     for &(at, volume) in &microphone.writes {
         let step = wpctl_to_db(volume) - wpctl_to_db(before);
@@ -481,4 +477,15 @@ fn failed_write_asks_for_nothing() {
     microphone.level.recover(1.0, 0.0).unwrap();
     microphone.hear(6.0, 10.0);
     assert!(microphone.volume() < 1.0);
+}
+
+/// Limits above a volume set by hand never raise it because the voice
+/// overloads the microphone.
+#[test]
+fn overload_under_the_limits_raises_nothing() {
+    let mut microphone = Microphone::new(0.7, RIDE);
+    assert!(microphone.level.set_limits(0.6, 0.8));
+    microphone.turn(0.4);
+    microphone.hear(26.0, 10.0);
+    assert_eq!(microphone.writes, []);
 }

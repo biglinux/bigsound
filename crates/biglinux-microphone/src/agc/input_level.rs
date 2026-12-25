@@ -450,7 +450,8 @@ impl InputLevel {
             self.starting = false;
         }
         if let Some(cut) = peak.and_then(|peak| self.overloaded(peak)) {
-            return Some(cut.max(low));
+            // A volume set by hand under the limits is not brought up to them.
+            return Some(cut.max(low).min(self.volume));
         }
         if self.rest_s > 0.0 || self.by_hand {
             return None;

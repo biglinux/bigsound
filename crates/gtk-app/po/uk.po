@@ -1744,8 +1744,8 @@ msgstr "Налаштовувати гучність автоматично"
 msgid "Keep the volume between two limits"
 msgstr "Утримувати гучність між двома межами"
 
-msgid "While it is automatic, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
-msgstr "Під час автоматичного налаштування гучність не піднімається вище 100%, а на мікрофоні без власного регулювання гучності залишається на 100%"
+msgid "With BigSound's filters, the automatic volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
+msgstr "З фільтрами BigSound автоматична гучність не піднімається вище 100%, а на мікрофоні без власного регулювання гучності залишається на 100%"
 
 msgid "Keeps your voice at an even loudness"
 msgstr "Підтримує рівну гучність вашого голосу"

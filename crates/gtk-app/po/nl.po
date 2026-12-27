@@ -1741,8 +1741,8 @@ msgstr "Volume automatisch aanpassen"
 msgid "Keep the volume between two limits"
 msgstr "Het volume tussen twee grenzen houden"
 
-msgid "While it is automatic, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
-msgstr "Bij automatisch aanpassen gaat het volume niet hoger dan 100% en blijft het op 100% bij een microfoon zonder eigen volumeregeling"
+msgid "With BigSound's filters, the automatic volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
+msgstr "Met de filters van BigSound gaat het automatische volume niet hoger dan 100% en blijft het op 100% bij een microfoon zonder eigen volumeregeling"
 
 msgid "Keeps your voice at an even loudness"
 msgstr "Houdt uw stem op een gelijkmatig volume"

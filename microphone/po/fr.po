@@ -120,7 +120,7 @@ msgstr ""
 "détails."
 
 msgid "Off"
-msgstr "Désactivée"
+msgstr "Désactivé"
 
 msgid "No microphone connected"
 msgstr "Aucun microphone connecté"

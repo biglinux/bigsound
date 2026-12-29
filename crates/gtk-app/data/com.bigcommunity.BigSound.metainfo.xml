@@ -64,9 +64,9 @@
         <ul>
           <li>Films and games in 5.1 and 7.1 play around you on headphones.</li>
           <li>The microphone adjusts its volume and tone to your voice by itself.</li>
-          <li>Maximum, a noise filter quality that keeps your voice alone, with the voice-isolator-native package.</li>
-          <li>Each device can have a name of your own.</li>
-          <li>A notification tells when BigSound's processing fails and offers to try again.</li>
+          <li>Maximum, a noise filter quality that keeps only your voice, with the voice-isolator-native package installed.</li>
+          <li>You can give each device a name of your choice.</li>
+          <li>A notification tells you when BigSound's processing fails and offers to try again.</li>
           <li>Easier to use with the keyboard, a screen reader and large text.</li>
         </ul>
       </description>

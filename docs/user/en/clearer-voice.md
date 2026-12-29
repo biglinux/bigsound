@@ -69,6 +69,7 @@ bigsound voice status
 bigsound voice remember firefox
 bigsound voice forget firefox
 bigsound voice set intensity 60
+bigsound voice stream 85 on
 ```
 
 - `voice status` shows the filter and its settings, what is playing, with
@@ -76,6 +77,7 @@ bigsound voice set intensity 60
 - `voice remember` and `voice forget` remember and forget a program by the
   name of its executable (`application.process.binary`), as `voice status`
   shows it; WirePlumber then turns the filter on or off.
-- You choose a single sound, such as one tab, in the window.
+- `voice stream` cleans a single sound, such as one tab, until it ends, as
+  the window and the tray applet do.
 - `voice set` accepts `model dfn3|dpdfnet`, `intensity 0..100` and
   `channels stereo|mono`.

@@ -8,7 +8,6 @@ ConditionUser=!@system
 [Service]
 # Nothing waits on it; exec makes a missing binary a visible failure.
 Type=exec
-# Packaged path; scripts/install.sh rewrites it for ~/.local/bin.
 ExecStart=/usr/bin/bigsound notify-faults
 
 # It reads and removes the fault files and the echo canceler's notices in

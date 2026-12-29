@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
 # The package's install script against a scratch root: on an upgrade, the
 # links older packages left in /etc/systemd/user for units no package ships
-# any more go, the others stay, and a second run changes nothing. Then
-# scripts/install.sh into a scratch home, over stand-in builds: the
-# microphone filter comes along. systemctl, cargo and sudo are stubs that log
-# what they are asked; nothing outside the scratch root is touched.
+# any more go, the others stay, and a second run changes nothing. systemctl
+# is a stub that logs what it is asked; nothing outside the scratch root is
+# touched.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 root=$(mktemp -d)
@@ -124,99 +123,3 @@ hook pre_remove 26.11.19-0000 >/dev/null
 expect_systemctl "--global disable $all" 'removing'
 printf 'Install: %d links of retired units removed, %d others and a plain file kept, a second upgrade changes nothing, units preset only coming from an unmasked daemon\n' \
     "${#retired[@]}" "${#kept[@]}"
-
-# scripts/install.sh for a person: the stand-ins take the place of the build,
-# which a stub cargo skips. The stubs are exported functions, not files on
-# PATH: bash skips a file on a noexec mount, such as /tmp when TMPDIR is
-# unset, and runs the next cargo, systemctl or sudo it finds.
-home=$root/home built=$root/target/release
-mkdir -p "$home" "$built"
-for name in bass clarity space cross eq loud; do
-    : >"$built/libbig_$name.so"
-done
-for program in bigsound bigsound-app biglinux-microphone-cli biglinux-microphone-probe; do
-    : >"$built/$program"
-done
-export stubs_log=$root/stubs.log
-cargo() { printf '%s\n' "cargo $*" >>"$stubs_log"; }
-systemctl() { printf '%s\n' "systemctl $*" >>"$stubs_log"; }
-sudo() { printf '%s\n' "sudo $*" >>"$stubs_log"; }
-export -f cargo systemctl sudo
-bash -c 'cargo stub-check; systemctl stub-check; sudo stub-check' || :
-if [[ $(<"$stubs_log") != $'cargo stub-check\nsystemctl stub-check\nsudo stub-check' ]]; then
-    echo 'a stub did not answer: the real program would run' >&2
-    exit 1
-fi
-HOME=$home CARGO_TARGET_DIR=$root/target scripts/install.sh >"$root/install.log"
-units=$home/.config/systemd/user
-for file in .local/bin/biglinux-microphone-cli .local/bin/biglinux-microphone-probe \
-    .local/share/wireplumber/scripts/biglinux/echo-cancel-routing.lua \
-    .local/share/wireplumber/scripts/biglinux/output-filter-not-default.lua \
-    .config/wireplumber/wireplumber.conf.d/60-biglinux-echo-cancel-routing.conf \
-    .config/wireplumber/wireplumber.conf.d/60-biglinux-output-filter-not-default.conf \
-    .config/pipewire/pipewire.conf.d/60-bigsound-capture-loop.conf \
-    .config/pipewire/pipewire-pulse.conf.d/60-bigsound-keep-microphone-volume.conf; do
-    if [[ ! -f $home/$file ]]; then
-        printf 'install.sh left out %s\n' "$file" >&2
-        exit 1
-    fi
-done
-for unit in biglinux-microphone.service biglinux-microphone-agc.service; do
-    if [[ $(<"$units/$unit") != *'ExecStart="%h/.local/bin/biglinux-microphone-cli" '* ]]; then
-        printf '%s does not run the copy in ~/.local/bin\n' "$unit" >&2
-        exit 1
-    fi
-done
-for enabled in 'bigsound-sync.service biglinux-microphone.service' '--now bigsound-faults.path'; do
-    if [[ $(<"$stubs_log") != *"systemctl --user enable --quiet $enabled"* ]]; then
-        printf 'install.sh did not enable %s\n' "$enabled" >&2
-        exit 1
-    fi
-done
-# BigSound's own part: the six plugins, the head models, the graph with
-# every path filled in, the search path, and its units on the copy.
-for name in bass clarity space cross eq loud; do
-    if [[ ! -f $home/.local/lib/ladspa/big_$name.so ]]; then
-        printf 'install.sh left out big_%s.so\n' "$name" >&2
-        exit 1
-    fi
-done
-if ! compgen -G "$home/.local/share/bigsound/hrir/*.wav" >/dev/null \
-    || [[ ! -f $home/.local/share/bigsound/hrir/NOTICE ]]; then
-    echo 'install.sh left out the head models' >&2
-    exit 1
-fi
-graph=$home/.config/wireplumber/wireplumber.conf.d/80-bigsound.conf
-if [[ ! -f $graph ]] || grep -q '__BIG' "$graph"; then
-    echo 'install.sh left 80-bigsound.conf out or a path in it unfilled' >&2
-    exit 1
-fi
-# LADSPA_PATH replaces PipeWire's own search path: the system's plugins stay in it.
-generator=/usr/lib/systemd/user-environment-generators/30-systemd-environment-d-generator
-searched=$(env -i HOME="$home" "$generator" | sed -n 's/^LADSPA_PATH=//p')
-if [[ $searched != "$home/.local/lib/ladspa:"*:/usr/lib/ladspa:* ]]; then
-    printf 'install.sh sets the plugins search path to "%s"\n' "$searched" >&2
-    exit 1
-fi
-for unit in bigsound-sync.service bigsound-faults.service; do
-    if [[ $(<"$units/$unit") != *'ExecStart="%h/.local/bin/bigsound" '* ]]; then
-        printf '%s does not run the copy in ~/.local/bin\n' "$unit" >&2
-        exit 1
-    fi
-done
-# What it prints to uninstall leaves a person's own profile and nothing of
-# BigSound's; the caches belong to the desktop.
-own=$home/.config/bigsound/profiles/99-user-mine.json
-: >"$own"
-sed -e '1,/^To uninstall everything:$/d' -e $'s/\e\\[[0-9;]*m//g' "$root/install.log" >"$root/uninstall.sh"
-HOME=$home bash -eu "$root/uninstall.sh"
-if [[ $(grep '^sudo ' "$stubs_log") != $'sudo stub-check\nsudo rm -f /etc/alsa/conf.d/70-bigsound-surround.conf' ]]; then
-    printf 'the commands ask sudo for more than the ALSA file:\n%s\n' "$(grep '^sudo ' "$stubs_log")" >&2
-    exit 1
-fi
-left=$(find "$home" -type f ! -name '*.cache')
-if [[ $left != "$own" ]]; then
-    printf 'the uninstall commands leave:\n%s\n' "$left" >&2
-    exit 1
-fi
-echo 'Source install: the microphone filter installed with BigSound, its units on the copy in ~/.local/bin, and uninstalled whole'

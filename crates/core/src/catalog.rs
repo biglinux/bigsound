@@ -4,7 +4,7 @@
 use std::path::PathBuf;
 
 /// The directory to bind `domain` to: the user's data directory, where
-/// `scripts/install.sh` puts a catalog, when it holds one for a language of
+/// a translator tries a catalog, when it holds one for a language of
 /// the session's locale, else `/usr/share/locale`, where the package
 /// installs them. Call it after `setlocale`, which sets those languages.
 #[must_use]

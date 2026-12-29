@@ -16,7 +16,6 @@ After=wireplumber.service
 [Service]
 # Runs and exits; nothing is ordered after it.
 Type=oneshot
-# Packaged path; scripts/install.sh rewrites it for ~/.local/bin.
 ExecStart=/usr/bin/bigsound sync
 
 # It talks to PipeWire over the session's unix socket, writes

@@ -47,7 +47,7 @@
 #   BigLoud:    Even volume, a slow leveler toward a loudness target (EBU
 #               R128), then a lookahead true-peak limiter
 #
-# The PKGBUILD and install.sh substitute the absolute .so and HRIR paths.
+# The PKGBUILD substitutes the absolute .so and HRIR paths.
 # PipeWire loads a LADSPA plugin a converter graph names only from its
 # LADSPA search path (LADSPA_PATH, else /usr/lib64/ladspa, /usr/lib/ladspa
 # and /usr/lib).

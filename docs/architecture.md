@@ -490,8 +490,7 @@ its loop.
 
 PipeWire reads the file when it starts. Installing or changing the file
 takes effect from the next PipeWire start (log out and back in, or
-`systemctl --user restart pipewire.service`). `install.sh` puts it in
-`~/.config/pipewire/pipewire.conf.d/`.
+`systemctl --user restart pipewire.service`).
 
 ## The filter inside the microphones
 

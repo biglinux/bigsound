@@ -56,15 +56,9 @@ through the chain.
   graph descriptions of a converter in a table of 9 slots indexed by that
   number, from 0 to 8, and runs the highest number first. WirePlumber's
   `node.filter-graph.rules` number theirs from 0, and BigSound takes the
-  last two. Earlier versions put the graph in slot 100 and the delay in
-  101, which a PipeWire with this table would write outside of it. The
-  converter of a node WirePlumber did not create outlives it. So while the
-  same PipeWire runs that one of those versions ran on (one that accepts
-  these numbers, and that the script's state marks), each WirePlumber start
-  clears both slots of each converter the first time it sees it. On any
-  other PipeWire the script never writes them. After it applies, the script
-  states in the `bigsound` metadata, in `listening`, which output is the
-  default, by key, the graph it has and the profile Automatic picks for it.
+  last two. After it applies, the script states in the `bigsound` metadata,
+  in `listening`, which output is the default, by key, the graph it has and
+  the profile Automatic picks for it.
 - **Automatic** is decided by the script, also with no BigSound program
   running. Each output plays the profile of the last rule in the
   `bigsound.rules` section that matches it, by the node's properties, by

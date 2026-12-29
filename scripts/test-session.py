@@ -1096,11 +1096,6 @@ def check_switch(s):
     print('Switch: off and on go through the enabled key of bigsound-devices and the graphs follow it')
 
 
-# processing.lua's LEGACY_GRAPH_KEY and multi-output.lua's LEGACY_SLOT.
-LEGACY_CHAIN_GRAPH = 'audioconvert.filter-graph.100'
-LEGACY_SYNC_GRAPH = 'audioconvert.filter-graph.101'
-
-
 def load_stale_graph(s, slot):
     """Load a graph at half the gain, which WirePlumber did not load, into
     `slot` of the pipe device's converter."""
@@ -1144,36 +1139,9 @@ def check_restart_while_off(s):
     s.stop_wireplumber()
     s.start_wireplumber()
     assert s.plays_unchanged('restart-stale-out'), 'that graph is taken out once WirePlumber is back'
-
-    def impulses(name):
-        left, right = s.capture_impulses(name)
-        return [x for x in left + right if x != 0.0]
-    for slot in (LEGACY_CHAIN_GRAPH, LEGACY_SYNC_GRAPH, routing.CHAIN_GRAPH):
-        load_stale_graph(s, slot)
-    heard = impulses('legacy-in')
-    assert heard == [.03125, .03125], ('the three half-gain graphs play', heard)
-    s.stop_wireplumber()
-    s.start_wireplumber()
-    wait_for(lambda: impulses('legacy-kept') == [.0625, .0625], 'the graph at the current slot taken out')
-    heard = impulses('legacy-still')
-    assert heard == [.0625, .0625], ('a run after one that saved its slot keeps the legacy ones', heard)
-    s.stop_wireplumber()
-    pipewire_state = s.tmp / 'state/wireplumber/bigsound-pipewire'
-    lines = pipewire_state.read_text().splitlines(keepends=True)
-    assert any(line.startswith('graph=') and routing.CHAIN_GRAPH in line for line in lines), lines
-    # As an earlier release leaves it: the cookie alone.
-    pipewire_state.write_text(''.join(line for line in lines if not line.startswith('graph=')))
-    s.start_wireplumber()
-    wait_for(lambda: s.plays_unchanged('legacy-out'), 'the legacy graphs taken out after an earlier release ran')
-    # The state keeps the mark while this PipeWire runs.
-    load_stale_graph(s, LEGACY_SYNC_GRAPH)
-    s.stop_wireplumber()
-    s.start_wireplumber()
-    wait_for(lambda: s.plays_unchanged('legacy-again'), 'a legacy graph taken out at every start in that PipeWire')
     s.cli('enable')
     wait_for(lambda: 'bigbass:mix' in s.live_controls(NULL), 'processing on again')
-    print('WirePlumber restart with processing off: the pipe device keeps no graph from before, and loses '
-          'those at the legacy slots after a release that loaded there')
+    print('WirePlumber restart with processing off: the pipe device keeps no graph from before')
 
 
 def check_profiles(s):

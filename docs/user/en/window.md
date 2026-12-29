@@ -280,9 +280,8 @@ Under the card, one card per filter:
   detection**: "Mutes the sound while no one speaks. 1 keeps quiet voices;
   5 mutes more and may cut faint words." Changing the quality sets it to
   the level that suits the model: 3 on Light, 1 on High quality. With
-  Light and one of its
-  settings made on the command line (`dfn-snr-gate`, `dfn-post-filter` or
-  `dfn-startup-mute`), a line says
+  Light and one of its settings made on the command line (`dfn-snr-gate`
+  or `dfn-post-filter`), a line says
   "Values set on the command line replace the recommended ones for the
   DFN3 model.", with **Back to default**.
 - **Reduce room echo**: "Removes from the recording the sound you hear on

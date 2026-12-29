@@ -611,8 +611,7 @@ accepts several pairs and writes all of them or none. `show` states them in
 the words of `set`: the main switch `mic`, the echo cancellation mode
 `echo` and the chain, which holds the voice gate's `voice-sensitivity`.
 `dfn3-tuned` says whether DFN3 is chosen
-with `dfn-snr-gate`, `dfn-post-filter` or `dfn-startup-mute` off their
-defaults, and `limiter` whether the limiter at the end of each chain holds
+with `dfn-snr-gate` or `dfn-post-filter` off its default, and `limiter` whether the limiter at the end of each chain holds
 the peaks at −1 dBFS, which hand-edited settings can leave off. `render` prints the `capture` entry a setting would produce,
 without writing anything. Speak uses them, as the ⌄ of each microphone
 uses its own.

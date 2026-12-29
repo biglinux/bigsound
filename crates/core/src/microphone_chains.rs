@@ -193,15 +193,9 @@ pub const VOICE_SENSITIVITY_MAX: u8 = 5;
 pub const DFN3_SNR_GATE: &str = "dfn-snr-gate";
 /// DFN3's spectral post-filter, its beta from 0 (off) to 1.
 pub const DFN3_POST_FILTER: &str = "dfn-post-filter";
-/// How long DFN3 stays mute after it starts, in ms.
-pub const DFN3_STARTUP_MUTE: &str = "dfn-startup-mute";
 /// The DFN3 tunings only the command line sets, each at its recommended
 /// value.
-pub const DFN3_RECOMMENDED: [(&str, &str); 3] = [
-    (DFN3_SNR_GATE, "auto"),
-    (DFN3_POST_FILTER, "0"),
-    (DFN3_STARTUP_MUTE, "1000"),
-];
+pub const DFN3_RECOMMENDED: [(&str, &str); 2] = [(DFN3_SNR_GATE, "auto"), (DFN3_POST_FILTER, "0")];
 
 /// The most a point boosts or cuts, in dB.
 pub const EQUALIZER_LIMIT_DB: f64 = 20.0;

@@ -281,8 +281,7 @@ Embaixo do cartão, um cartão por filtro:
   ninguém fala. 1 mantém vozes baixas; 5 silencia mais e pode cortar
   palavras fracas". Trocar a qualidade a põe no nível que combina com o
   modelo: 3 no Leve, 1 na Alta qualidade. Com o Leve e um ajuste dele feito
-  pela linha de comando (`dfn-snr-gate`, `dfn-post-filter` ou
-  `dfn-startup-mute`), uma linha diz "Valores definidos pela linha de
+  pela linha de comando (`dfn-snr-gate` ou `dfn-post-filter`), uma linha diz "Valores definidos pela linha de
   comando substituem os recomendados do modelo DFN3.", com **Voltar ao
   padrão**.
 - **Reduzir eco do ambiente**: "Remove da captura de áudio os sons que você

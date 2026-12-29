@@ -159,8 +159,8 @@ COMMANDS:
                     without its own chain follows, in the words set takes:
                     mic, echo and the chain as microphone show prints
                     it; dfn3-tuned says whether DFN3 is chosen with
-                    dfn-snr-gate, dfn-post-filter or dfn-startup-mute off
-                    its default, limiter whether the chains' limiter runs
+                    dfn-snr-gate or dfn-post-filter off its default,
+                    limiter whether the chains' limiter runs
     render [<setting> <value>]...
                     Print the capture entry every microphone without its
                     own chain would play with the settings changed,
@@ -235,9 +235,8 @@ COMMANDS:
                     more noise).
                     silence-curve takes 10 dB values separated by commas,
                     or off. DFN3's tuning: dfn-post-filter 0 to 1,
-                    dfn-snr-gate -40 to 0 dB or auto, dfn-startup-mute
-                    0 to 1000 ms. On/off keys: compressor,
-                    mic-equalizer, mic-eq-auto-volume, mic-eq-automatic
+                    dfn-snr-gate -40 to 0 dB or auto. On/off keys:
+                    compressor, mic-equalizer, mic-eq-auto-volume, mic-eq-automatic
                     and output-filter-notice.
                     mic-eq-preset (mic) takes a preset's name, or custom
                     for the curve shaped last, and eq-preset (output) a

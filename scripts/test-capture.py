@@ -409,6 +409,31 @@ def check_noise_floor(s):
     assert abs(filtered_voice - voice) < 6, (voice, filtered_voice)
 
 
+
+def check_recording_starts(s):
+    """A recording holds what is said from its first half second: the graph
+    with the controls the app renders by default, but the noise reduction and
+    the voice gate, is silent only while it starts."""
+    voice = s.microphone_sound
+    entry = json.loads(microphone_cli(s, 'render').stdout)
+    entry['params'].update({ATTENUATION: 0, GATE: 0})
+    s.microphone_sound = array.array(
+        'f', (.1 * math.sin(2 * math.pi * 1000 * n / RATE) for n in range(RATE))).tobytes()
+    s.set_entry(f'capture.{PIPE_MIC}', {'graph': 'original'})
+    wait_for(lambda: (s.capturing() or {}).get(PIPE_MIC) == {'graph': 'original'}, 'the pipe microphone original')
+    s.set_entry(f'capture.{PIPE_MIC}', entry)
+    wait_for(lambda: (s.capturing() or {}).get(PIPE_MIC, {}).get('graph') == 'voice', 'the voice graph')
+    recorder, path = s.record(PIPE_MIC, 'starts')
+    wait_for(lambda: path.exists() and path.stat().st_size > RATE * 4 * 3, 'three seconds recorded', 40)
+    samples = recorded(recorder, path)
+    s.microphone_sound = voice
+    s.set_entry(f'capture.{PIPE_MIC}', None)
+    window = RATE // 100
+    silent = 10 * sum(max(map(abs, samples[n:n + window])) < .001 for n in range(0, len(samples) - window, window))
+    print(f'Recording starts: {silent} ms silent')
+    assert silent < 500, silent
+
+
 def check_quiet_voice_kept(s):
     """A voice too quiet for DeepFilterNet3's own scale leaves the filter as
     it came in (oracle: the voice spoken 30 dB louder), and with the automatic
@@ -2148,6 +2173,7 @@ def scenario(s):
     check_graph_per_microphone(s)
     check_route_rekeys(s)
     check_noise_floor(s)
+    check_recording_starts(s)
     check_quiet_voice_kept(s)
     check_gate_switched_live(s)
     check_fault_blocks_microphones(s)

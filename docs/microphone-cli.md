@@ -42,8 +42,7 @@ BigSound's mirror, which WirePlumber's script plays.
 without it.
 
 `show` adds two readings to the settings: `dfn3-tuned` says whether DFN3 is
-chosen with `dfn-snr-gate`, `dfn-post-filter` or `dfn-startup-mute` off their
-defaults, and `limiter` whether the limiter at the end of each chain holds the
+chosen with `dfn-snr-gate` or `dfn-post-filter` off its default, and `limiter` whether the limiter at the end of each chain holds the
 peaks at -1 dBFS, which a file edited by hand can leave off.
 
 ## Exit status
@@ -82,7 +81,6 @@ field of `settings.json`; `microphone set` takes the chain keys only (marked
 | `pause-in-silence` *chain* | `noise_reduction.pause_in_silence`: `voice-isolator` and `voice-isolator-vulkan` rest from a second after the last speech until the next; the other models ignore it | switch |
 | `dfn-post-filter` | `noise_reduction.post_filter_beta` | 0 to 1 |
 | `dfn-snr-gate` | `noise_reduction.min_snr_override_db` | -40 to 0 dB, or `auto` |
-| `dfn-startup-mute` | `noise_reduction.startup_mute_ms` | 0 to 1000 ms |
 | `echo` | `echo_cancel.mode`; other than `off` clears `mic_bypass` | `auto`, `on`, `off` |
 | `compressor` *chain* | `compressor.enabled` | switch |
 | `compressor-intensity` *chain* | `compressor.intensity` | percentage |

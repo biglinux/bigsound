@@ -457,7 +457,8 @@ fn graph_texts_start_at_rendered_defaults() {
             wanted.insert(control.to_owned(), value);
         }
         if model.starts_with("dfn3") {
-            wanted.insert("voice:Startup mute (ms)".into(), 0.0);
+            let muted = wanted.insert("voice:Startup mute (ms)".into(), 0.0);
+            assert_eq!(muted, None, "a setting would mute the start of a recording");
             // 18 dB and its inverse: the filter's output is as loud as its input.
             wanted.insert("louder:Mult".into(), 7.943_282);
             wanted.insert("quieter:Mult".into(), 1.0 / 7.943_282);

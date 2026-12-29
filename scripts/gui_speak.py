@@ -888,15 +888,15 @@ def dfn3_tunings(gui, work):
 
     def tunings():
         nr = json.loads(settings.read_text()).get('noise_reduction', {})
-        return nr.get('min_snr_override_db'), nr.get('post_filter_beta'), nr.get('startup_mute_ms')
+        return nr.get('min_snr_override_db'), nr.get('post_filter_beta')
 
     gui.run([str(gui.session.target / 'biglinux-microphone-cli'), 'set', 'dfn-post-filter', '0.02',
-             'dfn-startup-mute', '0'])
+             'dfn-snr-gate', '-10'])
     speak_view(gui)
     scroll_to(wait_for(lambda: accessible(note, 'label', showing=False), 'the note of the tunings'))
     captures = [gui.shot('dfn3-tunings')]
     press('Voltar ao padrão', 'button')
-    wait_for(lambda: tunings() == (None, 0, 1000), 'the recommended tunings in the settings')
+    wait_for(lambda: tunings() == (None, 0), 'the recommended tunings in the settings')
     wait_for(lambda: accessible(note, 'label', showing=False) is None, 'the note gone')
     print('ok - Back to default puts the DFN3 tunings back', flush=True)
     return captures

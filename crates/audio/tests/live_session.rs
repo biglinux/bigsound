@@ -46,6 +46,7 @@ impl Drop for Daemon {
 }
 
 fn spawn(argv: &[&str]) -> Daemon {
+    #[expect(clippy::disallowed_methods, reason = "a daemon the test stops itself")]
     let child = Command::new(argv[0])
         .args(&argv[1..])
         .stdout(Stdio::null())
@@ -129,6 +130,7 @@ fn named<'a>(graph: &'a Graph, name: &str) -> Option<&'a bigsound_audio::Node> {
 /// Ask something outside this process what the server thinks. Our own model
 /// agreeing with itself proves nothing about a write.
 fn witness(argv: &[&str]) -> String {
+    #[expect(clippy::disallowed_methods, reason = "a tool of the test's own server")]
     let output = Command::new(argv[0])
         .args(&argv[1..])
         .output()
@@ -202,6 +204,7 @@ fn core_survives_pipewire_restart() {
         std::thread::spawn(move || bigsound_audio::watch_health(Duration::from_secs(60), signal));
     std::thread::sleep(Duration::from_millis(200));
     assert_eq!(private_pipewire(), daemon_pid);
+    #[expect(clippy::disallowed_methods, reason = "kill waits for nothing")]
     let killed = Command::new("kill")
         .arg(daemon_pid.to_string())
         .status()

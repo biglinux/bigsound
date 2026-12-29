@@ -22,6 +22,7 @@ const TESTED: Identity = Identity {
 /// Whether the server still lists a client opened by this process, as
 /// `pw-dump` reads it from the server.
 fn still_connected() -> bool {
+    #[expect(clippy::disallowed_methods, reason = "a tool of the test's own server")]
     let output = Command::new("pw-dump")
         .output()
         .unwrap_or_else(|error| panic!("pw-dump does not run: {error}"));

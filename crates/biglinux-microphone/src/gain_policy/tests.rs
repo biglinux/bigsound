@@ -1,8 +1,7 @@
 use super::*;
 
-/// Room tone at a calibrated volume is 60-75 dB under the
-/// target, which no remaining boost can reach: asking for it pins the
-/// actuator at its ceiling until somebody speaks again.
+/// Room tone at a calibrated volume is 60-75 dB under the target, which no
+/// boost left can reach.
 #[test]
 fn unreachable_room_tone_is_ignored() {
     let config = Config {

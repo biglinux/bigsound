@@ -138,14 +138,9 @@ impl EqualizerConfig {
         }
     }
 
-    /// Whether this equalizer changes the sound at all.
-    ///
-    /// `enabled` with every point at 0 dB is a real state (`"flat"` is one
-    /// of the offered presets), and it is twelve filters computing the
-    /// identity. It must not be a reason to build the filter chain: somebody
-    /// who switches the noise filter off is then left with a filter device
-    /// in their audio settings and a loader process, with nothing on screen
-    /// explaining why.
+    /// Whether this equalizer changes the sound at all. `enabled` with every
+    /// point at 0 dB (the `"flat"` preset) is twelve filters computing the
+    /// identity, and no reason to build a chain with the noise filter off.
     #[must_use]
     pub fn shapes_anything(&self) -> bool {
         self.enabled && self.points.iter().any(|point| point.gain != 0.0)
@@ -229,11 +224,10 @@ const PRESETS: &[Preset] = &[
             -20.0, -20.0, -20.0, -15.0, -5.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
         ],
     },
-    // Broadcast-style presence boost: keeps the voice fundamental intact
-    // (0 dB at 125 Hz), trims the "boxy" 250-500 Hz region that muddies
-    // laptop-mic capture, then pushes the consonant clarity band (2-4 kHz)
-    // where intelligibility lives. A small lift at 8 kHz adds "air" without
-    // amplifying the hiss floor at 16 kHz.
+    // Broadcast-style presence boost: the voice's fundamental intact (0 dB at
+    // 125 Hz), less of the "boxy" 250-500 Hz that muddies a laptop's
+    // microphone, more of the consonants (2-4 kHz), and a small lift at 8 kHz
+    // that leaves the hiss at 16 kHz alone.
     Preset {
         id: "presence",
         gains: [

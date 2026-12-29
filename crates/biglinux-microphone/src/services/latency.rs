@@ -1,15 +1,10 @@
-//! What the microphone path costs, stage by stage.
+//! What the microphone path costs, stage by stage: each stage says whether it
+//! was measured and where the figure came from, and the total is the sum of
+//! those stages.
 //!
-//! No single "your latency is N milliseconds" is true. Nothing cheap
-//! can see the acoustic path from a mouth to a capsule, the device's own DMA
-//! buffering, or how much audio the application on the other side holds before
-//! it plays. A number that pretends otherwise is worse than no number, and the
-//! project's own plan says so in as many words: *"do not put '14.67 ms end to
-//! end' in the interface"*.
-//!
-//! So this reports the stages it can account for, each one saying whether it
-//! was measured and where the figure came from, a total that is explicitly a
-//! sum of those stages, and a list of what it leaves out.
+//! It is not the delay a person hears. Nothing here sees the acoustic path from
+//! a mouth to a capsule, the device's own DMA buffering, or how much audio the
+//! program on the other side holds, and the report lists what it leaves out.
 
 use serde::Serialize;
 
@@ -77,13 +72,11 @@ fn frames_to_ms(frames: u32) -> f64 {
     f64::from(frames) * 1000.0 / f64::from(RATE)
 }
 
-/// The cycle the graph is actually running, in frames, from the same profiler
-/// `pw-top` reads. `None` when pw-top is missing, says nothing, or the graph is
-/// idle, none of which is a number to put on a screen.
+/// The cycle the graph is running, in frames, from the profiler `pw-top` reads.
+/// `None` when pw-top is missing, says nothing, or the graph is idle.
 ///
-/// Every node in a driver group runs the driver's cycle, so the figure is the
-/// graph's, not one node's: pw-top prints it against the driver and leaves the
-/// followers at zero, which is why reading our own node's row finds nothing.
+/// Every node in a driver group runs the driver's cycle, which pw-top prints
+/// against the driver, with zero on the followers.
 fn realized_quantum(microphone: &str) -> Option<u32> {
     // Two batches, not one: the first has no profiler data yet and prints every
     // node at zero, which reads exactly like an idle graph. The numbers are in
@@ -146,19 +139,11 @@ fn frames_of(property: &str) -> Option<u32> {
     (rate.trim().parse::<u32>().ok()? == RATE && frames > 0).then_some(frames)
 }
 
-/// How much audio the chain's own nodes buffer per cycle.
-///
-/// This is `node.latency`: the buffer our chain ASKS the graph for, which is a
-/// request and not an outcome. PipeWire runs one cycle for the whole driver
-/// group, and its size is the smallest request among the active nodes, rounded
-/// to what the driver allows, so another application asking for more, or a
-/// device that cannot go that low, leaves our nodes running at something else.
-///
-/// These are not the frames pw-top prints: its QUANT column is the realized
-/// cycle. Checked here with the
-/// chain up, `node.latency` said 960 frames while pw-top printed 1024 on the
-/// driver and 0 on our own nodes, which are followers. A number whose whole
-/// point is being checkable has to say which of the two it is.
+/// How much audio the chain's own nodes buffer per cycle: `node.latency`, which
+/// is a request. PipeWire runs one cycle for the whole driver group, the
+/// smallest request among the active nodes rounded to what the driver allows,
+/// and pw-top's QUANT column is that realized cycle: 1024 frames on the driver
+/// with 960 asked here.
 fn quantum(graph: &[serde_json::Value], microphone: &str) -> (u32, bool) {
     let requested = frames_of(crate::pipeline::AEC_NODE_LATENCY).unwrap_or(DEFAULT_QUANTUM);
     let live = graph
@@ -226,10 +211,8 @@ fn capture_buffer_stage(frames: u32, realized: Option<u32>, running: bool) -> St
 fn push_model_stages(stages: &mut Vec<Stage>, model: NoiseModel, voice_gate: bool) {
     let (denoiser_samples, denoiser_source) = model_delay(model);
     stages.push(Stage {
-        // Not a reading of this machine. It is the plugin's own algorithmic
-        // delay, which is a property of the network and not of the computer
-        // running it, but it was measured once, on this project's hardware,
-        // and every figure here has to say which of those it is.
+        // The plugin's own algorithmic delay, a property of the network
+        // measured once, not a reading of this computer, and labeled so.
         stage: "denoiser",
         ms: denoiser_samples / 48.0,
         measured: false,
@@ -455,10 +438,9 @@ mod tests {
         assert!(accounted.total_is.contains("not an end-to-end"));
     }
 
-    /// Real `pw-top -b -n 2` output, trimmed. The first
-    /// batch has no profiler data and prints everything at zero, which is why
-    /// only the last one counts; followers print zero even while running, which
-    /// is why the driver's row is the graph's cycle.
+    /// Real `pw-top -b -n 2` output, trimmed. The first batch has no profiler
+    /// data and prints everything at zero, so only the last one counts, and
+    /// followers print zero even while running.
     #[test]
     fn cycle_from_last_pw_top_batch() {
         let dump = "\
@@ -487,8 +469,8 @@ R  249      0      0   0.0us   0.0us  ???   ???     0     F32P 2 48000 + alsa_in
             None
         );
 
-        // A graph nobody is driving, and a rate that is not ours, are both "no
-        // answer" rather than a number to print.
+        // A graph without a driver, and a rate that is not ours, give no
+        // answer.
         assert_eq!(
             quant_from_pw_top("S   ID  QUANT   RATE\nC 29 0 0\n", "alsa_input.mic"),
             None

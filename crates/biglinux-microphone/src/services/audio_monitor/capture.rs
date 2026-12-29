@@ -1,16 +1,6 @@
-//! pw-cat subprocess capture.
-//!
-//! Starts `pw-cat --record` with raw 32-bit float output and feeds the
-//! bytes into a ring buffer that drives the [`super::analyzer::Analyzer`].
-//!
-//! Subprocess lifecycle:
-//!
-//! - `spawn` creates the child and wraps `stdout` in a `BufReader`.
-//! - `Capture::pump` pulls exactly `hop_size` fresh samples,
-//!   slides them into the internal ring buffer, and reports read errors
-//!   so the caller can emit `Event::Fatal` and stop.
-//! - Dropping the [`Capture`] kills the child so we never leave orphan
-//!   `pw-cat` processes behind.
+//! `pw-cat --record` with raw 32-bit float output, read into the ring buffer
+//! the [`super::analyzer::Analyzer`] takes its windows from. Dropping the
+//! [`Capture`] kills the child.
 
 use std::io::{self, BufReader, Read};
 use std::process::ChildStdout;
@@ -23,19 +13,9 @@ use super::BeforeEvening;
 use big_os_kit::subprocess::{BigSubprocessChild, BigSubprocessOutputMode, BigSubprocessSpec};
 use log::debug;
 
-/// **What this stream says about itself, and why it has to say anything.**
-///
-/// The spectrum reads the microphone for as long as this window is open. In the
-/// graph that is a recorder like any other: the desktop's own "something is
-/// listening to you" indicator counts capture streams, and without a mark this
-/// one lights it for the whole session: the analyzer somebody opened to look at
-/// their microphone reported as somebody recording them. The mark is the same
-/// one the shell's own level meters carry (`media.role=monitor`), which is what
-/// its classifier already excludes, plus the identity so a person reading
-/// `pw-top` or the sound center sees whose stream it is instead of "pw-cat".
-/// Our own analyzer. Named so the consumer test that decides whether anybody is
-/// recording can tell the meter apart from a real application; counting it
-/// would let the meter be its own reason to keep running.
+/// The node of the analyzer's own recording. It is marked `media.role=monitor`,
+/// so the desktop's indicator of a microphone in use does not count it, and the
+/// leveling does not take it for a program that records.
 pub const METER_NODE_NAME: &str = "biglinux-microphone.meter.spectrum";
 
 const MARKED_AS_A_METER: &str = concat!(
@@ -323,10 +303,7 @@ mod tests {
         );
     }
 
-    /// The mark travels with the command, and it has to be exactly the one the
-    /// shell's classifier looks for. Checked here because the alternative is
-    /// finding out from a desktop that says somebody is recording you whenever
-    /// this window is open, as it does for any unmarked capture.
+    /// Oracle: the mark the desktop's classifier takes for a level meter.
     #[test]
     fn spectrum_stream_marked_as_meter() {
         let argv = spec(48_000, "@DEFAULT_SOURCE@", 100, false).resolved().argv;

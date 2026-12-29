@@ -1,9 +1,8 @@
 //! The level of a voice, and whether one sounds, from the peaks of a meter.
 //!
-//! A peak follower and an energy gate: it cannot tell who is speaking. A pass
-//! asks the person to speak, so there the question is only whether somebody
-//! does; through a recording, [`super::input_level`] keeps the loudest speaker
-//! apart from the others.
+//! A peak follower and an energy gate, which cannot tell who is speaking. A
+//! pass asks the person to speak; through a recording, [`super::input_level`]
+//! keeps the loudest speaker apart from the others.
 
 use std::collections::VecDeque;
 
@@ -40,32 +39,24 @@ pub(crate) struct FeatureExtractor {
 }
 
 impl FeatureExtractor {
-    /// A peak this far over the floor is somebody talking.
+    /// A peak this far over the floor is speech.
     ///
-    /// Measured on the webcam this was reported on, with its owner speaking at
-    /// their normal distance: peaks at -33 dBFS over a -40 dBFS converter floor.
-    /// Seven decibels. A 12 dB margin does not merely miss that voice: it
-    /// destroys the evidence, because a peak that is not speech lets the floor
-    /// leak upward, and the floor then climbs into the voice until nothing can
-    /// ever clear the margin again. What separates a voice from a fan at 6 dB is
-    /// not loudness anyway: it is that the fan holds one level and FLAT_S below
-    /// hands it to the floor.
+    /// Measured on a webcam at a normal distance: peaks at -33 dBFS over a
+    /// converter floor of -40 dBFS, 7 dB. A 12 dB margin misses that voice, and
+    /// a peak taken for no speech lets the floor climb into it. A fan 6 dB over
+    /// the floor holds one level, and `FLAT_S` hands it to the floor.
     const SPEECH_MARGIN_DB: f64 = 6.0;
     /// The floor drops toward a new quietest level quickly and leaks upward only
     /// in silence, so speech never drags the floor up underneath itself.
     const FLOOR_FALL: f64 = 0.10;
     const FLOOR_RISE: f64 = 0.01;
-    /// Fast attack, slow release: the envelope tracks the sustained speaking peak
-    /// rather than each syllable.
+    /// Fast attack, slow release: the envelope tracks the sustained speaking
+    /// peak, not each syllable.
     ///
-    /// The attack is fast but not instant, and that distinction is the whole
-    /// difference between a pass that works and one that makes things worse. A
-    /// door slamming, a cough or a knock on the desk is one frame 20 dB over the
-    /// voice; with an instant attack it becomes "the speaking level", and since
-    /// the envelope is frozen in silence it stays there for the rest of the pass
-    /// and the microphone gets turned down to put a door slam at the target.
-    /// At 0.3 s a single 50 ms transient moves the envelope about 3 dB and decays
-    /// away, while an actual voice reaches its level inside a second.
+    /// At 0.3 s a single 50 ms frame 20 dB over the voice, a door or a cough,
+    /// moves the envelope about 3 dB, and a voice reaches its level inside a
+    /// second. An instant attack would take the door for the speaking level and
+    /// keep it, as the envelope is frozen in silence.
     const ATTACK_TAU_S: f64 = 0.3;
     const RELEASE_TAU_S: f64 = 5.0;
     const HOLD_S: f64 = 0.5;
@@ -77,71 +68,47 @@ impl FeatureExtractor {
     /// Longer than the hold and the voice gate's release together: a voice
     /// that stays this far down is a quieter voice, and the envelope follows it.
     const DIP_FOLLOW_S: f64 = 1.5;
-    /// What the converter has to actually deliver before anything is a voice.
-    ///
-    /// This is tested on the measured peak, at whatever volume is set right now,
-    /// and not in the baseline frame: a microphone at 30% volume presents a
-    /// real voice around -76 dBFS, so a threshold in baseline coordinates either
-    /// rejects that voice or lets silence through, depending on where the volume
-    /// happened to start.
+    /// What the converter has to deliver before anything is a voice, at the
+    /// volume set now: a microphone at 30% volume presents a voice around -76
+    /// dBFS.
     ///
     /// An empty room at 157% capture reads -98 to -112 dBFS; the same room with
-    /// somebody talking reads -5 to -24. The analyzer censors at -120, so the
-    /// floor it records in a quiet room is a bound rather than a measurement,
-    /// and room tone 10-22 dB over that bound would clear `SPEECH_MARGIN_DB` and
-    /// turn the capture up to maximum. Thirty decibels over the censor, fourteen
-    /// under the weakest real voice measured.
+    /// a person talking reads -5 to -24. The analyzer censors at -120, so the
+    /// floor of a quiet room is a bound, and room tone 10-22 dB over it would
+    /// clear `SPEECH_MARGIN_DB` and turn the capture up to its maximum. This is
+    /// 30 dB over the censor and 14 under the weakest voice measured.
     const SILENCE_DBFS: f64 = -90.0;
-    /// The syllabic band, in hertz, and the decay of the running average that
-    /// measures how strongly the level moves inside it.
+    /// The band of the syllable rate, in hertz, and the decay of the running
+    /// average that measures how strongly the level moves inside it.
     ///
-    /// This is a heuristic for speech-like modulation, not speaker identity.
-    /// Television, music, and some mechanical sounds may also satisfy it. Speech is amplitude-modulated by the
-    /// syllable rate, which sits near 4 Hz in every language that has been
-    /// measured and which every intelligibility standard built on the modulation
-    /// transfer function (STI, and the 0.63-12.5 Hz octave bands it integrates)
-    /// takes as given. Machinery does not do this: a fan, a fridge, a
-    /// transformer hum or a ventilation duct is stationary, and its level moves
-    /// by fractions of a decibel from one tenth of a second to the next.
+    /// Speech is amplitude-modulated near 4 Hz in every language measured,
+    /// which the speech transmission index (STI, over octave bands from 0.63 to
+    /// 12.5 Hz) takes as given; a fan, a fridge or a ventilation duct moves by
+    /// fractions of a decibel from one tenth of a second to the next. The band
+    /// is wider than the 3-5 Hz of the syllable rate for careful speech, held
+    /// words and fast talkers. Television and music may satisfy it too.
     ///
-    /// The statistic is in decibels, which are a ratio, so it says the same
-    /// thing about a whisper and a shout, about a laptop capsule and a studio
-    /// condenser, and in a bedroom or a call center. Nothing here is tuned to a
-    /// room, and nothing here may be: this runs on machines nobody has heard.
-    /// The band is wider than the 3-5 Hz where the syllable rate sits, because
-    /// careful speech, a held word and a language with long vowels all run
-    /// slower, and an excited talker runs faster. Nothing outside 1.5-10 Hz is
-    /// speech rhythm, and nothing stationary is inside it.
+    /// The measure is in decibels, a ratio, so it holds for a whisper and a
+    /// shout and for any capsule and room.
     const SYLLABIC_LOW_HZ: f64 = 1.5;
     const SYLLABIC_HIGH_HZ: f64 = 10.0;
     const MODULATION_AVERAGE_S: f64 = 0.15;
-    /// Depth is not enough on its own: switching a machine on is a step, a step
-    /// is broadband, and it lands in this band once, so the onset of a steady
-    /// fan reads as speech for two and a half seconds, long enough for a
-    /// controller to move. What a step does not have is rhythm. Counting
-    /// how often the band-passed envelope crosses its own center measures that
-    /// directly: a step crosses once, and syllables cross twice per syllable.
-    /// The bar is under the slowest speech rhythm and far over a single event.
+    /// Depth is not enough: a machine switched on is a step, which lands in
+    /// this band once and would read as speech for two and a half seconds. A
+    /// step crosses the band-passed envelope's center once, and syllables cross
+    /// it twice each.
     const MODULATION_RATE_HZ: f64 = 1.5;
-    /// Crossings are counted over this window rather than smoothed into a rate:
-    /// an exponential average cannot tell one crossing from a slow rhythm
-    /// without either letting a single step through or taking a second to
-    /// believe a voice, and a voice has to be heard inside a second, because
-    /// the pass that measures it only lasts five.
+    /// Crossings are counted over this window: an exponential average cannot
+    /// tell one crossing from a slow rhythm without letting a step through or
+    /// taking a second to believe a voice, and a pass lasts five.
     const RATE_WINDOW_S: f64 = 1.0;
     /// Modulation this deep is evidence compatible with speech, not proof.
     ///
-    /// The bar sits between two families of signal, not between two rooms.
-    /// Measured on envelopes defined by their shape alone, through this same
-    /// filter pair: a stationary machine wandering 1 dB at 0.2 Hz reads 0.02 dB;
-    /// speech-shaped modulation reads 1.5 dB at 6 Hz / 8 dB deep, 2.2 dB at
-    /// 4 Hz / 12 dB, and 4.2 dB at 2 Hz / 30 dB. The gentlest speech-like
-    /// envelope this project's own fixtures use (6 dB peak to peak at 1.7 Hz,
-    /// which is far flatter than connected speech) reads 0.87 dB.
-    ///
-    /// At 0.35 dB the bar is fifteen times the machine and less than half the
-    /// flattest thing anybody has called speech here. It is a ratio, so it says
-    /// the same about a whisper and a shout, a laptop capsule and a condenser.
+    /// Measured through this filter pair on synthetic envelopes: a machine
+    /// wandering 1 dB at 0.2 Hz reads 0.02 dB; speech-shaped modulation reads
+    /// 1.5 dB at 6 Hz / 8 dB deep, 2.2 dB at 4 Hz / 12 dB, and 4.2 dB at 2 Hz /
+    /// 30 dB. The flattest speech-like envelope of the tests (6 dB peak to peak
+    /// at 1.7 Hz) reads 0.87 dB.
     const MODULATION_MIN_DB: f64 = 0.35;
     /// Once talking, the bar drops: a sustained vowel or a held note modulates
     /// less than the sentence around it, and dropping the speaker mid-word is
@@ -191,10 +158,8 @@ impl FeatureExtractor {
     }
 
     /// Band-pass the level envelope over the syllabic band: a low-pass at the
-    /// top of the band minus a low-pass at the bottom of it. Two exponential
-    /// averages, because a filter bank here would buy resolution nothing
-    /// downstream can use. Also counts how often the result crosses its own
-    /// center, which is what separates a rhythm from a single step.
+    /// top of the band minus a low-pass at the bottom of it. Also counts how
+    /// often the result crosses its own center.
     fn track_syllabic_band(&mut self, peak: f64, dt: f64) {
         let alpha = |hz: f64| 1.0 - (-dt * std::f64::consts::TAU * hz).exp();
         let fast = self.band_fast.map_or(peak, |prev| {
@@ -236,11 +201,10 @@ impl FeatureExtractor {
         }
     }
 
-    /// Somebody talking modulates their own level; a machine does not. The bar
-    /// is lower once talking has started, so a sustained vowel or a held note
-    /// does not drop the speaker mid-word. Must be asked before the hold is
-    /// advanced for this frame: "already talking" means the previous frame's
-    /// hold, not this one's.
+    /// A person talking modulates their own level; a machine does not. The bar
+    /// is lower once talking has started, so a held vowel does not drop the
+    /// speaker mid-word. Asked before the hold is advanced for this frame:
+    /// "already talking" is the previous frame's hold.
     fn sounds_modulated(&self) -> bool {
         let talking = self.hold_s > 0.0;
         let bar = if talking {
@@ -322,12 +286,12 @@ impl FeatureExtractor {
     }
 
     /// Input is the selected meter's post-volume sample peak. A denoiser is
-    /// nonlinear: normalization is an approximation, not a raw-ADC measurement.
-    /// Normalize BEFORE updating any history. `dt` is observed audio time.
+    /// nonlinear, so normalization is an approximation. Normalized before it
+    /// updates any history. `dt` is observed audio time.
     ///
-    /// `admissible` is the caller's judgment that this frame is loud enough to be
-    /// a voice. An inadmissible one still teaches the floor, as part of the
-    /// room, but never counts as somebody speaking.
+    /// `admissible` is the caller's judgment that this frame is loud enough to
+    /// be a voice. An inadmissible one teaches the floor, as part of the room,
+    /// and never counts as speech.
     pub(crate) fn observe(
         &mut self,
         measured_peak: f64,

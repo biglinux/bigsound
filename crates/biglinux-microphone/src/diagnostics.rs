@@ -1,15 +1,7 @@
-//! End-to-end diagnostic for the noise-reduction stack.
-//!
-//! `doctor` probes every layer the GUI toggle relies on (LADSPA
-//! plugins on disk, PipeWire daemon, WirePlumber, what BigSound's script
-//! tells of the microphone, the echo canceler and the Voice filter) and
-//! prints a numbered report.
-//! Exit code = number of failed checks (0 = all green) so scripts can
-//! branch on it.
-//!
-//! Kept out of the CLI binary itself so it can be reused from other
-//! tools (a future GUI "diagnostics" pane, integration tests, packaging
-//! smoke checks) without depending on the binary target.
+//! `doctor`: one check per layer of the microphone's filters (the LADSPA
+//! plugins on disk, the PipeWire daemon, WirePlumber, what BigSound's script
+//! tells of the microphone, the echo canceler and the Voice filter), as a
+//! numbered report. The exit code is the number of failed checks.
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -218,19 +210,16 @@ enum AecReference {
     Linked,
     /// No application is playing, so WirePlumber has no reference to route.
     NothingPlaying,
-    /// Nothing records from the canceler, so the routing hook's own gate
-    /// keeps the reference unlinked on purpose.
+    /// No program records from the canceler, so the routing hook leaves the
+    /// reference unlinked.
     NothingRecording,
     /// Something is playing, something records from the canceler, and the reference is
     /// still absent.
     Missing,
 }
 
-/// Decide from the `pw-dump` graph.
-///
-/// The reference only exists while something plays, so its absence on an
-/// idle desktop is no failure: a `doctor` that fails there is one people learn
-/// to ignore.
+/// Decide from the `pw-dump` graph. The reference exists only while something
+/// plays, so its absence on an idle desktop is no failure.
 fn aec_reference_state(graph: &[Value]) -> AecReference {
     let nodes = node_properties(graph);
     let links = node_links(graph);
@@ -245,12 +234,8 @@ fn aec_reference_state(graph: &[Value]) -> AecReference {
     if !links.iter().any(|(_, input)| is_output(input)) {
         return AecReference::NothingPlaying;
     }
-    // The routing hook unlinks the reference tap whenever no application
-    // records from the canceler, so that playing music does not drag the physical microphone
-    // into RUNNING. Demanding the link while that gate is closed made `doctor`
-    // fail on a desktop that was working correctly, observed here with a
-    // browser playing and nothing recording, and green the moment a recorder
-    // appeared.
+    // The routing hook unlinks the reference while no program records from the
+    // canceler, so that playing music does not keep the microphone running.
     if !canceler_recorded(&nodes, &links) {
         return AecReference::NothingRecording;
     }

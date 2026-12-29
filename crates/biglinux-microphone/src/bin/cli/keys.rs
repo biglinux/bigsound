@@ -17,9 +17,8 @@ use super::exit_with_error;
 /// line why not.
 type Write = fn(&str, &str, &mut AppSettings) -> Result<(), ExitCode>;
 
-/// One writable setting. `settings` already dumps the whole file for
-/// anything a caller only needs to read: every key here is one a surface
-/// drives.
+/// One writable setting, which a window or an applet drives. `settings` prints
+/// the whole file for what is only read.
 pub(super) struct Key {
     pub(super) name: &'static str,
     /// Whether it sets a section of a microphone's own chain (see
@@ -190,9 +189,8 @@ static KEYS: [Key; 28] = [
         settings.compressor.intensity = fraction(name, value)?;
         Ok(())
     }),
-    // The only key that switches the microphone's equalizer on: writing a
-    // curve or a preset leaves it as it was, so nobody gets an equalizer they
-    // did not switch on.
+    // The only key that switches the microphone's equalizer on: writing a curve
+    // or a preset leaves it as it was.
     of_chain(chain::EQUALIZER, |name, value, settings| {
         settings.equalizer.enabled = on_or_off(name, value)?;
         settings.mic_bypass &= !settings.equalizer.enabled;

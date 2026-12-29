@@ -1,6 +1,6 @@
-//! What a calibration pass sets the volume to while somebody speaks. Kept
-//! independent of PipeWire and the settings, so normalization and readback can
-//! be unit-tested.
+//! What a calibration pass sets the volume to while a person speaks.
+//! Independent of PipeWire and the settings, so the tests drive it frame by
+//! frame.
 
 use crate::gain_policy::{Config, Decision, Features, GainPolicy, TRUSTED_SNR_DB};
 
@@ -126,7 +126,7 @@ pub(super) struct PassController {
 
 impl PassController {
     /// A pass that starts at `volume` and brings the voice to `target_dbfs`,
-    /// with the noise kept under `noise_ceiling_dbfs` where somebody hears it.
+    /// with the noise kept under `noise_ceiling_dbfs` where it is heard.
     pub(super) fn new(
         volume: f32,
         target_dbfs: f64,

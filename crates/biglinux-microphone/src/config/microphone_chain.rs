@@ -1,8 +1,8 @@
-//! One microphone's own chain: the sections of the settings that make up
-//! the filters of a microphone's graph, which BigSound keeps for each
-//! microphone tuned apart (see [`bigsound_core::microphone_chains`]). The
-//! rest of the settings, echo cancellation, the voice gate and the master
-//! switch among them, stay the app's for every microphone.
+//! One microphone's own chain: the sections of the settings that make up the
+//! filters of a microphone's graph, which BigSound keeps for each microphone
+//! tuned apart (see [`bigsound_core::microphone_chains`]). Every microphone
+//! shares the rest, such as echo cancellation, the voice gate and the master
+//! switch.
 
 use bigsound_core::microphone_chains::{Chain, ChainView, SharedView};
 use serde::{Deserialize, Serialize};

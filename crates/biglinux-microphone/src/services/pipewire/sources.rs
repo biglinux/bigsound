@@ -1,14 +1,6 @@
-//! Discover and manage hardware audio capture devices.
-//!
-//! The mic-picker UI needs three things: enumerate every real
-//! `Audio/Source`, know which one is the system default, and let the
-//! user switch + adjust its volume. PipeWire exposes all three through
-//! `pw-cli ls Node` (enumeration) and `wpctl` (default + volume).
-//!
-//! Our own virtual sources (`echo-cancel-source`, `output-biglinux*`,
-//! `pw-loopback`) are filtered out: selecting them would create a
-//! routing loop and they're not "the real microphone in use" the user
-//! is choosing from.
+//! The hardware microphones of the session: which there are, which one is the
+//! default, and their volume. Our own virtual sources are left out, as choosing
+//! one would make a routing loop.
 
 use std::collections::{HashMap, HashSet};
 use std::io;
@@ -48,11 +40,9 @@ impl Source {
     }
 }
 
-/// Our own nodes link to each other whether or not anybody is listening, so
-/// membership here is what separates "the chain is wired up" from "somebody is
-/// actually recording". The AGC's own analyzer belongs in this list for a
-/// sharper reason: if it counted as a consumer it would be its own justification
-/// for staying open, and the microphone would never be released.
+/// Our own nodes, which link to each other whether or not a program records.
+/// The level daemon's analyzer is one of them: counted as a recorder, it would
+/// keep itself open.
 pub(super) const CHAIN_NODES: [&str; 3] = [EC_CAPTURE_NODE_NAME, EC_SOURCE_NAME, METER_NODE_NAME];
 
 /// The properties of each node of a `pw-dump` graph, by its id.

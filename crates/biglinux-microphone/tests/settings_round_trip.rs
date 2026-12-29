@@ -147,9 +147,9 @@ fn legacy_output_fields_still_load() {
     assert_eq!(std::fs::read(&path).unwrap(), bytes);
 }
 
-/// The system-wide filter became a per-program choice: somebody who had it on
-/// finds it off, with a note the window shows until they dismiss it, and the
-/// retired switch leaves the file at the next save.
+/// The system-wide filter is a choice per program: who had it on finds it off,
+/// with a note the window shows until they dismiss it, and the retired switch
+/// leaves the file at the next save.
 #[test]
 fn retired_output_filter_leaves_note() {
     let dir = tempdir().unwrap();

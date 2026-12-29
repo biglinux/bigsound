@@ -1,8 +1,5 @@
-//! Audio-processing configuration sections.
-//!
-//! Each struct is a section of `settings.json`. All fields carry
-//! `#[serde(default)]` so missing keys fall back to the constants below,
-//! letting new fields ship without breaking existing files.
+//! Audio-processing sections of `settings.json`. A key missing from the file
+//! takes the constant below.
 
 use std::collections::BTreeMap;
 
@@ -12,7 +9,7 @@ use serde::{Deserialize, Serialize};
 // Noise reduction
 
 pub const STRENGTH_DEFAULT: f32 = 1.0;
-/// Attenuation of the DeepFilterNet3 voice gate while nobody speaks, in dB.
+/// Attenuation of the DeepFilterNet3 voice gate while no one speaks, in dB.
 pub const VOICE_GATE_DEPTH_DEFAULT: u8 = 40;
 /// 60 dB and more mutes completely; the plugin accepts more, which changes nothing.
 pub const VOICE_GATE_DEPTH_MAX: u8 = 60;
@@ -45,12 +42,11 @@ pub struct NoiseReductionConfig {
     /// DFN activation-only startup mute, not algorithmic latency. Changing it
     /// requires a reload; retain 1000 ms until the short-onset preset is tested.
     pub startup_mute_ms: u16,
-    /// Optional per-frequency "silence floor" curve (dBFS) drawn by the user over
-    /// the spectrum. `None` = the scalar pause gate only (default). `Some` sends the
-    /// 10 anchor thresholds to the DFN plugin's floor ports; the processed spectrum
-    /// must rise above the curve (per band) to leave silence. It only *tightens*
-    /// muting (AND-ed with the model gate), and is pushed live like the other
-    /// controls (no reload).
+    /// Per-frequency silence floor (dBFS) the person drew over the spectrum,
+    /// `None` for the pause gate alone. The 10 anchor thresholds go to the DFN
+    /// plugin's floor ports: the processed spectrum has to rise above the curve
+    /// in a band, and the model's gate has to be open, for that band to sound.
+    /// Published like the other controls, without loading the graph again.
     pub silence_curve_db: Option<[f32; SILENCE_ANCHORS]>,
     /// Only my voice: VoxLock after the noise filter, or alone while it is
     /// off, keeps the voice recorded in the voice file and removes other
@@ -64,20 +60,16 @@ pub struct NoiseReductionConfig {
 /// of recorded speech reach the top of the meter's Good level.
 pub const CALIBRATION_TARGET_DBFS: f32 = -9.0;
 
-/// What a calibration left behind for one capture device.
-///
-/// A calibration is a decision the person made once, out loud, about this
-/// microphone in this room: it is not live state and nothing here changes while
-/// they talk. A continuous controller cannot tell its owner from a television
-/// in the next room; a short pass needs no such judgment, because the person
-/// is speaking into the microphone on purpose for the few seconds it lasts.
+/// What a calibration left behind for one capture device: the person's own
+/// measure of this microphone in this room, which changes only when they run
+/// another.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, Default)]
 #[serde(default)]
 pub struct DeviceCalibration {
     /// Capture volume the quick pass settled on (the `wpctl` fraction, 0..=3).
     pub volume: f32,
-    /// Whether the level daemon moves the volume; `None` while nobody chose
-    /// (see [`MicCalibrationConfig::follows`]).
+    /// Whether the level daemon moves the volume; `None` while the person has
+    /// not chosen (see [`MicCalibrationConfig::follows`]).
     pub automatic: Option<bool>,
     /// The limits the daemon moves inside, drawn by hand or by the two-point
     /// pass: speaking far away sets the loud end, speaking close the quiet
@@ -87,13 +79,9 @@ pub struct DeviceCalibration {
 }
 
 impl DeviceCalibration {
-    /// Start a round of measurements: this is the everyday volume now, and any
-    /// window an earlier round left behind is gone.
-    ///
-    /// A window is a claim about the places measured in *one* round. Keeping the
-    /// previous one lets a measurement nobody remembers taking decide how far
-    /// the level may travel, which is how a single measurement came to be
-    /// reported on screen as a window from 300% to 300%.
+    /// Start a round of measurements: `volume` is the everyday one, and the
+    /// window of an earlier round is gone, as it speaks of the places of that
+    /// round alone.
     ///
     /// The microphone `name`, whose calibration this is, stays leveled where
     /// the previous window alone turned that on.
@@ -107,26 +95,16 @@ impl DeviceCalibration {
         self.stay_leveled(name, leveled);
     }
 
-    /// Another place the same person speaks from: stretch the window to hold it.
-    ///
-    /// The first measurement of the round is a place too, so the window starts
-    /// around the volume it settled on. Only the quietest and the loudest place
-    /// matter (everything between them is inside the window already), so any
-    /// number of places can be added and none of them has to be named.
+    /// Another place the same person speaks from: stretch the window to hold
+    /// it. The window starts around the volume of the first measurement, and
+    /// only the quietest and the loudest place matter.
     pub fn add_place(&mut self, volume: f32) {
         self.min_volume = Some(self.min_volume.unwrap_or(self.volume).min(volume));
         self.max_volume = Some(self.max_volume.unwrap_or(self.volume).max(volume));
     }
 
-    /// Draw the window by hand instead of measuring it, from the percentages a
-    /// person reads off a slider.
-    ///
-    /// Two measured places are the ordinary way to get a window; this is the
-    /// fine adjustment afterwards, for somebody who knows their room and wants
-    /// the daemon kept between two numbers of their choosing. A hand-drawn
-    /// window must have width: `window()` tolerates `low == high` for a pair
-    /// that measured identically, but nobody sets that on purpose and nothing
-    /// can move inside it.
+    /// Draw the window by hand, from the percentages of a slider. It has to
+    /// have width, unlike two places measured alike, which `window()` takes.
     ///
     /// # Errors
     ///
@@ -179,11 +157,8 @@ impl DeviceCalibration {
         }
     }
 
-    /// The window the daemon may work inside, if this device has one.
-    ///
-    /// Anything outside 0..=3, inverted, or half-written is not a window: a
-    /// hand-edited or truncated file must leave the volume alone rather than
-    /// drive it somewhere nobody chose.
+    /// The window the daemon may work inside, if this device has one. Anything
+    /// outside 0..=3, inverted or half-written is none.
     #[must_use]
     pub fn window(&self) -> Option<(f32, f32)> {
         let (low, high) = (self.min_volume?, self.max_volume?);
@@ -249,13 +224,11 @@ pub const MIN_SNR_GATE_AT_ZERO_DB: f64 = -10.0;
 pub const MIN_SNR_GATE_AT_MAX_DB: f64 = -4.0;
 
 impl NoiseReductionConfig {
-    /// The `Silence expander depth (dB)` control value, clamped to the port range.
-    /// When a per-frequency floor curve is set it is the only silence control, so
-    /// the expander runs at full depth (the curve decides *where* to mute, the
-    /// depth only needs to be non-zero for the mute to reach silence). The voice
-    /// gate, while it runs (`gate`), mutes the pauses itself and keeps word
-    /// onsets, which the expander takes 40-50 ms to reopen for, so the
-    /// expander is off then.
+    /// The `Silence expander depth (dB)` control value, clamped to the port
+    /// range. With a per-frequency floor curve the expander runs at full depth,
+    /// and the curve decides where it mutes. The voice gate, while it runs
+    /// (`gate`), mutes the pauses itself and keeps word onsets, which the
+    /// expander takes 40-50 ms to reopen for, so the expander is off then.
     #[must_use]
     pub fn silence_expander_depth_db(&self, gate: bool) -> f64 {
         if self.silence_curve_db.is_some() {
@@ -346,9 +319,10 @@ impl NoiseReductionConfig {
 
     /// The voice gate's ports beside the attenuation: the sensitivity, and
     /// DPDFNet's depth, which DFN3 takes with its extension controls; on the
-    /// Voice Isolator, which has no gate, whether it rests in the pauses. The plugin follows both while
-    /// its gate runs; whether it runs is decided as it starts, so moving the
-    /// depth between 0 and above 0 loads the graph again.
+    /// Voice Isolator, which has no gate, whether it rests in the pauses. The
+    /// plugin follows both while its gate runs; whether it runs is decided as
+    /// it starts, so moving the depth between 0 and above 0 loads the graph
+    /// again.
     #[must_use]
     pub fn voice_gate_controls(&self, gate: bool) -> Vec<(&'static str, f64)> {
         let mut controls = Vec::new();
@@ -550,9 +524,9 @@ mod tests {
         assert!((device.volume - 2.0).abs() < f32::EPSILON);
     }
 
-    /// On until somebody turns it off, except in a pro-audio profile; limits
+    /// On until a person turns it off, except in a pro-audio profile; limits
     /// drawn before the choice existed mean yes, and a new measurement keeps
-    /// what was chosen.
+    /// the choice.
     #[test]
     fn microphones_followed_by_default() {
         const PRO: &str = "alsa_input.usb-x.pro-input-0";

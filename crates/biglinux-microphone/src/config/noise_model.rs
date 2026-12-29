@@ -8,9 +8,9 @@ use serde::{Deserialize, Serialize};
 
 /// Stable identifier of a noise-reduction model.
 ///
-/// Serialized as `u8` in `settings.json` and published as `biglinux.model` on the
-/// running node; the numbers are the ones those already carry. A number this build
-/// does not know reads as the default model.
+/// Serialized as `u8` in `settings.json` and published as `biglinux.model` on
+/// the running node. A number this build does not know reads as the default
+/// model.
 ///
 /// # Examples
 ///

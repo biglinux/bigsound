@@ -2,21 +2,18 @@
 //!
 //! BigSound's WirePlumber script loads `libpipewire-module-echo-cancel` with
 //! the GTCRN engine as the smart filter of the microphone in use, from the
-//! `echo-cancel` entry `pipeline::capture` renders of these settings. Residual
-//! echo may still reach the downstream denoiser.
+//! `echo-cancel` entry `pipeline::capture` renders of these settings.
 //!
-//! The choice is contextual rather than a switch: cancellation is
-//! worth its cost when the microphone can hear the speakers, and worth nothing when
-//! the sound is going to headphones. So the mode, automatic by default, is a rule
-//! about which state to be in; the script, which sees the output in use, applies
-//! it, and tells whether the canceler runs in the `canceller` runtime entry. A
-//! settings file of an older release holds an `enabled` flag that whoever applied
-//! the rule wrote; it is read only to keep an explicit off (see
+//! The mode, automatic by default, is a rule: cancellation is worth its cost
+//! when the microphone can hear the speakers, and nothing with headphones. The
+//! script, which sees the output in use, applies it, and tells whether the
+//! canceler runs in the `canceller` runtime entry. An older release's settings
+//! file holds an `enabled` flag, read only to keep an explicit off (see
 //! `AppSettings::load_from`).
 
 use serde::{Deserialize, Serialize};
 
-/// What somebody asked for.
+/// What the person asked for.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum EchoMode {
     /// Cancel when the microphone can hear the speakers, and not otherwise.

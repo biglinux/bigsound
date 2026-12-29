@@ -1,29 +1,29 @@
-//! What the microphones' graphs play, rendered from the settings into the
-//! keys of BigSound's `bigsound-devices` mirror that `processing.lua` reads:
-//! the `microphone` switch, the `capture` entry every microphone without
-//! an entry of its own plays, the `echo-cancel` entry of what the echo
-//! canceler `processing.lua` loads is asked, the `leveling` entry of the
-//! microphones the automatic volume follows, and the `voice-filter` entry
-//! of the Voice filter (see [`super::voice_filter`]). The keys and the graph are described where
-//! they are read: the head of `configs/wireplumber/scripts/bigsound/
-//! processing.lua` and `bigsound.capture-graphs` in
-//! `configs/wireplumber/80-bigsound.conf.in`, whose controls are what
-//! [`every_microphone`] renders for the default settings.
+//! What the microphones' graphs play, rendered from the settings into the keys
+//! of BigSound's `bigsound-devices` mirror that `processing.lua` reads:
 //!
-//! The microphone app is the only writer of these keys, `capture.<key>`
-//! included: [`capture_writes`] writes one for each microphone with its
-//! own chain in BigSound's files (see
-//! [`crate::config::MicrophoneChain::over`]) and removes every other.
+//! - `microphone`, the switch;
+//! - `capture`, what every microphone without an entry of its own plays, and
+//!   `capture.<key>` for each one with its own chain in BigSound's files (see
+//!   [`crate::config::MicrophoneChain::over`]);
+//! - `echo-cancel`, what the echo canceler is asked;
+//! - `leveling`, the microphones the automatic volume follows;
+//! - `voice-filter`, the Voice filter (see [`super::voice_filter`]).
+//!
+//! The microphone app is the only writer of these keys. They are described
+//! where they are read, at the head of
+//! `configs/wireplumber/scripts/bigsound/processing.lua`, and the graph in
+//! `bigsound.capture-graphs` of `configs/wireplumber/80-bigsound.conf.in`,
+//! whose controls are what [`every_microphone`] renders for the default
+//! settings.
 //!
 //! Each setting maps onto a control of the graph:
 //!
 //! - the noise model and its strength, quiet pauses and silence floor onto
-//!   `voice:`, as the old chain's denoiser took them, except its startup
-//!   mute, which the graph's text holds at 0, and its voice gate, which
-//!   mutes the pauses whenever the noise filter runs;
-//! - Only my voice onto VoxLock in `voxlock:`, after the noise filter or in
-//!   its place while it is off, which runs the voice gate on its `Raw` input
-//!   (see `voxlock_controls`);
+//!   `voice:`, whose voice gate mutes the pauses whenever the noise filter
+//!   runs;
+//! - Only my voice onto VoxLock in `voxlock:`, after the noise filter or in its
+//!   place while it is off, which runs the voice gate on its `Raw` input (see
+//!   `voxlock_controls`);
 //! - the equalizer onto BigEq's twelve points in `voiceeq:` (see
 //!   `equalizer_controls`);
 //! - the compressor and gain safety onto BigLoud in `bigloud:` (see

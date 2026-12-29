@@ -114,7 +114,7 @@ pub(super) fn write_and_read(
 pub(super) enum WriteResult {
     /// It landed, and reads so.
     Applied(Reading),
-    /// Somebody else had moved the volume, to this: nothing was written.
+    /// Another program had moved the volume, to this: nothing was written.
     External(Reading),
     /// The microphone is muted or at 0%: nothing was written.
     Muted,

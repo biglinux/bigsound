@@ -2,7 +2,7 @@ use super::*;
 
 const DT: f64 = 0.05;
 
-/// A microphone somebody speaks into, whose mixer moves in steps of `step_db`
+/// A microphone a person speaks into, whose mixer moves in steps of `step_db`
 /// up to `most_hardware_db`; `step_db` 0 is a mixer that takes any volume.
 struct Microphone {
     level: InputLevel,
@@ -209,9 +209,9 @@ fn distant_voice_between_sentences_raises_nothing() {
     }
 }
 
-/// A recording starts from half the volume or more, with nobody speaking yet,
-/// or from less where that was measured to fit the voice, also once somebody
-/// turns it down further.
+/// A recording starts from half the volume or more, before anyone speaks, or
+/// from less where that was measured to fit the voice, also once a person turns
+/// it down further.
 #[test]
 fn recording_starts_audible() {
     for (volume, measured, expected) in [
@@ -255,8 +255,8 @@ fn cut_volume_kept_between_recordings() {
     assert_eq!(microphone.writes, []);
 }
 
-/// Guards: regression: a mixer with coarse steps was moved up and down across
-/// the aim for the whole recording.
+/// Guards: regression: a mixer with coarse steps moved up and down across the
+/// aim for as long as the recording lasted.
 #[test]
 fn volume_settles_on_any_mixer() {
     for step_db in [0.0, 1.5, 3.0, 6.0, 10.0, 20.0] {

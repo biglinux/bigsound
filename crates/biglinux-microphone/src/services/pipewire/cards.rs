@@ -1,19 +1,17 @@
 //! Get a microphone back when the session is left without one.
 //!
-//! WirePlumber restores the profile a card carried last time. When the device no
-//! longer offers that profile (a webcam whose analog input mapping is gone after
-//! a reboot, a USB interface that enumerated differently), the restore fails and
-//! the card stays `off`. If that was the only capture card, the graph then has no
-//! `Audio/Source` at all: the picker is empty, our filter chain has nothing to
-//! filter, and PipeWire hands applications a sink monitor as the default source,
-//! so people "record" their own speakers.
+//! WirePlumber restores the profile a card carried last time. When the device
+//! no longer offers that profile (a webcam whose analog input mapping is gone
+//! after a restart, a USB interface that enumerated differently), the restore
+//! fails and the card stays `off`. If that was the only capture card, the graph
+//! has no `Audio/Source` and PipeWire hands applications a sink monitor as the
+//! default source.
 //!
-//! The hardware never went anywhere; only the profile choice is stale. So the
-//! recovery is: on a card whose saved profile is no longer on offer, pick the
-//! best profile that publishes a capture source, activate it, and point the
-//! session default at the source it creates. A card whose saved profile is still
-//! offered (`off` and output-only included) carries what the person chose, and
-//! keeps it.
+//! On a card whose saved profile is no longer on offer, this picks the best
+//! profile that publishes a capture source, activates it, and points the
+//! session default at the source it creates. A card whose saved profile is
+//! still offered (`off` and output-only included) carries what the person
+//! chose, and keeps it.
 
 use std::collections::HashMap;
 use std::io;
@@ -52,11 +50,9 @@ struct Candidate {
     priority: i64,
 }
 
-/// Make sure the session has a default microphone; name the device when this
-/// call is what put one there.
-///
-/// Returns `None` both when nothing was wrong and when nothing could be done:
-/// the caller's next step is the same either way, and both are already logged.
+/// Make sure the session has a default microphone; the device's name when this
+/// call put one there. `None` both when nothing was wrong and when nothing
+/// could be done, which the log tells.
 pub fn recover_capture() -> Option<String> {
     // An unreadable graph is no evidence that it lacks a microphone.
     let mut sources = match list_sources() {
@@ -94,12 +90,9 @@ pub fn recover_capture() -> Option<String> {
     Some(source.description.clone())
 }
 
-/// Make the choice stick.
-///
-/// A card profile change makes WirePlumber re-evaluate its own defaults, and
-/// that evaluation can land after ours and overwrite it, leaving a sink's name
-/// under `default.audio.source`. So say it again until
-/// the graph agrees, and report the failure rather than a success nobody got.
+/// Point the default at `source` until the graph agrees; whether it did. A
+/// change of card profile makes WirePlumber evaluate its own defaults again,
+/// which can land after ours.
 fn pin_default(source: &Source) -> bool {
     for _ in 0..DEFAULT_ROUNDS {
         if let Err(error) = set_default_source(source.node_id) {
@@ -183,19 +176,14 @@ fn rank(candidate: &Candidate) -> (bool, i64) {
     (candidate.port_backed, candidate.priority)
 }
 
-/// Is anything plugged into this card's way in?
+/// Whether anything may be plugged into this card's way in. The question
+/// belongs to the card: `pro-audio` lists no ports, and asked per profile a
+/// codec with three empty jacks passes as a microphone.
 ///
-/// The question belongs to the card, not to one profile: `pro-audio` lists no
-/// ports at all, so asking per profile let a desktop codec with three empty
-/// jacks pass as a microphone, beat a connected USB microphone and publish
-/// silence as the system default.
-///
-/// "Availability unknown" is what a USB capsule reports about itself, and a card
-/// with no ports (a webcam) says nothing either; neither is evidence against the
-/// card. Only a card whose every capture port explicitly says "not available" is
-/// a dead end, and it still ranks below anything else rather than being
-/// discarded: silence beats the sink monitor PipeWire hands out when a machine
-/// has no source at all.
+/// A USB capsule reports "availability unknown", and a webcam has no ports:
+/// neither is evidence against the card. A card whose every capture port says
+/// "not available" ranks below any other and is still used when it is the only
+/// one: silence is better than the sink monitor PipeWire hands out.
 fn input_port_backed(ports: Option<&serde_json::Map<String, Value>>) -> bool {
     let Some(ports) = ports else {
         return true;
@@ -364,10 +352,9 @@ mod tests {
         assert_eq!(best.card, "alsa_card.usb-Studio");
     }
 
-    /// Both cards as this machine reports them. The codec's duplex profile is
-    /// "available" with an empty microphone jack, outranks everything on
-    /// priority, and was picked over a connected USB microphone, publishing a
-    /// source that records silence and making it the system default.
+    /// Two cards as `pw-dump` reports them. The codec's duplex profile is
+    /// "available" with an empty microphone jack, and outranks everything on
+    /// priority.
     #[test]
     fn plugged_microphone_beats_empty_jack() {
         let codec = serde_json::json!({

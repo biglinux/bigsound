@@ -24,6 +24,11 @@ if command -v shellcheck >/dev/null; then
 else
     echo 'ShellCheck skipped: install shellcheck for the full shell lint gate.' >&2
 fi
+if command -v ruff >/dev/null; then
+    ruff check .
+else
+    echo 'Ruff skipped: install ruff for the Python lint gate.' >&2
+fi
 scripts/test-install.sh | tee "$evidence_dir/install.txt"
 # PipeWire's own parser: a section it cannot read leaves WirePlumber without
 # BigSound's configuration.

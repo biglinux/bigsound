@@ -40,7 +40,7 @@ It checks the format, Clippy and the tests of the workspace, builds the
 release, runs the plugins through the LADSPA ABI and the whole chain under
 load, and checks the package recipe, the configuration PipeWire reads, the
 desktop files, the documents, the applet and, last, the translations. It stops
-at the first failure. ShellCheck, lizard, jscpd, `cargo audit` and `cargo deny`
+at the first failure. ShellCheck, Ruff, lizard, jscpd, `cargo audit` and `cargo deny`
 run when they are installed, and the script says which it skipped.
 
 The output goes to `validation-output/`, or to the folder in

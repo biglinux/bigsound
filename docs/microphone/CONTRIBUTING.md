@@ -6,7 +6,6 @@ Thanks for helping improve microphone audio on Linux. Contributions do not need 
 
 1. Read [architecture.md](architecture.md) for process ownership.
 2. The window is BigSound's: for UI work, read BigSound's `CONTRIBUTING.md` and `docs/user/en/window.md`.
-3. For audio/backend work, check the dated evidence in [research/](research/) before changing a policy based on performance assumptions.
 
 ## Code map
 
@@ -17,7 +16,6 @@ Thanks for helping improve microphone audio on Linux. Contributions do not need 
 - `microphone/applet/`: the Plasma applet and its status icons.
 - `pkgbuild/`: BigSound's package recipe, which ships the filter.
 - `microphone/po/`: translation source of truth.
-- `docs/microphone/research/`: dated measurements; check the code before citing them as current behavior.
 
 ## Invariants
 

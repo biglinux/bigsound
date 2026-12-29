@@ -34,6 +34,3 @@ original device and volume, not a later refreshed default device.
 
 Keep realtime callbacks free of filesystem access, subprocesses, blocking
 locks and allocation-heavy work. Unit-policy tests do not prove DSP quality.
-
-Docs describe current behavior; measurements with a date live in
-`docs/microphone/research/`.

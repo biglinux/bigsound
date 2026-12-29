@@ -224,7 +224,7 @@ The microphone filter has more parts outside the crates:
 |---|---|
 | `microphone/applet` | The Plasma tray applet, the status icons and its test |
 | `microphone/po` | The catalogs of the `biglinux-microphone` domain, for the applet and the name of the voice filter's output, separate from BigSound's; `LINGUAS` lists the reviewed ones, which the package installs |
-| `scripts/microphone` | The translation tools with their tests, the filter's Miri run and the model measurement bench (`calibrate/`, with a crate of its own outside the workspace) |
+| `scripts/microphone` | The translation tools with their tests, and the filter's Miri run |
 | `docs/microphone` | The filter's documentation |
 
 To update the microphone catalogs after changing a text, run

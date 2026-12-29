@@ -1,6 +1,6 @@
 # Microphone filter
 
-The engine that cleans the microphone before any program records it, and the voice filter for the sound you hear: the documents of `crates/biglinux-microphone`, its Plasma applet and its research.
+The engine that cleans the microphone before any program records it, and the voice filter for the sound you hear: the documents of `crates/biglinux-microphone` and its Plasma applet.
 
 What each control does for a person is in BigSound's [window guide](../user/en/window.md), in its sections on the Speak page and the microphone filters; the requirements and the package are in the [root README](../../README.md).
 
@@ -18,7 +18,6 @@ What each control does for a person is in BigSound's [window guide](../user/en/w
 | [translations.md](translations.md) | The catalogs, how they are refreshed and which ones ship |
 | [security.md](security.md) | How to report a vulnerability |
 | [support.md](support.md) | What to send with a problem report |
-| [research/](research/) | Dated measurements behind the choice of models; check the code before citing them |
 
 ## Licenses
 

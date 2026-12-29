@@ -456,8 +456,8 @@ fn about_dialog() -> adw::AboutDialog {
         .application_name("BigSound")
         .application_icon("com.bigcommunity.BigSound")
         .version(bigsound_core::VERSION)
-        .developer_name("BigCommunity Team")
-        .copyright("© 2026 BigCommunity Team")
+        .developer_name("BigLinux Team")
+        .copyright("© 2026 BigLinux Team")
         .license_type(gtk::License::Gpl30)
         .website("https://communitybig.org")
         .issue_url("https://github.com/biglinux/bigsound/issues")
@@ -517,7 +517,7 @@ fn about_dialog() -> adw::AboutDialog {
     // Translator credits added as a regular section so it doesn't get
     // pinned to the top of the Credits page by libadwaita's special
     // handling of `set_translator_credits`. Empty single-line section.
-    about.add_credit_section(Some(&tr("Translation")), &["BigCommunity Team"]);
+    about.add_credit_section(Some(&tr("Translation")), &["BigLinux Team"]);
     add_legal_sections(&about);
     about
 }

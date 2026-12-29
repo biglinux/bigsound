@@ -99,11 +99,17 @@ fn saved_settings_private_symlink_replaced() {
     use std::os::unix::fs::{PermissionsExt, symlink};
     let dir = tempdir().unwrap();
     let victim = dir.path().join("unrelated");
-    std::fs::write(&victim, b"unchanged").unwrap();
+    let linked = br#"{"future":7}"#;
+    std::fs::write(&victim, linked).unwrap();
     let path = dir.path().join("settings.json");
     symlink(&victim, &path).unwrap();
     AppSettings::default().save_to(&path).unwrap();
-    assert_eq!(std::fs::read(&victim).unwrap(), b"unchanged");
+    assert_eq!(std::fs::read(&victim).unwrap(), linked);
+    let saved: serde_json::Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    assert_eq!(
+        saved["future"], 7,
+        "a newer build's field, read through the link"
+    );
     assert!(!std::fs::symlink_metadata(&path).unwrap().is_symlink());
     assert_eq!(
         std::fs::metadata(&path).unwrap().permissions().mode() & 0o777,

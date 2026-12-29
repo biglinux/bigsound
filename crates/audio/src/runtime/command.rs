@@ -86,7 +86,6 @@ pub(super) fn apply(building: &Rc<Building>, command: &AudioCommand) {
             };
             test_tone(building, *device, reach);
         }
-        AudioCommand::End { node } => end(building, *node),
         AudioCommand::SetMetadata { name, key, value } => {
             set_metadata(building, name, key, value.as_deref());
         }
@@ -101,10 +100,8 @@ pub(super) fn apply(building: &Rc<Building>, command: &AudioCommand) {
         | AudioCommand::SetSystemSoundsVolume { .. }
         | AudioCommand::SetSystemSoundsMuted { .. }
         | AudioCommand::SetSystemSoundsChannels { .. } => {}
-        // Taken by the loop before they reach here: they need the command
-        // by value, or the loop itself.
-        AudioCommand::Extension(_)
-        | AudioCommand::Roundtrip
+        // Taken by the loop before they reach here.
+        AudioCommand::Roundtrip
         | AudioCommand::Reconnect
         | AudioCommand::Shutdown
         | AudioCommand::Within { .. } => {}
@@ -221,11 +218,9 @@ fn level_change(command: &AudioCommand) -> Option<(Level, LevelChange<'_>)> {
         | AudioCommand::TestDevice { .. }
         | AudioCommand::VolumeClick { .. }
         | AudioCommand::HearingTone { .. }
-        | AudioCommand::End { .. }
         | AudioCommand::SetMetadata { .. }
         | AudioCommand::RereadMetadata { .. }
         | AudioCommand::Roundtrip
-        | AudioCommand::Extension(_)
         | AudioCommand::Reconnect
         | AudioCommand::Shutdown
         | AudioCommand::Within { .. } => return None,
@@ -354,23 +349,6 @@ fn set_setting(building: &Building, key: &str, value: bool) {
             Some(if value { "true" } else { "false" }),
         );
     });
-}
-
-/// Take stream `node` off the server; any other node stays.
-fn end(building: &Building, node: GlobalId) {
-    let stream = building.graph.borrow().node(node).is_some_and(|node| {
-        matches!(
-            node.kind,
-            NodeKind::PlaybackStream | NodeKind::CaptureStream
-        )
-    });
-    if !stream {
-        log::warn!("audio: {node} is no stream, left as it is");
-        return;
-    }
-    if let Some(registry) = building.registry.borrow().as_ref() {
-        let _ = registry.destroy_global(node);
-    }
 }
 
 /// The serial of output `device` to play a tone on `reach` of. A channel the
@@ -676,7 +654,7 @@ pub(super) fn write_default(building: &Building, node: GlobalId, kind: &str) -> 
 /// pointed at a sink by name falls back to the default input, and it saves a
 /// target only when it can resolve it as a serial: a name was saved as no target
 /// and the choice was forgotten when the program played again.
-pub(super) fn write_target(
+fn write_target(
     building: &Building,
     stream: GlobalId,
     device: Option<GlobalId>,

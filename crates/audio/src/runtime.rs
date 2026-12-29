@@ -18,10 +18,7 @@ use pw::types::ObjectType;
 use crate::graph::{Device, GlobalId, Graph, Link, Node, NodeKind, NodeState, Port, PortDirection};
 
 mod command;
-mod extension;
 mod watch;
-
-pub use extension::{Connected, GraphExtension};
 
 use watch::{
     hold_metadata, watch_defaults, watch_device, watch_named_metadata, watch_node,
@@ -325,12 +322,6 @@ pub enum AudioCommand {
         /// The output, as the last [`Graph`] numbered it.
         device: GlobalId,
     },
-    /// Take a stream off the server. Not a mute: the program loses the stream
-    /// and decides for itself what to do next.
-    End {
-        /// The stream node.
-        node: GlobalId,
-    },
     /// Set entry `key`, subject 0, of the metadata object `name` to `value`,
     /// or remove it for `None`; a later [`crate::Graph::metadata`] shows it
     /// once the object's owner took it (see [`crate::read_metadata`]). Logged
@@ -358,11 +349,6 @@ pub enum AudioCommand {
     /// read, after the [`AudioEvent::Graph`] that holds them, if any
     /// changed. Dropped while there is no server.
     Roundtrip,
-    /// A command for the connection's [`GraphExtension`], handed to
-    /// [`GraphExtension::command`] as it is; the extension knows its own
-    /// type. Logged and dropped when the connection has no extension, or
-    /// while there is no server.
-    Extension(Box<dyn std::any::Any + Send>),
     /// Dial the server now, instead of at the end of the wait between two
     /// tries, after something started it again. Nothing while connected.
     Reconnect,
@@ -404,8 +390,7 @@ impl AudioCommand {
             | Self::TestTone { .. }
             | Self::HearingTone { .. }
             | Self::TestDevice { .. }
-            | Self::VolumeClick { .. }
-            | Self::End { .. } => true,
+            | Self::VolumeClick { .. } => true,
             // A meter on an id gone shows nothing, and the reader asks again
             // with each reading.
             Self::WatchLevels { .. }
@@ -416,7 +401,6 @@ impl AudioCommand {
             | Self::SetMetadata { .. }
             | Self::RereadMetadata { .. }
             | Self::Roundtrip
-            | Self::Extension(_)
             | Self::Reconnect
             | Self::Shutdown
             | Self::Within { .. } => false,
@@ -519,13 +503,8 @@ struct Building {
     /// asked to make the default output, and when, until the sink that carries
     /// it is there to be named: see [`Building::name_chosen_socket`].
     choosing: Cell<Option<(GlobalId, i32, Instant)>>,
-    /// The caller's own work on this thread, if it brought any.
-    extension: RefCell<Option<Box<dyn GraphExtension>>>,
     /// The sequence number of the roundtrip a shutdown waits for.
     leaving: Cell<Option<i32>>,
-    /// A shutdown had the extension undo its changes: nothing settles them
-    /// again on the way out.
-    undone: Cell<bool>,
     /// The connection's number, one more for each: see [`Graph::generation`].
     generation: Cell<u64>,
     /// The sequence numbers of the roundtrips [`AudioCommand::Roundtrip`]
@@ -599,9 +578,6 @@ impl Building {
         if !self.dirty.replace(false) {
             return;
         }
-        if !self.undone.get() {
-            self.extend(|extension, connected| extension.settle(connected));
-        }
         self.name_chosen_socket();
         if self
             .events
@@ -662,7 +638,6 @@ impl Building {
         identity: crate::Identity,
         events: flume::Sender<AudioEvent>,
         tone_done: pw::channel::Sender<u64>,
-        extension: Option<Box<dyn GraphExtension>>,
     ) -> Self {
         Self {
             graph: RefCell::new(Graph::default()),
@@ -680,9 +655,7 @@ impl Building {
             identity,
             tone_done,
             choosing: Cell::new(None),
-            extension: RefCell::new(extension),
             leaving: Cell::new(None),
-            undone: Cell::new(false),
             generation: Cell::new(0),
             roundtrips: RefCell::new(Vec::new()),
         }
@@ -706,11 +679,6 @@ impl Building {
     /// out the same ids for different objects, so the old reading and the client
     /// processes are dropped whole rather than merged into.
     fn forget_the_server(&self) {
-        if self.core.borrow().is_some()
-            && let Some(extension) = self.extension.borrow_mut().as_mut()
-        {
-            extension.disconnected();
-        }
         self.graph.replace(Graph::default());
         self.watched.borrow_mut().clear();
         self.client_pids.borrow_mut().clear();
@@ -735,13 +703,8 @@ fn open_loop() -> Result<(pw::main_loop::MainLoopRc, pw::context::ContextRc), St
     Ok((mainloop, context))
 }
 
-/// Builds a caller's [`GraphExtension`] on the PipeWire thread, where it
-/// lives: what it holds there need not be `Send`.
-pub(crate) type MakeExtension = Box<dyn FnOnce() -> Box<dyn GraphExtension> + Send>;
-
 pub(crate) fn run(
     identity: crate::Identity,
-    make_extension: Option<MakeExtension>,
     events: flume::Sender<AudioEvent>,
     commands: pw::channel::Receiver<AudioCommand>,
 ) {
@@ -760,8 +723,7 @@ pub(crate) fn run(
     let stopping = Rc::new(Cell::new(false));
 
     let (tone_done, tone_over) = pw::channel::channel::<u64>();
-    let extension = make_extension.map(|make| make());
-    let building = Rc::new(Building::new(identity, events, tone_done, extension));
+    let building = Rc::new(Building::new(identity, events, tone_done));
     let _tones = tone_over.attach(mainloop.loop_(), {
         let building = building.clone();
         move |over| {
@@ -781,10 +743,6 @@ pub(crate) fn run(
         let building = building.clone();
         move |command| match command {
             AudioCommand::Shutdown => {
-                // While the server still answers, so what the extension
-                // changed on it can be undone.
-                building.extend(|extension, connected| extension.shutting_down(connected));
-                building.undone.set(true);
                 stopping.set(true);
                 mainloop.quit();
             }
@@ -794,7 +752,6 @@ pub(crate) fn run(
                     mainloop.quit();
                 }
             }
-            AudioCommand::Extension(own) => building.extension_command(own),
             AudioCommand::Roundtrip => building.roundtrip(),
             AudioCommand::Within {
                 generation,
@@ -836,13 +793,10 @@ fn stay_connected(
                 retry = RETRY;
                 mainloop.run();
                 if stopping.get() {
-                    // A roundtrip before hanging up. The last writes (one
-                    // sent just before the drop, the extension undoing its
-                    // changes on the way out) are still queued in the
-                    // connection when the loop is left, and closing it lost
-                    // them: measured with an extension's last write, which
-                    // one more pass of the loop delivered only sometimes.
-                    // Bounded, for a server that stopped answering.
+                    // A write sent just before the drop is still queued when
+                    // the loop is left, and closing the connection loses it.
+                    // The roundtrip delivers it, bounded for a server that
+                    // stopped answering.
                     let core = building.core.borrow().clone();
                     if let Some(Ok(seq)) = core.map(|core| core.sync(0)) {
                         building.leaving.set(Some(seq.seq()));
@@ -1286,7 +1240,6 @@ mod tests {
             crate::TEST_PROGRAM,
             flume::unbounded().0,
             pw::channel::channel().0,
-            None,
         )
     }
 

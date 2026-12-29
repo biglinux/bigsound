@@ -227,8 +227,8 @@ package() {
 
     # Translation catalogs
     for po in crates/gtk-app/po/*.po; do
-        [ -f "$po" ] || continue
-        lang=$(basename "$po" .po)
+        lang=${po##*/}
+        lang=${lang%.po}
         install -d "${pkgdir}/usr/share/locale/${lang}/LC_MESSAGES"
         msgfmt --check "$po" -o "${pkgdir}/usr/share/locale/${lang}/LC_MESSAGES/bigsound.mo"
     done

@@ -88,7 +88,11 @@ impl Report {
 fn check_ladspa_plugins(report: &mut Report) {
     for model in NoiseModel::ALL {
         let (path, _label) = model.plugin_and_label();
-        report.check(&format!("{model:?} plugin"), Path::new(path).exists(), path);
+        let installed = Path::new(path).exists();
+        // The Voice Isolator comes in an optional package.
+        if installed || !model.is_voice_isolator() {
+            report.check(&format!("{model:?} plugin"), installed, path);
+        }
     }
 }
 

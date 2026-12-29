@@ -220,6 +220,7 @@ def fault_after_try_again(gui):
             press('Tentar de novo', 'button')
             wait_for(lambda: 'fault.big_loud' not in session.metadata('bigsound-devices')
                      and loaded_graph(gui) == chain, f'the chain back after failure {failure}')
+            wait_for(lambda: accessible(said, 'label') is None, f'the banner gone after failure {failure}')
     finally:
         for file in folder.iterdir():
             file.unlink()

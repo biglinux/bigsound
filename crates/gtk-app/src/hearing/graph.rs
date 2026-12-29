@@ -5,8 +5,8 @@
 //! Right choosing its neighbor. A point the person changed is filled, with
 //! a dash at the test's value; one the test got no sure answer for has a
 //! dashed ring. Each point is a slider to assistive technology.
+use super::test::band_name;
 use crate::eq_graph::{Align, caption, line, write};
-use crate::hearing_test::band_name;
 use crate::tr;
 use big_eq::parametric::Response;
 use bigsound_core::correction::{HEARING_GAIN_LIMIT, HEARING_HZ, hearing_bands};

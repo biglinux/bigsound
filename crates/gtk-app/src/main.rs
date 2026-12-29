@@ -42,11 +42,11 @@
 //! - `hero`: Listen's first card, where and how loud the sound plays;
 //! - `speak`: Speak, the microphone in use, the card that cleans the voice,
 //!   Voice sound and More options;
-//! - `silence`, `hearing`: why there is no sound, read from the graph, and
+//! - `silence`, `sound_test`: why there is no sound, read from the graph, and
 //!   its fix; "Test the sound" and "Did you hear the sound?";
-//! - `hearing_page`, `hearing_test`, `ear_graph`: "Adjust to my hearing" under
-//!   Listen, its test's dialog and procedure, and the graph of each ear;
-//! - `processing`, `running`, `advanced`, `controls`, `targets`,
+//! - `hearing`: "Adjust to my hearing" under Listen, its test's dialog and
+//!   procedure, and the graph of each ear;
+//! - `processing`, `running`, `equalizer`, `controls`, `targets`,
 //!   `presets`: the rest of Listen and its subpages, what processing does now,
 //!   its advanced settings and equalizer, the sliders and switches of the
 //!   chain, the optimizations offered, and saving, importing and exporting
@@ -57,8 +57,6 @@
 //! - `audio`, `mixer`, `naming`, `choices`: the PipeWire graph on the main
 //!   loop, the mixer strip every volume is drawn with, how devices read,
 //!   and dropdowns whose choices can be unavailable;
-//! - `scale`: every slider, which leaves the mouse wheel to the page
-//!   unless it has the focus;
 //! - `programs`, `mpris`: Programs and what media players say they play;
 //! - `devices`, `cards`: Sound outputs and Microphones, and Devices;
 //! - `desktop_app`: a program installed on the system, found by its desktop
@@ -90,13 +88,10 @@ mod desktop_app;
 mod device_card;
 mod device_head;
 mod devices;
-mod ear_graph;
 mod eq_graph;
 mod equalizer;
 mod head_models;
 mod hearing;
-mod hearing_page;
-mod hearing_test;
 mod hero;
 mod layout;
 mod meter;
@@ -110,6 +105,7 @@ mod programs;
 mod report;
 mod running;
 mod silence;
+mod sound_test;
 mod speak;
 mod stacking;
 mod status;

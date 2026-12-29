@@ -11,9 +11,9 @@ mod ascent;
 
 use crate::audio::{Audio, GraphFollower};
 use crate::client::{Client, Command, Correction};
-use crate::hearing::tone_on;
 use crate::layout::centered;
 use crate::naming::naming;
+use crate::sound_test::tone_on;
 use crate::tr;
 use ascent::{After, Ascent, Session};
 use big_gtk_kit::dialog::Dialog;
@@ -1123,7 +1123,7 @@ impl HearingTest {
         };
         let headphone = self.headphone.borrow().clone();
         let headphone = headphone.as_ref();
-        let db = crate::ear_graph::gain_text;
+        let db = super::graph::gain_text;
         let before = kept.test_gains(headphone)[*ear][*band];
         let changed = kept.gains(headphone)[*ear][*band];
         let now = found.test_gains(headphone)[*ear][*band];

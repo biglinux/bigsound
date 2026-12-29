@@ -101,8 +101,8 @@ list.mixer > label.placeholder { padding: 14px 12px; }
 .notice-row { padding: 12px; }
 .notice-link { margin-top: 6px; padding: 0; }
 /* "Did you hear the sound?" under the test, its answers large pills. */
-.hearing { margin: 6px 0 4px; }
-.hearing-question > label { margin-right: 6px; }
+.sound-test { margin: 6px 0 4px; }
+.sound-test-question > label { margin-right: 6px; }
 /* "Too loud": the sound reached full scale, until clicked. */
 button.tool.clip-mark { color: @error_color; }
 

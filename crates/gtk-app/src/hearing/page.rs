@@ -3,9 +3,9 @@
 //! that plays it, a comparison at the same loudness, one graph per ear the
 //! person can change by hand, the sounds the test did not hear, what the
 //! test was taken with, Test everything again and Remove.
+use super::graph::{EarGraph, Marks, size_text};
+use super::test::{HearingTest, band_name, ear_name};
 use crate::client::{Client, Command, Correction};
-use crate::ear_graph::{EarGraph, Marks, size_text};
-use crate::hearing_test::{HearingTest, band_name, ear_name};
 use crate::layout::set_usable;
 use crate::tr;
 use bigsound_core::correction::{Answer, Headphone, Hearing, Taken};
@@ -82,7 +82,7 @@ fn summary(gains: &[f64; 6]) -> String {
         2 | 3 => tr("Voice stronger · up to {gain}"),
         _ => tr("Treble stronger · up to {gain}"),
     };
-    words.replace("{gain}", &crate::ear_graph::gain_text(most))
+    words.replace("{gain}", &super::graph::gain_text(most))
 }
 
 pub struct HearingPage {

@@ -11,7 +11,6 @@ pub(crate) mod chain;
 mod device;
 mod formats;
 pub(crate) mod headphone_correction;
-mod hearing_test;
 mod leveling;
 pub(crate) mod listen_back;
 mod microphone_off;

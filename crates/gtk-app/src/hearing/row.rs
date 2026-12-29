@@ -7,20 +7,20 @@ use gtk::prelude::*;
 use libadwaita as adw;
 use libadwaita::prelude::*;
 
-pub(super) struct HearingTest {
-    pub(super) row: adw::ActionRow,
+pub(crate) struct HearingRow {
+    pub(crate) row: adw::ActionRow,
 }
 
-impl HearingTest {
-    pub(super) fn new() -> Self {
+impl HearingRow {
+    pub(crate) fn new() -> Self {
         let row = crate::layout::leading_row(&tr("Adjust to my hearing"), "");
         row.set_action_name(Some("app.hearing-view"));
-        HearingTest { row }
+        HearingRow { row }
     }
 
     /// Show the row while the output it belongs to is in use and can hold
     /// headphones, with what `state` says of its adjustment.
-    pub(super) fn show(&self, shown: bool, state: &State) {
+    pub(crate) fn show(&self, shown: bool, state: &State) {
         self.row.set_visible(shown);
         self.row.set_subtitle(&match &state.hearing {
             _ if !state.takes_corrections() => crate::targets::no_correction(state),

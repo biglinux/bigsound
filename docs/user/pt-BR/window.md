@@ -159,7 +159,7 @@ de compensação; enquanto ele está ligado, o volume fica estável como se
 **Volume estável** estivesse em Bastante ou mais.
 
 **Som original (sem melhorias)** é como se desligam as melhorias de um
-aparelho: "O BigSound não mexe no som deste dispositivo; sem atraso". Num
+aparelho: "O BigSound não mexe no som deste aparelho; sem atraso". Num
 Bluetooth ele diz "Sem melhorias; fica só a proteção do Bluetooth contra
 distorção". Escolhido, o cartão diz "Sem melhorias: modo noite,
 equalizador e ajustes ficam desligados", Saídas de som marca a faixa dele
@@ -346,9 +346,9 @@ todos os microfones.
 
 ### Equalizador da voz
 
-O **Equalizador**, em Falar, abre o da voz: **Natural** ("Sua voz como ela
-é", nenhum ponto seu), **Podcast** ("Mais corpo e presença, como no
-rádio") ou **Personalizado** ("Moldado por você no equalizador"), e doze pontos de −20 a +20 dB sobre o espectro do
+O **Equalizador**, em Falar, abre o da voz: **Natural** (nenhum
+ponto seu), **Podcast** (mais corpo e presença, como no rádio) ou
+**Personalizado** (os seus pontos), e doze pontos de −20 a +20 dB sobre o espectro do
 que o microfone grava, com as mesmas regras do [Equalizador](#equalizador).
 
 Com Natural escolhido, o **Tom automático**, ligado por padrão, corrige um som
@@ -424,7 +424,7 @@ continuam valendo. Desligada ou removida, a curva volta.
 ![Página Programas: os cartões de Jogo, de Rádio com a capa e a faixa que toca e de Notificações do computador, e o de um gravador](../../../assets/screenshots/programs-light.png)
 
 **Tocando** tem um cartão por programa que toca, na ordem em que começaram,
-e **Notificações do computador** no fim. **Gravando** aparece quando algum
+e **Notificações do computador** no fim. **Usando o microfone** aparece quando algum
 programa grava, com um cartão para cada um. Sem nada tocando nem gravando,
 a página mostra o cartão **Nada tocando**, e Notificações do computador continua
 embaixo dele. Na barra lateral, Programas diz quantos tocam e quantos
@@ -441,7 +441,7 @@ Um cartão de Tocando tem, na primeira linha:
 E na segunda:
 
 - **Tocando em: Alto-falantes**, que abre o menu de onde o programa toca.
-  O menu começa por "Sempre o dispositivo em uso", o padrão.
+  O menu começa por "Sempre o aparelho em uso (agora …)", o padrão.
 - Os botões do player de mídia, quando um combina com o programa (veja
   abaixo).
 - **Voz**, que liga o filtro de voz só naquele programa; com
@@ -661,7 +661,7 @@ pode ser escolhido.
   Bluetooth o aviso manda conectar o fone de novo, e nas outras placas
   conferir o cabo; nos dois casos, ou escolher outro modo.
 - Numa TV ou monitor com saída, **Formatos do aparelho e teste das
-  caixas, em Saídas de som** abre Mais configurações daquela saída.
+  caixas** abre Mais configurações daquela saída.
 - Num Bluetooth, **Qualidade do som sem fio (codec)** escolhe entre os codecs que o fone
   aceita no modo em uso, cada um com o que faz embaixo do nome ("Padrão:
   funciona com todos os fones", "Voz em chamadas, boa"); o Opus, que só
@@ -678,7 +678,7 @@ sistema": o das configurações do BigDesktop, nele, e nos outros o módulo
 Bluetooth do Plasma, o Blueman ou o painel do GNOME, o primeiro que estiver
 instalado. Sem nenhum deles, o cartão não aparece.
 
-Sem placa de som e sem Bluetooth, a página mostra **Nenhum dispositivo de
+Sem placa de som e sem Bluetooth, a página mostra **Nenhum aparelho de
 som**, "O computador não encontrou placa de som, caixa nem fone. Conecte
 caixas, fones ou um fone Bluetooth.", com o mesmo botão do Bluetooth.
 

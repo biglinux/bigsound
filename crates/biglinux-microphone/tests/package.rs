@@ -177,7 +177,7 @@ fn main_pkgbuild_installs_wireplumber_files() {
         catalog.starts_with(&[0xde, 0x12, 0x04, 0x95])
             || catalog.starts_with(&[0x95, 0x04, 0x12, 0xde])
     );
-    // Only the catalogs LINGUAS lists ship.
+    // Every catalog ships.
     let shipped = fs::read_dir(package.join("usr/share/locale"))
         .unwrap()
         .filter(|locale| {
@@ -185,12 +185,17 @@ fn main_pkgbuild_installs_wireplumber_files() {
             catalog.join("LC_MESSAGES/biglinux-microphone.mo").is_file()
         })
         .count();
-    let listed = fs::read_to_string(repository().join("microphone/po/LINGUAS"))
+    let catalogs = fs::read_dir(repository().join("microphone/po"))
         .unwrap()
-        .lines()
-        .filter(|line| !line.trim().is_empty() && !line.starts_with('#'))
+        .filter(|file| {
+            file.as_ref()
+                .unwrap()
+                .path()
+                .extension()
+                .is_some_and(|kind| kind == "po")
+        })
         .count();
-    assert_eq!(shipped, listed);
+    assert_eq!(shipped, catalogs);
     assert_eq!(
         fs::read(package.join("usr/bin/biglinux-microphone-cli")).unwrap(),
         b"fixture\n",

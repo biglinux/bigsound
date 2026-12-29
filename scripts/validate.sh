@@ -12,11 +12,11 @@ cargo test --workspace --locked --target-dir "$target_dir" | tee "$evidence_dir/
 cargo build --workspace --release --locked --target-dir "$target_dir"
 python3 scripts/test-ladspa.py "$target_dir/release" | tee "$evidence_dir/ladspa.txt"
 "$target_dir/release/bigsound-qa" "${BIGSOUND_STRESS_SECONDS:-30}" | tee "$evidence_dir/performance.csv"
-for shell_source in scripts/*.sh scripts/microphone/*.sh pkgbuild/PKGBUILD pkgbuild/bigsound.install; do
+for shell_source in scripts/*.sh pkgbuild/PKGBUILD pkgbuild/bigsound.install; do
     bash -n "$shell_source"
 done
 if command -v shellcheck >/dev/null; then
-    shellcheck scripts/*.sh scripts/microphone/*.sh crates/gtk-app/data/biglinux-microphone
+    shellcheck scripts/*.sh crates/gtk-app/data/biglinux-microphone
     shellcheck --shell=bash pkgbuild/bigsound.install
     # makepkg provides the package metadata and srcdir/pkgdir variables,
     # and runs each function with errexit, so a failed cd stops it.
@@ -25,25 +25,6 @@ else
     echo 'ShellCheck skipped: install shellcheck for the full shell lint gate.' >&2
 fi
 scripts/test-install.sh | tee "$evidence_dir/install.txt"
-msgfmt --check -o "$evidence_dir/pt_BR.mo" crates/gtk-app/po/pt_BR.po
-# Every catalog of the window ships, so each holds pt_BR's messages, all
-# translated and none fuzzy.
-for catalog in crates/gtk-app/po/*.po; do
-    msgfmt --check -o /dev/null "$catalog"
-    msgcmp --use-untranslated "$catalog" crates/gtk-app/po/pt_BR.po
-    if [[ -n $(msgattrib --untranslated "$catalog")$(msgattrib --only-fuzzy "$catalog") ]]; then
-        printf '%s: untranslated or fuzzy messages\n' "$catalog" >&2
-        exit 1
-    fi
-done
-# The Plasma applet and the microphone filter keep their own domain: every
-# catalog is checked alone, the reviewed ones in LINGUAS against the sources
-# too.
-for catalog in microphone/po/*.po; do
-    msgfmt --check -o /dev/null "$catalog"
-done
-python3 scripts/microphone/validate-translations.py \
-    --report "$evidence_dir/microphone-translations.json" >/dev/null
 # PipeWire's own parser: a section it cannot read leaves WirePlumber without
 # BigSound's configuration.
 spa-json-dump configs/wireplumber/80-bigsound.conf.in >/dev/null
@@ -58,8 +39,7 @@ if [[ $summaries -ne $(wc -w <crates/gtk-app/po/LINGUAS) ]]; then
     printf 'the listing lacks a summary in some language of crates/gtk-app/po/LINGUAS\n' >&2
     exit 1
 fi
-python3 -m pytest -q -p no:cacheprovider scripts/microphone/test_release_tools.py \
-    | tee "$evidence_dir/microphone-release-tools.txt"
+python3 -m pytest -q -p no:cacheprovider scripts/test_documents.py
 if command -v lizard >/dev/null && command -v jscpd >/dev/null; then
     lizard crates/biglinux-microphone/src/ -l rust -C 25 -w
     jscpd --min-lines 50 --min-tokens 100 --threshold 5 --reporters console --silent \
@@ -96,4 +76,6 @@ if command -v cargo-deny >/dev/null; then
 else
     echo 'cargo-deny skipped: install cargo-deny and run cargo deny check before publishing.' >&2
 fi
+# Last, so a change that only lacks translations shows every other check passed.
+scripts/update-translations.sh --check
 echo "Validation evidence: $evidence_dir"

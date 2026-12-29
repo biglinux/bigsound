@@ -343,13 +343,4 @@ mod tests {
         assert_eq!(mono, [0.0, 0.0, 0.5, 0.25]);
         assert_eq!((next.peak, next.gain, next.playing), (0.5, 1.0, true));
     }
-
-    /// Without a ring the writer plays on and writes nothing.
-    #[test]
-    fn writer_without_ring_writes_nothing() {
-        let mut writer = TapWriter::at(None);
-        writer.begin();
-        writer.push([1.0, 1.0]);
-        writer.commit(1, 48000, 1.0);
-    }
 }

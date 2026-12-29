@@ -765,9 +765,6 @@ fn open_window(token: Option<String>) {
 mod tests {
     use super::*;
 
-    /// A notice restarts the canceler, unless it restarted within ten
-    /// minutes, which says how long is left; an unreadable earlier value
-    /// does not hold it back.
     #[test]
     fn boot_clock_reads() {
         let (boot, millis) = boot_now().unwrap();
@@ -775,6 +772,9 @@ mod tests {
         assert!(millis > 0);
     }
 
+    /// A notice restarts the canceler, unless it restarted within ten
+    /// minutes, which says how long is left; an unreadable earlier value
+    /// does not hold it back.
     #[test]
     fn canceler_restarts_ten_minutes_apart() {
         let at = |value: String| Entries::from([(CANCELER_RESTART.to_owned(), value)]);

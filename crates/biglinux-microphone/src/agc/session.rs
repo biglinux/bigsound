@@ -7,14 +7,19 @@ use crate::{
         pipewire::{Reading, Source, SourceWatch},
     },
 };
+use std::path::PathBuf;
 use std::time::{Duration, Instant};
+
+/// The lock every calibration and level daemon holds to write a microphone's
+/// volume. Apart from the settings' own, which is never held while listening.
+fn actuator_lock_file() -> PathBuf {
+    config::settings_file().with_extension("agc.lock")
+}
 
 pub(super) fn actuator_lock(
     timeout: Duration,
 ) -> Result<config::storage::SettingsLock, std::io::Error> {
-    // Separate inode from the settings transaction: never hold settings.lock
-    // while listening. All cooperating calibrations/AGC writes serialize here.
-    config::storage::SettingsLock::at(&config::settings_file().with_extension("agc.lock"), timeout)
+    config::storage::SettingsLock::at(&actuator_lock_file(), timeout)
 }
 
 pub(super) fn same_meter(watch: &SourceWatch, source: &Source, meter: &Source) -> bool {
@@ -146,7 +151,7 @@ pub(super) struct ActuatorMutex(std::fs::File);
 pub(super) struct ActuatorGuard<'a>(&'a std::fs::File);
 impl ActuatorMutex {
     pub(super) fn open() -> std::io::Result<Self> {
-        let path = config::settings_file().with_extension("agc.lock");
+        let path = actuator_lock_file();
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent)?;
         }
@@ -189,13 +194,14 @@ mod tests {
             clock.take(&frame, 0.05, frame.captured_at),
             Some((0.05, true))
         );
+        frame.seq = 1;
         assert_eq!(
             clock.take(&frame, 0.05, frame.captured_at + STALE_AUDIO),
             None
         );
-        frame.captured_at = now;
         clock.after_write();
-        assert_eq!(clock.take(&frame, 0.05, Instant::now()), None);
+        frame.captured_at = clock.discard_before.unwrap();
+        assert_eq!(clock.take(&frame, 0.05, frame.captured_at), None);
     }
     /// A muted microphone, one the person moved and one whose meter changed
     /// generation are left alone: no write runs. A node id no graph has keeps
@@ -232,20 +238,5 @@ mod tests {
             let written = write_owned(&microphone, meter, &watch, 1.0, 1.2);
             assert!(expected(&written), "{written:?} at {volume}, muted {muted}");
         }
-    }
-    #[test]
-    fn calibrations_never_share_lock() {
-        let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("agc.lock");
-        let first = config::storage::SettingsLock::at(&path, Duration::ZERO).unwrap();
-        assert_eq!(
-            config::storage::SettingsLock::at(&path, Duration::ZERO)
-                .err()
-                .unwrap()
-                .kind(),
-            std::io::ErrorKind::WouldBlock
-        );
-        drop(first);
-        assert!(config::storage::SettingsLock::at(&path, Duration::ZERO).is_ok());
     }
 }

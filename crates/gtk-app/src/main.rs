@@ -111,6 +111,7 @@ mod report;
 mod running;
 mod silence;
 mod speak;
+mod stacking;
 mod status;
 mod targets;
 mod taste;

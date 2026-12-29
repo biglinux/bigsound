@@ -13,6 +13,7 @@ use crate::controls::{Slider, Spec, Unit, slider_row, switch_row, titled_row};
 use crate::equalizer::voice::{VoiceEqualizer, Writes};
 use crate::layout::set_usable;
 use crate::speak::voice_print;
+use crate::stacking::Stacking;
 use crate::tr;
 use big_gtk_kit::dialog::Dialog;
 use bigsound_audio::{GlobalId, Graph, SPECTRUM_BANDS};
@@ -118,14 +119,13 @@ fn note_row() -> (gtk::ListBoxRow, gtk::Label) {
 fn quality_row() -> (adw::PreferencesRow, adw::ToggleGroup) {
     let title = tr("Quality");
     let quality = crate::programs::quality_group(&title, true);
-    quality.set_halign(gtk::Align::Start);
     let body = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .spacing(8)
         .css_classes(["slider-row"])
         .build();
     body.append(&gtk::Label::builder().label(&title).xalign(0.0).build());
-    body.append(&quality);
+    body.append(&Stacking::new(&quality));
     quality.set_margin_bottom(8);
     (titled_row(&title, &body), quality)
 }

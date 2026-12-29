@@ -10,6 +10,7 @@ use crate::{naming, targets, tr};
 use bigsound_core::state::State;
 use gtk::prelude::*;
 use gtk::{gio, glib};
+use libadwaita as adw;
 use std::cell::RefCell;
 use std::rc::{Rc, Weak};
 
@@ -125,11 +126,21 @@ impl KindCard {
         words.append(&detail);
         let (back, _) = icon_button("edit-undo-symbolic", &tr("Back to automatic"));
         let change = menu_button(&tr("Change"), &menu);
-        let head = gtk::Box::builder().spacing(12).build();
-        head.append(&icon);
-        head.append(&words);
-        head.append(&back);
-        head.append(&change);
+        let named = gtk::Box::builder().spacing(12).hexpand(true).build();
+        named.append(&icon);
+        named.append(&words);
+        let ways = gtk::Box::builder().spacing(12).build();
+        ways.append(&back);
+        ways.append(&change);
+        // The buttons go under the words that keep less than their width.
+        detail.set_width_chars(20);
+        let head = adw::WrapBox::builder()
+            .child_spacing(12)
+            .line_spacing(12)
+            .wrap_policy(adw::WrapPolicy::Minimum)
+            .build();
+        head.append(&named);
+        head.append(&ways);
         let (speaker, _) = icon_button("audio-speakers-symbolic", &tr("Speaker"));
         let (headphone, _) = icon_button("audio-headphones-symbolic", &tr("Headphones"));
         let other = menu_button(&tr("Other…"), &menu);

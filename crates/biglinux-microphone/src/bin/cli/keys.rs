@@ -375,12 +375,11 @@ fn parse_silence_curve(name: &str, value: &str) -> Result<Option<[f32; 10]>, Exi
     Ok(Some(curve))
 }
 
-/// A preset that `name` does not take: none by that name, or Custom before
-/// a curve was shaped; the names listed include Custom where `shaped`, the
-/// equalizer a person shapes.
+/// A preset that `name` does not take: none by that name, or, where `shaped`,
+/// the equalizer a person shapes, Custom before a curve was.
 fn not_a_preset(name: &str, value: &str, shaped: bool) -> ExitCode {
     let custom = biglinux_microphone::config::CUSTOM_PRESET;
-    let why = if value == custom {
+    let why = if shaped && value == custom {
         "no curve was shaped yet".to_owned()
     } else {
         let names: Vec<&str> = biglinux_microphone::config::eq_preset_ids()

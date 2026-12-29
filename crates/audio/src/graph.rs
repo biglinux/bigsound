@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! The graph as this desktop reads it: nodes, ports, links, and the adjacency
+//! The graph as BigSound reads it: nodes, ports, links, and the adjacency
 //! lists that answer "where does this sound go?".
 //!
 //! Links join ports: a capture of an output is on one of its monitor ports,
@@ -36,7 +36,7 @@ pub enum NodeKind {
     PlaybackStream,
     /// `Stream/Input/Audio`: a program recording.
     CaptureStream,
-    /// A node with no `media.class`, or one this desktop does not model. A
+    /// A node with no `media.class`, or one BigSound does not model. A
     /// filter chain may be one, in the middle of a path.
     #[default]
     Other,
@@ -215,7 +215,7 @@ pub enum NodeState {
     Idle,
     /// Asleep. A device that suspended is not a device that failed.
     Suspended,
-    /// Being created, in error, or a state this desktop does not model.
+    /// Being created, in error, or a state BigSound does not model.
     #[default]
     Unknown,
 }

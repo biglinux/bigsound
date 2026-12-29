@@ -152,7 +152,8 @@ impl AppSettings {
             .get_mut("output_filter")
             .and_then(serde_json::Value::as_object_mut)
         {
-            // What earlier versions saved and nothing plays.
+            // Choices of earlier windows that no control shows: played, no
+            // one could turn them off.
             for retired in [
                 "routed_apps",
                 "requested",

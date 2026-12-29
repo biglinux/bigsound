@@ -1370,7 +1370,7 @@ mod tests {
         assert_eq!(
             out_of_the_plumbing("Spotify [Premium]"),
             "Spotify [Premium]",
-            "only the one wrapper this desktop can name is unwrapped"
+            "only the one wrapper BigSound knows is unwrapped"
         );
         assert_eq!(out_of_the_plumbing("ALSA plug-in []"), "ALSA plug-in []");
         assert_eq!(out_of_the_plumbing("Firefox"), "Firefox");

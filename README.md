@@ -39,8 +39,8 @@ systemctl --user restart pipewire.service pipewire-pulse.service wireplumber.ser
 Requirements: PipeWire 1.6.10 or newer, WirePlumber 0.5.20, GTK 4.24,
 libadwaita 1.10, libmysofa, FFTW and the noise reduction models of
 `speech-enhancement-native`; the package installs what is missing. The
-optional `voxlock-native` adds **Only my voice** to the microphone.
-The optional `voice-isolator-native` adds **Maximum**, a noise filter quality
+optional `voxlock-native` adds **Only my voice** to the microphone. The
+optional `voice-isolator-native` adds **Maximum**, a noise filter quality
 that keeps your voice alone, on a processor with AVX2 and FMA.
 
 The `bigsound` package replaces `biglinux-noise-reduction-pipewire` and
@@ -53,8 +53,8 @@ To build and install from source, see
 ### Stable and testing
 
 BigLinux publishes each version in its testing repository first, and in the
-stable one after it was used there. A version is the date it was built on, so
-the higher date is the newer BigSound. Fixes go into the next version, never
+stable one after it was used there. A version is the date and time it was built,
+so the higher one is the newer BigSound. Fixes go into the next version, never
 into one already published.
 
 ### Remove or go back
@@ -133,13 +133,13 @@ bigsound profile auto
 bigsound voice status
 ```
 
-`bigsound --help` lists the other commands, and the
-[command line reference](docs/user/en/command-line.md) explains each one.
-The microphone filter has its own: `biglinux-microphone-cli help`. The
-**BigSound** applet, in the Plasma system tray, works without opening the
-window: it turns the microphone filter on and off (also with a middle click
-on its icon) and removes noise from what you hear, sound by sound. Its
-settings button opens the window.
+`bigsound --help` lists the other commands, and the [command line
+reference](docs/user/en/command-line.md) explains each one. The microphone
+filter has its own: `biglinux-microphone-cli help`. The **BigSound** applet,
+in the Plasma system tray, works without opening the window: it turns the
+microphone filter on and off (also with a middle click on its icon) and
+removes noise from what you hear, sound by sound. Its settings button opens
+the window.
 
 The guides describe each part in detail:
 
@@ -152,10 +152,11 @@ The guides describe each part in detail:
 
 ## Help
 
-When the sound fails, open **Something wrong with the sound?** in the main menu (☰):
-pick what you notice and see what to do. **Copy for an AI assistant** prepares a summary of the system,
-with no personal data, to paste into an AI site. The
-[diagnosis guide](docs/user/en/troubleshooting.md) explains each case.
+When the sound fails, open **Something wrong with the sound?** in the main menu
+(☰): pick what you notice and see what to do. **Copy for an AI assistant**
+prepares a summary of the system, with no personal data, to paste into an AI
+site. The [diagnosis guide](docs/user/en/troubleshooting.md) explains each
+case.
 
 To report a problem, open an issue at
 <https://github.com/biglinux/bigsound/issues> with the text of **Support

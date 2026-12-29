@@ -22,7 +22,8 @@ StandardError=journal
 
 # ── Hardening ────────────────────────────────────────────────────────
 # The loop is off-real-time: it reads the level via a pw-cat monitor and
-# writes the source volume via wpctl, both over the PipeWire unix socket.
+# writes the source volume via wpctl, or pactl where the channels differ,
+# over the unix sockets of PipeWire and pipewire-pulse.
 ProtectSystem=full
 ProtectKernelTunables=true
 ProtectKernelModules=true

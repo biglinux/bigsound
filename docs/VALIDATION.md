@@ -24,6 +24,7 @@ second, which needs `pactl`, `pw-cli`, `pw-link`, `pw-dump`, `pw-cat` and
 | `scripts/test-install.sh` | The package's install script on a scratch root, upgrade included | A real upgrade |
 | `node --test microphone/applet/plasmoid_status.test.cjs` | What the applet reads from the commands and which files it watches | The applet inside Plasma |
 | `cargo audit`, `cargo deny`, `scripts/check-publication.py` | Known advisories, licenses and sources; no private address, key or name in the files and the history | The absence of a secret of an unknown shape |
+| `scripts/test-miri.sh` | The microphone's settings types run in Miri without undefined behavior; needs a nightly toolchain with Miri | The code that calls into a C library |
 | `scripts/test-session.py` | The `bigsound` command with nothing else running: every control and profile in the live graph, presets, writes that fail and roll back, 26 reconnections, the recorded output against the shipped impulse responses, corrections, Original sound bit for bit, plugin faults, and the units under a private systemd | Real Bluetooth, HDMI or ALSA devices |
 | `scripts/test-routing.py` | Sound follows the device chosen in the sound menu, each with its own profile; 7.1 on headphones, several outputs at once, **Voice** by program and by tab, the echo canceler's reference | How a real headphone opens as 7.1; the delay a device adds beyond what it reports |
 | `scripts/test-capture.py` | The microphones' graphs, the echo canceler, the automatic volume, calibration and the recorded voice, with fake microphones that play speech | Intelligibility and echo in a room |
@@ -34,9 +35,9 @@ The sizes and limits those tests hold are in the tests: each says what it
 expects and where the figure comes from.
 
 `BIGSOUND_STRESS_SECONDS=600` makes `bigsound-qa` run longer, in seconds of
-simulated sound for each rate and block size.
-`python3 scripts/stress-under-load.py target/release/bigsound-qa 600` runs it
-beside four load processes, in a systemd scope held to 2 CPUs and 1.5 GiB.
+simulated sound for each rate and block size. `python3
+scripts/stress-under-load.py target/release/bigsound-qa 600` runs it beside
+four load processes, in a systemd scope held to 2 CPUs and 1.5 GiB.
 
 `BIGSOUND_SADIE_DIR=<folder>` points the SOFA tests at the two SADIE II files
 [make-hrir.py](#hrtf-impulse-responses) reads. Without it they say they were
@@ -54,11 +55,14 @@ offer EIS under KWin's interface, as KWin and big-compositor do.
 ```bash
 cargo build --release --workspace --locked
 python3 scripts/test-gui.py --target target/release --theme light
+cargo test -p bigsound-app --locked -- --ignored
 ```
 
-It needs `big-shot` for the captures, `libei`, a C compiler with the PipeWire
-headers, PyGObject with `Atspi-2.0` and the `pt_BR.UTF-8` locale.
-The captures go to `validation-output/gui`, or to the folder in `--capture`.
+The last line runs the widgets' own tests that need a display.
+
+The window test needs `big-shot` for the captures, `libei`, a C compiler with the PipeWire
+headers, PyGObject with `Atspi-2.0` and the `pt_BR.UTF-8` locale. The
+captures go to `validation-output/gui`, or to the folder in `--capture`.
 
 `scripts/fake-card.c` gives the private PipeWire three sound cards as a session
 manager exports them: an internal card, a graphics card's HDMI and a Bluetooth

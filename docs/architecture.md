@@ -61,19 +61,19 @@ through the chain.
   the profile Automatic picks for it.
 - **Automatic** is decided by the script, also with no BigSound program
   running. Each output plays the profile of the last rule in the
-  `bigsound.rules` section that matches it, by the node's properties, by
-  the active route and by what the person said about it (headphones or a
-  speaker: the `output.<key>` entry of `bigsound-devices`). An output no
-  rule matches plays Original sound, and `listening` says it is `unknown`,
-  so the window asks about it; one that a `node.software-dsp.rules` filter
-  of WirePlumber processes plays Original sound too. The profile comes from the `bigsound.profiles`
-  section, which holds each bundled profile as `bigsound-core` builds it
-  into an entry; a cargo test checks that both match. The person's own
-  profile of the same name, the `profile.<name>` entry, plays in its place.
-  An entry the person
-  chose (`chosen`) always applies. An entry written for the Automatic
-  profile (`automatic`) applies while the rules pick that same profile;
-  after that, the script plays the profile the rules pick now.
+  `bigsound.rules` section that matches it, by the node's properties, by the
+  active route and by what the person said about it (headphones or a speaker:
+  the `output.<key>` entry of `bigsound-devices`). An output no rule matches
+  plays Original sound, and `listening` says it is `unknown`, so the window
+  asks about it; one that a `node.software-dsp.rules` filter of WirePlumber
+  processes plays Original sound too. The profile comes from the
+  `bigsound.profiles` section, which holds each bundled profile as
+  `bigsound-core` builds it into an entry; a cargo test checks that both match.
+  The person's own profile of the same name, the `profile.<name>` entry, plays
+  in its place. An entry the person chose (`chosen`) always applies. An entry
+  written for the Automatic profile (`automatic`) applies while the rules pick
+  that same profile; after that, the script plays the profile the rules pick
+  now.
 - **The files in `~/.config/bigsound`** hold the state: whether processing
   is on, what each device plays and what the person said about each output,
   the person's own profiles and the **Voice** programs. The
@@ -83,8 +83,8 @@ through the chain.
   model, the angle, the value of each control and whether the person chose
   the profile); what the person said about each output; the person's own
   profiles under a bundled one's name (`profile.<name>`); the programs
-  remembered in **Voice** (`voice.program.<program>`); and
-  `revision`. A device without an entry plays what Automatic picks.
+  remembered in **Voice** (`voice.program.<program>`); and `revision`. A
+  device without an entry plays what Automatic picks.
 - **bigsound-core** is the library with the BigSound state that does not
   depend on a service. It reads and writes the files of
   `~/.config/bigsound`, validates the profiles, bundled and the person's
@@ -296,8 +296,8 @@ A stereo output that Automatic takes for a headphone, whatever profile it
 plays, shows itself as 7.1 while its graph holds an HRTF voicing. The
 `bigsound.surround-graph` section goes in front of its graph then and puts
 the side and rear channels around the listener; `listening` tells it as
-`surround`. No virtual output is made: a
-second one would show in every sound menu and take a volume of its own.
+`surround`. No virtual output is made: a second one would show in every
+sound menu and take a volume of its own.
 
 The change is made on the node as it is, with its name, its volume and its
 place as the default. The script removes the output's links, suspends the
@@ -307,16 +307,16 @@ the ports are missing, about 20 ms, WirePlumber chooses no default output
 and links nothing: an output without ports is no candidate, and the sound
 would jump to another one.
 
-pipewire-pulse tells programs the channels of the device, not of the ports,
-and browsers and games send what they read there. So an ALSA headphone opens
-its device through the PCM `bigsound71` of
-`configs/alsa/70-bigsound-surround.conf`, which has eight channels and plays the
-first two: the graph has mixed the others into them by then. ALSA
-finds no PCM of ours behind the prefix of a UCM profile, so a rule in
-`80-bigsound.conf` opens the plain `hw:` device of UCM headphones without
-that prefix. A Bluetooth headphone and an ALSA one still behind a prefix
-get only the eight ports: programs read two channels of them, and those that
-send more are placed all the same.
+pipewire-pulse tells programs the channels of the device, not of the ports, and
+browsers and games send what they read there. So an ALSA headphone opens its
+device through the PCM `bigsound71` of
+`configs/alsa/70-bigsound-surround.conf`, which has eight channels and plays
+the first two: the graph has mixed the others into them by then. ALSA finds no
+PCM of ours behind the prefix of a UCM profile, so a rule in `80-bigsound.conf`
+opens the plain `hw:` device of UCM headphones without that prefix. A Bluetooth
+headphone and an ALSA one still behind a prefix get only the eight ports:
+programs read two channels of them, and those that send more are placed all the
+same.
 
 The card's `Route` keeps two volumes, so a mixer that lists every channel
 shows the headphone's other six at 0 %. Nothing plays quieter for it: the
@@ -470,33 +470,31 @@ the same repository and the same package, with its own processes and settings:
               + biglinux/output-filter-not-default.lua
 ```
 
-- **`biglinux-microphone.service`** runs `biglinux-microphone-cli
-  autostart` at each WirePlumber start (`WantedBy=wireplumber.service`),
-  and never for a system or login-screen account
-  (`ConditionUser=!@system`). The command retires what old versions left in
-  the account, publishes the settings and starts the automatic level unit,
-  the only part of the filter that keeps running. A
-  change made in the window, in the applet or with
+- **`biglinux-microphone.service`** runs `biglinux-microphone-cli autostart`
+  at each WirePlumber start (`WantedBy=wireplumber.service`), and never for
+  a system or login-screen account (`ConditionUser=!@system`). The command
+  retires what old versions left in the account, publishes the settings and
+  starts the automatic level unit, the only part of the filter that keeps
+  running. A change made in the window, in the applet or with
   `biglinux-microphone-cli set` applies in the same command, which then
   publishes the microphones' entries (see "The filter inside the
   microphones").
 - **The echo canceler runs inside WirePlumber.** The command publishes the
-  `echo-cancel` entry (the mode), and
-  `processing.lua` loads `libpipewire-module-echo-cancel` as a
-  `LocalModule` when the mode is `on`, or `auto` with an output the
-  microphone hears: not with headphones or a headset, by the form factor or
-  the port of the output in use. It captures the default microphone as a
-  smart filter (`filter.smart.target`) and reloads when the output, the port
-  or the microphone change, after 500 ms without change, so that it
-  estimates the echo's delay on the new path. A change of WirePlumber's
-  `node.features.audio.*` settings reloads it too: WirePlumber then lays out
-  every stream again, and the canceler's mono streams would keep only the
-  left channel. A GTCRN crash
-  brings down WirePlumber, which restarts through its unit. The canary
-  counts each load and marks `fault.spa_aec_gtcrn` after two that did not
-  run for 5 s, and with the mark the canceler does not load.
-  `processing.lua` states in `canceller`, in the `bigsound` metadata,
-  whether the canceler is loaded and why.
+  `echo-cancel` entry (the mode), and `processing.lua` loads
+  `libpipewire-module-echo-cancel` as a `LocalModule` when the mode is `on`,
+  or `auto` with an output the microphone hears: not with headphones or a
+  headset, by the form factor or the port of the output in use. It captures
+  the default microphone as a smart filter (`filter.smart.target`) and
+  reloads when the output, the port or the microphone change, after 500 ms
+  without change, so that it estimates the echo's delay on the new path. A
+  change of WirePlumber's `node.features.audio.*` settings reloads it too:
+  WirePlumber then lays out every stream again, and the canceler's mono
+  streams would keep only the left channel. A GTCRN crash brings down
+  WirePlumber, which restarts through its unit. The canary counts each load
+  and marks `fault.spa_aec_gtcrn` after two that did not run for 5 s, and
+  with the mark the canceler does not load. `processing.lua` states in
+  `canceller`, in the `bigsound` metadata, whether the canceler is loaded
+  and why.
 - **The WirePlumber policy** links the canceler's capture to the
   microphone whose smart filter is `echo-cancel-source`, pins the
   canceler's reference to a physical output, and keeps the
@@ -508,18 +506,16 @@ the same repository and the same package, with its own processes and settings:
   `echo-cancel-source`, and `processing.lua` puts the microphone's graph on
   its converter, after the cancellation: one graph per microphone, in a
   single node.
-- **The window is BigSound's.** The **Speak** page and the ⌄ of each
-  microphone read and change everything through the
-  `biglinux-microphone-cli` next to the program. The Plasma applet runs the
-  same command (`status` and `set`), removes noise from what plays with
-  `bigsound voice status --json`, `stream`, `remember` and `forget` (turning
-  the voice filter's noise reduction on with `set output-voices on` when it was
-  off), and its settings button runs `bigsound-app`. The applet and the name of
-  the voice filter's output translate through the
-  `biglinux-microphone` domain, separate from `bigsound`.
-- **Voice** uses the voice filter `processing.lua` loads (see
-  "Voice in programs"), whether the microphone filter's main switch is on or
-  not.
+- **The window is BigSound's.** The **Speak** page and the ⌄ of each microphone
+  read and change everything through the `biglinux-microphone-cli` next to the
+  program. The Plasma applet runs the same command (`status` and `set`),
+  removes noise from what plays with `bigsound voice status --json`, `stream`,
+  `remember` and `forget` (turning the voice filter's noise reduction on with
+  `set output-voices on` when it was off), and its settings button runs
+  `bigsound-app`. The applet and the name of the voice filter's output
+  translate through the `biglinux-microphone` domain, separate from `bigsound`.
+- **Voice** uses the voice filter `processing.lua` loads (see "Voice in
+  programs"), whether the microphone filter's main switch is on or not.
 
 The settings live in `~/.config/biglinux-microphone/settings.json`, and a lock
 file beside it serializes the writers. A file that does not parse is reported
@@ -607,14 +603,14 @@ the microphones' own entries as they are.
 
 The app's settings, which every microphone without its own chain follows,
 change through `biglinux-microphone-cli set <setting> <value>...`, which
-accepts several pairs and writes all of them or none. `show` states them in
-the words of `set`: the main switch `mic`, the echo cancellation mode
-`echo` and the chain, which holds the voice gate's `voice-sensitivity`.
-`dfn3-tuned` says whether DFN3 is chosen
-with `dfn-snr-gate` or `dfn-post-filter` off its default, and `limiter` whether the limiter at the end of each chain holds
-the peaks at −1 dBFS, which hand-edited settings can leave off. `render` prints the `capture` entry a setting would produce,
-without writing anything. Speak uses them, as the ⌄ of each microphone
-uses its own.
+accepts several pairs and writes all of them or none. `show` states them in the
+words of `set`: the main switch `mic`, the echo cancellation mode `echo` and
+the chain, which holds the voice gate's `voice-sensitivity`. `dfn3-tuned` says
+whether DFN3 is chosen with `dfn-snr-gate` or `dfn-post-filter` off its
+default, and `limiter` whether the limiter at the end of each chain holds the
+peaks at −1 dBFS, which hand-edited settings can leave off. `render` prints the
+`capture` entry a setting would produce, without writing anything. Speak uses
+them, as the ⌄ of each microphone uses its own.
 
 The volume of each microphone also belongs to the app, which stores it by
 `node.name`. `calibrate` listens to the person speak and sets the volume:
@@ -633,8 +629,9 @@ measurement happened, whether the volume is automatic and what the range is.
 The level daemon (`biglinux-microphone-agc.service`) follows only the
 microphone in use, while a program records from it. It sleeps until the graph,
 the settings file or its own audio gives it something to do, reads volume and
-mute from the microphone's `Props` and writes through `wpctl`, so WirePlumber
-keeps the policy of the ALSA mixer.
+mute from the microphone's `Props` and writes through WirePlumber, which
+keeps the policy of the ALSA mixer: with `wpctl`, or with `pactl` where the
+channels differ, since `wpctl` writes one volume to all of them.
 
 The voice's loudness is Even out's ride's to set: `processing.lua` turns
 `bigloud:ride` on for each microphone whose volume is automatic, which the app
@@ -657,11 +654,10 @@ the echo canceler: raised past the microphone's own range, it undoes what Even
 out did and clips. So while the ride plays before it, the daemon and a
 calibration pass never set more than 100%, and a microphone with no volume of
 its own stays at 100%: the ride raises a soft voice instead. A mixer with
-coarse steps leaves PipeWire the remainder, which the daemon trims past
-0.5 dB. The card says
-whether it has one (`route.hw-volume` of its Route), which `capturing` passes
-on as `hardware_volume`; where the card does not say, a volume under 100% that
-PipeWire applies whole tells it has none.
+coarse steps leaves PipeWire the remainder, which the daemon trims past 0.5
+dB. The card says whether it has one (`route.hw-volume` of its Route), which
+`capturing` passes on as `hardware_volume`; where the card does not say, a
+volume under 100% that PipeWire applies whole tells it has none.
 
 Without the noise filter the microphone plays its noise, and the daemon
 would take that noise for part of the voice. Its own recording then runs DFN3
@@ -699,12 +695,12 @@ from speech within 7 dB of the loudest, and keeps it in `voice-curves.json` in
 the state folder, mode 0600; it reads the file as each capture starts, so
 deleting it forgets the voice.
 
-A volume write that fails, as when a busy machine keeps `wpctl` over 3 s,
+A volume write that fails, as when a busy machine keeps the command over 3 s,
 rests the daemon for 5 s; it then goes on from the volume the microphone
-reports.
-After somebody sets the volume by hand, the daemon leaves it there until the
-recording ends, unless the voice overloads the converter; a microphone with no
-volume of its own goes back to 100% after 3 s, since the ride needs all of it.
+reports. After somebody sets the volume by hand, the daemon leaves it there
+until the recording ends, unless the voice overloads the converter; a
+microphone with no volume of its own goes back to 100% after 3 s, since the
+ride needs all of it.
 
 Browsers and Electron programs also move the microphone's volume, up when
 only a distant voice speaks. `60-bigsound-keep-microphone-volume.conf`, in
@@ -727,29 +723,27 @@ the `bigsound` metadata, what each microphone has.
 
 **Only my voice** (`only-my-voice`, `noise_reduction.only_my_voice`) is a
 switch of a microphone's chain, apart from the noise filter: the
-`voxlock_native_raw_deferred` plugin of the optional `voxlock-native`
-package, which keeps one person's voice and removes the other voices. It
-does not remove the noise. With the noise filter on, it runs after it: the
-`dfn3-voxlock`, `dpdfnet-voxlock`, `voice-isolator-voxlock` and
-`voice-isolator-vulkan-voxlock` graphs of
-`bigsound.capture-graphs` put VoxLock between the denoiser and the gate. With the filter off, the
-`voxlock` graph puts it in the denoiser's place. Its `Raw` input takes the
-microphone, the mixdown of a stereo one: as it arrives when VoxLock runs
-alone, and after a denoiser the denoiser's `(delayed)` copy of its input,
-delayed by the worker's queue as the denoiser's output is, so it leads that
-output by the model's delay. Right after the worker's delay changes (the
-worker fell behind, or caught up in a pause) the gate looks one lead across
-the change, which its 320 ms hold bridges in the middle of speech. The
-plugin's voice gate listens there, lowers the pauses and lets the network
-rest. After a denoiser, `Raw lead` is the denoiser's delay without its gate
-(DFN3 1919 samples, DPDFNet 2880, the Voice Isolator 3007) and VoxLock runs
-the gate the person chose for the model in the denoiser's place, whose own
-gate stays off: its
-look-ahead would add to the delay, where `Raw lead` and VoxLock's own 36 ms
-already cover the 66 ms (3168 samples) the voice gate waits to decide. The
-plugin has no attenuation limit, so the intensity (`mic-intensity`) reaches
-the denoiser alone. The programs' **Voice** filter has no such
-switch.
+`voxlock_native_raw_deferred` plugin of the optional `voxlock-native` package,
+which keeps one person's voice and removes the other voices. It does not remove
+the noise. With the noise filter on, it runs after it: the `dfn3-voxlock`,
+`dpdfnet-voxlock`, `voice-isolator-voxlock` and `voice-isolator-vulkan-voxlock`
+graphs of `bigsound.capture-graphs` put VoxLock between the denoiser and the
+gate. With the filter off, the `voxlock` graph puts it in the denoiser's place.
+Its `Raw` input takes the microphone, the mixdown of a stereo one: as it
+arrives when VoxLock runs alone, and after a denoiser the denoiser's
+`(delayed)` copy of its input, delayed by the worker's queue as the denoiser's
+output is, so it leads that output by the model's delay. Right after the
+worker's delay changes (the worker fell behind, or caught up in a pause) the
+gate looks one lead across the change, which its 320 ms hold bridges in the
+middle of speech. The plugin's voice gate listens there, lowers the pauses and
+lets the network rest. After a denoiser, `Raw lead` is the denoiser's delay
+without its gate (DFN3 1919 samples, DPDFNet 2880, the Voice Isolator 3007) and
+VoxLock runs the gate the person chose for the model in the denoiser's place,
+whose own gate stays off: its look-ahead would add to the delay, where `Raw
+lead` and VoxLock's own 36 ms already cover the 66 ms (3168 samples) the voice
+gate waits to decide. The plugin has no attenuation limit, so the intensity
+(`mic-intensity`) reaches the denoiser alone. The programs' **Voice** filter
+has no such switch.
 
 The voice lives in `~/.local/share/voxlock-native/voice.f32` (raw f32,
 16 kHz, mono, 3 to 30 s), which the plugin reads when an instance starts.
@@ -850,23 +844,22 @@ the microphone's own tap, which hears it after its graph.
 
 ## Plugin faults
 
-A plugin catches its own internal errors: the instance that fails passes
-the sound through unprocessed, and the device keeps playing. While the
-instance exists, a file in `$XDG_RUNTIME_DIR/bigsound/faults/` holds the
-plugin's name. The window and `bigsound status` show the faults whose
-process still runs. The systemd unit `bigsound-faults.path` watches the
-folder and, while it holds any file, keeps `bigsound notify-faults`
-running. That command deletes the files of processes that have already
-ended. With the window closed (the name `com.bigcommunity.BigSound` without
-an owner on the bus), it sends one desktop notification per failing
-module, once while the fault lasts. The notification stays while the mark
-stays (see below). Its **Try again** button clears the marks and withdraws
-it; the faults standing then are not marked again while their graphs reload,
-and an instance that fails again writes its file anew and is. When no fault
-and no notification remain, the command exits. systemd
-checks the folder again at that moment, so a fault that arrives while it
-exits starts it again. Clicking the notification opens the window through
-`systemd-run`, outside the unit.
+A plugin catches its own internal errors: the instance that fails passes the
+sound through unprocessed, and the device keeps playing. While the instance
+exists, a file in `$XDG_RUNTIME_DIR/bigsound/faults/` holds the plugin's
+name. The window and `bigsound status` show the faults whose process still
+runs. The systemd unit `bigsound-faults.path` watches the folder and, while
+it holds any file, keeps `bigsound notify-faults` running. That command
+deletes the files of processes that have already ended. With the window
+closed (the name `com.bigcommunity.BigSound` without an owner on the bus),
+it sends one desktop notification per failing module, once while the fault
+lasts. The notification stays while the mark stays (see below). Its **Try
+again** button clears the marks and withdraws it; the faults standing then
+are not marked again while their graphs reload, and an instance that fails
+again writes its file anew and is. When no fault and no notification remain,
+the command exits. systemd checks the folder again at that moment, so a
+fault that arrives while it exits starts it again. Clicking the notification
+opens the window through `systemd-run`, outside the unit.
 
 `bigsound notify-faults` also marks the failed plugin in
 `bigsound-devices`, as `fault.<label>` (the plugin's LADSPA label, such as

@@ -585,8 +585,8 @@ pub fn props_pod(volume: &Volume, carried: Carried) -> Result<Vec<u8>, String> {
 }
 
 /// The bytes that put `volume` on `route`, whose `index` and `device` name the
-/// destination and whose direction lets [`Route`] read them back. They ask
-/// WirePlumber to remember the level for this device.
+/// destination and whose direction [`Route`] needs to read the bytes back.
+/// They ask WirePlumber to remember the level for this device.
 ///
 /// # Errors
 /// As [`props_pod`].

@@ -1,8 +1,8 @@
 //! The settings file's lock, and what a save keeps of the file it replaces.
 //!
 //! The lock lives beside settings.json, not on its replaceable inode. Hold
-//! it across read, change, save and graph reconciliation. Only worker threads
-//! may acquire it: contention is bounded and never blocks the GTK main loop.
+//! it across read, change and save. Waiting for it blocks the thread, up to
+//! 5 s.
 
 use std::fs::{File, TryLockError};
 use std::io;

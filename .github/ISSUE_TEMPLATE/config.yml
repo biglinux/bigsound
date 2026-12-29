@@ -1,0 +1,4 @@
+contact_links:
+  - name: Report a vulnerability in private
+    url: https://github.com/biglinux/bigsound/security/advisories/new
+    about: Only the maintainers read it. See SECURITY.md.

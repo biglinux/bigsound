@@ -1,0 +1,34 @@
+name: Report a problem
+description: The sound, the microphone or the window does not do what it should
+labels: [bug]
+body:
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happens, and what should happen instead
+      description: Say which program plays or records, and since when.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What to do to see it happen
+      placeholder: |
+        1. Open BigSound on Listen
+        2. …
+  - type: input
+    id: device
+    attributes:
+      label: The device
+      description: The laptop's speakers, a Bluetooth headphone (which model), a USB microphone (which model)…
+  - type: textarea
+    id: report
+    attributes:
+      label: Support report
+      description: >-
+        In BigSound, open the main menu (☰), then Support report…, and paste
+        the text here. If the window does not open, run `bigsound doctor` and
+        `biglinux-microphone-cli doctor` in a terminal and paste what they say.
+      render: text
+    validations:
+      required: true

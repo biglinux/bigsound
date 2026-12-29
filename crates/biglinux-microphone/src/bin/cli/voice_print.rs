@@ -5,6 +5,7 @@ use std::io::Write;
 use std::process::ExitCode;
 
 use biglinux_microphone::services::voice_print::{self, recording};
+use bigsound_core::microphone_chains::EXIT_VOICE_RECORDING;
 use serde_json::{Value, json};
 
 use super::{exit_with, exit_with_error};
@@ -54,14 +55,22 @@ fn record(microphone: &str) -> ExitCode {
                 line["voice_seconds"] = voice.into();
             }
             step(&line);
-            super::exit_with(
+            exit_with(
                 ended.exit_code(),
                 &format!("voice-print record: {cause}: the voice is as it was"),
             )
         }
         Err(error) => {
-            step(&json!({ "step": "failed", "cause": "error", "message": error }));
-            exit_with_error(&format!("voice-print record: {error}"))
+            step(&json!({
+                "step": "failed",
+                "cause": error.cause(),
+                "message": error.to_string(),
+            }));
+            let code = match error {
+                recording::Failure::Running => EXIT_VOICE_RECORDING,
+                _ => 1,
+            };
+            exit_with(code, &format!("voice-print record: {error}"))
         }
     }
 }

@@ -2263,6 +2263,15 @@ msgstr ""
 "„{file}” nem olyan Equalizer APO-korrekció, amelyet a BigSound le tud "
 "játszani."
 
+msgid "The file is not in the Equalizer APO format."
+msgstr "A fájl nem Equalizer APO formátumú."
+
+msgid "The file is larger than an Equalizer APO correction can be."
+msgstr "A fájl nagyobb, mint amekkora egy Equalizer APO korrekció lehet."
+
+msgid "BigSound cannot play what line {line} of the file asks for."
+msgstr "A BigSound nem tudja lejátszani, amit a fájl {line}. sora kér."
+
 msgid "Adjust to my hearing"
 msgstr "Hallásomhoz igazítás"
 

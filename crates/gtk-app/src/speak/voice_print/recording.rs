@@ -57,27 +57,33 @@ fn step(line: &[u8]) -> Option<Step> {
     serde_json::from_slice(line).ok()
 }
 
-/// A recording that failed as `message` says in English: in the person's
-/// words where they can act on it, else with `message` under them.
-fn failed(message: &str) -> Ended {
-    match message {
-        "pw-cat stopped recording" | "the microphone sent no audio" => Ended::Failed(
+/// A recording that failed for `cause`, as the command line names it: in the
+/// person's words where they can act on it, else with `said`, the command's.
+fn failed(cause: &str, said: String) -> Ended {
+    match cause {
+        "voice-too-short" => Ended::Failed(
+            tr(
+                "BigSound heard too little of your voice. Read the text aloud, close to the microphone, and try again.",
+            ),
+            None,
+        ),
+        "no-audio" => Ended::Failed(
             tr("The microphone stopped sending sound. Check that it is connected and try again."),
             None,
         ),
-        "the microphone's settings changed during the recording" => Ended::Failed(
+        "settings-changed" => Ended::Failed(
             tr(
                 "A microphone setting changed during the recording. Try again and change nothing until it ends.",
             ),
             None,
         ),
-        "another voice recording is running" => Ended::Failed(
+        "voice-recording-running" => Ended::Failed(
             tr("Your voice is being recorded in another window. Try again when it ends."),
             None,
         ),
-        message => Ended::Failed(
+        _ => Ended::Failed(
             tr("Something went wrong while recording your voice."),
-            Some(message.to_owned()),
+            Some(said),
         ),
     }
 }
@@ -87,24 +93,16 @@ fn failed(message: &str) -> Ended {
 fn ended(last: Option<&Step>, succeeded: bool, stderr: &str) -> Ended {
     let said = stderr.trim();
     let said = said.strip_prefix("error: ").unwrap_or(said);
-    let said = (!said.is_empty()).then(|| said.to_owned());
+    let said = if said.is_empty() {
+        tr("The microphone app stopped without saying why")
+    } else {
+        said.to_owned()
+    };
     match last {
         Some(Step::Saved) if succeeded => Ended::Saved,
         Some(Step::Failed { cause, .. }) if cause == "cancelled" => Ended::Cancelled,
-        Some(Step::Failed { cause, .. }) if cause == "voice-too-short" => Ended::Failed(
-            tr(
-                "BigSound heard too little of your voice. Read the text aloud, close to the microphone, and try again.",
-            ),
-            None,
-        ),
-        Some(Step::Failed {
-            message: Some(message),
-            ..
-        }) => failed(message),
-        _ => Ended::Failed(
-            tr("Something went wrong while recording your voice."),
-            Some(said.unwrap_or_else(|| tr("The microphone app stopped without saying why"))),
-        ),
+        Some(Step::Failed { cause, message }) => failed(cause, message.clone().unwrap_or(said)),
+        _ => failed("error", said),
     }
 }
 
@@ -492,9 +490,7 @@ mod tests {
         }
     }
 
-    /// Each end the command line documents: `saved` exits 0, `failed`
-    /// exits 13 (voice-too-short), 14 (cancelled) or 1 (error, with its
-    /// message).
+    /// Each cause the command line documents.
     #[test]
     fn recording_ends() {
         let failed = |cause: &str, message: Option<&str>| Step::Failed {
@@ -508,8 +504,9 @@ mod tests {
         );
         for (cause, message) in [
             ("voice-too-short", None),
-            ("error", Some("pw-cat stopped recording")),
-            ("error", Some("another voice recording is running")),
+            ("no-audio", Some("pw-cat stopped recording")),
+            ("settings-changed", Some("the settings changed")),
+            ("voice-recording-running", Some("another recording")),
         ] {
             let end = ended(Some(&failed(cause, message)), false, "error: x");
             assert!(matches!(end, Ended::Failed(_, None)), "{message:?}");

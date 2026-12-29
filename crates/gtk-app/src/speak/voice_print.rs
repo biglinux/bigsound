@@ -7,7 +7,7 @@ mod recording;
 use crate::tr;
 use big_gtk_kit::alert::Alert;
 use bigsound_audio::GlobalId;
-use bigsound_core::microphone_chains::{self, VoicePrint};
+use bigsound_core::microphone_chains::{self, Unready, VoicePrint};
 use gtk::{gio, glib};
 use libadwaita as adw;
 use libadwaita::prelude::*;
@@ -35,11 +35,9 @@ pub(crate) struct Choice {
 /// [`unavailable_line`] ends the sentence.
 fn said(error: bigsound_core::Error) -> String {
     let cause = match error {
-        bigsound_core::Error::Failed(said)
-            if said.starts_with(bigsound_core::tool::MICROPHONE_CLI) =>
-        {
+        bigsound_core::Error::Microphone(said) => {
             eprintln!("bigsound-app: {said}");
-            crate::damaged_file(&said).unwrap_or_else(|| tr("the microphone app did not answer"))
+            tr("the microphone app did not answer")
         }
         error => crate::cause(&crate::client::Failure::State(error)),
     };
@@ -80,24 +78,14 @@ impl Asked {
     }
 }
 
-/// What keeps Only my voice from playing, as the microphone app refuses it.
-#[derive(Clone, Copy)]
-pub(crate) enum Lack {
-    NotInstalled,
-    TooSlow,
-    NoVoice,
-}
-
-impl Lack {
-    /// The sentence, beside Only my voice's name.
-    pub(crate) fn said(self) -> String {
-        match self {
-            Lack::NotInstalled => {
-                tr("It needs the voxlock-native package, which is not installed.")
-            }
-            Lack::TooSlow => tr("This computer is too slow to use it without delaying the voice."),
-            Lack::NoVoice => tr("Record your voice first."),
+/// What keeps Only my voice from playing, a sentence said beside its name.
+pub(crate) fn lack(unready: Unready) -> String {
+    match unready {
+        Unready::NotInstalled => tr("It needs the voxlock-native package, which is not installed."),
+        Unready::NotRealtime => {
+            tr("This computer is too slow to use it without delaying the voice.")
         }
+        Unready::NoVoice => tr("Record your voice first."),
     }
 }
 
@@ -106,12 +94,12 @@ impl Lack {
 pub(crate) fn unavailable(standing: &Standing) -> Option<String> {
     match standing {
         Err(cause) => Some(tr("Could not check this computer: {cause}.").replace("{cause}", cause)),
-        Ok(standing) if !standing.installed => Some(Lack::NotInstalled.said()),
+        Ok(standing) if !standing.installed => Some(lack(Unready::NotInstalled)),
         Ok(standing) if standing.realtime == Some(true) => None,
         Ok(VoicePrint {
             error: Some(error), ..
         }) => Some(tr("Could not measure this computer: {error}.").replace("{error}", error)),
-        Ok(_) => Some(Lack::TooSlow.said()),
+        Ok(_) => Some(lack(Unready::NotRealtime)),
     }
 }
 
@@ -209,7 +197,7 @@ mod tests {
     /// a failure "<program> <arguments>: <cause>".
     #[test]
     fn failure_said_without_argv() {
-        let failed = bigsound_core::Error::Failed(
+        let failed = bigsound_core::Error::Microphone(
             "biglinux-microphone-cli voice-print show: exited with status 1: error: busy".into(),
         );
         let cause = said(failed);

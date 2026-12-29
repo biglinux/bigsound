@@ -2245,6 +2245,15 @@ msgstr "Ekki tókst að flytja inn heyrnartólaleiðréttinguna"
 msgid "“{file}” is not an Equalizer APO correction BigSound can play."
 msgstr "„{file}“ er ekki Equalizer APO-leiðrétting sem BigSound getur spilað."
 
+msgid "The file is not in the Equalizer APO format."
+msgstr "Skráin er ekki á Equalizer APO-sniði."
+
+msgid "The file is larger than an Equalizer APO correction can be."
+msgstr "Skráin er stærri en Equalizer APO-leiðrétting getur verið."
+
+msgid "BigSound cannot play what line {line} of the file asks for."
+msgstr "BigSound getur ekki spilað það sem lína {line} í skránni biður um."
+
 msgid "Adjust to my hearing"
 msgstr "Laga að heyrn minni"
 

@@ -113,14 +113,13 @@ impl AppSettings {
                 ));
             }
         };
-        // BigSound's window words a file refused this way as damaged.
         let damaged = |error: &dyn std::fmt::Display| {
             io::Error::new(
                 io::ErrorKind::InvalidData,
-                format!(
-                    "{} cannot be read ({error}), so nothing was changed: fix the file or move it away",
-                    path.display()
-                ),
+                bigsound_core::Error::Damaged {
+                    path: path.to_path_buf(),
+                    why: error.to_string(),
+                },
             )
         };
         let mut value: serde_json::Value =

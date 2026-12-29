@@ -6,6 +6,7 @@ use std::process::ExitCode;
 use biglinux_microphone::config::{AppSettings, NoiseModel};
 use biglinux_microphone::services::voice_print;
 use bigsound_core::microphone_chains as chain;
+use bigsound_core::microphone_chains::Unready;
 
 use super::exit_with_error;
 
@@ -260,29 +261,25 @@ fn voice_isolator_gpu() -> &'static Result<(), bigsound_core::Error> {
 
 /// Whether Only my voice can be turned on here; else its refusal, told on
 /// stderr by its cause, as the exit code that cause has (see
-/// [`voice_print::Unready`]).
+/// [`Unready`]).
 fn voxlock_ready(name: &str, value: &str) -> Result<(), ExitCode> {
     let standing = voice_print::standing();
     let Some(unready) = standing.unready() else {
         return Ok(());
     };
     let why = match unready {
-        voice_print::Unready::NotInstalled => {
-            "the voxlock-native package is not installed".to_owned()
-        }
-        voice_print::Unready::NotRealtime => {
-            match (standing.cpu_seconds_per_minute, standing.error) {
-                (Some(cost), _) => format!(
-                    "this computer takes {cost:.1} s of processing per minute of sound, over the {:.0} s that keep up with a microphone",
-                    standing.realtime_limit
-                ),
-                (None, error) => format!(
-                    "this computer could not be measured: {}",
-                    error.unwrap_or_default()
-                ),
-            }
-        }
-        voice_print::Unready::NoVoice => {
+        Unready::NotInstalled => "the voxlock-native package is not installed".to_owned(),
+        Unready::NotRealtime => match (standing.cpu_seconds_per_minute, standing.error) {
+            (Some(cost), _) => format!(
+                "this computer takes {cost:.1} s of processing per minute of sound, over the {:.0} s that keep up with a microphone",
+                standing.realtime_limit
+            ),
+            (None, error) => format!(
+                "this computer could not be measured: {}",
+                error.unwrap_or_default()
+            ),
+        },
+        Unready::NoVoice => {
             "no voice is recorded; run voice-print record <microphone> first".to_owned()
         }
     };

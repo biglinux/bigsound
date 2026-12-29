@@ -2270,6 +2270,15 @@ msgstr "Korekciu slúchadiel sa nepodarilo importovať"
 msgid "“{file}” is not an Equalizer APO correction BigSound can play."
 msgstr "„{file}“ nie je korekcia Equalizer APO, ktorú BigSound dokáže použiť."
 
+msgid "The file is not in the Equalizer APO format."
+msgstr "Súbor nie je vo formáte Equalizer APO."
+
+msgid "The file is larger than an Equalizer APO correction can be."
+msgstr "Súbor je väčší, než môže byť korekcia Equalizer APO."
+
+msgid "BigSound cannot play what line {line} of the file asks for."
+msgstr "BigSound nedokáže prehrať to, čo požaduje riadok {line} súboru."
+
 msgid "Adjust to my hearing"
 msgstr "Prispôsobiť môjmu sluchu"
 

@@ -157,8 +157,9 @@ impl Files {
     /// # Errors
     ///
     /// [`Error::Newer`] when a file is of a newer version than this build
-    /// knows; [`Error::Failed`], naming the file, when one cannot be parsed
-    /// or read: a link, not a regular file, or past its size limit.
+    /// knows; [`Error::Damaged`] when one cannot be parsed; [`Error::Failed`],
+    /// naming the file, when one cannot be read: a link, not a regular file,
+    /// or past its size limit.
     pub fn read() -> Result<Self, Error> {
         let enabled_path = enabled_state_path();
         let enabled_bytes = read_bytes(&enabled_path, 16)?;
@@ -466,18 +467,15 @@ pub(crate) fn load_state<T, E: std::fmt::Display>(
 ///
 /// # Errors
 ///
-/// [`Error::Failed`] naming the file when it cannot be parsed: the default
-/// in its place would show as the person's choice, and be saved over it.
+/// [`Error::Damaged`] when they cannot be parsed.
 fn parse_state<T, E: std::fmt::Display>(
     path: &Path,
     bytes: Option<&[u8]>,
     parse: impl FnOnce(&[u8]) -> Result<T, E>,
 ) -> Result<Option<T>, Error> {
-    bytes.map(parse).transpose().map_err(|e| {
-        Error::Failed(format!(
-            "{} cannot be read ({e}), so nothing was changed: fix the file or move it away",
-            path.display()
-        ))
+    bytes.map(parse).transpose().map_err(|e| Error::Damaged {
+        path: path.to_path_buf(),
+        why: e.to_string(),
     })
 }
 
@@ -532,13 +530,10 @@ mod tests {
         ));
 
         std::fs::write(&path, br#"{"microphones":[]}"#).unwrap();
-        let Err(Error::Failed(said)) = read_microphone_chains(&path) else {
-            panic!("a malformed file was read");
-        };
-        assert!(
-            said.contains("microphone-chains.json cannot be read ("),
-            "{said}"
-        );
+        assert!(matches!(
+            read_microphone_chains(&path),
+            Err(Error::Damaged { path: damaged, .. }) if damaged == path
+        ));
 
         std::fs::write(&path, vec![b' '; microphone_chains::FILE_LIMIT + 1]).unwrap();
         assert!(matches!(

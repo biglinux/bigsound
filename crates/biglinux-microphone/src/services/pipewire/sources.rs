@@ -155,8 +155,8 @@ const WRITE_LIMIT: Duration = Duration::from_secs(3);
 /// The volume the level daemon may raise a weak microphone to.
 const MOST_VOLUME: f32 = 3.0;
 
-/// Set `source`'s loudest channel to `volume`, at most [`MOST_VOLUME`], and the
-/// others to their part of it in `balance`; every channel to `volume` without
+/// Set `source`'s loudest channel to `volume`, at most 3.0, and the others
+/// to their part of it in `balance`; every channel to `volume` without
 /// one. The write is asynchronous: read the volume back.
 pub fn set_source_volume(source: &Source, balance: Option<&[f32]>, volume: f32) -> io::Result<()> {
     if !volume.is_finite() {

@@ -2249,6 +2249,15 @@ msgstr "Kuulokekorjausta ei voitu tuoda"
 msgid "“{file}” is not an Equalizer APO correction BigSound can play."
 msgstr "”{file}” ei ole Equalizer APO -korjaus, jota BigSound voi käyttää."
 
+msgid "The file is not in the Equalizer APO format."
+msgstr "Tiedosto ei ole Equalizer APO -muodossa."
+
+msgid "The file is larger than an Equalizer APO correction can be."
+msgstr "Tiedosto on suurempi kuin Equalizer APO -korjaus voi olla."
+
+msgid "BigSound cannot play what line {line} of the file asks for."
+msgstr "BigSound ei voi toistaa sitä, mitä tiedoston rivi {line} pyytää."
+
 msgid "Adjust to my hearing"
 msgstr "Mukauta kuulooni"
 

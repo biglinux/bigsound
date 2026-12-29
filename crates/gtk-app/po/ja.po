@@ -2090,6 +2090,15 @@ msgstr "ヘッドホン補正をインポートできませんでした"
 msgid "“{file}” is not an Equalizer APO correction BigSound can play."
 msgstr "「{file}」はBigSoundで再生できるEqualizer APOの補正ではありません。"
 
+msgid "The file is not in the Equalizer APO format."
+msgstr "ファイルはEqualizer APOの形式ではありません。"
+
+msgid "The file is larger than an Equalizer APO correction can be."
+msgstr "ファイルがEqualizer APOの補正として扱える大きさを超えています。"
+
+msgid "BigSound cannot play what line {line} of the file asks for."
+msgstr "ファイルの{line}行目の指定はBigSoundで再生できません。"
+
 msgid "Adjust to my hearing"
 msgstr "聴力に合わせて調整"
 

@@ -202,6 +202,7 @@ Os códigos de saída próprios destes comandos:
 | 12 | `set only-my-voice on` sem voz gravada (`voxlock-no-voice`). |
 | 13 | `voice-print record` ouviu menos de 3 s de voz até o limite (`voice-too-short`); a voz anterior fica. |
 | 14 | `voice-print record` foi cancelado (`cancelled`); a voz anterior fica. |
+| 18 | `voice-print record` ou `voice-print delete` enquanto outro programa grava a voz (`voice-recording-running`); nada mudou. |
 
 ## O relatório em JSON
 

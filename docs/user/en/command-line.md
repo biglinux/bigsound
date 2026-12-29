@@ -201,6 +201,7 @@ The exit statuses of these commands:
 | 12 | `set only-my-voice on` with no recorded voice (`voxlock-no-voice`). |
 | 13 | `voice-print record` heard less than 3 s of voice before the limit (`voice-too-short`); the previous voice stays. |
 | 14 | `voice-print record` was canceled (`cancelled`); the previous voice stays. |
+| 18 | `voice-print record` or `voice-print delete` while another program records the voice (`voice-recording-running`); nothing changed. |
 
 ## The JSON report
 

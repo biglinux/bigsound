@@ -9,6 +9,7 @@
 
 use std::path::{Path, PathBuf};
 
+use bigsound_core::microphone_chains::Unready;
 use serde::Serialize;
 
 use crate::config::AppSettings;
@@ -115,7 +116,8 @@ fn remove_voice(path: &Path) -> std::io::Result<()> {
 /// When the settings cannot be changed or published: the voice is kept,
 /// and [`std::io::ErrorKind::WouldBlock`] says another program held their
 /// lock or BigSound's, [`std::io::ErrorKind::ResourceBusy`] that one records
-/// a voice. When the file cannot be removed.
+/// a voice, [`std::io::ErrorKind::InvalidData`] that a settings file is
+/// damaged. When the file cannot be removed.
 pub fn delete() -> std::io::Result<()> {
     let path =
         voice_file().ok_or_else(|| std::io::Error::other("no data directory holds a voice"))?;
@@ -130,10 +132,10 @@ pub fn delete() -> std::io::Result<()> {
         }
     }
     super::mirror::chains_without_voxlock().map_err(|e| {
-        let kind = if matches!(e, bigsound_core::Error::Busy { .. }) {
-            std::io::ErrorKind::WouldBlock
-        } else {
-            std::io::ErrorKind::Other
+        let kind = match e {
+            bigsound_core::Error::Busy { .. } => std::io::ErrorKind::WouldBlock,
+            bigsound_core::Error::Damaged { .. } => std::io::ErrorKind::InvalidData,
+            _ => std::io::ErrorKind::Other,
         };
         std::io::Error::new(
             kind,
@@ -178,36 +180,6 @@ pub fn standing() -> Standing {
         realtime_limit: realtime::REALTIME_LIMIT,
         voice: voice_file().is_some_and(|path| recorded(&path)),
         error: measured.and_then(Result::err),
-    }
-}
-
-/// Why Only my voice cannot be turned on here.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Unready {
-    NotInstalled,
-    NotRealtime,
-    NoVoice,
-}
-
-impl Unready {
-    /// The cause, as the command line names it on its error line.
-    #[must_use]
-    pub fn cause(self) -> &'static str {
-        match self {
-            Self::NotInstalled => "voxlock-not-installed",
-            Self::NotRealtime => "voxlock-not-realtime",
-            Self::NoVoice => "voxlock-no-voice",
-        }
-    }
-
-    /// The command line's exit code for it, apart from 1 for any other failure.
-    #[must_use]
-    pub fn exit_code(self) -> u8 {
-        match self {
-            Self::NotInstalled => 10,
-            Self::NotRealtime => 11,
-            Self::NoVoice => 12,
-        }
     }
 }
 

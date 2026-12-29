@@ -148,6 +148,51 @@ impl Ended {
     }
 }
 
+/// Why a recording failed.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Failure {
+    /// Another program records the voice.
+    Running,
+    /// No audio came, or it ended before the take did.
+    NoAudio(&'static str),
+    /// The microphone's filters came back during the recording.
+    SettingsChanged,
+    /// Anything else, in English.
+    Other(String),
+}
+
+impl Failure {
+    /// The cause, as the command line names it.
+    #[must_use]
+    pub fn cause(&self) -> &'static str {
+        match self {
+            Self::Running => "voice-recording-running",
+            Self::NoAudio(_) => "no-audio",
+            Self::SettingsChanged => "settings-changed",
+            Self::Other(_) => "error",
+        }
+    }
+}
+
+impl std::fmt::Display for Failure {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Running => bigsound_core::Error::VoiceRecording.fmt(f),
+            Self::NoAudio(why) => f.write_str(why),
+            Self::SettingsChanged => {
+                f.write_str("the microphone's settings changed during the recording")
+            }
+            Self::Other(why) => f.write_str(why),
+        }
+    }
+}
+
+impl From<String> for Failure {
+    fn from(why: String) -> Self {
+        Self::Other(why)
+    }
+}
+
 /// `pw-cat` recording `microphone` at the voice file's rate.
 fn recorder(microphone: &str) -> BigSubprocessSpec {
     crate::services::recording(microphone, 16_000, "biglinux-voice-print")
@@ -167,13 +212,13 @@ fn wait_unfiltered(microphone: &str) -> Result<(), String> {
 /// Refuse a take of `microphone` when its filters came back while it was
 /// heard, as a setting changed meanwhile brings them: they stay until the
 /// recording ends, so one look at its end tells.
-fn heard_unfiltered(microphone: &str) -> Result<(), String> {
+fn heard_unfiltered(microphone: &str) -> Result<(), Failure> {
     match mirror::wait_told(microphone, Duration::ZERO, |told| {
         told.graph == ORIGINAL_GRAPH
     }) {
         Ok(Some(_)) => Ok(()),
-        Ok(None) => Err("the microphone's settings changed during the recording".into()),
-        Err(e) => Err(e.to_string()),
+        Ok(None) => Err(Failure::SettingsChanged),
+        Err(e) => Err(Failure::Other(e.to_string())),
     }
 }
 
@@ -195,8 +240,10 @@ fn listen(
     child: &mut BigSubprocessChild,
     stop: &AtomicBool,
     progress: &mut dyn FnMut(Progress),
-) -> Result<Option<Take>, String> {
-    let mut audio = child.take_stdout().ok_or("pw-cat has no output")?;
+) -> Result<Option<Take>, Failure> {
+    let mut audio = child
+        .take_stdout()
+        .ok_or_else(|| "pw-cat has no output".to_owned())?;
     let mut take = Take::new();
     // Bytes short of a sample, and samples short of a chunk.
     let mut pending: Vec<u8> = Vec::new();
@@ -210,7 +257,7 @@ fn listen(
         }
         let waited = started.elapsed();
         if take.heard == 0 && waited >= NO_AUDIO {
-            return Err("the microphone sent no audio".into());
+            return Err(Failure::NoAudio("the microphone sent no audio"));
         }
         // Audio that arrives late does not stretch the recording.
         if waited >= patience {
@@ -221,7 +268,7 @@ fn listen(
         }
         let read = audio.read(&mut buffer).map_err(|e| e.to_string())?;
         if read == 0 {
-            return Err("pw-cat stopped recording".into());
+            return Err(Failure::NoAudio("pw-cat stopped recording"));
         }
         pending.extend_from_slice(&buffer[..read]);
         let (samples, _) = pending.as_chunks::<4>();
@@ -256,7 +303,7 @@ pub(super) fn lock() -> std::io::Result<crate::config::storage::SettingsLock> {
     .map_err(|e| match e.kind() {
         std::io::ErrorKind::WouldBlock => std::io::Error::new(
             std::io::ErrorKind::ResourceBusy,
-            "another voice recording is running",
+            bigsound_core::Error::VoiceRecording,
         ),
         _ => e,
     })
@@ -278,29 +325,37 @@ pub fn record(
     microphone: &str,
     stop: &AtomicBool,
     progress: &mut dyn FnMut(Progress),
-) -> Result<Ended, String> {
+) -> Result<Ended, Failure> {
     let (sources, _) = crate::services::pipewire::snapshot_sources();
     if !sources.iter().any(|source| source.node_name == microphone) {
-        return Err(format!(
+        return Err(Failure::Other(format!(
             "{microphone} is no real microphone of this session"
-        ));
+        )));
     }
-    let voice = super::voice_file().ok_or("no data directory to keep the voice in")?;
+    let voice =
+        super::voice_file().ok_or_else(|| "no data directory to keep the voice in".to_owned())?;
     // Held from the unfiltered graph to its restoration: a second recording
     // would have its take filtered by the first one's restore.
-    let _recording = lock().map_err(|e| e.to_string())?;
+    let _recording = lock().map_err(|e| match e.kind() {
+        io::ErrorKind::ResourceBusy => Failure::Running,
+        _ => Failure::Other(e.to_string()),
+    })?;
     let key = mirror::script_key(microphone);
     let filtered = key.is_some();
     let recorded = mirror::publish_for_voice_recording(key.as_deref())
-        .map_err(|e| e.to_string())
+        .map_err(|e| Failure::Other(e.to_string()))
         .and_then(|()| {
             if filtered {
-                wait_unfiltered(microphone)
+                wait_unfiltered(microphone).map_err(Failure::Other)
             } else {
                 Ok(())
             }
         })
-        .and_then(|()| recorder(microphone).spawn().map_err(|e| e.to_string()))
+        .and_then(|()| {
+            recorder(microphone)
+                .spawn()
+                .map_err(|e| Failure::Other(e.to_string()))
+        })
         .and_then(|mut child| {
             let heard = listen(&mut child, stop, progress);
             // A child that already exited has nothing to kill.
@@ -319,7 +374,7 @@ pub fn record(
             }
             Some(take) => save_voice(&voice, &take.voice)
                 .map(|()| Ended::Saved(take.progress().voice_seconds))
-                .map_err(|e| format!("{}: {e}", voice.display())),
+                .map_err(|e| Failure::Other(format!("{}: {e}", voice.display()))),
         });
     let restored = mirror::publish_mirror().map_err(|e| {
         format!("the microphones still play as during the recording until the next change: {e}")

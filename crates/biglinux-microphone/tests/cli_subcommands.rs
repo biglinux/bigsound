@@ -198,22 +198,26 @@ fn settings_dump_returns_pretty_json() {
     }
 }
 
-/// The error names the file in the words BigSound's window reads as a
-/// damaged file (core's state_files.rs).
+/// The error names the file in the words core's `Error::damaged` reads back.
 #[test]
 fn corrupt_settings_reported_and_kept() {
     let dir = tempdir().unwrap();
     let path = dir.path().join("biglinux-microphone/settings.json");
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(&path, "{broken").unwrap();
-    let damaged = format!("error: {} cannot be read (", path.display());
-    for args in [&["settings"][..], &["defaults"][..], &["apply"][..]] {
+    let damaged = format!("{} cannot be read (", path.display());
+    for args in [
+        &["settings"][..],
+        &["defaults"][..],
+        &["apply"][..],
+        &["microphone", "render", "mic"][..],
+    ] {
         let out = run(args, dir.path());
         // The status the reconcile unit does not restart on.
         assert_eq!(out.status.code(), Some(17), "{args:?}");
         assert!(out.stdout.is_empty(), "{args:?}");
         let stderr = String::from_utf8_lossy(&out.stderr);
-        assert!(stderr.starts_with(&damaged), "{args:?}: {stderr}");
+        assert!(stderr.contains(&damaged), "{args:?}: {stderr}");
         assert!(
             stderr
                 .trim_end()
@@ -271,7 +275,7 @@ fn damaged_chains_reported() {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(&path, "{broken").unwrap();
     let out = run(&["microphone", "show", "alsa_input.internal"], dir.path());
-    assert_eq!(out.status.code(), Some(1));
+    assert_eq!(out.status.code(), Some(17));
     assert!(out.stdout.is_empty());
     assert!(String::from_utf8_lossy(&out.stderr).contains("microphone-chains.json"));
     assert_eq!(std::fs::read_to_string(path).unwrap(), "{broken");
@@ -519,7 +523,7 @@ fn delete_refused_while_recording() {
     lock.lock().unwrap();
     let out = run(&["voice-print", "delete"], dir.path());
     let stderr = String::from_utf8_lossy(&out.stderr);
-    assert_eq!(out.status.code(), Some(1), "{stderr}");
+    assert_eq!(out.status.code(), Some(18), "{stderr}");
     assert!(
         stderr.contains("another voice recording is running"),
         "{stderr}"

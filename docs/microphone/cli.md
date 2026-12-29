@@ -54,7 +54,8 @@ BigSound's mirror, which WirePlumber's script plays.
 | 14 | `voice-print record` was cancelled; the earlier voice stays |
 | 15 | Another program holds the lock of the settings, or another `calibrate` runs: nothing was saved, try again. A `calibrate` that could not save may have changed the microphone's volume already, and says so |
 | 16 | The settings are saved, but the microphones do not follow them yet; `apply` publishes them again |
-| 17 | The settings file cannot be read: nothing changed; mend the file or move it away |
+| 17 | A settings file cannot be read: nothing changed; mend the file the line on standard error names, or move it away |
+| 18 | Another program is recording the voice: nothing changed, try again when it ends |
 
 ## The keys `set` writes
 

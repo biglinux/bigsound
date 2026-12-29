@@ -431,6 +431,13 @@ impl Devices {
 
     /// Show a reading of the graph, or that there is none.
     pub fn show(self: &Rc<Self>, graph: Option<&Graph>) {
+        self.show_devices(graph, false);
+    }
+
+    /// Show the devices of `graph`; `again` after a new state, which alone
+    /// moves back a control the person changed: the last one would undo a
+    /// change still being written.
+    fn show_devices(self: &Rc<Self>, graph: Option<&Graph>, again: bool) {
         let output = self.kind == NodeKind::Sink;
         let Some(graph) = graph else {
             self.placeholder.set_text(&tr(
@@ -469,7 +476,7 @@ impl Devices {
         // A node id is reused once its node goes: no mark outlives it.
         marks.keep_only(&ids);
         for (device, node) in self.devices.borrow().iter().zip(&nodes) {
-            device.show(graph, node, in_use == Some(node.id), &state);
+            device.show(graph, node, in_use == Some(node.id), &state, again);
             if !device.clips() {
                 marks.reset(node.id);
             }
@@ -572,7 +579,7 @@ impl Devices {
     pub fn sync(self: &Rc<Self>, state: &State) {
         self.state.replace(state.clone());
         if let Some(audio) = self.audio.upgrade() {
-            self.show(audio.graph().as_ref());
+            self.show_devices(audio.graph().as_ref(), true);
         }
     }
 

@@ -205,7 +205,8 @@ impl Leveling {
     }
 
     /// Show how the app levels the microphone `name`, called `device`, at
-    /// `percent` and `muted` or not, `in_use` or not, as `state` tells.
+    /// `percent` and `muted` or not, `in_use` or not, as `state` tells, a new
+    /// one when `again`.
     pub(super) fn show(
         &self,
         name: &str,
@@ -213,6 +214,7 @@ impl Leveling {
         (percent, muted): (f64, bool),
         in_use: bool,
         state: &State,
+        again: bool,
     ) {
         self.microphone
             .replace((name.to_owned(), device.to_owned()));
@@ -236,7 +238,7 @@ impl Leveling {
         };
         self.adjusted.set_subtitle(&subtitle);
         self.adjust.set_sensitive(!muted);
-        self.show_automatic(name, percent, in_use, leveling);
+        self.show_automatic(name, percent, in_use, leveling, again);
         // With the settings unread, the switch would show a default as the
         // person's choice.
         let read = state.levels_error.is_none();
@@ -248,8 +250,9 @@ impl Leveling {
     }
 
     /// The automatic volume of the microphone `name` at `percent`, `in_use` or
-    /// not, as the app levels it.
-    fn show_automatic(&self, name: &str, percent: f64, in_use: bool, leveling: Kept) {
+    /// not, as the app levels it; the switches move only when that changes or
+    /// `again`.
+    fn show_automatic(&self, name: &str, percent: f64, in_use: bool, leveling: Kept, again: bool) {
         let fresh = self
             .shown
             .borrow()
@@ -269,11 +272,13 @@ impl Leveling {
             self.high.set_value(high.round());
             self.shown.replace(Some((name.to_owned(), leveling)));
         }
-        big_gtk_kit::switch::set_active(&self.automatic, leveling.automatic);
-        self.limits_row.set_visible(leveling.automatic);
-        let limited = leveling.range.is_some();
-        if self.limits_row.enables_expansion() != limited {
-            self.limits_row.set_enable_expansion(limited);
+        if fresh || again {
+            big_gtk_kit::switch::set_active(&self.automatic, leveling.automatic);
+            self.limits_row.set_visible(leveling.automatic);
+            let limited = leveling.range.is_some();
+            if self.limits_row.enables_expansion() != limited {
+                self.limits_row.set_enable_expansion(limited);
+            }
         }
         self.updating.set(false);
         let subtitle = if leveling.automatic {

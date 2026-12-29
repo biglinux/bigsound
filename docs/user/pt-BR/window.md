@@ -65,7 +65,7 @@ controles voltam ao que as configurações guardam.
 
 ## Ouvir
 
-![Página Ouvir: Alto-falantes sobre a cor de destaque com Escolher outro, o selo e o nível em blocos, o volume, Ajustar à minha audição e Equalizador, Tipo de aparelho e Modo noite, Ajustar ao meu gosto e Ajustes de cada saída](../../../assets/screenshots/main-light.png)
+![Ouvir, em inglês: os alto-falantes tocando uma chamada, com o nível do som e o volume, Ajustar à minha audição, Equalizador, Otimizado para Alto-falantes do notebook, Modo noite e Ajustar ao meu gosto](../../../assets/screenshots/main-light.png)
 
 Ouvir junta onde o som toca e como ele soa. O primeiro cartão tem o
 mesmo formato do de Falar: sobre a cor de destaque, o nome da saída em uso
@@ -182,7 +182,7 @@ Por fim vêm **Ajustar ao meu gosto**, que abre a página descrita abaixo, e
 
 ## Ajustar ao meu gosto
 
-![Ajustar ao meu gosto: a saída em uso, Vozes e volume, Grave, e Som envolvente com os ajustes finos](../../../assets/screenshots/advanced-light.png)
+![Ajustar ao meu gosto, em inglês: a saída em uso, Vozes e volume, Grave, e Som envolvente com os ajustes finos](../../../assets/screenshots/advanced-light.png)
 
 A página é da saída em uso, com o nome dela no alto sobre **Tudo no
 normal** ou o que você mudou, com **Voltar ao normal**. Cada som aparece
@@ -216,7 +216,7 @@ delas aceita digitação.
 
 ## Falar
 
-![Página Falar: Microfone interno com Escolher outro sobre a cor de destaque, Pronto e o nível em blocos, Volume, Nivelar, os botões Ouvir minha voz, Ajustar volume e Equalizador; depois Reduzir ruído de fundo com a intensidade e a detecção de voz, Reduzir eco do ambiente e Só a minha voz](../../../assets/screenshots/speak-light.png)
+![Falar, em inglês: o microfone interno pronto, o volume, Ajustar o volume automaticamente, Nivelar, Ouvir minha voz, Ajustar volume, Equalizador e Reduzir ruído de fundo](../../../assets/screenshots/speak-light.png)
 
 Falar é a página do microfone em uso; o título dela é **Entrada de
 áudio**. O primeiro cartão mostra o nome do microfone, como "Microfone
@@ -377,6 +377,8 @@ uma faz ao som está em
 
 ## Equalizador
 
+![Equalizador, em inglês: doze pontos em uma curva plana sobre o espectro da música que toca, e a frequência e o ganho do primeiro ponto](../../../assets/screenshots/equalizer-light.png)
+
 **Equalizador**, em Ajustar ao meu gosto, abre esta página. Doze pontos,
 de 32 Hz a 16 kHz, cada um de −20 a +20 dB, sobre a curva que eles formam e
 o espectro ao vivo do som que sai, já equalizado. A curva passa por cada
@@ -421,7 +423,7 @@ continuam valendo. Desligada ou removida, a curva volta.
 
 ## Programas
 
-![Página Programas: os cartões de Jogo, de Rádio com a capa e a faixa que toca e de Notificações do computador, e o de um gravador](../../../assets/screenshots/programs-light.png)
+![Programas, em inglês: uma chamada de vídeo e um rádio tocando, com a capa da faixa, as notificações do computador e um gravador usando o microfone](../../../assets/screenshots/programs-light.png)
 
 **Tocando** tem um cartão por programa que toca, na ordem em que começaram,
 e **Notificações do computador** no fim. **Usando o microfone** aparece quando algum
@@ -613,7 +615,7 @@ minimizada, ou em outra página, nada é medido.
 
 ## Dispositivos
 
-![Página Dispositivos: os cartões de TV ou monitor, Áudio interno, Fone Bluetooth com o codec e a chave do microfone e Conectar um fone Bluetooth](../../../assets/screenshots/devices-light.png)
+![Dispositivos, em inglês: áudio interno, TV ou monitor, fone Bluetooth com o codec e a chave do microfone, e Conectar um fone Bluetooth](../../../assets/screenshots/devices-light.png)
 
 Quem chega por **Não achou seu aparelho?**, no fim da lista de **Escolher
 outro** de Ouvir ou de Falar, vê no alto, acima dos cartões, **Procurando um

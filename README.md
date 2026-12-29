@@ -2,7 +2,7 @@
 
 Fuller, clearer sound on any BigLinux speaker or headphones, and a noise-free microphone, without switching outputs.
 
-![BigSound window on Listen: Speakers with Choose another, the level, the volume, Adjust to my hearing and Equalizer, Type of device and Night mode, and Adjust to my taste](assets/screenshots/main-light.png)
+![BigSound on Listen: the speakers playing a call, their volume, Adjust to my hearing, Equalizer, Optimized for Laptop speakers and Night mode](assets/screenshots/main-light.png)
 
 - Bass that small speakers can play and crisper treble, tuned to the kind of
   device: laptop, headphones, Bluetooth, TV or loudspeakers.

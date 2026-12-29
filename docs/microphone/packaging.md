@@ -26,7 +26,7 @@ Earlier packages shipped a Python window: `/usr/bin/biglinux-microphone`,
 `/usr/lib/biglinux-microphone`, `/usr/share/biglinux-microphone`, and the
 desktop entry, metainfo and icon of `br.com.biglinux.microphone`. The package
 owned every one of them, so pacman removes them on upgrade, and the recipe
-test (`crates/biglinux-microphone/tests/wireplumber_policy.rs`) fails if
+test (`crates/biglinux-microphone/tests/package.rs`) fails if
 `package()` installs one again. The settings in
 `~/.config/biglinux-microphone` stay: the engine reads them.
 

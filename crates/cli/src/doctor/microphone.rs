@@ -4,7 +4,7 @@
 
 use super::{Report, printable};
 use biglinux_microphone::config::{AppSettings, NoiseModel};
-use biglinux_microphone::services::{latency, microphone, mirror, reconcile};
+use biglinux_microphone::services::{latency, microphone, mirror, status};
 use serde_json::json;
 
 /// Check `microphone.in-use`: the microphone the engine filters, from `dump`
@@ -22,7 +22,7 @@ pub(super) fn check_microphone(report: &mut Report, dump: Option<&[serde_json::V
             );
         }
     };
-    let running = reconcile::status(&shared)["effective_model"]
+    let running = status::report(&shared)["effective_model"]
         .as_u64()
         .and_then(|id| u8::try_from(id).ok())
         .map(NoiseModel::from);

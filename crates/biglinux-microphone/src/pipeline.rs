@@ -4,8 +4,6 @@
 //! releases left in the account.
 
 pub mod capture;
-mod echo_cancel;
-mod gain_safety;
 mod migration;
 pub mod voice_filter;
 
@@ -18,9 +16,19 @@ use big_os_kit::storage::atomic_write_private;
 use log::{debug, info};
 
 pub use capture::{ai_node_in_mic_chain, cascade_mic_off, mic_chain_wanted};
-pub(crate) use echo_cancel::AEC_NODE_LATENCY;
-pub use echo_cancel::{EC_CAPTURE_NODE_NAME, EC_SOURCE_NAME};
 pub use voice_filter::OUTPUT_NODE_NAME;
+
+/// `node.name` of the echo canceler's source, the smart filter of the
+/// microphone it captures. BigSound's script loads the canceler
+/// (`bigsound.echo-cancel` in `configs/wireplumber/80-bigsound.conf.in`).
+pub const EC_SOURCE_NAME: &str = "echo-cancel-source";
+/// The canceler's capture stream, which WirePlumber links to that
+/// microphone.
+pub const EC_CAPTURE_NODE_NAME: &str = "echo-cancel-capture";
+/// `node.latency` the microphone's measurements assume of a chain node
+/// (block-agnostic LADSPA, so any value is safe). The canceler's own
+/// quantum is pinned separately to its block.
+pub(crate) const AEC_NODE_LATENCY: &str = "960/48000";
 
 /// Where the app keeps its own files beside the settings.
 fn args_dir() -> PathBuf {

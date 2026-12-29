@@ -7,10 +7,8 @@ use std::time::Duration;
 
 use biglinux_microphone::config::{AppSettings, DeviceCalibration, MicrophoneChain, shared_view};
 use biglinux_microphone::pipeline;
-use biglinux_microphone::services::pipewire::{
-    recover_capture, snapshot_sources, start_level_daemon,
-};
-use biglinux_microphone::services::{listen_back, mirror, voice_print};
+use biglinux_microphone::services::pipewire::{recover_capture, snapshot_sources};
+use biglinux_microphone::services::{level_daemon, listen_back, mirror, status, voice_print};
 use bigsound_core::microphone_chains::{
     EXIT_BUSY, EXIT_DAMAGED, EXIT_UNPUBLISHED, EXIT_VOICE_RECORDING,
 };
@@ -452,7 +450,7 @@ fn defaults() -> ExitCode {
     if let Err(error) = first_start.save() {
         return exit_with_error(&format!("defaults: {error}"));
     }
-    biglinux_microphone::services::reconcile::apply();
+    run_level_daemon();
     ExitCode::SUCCESS
 }
 
@@ -591,7 +589,7 @@ fn save_calibration(
 /// Start the level daemon, which reads the settings itself; a failure is
 /// only a warning, as they are saved.
 fn run_level_daemon() {
-    if let Err(error) = start_level_daemon() {
+    if let Err(error) = level_daemon::start() {
         eprintln!("warning: the level daemon could not be started: {error}");
     }
 }
@@ -911,7 +909,7 @@ fn print_status() -> ExitCode {
         Ok(settings) => settings,
         Err(error) => return io_failed(&error),
     };
-    let result = biglinux_microphone::services::reconcile::status(&settings);
+    let result = status::report(&settings);
     println!("{result}");
     ExitCode::SUCCESS
 }

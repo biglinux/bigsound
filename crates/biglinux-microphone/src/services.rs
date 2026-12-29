@@ -54,8 +54,8 @@ pub mod microphone;
 /// The microphones' entries published into BigSound's mirror.
 pub mod mirror;
 
-/// Shared verified apply path for all application surfaces.
-pub mod reconcile;
+pub mod level_daemon;
+pub mod status;
 
 pub mod latency;
 

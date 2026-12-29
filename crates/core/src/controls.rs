@@ -62,7 +62,7 @@ pub const PARAMS: &[(&str, &[&str], Control)] = &[
     (HRTF_AMOUNT, &HRTF_GAINS, hrtf::AMOUNT),
     (VOICE, &VOICE_PORTS, VOICE_SHARE),
     // The angle chooses the impulse responses a graph loads, not a graph
-    // control (see `reconcile::device_entry`).
+    // control (see `metadata::device_entry`).
     (AZIMUTH, &[], hrtf::AZIMUTH),
     (ELEVATION, &[], hrtf::ELEVATION),
     (POINT_CONTROLS[0][0], &[POINT_PORTS[0][0]], point_freq(0)),

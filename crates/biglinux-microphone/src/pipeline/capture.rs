@@ -44,7 +44,7 @@ use crate::config::{
 };
 use crate::services::audio_monitor::BeforeEvening;
 use big_eq::parametric::{BAND_PORTS, PREAMP_PORT};
-use bigsound_core::microphone_chains::voice_bands;
+use bigsound_core::microphone_chains::{LIMIT_CEILING_DB, voice_bands};
 
 /// The graph of BigSound's filters, in an entry's `graph`.
 pub const VOICE_GRAPH: &str = "voice";
@@ -419,6 +419,9 @@ pub(crate) fn even_undo(
     BeforeEvening::new(sample_rate as f32, even_share(compressor) as f32, node_name)
 }
 
+/// Short enough that a limited syllable does not duck the next one.
+const LIMIT_RELEASE_MS: f64 = 100.0;
+
 /// The compressor and gain safety as BigLoud: the slider as Even out, and gain
 /// safety as its limiter. `processing.lua` turns its `ride` on where the
 /// automatic volume is.
@@ -430,9 +433,9 @@ fn loudness_controls(compressor: CompressorConfig, safety: GainSafety) -> [(&'st
     [
         ("amount", 0.0),
         ("even", even_share(compressor)),
-        ("ceiling_db", super::gain_safety::CEILING_DB),
+        ("ceiling_db", LIMIT_CEILING_DB),
         ("mix", 1.0),
-        ("release_ms", super::gain_safety::RELEASE_S * 1000.0),
+        ("release_ms", LIMIT_RELEASE_MS),
         ("limiter", limiter),
     ]
 }

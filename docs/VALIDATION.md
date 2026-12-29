@@ -57,7 +57,7 @@ python3 scripts/test-gui.py --target target/release --theme light
 ```
 
 It needs `big-shot` for the captures, `libei`, a C compiler with the PipeWire
-headers, PyGObject with `Atspi-2.0`, python-dbus and the `pt_BR.UTF-8` locale.
+headers, PyGObject with `Atspi-2.0` and the `pt_BR.UTF-8` locale.
 The captures go to `validation-output/gui`, or to the folder in `--capture`.
 
 `scripts/fake-card.c` gives the private PipeWire three sound cards as a session

@@ -35,7 +35,6 @@ from gui_atspi import (
     actionable,
     click,
     drag,
-    eis_input,
     press,
     pressed,
     routing,
@@ -45,6 +44,7 @@ from gui_atspi import (
 )
 from gui_atspi import center as on_screen
 from gui_help import answer_alert, help_dialogs
+from gui_input import Input
 from gui_service_states import service_states
 
 APP_ID = 'com.bigcommunity.BigSound'
@@ -195,7 +195,7 @@ def wheel_over_slider(view):
     def value(name):
         return accessible(name, 'slider').get_value_iface().get_current_value()
 
-    with eis_input().Keyboard() as keys:
+    with Input() as keys:
         # The compositor centers the window; the click below lands on the
         # slider only if it does, which the focus it takes proves.
         width, height = keys.screen()
@@ -339,7 +339,7 @@ def devices_tab_order():
     modes = [node for node in accessibles(None, 'toggle button') if node.get_name().startswith('Modo de ')]
     reading = [node.get_name() for node in sorted(modes, key=top_left)]
     first = reading[0]
-    with eis_input().Keyboard() as keys:
+    with Input() as keys:
         # A list closed with Escape leaves the focus on its button.
         press(first, 'toggle button')
         wait_for(lambda: accessible('Desligado', 'list item'), 'the list of modes')
@@ -668,7 +668,7 @@ def programs_page(gui, work):
     # What the person does on a card goes on while another program comes and goes.
     game = accessible('Volume de Jogo', 'slider')
     kept = lambda: game.get_state_set().contains(Atspi.StateType.FOCUSED)
-    with eis_input().Keyboard() as keys:
+    with Input() as keys:
         for _ in range(60):
             if kept():
                 break
@@ -816,7 +816,7 @@ def programs_tab_order(radio_levels):
              'Gravar de: Microfone interno', 'Mudo de gravação do Gravador', 'Volume de gravação do Gravador',
              'Volume de gravação do Gravador, em porcentagem', 'Volume de cada lado de gravação do Gravador']
     reached = []
-    with eis_input().Keyboard() as keys:
+    with Input() as keys:
         press('Trocar onde Jogo toca', 'toggle button')
         wait_for(lambda: accessible('TV ou monitor', 'radio menu item'), 'the list of outputs')
         keys.press('Escape')
@@ -1061,7 +1061,7 @@ def microphone_chain(gui, work):
              'the drag in the file once it rests')
     captures.append(shot('microphone-chain-own'))
 
-    with eis_input().Keyboard() as keys:
+    with Input() as keys:
         press('Voltar ao padrão de Microfone interno', 'button')
         wait_for(lambda: accessible('Segue os filtros de todos os microfones', 'label'), 'following the app again')
         assert kept() == set() and entry() is None, (kept(), entry())
@@ -1279,7 +1279,7 @@ def keeps_on_escape(question, *openers):
     """Escape on `question` keeps things as they are and gives the focus back
     to one of the buttons `openers`."""
     wait_for(lambda: accessible(question, 'label'), question)
-    with eis_input().Keyboard() as keys:
+    with Input() as keys:
         keys.press('Escape')
     wait_for(lambda: accessible(question, 'label') is None, f'{question} closed')
     wait_for(lambda: any(node.get_state_set().contains(Atspi.StateType.FOCUSED)
@@ -1449,7 +1449,7 @@ def noise_filter(choice):
 def speak_tab_order():
     """From Change, Tab reaches every control of Speak in the order they
     show, the silence's switch last."""
-    with eis_input().Keyboard() as keys:
+    with Input() as keys:
         press('Escolher outro microfone', 'toggle button')
         wait_for(lambda: accessible('Falar por', 'label'), 'the list of microphones')
         keys.press('Escape')
@@ -1623,7 +1623,7 @@ def speak_page(gui, work):
     view('input-view')
     press('Ajustar volume', 'button')
     wait_for(lambda: accessible('Ajuste o volume para sua voz', 'label'), 'Adjust volume from Speak')
-    with eis_input().Keyboard() as keys:
+    with Input() as keys:
         keys.press('Escape')
     wait_for(lambda: accessible('Ajuste o volume para sua voz', 'label') is None, 'the dialog closed')
     press('Ouvir Microfone interno', 'toggle button')
@@ -1638,7 +1638,7 @@ def speak_page(gui, work):
     click(wait_for(lambda: accessible('Ponto 1', 'slider'), 'the voice equalizer\'s points'))
     time.sleep(1)
     assert saved('equalizer', 'preset') == 'flat', 'a press shaped the curve'
-    with eis_input().Keyboard() as keys:
+    with Input() as keys:
         keys.press('Up')
     wait_for(lambda: saved('equalizer', 'preset') == 'custom', 'the shaped curve in the settings')
     wait_for(lambda: saved('equalizer', 'points')[0]['gain'] == 0.5, 'point 1 raised half a dB')
@@ -1816,7 +1816,7 @@ def only_my_voice(gui, work):
     flag('short', False)
     press('Tentar de novo', 'button')
     wait_for(lambda: accessible('Sua voz foi gravada', 'label'), 'recorded on trying again')
-    with eis_input().Keyboard() as keys:
+    with Input() as keys:
         keys.press('Escape')
     wait_for(lambda: accessible('Sua voz foi gravada', 'label') is None, 'the dialog closed')
     assert on('Só a minha voz') and chosen.exists(), 'Escape leaves Only my voice on'
@@ -2165,7 +2165,7 @@ def hearing_test(gui, work):
     for _ in range(6):
         if accessible('Mais forte: Agudos (4 kHz)', 'button'):
             break
-        with eis_input().Keyboard() as keys:
+        with Input() as keys:
             keys.press('Right')
         time.sleep(.3)
     def boosts():
@@ -2256,7 +2256,7 @@ def play_together(gui, work):
                                   if node.get_state_set().contains(Atspi.StateType.FOCUSED)), None),
                     'the focus on a check box')
     assert name != 'Alto-falantes', 'the focus on an output not in use'
-    with eis_input().Keyboard() as keys:
+    with Input() as keys:
         keys.press('Space')
         outputs = wait_for(lambda: len(kept().get('outputs') or []) == 2 and kept()['outputs'],
                            'two outputs in the files as soon as it is checked')
@@ -2280,7 +2280,7 @@ def play_together(gui, work):
     # A check box offers a screen reader no action: the pointer unchecks it.
     click(accessible(name, 'check box'))
     wait_for(lambda: not kept().get('outputs'), 'one place again as soon as it is unchecked')
-    with eis_input().Keyboard() as keys:
+    with Input() as keys:
         keys.press('Escape')
     wait_for(lambda: accessible('2 lugares', 'label') is None, 'one place again')
     wait_for(lambda: linked_to(gui.run, 'radio', SINK) and not linked_to(gui.run, 'radio', other),
@@ -2305,7 +2305,7 @@ def play_together(gui, work):
              and checked(name) and not checked('Alto-falantes'), 'the other output alone, checked')
     gui.run(['pactl', 'set-default-sink', SINK])
     wait_for(lambda: checked('Alto-falantes') and not checked(name), 'the speakers alone again')
-    with eis_input().Keyboard() as keys:
+    with Input() as keys:
         keys.press('Escape')
     wait_for(lambda: accessible('Tocar em vários lugares', 'label') is None, 'the list closed')
     return captures
@@ -2682,7 +2682,7 @@ def listen_tab_order():
     """From Choose another, Tab reaches every control of Listen in the order
     they show: the volume and the tiles of the first card, Change on the
     type of device, Night mode, then Adjust to my taste and each output's settings."""
-    with eis_input().Keyboard() as keys:
+    with Input() as keys:
         press('Escolher outra saída de som', 'toggle button')
         wait_for(lambda: accessible('Tocar em', 'label'), 'the list of outputs')
         keys.press('Escape')
@@ -2745,7 +2745,7 @@ def listen_pages(gui):
     point = accessible('Ponto 7', 'slider')
     frame = next(accessibles(None, 'frame')).get_extents(Atspi.CoordType.WINDOW)
     box = point.get_extents(Atspi.CoordType.WINDOW)
-    with eis_input().Keyboard() as keys:
+    with Input() as keys:
         width, height = keys.screen()
         left, top = (width - frame.width) // 2, (height - frame.height) // 2
         x, y = left + box.x + box.width // 2, top + box.y + box.height // 2
@@ -2764,7 +2764,7 @@ def listen_pages(gui):
     value.set_current_value(3.0)
     wait_for(lambda: float(cli('get', 'bigeq:7_gain')) == 3.0, 'the value set saved as the gain')
     # A double click puts the gain back to 0 dB.
-    with eis_input().Keyboard() as keys:
+    with Input() as keys:
         keys.click(*on_screen(accessible('Ponto 7', 'slider'), keys), times=2)
     wait_for(lambda: float(cli('get', 'bigeq:7_gain')) == 0.0, 'a double click back to 0 dB')
     # Points closer than their handles: a press beside point 11 takes it,
@@ -2772,7 +2772,7 @@ def listen_pages(gui):
     # the left of where they are drawn, by the card's padding, which only
     # moves this press further from point 12.
     cli('set', 'bigeq:11_freq', '14500')
-    with eis_input().Keyboard() as keys:
+    with Input() as keys:
         def across():
             return on_screen(accessible('Ponto 12', 'slider'), keys)[0] - on_screen(accessible('Ponto 11', 'slider'), keys)[0]
 
@@ -2809,7 +2809,7 @@ def choose_in_dialog(title, file):
     cell = wait_for(lambda: next(accessibles(file, 'table cell')), file)
     frame = dialog.get_extents(Atspi.CoordType.WINDOW)
     box = cell.get_extents(Atspi.CoordType.WINDOW)
-    with eis_input().Keyboard() as keys:
+    with Input() as keys:
         width, height = keys.screen()
         keys.click((width - frame.width) // 2 + box.x + box.width // 2,
                    (height - frame.height) // 2 + box.y + box.height // 2)
@@ -3048,7 +3048,7 @@ def multichannel_output(gui):
     receiver = routing.RECEIVER
     view('listen-view')
     # The control that goes gives the focus to one that stays.
-    with eis_input().Keyboard() as keys:
+    with Input() as keys:
         for _ in range(60):
             if ('toggle button', 'Trocar') in focused_controls(keys, 1):
                 break

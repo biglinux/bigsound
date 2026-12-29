@@ -3,7 +3,6 @@ AT-SPI, and with real input through the compositor's EIS where a control
 offers a screen reader no action. test-gui.py drives the window with them."""
 import functools
 import importlib.util
-import os
 import time
 from pathlib import Path
 
@@ -11,6 +10,7 @@ import gi
 
 gi.require_version('Atspi', '2.0')
 from gi.repository import Atspi, GLib
+from gui_input import Input
 
 spec = importlib.util.spec_from_file_location('test_routing', Path(__file__).with_name('test-routing.py'))
 routing = importlib.util.module_from_spec(spec)
@@ -83,19 +83,6 @@ def pressed(name, role):
     return node is not None and node.get_state_set().contains(Atspi.StateType.PRESSED)
 
 
-def eis_input():
-    """Real keyboard and pointer input into the hidden session through its
-    compositor's EIS: the libei client of the tooling gui-run comes from."""
-    path = (Path(os.environ.get('BIGAGENTS_TOOLS', Path.home() / '.agents'))
-            / 'skills/linux-ui-a11y/scripts/eis_input.py')
-    if not path.is_file():
-        raise SystemExit(f'{path} is missing: the wheel check sends real input through it')
-    found = importlib.util.spec_from_file_location('eis_input', path)
-    module = importlib.util.module_from_spec(found)
-    found.loader.exec_module(module)
-    return module
-
-
 def center(node, keys):
     """The middle of `node`, once it holds still, on the screen `keys`
     drives: a page slides in, and the compositor centers the window."""
@@ -119,14 +106,14 @@ def center(node, keys):
 def click(node):
     """Click the middle of `node` with the real pointer, for a control
     that offers a screen reader no action."""
-    with eis_input().Keyboard() as keys:
+    with Input() as keys:
         keys.click(*center(node, keys))
 
 
 def drag(node, dx, dy):
     """Drag from the middle of `node` by `dx`, `dy` pixels with the real
     pointer."""
-    with eis_input().Keyboard() as keys:
+    with Input() as keys:
         x, y = center(node, keys)
         keys.drag(x, y, x + dx, y + dy)
 

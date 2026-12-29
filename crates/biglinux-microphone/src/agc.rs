@@ -585,7 +585,7 @@ impl Daemon<'_> {
     /// Returns false when the microphone is no longer followed or listens to
     /// another port: [`drive`] starts over.
     fn reload_settings(&mut self) -> Result<bool, String> {
-        let settings = AppSettings::load_strict().map_err(|e| e.to_string())?;
+        let settings = AppSettings::load().map_err(|e| e.to_string())?;
         let name = &self.source.node_name;
         let calibration = calibration_for(&settings, name);
         let window = calibration.and_then(|device| device.window());
@@ -982,7 +982,7 @@ fn drive(
     let source = watch
         .actuated()
         .ok_or("no unambiguous real default microphone")?;
-    let settings = AppSettings::load_strict().map_err(|e| e.to_string())?;
+    let settings = AppSettings::load().map_err(|e| e.to_string())?;
     if !settings.mic_calibration.follows(&source.node_name) {
         // Nothing to do until the default or the settings change; most
         // changes of the graph are neither.

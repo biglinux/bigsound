@@ -215,7 +215,7 @@ pub fn chains_without_voxlock() -> Result<(), Error> {
 }
 
 fn load_settings() -> Result<AppSettings, Error> {
-    AppSettings::load_strict().map_err(|e| Error::Failed(format!("reading the microphone settings: {e}")))
+    AppSettings::load().map_err(|e| Error::Failed(format!("reading the microphone settings: {e}")))
 }
 
 /// What each microphone with its own chain of `chains`, or a curve learned

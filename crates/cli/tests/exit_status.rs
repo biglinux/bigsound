@@ -64,6 +64,27 @@ fn statuses_follow_the_table() {
     }
 }
 
+/// Guards: data loss: a damaged file is named, never read as the defaults,
+/// which an export would hand over as the person's settings.
+#[test]
+fn damaged_settings_refuse_export() {
+    let scratch = tempfile::tempdir_in(env!("CARGO_TARGET_TMPDIR")).unwrap();
+    let config = scratch.path().join("bigsound");
+    std::fs::create_dir(&config).unwrap();
+    std::fs::write(config.join("device-controls.json"), "{broken").unwrap();
+    let preset = scratch.path().join("out.bigsound.json");
+    let output = run(alone(&["profile", "export", "--current"])
+        .arg(&preset)
+        .env("XDG_CONFIG_HOME", scratch.path()));
+    let said = String::from_utf8_lossy(&output.stderr);
+    assert_eq!(output.status.code(), Some(1), "{said}");
+    assert!(
+        said.contains("device-controls.json cannot be read ("),
+        "{said}"
+    );
+    assert!(!preset.exists());
+}
+
 /// Without PipeWire a command prints nothing on stdout and says why on
 /// stderr: no server answers.
 #[test]

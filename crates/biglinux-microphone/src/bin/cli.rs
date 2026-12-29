@@ -362,7 +362,7 @@ EXIT STATUS:
 }
 
 fn dump_settings() -> ExitCode {
-    let s = match AppSettings::load_strict() {
+    let s = match AppSettings::load() {
         Ok(settings) => settings,
         Err(error) => return settings_unreadable(&error),
     };
@@ -477,7 +477,7 @@ fn defaults() -> ExitCode {
         Ok(lock) => lock,
         Err(error) => return io_failed(&error),
     };
-    let saved = match AppSettings::load_strict() {
+    let saved = match AppSettings::load() {
         Ok(settings) => settings,
         Err(error) => return settings_unreadable(&error),
     };
@@ -608,7 +608,7 @@ fn save_calibration(
     outcome: &biglinux_microphone::agc::Outcome,
 ) -> std::io::Result<biglinux_microphone::config::storage::SettingsLock> {
     let lock = biglinux_microphone::config::storage::SettingsLock::acquire()?;
-    let mut settings = AppSettings::load_strict()?;
+    let mut settings = AppSettings::load()?;
     let device = settings
         .mic_calibration
         .devices
@@ -709,7 +709,7 @@ fn change_leveling(
         Ok(lock) => lock,
         Err(error) => return io_failed(&error),
     };
-    let mut settings = match AppSettings::load_strict() {
+    let mut settings = match AppSettings::load() {
         Ok(settings) => settings,
         Err(error) => return settings_unreadable(&error),
     };
@@ -768,7 +768,7 @@ fn set_settings(pairs: &[String]) -> ExitCode {
         Ok(lock) => lock,
         Err(error) => return io_failed(&error),
     };
-    let mut settings = match AppSettings::load_strict() {
+    let mut settings = match AppSettings::load() {
         Ok(settings) => settings,
         Err(error) => return settings_unreadable(&error),
     };
@@ -786,7 +786,7 @@ fn set_settings(pairs: &[String]) -> ExitCode {
 
 /// Print the settings every microphone without its own chain follows.
 fn show_shared() -> ExitCode {
-    let settings = match AppSettings::load_strict() {
+    let settings = match AppSettings::load() {
         Ok(settings) => settings,
         Err(error) => return settings_unreadable(&error),
     };
@@ -814,7 +814,7 @@ fn render_shared(pairs: &[String]) -> ExitCode {
         Ok(sets) => sets,
         Err(code) => return code,
     };
-    let mut settings = match AppSettings::load_strict() {
+    let mut settings = match AppSettings::load() {
         Ok(settings) => settings,
         Err(error) => return settings_unreadable(&error),
     };
@@ -905,11 +905,11 @@ fn chain_sets(pairs: &[String]) -> Result<Vec<(Key, &str, &str)>, ExitCode> {
 
 /// Print the chain each microphone of `keys` plays, by key.
 fn show_chains(keys: &[String]) -> ExitCode {
-    let settings = match AppSettings::load_strict() {
+    let settings = match AppSettings::load() {
         Ok(settings) => settings,
         Err(error) => return settings_unreadable(&error),
     };
-    let chains = match bigsound_core::state_files::microphone_chains_strict() {
+    let chains = match bigsound_core::state_files::microphone_chains() {
         Ok(chains) => chains,
         Err(error) => return exit_with_error(&error.to_string()),
     };
@@ -937,7 +937,7 @@ fn show_chains(keys: &[String]) -> ExitCode {
 /// running endpoints, whether BigSound sends a program through its voice
 /// filter (`output_enabled`) and whether BigSound is installed.
 fn print_status() -> ExitCode {
-    let settings = match AppSettings::load_strict() {
+    let settings = match AppSettings::load() {
         Ok(settings) => settings,
         Err(error) => return settings_unreadable(&error),
     };
@@ -957,7 +957,7 @@ fn reconcile_saved_locked() -> ExitCode {
         Ok(guard) => guard,
         Err(error) => return io_failed(&error),
     };
-    let settings = match AppSettings::load_strict() {
+    let settings = match AppSettings::load() {
         Ok(settings) => settings,
         Err(error) => return settings_unreadable(&error),
     };

@@ -124,7 +124,7 @@ pub fn delete() -> std::io::Result<()> {
     {
         // Released before publishing: the settings' lock and BigSound's never nest.
         let _lock = SettingsLock::acquire()?;
-        let mut settings = AppSettings::load_strict()?;
+        let mut settings = AppSettings::load()?;
         if forget_voxlock(&mut settings) {
             settings.save()?;
         }

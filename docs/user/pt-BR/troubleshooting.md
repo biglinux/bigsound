@@ -42,8 +42,12 @@ som** reinicia o WirePlumber, que lê a configuração de novo.
 Se a janela não consegue ler as configurações do BigSound, ela mostra
 **Não foi possível ler as configurações do BigSound** no lugar dos controles,
 com o motivo, o que fazer e os botões **Tentar de novo** e **Relatório para
-o suporte…**. Um motivo é um BigSound mais novo ter salvo as configurações
-antes de você voltar para uma versão anterior: atualize-o de novo.
+o suporte…**. O som continua tocando como estava. Um motivo é um BigSound
+mais novo ter salvo as configurações antes de você voltar para uma versão
+anterior: atualize-o de novo. Outro é um arquivo danificado: o motivo diz o
+nome dele. Ele fica em `~/.config/bigsound`; corrija-o, ou leve-o para outra
+pasta, o que devolve ao padrão o que ele guardava, e escolha **Tentar de
+novo**.
 
 ## Não sai som
 

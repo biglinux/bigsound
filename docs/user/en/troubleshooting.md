@@ -41,8 +41,12 @@ sound service** restarts WirePlumber, which reads the configuration again.
 
 If the window cannot read BigSound's settings, it shows **Could not read
 BigSound's settings** in place of the controls, with the reason, what to
-do, and the **Try again** and **Support report…** buttons. A newer BigSound
-that saved the settings before a downgrade is one reason: update it again.
+do, and the **Try again** and **Support report…** buttons. The sound keeps
+playing as it was. A newer BigSound that saved the settings before a
+downgrade is one reason: update it again. A damaged file is another: the
+reason names it. It is in `~/.config/bigsound`; fix it, or move it to
+another folder, which takes what it kept back to the defaults, and choose
+**Try again**.
 
 ## No sound comes out
 

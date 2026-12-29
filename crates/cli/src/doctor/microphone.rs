@@ -7,11 +7,21 @@ use biglinux_microphone::config::{AppSettings, NoiseModel};
 use biglinux_microphone::services::{latency, microphone, mirror, reconcile};
 use serde_json::json;
 
-/// Check `microphone.in-use`, never a problem: the microphone the engine
-/// filters, from `dump` when `pw-dump` answered, and its noise models and
-/// estimated latency.
+/// Check `microphone.in-use`: the microphone the engine filters, from `dump`
+/// when `pw-dump` answered, and its noise models and estimated latency. A
+/// problem only while the engine's settings cannot be read.
 pub(super) fn check_microphone(report: &mut Report, dump: Option<&[serde_json::Value]>) {
-    let shared = AppSettings::load();
+    let shared = match AppSettings::load() {
+        Ok(settings) => settings,
+        Err(error) => {
+            let error = error.to_string();
+            return report.problem(
+                "microphone.in-use",
+                &format!("microphone: {error}"),
+                json!({"error": error}),
+            );
+        }
+    };
     let running = reconcile::status(&shared)["effective_model"]
         .as_u64()
         .and_then(|id| u8::try_from(id).ok())

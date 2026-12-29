@@ -151,30 +151,20 @@ fn keep_older(path: &Path, bytes: &[u8]) -> Result<(), Error> {
 }
 
 impl Files {
-    /// The files as they are on disk. A malformed file reads as its default,
-    /// which is logged; a SOFA head model whose files are gone stays chosen.
+    /// The files as they are on disk. A SOFA head model whose files are gone
+    /// stays chosen.
     ///
     /// # Errors
     ///
     /// [`Error::Newer`] when a file is of a newer version than this build
-    /// knows; [`Error::Failed`] when one cannot be read: a link, not a
-    /// regular file, or past its size limit.
+    /// knows; [`Error::Failed`], naming the file, when one cannot be parsed
+    /// or read: a link, not a regular file, or past its size limit.
     pub fn read() -> Result<Self, Error> {
-        Self::read_files(false)
-    }
-
-    /// The files as [`Files::read`] reads them; `strict`, for a writer,
-    /// refuses a malformed file instead, which saving would replace with
-    /// the default.
-    fn read_files(strict: bool) -> Result<Self, Error> {
         let enabled_path = enabled_state_path();
         let enabled_bytes = read_bytes(&enabled_path, 16)?;
-        let enabled = parse_state(
-            &enabled_path,
-            enabled_bytes.as_deref(),
-            |bytes| Ok::<_, std::convert::Infallible>(String::from_utf8_lossy(bytes).trim() != "0"),
-            strict,
-        )?
+        let enabled = parse_state(&enabled_path, enabled_bytes.as_deref(), |bytes| {
+            Ok::<_, std::convert::Infallible>(String::from_utf8_lossy(bytes).trim() != "0")
+        })?
         .unwrap_or(true);
 
         let path = adjustments_path();
@@ -182,19 +172,14 @@ impl Files {
         if let Some(bytes) = &adjustments_bytes {
             check_version(&path, bytes, crate::adjustments::VERSION)?;
         }
-        let adjustments = parse_state(
-            &path,
-            adjustments_bytes.as_deref(),
-            Adjustments::parse,
-            strict,
-        )?
-        .unwrap_or_default();
+        let adjustments = parse_state(&path, adjustments_bytes.as_deref(), Adjustments::parse)?
+            .unwrap_or_default();
 
         let programs_path = voice_programs_path();
-        let (voice_programs, programs_bytes) = read_voice_programs(&programs_path, strict)?;
+        let (voice_programs, programs_bytes) = read_voice_programs(&programs_path)?;
 
         let chains_path = microphone_chains_path();
-        let (microphone_chains, chains_bytes) = read_microphone_chains(&chains_path, strict)?;
+        let (microphone_chains, chains_bytes) = read_microphone_chains(&chains_path)?;
 
         let mut files = Self {
             enabled,
@@ -336,20 +321,14 @@ impl Files {
 /// # Errors
 ///
 /// As [`Files::read`].
-fn read_voice_programs(
-    path: &Path,
-    strict: bool,
-) -> Result<(BTreeSet<String>, Option<Vec<u8>>), Error> {
+fn read_voice_programs(path: &Path) -> Result<(BTreeSet<String>, Option<Vec<u8>>), Error> {
     let bytes = read_bytes(path, VOICE_PROGRAMS_FILE_LIMIT)?;
     if let Some(bytes) = &bytes {
         check_version(path, bytes, VOICE_PROGRAMS_VERSION)?;
     }
-    let parsed = parse_state(
-        path,
-        bytes.as_deref(),
-        |bytes| serde_json::from_slice::<VoicePrograms>(bytes),
-        strict,
-    )?;
+    let parsed = parse_state(path, bytes.as_deref(), |bytes| {
+        serde_json::from_slice::<VoicePrograms>(bytes)
+    })?;
     let programs = match parsed {
         Some(VoicePrograms::Current { programs, .. } | VoicePrograms::List(programs)) => programs,
         None => BTreeSet::new(),
@@ -362,45 +341,27 @@ fn read_voice_programs(
     Ok((valid, bytes))
 }
 
-/// The microphones' own chains as the mirror's publisher reads them: a
-/// damaged file reads as none, which is logged.
+/// The microphones' own chains as the file holds them.
 ///
 /// # Errors
 ///
 /// As [`Files::read`] for this file.
 pub fn microphone_chains() -> Result<MicrophoneChains, Error> {
-    read_microphone_chains(&microphone_chains_path(), false).map(|(chains, _)| chains)
-}
-
-/// The microphones' own chains as the file holds them, refusing a damaged
-/// file instead of reading it as none, for a reader that must not show the
-/// default as the person's choice.
-///
-/// # Errors
-///
-/// As [`Files::read`] for this file, and [`Error::Failed`] naming it when
-/// it cannot be parsed.
-pub fn microphone_chains_strict() -> Result<MicrophoneChains, Error> {
-    read_microphone_chains(&microphone_chains_path(), true).map(|(chains, _)| chains)
+    read_microphone_chains(&microphone_chains_path()).map(|(chains, _)| chains)
 }
 
 /// The microphones' chains at `path`, and the file's bytes, `None` when
-/// there is none. A malformed file reads as none, which is logged, or is
-/// refused under `strict` (see [`parse_state`]).
+/// there is none.
 ///
 /// # Errors
 ///
 /// As [`Files::read`].
-fn read_microphone_chains(
-    path: &Path,
-    strict: bool,
-) -> Result<(MicrophoneChains, Option<Vec<u8>>), Error> {
+fn read_microphone_chains(path: &Path) -> Result<(MicrophoneChains, Option<Vec<u8>>), Error> {
     let bytes = read_bytes(path, microphone_chains::FILE_LIMIT)?;
     if let Some(bytes) = &bytes {
         check_version(path, bytes, microphone_chains::VERSION)?;
     }
-    let chains =
-        parse_state(path, bytes.as_deref(), MicrophoneChains::parse, strict)?.unwrap_or_default();
+    let chains = parse_state(path, bytes.as_deref(), MicrophoneChains::parse)?.unwrap_or_default();
     Ok((chains, bytes))
 }
 
@@ -454,14 +415,14 @@ pub enum Publishing {
 /// # Errors
 ///
 /// [`Error::Busy`] when the lock is not taken within 5 s, [`Error::Newer`]
-/// for a file of a newer version (see [`Files::read`]), and the first error
-/// of `change`, writing or `publish`; after one, the files are as they were.
+/// or [`Error::Failed`] for a file it cannot read (see [`Files::read`]), and
+/// the first error of `change`, writing or `publish`; after one, the files are as they were.
 pub fn write<T>(
     change: impl FnOnce(&mut Files) -> Result<T, Error>,
     mut publish: impl FnMut(&Files, Publishing) -> Result<(), Error>,
 ) -> Result<T, Error> {
     let _lock = lock()?;
-    let mut files = Files::read_files(true)?;
+    let mut files = Files::read()?;
     let saved = change(&mut files).and_then(|done| files.save().map(|()| done));
     let done = match saved {
         Ok(done) => done,
@@ -500,33 +461,24 @@ pub(crate) fn load_state<T, E: std::fmt::Display>(
     result.ok()
 }
 
-/// State file `bytes`, read from `path`, as `parse` reads them. `None`
-/// when there were none, or when they cannot be parsed, which is logged.
+/// State file `bytes`, read from `path`, as `parse` reads them; `None` when
+/// there were none.
 ///
 /// # Errors
 ///
-/// Under `strict`, [`Error::Failed`] naming the file when it cannot be
-/// parsed: a writer would replace what it holds with the default.
+/// [`Error::Failed`] naming the file when it cannot be parsed: the default
+/// in its place would show as the person's choice, and be saved over it.
 fn parse_state<T, E: std::fmt::Display>(
     path: &Path,
     bytes: Option<&[u8]>,
     parse: impl FnOnce(&[u8]) -> Result<T, E>,
-    strict: bool,
 ) -> Result<Option<T>, Error> {
-    let Some(bytes) = bytes else {
-        return Ok(None);
-    };
-    match parse(bytes) {
-        Ok(parsed) => Ok(Some(parsed)),
-        Err(e) if strict => Err(Error::Failed(format!(
+    bytes.map(parse).transpose().map_err(|e| {
+        Error::Failed(format!(
             "{} cannot be read ({e}), so nothing was changed: fix the file or move it away",
             path.display()
-        ))),
-        Err(e) => {
-            crate::redact::warn(&format!("ignoring {}: {e}", path.display()));
-            Ok(None)
-        }
-    }
+        ))
+    })
 }
 
 /// Bounded, non-blocking read of a regular file; do not follow symlinks.
@@ -555,24 +507,23 @@ mod tests {
     }
 
     /// No file is no chain, as on installs from before them; a newer
-    /// version is refused; a malformed file reads as none, and its bytes are
-    /// kept to put back.
+    /// version and a malformed file are refused.
     #[test]
     fn microphone_chains_file_read() {
         let scratch = tempfile::tempdir().unwrap();
         let dir = scratch.path();
         let path = dir.join("microphone-chains.json");
-        let (chains, bytes) = read_microphone_chains(&path, false).unwrap();
+        let (chains, bytes) = read_microphone_chains(&path).unwrap();
         assert_eq!((chains, bytes), (MicrophoneChains::default(), None));
 
         let mut saved = MicrophoneChains::default();
         saved.set("alsa_input.usb", serde_json::Map::new()).unwrap();
         std::fs::write(&path, saved.to_json()).unwrap();
-        assert_eq!(read_microphone_chains(&path, false).unwrap().0, saved);
+        assert_eq!(read_microphone_chains(&path).unwrap().0, saved);
 
         std::fs::write(&path, br#"{"version":3,"microphones":{}}"#).unwrap();
         assert!(matches!(
-            read_microphone_chains(&path, false),
+            read_microphone_chains(&path),
             Err(Error::Newer {
                 version: 3,
                 newest: 2,
@@ -581,13 +532,17 @@ mod tests {
         ));
 
         std::fs::write(&path, br#"{"microphones":[]}"#).unwrap();
-        let (chains, bytes) = read_microphone_chains(&path, false).unwrap();
-        assert_eq!(chains, MicrophoneChains::default());
-        assert_eq!(bytes.as_deref(), Some(&br#"{"microphones":[]}"#[..]));
+        let Err(Error::Failed(said)) = read_microphone_chains(&path) else {
+            panic!("a malformed file was read");
+        };
+        assert!(
+            said.contains("microphone-chains.json cannot be read ("),
+            "{said}"
+        );
 
         std::fs::write(&path, vec![b' '; microphone_chains::FILE_LIMIT + 1]).unwrap();
         assert!(matches!(
-            read_microphone_chains(&path, false),
+            read_microphone_chains(&path),
             Err(Error::Failed(_))
         ));
     }

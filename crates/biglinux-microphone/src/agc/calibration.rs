@@ -415,7 +415,7 @@ fn claim_microphone(
 /// # Errors
 ///
 /// [`ErrorKind::WouldBlock`](std::io::ErrorKind::WouldBlock) while another
-/// pass runs, those of [`AppSettings::load_strict`], and why the pass set no
+/// pass runs, those of [`AppSettings::load`], and why the pass set no
 /// volume.
 pub fn calibrate_held(
     seconds: f64,
@@ -436,7 +436,7 @@ pub fn calibrate_held(
         ),
         _ => e,
     })?;
-    let settings = AppSettings::load_strict()?;
+    let settings = AppSettings::load()?;
     let outcome = listen(seconds, microphone, &settings, (cancel, report)).map_err(Error::other)?;
     Ok(CompletedCalibration { outcome, owner })
 }

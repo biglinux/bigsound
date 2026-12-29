@@ -26,7 +26,7 @@ use big_os_kit::storage::atomic_write_private;
 use std::io;
 use std::path::Path;
 
-use log::{debug, error};
+use log::debug;
 use serde::{Deserialize, Serialize};
 use std::fs::read_to_string;
 
@@ -93,17 +93,16 @@ impl AppSettings {
         effective
     }
 
-    /// Strict transaction read: migration, validation and normalization use
-    /// one byte snapshot. Malformed files are never converted to defaults.
-    pub fn load_strict() -> io::Result<Self> {
-        Self::load_from_strict(&settings_file())
+    /// The saved settings, a first start's where there is no file.
+    pub fn load() -> io::Result<Self> {
+        Self::load_from(&settings_file())
     }
 
     #[expect(
         clippy::disallowed_methods,
         reason = "kept: the settings file only this program writes"
     )]
-    pub fn load_from_strict(path: &Path) -> io::Result<Self> {
+    pub fn load_from(path: &Path) -> io::Result<Self> {
         let content = match read_to_string(path) {
             Ok(content) => content,
             Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(Self::default()),
@@ -167,14 +166,6 @@ impl AppSettings {
         settings.equalizer.normalize();
         settings.output_filter.equalizer.normalize();
         Ok(settings)
-    }
-
-    #[must_use]
-    pub fn load() -> Self {
-        Self::load_from_strict(&settings_file()).unwrap_or_else(|error| {
-            error!("settings: {error}");
-            Self::default()
-        })
     }
 
     /// Persist atomically through the shared storage boundary so a crash
@@ -259,7 +250,7 @@ mod tests {
     fn missing_file_returns_defaults() {
         let dir = tempdir().unwrap();
         let path = dir.path().join("nonexistent.json");
-        let s = AppSettings::load_from_strict(&path).unwrap();
+        let s = AppSettings::load_from(&path).unwrap();
         assert_eq!(s, AppSettings::default());
     }
 
@@ -272,7 +263,7 @@ mod tests {
             br#"{"quality":"best","noise_reduction":{"model":4,"strength":0.5}}"#,
         )
         .unwrap();
-        let settings = AppSettings::load_from_strict(&path).unwrap();
+        let settings = AppSettings::load_from(&path).unwrap();
         assert_eq!(settings.noise_reduction.model, NoiseModel::default());
         assert!((settings.noise_reduction.strength - 0.5).abs() < f32::EPSILON);
     }
@@ -289,11 +280,11 @@ mod tests {
                 "output_filter":{"noise_reduction":{"only_my_voice":true}}}"#,
         )
         .unwrap();
-        let settings = AppSettings::load_from_strict(&path).unwrap();
+        let settings = AppSettings::load_from(&path).unwrap();
         assert!(settings.noise_reduction.only_my_voice);
         assert!(!settings.output_filter.noise_reduction.only_my_voice);
         settings.save_to(&path).unwrap();
-        assert_eq!(AppSettings::load_from_strict(&path).unwrap(), settings);
+        assert_eq!(AppSettings::load_from(&path).unwrap(), settings);
 
         let chain = MicrophoneChain::of(&settings);
         let kept = chain.to_chain();
@@ -314,7 +305,7 @@ mod tests {
             br#"{"compressor":{"enabled":"yes"}}"#,
         ] {
             atomic_write_private(&path, damaged).unwrap();
-            let error = AppSettings::load_from_strict(&path).unwrap_err().to_string();
+            let error = AppSettings::load_from(&path).unwrap_err().to_string();
             let named = format!("{} cannot be read (", path.display());
             assert!(error.starts_with(&named), "{error}");
             assert!(
@@ -342,7 +333,7 @@ mod tests {
         };
         original.save_to(&path).unwrap();
 
-        let reloaded = AppSettings::load_from_strict(&path).unwrap();
+        let reloaded = AppSettings::load_from(&path).unwrap();
         assert_eq!(reloaded, original);
     }
 
@@ -365,7 +356,7 @@ mod tests {
         let load = |name: &str, text: String| {
             let path = dir.path().join(name);
             atomic_write_private(&path, text.as_bytes()).unwrap();
-            AppSettings::load_from_strict(&path).unwrap()
+            AppSettings::load_from(&path).unwrap()
         };
         let saved = load("saved.json", file(retired, retired_output));
         assert_eq!(saved, load("without.json", file("", "")));
@@ -373,7 +364,7 @@ mod tests {
         assert_eq!(saved.output_filter.channel_mode, OutputChannelMode::Stereo);
         let path = dir.path().join("saved.json");
         saved.save_to(&path).unwrap();
-        assert_eq!(AppSettings::load_from_strict(&path).unwrap(), saved);
+        assert_eq!(AppSettings::load_from(&path).unwrap(), saved);
     }
 
     #[test]
@@ -382,7 +373,7 @@ mod tests {
         let path = dir.path().join("partial.json");
         atomic_write_private(&path, br#"{"compressor":{"enabled":true}}"#).unwrap();
 
-        let s = AppSettings::load_from_strict(&path).unwrap();
+        let s = AppSettings::load_from(&path).unwrap();
         assert!(s.compressor.enabled);
         assert_eq!(s.noise_reduction, NoiseReductionConfig::default());
     }
@@ -400,7 +391,7 @@ mod tests {
         )
         .unwrap();
 
-        let s = AppSettings::load_from_strict(&path).unwrap();
+        let s = AppSettings::load_from(&path).unwrap();
         // Ten gains of the equalizer before points, as they played (PipeWire
         // held a boost at +20 dB), sampled at the points within ±20 dB.
         // Oracle: the bands' RBJ curve, computed apart in float64.
@@ -424,7 +415,7 @@ mod tests {
             "equalizer": {"preset": "custom", "bands": [7, 0, 0, 0, 0, 0, 0, 0, 0, 0], "points": points}
         });
         atomic_write_private(&path, file.to_string().as_bytes()).unwrap();
-        let s = AppSettings::load_from_strict(&path).unwrap();
+        let s = AppSettings::load_from(&path).unwrap();
         assert_eq!(s.equalizer.points, points);
     }
 
@@ -460,7 +451,7 @@ mod tests {
                     "bands": [5, 5, 10, 5, 0, 5, 10, 5, 0, -5]}}}}"#
             );
             atomic_write_private(&path, file.as_bytes()).unwrap();
-            let s = AppSettings::load_from_strict(&path).unwrap();
+            let s = AppSettings::load_from(&path).unwrap();
             assert_eq!(s.equalizer.preset, CUSTOM_PRESET, "enabled {enabled}");
             // Oracle: the ten bands' RBJ curve at 125 Hz, computed apart.
             assert_eq!(s.equalizer.points[2].gain, 12.1);
@@ -482,7 +473,7 @@ mod tests {
                 "bands": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}}"#,
         )
         .unwrap();
-        let s = AppSettings::load_from_strict(&path).unwrap();
+        let s = AppSettings::load_from(&path).unwrap();
         let played: Vec<(f64, f64)> = s
             .equalizer
             .points

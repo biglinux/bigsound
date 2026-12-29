@@ -40,7 +40,7 @@ pub fn user_local_wp_script_override() -> Option<PathBuf> {
 /// Run every probe; failure when any check failed.
 pub fn doctor() -> ExitCode {
     let mut report = Report::default();
-    let settings = AppSettings::load_strict();
+    let settings = AppSettings::load();
     println!(
         "biglinux-microphone-cli doctor {}\n",
         bigsound_core::VERSION

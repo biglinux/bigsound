@@ -536,16 +536,10 @@ impl Chain {
                 &tr("Filters of {device}").replace("{device}", device),
             ),
         ]);
-        // GTK names a button after its label by a relation that outranks
-        // the button's own name.
-        heading
-            .default
-            .reset_relation(gtk::AccessibleRelation::LabelledBy);
-        heading
-            .default
-            .update_property(&[gtk::accessible::Property::Label(
-                &tr("Back to the default of {target}").replace("{target}", device),
-            )]);
+        big_gtk_kit::accessible::name(
+            &heading.default,
+            &tr("Back to the default of {target}").replace("{target}", device),
+        );
         let subtitle = match (&key, &view, &state.chains_error) {
             (None, _, _) => tr("BigSound's filters do not reach this microphone"),
             (Some(_), _, Some(error)) => crate::unread_cause(error),

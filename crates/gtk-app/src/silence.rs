@@ -241,10 +241,7 @@ pub fn fix_button() -> gtk::Button {
 /// reader.
 pub fn label_fix(button: &gtk::Button, said: &Said) {
     button.set_label(&said.action);
-    // A button names itself after its label by a relation, which outranks
-    // a label, so that goes first.
-    button.reset_relation(gtk::AccessibleRelation::LabelledBy);
-    button.update_property(&[gtk::accessible::Property::Label(&said.action_name)]);
+    big_gtk_kit::accessible::name(button, &said.action_name);
 }
 
 /// Carry out `fix` from `widget`, through `audio` for an unmute.

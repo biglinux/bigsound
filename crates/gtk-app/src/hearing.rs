@@ -124,10 +124,7 @@ fn question() -> (adw::WrapBox, gtk::Button, gtk::Button) {
             .label(label)
             .css_classes(["pill"])
             .build();
-        // A button names itself after its label by a relation, which outranks
-        // a label, so that goes first.
-        button.reset_relation(gtk::AccessibleRelation::LabelledBy);
-        button.update_property(&[gtk::accessible::Property::Label(&name)]);
+        big_gtk_kit::accessible::name(&button, &name);
         button
     };
     let yes = answer(tr("Yes"), tr("Yes, I heard the sound"));

@@ -165,7 +165,7 @@ fn voice_on() -> (gtk::Box, gtk::Button, gtk::Button) {
         for class in classes {
             button.add_css_class(class);
         }
-        voice_print::named(&button, name);
+        big_gtk_kit::tooltip::name_control(&button, name);
         button
     };
     let record_again = button(

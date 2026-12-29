@@ -40,11 +40,8 @@ fn stored_level_round_trips() {
     }
 }
 
-/// The reader and the writer are one pair, and they have to agree about
-/// every field or a volume write lands somewhere else on the card. Reading
-/// back what we write is the cheapest way to keep them in step; the shape
-/// is checked against the real server by the numbers in the commit that
-/// added it.
+/// A field the writer leaves out or misplaces sends a volume to another socket
+/// of the card.
 #[test]
 fn route_write_round_trips() {
     let quieter = Volume {
@@ -89,7 +86,7 @@ fn writes_stop_at_the_limit() {
     assert_eq!(&wild.channels[1..], &[0.0, 0.0]);
 }
 
-/// Same for a node's own level, which is the other half of the write table.
+/// The same for a node's own level.
 #[test]
 fn node_write_round_trips() {
     let volume = Volume {
@@ -102,9 +99,7 @@ fn node_write_round_trips() {
     assert_eq!(read, volume);
 }
 
-/// The numbers here are this machine's, read out of `pw-dump` while the
-/// applet showed 45%: the cube is the difference between a slider at 45%
-/// and a slider at 9%.
+/// Oracle: `pw-dump` while the mixer showed 45%.
 #[test]
 fn the_scale_is_cubic_both_ways() {
     let volume = Volume {
@@ -122,7 +117,7 @@ fn the_scale_is_cubic_both_ways() {
     assert!((f64::from(louder.channels[0]) - 0.512).abs() < 0.001);
 }
 
-/// Changing the level must not flatten a balance somebody set.
+/// Changing the level keeps the balance.
 #[test]
 fn balance_survives_level_change() {
     let lopsided = Volume {
@@ -136,10 +131,8 @@ fn balance_survives_level_change() {
     assert!((ratio - 8.0).abs() < 0.01, "the ratio moved: {ratio}");
 }
 
-/// A socket's device in a profile is the one both lists share, never the
-/// one at the profile's position: read out of `pw-dump` on this machine, the
-/// graphics card lists HDMI 2 in ten profiles over three devices, and the
-/// internal card's line out in two profiles over one.
+/// Read out of `pw-dump`: a graphics card lists HDMI 2 in ten profiles over
+/// three devices, and an internal card its line out in two profiles over one.
 #[test]
 fn socket_device_is_shared_with_profile() {
     let hdmi = Route {
@@ -169,10 +162,7 @@ fn socket_device_is_shared_with_profile() {
     assert_eq!(lineout.device_in(&[]), 4);
 }
 
-/// Choosing a socket is a different write from setting its level, and it
-/// carries no level at all: a card that was not using this socket has none
-/// to send, and inventing one would change the volume as a side effect of
-/// choosing where to listen.
+/// A card that was not using this socket has no level to send for it.
 #[test]
 fn choosing_a_socket_carries_no_level() {
     let headphones = Route {
@@ -193,9 +183,7 @@ fn choosing_a_socket_carries_no_level() {
     );
 }
 
-/// **A socket the card is only offering has no `device`, and requiring one
-/// dropped every single offer.** `EnumRoute` sends `devices`; the active
-/// `Route` sends both. This is the whole reason HDMI was invisible.
+/// `EnumRoute` sends `devices` and no `device`; the active `Route` sends both.
 #[test]
 fn offered_socket_parses_without_device() {
     let offered = Value::Object(Object {
@@ -240,10 +228,7 @@ fn offered_socket_parses_without_device() {
     assert_eq!(read.profiles, vec![1, 4, 5]);
 }
 
-/// **`unknown` is the common answer and it means "offer it".** Every USB
-/// card on this machine says it about all four of its sockets; reading it as
-/// absent would hide working hardware, which is the defect this whole item
-/// exists to fix.
+/// USB cards say `unknown` of every socket.
 #[test]
 fn unknown_availability_is_offered() {
     assert!(Availability::Unknown.worth_offering());
@@ -356,8 +341,8 @@ fn formats_write_keeps_pcm() {
     assert_eq!(read.volume, Volume::default(), "no level traveled with it");
 }
 
-/// Cases per property: enough to reach every channel count and both mute states
-/// many times over, few enough to stay out of the way of the suite.
+/// Cases per property: every channel count and both mute states come up many
+/// times.
 const CASES: usize = 1000;
 
 /// The linear level a write may set at most.
@@ -398,8 +383,8 @@ fn drawn_gain(random: &mut Xorshift) -> f32 {
     }
 }
 
-/// A node's `Props` without `channelVolumes`, as a node that keeps no level
-/// sends it, is no level at all rather than a level of zero.
+/// A node that keeps no level sends `Props` without `channelVolumes`: that is
+/// no level, not a level of zero.
 #[test]
 fn props_without_levels_read_none() {
     let bytes = serialize(&Value::Object(Object {

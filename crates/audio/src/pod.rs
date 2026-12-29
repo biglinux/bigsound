@@ -161,8 +161,7 @@ pub(crate) fn as_int(value: &Value) -> Option<i32> {
 pub(crate) fn as_ints(value: &Value) -> Vec<i32> {
     match value {
         Value::ValueArray(ValueArray::Int(numbers)) => numbers.clone(),
-        // A card with one entry sends a bare Int rather than an array of one,
-        // and dropping it would lose the profile-device number a write needs.
+        // A card with one entry sends a bare Int, not an array of one.
         Value::Int(number) => vec![*number],
         _ => Vec::new(),
     }

@@ -1,17 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Peak level of one node, for as long as somebody is looking at it.
+//! Peak level of one node, while a program shows it.
 //!
-//! **A tap is not free and the cost is not CPU.** Taking `max(abs)` over a
-//! quantum is noise next to what the graph is already doing. What a tap costs is
-//! that it is a node with ports and links: churn in the graph every time a card
-//! opens. A tap is passive, so its device still suspends, except the one that
+//! A tap is a node with ports and links, so each one changes the graph as it
+//! comes and goes: it exists only while a row that can have signal is on
+//! screen. It is passive, so its device still suspends, except the one that
 //! wakes a microphone nothing records ([`crate::AudioCommand::WatchLevels`]).
-//!
-//! So a tap exists only while a row that can have signal is on screen, and it
-//! goes when the row does. And it says whose it is from its very first frame:
-//! the recording lists count capture streams, and a meter that
-//! did not identify itself would list BigSound as recording the very output
-//! the person is looking at.
+//! It says whose it is from the first frame, or the lists of recordings would
+//! show BigSound recording the output.
 
 use std::cell::{Cell, RefCell};
 #[cfg(feature = "spectrum")]
@@ -27,13 +22,8 @@ use crate::graph::GlobalId;
 #[cfg(feature = "spectrum")]
 use crate::spectrum::Spectrum;
 
-/// How often a level is worth sending up.
-///
-/// The eye reads a meter as movement rather than as numbers, and 25 Hz is
-/// already smoother than a bar redrawn on a 60 Hz screen can show. The stream
-/// wakes at the graph's quantum, often 200 Hz or more, and forwarding all of
-/// it would be forty widget updates per second per row, for a difference nobody
-/// can see.
+/// How often a level is sent up. The stream wakes at the graph's quantum, often
+/// 200 Hz or more, and a bar reads as movement at 25 Hz.
 const AT_MOST: Duration = Duration::from_millis(40);
 
 /// What a running tap needs to keep between callbacks.
@@ -60,9 +50,9 @@ pub(crate) struct Meter {
     /// Whether the tap keeps its node running (`waking` in
     /// [`crate::AudioCommand::WatchLevels`]).
     wakes: bool,
-    // The listeners before the stream: their hooks point into it. `StreamRc`
-    // rather than the borrowed box, because a tap outlives the call that
-    // started it and shares the connection's core.
+    // The listeners before the stream: their hooks point into it. A `StreamRc`,
+    // as a tap outlives the call that started it and shares the connection's
+    // core.
     _listener: pw::stream::StreamListener<Tap>,
     // A listener of its own for the format, which hands the rate to the
     // tap through an atomic.
@@ -172,7 +162,7 @@ impl Tap {
         }
         self.sent_at = Instant::now();
         let peak = std::mem::take(&mut self.peak);
-        // Fails only once nobody reads: a level is worth nothing then.
+        // Fails only once the reader is gone.
         let _ = self.levels.try_send(crate::AudioEvent::Level {
             node: self.node,
             peak,
@@ -198,8 +188,8 @@ fn tap_properties(
 ) -> pw::properties::PropertiesBox {
     let mut props = pw::properties::properties! {
         *pw::keys::MEDIA_TYPE => "Audio",
-        // No hardware behind it, which is what the lists that separate
-        // devices from plumbing read.
+        // No hardware behind it, which the lists that separate devices from
+        // virtual ones read.
         "node.virtual" => "true",
         *pw::keys::APP_ID => identity.app_id,
         *pw::keys::APP_NAME => identity.app_name,
@@ -214,11 +204,9 @@ fn tap_properties(
         // level of another output arrives under this node.
         "node.dont-fallback" => "true",
         "node.dont-reconnect" => "true",
-        // **By name, not by id.** `target.object` is matched against
-        // `node.name` or `object.serial`, and a registry id is neither: the
-        // tap opened, reported no error, and sat suspended for ever because
-        // nothing linked it. Measured: the node was there and the level
-        // never moved.
+        // `target.object` is matched against `node.name` or `object.serial`,
+        // never against a registry id: a tap opened by id sits suspended with
+        // no error.
         *pw::keys::TARGET_OBJECT => target,
     };
     if wakes {
@@ -227,29 +215,20 @@ fn tap_properties(
         // microphone indicator shows who has the microphone open.
         props.insert(*pw::keys::MEDIA_CATEGORY, "Capture");
     } else {
-        // **Every mark upstream documents for "this is monitoring", because
-        // the readers are not all ours.** Our own classifier is satisfied by
-        // `media.role=monitor` and the application id, and that was all this
-        // carried, so every other tool on the machine counted these taps as
-        // an application recording. Measured through the PulseAudio
-        // compatibility layer with a card open: `pactl list source-outputs`
-        // reported three streams named after the application, with
-        // `media.category = Capture`, which is exactly what pavucontrol's
-        // Recording tab, plasma-pa and GNOME's microphone indicator read. A
-        // mixer whose own level bar makes it look like a recorder is the
-        // recording list problem from the other side.
+        // Every mark upstream documents for a monitor, because other programs
+        // read them too: with `media.role` alone, `pactl list source-outputs`
+        // shows the tap as `media.category = Capture`, which pavucontrol,
+        // plasma-pa and GNOME's microphone indicator count as a recording.
         //
-        // `stream.monitor` is the key PipeWire documents for it and the one
-        // the Pulse layer forwards; `Monitor` is a documented value of
-        // `media.category` beside Playback and Capture. The direction is
-        // passed to `connect` explicitly below, so naming the category
-        // Monitor does not decide which way this stream runs.
+        // `stream.monitor` is the key the PulseAudio layer forwards. The
+        // direction is passed to `connect` below, so the category does not
+        // decide it.
         props.insert(*pw::keys::MEDIA_CATEGORY, "Monitor");
         props.insert(*pw::keys::MEDIA_ROLE, "monitor");
         props.insert("stream.monitor", "true");
     }
     if of_a_sink {
-        // The sink's own output rather than something playing into it.
+        // What the sink plays, from its monitor.
         props.insert("stream.capture.sink", "true");
     }
     props
@@ -283,10 +262,8 @@ fn written(bytes: &[u8], offset: u32, size: u32) -> Option<&[u8]> {
     bytes.get(start..end.min(bytes.len()))
 }
 
-/// The loudest sample in a buffer of 32-bit floats.
-///
-/// Bytes rather than samples because that is what the buffer is; a tail that is
-/// not a whole sample is ignored rather than read past.
+/// The loudest sample in a buffer of 32-bit floats; a tail that is not a whole
+/// sample is ignored.
 fn loudest(bytes: &[u8]) -> f32 {
     bytes
         .as_chunks::<4>()
@@ -296,12 +273,10 @@ fn loudest(bytes: &[u8]) -> f32 {
         .fold(0.0_f32, f32::max)
 }
 
-/// A sample at or above this magnitude reached full scale: 0.999, or
-/// −0.009 dBFS. A tap reads 32-bit float converted from whatever the node
-/// runs at, so the format's own maximum does not survive as one number: the
-/// largest 16-bit sample reads 0.99997, the largest 24-bit one 0.9999999,
-/// the most negative of either −1.0, and a float source may pass 1.0. Every
-/// one of them is at or above this level, and no sample 0.01 dB below.
+/// A sample at or above this magnitude reached full scale: 0.999, or −0.009
+/// dBFS. A tap reads 32-bit float converted from what the node runs at: the
+/// largest 16-bit sample reads 0.99997, the largest 24-bit one 0.9999999, the
+/// most negative of either −1.0, and a float source may pass 1.0.
 pub const CLIP_LEVEL: f32 = 0.999;
 
 /// How long a meter's tick holds a peak before it falls.
@@ -321,13 +296,10 @@ pub fn peak_dbfs(peak: f32) -> f32 {
     20.0 * peak.abs().log10()
 }
 
-/// The "too loud" marks of metered nodes, which the reader keeps: a node's
-/// mark latches once a [`crate::AudioEvent::Level`] reports a peak at
-/// [`CLIP_LEVEL`] or above, and stays until the reader resets it.
-///
-/// Nothing on the metering path changes for it: each level carries the
-/// loudest sample since the last one, so no full-scale sample escapes the
-/// mark, and no timer runs for it.
+/// The "too loud" marks of metered nodes, which the reader keeps: a node's mark
+/// latches once a [`crate::AudioEvent::Level`] reports a peak at [`CLIP_LEVEL`]
+/// or above, and stays until the reader resets it. Each level carries the
+/// loudest sample since the last one, so none escapes the mark.
 #[derive(Debug, Default)]
 pub struct ClipMarks {
     marked: Vec<GlobalId>,
@@ -376,13 +348,9 @@ pub(crate) struct Meters {
 
 impl Meters {
     /// Keep exactly these nodes metered: open what is missing, drop what is not
-    /// wanted any more. The tap of `waking` keeps its node running (see
+    /// wanted any more, leave the others as they are. The tap of `waking` keeps
+    /// its node running (see
     /// [`AudioCommand::WatchLevels`](crate::AudioCommand::WatchLevels)).
-    ///
-    /// One call per change rather than an add and a remove, because the caller's
-    /// question is always "these rows are on screen" and computing the
-    /// difference here is what stops a row's tap from being torn down and
-    /// rebuilt on every reading.
     pub(crate) fn keep(
         &self,
         core: &pw::core::CoreRc,
@@ -404,14 +372,10 @@ impl Meters {
             if open.iter().any(|(id, _)| id == node) {
                 continue;
             }
-            // **The serial first, and the name only when there is none.**
-            // `target.object` matches either, and a program's `node.name` is
-            // usually its binary: two of the same browser's streams carry the
-            // same one, so two taps asked for by name both attach to whichever
-            // node the server found first and both report it. The serial is
-            // unique for the node's lifetime, which is exactly as long as the tap
-            // lives. Untargetable is a tap that would sit suspended for ever, so
-            // a node with neither is skipped.
+            // The serial first, which is unique for the node's lifetime: a
+            // program's `node.name` is usually its binary, and two streams of
+            // one browser share it. A node with neither is skipped, as its tap
+            // would never be linked.
             let Some(target) = graph.node(*node).and_then(|node| {
                 node.serial.map_or_else(
                     || Some(node.name.clone()).filter(|name| !name.is_empty()),
@@ -511,8 +475,7 @@ mod tests {
         assert_eq!(peak_dbfs(0.0), f32::NEG_INFINITY);
     }
 
-    /// The peak is the loudest sample either side of zero, and silence is zero
-    /// rather than an absence.
+    /// The peak is the loudest sample either side of zero, and silence is zero.
     #[test]
     fn peak_is_loudest_sample() {
         let mut bytes = Vec::new();

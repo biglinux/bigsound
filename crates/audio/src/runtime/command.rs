@@ -15,11 +15,9 @@ use crate::route::{Iec958Codec, Volume};
 use crate::tone::Reach;
 use crate::{bluetooth_codec, profile, route};
 
-/// Carry out one intention, or say in the log why it went nowhere.
-///
-/// Everything here is looked up in the current reading rather than remembered
-/// from when the command was made: a card unplugged between the click and the
-/// write leaves nothing to write to, and that is a log line, not a crash.
+/// Carry out one command, or say in the log why it went nowhere. The objects
+/// are looked up in the current reading: a card may be unplugged between the
+/// click and the write.
 pub(super) fn apply(building: &Rc<Building>, command: &AudioCommand) {
     if let Some((level, change)) = level_change(command) {
         change_level(building, level, &change);
@@ -429,12 +427,8 @@ fn write_monitor(
     }
 }
 
-/// Put a level where this node actually keeps it.
-///
-/// The route when the node belongs to a card, its own properties otherwise.
-/// Writing `Props` to an ALSA sink is accepted by the server and applies a
-/// software gain on top of a mixer control nobody moved, which is a slider that
-/// works once and then disagrees with everything else on the machine.
+/// Put a level where this node keeps it: on the route when the node belongs to
+/// a card, in its own properties otherwise (see [`route`]).
 fn write_level(building: &Rc<Building>, node: GlobalId, level: &Volume, carried: route::Carried) {
     let route = building.graph.borrow().route_of(node).cloned();
     let watched = building.watched.borrow();
@@ -471,11 +465,9 @@ fn write_level(building: &Rc<Building>, node: GlobalId, level: &Volume, carried:
     }
 }
 
-/// Write one card's profile, and nothing else.
-///
-/// No route write follows, which is the difference from [`choose_route`]: the card
-/// rebuilds its nodes and picks its own default route for the profile, and a route
-/// index from the old profile would name a socket the new one may not have.
+/// Write one card's profile, and nothing else. The card rebuilds its nodes and
+/// picks its own default route; a route index of the old profile may name no
+/// socket of the new one.
 fn choose_profile(building: &Rc<Building>, card: GlobalId, profile: i32) {
     let offered = building
         .graph
@@ -494,19 +486,17 @@ fn choose_profile(building: &Rc<Building>, card: GlobalId, profile: i32) {
     write_param(proxy, ParamType::Profile, profile::profile_pod(profile));
 }
 
-/// Send the sound out of one socket, changing the card's job first if that is
-/// what reaching it takes.
+/// Send the sound out of one socket, changing the card's profile first if that
+/// is what reaching it takes.
 ///
-/// **The profile before the route, and both in the same command.** A profile
-/// selected on its own leaves the card on whichever socket it prefers, which is
-/// how pressing "HDMI 3" would land the sound on HDMI 2; and a route written for
-/// a profile that is not selected is refused by the card with no error anybody
-/// sees. The route write is sent immediately after: the card rebuilds its nodes
-/// asynchronously, but a `Route` param does not wait for them.
+/// Both are written in one command: a profile alone leaves the card on the
+/// socket it prefers, and the card refuses, with no error, a route of a profile
+/// that is not selected. The route goes right after: the card rebuilds its
+/// nodes asynchronously, but a `Route` param does not wait for them.
 ///
-/// With `make_default`, the socket's sink is named the default output once
-/// it is there: see [`Building::name_chosen_socket`]. Without it, a choice
-/// still waiting for its sink is dropped: the person has chosen again.
+/// With `make_default`, the socket's sink is named the default output once it
+/// is there: see [`Building::name_chosen_socket`]. Without it, a choice still
+/// waiting for its sink is dropped: the person has chosen again.
 fn choose_route(building: &Rc<Building>, card: GlobalId, route: i32, make_default: bool) {
     let (wanted, socket, selected) = {
         let graph = building.graph.borrow();
@@ -540,8 +530,8 @@ fn choose_route(building: &Rc<Building>, card: GlobalId, route: i32, make_defaul
             );
             switch.index
         }
-        // Already in the selected profile, so the route is the whole change,
-        // unless the card never made the node that carries it.
+        // Already in the selected profile, so the route is all there is to
+        // change, unless the card never made the node that carries it.
         None => {
             let profile = selected.unwrap_or_default();
             reopen_without_node(building, card, &socket, profile);
@@ -602,14 +592,12 @@ fn write_param(device: &pw::device::Device, kind: ParamType, built: Result<Vec<u
     }
 }
 
-/// Name `node` the default output or input; whether it was written, which
-/// takes a node with a name and the server's default metadata bound.
+/// Name `node` the default output or input; whether it was written, which takes
+/// a node with a name and the server's default metadata bound.
 ///
-/// **The configured key, not the current one.** `default.audio.sink` is
-/// WirePlumber's own answer, recomputed whenever devices come and go; writing
-/// there is arguing with the session manager and it wins at the next hotplug.
-/// `default.configured.audio.sink` is where a person's choice belongs, and it is
-/// what `wpctl set-default` writes.
+/// The key is the configured one, as `wpctl set-default` writes:
+/// `default.audio.sink` is WirePlumber's own answer, computed again whenever
+/// devices come and go.
 ///
 /// A node its card has to publish again is reopened first; the configured name
 /// then applies to the node that replaces it.
@@ -644,16 +632,13 @@ pub(super) fn write_default(building: &Building, node: GlobalId, kind: &str) -> 
 /// Point one stream at a device of one of `kinds`, or hand it back to the
 /// default.
 ///
-/// **"Follow the default" is `-1`, not an empty key.** Removing `target.object`
-/// leaves the last saved target in WirePlumber's own state, so the stream goes
-/// back where it was told to go last week; `-1` is the value the session manager
-/// reads as "no target" and the value that clears what it remembered.
+/// The default is `-1`: removing `target.object` leaves the last target in
+/// WirePlumber's saved state, and the stream goes back to it later.
 ///
-/// **The serial, not the name**, as `pipewire-pulse` writes it. WirePlumber
+/// A device is named by its serial, as `pipewire-pulse` does. WirePlumber
 /// matches a name only against devices facing the stream, so a recording
-/// pointed at a sink by name falls back to the default input, and it saves a
-/// target only when it can resolve it as a serial: a name was saved as no target
-/// and the choice was forgotten when the program played again.
+/// pointed at a sink by name falls back to the default input, and it saves only
+/// a target it can resolve as a serial.
 fn write_target(
     building: &Building,
     stream: GlobalId,

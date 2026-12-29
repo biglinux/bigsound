@@ -84,12 +84,8 @@ fn sink_in_use_while_playing() {
     assert!(!graph.is_in_use(2), "the player left and the sink is idle");
 }
 
-/// **The default install of this desktop.** BigLinux ships JamesDSP, so a
-/// program's sound reaches the card through a filter chain rather than by a
-/// direct link: `vem de jamesdsp_filter ← JamesDSP Sink ← Google Chrome`.
-/// Asking for a stream wired straight in would answer "not in use", so the output
-/// the person is listening to would show no level, say nothing about playing,
-/// and be the first thing folded away when the list grows.
+/// A program's sound may reach the card through a filter chain, as with
+/// JamesDSP: `jamesdsp_filter ← JamesDSP Sink ← Google Chrome`.
 #[test]
 fn filtered_sink_is_in_use() {
     let mut graph = Graph::default();
@@ -264,10 +260,8 @@ fn removing_unheld_id_changes_nothing() {
     assert!(!graph.session_manager_running());
 }
 
-/// **The metadata decides where a stream was told to play.** A client sets
-/// `target.object` once, in its properties; everything that moves a stream
-/// afterwards writes metadata against the node id and the property stays as
-/// it was.
+/// A client sets `target.object` once, in its properties; what moves the stream
+/// afterwards writes metadata against the node id.
 #[test]
 fn metadata_target_wins() {
     let mut graph = Graph::default();
@@ -283,8 +277,7 @@ fn metadata_target_wins() {
         "handed back to the main output"
     );
 
-    // A re-described node must not lose it: the server replaces the whole
-    // node whenever it says anything about it.
+    // The server replaces the whole node whenever it says anything about it.
     let mut again = node(1, NodeKind::PlaybackStream, "pw-play");
     again.target = Some("test_speakers".to_owned());
     graph.upsert_node(again);
@@ -330,10 +323,9 @@ fn pinned_device_by_serial_or_name() {
     assert_eq!(graph.sent_to(1), Some("9999"), "and is still sent there");
 }
 
-/// Each program on the crate knows its own taps and tones by the identity it
-/// connected with, and no other program's: the shell must not hide BigSound's
-/// meters from its recording indicator, nor BigSound the shell's. The names
-/// are the ones each program's taps carry, not ones invented here.
+/// BigDesktop's shell must not hide BigSound's meters from its recording
+/// indicator, nor BigSound the shell's. The names are the ones each program's
+/// taps carry.
 #[test]
 fn only_our_own_nodes_are_ours() {
     const BIGSOUND: crate::Identity = crate::Identity {
@@ -376,16 +368,14 @@ fn only_our_own_nodes_are_ours() {
     }
 }
 
-/// The two cards of this machine, as `pw-dump` reports them. Both are the
-/// point: one has a sink with two sockets behind it, and the other has three
-/// sockets and no sink at all.
+/// Two cards as `pw-dump` reports them: one has a sink with two sockets behind
+/// it, the other three sockets and no sink.
 mod outputs {
     use super::*;
     use crate::profile::Profile;
     use crate::route::Availability;
 
-    /// The list a card would enumerate, fed in one at a time the way the
-    /// server actually sends it.
+    /// The list a card would enumerate, one at a time as the server sends it.
     fn set_profiles(graph: &mut Graph, card: GlobalId, profiles: Vec<Profile>) {
         for profile in profiles {
             graph.upsert_profile(card, profile);
@@ -465,9 +455,7 @@ mod outputs {
         graph
     }
 
-    /// **The socket that was invisible.** The internal card has one sink and
-    /// two jacks; anything listing sinks draws one row where the person can
-    /// see two holes in the back of the machine.
+    /// The internal card has one sink and two jacks.
     #[test]
     fn two_sockets_are_two_outputs() {
         let graph = internal(Availability::Yes);
@@ -542,10 +530,8 @@ mod outputs {
         assert_eq!(found[0].description, "Saída de linha");
     }
 
-    /// **Where the sound can come out, as this machine reports it.** The graphics
-    /// card is on `off`, so it publishes no node; its three HDMI outputs are
-    /// reachable only by selecting a profile first, and that is what the
-    /// output has to say.
+    /// A graphics card on `off` publishes no node, and its three HDMI outputs
+    /// are reached by selecting a profile.
     #[test]
     fn off_card_offers_sockets() {
         let mut graph = Graph::default();
@@ -587,8 +573,7 @@ mod outputs {
         );
     }
 
-    /// A profile nobody can select is not an answer. Offering the socket
-    /// anyway would be a row that cannot do what it says.
+    /// A profile that is not available reaches no socket.
     #[test]
     fn unavailable_profile_hides_socket() {
         let mut graph = Graph::default();
@@ -646,9 +631,7 @@ mod outputs {
             .expect("it is in another profile")
     }
 
-    /// **The consequence, before it happens.** A card that can do HDMI
-    /// or analogue but not both is a choice with a price, and the price is the
-    /// socket somebody is listening on right now.
+    /// A card that does HDMI or analogue, not both, says which socket goes.
     #[test]
     fn profile_change_names_lost_socket() {
         let needs = hdmi_switch(
@@ -668,8 +651,7 @@ mod outputs {
         );
         assert!(needs.loses.is_empty());
 
-        // A card that cannot do both: the only way to HDMI costs the socket
-        // somebody is listening on, and the row has to name it.
+        // The only way to HDMI costs the socket in use, and the row names it.
         let needs = hdmi_switch(
             vec![
                 profile(1, "Analógico", Availability::Yes),
@@ -686,12 +668,8 @@ mod outputs {
         );
     }
 
-    /// **A card re-sending its description must not empty its profile list.**
-    /// The properties and the params arrive in separate events and the card
-    /// re-sends the properties whenever anything about it moves, so a profile
-    /// list kept on the card would be wiped by the next form-factor update,
-    /// and every socket behind a profile change would vanish mid-session.
-    /// That is why they live in the graph beside the routes.
+    /// The properties and the params of a card arrive in separate events, and
+    /// the card sends the properties again whenever anything about it changes.
     #[test]
     fn redescribed_card_keeps_profiles() {
         let mut graph = internal(Availability::Yes);
@@ -726,10 +704,9 @@ mod outputs {
         assert_eq!(graph.outputs().len(), 2);
     }
 
-    /// **The USB microphone of this machine, as `pw-dump` reports it.** Its
-    /// own headphone socket is only reachable through an output-only profile,
-    /// which takes the microphone away, and counting only output sockets
-    /// reported "nothing is lost" for a change that silences the person.
+    /// A USB microphone, as `pw-dump` reports it: its own headphone socket is
+    /// only reached through an output-only profile, which takes the microphone
+    /// away.
     #[test]
     fn losing_a_microphone_is_a_consequence_too() {
         let mut graph = Graph::default();

@@ -1,21 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! The core against a real PipeWire: the private one, never the machine's.
+//! The crate against a real PipeWire: the private one, never the person's.
 //!
 //! ```text
 //! scripts/audio-session.sh --fixtures cargo test -p bigsound-audio --test live_session -- --ignored
 //! ```
 //!
-//! Ignored by default, so a plain `cargo test` reports them as not run rather
-//! than as passed. Asked for outside that harness they fail without touching
-//! anything: a test that drives audio has no business running against whatever
-//! the person is listening to, and the session variable is the only proof it is
-//! not.
+//! Ignored by default, so a plain `cargo test` reports them as not run. Outside
+//! that harness they fail before touching anything.
 //!
-//! **One test, with the restart last.** Stopping the daemon ends the session
-//! the harness built: WirePlumber, pipewire-pulse and the fixtures go with it,
-//! and the daemon the test starts in its place dies with the test. A second
-//! test run after it in the same session waits for fixtures that are gone, so
-//! every scenario that needs them runs before the restart.
+//! One test, with the restart last: stopping the daemon ends the session the
+//! harness built, with WirePlumber, pipewire-pulse and the fixtures, and the
+//! daemon the test starts in its place dies with the test.
 
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
@@ -35,7 +30,7 @@ const TESTED: Identity = Identity {
 /// A boolean WirePlumber setting every session lists, default included.
 const MONO: &str = "node.features.audio.mono";
 
-/// Generous: the point is to fail rather than hang, not to measure latency.
+/// Long enough to fail instead of hanging.
 const PATIENCE: Duration = Duration::from_secs(10);
 
 /// A process this test started in the private session, killed again however
@@ -141,12 +136,10 @@ fn witness(argv: &[&str]) -> String {
     String::from_utf8_lossy(&output.stdout).trim().to_owned()
 }
 
-/// `pw-dump`'s description of the object numbered `id`.
-///
-/// **Picked out by id, not taken first.** `pw-dump N` lists every object
-/// whose id or `object.serial` is N (`object_matches` in pw-dump.c), and a
-/// client registered just before a node often has a serial equal to the
-/// node's id: it then comes first and the node second.
+/// `pw-dump`'s description of the object numbered `id`, picked out by id:
+/// `pw-dump N` lists every object whose id or `object.serial` is N
+/// (`object_matches` in pw-dump.c), and a client registered just before a node
+/// often has a serial equal to the node's id.
 fn dumped_object(id: u32) -> serde_json::Value {
     let dump: serde_json::Value =
         serde_json::from_str(&witness(&["pw-dump", &id.to_string()])).expect("pw-dump JSON");
@@ -156,8 +149,7 @@ fn dumped_object(id: u32) -> serde_json::Value {
         .unwrap_or_else(|| panic!("pw-dump lists no object {id}: {dump}"))
 }
 
-/// The witness's own number for a sink, in percent. `pactl` prints the same
-/// cubic percentage a person sees, which is what the mixer writes in.
+/// `pactl`'s number for a sink, in percent of the same cubic scale.
 fn witnessed_percent(sink: &str) -> f64 {
     let line = witness(&["pactl", "get-sink-volume", sink]);
     let percent = line
@@ -270,12 +262,9 @@ fn last_write_lands(audio: &AudioConnection, player: u32, speakers: u32, hdmi: u
     });
 }
 
-/// A daemon in place of the one just stopped.
-///
-/// The socket's lock can outlive the outage report by a moment, and a daemon
-/// started inside that moment exits at once with "unable to lock lockfile",
-/// which left the test waiting for a graph no server would send. So one is
-/// started until one stays up.
+/// A daemon in place of the one just stopped, started until one stays up: the
+/// socket's lock can outlive the outage report by a moment, and a daemon
+/// started then exits with "unable to lock lockfile".
 fn pipewire_again() -> Daemon {
     let deadline = Instant::now() + PATIENCE;
     loop {
@@ -344,9 +333,8 @@ fn fixtures_read(audio: &AudioConnection) -> (Graph, u32, u32) {
         graph.default_sink().map(|node| node.name.as_str()),
         Some("test_speakers")
     );
-    // A loopback has no card, so its level lives on the node itself. The route
-    // half of the same question needs real hardware and is checked against
-    // `wpctl` on a machine that has some.
+    // A loopback has no card, so its level is on the node itself. The route's
+    // half takes real hardware.
     let level = graph
         .volume_of(speakers.id)
         .expect("a fresh sink has a level");
@@ -370,8 +358,7 @@ fn fixtures_read(audio: &AudioConnection) -> (Graph, u32, u32) {
     (graph, ids.0, ids.1)
 }
 
-/// Writing a level, and asking somebody else whether it landed; then silence,
-/// which must not lose the level it comes back to.
+/// A level written is read by `pactl`, and a mute keeps it.
 fn level_and_mute_land(audio: &AudioConnection, speakers: u32) {
     audio.send(AudioCommand::SetVolume {
         node: speakers,
@@ -619,9 +606,8 @@ fn recorder_named(audio: &AudioConnection, graph: &Graph) -> (Daemon, u32, u32) 
         1,
         "one recorder, not one per hop: {recordings:?}"
     );
-    // A fixture source has no card behind it, so the right answer is that it is
-    // virtual rather than a microphone; the microphone case needs real hardware
-    // and is held by the unit tests, including this machine's own filter chain.
+    // A fixture source has no card behind it, so it is virtual; the unit tests
+    // hold the microphone's case.
     assert_eq!(
         recordings[0].origin,
         bigsound_audio::Origin::Virtual(String::from("Test Microphone"))
@@ -841,18 +827,15 @@ fn meters_close(audio: &AudioConnection) {
     });
 }
 
-/// A setting is written where WirePlumber keeps it and read back from where its
-/// scripts read it; silencing what an output plays for recording leaves the
-/// output playing.
-/// WirePlumber's `filters` metadata, which holds nothing at subject 0: a
-/// key written there is read by nobody but this test.
+/// WirePlumber's `filters` metadata, which holds nothing at subject 0: only this
+/// test reads a key written there.
 const FILTERS: &str = "filters";
 const PROBE: &str = "live-session.probe";
 
 /// A named metadata object is read, an entry written lands where
-/// `pw-metadata` sees it and comes back in a reading, also in one asked
-/// again, and a roundtrip ends
-/// after the reading that holds what the server said before it.
+/// `pw-metadata` sees it and comes back in a reading, also in one asked again,
+/// and a roundtrip ends after the reading that holds what the server said before
+/// it.
 fn named_metadata_written(audio: &AudioConnection, graph: &Graph) {
     assert!(
         graph.metadata(FILTERS).is_some(),
@@ -893,6 +876,9 @@ fn named_metadata_written(audio: &AudioConnection, graph: &Graph) {
     });
 }
 
+/// A setting is written where WirePlumber keeps it and read back from where its
+/// scripts read it; silencing what an output plays for recording leaves the
+/// output playing.
 fn settings_and_monitor_writes_land(audio: &AudioConnection, graph: &Graph, speakers: u32) {
     let mono = graph.setting(MONO).expect("the fixtures' reading has it");
     for value in [!mono, mono] {

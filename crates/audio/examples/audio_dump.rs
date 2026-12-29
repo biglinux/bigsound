@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Print the graph as this crate reads it, and keep printing as it changes.
-//!
-//! The screen before the screens: every classification the mixer pages make is
-//! visible here first, in the session it is made in.
+//! Print the graph as this crate reads it, and keep printing as it changes:
+//! what the mixer pages show is seen here first.
 //!
 //! ```text
 //! scripts/audio-session.sh --fixtures cargo run -p bigsound-audio --example audio_dump
@@ -21,13 +19,9 @@ const BIGSOUND: Identity = Identity {
 fn main() {
     let audio = AudioConnection::spawn(BIGSOUND);
     println!("reading the graph; Ctrl+C stops");
-    // `--meter <name>[,<name>]` watches those nodes' levels, which is how the tap
-    // is checked against a signal somebody can hear.
-    //
-    // **By name, not by id.** Ids are handed out afresh on every connection, so a
-    // number copied from an earlier run names a different object or none at all,
-    // and `keep` skips a node it cannot find without saying so, which read as "the
-    // meter is broken" for an afternoon.
+    // `--meter <name>[,<name>]` watches those nodes' levels, to check the tap
+    // against a signal one can hear. By name, as ids are handed out afresh on
+    // every connection.
     if let Some(list) = std::env::args().skip_while(|arg| arg != "--meter").nth(1) {
         let graph = bigsound_audio::read_once(BIGSOUND, std::time::Duration::from_secs(3))
             .expect("a graph to look the names up in");
@@ -88,11 +82,8 @@ fn dump(graph: &Graph) {
     }
 }
 
-/// **Every job each card can be doing, with what it gives and what it costs.**
-/// The counts are what a job costs (a profile without a microphone is `0 in`), and they come
-/// from the profile's `classes`, which is the one part of a profile that cannot
-/// be read off `wpctl status`. A card in `off` prints `0 out · 0 in`, which is
-/// exactly why an HDMI output can be missing from the list of outputs.
+/// Every profile each card has, with how many outputs and inputs it gives,
+/// which `wpctl status` does not tell. A card in `off` prints `0 out · 0 in`.
 fn dump_profiles(graph: &Graph) {
     for card in graph.cards() {
         let active = graph.active_profile(card.id);

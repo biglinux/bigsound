@@ -1,11 +1,8 @@
 #![warn(missing_docs)]
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! BigSound's reading of the PipeWire graph, without GTK.
-//!
-//! Everything the mixer pages answer (what is playing, where it is heard, who
-//! is recording what) is one question about one graph, and this crate is where
-//! it is asked. It runs its own PipeWire thread and hands the reading up a
-//! channel.
+//! BigSound's reading of the PipeWire graph, without GTK: what is playing,
+//! where it is heard, who is recording what. It runs its own PipeWire thread
+//! and hands the reading up a channel.
 //!
 //! Derived from BigDesktop's `big-shell-audio` (GPL-3.0-or-later), without its
 //! screen-share mixes.
@@ -24,9 +21,8 @@
 //! }
 //! ```
 //!
-//! Policy stays where it belongs: WirePlumber owns profiles, routes,
-//! autoconnect and persistence. This crate reads the result and writes the
-//! few things the person asked for.
+//! WirePlumber owns profiles, routes, autoconnect and persistence. This crate
+//! reads the result and writes the few things a person asks for.
 //!
 //! Where things live:
 //! - `graph`: the reading itself, and the outputs a card can reach;
@@ -35,18 +31,17 @@
 //! - `classify`: who is recording, and what;
 //! - `route`: volumes and the card routes that keep them;
 //! - `format`: the sample format, channels and rate a node runs at;
-//! - `health`: the graph's timings over a few seconds, on a connection of
-//!   its own, and what was late and why;
-//! - `profile`: the jobs a card can do;
+//! - `health`: the graph's timings over a few seconds, on a connection of its
+//!   own, and what was late and why;
+//! - `profile`: the profiles of a card;
 //! - `bluetooth_codec`: the codec a Bluetooth card sends its sound in;
 //! - `pod`: the SPA pod shapes every param is written in and read from;
-//! - `meter`: level taps, only while somebody looks, and the marks of a
-//!   level that reached full scale;
+//! - `meter`: level taps, and the marks of a level that reached full scale;
 //! - `spectrum`: the bands of what one tap hears;
-//! - `named_metadata`: one metadata object read whole, on a connection of
-//!   its own;
-//! - `tone`: the test tones that find which speaker is which, and whether
-//!   an output plays at all.
+//! - `named_metadata`: one metadata object read whole, on a connection of its
+//!   own;
+//! - `tone`: the test tones that find which speaker is which, and whether an
+//!   output plays at all.
 
 mod bluetooth_codec;
 mod classify;
@@ -98,11 +93,9 @@ use std::thread::JoinHandle;
 
 /// How one program using this crate names itself in the graph.
 ///
-/// Its connection, level taps and test tones carry these words, and
-/// [`Node::is_ours`] and [`Graph::recordings`] tell its own nodes from
-/// somebody else's recorder by them. Two programs on the same machine (the
-/// mixer and the desktop's shell) each pass their own, so neither hides the
-/// other's taps as its own.
+/// Its connection, level taps and test tones carry these words, by which
+/// [`Node::is_ours`] and [`Graph::recordings`] tell its own nodes from another
+/// program's. BigSound and the desktop's shell each pass their own.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Identity {
     /// `application.id` on the connection and on every node it makes.
@@ -110,8 +103,8 @@ pub struct Identity {
     /// `application.name` on the connection and on every node it makes.
     pub app_name: &'static str,
     /// `node.name` of every level tap. A node whose name starts with it is
-    /// taken for one of this program's taps before its properties arrive, so
-    /// it has to be a name nobody else's nodes start with.
+    /// taken for one of this program's taps before its properties arrive, so no
+    /// other program's nodes may start with it.
     pub meter_name: &'static str,
 }
 
@@ -136,8 +129,8 @@ impl AudioConnection {
     /// Connect on a worker thread as `identity` and start reading.
     ///
     /// Never fails synchronously: a server that is not there arrives as
-    /// [`AudioEvent::Unavailable`] and is retried, because PipeWire restarting
-    /// is a normal event on a desktop and not an error the caller can act on.
+    /// [`AudioEvent::Unavailable`] and is retried, as PipeWire may be
+    /// restarting.
     #[must_use]
     pub fn spawn(identity: Identity) -> Self {
         let (events_tx, events_rx) = flume::unbounded();
@@ -162,10 +155,8 @@ impl AudioConnection {
         }
     }
 
-    /// Ask the server for something. Answers arrive as the next
-    /// [`AudioEvent::Graph`], never as a return value: what happened is what the
-    /// server says happened, and a command that reported its own success would
-    /// be the mixer believing itself.
+    /// Ask the server for something. What came of it arrives as the next
+    /// [`AudioEvent::Graph`], as the server says it.
     pub fn send(&self, command: AudioCommand) {
         if self.commands.send(command).is_err() {
             log::warn!("audio worker gone; command dropped");
@@ -173,26 +164,21 @@ impl AudioConnection {
     }
 }
 
-/// One reading, then hang up. Blocks: call it from a worker thread.
+/// One reading, then hang up. Blocks: call it from a worker thread. What has to
+/// stay right while a person looks at it takes an [`AudioConnection`].
 ///
-/// For the pages that draw the graph as it was when they opened. Anything that
-/// has to stay right while a person looks at it wants [`AudioConnection`]
-/// instead, and a screen that offers actions wants the connection kept.
-///
-/// Returns the graph once it has **stopped changing**, not the first one that
-/// arrives. Startup is a burst: the registry describes every object, then each
-/// proxy answers with its properties, then the metadata says which device is the
-/// default, so the first reading is real but incomplete, and a page drawn from
-/// it would be missing the word "In use": the first reading has no default
-/// output and the next one, a roundtrip later, does. So after each reading it
-/// asks the server for a roundtrip, and the graph is settled once two in a
-/// row come back with no reading before them: an object announced before the
-/// first answer is bound before the second is asked, so its properties, the
-/// default metadata's among them, arrive before the second answer.
+/// Returns the graph once it has stopped changing. At startup the registry
+/// describes every object, then each answers with its properties, then the
+/// metadata names the default devices, so the first reading is incomplete.
+/// After each reading it asks the server for a roundtrip, and the graph is
+/// settled once two in a row come back with no reading before them: an object
+/// announced before the first answer is bound before the second is asked, so
+/// its properties, the default metadata's among them, arrive before the second
+/// answer.
 ///
 /// # Errors
-/// The server's own words when it is not there, or a timeout when the graph
-/// has not settled within `patience`.
+/// The server's own words when it is not there, or a timeout when the graph has
+/// not settled within `patience`.
 pub fn read_once(identity: Identity, patience: std::time::Duration) -> Result<Graph, String> {
     let audio = AudioConnection::spawn(identity);
     let deadline = std::time::Instant::now() + patience;
@@ -228,9 +214,8 @@ pub fn read_once(identity: Identity, patience: std::time::Duration) -> Result<Gr
                 audio.send(AudioCommand::Roundtrip);
             }
             Ok(AudioEvent::Unavailable { reason }) => return Err(reason),
-            // A one-shot read asked for no meters, so this is somebody else's
-            // level arriving on a shared channel; it says nothing about whether
-            // the graph has settled.
+            // Another reader's level on a shared channel: it says nothing about
+            // whether the graph has settled.
             Ok(AudioEvent::Level { .. }) => {}
             #[cfg(feature = "spectrum")]
             Ok(AudioEvent::Spectrum { .. }) => {}

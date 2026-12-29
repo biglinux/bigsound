@@ -41,7 +41,6 @@ enum Cmd {
     VoicePrint,
     Status,
     Doctor,
-    Models,
 }
 
 impl Cmd {
@@ -64,7 +63,6 @@ impl Cmd {
             "voice-print" => Self::VoicePrint,
             "status" => Self::Status,
             "doctor" => Self::Doctor,
-            "models" => Self::Models,
             _ => return None,
         })
     }
@@ -94,62 +92,7 @@ impl Cmd {
             }
             Self::Status => print_status(),
             Self::Doctor => biglinux_microphone::diagnostics::doctor(),
-            Self::Models => print_models(),
         }
-    }
-}
-
-/// Print every noise model with the shared object and label that drive it,
-/// as JSON.
-///
-/// Exists so the calibration harness can measure the plugins we actually
-/// ship instead of the ONNX files they were built from, without keeping a
-/// second copy of the paths that would disagree with this one after any
-/// rename.
-fn print_models() -> ExitCode {
-    use biglinux_microphone::config::NoiseModel;
-
-    // Serialized rather than assembled by hand: the filter string carries
-    // plugin paths and labels, and escaping those into JSON by hand is a rule
-    // that has to be maintained against whatever a future path contains.
-    #[derive(serde::Serialize)]
-    struct ModelRow {
-        id: u8,
-        plugin: &'static str,
-        label: &'static str,
-        sample_rate: u32,
-        loadable: bool,
-        ffmpeg_filter: String,
-    }
-
-    let rows: Vec<ModelRow> = NoiseModel::ALL
-        .into_iter()
-        .map(|model| {
-            let (plugin, label) = model.plugin_and_label();
-            let loadable = model.plugin_available();
-            // Full strength: a benchmark measures what the model can do, and
-            // anything less mixes the model's output with the input.
-            let ffmpeg_filter = if loadable {
-                format!("ladspa=file={plugin}:plugin={label}:controls=c0=100.00")
-            } else {
-                String::new()
-            };
-            ModelRow {
-                id: model.into(),
-                plugin,
-                label,
-                sample_rate: 48_000,
-                loadable,
-                ffmpeg_filter,
-            }
-        })
-        .collect();
-    match serde_json::to_string_pretty(&rows) {
-        Ok(json) => {
-            println!("{json}");
-            ExitCode::SUCCESS
-        }
-        Err(error) => exit_with_error(&format!("models: {error}")),
     }
 }
 

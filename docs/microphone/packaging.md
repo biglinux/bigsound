@@ -7,7 +7,7 @@ conflicts with and replaces `biglinux-noise-reduction-pipewire` and
 
 ## What the package installs for the filter
 
-- `biglinux-microphone-cli` and `biglinux-microphone-probe` in `/usr/bin`;
+- `biglinux-microphone-cli` in `/usr/bin`;
 - the systemd user units under `/usr/lib/systemd/user`, with
   `biglinux-microphone.service` in BigSound's preset;
 - the WirePlumber policy from `crates/biglinux-microphone/data/`;

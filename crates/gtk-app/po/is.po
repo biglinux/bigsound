@@ -350,22 +350,12 @@ msgstr ""
 "Aðeins mín rödd hætti að virka á hljóðnema: hann tekur líka upp aðrar "
 "raddir."
 
-msgid ""
-"The microphone's clipping protection stopped working: the microphone records"
-" without protection."
-msgstr ""
-"Yfirstýringarvörn hljóðnemans hætti að virka: hljóðneminn tekur upp án "
-"varnar."
-
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr ""
 "Bergmálseyðingin hætti að virka: hljóðneminn tekur upp með bergmálinu."
 
 msgid "Noise filter"
 msgstr "Suðsía"
-
-msgid "Microphone's clipping protection"
-msgstr "Yfirstýringarvörn hljóðnemans"
 
 msgid "Echo removal"
 msgstr "Bergmálseyðing"

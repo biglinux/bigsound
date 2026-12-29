@@ -367,13 +367,6 @@ msgstr ""
 "„Nur meine Stimme“ funktioniert bei einem Mikrofon nicht mehr: Es nimmt auch"
 " andere Stimmen auf."
 
-msgid ""
-"The microphone's clipping protection stopped working: the microphone records"
-" without protection."
-msgstr ""
-"Der Übersteuerungsschutz des Mikrofons funktioniert nicht mehr: Das Mikrofon"
-" nimmt ohne Schutz auf."
-
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr ""
 "Die Echounterdrückung funktioniert nicht mehr: Das Mikrofon nimmt mit seinem"
@@ -381,9 +374,6 @@ msgstr ""
 
 msgid "Noise filter"
 msgstr "Rauschfilter"
-
-msgid "Microphone's clipping protection"
-msgstr "Übersteuerungsschutz des Mikrofons"
 
 msgid "Echo removal"
 msgstr "Echounterdrückung"

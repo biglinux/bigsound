@@ -364,22 +364,12 @@ msgstr ""
 "‘Alleen mijn stem’ werkt niet meer op een microfoon: die neemt ook andere "
 "stemmen op."
 
-msgid ""
-"The microphone's clipping protection stopped working: the microphone records"
-" without protection."
-msgstr ""
-"De oversturingsbeveiliging van de microfoon werkt niet meer: de microfoon "
-"neemt op zonder beveiliging."
-
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr ""
 "Echo-onderdrukking werkt niet meer: de microfoon neemt op met zijn echo."
 
 msgid "Noise filter"
 msgstr "Ruisfilter"
-
-msgid "Microphone's clipping protection"
-msgstr "Oversturingsbeveiliging van de microfoon"
 
 msgid "Echo removal"
 msgstr "Echo-onderdrukking"

@@ -24,9 +24,6 @@
 //! - Only my voice onto VoxLock in `voxlock:`, after the noise filter or in
 //!   its place while it is off, which runs the voice gate on its `Raw` input
 //!   (see `voxlock_controls`);
-//! - the high-pass onto `hpf_pre:` and `hpf:` (5 Hz while off) and the
-//!   volume gate onto PipeWire's builtin `noisegate` in `gate:` (see
-//!   `gate_controls`), which only the Voice filter sets;
 //! - the equalizer onto BigEq's twelve points in `voiceeq:` (see
 //!   `equalizer_controls`);
 //! - the compressor and gain safety onto BigLoud in `bigloud:` (see
@@ -42,7 +39,7 @@ use bigsound_core::microphone_leveling::leveled_by_default;
 use serde_json::{Value, json};
 
 use crate::config::{
-    AppSettings, CompressorConfig, EchoMode, EqualizerConfig, GainSafety, GateConfig, NoiseModel,
+    AppSettings, CompressorConfig, EchoMode, EqualizerConfig, GainSafety, NoiseModel,
     NoiseReductionConfig, VOICE_SENSITIVITY_MAX,
 };
 use crate::services::audio_monitor::BeforeEvening;
@@ -104,12 +101,6 @@ impl Missing {
     }
 }
 
-/// A Butterworth biquad; two in a row make the 24 dB/oct high-pass.
-const HPF_Q: f64 = 0.707;
-/// High-pass cutoff while the high-pass is off: below anything a
-/// microphone records.
-const HPF_OFF_HZ: f64 = 5.0;
-
 /// Whether `settings` ask the microphone's graph for a filter. The automatic
 /// volume asks for the graph without one.
 #[must_use]
@@ -135,7 +126,6 @@ pub fn cascade_mic_off(settings: &mut AppSettings) {
     settings.noise_reduction.enabled = false;
     settings.noise_reduction.only_my_voice = false;
     settings.echo_cancel.mode = EchoMode::Never;
-    settings.stereo.enabled = false;
     settings.equalizer.enabled = false;
     settings.compressor.enabled = false;
 }
@@ -366,7 +356,7 @@ pub fn capture_writes(
     writes
 }
 
-/// Every control of the voice graph for `settings`, keyed
+/// Every control of the voice graph the settings reach, keyed
 /// `<node>:<control>` as the graph names them, the denoiser's voice gate
 /// muting the pauses while `voice_gate`.
 #[must_use]
@@ -377,16 +367,7 @@ pub fn params(settings: &AppSettings, voice_gate: bool) -> BTreeMap<String, f64>
             params.insert(format!("{node}:{control}"), *value);
         }
     };
-    let hpf = if settings.hpf.enabled {
-        f64::from(settings.hpf.frequency)
-    } else {
-        HPF_OFF_HZ
-    };
-    for node in ["hpf_pre", "hpf"] {
-        put(node, &[("Freq", hpf), ("Q", HPF_Q)]);
-    }
     put("voice", &denoiser_controls(settings, voice_gate));
-    put("gate", &gate_controls(settings.gate));
     put(
         "bigloud",
         &loudness_controls(settings.compressor, settings.gain_safety),
@@ -416,25 +397,6 @@ fn equalizer_controls(equalizer: &EqualizerConfig) -> Vec<(String, f64)> {
         controls.push((port(gain), point.gain));
     }
     controls
-}
-
-/// The gate's slider as PipeWire's builtin `noisegate`: its threshold in dB
-/// as both linear thresholds and its timings in seconds; off, both
-/// thresholds are 0, which no level is under.
-fn gate_controls(gate: GateConfig) -> [(&'static str, f64); 5] {
-    let derived = gate.ladspa_controls();
-    let threshold = if gate.enabled {
-        10_f64.powf(derived.threshold_db / 20.0)
-    } else {
-        0.0
-    };
-    [
-        ("Open Threshold", threshold),
-        ("Close Threshold", threshold),
-        ("Attack (s)", derived.attack_ms / 1000.0),
-        ("Hold (s)", derived.hold_ms / 1000.0),
-        ("Release (s)", derived.release_ms / 1000.0),
-    ]
 }
 
 /// BigLoud's Even out for the compressor; 0 while off. The root gives the

@@ -6,7 +6,7 @@
 )]
 
 use biglinux_microphone::config::{
-    AppSettings, CompressorConfig, GateConfig, NoiseModel, OutputChannelMode, OutputFilterSettings,
+    AppSettings, CompressorConfig, NoiseModel, OutputChannelMode, OutputFilterSettings,
 };
 use std::fs::read_to_string;
 use tempfile::tempdir;
@@ -36,7 +36,7 @@ fn save_then_load_restores_every_field() {
     let saved: serde_json::Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
     assert_eq!(saved["noise_reduction"]["model"], 13);
     assert_eq!(saved["noise_reduction"]["voice_sensitivity"], 4);
-    assert_eq!(AppSettings::load_from(&path), s);
+    assert_eq!(AppSettings::load_from_strict(&path).unwrap(), s);
 }
 
 /// Model 12, DFN3-LL, which this build does not know, loads as DFN3, the
@@ -57,7 +57,6 @@ fn legacy_dfn3_ll_loads_as_dfn3() {
     assert_eq!(s.output_filter.noise_reduction.model, NoiseModel::Dfn3);
     assert!(s.noise_reduction.enabled);
     assert_eq!(s.noise_reduction.strength, 0.42);
-    assert_eq!(s.gate, GateConfig::default());
     assert_eq!(std::fs::read(&path).unwrap(), raw);
 }
 
@@ -73,26 +72,15 @@ fn unknown_output_field_refused_unwritten() {
     }"#;
     std::fs::write(&path, raw.as_bytes()).unwrap();
 
-    let s = AppSettings::load_from(&path);
-    assert_eq!(s, AppSettings::default());
+    assert!(AppSettings::load_from_strict(&path).is_err());
     assert_eq!(read_to_string(&path).unwrap(), raw);
-}
-
-#[test]
-fn malformed_file_falls_back_to_defaults() {
-    let dir = tempdir().unwrap();
-    let path = dir.path().join("settings.json");
-    std::fs::write(&path, b"{ this is not json").unwrap();
-
-    let s = AppSettings::load_from(&path);
-    assert_eq!(s, AppSettings::default());
 }
 
 #[test]
 fn missing_file_falls_back_to_defaults() {
     let dir = tempdir().unwrap();
     let path = dir.path().join("absent.json");
-    let s = AppSettings::load_from(&path);
+    let s = AppSettings::load_from_strict(&path).unwrap();
     assert_eq!(s, AppSettings::default());
 }
 
@@ -129,7 +117,7 @@ fn legacy_echo_stays_off_unwritten() {
     let path = dir.path().join("settings.json");
     let original = br#"{"echo_cancel":{"enabled":false}}"#;
     std::fs::write(&path, original).unwrap();
-    let settings = AppSettings::load_from(&path);
+    let settings = AppSettings::load_from_strict(&path).unwrap();
     assert_eq!(
         settings.echo_cancel.mode,
         biglinux_microphone::config::EchoMode::Never

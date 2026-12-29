@@ -356,21 +356,11 @@ msgstr ""
 "Bara min röst slutade fungera på en mikrofon: den spelar in andra röster "
 "också."
 
-msgid ""
-"The microphone's clipping protection stopped working: the microphone records"
-" without protection."
-msgstr ""
-"Mikrofonens överstyrningsskydd slutade fungera: mikrofonen spelar in utan "
-"skydd."
-
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr "Ekosläckningen slutade fungera: mikrofonen spelar in med sitt eko."
 
 msgid "Noise filter"
 msgstr "Brusfilter"
-
-msgid "Microphone's clipping protection"
-msgstr "Mikrofonens överstyrningsskydd"
 
 msgid "Echo removal"
 msgstr "Ekosläckning"

@@ -1,7 +1,7 @@
-//! Settings transactions shared by GUI workers and command-line writers.
+//! The settings file's lock, and what a save keeps of the file it replaces.
 //!
 //! The lock lives beside settings.json, not on its replaceable inode. Hold
-//! it across read, merge, save and graph reconciliation. Only worker threads
+//! it across read, change, save and graph reconciliation. Only worker threads
 //! may acquire it: contention is bounded and never blocks the GTK main loop.
 
 use std::fs::{File, TryLockError};
@@ -49,77 +49,10 @@ impl SettingsLock {
     }
 }
 
-/// Merge only fields changed since `baseline`. A conflict on the same field
-/// is an error, not permission to silently overwrite another process's edit.
-pub fn merge(
-    baseline: &AppSettings,
-    desired: &AppSettings,
-    latest: &AppSettings,
-) -> io::Result<AppSettings> {
-    let base = serde_json::to_value(baseline).map_err(io::Error::other)?;
-    let local = serde_json::to_value(desired).map_err(io::Error::other)?;
-    let remote = serde_json::to_value(latest).map_err(io::Error::other)?;
-    serde_json::from_value(merge_value(&base, &local, &remote, "settings")?)
-        .map_err(io::Error::other)
-}
-
-fn merge_value(base: &Value, local: &Value, remote: &Value, path: &str) -> io::Result<Value> {
-    merge_entry(Some(base), Some(local), Some(remote), path)?
-        .ok_or_else(|| io::Error::other("settings root was removed"))
-}
-
-// Absence is not JSON null. A local deletion must survive an unrelated remote
-// edit, but deleting a remotely edited entry is a genuine three-way conflict.
-fn merge_entry(
-    base: Option<&Value>,
-    local: Option<&Value>,
-    remote: Option<&Value>,
-    path: &str,
-) -> io::Result<Option<Value>> {
-    if local == base {
-        return Ok(remote.cloned());
-    }
-    if remote == base || remote == local {
-        return Ok(local.cloned());
-    }
-    if let (Some(base), Some(local), Some(remote)) = (
-        base.and_then(Value::as_object),
-        local.and_then(Value::as_object),
-        remote.and_then(Value::as_object),
-    ) {
-        let keys: std::collections::BTreeSet<_> = base
-            .keys()
-            .chain(local.keys())
-            .chain(remote.keys())
-            .collect();
-        let mut merged = serde_json::Map::new();
-        for key in keys {
-            if let Some(value) = merge_entry(
-                base.get(key),
-                local.get(key),
-                remote.get(key),
-                &format!("{path}.{key}"),
-            )? {
-                merged.insert(key.clone(), value);
-            }
-        }
-        return Ok(Some(Value::Object(merged)));
-    }
-    Err(io::Error::new(
-        io::ErrorKind::WouldBlock,
-        format!("{path} changed in another application. Reload the settings before trying again."),
-    ))
-}
-
-/// Keep unknown schema fields, including fields within retained profiles and
-/// calibrations. Only maps whose keys the known model owns may lose keys:
+/// Keep unknown schema fields, including fields within calibrations. Only maps whose keys the known model owns may lose keys:
 /// user-owned maps, and `output_filter`, which refuses unknown fields on load,
 /// so a key it has stopped writing was retired by a migration.
-const OWNED_MAPS: [&str; 3] = [
-    "/profiles/profiles",
-    "/mic_calibration/devices",
-    "/output_filter",
-];
+const OWNED_MAPS: [&str; 2] = ["/mic_calibration/devices", "/output_filter"];
 
 #[expect(
     clippy::disallowed_methods,
@@ -180,17 +113,16 @@ mod tests {
     use super::*;
 
     #[test]
-    fn deleted_scenario_stays_gone() {
+    fn deleted_calibration_stays_gone() {
         // The overlay preserves what a newer version wrote, which means it can
         // never delete a key. For sections whose keys are the person's own
-        // data that is not preservation: `profile delete` would report success
-        // and leave the scenario in the file.
+        // data that is not preservation: a reset would report success and
+        // leave the calibration in the file.
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("settings.json");
         std::fs::write(
             &path,
-            br#"{"profiles":{"active":"live","profiles":{"live":{"label":"Live"}}},
-                 "mic_calibration":{"devices":{"mic":{"volume":1.4}}},
+            br#"{"mic_calibration":{"devices":{"mic":{"volume":1.4}}},
                  "noise_reduction":{"enabled":true,"a_field_from_the_future":7}}"#,
         )
         .unwrap();
@@ -200,12 +132,6 @@ mod tests {
         let written: Value = serde_json::from_slice(&bytes).unwrap();
 
         assert!(
-            written["profiles"]["profiles"]
-                .as_object()
-                .unwrap()
-                .is_empty()
-        );
-        assert!(
             written["mic_calibration"]["devices"]
                 .as_object()
                 .unwrap()
@@ -213,33 +139,6 @@ mod tests {
         );
         // And the reason the overlay exists still holds for everything else.
         assert_eq!(written["noise_reduction"]["a_field_from_the_future"], 7);
-    }
-
-    #[test]
-    fn independent_edits_survive_in_either_order() {
-        let base = AppSettings::default();
-        let mut ui = base.clone();
-        let mut cli = base.clone();
-        ui.compressor.intensity = 0.8;
-        cli.noise_reduction.strength = 0.37;
-        let merged = merge(&base, &ui, &cli).unwrap();
-        assert_eq!(merged.compressor.intensity, 0.8);
-        assert_eq!(merged.noise_reduction.strength, 0.37);
-        assert_eq!(merged, merge(&base, &cli, &ui).unwrap());
-    }
-
-    #[test]
-    fn conflicting_edits_are_reported() {
-        let base = AppSettings::default();
-        let mut ui = base.clone();
-        let mut cli = base.clone();
-        ui.noise_reduction.strength = 0.25;
-        cli.noise_reduction.strength = 0.75;
-        assert_eq!(
-            merge(&base, &ui, &cli).unwrap_err().kind(),
-            io::ErrorKind::WouldBlock
-        );
-        assert_eq!(merge(&base, &ui, &ui).unwrap(), ui);
     }
 
     #[cfg(not(miri))]
@@ -274,37 +173,7 @@ mod tests {
             assert_eq!(refused.unwrap_err().kind(), io::ErrorKind::InvalidData);
         }
     }
-    #[test]
-    fn merge_keeps_deletions() {
-        let base = serde_json::json!({"devices":{"a":1,"b":2},"other":0});
-        let local = serde_json::json!({"devices":{"b":2},"other":0});
-        let remote = serde_json::json!({"devices":{"a":1,"b":3},"other":4});
-        let expected = serde_json::json!({"devices":{"b":3},"other":4});
-        assert_eq!(
-            merge_value(&base, &local, &remote, "root").unwrap(),
-            expected
-        );
-    }
-    #[test]
-    fn deleting_changed_entry_conflicts() {
-        let base = serde_json::json!({"a":1});
-        let local = serde_json::json!({});
-        let remote = serde_json::json!({"a":2});
-        assert_eq!(
-            merge_value(&base, &local, &remote, "root")
-                .unwrap_err()
-                .kind(),
-            io::ErrorKind::WouldBlock
-        );
-        assert_eq!(
-            merge_entry(None, Some(&Value::Null), None, "a").unwrap(),
-            Some(Value::Null)
-        );
-        assert_eq!(
-            merge_entry(Some(&Value::Null), None, Some(&Value::Null), "a").unwrap(),
-            None
-        );
-    }
+
     #[test]
     fn save_keeps_future_calibration_fields() {
         let dir = tempfile::tempdir().unwrap();

@@ -5,4 +5,4 @@ set -euo pipefail
 cd "$(dirname -- "${BASH_SOURCE[0]}")/../.."
 cargo +nightly miri test --locked -p biglinux-microphone --lib -- \
     config::audio:: config::echo_cancel:: config::equalizer:: \
-    config::output_filter:: config::processing:: config::ui::
+    config::output_filter::

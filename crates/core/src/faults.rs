@@ -257,8 +257,6 @@ pub enum Part {
     NoiseFilter,
     /// VoxLock, which keeps the person's recorded voice.
     OnlyMyVoice,
-    /// The look-ahead limiter of the microphone's chain.
-    MicrophoneLimiter,
     /// GTCRN, which module-echo-cancel loads.
     EchoCanceler,
 }
@@ -273,7 +271,6 @@ impl Part {
             | "voiceisolatornative"
             | "voiceisolatorvulkan" => Some(Self::NoiseFilter),
             "voxlocknativeraw" => Some(Self::OnlyMyVoice),
-            "biglinuxlookaheadlimitermono" => Some(Self::MicrophoneLimiter),
             "spaaecgtcrn" => Some(Self::EchoCanceler),
             _ => None,
         }
@@ -284,7 +281,6 @@ impl Part {
         match self {
             Self::NoiseFilter => "the noise filter",
             Self::OnlyMyVoice => "only my voice",
-            Self::MicrophoneLimiter => "the microphone limiter",
             Self::EchoCanceler => "the echo canceler",
         }
     }
@@ -442,10 +438,6 @@ mod tests {
         assert_eq!(Part::of("voice_isolator_native"), Some(Part::NoiseFilter));
         assert_eq!(Part::of("voice_isolator_vulkan"), Some(Part::NoiseFilter));
         assert_eq!(Part::of("voxlock_native_raw"), Some(Part::OnlyMyVoice));
-        assert_eq!(
-            Part::of("biglinux_lookahead_limiter_mono"),
-            Some(Part::MicrophoneLimiter)
-        );
         assert!(describe("big_loud").starts_with("fault: big_loud failed"));
         assert_eq!(Part::of("big_loud"), None);
     }

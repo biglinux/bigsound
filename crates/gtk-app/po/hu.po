@@ -357,20 +357,11 @@ msgstr ""
 "Egy mikrofonon leállt a „Csak a saját hangom” funkció: más hangokat is "
 "rögzít."
 
-msgid ""
-"The microphone's clipping protection stopped working: the microphone records"
-" without protection."
-msgstr ""
-"Leállt a mikrofon torzítás elleni védelme: a mikrofon védelem nélkül rögzít."
-
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr "Leállt a visszhangszűrés: a mikrofon a visszhanggal együtt rögzít."
 
 msgid "Noise filter"
 msgstr "Zajszűrő"
-
-msgid "Microphone's clipping protection"
-msgstr "A mikrofon torzítás elleni védelme"
 
 msgid "Echo removal"
 msgstr "Visszhangszűrés"

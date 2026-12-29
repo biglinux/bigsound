@@ -11,7 +11,6 @@ Thanks for helping improve microphone audio on Linux. Contributions do not need 
 
 - `crates/biglinux-microphone/src/`: Rust domain model, audio pipeline and runtime services.
 - `crates/biglinux-microphone/src/bin/cli.rs`: the backend command surface BigSound's window, the applet and systemd use.
-- `crates/biglinux-microphone/src/bin/probe.rs`: diagnostics probe.
 - `crates/biglinux-microphone/data/`: systemd units, WirePlumber policy and the stable capture endpoint's arguments.
 - `microphone/applet/`: the Plasma applet and its status icons.
 - `pkgbuild/`: BigSound's package recipe, which ships the filter.

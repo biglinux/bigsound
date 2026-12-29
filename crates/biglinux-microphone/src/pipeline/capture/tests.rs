@@ -61,7 +61,7 @@ fn renderer_maps_settings_through_loader() {
 /// 90 % of DPDFNet keeps 1 - 0.9 (1 - 2^-4.8) of the noise's loudness (29.2 dB)
 /// and half of DFN3 0.5625 (8.3 dB); BigLoud's Even out is
 /// 0.9 × √intensity, 0.636 at the default 50 %.
-fn rows() -> [Row; 10] {
+fn rows() -> [Row; 9] {
     [
         (
             "no file: the defaults",
@@ -69,8 +69,6 @@ fn rows() -> [Row; 10] {
             &[
                 ("voice:Attenuation Limit (dB)", 30.0),
                 ("voice:Voice gate depth (dB)", 40.0),
-                ("gate:Open Threshold", 0.0),
-                ("hpf:Freq", 5.0),
                 ("voiceeq:6 gain", 0.0),
                 ("voiceeq:preamp", 0.0),
                 ("bigloud:even", 0.636_396_1),
@@ -100,20 +98,6 @@ fn rows() -> [Row; 10] {
                 ("voice:Voice gate depth (dB)", 40.0),
             ],
             Some("dpdfnet"),
-        ),
-        (
-            "a gate and high-pass saved before they left: open",
-            Some(
-                br#"{"gate":{"enabled":true,"intensity":50},
-                    "hpf":{"enabled":true,"frequency":120}}"#,
-            ),
-            &[
-                ("gate:Open Threshold", 0.0),
-                ("gate:Close Threshold", 0.0),
-                ("hpf_pre:Freq", 5.0),
-                ("hpf:Freq", 5.0),
-            ],
-            Some("dfn3"),
         ),
         (
             "compressor, equalizer and no gain safety",
@@ -170,43 +154,6 @@ fn rows() -> [Row; 10] {
             None,
         ),
     ]
-}
-
-/// The graph's gate and high-pass, which the Voice filter sets: the gate at
-/// 50 of 50, or past it, opens at -30 dBFS, holds 100 ms and releases over
-/// 150 ms; both high-passes take the cutoff.
-#[test]
-fn graph_gate_high_pass_controls() {
-    for intensity in [50, 255] {
-        let settings = AppSettings {
-            gate: crate::config::GateConfig {
-                enabled: true,
-                intensity,
-            },
-            hpf: crate::config::HpfConfig {
-                enabled: true,
-                frequency: 120.0,
-            },
-            ..AppSettings::default()
-        };
-        let params = params(&settings, false);
-        let wanted = [
-            ("gate:Open Threshold", 0.031_622_776_601_683_79),
-            ("gate:Close Threshold", 0.031_622_776_601_683_79),
-            ("gate:Attack (s)", 0.002),
-            ("gate:Hold (s)", 0.1),
-            ("gate:Release (s)", 0.15),
-            ("hpf_pre:Freq", 120.0),
-            ("hpf:Freq", 120.0),
-        ];
-        for (key, value) in wanted {
-            let got = params[key];
-            assert!(
-                (got - value).abs() < 1e-9,
-                "{intensity}: {key} = {got}, not {value}"
-            );
-        }
-    }
 }
 
 /// The loader refuses what it cannot read, so nothing is rendered from a
@@ -494,6 +441,21 @@ fn graph_texts_start_at_rendered_defaults() {
             .iter()
             .map(|(key, value)| (key.clone(), value.as_f64().unwrap()))
             .collect();
+        // The high-pass under anything a microphone records and the gate no
+        // level is under: no setting moves them.
+        for (control, value) in [
+            ("hpf_pre:Freq", 5.0),
+            ("hpf_pre:Q", 0.707),
+            ("hpf:Freq", 5.0),
+            ("hpf:Q", 0.707),
+            ("gate:Open Threshold", 0.0),
+            ("gate:Close Threshold", 0.0),
+            ("gate:Attack (s)", 0.002),
+            ("gate:Hold (s)", 0.111_270),
+            ("gate:Release (s)", 0.172_540),
+        ] {
+            wanted.insert(control.to_owned(), value);
+        }
         if model.starts_with("dfn3") {
             wanted.insert("voice:Startup mute (ms)".into(), 0.0);
             // 18 dB and its inverse: the filter's output is as loud as its input.

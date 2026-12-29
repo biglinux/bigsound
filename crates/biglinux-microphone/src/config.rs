@@ -12,20 +12,15 @@
 //! defaults.
 
 mod audio;
-pub mod dynamics;
 mod echo_cancel;
 mod equalizer;
-mod gain_safety;
-pub use gain_safety::GainSafety;
+mod loudness;
 mod microphone_chain;
 pub use microphone_chain::{MicrophoneChain, shared_view};
 pub mod noise_model;
 mod output_filter;
 mod paths;
-mod processing;
-mod profiles;
 pub mod storage;
-mod ui;
 
 use big_os_kit::storage::atomic_write_private;
 use std::io;
@@ -36,20 +31,18 @@ use serde::{Deserialize, Serialize};
 use std::fs::read_to_string;
 
 pub use audio::{
-    CALIBRATION_TARGET_DBFS, DeviceCalibration, GateConfig, HpfConfig, MicCalibrationConfig,
-    NoiseModel, NoiseReductionConfig, SILENCE_ANCHOR_HZ, SILENCE_ANCHOR_PORTS,
-    SILENCE_ANCHOR_SENTINEL, SILENCE_ANCHORS, SILENCE_DEPTH_DEFAULT, SILENCE_DEPTH_MAX,
-    StereoConfig, StereoMode, VOICE_GATE_DEPTH_MAX, VOICE_SENSITIVITY_MAX,
+    CALIBRATION_TARGET_DBFS, DeviceCalibration, MicCalibrationConfig, NoiseModel,
+    NoiseReductionConfig, SILENCE_ANCHOR_HZ, SILENCE_ANCHOR_PORTS, SILENCE_ANCHOR_SENTINEL,
+    SILENCE_ANCHORS, SILENCE_DEPTH_DEFAULT, SILENCE_DEPTH_MAX, VOICE_GATE_DEPTH_MAX,
+    VOICE_SENSITIVITY_MAX,
 };
 pub use echo_cancel::{EchoCancelConfig, EchoMode};
 pub use equalizer::{CUSTOM_PRESET, EqualizerConfig, eq_preset_ids, eq_preset_points};
+pub use loudness::{CompressorConfig, GainSafety};
 pub use output_filter::{OutputChannelMode, OutputFilterSettings};
 pub use paths::{
     APP_ID, GETTEXT_PACKAGE, app_id, app_version, config_dir, gettext_package, settings_file,
 };
-pub use processing::CompressorConfig;
-pub use profiles::{Profile, ProfileAudio, ProfilesConfig};
-pub use ui::UiConfig;
 
 /// Full settings snapshot, serialized to `settings.json`.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -59,16 +52,7 @@ pub struct AppSettings {
     /// Temporary master bypass; individual effect preferences are retained.
     pub mic_bypass: bool,
     pub noise_reduction: NoiseReductionConfig,
-    /// The graph's volume gate, which only the Voice filter's rendering sets
-    /// (see [`crate::pipeline::voice_filter`]): never saved nor read, so the
-    /// microphone's stays open.
-    #[serde(skip)]
-    pub gate: GateConfig,
     pub compressor: CompressorConfig,
-    /// The graph's high-pass, as [`Self::gate`]: the microphone's stays off.
-    #[serde(skip)]
-    pub hpf: HpfConfig,
-    pub stereo: StereoConfig,
     pub equalizer: EqualizerConfig,
     pub ui: UiConfig,
     pub output_filter: OutputFilterSettings,
@@ -76,8 +60,16 @@ pub struct AppSettings {
     /// What each microphone's calibration pass settled on. Empty until somebody
     /// runs one; nothing here changes by itself.
     pub mic_calibration: MicCalibrationConfig,
-    /// Saved scenarios: a whole set of preferences under a name.
-    pub profiles: ProfilesConfig,
+}
+
+/// Settings the window keeps for the person.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct UiConfig {
+    /// This account had the old system-wide sound filter on, which became a
+    /// per-program choice in BigSound and was turned off. The window says so
+    /// until the person dismisses the note.
+    pub output_filter_notice: bool,
 }
 
 impl AppSettings {
@@ -155,9 +147,17 @@ impl AppSettings {
             .get_mut("output_filter")
             .and_then(serde_json::Value::as_object_mut)
         {
-            output.remove("routed_apps");
-            // BigSound's own switch of the sink, before WirePlumber decided it.
-            output.remove("requested");
+            // What earlier versions saved and nothing plays.
+            for retired in [
+                "routed_apps",
+                "requested",
+                "target_sink_name",
+                "hpf",
+                "gate",
+                "compressor",
+            ] {
+                output.remove(retired);
+            }
             retired_global_filter = output.remove("enabled") == Some(serde_json::Value::Bool(true));
         }
         let mut settings: Self = serde_json::from_value(value).map_err(|error| damaged(&error))?;
@@ -166,20 +166,12 @@ impl AppSettings {
         settings.output_filter.noise_reduction.only_my_voice = false;
         settings.equalizer.normalize();
         settings.output_filter.equalizer.normalize();
-        for scenario in settings.profiles.profiles.values_mut() {
-            scenario.audio.equalizer.normalize();
-        }
         Ok(settings)
     }
 
     #[must_use]
     pub fn load() -> Self {
-        Self::load_from(&settings_file())
-    }
-
-    /// Read-only compatibility entry point. Writers use load_strict instead.
-    pub fn load_from(path: &Path) -> Self {
-        Self::load_from_strict(path).unwrap_or_else(|error| {
+        Self::load_from_strict(&settings_file()).unwrap_or_else(|error| {
             error!("settings: {error}");
             Self::default()
         })
@@ -267,7 +259,7 @@ mod tests {
     fn missing_file_returns_defaults() {
         let dir = tempdir().unwrap();
         let path = dir.path().join("nonexistent.json");
-        let s = AppSettings::load_from(&path);
+        let s = AppSettings::load_from_strict(&path).unwrap();
         assert_eq!(s, AppSettings::default());
     }
 
@@ -322,9 +314,7 @@ mod tests {
             br#"{"compressor":{"enabled":"yes"}}"#,
         ] {
             atomic_write_private(&path, damaged).unwrap();
-            let error = AppSettings::load_from_strict(&path)
-                .unwrap_err()
-                .to_string();
+            let error = AppSettings::load_from_strict(&path).unwrap_err().to_string();
             let named = format!("{} cannot be read (", path.display());
             assert!(error.starts_with(&named), "{error}");
             assert!(
@@ -332,15 +322,6 @@ mod tests {
                 "{error}"
             );
         }
-    }
-
-    #[test]
-    fn malformed_json_returns_defaults() {
-        let dir = tempdir().unwrap();
-        let path = dir.path().join("bad.json");
-        atomic_write_private(&path, b"{ not json").unwrap();
-        let s = AppSettings::load_from(&path);
-        assert_eq!(s, AppSettings::default());
     }
 
     #[test]
@@ -361,23 +342,24 @@ mod tests {
         };
         original.save_to(&path).unwrap();
 
-        let reloaded = AppSettings::load_from(&path);
+        let reloaded = AppSettings::load_from_strict(&path).unwrap();
         assert_eq!(reloaded, original);
     }
 
-    /// A file saved while the microphone had a high-pass and a volume gate,
-    /// in its settings and in a scenario, reads as the same file without
-    /// them, and its graph leaves both open.
+    /// A file saved while the microphone and the voice filter had a high-pass
+    /// and a volume gate, and settings nothing read, loads as the same file
+    /// without them, and a save keeps every other choice.
     #[test]
     fn retired_filters_load_and_drop() {
         let dir = tempdir().unwrap();
         let retired = r#""gate": {"enabled": true, "intensity": 40},
             "hpf": {"enabled": true, "frequency": 120.0},"#;
-        let file = |sections: &str| {
+        let retired_output = r#""target_sink_name": "alsa_output.x",
+            "compressor": {"enabled": true, "intensity": 0.5},"#;
+        let file = |sections: &str, output: &str| {
             format!(
-                r#"{{{sections} "compressor": {{"enabled": true, "intensity": 0.5}},
-                "profiles": {{"active": "live", "profiles": {{"live": {{
-                    "label": "Live", "audio": {{{sections} "mic_bypass": false}}}}}}}}}}"#
+                r#"{{{sections} "compressor": {{"enabled": true, "intensity": 0.25}},
+                "output_filter": {{{sections}{output} "channel_mode": "stereo"}}}}"#
             )
         };
         let load = |name: &str, text: String| {
@@ -385,13 +367,13 @@ mod tests {
             atomic_write_private(&path, text.as_bytes()).unwrap();
             AppSettings::load_from_strict(&path).unwrap()
         };
-        let saved = load("saved.json", file(retired));
-        assert_eq!(saved, load("without.json", file("")));
-        assert!(saved.compressor.enabled);
-        assert!(saved.profiles.profiles.contains_key("live"));
-        let params = crate::pipeline::capture::params(&saved, true);
-        assert_eq!(params["hpf:Freq"], 5.0);
-        assert_eq!(params["gate:Open Threshold"], 0.0);
+        let saved = load("saved.json", file(retired, retired_output));
+        assert_eq!(saved, load("without.json", file("", "")));
+        assert_eq!(saved.compressor.intensity, 0.25);
+        assert_eq!(saved.output_filter.channel_mode, OutputChannelMode::Stereo);
+        let path = dir.path().join("saved.json");
+        saved.save_to(&path).unwrap();
+        assert_eq!(AppSettings::load_from_strict(&path).unwrap(), saved);
     }
 
     #[test]
@@ -400,10 +382,9 @@ mod tests {
         let path = dir.path().join("partial.json");
         atomic_write_private(&path, br#"{"compressor":{"enabled":true}}"#).unwrap();
 
-        let s = AppSettings::load_from(&path);
+        let s = AppSettings::load_from_strict(&path).unwrap();
         assert!(s.compressor.enabled);
         assert_eq!(s.noise_reduction, NoiseReductionConfig::default());
-        assert_eq!(s.stereo, StereoConfig::default());
     }
 
     #[test]
@@ -419,7 +400,7 @@ mod tests {
         )
         .unwrap();
 
-        let s = AppSettings::load_from(&path);
+        let s = AppSettings::load_from_strict(&path).unwrap();
         // Ten gains of the equalizer before points, as they played (PipeWire
         // held a boost at +20 dB), sampled at the points within ±20 dB.
         // Oracle: the bands' RBJ curve, computed apart in float64.
@@ -432,8 +413,7 @@ mod tests {
     }
 
     /// A file saved since points keeps the ten bands it was read with, as
-    /// the save preserves keys it does not know: its points outrank them. A
-    /// scenario saved before points migrates as the settings do.
+    /// the save preserves keys it does not know: its points outrank them.
     #[test]
     fn saved_points_outrank_leftover_bands() {
         let dir = tempdir().unwrap();
@@ -441,15 +421,11 @@ mod tests {
         let mut points = bigsound_core::microphone_chains::voice_points();
         points[2].gain = -3.0;
         let file = serde_json::json!({
-            "equalizer": {"preset": "custom", "bands": [7, 0, 0, 0, 0, 0, 0, 0, 0, 0], "points": points},
-            "profiles": {"profiles": {"live": {"label": "Live",
-                "audio": {"equalizer": {"enabled": true, "bands": [0, 0, 0, 0, 0, 7, 0, 0, 0, 0]}}}}}
+            "equalizer": {"preset": "custom", "bands": [7, 0, 0, 0, 0, 0, 0, 0, 0, 0], "points": points}
         });
         atomic_write_private(&path, file.to_string().as_bytes()).unwrap();
-        let s = AppSettings::load_from(&path);
+        let s = AppSettings::load_from_strict(&path).unwrap();
         assert_eq!(s.equalizer.points, points);
-        let scenario = &s.profiles.profiles["live"].audio.equalizer;
-        assert_eq!(scenario.points[5].gain, 7.0);
     }
 
     /// The points the ten bands lacked, 3 and 6 kHz, carry a preset's curve
@@ -484,7 +460,7 @@ mod tests {
                     "bands": [5, 5, 10, 5, 0, 5, 10, 5, 0, -5]}}}}"#
             );
             atomic_write_private(&path, file.as_bytes()).unwrap();
-            let s = AppSettings::load_from(&path);
+            let s = AppSettings::load_from_strict(&path).unwrap();
             assert_eq!(s.equalizer.preset, CUSTOM_PRESET, "enabled {enabled}");
             // Oracle: the ten bands' RBJ curve at 125 Hz, computed apart.
             assert_eq!(s.equalizer.points[2].gain, 12.1);
@@ -506,7 +482,7 @@ mod tests {
                 "bands": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}}"#,
         )
         .unwrap();
-        let s = AppSettings::load_from(&path);
+        let s = AppSettings::load_from_strict(&path).unwrap();
         let played: Vec<(f64, f64)> = s
             .equalizer
             .points

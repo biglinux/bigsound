@@ -147,11 +147,6 @@ pub fn modules_failure(modules: &[String]) -> String {
                 "Only my voice stopped working on a microphone: it records other voices too.",
             );
         }
-        Some(Part::MicrophoneLimiter) => {
-            return tr(
-                "The microphone's clipping protection stopped working: the microphone records without protection.",
-            );
-        }
         Some(Part::EchoCanceler) => {
             return tr("Echo removal stopped working: the microphone records with its echo.");
         }
@@ -210,7 +205,6 @@ fn module_name(label: &str) -> String {
     match Part::of(label) {
         Some(Part::NoiseFilter) => return tr("Noise filter"),
         Some(Part::OnlyMyVoice) => return tr("Only my voice"),
-        Some(Part::MicrophoneLimiter) => return tr("Microphone's clipping protection"),
         Some(Part::EchoCanceler) => return tr("Echo removal"),
         None => {}
     }
@@ -398,10 +392,6 @@ mod tests {
             microphone_fault("deep_filter_net3_rs_mono"),
             "Noise filter stopped working, so the microphone records without its filters \
              until you try again."
-        );
-        assert!(
-            microphone_fault("biglinux_lookahead_limiter_mono")
-                .starts_with("Microphone's clipping protection ")
         );
         assert_eq!(
             microphone_fault("voxlock_native_raw"),

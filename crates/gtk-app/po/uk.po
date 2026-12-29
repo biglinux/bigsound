@@ -366,21 +366,11 @@ msgstr ""
 "Фільтр «Лише мій голос» перестав працювати на одному з мікрофонів: він "
 "записує й інші голоси."
 
-msgid ""
-"The microphone's clipping protection stopped working: the microphone records"
-" without protection."
-msgstr ""
-"Захист мікрофона від перевантаження перестав працювати: мікрофон записує без"
-" захисту."
-
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr "Видалення відлуння перестало працювати: мікрофон записує з відлунням."
 
 msgid "Noise filter"
 msgstr "Фільтр шуму"
-
-msgid "Microphone's clipping protection"
-msgstr "Захист мікрофона від перевантаження"
 
 msgid "Echo removal"
 msgstr "Видалення відлуння"

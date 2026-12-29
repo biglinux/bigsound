@@ -726,12 +726,8 @@ fn follow_view(
 /// The views the shortcuts and another start of the program open, at once or
 /// when the controls show.
 fn add_views(app: &adw::Application, sidebar: &adw::Sidebar, navigations: &Navigations) {
-    // "processing-view" and "output-view" lead to where Listen keeps what
-    // their pages held: Listen itself, and Sound outputs; "input-view" to
-    // Speak, which holds what the input page held.
     for (name, page, tags, accelerator) in [
         ("listen-view", LISTEN_PAGE, LISTEN, Some("<Primary>1")),
-        ("processing-view", LISTEN_PAGE, LISTEN, None),
         ("taste-view", LISTEN_PAGE, TASTE, None),
         ("equalizer-view", LISTEN_PAGE, EQUALIZER, None),
         ("hearing-view", LISTEN_PAGE, HEARING, None),

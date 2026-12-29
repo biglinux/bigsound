@@ -502,8 +502,7 @@ VoxLock after it for Only my voice (on a mono microphone; on a stereo one,
 both channels are summed, filtered once and copied back). It carries the
 whole chain of the microphone app: noise model, Only my voice, equalizer
 and BigLoud as compressor and limiter. The two high-pass filters and PipeWire's
-own `noisegate`, which the graph shares with the Clearer voice filter, stay
-open on the microphone. Then come the controls of the microphone's
+own `noisegate` stay open: no setting moves them. Then come the controls of the microphone's
 `capture.<key>` entry, with the key built like that of the outputs, or of
 the `capture` entry, which applies to every microphone without an entry of
 its own. A setting of the app reaches the graph as a control, without

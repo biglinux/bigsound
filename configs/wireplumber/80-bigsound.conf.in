@@ -693,22 +693,20 @@ bigsound.device-caps = {
 # (quieter_raw for the delayed input VoxLock takes): DeepFilterNet3 takes a
 # voice that peaks under -30 dBFS for noise and removes it. DPDFNet hears it.
 #
-# hpf_pre and hpf are two Butterworth high-passes (24 dB/oct), at 5 Hz
-# while the high-pass is off; voice is the noise model; gate is PipeWire's
-# builtin noisegate, its thresholds at 0 (always open) while the gate is
-# off. The Clearer voice filter, which plays these graphs too, sets the
-# high-pass and the gate; a microphone keeps both open. voiceeq is BigEq's
-# twelve points on one channel, at 0 dB while the equalizer is off; bigloud
-# is BigLoud as the compressor (amount 0 is unity) and the peak limiter of
-# the microphone app's gain safety. The microphone app renders the controls of
-# what its settings ask (biglinux-microphone's pipeline::capture), and the
-# controls here are what it renders for its defaults, which a microphone
-# plays before it published anything. Each
-# plugin is named by its path: the only ones loaded. "Startup mute (ms)"
-# mutes the filter's output that long after every load (a Route switch, a
-# model changed, PipeWire starting): at 0 only the 40 ms the model needs
-# to fill its window are silent. The noise models and the voice gate read
-# their voice gate depth when they start.
+# hpf_pre and hpf are two Butterworth high-passes at 5 Hz, under any voice;
+# voice is the noise model; gate is PipeWire's builtin noisegate, its
+# thresholds at 0, which no level is under; no setting moves either. voiceeq
+# is BigEq's twelve points on one channel, at 0 dB while the equalizer is
+# off; bigloud is BigLoud as the compressor (amount 0 is unity) and the peak
+# limiter of the microphone app's gain safety. The microphone app renders the
+# controls of what its settings ask (biglinux-microphone's pipeline::capture),
+# and the controls here are what it renders for its defaults, which a
+# microphone plays before it published anything. Each plugin is named by its
+# path: the only ones loaded. "Startup mute (ms)" mutes the filter's output
+# that long after every load (a Route switch, a model changed, PipeWire
+# starting): at 0 only the 40 ms the model needs to fill its window are
+# silent. The noise models and the voice gate read their voice gate depth when
+# they start.
 #
 # Only my voice is VoxLock (the optional voxlock-native package), which
 # keeps the one voice recorded in the person's voice file, reads that file

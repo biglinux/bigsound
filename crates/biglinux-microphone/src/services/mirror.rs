@@ -215,8 +215,7 @@ pub fn chains_without_voxlock() -> Result<(), Error> {
 }
 
 fn load_settings() -> Result<AppSettings, Error> {
-    AppSettings::load_strict()
-        .map_err(|e| Error::Failed(format!("reading the microphone settings: {e}")))
+    AppSettings::load_strict().map_err(|e| Error::Failed(format!("reading the microphone settings: {e}")))
 }
 
 /// What each microphone with its own chain of `chains`, or a curve learned
@@ -474,9 +473,6 @@ mod tests {
             param("voice:Voice sensitivity (1 sensitive, 3 normal, 5 strict)"),
             1.0
         );
-        assert_eq!(param("hpf_pre:Freq"), 5.0);
-        assert_eq!(param("hpf:Freq"), 5.0);
-        assert_eq!(param("gate:Open Threshold"), 0.0);
         assert_eq!(param("bigloud:even"), 0.0);
         assert_eq!(param("bigloud:limiter"), 0.0);
         let gains: Vec<_> = params

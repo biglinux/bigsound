@@ -119,7 +119,7 @@ impl Stacking {
 mod tests {
     use super::*;
 
-    #[test]
+    #[gtk::test]
     #[ignore = "needs a display: run the test binary under a hidden Wayland session with --ignored"]
     fn choices_follow_the_text_size() {
         adw::init().expect("a display");

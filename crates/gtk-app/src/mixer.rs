@@ -1025,10 +1025,9 @@ mod tests {
 
     /// A strip with no volume to show rests its typed number with its
     /// scale: a number typed then would write a volume.
-    #[test]
+    #[gtk::test]
     #[ignore = "needs a display: run the test binary under a hidden Wayland session with --ignored"]
     fn strip_without_volume_rests_number() {
-        gtk::init().expect("a display");
         let strip = Strip::new(false, |_| {});
         assert!(strip.main.value.is_sensitive());
         strip.show(None);

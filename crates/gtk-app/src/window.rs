@@ -6,7 +6,7 @@ use crate::audio::Audio;
 use crate::cards::Cards;
 use crate::client::{Client, Command, Ui};
 use crate::controls::Controls;
-use crate::devices::Devices;
+use crate::devices::{Devices, listen_back::PlayedBack};
 use crate::equalizer::listen::ListenEqualizer;
 use crate::hearing::{HearingPage, HearingTest};
 use crate::hero::Hero;
@@ -155,6 +155,8 @@ struct Pages {
     status: Rc<Status>,
     /// A program in a sentence of the other pages reads as its strip.
     program_name: ProgramName,
+    /// The microphone the window plays back.
+    played: Rc<PlayedBack>,
 }
 
 impl Pages {
@@ -178,7 +180,8 @@ impl Pages {
             })
         };
         let processing = Processing::new(&controls, &presets, shown, client, updating);
-        let outputs = Devices::new(NodeKind::Sink, (&audio, &program_name), client);
+        let played = PlayedBack::new();
+        let outputs = Devices::new(NodeKind::Sink, (&audio, &program_name), client, &played);
         outputs.set_in_use_group(&processing.device_kind.group);
         Pages {
             processing,
@@ -187,14 +190,15 @@ impl Pages {
             equalizer: ListenEqualizer::new(&audio, client),
             hearing: HearingPage::new(client, &HearingTest::new(client, &Rc::downgrade(&audio))),
             outputs,
-            inputs: Devices::new(NodeKind::Source, (&audio, &program_name), client),
-            speak: Speak::new(&audio, client),
+            inputs: Devices::new(NodeKind::Source, (&audio, &program_name), client, &played),
+            speak: Speak::new(&audio, client, &played),
             status: Status::new(&audio, client),
             programs,
             presets,
             controls,
             audio,
             program_name,
+            played,
         }
     }
 
@@ -1022,9 +1026,10 @@ fn menu_actions(
     let help = gio::SimpleAction::new("troubleshoot", None);
     let (window_ref, client) = (window.downgrade(), client.clone());
     let (audio, program_name) = (Rc::downgrade(&pages.audio), pages.program_name.clone());
+    let played = pages.played.clone();
     help.connect_activate(move |_, _| {
         if let Some(window) = window_ref.upgrade() {
-            crate::report::open_trouble(&window, &client, (&audio, &program_name));
+            crate::report::open_trouble(&window, &client, (&audio, &program_name), &played);
         }
     });
     window.add_action(&help);

@@ -427,7 +427,7 @@ impl Device {
         for row in leveling.iter().flat_map(|leveling| &leveling.rows) {
             list.append(row);
         }
-        let listen_back = (!output).then(ListenBack::new);
+        let listen_back = (!output).then(|| ListenBack::new(&page.played));
         if let Some(listen_back) = &listen_back {
             list.append(&listen_back.row);
         }

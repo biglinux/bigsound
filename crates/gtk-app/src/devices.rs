@@ -30,6 +30,7 @@ use device::{Device, send};
 use gtk::prelude::*;
 use libadwaita as adw;
 use libadwaita::prelude::*;
+use listen_back::PlayedBack;
 use microphone_off::MicrophonesOff;
 use silent::Notices;
 pub(crate) use silent::{Cause, silent_cards};
@@ -243,6 +244,8 @@ pub struct Devices {
     audio: Weak<Audio>,
     /// Names a program in the reply of "Test the sound".
     pub(super) program_name: ProgramName,
+    /// The microphone the window plays back.
+    played: Rc<PlayedBack>,
     client: Weak<Client>,
     /// BigSound's state as the page last showed it: the output asked
     /// "Speaker or headphones?" about, and what recorders of each output hear.
@@ -258,6 +261,7 @@ impl Devices {
         kind: NodeKind,
         (audio, program_name): (&Rc<Audio>, &ProgramName),
         client: &Weak<Client>,
+        played: &Rc<PlayedBack>,
     ) -> Rc<Self> {
         let output = kind == NodeKind::Sink;
         let page = adw::PreferencesPage::new();
@@ -307,6 +311,7 @@ impl Devices {
             microphones: (!output).then(|| MicrophonesOff::new(&Rc::downgrade(audio))),
             audio: Rc::downgrade(audio),
             program_name: program_name.clone(),
+            played: played.clone(),
             client: client.clone(),
             state: RefCell::default(),
             marks: RefCell::default(),

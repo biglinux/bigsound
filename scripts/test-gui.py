@@ -1279,7 +1279,8 @@ def hear_my_voice_stays(gui):
     """Hear my voice on Speak stays on until the person turns it off: the
     microphone going away pauses it and its coming back starts it again
     (oracle: the listen-back nodes pw-dump shows), with no line under the
-    tile while it plays."""
+    tile while it plays. The microphone's switch on Microphones shows it on
+    and turns it off."""
     session = gui.session
     every = {'biglinux-mic-monitor-capture', 'biglinux-mic-monitor'}
 
@@ -1302,8 +1303,16 @@ def hear_my_voice_stays(gui):
     wait_for(lambda: gui.run(['pactl', 'set-default-source', SOURCE]) == '', 'the microphone back')
     wait_for(playing, 'Hear my voice playing again with the microphone back', seconds=30)
     assert pressed('Ouvir Microfone interno', 'toggle button'), 'the tile still on'
-    press('Ouvir Microfone interno', 'toggle button')
-    wait_for(lambda: not playing(), 'Hear my voice off when turned off')
+    gui.view('microphones-view')
+    if not pressed('Mais configurações de Microfone interno', 'toggle button'):
+        press('Mais configurações de Microfone interno', 'toggle button')
+    listen = wait_for(lambda: accessible('Ouvir Microfone interno', 'switch', showing=False), 'its switch')
+    assert listen.get_state_set().contains(Atspi.StateType.CHECKED), 'the switch shows the tile on'
+    scroll_to(listen)
+    press('Ouvir Microfone interno', 'switch')
+    wait_for(lambda: not playing(), 'Hear my voice off when its switch is turned off')
+    gui.view('input-view')
+    wait_for(lambda: not pressed('Ouvir Microfone interno', 'toggle button'), 'the tile off with the switch')
 
 
 def volume_unmutes_and_clicks(gui):

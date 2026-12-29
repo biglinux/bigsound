@@ -11,7 +11,10 @@ use crate::device_card::{
     Pill, Readiness, in_use_card, line, line_title, status_line, tile, tiles,
 };
 use crate::device_head::DeviceHead;
-use crate::devices::{calibration, listen_back::ListenBack};
+use crate::devices::{
+    calibration,
+    listen_back::{ListenBack, PlayedBack},
+};
 use crate::layout::text;
 use crate::meter::{Meter, Size};
 use crate::naming::naming;
@@ -70,7 +73,12 @@ pub(super) struct MicrophoneCard {
 }
 
 impl MicrophoneCard {
-    pub(super) fn new(audio: &Weak<Audio>, client: &Weak<Client>, writer: &Rc<Writer>) -> Rc<Self> {
+    pub(super) fn new(
+        audio: &Weak<Audio>,
+        client: &Weak<Client>,
+        writer: &Rc<Writer>,
+        played: &Rc<PlayedBack>,
+    ) -> Rc<Self> {
         let head = DeviceHead::new(NodeKind::Source, (audio, client));
         let pill = Pill::new();
         let meter = Meter::new(Size::Segments, &tr("Microphone not in use now"));
@@ -138,7 +146,7 @@ impl MicrophoneCard {
         let numbers = gtk::SizeGroup::new(gtk::SizeGroupMode::Horizontal);
         numbers.add_widget(&volume.percent);
         numbers.add_widget(&even_out.value);
-        let listen = ListenBack::tile();
+        let listen = ListenBack::tile(played);
         let adjust = tile(
             &gtk::gio::ThemedIcon::new("audio-input-microphone-symbolic"),
             &tr("Adjust volume"),

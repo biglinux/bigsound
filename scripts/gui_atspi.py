@@ -2,23 +2,18 @@
 AT-SPI, and with real input through the compositor's EIS where a control
 offers a screen reader no action. test-gui.py drives the window with them."""
 import functools
-import importlib.util
 import time
-from pathlib import Path
 
 import gi
+import private_session
 
 gi.require_version('Atspi', '2.0')
 from gi.repository import Atspi, GLib
 from gui_input import Input
 
-spec = importlib.util.spec_from_file_location('test_routing', Path(__file__).with_name('test-routing.py'))
-routing = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(routing)
-
 # An accessible or a graph object the page has not made yet raises one of
 # these; the wait goes on.
-wait_for = functools.partial(routing.wait_for, seconds=20, transient=(
+wait_for = functools.partial(private_session.wait_for, seconds=20, transient=(
     OSError, ValueError, KeyError, AssertionError, RuntimeError, StopIteration, AttributeError))
 
 

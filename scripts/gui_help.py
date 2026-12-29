@@ -9,6 +9,7 @@ import time
 from pathlib import Path
 
 import gi
+import private_session
 
 gi.require_version('Atspi', '2.0')
 from gi.repository import Atspi, GLib
@@ -18,7 +19,6 @@ from gui_atspi import (
     actionable,
     click,
     press,
-    routing,
     wait_for,
 )
 
@@ -320,7 +320,7 @@ def assistant_text(gui, app, name, symptom=None):
         column = accessible(ASSISTANT_INTRO, 'label').get_parent()
         return next((button for button in accessibles(name, 'button') if is_inside(button, column)), None)
 
-    text = routing.wait_for(lambda: own('Copiar') and shown_text(ASSISTANT_TEXT), 'the text',
+    text = private_session.wait_for(lambda: own('Copiar') and shown_text(ASSISTANT_TEXT), 'the text',
                             seconds=40, transient=(AttributeError, GLib.Error))
     assert text.startswith('Analise e sugira soluções passo a passo.'), text[:80]
     for title in ('Sistema', 'Dispositivos', 'Unidades', 'Falhas de plugin do BigSound'):
@@ -390,7 +390,7 @@ def technical_details(gui):
         return None
 
     # The doctor takes a few seconds, up to about eleven.
-    said = routing.wait_for(summary, 'the summary', seconds=30, transient=(AttributeError, GLib.Error))
+    said = private_session.wait_for(summary, 'the summary', seconds=30, transient=(AttributeError, GLib.Error))
     text = shown_text(REPORT_TEXT)
     lines = text.splitlines()
     assert lines[0].startswith('version  ') and lines[1].startswith('system   '), text

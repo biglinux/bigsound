@@ -2,9 +2,9 @@
 """Exercise the actual shared libraries through their public LADSPA C ABI."""
 import ctypes as C
 import math
-from pathlib import Path
 import random
 import sys
+from pathlib import Path
 
 
 class Hint(C.Structure):

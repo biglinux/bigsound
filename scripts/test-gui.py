@@ -4,7 +4,7 @@
 Runs inside a hidden Wayland session at least 1200x1000 logical pixels, with
 a private compositor, session bus and accessibility bus; docs/VALIDATION.md
 (The window test) says what one needs. The harness
-adds test-routing.py's private audio session and XDG directories, so nothing
+adds private_session.py's audio session and XDG directories, so nothing
 reaches the person's display or audio. The window does everything itself,
 Voice included: no BigSound program runs beside it.
 """
@@ -26,6 +26,7 @@ import zlib
 from pathlib import Path
 
 import gi
+import private_session
 
 gi.require_version('Atspi', '2.0')
 from gi.repository import Atspi
@@ -37,7 +38,6 @@ from gui_atspi import (
     drag,
     press,
     pressed,
-    routing,
     sensitive,
     unnamed_controls,
     wait_for,
@@ -1586,7 +1586,7 @@ def speak_page(gui, work):
     assert switched_on(AUTOMATIC), 'the automatic volume on without the noise filter'
     for automatic in (False, True):
         press(AUTOMATIC, 'switch')
-        wait_for(lambda: saved('mic_calibration', 'devices', SOURCE, 'automatic') is automatic,
+        wait_for(lambda automatic=automatic: saved('mic_calibration', 'devices', SOURCE, 'automatic') is automatic,
                  'the automatic volume chosen without the noise filter')
     noise_filter('Alta qualidade')
     wait_for(lambda: saved('noise_reduction', 'enabled') is True and model() == 'dpdfnet', 'High quality is DPDFNet')
@@ -1787,7 +1787,7 @@ def only_my_voice(gui, work):
     wait_for(lambda: accessible('Gravar sua voz', 'label') is None, 'the cancelled recording closed')
     wait_for(lambda: ended() == 'cancelled' and not recording_runs(), 'the command cancelled and gone')
     assert not chosen.exists() and not json.loads(standing_file.read_text())['voice']
-    assert json.loads(run([microphone_app, 'show']))['chain']['model'] == 'dfn3', 'Economical kept'
+    assert json.loads(run([microphone_app, 'show']))['chain']['model'] == 'dfn3', 'Light kept'
     switches = (on('Só a minha voz'), noise_on())
     assert switches == (False, True), ('the switches as they were', switches)
 
@@ -1850,9 +1850,9 @@ def only_my_voice(gui, work):
 
     press('Só a minha voz', 'switch')
     wait_for(lambda: not chosen.exists() and not on('Só a minha voz'), 'Only my voice off')
-    assert shown() == (True, 'dfn3'), 'Economical stays on'
+    assert shown() == (True, 'dfn3'), 'Light stays on'
     noise_filter('Desligado')
-    wait_for(lambda: shown() == (False, 'dfn3'), 'Economical off')
+    wait_for(lambda: shown() == (False, 'dfn3'), 'Light off')
     press('Só a minha voz', 'switch')
     wait_for(lambda: chosen.exists() and on('Só a minha voz'), 'Only my voice alone')
     assert shown() == (False, 'dfn3'), 'the noise filter stays off'
@@ -1869,7 +1869,7 @@ def only_my_voice(gui, work):
     press('Excluir a gravação da sua voz', 'button')
     answer_alert('Excluir sua voz?', 'Excluir')
     wait_for(lambda: not chosen.exists() and not json.loads(standing_file.read_text())['voice'], 'the voice forgotten')
-    wait_for(lambda: noise_on() and not on('Só a minha voz'), 'Economical plays alone')
+    wait_for(lambda: noise_on() and not on('Só a minha voz'), 'Light plays alone')
     assert json.loads(run([microphone_app, 'show']))['chain']['model'] == 'dfn3'
     wait_for(lambda: accessible('Intensidade', 'slider', showing=False), 'the intensity back')
     session.run('pw-metadata', '-n', 'bigsound-devices', '-d', '0', 'microphone')
@@ -2352,7 +2352,7 @@ def prepare(source, target, work, theme):
     wayland = Path(os.environ['WAYLAND_DISPLAY'])
     if not wayland.is_absolute():
         wayland = Path(os.environ['XDG_RUNTIME_DIR']) / wayland
-    session = routing.AudioSession(target, source, work, XDG_CACHE_HOME=str(work / 'cache'),
+    session = private_session.AudioSession(target, source, work, XDG_CACHE_HOME=str(work / 'cache'),
                                    LC_ALL='pt_BR.UTF-8', LANGUAGE='pt_BR', ADW_DEBUG_COLOR_SCHEME='prefer-' + theme,
                                    GSETTINGS_BACKEND='memory', GTK_USE_PORTAL='0', GIO_USE_VFS='local',
                                    WAYLAND_DISPLAY=str(wayland), XDG_CURRENT_DESKTOP='KDE')
@@ -2994,7 +2994,7 @@ def kind_question(gui):
     Listen asks whether it is a speaker or headphones, and Speaker plays
     BigSound on it."""
     run, view, shot, cli = gui.run, gui.view, gui.shot, gui.cli
-    usb = routing.USB_MICROPHONE
+    usb = private_session.USB_MICROPHONE
     props = 'device.api = alsa device.bus = usb priority.session = 1109 priority.driver = 1109'
     spec = (f'{{ factory.name = support.null-audio-sink node.name = {usb} node.description = "Microfone USB" '
             f'media.class = Audio/Sink audio.position = [ FL FR ] object.linger = true {props} }}')
@@ -3045,7 +3045,7 @@ def multichannel_output(gui):
     """An output of six channels, in use: Listen says that each channel plays
     as it comes and offers no other type, and the hearing test waits."""
     run, view, shot, cli = gui.run, gui.view, gui.shot, gui.cli
-    receiver = routing.RECEIVER
+    receiver = private_session.RECEIVER
     view('listen-view')
     # The control that goes gives the focus to one that stays.
     with Input() as keys:
@@ -3054,7 +3054,7 @@ def multichannel_output(gui):
                 break
         else:
             raise AssertionError('Tab never reaches Change')
-    connect_output(run, receiver, 'Receiver', routing.POSITION[receiver])
+    connect_output(run, receiver, 'Receiver', 'FL FR FC LFE RL RR')
     says = 'Mais de dois canais: o BigSound toca cada um como ele vem'
     wait_for(lambda: accessible(says, 'label') and 'profile: original' in cli('status'), 'why the original sound plays')
     captures = [shot('listen-multichannel')]
@@ -3233,7 +3233,7 @@ def drag_bass(gui, work):
 
     def speakers_bass():
         speakers = next(o for o in gui.session.node_objects() if o['info']['props'].get('node.name') == SINK)
-        return routing.controls_of(speakers).get('bigbass:mix')
+        return private_session.controls_of(speakers).get('bigbass:mix')
     wait_for(lambda: speakers_bass() is not None, 'the speakers playing through their graph')
     start_revision = int(mirror(gui)[0].get('revision', 0))
     bass = accessible('Grave', 'slider').get_value_iface()
@@ -3572,7 +3572,7 @@ def unpublished_retry(gui, work):
     press('Tentar de novo', 'button')
     wait_for(lambda: every()['model'] == 'dpdfnet', 'Try again published High quality')
     noise_filter('Leve')
-    wait_for(lambda: model() == 11 and every() == published, 'Economical again')
+    wait_for(lambda: model() == 11 and every() == published, 'Light again')
     session.run('pw-metadata', '-n', 'bigsound-devices', '-d', '0', 'microphone')
     print('ok - a microphone change saved but not published is said and published again', flush=True)
     return captures

@@ -3,7 +3,7 @@
 
 BigSound's graph runs inside two fake devices: a null sink whose graph
 controls are read back from its Props, and a pipe sink whose processed
-output the test reads. The private session itself is test-routing.py's
+output the test reads. The private session itself is private_session.py's
 AudioSession.
 
 Requires pipewire, pipewire-pulse, wireplumber, pactl, pw-cli/pw-dump/pw-cat
@@ -12,30 +12,35 @@ session needed).
 """
 import array
 import base64
-from concurrent.futures import ThreadPoolExecutor
 import contextlib
 import fcntl
 import hashlib
-import importlib.util
 import json
 import math
 import os
-import struct
-from pathlib import Path
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
 import threading
 import time
 import wave
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
-
-spec = importlib.util.spec_from_file_location('test_routing', Path(__file__).with_name('test-routing.py'))
-routing = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(routing)
-wait_for = routing.wait_for
+from private_session import (
+    CHAIN_GRAPH,
+    EVERY_MICROPHONE,
+    MICROPHONE_SWITCH,
+    AudioSession,
+    controls_of,
+    holds_for,
+    internal_controls,
+    private_bus,
+    wait_for,
+)
 
 NULL = 'alsa_output.qa-null'
 PIPE = 'alsa_output.qa-pipe'
@@ -183,7 +188,7 @@ class Notifications:
             return len(self.sent), list(self.closed)
 
 
-class Session(routing.AudioSession):
+class Session(AudioSession):
     """The session test's devices and the readings it checks."""
 
     def __init__(self, target, root, tmp):
@@ -230,7 +235,7 @@ class Session(routing.AudioSession):
         return next((o['id'] for o in self.node_objects() if o['info']['props'].get('node.name') == name), None)
 
     def live_controls(self, name):
-        return next((routing.controls_of(o) for o in self.node_objects()
+        return next((controls_of(o) for o in self.node_objects()
                      if o['info']['props'].get('node.name') == name), {})
 
     def profile_is_live(self, params):
@@ -238,7 +243,7 @@ class Session(routing.AudioSession):
         if 'bighrtf:mode' in params and 'bighrtf:amount' not in params:
             # The HRTF gains follow the mode and the amount together.
             params = dict(params, **{'bighrtf:amount': float(self.cli('get', 'bighrtf:amount'))})
-        for internal, expected in routing.internal_controls(params).items():
+        for internal, expected in internal_controls(params).items():
             live = actual.get(internal)
             if live is None or not math.isfinite(live) or abs(live - expected) > 1e-5 * max(1, abs(expected)):
                 return False
@@ -622,7 +627,7 @@ def check_units(s):
     # microphone app's settings, come with it.
     cli('sync')
     before = {key: value for key, value in s.metadata(DEVICES).items() if key != 'revision'}
-    assert before.get(routing.MICROPHONE_SWITCH) == 1 and routing.EVERY_MICROPHONE in before, before
+    assert before.get(MICROPHONE_SWITCH) == 1 and EVERY_MICROPHONE in before, before
     s.stop_wireplumber()
     # WirePlumber starts without its state, as after losing it.
     (s.tmp / 'state/wireplumber' / DEVICES).unlink(missing_ok=True)
@@ -821,7 +826,7 @@ def check_fault_notification(s, manager, server, faults):
     stale = faults / '4194304-2'
     stale.write_bytes(b'big_eq')
     wait_for(lambda: not stale.exists(), 'the stale fault removed while one stands')
-    assert not routing.holds_for(lambda: server.counts()[0] > 1, 0, 1.5), server.sent
+    assert not holds_for(lambda: server.counts()[0] > 1, 0, 1.5), server.sent
     server.click(1, 'token-for-the-window')
     # The launcher's words come through notify-faults' redacted warning, where
     # a home folder reads as ~ (core's redact.rs).
@@ -833,7 +838,7 @@ def check_fault_notification(s, manager, server, faults):
     # out, so the notification stands.
     loud.unlink()
     other.unlink()
-    assert not routing.holds_for(lambda: server.counts()[1], 0, 1.5), server.counts()
+    assert not holds_for(lambda: server.counts()[1], 0, 1.5), server.counts()
     assert manager.show('bigsound-faults.service', 'ActiveState')['ActiveState'] == 'active'
     server.emit('ActionInvoked', 1, 'reset-faults')
     wait_for(lambda: 'fault.big_loud' not in s.metadata(DEVICES), 'Try again removed the mark')
@@ -848,7 +853,7 @@ def check_fault_notification(s, manager, server, faults):
     loud.write_bytes(b'big_loud')
     wait_for(lambda: manager.show('bigsound-faults.service', 'ActiveState')['ActiveState'] == 'active',
              'notify-faults started with the window open')
-    assert not routing.holds_for(lambda: server.counts()[0] > told, 0, 1.5), server.sent
+    assert not holds_for(lambda: server.counts()[0] > told, 0, 1.5), server.sent
     loud.unlink()
     server.own(APP_ID, release=True)
     wait_for(lambda: manager.ran('bigsound-faults.service', after=first), 'notify-faults exits again')
@@ -890,7 +895,7 @@ def check_controls_and_depth(s):
         assert (float(cli('get', 'bighrtf:azimuth')), float(cli('get', 'bighrtf:elevation'))) == (47, 15)
         assert float(cli('get', 'bighrtf:amount')) == amount, depth
         controls = {'bigcross:amount': 0, 'bighrtf:mode': mode, 'bighrtf:amount': amount}
-        wait_for(lambda: s.profile_is_live(controls), f'depth {depth} live')
+        wait_for(lambda controls=controls: s.profile_is_live(controls), f'depth {depth} live')
     for value in ('4', '-1', 'nan'):
         cli('set', 'depth', value, ok=False)
     # The angle snaps to the grid; outside its range it is refused.
@@ -974,7 +979,7 @@ def check_automatic(s):
                                          'bigloud:limiter': 1})
             wait_for(lambda name=name, params=params: all(
                 abs(s.live_controls(name).get(internal, math.nan) - value) <= 1e-5 * max(1, abs(value))
-                for internal, value in routing.internal_controls(params).items()), f'{expected} on {name}')
+                for internal, value in internal_controls(params).items()), f'{expected} on {name}')
             wait_for(lambda: s.listening().get('graph', '').startswith('KEMAR@'), f'the KEMAR on {name}')
     for player in players:
         player.terminate()
@@ -1071,7 +1076,7 @@ def check_reopen_chosen(s):
     assert not stored.is_file() or 'fake_card.internal=off' not in stored.read_text(), stored.read_text()
     s.stop_wireplumber()
     s.start_wireplumber()
-    assert not routing.holds_for(lambda: len(profiles_set()) > 2, 0, 4), profiles_set()
+    assert not holds_for(lambda: len(profiles_set()) > 2, 0, 4), profiles_set()
     card.terminate()
     card.wait(timeout=5)
     s.run('pw-metadata', '-n', 'default', '0', 'default.configured.audio.sink', json.dumps({'name': NULL}),
@@ -1134,7 +1139,7 @@ def check_restart_while_off(s):
     s.start_wireplumber()
     wait_for(lambda: s.plays_unchanged('restart-off'), 'no graph once WirePlumber is back with processing off')
     assert 'scripts:' not in s.cli('status'), s.cli('status')
-    load_stale_graph(s, routing.CHAIN_GRAPH)
+    load_stale_graph(s, CHAIN_GRAPH)
     assert not s.plays_unchanged('restart-stale-in'), 'a graph WirePlumber did not load plays'
     s.stop_wireplumber()
     s.start_wireplumber()
@@ -1153,7 +1158,7 @@ def check_profiles(s):
         s.cli('profile', 'apply', name)
         params = json.loads(s.cli('profile', 'show', name))['params']
         s.expected = params
-        wait_for(lambda: s.profile_is_live(params), 'all live controls for profile ' + name)
+        wait_for(lambda params=params: s.profile_is_live(params), 'all live controls for profile ' + name)
     return params
 
 
@@ -1802,7 +1807,7 @@ def check_gtk_smoke(s):
     s.start(['gtk4-broadwayd', ':5'], 'broadway')
     time.sleep(.2)
     app_env = dict(s.env, GDK_BACKEND='broadway', BROADWAY_DISPLAY=':5')
-    app_log = open(s.tmp / 'app.log', 'wb')
+    app_log = open(s.tmp / 'app.log', 'wb')  # noqa: SIM115 (the session closes it)
     s.logs.append(app_log)
     app = subprocess.Popen([str(s.target / 'bigsound-app')], env=app_env, stdout=app_log, stderr=app_log)
     s.children.append(app)
@@ -1900,5 +1905,5 @@ def main(target):
 
 if __name__ == '__main__':
     if '--private-bus' not in sys.argv:
-        raise SystemExit(routing.private_bus(__file__))
+        raise SystemExit(private_bus(__file__))
     main(Path(sys.argv[1]))

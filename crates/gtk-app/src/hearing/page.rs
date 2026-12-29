@@ -499,28 +499,21 @@ impl HearingPage {
 
     /// "Remove the adjustment?", then removed.
     fn ask_remove(&self, widget: &adw::ButtonRow) {
-        let alert = big_gtk_kit::alert::Alert::new(
-            Some(widget),
-            Some(&tr("Remove the adjustment?")),
-            Some(&tr(
-                "The sound goes back to how it was, and the test is deleted.",
-            )),
-        );
-        alert.add_response("cancel", &tr("Cancel"));
-        alert.add_response("remove", &tr("Remove"));
-        alert.set_response_appearance("remove", adw::ResponseAppearance::Destructive);
-        alert.set_default_response(Some("cancel"));
-        alert.set_close_response("cancel");
         let weak = self.this.clone();
         let output = self.shown.borrow().clone();
-        alert.choose(move |response| {
-            if let Some(page) = weak.upgrade()
-                && response == "remove"
-            {
+        let remove = move || {
+            if let Some(page) = weak.upgrade() {
                 let command = Command::Correct(output, Correction::Hearing(None));
                 crate::client::send(&page.client, &page.page, command);
             }
-        });
+        };
+        crate::ask_before(
+            widget,
+            &tr("Remove the adjustment?"),
+            &tr("The sound goes back to how it was, and the test is deleted."),
+            (&tr("Cancel"), &tr("Remove")),
+            remove,
+        );
     }
 
     /// Name the output in use as the person calls it.

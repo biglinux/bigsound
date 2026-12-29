@@ -789,6 +789,32 @@ impl HearingTest {
         });
     }
 
+    /// Play the output in use through the neutral chain, for `run` to put back
+    /// as it was: the output and its volume in percent, or `None` once the
+    /// test stopped, saying why.
+    fn make_neutral(&self, run: &Rc<Run>, graph: Option<&Graph>) -> Option<(GlobalId, f64)> {
+        let output = graph.and_then(|graph| {
+            let node = graph.default_sink()?;
+            Some((Seen::of(graph, node)?, graph.volume_of(node.id)?.percent()))
+        });
+        let Some((seen, percent)) = output else {
+            let why = tr("The test needs an output with a left and a right channel.");
+            self.stop(run, Some(&why));
+            return None;
+        };
+        if let Some(client) = self.client.upgrade()
+            && let Err(error) = client.hearing_test_chain(true)
+        {
+            let why = crate::cause(&crate::client::Failure::from(error));
+            self.stop(run, Some(&why));
+            return None;
+        }
+        let node = seen.node;
+        run.before.set(Some(percent));
+        run.seen.replace(Some(seen));
+        Some((node, percent))
+    }
+
     /// Prepare done: the output plays through the neutral chain, and the
     /// reference beep alternates ears while the person sets the volume.
     fn set_volume(&self, run: &Rc<Run>) {
@@ -796,25 +822,9 @@ impl HearingTest {
             return;
         };
         let graph = audio.graph();
-        let Some((seen, percent)) = graph.as_ref().and_then(|graph| {
-            let node = graph.default_sink()?;
-            Some((Seen::of(graph, node)?, graph.volume_of(node.id)?.percent()))
-        }) else {
-            return self.stop(
-                run,
-                Some(&tr(
-                    "The test needs an output with a left and a right channel.",
-                )),
-            );
-        };
-        if let Some(client) = self.client.upgrade()
-            && let Err(error) = client.hearing_test_chain(true)
-        {
-            let detail = crate::cause(&crate::client::Failure::from(error));
-            return self.stop(run, Some(&detail));
+        if self.make_neutral(run, graph.as_ref()).is_none() {
+            return;
         }
-        run.before.set(Some(percent));
-        run.seen.replace(Some(seen));
         self.show_page(run, "volume", Stage::Volume);
         self.follow(graph.as_ref());
         self.reference(run);
@@ -897,31 +907,15 @@ impl HearingTest {
             return;
         };
         let graph = audio.graph();
-        let Some((seen, percent)) = graph.as_ref().and_then(|graph| {
-            let node = graph.default_sink()?;
-            Some((Seen::of(graph, node)?, graph.volume_of(node.id)?.percent()))
-        }) else {
-            return self.stop(
-                run,
-                Some(&tr(
-                    "The test needs an output with a left and a right channel.",
-                )),
-            );
+        let Some((node, percent)) = self.make_neutral(run, graph.as_ref()) else {
+            return;
         };
-        if let Some(client) = self.client.upgrade()
-            && let Err(error) = client.hearing_test_chain(true)
-        {
-            let detail = crate::cause(&crate::client::Failure::from(error));
-            return self.stop(run, Some(&detail));
-        }
         let locked = retake_volume(kept.taken.volume, percent);
-        run.before.set(Some(percent));
         run.locked.set(Some(locked));
         audio.send(AudioCommand::SetVolume {
-            node: seen.node,
+            node,
             percent: locked,
         });
-        run.seen.replace(Some(seen));
         let start = kept.results[*ear]
             .iter()
             .filter_map(|answer| match answer {
@@ -1179,25 +1173,26 @@ impl HearingTest {
 
     /// "Stop the test?": the answers would go.
     fn ask_stop(&self, run: &Rc<Run>) {
-        let alert = big_gtk_kit::alert::Alert::new(
-            Some(run.dialog.dialog()),
-            Some(&tr("Stop the test?")),
-            Some(&tr("The answers of this test will be discarded.")),
-        );
-        alert.add_response("continue", &tr("Continue the test"));
-        alert.add_response("stop", &tr("Discard the test"));
-        alert.set_response_appearance("stop", adw::ResponseAppearance::Destructive);
-        alert.set_default_response(Some("continue"));
-        alert.set_close_response("continue");
+        let dialog = run.dialog.dialog();
+        let focused = dialog
+            .root()
+            .and_then(|window| window.focus())
+            .unwrap_or_else(|| dialog.clone().upcast());
         let weak = self.this.clone();
-        alert.choose(move |response| {
+        let stop = move || {
             if let Some(test) = weak.upgrade()
                 && let Some(run) = test.running()
-                && response == "stop"
             {
                 test.stop(&run, None);
             }
-        });
+        };
+        crate::ask_before(
+            &focused,
+            &tr("Stop the test?"),
+            &tr("The answers of this test will be discarded."),
+            (&tr("Continue the test"), &tr("Discard the test")),
+            stop,
+        );
     }
 
     /// End the test without keeping anything; `why` says what stopped it.

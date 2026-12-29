@@ -2140,6 +2140,8 @@ def hearing_test(gui, work):
     wait_for(lambda: accessible('Sem som: Alto-falantes no mudo', 'label'), 'the test paused by the mute')
     time.sleep(1)
     assert next(s for s in volume() if s['name'] == SINK)['mute'], 'the mute lifted by the test'
+    press('Parar o teste', 'button')
+    keeps_on_escape('Parar o teste?', 'Parar o teste', 'Continuar')
     gui.run(['pactl', 'set-sink-mute', SINK, '0'])
     press('Continuar', 'button')
     # Long enough for a whole beep to go unseen, and too short for three.
@@ -2218,6 +2220,9 @@ def hearing_test(gui, work):
     # A button row offers a screen reader no action: the pointer presses it.
     remove = accessible('Remover o ajuste', 'button')
     scroll_to(remove)
+    click(remove)
+    keeps_on_escape('Remover o ajuste?', 'Remover o ajuste')
+    assert kept() is not None, 'Escape keeps the adjustment'
     click(remove)
     press('Remover', 'button')
     wait_for(lambda: kept() is None, 'the hearing adjustment removed')

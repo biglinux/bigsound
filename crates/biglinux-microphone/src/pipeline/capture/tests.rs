@@ -576,7 +576,8 @@ fn master_switch_and_each_effect() {
     cascade_mic_off(&mut settings);
     assert!(!mic_chain_wanted(&settings) && !filter_wanted(&settings));
     assert_eq!(settings.echo_cancel.mode, EchoMode::Never);
-    let setters: [(&str, fn(&mut AppSettings)); 3] = [
+    type Setter = fn(&mut AppSettings);
+    let setters: [(&str, Setter); 3] = [
         ("noise_reduction", |s| s.noise_reduction.enabled = true),
         ("equalizer", |s| {
             s.equalizer.enabled = true;

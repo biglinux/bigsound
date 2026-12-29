@@ -14,6 +14,10 @@ use log::debug;
 pub const AGC_UNIT: &str = "biglinux-microphone-agc.service";
 
 /// Start the level daemon, unless it runs already.
+///
+/// # Errors
+///
+/// When systemd's user manager does not start it.
 pub fn start_level_daemon() -> io::Result<()> {
     let _ = run_systemctl(["--user", "reset-failed", AGC_UNIT]);
     run_systemctl(["--user", "start", AGC_UNIT])?;

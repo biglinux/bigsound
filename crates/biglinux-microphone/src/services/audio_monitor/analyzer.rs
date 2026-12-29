@@ -53,7 +53,7 @@ pub struct Analyzer {
 
 impl Analyzer {
     #[must_use]
-    pub fn new(configuration: AnalyzerConfig) -> Self {
+    pub(crate) fn new(configuration: AnalyzerConfig) -> Self {
         assert!(
             configuration.fft_size >= 4,
             "FFT window must contain at least four samples"
@@ -96,7 +96,7 @@ impl Analyzer {
     /// must contain exactly `fft_size` values; anything shorter / longer
     /// triggers a panic because it is always a programming error at the
     /// call site.
-    pub fn analyze_samples(&mut self, samples: &[f32]) -> SpectrumFrame {
+    pub(crate) fn analyze_samples(&mut self, samples: &[f32]) -> SpectrumFrame {
         assert_eq!(
             samples.len(),
             self.configuration.fft_size,

@@ -149,7 +149,8 @@ pub(super) fn set_key(
 ) -> Result<(), ExitCode> {
     // Every key belongs to exactly one group. They are asked in order, and the
     // first one that recognizes the key owns it.
-    const GROUPS: [fn(Key, &str, &str, &mut AppSettings) -> Set; 7] = [
+    type Setter = fn(Key, &str, &str, &mut AppSettings) -> Set;
+    const GROUPS: [Setter; 7] = [
         set_denoiser,
         set_voice_gate,
         set_denoiser_tuning,

@@ -24,7 +24,7 @@ big-os-kit.workspace = true
 bigsound-audio = { path = "../audio" }
 # The receiver bigsound-audio hands its events through.
 flume = "0.12"
-libc = "0.2"
+libc.workspace = true
 # The address patterns of the redaction, matched in time linear in the text.
 regex = "1.12"
 serde.workspace = true
@@ -33,7 +33,7 @@ serde_json = { workspace = true, features = ["float_roundtrip"] }
 
 [dev-dependencies]
 # Scratch folders a test removes however it ends.
-tempfile = "3"
+tempfile.workspace = true
 
 [lints]
 workspace = true

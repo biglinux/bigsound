@@ -127,6 +127,10 @@ impl DeviceCalibration {
     /// window must have width: `window()` tolerates `low == high` for a pair
     /// that measured identically, but nobody sets that on purpose and nothing
     /// can move inside it.
+    ///
+    /// # Errors
+    ///
+    /// The reason, in English, when the two are out of range or no window.
     pub fn set_window_percent(
         &mut self,
         low_percent: f32,

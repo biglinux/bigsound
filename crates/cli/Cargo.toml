@@ -24,7 +24,7 @@ futures-core = "0.3"
 # found as the window finds it.
 gettext-rs = { version = "0.8", features = ["gettext-system"] }
 ladspa-wrapper = { path = "../ladspa-wrapper" }
-libc = "0.2"
+libc.workspace = true
 serde_json.workspace = true
 # The failure notification, on the session bus.
 zbus.workspace = true
@@ -40,7 +40,7 @@ ignored = ["gettext-rs"]
 
 [dev-dependencies]
 # Scratch folders a test removes however it ends.
-tempfile = "3"
+tempfile.workspace = true
 
 [lints]
 workspace = true

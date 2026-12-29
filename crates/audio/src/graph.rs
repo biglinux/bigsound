@@ -15,7 +15,7 @@
 //! boundary: the runtime translates, so the walking rules can be exercised
 //! without a sound server.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, VecDeque};
 
 use crate::bluetooth_codec::BluetoothCodec;
 use crate::format::AudioFormat;
@@ -1046,8 +1046,8 @@ impl Graph {
     pub fn upstream(&self, node: GlobalId) -> Vec<GlobalId> {
         let mut found = Vec::new();
         let mut visited = vec![node];
-        let mut frontier = vec![(node, 0_usize)];
-        while let Some((current, depth)) = frontier.pop() {
+        let mut frontier = VecDeque::from([(node, 0_usize)]);
+        while let Some((current, depth)) = frontier.pop_front() {
             if depth >= DEEPEST {
                 continue;
             }
@@ -1057,7 +1057,7 @@ impl Graph {
                 }
                 visited.push(link.output_node);
                 found.push(link.output_node);
-                frontier.push((link.output_node, depth + 1));
+                frontier.push_back((link.output_node, depth + 1));
             }
         }
         found

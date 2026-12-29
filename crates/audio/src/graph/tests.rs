@@ -193,7 +193,23 @@ fn walk_passes_filters_to_source() {
             input_port: id * 10 + 1,
         });
     }
-    assert_eq!(graph.upstream(3), vec![2, 1]);
+    // A second branch: 5 plays through 4, and 1 stands two links away too.
+    for (id, from, to) in [(22, 4, 3), (23, 5, 4), (24, 6, 5)] {
+        graph.upsert_link(Link {
+            id,
+            output_node: from,
+            output_port: id * 10,
+            input_node: to,
+            input_port: id * 10 + 1,
+        });
+    }
+    let walked = graph.upstream(3);
+    let place = |node| walked.iter().position(|found| *found == node).unwrap();
+    assert!(
+        place(2).max(place(4)) < place(1).min(place(5)),
+        "{walked:?}"
+    );
+    assert_eq!(place(6), 4, "{walked:?}");
 }
 
 /// A graph wired back on itself returns instead of running forever.

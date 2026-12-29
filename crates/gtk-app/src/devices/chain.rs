@@ -521,7 +521,8 @@ impl Chain {
         state: &State,
         again: bool,
     ) {
-        self.microphone.replace(Some((node, name.to_owned())));
+        let microphone = Some((node, name.to_owned()));
+        let moved = self.microphone.replace(microphone.clone()) != microphone;
         device.clone_into(&mut self.device.borrow_mut());
         // Unread settings are the app's defaults, the limiter on.
         let limiter = state.shared.as_ref().is_none_or(|shared| shared.limiter);
@@ -566,12 +567,16 @@ impl Chain {
             row.set_visible(key.is_some());
         }
         self.owner.replace(key.map(Owner::Microphone));
-        self.show_view(view.as_ref(), again);
+        self.show_view(view.as_ref(), again || moved);
     }
 
-    /// Show `view`, the chain read last; `None` while it is unknown. The
-    /// controls move only when it changes or `again`.
+    /// Show `view`, the chain read last, when it changed or `again`; `None`
+    /// while it is unknown.
     fn show_view(&self, view: Option<&ChainView>, again: bool) {
+        if !again && self.shown.borrow().as_ref() == view {
+            return;
+        }
+        self.shown.replace(view.cloned());
         self.known.set(view.is_some());
         for row in &self.controls {
             set_usable(row, view.is_some());
@@ -583,9 +588,6 @@ impl Chain {
         let Some(view) = view else {
             return;
         };
-        if !again && self.shown.borrow().as_ref() == Some(view) {
-            return;
-        }
         let on = [
             view.denoiser,
             view.compressor,
@@ -603,7 +605,6 @@ impl Chain {
         crate::programs::show_quality(&self.quality, &view.model);
         self.updating.set(false);
         self.offer();
-        self.shown.replace(Some(view.clone()));
     }
 }
 

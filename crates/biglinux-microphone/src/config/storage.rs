@@ -56,28 +56,26 @@ impl SettingsLock {
     }
 }
 
-/// Keep unknown schema fields, including fields within calibrations. Only maps whose keys the known model owns may lose keys:
-/// user-owned maps, and `output_filter`, which refuses unknown fields on load,
-/// so a key it has stopped writing was retired by a migration.
+/// The maps that may lose keys in a save: the person's own calibrations, and
+/// `output_filter`, which refuses unknown fields on load, so a key it has
+/// stopped writing was retired by a migration.
 const OWNED_MAPS: [&str; 2] = ["/mic_calibration/devices", "/output_filter"];
 
-#[expect(
-    clippy::disallowed_methods,
-    reason = "kept: the settings file only this program writes"
-)]
+/// `settings` as the file is written, with the fields of `stored`, the file
+/// it replaces, that this version does not know.
+///
+/// # Errors
+///
+/// When `stored` is not a JSON object.
 pub(super) fn serialized_preserving_unknown(
     settings: &AppSettings,
-    path: &Path,
+    stored: Option<&[u8]>,
 ) -> io::Result<Vec<u8>> {
     let known = serde_json::to_value(settings).map_err(io::Error::other)?;
-    // Through a link, as the loader reads; the write replaces the link itself.
-    let mut stored = match std::fs::read(path) {
-        Ok(bytes) => serde_json::from_slice::<Value>(&bytes)
+    let mut stored = match stored {
+        Some(bytes) => serde_json::from_slice::<Value>(bytes)
             .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?,
-        Err(error) if error.kind() == io::ErrorKind::NotFound => {
-            Value::Object(serde_json::Map::default())
-        }
-        Err(error) => return Err(error),
+        None => Value::Object(serde_json::Map::default()),
     };
     if !stored.is_object() {
         return Err(io::Error::new(
@@ -119,17 +117,9 @@ mod tests {
         // never delete a key. For sections whose keys are the person's own
         // data that is not preservation: a reset would report success and
         // leave the calibration in the file.
-        let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("settings.json");
-        std::fs::write(
-            &path,
-            br#"{"mic_calibration":{"devices":{"mic":{"volume":1.4}}},
-                 "noise_reduction":{"enabled":true,"a_field_from_the_future":7}}"#,
-        )
-        .unwrap();
-
-        let settings = AppSettings::default();
-        let bytes = serialized_preserving_unknown(&settings, &path).unwrap();
+        let stored = br#"{"mic_calibration":{"devices":{"mic":{"volume":1.4}}},
+             "noise_reduction":{"enabled":true,"a_field_from_the_future":7}}"#;
+        let bytes = serialized_preserving_unknown(&AppSettings::default(), Some(stored)).unwrap();
         let written: Value = serde_json::from_slice(&bytes).unwrap();
 
         assert!(
@@ -157,29 +147,21 @@ mod tests {
 
     #[test]
     fn save_keeps_extensions_refuses_corruption() {
-        let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("settings.json");
-        std::fs::write(
-            &path,
-            br#"{"extension":{"value":42},"noise_reduction":{"future":true}}"#,
-        )
-        .unwrap();
-        let bytes = serialized_preserving_unknown(&AppSettings::default(), &path).unwrap();
+        let stored = br#"{"extension":{"value":42},"noise_reduction":{"future":true}}"#;
+        let bytes = serialized_preserving_unknown(&AppSettings::default(), Some(stored)).unwrap();
         let value: Value = serde_json::from_slice(&bytes).unwrap();
         assert_eq!(value["extension"]["value"], 42);
         assert_eq!(value["noise_reduction"]["future"], true);
         for damaged in ["{broken", "[1]"] {
-            std::fs::write(&path, damaged).unwrap();
-            let refused = serialized_preserving_unknown(&AppSettings::default(), &path);
+            let refused =
+                serialized_preserving_unknown(&AppSettings::default(), Some(damaged.as_bytes()));
             assert_eq!(refused.unwrap_err().kind(), io::ErrorKind::InvalidData);
         }
     }
 
     #[test]
     fn save_keeps_future_calibration_fields() {
-        let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("settings.json");
-        std::fs::write(&path, br#"{"mic_calibration":{"future":7,"devices":{"mic":{"volume":1.0,"future":8},"deleted":{"volume":1}}}}"#).unwrap();
+        let stored = br#"{"mic_calibration":{"future":7,"devices":{"mic":{"volume":1.0,"future":8},"deleted":{"volume":1}}}}"#;
         let mut settings = AppSettings::default();
         settings.mic_calibration.devices.insert(
             "mic".into(),
@@ -188,9 +170,8 @@ mod tests {
                 ..Default::default()
             },
         );
-        let value: Value =
-            serde_json::from_slice(&serialized_preserving_unknown(&settings, &path).unwrap())
-                .unwrap();
+        let bytes = serialized_preserving_unknown(&settings, Some(stored)).unwrap();
+        let value: Value = serde_json::from_slice(&bytes).unwrap();
         assert_eq!(value["mic_calibration"]["future"], 7);
         assert_eq!(value["mic_calibration"]["devices"]["mic"]["future"], 8);
         assert!(value["mic_calibration"]["devices"].get("deleted").is_none());

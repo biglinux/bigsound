@@ -195,8 +195,14 @@ impl AppSettings {
         reason = "kept: the settings file only this program writes"
     )]
     pub fn save_to(&self, path: &Path) -> io::Result<()> {
-        let json = storage::serialized_preserving_unknown(self, path)?;
-        if !path.is_symlink() && std::fs::read(path).is_ok_and(|existing| existing == json) {
+        // Through a link, as the loader reads; the write replaces the link itself.
+        let stored = match std::fs::read(path) {
+            Ok(bytes) => Some(bytes),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => None,
+            Err(error) => return Err(error),
+        };
+        let json = storage::serialized_preserving_unknown(self, stored.as_deref())?;
+        if stored.is_some_and(|stored| stored == json) && !path.is_symlink() {
             return Ok(());
         }
         atomic_write_private(path, &json)?;

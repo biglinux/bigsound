@@ -14,6 +14,9 @@ from gi.repository import Gio, GLib
 COMPOSITORS = ('br.com.biglinux.Compositor', 'org.kde.KWin')
 EIS_PATH = '/org/kde/KWin/EIS/RemoteDesktop'
 EIS_INTERFACE = 'org.kde.KWin.EIS.RemoteDesktop'
+# What connectToEIS asks for, numbered as the RemoteDesktop portal's device
+# types and not as libei's capabilities.
+KEYBOARD_DEVICES, POINTER_DEVICES = 1 << 0, 1 << 1
 
 # libei.h: enum ei_device_capability and enum ei_event_type.
 POINTER, POINTER_ABSOLUTE, KEYBOARD, SCROLL, BUTTON = 1 << 0, 1 << 1, 1 << 2, 1 << 4, 1 << 5
@@ -67,7 +70,7 @@ def eis_socket():
         try:
             answer, descriptors = bus.call_with_unix_fd_list_sync(
                 compositor, EIS_PATH, EIS_INTERFACE, 'connectToEIS',
-                GLib.Variant('(i)', (POINTER | POINTER_ABSOLUTE | KEYBOARD | BUTTON,)),
+                GLib.Variant('(i)', (KEYBOARD_DEVICES | POINTER_DEVICES,)),
                 GLib.VariantType('(hi)'), Gio.DBusCallFlags.NO_AUTO_START, -1, None, None)
         except GLib.Error:
             continue

@@ -18,9 +18,9 @@ use crate::client::{Client, Command};
 use crate::mpris::{Player, Players};
 use crate::naming::icon;
 use crate::report::Fix;
-use crate::tr;
 use crate::voice::VoiceLink;
 use crate::volume_line::{Change, VolumeLine};
+use crate::{counted, tr};
 use bigsound_audio::{AudioCommand, GlobalId, Graph, Node, NodeKind, NodeState, Volume};
 use bigsound_core::metadata::{DEVICES, VoiceFilter};
 use bigsound_core::state::State;
@@ -879,17 +879,13 @@ impl Programs {
     /// What the sidebar says: "2 playing · 1 on the microphone · 1
     /// recording sound", the last of sound that plays, or "Nothing playing".
     pub fn summary(graph: &Graph) -> String {
-        let counted = |count: usize, one: &str, many: &str| {
-            let forms = u32::try_from(count).unwrap_or(u32::MAX);
-            gettextrs::ngettext(one, many, forms).replace("{count}", &count.to_string())
-        };
         let mut parts = Vec::new();
         let playing = playing(graph)
             .into_iter()
             .filter(|node| node.state == NodeState::Running)
             .count();
         if playing > 0 {
-            parts.push(counted(playing, "{count} playing", "{count} playing"));
+            parts.push(counted("{count} playing", "{count} playing", playing));
         }
         let (recording, plays) = recording(graph);
         let (outputs, microphones): (Vec<_>, Vec<_>) = recording
@@ -897,16 +893,16 @@ impl Programs {
             .partition(|streams| records_sound(streams, &plays));
         if !microphones.is_empty() {
             parts.push(counted(
+                "{count} on the microphone",
+                "{count} on the microphone",
                 microphones.len(),
-                "{count} on the microphone",
-                "{count} on the microphone",
             ));
         }
         if !outputs.is_empty() {
             parts.push(counted(
+                "{count} recording sound",
+                "{count} recording sound",
                 outputs.len(),
-                "{count} recording sound",
-                "{count} recording sound",
             ));
         }
         if parts.is_empty() {

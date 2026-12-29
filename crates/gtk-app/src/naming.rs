@@ -559,12 +559,7 @@ fn joined(places: &[String]) -> String {
 
 /// "2 places": how many `count` outputs the sound plays on together.
 pub fn places_count(count: usize) -> String {
-    gettextrs::ngettext(
-        "{count} place",
-        "{count} places",
-        u32::try_from(count).unwrap_or(u32::MAX),
-    )
-    .replace("{count}", &count.to_string())
+    crate::counted("{count} place", "{count} places", count)
 }
 
 /// How `outputs` read while the sound plays on them together: "2 places"

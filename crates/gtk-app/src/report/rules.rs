@@ -277,12 +277,7 @@ impl RulesInForce {
                 in_force.group.add(&super::finding_row(&tr("None now"), ""));
                 tr("None now")
             } else {
-                gettextrs::ngettext(
-                    "{count} rule",
-                    "{count} rules",
-                    u32::try_from(rules.len()).unwrap_or(u32::MAX),
-                )
-                .replace("{count}", &rules.len().to_string())
+                crate::counted("{count} rule", "{count} rules", rules.len())
             };
             in_force.row.set_subtitle(&count);
         });

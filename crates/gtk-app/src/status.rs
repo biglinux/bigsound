@@ -95,14 +95,11 @@ impl Situation {
         match self {
             Situation::Running => None,
             Situation::Stopped => Some(tr("The sound service stopped")),
-            Situation::Restarting(count) => Some(
-                gettextrs::ngettext(
-                    "The sound service went down {count} time in the last minute",
-                    "The sound service went down {count} times in the last minute",
-                    u32::try_from(count).unwrap_or(u32::MAX),
-                )
-                .replace("{count}", &count.to_string()),
-            ),
+            Situation::Restarting(count) => Some(crate::counted(
+                "The sound service went down {count} time in the last minute",
+                "The sound service went down {count} times in the last minute",
+                count,
+            )),
             Situation::StillRestarting => {
                 Some(tr("The sound service keeps going down after restarting"))
             }

@@ -475,11 +475,6 @@ impl Cards {
         if count == 0 {
             return tr("None connected");
         }
-        gettextrs::ngettext(
-            "{count} connected",
-            "{count} connected",
-            u32::try_from(count).unwrap_or(u32::MAX),
-        )
-        .replace("{count}", &count.to_string())
+        crate::counted("{count} connected", "{count} connected", count)
     }
 }

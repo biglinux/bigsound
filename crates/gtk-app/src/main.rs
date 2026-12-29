@@ -112,6 +112,12 @@ const fn n(s: &'static str) -> &'static str {
     s
 }
 
+/// `count` in the form `singular` or `plural` takes, with `{count}` filled.
+fn counted(singular: &str, plural: &str, count: usize) -> String {
+    let form = u32::try_from(count).unwrap_or(u32::MAX);
+    gettextrs::ngettext(singular, plural, form).replace("{count}", &count.to_string())
+}
+
 /// Why a change did not happen, in the person's words where they can act
 /// on it; else BigSound's own sentence, or the bus's without the D-Bus
 /// error's name.
@@ -459,7 +465,7 @@ fn about_dialog() -> adw::AboutDialog {
         .developer_name("BigLinux Team")
         .copyright("© 2026 BigLinux Team")
         .license_type(gtk::License::Gpl30)
-        .website("https://communitybig.org")
+        .website("https://www.biglinux.com.br")
         .issue_url("https://github.com/biglinux/bigsound/issues")
         .comments(comments.join("\n\n"))
         .build();

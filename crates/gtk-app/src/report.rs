@@ -358,12 +358,11 @@ fn summary(problems: usize) -> String {
     if problems == 0 {
         return tr("All good with the sound");
     }
-    gettextrs::ngettext(
+    crate::counted(
         "{count} point to check",
         "{count} points to check",
-        u32::try_from(problems).unwrap_or(u32::MAX),
+        problems,
     )
-    .replace("{count}", &problems.to_string())
 }
 
 /// The dialog and the run of the doctor it shows.

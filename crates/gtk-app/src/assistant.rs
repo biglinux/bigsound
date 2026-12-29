@@ -225,14 +225,11 @@ fn draft(
         opening.push(tr("What I notice: {symptom}.").replace("{symptom}", symptom));
     }
     if departures > 0 {
-        opening.push(
-            ngettext(
-                "BigSound saw WirePlumber go down {count} time in the last minute.",
-                "BigSound saw WirePlumber go down {count} times in the last minute.",
-                u32::try_from(departures).unwrap_or(u32::MAX),
-            )
-            .replace("{count}", &departures.to_string()),
-        );
+        opening.push(crate::counted(
+            "BigSound saw WirePlumber go down {count} time in the last minute.",
+            "BigSound saw WirePlumber go down {count} times in the last minute.",
+            departures,
+        ));
     }
     let mut sections = diagnosed(outcome);
     sections.push(devices(graph));
@@ -247,12 +244,11 @@ fn draft(
 
 /// The title of the journal's `kept` lines.
 fn journal_title(kept: usize) -> String {
-    ngettext(
+    crate::counted(
         "This session's journal, warnings and errors (last {count} line)",
         "This session's journal, warnings and errors (last {count} lines)",
-        u32::try_from(kept).unwrap_or(u32::MAX),
+        kept,
     )
-    .replace("{count}", &kept.to_string())
 }
 
 /// The text, read only: it takes the focus, so the keyboard selects in it

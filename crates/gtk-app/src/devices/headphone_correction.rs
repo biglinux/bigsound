@@ -28,13 +28,12 @@ fn summary(headphone: &Headphone) -> String {
         return tr("Correction for {name} kept, turned off").replace("{name}", &headphone.name);
     }
     let count = headphone.filters.len();
-    gettextrs::ngettext(
+    crate::counted(
         "Correction for {name} applied · {count} filter",
         "Correction for {name} applied · {count} filters",
-        u32::try_from(count).unwrap_or(u32::MAX),
+        count,
     )
     .replace("{name}", &headphone.name)
-    .replace("{count}", &count.to_string())
 }
 
 pub(crate) struct HeadphoneCorrection {

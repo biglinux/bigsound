@@ -7,6 +7,7 @@
 use super::calibration;
 use crate::client::{Client, Command, send};
 use crate::controls::switch_row;
+use crate::layout::set_usable;
 use crate::tr;
 use bigsound_core::microphone_leveling::Leveling as Kept;
 use bigsound_core::state::State;
@@ -239,7 +240,7 @@ impl Leveling {
         // With the settings unread, the switch would show a default as the
         // person's choice.
         let read = state.levels_error.is_none();
-        self.automatic_row.set_sensitive(read);
+        set_usable(&self.automatic_row, read);
         if !read {
             self.limits_row.set_visible(false);
             self.automatic_row.set_subtitle("");

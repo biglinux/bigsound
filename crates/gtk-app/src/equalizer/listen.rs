@@ -8,6 +8,7 @@ use crate::audio::Audio;
 use crate::client::{Client, Command, drag_all, send};
 use crate::devices::headphone_correction::HeadphoneCorrection;
 use crate::eq_graph::Limits;
+use crate::layout::set_usable;
 use crate::naming::{LAPTOP_ICONS, SCREEN_ICONS, naming};
 use crate::processing::OriginalNote;
 use crate::{targets, tr};
@@ -348,9 +349,9 @@ impl ListenEqualizer {
         self.notes.0.sync(state);
         self.notes.1.set_visible(!state.enabled && !original);
         let playing = state.enabled && !original;
-        self.controls.set_sensitive(playing);
+        set_usable(&self.controls, playing);
         for group in &self.panel.groups {
-            group.set_sensitive(playing);
+            set_usable(group, playing);
         }
         self.head.set_text(
             &tr("Type of sound: {target}").replace("{target}", &targets::title(&state.profile)),

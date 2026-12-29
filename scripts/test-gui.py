@@ -2863,9 +2863,10 @@ def original_sound(gui):
     open_row('Ajustar ao meu gosto')
     waits = 'Este aparelho toca o som original.'
     wait_for(lambda: accessible(waits, 'label'), 'why the settings wait')
-    assert not sensitive('Grave', 'slider'), 'Bass waits'
-    assert not sensitive('Deixar as vozes mais claras', 'slider'), 'Voices waits'
-    assert not sensitive('Som envolvente', 'grouping'), 'Enveloping sound waits'
+    waiting = (('Grave', 'slider'), ('Deixar as vozes mais claras', 'slider'), ('Som envolvente', 'grouping'),
+               ('Suave', 'radio button'), ('Largura do estéreo', 'slider'), ('Proteção contra estouro', 'switch'))
+    for name, role in waiting:
+        assert not sensitive(name, role), f'{name} waits'
     # A preset keeps the adjustments, and Original sound has none.
     assert not menu_offers('Salvar como perfil…'), 'Save as profile… under Original sound'
     view('output-view')

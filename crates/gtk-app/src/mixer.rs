@@ -6,6 +6,7 @@
 //! the note above 100 %, one line per channel, and what the page adds (a
 //! prompt, the device's further settings).
 use crate::controls::{self, Unit};
+use crate::layout::set_usable;
 use crate::tr;
 use bigsound_audio::{Volume, channel_abbreviation};
 use fader::Fader;
@@ -638,7 +639,7 @@ impl Strip {
     /// Show `volume`; `None` for a node that keeps no level.
     pub fn show(&self, volume: Option<&Volume>) {
         self.updating.set(true);
-        self.main.overlay.set_sensitive(volume.is_some());
+        set_usable(&self.main.overlay, volume.is_some());
         self.mute.set_sensitive(volume.is_some());
         // One channel has nothing to split.
         let several = volume.is_some_and(|volume| volume.channels.len() > 1);
@@ -731,7 +732,7 @@ impl Strip {
         self.main.scale.set_sensitive(!automatic);
         self.together.set_visible(split);
         self.channels.set_visible(split);
-        self.channels.set_sensitive(!automatic);
+        set_usable(&self.channels, !automatic);
         self.over_note();
     }
 

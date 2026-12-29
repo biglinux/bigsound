@@ -11,7 +11,7 @@ use super::route::{self, RouteMenu, Section};
 use super::sides::Sides;
 use super::titles::program_icons;
 use super::{Programs, StreamVoice, send_audio};
-use crate::layout::{feature_line, set_menu_usable, text};
+use crate::layout::{feature_line, set_usable, text};
 use crate::mpris::{Control, Player};
 use crate::naming::show_icon;
 use crate::tr;
@@ -442,7 +442,7 @@ impl Program {
         if let Some(place) = &place {
             show_icon(&self.place_icon, place.naming.icons);
         }
-        set_menu_usable(&self.change.button, !filtered && place.is_some());
+        set_usable(&self.change.button, !filtered && place.is_some());
         self.change
             .button
             .update_property(&[gtk::accessible::Property::Label(

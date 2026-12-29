@@ -257,7 +257,7 @@ impl VoiceEqualizer {
     /// Show the chain `view`, the one the microphone plays; `None` while
     /// unread.
     pub(crate) fn show(&self, view: Option<&ChainView>) {
-        self.page.set_sensitive(view.is_some());
+        crate::layout::set_usable(&self.page, view.is_some());
         let Some(view) = view else {
             return;
         };

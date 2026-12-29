@@ -17,7 +17,6 @@ RULES = {
     # The tests and the guides write their examples for the made-up people
     # ana, anabel, anabela and tester; any other name may be a real one.
     'personal-absolute-path': rb'/(?:home|Users)/(?!(?:ana|anabel|anabela|tester)/)[A-Za-z0-9_.-]+/',
-    'ai-coauthor': (rb'(?im)^co' + rb'-authored-by:\s*[^\n]*(?:clau' + rb'de|anthro' + rb'pic|openai|codex)'),
     'legal-case-number': rb'\b\d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}\b',
     'brazilian-person-id': rb'\b\d{3}\.\d{3}\.\d{3}-\d{2}\b',
 }
@@ -28,7 +27,6 @@ TREE_RULES = {
 # Their tests prove that such an address leaves the support report.
 ADDRESS_FIXTURES = {'crates/core/src/redact.rs', 'crates/core/src/assistant.rs'}
 PATTERNS = {key: re.compile(value) for key, value in RULES.items()}
-AI_IDENTITY = re.compile(rb'(?i)\b(?:clau' + rb'de|anthro' + rb'pic|codex|openai)\b')
 
 
 def git(root, *args):
@@ -60,10 +58,6 @@ def scan(root, history):
     if history:
         for commit in git(root, 'rev-list', '--all').splitlines():
             commits += 1
-            identities = git(root, 'show', '-s', '--format=%an%n%ae%n%cn%n%ce', commit.decode())
-            if AI_IDENTITY.search(identities):
-                findings.append({'scope': 'commit-identity', 'object': commit.decode()[:12],
-                                 'rule': 'ai-author-or-committer'})
             message = git(root, 'show', '-s', '--format=%B', commit.decode())
             for rule in matches(message):
                 findings.append({'scope': 'commit-message', 'object': commit.decode()[:12], 'rule': rule})

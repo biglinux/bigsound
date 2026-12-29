@@ -1917,12 +1917,9 @@ msgstr "Cinque secondi. Se puoi, riproduci qualcosa mentre è in corso."
 msgid "This computer cannot report its sound timings"
 msgstr "Questo computer non può riportare i suoi tempi audio"
 
-msgid ""
-"The sound service is not publishing them, so there is nothing to measure: "
-"{cause}."
-msgstr ""
-"Il servizio audio non li pubblica, quindi non c'è niente da misurare: "
-"{cause}."
+
+msgid "The sound service is not publishing them, so there is nothing to measure."
+msgstr "Il servizio audio non li pubblica, quindi non c'è niente da misurare."
 
 msgid "Measure again"
 msgstr "Misura di nuovo"

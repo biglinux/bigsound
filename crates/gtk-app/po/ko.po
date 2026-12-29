@@ -1778,10 +1778,9 @@ msgstr "5초가 걸립니다. 가능하면 실행하는 동안 무언가를 재�
 msgid "This computer cannot report its sound timings"
 msgstr "이 컴퓨터는 사운드 타이밍을 보고할 수 없습니다"
 
-msgid ""
-"The sound service is not publishing them, so there is nothing to measure: "
-"{cause}."
-msgstr "사운드 서비스가 타이밍을 공개하지 않아 측정할 것이 없습니다: {cause}."
+
+msgid "The sound service is not publishing them, so there is nothing to measure."
+msgstr "사운드 서비스가 타이밍을 공개하지 않아 측정할 것이 없습니다."
 
 msgid "Measure again"
 msgstr "다시 측정"

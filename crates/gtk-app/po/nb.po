@@ -1882,11 +1882,9 @@ msgstr "Fem sekunder. Spill av noe mens dette kjører, hvis du kan."
 msgid "This computer cannot report its sound timings"
 msgstr "Denne datamaskinen kan ikke rapportere lydtidene sine"
 
-msgid ""
-"The sound service is not publishing them, so there is nothing to measure: "
-"{cause}."
-msgstr ""
-"Lydtjenesten publiserer dem ikke, så det er ingenting å måle: {cause}."
+
+msgid "The sound service is not publishing them, so there is nothing to measure."
+msgstr "Lydtjenesten publiserer dem ikke, så det er ingenting å måle."
 
 msgid "Measure again"
 msgstr "Mål igjen"

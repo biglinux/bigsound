@@ -1933,11 +1933,9 @@ msgstr "Pięć sekund. W tym czasie odtwórz coś, jeśli możesz."
 msgid "This computer cannot report its sound timings"
 msgstr "Ten komputer nie potrafi podać czasów przetwarzania dźwięku"
 
-msgid ""
-"The sound service is not publishing them, so there is nothing to measure: "
-"{cause}."
-msgstr ""
-"Usługa dźwięku ich nie udostępnia, więc nie ma czego mierzyć: {cause}."
+
+msgid "The sound service is not publishing them, so there is nothing to measure."
+msgstr "Usługa dźwięku ich nie udostępnia, więc nie ma czego mierzyć."
 
 msgid "Measure again"
 msgstr "Zmierz ponownie"

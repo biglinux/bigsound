@@ -1906,10 +1906,9 @@ msgstr "Pět sekund. Pokud můžete, během měření něco přehrávejte."
 msgid "This computer cannot report its sound timings"
 msgstr "Tento počítač nedokáže hlásit časování zvuku"
 
-msgid ""
-"The sound service is not publishing them, so there is nothing to measure: "
-"{cause}."
-msgstr "Zvuková služba je nezveřejňuje, takže není co měřit: {cause}."
+
+msgid "The sound service is not publishing them, so there is nothing to measure."
+msgstr "Zvuková služba je nezveřejňuje, takže není co měřit."
 
 msgid "Measure again"
 msgstr "Změřit znovu"

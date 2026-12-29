@@ -129,7 +129,9 @@ fn said(watched: &Result<Health, String>) -> ((Verdict, String, String), Option<
             (
                 Verdict::Note,
                 tr("Nothing played during the test"),
-                tr("The sound service runs no cycles while nothing plays, so there was nothing to time. Play something and measure again."),
+                tr(
+                    "The sound service runs no cycles while nothing plays, so there was nothing to time. Play something and measure again.",
+                ),
             ),
             None,
         ),
@@ -137,12 +139,11 @@ fn said(watched: &Result<Health, String>) -> ((Verdict, String, String), Option<
             let cause = bigsound_audio::cause_of(health, bigsound_audio::power_save());
             (words_for(&cause), Some(cause))
         }
-        Err(cause) => (
+        Err(_) => (
             (
                 Verdict::Bad,
                 tr("This computer cannot report its sound timings"),
-                tr("The sound service is not publishing them, so there is nothing to measure: {cause}.")
-                    .replace("{cause}", cause),
+                tr("The sound service is not publishing them, so there is nothing to measure."),
             ),
             None,
         ),
@@ -290,6 +291,9 @@ impl Stutter {
             let watched = gio::spawn_blocking(move || bigsound_audio::watch_health(WINDOW, signal))
                 .await
                 .unwrap_or_else(|_| Err(String::from("the test did not finish")));
+            if let Err(cause) = &watched {
+                eprintln!("bigsound-app: timing the sound: {cause}");
+            }
             if let Some(stutter) = weak.upgrade() {
                 stutter.running.replace(None);
                 stutter.show(&watched);

@@ -1748,10 +1748,9 @@ msgstr "需要 5 秒钟。如果可以，请在运行期间播放一些内容。
 msgid "This computer cannot report its sound timings"
 msgstr "这台电脑无法报告其声音时序"
 
-msgid ""
-"The sound service is not publishing them, so there is nothing to measure: "
-"{cause}."
-msgstr "音频服务没有发布这些数据，因此无从测量：{cause}。"
+
+msgid "The sound service is not publishing them, so there is nothing to measure."
+msgstr "音频服务没有发布这些数据，因此无从测量。"
 
 msgid "Measure again"
 msgstr "重新测量"

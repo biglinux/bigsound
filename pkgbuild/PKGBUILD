@@ -1,4 +1,5 @@
-# Maintainer: Leonardo Athayde <leoathayde@gmail.com>
+# Maintainer: BigLinux
+# Contributor: Leonardo Athayde <leoathayde@gmail.com>
 
 pkgname=bigsound
 pkgdesc="Enhance the sound of your speakers and headphones, and clean the microphone"

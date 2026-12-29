@@ -313,11 +313,11 @@ pub enum AudioCommand {
         /// Its new value, written without a type; `None` removes it.
         value: Option<String>,
     },
-    /// Read the entries of the metadata object `name` again, one
-    /// [`crate::Graph::metadata`] reads: an [`AudioEvent::Graph`] follows
-    /// with them. For a reader that learned that this one missed a change,
-    /// as PipeWire tells none of a client while another binds the object
-    /// (see [`crate::read_metadata`]). Dropped without such an object.
+    /// Read the entries of the metadata object `name` again, `default` or
+    /// one [`crate::Graph::metadata`] reads: an [`AudioEvent::Graph`]
+    /// follows with them. For a reader that learned that this one missed a
+    /// change, as PipeWire tells none of a client while another binds the
+    /// object (see [`crate::read_metadata`]). Dropped without such an object.
     RereadMetadata {
         /// `metadata.name` of the object.
         name: String,

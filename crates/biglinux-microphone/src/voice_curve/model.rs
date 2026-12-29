@@ -1,4 +1,8 @@
 //! Written by `scripts/fit-voice-curve.py`; not edited by hand.
+//!
+//! Measured on LibriSpeech (Vassil Panayotov, Guoguo Chen, Daniel Povey and
+//! Sanjeev Khudanpur, <https://www.openslr.org/12>), CC BY 4.0. It holds the
+//! readers' averages and no recording.
 
 use super::{BANDS, POINTS};
 

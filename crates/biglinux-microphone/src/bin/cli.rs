@@ -17,7 +17,7 @@ use bigsound_core::microphone_chains::{
 
 #[path = "cli/keys.rs"]
 mod keys;
-use keys::{Key, named_pairs, set_key};
+use keys::{Key, key_names, named_pairs};
 #[path = "cli/voice_print.rs"]
 mod voice_print_words;
 
@@ -712,7 +712,7 @@ fn set_settings(pairs: &[String]) -> ExitCode {
         Ok(_) => {
             return exit_with_error(&format!(
                 "set: needs a key and a value. Keys: {}",
-                Key::NAMES
+                key_names()
             ));
         }
         Err(code) => return code,
@@ -738,8 +738,8 @@ fn set_settings(pairs: &[String]) -> ExitCode {
     if let Err(error) = settings.save() {
         return exit_with_error(&format!("set: {error}"));
     }
-    for (_, name, value) in &sets {
-        println!("set {name} = {value}");
+    for (key, value) in &sets {
+        println!("set {} = {value}", key.name);
     }
     ExitCode::SUCCESS
 }
@@ -760,9 +760,9 @@ fn show_shared() -> ExitCode {
 }
 
 /// Write every pair of `sets` into `settings`; the code of the first refused.
-fn set_keys(sets: &[(Key, &str, &str)], settings: &mut AppSettings) -> Result<(), ExitCode> {
-    for (key, name, value) in sets {
-        set_key(*key, name, value, settings)?;
+fn set_keys(sets: &[(&Key, &str)], settings: &mut AppSettings) -> Result<(), ExitCode> {
+    for (key, value) in sets {
+        key.set(value, settings)?;
     }
     Ok(())
 }
@@ -808,9 +808,9 @@ fn microphone(verb: Option<String>, args: Vec<String>) -> ExitCode {
                 return exit_with_error(usage);
             }
             let change = |settings: &mut AppSettings| {
-                for (key, name, value) in &sets {
-                    set_key(*key, name, value, settings)
-                        .map_err(|_| format!("set {name} {value}"))?;
+                for (key, value) in &sets {
+                    key.set(value, settings)
+                        .map_err(|_| format!("set {} {value}", key.name))?;
                 }
                 Ok(())
             };
@@ -858,16 +858,17 @@ fn scratch_settings() -> AppSettings {
 
 /// The `<setting> <value>` pairs of `pairs`, each a key of a microphone's
 /// chain, checked on default settings so a change makes them all or none.
-fn chain_sets(pairs: &[String]) -> Result<Vec<(Key, &str, &str)>, ExitCode> {
+fn chain_sets(pairs: &[String]) -> Result<Vec<(&'static Key, &str)>, ExitCode> {
     let sets = named_pairs("microphone", pairs)?;
     let mut scratch = scratch_settings();
-    for (key, name, value) in &sets {
-        if !key.of_chain() {
+    for (key, value) in &sets {
+        if !key.of_chain {
             return Err(exit_with_error(&format!(
-                "microphone: `{name}` is no setting of a microphone's chain"
+                "microphone: `{}` is no setting of a microphone's chain",
+                key.name
             )));
         }
-        set_key(*key, name, value, &mut scratch)?;
+        key.set(value, &mut scratch)?;
     }
     Ok(sets)
 }

@@ -209,7 +209,7 @@ As duas primeiras linhas não são conferências: dizem as versões e o
 sistema, para quem for ajudar.
 
 ```text
-version  BigSound 26.12.29, PipeWire 1.6.10, WirePlumber 0.5.20
+version  BigSound 26.12.29-0300, PipeWire 1.6.10, WirePlumber 0.5.20
 system   BigLinux, Linux 7.2.15-2-big, desktop KDE
 ```
 

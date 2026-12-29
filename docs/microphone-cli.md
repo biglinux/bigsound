@@ -27,19 +27,24 @@ BigSound's mirror, which WirePlumber's script plays.
 | `microphone reset <key>` | The microphone follows the shared settings again |
 | `apply` | Publishes the saved settings again and starts the level daemon |
 | `autostart` | What the user unit runs as WirePlumber starts: retires what older releases left, then `apply` |
-| `calibrate [quick\|position] [<microphone>]` | Levels a microphone while someone speaks and saves where it landed |
+| `calibrate [quick\|position] [<microphone>]` | Sets a microphone's volume while someone speaks and saves where it landed ([Calibrate](#calibrate)) |
 | `level-range <low%> <high%>\|off [<microphone>]` | Sets by hand the range the level daemon moves the capture volume in; `off` drops the range |
 | `automatic-volume on\|off [<microphone>]` | Evens out the loudness of the voice and lets the level daemon keep it inside what the microphone takes while a program records, or leaves the volume where it is |
 | `listen-back <microphone>` | Plays the microphone through the output in use two seconds late, until standard input closes |
-| `defaults` | Puts every shared setting back to a first start's and publishes them; calibrations, scenarios, the window's layout and the chains of single microphones stay |
-| `voice-print show\|record <microphone>\|delete` | VoxLock's recorded voice and whether VoxLock runs here |
-| `models` | Prints each noise model's plugin, label and whether it is installed |
+| `defaults` | Puts every shared setting back to a first start's and publishes them; the calibrations and the chains of single microphones stay |
+| `voice-print show\|record <microphone>\|delete` | VoxLock's recorded voice and whether VoxLock runs here ([Voice print](#voice-print)) |
 | `doctor` | Checks the installation end to end; exits 1 when a check fails |
 | `agc` | Internal: the level daemon `biglinux-microphone-agc.service` runs |
 
 `<key>` of a microphone is the one BigSound's WirePlumber script gives it:
 `<node.name>::<active port>`, or the `node.name` alone. `<microphone>` is a
-`node.name`.
+`node.name`; the commands that show it in brackets take the default microphone
+without it.
+
+`show` adds two readings to the settings: `dfn3-tuned` says whether DFN3 is
+chosen with `dfn-snr-gate`, `dfn-post-filter` or `dfn-startup-mute` off their
+defaults, and `limiter` whether the limiter at the end of each chain holds the
+peaks at -1 dBFS, which a file edited by hand can leave off.
 
 ## Exit status
 
@@ -97,3 +102,59 @@ field of `settings.json`; `microphone set` takes the chain keys only (marked
 Written by other commands: `mic_calibration.devices.<node.name>` by
 `calibrate` (the everyday volume and the voice it heard), `level-range`
 (`min_volume`, `max_volume`) and `automatic-volume` (`automatic`).
+
+## Calibrate
+
+`calibrate` listens until it hears 3 seconds of voice and the volume has
+reached the voice's level, then writes the volume the microphone ended at.
+`quick`, the default, starts a round and sets the everyday volume. `position`
+measures another place the same person speaks from and widens the range the
+automatic level works in.
+
+- It measures with the noise filter at 100 % and the voice detector muting
+  what it takes for no voice. With the switch `mic` off it plays that filter
+  alone, since the person records without effects.
+- It brings the voice toward -9 dBFS and never lets its loudest frame pass
+  -7 dBFS: past that the volume only goes down.
+- A pause ends nothing while the volume still has a way to go: the pass waits
+  for more voice, 20 seconds at most. A gap between words, the detector
+  closing or a frame 20 dB under the voice moves nothing. Only 1.5 seconds of
+  that quieter voice, counted across pauses, become the voice's new level.
+- SIGTERM or Ctrl+C cancels it and tries to restore the volume of the
+  microphone it started on. After SIGKILL or a power loss the volume stays
+  where the pass had it.
+
+It prints one JSON line per step:
+
+```text
+{"step":"measuring","filtered":true}
+{"step":"listening","voice_seconds":1.2,"wanted_seconds":3.0,"progress":0.41}
+```
+
+`filtered` is false where the microphone's graph cannot run (a pro-audio
+profile, a refused plugin), so other sounds count too. `listening` comes at
+each tenth of a second of voice or hundredth of the pass, and `progress`
+reaches 1 as the volume is set.
+
+## Voice print
+
+`voice-print show` prints one JSON object: `installed` (the `voxlock-native`
+package), `realtime` with `cpu_seconds_per_minute` and `realtime_limit`,
+`voice` (one is recorded) and `error`, why a measurement did not run.
+
+`voice-print record` counts the 50 ms stretches in which it hears someone
+speaking: the peak at least 6 dB above the noise, with the rhythm of
+syllables. A steady noise never counts, but another person or a TV does. It
+stops at 6 s of voice or 20 s of sound and prints one JSON line per step:
+
+| `step` | Other fields |
+| --- | --- |
+| `preparing` | |
+| `listening`, twice a second | `voice_seconds`, `wanted_seconds`, `elapsed_seconds`, `limit_seconds`, `too_quiet` |
+| `saved` | `voice_seconds` |
+| `failed` | `cause`, and `voice_seconds` or `message` where they apply |
+
+SIGTERM, Ctrl+C or a closed standard input cancels it. The new voice replaces
+the file at once, readable by its owner alone; a recording that fails leaves
+the earlier voice as it was. `voice-print delete` turns `only-my-voice` off
+in every chain before it deletes the file.

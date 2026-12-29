@@ -1,282 +1,31 @@
 -- BigSound
 --
--- Loads BigSound's filter graph (the "bigsound.filter-graph" section of
--- 80-bigsound.conf) into the converter of every ALSA and Bluetooth output
--- while processing is on, sets its controls, and unloads it while
--- processing is off. No other program writes graphs or controls to these
--- converters. What each output takes comes from the "bigsound-devices"
--- metadata (subject 0), which only BigSound's writers write, under the lock
--- of its files (this script writes only its fault marks, see below), and
--- WirePlumber keeps in its state directory across restarts:
+-- Puts BigSound's filter graphs into the converters of the ALSA and Bluetooth
+-- outputs and of the ALSA microphones, sets their controls, and hosts the echo
+-- canceler and the Voice filter inside WirePlumber. No other program writes
+-- graphs or controls to these converters. Bluetooth microphones are not
+-- handled.
 --
---   enabled      = true | false
---   device.<key> = { "graph": "chain" | "original" | "limiter",
---                    "model": <head model>, "azimuth": <degrees>,
---                    "elevation": <degrees>,
---                    "params": { "<node>:<control>": <value>, ... },
---                    "chosen": true | "automatic": <profile> }
---   output.<key> = { "headphone": <bool>, "speaker": <bool> }
---   profile.<name> = what an entry of `device.` holds, without "chosen" or
---                    "automatic"
+-- What each device plays comes from the "bigsound-devices" metadata, and what
+-- each one holds is told in the "bigsound" metadata; docs/architecture.md, "The
+-- metadata", lists the entries of both. The graphs, the rules of Automatic and
+-- the limits of each kind of output are sections of 80-bigsound.conf.
 --
--- Its voice.program.* entries are voice-cleanup.lua's; the Voice filter (see
--- below) loads while one is "1".
---
--- Until that state is loaded no converter is touched; the nodes seen before
--- are handled once it is. Without the `enabled` entry processing is off.
---
--- Automatic is decided here: an output plays the profile of the last
--- rule of the "bigsound.rules" section that matches it, as the section
--- "bigsound.profiles" renders it, the person's own of that name in its
--- place (the `profile.` entry), or Original sound while no rule does,
--- unless its entry was chosen by the person ("chosen") or was written for
--- the profile the rules pick now ("automatic"), which it plays instead. The
--- `output.` entry says what the person told of the output on that Route: a
--- headphone or a speaker. An output a filter of WirePlumber's
--- "node.software-dsp.rules" processes plays Original sound: its platform
--- already tunes it.
---
--- <key> names an output: its node.name, then "::" and the name of the
--- Route its card plays it through
--- ("alsa_output.pci-0000_00_1f.3.analog-stereo::analog-output-headphones"),
--- or the node.name alone when the card has no Route for it. pipewire-pulse
--- names the same Route the sink's active port, so the key is the
--- "<sink>::<active port>" a Pulse client builds; a jack switch on one sink
--- changes it, and the output takes the entry of its new key.
---
--- "chain" is the section's graph holding the impulse responses of one head
--- model (the "bigsound.hrtf-models" section, or "sofa:<sha256>" for a SOFA
--- file the person loaded) at one speaker angle of "bigsound.hrtf-angles",
--- in the entry's "voicing", or none without one; another model, angle or
--- voicing loads the graph again. A graph loaded starts from
--- the controls in its text, so the entry's controls follow in a second
--- update from the same callback: PipeWire drops controls sent in the update
--- that loads the graph. After that only the controls that changed are sent,
--- and the gains of the HRTF mixers move in steps (see CROSSFADE): a mixer
--- whose gains jump clicks. "original" (Original sound) leaves the converter
--- without a graph and sends nothing to it; "limiter" loads the
--- "bigsound.limiter-graph" section, BigLoud alone, with the controls of
--- its text. An output without an entry or profile gets the section's
--- graph as it is.
---
--- The "bigsound.device-caps" section bounds what the graph of an output
--- holds, by its device.api, whatever its entry or profile says: the
--- controls sent stay within its "max" and "min", and Original sound loads
--- its "original" graph; a Bluetooth output keeps its limiter on, at most at
--- -1.5 dB, and in Original sound the limiter graph. The script publishes the
--- section in the "bigsound" metadata as "device-caps".
---
--- An echo canceler's reference stream gets the graph as well: it captures
--- an output's monitor, which carries the sound before the output's graph,
--- so without it the canceler subtracts an echo the speakers never played.
--- It takes the entry of the output it is linked to, or of the default sink
--- while it is linked to none (another filter's sink, or nothing yet).
---
--- An output whose only port is MONO, as WirePlumber's setting
--- node.features.audio.mono makes an ALSA or Bluetooth output's, and its
--- reference, get the graph with that channel fed to every input: the
--- converter would leave the others silent. Its ports are followed as
--- WirePlumber sets them.
---
--- A stereo headphone whose graph holds a voicing shows itself as 7.1, so
--- programs send it 5.1 and 7.1, and the "bigsound.surround-graph" section
--- goes in front of its graph: it puts the side and rear speakers around the
--- listener. A headphone is an output the rules give the Headphones profile,
--- whatever it plays. An ALSA output opens its device through the PCM
--- `bigsound71` (70-bigsound-surround.conf), whose eight channels are what
--- programs read of it; a Bluetooth output, and an ALSA one behind a UCM
--- profile's prefix, keep their two there and take eight from the programs
--- that send them. The change is made on the node as it is (see show_wide):
--- its name, volume and place as the default stay, and its streams are
--- linked again. An output whose device does not open that way goes back to
--- stereo, for as long as its node lives. While several outputs play at once
--- (multi-output.lua) headphones stay stereo: a program sends its channels
--- as the output in use takes them, and a stereo output beside a 7.1 one
--- would get the front pair alone.
---
--- An output of more than two channels, a receiver or a 5.1 line-out, plays
--- Original sound whatever its entry says: the chain is stereo, and the
--- converter would run it once per pair of channels, each pair with its own
--- dynamics.
---
--- PipeWire keeps a converter's graph when WirePlumber stops. A node seen
--- for the first time while processing is off, or in Original sound, has its
--- graph taken out whether or not this script loaded one.
---
--- Once the default sink's graph is applied, the script tells in the
--- "bigsound" metadata which output that is and what it holds:
---
---   listening = { "key": <key>, "description": <node.description>,
---                 "graph": <id>, "automatic": <profile>,
---                 "unknown": <bool>, "multichannel": <bool>, "surround": <bool>,
---                 "fault": <label> }
---
--- where the id is the graph loaded, "<model>@<azimuth>,<elevation>" or
--- "limiter", "original" for none, or "off" while processing is off, and
--- the profile is the one Automatic picks for that output, whatever it
--- plays; "unknown" is true while that is Original sound because no rule
--- knows the output; "multichannel" is true on an output of more than two
--- channels; "surround" is true while a headphone shows itself as 7.1;
--- "fault" names a failed plugin its graph would hold
--- (see below).
--- The entry is absent while the default sink is no ALSA or Bluetooth
--- output.
---
--- The window writes in the "bigsound" metadata which output it reads after
--- its graph, while its equalizer shows:
---
---   tap = { "node": <node.name>, "token": <1 to 16777215> }
---
--- That output's graph has BigLoud write what it plays, for the token, into
--- the ring the window maps (see crates/big-tap); every other graph's
--- `bigloud:tap` is 0, which writes nothing.
---
--- A microphone's graph has BigLoud tell the automatic volume what Even out
--- adds, in `bigloud:even_tap`'s token (see crates/big-tap, lift.rs). Where the
--- automatic volume is on, `bigloud:ride` brings the voice all the way to its
--- loudness, whatever the entry asks of Even out. It is on for every microphone
--- but those of a pro-audio profile, save where the person chose otherwise,
--- which the microphone app writes in the `leveling` entry:
---
---   leveling = { "<node.name>": <bool>, ... }
---
--- The microphones have a switch of their own: while the `microphone`
--- entry is "1", every ALSA microphone gets a graph of the
--- "bigsound.capture-graphs" section in its converter, then the controls
--- of its entry, keyed like an output's by its node.name and Route, or of
--- the `capture` entry every microphone without one of its own plays:
---
---   microphone    = "1"
---   capture       = <entry>
---   capture.<key> = <entry>
---   <entry> = { "graph": "voice" | "original", "model": <model>,
---               "params": { "<node>:<control>": <value>, ... },
---               "canceller": { "<node>:<control>": <value>, ... },
---               "fallback": <word>, "for-leveling": <bool> }
---
--- The microphone app writes these from its settings, under the lock of
--- BigSound's files. "voice" loads the section's graph of the model (its
--- "default" for none or one unknown here) for the microphone's channels:
--- one, or two mixed down, filtered once and copied back to both. A
--- voice gate's depth switched between 0 and more loads the graph again
--- (see gate_of); other controls change in place.
--- "original", and a microphone of other channels, get no graph, nor does an
--- entry marked "for-leveling" where the automatic volume is off, unless a
--- rule asks for "voice". A
--- microphone without an entry of its own plays the graph of the last rule
--- of "bigsound.capture-rules" that matches it, else the graph of
--- `capture`, else "voice" with the controls of its text. While the switch
--- is off no microphone's converter is touched, except to take out a graph
--- this script loaded. The "bigsound" metadata tells what each holds, and
--- has no such entry while the switch is off:
---
---   capturing = { "<key>": { "graph": "voice" | "original",
---                            "model": <model>, "fault": <label>,
---                            "canceller": true, "fallback": <word>,
---                            "calibrating": true,
---                            "hardware_volume": <bool> }, ... }
---
--- where "canceller" says the echo canceler's converter holds the graph,
--- "fallback" is the entry's: why its graph is not the one the person
--- chose (Only my voice without VoxLock's plugin or a recorded voice plays
--- the noise filter alone), and "calibrating" that the controls of an
--- entry marked so went out, which a calibration waits for before it
--- measures and the automatic volume bounds itself by. "hardware_volume"
--- says whether the card has a volume for the microphone, where its Route
--- tells.
---
--- The script hosts the echo canceler, libpipewire-module-echo-cancel
--- loaded inside WirePlumber with the "bigsound.echo-cancel" section's
--- arguments, as the `echo-cancel` entry asks:
---
---   echo-cancel = { "mode": "auto" | "on" | "off" }
---
--- "on" loads it, "auto" while the output in use can be heard: not while
--- its form factor or Route names headphones or a headset. The output is
--- the default sink, else the configured one, else the one of the highest
--- priority, as echo-cancel-routing.lua picks the reference; the
--- microphone it captures is the default source, else the configured one:
--- WirePlumber passes over a configured device with nothing plugged in, and
--- recorders get the default. Another output, Route or microphone reloads
--- it, so it estimates the echo's delay on the new path, and so does a new
--- value of "canceller-restart" in "bigsound-devices": its plugin's notice
--- that the module hands it the reference late, its ring read past what was
--- written, which only loading the module again realigns. A change of a
--- WirePlumber setting node.features.audio.* reloads it too: WirePlumber
--- then configures every stream again in its own layout, and the
--- canceler's capture and reference, MONO, would take only the left
--- channel of a stereo microphone or output, whose layout their converter
--- refuses once the canceler runs. It loads, unloads or reloads once what
--- it should be has held still SETTLE_MS. While it is loaded its
--- `echo-cancel-source` is the smart filter of that microphone
--- (filter.smart.target names it): every recorder of the microphone
--- records from the canceler, linked once one records
--- (echo-cancel-routing.lua). The "bigsound" metadata tells why it is
--- loaded or not:
---
---   canceller = { "loaded": <bool>, "reason": "on" | "speakers" | "off" |
---                  "headphones" | "fault" | "no-microphone" | "failed",
---                  "fault": <label> }
---
--- A microphone's graph then goes into the canceler's converter, after
--- the echo is taken out, with the entry's "canceller" controls over its
--- "params", and its own converter holds none; `capturing` tells of it
--- under the microphone's key. Once the canceler goes, the graph comes
--- back to the microphone. One graph per microphone, on one node.
---
--- Bluetooth microphones are not handled.
---
--- The script hosts the Voice filter too, as the `voice-filter` entry the
--- microphone app writes asks:
---
---   voice-filter = { "model": <model>,
---                    "channels": "mono" | "stereo", "description": <text>,
---                    "params": { "<node>:<control>": <value>, ... } }
---
--- While Voice sends a stream through the filter (a
--- `voice.program.` entry of "bigsound-devices" or a `voice.stream.` entry
--- of "bigsound" is "1", see voice-cleanup.lua), the script makes the sink
--- of the "bigsound.voice-filter" section, named as the entry describes it,
--- and loads libpipewire-module-filter-chain inside WirePlumber behind it,
--- with the section's arguments and the microphones' voice graph of the
--- model: mixed down to one channel for "mono", once per side for
--- "stereo", holding the entry's values of the controls it has. Another
--- model, channel mode or control loads the chain again behind the sink,
--- which keeps its streams. Without a stream sent through it, both go, and
--- so does the sink of a chain refused or not loaded: its streams play on
--- the output in use, unfiltered. It settles as the canceler does. The
--- "bigsound" metadata tells why it is loaded or not:
---
---   cleaning = { "loaded": <bool>, "reason": "chosen" | "none" |
---                "fault" | "failed", "fault": <label> }
---
--- A plugin that failed is marked in "bigsound-devices" by its LADSPA
--- label until the person runs `bigsound reset-faults`:
---
---   fault.<label> = "1"
---
--- `bigsound notify-faults` marks the plugins that leave a fault file; this
--- script marks one of a microphone's graph whose starts ended twice in a
--- row before running cleanly, as a crash of the plugin takes PipeWire
--- down and leaves no file. Before a recorder is linked to a microphone with
--- such a graph, the first time in a run of WirePlumber, the script counts
--- a start of each of its plugins in the "bigsound-canary" state, saved at
--- once, and takes it back CANARY_MS after they start; a link that starts none,
--- a volume meter's, leaves the next one to count. A count of two when a graph
--- loads marks the plugin instead. Counts a run left stand only when
--- PipeWire started again since. No graph holding a marked plugin loads: an
--- output plays Original sound instead, a microphone no graph, and `listening`
--- and `capturing` name the plugin as "fault". A crash in the canceler takes
--- WirePlumber down instead, graph and all: it counts as the plugin
--- spa_aec_gtcrn, at each load and each start not within CANARY_MS of the
--- last, and as each optional plugin of the graph its converter holds
--- beside it; two counts left when it loads mark it, and no canceler loads
--- while it is marked. A crash in the Voice filter's chain takes WirePlumber
--- down too: its loads and starts count as VOICE_CANARY, two left when it
--- loads mark its noise model, and no chain holding a marked plugin loads.
--- The optional plugins, Voice Isolator and VoxLock, are judged first, once
--- a run before any graph loads: two starts of one left mark it, and every
--- other count goes with its mark (see blame_optional).
+-- - No converter is touched until the state is loaded; the nodes seen before
+--   are handled once it is.
+-- - PipeWire keeps a converter's graph when WirePlumber stops, so a node seen
+--   for the first time while processing is off, or in Original sound, has its
+--   graph taken out whether or not this script loaded one.
+-- - PipeWire drops the controls sent in the update that loads a graph, so they
+--   follow in a second one from the same callback. After that only the controls
+--   that changed are sent (see CROSSFADE for the HRTF mixers).
+-- - The echo canceler and the Voice filter load, unload or reload once what
+--   they should be has held still SETTLE_MS.
+-- - A crash of a plugin takes PipeWire or WirePlumber down and leaves no fault
+--   file, so the starts of each plugin are counted in the "bigsound-canary"
+--   state, saved at once and taken back CANARY_MS after they start: two left
+--   mark the plugin. Counts a run left stand only when PipeWire started again
+--   since.
 --
 -- Everything is tracked by object.serial, which PipeWire never reuses, and
 -- the node id is read when the node is added: a removed node no longer
@@ -299,7 +48,7 @@ local METADATA = "bigsound"
 -- when a program asks something scripts loaded before the update ignore.
 local SCRIPTS = "scripts"
 local SCRIPTS_VERSION = "2"
--- The entry of METADATA naming the output the window reads (see the top).
+-- The entry of METADATA naming the output the window reads.
 local TAP = "tap"
 -- The largest token BigLoud's `tap` takes: every integer to it is exact in
 -- a float.
@@ -387,7 +136,7 @@ local platform_dsp = Conf.get_section_as_json ("node.software-dsp.rules", Json.A
 -- profile name → what an entry holds for it
 local bundled = Conf.get_section_as_json ("bigsound.profiles")
 bundled = bundled and bundled:parse () or {}
--- device.api → the bounds of an output's graph (see the top)
+-- device.api → the bounds of an output's graph
 local caps = Conf.get_section_as_json ("bigsound.device-caps")
 caps = caps and caps:parse () or {}
 local CAPS = "device-caps"
@@ -413,7 +162,7 @@ local capture_rules = Conf.get_section_as_json ("bigsound.capture-rules")
 
 local FAULT = "fault."
 -- How long a microphone's plugins must run before their start counts as
--- clean (see the top).
+-- clean.
 local CANARY_MS = 5000
 local canary = State ("bigsound-canary")
 -- The label GTCRN's echo canceler writes in a fault file.
@@ -464,7 +213,8 @@ local optional_judged = false
 
 local ECHO_CANCEL = "echo-cancel"
 local CANCELER = "canceller"
--- A new value loads the canceler again (see the top).
+-- A new value loads the canceler again: its plugin's notice that the module
+-- hands it the reference late, its ring read past what was written.
 local CANCELER_RESTART = "canceller-restart"
 -- How long what the canceler or the Voice filter should be must hold still
 -- before it loads, unloads or reloads: a burst of changes reloads it once.
@@ -486,7 +236,7 @@ end
 -- counted in the canary (`armed`).
 local echo = {}
 -- How many times WirePlumber configured every stream again: part of what a
--- loaded canceler is loaded for (see the top).
+-- loaded canceler is loaded for.
 local streams_reconfigured = 0
 
 local VOICE_FILTER = "voice-filter"
@@ -505,7 +255,7 @@ local voice = {}
 local devices = nil
 -- serial → each output, canceler reference (`reference` true) and
 -- microphone: its proxy, its node id, whether an output or reference takes
--- one channel or 7.1 (`mono`, `wide`, see the top; `wide` is nil once an
+-- one channel or 7.1 (`mono`, `wide`; `wide` is nil once an
 -- output shown as 7.1 has a new session item), and for an output
 -- (`output` true) or a microphone (`microphone` true) its node.name,
 -- node.description, the bound id of its card, its card.profile.device, its
@@ -750,13 +500,14 @@ local function follow_route (source, node)
   return changed
 end
 
--- Whether `output` has more channels than the chain plays (see the top).
+-- Whether `output` has more channels than the chain plays: the converter
+-- would run it once per pair, each pair with its own dynamics.
 local function multichannel (output)
   return output.channels > 2
 end
 
--- The profile Automatic picks for `output` (see the top), nil without
--- the rules, and whether that is Original sound because no rule knows it.
+-- The profile Automatic picks for `output`, the last matching rule's, nil
+-- without the rules, and whether that is Original sound because no rule knows it.
 local function automatic_of (output)
   if rules == nil then
     return nil, false
@@ -966,8 +717,8 @@ local function save_canary ()
 end
 
 -- Mark failed the first plugin of OPTIONAL whose last two starts, in a
--- microphone's converter or in the canceler's, did not run cleanly (see the
--- top), once a run and before any graph loads, so neither a graph without
+-- microphone's converter or in the canceler's, did not run cleanly,
+-- once a run and before any graph loads, so neither a graph without
 -- it that holds the denoiser it follows nor GTCRN is blamed in its place.
 -- They go first: their crash most likely means a processor or a graphics
 -- driver short of what they need, where the plugins beside them run on
@@ -991,7 +742,7 @@ local function blame_optional ()
 end
 
 -- Mark failed the first plugin of `labels` whose last two starts did not
--- run cleanly (see the top), unless this run counted one; its label. The
+-- run cleanly, unless this run counted one; its label. The
 -- crashes are blamed on that plugin alone, so the starts they counted for
 -- the graph's other plugins go with its mark.
 local function canary_fault (labels)
@@ -1253,8 +1004,8 @@ local function takes_mono (item)
   return item.properties ["item.features.mono"] == "true"
 end
 
--- Whether output `node`, about to hold graph `id`, shows itself as 7.1 (see
--- the top).
+-- Whether output `node`, about to hold graph `id`, shows itself as 7.1: a
+-- headphone whose graph has a voicing, while no other output plays along.
 local function wants_surround (node, id)
   return surround ~= nil and node.widens and not takes_mono (node.item)
       and devices:get (MULTI_OUTPUT) == nil and id ~= nil and voiced_model (id) ~= nil
@@ -1273,7 +1024,7 @@ local function ports_format (positions)
 end
 
 -- Show output `node` as 7.1 while `wide`, otherwise as the stereo or mono
--- it is, on the node as it is (see the top). Its device is opened again on
+-- it is, on the node as it is. Its device is opened again on
 -- the next sound, and its ports are made anew: what is linked to them is
 -- unlinked first, and WirePlumber links it again once they are there. An
 -- output without ports is no candidate for the default, so until then
@@ -1450,7 +1201,7 @@ local function leveled (name)
   return not name:find (".pro-input-", 1, true)
 end
 
--- What microphone `mic` plays (see the top) on a node of `channels`: its
+-- What microphone `mic` plays on a node of `channels`: its
 -- entry, and the model of its voice graph with the graph's text, or nil for
 -- none.
 local function capture_of (mic, channels)
@@ -1700,7 +1451,7 @@ local function private (source, output)
 end
 
 -- What the canceler should be: `args` to load it with, or none and
--- `reason` (and `fault`) why not, as `canceller` tells it (see the top).
+-- `reason` (and `fault`) why not, as `canceller` tells it.
 -- The mode comes from the mirror, text a file holds, so only its three
 -- words are taken.
 local function canceler_plan (source)
@@ -1828,7 +1579,7 @@ end
 
 -- What the Voice filter should be: the sink's properties (`sink`) and the
 -- chain's `args` to load it with, or none and `reason` (and `fault`) why
--- not, as `cleaning` tells it (see the top). The entry is text a file
+-- not, as `cleaning` tells it. The entry is text a file
 -- holds: only a model and channel mode the graphs have, controls the graph
 -- has (as params_of takes them), and a short description are taken from it.
 local function voice_plan (source)
@@ -2008,8 +1759,9 @@ changed ("port-added", {
   end
 end)
 
--- After WirePlumber configured every stream again for a setting (see the
--- top), a loaded canceler loads again with streams no one configured.
+-- After WirePlumber configured every stream again for a setting, a loaded
+-- canceler loads again with streams no one configured: its capture and
+-- reference, MONO, would take only the left channel of a stereo device.
 SimpleEventHook {
   name = "bigsound/streams-reconfigured",
   after = "node/reconfigure-audio-adapters",
@@ -2298,7 +2050,7 @@ changed ("node-started", { output ("node-state-changed"), reference ("node-state
 end)
 
 -- The Voice filter's chain starts its plugins as its capture leaves
--- "suspended" (see the top).
+-- "suspended".
 if voice_capture then
   changed ("voice-filter-started", {
     EventInterest {

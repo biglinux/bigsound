@@ -440,7 +440,7 @@ mod tests {
     }
 
     /// Voice Isolator is for microphones only; programs keep the two models
-    /// docs/microphone/cli.md names.
+    /// docs/microphone-cli.md names.
     #[test]
     fn output_takes_program_models() {
         let mut settings = AppSettings::default();

@@ -296,6 +296,18 @@ bigsound doctor
 journalctl --user -u bigsound-sync -u bigsound-faults -n 50
 ```
 
+For a problem with a microphone, send the output of
+`biglinux-microphone-cli doctor` too, and say:
+
+- how the microphone connects: USB, analog, Bluetooth or webcam;
+- the noise reduction chosen, and whether **Light** has the problem too;
+- whether it happens with a single program recording, and only while the
+  computer is busy or on battery;
+- for an echo, whether it goes away with headphones.
+
+Read a log before you publish it: the lines of other programs can carry names
+and folders. Send a recording of your voice only if you mean to share it.
+
 Without a terminal, **Support report…** in the window's main menu runs
 `bigsound doctor --json`, the same checks in an object the window reads
 (see [The JSON report](command-line.md#the-json-report)). The dialog opens

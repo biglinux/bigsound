@@ -78,6 +78,19 @@ hold steady, so run them before you push.
 [docs/VALIDATION.md](docs/VALIDATION.md) describes what each test proves,
 the window test (`scripts/test-gui.py`) and how to repeat the measurements.
 
+## Run from the source tree
+
+Build and open the window without installing:
+
+```sh
+cargo build --release --workspace --locked
+target/release/bigsound-app            # --input opens Speak
+```
+
+The window runs the `bigsound` and `biglinux-microphone-cli` beside it. The
+plugins, the WirePlumber scripts and the units stay those of the installed
+package, so a change to them needs the package, below.
+
 ## Install your copy
 
 BigSound installs as a package: it owns plugins, WirePlumber scripts, ALSA
@@ -104,6 +117,25 @@ systemctl --user daemon-reload
 systemctl --user start bigsound-faults.path
 systemctl --user restart pipewire.service pipewire-pulse.service wireplumber.service
 ```
+
+## Rules a change keeps
+
+- Reading never writes: `status`, `show` and `render` change no setting.
+- A command the window starts and waits for (`calibrate`, `listen-back`,
+  `voice-print record`) stops on SIGTERM, the last two also when their
+  standard input closes, and puts back what it changed on the device it
+  started on.
+- The person chooses the noise model, and nothing swaps the saved choice. What
+  the running graph reports is a separate reading.
+- An audio callback allocates nothing, takes no lock, reads no file and starts
+  no program.
+- A wait follows an event, not a timer.
+- A test that needs a display, a sound card or a missing program says so and is
+  skipped. Do not weaken it to make it pass.
+
+A unit test proves no acoustics. Say in the pull request what you listened to,
+on which device, for a change of what is heard: intelligibility, echo, latency
+or dropouts.
 
 ## Commits
 
@@ -203,7 +235,6 @@ The microphone filter has more parts outside the crates:
 | `microphone/applet` | The Plasma tray applet, the status icons and its test |
 | `microphone/po` | The catalogs of the `biglinux-microphone` domain, for the applet and the name of the voice filter's output, separate from BigSound's; `LINGUAS` lists the reviewed ones, which the package installs |
 | `scripts/microphone` | The translation tools with their tests, and the filter's Miri run |
-| `docs/microphone` | The filter's documentation |
 
 To update the microphone catalogs after changing a text, run
 `scripts/microphone/update-translations.sh`.

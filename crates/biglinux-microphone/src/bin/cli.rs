@@ -1,5 +1,5 @@
 //! CLI entry point (`biglinux-microphone-cli`): its commands, exit statuses
-//! and keys are in `docs/microphone/cli.md`.
+//! and keys are in `docs/microphone-cli.md`.
 
 use std::process::ExitCode;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -151,8 +151,6 @@ COMMANDS:
     defaults        Every shared preference back to what a first start has,
                     and published; the calibrations and the chains of
                     single microphones (bigsound reset clears those) stay
-    models          Print one JSON row per noise model: plugin, label,
-                    sample rate and whether that plugin is installed
     autostart       Retire what older releases left, then apply (runs at
                     each start of WirePlumber via the systemd user unit)
     agc             Internal: the level daemon biglinux-microphone-agc.service

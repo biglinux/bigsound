@@ -201,7 +201,7 @@ fn main_pkgbuild_installs_wireplumber_files() {
         "README.md",
         "docs/user/en/troubleshooting.md",
         "docs/user/pt-BR/troubleshooting.md",
-        "docs/microphone/README.md",
+        "docs/microphone-cli.md",
     ] {
         assert!(docs.join(document).is_file(), "{document} is not installed");
     }

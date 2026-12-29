@@ -1,72 +1,19 @@
-//! `bigsound-app`, BigSound's GTK 4 + libadwaita window.
+//! `bigsound-app`, BigSound's GTK 4 + libadwaita window: a sidebar of pages,
+//! each with its state as the subtitle, beside the page chosen.
 //!
-//! A sidebar of pages, each with its state as the subtitle, beside the page
-//! chosen; a status page until BigSound's state is read. The window opens at
-//! once on Listen; `--page` opens it on another page, or turns the window
+//! It opens on Listen; `--page` opens it on another page, or turns the window
 //! already open to it, and `--input` on Speak.
 //!
 //! It reads and changes BigSound as the `bigsound` command does, through
-//! `bigsound-core` (the files under `~/.config/bigsound`, changed under
-//! their lock) and `bigsound-audio` (the PipeWire graph, what
-//! `processing.lua` tells, and the `bigsound-devices` mirror), off the main
-//! loop, writes in order and slider bursts coalesced. The mixer pages read
-//! and change PipeWire directly through `bigsound-audio`. A SOFA file
-//! loaded is built into a head model by the `bigsound` command beside this
-//! program, run as a confined child (see `bigsound_core::heads`). Voice
-//! changes the same files and metadata, and starts the microphone app's
-//! command line for its filter's settings (see `voice`). On the session
-//! bus it asks only the user's systemd, to restart the sound service, and
-//! the media players of Programs (see `mpris`).
+//! `bigsound-core` and off the main loop (see `client`), and PipeWire's graph
+//! through `bigsound-audio` (see `audio`). Three jobs run in another program:
+//! `bigsound` builds a head model from a SOFA file in a confined child, the
+//! microphone app's command line changes the microphones' settings, and the
+//! user's systemd restarts the sound service.
 //!
 //! This file sets up the translations and the application, and holds what
 //! every page uses: the error dialogs, announcements, file dialogs and the
-//! About dialog.
-//!
-//! Modules:
-//!
-//! - `window`: the sidebar, the pages beside it and their actions, and how
-//!   BigSound's state and PipeWire's graph reach them;
-//! - `client`: BigSound's state read, followed and changed, the writes
-//!   queued, and the status page;
-//! - `command_lines`: the lines a command of the microphone app prints
-//!   while it runs, read as they arrive;
-//! - `voice`: Voice's writes, run in order off the main loop, and the
-//!   choices per stream the window removes when it closes;
-//! - `status`: the banner over every page while the sound service stopped
-//!   or restarts in a loop, with its fix;
-//! - `layout`: the scrolled column, labels and card parts the pages build
-//!   themselves from;
-//! - `meter`: the level meter every page draws a sound's level with;
-//! - `device_head`, `volume_line`: the device in use with its device menu, and its
-//!   volume, on the cards of Listen and Speak;
-//! - `hero`: Listen's first card, where and how loud the sound plays;
-//! - `speak`: Speak, the microphone in use, the card that cleans the voice,
-//!   Voice sound and More options;
-//! - `silence`, `sound_test`: why there is no sound, read from the graph, and
-//!   its fix; "Test the sound" and "Did you hear the sound?";
-//! - `hearing`: "Adjust to my hearing" under Listen, its test's dialog and
-//!   procedure, and the graph of each ear;
-//! - `processing`, `running`, `equalizer`, `controls`, `targets`,
-//!   `presets`: the rest of Listen and its subpages, what processing does now,
-//!   its advanced settings and equalizer, the sliders and switches of the
-//!   chain, the optimizations offered, and saving, importing and exporting
-//!   presets;
-//! - `head_models`, `angle`: in the advanced settings' depth group, the
-//!   head model row with loading a SOFA file, and Speaker angle, the
-//!   angle of the virtual speakers;
-//! - `audio`, `mixer`, `naming`, `choices`: the PipeWire graph on the main
-//!   loop, the mixer strip every volume is drawn with, how devices read,
-//!   and dropdowns whose choices can be unavailable;
-//! - `programs`, `mpris`: Programs and what media players say they play;
-//! - `devices`, `cards`: Sound outputs and Microphones, and Devices;
-//! - `desktop_app`: a program installed on the system, found by its desktop
-//!   entry and started, as the desktop's Bluetooth settings are;
-//! - `report`: the diagnostic report of the main menu, `bigsound doctor`
-//!   said in plain words with its fixes, its text behind an expander to
-//!   copy;
-//! - `assistant`: "Copy for an AI assistant", the text about this
-//!   computer's sound that a person pastes into an AI site;
-//! - `warnings`: the warnings of the crates used, on the standard error.
+//! About dialog. `window` puts the pages together.
 use gettextrs::{bind_textdomain_codeset, bindtextdomain, gettext, textdomain};
 use gtk::prelude::*;
 use gtk::{gio, glib};

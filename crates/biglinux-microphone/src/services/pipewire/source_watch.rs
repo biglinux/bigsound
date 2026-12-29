@@ -36,6 +36,9 @@ struct State {
     defaults: BTreeMap<u32, Option<String>>,
     /// What each hardware source reports in its `Props`.
     volumes: BTreeMap<u32, Reading>,
+    /// Each channel's part of the loudest one's `wpctl` fraction, for the
+    /// hardware sources whose channels differ.
+    balances: BTreeMap<u32, Vec<f32>>,
     /// The text of the `capturing` entry of BigSound's runtime metadata, by
     /// metadata id.
     capturing: BTreeMap<u32, String>,
@@ -49,7 +52,7 @@ struct State {
 /// A source's volume, as its `Props` report it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct Reading {
-    /// The `wpctl` fraction.
+    /// The `wpctl` fraction of the loudest channel.
     pub(crate) volume: f32,
     pub(crate) muted: bool,
     /// The part of the volume, linear, PipeWire applies itself for what the
@@ -59,6 +62,10 @@ pub(crate) struct Reading {
     /// How many channels the volume holds.
     pub(crate) channels: usize,
 }
+
+/// Channels this close to the loudest one are level with it: `wpctl` writes
+/// steps of a hundredth.
+const EVEN_CHANNELS: f32 = 0.99;
 
 /// The cache, and what wakes whoever waits on it.
 struct Shared {
@@ -311,6 +318,13 @@ impl SourceWatch {
         state.volumes.get(&source.node_id).copied()
     }
 
+    /// Each channel's part of the loudest one, `None` while `source` reports
+    /// them equal.
+    pub(crate) fn balance(&self, source: &Source) -> Option<Vec<f32>> {
+        let state = self.shared.state.lock().ok()?;
+        state.balances.get(&source.node_id).cloned()
+    }
+
     /// Wait up to `timeout` for `source` to report `volume`, after a write, and
     /// return what it reports by then.
     pub(crate) fn settled_volume(
@@ -422,6 +436,7 @@ fn follow_registry(
                 s.recording.remove(&id);
                 s.defaults.remove(&id);
                 s.volumes.remove(&id);
+                s.balances.remove(&id);
                 if s.capturing.remove(&id).is_some() {
                     s.capturing_revision += 1;
                 }
@@ -566,11 +581,15 @@ fn follow_volume(
             if kind != ParamType::Props {
                 return;
             }
-            let Some(reading) = pod.and_then(volume_reading) else {
+            let Some((reading, balance)) = pod.and_then(volume_reading) else {
                 return;
             };
             if let Ok(mut s) = owner.state.lock() {
                 s.volumes.insert(id, reading);
+                match balance {
+                    Some(balance) => s.balances.insert(id, balance),
+                    None => s.balances.remove(&id),
+                };
             }
             owner.touch();
         })
@@ -629,34 +648,56 @@ fn follow_recorder(
     store.borrow_mut().insert(id, (listener, node));
 }
 
-/// `wpctl get-volume` reports the cube root of the first channel volume.
-fn volume_reading(pod: &Pod) -> Option<Reading> {
+/// What a source's `Props` say of its volume, and each channel's part of the
+/// loudest one where they differ.
+fn volume_reading(pod: &Pod) -> Option<(Reading, Option<Vec<f32>>)> {
     let Value::Object(object) = bigsound_audio::pod_value(pod.as_bytes())? else {
         return None;
     };
-    let mut volume = None;
-    let mut channels = 0;
+    let mut levels = Vec::new();
     let mut mute = None;
-    let mut software = 1.0;
+    let mut software = Vec::new();
     for property in object.properties {
         match (property.key, property.value) {
             (pw::spa::sys::SPA_PROP_channelVolumes, Value::ValueArray(ValueArray::Float(v))) => {
-                volume = v.first().map(|linear| linear.max(0.0).cbrt());
-                channels = v.len();
+                levels = v;
             }
             (pw::spa::sys::SPA_PROP_softVolumes, Value::ValueArray(ValueArray::Float(v))) => {
-                software = v.first().copied().filter(|v| v.is_finite()).unwrap_or(1.0);
+                software = v;
             }
             (pw::spa::sys::SPA_PROP_mute, Value::Bool(muted)) => mute = Some(muted),
             _ => {}
         }
     }
-    Some(Reading {
-        volume: volume.filter(|v| v.is_finite())?,
+    // `wpctl` shows the cube root of a channel's linear volume.
+    for level in &mut levels {
+        *level = level.max(0.0).cbrt();
+    }
+    let (loudest, volume) = levels
+        .iter()
+        .copied()
+        .enumerate()
+        .max_by(|(_, a), (_, b)| a.total_cmp(b))
+        .filter(|(_, volume)| volume.is_finite())?;
+    let reading = Reading {
+        volume,
         muted: mute?,
-        software,
-        channels,
-    })
+        software: software
+            .get(loudest)
+            .copied()
+            .filter(|v| v.is_finite())
+            .unwrap_or(1.0),
+        channels: levels.len(),
+    };
+    let balance = (volume > 0.0)
+        .then(|| {
+            levels
+                .iter()
+                .map(|level| level / volume)
+                .collect::<Vec<_>>()
+        })
+        .filter(|parts| parts.iter().any(|part| *part < EVEN_CHANNELS));
+    Some((reading, balance))
 }
 
 /// Follow the core itself: its cookie identifies this graph generation, its

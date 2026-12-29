@@ -85,17 +85,18 @@ pub(super) fn read_owned(source: &Source, watch: &SourceWatch) -> Result<Reading
         .ok_or_else(|| "the microphone changed or reported no volume".into())
 }
 
-/// How long a `wpctl` write may take to show in the node's `Props`.
+/// How long a volume write may take to show in the node's `Props`.
 const WRITE_READBACK: Duration = Duration::from_millis(500);
 
-/// Write through WirePlumber, then wait for the node to report the result. This
-/// does not turn wpctl's numeric-ID write into an atomic generation-aware CAS.
+/// Write the volume, its channels' balance kept, then wait for the node to
+/// report it. The microphone may still be replaced between the two.
 pub(super) fn write_and_read(
     source: &Source,
     watch: &SourceWatch,
     volume: f32,
 ) -> Result<Reading, String> {
-    crate::services::pipewire::set_source_volume(source.node_id, volume)
+    let balance = watch.balance(source);
+    crate::services::pipewire::set_source_volume(source, balance.as_deref(), volume)
         .map_err(|e| e.to_string())?;
     watch
         .settled_volume(source, volume, WRITE_READBACK)

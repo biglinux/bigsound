@@ -12,6 +12,7 @@
 
 use std::collections::{HashMap, HashSet};
 use std::io;
+use std::time::Duration;
 
 use big_os_kit::subprocess::{BigSubprocessOutputMode, BigSubprocessSpec};
 use log::{debug, warn};
@@ -148,44 +149,69 @@ pub fn set_default_source(node_id: u32) -> io::Result<()> {
     Ok(())
 }
 
-/// Set `node_id`'s volume to `volume` (0.0..=3.0). The manual GUI slider only
-/// reaches 1.5 (150%); the extra headroom above that is for the AGC to software-
-/// boost a naturally weak mic. This function enforces the 3.0 product ceiling;
-/// wpctl has an optional --limit, not a guaranteed global 100% ceiling. A successful
-/// command is not an acoustic measurement; controllers must read the result back.
-pub fn set_source_volume(node_id: u32, volume: f32) -> io::Result<()> {
+/// A volume or default is written in milliseconds when idle; a loaded session
+/// takes over a second.
+const WRITE_LIMIT: Duration = Duration::from_secs(3);
+/// The volume the level daemon may raise a weak microphone to.
+const MOST_VOLUME: f32 = 3.0;
+
+/// Set `source`'s loudest channel to `volume`, at most [`MOST_VOLUME`], and the
+/// others to their part of it in `balance`; every channel to `volume` without
+/// one. The write is asynchronous: read the volume back.
+pub fn set_source_volume(source: &Source, balance: Option<&[f32]>, volume: f32) -> io::Result<()> {
     if !volume.is_finite() {
         return Err(io::Error::new(
             io::ErrorKind::InvalidInput,
             "volume must be finite",
         ));
     }
-    let clamped = volume.clamp(0.0, 3.0);
-    wpctl(&[
-        "set-volume",
-        &node_id.to_string(),
-        &format!("{clamped:.2}"),
-        "--limit",
-        "3.0",
-    ])
+    let volume = volume.clamp(0.0, MOST_VOLUME);
+    let Some(balance) = balance else {
+        return wpctl(&[
+            "set-volume",
+            &source.node_id.to_string(),
+            &format!("{volume:.2}"),
+            "--limit",
+            &MOST_VOLUME.to_string(),
+        ]);
+    };
+    // `wpctl` writes one volume to every channel.
+    let levels: Vec<String> = balance
+        .iter()
+        .map(|part| pulse_volume(volume * part))
+        .collect();
+    let mut args = vec!["--", "set-source-volume", &source.node_name];
+    args.extend(levels.iter().map(String::as_str));
+    session_command(super::cards::PACTL, &args, WRITE_LIMIT)
+}
+
+/// `volume` in `pactl`'s own unit, which no locale's decimal comma changes.
+fn pulse_volume(volume: f32) -> String {
+    const FULL: f32 = 65536.0;
+    format!("{:.0}", volume * FULL)
 }
 
 /// Run `wpctl` with `args`; an error names them when it fails.
 fn wpctl(args: &[&str]) -> io::Result<()> {
+    session_command("/usr/bin/wpctl", args, WRITE_LIMIT)
+}
+
+/// Run `program`, a client of the sound session, with `args`; an error names
+/// both when it fails.
+pub(super) fn session_command(program: &str, args: &[&str], limit: Duration) -> io::Result<()> {
     let output = BigSubprocessSpec::builder()
-        .program("/usr/bin/wpctl")
+        .program(program)
         .args(args)
         .stdout(BigSubprocessOutputMode::Null)
-        .allow_list(["/usr/bin/wpctl"])
-        // Milliseconds when idle; a loaded session takes over a second.
-        .timeout(std::time::Duration::from_secs(3))
+        .allow_list([program])
+        .timeout(limit)
         .unix_process_group(true)
         .build()
         .run()
         .map_err(io::Error::other)?;
     if !output.status.success() {
         return Err(io::Error::other(format!(
-            "wpctl {} {}",
+            "{program} {} {}",
             args.join(" "),
             super::ended(output.status)
         )));
@@ -463,9 +489,16 @@ mod tests {
 
     #[test]
     fn non_finite_volume_refused_before_spawning() {
+        let source = Source {
+            node_id: u32::MAX,
+            object_serial: None,
+            core_cookie: None,
+            node_name: "alsa_input.test".into(),
+            description: "test".into(),
+        };
         for volume in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
             assert_eq!(
-                set_source_volume(0, volume).unwrap_err().kind(),
+                set_source_volume(&source, None, volume).unwrap_err().kind(),
                 io::ErrorKind::InvalidInput
             );
         }

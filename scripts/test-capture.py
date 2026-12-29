@@ -642,6 +642,33 @@ def check_only_recorders_wake_the_level(s):
     print('Level: a recorder of another microphone and a volume meter leave the default one closed; limits keep the meter')
 
 
+def channel_percents(s, name):
+    """Each channel's volume of source `name`, in percent."""
+    source = next(row for row in json.loads(s.run('pactl', '-f', 'json', 'list', 'sources'))
+                  if row['name'] == name)
+    return [int(channel['value_percent'].rstrip('%')) for channel in source['volume'].values()]
+
+
+def check_balance_kept(s):
+    """The level daemon moves the volume of a microphone whose channels differ
+    and keeps each channel's part of the loudest one."""
+    default = ('pw-metadata', '-n', 'default', '0', 'default.configured.audio.source')
+    s.run('pactl', 'set-source-volume', STEREO_MIC, '60%', '90%')
+    s.run(*default, json.dumps({'name': STEREO_MIC}), 'Spa:String:JSON')
+    recorder = s.start(['pw-record', '--target', STEREO_MIC, os.devnull], 'recorder-of-the-stereo')
+    daemon = s.start([str(s.target / 'biglinux-microphone-cli'), 'agc'], 'agc-balance')
+    wait_for(lambda: s.node_state(METER) == 'running', 'the stereo microphone measured', 15)
+    assert microphone_cli(s, 'level-range', '20', '45', STEREO_MIC).returncode == 0
+    wait_for(lambda: channel_percents(s, STEREO_MIC) == [30, 45], 'the limits followed with the balance kept')
+    assert microphone_cli(s, 'level-range', 'off', STEREO_MIC).returncode == 0
+    for process in (daemon, recorder):
+        process.terminate()
+        process.wait(timeout=5)
+    s.run('pactl', 'set-source-volume', STEREO_MIC, '100%')
+    s.run(*default, json.dumps({'name': MONO_MIC}), 'Spa:String:JSON')
+    print('Balance: 60% and 90% became 30% and 45% inside the limits')
+
+
 def bigsound_sync(s):
     """`bigsound sync` as bigsound-sync.service runs it, with this build's microphone command first on PATH."""
     env = dict(s.env, PATH=f'{s.target}:{s.env["PATH"]}')
@@ -1223,10 +1250,8 @@ def graph_loads(s):
 
 
 def source_percent(s, name):
-    """The volume pactl reads on source `name`, in percent."""
-    source = next(row for row in json.loads(s.run('pactl', '-f', 'json', 'list', 'sources'))
-                  if row['name'] == name)
-    return int(next(iter(source['volume'].values()))['value_percent'].rstrip('%'))
+    """The volume pactl reads on the first channel of source `name`, in percent."""
+    return channel_percents(s, name)[0]
 
 
 def check_listen_back(s):
@@ -2130,6 +2155,7 @@ def scenario(s):
     check_volume_after_even_out(s)
     check_low_microphone_leveled(s)
     check_only_recorders_wake_the_level(s)
+    check_balance_kept(s)
     check_settings_publish(s)
     check_lock_order(s)
     check_own_chains(s)

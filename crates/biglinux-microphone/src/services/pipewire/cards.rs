@@ -24,9 +24,14 @@ use big_os_kit::subprocess::{BigSubprocessOutputMode, BigSubprocessSpec};
 use log::{info, warn};
 use serde_json::Value;
 
-use super::sources::{Source, default_source_name, list_sources, set_default_source};
+use super::sources::{
+    Source, default_source_name, list_sources, session_command, set_default_source,
+};
 
-const PACTL: &str = "/usr/bin/pactl";
+pub(super) const PACTL: &str = "/usr/bin/pactl";
+/// How long the session may take to answer a profile change: login asks for one
+/// while everything else starts.
+const PROFILE_LIMIT: Duration = Duration::from_secs(30);
 /// A profile change republishes the device's nodes asynchronously.
 const NODE_WAIT: Duration = Duration::from_secs(3);
 const NODE_POLL: Duration = Duration::from_millis(250);
@@ -267,22 +272,7 @@ fn cards_json() -> io::Result<Vec<Value>> {
 }
 
 fn set_profile(card: &str, profile: &str) -> io::Result<()> {
-    let output = BigSubprocessSpec::builder()
-        .program(PACTL)
-        .args(["set-card-profile", card, profile])
-        .stdout(BigSubprocessOutputMode::Null)
-        .allow_list([PACTL])
-        .unix_process_group(true)
-        .build()
-        .run()
-        .map_err(io::Error::other)?;
-    if !output.status.success() {
-        return Err(io::Error::other(format!(
-            "pactl set-card-profile {card} {profile} {}",
-            super::ended(output.status)
-        )));
-    }
-    Ok(())
+    session_command(PACTL, &["set-card-profile", card, profile], PROFILE_LIMIT)
 }
 
 #[cfg(test)]

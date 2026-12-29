@@ -1275,6 +1275,18 @@ def listen_back(gui):
     return captures
 
 
+def keeps_on_escape(question, *openers):
+    """Escape on `question` keeps things as they are and gives the focus back
+    to one of the buttons `openers`."""
+    wait_for(lambda: accessible(question, 'label'), question)
+    with eis_input().Keyboard() as keys:
+        keys.press('Escape')
+    wait_for(lambda: accessible(question, 'label') is None, f'{question} closed')
+    wait_for(lambda: any(node.get_state_set().contains(Atspi.StateType.FOCUSED)
+                         for name in openers for role in ('button', 'toggle button', 'list item')
+                         for node in accessibles(name, role)), f'the focus back on {openers} after {question}')
+
+
 def hear_my_voice_stays(gui):
     """Hear my voice on Speak stays on until the person turns it off: the
     microphone going away pauses it and its coming back starts it again
@@ -3327,7 +3339,7 @@ def restore_defaults(gui):
     press('Restaurar o padrão…', 'menu item')
     wait_for(lambda: accessible(heading, 'label'), 'the question')
     captures = [gui.shot('restore-defaults')]
-    answer_alert(heading, 'Cancelar')
+    keeps_on_escape(heading, 'Menu principal')
     assert '(adjusted)' in cli('status'), 'Cancel changes nothing'
     press('Menu principal', 'toggle button')
     press('Restaurar o padrão…', 'menu item')

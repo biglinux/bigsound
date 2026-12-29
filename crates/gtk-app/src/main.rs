@@ -266,6 +266,32 @@ fn error_alert(
     alert
 }
 
+/// Ask over `opener` before what cannot be undone: `heading`, `body` and the
+/// answers `keep`, the default, and `lose`, which runs `act`. Keeping gives
+/// the focus back to `opener`.
+fn ask_before(
+    opener: &impl IsA<gtk::Widget>,
+    heading: &str,
+    body: &str,
+    (keep, lose): (&str, &str),
+    act: impl FnOnce() + 'static,
+) {
+    let alert = big_gtk_kit::alert::Alert::new(Some(opener), Some(heading), Some(body));
+    alert.add_response("keep", keep);
+    alert.add_response("lose", lose);
+    alert.set_response_appearance("lose", adw::ResponseAppearance::Destructive);
+    alert.set_default_response(Some("keep"));
+    alert.set_close_response("keep");
+    let opener = opener.as_ref().downgrade();
+    alert.choose(move |response| {
+        if response == "lose" {
+            act();
+        } else if let Some(opener) = opener.upgrade() {
+            opener.grab_focus();
+        }
+    });
+}
+
 /// Say that the action `title` names failed, and why: `detail`.
 fn show_error(widget: &impl IsA<gtk::Widget>, title: &str, detail: &str) {
     show_error_then(widget, title, detail, || {});

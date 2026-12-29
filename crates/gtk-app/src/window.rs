@@ -1050,28 +1050,13 @@ fn confirm_restore(opener: &gtk::Widget, client: &Weak<Client>) {
     let Some(window) = opener.root() else {
         return;
     };
-    let alert = big_gtk_kit::alert::Alert::new(
-        Some(opener),
-        Some(&tr("Restore the defaults?")),
-        Some(&tr(
-            "Every device goes back to Automatic, without the changes you made or what you said it is, \
-             and the microphones' settings go back to their defaults. Headphone corrections, hearing \
-             adjustments, saved profiles and microphone calibrations stay.",
-        )),
+    let body = tr(
+        "Every device goes back to Automatic, without the changes you made or what you said it is, \
+         and the microphones' settings go back to their defaults. Headphone corrections, hearing \
+         adjustments, saved profiles and microphone calibrations stay.",
     );
-    alert.add_response("cancel", &tr("Cancel"));
-    alert.add_response("restore", &tr("Restore"));
-    alert.set_response_appearance("restore", adw::ResponseAppearance::Destructive);
-    alert.set_default_response(Some("cancel"));
-    alert.set_close_response("cancel");
-    let (client, opener) = (client.clone(), opener.downgrade());
-    alert.choose(move |response| {
-        if response != "restore" {
-            if let Some(opener) = opener.upgrade() {
-                opener.grab_focus();
-            }
-            return;
-        }
+    let client = client.clone();
+    let restore = move || {
         let Some(client) = client.upgrade() else {
             return;
         };
@@ -1090,7 +1075,14 @@ fn confirm_restore(opener: &gtk::Widget, client: &Weak<Client>) {
                 crate::show_error(&window, &title, &crate::cause(&error));
             }
         });
-    });
+    };
+    crate::ask_before(
+        opener,
+        &tr("Restore the defaults?"),
+        &body,
+        (&tr("Cancel"), &tr("Restore")),
+        restore,
+    );
 }
 
 /// A preset just imported: Choose, with its tile focused.

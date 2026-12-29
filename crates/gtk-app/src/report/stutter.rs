@@ -6,7 +6,6 @@
 
 use super::{Verdict, finding_row, rules};
 use crate::audio::Audio;
-use crate::client::Client;
 use crate::tr;
 use bigsound_audio::{Cause, Health, StopWatching};
 use bigsound_core::device_rules::{self, Adjustment};
@@ -185,19 +184,13 @@ pub(super) struct Stutter {
     offered: RefCell<Vec<adw::ActionRow>>,
     /// The watch running and the task waiting for it.
     running: RefCell<Option<(StopWatching, glib::JoinHandle<()>)>>,
-    /// Restarts WirePlumber for a rule.
-    client: Weak<Client>,
     /// The window's reading, for the output in use.
     audio: Weak<Audio>,
 }
 
 impl Stutter {
     /// The measurement's rows, added to `expander`.
-    pub(super) fn new(
-        expander: &adw::ExpanderRow,
-        client: &Weak<Client>,
-        audio: &Weak<Audio>,
-    ) -> Rc<Self> {
+    pub(super) fn new(expander: &adw::ExpanderRow, audio: &Weak<Audio>) -> Rc<Self> {
         let finding = finding_row(
             &tr("Leave what usually fails playing. BigSound measures for 5 seconds."),
             "",
@@ -229,7 +222,6 @@ impl Stutter {
             measure_row,
             offered: RefCell::default(),
             running: RefCell::default(),
-            client: client.clone(),
             audio: audio.clone(),
         });
         stutter.label_measure(&tr("Measure 5 seconds"));
@@ -343,7 +335,7 @@ impl Stutter {
         let mut offered = Vec::new();
         for adjustment in corrections(cause, headroom) {
             let names = (node.clone(), device.clone());
-            let row = rules::rule_row(&self.client, names, *adjustment);
+            let row = rules::rule_row(names, *adjustment);
             self.expander.add_row(&row);
             offered.push(row);
         }

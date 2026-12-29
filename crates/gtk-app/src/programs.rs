@@ -537,7 +537,12 @@ impl Programs {
                     crate::client::send(&page.client, banner, Command::ResetFaults);
                 }
                 Some(Readiness::NotLoaded | Readiness::Failed) => {
-                    crate::client::restart_wireplumber(banner);
+                    let banner = banner.clone();
+                    glib::spawn_future_local(async move {
+                        if let Err(error) = crate::sound_service::restart_wireplumber().await {
+                            crate::restart_failed(&banner, &error);
+                        }
+                    });
                 }
                 _ => {}
             }

@@ -419,7 +419,7 @@ impl Device {
             .selection_mode(gtk::SelectionMode::None)
             .css_classes(["strip-details"])
             .build();
-        let given_name = GivenName::new(&page.client);
+        let given_name = GivenName::new();
         list.append(&given_name.row);
         list.append(&strip.channels_section());
         list.append(&port);

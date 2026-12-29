@@ -618,7 +618,7 @@ impl Trouble {
                         .iter()
                         .for_each(|row| expander.add_row(row)),
                     Answer::AdjustVolume => expander.add_row(&in_use.adjust_row),
-                    Answer::Measure => measured = Some(Stutter::new(&expander, client, audio)),
+                    Answer::Measure => measured = Some(Stutter::new(&expander, audio)),
                     Answer::Restart => expander.add_row(&restart_row(client)),
                 }
             }

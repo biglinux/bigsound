@@ -609,7 +609,7 @@ pub fn open_report(
         shown: Rc::downgrade(shown),
         running: RefCell::default(),
         paths: paths::Paths::new(audio),
-        rules: rules::RulesInForce::new(client, audio),
+        rules: rules::RulesInForce::new(audio),
     });
     report.connect(audio);
     let dialog = Dialog::builder(Some(parent))

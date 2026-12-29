@@ -105,6 +105,7 @@ mod programs;
 mod report;
 mod running;
 mod silence;
+mod sound_service;
 mod sound_test;
 mod speak;
 mod stacking;

@@ -5,7 +5,6 @@
 //! asks first, then writes or removes the rule and restarts WirePlumber.
 
 use crate::audio::Audio;
-use crate::client::Client;
 use crate::naming::naming;
 use crate::tr;
 use big_gtk_kit::alert::Alert;
@@ -55,12 +54,11 @@ pub(super) async fn in_force(node: &str, adjustment: Adjustment) -> Result<bool,
 }
 
 /// Ask over `widget`, then write the rule `adjustment` for `node`, named
-/// `device` (`wanted`), or remove it, and restart WirePlumber through
-/// `client`. `None` when the person said no or the file did not change,
-/// else whether WirePlumber restarted; a failure is said over `widget`.
+/// `device` (`wanted`), or remove it, and restart WirePlumber. `None` when the
+/// person said no or the file did not change, else whether WirePlumber
+/// restarted; a failure is said over `widget`.
 pub(super) async fn change(
     widget: &gtk::Widget,
-    client: &Weak<Client>,
     (node, device): (&str, &str),
     adjustment: Adjustment,
     wanted: bool,
@@ -83,7 +81,6 @@ pub(super) async fn change(
     let owned = node.to_owned();
     write_and_restart(
         widget,
-        client,
         (&body.replace("{device}", device), &accept),
         move || device_rules::set(&owned, adjustment, wanted),
     )
@@ -91,10 +88,9 @@ pub(super) async fn change(
 }
 
 /// Ask over `widget` with `body` and the button `accept`, then run `write` and
-/// restart WirePlumber through `client`; the answer is [`change`]'s.
+/// restart WirePlumber; the answer is [`change`]'s.
 pub(crate) async fn write_and_restart(
     widget: &gtk::Widget,
-    client: &Weak<Client>,
     (body, accept): (&str, &str),
     write: impl FnOnce() -> std::io::Result<()> + Send + 'static,
 ) -> Option<bool> {
@@ -117,10 +113,7 @@ pub(crate) async fn write_and_restart(
         crate::show_error(widget, &tr("Could not change the rule"), &error.to_string());
         return None;
     }
-    let Some(client) = client.upgrade() else {
-        return Some(false);
-    };
-    if let Err(error) = client.restart_wireplumber().await {
+    if let Err(error) = crate::sound_service::restart_wireplumber().await {
         crate::show_error(
             widget,
             &tr("Could not restart the sound service"),
@@ -139,7 +132,6 @@ struct RuleOffer {
     node: String,
     device: String,
     adjustment: Adjustment,
-    client: Weak<Client>,
     /// Whether the rule is written; `None` until read, or when it cannot be.
     written: Cell<Option<bool>>,
 }
@@ -176,7 +168,7 @@ impl RuleOffer {
         button.set_sensitive(false);
         let widget = button.clone().upcast::<gtk::Widget>();
         let names = (self.node.as_str(), self.device.as_str());
-        let changed = change(&widget, &self.client, names, self.adjustment, !was).await;
+        let changed = change(&widget, names, self.adjustment, !was).await;
         self.read().await;
         if changed == Some(true) {
             let said = if was {
@@ -193,11 +185,7 @@ impl RuleOffer {
 
 /// The row that offers the rule `adjustment` for `node`, named `device`,
 /// with the button that writes it or, once written, undoes it.
-pub(super) fn rule_row(
-    client: &Weak<Client>,
-    (node, device): (String, String),
-    adjustment: Adjustment,
-) -> adw::ActionRow {
+pub(super) fn rule_row((node, device): (String, String), adjustment: Adjustment) -> adw::ActionRow {
     let (title, effect) = words(adjustment, &device);
     let row = adw::ActionRow::builder()
         .title(title)
@@ -219,7 +207,6 @@ pub(super) fn rule_row(
         node,
         device,
         adjustment,
-        client: client.clone(),
         written: Cell::new(None),
     });
     let reading = Rc::clone(&offer);
@@ -237,12 +224,11 @@ pub(super) struct RulesInForce {
     pub(super) page: adw::NavigationPage,
     pub(super) row: adw::ActionRow,
     group: adw::PreferencesGroup,
-    client: Weak<Client>,
     audio: Weak<Audio>,
 }
 
 impl RulesInForce {
-    pub(super) fn new(client: &Weak<Client>, audio: &Weak<Audio>) -> Rc<Self> {
+    pub(super) fn new(audio: &Weak<Audio>) -> Rc<Self> {
         let title = tr("Rules BigSound wrote");
         let group = adw::PreferencesGroup::builder()
             .description(tr(
@@ -255,7 +241,6 @@ impl RulesInForce {
             page: super::subpage(&title, &column),
             row: super::leading_row(&title, ""),
             group,
-            client: client.clone(),
             audio: audio.clone(),
         })
     }
@@ -325,12 +310,9 @@ impl RulesInForce {
             let (weak, node, device) = (weak.clone(), node.clone(), device.clone());
             let remove = remove.clone();
             glib::spawn_future_local(async move {
-                let Some(client) = weak.upgrade().map(|in_force| in_force.client.clone()) else {
-                    return;
-                };
                 remove.set_sensitive(false);
                 let widget = remove.clone().upcast::<gtk::Widget>();
-                change(&widget, &client, (&node, &device), adjustment, false).await;
+                change(&widget, (&node, &device), adjustment, false).await;
                 remove.set_sensitive(true);
                 if let Some(in_force) = weak.upgrade() {
                     in_force.fill();

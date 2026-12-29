@@ -191,6 +191,9 @@ pub struct Node {
     /// `device.form-factor` as the node carries it: `headphone`,
     /// `headset`, `speaker`...
     pub form_factor: Option<String>,
+    /// `api.alsa.headroom`: the frames a rule has the node keep ahead of its
+    /// sound card; `None` where the driver decides.
+    pub alsa_headroom: Option<u32>,
 }
 
 impl Node {

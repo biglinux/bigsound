@@ -67,6 +67,14 @@ pub fn offered(node: &str) -> bool {
             .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'-' | b'_'))
 }
 
+/// Whether [`Adjustment::Headroom`] would leave a device that keeps `held`
+/// frames (`api.alsa.headroom`) with fewer: WirePlumber gives a virtual
+/// machine's card 2048 or 8192.
+#[must_use]
+pub fn headroom_lowers(held: Option<u32>) -> bool {
+    held.is_some_and(|held| held > HEADROOM)
+}
+
 /// The directory WirePlumber reads the person's configuration fragments
 /// from.
 fn directory() -> PathBuf {

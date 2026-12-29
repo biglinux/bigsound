@@ -269,7 +269,8 @@ stays silent, it offers two fixes, each with **Try it**:
 - **Do not let the speaker switch itself off**
   (`session.suspend-timeout-seconds = 0`);
 - **Make the sound steadier (with a little delay)**
-  (`api.alsa.headroom = 1024`).
+  (`api.alsa.headroom = 1024`), except where the sound service already
+  keeps more, as in a virtual machine.
 
 After asking, BigSound writes the rule in a file of its own,
 `~/.config/wireplumber/wireplumber.conf.d/52-bigsound-awake-<node>.conf` or

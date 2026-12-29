@@ -267,7 +267,8 @@ silêncio, ele oferece duas correções, cada uma com **Experimentar**:
 - **Não deixar a caixa desligar sozinha**
   (`session.suspend-timeout-seconds = 0`);
 - **Deixar o som mais firme (com um pouco de atraso)**
-  (`api.alsa.headroom = 1024`).
+  (`api.alsa.headroom = 1024`), menos onde o serviço de som já guarda mais,
+  como numa máquina virtual.
 
 Depois de perguntar, o BigSound escreve a regra num arquivo só dela,
 `~/.config/wireplumber/wireplumber.conf.d/52-bigsound-awake-<nó>.conf` ou

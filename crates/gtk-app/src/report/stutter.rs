@@ -149,10 +149,16 @@ fn said(watched: &Result<Health, String>) -> ((Verdict, String, String), Option<
     }
 }
 
-/// The corrections worth trying for `cause`: both rules for a device that
-/// was late or sleeps when quiet, none for what a rule cannot change.
-fn corrections(cause: &Cause) -> &'static [Adjustment] {
+/// The corrections worth trying for `cause` on a device that keeps
+/// `headroom` frames ahead of its card: both rules for a device that was
+/// late or sleeps when quiet, none for what a rule cannot change.
+fn corrections(cause: &Cause, headroom: Option<u32>) -> &'static [Adjustment] {
     match cause {
+        Cause::Device { .. } | Cause::PowerSave { .. }
+            if device_rules::headroom_lowers(headroom) =>
+        {
+            &[Adjustment::KeepAwake]
+        }
         Cause::Device { .. } | Cause::PowerSave { .. } => {
             &[Adjustment::KeepAwake, Adjustment::Headroom]
         }
@@ -309,14 +315,14 @@ impl Stutter {
         self.label_measure(&tr("Measure again"));
         self.measure.set_sensitive(true);
         if let Some(cause) = cause {
-            self.offer(corrections(&cause));
+            self.offer(&cause);
         }
         crate::announce(&self.measure, &found);
     }
 
-    /// A row for each of `adjustments` on the output in use, when that is a
-    /// sound card's.
-    fn offer(&self, adjustments: &[Adjustment]) {
+    /// A row for each correction of `cause` on the output in use, when that
+    /// is a sound card's.
+    fn offer(&self, cause: &Cause) {
         let Some(audio) = self.audio.upgrade() else {
             return;
         };
@@ -324,13 +330,14 @@ impl Stutter {
             .graph()
             .as_ref()
             .and_then(|graph| graph.default_sink())
-            .map(|node| node.name.clone());
-        let Some(node) = node.filter(|node| device_rules::offered(node)) else {
+            .filter(|node| device_rules::offered(&node.name))
+            .map(|node| (node.name.clone(), node.alsa_headroom));
+        let Some((node, headroom)) = node else {
             return;
         };
         let device = rules::device_name(&self.audio, &node);
         let mut offered = Vec::new();
-        for adjustment in adjustments {
+        for adjustment in corrections(cause, headroom) {
             let names = (node.clone(), device.clone());
             let row = rules::rule_row(&self.client, names, *adjustment);
             self.expander.add_row(&row);
@@ -394,9 +401,16 @@ mod tests {
             name: String::from("x"),
             xruns: 2,
         };
-        assert_eq!(corrections(&late), both);
-        assert_eq!(corrections(&Cause::PowerSave { seconds: 10 }), both);
-        assert!(corrections(&Cause::Unattributed { xruns: 1 }).is_empty());
-        assert!(corrections(&Cause::Nothing).is_empty());
+        // What the rule itself writes keeps its row, which then undoes it.
+        for headroom in [None, Some(256), Some(1024)] {
+            assert_eq!(corrections(&late, headroom), both);
+        }
+        assert_eq!(corrections(&Cause::PowerSave { seconds: 10 }, None), both);
+        // WirePlumber's alsa-vm.conf, for any virtual machine and VMware.
+        for headroom in [Some(2048), Some(8192)] {
+            assert_eq!(corrections(&late, headroom), [Adjustment::KeepAwake]);
+        }
+        assert!(corrections(&Cause::Unattributed { xruns: 1 }, None).is_empty());
+        assert!(corrections(&Cause::Nothing, None).is_empty());
     }
 }

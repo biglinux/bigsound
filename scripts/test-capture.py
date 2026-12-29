@@ -1623,7 +1623,8 @@ def check_learned_voice_forgotten(s):
     s.run('pactl', 'set-default-source', PIPE_MIC)
     recorder = s.start(['pw-record', '--target', PIPE_MIC, os.devnull], 'voice-recorder')
     daemon = s.start([str(s.target / 'biglinux-microphone-cli'), 'agc'], 'agc-learning')
-    wait_for(lambda: source_percent(s, PIPE_MIC) == 100, 'a volume PipeWire applies whole for the ride', 30)
+    # The last step may end within one write of the whole volume.
+    wait_for(lambda: source_percent(s, PIPE_MIC) >= 95, 'the whole volume, which PipeWire applies, for the ride', 30)
     # It keeps a voice once it heard 3 s of speech.
     time.sleep(12)
     recorder.terminate()

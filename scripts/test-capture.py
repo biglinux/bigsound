@@ -1686,7 +1686,8 @@ def check_own_chains(s):
     file's, the app's changes leave them alone, and reset brings the app's
     back."""
     microphone_cli(s, 'set', 'mic-intensity', '100')
-    wait_for(lambda: s.controls(MONO_MIC).get(ATTENUATION) == 30, 'the app at full strength')
+    wait_for(lambda: all(s.controls(mic).get(ATTENUATION) == 30 for mic in (MONO_MIC, STEREO_MIC)),
+             'the app at full strength')
     chain_cli(s, 'set', MONO_MIC, 'model', 'dpdfnet')
     # DPDFNet at full strength attenuates 48 dB, DFN3 30 dB.
     wait_for(lambda: s.controls(MONO_MIC).get(ATTENUATION) == 48, 'the mono microphone on its own model')

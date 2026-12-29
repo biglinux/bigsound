@@ -170,7 +170,7 @@ A band that changes shape goes down to 0 dB, where it does not change the
 sound, changes shape there and goes up to the new gain. So importing,
 replacing or removing a correction does not click. Without a correction,
 the corrector lets the sound through untouched, sample for sample, and runs
-no filter. With 10 bands it costs about 30 ns per sample on each channel
+no filter. With 10 bands it costs about 38 ns per sample on each channel
 ([measurement](VALIDATION.md#cost-of-processing-in-the-device)).
 
 The hearing adjustment compares each tone the test found with a normal

@@ -63,7 +63,8 @@ em uso em Saídas de som: ele toca um som
 curto, em volume moderado, e pergunta **Você ouviu o som?**. Se você
 responde **Não** e o computador não vê motivo nenhum, ele está mesmo
 tocando: confira a TV, a caixa ou o fone, se estão ligados e com o volume
-aberto, ou use **Tentar outro aparelho**, que abre Trocar.
+aberto, ou use **Tentar outro aparelho**, que abre
+**Escolher outro**.
 
 ## Sem som numa saída ou entrada
 
@@ -208,7 +209,7 @@ As duas primeiras linhas não são conferências: dizem as versões e o
 sistema, para quem for ajudar.
 
 ```text
-version  BigSound 0.7.3, PipeWire 1.6.10, WirePlumber 0.5.20
+version  BigSound 26.12.29, PipeWire 1.6.10, WirePlumber 0.5.20
 system   BigLinux, Linux 7.2.15-2-big, desktop KDE
 ```
 

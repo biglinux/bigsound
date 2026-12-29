@@ -76,14 +76,14 @@ through the chain.
   after that, the script plays the profile the rules pick now.
 - **The files in `~/.config/bigsound`** hold the state: whether processing
   is on, what each device plays and what the person said about each output,
-  the person's own profiles and the **Clearer voice** programs. The
+  the person's own profiles and the **Voice** programs. The
   `bigsound-devices` metadata is their mirror for the script. It holds
   `enabled`; the entry of each device where the person left a setting or a
   choice (at most the 16 of `device-controls.json`: the graph, the head
   model, the angle, the value of each control and whether the person chose
   the profile); what the person said about each output; the person's own
   profiles under a bundled one's name (`profile.<name>`); the programs
-  remembered in **Clearer voice** (`voice.program.<program>`); and
+  remembered in **Voice** (`voice.program.<program>`); and
   `revision`. A device without an entry plays what Automatic picks.
 - **bigsound-core** is the library with the BigSound state that does not
   depend on a service. It reads and writes the files of
@@ -124,10 +124,10 @@ through the chain.
   screen (`ConditionUser=!@system`). `bigsound-sync.service` runs `bigsound
   sync` at each WirePlumber start (`WantedBy=`, `PartOf=` and
   `After=wireplumber.service`), at login and after a restart. It waits up
-  to 10 s for WirePlumber to create BigSound's metadata, publishes the
+  to 30 s for WirePlumber to create BigSound's metadata, publishes the
   mirror of the files again under the lock (a mirror WirePlumber lost,
   files changed while it was stopped, bundled profiles the package
-  changed), turns the **Clearer voice** filter on or off according to the
+  changed), turns the **Voice** filter on or off according to the
   remembered programs and exits. `bigsound-faults.path` is the other one;
   see [Plugin faults](#plugin-faults).
 - **The LADSPA plugins** (BigBass, BigClarity, BigSpace, BigCross, BigEq and
@@ -337,9 +337,9 @@ and returns it to the profile it was in. Neither change is saved, so
 WirePlumber never stores the card as off. The script does not touch a card
 with ports.
 
-## Clearer voice
+## Voice in programs
 
-No BigSound process stays running for **Clearer voice**. The rules live in
+No BigSound process stays running for **Voice**. The rules live in
 `bigsound-core` (`voice`), which the window and the command use:
 
 - A remembered program (`voice-programs.json`) becomes the entry
@@ -398,7 +398,7 @@ The microphone noise filter lives in the same repository and the same
 package, with its own processes and settings:
 
 ```text
- BigSound window          Plasma applet   bigsound voice / Clearer voice
+ BigSound window          Plasma applet   bigsound voice / Voice in Programs
           │                       │                    │
           └──────────► biglinux-microphone-cli ◄───────┘
                        (microphone and voice
@@ -459,8 +459,8 @@ package, with its own processes and settings:
   off), and its settings button runs `bigsound-app`. The applet and the name of
   the voice filter's output translate through the
   `biglinux-microphone` domain, separate from `bigsound`.
-- **Clearer voice** uses the voice filter `processing.lua` loads (see
-  "Clearer voice"), whether the microphone filter's main switch is on or
+- **Voice** uses the voice filter `processing.lua` loads (see
+  "Voice in programs"), whether the microphone filter's main switch is on or
   not.
 
 The settings live in `~/.config/biglinux-microphone`. The
@@ -718,7 +718,7 @@ gate stays off: its
 look-ahead would add to the delay, where `Raw lead` and VoxLock's own 36 ms
 already cover the 66 ms (3168 samples) the voice gate waits to decide. The
 plugin has no attenuation limit, so the intensity (`mic-intensity`) reaches
-the denoiser alone. The programs' **Clearer voice** filter has no such
+the denoiser alone. The programs' **Voice** filter has no such
 switch.
 
 The voice lives in `~/.local/share/voxlock-native/voice.f32` (raw f32,
@@ -876,7 +876,7 @@ same holds when it runs in the echo canceler, inside WirePlumber.
 | `~/.config/bigsound/enabled` | `0` when the person turned processing off |
 | `~/.config/bigsound/profiles/` | the person's own profiles, each in a file |
 | `~/.config/bigsound/device-controls.json` | settings per device, for the 16 most recent, with each one's headphone correction and hearing adjustment; what the person said about each output (headphones, a device to record with, a question dismissed), for the 32 most recent; and the outputs that play at the same time, with the sync offset. The file of an earlier version is kept beside it as `device-controls.version-<n>.json` |
-| `~/.config/bigsound/voice-programs.json` | programs remembered in **Clearer voice** |
+| `~/.config/bigsound/voice-programs.json` | programs remembered in **Voice** |
 | `~/.local/share/bigsound/hrtf/<sha256>/` | head models built from SOFA files |
 | `~/.local/state/wireplumber/bigsound-devices` | the copy WirePlumber keeps of the `bigsound-devices` metadata: `enabled`, the entry of each device, what the person said about each output, `revision`, and the `microphone` key with the `capture` entry for every microphone and the `capture.<key>` entries for each one |
 | `/usr/share/bigsound/profiles/` | profiles bundled in the package |

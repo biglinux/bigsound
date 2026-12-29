@@ -211,7 +211,7 @@ com as próprias palavras; o código de saída é o mesmo do texto.
 
 ```json
 {
-  "bigsound": "0.7.3", "pipewire": "1.6.10", "wireplumber": "0.5.20",
+  "bigsound": "26.12.29", "pipewire": "1.6.10", "wireplumber": "0.5.20",
   "system": "BigLinux", "kernel": "7.2.15-2-big", "desktop": "KDE",
   "problems": 1,
   "checks": [

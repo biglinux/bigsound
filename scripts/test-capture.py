@@ -868,7 +868,7 @@ def check_canceler_after_setting(s):
 
 
 def check_reference_physical(s):
-    """A virtual sink made the default output, as the Clearer voice filter's
+    """A virtual sink made the default output, as the Voice filter's
     output-biglinux could be, or an effects sink that is no ALSA or
     Bluetooth output and does not say it is virtual: the canceler's
     reference stays on a physical output's monitor, the one the automatic

@@ -403,7 +403,7 @@ fn apply_one(sound: &mut Sound, command: Command) -> Result<(), Error> {
 }
 
 /// What the graph says of BigSound's state: the runtime metadata's device
-/// in use, bounds, microphones, echo canceler and Clearer voice filter, and
+/// in use, bounds, microphones, echo canceler and Voice filter, and
 /// the revision of the files. When it changes, the state is read again.
 #[derive(Debug, Default, PartialEq)]
 struct Followed {

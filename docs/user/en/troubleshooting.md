@@ -63,8 +63,8 @@ row of the output in use in Sound outputs:
 it plays a short sound at a moderate volume and asks **Did you hear the
 sound?**. If you answer **No** and the computer sees no reason, it really
 is playing: check that the TV, the speaker or the headphones are on with
-their volume up, or use **Try another device**, which opens the **Change
-where the sound plays** list.
+their volume up, or use **Try another device**, which opens the **Choose
+another** list.
 
 ## No sound on an output or input
 
@@ -212,7 +212,7 @@ The first two lines are not checks: they give the versions and the system,
 for whoever helps you.
 
 ```text
-version  BigSound 0.7.3, PipeWire 1.6.10, WirePlumber 0.5.20
+version  BigSound 26.12.29, PipeWire 1.6.10, WirePlumber 0.5.20
 system   BigLinux, Linux 7.2.15-2-big, desktop KDE
 ```
 

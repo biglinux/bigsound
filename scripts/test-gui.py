@@ -710,7 +710,7 @@ def programs_page(gui, work):
     wait_for(lambda: target('Jogo') == '-1' and linked_to('Jogo', SINK), 'game following the device in use')
     wait_for(lambda: plays_on('Jogo') == 'Tocando em: Alto-falantes', 'the device in use named again')
 
-    # Clearer voice on the same line; Turn on every time shows once it is on.
+    # Voice on the same line; Turn on every time shows once it is on.
     clearer = 'Voz em Jogo'
     assert accessible(clearer, 'toggle button') and not pressed(clearer, 'toggle button')
     assert accessible('Ligar sempre a Voz no Jogo', 'switch') is None, 'remembering waits for the voice'
@@ -882,7 +882,7 @@ def game_serial(run):
 
 
 def voice_on_program(gui, work):
-    """Clearer voice on the card of the game: the game through the
+    """Voice on the card of the game: the game through the
     voice filter, the filter's settings in their card, the program
     remembered and forgotten, and the voice turned off, on and off again.
     The oracles are what processing.lua tells, pw-dump's metadata and links,
@@ -896,7 +896,7 @@ def voice_on_program(gui, work):
     settings = 'Configurações da Voz nos programas'
     # The filter's settings show only while a program has its voice clearer.
     assert accessible(settings, 'grouping') is None, 'the filter settings with no voice clearer'
-    wait_for(lambda: sensitive(highlight, 'toggle button'), 'Clearer voice offered')
+    wait_for(lambda: sensitive(highlight, 'toggle button'), 'Voice offered')
     press(highlight, 'toggle button')
     wait_for(lambda: linked_to(run, 'Jogo', 'output-biglinux'), 'the game in the voice filter')
     stream = f'voice.stream.{game_serial(run)}'
@@ -2864,7 +2864,7 @@ def original_sound(gui):
     waits = 'Este aparelho toca o som original.'
     wait_for(lambda: accessible(waits, 'label'), 'why the settings wait')
     assert not sensitive('Grave', 'slider'), 'Bass waits'
-    assert not sensitive('Deixar as vozes mais claras', 'slider'), 'Clearer voices waits'
+    assert not sensitive('Deixar as vozes mais claras', 'slider'), 'Voices waits'
     assert not sensitive('Som envolvente', 'grouping'), 'Enveloping sound waits'
     # A preset keeps the adjustments, and Original sound has none.
     assert not menu_offers('Salvar como perfil…'), 'Save as profile… under Original sound'

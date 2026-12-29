@@ -19,7 +19,7 @@
 --   profile.<name> = what an entry of `device.` holds, without "chosen" or
 --                    "automatic"
 --
--- Its voice.program.* entries are voice-cleanup.lua's; the Clearer voice filter (see
+-- Its voice.program.* entries are voice-cleanup.lua's; the Voice filter (see
 -- below) loads while one is "1".
 --
 -- Until that state is loaded no converter is touched; the nodes seen before
@@ -226,14 +226,14 @@
 --
 -- Bluetooth microphones are not handled.
 --
--- The script hosts the Clearer voice filter too, as the `voice-filter` entry the
+-- The script hosts the Voice filter too, as the `voice-filter` entry the
 -- microphone app writes asks:
 --
 --   voice-filter = { "model": <model>,
 --                    "channels": "mono" | "stereo", "description": <text>,
 --                    "params": { "<node>:<control>": <value>, ... } }
 --
--- While Clearer voice sends a stream through the filter (a
+-- While Voice sends a stream through the filter (a
 -- `voice.program.` entry of "bigsound-devices" or a `voice.stream.` entry
 -- of "bigsound" is "1", see voice-cleanup.lua), the script makes the sink
 -- of the "bigsound.voice-filter" section, named as the entry describes it,
@@ -271,7 +271,7 @@
 -- spa_aec_gtcrn, at each load and each start not within CANARY_MS of the
 -- last, and as each optional plugin of the graph its converter holds
 -- beside it; two counts left when it loads mark it, and no canceler loads
--- while it is marked. A crash in the Clearer voice filter's chain takes WirePlumber
+-- while it is marked. A crash in the Voice filter's chain takes WirePlumber
 -- down too: its loads and starts count as VOICE_CANARY, two left when it
 -- loads mark its noise model, and no chain holding a marked plugin loads.
 -- The optional plugins, Voice Isolator and VoxLock, are judged first, once
@@ -418,7 +418,7 @@ local CANARY_MS = 5000
 local canary = State ("bigsound-canary")
 -- The label GTCRN's echo canceler writes in a fault file.
 local GTCRN = "spa_aec_gtcrn"
--- The canary's count of the Clearer voice filter's starts, apart from the labels of
+-- The canary's count of the Voice filter's starts, apart from the labels of
 -- the microphones' plugins, which run in PipeWire.
 local VOICE_CANARY = "voice-filter"
 -- The labels of the plugins a person installs for one choice, Voice
@@ -466,7 +466,7 @@ local ECHO_CANCEL = "echo-cancel"
 local CANCELER = "canceller"
 -- A new value loads the canceler again (see the top).
 local CANCELER_RESTART = "canceller-restart"
--- How long what the canceler or the Clearer voice filter should be must hold still
+-- How long what the canceler or the Voice filter should be must hold still
 -- before it loads, unloads or reloads: a burst of changes reloads it once.
 local SETTLE_MS = 500
 -- How long WirePlumber waits at most for the ports of a headphone going to
@@ -494,11 +494,11 @@ local CLEANING = "cleaning"
 local voice_section = Conf.get_section_as_json ("bigsound.voice-filter")
 local voice_capture = nil
 if voice_section == nil then
-  log:warning ("no bigsound.voice-filter section: Clearer voice cleans nothing")
+  log:warning ("no bigsound.voice-filter section: Voice cleans nothing")
 else
   voice_capture = voice_section:parse ().chain ["capture.props"] ["node.name"]
 end
--- As `echo`, for the Clearer voice filter's chain, and its sink (`sink`).
+-- As `echo`, for the Voice filter's chain, and its sink (`sink`).
 local voice = {}
 
 -- What BigSound's programs wrote; nil until it is loaded.
@@ -1735,7 +1735,7 @@ local function identity_of (plan)
   return plan.identity or plan.reason
 end
 
--- Write what `hosted`, the canceler or the Clearer voice filter, tells in `key`
+-- Write what `hosted`, the canceler or the Voice filter, tells in `key`
 -- while the metadata does not hold it.
 local function publish_told (source, hosted, key)
   local meta = metadata (source, METADATA)
@@ -1781,7 +1781,7 @@ local function settle_canceler (source, plan)
   publish_told (source, echo, CANCELER)
 end
 
--- Settle `hosted`, the canceler or the Clearer voice filter, with `settle` once
+-- Settle `hosted`, the canceler or the Voice filter, with `settle` once
 -- what `plan_of` makes of it has held still for SETTLE_MS.
 local function follow (source, hosted, plan_of, settle)
   local identity = identity_of (plan_of (source))
@@ -1804,7 +1804,7 @@ local function follow (source, hosted, plan_of, settle)
   end)
 end
 
--- Whether Clearer voice sends a stream through the filter: a `voice.program.` entry
+-- Whether Voice sends a stream through the filter: a `voice.program.` entry
 -- of "bigsound-devices", or a `voice.stream.` or `voice.kept.` entry of
 -- "bigsound", is "1".
 local function voice_chosen (source)
@@ -1826,7 +1826,7 @@ local function voice_chosen (source)
   return false
 end
 
--- What the Clearer voice filter should be: the sink's properties (`sink`) and the
+-- What the Voice filter should be: the sink's properties (`sink`) and the
 -- chain's `args` to load it with, or none and `reason` (and `fault`) why
 -- not, as `cleaning` tells it (see the top). The entry is text a file
 -- holds: only a model and channel mode the graphs have, controls the graph
@@ -1873,19 +1873,19 @@ local function voice_plan (source)
            labels = labels_of (text), identity = table.concat (identity, "\n") }
 end
 
--- Bring the Clearer voice filter in line with `plan`: unload its chain, then load it
+-- Bring the Voice filter in line with `plan`: unload its chain, then load it
 -- with the plan's args behind its sink, made if it is not there, unless
 -- its last two starts did not run cleanly, which marks its noise model
 -- failed instead. A filter not loaded takes its sink with it.
 local function settle_voice (source, plan)
   if voice.module then
-    log:info ("unloading the Clearer voice filter's chain")
+    log:info ("unloading the Voice filter's chain")
     voice.module:unload ()
     voice.module = nil
   end
   if plan.args and not voice.armed and (tonumber (starts [VOICE_CANARY]) or 0) >= 2 then
     local label = plan.labels [1]
-    log:warning ("Clearer voice filter " .. label .. " stopped twice before running cleanly: marked failed")
+    log:warning ("Voice filter " .. label .. " stopped twice before running cleanly: marked failed")
     devices:set (FAULT .. label, "1")
     starts [VOICE_CANARY] = nil
     save_canary ()
@@ -1893,11 +1893,11 @@ local function settle_voice (source, plan)
   end
   if plan.args then
     if voice.sink == nil then
-      log:info ("making the Clearer voice filter's sink")
+      log:info ("making the Voice filter's sink")
       voice.sink = Node ("adapter", plan.sink)
       voice.sink:activate (Feature.Proxy.BOUND)
     end
-    log:info ("loading the Clearer voice filter's chain")
+    log:info ("loading the Voice filter's chain")
     arm_hosted (voice, VOICE_CANARY)
     voice.module = LocalModule ("libpipewire-module-filter-chain", plan.args, {})
     if voice.module == nil then
@@ -1907,7 +1907,7 @@ local function settle_voice (source, plan)
     end
   end
   if voice.module == nil and voice.sink then
-    log:info ("removing the Clearer voice filter's sink")
+    log:info ("removing the Voice filter's sink")
     voice.sink:request_destroy ()
     voice.sink = nil
   end
@@ -2032,7 +2032,7 @@ SimpleEventHook {
   end
 }:register ()
 
--- A stream chosen or refused sends it through the Clearer voice filter or not.
+-- A stream chosen or refused sends it through the Voice filter or not.
 changed ("stream-chosen", {
   EventInterest {
     Constraint { "event.type", "=", "metadata-changed" },
@@ -2297,7 +2297,7 @@ changed ("node-started", { output ("node-state-changed"), reference ("node-state
   end
 end)
 
--- The Clearer voice filter's chain starts its plugins as its capture leaves
+-- The Voice filter's chain starts its plugins as its capture leaves
 -- "suspended" (see the top).
 if voice_capture then
   changed ("voice-filter-started", {

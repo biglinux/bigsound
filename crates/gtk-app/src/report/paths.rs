@@ -19,7 +19,7 @@ use libadwaita::prelude::*;
 use std::rc::{Rc, Weak};
 
 /// `path` in words, joined by `arrow`: each device by the name every page
-/// gives it, any other node by its label, BigSound's Clearer voice filter
+/// gives it, any other node by its label, BigSound's Voice filter
 /// and echo removal by the window's names for them.
 fn path_in_words(graph: &Graph, path: &[GlobalId], arrow: &str) -> String {
     let words: Vec<String> = path

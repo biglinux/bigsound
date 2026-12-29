@@ -25,6 +25,7 @@ from gui_atspi import (
     scroll_to,
     sensitive,
     wait_for,
+    window_extents,
 )
 from gui_atspi import center as on_screen
 from gui_input import Input
@@ -41,7 +42,7 @@ def wheel_over_slider(view):
     page = wait_for(lambda: next((node for node in accessibles('', 'scroll bar')
                                   if node.get_value_iface().get_maximum_value() > 0), None),
                     'the page taller than the window').get_value_iface()
-    frame = next(accessibles(None, 'frame')).get_extents(Atspi.CoordType.WINDOW)
+    frame = window_extents()
 
     def volume_in_view():
         for node in accessibles(None, 'slider'):
@@ -421,7 +422,7 @@ def listen_pages(gui):
     captures.append(shot('equalizer'))
     # A point dragged follows the pointer: it ends under it, its gain saved.
     point = accessible('Ponto 7', 'slider')
-    frame = next(accessibles(None, 'frame')).get_extents(Atspi.CoordType.WINDOW)
+    frame = window_extents()
     box = point.get_extents(Atspi.CoordType.WINDOW)
     with Input() as keys:
         width, height = keys.screen()

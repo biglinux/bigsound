@@ -78,10 +78,15 @@ def pressed(name, role):
     return node is not None and node.get_state_set().contains(Atspi.StateType.PRESSED)
 
 
+def window_extents():
+    """The window's box; one read can miss it while the window is busy."""
+    return wait_for(lambda: next(accessibles(None, 'frame')).get_extents(Atspi.CoordType.WINDOW), 'the window')
+
+
 def center(node, keys):
     """The middle of `node`, once it holds still, on the screen `keys`
     drives: a page slides in, and the compositor centers the window."""
-    frame = next(accessibles(None, 'frame')).get_extents(Atspi.CoordType.WINDOW)
+    frame = window_extents()
 
     def place():
         box = node.get_extents(Atspi.CoordType.WINDOW)

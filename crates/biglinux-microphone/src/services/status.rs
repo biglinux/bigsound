@@ -21,9 +21,7 @@ pub fn report(settings: &AppSettings) -> Value {
     let runtime = bigsound_core::sound::read_runtime(super::mirror::IDENTITY)
         .ok()
         .flatten();
-    let chains = bigsound_core::state_files::Files::read()
-        .ok()
-        .map(|files| files.microphone_chains);
+    let chains = bigsound_core::state_files::microphone_chains().ok();
     status_from_graph(
         settings,
         graph.as_deref().ok(),

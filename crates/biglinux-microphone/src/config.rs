@@ -314,7 +314,9 @@ mod tests {
             br#"{"compressor":{"enabled":"yes"}}"#,
         ] {
             atomic_write_private(&path, damaged).unwrap();
-            let error = AppSettings::load_from_strict(&path).unwrap_err().to_string();
+            let error = AppSettings::load_from_strict(&path)
+                .unwrap_err()
+                .to_string();
             let named = format!("{} cannot be read (", path.display());
             assert!(error.starts_with(&named), "{error}");
             assert!(

@@ -20,7 +20,7 @@ RULES = {
     'legal-case-number': rb'\b\d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}\b',
     'brazilian-person-id': rb'\b\d{3}\.\d{3}\.\d{3}-\d{2}\b',
 }
-# Asked of the tree alone: the published history holds one and stays as it is.
+# Asked of the tree alone.
 TREE_RULES = {
     'private-network-address': rb'\b(?:192\.168|10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}\b',
 }

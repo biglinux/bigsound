@@ -66,13 +66,16 @@ sudo pacman -R bigsound
 Log out and back in, and the sound plays with no processing. Your settings stay
 in your home for a later install. To leave nothing behind, delete:
 
-| Folder | What it keeps |
+| Folder or files | What it keeps |
 |---|---|
+| `~/.config/wireplumber/wireplumber.conf.d/5?-bigsound-*.conf` | the names, the steadier sound and the outputs kept on, which work without BigSound too |
 | `~/.config/bigsound` | each device's settings and your profiles |
 | `~/.config/biglinux-microphone` | the microphone filter's settings |
 | `~/.local/share/bigsound` | the head models you imported |
 | `~/.local/share/voxlock-native` | your recorded voice, of **Only my voice** |
 | `~/.local/state/biglinux-microphone` | what the automatic volume and equalizer learned of your voice |
+| `~/.local/state/wireplumber/bigsound-*` | the sound service's copy of the settings, and its count of plugin starts |
+| `~/.cache/biglinux-microphone` | how fast this processor runs **Only my voice** |
 
 To go back to an earlier version, install its package from pacman's cache:
 

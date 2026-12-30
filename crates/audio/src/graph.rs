@@ -618,6 +618,14 @@ impl Graph {
         };
     }
 
+    /// Forget what the `default` metadata said: the default devices and where
+    /// each stream was told to play.
+    pub(crate) fn forget_defaults(&mut self) {
+        self.default_sink = None;
+        self.default_source = None;
+        self.targets.clear();
+    }
+
     /// Where this stream has been told to play, as the session manager sees it:
     /// the metadata first, then the node's own property (see the `targets`
     /// field). `-1`, told to follow the default, is carried through as written,

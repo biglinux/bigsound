@@ -114,8 +114,8 @@ systemctl --user restart pipewire.service pipewire-pulse.service wireplumber.ser
   the running graph reports is a separate reading.
 - An audio callback allocates nothing, takes no lock, reads no file and starts
   no program.
-- A wait follows an event, not a timer. Only `recover_capture`, which runs once
-  as the session starts, asks again on a timer.
+- A wait follows an event. Read again on a timer only where nothing announces
+  the change, as `settle_output` does for one PipeWire keeps from the window.
 - A test that needs a display, a sound card or a missing program says so and is
   skipped. Do not weaken it to make it pass.
 

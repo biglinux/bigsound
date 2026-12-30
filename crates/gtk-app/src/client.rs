@@ -427,6 +427,11 @@ impl Followed {
         }
     }
 
+    /// What BigSound says it plays on the output in use.
+    fn listening(&self) -> Option<&str> {
+        self.runtime.as_ref()?[0].as_deref()
+    }
+
     /// What `runtime`, BigSound's runtime metadata, tells of the state.
     fn told(runtime: &Entries) -> [Option<String>; 5] {
         [LISTENING, CAPS, CAPTURING, CANCELER, CLEANING].map(|key| runtime.get(key).cloned())
@@ -741,15 +746,14 @@ impl Client {
         let sink = graph.default_sink().map(|sink| sink.name.clone());
         let another = self.default_sink.replace(sink.clone()) != sink;
         let followed = Followed::of(graph);
-        let (told, changed) = {
+        let (moved, changed) = {
             let before = self.followed.borrow();
-            let runtime = before.as_ref().map(|before| &before.runtime);
             (
-                runtime != Some(&followed.runtime),
+                before.as_ref().map(Followed::listening) != Some(followed.listening()),
                 before.as_ref() != Some(&followed),
             )
         };
-        if another || told {
+        if another || moved {
             self.settle_output();
         }
         if changed {

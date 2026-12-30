@@ -170,7 +170,7 @@ fn busy_nanoseconds(block: &Block) -> Option<i64> {
 /// `B/Q`: the share of the period the node spent processing.
 fn busy_ratio(block: &Block, period: f64) -> Option<f64> {
     let busy = busy_nanoseconds(block)?;
-    (period > 0.0).then(|| busy as f64 / (period * 1e9))
+    (period > 0.0).then_some(busy as f64 / (period * 1e9))
 }
 
 fn wait_nanoseconds(block: &Block) -> Option<i64> {

@@ -368,16 +368,12 @@ enum HeadphoneCorrectionCmd {
 /// etc. terminates the process silently with status 141 instead of panicking
 /// inside `println!`. Rust ignores SIGPIPE by default, which turns broken-pipe
 /// writes into `io::ErrorKind::BrokenPipe`; the `print*!` macros then panic.
-#[cfg(unix)]
 fn reset_sigpipe() {
     // SAFETY: `SIG_DFL` installs no handler, so no Rust code runs on the signal.
     unsafe {
         libc::signal(libc::SIGPIPE, libc::SIG_DFL);
     }
 }
-
-#[cfg(not(unix))]
-fn reset_sigpipe() {}
 
 /// How the command names its connections; it makes no node of its own.
 const CLI: Identity = Identity {

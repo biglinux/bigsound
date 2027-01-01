@@ -164,13 +164,7 @@ impl RuleOffer {
             }
         };
         button.set_label(&label);
-        // A button names itself after its label by a relation, which
-        // outranks a label.
-        button.reset_relation(gtk::AccessibleRelation::LabelledBy);
-        button.update_property(&[gtk::accessible::Property::Label(&format!(
-            "{label}: {}",
-            row.title()
-        ))]);
+        big_gtk_kit::accessible::name(&button, &format!("{label}: {}", row.title()));
         button.set_sensitive(self.written.get().is_some());
     }
 
@@ -321,12 +315,10 @@ impl RulesInForce {
             .label(tr("Remove"))
             .valign(gtk::Align::Center)
             .build();
-        // A button names itself after its label by a relation, which
-        // outranks a label.
-        remove.reset_relation(gtk::AccessibleRelation::LabelledBy);
-        remove.update_property(&[gtk::accessible::Property::Label(
+        big_gtk_kit::accessible::name(
+            &remove,
             &tr("Remove the rule for {device}").replace("{device}", &device),
-        )]);
+        );
         row.add_suffix(&remove);
         let (weak, node) = (Rc::downgrade(self), node.to_owned());
         remove.connect_clicked(move |remove| {

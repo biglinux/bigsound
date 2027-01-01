@@ -328,19 +328,11 @@ msgid ""
 "Only my voice stopped working on a microphone: it records other voices too."
 msgstr "\"רק הקול שלי\" הפסיק לפעול במיקרופון: הוא מקליט גם קולות אחרים."
 
-msgid ""
-"The microphone's clipping protection stopped working: the microphone records"
-" without protection."
-msgstr "ההגנה מפני עיוות של המיקרופון הפסיקה לפעול: המיקרופון מקליט בלי הגנה."
-
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr "הסרת ההד הפסיקה לפעול: המיקרופון מקליט עם ההד שלו."
 
 msgid "Noise filter"
 msgstr "מסנן רעשים"
-
-msgid "Microphone's clipping protection"
-msgstr "ההגנה מפני עיוות של המיקרופון"
 
 msgid "Echo removal"
 msgstr "הסרת הד"

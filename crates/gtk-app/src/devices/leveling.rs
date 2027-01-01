@@ -215,14 +215,10 @@ impl Leveling {
     ) {
         self.microphone
             .replace((name.to_owned(), device.to_owned()));
-        // GTK names a button after its label by a relation that outranks
-        // the button's own name.
-        self.adjust
-            .reset_relation(gtk::AccessibleRelation::LabelledBy);
-        self.adjust
-            .update_property(&[gtk::accessible::Property::Label(
-                &tr("Adjust the volume of {device}").replace("{device}", device),
-            )]);
+        big_gtk_kit::accessible::name(
+            &self.adjust,
+            &tr("Adjust the volume of {device}").replace("{device}", device),
+        );
         let leveling = state
             .levels
             .get(name)

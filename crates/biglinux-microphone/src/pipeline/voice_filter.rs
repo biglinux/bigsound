@@ -16,7 +16,7 @@
 use serde_json::{Value, json};
 
 use super::capture;
-use crate::config::AppSettings;
+use crate::config::{AppSettings, CompressorConfig};
 
 /// `node.name` of the sink Voice plays programs into, as `bigsound.voice-filter`
 /// names it.
@@ -33,9 +33,10 @@ pub fn request(settings: &AppSettings) -> Value {
     let graph = AppSettings {
         gain_safety: settings.gain_safety,
         noise_reduction: output.noise_reduction.clone(),
-        hpf: output.hpf,
-        gate: output.gate,
-        compressor: output.compressor,
+        compressor: CompressorConfig {
+            enabled: false,
+            ..CompressorConfig::default()
+        },
         equalizer: output.equalizer.clone(),
         ..AppSettings::default()
     };
@@ -67,14 +68,13 @@ mod tests {
     /// loudness.
     #[test]
     fn request_renders_the_output_settings() {
-        let defaults = rendered(json!({ "gate": { "enabled": true }, "hpf": { "enabled": true } }));
+        let defaults = rendered(json!({ "compressor": { "enabled": true } }));
         assert_eq!(defaults["model"], "dfn3");
         assert_eq!(defaults["channels"], "mono");
         assert_eq!(defaults["intensity"], 100);
         let params = &defaults["params"];
         assert_eq!(params["voice:Attenuation Limit (dB)"], 30.0);
-        assert_eq!(params["gate:Open Threshold"], 0.0);
-        assert_eq!(params["hpf:Freq"], 5.0);
+        assert_eq!(params["bigloud:even"], 0.0);
         assert_eq!(params["bigloud:amount"], 0.0);
 
         let mut boosted = bigsound_core::microphone_chains::voice_points();
@@ -82,14 +82,12 @@ mod tests {
         let chosen = rendered(json!({ "output_filter": {
             "channel_mode": "stereo",
             "noise_reduction": { "enabled": true, "model": 13, "strength": 0.4 },
-            "hpf": { "enabled": true, "frequency": 120 },
             "equalizer": { "enabled": true, "points": boosted },
         }}));
         assert_eq!(chosen["model"], "dpdfnet");
         assert_eq!(chosen["channels"], "stereo");
         assert_eq!(chosen["intensity"], 40);
         assert_eq!(chosen["params"]["voice:Attenuation Limit (dB)"], 7.0);
-        assert_eq!(chosen["params"]["hpf:Freq"], 120.0);
         assert_eq!(chosen["params"]["voiceeq:6 gain"], 4.0);
         assert_eq!(chosen["params"]["voice:Voice gate depth (dB)"], 0.0);
     }

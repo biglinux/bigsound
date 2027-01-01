@@ -362,22 +362,12 @@ msgstr ""
 "“Yalnızca benim sesim” bir mikrofonda çalışmayı durdurdu: mikrofon başka "
 "sesleri de kaydediyor."
 
-msgid ""
-"The microphone's clipping protection stopped working: the microphone records"
-" without protection."
-msgstr ""
-"Mikrofonun kırpılma koruması çalışmayı durdurdu: mikrofon koruma olmadan "
-"kaydediyor."
-
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr ""
 "Yankı giderme çalışmayı durdurdu: mikrofon yankısıyla birlikte kaydediyor."
 
 msgid "Noise filter"
 msgstr "Gürültü filtresi"
-
-msgid "Microphone's clipping protection"
-msgstr "Mikrofonun kırpılma koruması"
 
 msgid "Echo removal"
 msgstr "Yankı giderme"

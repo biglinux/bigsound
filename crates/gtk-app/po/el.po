@@ -369,13 +369,6 @@ msgstr ""
 "Το «Μόνο η φωνή μου» σταμάτησε να λειτουργεί σε ένα μικρόφωνο: ηχογραφεί και"
 " άλλες φωνές."
 
-msgid ""
-"The microphone's clipping protection stopped working: the microphone records"
-" without protection."
-msgstr ""
-"Η προστασία από ψαλιδισμό του μικροφώνου σταμάτησε να λειτουργεί: το "
-"μικρόφωνο ηχογραφεί χωρίς προστασία."
-
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr ""
 "Η αφαίρεση ηχούς σταμάτησε να λειτουργεί: το μικρόφωνο ηχογραφεί μαζί με την"
@@ -383,9 +376,6 @@ msgstr ""
 
 msgid "Noise filter"
 msgstr "Φίλτρο θορύβου"
-
-msgid "Microphone's clipping protection"
-msgstr "Προστασία από ψαλιδισμό του μικροφώνου"
 
 msgid "Echo removal"
 msgstr "Αφαίρεση ηχούς"

@@ -366,21 +366,11 @@ msgstr ""
 "Funkcja „Tylko mój głos” przestała działać na jednym z mikrofonów: nagrywa "
 "on także inne głosy."
 
-msgid ""
-"The microphone's clipping protection stopped working: the microphone records"
-" without protection."
-msgstr ""
-"Ochrona mikrofonu przed przesterowaniem przestała działać: mikrofon nagrywa "
-"bez ochrony."
-
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr "Usuwanie echa przestało działać: mikrofon nagrywa razem z echem."
 
 msgid "Noise filter"
 msgstr "Filtr szumów"
-
-msgid "Microphone's clipping protection"
-msgstr "Ochrona mikrofonu przed przesterowaniem"
 
 msgid "Echo removal"
 msgstr "Usuwanie echa"

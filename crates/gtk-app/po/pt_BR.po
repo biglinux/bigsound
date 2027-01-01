@@ -285,17 +285,11 @@ msgstr "O filtro de ruído parou de funcionar em um microfone: ele grava sem red
 msgid "Only my voice stopped working on a microphone: it records other voices too."
 msgstr "Só a minha voz parou de funcionar em um microfone: ele grava outras vozes também."
 
-msgid "The microphone's clipping protection stopped working: the microphone records without protection."
-msgstr "A proteção contra estouro do microfone parou de funcionar: o microfone grava sem proteção."
-
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr "A remoção de eco parou de funcionar: o microfone grava com o eco."
 
 msgid "Noise filter"
 msgstr "Filtro de ruído"
-
-msgid "Microphone's clipping protection"
-msgstr "Proteção contra estouro do microfone"
 
 msgid "Echo removal"
 msgstr "Remoção de eco"

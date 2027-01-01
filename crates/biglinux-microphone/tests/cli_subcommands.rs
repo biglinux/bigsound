@@ -174,25 +174,6 @@ fn doctor_finds_script_override() {
     assert!(stdout.contains(&copy.display().to_string()), "{stdout}");
 }
 
-/// A watch of no time would disarm the probe's timer and run until a
-/// signal: it is refused before PipeWire is reached.
-#[test]
-fn probe_refuses_zero_duration() {
-    let program = env!("CARGO_BIN_EXE_biglinux-microphone-probe");
-    let out = BigSubprocessSpec::builder()
-        .program(program)
-        .args(["--duration-ms", "0"])
-        .env_inherit(false)
-        .allow_list([program])
-        .timeout(std::time::Duration::from_secs(5))
-        .build()
-        .run()
-        .expect("failed to spawn the probe");
-    let stderr = String::from_utf8_lossy(&out.stderr);
-    assert_eq!(out.status.code(), Some(1), "{stderr}");
-    assert!(stderr.contains("--duration-ms"), "{stderr}");
-}
-
 #[test]
 fn unknown_subcommand_exits_with_failure() {
     let dir = tempdir().unwrap();
@@ -226,7 +207,7 @@ fn corrupt_settings_reported_and_kept() {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(&path, "{broken").unwrap();
     let damaged = format!("error: {} cannot be read (", path.display());
-    for args in [&["settings"][..], &["profile", "list"][..], &["apply"][..]] {
+    for args in [&["settings"][..], &["defaults"][..], &["apply"][..]] {
         let out = run(args, dir.path());
         // The status the reconcile unit does not restart on.
         assert_eq!(out.status.code(), Some(17), "{args:?}");
@@ -516,10 +497,7 @@ fn set_exit_statuses() {
     assert_eq!(std::fs::read(&settings).unwrap(), before);
 
     // Every command that writes the settings tells the held lock apart.
-    for args in [
-        &["profile", "save", "Studio"][..],
-        &["voice-print", "delete"][..],
-    ] {
+    for args in [&["defaults"][..], &["voice-print", "delete"][..]] {
         let out = run(args, dir.path());
         assert_eq!(
             out.status.code(),
@@ -546,25 +524,4 @@ fn delete_refused_while_recording() {
         stderr.contains("another voice recording is running"),
         "{stderr}"
     );
-}
-
-/// "Studio A" and "Studio-A" share a key: the second is refused, and the
-/// first label saved again updates its scenario.
-#[test]
-fn scenario_label_collision_refused() {
-    let dir = tempdir().unwrap();
-    // Saved (16: without PipeWire to publish to).
-    let saved_code = |args: &[&str]| run(args, dir.path()).status.code();
-    let saved = run(&["profile", "save", "Studio A"], dir.path());
-    assert_eq!(
-        saved.status.code(),
-        Some(16),
-        "{}",
-        String::from_utf8_lossy(&saved.stderr)
-    );
-    let other = run(&["profile", "save", "Studio-A"], dir.path());
-    let stderr = String::from_utf8_lossy(&other.stderr);
-    assert_eq!(other.status.code(), Some(1), "{stderr}");
-    assert!(stderr.contains("Studio A"), "{stderr}");
-    assert_eq!(saved_code(&["profile", "save", "Studio A"]), Some(16));
 }

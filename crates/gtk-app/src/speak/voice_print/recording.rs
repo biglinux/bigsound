@@ -212,7 +212,7 @@ fn saved_page() -> (gtk::Box, gtk::Button, gtk::Button) {
     // Saving switched Only my voice on, as the page says: Done closes.
     let use_it = pill(&tr("Done"), &["suggested-action"]);
     let again = pill(&tr("Record again"), &[]);
-    super::named(&again, &tr("Record your voice again"));
+    big_gtk_kit::tooltip::name_control(&again, &tr("Record your voice again"));
     let buttons = gtk::Box::builder()
         .spacing(12)
         .halign(gtk::Align::Center)

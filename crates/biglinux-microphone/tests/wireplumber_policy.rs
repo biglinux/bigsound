@@ -49,7 +49,6 @@ fn stage_package_recipe(root: &Path, temporary: &Path) -> PathBuf {
         "bigsound",
         "bigsound-app",
         "biglinux-microphone-cli",
-        "biglinux-microphone-probe",
     ] {
         fs::write(release.join(binary), b"fixture\n").expect("the scratch tree is writable");
     }
@@ -196,13 +195,11 @@ fn main_pkgbuild_installs_wireplumber_files() {
         .filter(|line| !line.trim().is_empty() && !line.starts_with('#'))
         .count();
     assert_eq!(shipped, listed);
-    for binary in ["biglinux-microphone-cli", "biglinux-microphone-probe"] {
-        assert_eq!(
-            fs::read(package.join("usr/bin").join(binary)).unwrap(),
-            b"fixture\n",
-            "package() did not install {binary} as built"
-        );
-    }
+    assert_eq!(
+        fs::read(package.join("usr/bin/biglinux-microphone-cli")).unwrap(),
+        b"fixture\n",
+        "package() did not install the command as built"
+    );
     let docs = package.join("usr/share/doc/bigsound");
     for document in [
         "README.md",
@@ -272,7 +269,7 @@ fn bigsound_package_replaces_the_microphone_packages() {
 }
 
 #[test]
-fn binaries_keep_system_allocator() {
+fn command_keeps_system_allocator() {
     // No Rust target pulls a custom allocator, and packaging never forces one through
     // the environment, which every child the tools launch would inherit.
     let cargo = read_fixture("Cargo.toml");
@@ -288,12 +285,10 @@ fn binaries_keep_system_allocator() {
             "allocator activation must not be inherited through {forbidden}"
         );
     }
-    for binary in ["src/bin/cli.rs", "src/bin/probe.rs"] {
-        assert!(
-            !read_fixture(binary).contains("jemalloc"),
-            "{binary} must keep the system allocator"
-        );
-    }
+    assert!(
+        !read_fixture("src/bin/cli.rs").contains("jemalloc"),
+        "the command must keep the system allocator"
+    );
 }
 
 #[test]

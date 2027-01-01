@@ -318,19 +318,11 @@ msgid ""
 "Only my voice stopped working on a microphone: it records other voices too."
 msgstr "한 마이크에서 ‘내 목소리만’이 작동을 멈췄습니다. 다른 목소리도 녹음됩니다."
 
-msgid ""
-"The microphone's clipping protection stopped working: the microphone records"
-" without protection."
-msgstr "마이크 클리핑 방지가 작동을 멈췄습니다. 마이크가 보호 없이 녹음합니다."
-
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr "에코 제거가 작동을 멈췄습니다. 마이크에 에코가 그대로 녹음됩니다."
 
 msgid "Noise filter"
 msgstr "잡음 필터"
-
-msgid "Microphone's clipping protection"
-msgstr "마이크 클리핑 방지"
 
 msgid "Echo removal"
 msgstr "에코 제거"

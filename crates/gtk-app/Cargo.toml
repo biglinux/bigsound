@@ -11,7 +11,6 @@ repository.workspace = true
 [dependencies]
 # The modules own the range of each control; big-eq also draws its curve.
 big-bass = { path = "../big-bass" }
-big-clarity = { path = "../big-clarity" }
 big-eq = { path = "../big-eq" }
 # What an output plays after its graph, for the equalizer.
 big-tap = { path = "../big-tap" }

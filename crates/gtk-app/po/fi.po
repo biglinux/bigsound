@@ -362,21 +362,11 @@ msgstr ""
 "Vain oma ääneni lakkasi toimimasta eräässä mikrofonissa: se nauhoittaa myös "
 "muiden äänet."
 
-msgid ""
-"The microphone's clipping protection stopped working: the microphone records"
-" without protection."
-msgstr ""
-"Mikrofonin särösuoja lakkasi toimimasta: mikrofoni nauhoittaa ilman "
-"suojausta."
-
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr "Kaiunpoisto lakkasi toimimasta: mikrofoni nauhoittaa kaikuineen."
 
 msgid "Noise filter"
 msgstr "Kohinasuodatin"
-
-msgid "Microphone's clipping protection"
-msgstr "Mikrofonin särösuoja"
 
 msgid "Echo removal"
 msgstr "Kaiunpoisto"

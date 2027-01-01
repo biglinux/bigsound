@@ -370,13 +370,6 @@ msgstr ""
 "Uniquement ma voix ne fonctionne plus sur un microphone : il enregistre "
 "aussi les autres voix."
 
-msgid ""
-"The microphone's clipping protection stopped working: the microphone records"
-" without protection."
-msgstr ""
-"La protection contre l'écrêtage du microphone ne fonctionne plus : le "
-"microphone enregistre sans protection."
-
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr ""
 "La suppression de l'écho ne fonctionne plus : le microphone enregistre avec "
@@ -384,9 +377,6 @@ msgstr ""
 
 msgid "Noise filter"
 msgstr "Filtre antibruit"
-
-msgid "Microphone's clipping protection"
-msgstr "Protection contre l'écrêtage du microphone"
 
 msgid "Echo removal"
 msgstr "Suppression de l'écho"

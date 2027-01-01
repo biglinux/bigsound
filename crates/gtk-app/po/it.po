@@ -364,13 +364,6 @@ msgstr ""
 "Solo la mia voce ha smesso di funzionare su un microfono: registra anche le "
 "altre voci."
 
-msgid ""
-"The microphone's clipping protection stopped working: the microphone records"
-" without protection."
-msgstr ""
-"La protezione dalla saturazione del microfono ha smesso di funzionare: il "
-"microfono registra senza protezione."
-
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr ""
 "La rimozione dell'eco ha smesso di funzionare: il microfono registra con "
@@ -378,9 +371,6 @@ msgstr ""
 
 msgid "Noise filter"
 msgstr "Filtro antirumore"
-
-msgid "Microphone's clipping protection"
-msgstr "Protezione dalla saturazione del microfono"
 
 msgid "Echo removal"
 msgstr "Rimozione dell'eco"

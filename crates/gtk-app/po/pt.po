@@ -367,21 +367,11 @@ msgstr ""
 "«Só a minha voz» deixou de funcionar num microfone: também grava outras "
 "vozes."
 
-msgid ""
-"The microphone's clipping protection stopped working: the microphone records"
-" without protection."
-msgstr ""
-"A proteção contra saturação do microfone deixou de funcionar: o microfone "
-"grava sem proteção."
-
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr "A remoção de eco deixou de funcionar: o microfone grava com o eco."
 
 msgid "Noise filter"
 msgstr "Filtro de ruído"
-
-msgid "Microphone's clipping protection"
-msgstr "Proteção contra saturação do microfone"
 
 msgid "Echo removal"
 msgstr "Remoção de eco"

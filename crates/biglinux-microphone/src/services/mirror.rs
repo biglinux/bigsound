@@ -474,9 +474,6 @@ mod tests {
             param("voice:Voice sensitivity (1 sensitive, 3 normal, 5 strict)"),
             1.0
         );
-        assert_eq!(param("hpf_pre:Freq"), 5.0);
-        assert_eq!(param("hpf:Freq"), 5.0);
-        assert_eq!(param("gate:Open Threshold"), 0.0);
         assert_eq!(param("bigloud:even"), 0.0);
         assert_eq!(param("bigloud:limiter"), 0.0);
         let gains: Vec<_> = params

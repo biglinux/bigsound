@@ -357,20 +357,11 @@ msgstr ""
 "Ainult minu hääl lakkas ühes mikrofonis töötamast: see salvestab ka teisi "
 "hääli."
 
-msgid ""
-"The microphone's clipping protection stopped working: the microphone records"
-" without protection."
-msgstr ""
-"Mikrofoni moonutuskaitse lakkas töötamast: mikrofon salvestab ilma kaitseta."
-
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr "Kajaeemaldus lakkas töötamast: mikrofon salvestab koos kajaga."
 
 msgid "Noise filter"
 msgstr "Mürafilter"
-
-msgid "Microphone's clipping protection"
-msgstr "Mikrofoni moonutuskaitse"
 
 msgid "Echo removal"
 msgstr "Kajaeemaldus"

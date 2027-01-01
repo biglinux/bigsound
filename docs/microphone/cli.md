@@ -31,8 +31,7 @@ BigSound's mirror, which WirePlumber's script plays.
 | `level-range <low%> <high%>\|off [<microphone>]` | Sets by hand the range the level daemon moves the capture volume in; `off` drops the range |
 | `automatic-volume on\|off [<microphone>]` | Evens out the loudness of the voice and lets the level daemon keep it inside what the microphone takes while a program records, or leaves the volume where it is |
 | `listen-back <microphone>` | Plays the microphone through the output in use two seconds late, until standard input closes |
-| `profile list\|save\|apply\|delete [<name>]` | Scenarios: the filter preferences under a name |
-| `defaults` | Puts every shared setting back to a first start's and publishes them; calibrations, scenarios, the window's layout and the chains of single microphones stay |
+| `defaults` | Puts every shared setting back to a first start's and publishes them; calibrations and the chains of single microphones stay |
 | `voice-print show\|record <microphone>\|delete` | VoxLock's recorded voice and whether VoxLock runs here |
 | `models` | Prints each noise model's plugin, label and whether it is installed |
 | `doctor` | Checks the installation end to end; exits 1 when a check fails |
@@ -96,5 +95,4 @@ field of `settings.json`; `microphone set` takes the chain keys only (marked
 
 Written by other commands: `mic_calibration.devices.<node.name>` by
 `calibrate` (the everyday volume and the voice it heard), `level-range`
-(`min_volume`, `max_volume`) and `automatic-volume` (`automatic`); `profiles` by `profile`. Read by nothing:
-`output_filter.target_sink_name`, kept from older releases.
+(`min_volume`, `max_volume`) and `automatic-volume` (`automatic`).

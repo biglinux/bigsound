@@ -365,21 +365,11 @@ msgstr ""
 "Фильтр «Только мой голос» перестал работать на одном из микрофонов: он "
 "записывает и другие голоса."
 
-msgid ""
-"The microphone's clipping protection stopped working: the microphone records"
-" without protection."
-msgstr ""
-"Защита микрофона от перегрузки перестала работать: микрофон записывает без "
-"защиты."
-
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr "Удаление эха перестало работать: микрофон записывает с эхом."
 
 msgid "Noise filter"
 msgstr "Фильтр шума"
-
-msgid "Microphone's clipping protection"
-msgstr "Защита микрофона от перегрузки"
 
 msgid "Echo removal"
 msgstr "Удаление эха"

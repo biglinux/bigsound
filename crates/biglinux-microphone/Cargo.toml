@@ -18,10 +18,6 @@ path = "src/lib.rs"
 name = "biglinux-microphone-cli"
 path = "src/bin/cli.rs"
 
-[[bin]]
-name = "biglinux-microphone-probe"
-path = "src/bin/probe.rs"
-
 [dependencies]
 # Serialization (settings.json persistence)
 serde = { version = "1", features = ["derive"] }

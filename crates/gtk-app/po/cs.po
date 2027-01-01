@@ -360,21 +360,11 @@ msgstr ""
 "Funkce Jen můj hlas na jednom mikrofonu přestala fungovat: nahrává i jiné "
 "hlasy."
 
-msgid ""
-"The microphone's clipping protection stopped working: the microphone records"
-" without protection."
-msgstr ""
-"Ochrana mikrofonu proti přebuzení přestala fungovat: mikrofon nahrává bez "
-"ochrany."
-
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr "Odstranění ozvěny přestalo fungovat: mikrofon nahrává i s ozvěnou."
 
 msgid "Noise filter"
 msgstr "Filtr šumu"
-
-msgid "Microphone's clipping protection"
-msgstr "Ochrana mikrofonu proti přebuzení"
 
 msgid "Echo removal"
 msgstr "Odstranění ozvěny"

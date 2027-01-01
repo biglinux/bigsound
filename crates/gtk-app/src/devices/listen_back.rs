@@ -223,12 +223,10 @@ impl ListenBack {
         if self.wanted.get() && idle {
             self.start();
         }
-        // A row, or a button's content, names the control by a relation
-        // that outranks its own name.
-        control.reset_relation(gtk::AccessibleRelation::LabelledBy);
-        control.update_property(&[gtk::accessible::Property::Label(
+        big_gtk_kit::accessible::name(
+            control,
             &tr("Listen to {device}").replace("{device}", device),
-        )]);
+        );
     }
 
     fn set_active(&self, active: bool) {

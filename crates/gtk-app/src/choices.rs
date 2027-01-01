@@ -126,8 +126,7 @@ pub fn dropdown(model: &gtk::StringList, choices: &Rc<RefCell<Vec<Choice>>>) -> 
 }
 
 /// Name a dropdown "Built-in Audio mode: Analog Stereo Duplex": what
-/// it chooses, then the choice it shows. GTK names its button after the
-/// choice alone, by a relation that outranks a label, so that goes first.
+/// it chooses, then the choice it shows.
 pub fn name_dropdown(dropdown: &gtk::DropDown, what: &str) {
     let shown = dropdown
         .selected_item()
@@ -138,7 +137,6 @@ pub fn name_dropdown(dropdown: &gtk::DropDown, what: &str) {
         None => what.to_owned(),
     };
     for widget in std::iter::once(dropdown.clone().upcast()).chain(dropdown.first_child()) {
-        widget.reset_relation(gtk::AccessibleRelation::LabelledBy);
-        widget.update_property(&[gtk::accessible::Property::Label(&name)]);
+        big_gtk_kit::accessible::name(&widget, &name);
     }
 }

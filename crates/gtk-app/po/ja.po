@@ -318,19 +318,11 @@ msgid ""
 "Only my voice stopped working on a microphone: it records other voices too."
 msgstr "あるマイクで「自分の声だけ」が動作を停止しました。ほかの人の声も録音されます。"
 
-msgid ""
-"The microphone's clipping protection stopped working: the microphone records"
-" without protection."
-msgstr "マイクのクリッピング保護が動作を停止しました。マイクは保護なしで録音します。"
-
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr "エコー除去が動作を停止しました。マイクはエコーを含んだまま録音します。"
 
 msgid "Noise filter"
 msgstr "ノイズフィルター"
-
-msgid "Microphone's clipping protection"
-msgstr "マイクのクリッピング保護"
 
 msgid "Echo removal"
 msgstr "エコー除去"

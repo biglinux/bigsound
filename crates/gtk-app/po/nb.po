@@ -355,21 +355,11 @@ msgstr ""
 "Bare min stemme sluttet å virke på en mikrofon: den tar også opp andre "
 "stemmer."
 
-msgid ""
-"The microphone's clipping protection stopped working: the microphone records"
-" without protection."
-msgstr ""
-"Mikrofonens beskyttelse mot overstyring sluttet å virke: mikrofonen tar opp "
-"uten beskyttelse."
-
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr "Ekkofjerning sluttet å virke: mikrofonen tar opp med ekko."
 
 msgid "Noise filter"
 msgstr "Støyfilter"
-
-msgid "Microphone's clipping protection"
-msgstr "Mikrofonens beskyttelse mot overstyring"
 
 msgid "Echo removal"
 msgstr "Ekkofjerning"

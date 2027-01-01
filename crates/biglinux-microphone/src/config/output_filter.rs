@@ -5,9 +5,8 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::audio::{GateConfig, HpfConfig, NoiseReductionConfig};
+use super::audio::NoiseReductionConfig;
 use super::equalizer::EqualizerConfig;
-use super::processing::CompressorConfig;
 
 /// Mono by default: one denoiser instead of two, and voices carry little
 /// stereo information. Stereo keeps the separation.
@@ -24,14 +23,7 @@ pub enum OutputChannelMode {
 pub struct OutputFilterSettings {
     pub channel_mode: OutputChannelMode,
     pub noise_reduction: NoiseReductionConfig,
-    pub hpf: HpfConfig,
-    pub gate: GateConfig,
-    pub compressor: CompressorConfig,
     pub equalizer: EqualizerConfig,
-    /// Legacy persisted target retained for settings compatibility. The sink's
-    /// playback follows the default device.
-    #[serde(default)]
-    pub target_sink_name: Option<String>,
 }
 
 impl Default for OutputFilterSettings {
@@ -45,17 +37,7 @@ impl Default for OutputFilterSettings {
                 strength: 1.0,
                 ..NoiseReductionConfig::default()
             },
-            hpf: HpfConfig {
-                enabled: false,
-                frequency: 40.0,
-            },
-            gate: GateConfig::default(),
-            compressor: CompressorConfig {
-                enabled: false,
-                intensity: 0.0,
-            },
             equalizer: EqualizerConfig::default(),
-            target_sink_name: None,
         }
     }
 }
@@ -69,7 +51,7 @@ mod tests {
         let raw = r#"{ "channel_mode": "stereo" }"#;
         let s: OutputFilterSettings = serde_json::from_str(raw).unwrap();
         assert_eq!(s.channel_mode, OutputChannelMode::Stereo);
-        assert!(!s.hpf.enabled);
+        assert!(s.noise_reduction.enabled);
     }
 
     #[test]

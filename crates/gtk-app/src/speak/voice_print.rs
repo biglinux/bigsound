@@ -126,13 +126,6 @@ pub(crate) fn offered(standing: Option<&Standing>, on: bool) -> bool {
     on || standing.is_some_and(|standing| unavailable(standing).is_none())
 }
 
-/// Name `button` `name` for a screen reader, longer than its label: GTK
-/// names a button after its label by a relation that outranks its own name.
-pub(crate) fn named(button: &gtk::Button, name: &str) {
-    button.reset_relation(gtk::AccessibleRelation::LabelledBy);
-    big_gtk_kit::tooltip::name_control(button, name);
-}
-
 /// Turn Only my voice on over `widget`, asking first whether it can be used: it
 /// is written when a voice is recorded, "Record your voice" opens when none
 /// is, otherwise the person hears why not.

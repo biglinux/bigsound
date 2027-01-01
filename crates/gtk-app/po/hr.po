@@ -360,21 +360,11 @@ msgstr ""
 "„Samo moj glas“ prestao je raditi na jednom mikrofonu: snima i druge "
 "glasove."
 
-msgid ""
-"The microphone's clipping protection stopped working: the microphone records"
-" without protection."
-msgstr ""
-"Zaštita mikrofona od izobličenja prestala je raditi: mikrofon snima bez "
-"zaštite."
-
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr "Uklanjanje jeke prestalo je raditi: mikrofon snima zajedno s jekom."
 
 msgid "Noise filter"
 msgstr "Filtar buke"
-
-msgid "Microphone's clipping protection"
-msgstr "Zaštita mikrofona od izobličenja"
 
 msgid "Echo removal"
 msgstr "Uklanjanje jeke"

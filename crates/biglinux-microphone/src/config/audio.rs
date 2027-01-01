@@ -6,7 +6,6 @@
 
 use std::collections::BTreeMap;
 
-use crate::config::dynamics::GateDerived;
 pub use crate::config::noise_model::NoiseModel;
 use serde::{Deserialize, Serialize};
 
@@ -405,116 +404,6 @@ impl Default for NoiseReductionConfig {
     }
 }
 
-// Gate (silence filter)
-
-// 30 sits in the middle of the calibrated curve (threshold ≈ -36 dB,
-// range ≈ -35 dB, hold ≈ 110 ms, release ≈ 175 ms), enough to clamp
-// keyboard/fan noise without chopping voice tails.
-const GATE_INTENSITY_DEFAULT: u8 = 30;
-const GATE_INTENSITY_MAX: u8 = 50;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(default)]
-pub struct GateConfig {
-    pub enabled: bool,
-    /// Intensity scale 0..=50. Mapped to LADSPA parameters
-    /// (threshold / range / hold / release) by `big-audio-effects`.
-    pub intensity: u8,
-}
-
-impl GateConfig {
-    /// Resolve the slider position into the plugin's threshold, range and
-    /// timing values.
-    ///
-    /// The 0..=`GATE_INTENSITY_MAX` scale is normalized here and nowhere else:
-    /// both filter-chain generators and the live control pusher have to agree
-    /// on the number, or the same slider produces one gate while the graph is
-    /// running and a different one after a reload.
-    #[must_use]
-    pub fn ladspa_controls(&self) -> GateDerived {
-        GateDerived::from_unit_intensity(
-            f64::from(self.intensity.min(GATE_INTENSITY_MAX)) / f64::from(GATE_INTENSITY_MAX),
-        )
-    }
-}
-
-impl Default for GateConfig {
-    fn default() -> Self {
-        Self {
-            enabled: false,
-            intensity: GATE_INTENSITY_DEFAULT,
-        }
-    }
-}
-
-// High-pass filter (rumble removal)
-
-// 80 Hz sits just below the lowest adult-male fundamental (~85 Hz) and
-// well above HVAC/fan rumble + 50/60 Hz mains harmonics that dominate
-// laptop mic noise. The chain cascades two Butterworth biquads at this
-// cutoff (Linkwitz-Riley 4th order, 24 dB/oct) so the rolloff is steep
-// enough to actually clean the rumble band when the user enables HPF.
-const HPF_FREQUENCY_DEFAULT: f32 = 80.0;
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(default)]
-pub struct HpfConfig {
-    pub enabled: bool,
-    pub frequency: f32,
-}
-
-impl Default for HpfConfig {
-    fn default() -> Self {
-        // HPF off by default: restored-defaults users get the AI
-        // pipeline only. When the user opts in, HPF_FREQUENCY_DEFAULT
-        // is the safe-for-voice cutoff documented above.
-        Self {
-            enabled: false,
-            frequency: HPF_FREQUENCY_DEFAULT,
-        }
-    }
-}
-
-// Stereo enhancement (mic only)
-
-/// Stereo processing mode applied to the captured microphone signal.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum StereoMode {
-    #[default]
-    Mono,
-    DualMono,
-    VoiceChanger,
-}
-
-pub const STEREO_WIDTH_DEFAULT: f32 = 0.7;
-
-/// **What happens to the two channels.**
-///
-/// Settings files may still carry `crossfeed_enabled` and `crossfeed_level`, which
-/// nothing in this program reads. No pipeline stage, no command-line key, no
-/// interface: a feature that exists only as two lines in a settings file is worse
-/// than a missing feature, because anybody reading that file believes in it.
-/// They are not fields: `#[serde(default)]` means an existing file carrying
-/// the old keys still loads, and they go the next time it is written.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(default)]
-pub struct StereoConfig {
-    pub enabled: bool,
-    pub mode: StereoMode,
-    pub width: f32,
-}
-
-impl Default for StereoConfig {
-    fn default() -> Self {
-        Self {
-            enabled: true,
-            mode: StereoMode::default(),
-            width: STEREO_WIDTH_DEFAULT,
-        }
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -604,23 +493,6 @@ mod tests {
             nr.silence_expander_depth_db(false),
             f64::from(SILENCE_DEPTH_DEFAULT)
         );
-    }
-
-    #[test]
-    fn stereo_mode_serializes_snake_case() {
-        assert_eq!(
-            serde_json::to_string(&StereoMode::DualMono).unwrap(),
-            r#""dual_mono""#
-        );
-        assert_eq!(
-            serde_json::to_string(&StereoMode::VoiceChanger).unwrap(),
-            r#""voice_changer""#
-        );
-    }
-
-    #[test]
-    fn stereo_mode_rejects_unknown_string() {
-        assert!(serde_json::from_str::<StereoMode>(r#""squirrel""#).is_err());
     }
 
     #[test]

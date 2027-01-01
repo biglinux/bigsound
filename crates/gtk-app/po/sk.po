@@ -362,21 +362,11 @@ msgstr ""
 "Funkcia Iba môj hlas na jednom mikrofóne prestala fungovať: nahráva aj iné "
 "hlasy."
 
-msgid ""
-"The microphone's clipping protection stopped working: the microphone records"
-" without protection."
-msgstr ""
-"Ochrana mikrofónu proti skresleniu prestala fungovať: mikrofón nahráva bez "
-"ochrany."
-
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr "Odstránenie ozveny prestalo fungovať: mikrofón nahráva aj s ozvenou."
 
 msgid "Noise filter"
 msgstr "Filter šumu"
-
-msgid "Microphone's clipping protection"
-msgstr "Ochrana mikrofónu proti skresleniu"
 
 msgid "Echo removal"
 msgstr "Odstránenie ozveny"

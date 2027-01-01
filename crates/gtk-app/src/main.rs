@@ -355,9 +355,11 @@ fn refuse_file(
 /// Say `text` to a screen reader: the outcome of an action that changes
 /// nothing in sight. Orca speaks it only from the widget with the focus.
 fn announce(widget: &impl IsA<gtk::Widget>, text: &str) {
-    widget
-        .upcast_ref::<gtk::Widget>()
-        .announce(text, gtk::AccessibleAnnouncementPriority::Medium);
+    big_gtk_kit::announce::announce(
+        widget.upcast_ref::<gtk::Widget>(),
+        text,
+        gtk::AccessibleAnnouncementPriority::Medium,
+    );
 }
 
 /// Start the microphone app's command line beside this program with

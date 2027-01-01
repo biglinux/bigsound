@@ -133,9 +133,8 @@ package() {
     install -Dm755 "${_release}/bigsound"        "${pkgdir}/usr/bin/bigsound"
     install -Dm755 "${_release}/bigsound-app"    "${pkgdir}/usr/bin/bigsound-app"
     install -Dm755 crates/gtk-app/data/biglinux-microphone "${pkgdir}/usr/bin/biglinux-microphone"
-    # The microphone filter's command line and the probe.
-    install -Dm755 -t "${pkgdir}/usr/bin" "${_release}/biglinux-microphone-cli" \
-        "${_release}/biglinux-microphone-probe"
+    # The microphone filter's command line.
+    install -Dm755 -t "${pkgdir}/usr/bin" "${_release}/biglinux-microphone-cli"
 
     # WirePlumber scripts and configuration that run the chain inside the
     # output devices, link the streams chosen for voice cleanup, reopen the

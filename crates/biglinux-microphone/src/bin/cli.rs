@@ -62,7 +62,6 @@ enum Cmd {
     LevelRange,
     AutomaticVolume,
     ListenBack,
-    Profile,
     Defaults,
     Autostart,
     Agc,
@@ -86,7 +85,6 @@ impl Cmd {
             "level-range" => Self::LevelRange,
             "automatic-volume" => Self::AutomaticVolume,
             "listen-back" => Self::ListenBack,
-            "profile" => Self::Profile,
             "defaults" => Self::Defaults,
             "autostart" => Self::Autostart,
             "agc" => Self::Agc,
@@ -114,14 +112,7 @@ impl Cmd {
             Self::LevelRange => published(level_range(&args.collect::<Vec<_>>())),
             Self::AutomaticVolume => published(automatic_volume(&args.collect::<Vec<_>>())),
             Self::ListenBack => listen_back(args.next()),
-            Self::Profile => profile(args.next(), args.next()),
-            Self::Defaults => published(match biglinux_microphone::services::profiles::reset() {
-                Ok(()) => ExitCode::SUCCESS,
-                Err(error) if error.kind() == std::io::ErrorKind::InvalidData => {
-                    settings_unreadable(&error)
-                }
-                Err(error) => io_failed(&error),
-            }),
+            Self::Defaults => published(defaults()),
             Self::Autostart => autostart(),
             Self::Agc => biglinux_microphone::agc::run(),
             Self::Set => published(set_settings(&args.collect::<Vec<_>>())),
@@ -245,14 +236,9 @@ COMMANDS:
                     standard input closes or SIGTERM or Ctrl+C (SIGINT)
                     arrives. On speakers
                     the microphone hears itself: use headphones
-    profile list|save <name>|apply <name>|delete <name>
-                    Scenarios: a whole set of preferences under a name. A
-                    scenario remembers the microphone it wants but never a
-                    calibration, which is a measurement rather than a choice
     defaults        Every shared preference back to what a first start has,
-                    and published; the calibrations, the saved scenarios,
-                    the window's layout and the chains of single microphones
-                    (bigsound reset clears those) stay
+                    and published; the calibrations and the chains of
+                    single microphones (bigsound reset clears those) stay
     models          Print one JSON row per noise model: plugin, label,
                     sample rate and whether that plugin is installed
     autostart       Retire what older releases left, then apply (runs at
@@ -434,7 +420,7 @@ fn io_failed(error: &std::io::Error) -> ExitCode {
 /// the reconcile unit lists it in `RestartPreventExitStatus=`.
 const EXIT_SETTINGS_UNREADABLE: u8 = 17;
 
-/// `error` from [`AppSettings::load_strict`], with
+/// `error` from [`AppSettings::load`], with
 /// [`EXIT_SETTINGS_UNREADABLE`] when the file is damaged.
 fn settings_unreadable(error: &std::io::Error) -> ExitCode {
     if error.kind() == std::io::ErrorKind::InvalidData {
@@ -484,52 +470,27 @@ fn autostart() -> ExitCode {
     )
 }
 
-/// Scenarios: whole sets of preferences under a name.
-///
-/// `apply` is the only verb here that touches audio, and it does it once: one
-/// settings write, one reconcile. Anything that looked like a loop of `set`
-/// calls would be a dozen writes and a dozen chances of an audible gap.
-fn profile(verb: Option<String>, name: Option<String>) -> ExitCode {
-    use biglinux_microphone::services::profiles;
-
-    let verb = verb.unwrap_or_else(|| "list".into());
-    match (verb.as_str(), name) {
-        ("list", _) => {
-            let settings = match AppSettings::load_strict() {
-                Ok(settings) => settings,
-                Err(error) => return settings_unreadable(&error),
-            };
-            match serde_json::to_string(&profiles::list(&settings)) {
-                Ok(json) => {
-                    println!("{json}");
-                    ExitCode::SUCCESS
-                }
-                Err(error) => exit_with_error(&error.to_string()),
-            }
-        }
-        ("save", Some(label)) => published(match profiles::save(&label) {
-            Ok(name) => {
-                println!("{name}");
-                ExitCode::SUCCESS
-            }
-            Err(error) => io_failed(&error),
-        }),
-        ("apply", Some(name)) => published(match profiles::apply(&name) {
-            Ok(applied) => {
-                println!("{}", serde_json::to_string(&applied).unwrap_or_default());
-                ExitCode::SUCCESS
-            }
-            Err(error) => io_failed(&error),
-        }),
-        ("delete", Some(name)) => published(match profiles::delete(&name) {
-            Ok(()) => ExitCode::SUCCESS,
-            Err(error) => io_failed(&error),
-        }),
-        ("save" | "apply" | "delete", None) => {
-            exit_with_error(&format!("profile {verb}: needs a name"))
-        }
-        _ => exit_with_error("profile: use list, save, apply or delete"),
+/// Every shared preference back to what a first start has, in one write. The
+/// calibrations are measurements and stay, and so do the window's notes.
+fn defaults() -> ExitCode {
+    let _settings_lock = match biglinux_microphone::config::storage::SettingsLock::acquire() {
+        Ok(lock) => lock,
+        Err(error) => return io_failed(&error),
+    };
+    let saved = match AppSettings::load_strict() {
+        Ok(settings) => settings,
+        Err(error) => return settings_unreadable(&error),
+    };
+    let first_start = AppSettings {
+        mic_calibration: saved.mic_calibration,
+        ui: saved.ui,
+        ..AppSettings::default()
+    };
+    if let Err(error) = first_start.save() {
+        return exit_with_error(&format!("defaults: {error}"));
     }
+    biglinux_microphone::services::reconcile::apply();
+    ExitCode::SUCCESS
 }
 
 /// How long a pass may run before it gives up on hearing anybody. Long enough to

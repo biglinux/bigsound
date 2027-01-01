@@ -245,12 +245,10 @@ impl Notice {
             // A card off is turned on; any other trade is named.
             if silent.cause == Cause::Off {
                 self.fix.set_label(&tr("Turn on"));
-                // A button names itself after its label by a relation,
-                // which outranks a label, so that goes first.
-                self.fix.reset_relation(gtk::AccessibleRelation::LabelledBy);
-                self.fix.update_property(&[gtk::accessible::Property::Label(
+                big_gtk_kit::accessible::name(
+                    &self.fix,
                     &tr("Turn on {card}").replace("{card}", &naming.name),
-                )]);
+                );
             } else {
                 self.fix
                     .set_label(&tr("Use {profile}").replace("{profile}", profile));

@@ -880,10 +880,7 @@ impl Device {
             (&prompt.speaker, tr("{device} is a speaker")),
             (&prompt.headphone, tr("{device} is headphones")),
         ] {
-            button.reset_relation(gtk::AccessibleRelation::LabelledBy);
-            button.update_property(&[gtk::accessible::Property::Label(
-                &name.replace("{device}", &naming.name),
-            )]);
+            big_gtk_kit::accessible::name(button, &name.replace("{device}", &naming.name));
         }
         let dismissed =
             tr("Dismiss: keep the original sound on {device}").replace("{device}", &naming.name);

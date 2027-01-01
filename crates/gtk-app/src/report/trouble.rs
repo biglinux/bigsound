@@ -17,6 +17,7 @@ use crate::devices::listen_back::ListenBack;
 use crate::naming::naming;
 use crate::silence::{self, FOCUS_SETTINGS, FOCUS_VOLUME, ProgramName};
 use crate::tr;
+use big_gtk_kit::accessible;
 use big_gtk_kit::dialog::Dialog;
 use bigsound_audio::{AudioCommand, GlobalId, Graph};
 use gtk::glib;
@@ -269,13 +270,6 @@ fn advice_row(words: &str) -> gtk::ListBoxRow {
     row
 }
 
-/// Name `button` for a screen reader where its label says less: a button
-/// names itself after its label by a relation, which outranks a label.
-fn name_button(button: &impl IsA<gtk::Accessible>, name: &str) {
-    button.reset_relation(gtk::AccessibleRelation::LabelledBy);
-    button.update_property(&[gtk::accessible::Property::Label(name)]);
-}
-
 /// A row that acts here: what it does, a word about it, and its `button`.
 fn action_row(title: &str, subtitle: &str, button: &impl IsA<gtk::Widget>) -> adw::ActionRow {
     let row = adw::ActionRow::builder()
@@ -308,7 +302,7 @@ fn restart_row(client: &Weak<Client>) -> adw::ActionRow {
         .valign(gtk::Align::Center)
         .css_classes(["suggested-action"])
         .build();
-    name_button(&button, &title);
+    accessible::name(&button, &title);
     let client = client.clone();
     button.connect_clicked(move |button| {
         let (Some(client), button) = (client.upgrade(), button.clone()) else {
@@ -385,7 +379,7 @@ impl InUse {
             .css_classes(["suggested-action"])
             .build();
         let adjust_title = tr("Adjust volume for my voice");
-        name_button(&adjust, &adjust_title);
+        accessible::name(&adjust, &adjust_title);
         let listen = ListenBack::short_button();
         let in_use = Rc::new(InUse {
             test_row: action_row(&tr("Test the sound"), "", &test),
@@ -440,7 +434,7 @@ impl InUse {
                 None => (tr("No output is in use"), tr("Test the sound")),
             };
             self.test_row.set_subtitle(&subtitle);
-            name_button(&self.test, &name);
+            accessible::name(&self.test, &name);
             self.output.replace(output);
         }
         self.test.set_sensitive(self.output.borrow().is_some());
@@ -721,10 +715,7 @@ impl Trouble {
     fn fix_button(self: &Rc<Self>, checked: &Rc<Checked>, fix: &Fix) -> gtk::Button {
         let button = silence::fix_button();
         button.set_label(&fix.label);
-        // A button names itself after its label by a relation, which
-        // outranks a label.
-        button.reset_relation(gtk::AccessibleRelation::LabelledBy);
-        button.update_property(&[gtk::accessible::Property::Label(&fix.name)]);
+        accessible::name(&button, &fix.name);
         let (weak, checked, doing) = (
             Rc::downgrade(self),
             Rc::downgrade(checked),

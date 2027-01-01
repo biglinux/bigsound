@@ -311,19 +311,11 @@ msgid ""
 "Only my voice stopped working on a microphone: it records other voices too."
 msgstr "“仅限我的声音”在某个麦克风上停止工作：该麦克风也会录下其他人的声音。"
 
-msgid ""
-"The microphone's clipping protection stopped working: the microphone records"
-" without protection."
-msgstr "麦克风的削波保护停止工作：麦克风录音时没有保护。"
-
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr "回声消除停止工作：麦克风录音时会带有回声。"
 
 msgid "Noise filter"
 msgstr "降噪"
-
-msgid "Microphone's clipping protection"
-msgstr "麦克风的削波保护"
 
 msgid "Echo removal"
 msgstr "回声消除"

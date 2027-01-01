@@ -366,22 +366,12 @@ msgstr ""
 "„Doar vocea mea” nu mai funcționează pe un microfon: acesta înregistrează și"
 " alte voci."
 
-msgid ""
-"The microphone's clipping protection stopped working: the microphone records"
-" without protection."
-msgstr ""
-"Protecția microfonului împotriva distorsiunii nu mai funcționează: "
-"microfonul înregistrează fără protecție."
-
 msgid "Echo removal stopped working: the microphone records with its echo."
 msgstr ""
 "Eliminarea ecoului nu mai funcționează: microfonul înregistrează cu ecou."
 
 msgid "Noise filter"
 msgstr "Filtru de zgomot"
-
-msgid "Microphone's clipping protection"
-msgstr "Protecția microfonului împotriva distorsiunii"
 
 msgid "Echo removal"
 msgstr "Eliminarea ecoului"

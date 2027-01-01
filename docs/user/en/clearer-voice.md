@@ -77,7 +77,7 @@ bigsound voice stream 85 on
 - `voice remember` and `voice forget` remember and forget a program by the
   name of its executable (`application.process.binary`), as `voice status`
   shows it; WirePlumber then turns the filter on or off.
-- `voice stream` cleans a single sound, such as one tab, until it ends, as
-  the window and the tray applet do.
+- `voice stream` cleans a single sound, such as one tab, until it ends.
+  Closing the window undoes only the choices made in the window.
 - `voice set` accepts `model dfn3|dpdfnet`, `intensity 0..100` and
   `channels stereo|mono`.

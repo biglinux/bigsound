@@ -11,8 +11,9 @@ and fake devices.
 
 ## What each test proves
 
-`scripts/validate.sh` runs the first group, except the scan for private data:
-run `python3 scripts/check-publication.py . --history` too, as CI does.
+`scripts/validate.sh` runs the first group, except `scripts/test-miri.sh` and
+the scan for private data: run `python3 scripts/check-publication.py .
+--history` too, as CI does.
 `BIGSOUND_TEST_SESSION=1` adds the second, which needs `pactl`, `pw-cli`,
 `pw-link`, `pw-dump`, `pw-cat` and `dbus-run-session`. The third needs a hidden
 desktop ([below](#the-window-test)).

@@ -77,7 +77,7 @@ bigsound voice stream 85 on
 - `voice remember` e `voice forget` lembram e esquecem um programa pelo nome
   do executável (`application.process.binary`), como `voice status` o
   mostra; o WirePlumber liga ou desliga o filtro em seguida.
-- `voice stream` limpa um som só, como uma aba, até ele terminar, como fazem
-  a janela e o applet da bandeja.
+- `voice stream` limpa um som só, como uma aba, até ele terminar. Fechar a
+  janela desfaz só as escolhas feitas na janela.
 - `voice set` aceita `model dfn3|dpdfnet`, `intensity 0..100` e
   `channels stereo|mono`.

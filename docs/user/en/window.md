@@ -427,9 +427,9 @@ curve comes back.
 
 **Playing** has one card per program that plays, in the order they
 started, and **Computer alerts** at the end. **Using the microphone** appears when a
-program records, with one card for each. With nothing playing or recording,
-the page shows the **Nothing playing** card, and Computer alerts stays
-below it. In the sidebar, Programs says how many play and how many record:
+program records, with one card for each; it reads **Recording sound** when all
+of them record only what plays. With nothing playing or recording, the page
+shows the **Nothing playing** card, and Computer alerts stays below it. In the sidebar, Programs says how many play and how many record:
 "2 playing · 1 on the microphone".
 
 A Playing card has, on its first line:

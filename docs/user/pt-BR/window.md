@@ -426,9 +426,10 @@ continuam valendo. Desligada ou removida, a curva volta.
 
 **Tocando** tem um cartão por programa que toca, na ordem em que começaram,
 e **Notificações do computador** no fim. **Usando o microfone** aparece quando algum
-programa grava, com um cartão para cada um. Sem nada tocando nem gravando,
-a página mostra o cartão **Nada tocando**, e Notificações do computador continua
-embaixo dele. Na barra lateral, Programas diz quantos tocam e quantos
+programa grava, com um cartão para cada um; o título vira **Gravando o som**
+quando todos gravam só o que toca. Sem nada tocando nem gravando, a página
+mostra o cartão **Nada tocando**, e Notificações do computador continua embaixo
+dele. Na barra lateral, Programas diz quantos tocam e quantos
 gravam: "2 tocando · 1 no microfone".
 
 Um cartão de Tocando tem, na primeira linha:

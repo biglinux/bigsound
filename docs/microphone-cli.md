@@ -153,6 +153,8 @@ stops at 6 s of voice or 20 s of sound and prints one JSON line per step:
 | `failed` | `cause`, and `voice_seconds` or `message` where they apply |
 
 SIGTERM, Ctrl+C or a closed standard input cancels it. The new voice replaces
-the file at once, readable by its owner alone; a recording that fails leaves
-the earlier voice as it was. `voice-print delete` turns `only-my-voice` off
-in every chain before it deletes the file.
+the file at once, readable by its owner alone. A recording that fails leaves
+the earlier voice as it was, except when only the return of the microphones'
+filters failed: the new voice is already saved by then, and `message` says that
+the microphones still play as during the recording. `voice-print delete` turns
+`only-my-voice` off in every chain before it deletes the file.

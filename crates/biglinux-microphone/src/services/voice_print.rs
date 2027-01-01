@@ -121,17 +121,7 @@ fn remove_voice(path: &Path) -> std::io::Result<()> {
 pub fn delete() -> std::io::Result<()> {
     let path =
         voice_file().ok_or_else(|| std::io::Error::other("no data directory holds a voice"))?;
-    // A recording that ends later would put a voice back.
-    let _recording = recording::lock()?;
-    {
-        // Released before publishing: the settings' lock and BigSound's never nest.
-        let _lock = SettingsLock::acquire()?;
-        let mut settings = AppSettings::load()?;
-        if forget_voxlock(&mut settings) {
-            settings.save()?;
-        }
-    }
-    super::mirror::chains_without_voxlock().map_err(|e| {
+    let kept = |e: bigsound_core::Error| {
         let kind = match e {
             bigsound_core::Error::Busy { .. } => std::io::ErrorKind::WouldBlock,
             bigsound_core::Error::Damaged { .. } => std::io::ErrorKind::InvalidData,
@@ -141,7 +131,20 @@ pub fn delete() -> std::io::Result<()> {
             kind,
             format!("the voice is kept, as the microphones could not be told: {e}"),
         )
-    })?;
+    };
+    // A recording that ends later would put a voice back.
+    let _recording = recording::lock()?;
+    // A file that does not read refuses before the shared settings are saved.
+    bigsound_core::state_files::Files::read().map_err(kept)?;
+    {
+        // Released before publishing: the settings' lock and BigSound's never nest.
+        let _lock = SettingsLock::acquire()?;
+        let mut settings = AppSettings::load()?;
+        if forget_voxlock(&mut settings) {
+            settings.save()?;
+        }
+    }
+    super::mirror::chains_without_voxlock().map_err(kept)?;
     remove_voice(&path)
         .map_err(|e| std::io::Error::new(e.kind(), format!("{}: {e}", path.display())))
 }

@@ -513,6 +513,28 @@ fn set_exit_statuses() {
     assert_eq!(std::fs::read(&settings).unwrap(), before);
 }
 
+/// Guards: recovery: a damaged file refuses the whole deletion, the settings
+/// every microphone follows included.
+#[test]
+fn delete_refused_on_damaged_chains() {
+    let dir = tempdir().unwrap();
+    let settings = dir.path().join("biglinux-microphone/settings.json");
+    let chains = dir.path().join("bigsound/microphone-chains.json");
+    for (path, text) in [
+        (&settings, r#"{"noise_reduction":{"only_my_voice":true}}"#),
+        (&chains, "{broken"),
+    ] {
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    }
+    let before = std::fs::read(&settings).unwrap();
+    let out = run(&["voice-print", "delete"], dir.path());
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert_eq!(out.status.code(), Some(17), "{stderr}");
+    assert!(stderr.contains("microphone-chains.json"), "{stderr}");
+    assert_eq!(std::fs::read(&settings).unwrap(), before);
+}
+
 /// A voice deleted during a recording would come back as the recording ends.
 #[test]
 fn delete_refused_while_recording() {

@@ -112,6 +112,12 @@ const fn n(s: &'static str) -> &'static str {
     s
 }
 
+/// `count` in the form `singular` or `plural` takes, with `{count}` filled.
+fn counted(singular: &str, plural: &str, count: usize) -> String {
+    let form = u32::try_from(count).unwrap_or(u32::MAX);
+    gettextrs::ngettext(singular, plural, form).replace("{count}", &count.to_string())
+}
+
 /// Why a change did not happen, in the person's words where they can act
 /// on it; else BigSound's own sentence, or the bus's without the D-Bus
 /// error's name.
@@ -456,10 +462,10 @@ fn about_dialog() -> adw::AboutDialog {
         .application_name("BigSound")
         .application_icon("com.bigcommunity.BigSound")
         .version(bigsound_core::VERSION)
-        .developer_name("BigCommunity Team")
-        .copyright("© 2026 BigCommunity Team")
+        .developer_name("BigLinux Team")
+        .copyright("© 2026 BigLinux Team")
         .license_type(gtk::License::Gpl30)
-        .website("https://communitybig.org")
+        .website("https://www.biglinux.com.br")
         .issue_url("https://github.com/biglinux/bigsound/issues")
         .comments(comments.join("\n\n"))
         .build();
@@ -517,7 +523,7 @@ fn about_dialog() -> adw::AboutDialog {
     // Translator credits added as a regular section so it doesn't get
     // pinned to the top of the Credits page by libadwaita's special
     // handling of `set_translator_credits`. Empty single-line section.
-    about.add_credit_section(Some(&tr("Translation")), &["BigCommunity Team"]);
+    about.add_credit_section(Some(&tr("Translation")), &["BigLinux Team"]);
     add_legal_sections(&about);
     about
 }

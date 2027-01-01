@@ -48,7 +48,7 @@ The `bigsound` package replaces `biglinux-noise-reduction-pipewire` and
 settings already in `~/.config/biglinux-microphone`.
 
 To build and install from source, see
-[CONTRIBUTING.md](CONTRIBUTING.md#build-and-install-from-source).
+[CONTRIBUTING.md](CONTRIBUTING.md#install-your-copy).
 
 ## Use
 
@@ -114,7 +114,7 @@ The guides describe each part in detail:
   model, SOFA files and your own profiles
 - [Voice in programs](docs/user/en/clearer-voice.md)
 - [Diagnosis](docs/user/en/troubleshooting.md): when the sound fails
-- [The microphone filter](docs/microphone/README.md), inside
+- [The microphone's command line](docs/microphone-cli.md)
 
 ## Help
 

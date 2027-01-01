@@ -55,7 +55,7 @@ test("a computer without a microphone is told apart from one unfiltered", () => 
   assert.equal(present({}), true);
 });
 
-// The exit statuses of docs/microphone/cli.md: 16 is a change saved
+// The exit statuses of docs/microphone-cli.md: 16 is a change saved
 // that the microphones do not follow yet (EXIT_UNPUBLISHED). 3 is bigsound's,
 // a choice WirePlumber's scripts read only once restarted.
 test("each exit status of a change has its own outcome", () => {

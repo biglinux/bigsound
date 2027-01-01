@@ -6,10 +6,9 @@
 
 use super::{Verdict, finding_row, rules};
 use crate::audio::Audio;
-use crate::tr;
+use crate::{counted, tr};
 use bigsound_audio::{Cause, Health, StopWatching};
 use bigsound_core::device_rules::{self, Adjustment};
-use gettextrs::ngettext;
 use gtk::prelude::*;
 use gtk::{gio, glib};
 use libadwaita as adw;
@@ -21,11 +20,6 @@ use std::time::Duration;
 /// Long enough for a stutter every few seconds to land inside it, short
 /// enough that nobody walks away.
 const WINDOW: Duration = Duration::from_secs(5);
-
-/// `count` in the form `singular` or `plural` takes, with `{count}` filled.
-fn counted(singular: &str, plural: &str, count: u32) -> String {
-    ngettext(singular, plural, count).replace("{count}", &count.to_string())
-}
 
 /// A time in milliseconds to a tenth: blocks of sound differ by less than
 /// one.
@@ -56,14 +50,14 @@ fn processing_words(
         counted(
             "{name} did not finish {count} block of sound in time",
             "{name} did not finish {count} blocks of sound in time",
-            xruns,
+            xruns as usize,
         )
         .replace("{name}", name)
     };
     let meaning = counted(
         "Each block of sound has {period} to be ready, and at its worst this one used {share} of that. It missed {count} block during the test, and a block that arrives late arrives as a gap.",
         "Each block of sound has {period} to be ready, and at its worst this one used {share} of that. It missed {count} blocks during the test, and a block that arrives late arrives as a gap.",
-        xruns,
+        xruns as usize,
     )
     .replace("{period}", &milliseconds(period_ms))
     .replace("{share}", &percent(share));
@@ -86,7 +80,7 @@ fn words_for(cause: &Cause) -> (Verdict, String, String) {
             counted(
                 "Sound arrived late {count} time during the test. Bluetooth shares its band with Wi-Fi and microwave ovens, so distance and walls change this a lot.",
                 "Sound arrived late {count} times during the test. Bluetooth shares its band with Wi-Fi and microwave ovens, so distance and walls change this a lot.",
-                *xruns,
+                *xruns as usize,
             ),
         ),
         Cause::Device { name, xruns } => (
@@ -95,7 +89,7 @@ fn words_for(cause: &Cause) -> (Verdict, String, String) {
             counted(
                 "The device missed its moment {count} time during the test. Giving it a larger head start costs a little delay and usually stops the clicks.",
                 "The device missed its moment {count} times during the test. Giving it a larger head start costs a little delay and usually stops the clicks.",
-                *xruns,
+                *xruns as usize,
             ),
         ),
         Cause::PowerSave { seconds } => (
@@ -110,7 +104,7 @@ fn words_for(cause: &Cause) -> (Verdict, String, String) {
             counted(
                 "{count} interruption during the test, and no single program or device was behind it. That usually means the whole computer was busy: another program holding the processor, or a disk that stopped answering.",
                 "{count} interruptions during the test, and no single program or device was behind them. That usually means the whole computer was busy: another program holding the processor, or a disk that stopped answering.",
-                *xruns,
+                *xruns as usize,
             ),
         ),
         Cause::Nothing => (

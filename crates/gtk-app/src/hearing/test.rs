@@ -520,12 +520,7 @@ fn summary(hearing: &Hearing, headphone: Option<&Headphone>) -> (String, String)
             tr("One sound was not heard on the right side ({sound}). It may be the volume or how the headphone sits. You can test only that sound again.")
         }
         .replace("{sound}", &band_name(*band)),
-        _ => gettextrs::ngettext(
-            "{count} sound was not heard. It may be the volume or how the headphone sits. You can test only those sounds again.",
-            "{count} sounds were not heard. It may be the volume or how the headphone sits. You can test only those sounds again.",
-            u32::try_from(missed.len()).unwrap_or(u32::MAX),
-        )
-        .replace("{count}", &missed.len().to_string()),
+        _ => crate::counted("{count} sound was not heard. It may be the volume or how the headphone sits. You can test only those sounds again.", "{count} sounds were not heard. It may be the volume or how the headphone sits. You can test only those sounds again.", missed.len()),
     };
     (title, text)
 }
@@ -972,12 +967,11 @@ impl HearingTest {
         run.pages.left.set_text(&if left_tones * TONE_SECONDS < 60 {
             tr("Almost done")
         } else {
-            gettextrs::ngettext(
+            crate::counted(
                 "About {count} minute left",
                 "About {count} minutes left",
-                minutes as u32,
+                minutes,
             )
-            .replace("{count}", &minutes.to_string())
         });
         let under = if count.0 == 7 && count.1 >= 7 {
             tr("One more sound on this side, to check")

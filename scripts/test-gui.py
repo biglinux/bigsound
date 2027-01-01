@@ -3,7 +3,7 @@
 
 Runs inside a hidden Wayland session at least 1200x1000 logical pixels, with
 a private compositor, session bus and accessibility bus; docs/VALIDATION.md
-(Native high-resolution GUI captures) says how to start one. The harness
+(The window test) says what one needs. The harness
 adds test-routing.py's private audio session and XDG directories, so nothing
 reaches the person's display or audio. The window does everything itself,
 Voice included: no BigSound program runs beside it.
@@ -3872,7 +3872,7 @@ def main(args, journeys=None):
     and the window, or the whole suite, in the hidden session."""
     if not os.environ.get('WAYLAND_DISPLAY') or not os.environ.get('GUI_SESSION_RUNTIME'):
         raise SystemExit('Run inside a hidden Wayland session; see docs/VALIDATION.md, '
-                         'Native high-resolution GUI captures')
+                         'The window test')
     source = Path(args.source).resolve()
     target = Path(args.target).resolve()
     capture = Path(args.capture).resolve()

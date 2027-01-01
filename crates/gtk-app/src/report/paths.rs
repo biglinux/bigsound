@@ -44,19 +44,22 @@ fn device_row(
     paths: &[Vec<GlobalId>],
     capturing: bool,
 ) -> adw::ExpanderRow {
-    let count = u32::try_from(paths.len()).unwrap_or(u32::MAX);
     let subtitle = if capturing {
-        gettextrs::ngettext(
+        crate::counted(
             "{count} path starts here",
             "{count} paths start here",
-            count,
+            paths.len(),
         )
     } else {
-        gettextrs::ngettext("{count} path leads here", "{count} paths lead here", count)
+        crate::counted(
+            "{count} path leads here",
+            "{count} paths lead here",
+            paths.len(),
+        )
     };
     let row = adw::ExpanderRow::builder()
         .title(label)
-        .subtitle(subtitle.replace("{count}", &count.to_string()))
+        .subtitle(subtitle)
         .expanded(true)
         .use_markup(false)
         .build();

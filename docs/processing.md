@@ -17,6 +17,14 @@ this document says what you hear and which numbers matter when you tune it.
 Compare effects at a moderate volume and at the same loudness: a louder
 sound seems better even when it is not.
 
+## Limits
+
+The six modules take rates from 8 to 768 kHz and are tested up to 384 kHz; at
+another rate the plugin does not load. A sample that is infinite or not a
+number becomes silence, and one beyond ±16 is held there, before any filter
+keeps it. A control outside its range stops at the end of the range, and one
+that is infinite or not a number takes its default.
+
 ## Changes without clicks
 
 The controls of the six modules change in 20 ms ramps, without clicks. The

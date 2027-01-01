@@ -7,7 +7,7 @@
 //! It draws only when a reading changes what it shows, and runs no timer:
 //! readings arrive while the owner meters the node, the tick falls as they
 //! come, and once it rests on the level a silent reading changes nothing.
-use crate::tr;
+use crate::{n, tr};
 use bigsound_audio::{
     ALMOST_TOO_LOUD_DBFS, CLIP_LEVEL, PEAK_FALL_DB_PER_SECOND, PEAK_HOLD, TOO_LOUD_DBFS, peak_dbfs,
 };
@@ -107,10 +107,10 @@ impl Zone {
 
     pub(crate) fn word(self) -> String {
         tr(match self {
-            Zone::Low => "Low",
-            Zone::Good => "Good level",
-            Zone::AlmostTooLoud => "Almost too loud",
-            Zone::TooLoud => "Too loud",
+            Zone::Low => n("Low"),
+            Zone::Good => n("Good level"),
+            Zone::AlmostTooLoud => n("Almost too loud"),
+            Zone::TooLoud => n("Too loud"),
         })
     }
 

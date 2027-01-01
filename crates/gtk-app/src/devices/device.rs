@@ -74,10 +74,11 @@ fn format_text(format: Option<&AudioFormat>, kind: NodeKind) -> String {
             tr("none, nothing playing")
         };
     };
-    let mut parts = vec![
-        gettextrs::ngettext("{count} channel", "{count} channels", format.channels)
-            .replace("{count}", &format.channels.to_string()),
-    ];
+    let mut parts = vec![crate::counted(
+        "{count} channel",
+        "{count} channels",
+        format.channels as usize,
+    )];
     if let Some(rate) = format.rate {
         // 48 kHz, 44,1 kHz, 22,05 kHz: the digits the rate has, no more.
         let kilohertz = format!("{:.3}", f64::from(rate) / 1000.0);

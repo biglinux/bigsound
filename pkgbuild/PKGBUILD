@@ -243,10 +243,9 @@ package() {
     done < <(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' microphone/po/LINGUAS)
 
     install -Dm644 README.md "${pkgdir}/usr/share/doc/${pkgname}/README.md"
-    # The user guide and the microphone filter's documents, where the
-    # README's links look for them.
+    # The guides where the README's links look for them.
     install -d "${pkgdir}/usr/share/doc/${pkgname}/docs"
-    cp -a docs/user docs/microphone "${pkgdir}/usr/share/doc/${pkgname}/docs/"
+    cp -a docs/user docs/microphone-cli.md "${pkgdir}/usr/share/doc/${pkgname}/docs/"
     install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
     # MIT code the microphone filter carries: model contracts it ported.
     install -Dm644 crates/biglinux-microphone/LICENSE-MIT \

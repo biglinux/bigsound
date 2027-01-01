@@ -144,6 +144,56 @@ through the chain.
 PipeWire loads the plugins of a device graph only from its LADSPA path. So
 the package installs the plugins in `/usr/lib/ladspa`.
 
+## The metadata
+
+Two WirePlumber metadata objects carry everything between the programs and
+the scripts. Every key sits on subject 0, and the values other than single
+words are JSON. The names are constants of `bigsound_core::metadata` and
+`bigsound_core::voice`.
+
+An output's `<key>` is its `node.name`, `::` and the active `Route` of its
+card, such as
+`alsa_output.pci-0000_00_1f.3.analog-stereo::analog-output-headphones`, or
+the `node.name` alone where the card has no `Route` for it. It is the
+`<sink>::<active port>` a PulseAudio client builds. A microphone's key is
+built the same way.
+
+`bigsound-devices` holds what the programs ask for. WirePlumber keeps it
+across restarts. Only BigSound's programs write it, under the lock of the
+files, except for the fault marks, which the script writes too.
+
+| Entry | Value | Read as |
+|---|---|---|
+| `enabled` | `true` or `false` | Processing of the outputs; absent means off |
+| `device.<key>` | `{"graph", "model", "azimuth", "elevation", "voicing", "params", "chosen" or "automatic"}` | What an output plays: `graph` is `chain`, `original` or `limiter`, `params` maps `<node>:<control>` to a value |
+| `output.<key>` | `{"headphone", "speaker"}` | What the person said the output is |
+| `profile.<name>` | an output's entry without `chosen` or `automatic` | The person's own profile under a bundled one's name |
+| `multi-output` | `{"outputs", "sync_ms"}` | [Several outputs at once](#several-outputs-at-once) |
+| `voice.program.<program>` | `1` | A program remembered in **Voice** |
+| `microphone` | `1` | The microphones take their graphs; absent or anything else takes them out |
+| `capture`, `capture.<key>` | `{"graph", "model", "params", "canceller", "fallback", "for-leveling", "calibrating"}` | What every microphone plays, and one with a chain of its own; `graph` is `voice` or `original` |
+| `leveling` | `{"<node.name>": <bool>}` | Microphones whose automatic volume differs from the default: on, except in a pro-audio profile |
+| `echo-cancel` | `{"mode": "auto", "on" or "off"}` | When the echo canceler loads |
+| `canceller-restart` | a new value | Loads the canceler again: its plugin saw the reference arrive late, which only a new load realigns |
+| `voice-filter` | `{"model", "channels", "description", "params"}` | The filter **Voice** sends streams through; `channels` is `mono` or `stereo` |
+| `fault.<label>` | `1` | A failed plugin, by its LADSPA label ([Plugin faults](#plugin-faults)) |
+| `revision` | a count | Written last in each change |
+
+`bigsound` holds what is true now. It does not survive a WirePlumber
+restart, and the script writes all of it but the last three rows.
+
+| Entry | Value | Tells |
+|---|---|---|
+| `scripts` | a number | What the loaded scripts can be asked for ([The chain](#the-chain)) |
+| `device-caps` | the `bigsound.device-caps` section | The limits of each kind of output |
+| `listening` | `{"key", "description", "graph", "automatic", "unknown", "multichannel", "surround", "fault"}` | The default output and what its converter holds: `graph` is `<model>@<azimuth>,<elevation>`, `limiter`, `original`, or `off` while processing is off. Absent while the default is no ALSA or Bluetooth output |
+| `capturing` | `{"<key>": {"graph", "model", "fault", "canceller", "fallback", "calibrating", "hardware_volume"}}` | What each microphone holds: `canceller` when its graph runs in the echo canceler, `fallback` why it is not the graph the person chose. Absent while the microphones' switch is off |
+| `canceller` | `{"loaded", "reason", "fault"}` | Whether the echo canceler is loaded; the reason is `on`, `speakers`, `off`, `headphones`, `fault`, `no-microphone` or `failed` |
+| `cleaning` | `{"loaded", "reason", "fault"}` | Whether the voice filter is loaded; the reason is `chosen`, `none`, `fault` or `failed` |
+| `tap` | `{"node", "token"}` | The output whose sound the window's equalizer reads ([Level meters](#level-meters)) |
+| `voice.stream.<object.serial>` | `1` or `0` | The window's choice for one stream |
+| `voice.kept.<object.serial>` | `1` or `0` | The same, from `bigsound voice stream` |
+
 ## The chain
 
 ```text
@@ -230,6 +280,10 @@ device in use is in Original sound. The Automatic rules pick Original sound
 for a card in the pro-audio profile (`device.profile.pro` on the node),
 unless the person said what it is, for a Bluetooth device in a call, and
 for an output no rule knows.
+
+An output whose only port is mono, as WirePlumber's
+`node.features.audio.mono` makes it, plays the graph with that channel fed
+to every input: the converter would leave the others silent.
 
 An output of more than two channels plays Original sound whatever its entry
 names, and `listening` tells it as `multichannel`. The chain is stereo:
@@ -394,8 +448,8 @@ So BigSound does the routing with its own metadata.
 
 ## The microphone filter
 
-The microphone noise filter lives in the same repository and the same
-package, with its own processes and settings:
+The microphone noise filter, called "the microphone app" in the code, lives in
+the same repository and the same package, with its own processes and settings:
 
 ```text
  BigSound window          Plasma applet   bigsound voice / Voice in Programs
@@ -433,7 +487,11 @@ package, with its own processes and settings:
   microphone hears: not with headphones or a headset, by the form factor or
   the port of the output in use. It captures the default microphone as a
   smart filter (`filter.smart.target`) and reloads when the output, the port
-  or the microphone change, after 500 ms without change. A GTCRN crash
+  or the microphone change, after 500 ms without change, so that it
+  estimates the echo's delay on the new path. A change of WirePlumber's
+  `node.features.audio.*` settings reloads it too: WirePlumber then lays out
+  every stream again, and the canceler's mono streams would keep only the
+  left channel. A GTCRN crash
   brings down WirePlumber, which restarts through its unit. The canary
   counts each load and marks `fault.spa_aec_gtcrn` after two that did not
   run for 5 s, and with the mark the canceler does not load.
@@ -463,8 +521,13 @@ package, with its own processes and settings:
   "Voice in programs"), whether the microphone filter's main switch is on or
   not.
 
-The settings live in `~/.config/biglinux-microphone`. The
-[filter documentation](microphone/README.md) describes each part.
+The settings live in `~/.config/biglinux-microphone/settings.json`, and a lock
+file beside it serializes the writers. A file that does not parse is reported
+and left as it is, and one that names a model the filter does not know plays
+DFN3. Three readings stay apart: what the person saved, what applies (the main
+switch turned off changes nothing saved) and what the graph reports it runs.
+[microphone-cli.md](microphone-cli.md) lists every command, setting and exit
+status of `biglinux-microphone-cli`.
 
 ## The microphones' data loop
 
@@ -555,54 +618,24 @@ without writing anything. Speak uses them, as the ⌄ of each microphone
 uses its own.
 
 The volume of each microphone also belongs to the app, which stores it by
-`node.name`. `biglinux-microphone-cli calibrate [quick|position]
-[<node.name>]` listens to the person speak until it hears 3 seconds of
-voice and the volume has reached the voice's level, with the noise filter
-at 100 % and the voice detector muting what it takes for no voice only
-during the measurement, and writes the volume the microphone ended at. It
-brings the voice's level toward −9 dBFS and never lets the loudest frame,
-held as the meter holds it, past −7 dBFS, one decibel inside "Good level":
-past that the volume only goes down. A pause while the volume still has a
-way to go ends nothing: the pass waits for more voice, 20 seconds at
-most. A gap between words, the detector closing or a frame 20 dB under the
-voice moves nothing; only 1.5 seconds of that quieter voice, counted across
-pauses, are followed as the voice's new level. With the microphones' switch
-`mic` off it plays that filter alone, since the person records without
-effects. It publishes that chain in the microphone's entry marked
-`"calibrating": true`
-and measures once the script echoes the mark in `capturing`, or, when no
-echo comes within 3 seconds (a WirePlumber started before an update), from
-the graph `capturing` tells. A setting saved meanwhile puts the
-microphone's own chain back: the pass fails as a changed meter once the
-script stops echoing the mark, or, when the mirror no longer holds the
-marked entry, before it measures without an echo and at its end. It then
-prints
-`{"step":"measuring","filtered":…}`, false where the microphone's graph
-cannot run (no key in `capturing`, a pro-audio profile, a refused plugin),
-so other sounds count too and the dialog says so. While it listens, it
-prints a line
-`{"step":"listening","voice_seconds":…,"wanted_seconds":3.0,"progress":…}`
-for each tenth of a second of voice or hundredth of the pass done;
-`progress` reaches 1 as the volume is set. `quick`, the default, starts a
-round and sets the everyday volume. `position` measures another
-place the same person speaks from and widens the range the automatic level
-works in. A SIGTERM while the volume is measured cancels it and tries to
-restore the volume. `level-range <min%> <max%>|off [<node.name>]` sets that range by
-hand, and `off` drops it. `automatic-volume on|off [<node.name>]` says
-whether the level daemon moves the volume at all: on until somebody turns it
-off, except for a microphone in a pro-audio profile, and a measurement is
-not required. Without `<node.name>`, the three apply to the default
-microphone. `listen-back <node.name>` plays the
-microphone on the output in use two seconds later, until the command's
-standard input closes or a SIGTERM arrives. In a microphone's ⌄, **Adjust
-volume** runs `calibrate quick` with its `node.name`, **Adjust the volume
-automatically** runs `automatic-volume`, **Keep the volume between two
-limits** writes the range with `level-range`, and **Listen to the microphone** runs
-`listen-back` and closes its input to stop, which also happens when the
-window exits. `microphone_leveling` of `bigsound-core` reads from
-`settings` whether a measurement happened, whether the volume is automatic
-and what the range is. The automatic level follows only the microphone in
-use, while a program records from it.
+`node.name`. `calibrate` listens to the person speak and sets the volume:
+[microphone-cli.md](microphone-cli.md#calibrate) says how it measures and what
+it prints. It publishes the microphone's chain marked `"calibrating": true`
+and measures once the script echoes the mark in `capturing`, or, when no echo
+comes within 3 seconds (a WirePlumber started before an update), from the
+graph `capturing` tells. A setting saved meanwhile puts the microphone's own
+chain back and fails the pass. `level-range` bounds the automatic level by
+hand, `automatic-volume` says whether it moves the volume at all, and
+`listen-back` plays the microphone on the output in use two seconds later.
+The ⌄ of a microphone runs these commands with its `node.name`.
+`microphone_leveling` of `bigsound-core` reads from `settings` whether a
+measurement happened, whether the volume is automatic and what the range is.
+
+The level daemon (`biglinux-microphone-agc.service`) follows only the
+microphone in use, while a program records from it. It sleeps until the graph,
+the settings file or its own audio gives it something to do, reads volume and
+mute from the microphone's `Props` and writes through `wpctl`, so WirePlumber
+keeps the policy of the ALSA mixer.
 
 The voice's loudness is Even out's ride's to set: `processing.lua` turns
 `bigloud:ride` on for each microphone whose volume is automatic, which the app
@@ -683,10 +716,8 @@ browser applies to the sound it already recorded is its own and stays.
 Without `settings.json`, the default settings apply: the DFN3 filter turns
 on for every microphone, also for someone who never had the filter package.
 With noise reduction, the other effects and the automatic volume off, no graph
-loads. The old `mic-biglinux` source no longer
-exists. `bigsound sync` deletes a chosen default microphone that still
-names it, and the filter of each microphone and the AGC state in
-`capturing` whether the voice is filtered.
+loads. `bigsound sync` deletes a chosen default microphone that names
+`mic-biglinux`, a source of earlier releases.
 
 A microphone in a pro-audio profile gets no graph (`bigsound.capture-rules`).
 With the switch off, the script touches the converter of no microphone,
@@ -734,32 +765,19 @@ alone, as chosen. The microphone's entry states the reason in `fallback`
 (`voxlock-plugin-missing` or `voxlock-voice-missing`), which the script
 repeats in `capturing` and the app's `status` shows in `model_fallback`.
 
-`voice-print show` states, in JSON, whether it can be turned on:
-`installed`, `realtime` with `cpu_seconds_per_minute` and `realtime_limit`,
-`voice` and `error`. Real time is measured once, outside the audio. The
-package's `voxlock-isolate` separates 6 s of noise on one thread, and its
-CPU time, read from `/proc`, becomes CPU seconds per minute of sound; up to
-48 counts as real time. The number lives in
-`~/.cache/biglinux-microphone/voxlock-speed.json` with the size and date of
-the plugin, and a package update measures again.
+Whether the computer separates in real time is measured once, outside the
+audio: `voxlock-isolate` of the package separates 6 s of noise on one thread,
+and its CPU time becomes CPU seconds per minute of sound, where up to 48
+counts as real time. The number is kept with the size and date of the plugin,
+so a package update measures again.
 
-`voice-print record <node.name>` records the voice of that microphone,
-without its filters. During the recording the microphone's entry says
-`original` and no microphone plays VoxLock. The publication that follows
-loads the graphs again, which is when the plugin reads the new voice.
-`pw-cat` delivers the sound at 16 kHz. It keeps the 50 ms stretches in
-which the calibration's speech measure hears someone speaking (the peak at
-least 6 dB above the noise, with the rhythm of syllables). A steady noise
-never counts, but another person or a TV counts as voice. It stops at 6 s
-of voice or 20 s of sound, prints one JSON line per step (`preparing`,
-`listening` with `voice_seconds`, `wanted_seconds`, `elapsed_seconds`,
-`limit_seconds` and `too_quiet`, then `saved` or `failed` with `cause`)
-and replaces the file at once, for the owner only (0600, folder 0700),
-without following a link. Less than 3 s of voice fails as
-`voice-too-short` (13). A SIGTERM or a closed standard input cancels
-(`cancelled`, 14). In both cases the previous voice stays. `voice-print
-delete` turns Only my voice off in every chain, the shared one and those of
-each microphone, publishes, and only then deletes the file.
+`voice-print record` records the voice without the microphone's filters: the
+microphone's entry says `original` meanwhile, and no microphone plays VoxLock.
+The publication that follows loads the graphs again, which is when the plugin
+reads the new voice. `voice-print delete` turns Only my voice off in every
+chain and publishes before it deletes the file.
+[microphone-cli.md](microphone-cli.md#voice-print) says what each prints and
+when a recording counts.
 
 A plugin fault follows the path of the others: the
 `fault.voxlock_native_raw` mark, the microphone without a filter, and
@@ -864,9 +882,11 @@ A plugin that brings down PipeWire leaves no file. For that case, the
 script counts in WirePlumber's `bigsound-canary` state, written at once,
 the first time a program is about to record a microphone with the graph,
 and subtracts the count 5 seconds later. Two starts in a row that did not
-reach 5 seconds mark the plugin on the third. When the graph holds an
-optional plugin, Voice Isolator or VoxLock, the mark goes to it, and the
-same holds when it runs in the echo canceler, inside WirePlumber.
+reach 5 seconds mark the plugin on the third. The canceler and the voice
+filter run inside WirePlumber, and their starts count the same way. The
+optional plugins, Voice Isolator and VoxLock, are judged first, once a run
+before any graph loads: the mark goes to one that stopped twice, in a
+microphone's graph or in the canceler's, and every other count goes with it.
 
 ## Where the data lives
 

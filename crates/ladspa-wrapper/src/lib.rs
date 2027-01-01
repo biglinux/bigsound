@@ -101,7 +101,7 @@ const fn default_hint(lower: f32, upper: f32, default: f32) -> i32 {
 }
 
 /// Every BigSound plugin carries the same maker and license.
-const MAKER: &CStr = c"BigCommunity / Leonardo Athayde";
+const MAKER: &CStr = c"BigLinux / Leonardo Athayde";
 const COPYRIGHT: &CStr = c"GPL-3.0-or-later";
 
 // LADSPA C structs

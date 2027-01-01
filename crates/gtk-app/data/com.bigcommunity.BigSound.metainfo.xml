@@ -6,7 +6,7 @@
   <name>BigSound</name>
   <summary>Enhance the sound of your speakers and headphones</summary>
   <developer id="com.bigcommunity">
-    <name>BigCommunity Team</name>
+    <name>BigLinux Team</name>
   </developer>
   <description>
     <p>
@@ -29,7 +29,7 @@
     </ul>
   </description>
   <launchable type="desktop-id">com.bigcommunity.BigSound.desktop</launchable>
-  <url type="homepage">https://communitybig.org</url>
+  <url type="homepage">https://www.biglinux.com.br</url>
   <url type="bugtracker">https://github.com/biglinux/bigsound/issues</url>
   <url type="vcs-browser">https://github.com/biglinux/bigsound</url>
   <screenshots>

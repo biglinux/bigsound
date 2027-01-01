@@ -14,7 +14,7 @@ use crate::equalizer::voice::{VoiceEqualizer, Writes};
 use crate::layout::set_usable;
 use crate::speak::voice_print;
 use crate::stacking::Stacking;
-use crate::tr;
+use crate::{n, tr};
 use big_gtk_kit::dialog::Dialog;
 use bigsound_audio::{GlobalId, Graph, SPECTRUM_BANDS};
 use bigsound_core::metadata::{Capturing, ORIGINAL_GRAPH};
@@ -175,8 +175,8 @@ fn sliders(chain: &Weak<Chain>) -> Vec<Rc<Slider>> {
         )
     };
     vec![
-        slider(INTENSITY, "Intensity"),
-        slider(COMPRESSOR_INTENSITY, "How much to even out (compressor)"),
+        slider(INTENSITY, n("Intensity")),
+        slider(COMPRESSOR_INTENSITY, n("How much to even out (compressor)")),
     ]
 }
 
@@ -204,14 +204,14 @@ fn more_filters(
     };
     more.add_row(&switch(
         &toggles[1],
-        "Even out loud and quiet speech",
-        "Compressor",
+        n("Even out loud and quiet speech"),
+        n("Compressor"),
     ));
     more.add_row(compressor);
     more.add_row(&switch(
         &toggles[2],
-        "Equalizer",
-        "Raises or lowers each part of the voice",
+        n("Equalizer"),
+        n("Raises or lowers each part of the voice"),
     ));
     more.add_row(equalizer);
     more

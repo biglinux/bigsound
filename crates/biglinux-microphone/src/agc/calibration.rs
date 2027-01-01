@@ -77,6 +77,8 @@ struct Pass<'a> {
     /// The volume this pass believes it set. `None` means "unknown", which is
     /// never treated as "unchanged".
     expected: Option<f32>,
+    /// The channels' balance the pass found, which its writes keep.
+    balance: Option<Vec<f32>>,
     /// When the last frame was taken; `None` until the first, since the
     /// capture stream can take seconds to be linked on a busy session.
     last_audio: Option<Instant>,
@@ -115,6 +117,7 @@ impl<'a> Pass<'a> {
             noise_dbfs: -120.0,
             attempted_write: false,
             expected: Some(entry_volume),
+            balance: watch.balance(source),
             last_audio: None,
             last_poll: started,
             last_write: None,
@@ -165,13 +168,7 @@ impl<'a> Pass<'a> {
         {
             return Err(METER_CHANGED.into());
         }
-        let now = read_owned(self.source, self.watch)?;
-        if now.muted
-            || self
-                .expected
-                .is_none_or(|volume| volume_changed(now.volume, volume))
-        {
-            self.expected = None;
+        if self.moved_outside()? {
             return Err("microphone changed before calibration completed".into());
         }
         Ok(())
@@ -217,16 +214,28 @@ impl<'a> Pass<'a> {
             return Ok(());
         }
         self.last_poll = Instant::now();
-        let now = read_owned(self.source, self.watch)?;
-        if now.muted
-            || self
-                .expected
-                .is_none_or(|volume| volume_changed(now.volume, volume))
-        {
-            self.expected = None;
+        if self.moved_outside()? {
             return Err("microphone volume or mute changed outside calibration".into());
         }
         Ok(())
+    }
+
+    /// Whether the microphone is muted, or a channel's volume is not the one
+    /// this pass left; the volume is unknown from then on.
+    fn moved_outside(&mut self) -> Result<bool, String> {
+        let now = read_owned(self.source, self.watch)?;
+        let moved = now.muted
+            || self
+                .expected
+                .is_none_or(|volume| volume_changed(now.volume, volume))
+            || balance_changed(
+                self.watch.balance(self.source).as_deref(),
+                self.balance.as_deref(),
+            );
+        if moved {
+            self.expected = None;
+        }
+        Ok(moved)
     }
 
     /// Fold every event queued since the last tick into the pass; true when

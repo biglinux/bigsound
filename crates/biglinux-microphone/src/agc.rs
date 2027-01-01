@@ -35,7 +35,7 @@ use crate::services::pipewire::{Reading, Source};
 use bigsound_core::metadata::Capturing;
 
 use crate::voice_curve::{Applied, VoiceCurves};
-use control::{PassController, volume_changed};
+use control::{PassController, balance_changed, volume_changed};
 pub(crate) use features::FeatureExtractor;
 use input_level::{InputLevel, Placement};
 use session::WriteResult;
@@ -431,6 +431,9 @@ struct Daemon<'a> {
     /// a new revision reads them again.
     capturing_revision: u64,
     muted: bool,
+    /// Each channel's part of the loudest one, as read last; `None` while
+    /// they are level.
+    balance: Option<Vec<f32>>,
     metering: bool,
     idle_since: Option<Instant>,
     last_audio: Instant,
@@ -776,11 +779,15 @@ impl Daemon<'_> {
         match session::read_owned(self.source, self.watch) {
             Ok(now) => {
                 self.readback_ok = true;
-                if self.muted != now.muted {
+                let balance = self.watch.balance(self.source);
+                if self.muted != now.muted
+                    || balance_changed(balance.as_deref(), self.balance.as_deref())
+                {
                     self.level.interrupt();
                     self.clock.reset();
                 }
                 self.muted = now.muted;
+                self.balance = balance;
                 if volume_changed(now.volume, self.level.volume()) {
                     // While a failed write rests, a new volume may be its own.
                     if self.recover_at.is_none() {
@@ -1043,6 +1050,7 @@ fn drive(
         chain,
         capturing_revision: revision,
         muted: now_at.muted,
+        balance: watch.balance(&source),
         metering: false,
         idle_since: Some(now),
         last_audio: now,

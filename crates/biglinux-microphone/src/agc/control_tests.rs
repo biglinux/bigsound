@@ -194,6 +194,15 @@ fn invalid_volume_refused_readback_quantized() {
     }
     assert!(!volume_changed(0.21, 0.21));
     assert!(volume_changed(0.22, 0.21));
+    let (left_low, left_lower) = ([0.6, 1.0], [0.4, 1.0]);
+    assert!(balance_changed(Some(&left_lower), Some(&left_low)));
+    assert!(balance_changed(Some(&[1.0, 0.6]), Some(&left_low)));
+    assert!(balance_changed(None, Some(&left_low)));
+    assert!(balance_changed(Some(&left_low), None));
+    // A write rounds each channel apart, and a hundredth passes for level.
+    assert!(!balance_changed(Some(&[0.605, 1.0]), Some(&left_low)));
+    assert!(!balance_changed(Some(&[0.985, 1.0]), None));
+    assert!(!balance_changed(None, None));
 }
 
 #[test]

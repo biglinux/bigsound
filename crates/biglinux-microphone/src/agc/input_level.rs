@@ -347,6 +347,14 @@ impl InputLevel {
         Ok(())
     }
 
+    /// A person moved one channel against the others: the levels heard before
+    /// say nothing of a voice from now on.
+    pub(super) fn rebalanced(&mut self, volume: f32, software_db: f64) -> Result<(), String> {
+        self.interrupt();
+        self.loudest = LoudestSpeech::default();
+        self.moved(volume, software_db)
+    }
+
     /// A write left the volume at `volume`.
     pub(super) fn written(&mut self, volume: f32, software_db: f64) -> Result<(), String> {
         self.settle(valid(volume)?, software_db);

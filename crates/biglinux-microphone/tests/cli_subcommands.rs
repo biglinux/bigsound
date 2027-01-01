@@ -503,26 +503,32 @@ fn set_exit_statuses() {
     assert_eq!(std::fs::read(&settings).unwrap(), before);
 }
 
-/// Guards: recovery: a damaged file refuses the whole deletion, the settings
-/// every microphone follows included.
+/// Guards: recovery: chains that do not read, the whole file or one microphone's, stop the
+/// deletion before the shared settings are saved.
 #[test]
 fn delete_refused_on_damaged_chains() {
-    let dir = tempdir().unwrap();
-    let settings = dir.path().join("biglinux-microphone/settings.json");
-    let chains = dir.path().join("bigsound/microphone-chains.json");
-    for (path, text) in [
-        (&settings, r#"{"noise_reduction":{"only_my_voice":true}}"#),
-        (&chains, "{broken"),
+    let one = r#"{"version":2,"microphones":{"mic0":{"noise_reduction":"x"}}}"#;
+    for (broken, status, named) in [
+        ("{broken", 17, "microphone-chains.json"),
+        (one, 1, "the settings of microphone mic0"),
     ] {
-        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-        std::fs::write(path, text).unwrap();
+        let dir = tempdir().unwrap();
+        let settings = dir.path().join("biglinux-microphone/settings.json");
+        let chains = dir.path().join("bigsound/microphone-chains.json");
+        for (path, text) in [
+            (&settings, r#"{"noise_reduction":{"only_my_voice":true}}"#),
+            (&chains, broken),
+        ] {
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, text).unwrap();
+        }
+        let before = std::fs::read(&settings).unwrap();
+        let out = run(&["voice-print", "delete"], dir.path());
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        assert_eq!(out.status.code(), Some(status), "{stderr}");
+        assert!(stderr.contains(named), "{stderr}");
+        assert_eq!(std::fs::read(&settings).unwrap(), before, "{broken}");
     }
-    let before = std::fs::read(&settings).unwrap();
-    let out = run(&["voice-print", "delete"], dir.path());
-    let stderr = String::from_utf8_lossy(&out.stderr);
-    assert_eq!(out.status.code(), Some(17), "{stderr}");
-    assert!(stderr.contains("microphone-chains.json"), "{stderr}");
-    assert_eq!(std::fs::read(&settings).unwrap(), before);
 }
 
 /// A voice deleted during a recording would come back as the recording ends.

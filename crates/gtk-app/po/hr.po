@@ -1728,8 +1728,8 @@ msgstr "Prilagođavaj glasnoću automatski"
 msgid "Keep the volume between two limits"
 msgstr "Drži glasnoću između dvije granice"
 
-msgid "While it is automatic, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
-msgstr "Pri automatskom prilagođavanju glasnoća ne prelazi 100 %, a na mikrofonu bez vlastite kontrole glasnoće ostaje na 100 %"
+msgid "With BigSound's filters, the automatic volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
+msgstr "Uz filtre BigSounda automatska glasnoća ne prelazi 100 %, a na mikrofonu bez vlastite kontrole glasnoće ostaje na 100 %"
 
 msgid "Keeps your voice at an even loudness"
 msgstr "Održava vaš glas na ujednačenoj glasnoći"

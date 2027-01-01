@@ -25,4 +25,4 @@ The Brazilian Portuguese versions of the user guides are in
 | [processing.md](processing.md) | What each module does to the sound and the numbers that matter |
 | [VALIDATION.md](VALIDATION.md) | What each test proves and how to repeat the measurements |
 | [ICON-DESIGN.md](ICON-DESIGN.md) | What the icon shows and its files |
-| [microphone/README.md](microphone/README.md) | The microphone noise filter: processes, applet, tests and model research |
+| [microphone/README.md](microphone/README.md) | The microphone noise filter: processes, applet and tests |

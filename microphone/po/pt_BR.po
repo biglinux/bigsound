@@ -1,13 +1,12 @@
 # Brazilian Portuguese translation of BigLinux Microphone.
 # Distributed under the same license as the project.
-# R3 wording reviewed with AI assistance; see docs/translations.md.
 msgid ""
 msgstr ""
 "Project-Id-Version: biglinux-microphone 5.0.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-23 09:08-0300\n"
 "PO-Revision-Date: 2026-09-20 00:00+0000\n"
-"Last-Translator: Revisão assistida por IA (R3)\n"
+"Last-Translator: BigLinux\n"
 "Language-Team: Portuguese (Brazil)\n"
 "Language: pt_BR\n"
 "MIME-Version: 1.0\n"

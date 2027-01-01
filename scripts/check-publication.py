@@ -21,6 +21,12 @@ RULES = {
     'legal-case-number': rb'\b\d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}\b',
     'brazilian-person-id': rb'\b\d{3}\.\d{3}\.\d{3}-\d{2}\b',
 }
+# Asked of the tree alone: the published history holds one and stays as it is.
+TREE_RULES = {
+    'private-network-address': rb'\b(?:192\.168|10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}\b',
+}
+# Their tests prove that such an address leaves the support report.
+ADDRESS_FIXTURES = {'crates/core/src/redact.rs', 'crates/core/src/assistant.rs'}
 PATTERNS = {key: re.compile(value) for key, value in RULES.items()}
 AI_IDENTITY = re.compile(rb'(?i)\b(?:clau' + rb'de|anthro' + rb'pic|codex|openai)\b')
 
@@ -44,7 +50,11 @@ def scan(root, history):
         if not path.is_file():
             continue
         files += 1
-        for rule in matches(path.read_bytes()):
+        data = path.read_bytes()
+        found = matches(data) + [name for name, pattern in TREE_RULES.items() if re.search(pattern, data)]
+        if entry.decode() in ADDRESS_FIXTURES:
+            found = [rule for rule in found if rule != 'private-network-address']
+        for rule in found:
             findings.append({'scope': 'working-tree', 'path': entry.decode(), 'rule': rule})
     commits = blobs = 0
     if history:

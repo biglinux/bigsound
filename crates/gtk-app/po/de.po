@@ -1760,8 +1760,8 @@ msgstr "Lautstärke automatisch anpassen"
 msgid "Keep the volume between two limits"
 msgstr "Lautstärke zwischen zwei Grenzen halten"
 
-msgid "While it is automatic, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
-msgstr "Bei automatischer Anpassung steigt die Lautstärke nicht über 100 % und bleibt bei einem Mikrofon ohne eigenen Lautstärkeregler auf 100 %"
+msgid "With BigSound's filters, the automatic volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
+msgstr "Mit den Filtern von BigSound steigt die automatische Lautstärke nicht über 100 % und bleibt bei einem Mikrofon ohne eigenen Lautstärkeregler auf 100 %"
 
 msgid "Keeps your voice at an even loudness"
 msgstr "Hält Ihre Stimme gleichmäßig laut"

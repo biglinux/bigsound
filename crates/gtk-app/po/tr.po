@@ -1730,8 +1730,8 @@ msgstr "Ses düzeyini otomatik ayarla"
 msgid "Keep the volume between two limits"
 msgstr "Ses düzeyini iki sınır arasında tut"
 
-msgid "While it is automatic, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
-msgstr "Otomatik ayarda ses düzeyi %100'ün üzerine çıkmaz ve kendi ses düzeyi denetimi olmayan mikrofonlarda %100'de kalır"
+msgid "With BigSound's filters, the automatic volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
+msgstr "BigSound filtreleriyle otomatik ses düzeyi %100'ün üzerine çıkmaz ve kendi ses düzeyi denetimi olmayan mikrofonlarda %100'de kalır"
 
 msgid "Keeps your voice at an even loudness"
 msgstr "Sesinizi dengeli bir düzeyde tutar"

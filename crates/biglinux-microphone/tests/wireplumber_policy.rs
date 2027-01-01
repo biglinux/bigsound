@@ -209,7 +209,6 @@ fn main_pkgbuild_installs_wireplumber_files() {
         "docs/user/en/troubleshooting.md",
         "docs/user/pt-BR/troubleshooting.md",
         "docs/microphone/README.md",
-        "docs/microphone/research/denoise-decision.md",
     ] {
         assert!(docs.join(document).is_file(), "{document} is not installed");
     }

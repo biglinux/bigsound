@@ -78,30 +78,10 @@ hold steady, so run them before you push.
 [docs/VALIDATION.md](docs/VALIDATION.md) describes what each test proves,
 the window test (`scripts/test-gui.py`) and how to repeat the measurements.
 
-## Build and install from source
+## Install your copy
 
-To install your copy for your user only, without sudo:
-
-```sh
-./scripts/install.sh
-```
-
-The installer builds the workspace and puts the plugins in
-`~/.local/lib/ladspa`, the WirePlumber scripts in
-`~/.local/share/wireplumber/scripts/bigsound/` and, for the microphone
-filter, `~/.local/share/wireplumber/scripts/biglinux/`, and the
-configuration in `~/.config/wireplumber/wireplumber.conf.d/`. The commands
-go to `~/.local/bin`: `bigsound`, `bigsound-app` and the microphone filter's
-`biglinux-microphone-cli` and `biglinux-microphone-probe`.
-
-PipeWire loads the plugins of a device graph only from its LADSPA path. So
-the installer adds `~/.local/lib/ladspa` to that path in
-`~/.config/environment.d/60-bigsound-ladspa.conf`. It installs and enables
-the `bigsound-sync.service`, `bigsound-faults.path` and
-`biglinux-microphone.service` units (with the level daemon's, which the
-microphone filter starts) in
-`~/.config/systemd/user` and shows how to restart PipeWire and
-WirePlumber, without restarting them.
+BigSound installs as a package: it owns plugins, WirePlumber scripts, ALSA
+configuration and user units that have to match.
 
 The `pkgbuild/PKGBUILD` recipe downloads the code from
 `github.com/biglinux/bigsound`, not from your copy: a `makepkg` in
@@ -224,7 +204,7 @@ The microphone filter has more parts outside the crates:
 |---|---|
 | `microphone/applet` | The Plasma tray applet, the status icons and its test |
 | `microphone/po` | The catalogs of the `biglinux-microphone` domain, for the applet and the name of the voice filter's output, separate from BigSound's; `LINGUAS` lists the reviewed ones, which the package installs |
-| `scripts/microphone` | The translation tools with their tests, the filter's Miri run and the model measurement bench (`calibrate/`, with a crate of its own outside the workspace) |
+| `scripts/microphone` | The translation tools with their tests, and the filter's Miri run |
 | `docs/microphone` | The filter's documentation |
 
 To update the microphone catalogs after changing a text, run

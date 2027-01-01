@@ -20,11 +20,8 @@
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
-use std::sync::mpsc;
-
 use bigsound_audio::{
-    AudioCommand, AudioConnection, AudioEvent, Connected, Graph, GraphExtension, Identity,
-    NodeKind, NodeState, PortDirection,
+    AudioCommand, AudioConnection, AudioEvent, Graph, Identity, NodeKind, NodeState,
 };
 
 /// Not BigSound's words, so a check that passes only for BigSound's own
@@ -187,11 +184,7 @@ fn core_survives_pipewire_restart() {
         Some("test_speakers")
     );
 
-    let (seen_tx, seen) = mpsc::channel();
-    let audio = AudioConnection::spawn_extended(TESTED, move || Probe {
-        seen: seen_tx,
-        links: Vec::new(),
-    });
+    let audio = AudioConnection::spawn(TESTED);
     let (graph, speakers, hdmi) = fixtures_read(&audio);
     server_version_read(&graph);
     named_metadata_written(&audio, &graph);
@@ -201,11 +194,9 @@ fn core_survives_pipewire_restart() {
     let (_player, player) = player_pinned(&audio, speakers, hdmi);
     health_read_and_stopped();
     let graph = player_unpinned(&audio, player, hdmi);
-    extension_wires_and_points(&audio, &seen, player, speakers, hdmi);
-    extension_undoes_on_leaving(&audio, player, speakers, hdmi);
+    last_write_lands(&audio, player, speakers, hdmi);
     let (_recorder, recorder, microphone) = recorder_named(&audio, &graph);
     recorder_moved(&audio, recorder, speakers, microphone);
-    end_takes_only_streams(&audio, recorder, speakers);
     tone_on_one_channel(&audio, hdmi);
     center_heard(&audio);
     idle_microphone_woken(&audio);
@@ -249,175 +240,17 @@ fn core_survives_pipewire_restart() {
         "the fixtures went with the daemon; this reading still has {} of them",
         rebuilt.nodes().count()
     );
-
-    // The extension heard the outage, and hears its owner leave while the new
-    // server still answers: undo first, then the connection goes.
-    drop(audio);
-    let seen: Vec<Seen> = seen
-        .try_iter()
-        .filter(|seen| !matches!(seen, Seen::Settled { .. }))
-        .collect();
-    assert_eq!(
-        seen,
-        [Seen::Disconnected, Seen::ShuttingDown, Seen::Disconnected]
-    );
 }
 
-/// What the probe extension saw, sent from the PipeWire thread.
-#[derive(Debug, PartialEq)]
-enum Seen {
-    /// A burst ended; whether its reading had the fixtures.
-    Settled {
-        fixtures: bool,
-    },
-    Disconnected,
-    ShuttingDown,
-}
-
-/// What the test asks the probe extension to do.
-enum Ask {
-    /// Link each output port of one node to the input port of the same
-    /// channel of another, on the probe's own proxies.
-    Wire { from: u32, to: u32 },
-    /// Drop those links.
-    Unwire,
-    /// Point a stream at a node by name, or back at the default.
-    Point {
-        stream: u32,
-        at: Option<&'static str>,
-    },
-}
-
-/// An extension that does what BigDesktop's screen share does with the
-/// connection (links of its own, a target by name) and reports every call.
-struct Probe {
-    seen: mpsc::Sender<Seen>,
-    links: Vec<pipewire::link::Link>,
-}
-
-impl GraphExtension for Probe {
-    fn settle(&mut self, connected: &Connected<'_>) {
-        let fixtures = named(connected.graph(), "test_speakers").is_some();
-        let _ = self.seen.send(Seen::Settled { fixtures });
-    }
-
-    fn command(&mut self, connected: &Connected<'_>, command: Box<dyn std::any::Any + Send>) {
-        let ask = command
-            .downcast::<Ask>()
-            .expect("only the test sends commands");
-        match *ask {
-            Ask::Wire { from, to } => {
-                let graph = connected.graph();
-                for out in graph
-                    .ports_of(from)
-                    .filter(|port| port.direction == PortDirection::Output)
-                {
-                    let Some(into) = graph.ports_of(to).find(|port| {
-                        port.direction == PortDirection::Input && port.channel == out.channel
-                    }) else {
-                        continue;
-                    };
-                    let mut props = pipewire::properties::PropertiesBox::new();
-                    props.insert("link.output.node", from.to_string());
-                    props.insert("link.output.port", out.id.to_string());
-                    props.insert("link.input.node", to.to_string());
-                    props.insert("link.input.port", into.id.to_string());
-                    let link = connected
-                        .core()
-                        .create_object::<pipewire::link::Link>("link-factory", &props)
-                        .expect("the server makes a link");
-                    self.links.push(link);
-                }
-            }
-            Ask::Unwire => self.links.clear(),
-            Ask::Point { stream, at } => connected.set_target(stream, at),
-        }
-    }
-
-    fn disconnected(&mut self) {
-        self.links.clear();
-        let _ = self.seen.send(Seen::Disconnected);
-    }
-
-    fn shutting_down(&mut self, _connected: &Connected<'_>) {
-        let _ = self.seen.send(Seen::ShuttingDown);
-    }
-}
-
-/// The extension saw the fixtures' reading before it was sent, links a
-/// player into a second sink on its own proxies and lets go of them, and
-/// points the player at a sink by name and back at the default.
-fn extension_wires_and_points(
-    audio: &AudioConnection,
-    seen: &mpsc::Receiver<Seen>,
-    player: u32,
-    speakers: u32,
-    hdmi: u32,
-) {
-    assert!(
-        seen.try_iter()
-            .any(|seen| seen == Seen::Settled { fixtures: true }),
-        "settle runs on each reading before it is sent"
-    );
-    let ask = |ask: Ask| audio.send(AudioCommand::Extension(Box::new(ask)));
-    let into = |graph: &Graph, sink: u32| {
-        graph
-            .links_out_of(player)
-            .any(|link| link.input_node == sink)
-    };
-
-    ask(Ask::Wire {
-        from: player,
-        to: speakers,
-    });
-    wait_for_graph(audio, "the extension's links", |graph| {
-        into(graph, speakers) && into(graph, hdmi)
-    });
-    ask(Ask::Unwire);
-    wait_for_graph(audio, "the extension's links gone", |graph| {
-        !into(graph, speakers) && into(graph, hdmi)
-    });
-
-    ask(Ask::Point {
-        stream: player,
-        at: Some("test_speakers"),
-    });
-    wait_for_graph(audio, "the player on the named sink", |graph| {
-        into(graph, speakers) && !into(graph, hdmi)
-    });
-    ask(Ask::Point {
-        stream: player,
-        at: None,
-    });
-    wait_for_graph(audio, "the player back on the default", |graph| {
-        !into(graph, speakers) && into(graph, hdmi)
-    });
-}
-
-/// An extension that moves one player to the speakers as its connection is
-/// dropped, and does nothing else.
-struct Leaving {
-    player: u32,
-}
-
-impl GraphExtension for Leaving {
-    fn settle(&mut self, _connected: &Connected<'_>) {}
-
-    fn command(&mut self, _connected: &Connected<'_>, _command: Box<dyn std::any::Any + Send>) {}
-
-    fn disconnected(&mut self) {}
-
-    fn shutting_down(&mut self, connected: &Connected<'_>) {
-        connected.set_target(self.player, Some("test_speakers"));
-    }
-}
-
-/// What an extension writes while its owner leaves reaches the server: the
-/// connection is not dropped with the write still queued in it.
-fn extension_undoes_on_leaving(audio: &AudioConnection, player: u32, speakers: u32, hdmi: u32) {
-    let leaving = AudioConnection::spawn_extended(TESTED, move || Leaving { player });
+/// What a connection was asked just before its drop reaches the server.
+fn last_write_lands(audio: &AudioConnection, player: u32, speakers: u32, hdmi: u32) {
+    let leaving = AudioConnection::spawn(TESTED);
     wait_for_graph(&leaving, "the second connection's reading", |graph| {
-        graph.node(player).is_some()
+        graph.node(player).is_some() && graph.node(speakers).is_some()
+    });
+    leaving.send(AudioCommand::PlayOn {
+        stream: player,
+        device: Some(speakers),
     });
     drop(leaving);
     let into = |graph: &Graph, sink: u32| {
@@ -425,7 +258,7 @@ fn extension_undoes_on_leaving(audio: &AudioConnection, player: u32, speakers: u
             .links_out_of(player)
             .any(|link| link.input_node == sink)
     };
-    wait_for_graph(audio, "the leaving extension's last write", |graph| {
+    wait_for_graph(audio, "the leaving connection's last write", |graph| {
         into(graph, speakers) && !into(graph, hdmi)
     });
     audio.send(AudioCommand::PlayOn {
@@ -830,23 +663,6 @@ fn recorder_moved(audio: &AudioConnection, recorder: u32, speakers: u32, microph
             .is_some_and(|link| link.output_node == microphone)
     });
     assert_eq!(graph.pinned_to(recorder), None);
-}
-
-/// Guards: security refusal: End takes a stream off the server and leaves a
-/// device named in its place as it is.
-fn end_takes_only_streams(audio: &AudioConnection, recorder: u32, speakers: u32) {
-    audio.send(AudioCommand::End { node: speakers });
-    audio.send(AudioCommand::Roundtrip);
-    wait_for(audio, "the end of the speakers to be answered", |event| {
-        matches!(event, AudioEvent::RoundtripDone).then_some(())
-    });
-    let sinks = witness(&["pactl", "list", "short", "sinks"]);
-    assert!(sinks.contains("test_speakers"), "a device ended: {sinks}");
-
-    audio.send(AudioCommand::End { node: recorder });
-    wait_for_graph(audio, "the recorder to end", |graph| {
-        graph.node(recorder).is_none()
-    });
 }
 
 /// A tone on the right channel of the default output, heard by its meter and

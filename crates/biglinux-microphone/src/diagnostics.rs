@@ -259,23 +259,13 @@ fn aec_reference_state(graph: &[Value]) -> AecReference {
 /// packaged script installed by pacman from running.
 fn check_wireplumber_script(report: &mut Report) {
     let packaged = Path::new(WP_PACKAGED_LUA).exists();
-    let user_copy = user_local_wp_script_override();
-    // scripts/install.sh puts the only copy in the user's folder.
-    if !packaged && let Some(path) = &user_copy {
-        report.check(
-            "AEC routing script installed",
-            true,
-            &path.display().to_string(),
-        );
-        return;
-    }
     report.check(
         "packaged AEC routing script installed",
         packaged,
         WP_PACKAGED_LUA,
     );
 
-    if let Some(override_path) = user_copy {
+    if let Some(override_path) = user_local_wp_script_override() {
         let read = |path: &Path| big_os_kit::file_io::read_bounded(path, 512 * 1024);
         let same = match (read(Path::new(WP_PACKAGED_LUA)), read(&override_path)) {
             (Ok(a), Ok(b)) => a == b,

@@ -56,9 +56,8 @@ impl std::error::Error for ToolError {}
 
 /// The BigSound program `name` beside the running executable, by absolute
 /// path and without a `PATH` lookup. Every BigSound program is installed in
-/// one directory (`/usr/bin`, or `~/.local/bin` by `install.sh`) and built
-/// into one (`target/release`), so the window, the command and the tests
-/// all find it there.
+/// one directory (`/usr/bin`) and built into one (`target/release`), so the
+/// window, the command and the tests all find it there.
 ///
 /// # Errors
 ///

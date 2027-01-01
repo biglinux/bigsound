@@ -1729,8 +1729,8 @@ msgstr "Säädä äänenvoimakkuutta automaattisesti"
 msgid "Keep the volume between two limits"
 msgstr "Pidä äänenvoimakkuus kahden rajan välissä"
 
-msgid "While it is automatic, the volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
-msgstr "Automaattisessa säädössä äänenvoimakkuus ei nouse yli 100 %:n, ja mikrofonissa, jolla ei ole omaa äänenvoimakkuuden säätöä, se pysyy 100 %:ssa"
+msgid "With BigSound's filters, the automatic volume goes no higher than 100%, and stays at 100% on a microphone with no volume control of its own"
+msgstr "BigSoundin suodattimia käytettäessä automaattinen äänenvoimakkuus ei nouse yli 100 %:n, ja mikrofonissa, jolla ei ole omaa äänenvoimakkuuden säätöä, se pysyy 100 %:ssa"
 
 msgid "Keeps your voice at an even loudness"
 msgstr "Pitää puheäänesi tasaisen voimakkaana"

@@ -281,7 +281,6 @@ mod tests {
         assert!(!tuned(|_| {}));
         assert!(tuned(|nr| nr.min_snr_override_db = Some(-10.0)));
         assert!(tuned(|nr| nr.post_filter_beta = 0.02));
-        assert!(tuned(|nr| nr.startup_mute_ms = 0));
         assert!(!tuned(|nr| {
             nr.post_filter_beta = 0.02;
             nr.model = crate::config::NoiseModel::Dpdfnet;

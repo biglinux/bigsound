@@ -312,6 +312,7 @@ mod tests {
             .and_then(|file| file.set_len(COVER_BYTES_LIMIT))
             .expect("a sparse file");
         let fifo = dir.join("fifo.png");
+        #[expect(clippy::disallowed_methods, reason = "mkfifo waits for nothing")]
         let made = std::process::Command::new("mkfifo")
             .arg(&fifo)
             .status()

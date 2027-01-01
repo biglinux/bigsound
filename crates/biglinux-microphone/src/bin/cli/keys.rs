@@ -45,7 +45,7 @@ const fn of_chain(name: &'static str, write: Write) -> Key {
     }
 }
 
-static KEYS: [Key; 28] = [
+static KEYS: [Key; 27] = [
     shared(chain::SWITCH, |name, value, settings| {
         settings.set_microphone_enabled(on_or_off(name, value)?);
         Ok(())
@@ -84,13 +84,6 @@ static KEYS: [Key; 28] = [
             })?;
             Some(gate)
         };
-        Ok(())
-    }),
-    shared(chain::DFN3_STARTUP_MUTE, |_, value, settings| {
-        settings.noise_reduction.startup_mute_ms =
-            parsed(value, |v| *v <= 1000).ok_or_else(|| {
-                exit_with_error("dfn-startup-mute: 0..1000 ms; activation-only, requires reload")
-            })?;
         Ok(())
     }),
     of_chain(chain::INTENSITY, |name, value, settings| {
@@ -432,7 +425,6 @@ mod tests {
         let mut settings = AppSettings::default();
         settings.noise_reduction.min_snr_override_db = Some(-10.0);
         settings.noise_reduction.post_filter_beta = 0.02;
-        settings.noise_reduction.startup_mute_ms = 0;
         for (name, value) in chain::DFN3_RECOMMENDED {
             assert!(set(name, value, &mut settings), "{name}");
         }

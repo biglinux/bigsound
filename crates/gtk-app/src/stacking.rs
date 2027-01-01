@@ -1,9 +1,9 @@
 //! Holds a toggle group and stacks its choices while a line of them does not
 //! fit, as with large text: a line too short cuts the words that tell one
 //! choice from the next.
-use gtk::glib;
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
+use gtk::{gdk, glib};
 use libadwaita as adw;
 use std::cell::{Cell, OnceCell};
 
@@ -22,6 +22,25 @@ mod imp {
         const NAME: &'static str = "BigSoundStacking";
         type Type = super::Stacking;
         type ParentType = gtk::Widget;
+
+        fn class_init(class: &mut Self::Class) {
+            // The list around a row takes Up and Down for its rows before
+            // the window can move the focus with them.
+            for (key, way) in [
+                (gdk::Key::Up, gtk::DirectionType::Up),
+                (gdk::Key::Down, gtk::DirectionType::Down),
+            ] {
+                class.add_binding(key, gdk::ModifierType::empty(), move |stacking| {
+                    let choices = stacking.imp().choices();
+                    let stacked = choices.orientation() == gtk::Orientation::Vertical;
+                    if stacked && choices.child_focus(way) {
+                        glib::Propagation::Stop
+                    } else {
+                        glib::Propagation::Proceed
+                    }
+                });
+            }
+        }
     }
 
     impl ObjectImpl for Stacking {
@@ -65,6 +84,13 @@ mod imp {
                 });
             }
         }
+
+        fn system_setting_changed(&self, setting: &gtk::SystemSetting) {
+            self.parent_system_setting_changed(setting);
+            // Another text size: the next allocation lays the line out again
+            // and reads its new width.
+            self.line.set(0);
+        }
     }
 }
 
@@ -86,5 +112,44 @@ impl Stacking {
             .set(choices.clone())
             .expect("a new widget holds none");
         stacking
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    #[ignore = "needs a display: run the test binary under a hidden Wayland session with --ignored"]
+    fn choices_follow_the_text_size() {
+        adw::init().expect("a display");
+        let choices = adw::ToggleGroup::new();
+        for label in ["Light", "High quality", "Maximum"] {
+            choices.add(adw::Toggle::builder().label(label).build());
+        }
+        let line = gtk::Box::builder().width_request(400).build();
+        line.append(&Stacking::new(&choices));
+        let window = gtk::Window::builder()
+            .default_width(400)
+            .resizable(false)
+            .child(&line)
+            .build();
+        window.present();
+        let settings = gtk::Settings::default().expect("a display");
+        let usual = settings.gtk_xft_dpi();
+        for (scale, laid_out) in [
+            (1, gtk::Orientation::Horizontal),
+            (3, gtk::Orientation::Vertical),
+            (1, gtk::Orientation::Horizontal),
+        ] {
+            settings.set_gtk_xft_dpi(usual * scale);
+            let context = glib::MainContext::default();
+            context.block_on(glib::timeout_future(std::time::Duration::from_millis(500)));
+            assert_eq!(
+                choices.orientation(),
+                laid_out,
+                "text {scale} times its size"
+            );
+        }
     }
 }

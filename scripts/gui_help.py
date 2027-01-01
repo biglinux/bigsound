@@ -13,16 +13,9 @@ import private_session
 
 gi.require_version('Atspi', '2.0')
 from gi.repository import Atspi, GLib
-from gui_atspi import (
-    accessible,
-    accessibles,
-    actionable,
-    click,
-    press,
-    wait_for,
-)
+from gui_atspi import accessible, accessibles, actionable, box, is_inside, open_row, press, wait_for
+from gui_session import SINK
 
-SINK = 'alsa_output.fake_internal.analog-stereo'
 SYMPTOMS = ['Não ouço som nenhum', 'Minha voz está baixa numa chamada, ou distorce', 'A outra pessoa ouve eco',
             'O volume muda muito de um vídeo para outro', 'Não entendo bem as falas', 'As falas não acompanham a boca',
             'O fone Bluetooth ficou com som abafado', 'Meu microfone não funciona',
@@ -79,14 +72,6 @@ def nothing_left(gui, app, starter):
         raise AssertionError(f'{starter} left {started()}') from None
 
 
-def is_inside(node, ancestor):
-    while node is not None:
-        if node == ancestor:
-            return True
-        node = node.get_parent()
-    return False
-
-
 def button_beside(heading, name):
     """The button `name` nearest the label `heading`: in its alert or its
     dialog, where the dialog under it may have a button of the same name."""
@@ -118,34 +103,6 @@ def close_dialog(title, heading=None):
     heading = heading or title
     assert button_beside(heading, 'Fechar').get_action_iface().do_action(0), 'Close'
     wait_for(lambda: accessible(heading, 'label') is None, f'{title} closed')
-
-
-def box(node):
-    return node.get_extents(Atspi.CoordType.WINDOW)
-
-
-def bring_into_view(node):
-    """Scroll the list `node` is in until it sits near the list's top: GTK
-    answers no AT-SPI ScrollTo, but a scroll bar takes a value."""
-    pane = node.get_parent()
-    while pane is not None and pane.get_role_name() != 'scroll pane':
-        pane = pane.get_parent()
-    bar = next((bar for bar in accessibles('', 'scroll bar') if is_inside(bar, pane)
-                and box(bar).height > box(bar).width and bar.get_value_iface().get_maximum_value() > 0), None)
-    if bar is None:
-        return
-    value = bar.get_value_iface()
-    target = value.get_current_value() + box(node).y - box(pane).y - 12
-    value.set_current_value(min(max(target, 0), value.get_maximum_value()))
-    time.sleep(.4)
-
-
-def open_row(name):
-    """Click the row `name`, scrolled into view first: a row that opens
-    something offers a screen reader no action, so the pointer does."""
-    node = wait_for(lambda: accessible(name, 'list item'), name)
-    bring_into_view(node)
-    click(wait_for(lambda: accessible(name, 'list item'), name))
 
 
 def shown_text(name):

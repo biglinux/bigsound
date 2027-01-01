@@ -119,7 +119,7 @@ msgstr ""
 "ρυθμίσεις για λεπτομέρειες."
 
 msgid "Off"
-msgstr "Ανενεργή"
+msgstr "Ανενεργό"
 
 msgid "No microphone connected"
 msgstr "Κανένα συνδεδεμένο μικρόφωνο"

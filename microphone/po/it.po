@@ -116,7 +116,7 @@ msgstr ""
 "dettagli."
 
 msgid "Off"
-msgstr "Disattivata"
+msgstr "Disattivato"
 
 msgid "No microphone connected"
 msgstr "Nessun microfono collegato"

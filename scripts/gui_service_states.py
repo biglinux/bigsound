@@ -46,55 +46,48 @@ REDIAL_AT_MOST = 70
 # test over a socket, since the test started the processes it restarts.
 STAND_IN = '''
 import socket, sys
-import dbus, dbus.service, dbus.mainloop.glib
-from gi.repository import GLib
+from gi.repository import Gio, GLib
 
-MANAGER = 'org.freedesktop.systemd1.Manager'
-dbus.mainloop.glib.DBusGMainLoop(set_as_default=True)
-bus = dbus.SessionBus()
+INTERFACE = Gio.DBusNodeInfo.new_for_xml("""<node><interface name="org.freedesktop.systemd1.Manager">
+  <method name="Subscribe"/>
+  <method name="RestartUnit"><arg type="s" direction="in"/><arg type="s" direction="in"/>
+    <arg type="o" direction="out"/></method>
+  <signal name="JobRemoved"><arg type="u"/><arg type="o"/><arg type="s"/><arg type="s"/></signal>
+</interface></node>""").interfaces[0]
+PATH = '/org/freedesktop/systemd1'
+bus = Gio.bus_get_sync(Gio.BusType.SESSION)
 link = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
 link.connect(sys.argv[1])
-replies = link.makefile('r', encoding='utf-8')
+jobs = {}
 
 
-class Restarts(dbus.service.Object):
-    def __init__(self):
-        super().__init__(bus, '/org/freedesktop/systemd1')
-        self.jobs, self.next = {}, 1
-
-    @dbus.service.method(MANAGER)
-    def Subscribe(self):
-        pass
-
-    @dbus.service.method(MANAGER, in_signature='ss', out_signature='o')
-    def RestartUnit(self, unit, mode):
-        job, self.next = self.next, self.next + 1
-        path = dbus.ObjectPath(f'/org/freedesktop/systemd1/job/{job}')
-        self.jobs[job] = (path, str(unit))
-        link.sendall(f'{job} {unit}\\n'.encode())
-        return path
-
-    @dbus.service.signal(MANAGER, signature='uoss')
-    def JobRemoved(self, job, path, unit, result):
-        pass
-
-
-manager = Restarts()
+def called(bus, sender, path, interface, method, parameters, invocation):
+    if method == 'Subscribe':
+        invocation.return_value(None)
+        return
+    unit, _mode = parameters.unpack()
+    job = len(jobs) + 1
+    jobs[job] = (f'{PATH}/job/{job}', unit)
+    invocation.return_value(GLib.Variant('(o)', (jobs[job][0],)))
+    link.sendall(f'{job} {unit}\\n'.encode())
 
 
 def answered(*_):
-    line = replies.readline()
-    if not line:
+    answers = link.recv(4096).decode()
+    if not answers:
         loop.quit()
         return False
-    job, result = line.split()
-    path, unit = manager.jobs.pop(int(job))
-    manager.JobRemoved(dbus.UInt32(int(job)), path, unit, result)
+    for answer in answers.splitlines():
+        job, result = answer.split()
+        path, unit = jobs[int(job)]
+        bus.emit_signal(None, PATH, INTERFACE.name, 'JobRemoved',
+                        GLib.Variant('(uoss)', (int(job), path, unit, result)))
     return True
 
 
+bus.register_object(PATH, INTERFACE, called)
 GLib.io_add_watch(link.fileno(), GLib.IO_IN | GLib.IO_HUP, answered)
-name = dbus.service.BusName('org.freedesktop.systemd1', bus)
+Gio.bus_own_name_on_connection(bus, 'org.freedesktop.systemd1', Gio.BusNameOwnerFlags.NONE)
 loop = GLib.MainLoop()
 loop.run()
 '''

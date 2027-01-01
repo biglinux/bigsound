@@ -113,7 +113,7 @@ msgstr ""
 "Starea microfonului nu a putut fi citită. Deschideți setările pentru detalii."
 
 msgid "Off"
-msgstr "Dezactivată"
+msgstr "Dezactivat"
 
 msgid "No microphone connected"
 msgstr "Niciun microfon conectat"

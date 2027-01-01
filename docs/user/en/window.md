@@ -64,7 +64,7 @@ the controls go back to what the settings keep.
 
 ## Listen
 
-![Listen page: Speakers over the accent with Choose another, the pill and the level in blocks, the volume, Adjust to my hearing and Equalizer, Type of device and Night mode, Adjust to my taste and Settings of each output](../../../assets/screenshots/main-light.png)
+![Listen: the speakers playing a call, with the sound level and the volume, Adjust to my hearing, Equalizer, Optimized for Laptop speakers, Night mode and Adjust to my taste](../../../assets/screenshots/main-light.png)
 
 Listen brings together where the sound plays and how it sounds. The first
 card takes the form of Speak's: over the accent, the name of the output in
@@ -216,7 +216,7 @@ use, and their number accepts typing.
 
 ## Speak
 
-![Speak page: Internal microphone with Choose another over the accent, Ready and the level in blocks, Volume, Even out, the tiles Hear my voice, Adjust volume and Equalizer; then Reduce background noise with its intensity and voice detection, Reduce room echo and Only my voice](../../../assets/screenshots/speak-light.png)
+![Speak: the internal microphone ready, its volume, Adjust the volume automatically, Even out, Hear my voice, Adjust volume, Equalizer and Reduce background noise](../../../assets/screenshots/speak-light.png)
 
 Speak is the page of the microphone in use; its title is **Audio input**.
 The first card shows the microphone's name, such as "Internal microphone",
@@ -280,9 +280,8 @@ Under the card, one card per filter:
   detection**: "Mutes the sound while no one speaks. 1 keeps quiet voices;
   5 mutes more and may cut faint words." Changing the quality sets it to
   the level that suits the model: 3 on Light, 1 on High quality. With
-  Light and one of its
-  settings made on the command line (`dfn-snr-gate`, `dfn-post-filter` or
-  `dfn-startup-mute`), a line says
+  Light and one of its settings made on the command line (`dfn-snr-gate`
+  or `dfn-post-filter`), a line says
   "Values set on the command line replace the recommended ones for the
   DFN3 model.", with **Back to default**.
 - **Reduce room echo**: "Removes from the recording the sound you hear on
@@ -376,6 +375,8 @@ or Intense. What each one does to the sound is in
 
 ## Equalizer
 
+![Equalizer: twelve points on a flat curve over the spectrum of the music that plays, and the frequency and gain of the first point](../../../assets/screenshots/equalizer-light.png)
+
 **Equalizer**, in Adjust to my taste, opens this page. Twelve points, from
 32 Hz to 16 kHz, each from −20 to +20 dB, over the curve they make and the
 live spectrum of the sound that comes out, already equalized. The curve
@@ -422,7 +423,7 @@ curve comes back.
 
 ## Programs
 
-![Programs page: the cards of a game, of a radio with the cover art and the track that plays, and of Computer alerts, and that of a recorder](../../../assets/screenshots/programs-light.png)
+![Programs: a video call and a radio playing, with the cover of the track, the computer alerts, and a recorder using the microphone](../../../assets/screenshots/programs-light.png)
 
 **Playing** has one card per program that plays, in the order they
 started, and **Computer alerts** at the end. **Using the microphone** appears when a
@@ -615,7 +616,7 @@ or minimized, or on another page, nothing is measured.
 
 ## Devices
 
-![Devices page: the cards of TV or monitor, internal audio, Bluetooth headphones with the codec and the microphone switch, and Connect Bluetooth headphones](../../../assets/screenshots/devices-light.png)
+![Devices: internal audio, a TV or monitor, Bluetooth headphones with the codec and the microphone switch, and Connect Bluetooth headphones](../../../assets/screenshots/devices-light.png)
 
 Whoever arrives from **Didn't find your device?**, at the end of the list
 of **Choose another** on Listen or Speak, sees at the top, above the cards,

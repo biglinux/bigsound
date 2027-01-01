@@ -211,7 +211,7 @@ its own words; the exit status is the same as for the text.
 
 ```json
 {
-  "bigsound": "26.12.29", "pipewire": "1.6.10", "wireplumber": "0.5.20",
+  "bigsound": "26.12.29-0300", "pipewire": "1.6.10", "wireplumber": "0.5.20",
   "system": "BigLinux", "kernel": "7.2.15-2-big", "desktop": "KDE",
   "problems": 1,
   "checks": [

@@ -1,4 +1,5 @@
-# Maintainer: Leonardo Athayde <leoathayde@gmail.com>
+# Maintainer: BigLinux
+# Contributor: Leonardo Athayde <leoathayde@gmail.com>
 
 pkgname=bigsound
 pkgdesc="Enhance the sound of your speakers and headphones, and clean the microphone"
@@ -61,8 +62,10 @@ makedepends=(
     # bindgen, for the app's PipeWire bindings.
     'clang'
 )
-pkgver=$(date +%y.%m.%d)
-pkgrel=$(date +%H%M)
+# The date and time of the build. makepkg reads this file again to package and
+# exports one SOURCE_DATE_EPOCH for the whole build, so both readings agree.
+pkgver=$(printf '%(%y.%m.%d)T' "${SOURCE_DATE_EPOCH:--1}")
+pkgrel=$(printf '%(%H%M)T' "${SOURCE_DATE_EPOCH:--1}")
 arch=('x86_64')
 # libspa-sys compiles C wrappers with the makepkg CFLAGS; with LTO they hold
 # only GCC bytecode, which the lld that links Rust cannot read.
@@ -72,12 +75,7 @@ url="https://github.com/biglinux/${pkgname}"
 source=("git+${url}.git")
 md5sums=('SKIP')
 
-# Automatically detect and use the correct install file
-if [ -e "${pkgname}.install" ]; then
-    install=${pkgname}.install
-elif [ -e "pkgbuild.install" ]; then
-    install=pkgbuild.install
-fi
+install=${pkgname}.install
 
 prepare() {
     cd "${srcdir}/${pkgname}"
@@ -91,7 +89,7 @@ build() {
     export RUSTUP_TOOLCHAIN=stable
     export CARGO_TARGET_DIR="${srcdir}/target"
     # What About, the doctor and a support report say: this package's version.
-    export BIGSOUND_VERSION="${pkgver}"
+    export BIGSOUND_VERSION="${pkgver}-${pkgrel}"
     # Rust panic locations can embed build paths even in stripped binaries.
     # Keep the caller's flags and map the build paths to neutral ones.
     local _encoded_flags="${CARGO_ENCODED_RUSTFLAGS-}"
@@ -229,17 +227,17 @@ package() {
 
     # Translation catalogs
     for po in crates/gtk-app/po/*.po; do
-        [ -f "$po" ] || continue
-        lang=$(basename "$po" .po)
+        lang=${po##*/}
+        lang=${lang%.po}
         install -d "${pkgdir}/usr/share/locale/${lang}/LC_MESSAGES"
-        msgfmt "$po" -o "${pkgdir}/usr/share/locale/${lang}/LC_MESSAGES/bigsound.mo"
+        msgfmt --check "$po" -o "${pkgdir}/usr/share/locale/${lang}/LC_MESSAGES/bigsound.mo"
     done
     # The Plasma applet and the voice filter keep their own domain.
     for po in microphone/po/*.po; do
         lang=${po##*/}
         lang=${lang%.po}
         install -d "${pkgdir}/usr/share/locale/${lang}/LC_MESSAGES"
-        msgfmt "$po" \
+        msgfmt --check "$po" \
             -o "${pkgdir}/usr/share/locale/${lang}/LC_MESSAGES/biglinux-microphone.mo"
     done
 

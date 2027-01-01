@@ -633,6 +633,7 @@ mod tests {
                 ),
             )
             .unwrap();
+            #[expect(clippy::disallowed_methods, reason = "a bus the test stops itself")]
             let mut daemon = std::process::Command::new("dbus-daemon")
                 .arg(format!("--config-file={}", config.display()))
                 .args(["--nofork", "--print-address=1"])

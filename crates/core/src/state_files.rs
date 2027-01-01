@@ -163,10 +163,9 @@ impl Files {
     pub fn read() -> Result<Self, Error> {
         let enabled_path = enabled_state_path();
         let enabled_bytes = read_bytes(&enabled_path, 16)?;
-        let enabled = parse_state(&enabled_path, enabled_bytes.as_deref(), |bytes| {
-            Ok::<_, std::convert::Infallible>(String::from_utf8_lossy(bytes).trim() != "0")
-        })?
-        .unwrap_or(true);
+        let enabled = enabled_bytes
+            .as_deref()
+            .is_none_or(|bytes| bytes.trim_ascii() != b"0");
 
         let path = adjustments_path();
         let adjustments_bytes = read_bytes(&path, ADJUSTMENTS_LIMIT)?;
@@ -415,9 +414,9 @@ pub enum Publishing {
 ///
 /// # Errors
 ///
-/// [`Error::Busy`] when the lock is not taken within 5 s, [`Error::Newer`]
-/// or [`Error::Failed`] for a file it cannot read (see [`Files::read`]), and
-/// the first error of `change`, writing or `publish`; after one, the files are as they were.
+/// [`Error::Busy`] when the lock is not taken within 5 s, those of
+/// [`Files::read`], and the first error of `change`, writing or `publish`;
+/// after one, the files are as they were.
 pub fn write<T>(
     change: impl FnOnce(&mut Files) -> Result<T, Error>,
     mut publish: impl FnMut(&Files, Publishing) -> Result<(), Error>,

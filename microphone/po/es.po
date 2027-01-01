@@ -113,7 +113,7 @@ msgstr ""
 "detalles."
 
 msgid "Off"
-msgstr "Desactivada"
+msgstr "Desactivado"
 
 msgid "No microphone connected"
 msgstr "Ningún micrófono conectado"

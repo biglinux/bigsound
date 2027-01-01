@@ -33,15 +33,12 @@ pub struct NoiseReductionConfig {
     /// How hard the plugin's silence expander ducks the residual floor in pauses,
     /// in dB (0 = off). The plugin caps it by the attenuation limit.
     pub silence_depth: u8,
-    /// Optional independent LSNR gate calibration. None preserves the legacy
-    /// depth mapping; this is an SNR estimate, not a speech probability.
+    /// The signal to noise the model estimates, in dB, under which it takes
+    /// a frame for noise; `None` follows the silence depth.
     pub min_snr_override_db: Option<f32>,
-    /// Existing DFN spectral post-filter, beta 0 = off. Start A/B at 0.02,
-    /// not at 100%: this may remove residual noise AND weaken speech details.
+    /// DeepFilterNet3's spectral post-filter, its beta from 0 (off) to 1: it
+    /// takes out noise left over and can weaken the details of the speech.
     pub post_filter_beta: f32,
-    /// DFN activation-only startup mute, not algorithmic latency. Changing it
-    /// requires a reload; retain 1000 ms until the short-onset preset is tested.
-    pub startup_mute_ms: u16,
     /// Per-frequency silence floor (dBFS) the person drew over the spectrum,
     /// `None` for the pause gate alone. The 10 anchor thresholds go to the DFN
     /// plugin's floor ports: the processed spectrum has to rise above the curve
@@ -292,13 +289,7 @@ impl NoiseReductionConfig {
         } else {
             0.0
         };
-        let mut controls = vec![
-            ("Post filter beta", beta),
-            (
-                "Startup mute (ms)",
-                f64::from(self.startup_mute_ms.min(1000)),
-            ),
-        ];
+        let mut controls = vec![("Post filter beta", beta)];
         // Per-frequency silence-floor anchors. Always send all 10 so clearing the
         // curve (None) actively resets the plugin ports to the sentinel (off) via
         // the same live-control path, never leaves a stale curve on the plugin.
@@ -349,7 +340,6 @@ impl NoiseReductionConfig {
         let recommended = Self::default();
         self.min_snr_override_db != recommended.min_snr_override_db
             || self.post_filter_beta.to_bits() != recommended.post_filter_beta.to_bits()
-            || self.startup_mute_ms != recommended.startup_mute_ms
     }
 
     /// The `Voice gate depth (dB)` of a gate that runs when `on`.
@@ -375,7 +365,6 @@ impl Default for NoiseReductionConfig {
             silence_depth: SILENCE_DEPTH_DEFAULT,
             min_snr_override_db: None,
             post_filter_beta: 0.0,
-            startup_mute_ms: 1000,
             silence_curve_db: None,
             only_my_voice: false,
         }
@@ -393,18 +382,15 @@ mod tests {
         let mut nr = NoiseReductionConfig::default();
         let ctrls = nr.dfn_extension_controls(true);
         assert_eq!(ctrls[0], ("Post filter beta", 0.0));
-        assert_eq!(ctrls[1], ("Startup mute (ms)", 1000.0));
         // No curve by default → all 10 anchor ports carry the sentinel (off).
-        assert_eq!(ctrls.len(), 3 + SILENCE_ANCHORS);
+        assert_eq!(ctrls.len(), 2 + SILENCE_ANCHORS);
         assert!(
-            ctrls[2..2 + SILENCE_ANCHORS]
+            ctrls[1..=SILENCE_ANCHORS]
                 .iter()
                 .all(|&(n, v)| n.starts_with("Silence floor") && v == SILENCE_ANCHOR_SENTINEL)
         );
         nr.post_filter_beta = f32::NAN;
-        nr.startup_mute_ms = u16::MAX;
         assert_eq!(nr.dfn_extension_controls(true)[0].1, 0.0);
-        assert_eq!(nr.dfn_extension_controls(true)[1].1, 1000.0);
         assert_eq!(
             ctrls.last(),
             Some(&("Voice gate depth (dB)", f64::from(VOICE_GATE_DEPTH_DEFAULT)))

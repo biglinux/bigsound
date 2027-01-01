@@ -1,8 +1,8 @@
-//! What the microphone app's command line reports and keeps running beside
-//! the settings. The microphones' graphs, the echo canceler and the Voice
-//! filter are BigSound's script's, from the entries `services::mirror`
-//! publishes, and it tells what each holds in its runtime metadata: no unit
-//! here runs them. The one process of the app's own is the level daemon.
+//! What the settings became in the running graph. BigSound's script loads the
+//! microphones' graphs, the echo canceler and the Voice filter from the
+//! entries `services::mirror` publishes, and tells what each holds in its
+//! runtime metadata.
+
 use bigsound_core::metadata::{CANCELER, CLEANING, Capturing, Entries, Hosted};
 use bigsound_core::microphone_chains::MicrophoneChains;
 use serde_json::Value;
@@ -16,7 +16,7 @@ use crate::pipeline::{self, capture};
 /// What the microphone in use holds is what BigSound's script tells in
 /// `capturing`, the echo canceler what it tells in `canceller` and the Voice
 /// filter in `cleaning`; each unknown while it cannot be read.
-pub fn status(settings: &AppSettings) -> Value {
+pub fn report(settings: &AppSettings) -> Value {
     let graph = pipewire::graph_snapshot();
     let runtime = bigsound_core::sound::read_runtime(super::mirror::IDENTITY)
         .ok()
@@ -147,18 +147,6 @@ fn bigsound_installed() -> bool {
             dir.join("applications/com.bigcommunity.BigSound.desktop")
                 .is_file()
         })
-}
-
-/// Run the level daemon, which sleeps until a program records from a
-/// microphone it levels.
-///
-/// It is not part of the audio path, so failing to start it is not a reason to
-/// report the settings as unapplied. It is logged and left for the next
-/// reconcile.
-pub fn apply() {
-    if let Err(error) = pipewire::start_level_daemon() {
-        log::warn!("{} could not be started: {error}", pipewire::AGC_UNIT);
-    }
 }
 
 #[cfg(test)]

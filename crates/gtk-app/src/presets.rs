@@ -5,9 +5,9 @@ use crate::client::{Client, Command, Failure};
 use crate::{announce, cause, refuse_file, show_error, targets, tr};
 use big_gtk_kit::alert::Alert;
 use big_gtk_kit::file_dialog::{self, FileRequest};
-use bigsound_core::Error;
 use bigsound_core::presets::{PRESETS_LIMIT, check_preset_name};
 use bigsound_core::state::State;
+use bigsound_core::{Error, FileFault};
 use gtk::prelude::*;
 use gtk::{gio, glib};
 use libadwaita as adw;
@@ -198,18 +198,16 @@ fn export_choices(names: &[String]) -> (gtk::Box, Vec<(Option<String>, gtk::Chec
     (field, choices)
 }
 
-/// Why a profile file was refused, `said` in English by BigSound's reader,
-/// in the person's words; the reader's own words go to the log.
-fn import_refusal(said: &str) -> String {
-    eprintln!("bigsound-app: profile file refused: {said}");
-    if said.starts_with("not a BigSound preset") {
-        tr("The file is damaged or is not a BigSound profile.")
-    } else if said.ends_with("from a newer BigSound") {
-        tr("The file was saved by a newer BigSound. Update BigSound to import it.")
-    } else if said.starts_with("a preset file holds at most") {
-        tr("The file is larger than a BigSound profile can be.")
-    } else {
-        tr("The file holds settings this BigSound cannot use.")
+/// Why a profile file with `fault` was refused; without one, it reads as a
+/// profile and holds settings BigSound cannot use.
+fn import_refusal(fault: Option<FileFault>) -> String {
+    match fault {
+        Some(FileFault::Foreign) => tr("The file is damaged or is not a BigSound profile."),
+        Some(FileFault::Newer) => {
+            tr("The file was saved by a newer BigSound. Update BigSound to import it.")
+        }
+        Some(FileFault::TooLarge) => tr("The file is larger than a BigSound profile can be."),
+        Some(FileFault::Line(_)) | None => tr("The file holds settings this BigSound cannot use."),
     }
 }
 
@@ -466,20 +464,24 @@ impl Presets {
             };
             // A preset file is read within its size limit, a SOFA file in it
             // included.
-            let unopened = format!("opening {}: ", path.display());
             match client.import_file(path).await {
                 // Choose shows its tile, focused, and says it was imported.
                 Ok(name) => opener
                     .activate_action("win.show-preset", Some(&name.to_variant()))
                     .expect("the window has the show-preset action"),
-                Err(Failure::State(Error::Refused(said))) => {
+                Err(Failure::State(error @ (Error::Refused(_) | Error::File { .. }))) => {
+                    eprintln!("bigsound-app: profile file refused: {error}");
+                    let fault = match error {
+                        Error::File { fault, .. } => Some(fault),
+                        _ => None,
+                    };
                     let body =
                         tr("“{file}” is not a profile BigSound can use.").replace("{file}", &shown);
-                    presets.refuse(&opener, &body, &import_refusal(&said));
+                    presets.refuse(&opener, &body, &import_refusal(fault));
                 }
-                Err(Failure::State(Error::Failed(said))) if said.starts_with(&unopened) => {
+                Err(Failure::State(error @ Error::Unopened { .. })) => {
                     let body = tr("Could not read “{file}”.").replace("{file}", &shown);
-                    presets.refuse(&opener, &body, &said);
+                    presets.refuse(&opener, &body, &error.to_string());
                 }
                 Err(Failure::State(Error::LimitsExceeded(_))) => show_error(
                     &opener,
@@ -645,7 +647,8 @@ mod tests {
     #[test]
     fn import_refusals_worded() {
         let refusal = |json: &str| match bigsound_core::change::imported_profile(json) {
-            Err(Error::Refused(said)) => import_refusal(&said),
+            Err(Error::File { fault, .. }) => import_refusal(Some(fault)),
+            Err(Error::Refused(_)) => import_refusal(None),
             other => panic!("{json:.40}: {other:?}"),
         };
         let too_large = " ".repeat(bigsound_core::presets::PRESET_FILE_LIMIT + 1);

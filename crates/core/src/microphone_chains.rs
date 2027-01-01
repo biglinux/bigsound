@@ -394,6 +394,41 @@ const READ_TIMEOUT: Duration = Duration::from_secs(5);
 /// How long a change may take: it waits for the files' lock and publishes.
 const CHANGE_TIMEOUT: Duration = Duration::from_secs(15);
 
+/// What keeps Only my voice from turning on.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Unready {
+    /// VoxLock's package is not installed.
+    NotInstalled,
+    /// This CPU is not known to run VoxLock in real time.
+    NotRealtime,
+    /// No voice is recorded.
+    NoVoice,
+}
+
+impl Unready {
+    const ALL: [Self; 3] = [Self::NotInstalled, Self::NotRealtime, Self::NoVoice];
+
+    /// The cause, as the microphone app's command line names it.
+    #[must_use]
+    pub fn cause(self) -> &'static str {
+        match self {
+            Self::NotInstalled => "voxlock-not-installed",
+            Self::NotRealtime => "voxlock-not-realtime",
+            Self::NoVoice => "voxlock-no-voice",
+        }
+    }
+
+    /// The exit status of the microphone app's command line for it.
+    #[must_use]
+    pub fn exit_code(self) -> u8 {
+        match self {
+            Self::NotInstalled => 10,
+            Self::NotRealtime => 11,
+            Self::NoVoice => 12,
+        }
+    }
+}
+
 /// The exit status of the microphone app's command line when another
 /// program holds the lock of the settings it would change: nothing changed.
 pub const EXIT_BUSY: u8 = 15;
@@ -402,29 +437,49 @@ pub const EXIT_BUSY: u8 = 15;
 /// the microphones do not follow them yet.
 pub const EXIT_UNPUBLISHED: u8 = 16;
 
+/// Its exit status when a settings file is damaged: no retry mends it, so its
+/// reconcile unit lists it in `RestartPreventExitStatus=`.
+pub const EXIT_DAMAGED: u8 = 17;
+
+/// Its exit status when another program records the voice.
+pub const EXIT_VOICE_RECORDING: u8 = 18;
+
+/// The error behind exit status `status` of the microphone app's command
+/// line, which printed `said` for `command`.
+fn exit_error(status: Option<i32>, command: &str, said: &str) -> Error {
+    let whole = || format!("{command}: {said}");
+    let code = status.and_then(|status| u8::try_from(status).ok());
+    if let Some(unready) = Unready::ALL
+        .into_iter()
+        .find(|unready| Some(unready.exit_code()) == code)
+    {
+        return Error::OnlyMyVoice(unready);
+    }
+    match code {
+        Some(EXIT_BUSY) => Error::Busy {
+            path: None,
+            waited: crate::state_files::LOCK_WAIT,
+        },
+        Some(EXIT_UNPUBLISHED) => Error::Unpublished(whole()),
+        Some(EXIT_DAMAGED) => Error::damaged(said).unwrap_or_else(|| Error::Microphone(whole())),
+        Some(EXIT_VOICE_RECORDING) => Error::VoiceRecording,
+        _ => Error::Microphone(whole()),
+    }
+}
+
 /// What the microphone app's command line prints for `args`.
 ///
 /// # Errors
 ///
-/// [`Error::Busy`] and [`Error::Unpublished`] for [`EXIT_BUSY`] and
-/// [`EXIT_UNPUBLISHED`]; else [`Error::Failed`] with what it said.
+/// The variant of the exit status, [`Error::Microphone`] for one without.
 pub(crate) fn run(args: &[&str], timeout: Duration) -> Result<Vec<u8>, Error> {
     tool::output(tool::beside(tool::MICROPHONE_CLI)?, args, timeout).map_err(|e| {
-        let said = format!("{} {}: {e}", tool::MICROPHONE_CLI, args.join(" "));
-        match e {
-            tool::ToolError::Exit {
-                status: Some(status),
-                ..
-            } if status == i32::from(EXIT_BUSY) => Error::Busy {
-                path: None,
-                waited: crate::state_files::LOCK_WAIT,
-            },
-            tool::ToolError::Exit {
-                status: Some(status),
-                ..
-            } if status == i32::from(EXIT_UNPUBLISHED) => Error::Unpublished(said),
-            _ => Error::Failed(said),
-        }
+        let status = match e {
+            tool::ToolError::Exit { status, .. } => status,
+            _ => None,
+        };
+        let command = format!("{} {}", tool::MICROPHONE_CLI, args.join(" "));
+        exit_error(status, &command, &e.to_string())
     })
 }
 
@@ -434,8 +489,8 @@ pub(crate) fn run(args: &[&str], timeout: Duration) -> Result<Vec<u8>, Error> {
 /// # Errors
 ///
 /// [`Error::Busy`] while another program holds the microphone app's
-/// settings, [`Error::Unpublished`] when it still cannot publish them; else
-/// [`Error::Failed`] with what its command said.
+/// settings, [`Error::Unpublished`] when it still cannot publish them, and
+/// the other errors of its command line.
 pub fn publish_again() -> Result<(), Error> {
     run(&["apply"], CHANGE_TIMEOUT).map(drop)
 }
@@ -463,8 +518,9 @@ fn arguments<'a>(
 ///
 /// # Errors
 ///
-/// [`Error::Failed`] when the command line cannot read the settings, or
-/// prints what is no such answer.
+/// [`Error::Damaged`] for a settings file that cannot be parsed, and
+/// [`Error::Microphone`] when the command line fails or prints what is no
+/// such answer.
 pub fn show(keys: &[String]) -> Result<BTreeMap<String, ChainView>, Error> {
     if keys.is_empty() {
         return Ok(BTreeMap::new());
@@ -473,7 +529,7 @@ pub fn show(keys: &[String]) -> Result<BTreeMap<String, ChainView>, Error> {
     args.extend(keys.iter().map(String::as_str));
     let printed = run(&args, READ_TIMEOUT)?;
     serde_json::from_slice(&printed)
-        .map_err(|e| Error::Failed(format!("{} {COMMAND} show: {e}", tool::MICROPHONE_CLI)))
+        .map_err(|e| Error::Microphone(format!("{} {COMMAND} show: {e}", tool::MICROPHONE_CLI)))
 }
 
 /// The microphone app's settings every microphone without its own chain
@@ -481,12 +537,13 @@ pub fn show(keys: &[String]) -> Result<BTreeMap<String, ChainView>, Error> {
 ///
 /// # Errors
 ///
-/// [`Error::Failed`] when the command line cannot read the settings, or
-/// prints what is no such answer.
+/// [`Error::Damaged`] for a settings file that cannot be parsed, and
+/// [`Error::Microphone`] when the command line fails or prints what is no
+/// such answer.
 pub fn show_shared() -> Result<SharedView, Error> {
     let printed = run(&["show"], READ_TIMEOUT)?;
     serde_json::from_slice(&printed)
-        .map_err(|e| Error::Failed(format!("{} show: {e}", tool::MICROPHONE_CLI)))
+        .map_err(|e| Error::Microphone(format!("{} show: {e}", tool::MICROPHONE_CLI)))
 }
 
 /// The entry `owner`'s chain would play from (see [`Owner::entry_key`])
@@ -495,8 +552,8 @@ pub fn show_shared() -> Result<SharedView, Error> {
 ///
 /// # Errors
 ///
-/// [`Error::Failed`] when the command line refuses a word or value, or
-/// cannot read the settings.
+/// Those of [`show`], and [`Error::Microphone`] when the command line refuses
+/// a word or value.
 pub fn render(owner: &Owner, sets: &[(&'static str, String)]) -> Result<String, Error> {
     let printed = run(&arguments(owner, "render", sets), READ_TIMEOUT)?;
     Ok(String::from_utf8_lossy(&printed).trim().to_owned())
@@ -507,8 +564,8 @@ pub fn render(owner: &Owner, sets: &[(&'static str, String)]) -> Result<String, 
 ///
 /// # Errors
 ///
-/// [`Error::Failed`] when the command line refuses or fails: nothing
-/// changed then.
+/// Those of [`publish_again`], and [`Error::OnlyMyVoice`] when it cannot be
+/// turned on: nothing changed but with [`Error::Unpublished`].
 pub fn set(owner: &Owner, sets: &[(&'static str, String)]) -> Result<(), Error> {
     run(&arguments(owner, "set", sets), CHANGE_TIMEOUT).map(drop)
 }
@@ -559,11 +616,11 @@ pub struct VoicePrint {
 ///
 /// # Errors
 ///
-/// [`Error::Failed`] when the command line fails or prints no such answer.
+/// [`Error::Microphone`] when the command line fails or prints no such answer.
 pub fn voice_print() -> Result<VoicePrint, Error> {
     let printed = run(&["voice-print", "show"], VOICE_PRINT_TIMEOUT)?;
     serde_json::from_slice(&printed)
-        .map_err(|e| Error::Failed(format!("{} voice-print show: {e}", tool::MICROPHONE_CLI)))
+        .map_err(|e| Error::Microphone(format!("{} voice-print show: {e}", tool::MICROPHONE_CLI)))
 }
 
 /// The Voice Isolator's own program, of the optional voice-isolator-native.
@@ -587,8 +644,8 @@ pub fn voice_isolator_gpu() -> Result<(), Error> {
 ///
 /// # Errors
 ///
-/// [`Error::Failed`] with the command line's reason when it refuses or
-/// fails.
+/// Those of [`publish_again`], and [`Error::VoiceRecording`] while another
+/// program records one.
 pub fn forget_voice() -> Result<(), Error> {
     run(&["voice-print", "delete"], CHANGE_TIMEOUT).map(drop)
 }
@@ -597,6 +654,49 @@ pub fn forget_voice() -> Result<(), Error> {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    /// Each exit status the command line documents, with an error line as it
+    /// prints one.
+    #[test]
+    fn exit_statuses_told_apart() {
+        let error = |status, said: &str| exit_error(Some(status), "cli set", said);
+        for (status, unready) in [
+            (10, Unready::NotInstalled),
+            (11, Unready::NotRealtime),
+            (12, Unready::NoVoice),
+        ] {
+            assert_eq!(error(status, "error: x"), Error::OnlyMyVoice(unready));
+        }
+        assert!(matches!(
+            error(15, "error: x"),
+            Error::Busy { path: None, .. }
+        ));
+        assert_eq!(
+            error(16, "error: x"),
+            Error::Unpublished("cli set: error: x".into())
+        );
+        assert_eq!(error(18, "error: x"), Error::VoiceRecording);
+        for status in [Some(1), Some(2), None] {
+            assert_eq!(
+                exit_error(status, "cli set", "error: x"),
+                Error::Microphone("cli set: error: x".into())
+            );
+        }
+        let damaged = Error::Damaged {
+            path: "/home/ana/my files/settings.json".into(),
+            why: "expected a map (or a list) at line 1".into(),
+        };
+        for before in [
+            "error: ",
+            "bigsound: ignoring /x: y error: microphone mic: ",
+        ] {
+            assert_eq!(error(17, &format!("{before}{damaged}")), damaged);
+        }
+        assert_eq!(
+            error(17, "error: x"),
+            Error::Microphone("cli set: error: x".into())
+        );
+    }
 
     fn chain(value: serde_json::Value) -> Chain {
         value.as_object().unwrap().clone()

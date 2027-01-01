@@ -76,7 +76,7 @@ impl MicrophoneChain {
     /// The chain as BigSound keeps it. Through text, as the settings file
     /// is written: `to_value` widens an `f32` 0.4 to 0.4000000059604645.
     #[must_use]
-    pub fn to_chain(&self) -> Chain {
+    pub(crate) fn to_chain(&self) -> Chain {
         let text = serde_json::to_string(self).expect("sections of numbers, text and switches");
         serde_json::from_str(&text).expect("a struct of sections is an object")
     }

@@ -8,6 +8,7 @@ use crate::tr;
 use big_gtk_kit::file_dialog::{self, FileRequest};
 use bigsound_core::correction::Headphone;
 use bigsound_core::state::State;
+use bigsound_core::{Error, FileFault};
 use gtk::glib;
 use gtk::prelude::*;
 use libadwaita as adw;
@@ -208,7 +209,10 @@ impl HeadphoneCorrection {
                 &self.import,
                 &tr("Headphone correction applied on {device}").replace("{device}", device),
             ),
-            Err(error) if error.refused() => self.refuse(shown, &crate::cause(&error)),
+            Err(crate::client::Failure::State(Error::File { fault, said })) => {
+                eprintln!("bigsound-app: headphone correction refused: {said}");
+                self.refuse(shown, &refusal(fault));
+            }
             Err(error) => crate::show_error(
                 &self.import,
                 &tr("Could not import the headphone correction"),
@@ -233,5 +237,15 @@ impl HeadphoneCorrection {
                 }
             },
         );
+    }
+}
+
+/// Why an Equalizer APO file with `fault` was refused.
+fn refusal(fault: FileFault) -> String {
+    match fault {
+        FileFault::Foreign | FileFault::Newer => tr("The file is not in the Equalizer APO format."),
+        FileFault::TooLarge => tr("The file is larger than an Equalizer APO correction can be."),
+        FileFault::Line(line) => tr("BigSound cannot play what line {line} of the file asks for.")
+            .replace("{line}", &line.to_string()),
     }
 }

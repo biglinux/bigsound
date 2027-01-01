@@ -173,6 +173,7 @@ const fn n(s: &'static str) -> &'static str {
 /// error's name.
 fn cause(error: &client::Failure) -> String {
     use bigsound_core::Error;
+    use speak::voice_print::unavailable_line;
     match error {
         client::Failure::State(Error::NoDevice) => tr(
             "No sound card or Bluetooth device is in use: the system output is something else, so nothing changed.",
@@ -191,57 +192,39 @@ fn cause(error: &client::Failure) -> String {
         client::Failure::State(Error::Unpublished(_)) => {
             tr("The change is saved, but the microphones do not follow it yet.")
         }
-        client::Failure::State(Error::Failed(said)) => failed_cause(said),
+        client::Failure::State(Error::Damaged { path, .. }) => damaged_file(path),
+        client::Failure::State(Error::OnlyMyVoice(unready)) => {
+            unavailable_line(&speak::voice_print::lack(*unready))
+        }
+        client::Failure::State(Error::VoiceRecording) => {
+            tr("Your voice is being recorded in another window. Try again when it ends.")
+        }
+        // The command line's words go to the log, never its arguments or
+        // paths to the alert.
+        client::Failure::State(Error::Microphone(said)) => {
+            eprintln!("bigsound-app: {said}");
+            tr("The microphone app refused the change.")
+        }
         client::Failure::State(error) => error.to_string(),
         client::Failure::Bus(error) => bus_cause(error),
         client::Failure::Restart(word) => word.clone(),
     }
 }
 
-/// Why a change failed, `said` in English by BigSound's files or the
-/// microphone app's command line, as the person can act on it: each cause
-/// they can fix in a sentence of theirs, a damaged file by its name alone.
-/// The command line's other words go to the log, never its arguments or
-/// paths to the alert.
-fn failed_cause(said: &str) -> String {
-    use speak::voice_print::{Lack, unavailable_line};
-    if said.contains("voxlock-not-installed") {
-        unavailable_line(&Lack::NotInstalled.said())
-    } else if said.contains("voxlock-not-realtime") {
-        unavailable_line(&Lack::TooSlow.said())
-    } else if said.contains("voxlock-no-voice") {
-        unavailable_line(&Lack::NoVoice.said())
-    } else if said.contains("another voice recording is running") {
-        tr("Your voice is being recorded in another window. Try again when it ends.")
-    } else if let Some(damaged) = damaged_file(said) {
-        damaged
-    } else if said.starts_with(bigsound_core::tool::MICROPHONE_CLI) {
-        eprintln!("bigsound-app: {said}");
-        tr("The microphone app refused the change.")
-    } else {
-        said.to_owned()
+/// Why the microphone app's settings, its chains or its levelings could not
+/// be read: a damaged file by its name alone, anything else without its
+/// words, which hold the command line and home paths.
+pub(crate) fn unread_cause(error: &bigsound_core::Error) -> String {
+    match error {
+        bigsound_core::Error::Damaged { path, .. } => damaged_file(path),
+        _ => tr("Could not read the settings."),
     }
 }
 
-/// Why the microphone app's settings, its chains or its levelings could not
-/// be read, `said` in English by the files' reader or the command line: a
-/// damaged file by its name alone, anything else without its words, which
-/// hold the command line and home paths.
-pub(crate) fn unread_cause(said: &str) -> String {
-    damaged_file(said).unwrap_or_else(|| tr("Could not read the settings."))
-}
-
-/// The sentence for a file the strict reader refused, as `said` names it
-/// (core's state_files and the microphone app's config end their error so).
-pub(crate) fn damaged_file(said: &str) -> Option<String> {
-    const DAMAGED: &str = " cannot be read (";
-    const DAMAGED_END: &str = "so nothing was changed: fix the file or move it away";
-    let at = said.find(DAMAGED).filter(|_| said.ends_with(DAMAGED_END))?;
-    let file = said[..at].rsplit('/').next().unwrap_or_default();
-    Some(
-        tr("{file} cannot be read, so nothing changed: fix the file or move it away.")
-            .replace("{file}", file),
-    )
+fn damaged_file(path: &std::path::Path) -> String {
+    let file = path.file_name().unwrap_or(path.as_os_str());
+    tr("{file} cannot be read, so nothing changed: fix the file or move it away.")
+        .replace("{file}", &file.to_string_lossy())
 }
 
 /// What a D-Bus error says without the error's name: for a refusal, the
@@ -675,43 +658,35 @@ mod tests {
         assert_eq!(cause(&failed.into()), "no reply");
     }
 
-    /// The command line's failures as the microphone app and the files'
-    /// strict readers word them (biglinux-microphone's voice_print.rs and
-    /// config.rs, core's state_files.rs): never its arguments or a home path.
+    /// A failure of the microphone app or of a file it reads, never with the
+    /// command's arguments or a home path.
     #[test]
     fn cause_words_the_microphone_app() {
-        let failed = |said: &str| {
-            cause(&client::Failure::State(bigsound_core::Error::Failed(
-                said.into(),
-            )))
-        };
-        let set = "biglinux-microphone-cli microphone set alsa_input.pci::analog-input-mic";
-        assert_eq!(
-            failed(&format!("{set} only-my-voice on: error: voxlock-no-voice")),
-            "Only my voice is unavailable. Record your voice first."
-        );
-        assert_eq!(
-            failed(&format!(
-                "{set} denoiser off: error: /home/ana/.config/bigsound/microphone-chains.json cannot be read \
-                 (invalid type: string, expected a map), so nothing was changed: fix the file or move it away"
-            )),
-            "microphone-chains.json cannot be read, so nothing changed: fix the file or move it away."
-        );
-        assert_eq!(
-            failed(
-                "biglinux-microphone-cli render: error: /home/ana/.config/biglinux-microphone/settings.json \
-                 cannot be read (EOF while parsing a value at line 1 column 7), so nothing was changed: \
-                 fix the file or move it away"
+        use bigsound_core::Error;
+        use bigsound_core::microphone_chains::Unready;
+        let rows = [
+            (
+                Error::OnlyMyVoice(Unready::NoVoice),
+                "Only my voice is unavailable. Record your voice first.",
             ),
-            "settings.json cannot be read, so nothing changed: fix the file or move it away."
-        );
-        assert_eq!(
-            failed(&format!("{set} denoiser off: error: something new")),
-            "The microphone app refused the change."
-        );
-        assert_eq!(
-            failed("writing a file: no space"),
-            "writing a file: no space"
-        );
+            (
+                Error::Damaged {
+                    path: "/home/ana/.config/bigsound/microphone-chains.json".into(),
+                    why: "invalid type: string, expected a map".into(),
+                },
+                "microphone-chains.json cannot be read, so nothing changed: fix the file or move it away.",
+            ),
+            (
+                Error::Microphone("biglinux-microphone-cli set denoiser off: error: x".into()),
+                "The microphone app refused the change.",
+            ),
+            (
+                Error::Failed("writing a file: no space".into()),
+                "writing a file: no space",
+            ),
+        ];
+        for (error, said) in rows {
+            assert_eq!(cause(&client::Failure::State(error)), said);
+        }
     }
 }

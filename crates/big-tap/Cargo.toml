@@ -10,10 +10,10 @@ repository.workspace = true
 
 [dependencies]
 # mmap of the shared files, which std has no call for.
-libc = "0.2"
+libc.workspace = true
 
 [dev-dependencies]
-tempfile = "3"
+tempfile.workspace = true
 
 [lints]
 workspace = true

@@ -1,36 +1,5 @@
 //! CLI entry point (`biglinux-microphone-cli`): its commands, exit statuses
 //! and keys are in `docs/microphone/cli.md`.
-#![warn(clippy::pedantic)]
-#![allow(
-    clippy::module_name_repetitions,
-    clippy::must_use_candidate,
-    clippy::missing_errors_doc,
-    clippy::missing_panics_doc,
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    clippy::cast_precision_loss,
-    clippy::cast_possible_wrap,
-    clippy::doc_markdown,
-    clippy::wildcard_imports,
-    clippy::similar_names,
-    clippy::items_after_statements,
-    clippy::option_if_let_else,
-    clippy::needless_pass_by_value,
-    clippy::too_many_lines,
-    clippy::struct_excessive_bools,
-    clippy::fn_params_excessive_bools,
-    clippy::float_cmp,
-    reason = "pedantic lints that only restate how the engine casts samples and names modules"
-)]
-#![warn(
-    clippy::rc_buffer,
-    clippy::rc_mutex,
-    clippy::verbose_file_reads,
-    clippy::unseparated_literal_suffix,
-    clippy::ptr_as_ptr,
-    trivial_numeric_casts
-)]
-#![deny(clippy::not_unsafe_ptr_arg_deref)]
 
 use std::process::ExitCode;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -38,15 +7,15 @@ use std::time::Duration;
 
 use biglinux_microphone::config::{AppSettings, DeviceCalibration, MicrophoneChain, shared_view};
 use biglinux_microphone::pipeline;
-use biglinux_microphone::services::pipewire::{
-    recover_capture, snapshot_sources, start_level_daemon,
+use biglinux_microphone::services::pipewire::{recover_capture, snapshot_sources};
+use biglinux_microphone::services::{level_daemon, listen_back, mirror, status, voice_print};
+use bigsound_core::microphone_chains::{
+    EXIT_BUSY, EXIT_DAMAGED, EXIT_UNPUBLISHED, EXIT_VOICE_RECORDING,
 };
-use biglinux_microphone::services::{listen_back, mirror, voice_print};
-use bigsound_core::microphone_chains::{EXIT_BUSY, EXIT_UNPUBLISHED};
 
 #[path = "cli/keys.rs"]
 mod keys;
-use keys::{Key, named_pairs, set_key};
+use keys::{Key, key_names, named_pairs};
 #[path = "cli/voice_print.rs"]
 mod voice_print_words;
 
@@ -355,8 +324,11 @@ EXIT STATUS:
                     volume already, and says so
     16              The settings are saved, but the microphones do not
                     follow them yet; apply publishes them again
-    17              The settings file cannot be read: nothing changed;
-                    mend the file or move it away",
+    17              A settings file cannot be read: nothing changed; mend
+                    the file the line on standard error names, or move it
+                    away
+    18              Another program is recording the voice: nothing
+                    changed, try again when it ends",
         version = bigsound_core::VERSION,
     );
 }
@@ -364,7 +336,7 @@ EXIT STATUS:
 fn dump_settings() -> ExitCode {
     let s = match AppSettings::load() {
         Ok(settings) => settings,
-        Err(error) => return settings_unreadable(&error),
+        Err(error) => return io_failed(&error),
     };
     match serde_json::to_string_pretty(&s) {
         Ok(json) => {
@@ -401,33 +373,22 @@ fn reported(code: ExitCode, publish: Result<(), bigsound_core::Error>) -> ExitCo
     }
 }
 
-/// The exit code of `error`, which may be a lock's: [`EXIT_BUSY`] while
-/// another program holds the settings' lock or BigSound's, else 1.
+/// The exit code of `error`: [`EXIT_BUSY`] while another program holds the
+/// settings' lock or BigSound's, [`EXIT_DAMAGED`] for a damaged settings
+/// file, [`EXIT_VOICE_RECORDING`] while another program records the voice,
+/// else 1.
 fn exit_code_of(error: &std::io::Error) -> u8 {
-    if error.kind() == std::io::ErrorKind::WouldBlock {
-        EXIT_BUSY
-    } else {
-        1
+    match error.kind() {
+        std::io::ErrorKind::WouldBlock => EXIT_BUSY,
+        std::io::ErrorKind::InvalidData => EXIT_DAMAGED,
+        std::io::ErrorKind::ResourceBusy => EXIT_VOICE_RECORDING,
+        _ => 1,
     }
 }
 
 /// `error` on the error line, with its [`exit_code_of`].
 fn io_failed(error: &std::io::Error) -> ExitCode {
     exit_with(exit_code_of(error), &error.to_string())
-}
-
-/// Exit status of a settings file that cannot be read: no retry mends it, so
-/// the reconcile unit lists it in `RestartPreventExitStatus=`.
-const EXIT_SETTINGS_UNREADABLE: u8 = 17;
-
-/// `error` from [`AppSettings::load`], with
-/// [`EXIT_SETTINGS_UNREADABLE`] when the file is damaged.
-fn settings_unreadable(error: &std::io::Error) -> ExitCode {
-    if error.kind() == std::io::ErrorKind::InvalidData {
-        exit_with(EXIT_SETTINGS_UNREADABLE, &error.to_string())
-    } else {
-        exit_with_error(&error.to_string())
-    }
 }
 
 fn exit_with_error(message: &str) -> ExitCode {
@@ -479,7 +440,7 @@ fn defaults() -> ExitCode {
     };
     let saved = match AppSettings::load() {
         Ok(settings) => settings,
-        Err(error) => return settings_unreadable(&error),
+        Err(error) => return io_failed(&error),
     };
     let first_start = AppSettings {
         mic_calibration: saved.mic_calibration,
@@ -489,7 +450,7 @@ fn defaults() -> ExitCode {
     if let Err(error) = first_start.save() {
         return exit_with_error(&format!("defaults: {error}"));
     }
-    biglinux_microphone::services::reconcile::apply();
+    run_level_daemon();
     ExitCode::SUCCESS
 }
 
@@ -570,9 +531,6 @@ fn calibrate(pass: Option<String>, microphone: Option<String>) -> ExitCode {
         &progress,
     ) {
         Ok(outcome) => outcome,
-        Err(error) if error.kind() == std::io::ErrorKind::InvalidData => {
-            return settings_unreadable(&error);
-        }
         Err(error) => return io_failed(&error),
     };
     let outcome = &completed.outcome;
@@ -631,7 +589,7 @@ fn save_calibration(
 /// Start the level daemon, which reads the settings itself; a failure is
 /// only a warning, as they are saved.
 fn run_level_daemon() {
-    if let Err(error) = start_level_daemon() {
+    if let Err(error) = level_daemon::start() {
         eprintln!("warning: the level daemon could not be started: {error}");
     }
 }
@@ -711,7 +669,7 @@ fn change_leveling(
     };
     let mut settings = match AppSettings::load() {
         Ok(settings) => settings,
-        Err(error) => return settings_unreadable(&error),
+        Err(error) => return io_failed(&error),
     };
     let calibration = settings
         .mic_calibration
@@ -752,7 +710,7 @@ fn set_settings(pairs: &[String]) -> ExitCode {
         Ok(_) => {
             return exit_with_error(&format!(
                 "set: needs a key and a value. Keys: {}",
-                Key::NAMES
+                key_names()
             ));
         }
         Err(code) => return code,
@@ -770,7 +728,7 @@ fn set_settings(pairs: &[String]) -> ExitCode {
     };
     let mut settings = match AppSettings::load() {
         Ok(settings) => settings,
-        Err(error) => return settings_unreadable(&error),
+        Err(error) => return io_failed(&error),
     };
     if let Err(code) = set_keys(&sets, &mut settings) {
         return code;
@@ -778,8 +736,8 @@ fn set_settings(pairs: &[String]) -> ExitCode {
     if let Err(error) = settings.save() {
         return exit_with_error(&format!("set: {error}"));
     }
-    for (_, name, value) in &sets {
-        println!("set {name} = {value}");
+    for (key, value) in &sets {
+        println!("set {} = {value}", key.name);
     }
     ExitCode::SUCCESS
 }
@@ -788,7 +746,7 @@ fn set_settings(pairs: &[String]) -> ExitCode {
 fn show_shared() -> ExitCode {
     let settings = match AppSettings::load() {
         Ok(settings) => settings,
-        Err(error) => return settings_unreadable(&error),
+        Err(error) => return io_failed(&error),
     };
     match serde_json::to_string(&shared_view(&settings)) {
         Ok(json) => {
@@ -800,9 +758,9 @@ fn show_shared() -> ExitCode {
 }
 
 /// Write every pair of `sets` into `settings`; the code of the first refused.
-fn set_keys(sets: &[(Key, &str, &str)], settings: &mut AppSettings) -> Result<(), ExitCode> {
-    for (key, name, value) in sets {
-        set_key(*key, name, value, settings)?;
+fn set_keys(sets: &[(&Key, &str)], settings: &mut AppSettings) -> Result<(), ExitCode> {
+    for (key, value) in sets {
+        key.set(value, settings)?;
     }
     Ok(())
 }
@@ -816,7 +774,7 @@ fn render_shared(pairs: &[String]) -> ExitCode {
     };
     let mut settings = match AppSettings::load() {
         Ok(settings) => settings,
-        Err(error) => return settings_unreadable(&error),
+        Err(error) => return io_failed(&error),
     };
     if let Err(code) = set_keys(&sets, &mut settings) {
         return code;
@@ -848,9 +806,9 @@ fn microphone(verb: Option<String>, args: Vec<String>) -> ExitCode {
                 return exit_with_error(usage);
             }
             let change = |settings: &mut AppSettings| {
-                for (key, name, value) in &sets {
-                    set_key(*key, name, value, settings)
-                        .map_err(|_| format!("set {name} {value}"))?;
+                for (key, value) in &sets {
+                    key.set(value, settings)
+                        .map_err(|_| format!("set {} {value}", key.name))?;
                 }
                 Ok(())
             };
@@ -869,10 +827,19 @@ fn microphone(verb: Option<String>, args: Vec<String>) -> ExitCode {
     };
     match result {
         Ok(()) => ExitCode::SUCCESS,
-        Err(error @ bigsound_core::Error::Busy { .. }) => {
-            exit_with(EXIT_BUSY, &format!("microphone {key}: {error}"))
-        }
-        Err(error) => exit_with_error(&format!("microphone {key}: {error}")),
+        Err(error) => exit_with(
+            chain_exit_code(&error),
+            &format!("microphone {key}: {error}"),
+        ),
+    }
+}
+
+/// [`exit_code_of`] for a failure of the file that holds the chains.
+fn chain_exit_code(error: &bigsound_core::Error) -> u8 {
+    match error {
+        bigsound_core::Error::Busy { .. } => EXIT_BUSY,
+        bigsound_core::Error::Damaged { .. } => EXIT_DAMAGED,
+        _ => 1,
     }
 }
 
@@ -889,16 +856,17 @@ fn scratch_settings() -> AppSettings {
 
 /// The `<setting> <value>` pairs of `pairs`, each a key of a microphone's
 /// chain, checked on default settings so a change makes them all or none.
-fn chain_sets(pairs: &[String]) -> Result<Vec<(Key, &str, &str)>, ExitCode> {
+fn chain_sets(pairs: &[String]) -> Result<Vec<(&'static Key, &str)>, ExitCode> {
     let sets = named_pairs("microphone", pairs)?;
     let mut scratch = scratch_settings();
-    for (key, name, value) in &sets {
-        if !key.of_chain() {
+    for (key, value) in &sets {
+        if !key.of_chain {
             return Err(exit_with_error(&format!(
-                "microphone: `{name}` is no setting of a microphone's chain"
+                "microphone: `{}` is no setting of a microphone's chain",
+                key.name
             )));
         }
-        set_key(*key, name, value, &mut scratch)?;
+        key.set(value, &mut scratch)?;
     }
     Ok(sets)
 }
@@ -907,11 +875,11 @@ fn chain_sets(pairs: &[String]) -> Result<Vec<(Key, &str, &str)>, ExitCode> {
 fn show_chains(keys: &[String]) -> ExitCode {
     let settings = match AppSettings::load() {
         Ok(settings) => settings,
-        Err(error) => return settings_unreadable(&error),
+        Err(error) => return io_failed(&error),
     };
     let chains = match bigsound_core::state_files::microphone_chains() {
         Ok(chains) => chains,
-        Err(error) => return exit_with_error(&error.to_string()),
+        Err(error) => return exit_with(chain_exit_code(&error), &error.to_string()),
     };
     let mut shown = std::collections::BTreeMap::new();
     for key in keys {
@@ -939,9 +907,9 @@ fn show_chains(keys: &[String]) -> ExitCode {
 fn print_status() -> ExitCode {
     let settings = match AppSettings::load() {
         Ok(settings) => settings,
-        Err(error) => return settings_unreadable(&error),
+        Err(error) => return io_failed(&error),
     };
-    let result = biglinux_microphone::services::reconcile::status(&settings);
+    let result = status::report(&settings);
     println!("{result}");
     ExitCode::SUCCESS
 }
@@ -959,7 +927,7 @@ fn reconcile_saved_locked() -> ExitCode {
     };
     let settings = match AppSettings::load() {
         Ok(settings) => settings,
-        Err(error) => return settings_unreadable(&error),
+        Err(error) => return io_failed(&error),
     };
     if let Err(error) = settings.save() {
         return exit_with_error(&error.to_string());

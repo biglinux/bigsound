@@ -272,7 +272,7 @@ fn malformed_file_refused() {
         let output = child("role_writes_once", dir).output().unwrap();
         let said = String::from_utf8_lossy(&output.stdout);
         assert!(
-            said.contains("result: Failed(") && said.contains(file),
+            said.contains("result: Damaged {") && said.contains(file),
             "{file}: {said}"
         );
         assert_eq!(std::fs::read_to_string(&path).unwrap(), malformed, "{file}");

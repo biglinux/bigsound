@@ -2264,6 +2264,15 @@ msgstr "Nije moguće uvesti korekciju slušalica"
 msgid "“{file}” is not an Equalizer APO correction BigSound can play."
 msgstr "„{file}“ nije korekcija Equalizer APO koju BigSound može primijeniti."
 
+msgid "The file is not in the Equalizer APO format."
+msgstr "Datoteka nije u formatu Equalizer APO."
+
+msgid "The file is larger than an Equalizer APO correction can be."
+msgstr "Datoteka je veća nego što korekcija Equalizer APO može biti."
+
+msgid "BigSound cannot play what line {line} of the file asks for."
+msgstr "BigSound ne može reproducirati ono što traži {line}. redak datoteke."
+
 msgid "Adjust to my hearing"
 msgstr "Prilagodi mom sluhu"
 

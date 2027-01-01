@@ -13,11 +13,18 @@ use serde_json::Value;
 
 use super::AppSettings;
 
+/// The settings' lock, released when dropped.
 pub struct SettingsLock {
     _file: File,
 }
 
 impl SettingsLock {
+    /// Take the lock, waiting up to 5 s for another program to release it.
+    ///
+    /// # Errors
+    ///
+    /// [`io::ErrorKind::WouldBlock`] when it does not; else what opening the
+    /// lock file failed with.
     pub fn acquire() -> io::Result<Self> {
         Self::at(
             &super::settings_file().with_extension("lock"),
@@ -25,7 +32,7 @@ impl SettingsLock {
         )
     }
 
-    pub fn at(path: &Path, timeout: Duration) -> io::Result<Self> {
+    pub(crate) fn at(path: &Path, timeout: Duration) -> io::Result<Self> {
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent)?;
         }

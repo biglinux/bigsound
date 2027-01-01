@@ -1,6 +1,5 @@
 //! User presets: the profiles the person saves, renames, imports and
 //! deletes, their names and files, and the preset file format.
-use crate::Error;
 use crate::controls::{PARAMS, with_defaults};
 use crate::head_model::HeadModel;
 use crate::heads;
@@ -8,6 +7,7 @@ use crate::profiles::{
     DIRECTORY_LIMIT, PROFILE_FILE_LIMIT, PROFILE_VERSION, Profile, Target, migrate_saved_profile,
     sanitize_profile,
 };
+use crate::{Error, FileFault};
 use big_os_kit::file_io::{BigBoundedReadError, open_regular, read_bounded_from};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -121,12 +121,22 @@ const _: () = assert!(PRESETS_LIMIT < DIRECTORY_LIMIT);
 /// The most a preset file holds: a profile, and a SOFA file in base64.
 pub const PRESET_FILE_LIMIT: usize = PROFILE_FILE_LIMIT + heads::FILE_LIMIT.div_ceil(3) * 4;
 
-fn preset_size_rule() -> String {
-    format!(
-        "a preset file holds at most {} KiB and a SOFA file of at most {} MiB",
-        PROFILE_FILE_LIMIT >> 10,
-        heads::FILE_LIMIT >> 20
-    )
+fn preset_too_large() -> Error {
+    Error::File {
+        fault: FileFault::TooLarge,
+        said: format!(
+            "a preset file holds at most {} KiB and a SOFA file of at most {} MiB",
+            PROFILE_FILE_LIMIT >> 10,
+            heads::FILE_LIMIT >> 20
+        ),
+    }
+}
+
+fn not_a_preset(why: impl std::fmt::Display) -> Error {
+    Error::File {
+        fault: FileFault::Foreign,
+        said: format!("not a BigSound preset: {why}"),
+    }
 }
 
 /// The text of the preset file at `path`, a regular file of at most
@@ -134,56 +144,58 @@ fn preset_size_rule() -> String {
 ///
 /// # Errors
 ///
-/// [`Error::Failed`] when it cannot be opened; [`Error::Refused`] for
+/// [`Error::Unopened`] when it cannot be opened; [`Error::File`] for
 /// anything but a regular file, past the limit, or not UTF-8, and when
 /// reading fails.
 pub fn read_preset_file(path: &Path) -> Result<String, Error> {
     use std::io::ErrorKind;
     let file = open_regular(path).map_err(|e| match e.kind() {
-        ErrorKind::InvalidInput => Error::Refused("a preset is read from a regular file".into()),
-        _ => Error::Failed(format!("opening {}: {e}", path.display())),
+        ErrorKind::InvalidInput => not_a_preset("it is no regular file"),
+        _ => Error::Unopened {
+            path: path.to_path_buf(),
+            why: e.to_string(),
+        },
     })?;
-    let bytes = read_bounded_from(file, PRESET_FILE_LIMIT as u64).map_err(|e| {
-        Error::Refused(match e {
-            BigBoundedReadError::TooLarge { .. } => preset_size_rule(),
-            BigBoundedReadError::Io(e) => format!("not a BigSound preset: {e}"),
-        })
+    let bytes = read_bounded_from(file, PRESET_FILE_LIMIT as u64).map_err(|e| match e {
+        BigBoundedReadError::TooLarge { .. } => preset_too_large(),
+        BigBoundedReadError::Io(e) => not_a_preset(e),
     })?;
-    String::from_utf8(bytes)
-        .map_err(|_| Error::Refused("not a BigSound preset: the file is not UTF-8 text".into()))
+    String::from_utf8(bytes).map_err(|_| not_a_preset("the file is not UTF-8 text"))
 }
 
 /// The preset a file holds and the SOFA file it carries, brought to
-/// [`PROFILE_VERSION`], or why it is refused: a newer format, an invalid
-/// name or description, no target, a control unknown, out of range or
-/// missing, or a SOFA file that does not match its sha256. A preset never
-/// matches devices by itself.
+/// [`PROFILE_VERSION`]. A preset never matches devices by itself.
 ///
 /// # Errors
 ///
-/// The reason it is refused, for the person to read.
-pub fn parse_preset(json: &str) -> Result<(Profile, Option<Vec<u8>>), String> {
+/// [`Error::File`] for a file that is no preset, one past the size limits
+/// or in a newer format; [`Error::Refused`] for an invalid name or
+/// description, no target, a control unknown, out of range or missing, or a
+/// SOFA file that does not match its sha256.
+pub fn parse_preset(json: &str) -> Result<(Profile, Option<Vec<u8>>), Error> {
     let (value, sofa_base64) = without_sofa_data(json)?;
     // Before the rest: a newer format may hold what this build cannot read.
     if let Some(version) = value.get("version").and_then(serde_json::Value::as_u64)
         && version > u64::from(PROFILE_VERSION)
     {
-        return Err(format!(
-            "the preset is in version {version} of the format, from a newer BigSound"
-        ));
+        return Err(Error::File {
+            fault: FileFault::Newer,
+            said: format!(
+                "the preset is in version {version} of the format, from a newer BigSound"
+            ),
+        });
     }
-    let imported: Profile =
-        serde_json::from_value(value).map_err(|e| format!("not a BigSound preset: {e}"))?;
-    let sofa_file = embedded_sofa(&imported.hrtf.model, sofa_base64)?;
+    let imported: Profile = serde_json::from_value(value).map_err(not_a_preset)?;
+    let sofa_file = embedded_sofa(&imported.hrtf.model, sofa_base64).map_err(Error::Refused)?;
     if !valid_preset_name(&imported.name) {
-        return Err(preset_name_rule());
+        return Err(Error::Refused(preset_name_rule()));
     }
     if imported.description.chars().count() > DESCRIPTION_LIMIT
         || imported.description.chars().any(char::is_control)
     {
-        return Err(format!(
+        return Err(Error::Refused(format!(
             "the description is longer than {DESCRIPTION_LIMIT} characters or has control characters"
-        ));
+        )));
     }
     let mut profile = Profile {
         preset: None,
@@ -191,27 +203,32 @@ pub fn parse_preset(json: &str) -> Result<(Profile, Option<Vec<u8>>), String> {
     };
     migrate_saved_profile(&mut profile);
     if profile.base.is_none() {
-        return Err("the preset names no target in 'base'".into());
+        return Err(Error::Refused(
+            "the preset names no target in 'base'".into(),
+        ));
     }
-    check_controls(&mut profile)?;
+    check_controls(&mut profile).map_err(Error::Refused)?;
     Ok((profile, sofa_file))
 }
 
 /// The JSON of preset file `json` and, apart, the SOFA file it carries,
 /// still in base64; refused past the size limits.
-fn without_sofa_data(json: &str) -> Result<(serde_json::Value, Option<String>), String> {
+fn without_sofa_data(json: &str) -> Result<(serde_json::Value, Option<String>), Error> {
     if json.len() > PRESET_FILE_LIMIT {
-        return Err(preset_size_rule());
+        return Err(preset_too_large());
     }
-    let mut value: serde_json::Value =
-        serde_json::from_str(json).map_err(|e| format!("not a BigSound preset: {e}"))?;
+    let mut value: serde_json::Value = serde_json::from_str(json).map_err(not_a_preset)?;
     let sofa_base64 = match value
         .pointer_mut("/hrtf/sofa")
         .and_then(|sofa| sofa.as_object_mut())
     {
         Some(sofa) => match sofa.remove("data") {
             Some(serde_json::Value::String(data)) => Some(data),
-            Some(_) => return Err("the SOFA file in 'hrtf.sofa.data' is not base64 text".into()),
+            Some(_) => {
+                return Err(Error::Refused(
+                    "the SOFA file in 'hrtf.sofa.data' is not base64 text".into(),
+                ));
+            }
             None => None,
         },
         None => None,
@@ -221,10 +238,13 @@ fn without_sofa_data(json: &str) -> Result<(serde_json::Value, Option<String>), 
         .saturating_sub(sofa_base64.as_ref().map_or(0, String::len))
         > PROFILE_FILE_LIMIT
     {
-        return Err(format!(
-            "a preset file holds at most {} KiB besides its SOFA file",
-            PROFILE_FILE_LIMIT >> 10
-        ));
+        return Err(Error::File {
+            fault: FileFault::TooLarge,
+            said: format!(
+                "a preset file holds at most {} KiB besides its SOFA file",
+                PROFILE_FILE_LIMIT >> 10
+            ),
+        });
     }
     Ok((value, sofa_base64))
 }
@@ -558,7 +578,7 @@ mod tests {
         unknown["params"]["bigloud:mystery"] = 1.0.into();
         // Past the limit inside a string, so only the size check refuses it
         // before the parser reads it.
-        let size_rule = preset_size_rule();
+        let size_rule = preset_too_large().to_string();
         let padded = preset_json("Big", 5, Some("tv")).replacen(
             "User-saved profile",
             &"d".repeat(PRESET_FILE_LIMIT),
@@ -588,7 +608,7 @@ mod tests {
             (padded, Some(size_rule.as_str())),
         ] {
             let label = json.chars().take(80).collect::<String>();
-            let error = parse_preset(&json).expect_err(&label);
+            let error = parse_preset(&json).expect_err(&label).to_string();
             if let Some(named) = named {
                 assert!(error.contains(named), "{error}");
             }
@@ -635,7 +655,7 @@ mod tests {
         ] {
             let result = read_preset_file(&path);
             assert!(
-                matches!(result, Err(Error::Refused(_))),
+                matches!(result, Err(Error::File { .. })),
                 "{what}: {result:?}"
             );
         }

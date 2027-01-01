@@ -9,6 +9,7 @@
 
 use std::path::{Path, PathBuf};
 
+use bigsound_core::microphone_chains::Unready;
 use serde::Serialize;
 
 use crate::config::AppSettings;
@@ -115,31 +116,38 @@ fn remove_voice(path: &Path) -> std::io::Result<()> {
 /// When the settings cannot be changed or published: the voice is kept,
 /// and [`std::io::ErrorKind::WouldBlock`] says another program held their
 /// lock or BigSound's, [`std::io::ErrorKind::ResourceBusy`] that one records
-/// a voice. When the file cannot be removed.
+/// a voice, [`std::io::ErrorKind::InvalidData`] that a settings file is
+/// damaged. When the file cannot be removed.
 pub fn delete() -> std::io::Result<()> {
     let path =
         voice_file().ok_or_else(|| std::io::Error::other("no data directory holds a voice"))?;
-    // A recording that ends later would put a voice back.
-    let _recording = recording::lock()?;
-    {
-        // Released before publishing: the settings' lock and BigSound's never nest.
-        let _lock = SettingsLock::acquire()?;
-        let mut settings = AppSettings::load()?;
-        if forget_voxlock(&mut settings) {
-            settings.save()?;
-        }
-    }
-    super::mirror::chains_without_voxlock().map_err(|e| {
-        let kind = if matches!(e, bigsound_core::Error::Busy { .. }) {
-            std::io::ErrorKind::WouldBlock
-        } else {
-            std::io::ErrorKind::Other
+    let kept = |e: bigsound_core::Error| {
+        let kind = match e {
+            bigsound_core::Error::Busy { .. } => std::io::ErrorKind::WouldBlock,
+            bigsound_core::Error::Damaged { .. } => std::io::ErrorKind::InvalidData,
+            _ => std::io::ErrorKind::Other,
         };
         std::io::Error::new(
             kind,
             format!("the voice is kept, as the microphones could not be told: {e}"),
         )
-    })?;
+    };
+    // A recording that ends later would put a voice back.
+    let _recording = recording::lock()?;
+    // A chain that does not read refuses before the shared settings are saved.
+    let mut chains = bigsound_core::state_files::Files::read()
+        .map_err(kept)?
+        .microphone_chains;
+    {
+        // Released before publishing: the settings' lock and BigSound's never nest.
+        let _lock = SettingsLock::acquire()?;
+        let mut settings = AppSettings::load()?;
+        super::mirror::without_voxlock(&mut chains, &settings).map_err(kept)?;
+        if forget_voxlock(&mut settings) {
+            settings.save()?;
+        }
+    }
+    super::mirror::chains_without_voxlock().map_err(kept)?;
     remove_voice(&path)
         .map_err(|e| std::io::Error::new(e.kind(), format!("{}: {e}", path.display())))
 }
@@ -178,36 +186,6 @@ pub fn standing() -> Standing {
         realtime_limit: realtime::REALTIME_LIMIT,
         voice: voice_file().is_some_and(|path| recorded(&path)),
         error: measured.and_then(Result::err),
-    }
-}
-
-/// Why Only my voice cannot be turned on here.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Unready {
-    NotInstalled,
-    NotRealtime,
-    NoVoice,
-}
-
-impl Unready {
-    /// The cause, as the command line names it on its error line.
-    #[must_use]
-    pub fn cause(self) -> &'static str {
-        match self {
-            Self::NotInstalled => "voxlock-not-installed",
-            Self::NotRealtime => "voxlock-not-realtime",
-            Self::NoVoice => "voxlock-no-voice",
-        }
-    }
-
-    /// The command line's exit code for it, apart from 1 for any other failure.
-    #[must_use]
-    pub fn exit_code(self) -> u8 {
-        match self {
-            Self::NotInstalled => 10,
-            Self::NotRealtime => 11,
-            Self::NoVoice => 12,
-        }
     }
 }
 

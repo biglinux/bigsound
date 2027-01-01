@@ -41,14 +41,14 @@ pub struct Reading {
     played_model: Option<HeadModel>,
     /// The chain of each microphone `runtime` tells of, or why it could not
     /// be read; empty until [`Reading::read_microphone_app`].
-    chains: Result<BTreeMap<String, ChainView>, String>,
+    chains: Result<BTreeMap<String, ChainView>, Error>,
     /// The microphone app's settings, or why they could not be read; `None`
     /// until [`Reading::read_microphone_app`].
-    shared: Result<Option<SharedView>, String>,
+    shared: Result<Option<SharedView>, Error>,
     /// How the microphone app levels each microphone, by `node.name`, or
     /// why it could not be read; empty until
     /// [`Reading::read_microphone_app`].
-    levels: Result<BTreeMap<String, Leveling>, String>,
+    levels: Result<BTreeMap<String, Leveling>, Error>,
 }
 
 impl Reading {
@@ -100,11 +100,9 @@ impl Reading {
             .as_ref()
             .map(|runtime| Capturing::told(runtime).into_keys().collect())
             .unwrap_or_default();
-        self.chains = microphone_chains::show(&keys).map_err(|e| e.to_string());
-        self.shared = microphone_chains::show_shared()
-            .map(Some)
-            .map_err(|e| e.to_string());
-        self.levels = microphone_leveling::read().map_err(|e| e.to_string());
+        self.chains = microphone_chains::show(&keys);
+        self.shared = microphone_chains::show_shared().map(Some);
+        self.levels = microphone_leveling::read();
     }
 
     /// What `processing.lua` tells of the default output; `None` while it
@@ -294,17 +292,17 @@ pub struct State {
     /// `microphones`, once read (see [`Reading::read_microphone_app`]).
     pub chains: BTreeMap<String, ChainView>,
     /// Why the chains could not be read.
-    pub chains_error: Option<String>,
+    pub chains_error: Option<Error>,
     /// The microphone app's settings, which every microphone without its
     /// own chain follows, once read (see [`Reading::read_microphone_app`]).
     pub shared: Option<SharedView>,
     /// Why the microphone app's settings could not be read.
-    pub shared_error: Option<String>,
+    pub shared_error: Option<Error>,
     /// How the microphone app levels each microphone it keeps a leveling
     /// for, by `node.name`, once read (see [`Reading::read_microphone_app`]).
     pub levels: BTreeMap<String, Leveling>,
     /// Why the levelings could not be read.
-    pub levels_error: Option<String>,
+    pub levels_error: Option<Error>,
     /// What `processing.lua` tells of the echo canceler; `None` before it
     /// tells.
     pub canceler: Option<Hosted>,

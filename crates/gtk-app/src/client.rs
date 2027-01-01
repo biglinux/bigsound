@@ -216,7 +216,7 @@ impl Failure {
     /// What was asked for, or the file it names, was refused, as opposed
     /// to failing.
     pub fn refused(&self) -> bool {
-        matches!(self, Failure::State(Error::Refused(_)))
+        matches!(self, Failure::State(Error::Refused(_) | Error::File { .. }))
     }
 }
 

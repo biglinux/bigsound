@@ -29,15 +29,15 @@ libadwaita = { version = "0.9", features = ["v1_10"] }
 zbus.workspace = true
 gettext-rs = { version = "0.8", features = ["gettext-system"] }
 # SIGTERM for the calibration and voice recording the window cancels.
-libc = "0.2"
+libc.workspace = true
 # What the crates above warn about.
-log = "0.4"
+log.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 
 [dev-dependencies]
 # Scratch folders a test removes however it ends.
-tempfile = "3"
+tempfile.workspace = true
 
 # gettext-rs names its library `gettextrs`, which cargo-machete does not map
 # back to the package.

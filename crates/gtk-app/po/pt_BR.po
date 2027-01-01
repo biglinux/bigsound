@@ -1988,6 +1988,15 @@ msgstr "Não foi possível importar a correção de fone"
 msgid "“{file}” is not an Equalizer APO correction BigSound can play."
 msgstr "“{file}” não é uma correção do Equalizer APO que o BigSound consiga tocar."
 
+msgid "The file is not in the Equalizer APO format."
+msgstr "O arquivo não está no formato do Equalizer APO."
+
+msgid "The file is larger than an Equalizer APO correction can be."
+msgstr "O arquivo é maior do que uma correção do Equalizer APO pode ser."
+
+msgid "BigSound cannot play what line {line} of the file asks for."
+msgstr "O BigSound não consegue tocar o que a linha {line} do arquivo pede."
+
 msgid "Adjust to my hearing"
 msgstr "Ajustar à minha audição"
 

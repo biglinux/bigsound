@@ -1,9 +1,9 @@
 [package]
 name = "biglinux-microphone"
-version = "5.0.0"
+version.workspace = true
 edition.workspace = true
 authors = ["BigLinux Team <dev@biglinux.com.br>"]
-license = "GPL-3.0-or-later"
+license.workspace = true
 description = "AI-powered microphone noise reduction for PipeWire"
 repository.workspace = true
 rust-version.workspace = true
@@ -19,12 +19,10 @@ name = "biglinux-microphone-cli"
 path = "src/bin/cli.rs"
 
 [dependencies]
-# Serialization (settings.json persistence)
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde.workspace = true
+serde_json.workspace = true
 
-# Logging
-log = "0.4"
+log.workspace = true
 env_logger = "0.11"
 
 # PipeWire client: registry listening, node property inspection, live
@@ -32,7 +30,7 @@ env_logger = "0.11"
 pipewire = { version = "0.10", features = ["v1_2_0"] }
 
 # Direct libc calls: inotify, poll, open flags and the CLI's locale.
-libc = "0.2"
+libc.workspace = true
 
 # Cross-thread channel between the PipeWire main-loop thread and the
 # command that reads it.
@@ -61,7 +59,7 @@ big-tap = { path = "../big-tap" }
 bigsound-audio = { path = "../audio" }
 
 [dev-dependencies]
-tempfile = "3"
+tempfile.workspace = true
 
 [lints]
 workspace = true

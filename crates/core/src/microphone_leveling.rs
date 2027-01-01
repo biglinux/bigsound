@@ -121,11 +121,11 @@ fn parse(printed: &[u8]) -> Result<BTreeMap<String, Leveling>, String> {
 ///
 /// # Errors
 ///
-/// [`Error::Failed`] when the command line cannot read the settings, or
-/// prints what is no such answer.
+/// Those of [`crate::microphone_chains::show`].
 pub fn read() -> Result<BTreeMap<String, Leveling>, Error> {
     let printed = crate::microphone_chains::run(&["settings"], READ_TIMEOUT)?;
-    parse(&printed).map_err(|e| Error::Failed(format!("{} settings: {e}", tool::MICROPHONE_CLI)))
+    parse(&printed)
+        .map_err(|e| Error::Microphone(format!("{} settings: {e}", tool::MICROPHONE_CLI)))
 }
 
 /// The level daemon moves the volume of `microphone`, a `node.name`, with the

@@ -2200,6 +2200,15 @@ msgstr "לא ניתן היה לייבא את תיקון האוזניות"
 msgid "“{file}” is not an Equalizer APO correction BigSound can play."
 msgstr "\"{file}\" אינו תיקון Equalizer APO ש-BigSound יכול לנגן."
 
+msgid "The file is not in the Equalizer APO format."
+msgstr "הקובץ אינו בתבנית של Equalizer APO."
+
+msgid "The file is larger than an Equalizer APO correction can be."
+msgstr "הקובץ גדול יותר ממה שתיקון Equalizer APO יכול להיות."
+
+msgid "BigSound cannot play what line {line} of the file asks for."
+msgstr "BigSound אינו יכול לנגן את מה ששורה {line} בקובץ מבקשת."
+
 msgid "Adjust to my hearing"
 msgstr "התאמה לשמיעה שלי"
 

@@ -2102,6 +2102,15 @@ msgstr "헤드폰 보정을 가져올 수 없습니다"
 msgid "“{file}” is not an Equalizer APO correction BigSound can play."
 msgstr "‘{file}’은(는) BigSound에서 재생할 수 있는 Equalizer APO 보정이 아닙니다."
 
+msgid "The file is not in the Equalizer APO format."
+msgstr "파일이 Equalizer APO 형식이 아닙니다."
+
+msgid "The file is larger than an Equalizer APO correction can be."
+msgstr "파일이 Equalizer APO 보정에 허용되는 크기보다 큽니다."
+
+msgid "BigSound cannot play what line {line} of the file asks for."
+msgstr "파일의 {line}번째 줄이 요구하는 내용은 BigSound에서 재생할 수 없습니다."
+
 msgid "Adjust to my hearing"
 msgstr "내 청력에 맞게 조정"
 

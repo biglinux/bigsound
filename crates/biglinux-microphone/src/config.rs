@@ -94,10 +94,21 @@ impl AppSettings {
     }
 
     /// The saved settings, a first start's where there is no file.
+    ///
+    /// # Errors
+    ///
+    /// [`io::ErrorKind::InvalidData`], holding
+    /// [`bigsound_core::Error::Damaged`], for a file that cannot be parsed;
+    /// else what reading it failed with.
     pub fn load() -> io::Result<Self> {
         Self::load_from(&settings_file())
     }
 
+    /// [`AppSettings::load`] from the file at `path`.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`AppSettings::load`].
     #[expect(
         clippy::disallowed_methods,
         reason = "kept: the settings file only this program writes"
@@ -113,14 +124,13 @@ impl AppSettings {
                 ));
             }
         };
-        // BigSound's window words a file refused this way as damaged.
         let damaged = |error: &dyn std::fmt::Display| {
             io::Error::new(
                 io::ErrorKind::InvalidData,
-                format!(
-                    "{} cannot be read ({error}), so nothing was changed: fix the file or move it away",
-                    path.display()
-                ),
+                bigsound_core::Error::Damaged {
+                    path: path.to_path_buf(),
+                    why: error.to_string(),
+                },
             )
         };
         let mut value: serde_json::Value =
@@ -170,6 +180,10 @@ impl AppSettings {
 
     /// Persist atomically through the shared storage boundary so a crash
     /// mid-write cannot produce a truncated file.
+    ///
+    /// # Errors
+    ///
+    /// When the file there cannot be read or parsed, or cannot be written.
     pub fn save(&self) -> io::Result<()> {
         let path = settings_file();
         self.save_to(&path)
@@ -177,6 +191,10 @@ impl AppSettings {
 
     /// Writing identical content is skipped: the window and the applet watch
     /// this file, and an unchanged rewrite would wake them for nothing.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`AppSettings::save`].
     #[expect(
         clippy::disallowed_methods,
         reason = "kept: the settings file only this program writes"

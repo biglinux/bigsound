@@ -183,7 +183,14 @@ fn noise_filter_alone() -> AppSettings {
 
 /// Each chain of `chains` with Only my voice on turns it off, the rest of
 /// it as it plays over `settings`.
-fn without_voxlock(chains: &mut MicrophoneChains, settings: &AppSettings) -> Result<(), Error> {
+///
+/// # Errors
+///
+/// [`Error::Failed`] naming the first microphone whose chain does not read.
+pub(super) fn without_voxlock(
+    chains: &mut MicrophoneChains,
+    settings: &AppSettings,
+) -> Result<(), Error> {
     let mut changed = Vec::new();
     for (key, chain) in chains.iter() {
         let mut chain = chain_of(key, chain)?;
@@ -215,7 +222,10 @@ pub fn chains_without_voxlock() -> Result<(), Error> {
 }
 
 fn load_settings() -> Result<AppSettings, Error> {
-    AppSettings::load().map_err(|e| Error::Failed(format!("reading the microphone settings: {e}")))
+    AppSettings::load().map_err(|e| {
+        e.downcast()
+            .unwrap_or_else(|e| Error::Failed(format!("reading the microphone settings: {e}")))
+    })
 }
 
 /// What each microphone with its own chain of `chains`, or a curve learned

@@ -15,6 +15,9 @@ repository = "https://github.com/biglinux/bigsound"
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
 hound = "3"
+libc = "0.2"
+log = "0.4"
+tempfile = "3"
 zbus = "6"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

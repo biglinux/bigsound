@@ -844,11 +844,10 @@ pub fn rename_profile(
 ///
 /// # Errors
 ///
-/// [`Error::Refused`] when `json` is no preset (see [`parse_preset`]) or
-/// names a SOFA file neither in it nor stored here; those of
-/// [`heads::add`].
+/// Those of [`parse_preset`] and [`heads::add`], and [`Error::Refused`] when
+/// `json` names a SOFA file neither in it nor stored here.
 pub fn imported_profile(json: &str) -> Result<Profile, Error> {
-    let (mut profile, sofa_file) = parse_preset(json).map_err(Error::Refused)?;
+    let (mut profile, sofa_file) = parse_preset(json)?;
     if let HeadModel::Own { sofa } = &profile.hrtf.model {
         let stored = match sofa_file {
             Some(bytes) => heads::add(&sofa.name, &bytes)?,

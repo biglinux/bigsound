@@ -17,9 +17,9 @@
 //! `Channel` or `Include` line, for instance, would change what the filters
 //! below it mean.
 
-use crate::Error;
 use crate::correction::HEADPHONE_PREAMP_DB;
 use crate::correction::{FILTERS_LIMIT, Filter, FilterKind, Headphone, NAME_LIMIT, within};
+use crate::{Error, FileFault};
 use big_eq::correction::{FREQ_HZ, GAIN_DB, Q};
 use std::path::Path;
 
@@ -33,9 +33,9 @@ const AUTOEQ_SUFFIX: &str = " ParametricEQ";
 ///
 /// # Errors
 ///
-/// [`Error::Refused`], naming the line, for anything the format holds that
-/// BigSound does not play, a value out of range, more than
-/// [`FILTERS_LIMIT`] filters, or a file with no `Preamp` or filter.
+/// [`Error::File`]: at a line that holds anything BigSound does not play, a
+/// value out of range or a filter past [`FILTERS_LIMIT`], or of another kind
+/// when no line is a `Preamp` or a filter.
 pub fn parse(name: &str, text: &str) -> Result<Headphone, Error> {
     let text = text.strip_prefix('\u{feff}').unwrap_or(text);
     let mut preamp = None;
@@ -46,7 +46,10 @@ pub fn parse(name: &str, text: &str) -> Result<Headphone, Error> {
         if line.is_empty() || line.starts_with('#') {
             continue;
         }
-        let refuse = |why: String| Error::Refused(format!("line {number}: {why}"));
+        let refuse = |why: String| Error::File {
+            fault: FileFault::Line(number),
+            said: format!("line {number}: {why}"),
+        };
         let (command, rest) = line
             .split_once(':')
             .ok_or_else(|| refuse("not a Preamp or Filter line".into()))?;
@@ -73,9 +76,10 @@ pub fn parse(name: &str, text: &str) -> Result<Headphone, Error> {
         }
     }
     if preamp.is_none() && filters.is_empty() {
-        return Err(Error::Refused(
-            "no Preamp or Filter line: this is not an Equalizer APO parametric file".into(),
-        ));
+        return Err(Error::File {
+            fault: FileFault::Foreign,
+            said: "no Preamp or Filter line: this is not an Equalizer APO parametric file".into(),
+        });
     }
     Ok(Headphone {
         name: name.to_string(),
@@ -90,8 +94,8 @@ pub fn parse(name: &str, text: &str) -> Result<Headphone, Error> {
 ///
 /// # Errors
 ///
-/// [`Error::Failed`] when it cannot be read; [`Error::Refused`] when it is
-/// no regular file, is larger than [`FILE_LIMIT`], is not UTF-8, or as
+/// [`Error::Failed`] when it cannot be read; [`Error::File`] when it is no
+/// regular file, is larger than [`FILE_LIMIT`], is not UTF-8, or as
 /// [`parse`].
 pub fn read(path: &Path) -> Result<Headphone, Error> {
     use big_os_kit::file_io::BigBoundedReadError;
@@ -100,14 +104,22 @@ pub fn read(path: &Path) -> Result<Headphone, Error> {
             BigBoundedReadError::Io(e) if e.kind() != std::io::ErrorKind::InvalidInput => {
                 Error::Failed(format!("reading {}: {e}", path.display()))
             }
-            refused => Error::Refused(format!(
-                "{}: {refused}; an Equalizer APO file is a regular file of at most {} KiB",
-                path.display(),
-                FILE_LIMIT / 1024
-            )),
+            refused => Error::File {
+                fault: match refused {
+                    BigBoundedReadError::TooLarge { .. } => FileFault::TooLarge,
+                    BigBoundedReadError::Io(_) => FileFault::Foreign,
+                },
+                said: format!(
+                    "{}: {refused}; an Equalizer APO file is a regular file of at most {} KiB",
+                    path.display(),
+                    FILE_LIMIT / 1024
+                ),
+            },
         })?;
-    let text = std::str::from_utf8(&bytes)
-        .map_err(|_| Error::Refused(format!("{} is not a text file", path.display())))?;
+    let text = std::str::from_utf8(&bytes).map_err(|_| Error::File {
+        fault: FileFault::Foreign,
+        said: format!("{} is not a text file", path.display()),
+    })?;
     parse(&name_of(path), text)
 }
 
@@ -339,16 +351,20 @@ mod tests {
         let past = dir.join("past.txt");
         text.push('\n');
         std::fs::write(&past, &text).unwrap();
-        assert!(matches!(read(&past), Err(Error::Refused(_))));
+        let fault = |path: &Path| match read(path) {
+            Err(Error::File { fault, .. }) => fault,
+            other => panic!("{}: {other:?}", path.display()),
+        };
+        assert_eq!(fault(&past), FileFault::TooLarge);
         let binary = dir.join("binary.txt");
         std::fs::write(&binary, [0xff, 0xfe, 0x00]).unwrap();
-        assert!(matches!(read(&binary), Err(Error::Refused(_))));
-        assert!(matches!(read(dir), Err(Error::Refused(_))));
+        assert_eq!(fault(&binary), FileFault::Foreign);
+        assert_eq!(fault(dir), FileFault::Foreign);
         let fifo = dir.join("fifo.txt");
         let fifo_name = std::ffi::CString::new(fifo.as_os_str().as_encoded_bytes()).unwrap();
         // SAFETY: `fifo_name` is a NUL-terminated path that outlives the call.
         assert_eq!(unsafe { libc::mkfifo(fifo_name.as_ptr(), 0o600) }, 0);
-        assert!(matches!(read(&fifo), Err(Error::Refused(_))));
+        assert_eq!(fault(&fifo), FileFault::Foreign);
     }
 
     #[test]

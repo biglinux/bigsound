@@ -157,7 +157,7 @@ pub(crate) const TRUSTED_SNR_DB: f64 = 10.0;
 const UNREACHABLE_SLACK_DB: f64 = 25.0;
 
 impl GainPolicy {
-    pub fn new(config: Config) -> Result<Self, String> {
+    pub(crate) fn new(config: Config) -> Result<Self, String> {
         config.validate()?;
         Ok(Self {
             evidence_max_boost_db: config.max_boost_db,
@@ -189,7 +189,11 @@ impl GainPolicy {
     /// Bind the software integrator to the actual external actuator window.
     /// Clipping only the final wpctl command leaves an integrator wound up
     /// outside that window and delays the next reversal.
-    pub fn set_external_gain_bounds(&mut self, min_db: f64, max_db: f64) -> Result<(), String> {
+    pub(crate) fn set_external_gain_bounds(
+        &mut self,
+        min_db: f64,
+        max_db: f64,
+    ) -> Result<(), String> {
         if !min_db.is_finite() || !max_db.is_finite() || min_db > max_db {
             return Err("invalid external actuator bounds".into());
         }
@@ -213,7 +217,7 @@ impl GainPolicy {
 
     /// Reconcile this policy with a successful external actuator readback.
     /// This neither ends manual ownership nor creates speech.
-    pub fn synchronize_external_gain(&mut self, applied_db: f64) -> Result<(), String> {
+    pub(crate) fn synchronize_external_gain(&mut self, applied_db: f64) -> Result<(), String> {
         if !applied_db.is_finite() {
             return Err("external synchronization requires a finite gain".into());
         }
@@ -232,14 +236,14 @@ impl GainPolicy {
         self.gain_db = applied_db.clamp(self.config.min_digital_db, self.config.max_boost_db);
     }
 
-    pub fn update(&mut self, features: &Features, dt: f64) -> Result<Decision, String> {
+    pub(crate) fn update(&mut self, features: &Features, dt: f64) -> Result<Decision, String> {
         self.update_impl(features, dt, None)
     }
 
     /// Optional, downward-only post-volume sample-peak protection. Neither this
     /// slow controller nor its sample peak replaces the audio chain's limiter.
     /// `peak_before_gain` uses the SAME baseline as Features; no double gain.
-    pub fn update_with_peak_guard(
+    pub(crate) fn update_with_peak_guard(
         &mut self,
         features: &Features,
         dt: f64,
@@ -351,7 +355,7 @@ impl GainPolicy {
     /// ceiling needs, and the speech heard before carries across a pause no
     /// longer than `WORD_GAP_S`. Refuses the frames
     /// [`GainPolicy::update_with_peak_guard`] refuses.
-    pub fn pause(
+    pub(crate) fn pause(
         &mut self,
         features: &Features,
         dt: f64,

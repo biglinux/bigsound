@@ -3,115 +3,255 @@
 
 use std::process::ExitCode;
 
-use biglinux_microphone::config::{AppSettings, NoiseModel};
+use biglinux_microphone::config::{
+    AppSettings, EchoMode, NoiseModel, OutputChannelMode, SILENCE_DEPTH_MAX, VOICE_GATE_DEPTH_MAX,
+    VOICE_SENSITIVITY_MAX,
+};
 use biglinux_microphone::services::voice_print;
 use bigsound_core::microphone_chains as chain;
+use bigsound_core::microphone_chains::Unready;
 
 use super::exit_with_error;
 
-/// One writable setting, named on the command line. A short allow-list:
-/// `settings` already dumps the whole file for anything a caller only needs
-/// to read, and every name here is one a surface drives.
-#[derive(Debug, Clone, Copy)]
-pub(super) enum Key {
-    Mic,
-    Denoiser,
-    SilenceGate,
-    SilenceCurve,
-    DfnPostFilter,
-    DfnSnrGate,
-    DfnStartupMute,
-    MicIntensity,
-    OnlyMyVoice,
-    VoiceGateDepth,
-    VoiceSensitivity,
-    PauseInSilence,
-    Echo,
-    OutputModel,
-    OutputIntensity,
-    OutputChannels,
-    OutputFilterNotice,
-    OutputVoices,
-    Equalizer,
-    Model,
-    Compressor,
-    CompressorIntensity,
-    MicEqualizer,
-    MicEqPreset,
-    MicEqPoints,
-    MicEqAutoVolume,
-    MicEqAutomatic,
-    EqualizerPreset,
+/// Checks a value for the key of a name and stores it, or says on the error
+/// line why not.
+type Write = fn(&str, &str, &mut AppSettings) -> Result<(), ExitCode>;
+
+/// One writable setting. `settings` already dumps the whole file for
+/// anything a caller only needs to read: every key here is one a surface
+/// drives.
+pub(super) struct Key {
+    pub(super) name: &'static str,
+    /// Whether it sets a section of a microphone's own chain (see
+    /// [`MicrophoneChain`](biglinux_microphone::config::MicrophoneChain)), and
+    /// nothing else.
+    pub(super) of_chain: bool,
+    write: Write,
 }
 
+/// A key of the settings every microphone shares, or of the output filter's.
+const fn shared(name: &'static str, write: Write) -> Key {
+    Key {
+        name,
+        of_chain: false,
+        write,
+    }
+}
+
+const fn of_chain(name: &'static str, write: Write) -> Key {
+    Key {
+        name,
+        of_chain: true,
+        write,
+    }
+}
+
+static KEYS: [Key; 28] = [
+    shared(chain::SWITCH, |name, value, settings| {
+        settings.set_microphone_enabled(on_or_off(name, value)?);
+        Ok(())
+    }),
+    // The denoiser alone, so the equalizer (or any other effect) can run
+    // without it. Enabling it lifts a master bypass; disabling it never
+    // sets one, so the chain stays up for whatever else is on.
+    of_chain(chain::DENOISER, |name, value, settings| {
+        settings.noise_reduction.enabled = on_or_off(name, value)?;
+        settings.mic_bypass &= !settings.noise_reduction.enabled;
+        Ok(())
+    }),
+    // The plugin's silence expander depth, 0 off.
+    shared("silence-gate", |name, value, settings| {
+        let depth = fraction(name, value)? * f32::from(SILENCE_DEPTH_MAX);
+        settings.noise_reduction.silence_depth = depth.round() as u8;
+        Ok(())
+    }),
+    shared("silence-curve", |name, value, settings| {
+        settings.noise_reduction.silence_curve_db = parse_silence_curve(name, value)?;
+        Ok(())
+    }),
+    shared(chain::DFN3_POST_FILTER, |_, value, settings| {
+        settings.noise_reduction.post_filter_beta = parsed(value, |v| (0.0..=1.0).contains(v))
+            .ok_or_else(|| {
+                exit_with_error("dfn-post-filter: finite beta in 0..1 (0 = off; test 0.02)")
+            })?;
+        Ok(())
+    }),
+    shared(chain::DFN3_SNR_GATE, |_, value, settings| {
+        settings.noise_reduction.min_snr_override_db = if value == "auto" {
+            None
+        } else {
+            let gate = parsed(value, |v| (-40.0..=0.0).contains(v)).ok_or_else(|| {
+                exit_with_error("dfn-snr-gate: -40..0 dB or auto; AEC voice cap still applies")
+            })?;
+            Some(gate)
+        };
+        Ok(())
+    }),
+    shared(chain::DFN3_STARTUP_MUTE, |_, value, settings| {
+        settings.noise_reduction.startup_mute_ms =
+            parsed(value, |v| *v <= 1000).ok_or_else(|| {
+                exit_with_error("dfn-startup-mute: 0..1000 ms; activation-only, requires reload")
+            })?;
+        Ok(())
+    }),
+    of_chain(chain::INTENSITY, |name, value, settings| {
+        settings.noise_reduction.strength = fraction(name, value)?;
+        Ok(())
+    }),
+    // As the denoiser, it lifts a master bypass when it turns on.
+    of_chain(chain::ONLY_MY_VOICE, |name, value, settings| {
+        let on = on_or_off(name, value)?;
+        if on {
+            voxlock_ready(name, value)?;
+            settings.mic_bypass = false;
+        }
+        settings.noise_reduction.only_my_voice = on;
+        Ok(())
+    }),
+    shared("voice-gate-depth", |name, value, settings| {
+        settings.noise_reduction.voice_gate_depth_db =
+            parsed(value, |depth| (1..=VOICE_GATE_DEPTH_MAX).contains(depth))
+                .ok_or_else(|| exit_with_error(&format!("set {name}: 1..60 dB (60 mutes)")))?;
+        Ok(())
+    }),
+    of_chain(chain::VOICE_SENSITIVITY, |name, value, settings| {
+        settings.noise_reduction.voice_sensitivity =
+            parsed(value, |level| (1..=VOICE_SENSITIVITY_MAX).contains(level)).ok_or_else(
+                || {
+                    exit_with_error(&format!(
+                        "set {name}: 1 (sensitive) to 5 (strict), 3 is normal"
+                    ))
+                },
+            )?;
+        Ok(())
+    }),
+    of_chain(chain::PAUSE_IN_SILENCE, |name, value, settings| {
+        settings.noise_reduction.pause_in_silence = on_or_off(name, value)?;
+        Ok(())
+    }),
+    // `auto` records the rule: WirePlumber, which sees which device the
+    // sound is going to, decides by it.
+    shared(chain::ECHO, |name, value, settings| {
+        let mode = EchoMode::parse(value).ok_or_else(|| {
+            exit_with_error(&format!(
+                "set {name}: `{value}` is not one of auto, on, off"
+            ))
+        })?;
+        settings.echo_cancel.mode = mode;
+        settings.mic_bypass &= mode == EchoMode::Never;
+        Ok(())
+    }),
+    // The denoisers only: VoxLock keeps the voice of the microphone's owner.
+    shared("output-model", |name, value, settings| {
+        settings.output_filter.noise_reduction.model = NoiseModel::ALL
+            .into_iter()
+            .find(|model| model.word() == value && !model.is_voice_isolator())
+            .ok_or_else(|| {
+                exit_with_error(&format!(
+                    "set {name}: `{value}` is not one of dfn3, dpdfnet"
+                ))
+            })?;
+        Ok(())
+    }),
+    shared("output-intensity", |name, value, settings| {
+        settings.output_filter.noise_reduction.strength = fraction(name, value)?;
+        Ok(())
+    }),
+    shared("output-channels", |name, value, settings| {
+        settings.output_filter.channel_mode = match value {
+            "stereo" => OutputChannelMode::Stereo,
+            "mono" => OutputChannelMode::Mono,
+            _ => {
+                return Err(exit_with_error(&format!(
+                    "set {name}: `{value}` is not stereo or mono"
+                )));
+            }
+        };
+        Ok(())
+    }),
+    shared("output-filter-notice", |name, value, settings| {
+        settings.ui.output_filter_notice = on_or_off(name, value)?;
+        Ok(())
+    }),
+    shared("output-voices", |name, value, settings| {
+        settings.output_filter.noise_reduction.enabled = on_or_off(name, value)?;
+        Ok(())
+    }),
+    shared("equalizer", |name, value, settings| {
+        settings.output_filter.equalizer.enabled = on_or_off(name, value)?;
+        Ok(())
+    }),
+    of_chain(chain::MODEL, set_model),
+    of_chain(chain::COMPRESSOR, |name, value, settings| {
+        settings.compressor.enabled = on_or_off(name, value)?;
+        Ok(())
+    }),
+    of_chain(chain::COMPRESSOR_INTENSITY, |name, value, settings| {
+        settings.compressor.intensity = fraction(name, value)?;
+        Ok(())
+    }),
+    // The only key that switches the microphone's equalizer on: writing a
+    // curve or a preset leaves it as it was, so nobody gets an equalizer they
+    // did not switch on.
+    of_chain(chain::EQUALIZER, |name, value, settings| {
+        settings.equalizer.enabled = on_or_off(name, value)?;
+        settings.mic_bypass &= !settings.equalizer.enabled;
+        Ok(())
+    }),
+    of_chain(chain::EQUALIZER_PRESET, |name, value, settings| {
+        if settings.equalizer.choose(value) {
+            Ok(())
+        } else {
+            Err(not_a_preset(name, value, true))
+        }
+    }),
+    // Points shaped by hand are the person's own curve, which Custom plays.
+    of_chain(chain::EQUALIZER_POINTS, |name, value, settings| {
+        let points = chain::parse_points(value)
+            .map_err(|why| exit_with_error(&format!("set {name}: {why}")))?;
+        settings.equalizer.shape(points);
+        Ok(())
+    }),
+    of_chain(chain::EQUALIZER_AUTO_VOLUME, |name, value, settings| {
+        settings.equalizer.auto_volume = on_or_off(name, value)?;
+        Ok(())
+    }),
+    of_chain(chain::EQUALIZER_AUTOMATIC, |name, value, settings| {
+        settings.equalizer.automatic = on_or_off(name, value)?;
+        Ok(())
+    }),
+    // Choosing a curve is asking to hear it: a preset that changed nothing
+    // audible would read as a control that does not work.
+    shared("eq-preset", |name, value, settings| {
+        if !settings.output_filter.equalizer.choose(value) {
+            return Err(not_a_preset(name, value, false));
+        }
+        settings.output_filter.equalizer.enabled = true;
+        Ok(())
+    }),
+];
+
 impl Key {
-    pub(super) fn parse(s: &str) -> Option<Self> {
-        Some(match s {
-            chain::SWITCH => Self::Mic,
-            chain::DENOISER => Self::Denoiser,
-            "silence-gate" => Self::SilenceGate,
-            "silence-curve" => Self::SilenceCurve,
-            chain::DFN3_POST_FILTER => Self::DfnPostFilter,
-            chain::DFN3_SNR_GATE => Self::DfnSnrGate,
-            chain::DFN3_STARTUP_MUTE => Self::DfnStartupMute,
-            chain::INTENSITY => Self::MicIntensity,
-            chain::ONLY_MY_VOICE => Self::OnlyMyVoice,
-            "voice-gate-depth" => Self::VoiceGateDepth,
-            chain::VOICE_SENSITIVITY => Self::VoiceSensitivity,
-            chain::PAUSE_IN_SILENCE => Self::PauseInSilence,
-            chain::ECHO => Self::Echo,
-            "output-model" => Self::OutputModel,
-            "output-intensity" => Self::OutputIntensity,
-            "output-channels" => Self::OutputChannels,
-            "output-filter-notice" => Self::OutputFilterNotice,
-            "output-voices" => Self::OutputVoices,
-            "equalizer" => Self::Equalizer,
-            chain::MODEL => Self::Model,
-            chain::COMPRESSOR => Self::Compressor,
-            chain::COMPRESSOR_INTENSITY => Self::CompressorIntensity,
-            chain::EQUALIZER => Self::MicEqualizer,
-            chain::EQUALIZER_PRESET => Self::MicEqPreset,
-            chain::EQUALIZER_POINTS => Self::MicEqPoints,
-            chain::EQUALIZER_AUTO_VOLUME => Self::MicEqAutoVolume,
-            chain::EQUALIZER_AUTOMATIC => Self::MicEqAutomatic,
-            "eq-preset" => Self::EqualizerPreset,
-            _ => return None,
+    /// The key named `name`; `command`, which was given it, says when there is
+    /// none.
+    fn named(command: &str, name: &str) -> Result<&'static Self, ExitCode> {
+        KEYS.iter().find(|key| key.name == name).ok_or_else(|| {
+            exit_with_error(&format!(
+                "{command}: unknown key `{name}`. Keys: {}",
+                key_names()
+            ))
         })
     }
 
-    /// Whether the key sets a section of a microphone's own chain (see
-    /// [`MicrophoneChain`](biglinux_microphone::config::MicrophoneChain)), and
-    /// nothing else.
-    pub(super) fn of_chain(self) -> bool {
-        matches!(
-            self,
-            Self::Denoiser
-                | Self::Model
-                | Self::MicIntensity
-                | Self::OnlyMyVoice
-                | Self::VoiceSensitivity
-                | Self::PauseInSilence
-                | Self::Compressor
-                | Self::CompressorIntensity
-                | Self::MicEqualizer
-                | Self::MicEqPreset
-                | Self::MicEqPoints
-                | Self::MicEqAutoVolume
-                | Self::MicEqAutomatic
-        )
+    /// Write `value` on `settings`; the error said.
+    pub(super) fn set(&self, value: &str, settings: &mut AppSettings) -> Result<(), ExitCode> {
+        (self.write)(self.name, value, settings)
     }
-
-    pub(super) const NAMES: &'static str = "mic, denoiser, silence-gate, silence-curve, dfn-post-filter, dfn-snr-gate, dfn-startup-mute, mic-intensity, only-my-voice, voice-gate-depth, voice-sensitivity, pause-in-silence, echo, output-model, output-intensity, output-channels, output-filter-notice, output-voices, \
-                                 equalizer, model, compressor, compressor-intensity, mic-equalizer, \
-                                 mic-eq-preset, mic-eq-points, mic-eq-auto-volume, mic-eq-automatic, eq-preset";
 }
 
-/// What one group of `set` keys did with the value it was handed.
-enum Set {
-    /// The key does not belong to this group; ask the next one.
-    Other,
-    Applied,
-    Rejected(ExitCode),
+/// Every key's name, for a message.
+pub(super) fn key_names() -> String {
+    KEYS.each_ref().map(|key| key.name).join(", ")
 }
 
 /// The `<setting> <value>` pairs of `pairs`, which `command` takes, by
@@ -119,7 +259,7 @@ enum Set {
 pub(super) fn named_pairs<'a>(
     command: &str,
     pairs: &'a [String],
-) -> Result<Vec<(Key, &'a str, &'a str)>, ExitCode> {
+) -> Result<Vec<(&'static Key, &'a str)>, ExitCode> {
     let mut named = Vec::new();
     for pair in pairs.chunks(2) {
         let [name, value] = pair else {
@@ -128,125 +268,37 @@ pub(super) fn named_pairs<'a>(
                 pair[0]
             )));
         };
-        let Some(key) = Key::parse(name) else {
-            return Err(exit_with_error(&format!(
-                "{command}: unknown key `{name}`. Keys: {}",
-                Key::NAMES
-            )));
-        };
-        named.push((key, name.as_str(), value.as_str()));
+        named.push((Key::named(command, name)?, value.as_str()));
     }
     Ok(named)
 }
 
-/// Set `key`, named `name`, to `value` on `settings`; the error said.
-pub(super) fn set_key(
-    key: Key,
-    name: &str,
-    value: &str,
-    settings: &mut AppSettings,
-) -> Result<(), ExitCode> {
-    // Every key belongs to exactly one group. They are asked in order, and the
-    // first one that recognizes the key owns it.
-    const GROUPS: [fn(Key, &str, &str, &mut AppSettings) -> Set; 7] = [
-        set_denoiser,
-        set_voice_gate,
-        set_denoiser_tuning,
-        set_echo,
-        set_output_filter,
-        set_mic_effects,
-        set_mic_equalizer,
-    ];
-    for group in GROUPS {
-        match group(key, name, value, settings) {
-            Set::Other => {}
-            Set::Rejected(code) => return Err(code),
-            Set::Applied => return Ok(()),
-        }
+/// The microphone's model; the output filter keeps its own. Another model
+/// brings its own voice sensitivity; the same one keeps the person's.
+fn set_model(name: &str, value: &str, settings: &mut AppSettings) -> Result<(), ExitCode> {
+    let Some(model) = NoiseModel::parse(value) else {
+        let words = NoiseModel::ALL.map(NoiseModel::word).join(", ");
+        return Err(exit_with_error(&format!(
+            "set {name}: `{value}` is not one of {words}"
+        )));
+    };
+    if model.is_voice_isolator() && !model.plugin_available() {
+        let (plugin, _) = model.plugin_and_label();
+        return Err(exit_with_error(&format!(
+            "set {name}: {value} needs its plugin, {plugin}, and a processor that runs it"
+        )));
     }
-    Err(exit_with_error(&format!(
-        "set {name}: no writer for this key; this is a bug"
-    )))
-}
-
-fn set_denoiser(key: Key, name: &str, value: &str, settings: &mut AppSettings) -> Set {
-    match key {
-        Key::Mic => match on_or_off(value) {
-            Some(on) => settings.set_microphone_enabled(on),
-            None => return Set::Rejected(not_a_switch(name, value)),
-        },
-        // The denoiser alone, so the equalizer (or any other effect) can run
-        // without it. Enabling it lifts a master bypass; disabling it never
-        // sets one, so the chain stays up for whatever else is on.
-        Key::Denoiser => match on_or_off(value) {
-            Some(on) => {
-                settings.noise_reduction.enabled = on;
-                if on {
-                    settings.mic_bypass = false;
-                }
-            }
-            None => return Set::Rejected(not_a_switch(name, value)),
-        },
-        // The plugin's silence expander depth, as a 0..=100 slider onto 0..=40 dB
-        // (0 = off).
-        Key::SilenceGate => match fraction(value) {
-            Some(part) => {
-                let max = f32::from(biglinux_microphone::config::SILENCE_DEPTH_MAX);
-                settings.noise_reduction.silence_depth = (part * max).round() as u8;
-            }
-            None => return Set::Rejected(not_a_percentage(name, value)),
-        },
-        Key::PauseInSilence => match on_or_off(value) {
-            Some(on) => settings.noise_reduction.pause_in_silence = on,
-            None => return Set::Rejected(not_a_switch(name, value)),
-        },
-        Key::MicIntensity => match fraction(value) {
-            Some(part) => settings.noise_reduction.strength = part,
-            None => return Set::Rejected(not_a_percentage(name, value)),
-        },
-        // As the denoiser, it lifts a master bypass when it turns on.
-        Key::OnlyMyVoice => match on_or_off(value) {
-            Some(true) => {
-                if let Err(code) = voxlock_ready(name, value) {
-                    return Set::Rejected(code);
-                }
-                settings.noise_reduction.only_my_voice = true;
-                settings.mic_bypass = false;
-            }
-            Some(false) => settings.noise_reduction.only_my_voice = false,
-            None => return Set::Rejected(not_a_switch(name, value)),
-        },
-        // The microphone's model; the output filter keeps its own. Another
-        // model brings its own voice sensitivity; the same one keeps the
-        // person's.
-        Key::Model => match NoiseModel::parse(value) {
-            Some(model) if model.is_voice_isolator() && !model.plugin_available() => {
-                let (plugin, _) = model.plugin_and_label();
-                return Set::Rejected(exit_with_error(&format!(
-                    "set {name}: {value} needs its plugin, {plugin}, and a processor that runs it"
-                )));
-            }
-            Some(model) if model != settings.noise_reduction.model => {
-                if model == NoiseModel::VoiceIsolatorVulkan
-                    && let Err(error) = voice_isolator_gpu()
-                {
-                    return Set::Rejected(exit_with_error(&format!("set {name}: {error}")));
-                }
-                settings.noise_reduction.model = model;
-                settings.noise_reduction.voice_sensitivity = model.voice_sensitivity();
-            }
-            Some(_) => {}
-            None => {
-                let words: Vec<&str> = NoiseModel::ALL.iter().map(|m| m.word()).collect();
-                return Set::Rejected(exit_with_error(&format!(
-                    "set {name}: `{value}` is not one of {}",
-                    words.join(", ")
-                )));
-            }
-        },
-        _ => return Set::Other,
+    if model == settings.noise_reduction.model {
+        return Ok(());
     }
-    Set::Applied
+    if model == NoiseModel::VoiceIsolatorVulkan
+        && let Err(error) = voice_isolator_gpu()
+    {
+        return Err(exit_with_error(&format!("set {name}: {error}")));
+    }
+    settings.noise_reduction.model = model;
+    settings.noise_reduction.voice_sensitivity = model.voice_sensitivity();
+    Ok(())
 }
 
 /// [`chain::voice_isolator_gpu`], asked once: a graphics driver may take
@@ -260,29 +312,25 @@ fn voice_isolator_gpu() -> &'static Result<(), bigsound_core::Error> {
 
 /// Whether Only my voice can be turned on here; else its refusal, told on
 /// stderr by its cause, as the exit code that cause has (see
-/// [`voice_print::Unready`]).
+/// [`Unready`]).
 fn voxlock_ready(name: &str, value: &str) -> Result<(), ExitCode> {
     let standing = voice_print::standing();
     let Some(unready) = standing.unready() else {
         return Ok(());
     };
     let why = match unready {
-        voice_print::Unready::NotInstalled => {
-            "the voxlock-native package is not installed".to_owned()
-        }
-        voice_print::Unready::NotRealtime => {
-            match (standing.cpu_seconds_per_minute, standing.error) {
-                (Some(cost), _) => format!(
-                    "this computer takes {cost:.1} s of processing per minute of sound, over the {:.0} s that keep up with a microphone",
-                    standing.realtime_limit
-                ),
-                (None, error) => format!(
-                    "this computer could not be measured: {}",
-                    error.unwrap_or_default()
-                ),
-            }
-        }
-        voice_print::Unready::NoVoice => {
+        Unready::NotInstalled => "the voxlock-native package is not installed".to_owned(),
+        Unready::NotRealtime => match (standing.cpu_seconds_per_minute, standing.error) {
+            (Some(cost), _) => format!(
+                "this computer takes {cost:.1} s of processing per minute of sound, over the {:.0} s that keep up with a microphone",
+                standing.realtime_limit
+            ),
+            (None, error) => format!(
+                "this computer could not be measured: {}",
+                error.unwrap_or_default()
+            ),
+        },
+        Unready::NoVoice => {
             "no voice is recorded; run voice-print record <microphone> first".to_owned()
         }
     };
@@ -290,80 +338,6 @@ fn voxlock_ready(name: &str, value: &str) -> Result<(), ExitCode> {
         unready.exit_code(),
         &format!("set {name} {value}: {}: {why}", unready.cause()),
     ))
-}
-
-fn set_voice_gate(key: Key, name: &str, value: &str, settings: &mut AppSettings) -> Set {
-    match key {
-        Key::VoiceGateDepth => match value.parse::<u8>() {
-            Ok(depth)
-                if (1..=biglinux_microphone::config::VOICE_GATE_DEPTH_MAX).contains(&depth) =>
-            {
-                settings.noise_reduction.voice_gate_depth_db = depth;
-            }
-            _ => {
-                return Set::Rejected(exit_with_error(&format!("set {name}: 1..60 dB (60 mutes)")));
-            }
-        },
-        Key::VoiceSensitivity => match value.parse::<u8>() {
-            Ok(level)
-                if (1..=biglinux_microphone::config::VOICE_SENSITIVITY_MAX).contains(&level) =>
-            {
-                settings.noise_reduction.voice_sensitivity = level;
-            }
-            _ => {
-                return Set::Rejected(exit_with_error(&format!(
-                    "set {name}: 1 (sensitive) to 5 (strict), 3 is normal"
-                )));
-            }
-        },
-        _ => return Set::Other,
-    }
-    Set::Applied
-}
-
-fn set_denoiser_tuning(key: Key, name: &str, value: &str, settings: &mut AppSettings) -> Set {
-    match key {
-        Key::DfnPostFilter => match value.parse::<f32>() {
-            Ok(v) if v.is_finite() && (0.0..=1.0).contains(&v) => {
-                settings.noise_reduction.post_filter_beta = v;
-            }
-            _ => {
-                return Set::Rejected(exit_with_error(
-                    "dfn-post-filter: finite beta in 0..1 (0 = off; test 0.02)",
-                ));
-            }
-        },
-        Key::DfnSnrGate => {
-            if value == "auto" {
-                settings.noise_reduction.min_snr_override_db = None;
-            } else {
-                match value.parse::<f32>() {
-                    Ok(v) if v.is_finite() && (-40.0..=0.0).contains(&v) => {
-                        settings.noise_reduction.min_snr_override_db = Some(v);
-                    }
-                    _ => {
-                        return Set::Rejected(exit_with_error(
-                            "dfn-snr-gate: -40..0 dB or auto; AEC voice cap still applies",
-                        ));
-                    }
-                }
-            }
-        }
-        Key::DfnStartupMute => match value.parse::<u16>() {
-            Ok(v) if v <= 1000 => settings.noise_reduction.startup_mute_ms = v,
-            _ => {
-                return Set::Rejected(exit_with_error(
-                    "dfn-startup-mute: 0..1000 ms; activation-only, requires reload",
-                ));
-            }
-        },
-        Key::SilenceCurve => match parse_silence_curve(name, value) {
-            Ok(curve) => settings.noise_reduction.silence_curve_db = curve,
-            Err(code) => return Set::Rejected(code),
-        },
-        _ => return Set::Other,
-    }
-    Set::Applied
 }
 
 /// The per-frequency silence floor, as comma-separated dB anchors. Empty,
@@ -401,145 +375,6 @@ fn parse_silence_curve(name: &str, value: &str) -> Result<Option<[f32; 10]>, Exi
     Ok(Some(curve))
 }
 
-fn set_echo(key: Key, name: &str, value: &str, settings: &mut AppSettings) -> Set {
-    match key {
-        // Three answers, not two. `auto` records the rule: WirePlumber, which sees
-        // which device the sound is going to, decides by it.
-        Key::Echo => match biglinux_microphone::config::EchoMode::parse(value) {
-            Some(mode) => {
-                settings.echo_cancel.mode = mode;
-                if mode != biglinux_microphone::config::EchoMode::Never {
-                    settings.mic_bypass = false;
-                }
-            }
-            None => {
-                return Set::Rejected(exit_with_error(&format!(
-                    "set {name}: `{value}` is not one of auto, on, off"
-                )));
-            }
-        },
-        _ => return Set::Other,
-    }
-    Set::Applied
-}
-
-/// BigSound's voice filter's own settings. Whether it runs is BigSound's
-/// choice, so none of these loads it.
-fn set_output_filter(key: Key, name: &str, value: &str, settings: &mut AppSettings) -> Set {
-    match key {
-        // The denoisers only: VoxLock keeps the voice of the microphone's owner.
-        Key::OutputModel => match NoiseModel::ALL
-            .into_iter()
-            .find(|model| model.word() == value && !model.is_voice_isolator())
-        {
-            Some(model) => settings.output_filter.noise_reduction.model = model,
-            None => {
-                return Set::Rejected(exit_with_error(&format!(
-                    "set {name}: `{value}` is not one of dfn3, dpdfnet"
-                )));
-            }
-        },
-        Key::OutputIntensity => match fraction(value) {
-            Some(part) => settings.output_filter.noise_reduction.strength = part,
-            None => return Set::Rejected(not_a_percentage(name, value)),
-        },
-        Key::OutputChannels => {
-            use biglinux_microphone::config::OutputChannelMode;
-            settings.output_filter.channel_mode = match value {
-                "stereo" => OutputChannelMode::Stereo,
-                "mono" => OutputChannelMode::Mono,
-                _ => {
-                    return Set::Rejected(exit_with_error(&format!(
-                        "set {name}: `{value}` is not stereo or mono"
-                    )));
-                }
-            };
-        }
-        Key::OutputFilterNotice => match on_or_off(value) {
-            Some(on) => settings.ui.output_filter_notice = on,
-            None => return Set::Rejected(not_a_switch(name, value)),
-        },
-        Key::OutputVoices => match on_or_off(value) {
-            Some(on) => settings.output_filter.noise_reduction.enabled = on,
-            None => return Set::Rejected(not_a_switch(name, value)),
-        },
-        Key::Equalizer => match on_or_off(value) {
-            Some(on) => settings.output_filter.equalizer.enabled = on,
-            None => return Set::Rejected(not_a_switch(name, value)),
-        },
-        // The points are the preset's, and the preset's name is kept beside them
-        // so a screen can say which one is in force.
-        Key::EqualizerPreset => {
-            if !settings.output_filter.equalizer.choose(value) {
-                return Set::Rejected(not_a_preset(name, value, false));
-            }
-            // Choosing a curve is asking to hear it (the screen puts the preset under
-            // the switch), and a preset that changed nothing audible would read as
-            // a control that does not work.
-            settings.output_filter.equalizer.enabled = true;
-        }
-        _ => return Set::Other,
-    }
-    Set::Applied
-}
-
-/// Advanced mic-chain sub-effects. Each is a direct field on the mic settings;
-/// the graph is reconciled by the caller like every other key.
-fn set_mic_effects(key: Key, name: &str, value: &str, settings: &mut AppSettings) -> Set {
-    match key {
-        Key::Compressor => match on_or_off(value) {
-            Some(on) => settings.compressor.enabled = on,
-            None => return Set::Rejected(not_a_switch(name, value)),
-        },
-        Key::CompressorIntensity => match fraction(value) {
-            Some(part) => settings.compressor.intensity = part,
-            None => return Set::Rejected(not_a_percentage(name, value)),
-        },
-        _ => return Set::Other,
-    }
-    Set::Applied
-}
-
-fn set_mic_equalizer(key: Key, name: &str, value: &str, settings: &mut AppSettings) -> Set {
-    match key {
-        // The microphone's own equalizer (settings.equalizer), distinct from the
-        // output/playback one. This key is the only one that switches it on:
-        // writing a curve or a preset leaves it as it was, so nobody gets an
-        // equalizer they did not switch on.
-        Key::MicEqualizer => match on_or_off(value) {
-            Some(on) => {
-                settings.equalizer.enabled = on;
-                if on {
-                    settings.mic_bypass = false;
-                }
-            }
-            None => return Set::Rejected(not_a_switch(name, value)),
-        },
-        Key::MicEqPreset => {
-            if !settings.equalizer.choose(value) {
-                return Set::Rejected(not_a_preset(name, value, true));
-            }
-        }
-        // Points shaped by hand are the person's own curve, which Custom plays.
-        Key::MicEqPoints => match chain::parse_points(value) {
-            Ok(points) => settings.equalizer.shape(points),
-            Err(why) => {
-                return Set::Rejected(exit_with_error(&format!("set {name}: {why}")));
-            }
-        },
-        Key::MicEqAutomatic => match on_or_off(value) {
-            Some(on) => settings.equalizer.automatic = on,
-            None => return Set::Rejected(not_a_switch(name, value)),
-        },
-        Key::MicEqAutoVolume => match on_or_off(value) {
-            Some(on) => settings.equalizer.auto_volume = on,
-            None => return Set::Rejected(not_a_switch(name, value)),
-        },
-        _ => return Set::Other,
-    }
-    Set::Applied
-}
-
 /// A preset that `name` does not take: none by that name, or Custom before
 /// a curve was shaped; the names listed include Custom where `shaped`, the
 /// equalizer a person shapes.
@@ -557,37 +392,41 @@ fn not_a_preset(name: &str, value: &str, shaped: bool) -> ExitCode {
     exit_with_error(&format!("set {name}: {why}"))
 }
 
-fn on_or_off(value: &str) -> Option<bool> {
+/// `value` as a number `fits` takes.
+fn parsed<T: std::str::FromStr>(value: &str, fits: impl Fn(&T) -> bool) -> Option<T> {
+    value.parse().ok().filter(fits)
+}
+
+fn on_or_off(name: &str, value: &str) -> Result<bool, ExitCode> {
     match value {
-        "on" | "true" | "1" => Some(true),
-        "off" | "false" | "0" => Some(false),
-        _ => None,
+        "on" | "true" | "1" => Ok(true),
+        "off" | "false" | "0" => Ok(false),
+        _ => Err(exit_with_error(&format!(
+            "set {name}: `{value}` is not on or off"
+        ))),
     }
 }
 
-/// A percentage on the command line, as the 0.0..=1.0 the settings store.
-///
-/// Percent on the outside because that is what the surfaces show and what a
-/// person types; a fraction on the inside because that is what every one of
-/// these fields already holds.
-fn fraction(value: &str) -> Option<f32> {
-    let percent = value.parse::<f32>().ok()?;
-    (0.0..=100.0).contains(&percent).then_some(percent / 100.0)
-}
-
-fn not_a_switch(name: &str, value: &str) -> ExitCode {
-    exit_with_error(&format!("set {name}: `{value}` is not on or off"))
-}
-
-fn not_a_percentage(name: &str, value: &str) -> ExitCode {
-    exit_with_error(&format!(
-        "set {name}: `{value}` is not a percentage from 0 to 100"
-    ))
+/// A percentage on the command line, as the surfaces show it, as the
+/// 0.0..=1.0 the settings store.
+fn fraction(name: &str, value: &str) -> Result<f32, ExitCode> {
+    parsed(value, |percent: &f32| (0.0..=100.0).contains(percent))
+        .map(|percent| percent / 100.0)
+        .ok_or_else(|| {
+            exit_with_error(&format!(
+                "set {name}: `{value}` is not a percentage from 0 to 100"
+            ))
+        })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn set(name: &str, value: &str, settings: &mut AppSettings) -> bool {
+        let key = Key::named("set", name).expect("a key set takes");
+        key.set(value, settings).is_ok()
+    }
 
     /// Oracle: the settings' defaults, which the values BigSound restores
     /// must land on.
@@ -598,11 +437,11 @@ mod tests {
         settings.noise_reduction.post_filter_beta = 0.02;
         settings.noise_reduction.startup_mute_ms = 0;
         for (name, value) in chain::DFN3_RECOMMENDED {
-            let key = Key::parse(name).expect("a key set takes");
-            assert!(set_key(key, name, value, &mut settings).is_ok(), "{name}");
+            assert!(set(name, value, &mut settings), "{name}");
         }
         assert!(!settings.noise_reduction.dfn3_tuned());
     }
+
     /// Voice Isolator is for microphones only; programs keep the two models
     /// docs/microphone/cli.md names.
     #[test]
@@ -614,8 +453,7 @@ mod tests {
             ("voice-isolator", false),
             ("voice-isolator-vulkan", false),
         ] {
-            let set = set_key(Key::OutputModel, "output-model", value, &mut settings);
-            assert_eq!(set.is_ok(), taken, "{value}");
+            assert_eq!(set("output-model", value, &mut settings), taken, "{value}");
         }
         assert_eq!(
             settings.output_filter.noise_reduction.model,

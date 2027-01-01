@@ -21,9 +21,9 @@ impl Default for CompressorConfig {
     }
 }
 
-/// Whether the limiter ends the graph. The equalizer and the compressor can
-/// lift a sample past full scale: it lowers that peak alone, so the level the
-/// person set is kept. It does not measure true peaks.
+/// Whether BigLoud's true-peak limiter ends the graph. The equalizer and the
+/// compressor can lift a sample past full scale: it lowers the sound around
+/// such a peak and keeps the level the person set everywhere else.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum GainSafety {

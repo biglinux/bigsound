@@ -14,7 +14,8 @@ import threading
 import time
 from pathlib import Path
 
-from gui_atspi import accessible, accessibles, press, routing, sensitive, wait_for
+import private_session
+from gui_atspi import accessible, accessibles, press, sensitive, wait_for
 from gui_help import SERVICE_RESTART_FAILED as RESTART_FAILED
 from gui_help import (
     answer_alert,
@@ -122,7 +123,7 @@ def stop_pipewire(session, work):
 def start_pipewire(session, work):
     """PipeWire with its fake cards, and WirePlumber, which it wants."""
     session.start(['pipewire'], 'pipewire')
-    routing.wait_for(lambda: session.call('pw-cli', 'info', '0').returncode == 0, 'PipeWire answering')
+    private_session.wait_for(lambda: session.call('pw-cli', 'info', '0').returncode == 0, 'PipeWire answering')
     for args in cards(work):
         session.start(args, 'card-' + args[1])
     session.start(['wireplumber'], 'wireplumber')
@@ -130,7 +131,7 @@ def start_pipewire(session, work):
 
 def start_pulse(session):
     session.start(['pipewire-pulse'], 'pipewire-pulse')
-    routing.wait_for(lambda: session.call('pactl', 'info').returncode == 0, 'pipewire-pulse')
+    private_session.wait_for(lambda: session.call('pactl', 'info').returncode == 0, 'pipewire-pulse')
 
 
 class Systemd:
@@ -157,7 +158,7 @@ class Systemd:
         self.link, _ = self.listener.accept()
         self.thread = threading.Thread(target=self.serve, daemon=True)
         self.thread.start()
-        routing.wait_for(lambda: '(true,)' in self.session.run(
+        private_session.wait_for(lambda: '(true,)' in self.session.run(
             'gdbus', 'call', '--session', '--dest', 'org.freedesktop.DBus', '--object-path', '/org/freedesktop/DBus',
             '--method', 'org.freedesktop.DBus.NameHasOwner', 'org.freedesktop.systemd1'), 'the stand-in on the bus')
 

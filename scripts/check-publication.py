@@ -5,9 +5,9 @@ Heuristic checks complement human review. This never scans outside the named rep
 """
 import argparse
 import json
-from pathlib import Path
 import re
 import subprocess
+from pathlib import Path
 
 RULES = {
     'private-key': rb'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----',

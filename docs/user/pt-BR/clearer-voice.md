@@ -69,6 +69,7 @@ bigsound voice status
 bigsound voice remember firefox
 bigsound voice forget firefox
 bigsound voice set intensity 60
+bigsound voice stream 85 on
 ```
 
 - `voice status` mostra o filtro e os ajustes dele, o que está tocando, com
@@ -76,6 +77,7 @@ bigsound voice set intensity 60
 - `voice remember` e `voice forget` lembram e esquecem um programa pelo nome
   do executável (`application.process.binary`), como `voice status` o
   mostra; o WirePlumber liga ou desliga o filtro em seguida.
-- Um som só, uma aba, se escolhe na janela.
+- `voice stream` limpa um som só, como uma aba, até ele terminar. Fechar a
+  janela desfaz só as escolhas feitas na janela.
 - `voice set` aceita `model dfn3|dpdfnet`, `intensity 0..100` e
   `channels stereo|mono`.

@@ -1,0 +1,8 @@
+# The Python of Arch, which the package and CI use.
+target-version = "py314"
+line-length = 120
+
+[lint]
+extend-select = ["I"]
+# SPA-JSON is all braces, which an f-string would double.
+ignore = ["UP031"]

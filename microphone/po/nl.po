@@ -1,38 +1,36 @@
-#
+# Dutch translation of BigSound.
+# Copyright (C) 2026 BigLinux Team
+# This file is distributed under the same license as BigSound.
 msgid ""
 msgstr ""
-"Project-Id-Version: biglinux-microphone\n"
-"Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 09:08-0300\n"
+"Project-Id-Version: BigSound\n"
+"Report-Msgid-Bugs-To: https://github.com/biglinux/bigsound/issues\n"
+"POT-Creation-Date: 2026-12-29 14:00-0300\n"
+"PO-Revision-Date: 2026-12-29 14:00-0300\n"
+"Last-Translator: BigLinux Team\n"
+"Language-Team: Dutch\n"
 "Language: nl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:30
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:298
 msgid "Open settings…"
 msgstr "Instellingen openen…"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:63
 msgid "The change is saved, but the microphones do not follow it yet."
 msgstr "De wijziging is opgeslagen, maar de microfoons volgen die nog niet."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:64
 msgid "Another program is changing the settings. Try again."
 msgstr "Een ander programma wijzigt de instellingen. Probeer het opnieuw."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:65
 msgid "BigSound was updated. Restart the sound service to finish the update."
 msgstr ""
 "BigSound is bijgewerkt. Herstart de geluidsdienst om de update te voltooien."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:66
 msgid "The sound service did not restart."
 msgstr "De geluidsdienst is niet herstart."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:68
 msgid ""
 "The change was made, but its result could not be read. Open settings for "
 "details."
@@ -40,7 +38,6 @@ msgstr ""
 "De wijziging is gedaan, maar het resultaat kon niet worden gelezen. Open de "
 "instellingen voor details."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:69
 msgid ""
 "The change could not be applied. Your previous choices have been kept where "
 "possible. Open settings for details."
@@ -48,23 +45,18 @@ msgstr ""
 "De wijziging kon niet worden toegepast. Uw eerdere keuzes zijn waar mogelijk "
 "behouden. Open de instellingen voor details."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/FullRepresentation.qml:104
 msgid "Restart the sound service"
 msgstr "De geluidsdienst herstarten"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:45
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:137
 msgid "Remove noise from what you hear"
 msgstr "Ruis verwijderen uit wat u hoort"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:46
 msgid ""
 "Only voices are kept: use it for calls, classes and videos, not for music."
 msgstr ""
 "Alleen stemmen blijven over: voor gesprekken, lessen en video's, niet voor "
 "muziek."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:52
 msgid ""
 "Noise removal for what you hear is off. Turning a program on turns it on "
 "again, also for the programs chosen before."
@@ -72,36 +64,28 @@ msgstr ""
 "Ruisverwijdering voor wat u hoort staat uit. Een programma aanzetten zet die "
 "weer aan, ook voor eerder gekozen programma's."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:57
 msgid "Turn it on"
 msgstr "Aanzetten"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:71
 msgid "Could not read what is playing. Open settings for details."
 msgstr ""
 "Kon niet lezen wat er wordt afgespeeld. Open de instellingen voor details."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:72
 msgid "Nothing is playing now. Start a call or a video and it shows here."
 msgstr "Er speelt nu niets. Start een gesprek of video en het verschijnt hier."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:96
 msgid "%1 – audio %2"
 msgstr "%1 – audio %2"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:122
 msgid "Not playing now"
 msgstr "Speelt nu niet"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:123
 msgid "Playing"
 msgstr "Afspelen"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/HearingCard.qml:168
 msgid "Always in %1"
 msgstr "Altijd in %1"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:18
 msgid ""
 "Other voices get through: Only my voice is not installed (the voxlock-native "
 "package)."
@@ -109,55 +93,42 @@ msgstr ""
 "Andere stemmen komen door: ‘Alleen mijn stem’ is niet geïnstalleerd (het "
 "pakket voxlock-native)."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:19
 msgid "Other voices get through: no voice is recorded for Only my voice."
 msgstr ""
 "Andere stemmen komen door: er is geen stem opgenomen voor ‘Alleen mijn stem’."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:28
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:43
 msgid "Microphone filter"
 msgstr "Microfoonfilter"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/MicCard.qml:44
 msgid "Turning this off pauses the effects without erasing your preferences."
 msgstr "Uitschakelen pauzeert de effecten zonder uw voorkeuren te wissen."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:42
 msgid "Some audio filters are not ready. Open settings to check them."
 msgstr ""
 "Sommige audiofilters zijn niet gereed. Open de instellingen om ze te "
 "controleren."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:45
 msgid "Could not read the microphone status. Open settings for details."
 msgstr ""
 "Kon de status van de microfoon niet lezen. Open de instellingen voor details."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:48
 msgid "Off"
 msgstr "Uit"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:49
 msgid "No microphone connected"
 msgstr "Geen microfoon verbonden"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:50
 msgid "Records without filters"
 msgstr "Neemt op zonder filters"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:51
 msgid "Cleans your voice for calls and recordings"
 msgstr "Reinigt uw stem voor gesprekken en opnamen"
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:57
 msgid "Microphone filter off. Noise is removed from what you hear."
 msgstr "Microfoonfilter uit. Ruis wordt verwijderd uit wat u hoort."
 
-#: applet/br.com.biglinux.micnoise/contents/ui/main.qml:58
 msgid "Microphone filter off"
 msgstr "Microfoonfilter uit"
 
-#: ../crates/biglinux-microphone/src/pipeline/voice_filter.rs:45
 msgid "Voice cleanup (BigLinux)"
 msgstr "Stemreiniging (BigLinux)"

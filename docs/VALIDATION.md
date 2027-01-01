@@ -11,8 +11,9 @@ and fake devices.
 
 ## What each test proves
 
-`scripts/validate.sh` runs the first group, except the scan for private data:
-run `python3 scripts/check-publication.py . --history` too, as CI does.
+`scripts/validate.sh` runs the first group, except `scripts/test-miri.sh` and
+the scan for private data: run `python3 scripts/check-publication.py .
+--history` too, as CI does.
 `BIGSOUND_TEST_SESSION=1` adds the second, which needs `pactl`, `pw-cli`,
 `pw-link`, `pw-dump`, `pw-cat` and `dbus-run-session`. The third needs a hidden
 desktop ([below](#the-window-test)).
@@ -59,7 +60,7 @@ python3 scripts/test-gui.py --target target/release --theme light
 ```
 
 It needs `big-shot` for the captures, `libei`, a C compiler with the PipeWire
-headers, PyGObject with `Atspi-2.0`, python-dbus and the `pt_BR.UTF-8` locale.
+headers, PyGObject with `Atspi-2.0` and the `pt_BR.UTF-8` locale.
 The captures go to `validation-output/gui`, or to the folder in `--capture`.
 
 `scripts/fake-card.c` gives the private PipeWire three sound cards as a session

@@ -347,9 +347,9 @@ microphone's.
 
 ### Voice equalizer
 
-**Equalizer**, on Speak, opens the voice's: **Natural** ("Your voice as it
-is", none of your own points), **Podcast** ("More body and presence, as on the
-radio") or **Custom** ("Shaped by you in the equalizer"), and twelve points from −20 to +20 dB over the spectrum of what the
+**Equalizer**, on Speak, opens the voice's: **Natural** (none
+of your own points), **Podcast** (more body and presence, as on the radio) or
+**Custom** (your own points), and twelve points from −20 to +20 dB over the spectrum of what the
 microphone records, with the same rules as the [Equalizer](#equalizer).
 
 With Natural chosen, **Automatic tone**, on by default, corrects a boomy,
@@ -425,11 +425,12 @@ curve comes back.
 ![Programs page: the cards of a game, of a radio with the cover art and the track that plays, and of Computer alerts, and that of a recorder](../../../assets/screenshots/programs-light.png)
 
 **Playing** has one card per program that plays, in the order they
-started, and **Computer alerts** at the end. **Recording** appears when a
-program records, with one card for each. With nothing playing or recording,
-the page shows the **Nothing playing** card, and Computer alerts stays
-below it. In the sidebar, Programs says how many play and how many record:
-"2 playing · 1 on the microphone".
+started, and **Computer alerts** at the end. **Using the microphone** appears when a
+program records, with one card for each; the heading reads **Recording sound**
+when all of them record only what plays. With nothing playing or recording, the
+page shows the **Nothing playing** card, and Computer alerts stays below it. In
+the sidebar, Programs says how many play and how many record: "2 playing · 1 on
+the microphone".
 
 A Playing card has, on its first line:
 
@@ -664,8 +665,8 @@ grayed out in the list, with "(unavailable)", and cannot be chosen.
   cable." On a Bluetooth device the warning says to connect the headphones
   again, and on the other cards to check the cable; in both cases, or to
   choose another mode.
-- On a TV or monitor with an output, **Receiver formats and speaker test,
-  in Sound outputs** opens More settings for that output.
+- On a TV or monitor with an output, **Receiver formats and speaker test**
+  opens More settings for that output.
 - On a Bluetooth device, **Wireless sound quality (codec)** chooses among
   the codecs the headphones accept in the mode in use, each with what it
   does below its name ("Standard: works with every headphone", "Voice in

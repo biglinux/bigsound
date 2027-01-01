@@ -50,6 +50,40 @@ settings already in `~/.config/biglinux-microphone`.
 To build and install from source, see
 [CONTRIBUTING.md](CONTRIBUTING.md#install-your-copy).
 
+### Stable and testing
+
+BigLinux publishes each version in its testing repository first, and in the
+stable one after it was used there. A version is the date it was built on, so
+the higher date is the newer BigSound. Fixes go into the next version, never
+into one already published.
+
+### Remove or go back
+
+```sh
+sudo pacman -R bigsound
+```
+
+Log out and back in, and the sound plays with no processing. Your settings stay
+in your home for a later install. To leave nothing behind, delete:
+
+| Folder | What it keeps |
+|---|---|
+| `~/.config/bigsound` | each device's settings and your profiles |
+| `~/.config/biglinux-microphone` | the microphone filter's settings |
+| `~/.local/share/bigsound` | the head models you imported |
+| `~/.local/share/voxlock-native` | your recorded voice, of **Only my voice** |
+| `~/.local/state/biglinux-microphone` | what the automatic volume and equalizer learned of your voice |
+
+To go back to an earlier version, install its package from pacman's cache:
+
+```sh
+sudo pacman -U /var/cache/pacman/pkg/bigsound-VERSION-x86_64.pkg.tar.zst
+```
+
+An earlier version does not read or change a settings file that a newer one
+saved in a new format, and says so. Update again, or move that file out of
+`~/.config/bigsound` to start it afresh.
+
 ## Use
 
 1. Use the sound as usual. With processing on, the default, the device in use
@@ -144,6 +178,7 @@ architecture and the processing of each module.
 
 The code is GPL-3.0-or-later; see [LICENSE](LICENSE). The SADIE II impulse
 responses in `data/hrir/` are Apache-2.0; see
-[data/hrir/NOTICE](data/hrir/NOTICE). The model contracts the microphone
-filter ported are MIT; see
+[data/hrir/NOTICE](data/hrir/NOTICE). The automatic voice equalizer was
+measured on [LibriSpeech](https://www.openslr.org/12), CC BY 4.0. The model
+contracts the microphone filter ported are MIT; see
 [crates/biglinux-microphone/LICENSE-MIT](crates/biglinux-microphone/LICENSE-MIT).

@@ -439,6 +439,13 @@ fn add_legal_sections(about: &adw::AboutDialog) {
             gtk::License::Apache20,
             None,
         ),
+        // What the automatic voice equalizer's model was measured on.
+        (
+            "LibriSpeech",
+            Some("© 2014 Vassil Panayotov"),
+            gtk::License::Custom,
+            Some("CC BY 4.0"),
+        ),
     ] {
         about.add_legal_section(title, copyright, license, text);
     }

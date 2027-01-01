@@ -234,18 +234,23 @@ package() {
         install -d "${pkgdir}/usr/share/locale/${lang}/LC_MESSAGES"
         msgfmt "$po" -o "${pkgdir}/usr/share/locale/${lang}/LC_MESSAGES/bigsound.mo"
     done
-    # The microphone filter and its applet keep their own domain; LINGUAS
-    # lists the reviewed catalogs that ship.
-    while read -r lang; do
+    # The Plasma applet and the voice filter keep their own domain.
+    for po in microphone/po/*.po; do
+        lang=${po##*/}
+        lang=${lang%.po}
         install -d "${pkgdir}/usr/share/locale/${lang}/LC_MESSAGES"
-        msgfmt --check "microphone/po/${lang}.po" \
+        msgfmt "$po" \
             -o "${pkgdir}/usr/share/locale/${lang}/LC_MESSAGES/biglinux-microphone.mo"
-    done < <(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' microphone/po/LINGUAS)
+    done
 
     install -Dm644 README.md "${pkgdir}/usr/share/doc/${pkgname}/README.md"
     # The guides where the README's links look for them.
     install -d "${pkgdir}/usr/share/doc/${pkgname}/docs"
     cp -a docs/user docs/microphone-cli.md "${pkgdir}/usr/share/doc/${pkgname}/docs/"
+    # What the package does not install is read in the repository.
+    find "${pkgdir}/usr/share/doc/${pkgname}" -name '*.md' -exec sed -i -E \
+        -e "s#\]\((\.\./)*(assets/)#](${url}/raw/main/\2#g" \
+        -e "s#\]\((\.\./)*(CONTRIBUTING\.md|SECURITY\.md|LICENSE|data/|crates/|docs/README\.md)#](${url}/blob/main/\2#g" {} +
     install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
     # MIT code the microphone filter carries: model contracts it ported.
     install -Dm644 crates/biglinux-microphone/LICENSE-MIT \

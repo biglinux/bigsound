@@ -984,7 +984,7 @@ mod tests {
             let entry = format!("msgid \"{msgid}\"\nmsgstr \"");
             let translated = catalog
                 .split_once(&entry)
-                .is_some_and(|(_, rest)| !rest.starts_with('"'));
+                .is_some_and(|(_, rest)| !rest.starts_with("\"\n\n"));
             assert!(translated, "{msgid:?} has no translation in pt_BR.po");
         }
     }

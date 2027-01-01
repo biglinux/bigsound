@@ -36,27 +36,12 @@ sudo pacman -S --needed rust clang gettext pkgconf git pipewire wireplumber gtk4
 ./scripts/validate.sh
 ```
 
-The script runs, in this order:
-
-1. `cargo fmt --check`; `scripts/kit_revision.py --check`, which requires a
-   single big-gtk-kit revision in each manifest and lockfile; and
-   `cargo clippy` with `-D warnings`;
-2. the tests of the whole workspace;
-3. the release build;
-4. `scripts/test-ladspa.py`, which loads the six plugins through the
-   LADSPA ABI;
-5. `bigsound-qa`, the whole chain under load for 30 s of simulated audio
-   (`BIGSOUND_STRESS_SECONDS` changes the duration);
-6. `bash -n` and ShellCheck on the scripts and the package recipe;
-7. `msgfmt --check` on BigSound's translation and on each catalog of the
-   microphone filter, one at a time;
-   `scripts/microphone/validate-translations.py`, which checks the reviewed
-   catalogs (`microphone/po/LINGUAS`) against the code; and the tests of the
-   tools in `scripts/microphone` (pytest);
-8. lizard and jscpd on the filter's code, when they are installed;
-9. the Plasma applet test (`node --test`);
-10. `cargo audit --deny warnings` and `cargo deny check`, when they are
-    installed.
+It checks the format, Clippy and the tests of the workspace, builds the
+release, runs the plugins through the LADSPA ABI and the whole chain under
+load, and checks the package recipe, the configuration PipeWire reads, the
+desktop files, the documents, the applet and, last, the translations. It stops
+at the first failure. ShellCheck, Ruff, lizard, jscpd, `cargo audit` and `cargo deny`
+run when they are installed, and the script says which it skipped.
 
 The output goes to `validation-output/`, or to the folder in
 `BIGSOUND_VALIDATION_DIR`.
@@ -156,10 +141,22 @@ trailers.
 
 ## Translation
 
-The code writes its messages in English, and `crates/gtk-app/po/pt_BR.po`
-holds the Brazilian Portuguese translation. When you change or add a
-message in the window, update the matching entry in the `.po`.
-`validate.sh` checks the file with `msgfmt --check`.
+The code writes its messages in English. The window's translations are in
+`crates/gtk-app/po`, and those of the Plasma applet and of the voice filter's
+output in `microphone/po`.
+
+- Mark a message where it is written: `tr("…")`, `counted("…", "…", count)` for
+  a plural, `n("…")` for one that a table holds and `tr` translates later, and
+  `i18nd("biglinux-microphone", "…")` in the applet. The extraction sees only
+  these.
+- After you change a message, run `scripts/update-translations.sh`. It brings
+  the change to every catalog and lists the ones left with a message to
+  translate or to review.
+- Translate it in the languages you know. The maintainers complete the others
+  before the merge: until then the last step of `scripts/validate.sh` fails,
+  after every other check passed.
+- Translate each language from the English, never `pt` from `pt_BR` nor one
+  Chinese from the other.
 
 On-screen words must follow those of BigLinux, shared by bigdesktop, the
 players and the converters: the "Words on screen" section of
@@ -233,8 +230,4 @@ The microphone filter has more parts outside the crates:
 | Folder | What it owns |
 |---|---|
 | `microphone/applet` | The Plasma tray applet, the status icons and its test |
-| `microphone/po` | The catalogs of the `biglinux-microphone` domain, for the applet and the name of the voice filter's output, separate from BigSound's; `LINGUAS` lists the reviewed ones, which the package installs |
-| `scripts/microphone` | The translation tools with their tests, and the filter's Miri run |
-
-To update the microphone catalogs after changing a text, run
-`scripts/microphone/update-translations.sh`.
+| `microphone/po` | The catalogs of the `biglinux-microphone` domain, for the applet and the name of the voice filter's output |

@@ -9,7 +9,6 @@ import gi
 gi.require_version('Atspi', '2.0')
 from gi.repository import Atspi
 from gui_atspi import accessible, accessibles, click, drag, keeps_on_escape, press, scroll_to, sensitive, wait_for
-from gui_input import Input
 from gui_session import SINK, launch_window, mirror, told
 
 
@@ -165,12 +164,7 @@ def hearing_test(gui, work):
     # Raised by hand until it boosts, unless the answers already do: the
     # boost reaches the graph, and the limiter holds while it does.
     click(point)
-    for _ in range(6):
-        if accessible('Mais forte: Agudos (4 kHz)', 'button'):
-            break
-        with Input() as keys:
-            keys.press('Right')
-        time.sleep(.3)
+    wait_for(lambda: accessible('Mais forte: Agudos (4 kHz)', 'button'), 'the 4 kHz point chosen')
     def boosts():
         # A point above 0 dB, as the limiter's rule reads the correction: the
         # filters solved through points at or under 0 dB can still hold a

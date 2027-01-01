@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! The graph as this desktop reads it: nodes, ports, links, and the adjacency
+//! The graph as BigSound reads it: nodes, ports, links, and the adjacency
 //! lists that answer "where does this sound go?".
 //!
 //! Links join ports: a capture of an output is on one of its monitor ports,
@@ -36,7 +36,7 @@ pub enum NodeKind {
     PlaybackStream,
     /// `Stream/Input/Audio`: a program recording.
     CaptureStream,
-    /// A node with no `media.class`, or one this desktop does not model. A
+    /// A node with no `media.class`, or one BigSound does not model. A
     /// filter chain may be one, in the middle of a path.
     #[default]
     Other,
@@ -215,7 +215,7 @@ pub enum NodeState {
     Idle,
     /// Asleep. A device that suspended is not a device that failed.
     Suspended,
-    /// Being created, in error, or a state this desktop does not model.
+    /// Being created, in error, or a state BigSound does not model.
     #[default]
     Unknown,
 }
@@ -618,6 +618,14 @@ impl Graph {
         };
     }
 
+    /// Forget what the `default` metadata said: the default devices and where
+    /// each stream was told to play.
+    pub(crate) fn forget_defaults(&mut self) {
+        self.default_sink = None;
+        self.default_source = None;
+        self.targets.clear();
+    }
+
     /// Where this stream has been told to play, as the session manager sees it:
     /// the metadata first, then the node's own property (see the `targets`
     /// field). `-1`, told to follow the default, is carried through as written,
@@ -840,13 +848,6 @@ impl Graph {
             .values()
             .find(|(of, _)| of == name)
             .map(|(_, entries)| entries)
-    }
-
-    /// The global of the metadata object [`Graph::metadata`] reads as `name`.
-    pub(crate) fn metadata_id(&self, name: &str) -> Option<GlobalId> {
-        self.named_metadata
-            .iter()
-            .find_map(|(id, (of, _))| (of == name).then_some(*id))
     }
 
     /// Start reading metadata object `id`, called `name`, with no entries.

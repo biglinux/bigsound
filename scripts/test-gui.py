@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Capture the real GTK pages with a private PipeWire session.
 
-Runs inside a hidden Wayland session at least 1200x1000 logical pixels, with
-a private compositor, session bus and accessibility bus; docs/VALIDATION.md
-(The window test) says what one needs. The harness
-adds private_session.py's audio session and XDG directories, so nothing
-reaches the person's display or audio. The window does everything itself,
-Voice included: no BigSound program runs beside it.
+Runs inside a hidden Wayland session at least 1280x720 logical pixels, with a
+private compositor, session bus and accessibility bus; docs/VALIDATION.md (The
+window test) says what one needs. The harness adds private_session.py's audio
+session and XDG directories, so nothing reaches the person's display or audio.
+The window does everything itself, Voice included: no BigSound program runs
+beside it.
 """
 import argparse
 import hashlib

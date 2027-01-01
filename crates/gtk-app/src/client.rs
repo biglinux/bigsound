@@ -54,6 +54,10 @@ const QUEUE_LIMIT: usize = 64;
 /// How long a slider rests before its value goes into the files.
 const SETTLE: Duration = Duration::from_millis(300);
 
+/// How long WirePlumber takes, at most, to tell of a new default sink and of
+/// what BigSound plays on it, in seconds.
+const TOLD_AFTER: u32 = 1;
+
 /// The kinds `DeviceKind` takes: an output Automatic treats as a
 /// headphone, or as a speaker.
 pub const HEADPHONE: &str = "headphone";
@@ -423,6 +427,11 @@ impl Followed {
         }
     }
 
+    /// What BigSound says it plays on the output in use.
+    fn listening(&self) -> Option<&str> {
+        self.runtime.as_ref()?[0].as_deref()
+    }
+
     /// What `runtime`, BigSound's runtime metadata, tells of the state.
     fn told(runtime: &Entries) -> [Option<String>; 5] {
         [LISTENING, CAPS, CAPTURING, CANCELER, CLEANING].map(|key| runtime.get(key).cloned())
@@ -532,6 +541,10 @@ pub struct Client {
     refreshing: Cell<bool>,
     /// What the graph said of BigSound's state at the last reading.
     followed: RefCell<Option<Followed>>,
+    /// The default sink of the graph's last reading.
+    default_sink: RefCell<Option<String>>,
+    /// Runs [`Client::settle_output`]'s check.
+    told: big_gtk_kit::timer::OnceTimer,
     /// Slider values moved since the last rest, in order, not yet queued.
     dragged: RefCell<Vec<(&'static str, f64)>>,
     /// Slider values not yet in a reading, in order: the entry of the
@@ -601,6 +614,8 @@ impl Client {
             unread: Cell::new(false),
             refreshing: Cell::new(false),
             followed: RefCell::default(),
+            default_sink: RefCell::default(),
+            told: big_gtk_kit::timer::OnceTimer::new(),
             dragged: RefCell::default(),
             unwritten: RefCell::default(),
             chain_dragged: RefCell::default(),
@@ -719,6 +734,8 @@ impl Client {
     /// changed, which the state shows.
     pub fn follow(self: &Rc<Self>, graph: Option<&Graph>) {
         let Some(graph) = graph else {
+            self.told.cancel();
+            self.default_sink.take();
             // PipeWire went: the files are all there is to read. Its return
             // is a change of what the graph says, which reads it all again.
             if self.followed.replace(None).is_some() || self.reading.borrow().is_none() {
@@ -726,8 +743,20 @@ impl Client {
             }
             return;
         };
+        let sink = graph.default_sink().map(|sink| sink.name.clone());
+        let another = self.default_sink.replace(sink.clone()) != sink;
         let followed = Followed::of(graph);
-        if self.followed.borrow().as_ref() != Some(&followed) {
+        let (moved, changed) = {
+            let before = self.followed.borrow();
+            (
+                before.as_ref().map(Followed::listening) != Some(followed.listening()),
+                before.as_ref() != Some(&followed),
+            )
+        };
+        if another || moved {
+            self.settle_output();
+        }
+        if changed {
             self.followed.replace(Some(followed));
             self.refresh();
             return;
@@ -735,6 +764,36 @@ impl Client {
         if self.settled_now() {
             self.present();
         }
+    }
+
+    /// [`TOLD_AFTER`] from now, read the default sink and the state again
+    /// unless they name the same output: PipeWire keeps a change of a
+    /// metadata object from the window while any program binds it.
+    fn settle_output(self: &Rc<Self>) {
+        let client = Rc::downgrade(self);
+        self.told.arm_seconds(TOLD_AFTER, move || {
+            let Some(client) = client.upgrade() else {
+                return;
+            };
+            let listening = client
+                .reading
+                .borrow()
+                .as_ref()
+                .and_then(Reading::listening);
+            let agree = match (client.default_sink.borrow().as_ref(), listening) {
+                (Some(sink), Some(listening)) => listening.is_of(sink),
+                (sink, listening) => sink.is_none() && listening.is_none(),
+            };
+            if agree {
+                return;
+            }
+            if let Some(audio) = client.audio.upgrade() {
+                audio.send(AudioCommand::RereadMetadata {
+                    name: "default".to_owned(),
+                });
+            }
+            client.refresh();
+        });
     }
 
     /// Read the state again, off the main loop, one reading at a time: the

@@ -353,7 +353,14 @@ pub(super) fn watch_defaults(
         .property({
             let building = building.clone();
             let core = core.clone();
+            let replayed = Cell::new(false);
             move |subject, key, _type, value| {
+                // A new listener is first told, in one go, every key the
+                // object holds: one told before and not among them is gone.
+                if !replayed.replace(true) {
+                    building.graph.borrow_mut().forget_defaults();
+                    building.changed(&core);
+                }
                 match key {
                     Some("default.audio.sink") => {
                         let name = value.and_then(crate::metadata_name);

@@ -80,8 +80,7 @@ pub(super) struct Chain {
     owner: RefCell<Option<Owner>>,
     /// The microphone: its node and `node.name`.
     microphone: RefCell<Option<(GlobalId, String)>>,
-    /// The chain shown last: the controls move only when it changes, so a
-    /// reading of the graph during a drag leaves the slider where it is.
+    /// The chain shown last.
     shown: RefCell<Option<ChainView>>,
     updating: Cell<bool>,
     client: Weak<Client>,
@@ -513,9 +512,17 @@ impl Chain {
     }
 
     /// Show the chain of the microphone `node`, whose `node.name` is
-    /// `name`, called `device`, as `state` tells of it.
-    pub(super) fn show(&self, (node, name): (GlobalId, &str), device: &str, state: &State) {
-        self.microphone.replace(Some((node, name.to_owned())));
+    /// `name`, called `device`, as `state` tells of it, a new one when
+    /// `again`.
+    pub(super) fn show(
+        &self,
+        (node, name): (GlobalId, &str),
+        device: &str,
+        state: &State,
+        again: bool,
+    ) {
+        let microphone = Some((node, name.to_owned()));
+        let moved = self.microphone.replace(microphone.clone()) != microphone;
         device.clone_into(&mut self.device.borrow_mut());
         // Unread settings are the app's defaults, the limiter on.
         let limiter = state.shared.as_ref().is_none_or(|shared| shared.limiter);
@@ -560,11 +567,16 @@ impl Chain {
             row.set_visible(key.is_some());
         }
         self.owner.replace(key.map(Owner::Microphone));
-        self.show_view(view.as_ref());
+        self.show_view(view.as_ref(), again || moved);
     }
 
-    /// Show `view`, the chain read last; `None` while it is unknown.
-    fn show_view(&self, view: Option<&ChainView>) {
+    /// Show `view`, the chain read last, when it changed or `again`; `None`
+    /// while it is unknown.
+    fn show_view(&self, view: Option<&ChainView>, again: bool) {
+        if !again && self.shown.borrow().as_ref() == view {
+            return;
+        }
+        self.shown.replace(view.cloned());
         self.known.set(view.is_some());
         for row in &self.controls {
             set_usable(row, view.is_some());
@@ -582,17 +594,6 @@ impl Chain {
             view.mic_equalizer,
             view.only_my_voice,
         ];
-        // A switch or the quality the person moved, in a write the files
-        // refused, differs from the view though the view is the one shown.
-        let held = self
-            .toggles
-            .iter()
-            .zip(on)
-            .all(|(toggle, on)| toggle.switch.is_active() == on)
-            && self.quality.active_name().as_deref() == Some(view.model.as_str());
-        if held && self.shown.borrow().as_ref() == Some(view) {
-            return;
-        }
         self.updating.set(true);
         for (toggle, on) in self.toggles.iter().zip(on) {
             big_gtk_kit::switch::set_active(&toggle.switch, on);
@@ -604,7 +605,6 @@ impl Chain {
         crate::programs::show_quality(&self.quality, &view.model);
         self.updating.set(false);
         self.offer();
-        self.shown.replace(Some(view.clone()));
     }
 }
 
@@ -624,6 +624,29 @@ fn live_note(told: &Capturing) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A reading of the graph while the change is still being written keeps
+    /// it; a new state, equal after a refused write, takes it back.
+    #[gtk::test]
+    #[ignore = "needs a display: run the test binary under a hidden Wayland session with --ignored"]
+    fn graph_reading_keeps_change() {
+        adw::init().expect("a display");
+        let chain = Chain::of_microphone(&Weak::new(), &Weak::new());
+        chain.connect();
+        let view = ChainView {
+            denoiser: true,
+            model: "dpdfnet".into(),
+            ..ChainView::default()
+        };
+        chain.show_view(Some(&view), true);
+        let noise = &chain.toggles[0].switch;
+        assert!(noise.is_active());
+        big_gtk_kit::switch::set_active(noise, false);
+        chain.show_view(Some(&view), false);
+        assert!(!noise.is_active());
+        chain.show_view(Some(&view), true);
+        assert!(noise.is_active());
+    }
 
     /// Oracle: the owner's words for each state the script tells.
     #[test]

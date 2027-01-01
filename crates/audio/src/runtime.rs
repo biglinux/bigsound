@@ -313,11 +313,11 @@ pub enum AudioCommand {
         /// Its new value, written without a type; `None` removes it.
         value: Option<String>,
     },
-    /// Read the entries of the metadata object `name` again, one
-    /// [`crate::Graph::metadata`] reads: an [`AudioEvent::Graph`] follows
-    /// with them. For a reader that learned that this one missed a change,
-    /// as PipeWire tells none of a client while another binds the object
-    /// (see [`crate::read_metadata`]). Dropped without such an object.
+    /// Read the entries of the metadata object `name` again, `default` or
+    /// one [`crate::Graph::metadata`] reads: an [`AudioEvent::Graph`]
+    /// follows with them. For a reader that learned that this one missed a
+    /// change, as PipeWire tells none of a client while another binds the
+    /// object (see [`crate::read_metadata`]). Dropped without such an object.
     RereadMetadata {
         /// `metadata.name` of the object.
         name: String,
@@ -1370,7 +1370,7 @@ mod tests {
         assert_eq!(
             out_of_the_plumbing("Spotify [Premium]"),
             "Spotify [Premium]",
-            "only the one wrapper this desktop can name is unwrapped"
+            "only the one wrapper BigSound knows is unwrapped"
         );
         assert_eq!(out_of_the_plumbing("ALSA plug-in []"), "ALSA plug-in []");
         assert_eq!(out_of_the_plumbing("Firefox"), "Firefox");

@@ -19,8 +19,8 @@ This guide says how to build, validate and send a change to BigSound. The
 - Rust 1.100 or newer (the `rust-version` of `Cargo.toml`) and Cargo.
 - clang: bindgen uses it to generate the PipeWire bindings.
 - gettext, pkgconf and git.
-- The libraries BigSound uses: PipeWire 1.6.10, WirePlumber 0.5.20,
-  GTK 4.24, libadwaita 1.10, libmysofa and FFTW.
+- The libraries BigSound uses: PipeWire 1.6.10, WirePlumber 0.5.20, GTK
+  4.24, libadwaita 1.10, libmysofa and FFTW.
 - For the tests: Python with PyGObject and pytest, and Node.js.
 
 On BigLinux:
@@ -114,7 +114,8 @@ systemctl --user restart pipewire.service pipewire-pulse.service wireplumber.ser
   the running graph reports is a separate reading.
 - An audio callback allocates nothing, takes no lock, reads no file and starts
   no program.
-- A wait follows an event, not a timer.
+- A wait follows an event. Read again on a timer only where nothing announces
+  the change, as `settle_output` does for one PipeWire keeps from the window.
 - A test that needs a display, a sound card or a missing program says so and is
   skipped. Do not weaken it to make it pass.
 

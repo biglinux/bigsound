@@ -479,6 +479,14 @@ fn player_pinned(audio: &AudioConnection, speakers: u32, hdmi: u32) -> (Daemon, 
     let playing = witness(&["pactl", "list", "short", "sink-inputs"]);
     assert!(!playing.is_empty(), "pactl sees no stream at all");
     assert_eq!(graph.pinned_to(player), Some(speakers));
+    // Read again, the object tells both choices anew.
+    audio.send(AudioCommand::RereadMetadata {
+        name: "default".to_owned(),
+    });
+    wait_for_graph(audio, "the choices read again", |graph| {
+        graph.default_sink().map(|node| node.id) == Some(hdmi)
+            && graph.pinned_to(player) == Some(speakers)
+    });
     target_remembered("test_speakers");
     format_read(audio, speakers);
     (running, player)

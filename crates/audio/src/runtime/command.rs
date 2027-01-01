@@ -8,8 +8,8 @@ use std::time::Instant;
 use pipewire as pw;
 use pw::spa::param::ParamType;
 
-use super::watch::{watch_named_metadata, write_system_sounds};
-use super::{AudioCommand, Building, Watched, with_metadata};
+use super::watch::write_system_sounds;
+use super::{AudioCommand, Building, Watched, watch_metadata, with_metadata};
 use crate::graph::{GlobalId, Graph, NodeKind, PortDirection};
 use crate::route::{Iec958Codec, Volume};
 use crate::tone::Reach;
@@ -117,10 +117,18 @@ fn set_metadata(building: &Building, name: &str, key: &str, value: Option<&str>)
     });
 }
 
-/// Bind metadata object `name` anew, one read as it is: its owner tells a
-/// new listener every entry.
+/// Bind metadata object `name` anew: its owner tells a new listener every
+/// entry.
 fn reread_metadata(building: &Rc<Building>, name: &str) {
-    let Some(id) = building.graph.borrow().metadata_id(name) else {
+    let id = building
+        .watched
+        .borrow()
+        .iter()
+        .find_map(|(id, watched)| match watched {
+            Watched::Metadata { name: of, .. } if of == name => Some(*id),
+            _ => None,
+        });
+    let Some(id) = id else {
         return;
     };
     let (core, registry) = (
@@ -138,7 +146,8 @@ fn reread_metadata(building: &Rc<Building>, name: &str) {
         props: None,
     };
     // In place of the listener and the proxy held so far, which go.
-    watch_named_metadata(building, &core, &registry, &global, name);
+    let props = pw::properties::properties! { "metadata.name" => name };
+    watch_metadata(building, &core, &registry, &global, props.dict());
 }
 
 /// A level a command can change.

@@ -6,22 +6,22 @@
 //! Every program the crate starts runs through `big_os_kit::subprocess`, by
 //! argv within a timeout.
 
-/// Persistent application settings: typed model + JSON load/save.
+/// The settings, their file and each microphone's own chain.
 pub mod config;
 
-/// PipeWire / WirePlumber filter-chain and routing configuration generator.
+/// What the graphs play, rendered from the settings into BigSound's metadata.
 pub mod pipeline;
 
-/// Runtime services: PipeWire client, filter-chain lifecycle, audio monitor.
+/// What talks to PipeWire, WirePlumber and systemd.
 pub mod services;
 
-/// End-to-end diagnostic probe (mirrors `biglinux-microphone-cli doctor`).
+/// The `doctor` command: one check per layer of the filters.
 pub mod diagnostics;
 
 /// The level policy of a calibration pass, without PCM or hardware I/O.
 pub mod gain_policy;
 
-/// Automatic mic-level control loop (off-RT; drives the policy + source volume).
+/// The daemon of the automatic volume.
 pub mod agc;
 
 /// The automatic equalizer: a curve learned from the voice on each microphone.

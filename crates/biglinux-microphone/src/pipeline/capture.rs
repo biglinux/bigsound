@@ -10,8 +10,7 @@
 //! - `voice-filter`, the Voice filter (see [`super::voice_filter`]).
 //!
 //! The microphone app is the only writer of these keys. They are described
-//! where they are read, at the head of
-//! `configs/wireplumber/scripts/bigsound/processing.lua`, and the graph in
+//! in `docs/architecture.md`, "The metadata", and the graph in
 //! `bigsound.capture-graphs` of `configs/wireplumber/80-bigsound.conf.in`,
 //! whose controls are what [`every_microphone`] renders for the default
 //! settings.
@@ -152,8 +151,7 @@ pub fn denoiser_in_graph(settings: &AppSettings, missing: Option<Missing>) -> bo
 const MIN_SNR_GATE: &str = "voice:Min SNR gate (dB)";
 
 /// The most [`MIN_SNR_GATE`] holds while the echo canceler runs upstream,
-/// where a harder gate only over-suppresses double-talk (review AEC-01 /
-/// VOICE-01).
+/// where a harder gate only over-suppresses double-talk.
 const MIN_SNR_GATE_AFTER_CANCELER_DB: f64 = -20.0;
 
 /// The denoiser's control of its voice gate's depth.

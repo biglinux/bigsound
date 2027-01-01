@@ -701,8 +701,15 @@ impl Device {
     }
 
     /// Show `node` as `graph` has it; `in_use` marks the default device,
-    /// which BigSound's `state` describes.
-    pub(super) fn show(&self, graph: &Graph, node: &Node, in_use: bool, state: &State) {
+    /// which BigSound's `state` describes, a new one when `again`.
+    pub(super) fn show(
+        &self,
+        graph: &Graph,
+        node: &Node,
+        in_use: bool,
+        state: &State,
+        again: bool,
+    ) {
         let asks = state.asks_kind && state.device == node.name;
         self.updating.set(true);
         self.node.set(node.id);
@@ -753,7 +760,7 @@ impl Device {
                 volume.map_or(100.0, Volume::percent),
                 volume.is_some_and(|volume| volume.muted),
             );
-            leveling.show(&node.name, &naming.name, reading, in_use, state);
+            leveling.show(&node.name, &naming.name, reading, in_use, state, again);
             let range = state
                 .levels
                 .get(&node.name)
@@ -774,7 +781,7 @@ impl Device {
             listen_back.show(Some((&node.name, &naming.name)));
         }
         if let Some(chain) = &self.chain {
-            chain.show((node.id, &node.name), &naming.name, state);
+            chain.show((node.id, &node.name), &naming.name, state, again);
         }
         // A headphone's corrections and the test of each ear mean nothing
         // on a laptop's speakers or a screen; any other output, a desktop's

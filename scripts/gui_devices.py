@@ -8,7 +8,7 @@ import gi
 
 gi.require_version('Atspi', '2.0')
 from gi.repository import Atspi
-from gui_atspi import accessible, accessibles, click, focused_controls, press, scroll_to, wait_for
+from gui_atspi import accessible, accessibles, click, focused_controls, press, scroll_to, wait_for, window_extents
 from gui_input import Input
 from gui_session import APP_ID, BIG_BLUETOOTH_OPENED, BLUETOOTH_OPENED, BLUETOOTH_SETTINGS, HDMI, SINK
 
@@ -207,7 +207,7 @@ def missing_device(gui):
 
     wait_for(on_mode, 'the focus on the headphones\' mode')
     # The focus scrolls the cards; the note stays above them.
-    frame = next(accessibles(None, 'frame')).get_extents(Atspi.CoordType.WINDOW)
+    frame = window_extents()
     box = note.get_extents(Atspi.CoordType.WINDOW)
     assert box.y >= 0 and box.y + box.height <= frame.height, ('the note out of view', box.y, frame.height)
     captures = [gui.shot('devices-missing-microphone')]

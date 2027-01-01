@@ -5,8 +5,8 @@
 //! chain behind it that runs the microphones' voice graph of the entry's
 //! model (`bigsound.voice-filter` and `bigsound.capture-graphs` in
 //! `configs/wireplumber/80-bigsound.conf.in`) and plays into the device in
-//! use. The entry is read at the head of
-//! `configs/wireplumber/scripts/bigsound/processing.lua`.
+//! use. The entry is described in `docs/architecture.md`, "The
+//! metadata".
 //!
 //! The output filter's settings map onto the graph's controls as the
 //! microphone's do (see [`capture::params`]), with the voice gate off: the

@@ -163,9 +163,8 @@ def internal_controls(params):
         elif key in ('bighrtf:amount', 'bighrtf:azimuth', 'bighrtf:elevation'):
             continue
         elif key == 'bighrtf:voice':
-            # The headphone voicing's curve, the Headphones points of the
-            # release before it moved, plays at every depth but Off, with no
-            # preamp of its own.
+            # The headphone voicing's curve plays at every depth but Off, with
+            # no preamp of its own.
             share = value if int(params['bighrtf:mode']) in (1, 2, 3) else 0.0
             for i, gain in enumerate(VOICE_CURVE_DB):
                 controls[f'bigvoice:{i + 1} gain'] = gain * share

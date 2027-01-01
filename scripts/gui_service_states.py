@@ -135,7 +135,7 @@ class Systemd:
     `going` is clear."""
 
     def __init__(self, gui, work):
-        self.session, self.work, self.fail, self.asked, self.error = gui.session, work, False, [], None
+        self.session, self.work, self.fail, self.ended, self.error = gui.session, work, False, [], None
         self.going = threading.Event()
         self.going.set()
         # Set by `close`: a restart still held then does nothing.
@@ -158,12 +158,19 @@ class Systemd:
     def serve(self):
         for line in self.link.makefile('r', encoding='utf-8'):
             job, unit = line.split()
-            self.asked.append(unit)
             try:
                 result = self.restart(unit)
             except (AssertionError, OSError) as error:
                 self.error, result = error, 'failed'
             self.link.sendall(f'{job} {result}\n'.encode())
+            self.ended.append(unit)
+
+    def restarted(self, units):
+        """Wait for the restarts asked since the last call to end: those of
+        `units`, once each. The banner goes before that, with PipeWire back."""
+        wait_for(lambda: len(self.ended) >= len(units), 'the restarts ended', seconds=40)
+        assert self.ended == units, self.ended
+        self.ended.clear()
 
     def restart(self, unit):
         session, work = self.session, self.work
@@ -241,10 +248,9 @@ def not_loaded(gui, systemd):
     finally:
         dropin.write_text(text, encoding='utf-8')
     captures = [gui.shot('listen-not-loaded')]
-    systemd.asked.clear()
     press(RESTART, 'button')
+    systemd.restarted(['wireplumber.service'])
     back_to_good(60)
-    assert systemd.asked == ['wireplumber.service'], systemd.asked
     return captures
 
 
@@ -266,6 +272,7 @@ def restart_loop(gui, app, systemd):
     wait_for(lambda: accessible(RESTARTING, 'label'), 'the banner saying the restart')
     assert accessible(RESTART, 'button') is None, 'no button waits on the banner'
     systemd.going.set()
+    systemd.restarted(UNITS)
     wait_for(lambda: looping() and accessible(RESTART, 'button'), 'the restart done', seconds=40)
     session.kill_wireplumber()
     wait_for(lambda: accessible(STILL_LOOPING, 'label'), STILL_LOOPING)
@@ -310,9 +317,11 @@ def pipewire_stopped(gui, systemd, work):
     said = 'pipewire.service: failed, pipewire-pulse.service: dependency, wireplumber.service: dependency'
     assert accessible(said, 'label'), 'systemd\'s word'
     answer_alert(RESTART_FAILED, 'Fechar')
+    systemd.restarted(UNITS)
     systemd.fail = False
     wait_for(lambda: accessible(RESTART, 'button'), 'the button back after the failure')
     press(RESTART, 'button')
+    systemd.restarted(UNITS)
     back_to_good()
     stop_pipewire(session, work)
     wait_for(lambda: accessible(STOPPED, 'label'), STOPPED)
@@ -332,7 +341,6 @@ def page_restart(gui, systemd, work):
     stop_pipewire(session, work)
     gui.view('listen-view')
     wait_for(lambda: accessible(STOPPED, 'label'), 'Listen saying the service stopped')
-    systemd.asked.clear()
     systemd.going.clear()
     try:
         press(RESTART, 'button')
@@ -343,16 +351,16 @@ def page_restart(gui, systemd, work):
         wait_for(lambda: accessible(RESTARTING, 'label'), "another page's banner saying the same restart")
     finally:
         systemd.going.set()
+    systemd.restarted(UNITS)
     # WirePlumber left three times within the minute since pipewire_stopped:
     # it is unstable until it has run for a minute.
     back_to_good(80)
-    assert systemd.asked == UNITS, systemd.asked
     gui.view('listen-view')
     wait_for(lambda: sensitive('Volume de Alto-falantes, em porcentagem', 'text'), 'the volume number back')
     return captures
 
 
-def stopped_at_start(gui, app, work, launch):
+def stopped_at_start(gui, app, systemd, work, launch):
     """The window opened with PipeWire stopped says so in its banner, never
     that the settings could not be read, and comes back with Restart.
     Returns the window `launch` started."""
@@ -364,6 +372,7 @@ def stopped_at_start(gui, app, work, launch):
     wait_for(lambda: accessible(STOPPED, 'label'), STOPPED, seconds=30)
     assert accessible('Não foi possível ler as configurações do BigSound', 'label') is None
     press(RESTART, 'button')
+    systemd.restarted(UNITS)
     back_to_good()
     return app
 
@@ -390,7 +399,7 @@ def service_states(gui, app, work, launch):
         captures += page_restart(gui, systemd, work)
         wait_for(lambda: children(app) == gui.idle_children, 'the child processes as before')
         wait_for(lambda: app_connections(gui, app) == connections, 'the PipeWire connections as before')
-        app = stopped_at_start(gui, app, work, launch)
+        app = stopped_at_start(gui, app, systemd, work, launch)
     finally:
         systemd.close()
     return captures, app

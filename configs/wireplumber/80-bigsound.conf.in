@@ -686,8 +686,8 @@ bigsound.device-caps = {
 # microphone plays before it published anything. Each plugin is named by its
 # path: the only ones loaded. "Startup mute (ms)" mutes the filter's output
 # that long each time it starts, a recording's first words included: at 0
-# only the 40 ms the model needs to fill its window are silent. The noise models and the voice gate read their voice gate depth when
-# they start.
+# only the 40 ms the model needs to fill its window are silent. The noise
+# models and the voice gate read their voice gate depth when they start.
 #
 # Only my voice is VoxLock (the optional voxlock-native package), which
 # keeps the one voice recorded in the person's voice file, reads that file

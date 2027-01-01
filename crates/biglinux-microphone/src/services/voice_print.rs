@@ -134,12 +134,15 @@ pub fn delete() -> std::io::Result<()> {
     };
     // A recording that ends later would put a voice back.
     let _recording = recording::lock()?;
-    // A file that does not read refuses before the shared settings are saved.
-    bigsound_core::state_files::Files::read().map_err(kept)?;
+    // A chain that does not read refuses before the shared settings are saved.
+    let mut chains = bigsound_core::state_files::Files::read()
+        .map_err(kept)?
+        .microphone_chains;
     {
         // Released before publishing: the settings' lock and BigSound's never nest.
         let _lock = SettingsLock::acquire()?;
         let mut settings = AppSettings::load()?;
+        super::mirror::without_voxlock(&mut chains, &settings).map_err(kept)?;
         if forget_voxlock(&mut settings) {
             settings.save()?;
         }

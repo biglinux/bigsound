@@ -183,7 +183,14 @@ fn noise_filter_alone() -> AppSettings {
 
 /// Each chain of `chains` with Only my voice on turns it off, the rest of
 /// it as it plays over `settings`.
-fn without_voxlock(chains: &mut MicrophoneChains, settings: &AppSettings) -> Result<(), Error> {
+///
+/// # Errors
+///
+/// [`Error::Failed`] naming the first microphone whose chain does not read.
+pub(super) fn without_voxlock(
+    chains: &mut MicrophoneChains,
+    settings: &AppSettings,
+) -> Result<(), Error> {
     let mut changed = Vec::new();
     for (key, chain) in chains.iter() {
         let mut chain = chain_of(key, chain)?;

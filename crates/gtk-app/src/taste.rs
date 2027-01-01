@@ -9,6 +9,7 @@ use crate::controls::{
     Controls, Slider, Spec, Unit, slider_row, switch_row, titled_row, worded_row,
 };
 use crate::head_models::HeadModels;
+use crate::layout::set_usable;
 use crate::presets::Presets;
 use crate::processing::{OriginalNote, back_to_normal, changed_groups, way_row};
 use crate::{n, targets, tr};
@@ -153,8 +154,8 @@ fn head_group() -> (
     (group, head, restore, original, off)
 }
 
-/// Clearer voices and a steady volume, in words: the group and its sliders.
-fn voices_group(controls: &Controls) -> (adw::PreferencesGroup, [Rc<Slider>; 2]) {
+/// Clearer voices and a steady volume, in words.
+fn voices_group(controls: &Controls) -> adw::PreferencesGroup {
     let clearer = controls.slider(
         Spec::amount("bigclarity:mix", n("Make voices clearer"), ""),
         gtk::Orientation::Horizontal,
@@ -180,11 +181,11 @@ fn voices_group(controls: &Controls) -> (adw::PreferencesGroup, [Rc<Slider>; 2])
             "A leveler of perceived loudness (EBU R128): raises quiet passages and lowers loud ones over a few seconds",
         )),
     ));
-    (group, [clearer, steady])
+    group
 }
 
-/// Bass in words: the group and its slider.
-fn bass_group(controls: &Controls) -> (adw::PreferencesGroup, Rc<Slider>) {
+/// Bass in words.
+fn bass_group(controls: &Controls) -> adw::PreferencesGroup {
     let bass = controls.slider(
         Spec::amount(
             "bigbass:mix",
@@ -196,12 +197,11 @@ fn bass_group(controls: &Controls) -> (adw::PreferencesGroup, Rc<Slider>) {
     );
     let group = adw::PreferencesGroup::new();
     group.add(&worded_row(&bass, None));
-    (group, bass)
+    group
 }
 
-/// Amount: how much of the HRTF plays against the direct sound, its
-/// row and its slider.
-fn amount_row(controls: &Controls) -> (adw::PreferencesRow, gtk::Scale) {
+/// Amount: how much of the HRTF plays against the direct sound.
+fn amount_row(controls: &Controls) -> adw::PreferencesRow {
     let spec = Spec::new(
         "bighrtf:amount",
         n("Amount"),
@@ -219,7 +219,7 @@ fn amount_row(controls: &Controls) -> (adw::PreferencesRow, gtk::Scale) {
     slider
         .scale
         .update_property(&[gtk::accessible::Property::Label(&tr("Amount of depth"))]);
-    (value_row(&slider), slider.scale.clone())
+    value_row(&slider)
 }
 
 /// Enveloping sound's parts: its group, the four values with the line that
@@ -231,7 +231,7 @@ struct Surround {
     hint: gtk::Label,
     films: gtk::Label,
     head_models: Rc<HeadModels>,
-    amount: (adw::PreferencesRow, gtk::Scale),
+    amount: adw::PreferencesRow,
     angle: Rc<Angle>,
 }
 
@@ -282,7 +282,7 @@ impl Surround {
             &tr("Head model, amount and speaker angle"),
         );
         fine.add_row(&head_models.row);
-        fine.add_row(&amount.0);
+        fine.add_row(&amount);
         fine.add_row(&angle.row);
         let group = adw::PreferencesGroup::builder().title(&title).build();
         group.add(&titled_row(&title, &values));
@@ -310,16 +310,10 @@ impl Surround {
 
 /// Stereo and protection: the stereo width and Clipping protection, and
 /// under them the fine settings, the ceiling and the release applying with
-/// the protection on: the group, the switch, the width's slider and those
-/// two rows with their sliders.
+/// the protection on: the group, the switch and those two rows.
 fn protection_group(
     controls: &Controls,
-) -> (
-    adw::PreferencesGroup,
-    gtk::Switch,
-    gtk::Scale,
-    [(adw::PreferencesRow, gtk::Scale); 2],
-) {
+) -> (adw::PreferencesGroup, gtk::Switch, [adw::PreferencesRow; 2]) {
     let group = adw::PreferencesGroup::builder()
         .title(tr("Stereo and protection"))
         .build();
@@ -339,11 +333,11 @@ fn protection_group(
         let slider = controls.slider(detail(param), gtk::Orientation::Horizontal, true);
         let row = value_row(&slider);
         fine.add_row(&row);
-        (row, slider.scale.clone())
+        row
     });
     fine.add_row(&detail_row(controls, "bigbass:loudness_db"));
     group.add(&fine);
-    (group, limiter, width.scale.clone(), limited)
+    (group, limiter, limited)
 }
 
 /// My profiles: Save as profile… and the way to the saved ones.
@@ -375,8 +369,6 @@ pub struct Taste {
     pub page: adw::PreferencesPage,
     /// Clipping protection, where the note above 100 % leads.
     pub limiter: gtk::Switch,
-    /// Stereo width.
-    width: gtk::Scale,
     /// The output over what the person changed, and Back to normal.
     head: adw::ActionRow,
     restore: gtk::Button,
@@ -388,12 +380,8 @@ pub struct Taste {
     groups: Vec<adw::PreferencesGroup>,
     /// Save as profile, unavailable in either case too.
     save: adw::ActionRow,
-    /// Bass, clearer voices and steady volume, which a screen reader hears
-    /// unavailable only when the slider itself is.
-    amounts: [Rc<Slider>; 3],
-    /// Ceiling and release, which apply with the protection on: each row
-    /// and its slider.
-    limited: [(adw::PreferencesRow, gtk::Scale); 2],
+    /// Ceiling and release, which apply with the protection on.
+    limited: [adw::PreferencesRow; 2],
     protection: adw::PreferencesGroup,
     surround: Surround,
     state: RefCell<State>,
@@ -411,9 +399,9 @@ impl Taste {
         let page = adw::PreferencesPage::new();
         let (top, head, restore, original_note, off_note) = head_group();
         page.add(&top);
-        let (voices, [clearer, steady]) = voices_group(controls);
+        let voices = voices_group(controls);
         page.add(&voices);
-        let (bass, bass_slider) = bass_group(controls);
+        let bass = bass_group(controls);
         page.add(&bass);
         let surround = Surround::new(controls, client, updating);
         page.add(&surround.group);
@@ -425,14 +413,13 @@ impl Taste {
             &tr("Draw the sound's curve or correct your headphones' sound"),
         ));
         page.add(&equalizer);
-        let (protection, limiter, width, limited) = protection_group(controls);
+        let (protection, limiter, limited) = protection_group(controls);
         page.add(&protection);
         let (profiles, save) = profiles_group(presets);
         page.add(&profiles);
         let taste = Rc::new(Taste {
             page,
             limiter,
-            width,
             head,
             restore,
             original_note,
@@ -445,7 +432,6 @@ impl Taste {
                 protection.clone(),
             ],
             save,
-            amounts: [bass_slider, clearer, steady],
             limited,
             protection,
             surround,
@@ -511,10 +497,7 @@ impl Taste {
         self.save.set_sensitive(settings);
         self.restore.set_sensitive(settings);
         for group in &self.groups {
-            group.set_sensitive(settings);
-        }
-        for amount in &self.amounts {
-            amount.offer(settings);
+            set_usable(group, settings);
         }
         let asked = state
             .parameters
@@ -527,13 +510,9 @@ impl Taste {
         if held {
             big_gtk_kit::switch::set_active(&self.limiter, true);
         }
-        // A screen reader is told that a control rests only by the control
-        // itself, not by its group.
         self.limiter.set_sensitive(settings && !held);
-        self.width.set_sensitive(settings);
-        for (row, scale) in &self.limited {
-            row.set_sensitive(limiter);
-            scale.set_sensitive(settings && limiter);
+        for row in &self.limited {
+            set_usable(row, limiter);
         }
         let note = if held {
             Some(tr("This output keeps it on so its sound does not distort"))
@@ -554,10 +533,7 @@ impl Taste {
             .get("bighrtf:mode")
             .is_some_and(|mode| *mode > 0.5);
         surround.angle.sync(state, voiced);
-        let (row, scale) = &surround.amount;
-        row.set_sensitive(voiced);
-        scale.set_sensitive(settings && voiced);
-        surround.depth.set_sensitive(settings);
+        set_usable(&surround.amount, voiced);
         surround.group.set_description(
             (!voiced)
                 .then(|| tr("Amount and speaker angle apply with Soft, Natural or Intense depth"))

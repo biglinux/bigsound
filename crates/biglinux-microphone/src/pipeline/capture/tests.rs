@@ -16,7 +16,7 @@ fn load(bytes: Option<&[u8]>) -> std::io::Result<AppSettings> {
     if let Some(bytes) = bytes {
         std::fs::write(&path, bytes).unwrap();
     }
-    AppSettings::load_from_strict(&path)
+    AppSettings::load_from(&path)
 }
 
 fn param(entry: &Value, key: &str) -> f64 {

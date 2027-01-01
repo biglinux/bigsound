@@ -259,9 +259,6 @@ pub(crate) fn open(
     let dialog = Dialog::builder(Some(parent))
         .title(tr("Record your voice"))
         .content_width(480)
-        // About the listening page's height: the dialog does not follow its
-        // pages' heights as they change, and the shorter ones center in it.
-        .content_height(380)
         .child(&calibration::content(&pages))
         .build();
     let recording = Rc::new(Recording {

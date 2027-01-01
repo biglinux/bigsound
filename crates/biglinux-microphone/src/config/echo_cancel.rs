@@ -12,7 +12,7 @@
 //! it, and tells whether the canceler runs in the `canceller` runtime entry. A
 //! settings file of an older release holds an `enabled` flag that whoever applied
 //! the rule wrote; it is read only to keep an explicit off (see
-//! `AppSettings::load_from_strict`).
+//! `AppSettings::load_from`).
 
 use serde::{Deserialize, Serialize};
 

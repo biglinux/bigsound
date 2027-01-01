@@ -36,7 +36,7 @@ fn save_then_load_restores_every_field() {
     let saved: serde_json::Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
     assert_eq!(saved["noise_reduction"]["model"], 13);
     assert_eq!(saved["noise_reduction"]["voice_sensitivity"], 4);
-    assert_eq!(AppSettings::load_from_strict(&path).unwrap(), s);
+    assert_eq!(AppSettings::load_from(&path).unwrap(), s);
 }
 
 /// Model 12, DFN3-LL, which this build does not know, loads as DFN3, the
@@ -52,7 +52,7 @@ fn legacy_dfn3_ll_loads_as_dfn3() {
         "window": {"width": 950, "height": 720}
     }"#;
     std::fs::write(&path, raw).unwrap();
-    let s = AppSettings::load_from_strict(&path).unwrap();
+    let s = AppSettings::load_from(&path).unwrap();
     assert_eq!(s.noise_reduction.model, NoiseModel::Dfn3);
     assert_eq!(s.output_filter.noise_reduction.model, NoiseModel::Dfn3);
     assert!(s.noise_reduction.enabled);
@@ -72,7 +72,7 @@ fn unknown_output_field_refused_unwritten() {
     }"#;
     std::fs::write(&path, raw.as_bytes()).unwrap();
 
-    assert!(AppSettings::load_from_strict(&path).is_err());
+    assert!(AppSettings::load_from(&path).is_err());
     assert_eq!(read_to_string(&path).unwrap(), raw);
 }
 
@@ -80,7 +80,7 @@ fn unknown_output_field_refused_unwritten() {
 fn missing_file_falls_back_to_defaults() {
     let dir = tempdir().unwrap();
     let path = dir.path().join("absent.json");
-    let s = AppSettings::load_from_strict(&path).unwrap();
+    let s = AppSettings::load_from(&path).unwrap();
     assert_eq!(s, AppSettings::default());
 }
 
@@ -99,11 +99,17 @@ fn saved_settings_private_symlink_replaced() {
     use std::os::unix::fs::{PermissionsExt, symlink};
     let dir = tempdir().unwrap();
     let victim = dir.path().join("unrelated");
-    std::fs::write(&victim, b"unchanged").unwrap();
+    let linked = br#"{"future":7}"#;
+    std::fs::write(&victim, linked).unwrap();
     let path = dir.path().join("settings.json");
     symlink(&victim, &path).unwrap();
     AppSettings::default().save_to(&path).unwrap();
-    assert_eq!(std::fs::read(&victim).unwrap(), b"unchanged");
+    assert_eq!(std::fs::read(&victim).unwrap(), linked);
+    let saved: serde_json::Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    assert_eq!(
+        saved["future"], 7,
+        "a newer build's field, read through the link"
+    );
     assert!(!std::fs::symlink_metadata(&path).unwrap().is_symlink());
     assert_eq!(
         std::fs::metadata(&path).unwrap().permissions().mode() & 0o777,
@@ -117,7 +123,7 @@ fn legacy_echo_stays_off_unwritten() {
     let path = dir.path().join("settings.json");
     let original = br#"{"echo_cancel":{"enabled":false}}"#;
     std::fs::write(&path, original).unwrap();
-    let settings = AppSettings::load_from_strict(&path).unwrap();
+    let settings = AppSettings::load_from(&path).unwrap();
     assert_eq!(
         settings.echo_cancel.mode,
         biglinux_microphone::config::EchoMode::Never
@@ -133,7 +139,7 @@ fn legacy_output_fields_still_load() {
     let path = dir.path().join("settings.json");
     let bytes = br#"{"output_filter":{"requested":true,"routed_apps":["Fixture"],"channel_mode":"stereo"}}"#;
     std::fs::write(&path, bytes).unwrap();
-    let settings = AppSettings::load_from_strict(&path).unwrap();
+    let settings = AppSettings::load_from(&path).unwrap();
     assert_eq!(
         settings.output_filter.channel_mode,
         OutputChannelMode::Stereo
@@ -153,7 +159,7 @@ fn retired_output_filter_leaves_note() {
         br#"{"output_filter":{"enabled":true,"channel_mode":"mono"}}"#,
     )
     .unwrap();
-    let mut settings = AppSettings::load_from_strict(&path).unwrap();
+    let mut settings = AppSettings::load_from(&path).unwrap();
     assert!(settings.ui.output_filter_notice);
     assert_eq!(settings.output_filter.channel_mode, OutputChannelMode::Mono);
 
@@ -163,7 +169,7 @@ fn retired_output_filter_leaves_note() {
         serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
     assert!(written["output_filter"].get("enabled").is_none());
     assert!(
-        !AppSettings::load_from_strict(&path)
+        !AppSettings::load_from(&path)
             .unwrap()
             .ui
             .output_filter_notice
@@ -171,7 +177,7 @@ fn retired_output_filter_leaves_note() {
 
     std::fs::write(&path, br#"{"output_filter":{"enabled":false}}"#).unwrap();
     assert!(
-        !AppSettings::load_from_strict(&path)
+        !AppSettings::load_from(&path)
             .unwrap()
             .ui
             .output_filter_notice

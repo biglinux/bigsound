@@ -10,8 +10,8 @@
 # While the "microphone" key is "1", every ALSA microphone gets the noise
 # filter of bigsound.capture-graphs below in its converter. The echo
 # canceler of bigsound.echo-cancel below loads inside WirePlumber while the
-# "echo-cancel" key asks for it, and the Clearer voice filter of bigsound.voice-filter
-# while Clearer voice sends a stream through it.
+# "echo-cancel" key asks for it, and the Voice filter of bigsound.voice-filter
+# while Voice sends a stream through it.
 #
 # Chain:
 #   device input (FL) ─┐
@@ -86,13 +86,13 @@ wireplumber.components = [
     {
         name = bigsound/processing.lua, type = script/lua
         provides = hooks.bigsound.processing
-        # The echo canceler and the Clearer voice filter it loads live in
+        # The echo canceler and the Voice filter it loads live in
         # WirePlumber's client context.
         requires = [ support.client-context ]
     }
     # Voice cleanup: the programs remembered, in the "bigsound-devices"
     # metadata, and the streams the window chose, in the "bigsound"
-    # metadata, play through the Clearer voice filter processing.lua loads; the
+    # metadata, play through the Voice filter processing.lua loads; the
     # hook links them there.
     {
         name = metadata.lua, type = script/lua
@@ -696,8 +696,8 @@ bigsound.device-caps = {
 # hpf_pre and hpf are two Butterworth high-passes at 5 Hz, under any voice;
 # voice is the noise model; gate is PipeWire's builtin noisegate, its
 # thresholds at 0, which no level is under; no setting moves either. voiceeq
-# is BigEq's twelve points on one channel, at 0 dB while the equalizer is
-# off; bigloud is BigLoud as the compressor (amount 0 is unity) and the peak
+# is BigEq's twelve points on one channel, at 0 dB while the equalizer is off;
+# bigloud is BigLoud as the compressor (amount 0 is unity) and the peak
 # limiter of the microphone app's gain safety. The microphone app renders the
 # controls of what its settings ask (biglinux-microphone's pipeline::capture),
 # and the controls here are what it renders for its defaults, which a
@@ -719,13 +719,13 @@ bigsound.device-caps = {
 # denoiser's delay before it. After a denoiser it runs the gate in
 # the denoiser's place, whose look-ahead would add to the delay. The
 # microphone app names these graphs only while the plugin is installed and
-# a voice is recorded, and the Clearer voice filter never.
+# a voice is recorded, and the Voice filter never.
 #
 # voice-isolator is the Inworld Voice Isolator (the optional
 # voice-isolator-native package), which keeps the voice alone, has no voice
 # gate and takes about four processor cores. The microphone app names it only
 # while it removes noise, its plugin is installed and the processor has AVX2
-# and FMA, and the Clearer voice filter never. voice-isolator-vulkan is the same network
+# and FMA, and the Voice filter never. voice-isolator-vulkan is the same network
 # on a graphics card, named once the person chose it, which the microphone app
 # refuses without a card that runs it.
 bigsound.capture-graphs = {
@@ -1906,7 +1906,7 @@ bigsound.echo-cancel = {
     }
 }
 
-# The Clearer voice filter processing.lua loads while Clearer voice sends a stream through it
+# The Voice filter processing.lua loads while Voice sends a stream through it
 # and the "voice-filter" entry allows it: the sink, which voice-cleanup.lua
 # links the chosen streams to, and libpipewire-module-filter-chain inside
 # WirePlumber, which reads the sink's monitor, runs the voice graph of the

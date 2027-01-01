@@ -1774,10 +1774,9 @@ msgstr "5秒間です。可能なら、実行中に何かを再生してくだ�
 msgid "This computer cannot report its sound timings"
 msgstr "このコンピューターはサウンドのタイミングを報告できません"
 
-msgid ""
-"The sound service is not publishing them, so there is nothing to measure: "
-"{cause}."
-msgstr "サウンドサービスがタイミングを公開していないため、測定するものがありません：{cause}。"
+
+msgid "The sound service is not publishing them, so there is nothing to measure."
+msgstr "サウンドサービスがタイミングを公開していないため、測定するものがありません。"
 
 msgid "Measure again"
 msgstr "再測定"

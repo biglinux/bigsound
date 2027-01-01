@@ -42,8 +42,12 @@ som** reinicia o WirePlumber, que lê a configuração de novo.
 Se a janela não consegue ler as configurações do BigSound, ela mostra
 **Não foi possível ler as configurações do BigSound** no lugar dos controles,
 com o motivo, o que fazer e os botões **Tentar de novo** e **Relatório para
-o suporte…**. Um motivo é um BigSound mais novo ter salvo as configurações
-antes de você voltar para uma versão anterior: atualize-o de novo.
+o suporte…**. O som continua tocando como estava. Um motivo é um BigSound
+mais novo ter salvo as configurações antes de você voltar para uma versão
+anterior: atualize-o de novo. Outro é um arquivo danificado: o motivo diz o
+nome dele. Ele fica em `~/.config/bigsound`; corrija-o, ou leve-o para outra
+pasta, o que devolve ao padrão o que ele guardava, e escolha **Tentar de
+novo**.
 
 ## Não sai som
 
@@ -59,7 +63,8 @@ em uso em Saídas de som: ele toca um som
 curto, em volume moderado, e pergunta **Você ouviu o som?**. Se você
 responde **Não** e o computador não vê motivo nenhum, ele está mesmo
 tocando: confira a TV, a caixa ou o fone, se estão ligados e com o volume
-aberto, ou use **Tentar outro aparelho**, que abre Trocar.
+aberto, ou use **Tentar outro aparelho**, que abre
+**Escolher outro**.
 
 ## Sem som numa saída ou entrada
 
@@ -204,7 +209,7 @@ As duas primeiras linhas não são conferências: dizem as versões e o
 sistema, para quem for ajudar.
 
 ```text
-version  BigSound 0.7.3, PipeWire 1.6.10, WirePlumber 0.5.20
+version  BigSound 26.12.29, PipeWire 1.6.10, WirePlumber 0.5.20
 system   BigLinux, Linux 7.2.15-2-big, desktop KDE
 ```
 
@@ -262,7 +267,8 @@ silêncio, ele oferece duas correções, cada uma com **Experimentar**:
 - **Não deixar a caixa desligar sozinha**
   (`session.suspend-timeout-seconds = 0`);
 - **Deixar o som mais firme (com um pouco de atraso)**
-  (`api.alsa.headroom = 1024`).
+  (`api.alsa.headroom = 1024`), menos onde o serviço de som já guarda mais,
+  como numa máquina virtual.
 
 Depois de perguntar, o BigSound escreve a regra num arquivo só dela,
 `~/.config/wireplumber/wireplumber.conf.d/52-bigsound-awake-<nó>.conf` ou

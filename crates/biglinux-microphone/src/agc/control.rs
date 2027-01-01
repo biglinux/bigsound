@@ -29,6 +29,24 @@ pub(super) fn volume_changed(actual: f32, expected: f32) -> bool {
     (actual - expected).abs() > 0.005
 }
 
+/// Whether a channel moved against the loudest one: `actual` and `expected`
+/// are each channel's part of it, `None` while they are level.
+pub(super) fn balance_changed(actual: Option<&[f32]>, expected: Option<&[f32]>) -> bool {
+    // Above the hundredth by which channels told as level may differ.
+    const MOVED: f32 = 0.02;
+    match (actual, expected) {
+        (Some(actual), Some(expected)) => {
+            actual.len() != expected.len()
+                || actual
+                    .iter()
+                    .zip(expected)
+                    .any(|(a, b)| (a - b).abs() > MOVED)
+        }
+        (Some(parts), None) | (None, Some(parts)) => parts.iter().any(|part| 1.0 - part > MOVED),
+        (None, None) => false,
+    }
+}
+
 pub(super) fn valid(volume: f32) -> Result<f32, String> {
     if (0.0..=3.0).contains(&volume) {
         Ok(volume)

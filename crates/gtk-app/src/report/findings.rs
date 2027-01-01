@@ -26,7 +26,7 @@ pub(super) enum Doing {
     Silence(silence::Fix),
     /// Put the node's level at this percentage.
     Level(GlobalId, f64),
-    /// Open one of the window's pages by its `app.*-view` action.
+    /// Open one of the window's pages by its action, the app's or the window's.
     View(&'static str),
 }
 

@@ -1196,6 +1196,9 @@ fn read_node(id: u32, props: &DictRef) -> Node {
         format: None,
         device_api: props.get(*pw::keys::DEVICE_API).map(str::to_owned),
         form_factor: props.get("device.form-factor").map(str::to_owned),
+        alsa_headroom: props
+            .get("api.alsa.headroom")
+            .and_then(|it| it.parse().ok()),
     }
 }
 

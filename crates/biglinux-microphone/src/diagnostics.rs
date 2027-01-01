@@ -40,7 +40,7 @@ pub fn user_local_wp_script_override() -> Option<PathBuf> {
 /// Run every probe; failure when any check failed.
 pub fn doctor() -> ExitCode {
     let mut report = Report::default();
-    let settings = AppSettings::load_strict();
+    let settings = AppSettings::load();
     println!(
         "biglinux-microphone-cli doctor {}\n",
         bigsound_core::VERSION
@@ -88,7 +88,11 @@ impl Report {
 fn check_ladspa_plugins(report: &mut Report) {
     for model in NoiseModel::ALL {
         let (path, _label) = model.plugin_and_label();
-        report.check(&format!("{model:?} plugin"), Path::new(path).exists(), path);
+        let installed = Path::new(path).exists();
+        // The Voice Isolator comes in an optional package.
+        if installed || !model.is_voice_isolator() {
+            report.check(&format!("{model:?} plugin"), installed, path);
+        }
     }
 }
 

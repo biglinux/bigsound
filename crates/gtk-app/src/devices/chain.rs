@@ -11,7 +11,9 @@ use crate::audio::Audio;
 use crate::client::{Client, Command, drag_chain, send};
 use crate::controls::{Slider, Spec, Unit, slider_row, switch_row, titled_row};
 use crate::equalizer::voice::{VoiceEqualizer, Writes};
+use crate::layout::set_usable;
 use crate::speak::voice_print;
+use crate::stacking::Stacking;
 use crate::tr;
 use big_gtk_kit::dialog::Dialog;
 use bigsound_audio::{GlobalId, Graph, SPECTRUM_BANDS};
@@ -117,14 +119,13 @@ fn note_row() -> (gtk::ListBoxRow, gtk::Label) {
 fn quality_row() -> (adw::PreferencesRow, adw::ToggleGroup) {
     let title = tr("Quality");
     let quality = crate::programs::quality_group(&title, true);
-    quality.set_halign(gtk::Align::Start);
     let body = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .spacing(8)
         .css_classes(["slider-row"])
         .build();
     body.append(&gtk::Label::builder().label(&title).xalign(0.0).build());
-    body.append(&quality);
+    body.append(&Stacking::new(&quality));
     quality.set_margin_bottom(8);
     (titled_row(&title, &body), quality)
 }
@@ -357,12 +358,7 @@ impl Chain {
     fn offer(&self) {
         let on = |filter: usize| self.known.get() && self.toggles[filter].switch.is_active();
         for (row, filter) in &self.resting {
-            row.set_sensitive(on(*filter));
-        }
-        // AT-SPI tells a control's own sensitivity, not its row's.
-        self.quality.set_sensitive(on(0));
-        for (amount, filter) in self.amounts.iter().zip([0, 1]) {
-            amount.offer(on(filter));
+            set_usable(row, on(*filter));
         }
         let voice = &self.toggles[3].switch;
         let standing = self.asked.standing.borrow();
@@ -571,7 +567,7 @@ impl Chain {
     fn show_view(&self, view: Option<&ChainView>) {
         self.known.set(view.is_some());
         for row in &self.controls {
-            row.set_sensitive(view.is_some());
+            set_usable(row, view.is_some());
         }
         self.offer();
         if let Some((_, equalizer)) = self.equalizer.borrow().as_ref() {

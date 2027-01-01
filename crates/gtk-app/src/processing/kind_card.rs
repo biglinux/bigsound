@@ -5,11 +5,12 @@
 //! headphones?" instead, with both answers and Other…; until the person
 //! answers, the output plays Original sound.
 use crate::client::{Client, Command, HEADPHONE, SPEAKER, send};
-use crate::layout::{icon_button, set_menu_usable, text};
+use crate::layout::{icon_button, set_usable, text};
 use crate::{naming, targets, tr};
 use bigsound_core::state::State;
 use gtk::prelude::*;
 use gtk::{gio, glib};
+use libadwaita as adw;
 use std::cell::RefCell;
 use std::rc::{Rc, Weak};
 
@@ -73,9 +74,7 @@ pub(crate) struct KindCard {
     title: gtk::Label,
     detail: gtk::Label,
     back: gtk::Button,
-    /// Change, beside a type, and Other…, beside the question's answers.
     change: gtk::MenuButton,
-    other: gtk::MenuButton,
     answers: gtk::Box,
     speaker: gtk::Button,
     headphone: gtk::Button,
@@ -127,11 +126,21 @@ impl KindCard {
         words.append(&detail);
         let (back, _) = icon_button("edit-undo-symbolic", &tr("Back to automatic"));
         let change = menu_button(&tr("Change"), &menu);
-        let head = gtk::Box::builder().spacing(12).build();
-        head.append(&icon);
-        head.append(&words);
-        head.append(&back);
-        head.append(&change);
+        let named = gtk::Box::builder().spacing(12).hexpand(true).build();
+        named.append(&icon);
+        named.append(&words);
+        let ways = gtk::Box::builder().spacing(12).build();
+        ways.append(&back);
+        ways.append(&change);
+        // The buttons go under the words that keep less than their width.
+        detail.set_width_chars(20);
+        let head = adw::WrapBox::builder()
+            .child_spacing(12)
+            .line_spacing(12)
+            .wrap_policy(adw::WrapPolicy::Minimum)
+            .build();
+        head.append(&named);
+        head.append(&ways);
         let (speaker, _) = icon_button("audio-speakers-symbolic", &tr("Speaker"));
         let (headphone, _) = icon_button("audio-headphones-symbolic", &tr("Headphones"));
         let other = menu_button(&tr("Other…"), &menu);
@@ -164,7 +173,6 @@ impl KindCard {
             detail,
             back,
             change,
-            other,
             answers,
             speaker,
             headphone,
@@ -286,10 +294,7 @@ impl KindCard {
         self.detail.set_text(&detail);
         // Without a device there is no type to show or change.
         self.root.set_visible(!state.device.is_empty());
-        self.root.set_sensitive(state.enabled);
-        for menu in [&self.change, &self.other] {
-            set_menu_usable(menu, state.enabled);
-        }
+        set_usable(&self.root, state.enabled);
         if focus_lost {
             let (change, root) = (self.change.downgrade(), self.root.downgrade());
             glib::idle_add_local_once(move || {

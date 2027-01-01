@@ -197,6 +197,19 @@ fn invalid_volume_refused_readback_quantized() {
 }
 
 #[test]
+fn moved_channel_told_from_rounding() {
+    let (left_low, left_lower) = ([0.6, 1.0], [0.4, 1.0]);
+    assert!(balance_changed(Some(&left_lower), Some(&left_low)));
+    assert!(balance_changed(Some(&[1.0, 0.6]), Some(&left_low)));
+    assert!(balance_changed(None, Some(&left_low)));
+    assert!(balance_changed(Some(&left_low), None));
+    // A write rounds each channel apart, and a hundredth passes for level.
+    assert!(!balance_changed(Some(&[0.605, 1.0]), Some(&left_low)));
+    assert!(!balance_changed(Some(&[0.985, 1.0]), None));
+    assert!(!balance_changed(None, None));
+}
+
+#[test]
 fn censored_quiet_start_never_jumps() {
     let mut c = PassController::new(0.3, -12.0, Some(-50.0)).unwrap();
     background(&mut c, -95.0); // Measured noise < -120 dBFS at the initial volume.

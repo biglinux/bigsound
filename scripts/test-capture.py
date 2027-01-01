@@ -642,6 +642,63 @@ def check_only_recorders_wake_the_level(s):
     print('Level: a recorder of another microphone and a volume meter leave the default one closed; limits keep the meter')
 
 
+def channel_percents(s, name):
+    """Each channel's volume of source `name`, in percent."""
+    source = next(row for row in json.loads(s.run('pactl', '-f', 'json', 'list', 'sources'))
+                  if row['name'] == name)
+    return [int(channel['value_percent'].rstrip('%')) for channel in source['volume'].values()]
+
+
+def check_balance_kept(s):
+    """The level daemon moves the volume of a microphone whose channels differ
+    and keeps each channel's part of the loudest one, one a person moved while
+    nothing recorded included."""
+    default = ('pw-metadata', '-n', 'default', '0', 'default.configured.audio.source')
+    s.run('pactl', 'set-source-volume', STEREO_MIC, '60%', '90%')
+    s.run(*default, json.dumps({'name': STEREO_MIC}), 'Spa:String:JSON')
+    daemon = s.start([str(s.target / 'biglinux-microphone-cli'), 'agc'], 'agc-balance')
+    wait_for(lambda: s.node_state(METER) == 'running', 'the stereo microphone measured', 15)
+    assert microphone_cli(s, 'level-range', '20', '45', STEREO_MIC).returncode == 0
+    wait_for(lambda: channel_percents(s, STEREO_MIC) == [30, 45], 'the limits followed with the balance kept')
+    assert microphone_cli(s, 'level-range', 'off', STEREO_MIC).returncode == 0
+    # WirePlumber moved the mono microphone's recorder here with the default.
+    for recorder in s.children:
+        if recorder.args[:2] == ['pw-record', '--target'] \
+                and recorder.args[2] in (TONE_SOURCE, MONO_MIC, STEREO_MIC) and recorder.poll() is None:
+            recorder.terminate()
+            recorder.wait(timeout=5)
+    wait_for(lambda: s.node_state(METER) != 'running', 'the meter at rest', 15)
+    s.run('pactl', 'set-source-volume', STEREO_MIC, '15%', '45%')
+    assert microphone_cli(s, 'level-range', '10', '30', STEREO_MIC).returncode == 0
+    wait_for(lambda: channel_percents(s, STEREO_MIC) == [10, 30], 'the limits followed at rest')
+    assert microphone_cli(s, 'level-range', 'off', STEREO_MIC).returncode == 0
+    daemon.terminate()
+    daemon.wait(timeout=5)
+    s.run('pactl', 'set-source-volume', STEREO_MIC, '100%')
+    s.run(*default, json.dumps({'name': MONO_MIC}), 'Spa:String:JSON')
+    for name in (MONO_MIC, STEREO_MIC):
+        s.start(['pw-record', '--target', name, os.devnull], f'recorder-{name}-after-balance')
+        wait_for(lambda name=name: s.node_state(name) == 'running', f'{name} running')
+    print('Balance: 60% and 90% became 30% and 45% inside the limits, 15% and 45% at rest 10% and 30%')
+
+
+def check_balance_guarded(s):
+    """A calibration ends, and leaves the volume alone, when only the quieter
+    channel of its microphone moves."""
+    s.run('pactl', 'set-source-volume', STEREO_MIC, '60%', '90%')
+    name = 'calibrate-balance'
+    listening = s.start([str(s.target / 'biglinux-microphone-cli'), 'calibrate', 'quick', STEREO_MIC], name)
+    log = s.tmp / f'{name}.log'
+    wait_for(lambda: '"measuring"' in log.read_text(encoding='utf-8'), 'the stereo microphone calibrated')
+    s.run('pactl', 'set-source-volume', STEREO_MIC, '40%', '90%')
+    assert listening.wait(timeout=10) == 1
+    said = log.read_text(encoding='utf-8')
+    assert 'volume or mute changed outside calibration' in said, said
+    assert channel_percents(s, STEREO_MIC) == [40, 90], 'the pass moved a volume set by hand'
+    s.run('pactl', 'set-source-volume', STEREO_MIC, '100%')
+    print('Balance: a calibration ends when one channel moves')
+
+
 def bigsound_sync(s):
     """`bigsound sync` as bigsound-sync.service runs it, with this build's microphone command first on PATH."""
     env = dict(s.env, PATH=f'{s.target}:{s.env["PATH"]}')
@@ -868,7 +925,7 @@ def check_canceler_after_setting(s):
 
 
 def check_reference_physical(s):
-    """A virtual sink made the default output, as the Clearer voice filter's
+    """A virtual sink made the default output, as the Voice filter's
     output-biglinux could be, or an effects sink that is no ALSA or
     Bluetooth output and does not say it is virtual: the canceler's
     reference stays on a physical output's monitor, the one the automatic
@@ -1223,10 +1280,8 @@ def graph_loads(s):
 
 
 def source_percent(s, name):
-    """The volume pactl reads on source `name`, in percent."""
-    source = next(row for row in json.loads(s.run('pactl', '-f', 'json', 'list', 'sources'))
-                  if row['name'] == name)
-    return int(next(iter(source['volume'].values()))['value_percent'].rstrip('%'))
+    """The volume pactl reads on the first channel of source `name`, in percent."""
+    return channel_percents(s, name)[0]
 
 
 def check_listen_back(s):
@@ -2130,6 +2185,8 @@ def scenario(s):
     check_volume_after_even_out(s)
     check_low_microphone_leveled(s)
     check_only_recorders_wake_the_level(s)
+    check_balance_kept(s)
+    check_balance_guarded(s)
     check_settings_publish(s)
     check_lock_order(s)
     check_own_chains(s)

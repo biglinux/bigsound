@@ -213,7 +213,7 @@ fn import_refusal(said: &str) -> String {
     }
 }
 
-/// The first "My preset N" no profile takes.
+/// The first "My profile N" no profile takes.
 fn next_name(state: &State) -> String {
     (1..)
         .map(|n| tr("My profile {number}").replace("{number}", &n.to_string()))

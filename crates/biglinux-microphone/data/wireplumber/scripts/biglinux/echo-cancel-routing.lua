@@ -413,7 +413,7 @@ SimpleEventHook {
   end
 }:register ()
 
--- Pin the AEC reference to the physical ALSA sink that actually
+-- Pin the AEC reference to the physical sink, ALSA or Bluetooth, that actually
 -- drives the speakers. With `monitor.mode = true`, the AEC module's
 -- internal capture stream (`echo-cancel-sink`) follows the default
 -- sink, which can be a virtual processor (JamesDSP) rather than the
@@ -421,7 +421,7 @@ SimpleEventHook {
 -- away from that monitor, so the canceler subtracts the wrong
 -- reference and echo bleeds through.
 --
--- Targeting the ALSA sink monitor instead means the reference is
+-- Targeting that sink's monitor instead means the reference is
 -- whatever reaches the device's monitor, regardless of how many virtual
 -- processors sit upstream. A filter graph inside the device node itself
 -- (BigSound's) runs after that monitor.
@@ -460,10 +460,10 @@ SimpleEventHook {
     -- runs with `monitor.mode = true`, so the default sink is baked
     -- into `target.object` and resolved before this hook fires. We
     -- still want to replace that pre-resolved target with the
-    -- physical ALSA sink.
+    -- physical sink.
     local candidate = lookup_physical_sink (source, om)
     if not candidate then
-      log:info (si, "no physical ALSA sink found, leaving AEC reference as-is")
+      log:info (si, "no physical sink found, leaving AEC reference as-is")
       return
     end
 

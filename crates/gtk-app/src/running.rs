@@ -131,11 +131,31 @@ pub fn recorded_unprocessed(state: &State, device: &str) -> bool {
 /// What the failure of `modules` (`bigloud`, `bigeq`...) leaves undone. The
 /// fault files cannot tell which device's graph failed, so it is "a device".
 pub fn modules_failure(modules: &[String]) -> String {
-    let [module] = modules else {
-        let names: Vec<String> = modules.iter().map(|module| module_name(module)).collect();
-        return tr("{modules} stopped working on a device: its sound plays without them.")
-            .replace("{modules}", &names.join(", "));
-    };
+    let (of_microphone, of_device): (Vec<&String>, Vec<&String>) = modules
+        .iter()
+        .partition(|module| Part::of(module).is_some());
+    let mut sentences: Vec<String> = Vec::new();
+    match of_device.as_slice() {
+        [] => {}
+        [module] => sentences.push(module_failure(module)),
+        several => {
+            let names: Vec<String> = several.iter().map(|module| module_name(module)).collect();
+            sentences.push(
+                tr("{modules} stopped working on a device: its sound plays without them.")
+                    .replace("{modules}", &names.join(", ")),
+            );
+        }
+    }
+    sentences.extend(
+        of_microphone
+            .into_iter()
+            .map(|module| module_failure(module)),
+    );
+    sentences.join(" ")
+}
+
+/// What the failure of `module` alone leaves undone.
+fn module_failure(module: &str) -> String {
     match Part::of(module) {
         Some(Part::NoiseFilter) => {
             return tr(
@@ -152,7 +172,7 @@ pub fn modules_failure(modules: &[String]) -> String {
         }
         None => {}
     }
-    match module.as_str() {
+    match module {
         "bigbass" => {
             tr("Bass stopped working on a device: its sound plays without the recreated bass.")
         }
@@ -423,7 +443,8 @@ mod tests {
         );
         assert_eq!(
             modules_failure(&modules(&["deepfilternet3rsmono", "spaaecgtcrn"])),
-            "Noise filter, Echo removal stopped working on a device: its sound plays without them."
+            "The noise filter stopped working on a microphone: it records without noise reduction. \
+             Echo removal stopped working: the microphone records with its echo."
         );
         assert_eq!(
             modules_failure(&modules(&["unknown"])),

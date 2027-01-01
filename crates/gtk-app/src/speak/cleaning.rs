@@ -14,6 +14,7 @@ use super::{MicrophoneChain, Writer, canceler_note, echo_off};
 use crate::controls::{Slider, Spec, Unit, inline_slider_row, slider_row};
 use crate::layout::{advice, text, titled};
 use crate::programs::experimental;
+use crate::stacking::Stacking;
 use crate::tr;
 use bigsound_audio::GlobalId;
 use bigsound_core::metadata::{FALLBACK_PLUGIN_MISSING, FALLBACK_VOICE_MISSING};
@@ -372,8 +373,11 @@ impl Cleaning {
         let quality_note = text(&["caption", "dim-label"]);
         quality_note.set_hexpand(true);
         let quality_line = gtk::Box::builder().spacing(12).build();
-        quality_line.append(&title(&quality_title));
-        quality_line.append(&quality);
+        let quality_name = title(&quality_title);
+        // A label that wraps narrows to fill the height of stacked choices.
+        quality_name.set_wrap(false);
+        quality_line.append(&quality_name);
+        quality_line.append(&Stacking::new(&quality));
         let quality_row = card_row(
             &quality_title,
             &[quality_line.upcast_ref(), quality_note.upcast_ref()],

@@ -267,10 +267,7 @@ impl Angle {
                 self.show_angle(value);
             }
         }
-        self.row.set_sensitive(available);
-        // GTK reports a widget disabled to a screen reader only when the
-        // widget itself is insensitive, not its row.
-        self.scale.set_sensitive(available);
+        crate::layout::set_usable(&self.row, available);
         self.show_busy();
     }
 }

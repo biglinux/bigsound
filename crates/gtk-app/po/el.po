@@ -1935,12 +1935,9 @@ msgstr "Πέντε δευτερόλεπτα. Αν μπορείτε, παίξτε
 msgid "This computer cannot report its sound timings"
 msgstr "Αυτός ο υπολογιστής δεν μπορεί να αναφέρει τους χρονισμούς του ήχου"
 
-msgid ""
-"The sound service is not publishing them, so there is nothing to measure: "
-"{cause}."
-msgstr ""
-"Η υπηρεσία ήχου δεν τους δημοσιεύει, οπότε δεν υπάρχει τίποτα για μέτρηση: "
-"{cause}."
+
+msgid "The sound service is not publishing them, so there is nothing to measure."
+msgstr "Η υπηρεσία ήχου δεν τους δημοσιεύει, οπότε δεν υπάρχει τίποτα για μέτρηση."
 
 msgid "Measure again"
 msgstr "Νέα μέτρηση"

@@ -6,6 +6,7 @@
 use crate::client::{Client, Command, Correction};
 use crate::ear_graph::{EarGraph, Marks, size_text};
 use crate::hearing_test::{HearingTest, band_name, ear_name};
+use crate::layout::set_usable;
 use crate::tr;
 use bigsound_core::correction::{Answer, Headphone, Hearing, Taken};
 use bigsound_core::state::State;
@@ -570,8 +571,10 @@ impl HearingPage {
                 } else {
                     tr("Nothing gets louder than these headphones already played; the sound may seem a little quieter.")
                 });
-                self.compare_row
-                    .set_sensitive(!hearing.off && !original && state.enabled);
+                set_usable(
+                    &self.compare_row,
+                    !hearing.off && !original && state.enabled,
+                );
                 self.compare_row.set_subtitle(&if original {
                     crate::targets::no_correction(state)
                 } else if !state.enabled {

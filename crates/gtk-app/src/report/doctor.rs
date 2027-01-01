@@ -313,7 +313,7 @@ pub(crate) fn point(check: &Check) -> (String, Option<Fix>) {
                 None => (check.text.clone(), None),
             }
         }
-        "state.read" => (tr("BigSound could not read its settings."), None),
+        "state.read" | "microphone.in-use" => (tr("BigSound could not read its settings."), None),
         "daemon.fault" | "daemon.failed-modules" => (
             tr("One of the enhancements stopped working, and the sound plays without it."),
             Some(Fix::Reload),
@@ -345,7 +345,7 @@ pub(super) fn microphone_facts(doctor: &Doctor) -> Option<[String; 4]> {
     let values = &doctor
         .checks
         .iter()
-        .find(|check| check.id == "microphone.in-use")?
+        .find(|check| check.id == "microphone.in-use" && check.values.get("error").is_none())?
         .values;
     let text = |name: &str| values.get(name).and_then(serde_json::Value::as_str);
     let quality = |model: &str| crate::programs::quality_name(model).unwrap_or(model.into());
@@ -579,6 +579,7 @@ mod tests {
             .map(|facts| [facts[0].clone(), facts[2].clone()]),
             Some(["future", "None"].map(String::from))
         );
+        assert_eq!(facts(json!({"error": "damaged"})), None);
         let Outcome::Report(without) = outcome(Some(0), &printed(json!([])), "") else {
             panic!("the report did not read");
         };
@@ -732,6 +733,7 @@ mod tests {
             ),
             ("pipewire.dump", json!({"error": "timed out"})),
             ("state.read", json!({"error": "no answer"})),
+            ("microphone.in-use", json!({"error": "damaged"})),
             ("daemon.fault", json!({"plugin": "big_loud"})),
             ("daemon.failed-modules", json!({"modules": ["bigloud"]})),
             ("wireplumber.configuration", json!({})),

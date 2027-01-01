@@ -256,7 +256,7 @@ fn without_absent_optional(
     plugins
 }
 
-/// The largest drop-in read: BigSound's is a few kilobytes.
+/// The largest drop-in read, about twice BigSound's own.
 const DROP_IN_LIMIT: usize = 256 * 1024;
 
 fn check_plugins(report: &mut Report, drop_in: &Path, dump: Option<&[serde_json::Value]>) {

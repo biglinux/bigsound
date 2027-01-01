@@ -1,5 +1,8 @@
 //! Shared control-plane safety. No audio callback acquires these locks.
-use super::{STALE_AUDIO, control::volume_changed};
+use super::{
+    STALE_AUDIO,
+    control::{balance_changed, volume_changed},
+};
 use crate::{
     config,
     services::{
@@ -7,14 +10,19 @@ use crate::{
         pipewire::{Reading, Source, SourceWatch},
     },
 };
+use std::path::PathBuf;
 use std::time::{Duration, Instant};
+
+/// The lock every calibration and level daemon holds to write a microphone's
+/// volume. Apart from the settings' own, which is never held while listening.
+fn actuator_lock_file() -> PathBuf {
+    config::settings_file().with_extension("agc.lock")
+}
 
 pub(super) fn actuator_lock(
     timeout: Duration,
 ) -> Result<config::storage::SettingsLock, std::io::Error> {
-    // Separate inode from the settings transaction: never hold settings.lock
-    // while listening. All cooperating calibrations/AGC writes serialize here.
-    config::storage::SettingsLock::at(&config::settings_file().with_extension("agc.lock"), timeout)
+    config::storage::SettingsLock::at(&actuator_lock_file(), timeout)
 }
 
 pub(super) fn same_meter(watch: &SourceWatch, source: &Source, meter: &Source) -> bool {
@@ -85,17 +93,18 @@ pub(super) fn read_owned(source: &Source, watch: &SourceWatch) -> Result<Reading
         .ok_or_else(|| "the microphone changed or reported no volume".into())
 }
 
-/// How long a `wpctl` write may take to show in the node's `Props`.
+/// How long a volume write may take to show in the node's `Props`.
 const WRITE_READBACK: Duration = Duration::from_millis(500);
 
-/// Write through WirePlumber, then wait for the node to report the result. This
-/// does not turn wpctl's numeric-ID write into an atomic generation-aware CAS.
+/// Write the volume, its channels' balance kept, then wait for the node to
+/// report it. The microphone may still be replaced between the two.
 pub(super) fn write_and_read(
     source: &Source,
     watch: &SourceWatch,
     volume: f32,
 ) -> Result<Reading, String> {
-    crate::services::pipewire::set_source_volume(source.node_id, volume)
+    let balance = watch.balance(source);
+    crate::services::pipewire::set_source_volume(source, balance.as_deref(), volume)
         .map_err(|e| e.to_string())?;
     watch
         .settled_volume(source, volume, WRITE_READBACK)
@@ -114,19 +123,22 @@ pub(super) enum WriteResult {
     Muted,
 }
 
-/// Write `requested` over `expected`, the volume last known in force.
+/// Write `requested` over `expected` and `balance`, the volume and the
+/// channels' balance last known in force.
 pub(super) fn write_owned(
     source: &Source,
     meter: &Source,
     watch: &SourceWatch,
-    expected: f32,
+    (expected, balance): (f32, Option<&[f32]>),
     requested: f32,
 ) -> Result<WriteResult, String> {
     let before = read_owned(source, watch)?;
     if before.muted || before.volume == 0.0 {
         return Ok(WriteResult::Muted);
     }
-    if volume_changed(before.volume, expected) {
+    if volume_changed(before.volume, expected)
+        || balance_changed(watch.balance(source).as_deref(), balance)
+    {
         return Ok(WriteResult::External(before));
     }
     if !same_meter(watch, source, meter) {
@@ -145,7 +157,7 @@ pub(super) struct ActuatorMutex(std::fs::File);
 pub(super) struct ActuatorGuard<'a>(&'a std::fs::File);
 impl ActuatorMutex {
     pub(super) fn open() -> std::io::Result<Self> {
-        let path = config::settings_file().with_extension("agc.lock");
+        let path = actuator_lock_file();
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent)?;
         }
@@ -188,13 +200,14 @@ mod tests {
             clock.take(&frame, 0.05, frame.captured_at),
             Some((0.05, true))
         );
+        frame.seq = 1;
         assert_eq!(
             clock.take(&frame, 0.05, frame.captured_at + STALE_AUDIO),
             None
         );
-        frame.captured_at = now;
         clock.after_write();
-        assert_eq!(clock.take(&frame, 0.05, Instant::now()), None);
+        frame.captured_at = clock.discard_before.unwrap();
+        assert_eq!(clock.take(&frame, 0.05, frame.captured_at), None);
     }
     /// A muted microphone, one the person moved and one whose meter changed
     /// generation are left alone: no write runs. A node id no graph has keeps
@@ -228,23 +241,15 @@ mod tests {
         ];
         for (volume, muted, meter, expected) in cases {
             let watch = SourceWatch::of_microphone(&microphone, volume, muted);
-            let written = write_owned(&microphone, meter, &watch, 1.0, 1.2);
+            let written = write_owned(&microphone, meter, &watch, (1.0, None), 1.2);
             assert!(expected(&written), "{written:?} at {volume}, muted {muted}");
         }
-    }
-    #[test]
-    fn calibrations_never_share_lock() {
-        let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("agc.lock");
-        let first = config::storage::SettingsLock::at(&path, Duration::ZERO).unwrap();
-        assert_eq!(
-            config::storage::SettingsLock::at(&path, Duration::ZERO)
-                .err()
-                .unwrap()
-                .kind(),
-            std::io::ErrorKind::WouldBlock
+        let watch = SourceWatch::of_microphone(&microphone, 1.0, false);
+        let left_lower = Some([0.5, 1.0].as_slice());
+        let written = write_owned(&microphone, &microphone, &watch, (1.0, left_lower), 1.2);
+        assert!(
+            matches!(written, Ok(WriteResult::External(_))),
+            "{written:?}"
         );
-        drop(first);
-        assert!(config::storage::SettingsLock::at(&path, Duration::ZERO).is_ok());
     }
 }

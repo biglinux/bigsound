@@ -41,8 +41,12 @@ sound service** restarts WirePlumber, which reads the configuration again.
 
 If the window cannot read BigSound's settings, it shows **Could not read
 BigSound's settings** in place of the controls, with the reason, what to
-do, and the **Try again** and **Support report…** buttons. A newer BigSound
-that saved the settings before a downgrade is one reason: update it again.
+do, and the **Try again** and **Support report…** buttons. The sound keeps
+playing as it was. A newer BigSound that saved the settings before a
+downgrade is one reason: update it again. A damaged file is another: the
+reason names it. It is in `~/.config/bigsound`; fix it, or move it to
+another folder, which takes what it kept back to the defaults, and choose
+**Try again**.
 
 ## No sound comes out
 
@@ -59,8 +63,8 @@ row of the output in use in Sound outputs:
 it plays a short sound at a moderate volume and asks **Did you hear the
 sound?**. If you answer **No** and the computer sees no reason, it really
 is playing: check that the TV, the speaker or the headphones are on with
-their volume up, or use **Try another device**, which opens the **Change
-where the sound plays** list.
+their volume up, or use **Try another device**, which opens the **Choose
+another** list.
 
 ## No sound on an output or input
 
@@ -208,7 +212,7 @@ The first two lines are not checks: they give the versions and the system,
 for whoever helps you.
 
 ```text
-version  BigSound 0.7.3, PipeWire 1.6.10, WirePlumber 0.5.20
+version  BigSound 26.12.29, PipeWire 1.6.10, WirePlumber 0.5.20
 system   BigLinux, Linux 7.2.15-2-big, desktop KDE
 ```
 
@@ -265,7 +269,8 @@ stays silent, it offers two fixes, each with **Try it**:
 - **Do not let the speaker switch itself off**
   (`session.suspend-timeout-seconds = 0`);
 - **Make the sound steadier (with a little delay)**
-  (`api.alsa.headroom = 1024`).
+  (`api.alsa.headroom = 1024`), except where the sound service already
+  keeps more, as in a virtual machine.
 
 After asking, BigSound writes the rule in a file of its own,
 `~/.config/wireplumber/wireplumber.conf.d/52-bigsound-awake-<node>.conf` or

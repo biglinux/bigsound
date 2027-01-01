@@ -35,7 +35,7 @@ use crate::services::pipewire::{Reading, Source};
 use bigsound_core::metadata::Capturing;
 
 use crate::voice_curve::{Applied, VoiceCurves};
-use control::{PassController, volume_changed};
+use control::{PassController, balance_changed, volume_changed};
 pub(crate) use features::FeatureExtractor;
 use input_level::{InputLevel, Placement};
 use session::WriteResult;
@@ -431,6 +431,9 @@ struct Daemon<'a> {
     /// a new revision reads them again.
     capturing_revision: u64,
     muted: bool,
+    /// Each channel's part of the loudest one, as read last; `None` while
+    /// they are level.
+    balance: Option<Vec<f32>>,
     metering: bool,
     idle_since: Option<Instant>,
     last_audio: Instant,
@@ -585,7 +588,7 @@ impl Daemon<'_> {
     /// Returns false when the microphone is no longer followed or listens to
     /// another port: [`drive`] starts over.
     fn reload_settings(&mut self) -> Result<bool, String> {
-        let settings = AppSettings::load_strict().map_err(|e| e.to_string())?;
+        let settings = AppSettings::load().map_err(|e| e.to_string())?;
         let name = &self.source.node_name;
         let calibration = calibration_for(&settings, name);
         let window = calibration.and_then(|device| device.window());
@@ -702,6 +705,7 @@ impl Daemon<'_> {
         self.level.recover(now.volume, software_db(now))?;
         self.level.begin_recording();
         self.muted = now.muted;
+        self.balance = self.watch.balance(self.source);
         self.paused_for_calibration = false;
         self.readback_ok = true;
         self.clock.reset();
@@ -759,6 +763,8 @@ impl Daemon<'_> {
         {
             return Ok(());
         }
+        // Nothing read a channel moved while no program recorded.
+        self.balance = self.watch.balance(self.source);
         match self.write(now.volume.clamp(low, high)) {
             Ok(_) => self.clock.after_write(),
             Err(error) => {
@@ -776,12 +782,18 @@ impl Daemon<'_> {
         match session::read_owned(self.source, self.watch) {
             Ok(now) => {
                 self.readback_ok = true;
+                let balance = self.watch.balance(self.source);
+                let rebalanced = balance_changed(balance.as_deref(), self.balance.as_deref());
                 if self.muted != now.muted {
                     self.level.interrupt();
                     self.clock.reset();
                 }
                 self.muted = now.muted;
-                if volume_changed(now.volume, self.level.volume()) {
+                self.balance = balance;
+                if rebalanced {
+                    self.level.rebalanced(now.volume, software_db(now))?;
+                    self.clock.reset();
+                } else if volume_changed(now.volume, self.level.volume()) {
                     // While a failed write rests, a new volume may be its own.
                     if self.recover_at.is_none() {
                         self.level.moved(now.volume, software_db(now))?;
@@ -898,7 +910,7 @@ impl Daemon<'_> {
 
     /// Write `volume` where nobody else moved or muted it; whether it was.
     fn write(&mut self, volume: f32) -> Result<bool, String> {
-        let expected = self.level.volume();
+        let expected = (self.level.volume(), self.balance.as_deref());
         self.level.asked(volume);
         let written = session::write_owned(self.source, self.meter, self.watch, expected, volume)?;
         match written {
@@ -982,7 +994,7 @@ fn drive(
     let source = watch
         .actuated()
         .ok_or("no unambiguous real default microphone")?;
-    let settings = AppSettings::load_strict().map_err(|e| e.to_string())?;
+    let settings = AppSettings::load().map_err(|e| e.to_string())?;
     if !settings.mic_calibration.follows(&source.node_name) {
         // Nothing to do until the default or the settings change; most
         // changes of the graph are neither.
@@ -1043,6 +1055,7 @@ fn drive(
         chain,
         capturing_revision: revision,
         muted: now_at.muted,
+        balance: watch.balance(&source),
         metering: false,
         idle_since: Some(now),
         last_audio: now,

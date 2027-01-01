@@ -25,12 +25,12 @@ pub(crate) fn centered(words: &str, classes: &[&str]) -> gtk::Label {
     label
 }
 
-/// Whether the menu `button` opens. The toggle inside it too, which is what
-/// a screen reader reads: GTK tells it nothing of its parent's state.
-pub(crate) fn set_menu_usable(button: &gtk::MenuButton, usable: bool) {
-    button.set_sensitive(usable);
-    if let Some(toggle) = button.first_child() {
-        toggle.set_sensitive(usable);
+/// Whether the controls inside `widget` can be used. GTK tells a screen reader
+/// only of the widget it dims, so each one inside is told on its own.
+pub(crate) fn set_usable(widget: &impl IsA<gtk::Widget>, usable: bool) {
+    widget.set_sensitive(usable);
+    for inner in big_gtk_kit::widget_tree::descendants(widget) {
+        inner.update_state(&[gtk::accessible::State::Disabled(!inner.is_sensitive())]);
     }
 }
 

@@ -290,39 +290,6 @@ fn invalid_input_is_fail_closed() {
 }
 
 #[test]
-#[ignore = "probe: crossing rate per shape"]
-fn probe_rate_of_each_shape() {
-    type Shape = (&'static str, Box<dyn Fn(usize) -> f64>);
-    let shapes: [Shape; 4] = [
-        (
-            "steady machine",
-            Box::new(|i| modulated(i, -45.0, 1.0, 0.2)),
-        ),
-        ("project voice fixture", Box::new(|i| voice_peak(i, -30.0))),
-        (
-            "speech 4 Hz/12 dB",
-            Box::new(|i| modulated(i, -40.0, 12.0, 4.0)),
-        ),
-        (
-            "speech 2 Hz/30 dB",
-            Box::new(|i| modulated(i, -40.0, 30.0, 2.0)),
-        ),
-    ];
-    for (name, shape) in shapes {
-        let mut fx = FeatureExtractor::new();
-        background(&mut fx, -70.0);
-        for i in 0..400 {
-            fx.observe(shape(i), 0.0, DT, true);
-        }
-        println!(
-            "{name}: depth {:.3} dB, rate {:.2} Hz",
-            fx.modulation_db,
-            fx.cross_hz()
-        );
-    }
-}
-
-#[test]
 fn rejected_speaker_inherits_no_hold() {
     let mut fx = FeatureExtractor::new();
     background(&mut fx, -80.0);

@@ -100,7 +100,7 @@ pub fn playable(model: &HeadModel) -> HeadModel {
             crate::redact::warn(&format!(
                 "head model file '{}' ({}) is not in {}; its device plays the first \
                  model until it is loaded again",
-                sofa.name,
+                crate::state::printable(&sofa.name),
                 sofa.sha256,
                 heads::dir().display()
             ));
@@ -111,7 +111,7 @@ pub fn playable(model: &HeadModel) -> HeadModel {
                 "head model '{}' has no impulse responses built yet; its device plays \
                  the first model until it is chosen again or WirePlumber restarts, \
                  which builds them",
-                sofa.name
+                crate::state::printable(&sofa.name)
             ));
             HeadModel::default()
         }

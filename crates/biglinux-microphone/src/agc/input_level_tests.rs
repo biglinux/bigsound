@@ -466,6 +466,19 @@ fn late_write_is_no_hand() {
     assert!(level.by_hand);
 }
 
+/// A volume we asked for is no excuse once a channel moved: a person did it,
+/// and the voice is heard anew.
+#[test]
+fn moved_channel_is_by_hand() {
+    let mut microphone = Microphone::new(1.0, RIDE);
+    microphone.hear(-15.0, 20.0);
+    assert!(microphone.level.heard_voice());
+    microphone.level.asked(1.0);
+    microphone.level.rebalanced(1.0, 0.0).unwrap();
+    assert!(microphone.level.by_hand);
+    assert!(!microphone.level.heard_voice());
+}
+
 /// The volume a failed write left is unknown, so none is asked for until it
 /// is read again.
 #[test]

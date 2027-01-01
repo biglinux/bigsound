@@ -1886,10 +1886,9 @@ msgstr "Viis sekundit. Kui saad, mängi selle ajal midagi."
 msgid "This computer cannot report its sound timings"
 msgstr "See arvuti ei suuda oma heli ajastusi teatada"
 
-msgid ""
-"The sound service is not publishing them, so there is nothing to measure: "
-"{cause}."
-msgstr "Heliteenus ei avalda neid, seega pole midagi mõõta: {cause}."
+
+msgid "The sound service is not publishing them, so there is nothing to measure."
+msgstr "Heliteenus ei avalda neid, seega pole midagi mõõta."
 
 msgid "Measure again"
 msgstr "Mõõda uuesti"

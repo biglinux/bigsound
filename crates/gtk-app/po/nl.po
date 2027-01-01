@@ -1909,11 +1909,9 @@ msgstr "Vijf seconden. Speel iets af terwijl dit loopt, als dat kan."
 msgid "This computer cannot report its sound timings"
 msgstr "Deze computer kan zijn geluidstimings niet doorgeven"
 
-msgid ""
-"The sound service is not publishing them, so there is nothing to measure: "
-"{cause}."
-msgstr ""
-"De geluidsdienst publiceert ze niet, dus er is niets te meten: {cause}."
+
+msgid "The sound service is not publishing them, so there is nothing to measure."
+msgstr "De geluidsdienst publiceert ze niet, dus er is niets te meten."
 
 msgid "Measure again"
 msgstr "Opnieuw meten"

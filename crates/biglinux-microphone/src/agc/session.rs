@@ -1,5 +1,8 @@
 //! Shared control-plane safety. No audio callback acquires these locks.
-use super::{STALE_AUDIO, control::volume_changed};
+use super::{
+    STALE_AUDIO,
+    control::{balance_changed, volume_changed},
+};
 use crate::{
     config,
     services::{
@@ -120,19 +123,22 @@ pub(super) enum WriteResult {
     Muted,
 }
 
-/// Write `requested` over `expected`, the volume last known in force.
+/// Write `requested` over `expected` and `balance`, the volume and the
+/// channels' balance last known in force.
 pub(super) fn write_owned(
     source: &Source,
     meter: &Source,
     watch: &SourceWatch,
-    expected: f32,
+    (expected, balance): (f32, Option<&[f32]>),
     requested: f32,
 ) -> Result<WriteResult, String> {
     let before = read_owned(source, watch)?;
     if before.muted || before.volume == 0.0 {
         return Ok(WriteResult::Muted);
     }
-    if volume_changed(before.volume, expected) {
+    if volume_changed(before.volume, expected)
+        || balance_changed(watch.balance(source).as_deref(), balance)
+    {
         return Ok(WriteResult::External(before));
     }
     if !same_meter(watch, source, meter) {
@@ -235,8 +241,15 @@ mod tests {
         ];
         for (volume, muted, meter, expected) in cases {
             let watch = SourceWatch::of_microphone(&microphone, volume, muted);
-            let written = write_owned(&microphone, meter, &watch, 1.0, 1.2);
+            let written = write_owned(&microphone, meter, &watch, (1.0, None), 1.2);
             assert!(expected(&written), "{written:?} at {volume}, muted {muted}");
         }
+        let watch = SourceWatch::of_microphone(&microphone, 1.0, false);
+        let left_lower = Some([0.5, 1.0].as_slice());
+        let written = write_owned(&microphone, &microphone, &watch, (1.0, left_lower), 1.2);
+        assert!(
+            matches!(written, Ok(WriteResult::External(_))),
+            "{written:?}"
+        );
     }
 }

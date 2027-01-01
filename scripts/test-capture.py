@@ -670,6 +670,23 @@ def check_balance_kept(s):
     print('Balance: 60% and 90% became 30% and 45% inside the limits')
 
 
+def check_balance_guarded(s):
+    """A calibration ends, and leaves the volume alone, when only the quieter
+    channel of its microphone moves."""
+    s.run('pactl', 'set-source-volume', STEREO_MIC, '60%', '90%')
+    name = 'calibrate-balance'
+    listening = s.start([str(s.target / 'biglinux-microphone-cli'), 'calibrate', 'quick', STEREO_MIC], name)
+    log = s.tmp / f'{name}.log'
+    wait_for(lambda: '"measuring"' in log.read_text(encoding='utf-8'), 'the stereo microphone calibrated')
+    s.run('pactl', 'set-source-volume', STEREO_MIC, '40%', '90%')
+    assert listening.wait(timeout=10) == 1
+    said = log.read_text(encoding='utf-8')
+    assert 'volume or mute changed outside calibration' in said, said
+    assert channel_percents(s, STEREO_MIC) == [40, 90], 'the pass moved a volume set by hand'
+    s.run('pactl', 'set-source-volume', STEREO_MIC, '100%')
+    print('Balance: a calibration ends when one channel moves')
+
+
 def bigsound_sync(s):
     """`bigsound sync` as bigsound-sync.service runs it, with this build's microphone command first on PATH."""
     env = dict(s.env, PATH=f'{s.target}:{s.env["PATH"]}')
@@ -2159,6 +2176,7 @@ def scenario(s):
     check_low_microphone_leveled(s)
     check_only_recorders_wake_the_level(s)
     check_balance_kept(s)
+    check_balance_guarded(s)
     check_settings_publish(s)
     check_lock_order(s)
     check_own_chains(s)

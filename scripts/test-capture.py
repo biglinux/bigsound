@@ -648,7 +648,8 @@ def channel_percents(s, name):
 
 def check_balance_kept(s):
     """The level daemon moves the volume of a microphone whose channels differ
-    and keeps each channel's part of the loudest one."""
+    and keeps each channel's part of the loudest one, one a person moved while
+    nothing recorded included."""
     default = ('pw-metadata', '-n', 'default', '0', 'default.configured.audio.source')
     end_recorders(s, STEREO_MIC)
     s.run('pactl', 'set-source-volume', STEREO_MIC, '60%', '90%')
@@ -659,15 +660,22 @@ def check_balance_kept(s):
     assert microphone_cli(s, 'level-range', '20', '45', STEREO_MIC).returncode == 0
     wait_for(lambda: channel_percents(s, STEREO_MIC) == [30, 45], 'the limits followed with the balance kept')
     assert microphone_cli(s, 'level-range', 'off', STEREO_MIC).returncode == 0
+    # WirePlumber moved the mono microphone's recorder here with the default.
+    end_recorders(s, MONO_MIC, STEREO_MIC)
+    wait_for(lambda: s.node_state(METER) != 'running', 'the meter at rest', 15)
+    s.run('pactl', 'set-source-volume', STEREO_MIC, '15%', '45%')
+    assert microphone_cli(s, 'level-range', '10', '30', STEREO_MIC).returncode == 0
+    wait_for(lambda: channel_percents(s, STEREO_MIC) == [10, 30], 'the limits followed at rest')
+    assert microphone_cli(s, 'level-range', 'off', STEREO_MIC).returncode == 0
     daemon.terminate()
     daemon.wait(timeout=5)
-    end_recorders(s, STEREO_MIC)
     s.run('pactl', 'set-source-volume', STEREO_MIC, '100%')
     s.run(*default, json.dumps({'name': MONO_MIC}), 'Spa:String:JSON')
     # The converters the later checks read run only while something records.
-    s.start(['pw-record', '--target', STEREO_MIC, os.devnull], f'recorder-{STEREO_MIC}')
-    wait_for(lambda: s.node_state(STEREO_MIC) == 'running', 'the stereo microphone recorded again')
-    print('Balance: 60% and 90% became 30% and 45% inside the limits')
+    for name in (MONO_MIC, STEREO_MIC):
+        s.start(['pw-record', '--target', name, os.devnull], f'recorder-{name}')
+        wait_for(lambda name=name: s.node_state(name) == 'running', f'{name} recorded again')
+    print('Balance: 60% and 90% became 30% and 45% inside the limits, 15% and 45% at rest 10% and 30%')
 
 
 def check_balance_guarded(s):

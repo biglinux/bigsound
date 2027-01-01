@@ -32,7 +32,7 @@ pub(super) fn volume_changed(actual: f32, expected: f32) -> bool {
 /// Whether a channel moved against the loudest one: `actual` and `expected`
 /// are each channel's part of it, `None` while they are level.
 pub(super) fn balance_changed(actual: Option<&[f32]>, expected: Option<&[f32]>) -> bool {
-    // Past the hundredth a channel may be off and still pass for level.
+    // Above the hundredth by which channels told as level may differ.
     const MOVED: f32 = 0.02;
     match (actual, expected) {
         (Some(actual), Some(expected)) => {

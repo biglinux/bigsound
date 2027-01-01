@@ -78,7 +78,7 @@ struct Pass<'a> {
     /// never treated as "unchanged".
     expected: Option<f32>,
     /// The channels' balance the pass found, which its writes keep.
-    balance: Option<Vec<f32>>,
+    balance: Option<&'a [f32]>,
     /// When the last frame was taken; `None` until the first, since the
     /// capture stream can take seconds to be linked on a busy session.
     last_audio: Option<Instant>,
@@ -95,7 +95,7 @@ impl<'a> Pass<'a> {
         (cancel, report): (&'a AtomicBool, &'a dyn Fn(Progress)),
         controller: PassController,
         config: MonitorConfig,
-        entry_volume: f32,
+        (entry_volume, balance): (f32, Option<&'a [f32]>),
         played: Played<'a>,
     ) -> (Self, AudioMonitor) {
         let hop_s = hop_seconds(&config);
@@ -117,7 +117,7 @@ impl<'a> Pass<'a> {
             noise_dbfs: -120.0,
             attempted_write: false,
             expected: Some(entry_volume),
-            balance: watch.balance(source),
+            balance,
             last_audio: None,
             last_poll: started,
             last_write: None,
@@ -228,10 +228,7 @@ impl<'a> Pass<'a> {
             || self
                 .expected
                 .is_none_or(|volume| volume_changed(now.volume, volume))
-            || balance_changed(
-                self.watch.balance(self.source).as_deref(),
-                self.balance.as_deref(),
-            );
+            || balance_changed(self.watch.balance(self.source).as_deref(), self.balance);
         if moved {
             self.expected = None;
         }
@@ -326,7 +323,7 @@ impl<'a> Pass<'a> {
         // command which timed out did not execute.
         self.attempted_write = true;
         self.expected = None;
-        let expected = self.controller.applied_volume();
+        let expected = (self.controller.applied_volume(), self.balance);
         let written = write_owned(self.source, self.meter, self.watch, expected, requested)
             .inspect_err(|_| self.controller.actuator_fault())?;
         let WriteResult::Applied(now) = written else {
@@ -345,7 +342,12 @@ impl<'a> Pass<'a> {
     fn conclude(&self, result: Result<(), String>, entry_volume: f32) -> Result<bool, String> {
         let needs_restore = result.is_err() || !self.heard_speech();
         let restored = if needs_restore && self.attempted_write {
-            restore(self.source, self.watch, entry_volume, self.expected)
+            restore(
+                self.source,
+                self.watch,
+                entry_volume,
+                (self.expected, self.balance),
+            )
         } else {
             Ok(false)
         };
@@ -461,6 +463,7 @@ fn listen(
 ) -> Result<Outcome, String> {
     let watch = SourceWatch::start(microphone)?;
     let (source, meter, entry_volume) = claim_microphone(&watch, microphone)?;
+    let balance = watch.balance(&source);
     let key = mirror::script_key(&source.node_name);
     let ridden = plays_ride(&watch, &source, settings)?;
     let played = match key.as_deref() {
@@ -502,7 +505,7 @@ fn listen(
         measure(
             seconds,
             (&watch, &source, &meter),
-            entry_volume,
+            (entry_volume, balance.as_deref()),
             (through, ridden),
             (cancel, report),
         )
@@ -515,7 +518,12 @@ fn listen(
         // The pass is not saved, so the volume it set goes back too.
         return Err(match &measured {
             Ok(outcome) if !outcome.volume_restored => {
-                match restore(&source, &watch, entry_volume, Some(outcome.volume)) {
+                match restore(
+                    &source,
+                    &watch,
+                    entry_volume,
+                    (Some(outcome.volume), balance.as_deref()),
+                ) {
                     Ok(_) => format!("{error}; initial volume restored and verified"),
                     Err(restore) => format!("{error}; initial volume NOT restored: {restore}"),
                 }
@@ -556,7 +564,7 @@ fn plays_calibration(told: Option<&Capturing>, filtered: bool) -> bool {
 fn measure(
     seconds: f64,
     (watch, source, meter): (&SourceWatch, &Source, &Source),
-    entry_volume: f32,
+    (entry_volume, balance): (f32, Option<&[f32]>),
     (played, ridden): (Played<'_>, bool),
     (cancel, report): (&AtomicBool, &dyn Fn(Progress)),
 ) -> Result<Outcome, String> {
@@ -575,7 +583,7 @@ fn measure(
         (cancel, report),
         controller,
         config,
-        entry_volume,
+        (entry_volume, balance),
         played,
     );
     report(Progress::Measuring { filtered });
@@ -590,16 +598,21 @@ fn measure(
     Ok(pass.outcome(entry_volume, volume_restored))
 }
 
+/// Put `entry` back where the volume and the channels' balance are still
+/// those the pass left; whether it had to.
 fn restore(
     source: &Source,
     watch: &SourceWatch,
     entry: f32,
-    expected: Option<f32>,
+    (expected, balance): (Option<f32>, Option<&[f32]>),
 ) -> Result<bool, String> {
     let expected =
         expected.ok_or("last applied volume is unknown; preserving external ownership")?;
     let now = read_owned(source, watch)?;
-    if now.muted || volume_changed(now.volume, expected) {
+    if now.muted
+        || volume_changed(now.volume, expected)
+        || balance_changed(watch.balance(source).as_deref(), balance)
+    {
         return Err("volume/mute changed outside calibration".into());
     }
     if !volume_changed(now.volume, entry) {
@@ -614,7 +627,7 @@ fn restore(
 
 #[cfg(test)]
 mod tests {
-    use super::{Capturing, VOICE_GRAPH, plays_calibration};
+    use super::{Capturing, Source, SourceWatch, VOICE_GRAPH, plays_calibration, restore};
     use std::sync::atomic::AtomicBool;
 
     /// A pass goes on only while the script tells the calibration's mark on
@@ -641,6 +654,22 @@ mod tests {
                 "{entry:?} {filtered}"
             );
         }
+    }
+
+    /// A volume nobody else set goes back; a channel a person moved keeps it.
+    #[test]
+    fn moved_channel_keeps_volume() {
+        let microphone = Source {
+            node_id: u32::MAX,
+            object_serial: Some("7".into()),
+            core_cookie: Some(1),
+            node_name: "alsa_input.test".into(),
+            description: "test".into(),
+        };
+        let watch = SourceWatch::of_microphone(&microphone, 0.5, false);
+        let back = |balance| restore(&microphone, &watch, 0.5, (Some(0.5), balance));
+        assert_eq!(back(None), Ok(false));
+        assert!(back(Some(&[0.5, 1.0])).is_err());
     }
 
     #[test]

@@ -18,8 +18,7 @@ fn background(c: &mut PassController, floor_at_unity: f64) {
     }
 }
 
-/// Like `tick`, but the converter cannot report above full scale, which is what
-/// makes a crest a crest rather than an unbounded number.
+/// Like `tick`, but the converter reports nothing above full scale.
 fn tick_clipped(c: &mut PassController, input_at_unity: f64) -> ControlStep {
     let step = c
         .observe((input_at_unity + c.applied_db).min(0.0), DT)
@@ -123,8 +122,8 @@ fn high_start_reduces_without_vad() {
         tick(&mut c, 5.0);
     }
     assert!(before - c.applied_db > 20.0);
-    // Peak safety acted on its own. A level that loud, and that steady, is not
-    // somebody speaking, so nothing here may authorize a boost either.
+    // Peak safety acted on its own: a level that loud and that steady is not
+    // speech, and authorizes no boost.
     assert_eq!(c.observe(5.0, DT).unwrap().features.speech_probability, 0.0);
 }
 
@@ -224,10 +223,8 @@ fn censored_quiet_start_never_jumps() {
 
 #[test]
 fn hiss_vetoes_boost_only_when_heard() {
-    // Measured on this project's own hardware: a webcam converter hisses at
-    // -39 dBFS raw while the chain delivers digital silence. Judging the boost
-    // on the raw floor blocks the level on every microphone with a noisy
-    // converter, so the veto has to follow the noise somebody can hear.
+    // A webcam's converter hisses at -39 dBFS raw while the chain delivers
+    // digital silence, so the veto follows the noise that is heard.
     let speak = |c: &mut PassController| {
         background(c, -60.0);
         for i in 0..4000 {

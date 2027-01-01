@@ -1,14 +1,6 @@
-//! CLI subcommand integration tests.
-//!
-//! Exercises the read-only subcommands of `biglinux-microphone-cli`
-//! that don't touch the user's PipeWire daemon (`settings`,
-//! `status`, `help`). Subcommands that talk to
-//! systemd or the live graph are out of scope here: they need a real
-//! session bus and are covered by manual / integration runs.
-//!
-//! Each test runs the binary built by `cargo` with a custom
-//! `XDG_CONFIG_HOME` so it never reads or writes the developer's real
-//! settings file.
+//! The subcommands of `biglinux-microphone-cli` that need no PipeWire and no
+//! systemd, on the binary `cargo` built, each test with an `XDG_CONFIG_HOME` of
+//! its own.
 
 #![cfg(not(miri))]
 #![expect(
@@ -349,12 +341,10 @@ fn removed_filter_keys_refused() {
 
 #[test]
 fn eq_writes_leave_equalizer_off() {
-    // The equalizer is off until somebody asks for it. Sending the sliders'
-    // current position, which the window does whenever a preset is rendered,
-    // must stay a write to `points`, not a decision to shape the microphone.
-    // The value is persisted before the graph is reconciled, and reconciling
-    // needs a PipeWire this harness does not have, so read the file rather
-    // than the exit status.
+    // The equalizer is off until the person turns it on, and the points a
+    // window sends as it renders a preset leave it off. The value is saved
+    // before the graph is published, which needs a PipeWire this harness does
+    // not have, so the file is read and not the exit status.
     let dir = tempdir().unwrap();
     let saved = |dir: &std::path::Path| -> serde_json::Value {
         let raw = std::fs::read_to_string(dir.join("biglinux-microphone/settings.json"))

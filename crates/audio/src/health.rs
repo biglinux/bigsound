@@ -177,7 +177,7 @@ fn wait_nanoseconds(block: &Block) -> Option<i64> {
     (block.signal > 0 && block.awake >= block.signal).then_some(block.awake - block.signal)
 }
 
-/// What one node did across the whole window.
+/// What one node did in the measured time.
 #[derive(Clone, Debug, PartialEq)]
 pub struct NodeHealth {
     /// The node's global id.
@@ -425,8 +425,8 @@ pub fn cause_of(health: &Health, power_save: Option<u32>) -> Cause {
     }
 }
 
-/// How long the Intel HD Audio chip may idle before it powers down, in
-/// seconds; zero never. `None` on a machine without the driver.
+/// How long the Intel HD Audio chip may idle before it powers down, in seconds;
+/// zero never. `None` on a computer without the driver.
 #[must_use]
 #[expect(
     clippy::disallowed_methods,

@@ -8,7 +8,7 @@ use crate::services::pipewire::SourceWatch;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 const NO_AUDIO_TIMEOUT: Duration = Duration::from_secs(3);
-/// A pass lasts seconds while somebody speaks, so it ticks at the frame rate.
+/// A pass lasts seconds while a person speaks, so it ticks at the frame rate.
 const TICK: Duration = Duration::from_millis(50);
 const SOURCE_POLL: Duration = Duration::from_secs(1);
 /// How long a pass waits for BigSound's script to echo the entry it published.
@@ -143,7 +143,7 @@ impl<'a> Pass<'a> {
                 if self.last_audio.is_none() {
                     return Err("the microphone sent no audio".into());
                 }
-                // The volume a few words reached is no level of how somebody
+                // The volume a few words reached is no level of how a person
                 // talks, and the bar promised the voice it wanted.
                 if self.heard_speech() && self.voiced_s() < WANTED_VOICE_S {
                     return Err("too little speech was heard".into());
@@ -175,7 +175,7 @@ impl<'a> Pass<'a> {
     }
 
     /// Fold in what came since the last tick, unless the sound stopped or
-    /// somebody moved the volume; true when the pass has heard enough.
+    /// another program moved the volume; true when the pass has heard enough.
     fn hear_more(&mut self, events: &async_channel::Receiver<Event>) -> Result<bool, String> {
         if self
             .last_audio
@@ -336,8 +336,9 @@ impl<'a> Pass<'a> {
         Ok(true)
     }
 
-    /// Put the entry volume back after a failed pass or one that heard nobody,
-    /// and fold the restoration into the error. Ok(true) means it was restored.
+    /// Put the entry volume back after a failed pass or one that heard no
+    /// speech, and fold the restoration into the error. Ok(true) means it was
+    /// restored.
     fn conclude(&self, result: Result<(), String>, entry_volume: f32) -> Result<bool, String> {
         let needs_restore = result.is_err() || !self.heard_speech();
         let restored = if needs_restore && self.attempted_write {

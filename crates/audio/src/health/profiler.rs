@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! The FFI adapter onto PipeWire's Profiler, which `pipewire-rs` does not
-//! wrap: one short connection per window, on the caller's worker thread,
-//! with the registry read beside it for the names a person recognizes. The
-//! `unsafe` stays here; what leaves is plain data.
+//! The FFI adapter onto PipeWire's Profiler, which `pipewire-rs` does not wrap:
+//! one short connection per window, on the caller's worker thread, with the
+//! registry read beside it for the names of the nodes. The `unsafe` stays here.
 
 use std::cell::Cell;
 use std::ffi::{CStr, c_char, c_void};

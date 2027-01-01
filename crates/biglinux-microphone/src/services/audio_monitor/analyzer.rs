@@ -1,12 +1,7 @@
-//! Pure-logic FFT pipeline.
-//!
-//! The analyzer holds a reusable buffer + Hann window + FFT plan so the
-//! per-frame cost reduces to a memcpy, a multiply-add across the window,
-//! and an in-place FFT.
-//!
-//! Band aggregation is log-spaced across `[20 Hz, nyquist]`. Each band
-//! reports the peak bin magnitude in dBFS over its range, which reads
-//! better on a visualiser than averaging (the peak tracks transients).
+//! The spectrum of one window of samples, in bands spaced on a log scale across
+//! `[20 Hz, nyquist]`. Each band reports the peak bin in dBFS over its range,
+//! which follows transients. The buffer, the Hann window and the FFT plan are
+//! reused between frames.
 
 use std::sync::Arc;
 

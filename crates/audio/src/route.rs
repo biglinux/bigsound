@@ -1,18 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Volume, and where a device keeps it.
 //!
-//! **Real hardware keeps its volume on the card's Route, not on the node.**
-//! Writing `Props` to an ALSA sink gets a software gain applied on top of a
-//! mixer control nobody moved: the number in the mixer then disagrees with
-//! `alsamixer`, with the volume keys of the laptop, and with whatever
-//! WirePlumber restores at the next boot. So a node that belongs to a device
-//! is read and written through [`Route`], and only nodes with no device of
-//! their own (streams, loopbacks, filter outputs) use their own properties.
+//! A card keeps its volume on the `Route`, not on the node: writing `Props` to
+//! an ALSA sink adds a software gain over the mixer control, which `alsamixer`,
+//! the volume keys and what WirePlumber restores do not see. A node of a device
+//! is read and written through [`Route`]; one without a device (a stream, a
+//! loopback, a filter's output) through its own properties.
 //!
-//! **The scale is cubic and that is not a detail.** What PipeWire stores is the
-//! cube of the fraction a person sees, which is why 45% is `0.0887` in the
-//! graph. Reading one as the other puts
-//! a slider at 9% on a device playing at 45%.
+//! PipeWire stores the cube of the fraction a person sees: 45% is 0.0887 in the
+//! graph.
 
 use pipewire::spa;
 use spa::pod::{Object, Pod, Value, ValueArray};
@@ -23,9 +19,8 @@ use crate::pod::{as_availability, as_int, as_ints, property, serialize};
 /// A level, as the server keeps it: one linear value per channel.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Volume {
-    /// Linear per channel, cubed relative to what a person sees. Kept per
-    /// channel rather than as one number so that changing the level does not
-    /// flatten a balance somebody set.
+    /// Linear per channel, the cube of what a person sees. One per channel, so
+    /// a change of level keeps the balance.
     pub channels: Vec<f32>,
     /// Silenced without losing the level it will come back to.
     pub muted: bool,
@@ -58,20 +53,15 @@ impl Volume {
         (percent.max(0.0).min(Self::MAX_PERCENT) / 100.0).powi(3) as f32
     }
 
-    /// What to show a person, 0–100 and beyond for the sinks that allow it.
-    ///
-    /// The loudest channel, which is what every mixer means by "the volume" of
-    /// something with a balance.
+    /// What to show a person, 0–100 and beyond for the sinks that allow it: the
+    /// loudest channel, as other mixers do.
     #[must_use]
     pub fn percent(&self) -> f64 {
         Self::percent_of_level(self.channels.iter().copied().fold(0.0_f32, f32::max))
     }
 
-    /// The same balance at a different level.
-    ///
-    /// Scaling every channel by the same factor is what keeps "left is quieter
-    /// than right" true across a volume change; writing one value to every
-    /// channel is how a balance somebody set silently disappears.
+    /// The same balance at a different level: every channel scaled by one
+    /// factor.
     #[must_use]
     pub(crate) fn at_percent(&self, percent: f64) -> Self {
         let wanted = Self::level_of_percent(percent);
@@ -223,19 +213,15 @@ pub fn channel_abbreviation(position: u32) -> Option<&'static str> {
 
 /// Whether a socket or a profile is there to be used.
 ///
-/// **Tri-state, and the third state is the common one.** A card says `yes` for a
-/// headphone jack with something in it and `no` for an empty one, but every USB
-/// device on this machine says `unknown` about all four of its sockets, because
-/// the driver has no way to tell. Reading `unknown` as `no` hides working
-/// hardware; reading it as `yes` is the only safe default, and it is what
-/// `pavucontrol` does.
+/// A card says `yes` for a headphone jack with something in it, `no` for an
+/// empty one and `unknown` where the driver cannot tell, as for most USB
+/// devices. An unknown one is offered, as `pavucontrol` does.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Availability {
     /// The card cannot tell. Offer it.
     #[default]
     Unknown,
-    /// There is nothing plugged in. **Do not offer it**: a row reading "Headphones ·
-    /// Available" over an empty jack is the desktop inventing hardware.
+    /// Nothing is plugged in: the socket is not offered.
     No,
     /// It is there.
     Yes,
@@ -252,26 +238,19 @@ impl Availability {
 /// One routing destination of a card ("Speakers", "Line out", "Headphones"),
 /// with the level that belongs to it.
 ///
-/// **This is a physical socket, and it is not the same thing as a sink.** The
-/// internal card of the machine this was written on publishes one `Audio/Sink`
-/// and has two output routes behind it, line-out and headphones; the graphics
-/// card publishes no sink at all and has three HDMI routes. Anything that lists
-/// sinks therefore cannot answer "where can the sound come out?".
+/// A route is a physical socket, not a sink: a card may publish one sink with a
+/// line out and a headphone route behind it, or no sink and three HDMI routes.
 ///
-/// `index` and `device` are how a write finds its way back to this same route,
-/// and both have to be sent with it: a Route written without them lands on
-/// whatever the card thinks is current.
+/// `index` and `device` go with every write: the card applies a route without
+/// them to whatever it thinks is current.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Route {
     /// The card's own number for this destination, and half of what a write
     /// has to send back for it to land here.
     pub index: i32,
-    /// Which device of the card's profile this route serves. A node names the
-    /// same number in `card.profile.device`, and that is the whole matching
-    /// rule between a sink and its volume.
-    ///
-    /// For a route the card merely *offers* there is no single answer (see
-    /// [`Route::devices`]), and this carries the first of them.
+    /// Which device of the card's profile this route serves: the number its
+    /// node names in `card.profile.device`. For a route the card only offers,
+    /// the first of [`Route::devices`].
     pub device: i32,
     /// Whether this destination plays or records.
     pub direction: PortDirection,
@@ -285,16 +264,11 @@ pub struct Route {
     pub volume: Volume,
     /// Whether there is anything plugged into it.
     pub available: Availability,
-    /// The card's own ranking, which orders the sockets it offers: the
-    /// headphones come above the line in on every machine that ranks them that
-    /// way, whatever order the pod arrived in.
+    /// The card's own ranking, which orders the sockets it offers.
     pub priority: i32,
-    /// The profiles this socket exists in. **Empty means "whatever is selected
-    /// now"**: the active `Route` param does not repeat it.
-    ///
-    /// A socket whose profiles do not include the selected one cannot be reached
-    /// without changing the card's whole job first, which is the reason HDMI is
-    /// undiscoverable today.
+    /// The profiles this socket exists in; empty means the selected one, which
+    /// the active `Route` param does not repeat. Reaching a socket whose
+    /// profiles leave out the selected one takes a change of profile.
     pub profiles: Vec<i32>,
     /// The profile-device numbers this socket serves, in any profile. Not
     /// paired with [`Route::profiles`] by position: the card lists each
@@ -385,10 +359,8 @@ impl Route {
 /// Read a `Route` param as the server sent it: the active one or one of the
 /// `EnumRoute` list, which carry the same object with different fields filled.
 ///
-/// Anything without the fields a write needs is dropped: a route that cannot be
-/// written back is not one this desktop can offer. **`device` is not one of
-/// them** for an offered route: the card sends `devices` instead, and requiring
-/// the singular dropped every socket the card was merely offering.
+/// A route without the fields a write needs is dropped. `device` is not one of
+/// them for an offered route, which carries `devices` instead.
 #[must_use]
 pub(crate) fn route_from_pod(pod: &Pod) -> Option<Route> {
     let value = crate::pod::pod_value(pod.as_bytes())?;
@@ -477,10 +449,8 @@ fn as_direction(value: &Value) -> Option<PortDirection> {
     }
 }
 
-/// Channel levels as another program wrote them, or none at all when one of
-/// them is not a gain: NaN, infinite or below silence. Taken as a level, such
-/// a value draws a slider nowhere and goes back to the server with the next
-/// write.
+/// Channel levels as another program wrote them, or none when one of them is
+/// not a gain: NaN, infinite or below silence.
 fn checked_levels(levels: &[f32]) -> Vec<f32> {
     if levels
         .iter()
@@ -571,9 +541,8 @@ pub(crate) fn volume_from_pod(pod: &Pod) -> Option<Volume> {
     Some(volume_from_props(&object)).filter(|volume| !volume.channels.is_empty())
 }
 
-/// A `Props` object carrying a level, for writing to a node or inside a route.
-/// The part of a level a write carries; the other part stays as the server
-/// has it. A mute and a volume change sent before either is read back would
+/// The part of a level a write carries; the other part stays as the server has
+/// it. A mute and a volume change sent before either is read back would
 /// otherwise each put back the other's old value.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Carried {
@@ -610,22 +579,14 @@ fn props_object(volume: &Volume, carried: Carried) -> Value {
 /// The bytes that set a node's own level: streams, loopbacks, filter outputs.
 ///
 /// # Errors
-/// Only if the level cannot be serialized, which would be a bug here rather
-/// than anything the server did.
+/// When the level cannot be serialized.
 pub fn props_pod(volume: &Volume, carried: Carried) -> Result<Vec<u8>, String> {
     serialize(&props_object(volume, carried))
 }
 
-/// The bytes that put `volume` on `route`.
-///
-/// The route is passed whole rather than as a level and two numbers, because
-/// `index` and `device` are not ours to invent: they name the destination being
-/// written, and a Route sent without them lands wherever the card currently
-/// points. The direction rides along so that what we write parses back as the
-/// same route: a reader stricter than its writer is a pair that will drift.
-///
-/// `save` is what asks WirePlumber to remember the level for the next time this
-/// device appears, which is why headphones come back where they were left.
+/// The bytes that put `volume` on `route`, whose `index` and `device` name the
+/// destination and whose direction lets [`Route`] read them back. They ask
+/// WirePlumber to remember the level for this device.
 ///
 /// # Errors
 /// As [`props_pod`].
@@ -716,17 +677,14 @@ fn route_param(route: &Route, device: i32, props: Option<Value>) -> Result<Vec<u
     }))
 }
 
-/// The bytes that send the sound out of `route` instead of wherever it is going.
+/// The bytes that send the sound out of `route` instead of wherever it is
+/// going, and ask WirePlumber to remember the choice.
 ///
-/// **No level travels with it.** A socket the card was not using has no volume
-/// of its own to send, and writing one would set the level as a side effect of
-/// choosing where to listen, so the card keeps whatever it had for this socket
-/// and the mixer reads the answer back out of the next `Route` param.
+/// They carry no level: a socket the card was not using has none to send, and
+/// the card keeps the one it had for it.
 ///
-/// `device` is the profile-device carrying the socket in the profile the
-/// card will be on ([`crate::Graph::socket_device`]). `save` asks WirePlumber
-/// to remember the choice, which is why headphones stay chosen across a
-/// reboot.
+/// `device` is the profile-device carrying the socket in the profile the card
+/// will be on ([`crate::Graph::socket_device`]).
 ///
 /// # Errors
 /// As [`props_pod`].

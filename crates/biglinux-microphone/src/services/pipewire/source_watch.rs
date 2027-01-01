@@ -1,8 +1,7 @@
-//! Read-only, event-driven graph cache for the AGC control thread.
+//! Read-only, event-driven graph cache for the level daemon's control thread.
 //! No capture, timer, subprocess or volume write occurs on this PipeWire loop.
-//! Volume writes stay with WirePlumber (wpctl), preserving ALSA route/mixer
-//! policy; the volume and mute WirePlumber leaves on each microphone are read
-//! back from the node's `Props` here, as `wpctl get-volume` reports them.
+//! The volume and mute WirePlumber leaves on each microphone are read back from
+//! the node's `Props`, as `wpctl get-volume` reports them.
 use super::sources::{CHAIN_NODES, Source, is_virtual_source};
 use crate::pipeline::{EC_CAPTURE_NODE_NAME, EC_SOURCE_NAME};
 use bigsound_core::metadata::Capturing;
@@ -861,8 +860,8 @@ mod tests {
         s.defaults.insert(4, Some("usb".into()));
         assert_eq!(s.actuated().unwrap().node_id, 3);
     }
-    /// The rows: what is linked, which programs record, and whether that is
-    /// somebody recording the default microphone.
+    /// The rows: what is linked, which programs record, and whether that is a
+    /// recording of the default microphone.
     #[test]
     fn only_recorders_of_the_microphone_count() {
         const MIC: u32 = 1;

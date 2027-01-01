@@ -14,6 +14,7 @@ pub(crate) mod voice_print;
 
 use crate::audio::Audio;
 use crate::client::{Client, Command, drag_chain, send};
+use crate::devices::listen_back::PlayedBack;
 use crate::equalizer::voice::{VoiceEqualizer, Writes};
 use crate::naming::naming;
 use crate::report::Fix;
@@ -262,14 +263,14 @@ pub struct Speak {
 }
 
 impl Speak {
-    pub fn new(audio: &Rc<Audio>, client: &Weak<Client>) -> Rc<Self> {
+    pub fn new(audio: &Rc<Audio>, client: &Weak<Client>, played: &Rc<PlayedBack>) -> Rc<Self> {
         let weak_audio = Rc::downgrade(audio);
         let writer = Rc::new(Writer {
             chain: RefCell::default(),
             updating: Cell::new(false),
             client: client.clone(),
         });
-        let card = MicrophoneCard::new(&weak_audio, client, &writer);
+        let card = MicrophoneCard::new(&weak_audio, client, &writer, played);
         let cleaning = Cleaning::new(&writer);
         let voice_equalizer = VoiceEqualizer::new(writes(&writer));
         let banner = crate::processing::fault_banner();

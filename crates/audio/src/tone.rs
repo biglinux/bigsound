@@ -33,8 +33,7 @@ const PULSES: u32 = 3;
 const PULSED_LENGTH: u32 = PULSE * (2 * PULSES - 1);
 /// −12 dBFS: clearly audible, and well away from clipping a filter downstream.
 const AMPLITUDE: f32 = 0.25;
-/// −20 dBFS for the whole output: moderate at any volume the person set,
-/// which applies on top.
+/// −20 dBFS for the whole output, under the volume the person set.
 const DEVICE_AMPLITUDE: f32 = 0.1;
 const PITCH: f32 = 440.0;
 /// Inside every subwoofer's band: their crossovers sit at 80 Hz and above.
@@ -59,12 +58,11 @@ pub(crate) enum Reach {
 }
 
 /// The click a volume change plays, 45 ms: a small glass tick, struck, a
-/// fundamental at A#5 with its octave at a fifth of its level and an
-/// inharmonic partial at 2.76 times at 0.06, under a 1.2 ms raised-cosine
-/// attack, a 10 ms exponential decay and a 5 ms fade to silence, peaking at
-/// 0.135. BigDesktop's bar plays the same sound
-/// (`desktop/bigshell/sounds/make-volume-change.py`, which gives each number
-/// its reason), so the level of a device clicks alike in both.
+/// fundamental at A#5 with its octave at a fifth of its level and an inharmonic
+/// partial at 2.76 times at 0.06, under a 1.2 ms raised-cosine attack, a 10 ms
+/// exponential decay and a 5 ms fade to silence, peaking at 0.135. BigDesktop's
+/// bar plays the same sound, whose `make-volume-change.py` gives each number
+/// its reason.
 static CLICK: std::sync::LazyLock<Vec<f32>> = std::sync::LazyLock::new(|| {
     const PARTIALS: [(f32, f32); 3] = [(1.0, 1.0), (2.0, 0.20), (2.76, 0.06)];
     const FUNDAMENTAL: f32 = 932.3;

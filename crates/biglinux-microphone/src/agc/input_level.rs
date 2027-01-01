@@ -4,8 +4,8 @@
 //! only keeps the voice inside what the microphone's converter takes: one that
 //! overloads it is lowered at once, and one too faint for it is raised a little
 //! at a time. Between the two nothing moves. Where no voice graph plays, the
-//! volume is the only thing that sets the loudness, and keeps it in a narrower
-//! range. Kept independent of PipeWire, so the rules can be tested alone.
+//! volume alone sets the loudness, and keeps it in a narrower range.
+//! Independent of PipeWire, so the tests drive it alone.
 
 use std::collections::VecDeque;
 
@@ -71,8 +71,8 @@ const FAINTEST_VOICE_DBFS: f64 = -60.0;
 const PERSON_WITHIN_DB: f64 = 7.0;
 
 /// The loudest second of the last minute of speech, by the envelope of its
-/// peaks at 100% volume. Somebody farther away never lowers it at once, so no
-/// distant voice raises the volume between two of the person's sentences.
+/// peaks at 100% volume, so a person farther away does not raise the volume
+/// between two of the nearer one's sentences.
 #[derive(Default)]
 struct LoudestSpeech {
     /// The highest envelope of each second.
@@ -141,7 +141,7 @@ pub(super) struct Heard {
 
 pub(super) struct InputLevel {
     placement: Placement,
-    /// The limits somebody drew.
+    /// The limits a person drew.
     limits: Option<(f32, f32)>,
     volume: f32,
     /// PipeWire's part of it.
@@ -218,8 +218,8 @@ impl InputLevel {
         self.limits
     }
 
-    /// Keep to the limits somebody drew; whether they hold a volume that can
-    /// be written.
+    /// Keep to the limits a person drew; whether they hold a volume that can be
+    /// written.
     pub(super) fn set_limits(&mut self, low: f32, high: f32) -> bool {
         if valid(low).is_err() || valid(high).is_err() {
             return false;

@@ -7,14 +7,9 @@ use spa::pod::{Object, Pod, Value, ValueArray};
 use crate::pod::{as_availability, as_int, property, serialize};
 use crate::route::Availability;
 
-/// One whole job a card can be doing: analogue out plus a microphone in, or
-/// HDMI, or nothing at all.
-///
-/// **A card does one at a time, and that is why HDMI is invisible.** The
-/// graphics card here is on `off`, so it publishes no sink; reaching one of its
-/// three HDMI sockets means selecting a profile first, and selecting one can
-/// take another socket away, which has to be explained before it happens
-/// rather than discovered afterwards.
+/// One profile of a card: analogue out plus a microphone in, or HDMI, or
+/// nothing at all. A card is in one at a time, and only that one's sockets have
+/// nodes, so reaching another socket can take one away.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Profile {
     /// The card's own number, and the only thing a write has to send.
@@ -25,20 +20,12 @@ pub struct Profile {
     pub description: String,
     /// Whether the hardware for it is there.
     pub available: Availability,
-    /// The card's own ranking of its jobs, higher first: the one a session
-    /// manager would pick for a card nobody chose for.
+    /// The card's own ranking of its profiles, higher first: the one a session
+    /// manager would pick.
     pub priority: i32,
-    /// How many outputs this job gives the card, and how many inputs.
-    ///
-    /// **The consequence, in numbers.** Switching a card's job is
-    /// asked for once and lived with afterwards, so the interface has to say what
-    /// it costs before it happens, and for the case people actually meet, a
-    /// Bluetooth headset, the whole answer is here: the high-fidelity jobs have
-    /// one sink and no source, the headset job has one of each. A profile without a microphone
-    /// is not a guess about Bluetooth, it is `sources` being zero.
-    ///
-    /// Read from the profile's `classes`, whose shape `pw-dump` shows; see
-    /// `classes_of`.
+    /// How many outputs this profile gives the card, and how many inputs, from
+    /// its `classes` (see `classes_of`). A Bluetooth headset's high-fidelity
+    /// profiles have one sink and no source, its headset profile one of each.
     pub sinks: u32,
     /// See [`Profile::sinks`].
     pub sources: u32,
@@ -87,10 +74,8 @@ pub(crate) fn profile_from_pod(pod: &Pod) -> Option<Profile> {
 }
 
 /// How many outputs and inputs a profile's `classes` promise, and the
-/// profile-devices they are.
-///
-/// **The shape, as `pw-dump` reports it for an internal card** (profile
-/// `output:analog-stereo+input:analog-stereo`):
+/// profile-devices they are, in the shape `pw-dump` shows for the profile
+/// `output:analog-stereo+input:analog-stereo`:
 ///
 /// ```text
 /// classes = [ 2,
@@ -100,12 +85,9 @@ pub(crate) fn profile_from_pod(pod: &Pod) -> Option<Profile> {
 ///
 /// A struct whose first field is how many class entries follow, then one struct
 /// per class: its name, how many of them, and which devices of the profile they
-/// are. The leading count is not a struct, so walking only the structs skips it
-/// without having to trust it, and a count that disagreed with the entries would
-/// otherwise be a number this desktop repeated wrongly.
+/// are. Walking only the structs skips the leading count without trusting it.
 ///
-/// `off` carries `classes = [ 0 ]` and answers `(0, 0)`, which is the right
-/// reading: a card in `off` publishes nothing.
+/// `off` carries `classes = [ 0 ]` and answers `(0, 0)`.
 fn classes_of(value: &Value) -> (u32, u32, Vec<i32>) {
     let Value::Struct(entries) = value else {
         return (0, 0, Vec::new());
@@ -138,12 +120,11 @@ fn classes_of(value: &Value) -> (u32, u32, Vec<i32>) {
     (sinks, sources, devices)
 }
 
-/// The bytes that put a card on one of its profiles, saved as WirePlumber
-/// saves a person's choice.
+/// The bytes that put a card on one of its profiles, saved as WirePlumber saves
+/// a person's choice.
 ///
 /// # Errors
-/// Only if the profile cannot be serialized, which would be a bug here rather
-/// than anything the server did.
+/// When the profile cannot be serialized.
 pub fn profile_pod(index: i32) -> Result<Vec<u8>, String> {
     serialize(&Value::Object(Object {
         type_: spa::sys::SPA_TYPE_OBJECT_ParamProfile,
@@ -160,13 +141,8 @@ mod tests {
     use super::*;
     use crate::xorshift::Xorshift;
 
-    /// **A profile says how many outputs and inputs it gives the card**, and this
-    /// is the pod shape it says it in, built here exactly as this machine's
-    /// internal card sends it, `pw-dump`'s
-    /// `classes = [ 2, [ "Audio/Source", 1, … ], [ "Audio/Sink", 1, … ] ]`.
-    ///
-    /// The numbers are the consequence of a job: a profile without a microphone is `sources == 0`, and
-    /// a reader that skipped `classes` could only guess at it.
+    /// A profile's `classes` as `pw-dump` shows an internal card's: `[ 2, [
+    /// "Audio/Source", 1, … ], [ "Audio/Sink", 1, … ] ]`.
     #[test]
     fn profile_counts_outputs_and_inputs() {
         let classes = Value::Struct(vec![

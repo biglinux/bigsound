@@ -162,7 +162,7 @@ impl Fix {
                 }
                 client.call(reload).await
             }
-            Fix::RestartWirePlumber => client.restart_wireplumber().await,
+            Fix::RestartWirePlumber => crate::sound_service::restart_wireplumber().await,
             Fix::RestartSoundService => client.restart_sound_service().await,
             Fix::TryAgain => client.call(vec![Command::ResetFaults]).await,
         }

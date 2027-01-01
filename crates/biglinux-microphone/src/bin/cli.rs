@@ -41,7 +41,6 @@ enum Cmd {
     VoicePrint,
     Status,
     Doctor,
-    Models,
 }
 
 impl Cmd {
@@ -64,7 +63,6 @@ impl Cmd {
             "voice-print" => Self::VoicePrint,
             "status" => Self::Status,
             "doctor" => Self::Doctor,
-            "models" => Self::Models,
             _ => return None,
         })
     }
@@ -94,62 +92,7 @@ impl Cmd {
             }
             Self::Status => print_status(),
             Self::Doctor => biglinux_microphone::diagnostics::doctor(),
-            Self::Models => print_models(),
         }
-    }
-}
-
-/// Print every noise model with the shared object and label that drive it,
-/// as JSON.
-///
-/// Exists so the calibration harness can measure the plugins we actually
-/// ship instead of the ONNX files they were built from, without keeping a
-/// second copy of the paths that would disagree with this one after any
-/// rename.
-fn print_models() -> ExitCode {
-    use biglinux_microphone::config::NoiseModel;
-
-    // Serialized rather than assembled by hand: the filter string carries
-    // plugin paths and labels, and escaping those into JSON by hand is a rule
-    // that has to be maintained against whatever a future path contains.
-    #[derive(serde::Serialize)]
-    struct ModelRow {
-        id: u8,
-        plugin: &'static str,
-        label: &'static str,
-        sample_rate: u32,
-        loadable: bool,
-        ffmpeg_filter: String,
-    }
-
-    let rows: Vec<ModelRow> = NoiseModel::ALL
-        .into_iter()
-        .map(|model| {
-            let (plugin, label) = model.plugin_and_label();
-            let loadable = model.plugin_available();
-            // Full strength: a benchmark measures what the model can do, and
-            // anything less mixes the model's output with the input.
-            let ffmpeg_filter = if loadable {
-                format!("ladspa=file={plugin}:plugin={label}:controls=c0=100.00")
-            } else {
-                String::new()
-            };
-            ModelRow {
-                id: model.into(),
-                plugin,
-                label,
-                sample_rate: 48_000,
-                loadable,
-                ffmpeg_filter,
-            }
-        })
-        .collect();
-    match serde_json::to_string_pretty(&rows) {
-        Ok(json) => {
-            println!("{json}");
-            ExitCode::SUCCESS
-        }
-        Err(error) => exit_with_error(&format!("models: {error}")),
     }
 }
 
@@ -411,10 +354,8 @@ const STARTUP_PATIENCE: Duration = Duration::from_secs(10);
 /// available manually for `biglinux-microphone-cli autostart`.
 fn autostart() -> ExitCode {
     pipeline::purge_legacy_files();
-    // Before reconciling a chain, make sure there is something to put in it: a
-    // saved card profile the device does not offer leaves a machine with no
-    // capture source at all, and that survives every reboot until somebody
-    // notices the picker is empty.
+    // A saved card profile the device does not offer leaves no capture source,
+    // also after a restart, and there is nothing to put the chain on.
     recover_capture();
     let code = reconcile_saved_locked();
     // A failed reconcile keeps its status, which the unit reads: the mirror
@@ -454,8 +395,7 @@ fn defaults() -> ExitCode {
     ExitCode::SUCCESS
 }
 
-/// How long a pass may run before it gives up on hearing anybody. Long enough to
-/// say a sentence, short enough that nobody wonders whether it is stuck.
+/// How long a pass may run before it gives up on hearing speech.
 const CALIBRATION_SECONDS: f64 = 8.0;
 
 /// Set by SIGTERM or SIGINT once [`catch_termination`] ran: a command that watches it ends
@@ -483,14 +423,13 @@ fn catch_termination() -> &'static AtomicBool {
     &TERMINATED
 }
 
-/// Level this microphone while the person speaks, and write down where it landed.
+/// Level this microphone while the person speaks, and save the volume it
+/// reached.
 ///
-/// Every pass is the same measurement; only what is done with the number
-/// differs. `quick` is the first one: it sets the everyday volume and forgets
-/// any window an earlier round left behind. `position` is the same person
-/// speaking from somewhere else, and all it does is widen the window to hold
-/// that place too. That is all the level daemon needs, since it only ever
-/// asks where this microphone is quietest and where it is loudest.
+/// `quick` is the first pass of a round: it sets the everyday volume and
+/// forgets the window of an earlier round. `position` is the same person
+/// speaking from another place, and widens the window to hold it. The level
+/// daemon asks only where the voice is quietest and where it is loudest.
 /// `microphone`, a `node.name`, levels that microphone instead of the default.
 fn calibrate(pass: Option<String>, microphone: Option<String>) -> ExitCode {
     let pass = pass.unwrap_or_else(|| "quick".into());
@@ -577,11 +516,9 @@ fn save_calibration(
     } else {
         device.start_round(&outcome.device, outcome.volume);
     }
-    // Save the number, and touch nothing else. A calibration changes no graph
-    // topology, so reconciling the whole graph here tears down and re-routes
-    // playback that has nothing to do with the microphone: on this machine,
-    // every pass stopped the route watcher and restarted output units
-    // underneath whatever was playing.
+    // Only the settings are saved. A calibration changes no graph, and
+    // publishing again would restart playback that has nothing to do with the
+    // microphone.
     settings.save()?;
     Ok(lock)
 }
@@ -650,10 +587,9 @@ fn automatic_volume(args: &[String]) -> ExitCode {
     })
 }
 
-/// Save what `change` does to the leveling of `microphone`, or the default
-/// one, without reconciling the whole graph, which would tear down playback that
-/// has nothing to do with the microphone. The level daemon follows the settings
-/// file by itself.
+/// Save what `change` does to the leveling of `microphone`, or the default one,
+/// and nothing of the graph. The level daemon follows the settings file by
+/// itself.
 fn change_leveling(
     command: &str,
     microphone: Option<&String>,
@@ -698,12 +634,9 @@ fn listen_back(microphone: Option<String>) -> ExitCode {
     }
 }
 
-/// Save the named settings of `pairs`, all or none.
-///
-/// Switches take `on`/`off` rather than flipping, because a caller that
-/// draws the current state can be looking at a stale read: the value it
-/// sends is the value the person asked for, not a guess about the other
-/// one.
+/// Save the named settings of `pairs`, all or none. A switch takes `on` or
+/// `off` and never flips: the caller may have drawn a state read before the
+/// last change.
 fn set_settings(pairs: &[String]) -> ExitCode {
     let sets = match named_pairs("set", pairs) {
         Ok(sets) if !sets.is_empty() => sets,

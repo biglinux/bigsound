@@ -1,23 +1,6 @@
-//! Real-time spectrum analyzer fed by `pw-cat`.
-//!
-//! Architecture:
-//!
-//! ```text
-//! pw-cat (subprocess) ─ f32 LE ─▶ Capture ring buffer
-//!                                     │ hop_size samples per tick
-//!                                     ▼
-//!                                 Analyzer (Hann + FFT + band agg)
-//!                                     │
-//!                                     ▼
-//!                          async_channel::Sender<Event>
-//!                                     │
-//!                                     ▼
-//!                                  UI / CLI
-//! ```
-//!
-//! A single worker thread owns the capture and analyzer: they share no
-//! state with the rest of the app and the handle ([`AudioMonitor`]) does
-//! nothing more than forward events + request shutdown.
+//! Real-time spectrum analyzer fed by `pw-cat`: one worker thread owns the
+//! capture and the analyzer, and sends each [`Event`] up a channel. The handle
+//! ([`AudioMonitor`]) forwards them and asks it to stop.
 
 mod analyzer;
 mod capture;

@@ -1,10 +1,11 @@
 //! Listen to the microphone, in a microphone's ⌄ on Microphones, and "Hear my
-//! voice" on Speak: while it is on, the microphone app's `listen-back`
-//! plays the microphone through the output in use two seconds late. It
-//! stays on until the person turns it off or the window closes, either of
-//! which closes the command's input, on which it stops; a crash closes that
-//! input too. When the command ends on its own (a filter loading again, the
-//! microphone gone for a moment), it starts again.
+//! voice" on Speak and in the help: while it is on, the microphone app's
+//! `listen-back` plays the microphone through the output in use two seconds
+//! late. One microphone plays back at a time, and every control of it shows
+//! that. It stays on until the person turns it off or the control that turned
+//! it on goes, either of which closes the command's input, on which it stops;
+//! a crash closes that input too. When the command ends on its own (a filter
+//! loading again, the microphone gone for a moment), it starts again.
 use crate::controls::switch_row;
 use crate::tr;
 use gtk::prelude::*;
@@ -12,7 +13,7 @@ use gtk::{gio, glib};
 use libadwaita as adw;
 use libadwaita::prelude::*;
 use std::cell::{Cell, RefCell};
-use std::rc::Rc;
+use std::rc::{Rc, Weak};
 use std::time::{Duration, Instant};
 
 /// A command that played this long ended for a new reason: the wait before
@@ -36,30 +37,47 @@ enum Control {
     Button(gtk::ToggleButton, gtk::Label, String),
 }
 
+/// The microphone the person asked to hear.
+struct Asked {
+    /// Its `node.name`.
+    microphone: String,
+    /// The control turned on: when it comes to stand for another microphone,
+    /// that one plays back, and nothing does once it goes.
+    by: Weak<ListenBack>,
+}
+
+/// The one microphone the window plays back, which every [`ListenBack`] turns
+/// on and off.
+pub(crate) struct PlayedBack {
+    asked: RefCell<Option<Asked>>,
+    /// The command playing the microphone back, the task that waits for
+    /// it and when it started.
+    running: RefCell<Option<(glib::JoinHandle<()>, gio::Subprocess, Instant)>>,
+    /// The start waiting after the command ended on its own.
+    again: big_gtk_kit::timer::OnceTimer,
+    /// The ends in a row, each before [`STEADY`]: the next wait doubles.
+    ends: Cell<u32>,
+    /// Why a microphone, by its `node.name`, stopped playing back.
+    stopped: RefCell<Option<(String, String)>>,
+    controls: RefCell<Vec<Weak<ListenBack>>>,
+}
+
 pub(crate) struct ListenBack {
     /// Microphones' row; the button's owner places the button instead.
     pub(super) row: adw::ActionRow,
     control: Control,
     /// The microphone's `node.name`.
     microphone: RefCell<String>,
-    /// The command playing the microphone back, the task that waits for
-    /// it and when it started.
-    running: RefCell<Option<(glib::JoinHandle<()>, gio::Subprocess, Instant)>>,
-    /// The person turned it on and has not turned it off.
-    wanted: Cell<bool>,
-    /// The start waiting after the command ended on its own.
-    again: big_gtk_kit::timer::OnceTimer,
-    /// The ends in a row, each before [`STEADY`]: the next wait doubles.
-    ends: Cell<u32>,
+    played: Rc<PlayedBack>,
     updating: Cell<bool>,
 }
 
 impl ListenBack {
     /// The row with its switch.
-    pub(crate) fn new() -> Rc<Self> {
+    pub(crate) fn new(played: &Rc<PlayedBack>) -> Rc<Self> {
         let switch = gtk::Switch::new();
         let row = switch_row(&switch, &tr("Listen to the microphone"), &warning());
-        let listen = Self::with(row, Control::Switch(switch.clone()));
+        let listen = Self::with(played, row, Control::Switch(switch.clone()));
         let weak = Rc::downgrade(&listen);
         switch.connect_active_notify(move |switch| {
             if let Some(listen) = weak.upgrade() {
@@ -70,25 +88,8 @@ impl ListenBack {
     }
 
     /// The same button as "Listen", for a row that says the rest.
-    pub(crate) fn short_button() -> Rc<Self> {
-        Self::button_saying(gettextrs::pgettext("hear yourself", "Listen"))
-    }
-
-    /// The same button as a tile, its icon over "Hear my voice".
-    pub(crate) fn tile() -> Rc<Self> {
-        let off = tr("Hear my voice");
-        let (content, _) = crate::layout::tile_content(
-            &gtk::gio::ThemedIcon::new("audio-headphones-symbolic"),
-            &off,
-        );
-        let button = gtk::ToggleButton::builder()
-            .child(&content)
-            .css_classes(["tile-button"])
-            .build();
-        Self::with_button(button, off)
-    }
-
-    fn button_saying(off: String) -> Rc<Self> {
+    pub(crate) fn short_button(played: &Rc<PlayedBack>) -> Rc<Self> {
+        let off = gettextrs::pgettext("hear yourself", "Listen");
         let button = gtk::ToggleButton::builder()
             .child(
                 &adw::ButtonContent::builder()
@@ -98,11 +99,25 @@ impl ListenBack {
             )
             .halign(gtk::Align::Start)
             .build();
-        Self::with_button(button, off)
+        Self::with_button(played, button, off)
+    }
+
+    /// The same button as a tile, its icon over "Hear my voice".
+    pub(crate) fn tile(played: &Rc<PlayedBack>) -> Rc<Self> {
+        let off = tr("Hear my voice");
+        let (content, _) = crate::layout::tile_content(
+            &gtk::gio::ThemedIcon::new("audio-headphones-symbolic"),
+            &off,
+        );
+        let button = gtk::ToggleButton::builder()
+            .child(&content)
+            .css_classes(["tile-button"])
+            .build();
+        Self::with_button(played, button, off)
     }
 
     /// `button`, saying `off` while it does not play the microphone back.
-    fn with_button(button: gtk::ToggleButton, off: String) -> Rc<Self> {
+    fn with_button(played: &Rc<PlayedBack>, button: gtk::ToggleButton, off: String) -> Rc<Self> {
         button.set_tooltip_text(Some(&warning()));
         let said = gtk::Label::builder()
             .xalign(0.0)
@@ -112,7 +127,7 @@ impl ListenBack {
             .css_classes(["dim-label", "caption"])
             .build();
         let control = Control::Button(button.clone(), said, off);
-        let listen = Self::with(adw::ActionRow::new(), control);
+        let listen = Self::with(played, adw::ActionRow::new(), control);
         let weak = Rc::downgrade(&listen);
         button.connect_toggled(move |button| {
             if let Some(listen) = weak.upgrade() {
@@ -123,17 +138,16 @@ impl ListenBack {
         listen
     }
 
-    fn with(row: adw::ActionRow, control: Control) -> Rc<Self> {
-        Rc::new(ListenBack {
+    fn with(played: &Rc<PlayedBack>, row: adw::ActionRow, control: Control) -> Rc<Self> {
+        let listen = Rc::new(ListenBack {
             row,
             control,
             microphone: RefCell::default(),
-            running: RefCell::default(),
-            wanted: Cell::new(false),
-            again: big_gtk_kit::timer::OnceTimer::new(),
-            ends: Cell::new(0),
+            played: played.clone(),
             updating: Cell::new(false),
-        })
+        });
+        played.controls.borrow_mut().push(Rc::downgrade(&listen));
+        listen
     }
 
     /// The button and its line, for the owner of [`ListenBack::tile`] or
@@ -172,14 +186,10 @@ impl ListenBack {
         if self.updating.get() {
             return;
         }
-        self.wanted.set(on);
-        self.ends.set(0);
-        if on {
-            self.start();
-        } else {
-            self.stop();
-            self.say(None);
-        }
+        self.played.ask(on.then(|| Asked {
+            microphone: self.microphone.borrow().clone(),
+            by: Rc::downgrade(self),
+        }));
     }
 
     /// Why playing back stopped, or `None` for the warning: the row's
@@ -205,27 +215,44 @@ impl ListenBack {
     }
 
     /// Show `microphone`, its node name and what the person calls it.
-    /// While it is on, another microphone plays back in place of the last,
-    /// and none pauses it until one comes back; while it is off, none leaves
-    /// the control unusable under the last one's name.
-    pub(crate) fn show(self: &Rc<Self>, microphone: Option<(&str, &str)>) {
+    /// While this control is what turned it on, another microphone plays back
+    /// in place of the last, and none pauses it until one comes back; else
+    /// none leaves the control unusable under the last one's name.
+    pub(crate) fn show(&self, microphone: Option<(&str, &str)>) {
         let control = self.control();
-        control.set_sensitive(microphone.is_some() || self.wanted.get());
+        let asked_here = self.played.asked_by(self);
+        control.set_sensitive(microphone.is_some() || asked_here);
         let Some((name, device)) = microphone else {
-            self.stop();
+            if asked_here {
+                self.played.stop();
+            }
             return;
         };
-        if *self.microphone.borrow() != name {
-            self.stop();
+        let another = *self.microphone.borrow() != name;
+        if another {
             name.clone_into(&mut self.microphone.borrow_mut());
         }
-        let idle = self.running.borrow().is_none() && !self.again.is_pending();
-        if self.wanted.get() && idle {
-            self.start();
+        if asked_here {
+            self.played.play(name);
+        } else if another {
+            self.refresh();
         }
         big_gtk_kit::accessible::name(
             control,
             &tr("Listen to {device}").replace("{device}", device),
+        );
+    }
+
+    /// Show whether this control's microphone plays back, or why it stopped.
+    fn refresh(&self) {
+        let microphone = self.microphone.borrow();
+        self.set_active(self.played.plays(&microphone));
+        let stopped = self.played.stopped.borrow();
+        self.say(
+            stopped
+                .as_ref()
+                .filter(|(name, _)| *name == *microphone)
+                .map(|(_, said)| said.as_str()),
         );
     }
 
@@ -240,17 +267,111 @@ impl ListenBack {
         }
         self.updating.set(false);
     }
+}
 
-    /// Start playing the microphone back.
+impl Drop for ListenBack {
+    fn drop(&mut self) {
+        if self.played.asked_by(self) {
+            self.played.ask(None);
+        }
+    }
+}
+
+impl PlayedBack {
+    pub(crate) fn new() -> Rc<Self> {
+        Rc::new(PlayedBack {
+            asked: RefCell::default(),
+            running: RefCell::default(),
+            again: big_gtk_kit::timer::OnceTimer::new(),
+            ends: Cell::new(0),
+            stopped: RefCell::default(),
+            controls: RefCell::default(),
+        })
+    }
+
+    fn asked_by(&self, control: &ListenBack) -> bool {
+        let asked = self.asked.borrow();
+        asked
+            .as_ref()
+            .is_some_and(|asked| std::ptr::eq(asked.by.as_ptr(), control))
+    }
+
+    fn plays(&self, microphone: &str) -> bool {
+        let asked = self.asked.borrow();
+        asked
+            .as_ref()
+            .is_some_and(|asked| asked.microphone == microphone)
+    }
+
+    /// Play back what the person asked for, in place of the last, or nothing.
+    fn ask(self: &Rc<Self>, asked: Option<Asked>) {
+        self.stop();
+        self.ends.set(0);
+        let start = asked.is_some();
+        self.asked.replace(asked);
+        if start {
+            self.start();
+        } else {
+            self.tell(None);
+        }
+    }
+
+    /// Play `microphone` back for the control turned on: it starts unless it
+    /// plays already or waits to start again.
+    fn play(self: &Rc<Self>, microphone: &str) {
+        if !self.plays(microphone) {
+            self.stop();
+            if let Some(asked) = self.asked.borrow_mut().as_mut() {
+                microphone.clone_into(&mut asked.microphone);
+            }
+        }
+        if self.running.borrow().is_none() && !self.again.is_pending() {
+            self.start();
+        }
+    }
+
+    /// Show every control what plays back, and why it stopped: `stopped`.
+    fn tell(&self, stopped: Option<(String, String)>) {
+        self.stopped.replace(stopped);
+        let controls: Vec<Rc<ListenBack>> = {
+            let mut controls = self.controls.borrow_mut();
+            controls.retain(|control| control.strong_count() > 0);
+            controls.iter().filter_map(Weak::upgrade).collect()
+        };
+        for control in controls {
+            control.refresh();
+        }
+    }
+
+    /// Say `said` from the control turned on.
+    fn announce(&self, said: &str) {
+        let by = self
+            .asked
+            .borrow()
+            .as_ref()
+            .and_then(|asked| asked.by.upgrade());
+        if let Some(by) = by {
+            crate::announce(by.control(), said);
+        }
+    }
+
+    /// Start playing back the microphone asked for.
     fn start(self: &Rc<Self>) {
         self.stop();
-        self.say(None);
-        let microphone = self.microphone.borrow().clone();
+        let Some(microphone) = self
+            .asked
+            .borrow()
+            .as_ref()
+            .map(|asked| asked.microphone.clone())
+        else {
+            return;
+        };
+        self.tell(None);
         let flags = gio::SubprocessFlags::STDIN_PIPE | gio::SubprocessFlags::STDERR_PIPE;
         let started = crate::microphone_cli(&["listen-back", &microphone], flags);
         let command = match started {
             Ok(command) => command,
-            Err(cause) => return self.give_up(&cause),
+            Err(cause) => return self.give_up(microphone, &cause),
         };
         let weak = Rc::downgrade(self);
         let task = glib::spawn_future_local({
@@ -260,10 +381,10 @@ impl ListenBack {
                 let waited = command.wait_future().await;
                 let said = said.await.unwrap_or_default();
                 let said = said.trim();
-                let Some(listen) = weak.upgrade() else {
+                let Some(played) = weak.upgrade() else {
                     return;
                 };
-                let since = listen
+                let since = played
                     .running
                     .replace(None)
                     .map_or_else(Instant::now, |(_, _, since)| since);
@@ -279,7 +400,7 @@ impl ListenBack {
                         tr("playing it back ended unexpectedly")
                     }
                 };
-                listen.ended(since, &cause);
+                played.ended(since, &microphone, &cause);
             }
         });
         self.running.replace(Some((task, command, Instant::now())));
@@ -299,18 +420,19 @@ impl ListenBack {
         }
     }
 
-    /// The command that started at `since` ended on its own for `cause`:
-    /// it starts again after a wait that doubles while it keeps ending soon.
-    fn ended(self: &Rc<Self>, since: Instant, cause: &str) {
+    /// The command that started at `since` for `microphone` ended on its own
+    /// for `cause`: it starts again after a wait that doubles while it keeps
+    /// ending soon.
+    fn ended(self: &Rc<Self>, since: Instant, microphone: &str, cause: &str) {
         eprintln!("bigsound-app: hear my voice starts again: {cause}");
         // It stays on, so the line says why nothing plays until it starts.
         let said = tr("Stopped: {cause}").replace("{cause}", cause);
         let steady = since.elapsed() >= STEADY;
         // The first stop of a run of them; the restarts after it go unsaid.
         if self.ends.get() == 0 || steady {
-            crate::announce(self.control(), &said);
+            self.announce(&said);
         }
-        self.say(Some(&said));
+        self.tell(Some((microphone.to_owned(), said)));
         let ends = if steady {
             1
         } else {
@@ -320,24 +442,23 @@ impl ListenBack {
         let wait = Duration::from_secs(1u64 << ends.saturating_sub(1).min(4)).min(LONGEST_WAIT);
         let weak = Rc::downgrade(self);
         self.again.arm(wait, move || {
-            if let Some(listen) = weak.upgrade() {
-                listen.start();
+            if let Some(played) = weak.upgrade() {
+                played.start();
             }
         });
     }
 
-    /// The command could not start, for `cause`: the control goes off, and
-    /// says why until it is turned on again.
-    fn give_up(&self, cause: &str) {
-        self.wanted.set(false);
-        self.set_active(false);
+    /// The command could not start for `microphone`, for `cause`: its controls
+    /// go off, and say why until one is turned on again.
+    fn give_up(&self, microphone: String, cause: &str) {
         let said = tr("Stopped: {cause}").replace("{cause}", cause);
-        self.say(Some(&said));
-        crate::announce(self.control(), &said);
+        self.announce(&said);
+        self.asked.replace(None);
+        self.tell(Some((microphone, said)));
     }
 }
 
-impl Drop for ListenBack {
+impl Drop for PlayedBack {
     fn drop(&mut self) {
         self.stop();
     }

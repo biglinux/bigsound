@@ -1,19 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Who is recording, and what they are recording.
+//! Who is recording, and what each recorder hears: a microphone, or what an
+//! output plays.
 //!
-//! **The two are different questions and the second one is the hard one.** That
-//! a stream exists is in the graph; what is on the other end of it is a walk,
-//! and the walk decides whether the desktop says "Discord is using your
-//! microphone" or "OBS is capturing what your speakers are playing". Getting it
-//! wrong is not a cosmetic error: one of those sentences is about a person's
-//! privacy and the other is not.
-//!
-//! **Filters are on the path, never at the end of it.** Noise reduction, echo
-//! cancellation and equalizers publish a source of their own, so a walk that
-//! stopped at the first thing calling itself a source would report "Fonte
-//! virtual" on every machine that has one, including this one,, three times
-//! over. The walk goes through them and names them in passing, which is how the
-//! answer comes out as "USB microphone → Noise reduction → Discord".
+//! Noise reduction, echo cancellation and equalizers publish a source of their
+//! own, so the walk from a recorder goes through them to the source behind and
+//! names them on the way: "USB microphone → Noise reduction → Discord".
 
 use crate::graph::{GlobalId, Graph, Node, NodeKind};
 
@@ -22,24 +13,22 @@ use crate::graph::{GlobalId, Graph, Node, NodeKind};
 /// with a loop in it.
 const DEEPEST: usize = 10;
 
-/// What a recording is OF, once its chain has been walked to the end.
+/// What a recording is of, at the end of its chain.
 ///
-/// Non-exhaustive: a kind of source this crate learns to name later is a new
-/// variant, and a reader that does not know it shows the recording plainly.
+/// Non-exhaustive: a reader that does not know a later variant shows the
+/// recording plainly.
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Origin {
-    /// A real input of this machine. **The only one that is about a person**:
-    /// the microphone indicator exists for this and for nothing else.
+    /// A real input of this computer: the only origin the microphone indicator
+    /// shows.
     Microphone(String),
     /// What something is playing: a sink's monitor, or a stream that asked to
     /// capture a sink. Recording the speakers is not recording the room.
     Monitor(String),
-    /// Another program's sound, arriving through the graph rather than through
-    /// a device.
+    /// Another program's sound, arriving through the graph.
     Program(String),
-    /// A source with nothing recognizable behind it. Said as what it is rather
-    /// than guessed at: the technical page can show the whole path.
+    /// A source with nothing recognizable behind it, said as virtual.
     Virtual(String),
     /// Connected to nothing. A stream that has opened and not been wired yet,
     /// which is a normal moment and not an error.
@@ -76,30 +65,19 @@ pub struct Recording {
     /// The whole path in the order the sound travels, filters included, ending
     /// with the recorder: `["USB microphone", "Noise reduction", "Discord"]`.
     pub chain: Vec<String>,
-    /// The node the sound comes FROM, when the walk ended on one of this
-    /// machine's: the microphone itself, past whatever filters sit between.
-    ///
-    /// **The name was never enough to act on.** A surface asking "is THIS
-    /// microphone being recorded?" cannot answer it by comparing labels: two
-    /// cards of the same model report the same description. The walk knew the
-    /// node all along and threw it away, and a card that had to guess assumed
-    /// the default one, so it said "in use" about a microphone nobody was
-    /// recording, and opened a tap on it to draw the bar.
+    /// The node of this computer the sound comes from, past the filters
+    /// between: the microphone itself. Two cards of one model have the same
+    /// description, so the label does not tell which microphone is recorded.
     pub from: Option<GlobalId>,
 }
 
 impl Graph {
     /// Every program recording right now, each with what it is recording.
     ///
-    /// Excluded, and each exclusion is a sentence this desktop would otherwise
-    /// say wrongly:
-    ///
-    /// - **the meters of `ours`**, by identity: a level bar somebody opened to look
-    ///   at the level must not light the indicator that says they are being
-    ///   recorded;
-    /// - **nodes with no client**, which are the graph being wired rather than
-    ///   a program asking: the filter chains on this machine hold the microphone
-    ///   open all session, and counting them lit the indicator forever.
+    /// Left out:
+    /// - the meters of `ours`, by identity: showing a level is not recording;
+    /// - nodes with no client, which a PipeWire module made: a filter chain
+    ///   holds the microphone open for as long as it is loaded.
     #[must_use]
     pub fn recordings(&self, ours: &crate::Identity) -> Vec<Recording> {
         let mut found: Vec<Recording> = self
@@ -111,13 +89,9 @@ impl Graph {
                     // absent in every one of them.
                     && node.described
                     && node.client_id.is_some()
-                    // A node that belongs to a filter's group is that filter's
-                    // input, whatever it calls itself and whatever client
-                    // created it. This is the same "the graph is wired this way"
-                    // case as having no client at all, and it is the one that
-                    // matters on this machine: the echo canceler's input is a
-                    // `Stream/Input/Audio` with a client, and counting it lit
-                    // the indicator for the whole session.
+                    // A filter's own input belongs to its link group, whoever
+                    // created it: the echo canceler's is a `Stream/Input/Audio`
+                    // with a client.
                     && node.link_group.is_none()
                     && !node.is_ours(ours)
                     && node.media_role.as_deref() != Some("monitor")
@@ -134,18 +108,13 @@ impl Graph {
                 }
             })
             .collect();
-        // The graph is a map: without this the same machine answers in a
-        // different order every time, and a list that reshuffles is a list
-        // nobody can read twice.
+        // In one order whatever the order of the graph's map.
         found.sort_by(|left, right| left.who.cmp(&right.who).then(left.id.cmp(&right.id)));
         found
     }
 
-    /// Follow the sound back from a recorder to where it comes from.
-    ///
-    /// Returns the origin and the path to it, source first. Depth-bounded and
-    /// cycle-safe: a misconfigured filter can wire the graph back on itself, and
-    /// a walk that followed it would not come back.
+    /// Follow the sound back from a recorder to where it comes from: the
+    /// origin, the path to it, source first, and the origin's node.
     fn walk_back(&self, recorder: &Node) -> (Origin, Vec<String>, Option<GlobalId>) {
         // A stream that asked for a sink's output has said what it is recording
         // and needs no walk at all: the answer is in the request.
@@ -163,17 +132,15 @@ impl Graph {
             .unwrap_or((Origin::Nothing, Vec::new(), None))
     }
 
-    /// Where the sound arriving at `at` comes from, or `None` when nothing feeds it.
+    /// Where the sound arriving at `at` comes from, or `None` when nothing
+    /// feeds it.
     ///
-    /// **Every input is followed, and a microphone behind any of them wins.** A
-    /// mix has several legs, and this desktop makes mixes: following a recorder
-    /// that hears a program and the microphone down the program's leg alone
-    /// would leave the microphone indicator dark while the microphone is being
-    /// recorded. Otherwise the first leg answers, in the
-    /// order below. `entered` holds, for each node the walk went through, the
-    /// most depth it had left there: a node is entered again only with more,
-    /// so a branch that reaches a shared filter after a longer one still looks
-    /// behind it, and no node is entered more than [`DEEPEST`] times.
+    /// A mix has several inputs, and a microphone behind any of them wins, so a
+    /// recorded microphone is never missed; otherwise the first input answers,
+    /// in the order of [`Graph::feeding`]. `entered` holds the most depth each
+    /// node was entered with: a node is entered again only with more, so a
+    /// branch that reaches a shared filter after a longer one still looks
+    /// behind it, and a cycle ends.
     fn trace_back(
         &self,
         at: GlobalId,
@@ -183,9 +150,9 @@ impl Graph {
         if depth == 0 {
             return None;
         }
-        // **A filter's several nodes are one hop.** The sound goes in one
-        // node and comes out another with no link between them, so the walk
-        // asks the whole group for its inputs and treats them as this one's.
+        // A filter's several nodes are one hop: the sound goes in one and comes
+        // out another with no link between them, so the whole group's inputs
+        // are this one's.
         let family = self.link_family(at);
         for &member in &family {
             enter(entered, member, depth);
@@ -202,26 +169,22 @@ impl Graph {
                 (Origin::Monitor(label.clone()), vec![label], None)
             } else {
                 match node.kind {
-                    // A source with a card behind it is where the walk ends: this
-                    // is a real input of this machine.
+                    // A source with a card behind it is a real input of this
+                    // computer.
                     NodeKind::Source if node.device_id.is_some() => (
                         Origin::Microphone(label.clone()),
                         vec![label],
                         Some(node.id),
                     ),
                     // One application receiving another is not a microphone of
-                    // ours. A playback stream in a link group is not a program
-                    // but a loopback's far side (each leg of a loopback mix
-                    // is one), and the walk goes on through it to what feeds it.
+                    // ours. A playback stream in a link group is the far side
+                    // of a loopback, and the walk goes on to what feeds it.
                     NodeKind::PlaybackStream if node.link_group.is_none() => {
                         (Origin::Program(label.clone()), vec![label], None)
                     }
                     // Anything else is on the way: a filter chain's source, a
-                    // loopback, a virtual device. Where the walk runs out of
-                    // graph, whatever it last saw is the answer, said as
-                    // the virtual thing it is rather than dressed up as a device.
-                    // A node already entered with as much depth left has
-                    // nothing more to show, and a cycle ends there.
+                    // loopback, a virtual device. Where the graph ends, the
+                    // last node seen is the answer, said as virtual.
                     _ if !enter(entered, node.id, depth - 1) => continue,
                     _ => match self.trace_back(node.id, entered, depth - 1) {
                         Some((origin, mut chain, from)) => {
@@ -240,22 +203,13 @@ impl Graph {
         first
     }
 
-    /// The links into any node of `family`, in the order the walk tries them.
+    /// The links into any node of `family`, in the order the walk tries them:
+    /// the real inputs, then the monitors, each by id so that two readings
+    /// agree.
     ///
-    /// **A monitor leg is a reference, not the subject.** An echo canceler has
-    /// two inputs: the microphone it is cleaning, and the monitor of an output so
-    /// it can subtract what the room is hearing. Node ids say nothing about which
-    /// is which: the monitor can have the lower id, so a walk ordered by id alone
-    /// would take it and answer "OBS is recording your speakers" about somebody's
-    /// microphone, leaving the microphone indicator dark on the default install
-    /// of this desktop.
-    ///
-    /// So the real inputs come first and a monitor only when there is nothing
-    /// else: a filter fed by both is cleaning a microphone, and an indicator that
-    /// has to be wrong should be wrong towards saying somebody is being recorded.
-    ///
-    /// Then by id, so that two readings of a machine with more than one path of
-    /// the same kind answer the same way.
+    /// An echo canceler has two inputs, the microphone it cleans and the
+    /// monitor of an output, and the monitor may have the lower id. A filter
+    /// fed by both is cleaning a microphone.
     fn feeding(&self, family: &[GlobalId]) -> Vec<&crate::graph::Link> {
         let mut feeding: Vec<&crate::graph::Link> = family
             .iter()
@@ -428,8 +382,7 @@ mod tests {
             ]
         );
 
-        // Without the microphone the program is the origin, named as itself
-        // rather than as the leg that carries it.
+        // Without the microphone the program is the origin, under its own name.
         graph.remove(4);
         assert_eq!(
             graph.recordings(OURS)[0].origin,
@@ -437,8 +390,8 @@ mod tests {
         );
     }
 
-    /// EasyEffects → app. A filter on the way is
-    /// named in passing; the origin is still the microphone behind it.
+    /// EasyEffects → app: the filter is named on the way, and the origin is the
+    /// microphone behind it.
     #[test]
     fn filter_is_on_the_path() {
         let mut graph = Graph::default();
@@ -460,7 +413,7 @@ mod tests {
         );
     }
 
-    /// Nested filters. Two of them is the machine this was written on.
+    /// Two filters, one after the other.
     #[test]
     fn nested_filters_are_named_in_passing() {
         let mut graph = Graph::default();
@@ -602,7 +555,7 @@ mod tests {
         assert_eq!(found.chain, vec!["Microfone USB", "Filtro", "Gravador"]);
     }
 
-    /// A cycle must end the walk rather than the process.
+    /// The walk ends on a cycle.
     #[test]
     fn cycle_walk_terminates() {
         let mut graph = Graph::default();
@@ -643,17 +596,10 @@ mod tests {
         assert!(graph.recordings(OURS).is_empty());
     }
 
-    /// **This machine, as `pw-dump` reports it.** BigLinux ships an echo
-    /// canceler: it reads the AKG on one node and publishes "BigLinux
-    /// Echo-Cancelled Mic" on another, the two joined by `node.link-group` and
-    /// by nothing else: there is no link between them for a walk to follow.
-    ///
-    /// Both halves of the answer are here. Without the group bridge the walk
-    /// stops at the published source and reports a virtual source, so the
-    /// indicator goes dark for somebody who IS being recorded; without the group
-    /// exclusion the canceler's own input counts as a recorder, so it lights up
-    /// for a whole session in which nobody recorded anything. The default
-    /// install of this desktop gets both wrong at once.
+    /// An echo canceler as `pw-dump` reports it: it reads the microphone on one
+    /// node and publishes a source on another, joined by `node.link-group` and
+    /// by no link. The walk crosses the group, and the canceler's own input is
+    /// no recorder.
     #[test]
     fn link_group_bridges_to_microphone() {
         let mut graph = Graph::default();
@@ -688,9 +634,8 @@ mod tests {
             Origin::Microphone(String::from("AKG C44-USB Microphone")),
             "the walk crossed the filter by its group"
         );
-        // The filter is named once, by the source it publishes, the name the
-        // person chose it under. Its internal input node is machinery and the
-        // walk passes through it without saying so.
+        // The filter is named once, by the source it publishes, which is the
+        // name the person chose it under.
         assert_eq!(
             recordings[0].chain,
             vec![
@@ -701,20 +646,12 @@ mod tests {
         );
     }
 
-    /// **The default install of this desktop.**
-    ///
-    /// BigLinux's echo canceler takes two inputs: the microphone it is cleaning,
-    /// on a normal port, and the monitor of an output so it can subtract what the
-    /// room is hearing. The monitor can have the lower node id, and a walk ordered
-    /// by id alone would reach it first and answer `Monitor`: a program recording
-    /// the microphone through the desktop's own default chain would report
-    /// "recording your speakers", `is_a_microphone` would be false, and the
-    /// microphone indicator would never appear on a stock install.
+    /// The echo canceler's reference, the monitor of an output, has a lower
+    /// node id than the microphone it cleans.
     #[test]
     fn echo_reference_is_excluded() {
         let mut graph = Graph::default();
-        // The sink whose monitor is the reference, on the LOWER id, which is what
-        // made the wrong answer win.
+        // The sink whose monitor is the reference, on the lower id.
         graph.upsert_node(node(60, NodeKind::Sink, "Áudio interno Estéreo"));
         graph.upsert_node(device(77, "AKG C44-USB Microphone"));
 
@@ -747,9 +684,8 @@ mod tests {
         );
     }
 
-    /// The other half of the same rule: with a monitor leg and nothing else, the
-    /// monitor IS the answer. Recording the speakers is not recording the room,
-    /// and preferring real inputs must not have made every monitor a microphone.
+    /// With a monitor and nothing else the monitor is the answer: recording the
+    /// speakers is not recording the room.
     #[test]
     fn lone_monitor_leg_is_speakers() {
         let mut graph = Graph::default();
@@ -764,12 +700,9 @@ mod tests {
         assert!(!found.origin.is_a_microphone());
     }
 
-    /// **A node that has not said what it is says nothing about anybody.** The
-    /// registry announces a stream a roundtrip before its properties arrive, and
-    /// every exclusion here reads a property whose absence would decide the
-    /// wrong thing: judged on the first reading, filter chains would count as
-    /// recorders and one of them as a microphone, the microphone indicator flashing
-    /// on at login for no reason.
+    /// The registry announces a stream a roundtrip before its properties
+    /// arrive, and every exclusion reads a property: a node not described yet
+    /// is not a recorder.
     #[test]
     fn undescribed_node_is_skipped() {
         let mut graph = Graph::default();

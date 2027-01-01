@@ -1,15 +1,11 @@
-//! Persistent application settings.
+//! The settings of the microphones, in
+//! `~/.config/biglinux-microphone/settings.json`.
 //!
-//! Model split by concern; `AppSettings` aggregates every section and
-//! provides the JSON load/save entry points. The on-disk file lives at
-//! `~/.config/biglinux-microphone/settings.json` and is replaced atomically,
-//! owner-only, through [`big_os_kit::storage::atomic_write_private`], so a
-//! crashed save cannot leave a truncated file. It is program state, not
-//! flushed to disk: a crash may lose the last change.
-//!
-//! BigLinux-only target: always-latest PipeWire + WirePlumber 0.5+. Settings
-//! use the current schema; malformed or unsupported files fall back to
-//! defaults.
+//! `AppSettings` holds every section and loads and saves the file. It is
+//! replaced atomically, owner-only, through
+//! [`big_os_kit::storage::atomic_write_private`], and never flushed to disk: a
+//! crash may lose the last change and leaves no truncated file. A file that
+//! cannot be parsed is an error, never the defaults.
 
 mod audio;
 mod echo_cancel;
@@ -57,8 +53,8 @@ pub struct AppSettings {
     pub ui: UiConfig,
     pub output_filter: OutputFilterSettings,
     pub echo_cancel: EchoCancelConfig,
-    /// What each microphone's calibration pass settled on. Empty until somebody
-    /// runs one; nothing here changes by itself.
+    /// What each microphone's calibration pass settled on, empty until one
+    /// runs.
     pub mic_calibration: MicCalibrationConfig,
 }
 
@@ -148,9 +144,9 @@ impl AppSettings {
         {
             echo.insert("mode".into(), "off".into());
         }
-        // `enabled` was the system-wide filter, which became a per-program
-        // choice in BigSound. Somebody who had it on hears unfiltered sound
-        // now, so the window tells them once where the choice went.
+        // `enabled` was the system-wide filter, a choice per program in
+        // BigSound since. A person who had it on hears unfiltered sound, and
+        // the window says once where the choice went.
         let mut retired_global_filter = false;
         if let Some(output) = value
             .get_mut("output_filter")
@@ -178,8 +174,7 @@ impl AppSettings {
         Ok(settings)
     }
 
-    /// Persist atomically through the shared storage boundary so a crash
-    /// mid-write cannot produce a truncated file.
+    /// Replace the file (see the module's documentation).
     ///
     /// # Errors
     ///
@@ -189,8 +184,8 @@ impl AppSettings {
         self.save_to(&path)
     }
 
-    /// Writing identical content is skipped: the window and the applet watch
-    /// this file, and an unchanged rewrite would wake them for nothing.
+    /// [`AppSettings::save`] to `path`. Identical content is not written: the
+    /// window and the applet watch this file.
     ///
     /// # Errors
     ///

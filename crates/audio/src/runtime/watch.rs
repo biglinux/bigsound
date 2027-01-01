@@ -14,10 +14,9 @@ use super::{Building, Watched, read_device, read_node, with_metadata};
 use crate::graph::{GlobalId, NodeState};
 use crate::{bluetooth_codec, format, profile, route};
 
-/// Follow a node's own level and format. Streams and virtual nodes keep their
-/// level here; a node that belongs to a card keeps the one that matters on its
-/// route instead, and [`Graph::volume_of`](crate::Graph::volume_of) knows which
-/// to believe.
+/// Follow a node's own level and format. For a node of a card the level that
+/// matters is on its route, and [`Graph::volume_of`](crate::Graph::volume_of)
+/// knows which to read.
 pub(super) fn watch_node(
     building: &Rc<Building>,
     core: &pw::core::CoreRc,
@@ -30,12 +29,9 @@ pub(super) fn watch_node(
     let id = global.id;
     let listener = node
         .add_listener_local()
-        // **The registry global is not the node.** It carries a handful of
-        // properties, and `card.profile.device`,
-        // `application.*`, `target.object` and `stream.capture.sink` are not
-        // among them. Reading identity from the global is how every stream ends
-        // up belonging to nobody and every sink loses the route its volume is
-        // on. The info event carries the lot.
+        // The registry global carries only a handful of the node's properties,
+        // without `card.profile.device`, `application.*`, `target.object` and
+        // `stream.capture.sink`. The info event carries them all.
         .info({
             let building = building.clone();
             let core = core.clone();
@@ -56,10 +52,9 @@ pub(super) fn watch_node(
             }
         })
         .register();
-    // The level is asked for at once, so the reading published after this
-    // burst carries it: every node marks `Props` readable. Both calls, and
-    // neither is redundant: `subscribe_params` reports later changes,
-    // `enum_params` is what delivers the value the object already has. The
+    // The level is asked for at once, so the reading published after this burst
+    // carries it: every node marks `Props` readable. `subscribe_params` reports
+    // later changes and `enum_params` the value the object already has. The
     // format waits for the info event, which says whether it may be read.
     node.subscribe_params(&[ParamType::Props]);
     node.enum_params(0, Some(ParamType::Props), 0, u32::MAX);
@@ -87,7 +82,7 @@ fn follow_format(
     let readable = info.params().iter().any(|param| {
         param.id() == ParamType::Format && param.flags().contains(ParamInfoFlags::READ)
     });
-    // A format nobody may read is no format: the device stopped.
+    // A format that may not be read is none: the device stopped.
     if !readable && building.graph.borrow_mut().set_format(id, None) {
         building.changed(core);
     }
@@ -146,10 +141,8 @@ fn read_node_info(
     {
         follow_format(building, core, id, info);
     }
-    // **Only when the mask says so.** An info event fires for a state change
-    // too, and then `props()` is empty rather than unchanged: rebuilding the
-    // node from it would wipe the name of every device the moment anything was
-    // written.
+    // An info event fires for a change of state too, and its `props()` is then
+    // empty, not unchanged.
     if !info.change_mask().contains(pw::node::NodeChangeMask::PROPS) {
         return;
     }
@@ -192,13 +185,8 @@ fn read_node_props(building: &Building, core: &pw::core::CoreRc, id: GlobalId, p
     }
 }
 
-/// What a card is asked about: what it is doing, what it could be doing, which
-/// socket it is on, and which sockets it has.
-///
-/// The first two give levels and profiles. The last two are
-/// what makes a socket the card is not currently using visible at all: the
-/// internal card here reports one sink and two jacks, and the
-/// graphics card reports no node and three HDMI outputs.
+/// What a card is asked about: the socket and profile in use, and the ones it
+/// could use. A socket not in use has no node, so only `EnumRoute` shows it.
 const PARAMS: [ParamType; 4] = [
     ParamType::Route,
     ParamType::EnumRoute,
@@ -239,12 +227,8 @@ pub(super) fn watch_device(
     };
     let listener = device
         .add_listener_local()
-        // **A card does not push its routes.** Writing a volume to a route
-        // changes it on the server (`wpctl` sees the new value immediately),
-        // and the only thing that arrives here is an info event saying the
-        // params moved. Without this the mixer would write 50%, the card would
-        // go to 50%, and the slider would stay where it was until something
-        // else disturbed the graph.
+        // A card does not push its routes: after a write to one, from here or
+        // from `wpctl`, only an info event arrives, saying the params moved.
         .info({
             let building = building.clone();
             let core = core.clone();
@@ -276,7 +260,7 @@ pub(super) fn watch_device(
 }
 
 /// A card's info event: what it says about itself, and that its params moved,
-/// which is the moment to ask for them again.
+/// which is when to ask for them again.
 fn read_device_info(
     building: &Building,
     core: &pw::core::CoreRc,
@@ -303,10 +287,8 @@ fn read_device_info(
     }
     let watched = building.watched.borrow();
     if let Some(Watched::Device { proxy, .. }) = watched.get(&id) {
-        // **All four, because a profile change moves all four.** Selecting HDMI
-        // replaces the active route, the active profile, and which sockets are
-        // reachable at all; asking only for `Route` left the mixer still
-        // offering the analogue jack of a card that had stopped having one.
+        // A change of profile moves all four: the active route, the active
+        // profile, and which sockets can be reached.
         for kind in params {
             proxy.enum_params(0, Some(*kind), 0, u32::MAX);
         }
@@ -314,13 +296,7 @@ fn read_device_info(
 }
 
 /// One param a card sent, straight into the graph. Whether it was one this
-/// crate reads.
-///
-/// **One entry per event.** These lists arrive one item at a time with no start
-/// and no end, exactly as the routes do. Gathering `EnumProfile` until the
-/// enumeration looks finished would wait forever (it never looks finished) and
-/// leave the profile list empty and a USB card's own headphone output hidden
-/// behind a profile change nobody could see.
+/// crate reads. The lists arrive one entry per event, with no start and no end.
 fn read_device_param(building: &Building, id: GlobalId, kind: ParamType, param: &Pod) -> bool {
     let mut graph = building.graph.borrow_mut();
     match kind {
@@ -359,13 +335,10 @@ fn read_device_param(building: &Building, id: GlobalId, kind: ParamType, param: 
     true
 }
 
-/// Follow which output and input everything uses by default.
-///
-/// The **current** keys, not the configured ones: `default.audio.sink` is what
-/// the session manager settled on and therefore what is true right now, while
+/// Follow which output and input everything uses by default: the current keys.
+/// `default.audio.sink` is what the session manager settled on, while
 /// `default.configured.audio.sink` is what somebody asked for and may name a
-/// device that is not plugged in. Reading the wish instead of the fact is how a
-/// card would claim a headset that is in a drawer.
+/// device that is not plugged in.
 pub(super) fn watch_defaults(
     building: &Rc<Building>,
     core: &pw::core::CoreRc,
@@ -390,19 +363,11 @@ pub(super) fn watch_defaults(
                         let name = value.and_then(crate::metadata_name);
                         building.graph.borrow_mut().set_default_source(name);
                     }
-                    // **Where a stream has been told to play**, which is not the
-                    // property it opened with: this is the key everything that
-                    // moves a stream writes (this crate, `wpctl`, the session
-                    // manager's own restore), and the node's own
-                    // `target.object` never changes when it is written. A card
-                    // reading the property alone marked the device somebody had
-                    // just moved the sound off, and the row would have come back
-                    // saying so on the next reading.
-                    //
-                    // A bare string here, not the `{"name":…}` shape the default
-                    // keys carry: measured as `value:'-1'` and as a plain node
-                    // name. `target.node` is the deprecated spelling and is left
-                    // alone.
+                    // Where a stream has been told to play (see the `targets`
+                    // field of [`Graph`]). It is a bare string, `-1` or a
+                    // node's name or serial, not the `{"name":…}` of the
+                    // default keys. `target.node` is the deprecated spelling
+                    // and is left alone.
                     Some("target.object") => {
                         building
                             .graph
@@ -446,8 +411,7 @@ pub(super) fn watch_settings(
             let building = building.clone();
             let core = core.clone();
             move |_subject, key, _type, value| {
-                // No key clears the whole object, which only WirePlumber
-                // leaving does.
+                // No key clears the whole object, as when WirePlumber leaves.
                 let Some(key) = key else {
                     return 0;
                 };

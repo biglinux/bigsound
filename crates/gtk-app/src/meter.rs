@@ -481,7 +481,11 @@ mod imp {
             let thickness = self.size.get().thickness();
             let (length, top) = match self.size.get() {
                 Size::Card => (width, OVERHANG),
-                _ => (width - self.word_size().0 - GAP, (height - thickness) / 2),
+                // The room `size_allocate` gave it, so a frame lays no word out again.
+                _ => {
+                    let word = self.word.borrow().as_ref().map_or(0, WidgetExt::width);
+                    (width - word - GAP, (height - thickness) / 2)
+                }
             };
             gtk::graphene::Rect::new(0.0, top as f32, length.max(0) as f32, thickness as f32)
         }

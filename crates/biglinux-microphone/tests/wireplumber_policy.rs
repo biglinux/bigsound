@@ -94,11 +94,9 @@ fn default_metadata_change_triggers_rescan() {
 
 #[test]
 fn aec_module_downmixes_to_mono() {
-    // The mic is mono and the canceler expects ref and capture
-    // channel counts to match. Keeping the AEC mono lets PipeWire's
-    // audioconvert downmix the stereo physical sink monitor (FL+FR)
-    // before it reaches the canceler, so both speaker channels are
-    // averaged into the reference instead of one side being dropped.
+    // The microphone is mono and the canceler expects as many reference as
+    // capture channels, so PipeWire's audioconvert averages both channels of
+    // the output's monitor into the reference.
     let conf = read_to_string("../../configs/wireplumber/80-bigsound.conf.in").unwrap();
     let conf = conf.split_once("\nbigsound.echo-cancel = {").unwrap().1;
     assert!(conf.contains("audio.channels = 1"));

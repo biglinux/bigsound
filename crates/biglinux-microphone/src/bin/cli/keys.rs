@@ -17,9 +17,8 @@ use super::exit_with_error;
 /// line why not.
 type Write = fn(&str, &str, &mut AppSettings) -> Result<(), ExitCode>;
 
-/// One writable setting. `settings` already dumps the whole file for
-/// anything a caller only needs to read: every key here is one a surface
-/// drives.
+/// One writable setting, which a window or an applet drives. `settings` prints
+/// the whole file for what is only read.
 pub(super) struct Key {
     pub(super) name: &'static str,
     /// Whether it sets a section of a microphone's own chain (see
@@ -190,9 +189,8 @@ static KEYS: [Key; 28] = [
         settings.compressor.intensity = fraction(name, value)?;
         Ok(())
     }),
-    // The only key that switches the microphone's equalizer on: writing a
-    // curve or a preset leaves it as it was, so nobody gets an equalizer they
-    // did not switch on.
+    // The only key that switches the microphone's equalizer on: writing a curve
+    // or a preset leaves it as it was.
     of_chain(chain::EQUALIZER, |name, value, settings| {
         settings.equalizer.enabled = on_or_off(name, value)?;
         settings.mic_bypass &= !settings.equalizer.enabled;
@@ -375,12 +373,11 @@ fn parse_silence_curve(name: &str, value: &str) -> Result<Option<[f32; 10]>, Exi
     Ok(Some(curve))
 }
 
-/// A preset that `name` does not take: none by that name, or Custom before
-/// a curve was shaped; the names listed include Custom where `shaped`, the
-/// equalizer a person shapes.
+/// A preset that `name` does not take: none by that name, or, where `shaped`,
+/// the equalizer a person shapes, Custom before a curve was.
 fn not_a_preset(name: &str, value: &str, shaped: bool) -> ExitCode {
     let custom = biglinux_microphone::config::CUSTOM_PRESET;
-    let why = if value == custom {
+    let why = if shaped && value == custom {
         "no curve was shaped yet".to_owned()
     } else {
         let names: Vec<&str> = biglinux_microphone::config::eq_preset_ids()

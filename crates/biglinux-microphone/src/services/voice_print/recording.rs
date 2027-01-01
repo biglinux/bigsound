@@ -29,8 +29,8 @@ const LIMIT: usize = 20 * RATE;
 /// The level pass's hop, which its speech evidence was tuned at.
 const CHUNK: usize = RATE / 20;
 const CHUNK_SECONDS: f64 = CHUNK as f64 / RATE as f64;
-/// A chunk counts while the speech evidence holds somebody speaking this far
-/// over the noise, as a level pass trusts it.
+/// A chunk counts while the speech evidence holds a voice this far over the
+/// noise, as a level pass trusts it.
 const SPEECH_OVER_NOISE_DB: f64 = 10.0;
 /// The chunk's own peak over the noise: the evidence bridges half a second
 /// between words, and a pause is no voice.

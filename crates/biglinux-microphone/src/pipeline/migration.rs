@@ -1,8 +1,7 @@
-//! Conservative migration of application-owned configuration files.
-//!
-//! Never migrate a generic PipeWire configuration by filename. A hard link
-//! creates a backup without replacing an existing backup; only then may the
-//! old directory entry be removed. Unknown files and symlinks are left alone.
+//! Moves the application's own configuration files aside, never a generic
+//! PipeWire one by its name. A hard link creates a backup without replacing an
+//! existing backup; only then may the old directory entry be removed. Unknown
+//! files and symlinks are left alone.
 
 use std::io;
 use std::os::unix::fs::MetadataExt;
@@ -56,11 +55,10 @@ fn archive_as_seen(path: &Path, metadata: &std::fs::Metadata) -> io::Result<()> 
     if let Some(parent) = path.parent() {
         std::fs::File::open(parent)?.sync_all()?;
     }
-    // Moved aside, then checked, rather than checked, then removed: a file
-    // renamed over `path` between a check and the removal would be lost,
-    // and Linux removes no entry by descriptor.
-    // Never over another file: one left by a migration whose put-back found
-    // the path taken holds data of its own.
+    // Moved aside, then checked: a file renamed over `path` between a check and
+    // the removal would be lost, and Linux removes no entry by descriptor.
+    // Never over another file: one left by a migration whose put-back found the
+    // path taken holds data of its own.
     let aside = path.with_added_extension("biglinux-migrating");
     big_os_kit::file_io::rename_no_replace(path, &aside)?;
     let moved = std::fs::symlink_metadata(&aside)?;

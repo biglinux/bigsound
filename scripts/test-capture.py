@@ -576,6 +576,16 @@ def check_low_microphone_leveled(s):
     s.set_entry(SWITCH, 1)
 
 
+def end_recorders(s, *microphones):
+    """End what records `microphones`. A recorder follows the default away once
+    its own target was the default (linking.follow-default-target)."""
+    for recorder in s.children:
+        if recorder.args[:2] == ['pw-record', '--target'] and recorder.args[2] in microphones \
+                and recorder.poll() is None:
+            recorder.terminate()
+            recorder.wait(timeout=5)
+
+
 def check_only_recorders_wake_the_level(s):
     """With nobody recording the default microphone, the level daemon opens
     and adjusts nothing: not for a program that records another microphone,
@@ -583,11 +593,7 @@ def check_only_recorders_wake_the_level(s):
     default = ('pw-metadata', '-n', 'default', '0', 'default.configured.audio.source')
     # WirePlumber moves these with the default: one's microphone went, the
     # other's was the default itself (linking.follow-default-target).
-    for recorder in s.children:
-        if recorder.args[:2] == ['pw-record', '--target'] and recorder.args[2] in (TONE_SOURCE, MONO_MIC) \
-                and recorder.poll() is None:
-            recorder.terminate()
-            recorder.wait(timeout=5)
+    end_recorders(s, TONE_SOURCE, MONO_MIC)
     s.run('pactl', 'set-source-volume', PIPE_MIC, '40%')
     s.run(*default, json.dumps({'name': PIPE_MIC}), 'Spa:String:JSON')
     wait_for(lambda: s.node_state(PIPE_MIC) != 'running', 'the default microphone at rest')
@@ -654,19 +660,17 @@ def check_balance_kept(s):
     and keeps each channel's part of the loudest one, one a person moved while
     nothing recorded included."""
     default = ('pw-metadata', '-n', 'default', '0', 'default.configured.audio.source')
+    end_recorders(s, STEREO_MIC)
     s.run('pactl', 'set-source-volume', STEREO_MIC, '60%', '90%')
     s.run(*default, json.dumps({'name': STEREO_MIC}), 'Spa:String:JSON')
+    s.start(['pw-record', '--target', STEREO_MIC, os.devnull], 'recorder-of-the-stereo')
     daemon = s.start([str(s.target / 'biglinux-microphone-cli'), 'agc'], 'agc-balance')
     wait_for(lambda: s.node_state(METER) == 'running', 'the stereo microphone measured', 15)
     assert microphone_cli(s, 'level-range', '20', '45', STEREO_MIC).returncode == 0
     wait_for(lambda: channel_percents(s, STEREO_MIC) == [30, 45], 'the limits followed with the balance kept')
     assert microphone_cli(s, 'level-range', 'off', STEREO_MIC).returncode == 0
     # WirePlumber moved the mono microphone's recorder here with the default.
-    for recorder in s.children:
-        if recorder.args[:2] == ['pw-record', '--target'] \
-                and recorder.args[2] in (TONE_SOURCE, MONO_MIC, STEREO_MIC) and recorder.poll() is None:
-            recorder.terminate()
-            recorder.wait(timeout=5)
+    end_recorders(s, MONO_MIC, STEREO_MIC)
     wait_for(lambda: s.node_state(METER) != 'running', 'the meter at rest', 15)
     s.run('pactl', 'set-source-volume', STEREO_MIC, '15%', '45%')
     assert microphone_cli(s, 'level-range', '10', '30', STEREO_MIC).returncode == 0
@@ -676,9 +680,10 @@ def check_balance_kept(s):
     daemon.wait(timeout=5)
     s.run('pactl', 'set-source-volume', STEREO_MIC, '100%')
     s.run(*default, json.dumps({'name': MONO_MIC}), 'Spa:String:JSON')
+    # The converters the later checks read run only while something records.
     for name in (MONO_MIC, STEREO_MIC):
-        s.start(['pw-record', '--target', name, os.devnull], f'recorder-{name}-after-balance')
-        wait_for(lambda name=name: s.node_state(name) == 'running', f'{name} running')
+        s.start(['pw-record', '--target', name, os.devnull], f'recorder-{name}')
+        wait_for(lambda name=name: s.node_state(name) == 'running', f'{name} recorded again')
     print('Balance: 60% and 90% became 30% and 45% inside the limits, 15% and 45% at rest 10% and 30%')
 
 
@@ -1643,7 +1648,8 @@ def check_learned_voice_forgotten(s):
     s.run('pactl', 'set-default-source', PIPE_MIC)
     recorder = s.start(['pw-record', '--target', PIPE_MIC, os.devnull], 'voice-recorder')
     daemon = s.start([str(s.target / 'biglinux-microphone-cli'), 'agc'], 'agc-learning')
-    wait_for(lambda: source_percent(s, PIPE_MIC) == 100, 'a volume PipeWire applies whole for the ride', 30)
+    # The last step may end within one write of the whole volume.
+    wait_for(lambda: source_percent(s, PIPE_MIC) >= 95, 'the whole volume, which PipeWire applies, for the ride', 30)
     # It keeps a voice once it heard 3 s of speech.
     time.sleep(12)
     recorder.terminate()

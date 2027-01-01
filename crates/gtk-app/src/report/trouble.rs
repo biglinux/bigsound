@@ -13,7 +13,7 @@ use super::{Verdict, asking, icon_button, leading_row, verdict_row};
 use crate::audio::{Audio, GraphFollower};
 use crate::client::Client;
 use crate::devices::calibration;
-use crate::devices::listen_back::ListenBack;
+use crate::devices::listen_back::{ListenBack, PlayedBack};
 use crate::naming::naming;
 use crate::silence::{self, FOCUS_SETTINGS, FOCUS_VOLUME, ProgramName};
 use crate::tr;
@@ -371,7 +371,7 @@ fn listen_rows(listen: &ListenBack) -> Vec<gtk::Widget> {
 }
 
 impl InUse {
-    fn new(audio: &Weak<Audio>, client: &Weak<Client>) -> Rc<Self> {
+    fn new(audio: &Weak<Audio>, client: &Weak<Client>, played: &Rc<PlayedBack>) -> Rc<Self> {
         let (test, _) = icon_button("media-playback-start-symbolic", &tr("Test"));
         let adjust = gtk::Button::builder()
             .label(tr("Adjust"))
@@ -380,7 +380,7 @@ impl InUse {
             .build();
         let adjust_title = tr("Adjust volume for my voice");
         accessible::name(&adjust, &adjust_title);
-        let listen = ListenBack::short_button();
+        let listen = ListenBack::short_button(played);
         let in_use = Rc::new(InUse {
             test_row: action_row(&tr("Test the sound"), "", &test),
             test,
@@ -584,8 +584,13 @@ fn content(symptoms: &adw::PreferencesGroup, footer: &gtk::Box) -> adw::ToolbarV
 impl Trouble {
     /// The dialog's content over `audio`'s reading; its buttons act
     /// through `client`.
-    fn new(client: &Weak<Client>, audio: &Weak<Audio>, program_name: &ProgramName) -> Rc<Self> {
-        let in_use = InUse::new(audio, client);
+    fn new(
+        client: &Weak<Client>,
+        audio: &Weak<Audio>,
+        program_name: &ProgramName,
+        played: &Rc<PlayedBack>,
+    ) -> Rc<Self> {
+        let in_use = InUse::new(audio, client, played);
         let group = adw::PreferencesGroup::new();
         let (mut checked, mut measured, mut expanders) = (Vec::new(), None, Vec::new());
         for symptom in symptoms() {
@@ -613,7 +618,7 @@ impl Trouble {
                         .iter()
                         .for_each(|row| expander.add_row(row)),
                     Answer::AdjustVolume => expander.add_row(&in_use.adjust_row),
-                    Answer::Measure => measured = Some(Stutter::new(&expander, client, audio)),
+                    Answer::Measure => measured = Some(Stutter::new(&expander, audio)),
                     Answer::Restart => expander.add_row(&restart_row(client)),
                 }
             }
@@ -747,15 +752,17 @@ fn insert_after(expander: &adw::ExpanderRow, row: &adw::ActionRow, sibling: &adw
     }
 }
 
-/// Open "What is happening?" over `parent`: its findings follow `audio`'s reading, naming a program as
-/// `program_name` does, and its buttons act through `client`. Closing it
-/// stops a measurement or a playback it started.
+/// Open "What is happening?" over `parent`: its findings follow `audio`'s
+/// reading, naming a program as `program_name` does, and its buttons act
+/// through `client` and `played`. Closing it stops a measurement or a playback
+/// it started.
 pub fn open(
     parent: &impl IsA<gtk::Widget>,
     client: &Weak<Client>,
     (audio, program_name): (&Weak<Audio>, &ProgramName),
+    played: &Rc<PlayedBack>,
 ) {
-    let trouble = Trouble::new(client, audio, program_name);
+    let trouble = Trouble::new(client, audio, program_name, played);
     let dialog = Dialog::builder(Some(parent))
         .title(tr("What is happening?"))
         .content_width(500)

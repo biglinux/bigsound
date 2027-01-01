@@ -3,9 +3,9 @@
 //! that plays it, a comparison at the same loudness, one graph per ear the
 //! person can change by hand, the sounds the test did not hear, what the
 //! test was taken with, Test everything again and Remove.
+use super::graph::{EarGraph, Marks, size_text};
+use super::test::{HearingTest, band_name, ear_name};
 use crate::client::{Client, Command, Correction};
-use crate::ear_graph::{EarGraph, Marks, size_text};
-use crate::hearing_test::{HearingTest, band_name, ear_name};
 use crate::layout::set_usable;
 use crate::tr;
 use bigsound_core::correction::{Answer, Headphone, Hearing, Taken};
@@ -82,7 +82,7 @@ fn summary(gains: &[f64; 6]) -> String {
         2 | 3 => tr("Voice stronger · up to {gain}"),
         _ => tr("Treble stronger · up to {gain}"),
     };
-    words.replace("{gain}", &crate::ear_graph::gain_text(most))
+    words.replace("{gain}", &super::graph::gain_text(most))
 }
 
 pub struct HearingPage {
@@ -499,28 +499,21 @@ impl HearingPage {
 
     /// "Remove the adjustment?", then removed.
     fn ask_remove(&self, widget: &adw::ButtonRow) {
-        let alert = big_gtk_kit::alert::Alert::new(
-            Some(widget),
-            Some(&tr("Remove the adjustment?")),
-            Some(&tr(
-                "The sound goes back to how it was, and the test is deleted.",
-            )),
-        );
-        alert.add_response("cancel", &tr("Cancel"));
-        alert.add_response("remove", &tr("Remove"));
-        alert.set_response_appearance("remove", adw::ResponseAppearance::Destructive);
-        alert.set_default_response(Some("cancel"));
-        alert.set_close_response("cancel");
         let weak = self.this.clone();
         let output = self.shown.borrow().clone();
-        alert.choose(move |response| {
-            if let Some(page) = weak.upgrade()
-                && response == "remove"
-            {
+        let remove = move || {
+            if let Some(page) = weak.upgrade() {
                 let command = Command::Correct(output, Correction::Hearing(None));
                 crate::client::send(&page.client, &page.page, command);
             }
-        });
+        };
+        crate::ask_before(
+            widget,
+            &tr("Remove the adjustment?"),
+            &tr("The sound goes back to how it was, and the test is deleted."),
+            (&tr("Cancel"), &tr("Remove")),
+            remove,
+        );
     }
 
     /// Name the output in use as the person calls it.

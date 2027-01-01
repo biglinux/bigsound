@@ -15,6 +15,7 @@
 //! pages say there is no sound service.
 
 use crate::audio::{Audio, BIGSOUND};
+use crate::sound_service;
 use crate::targets::ORIGINAL;
 use crate::{show_error, tr};
 use bigsound_audio::{AudioCommand, Graph};
@@ -45,7 +46,6 @@ use std::path::PathBuf;
 use std::rc::{Rc, Weak};
 use std::task::{Poll, Waker};
 use std::time::Duration;
-use zbus::export::futures_core::Stream;
 
 /// Most writes waiting at once; more means the changes have stopped
 /// finishing.
@@ -222,7 +222,9 @@ impl Failure {
 
 /// Run `work` on a thread of GIO's pool and wait for it without blocking
 /// the main loop.
-async fn off_main_loop<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> T {
+pub(crate) async fn off_main_loop<T: Send + 'static>(
+    work: impl FnOnce() -> T + Send + 'static,
+) -> T {
     gio::spawn_blocking(work)
         .await
         .unwrap_or_else(|panic| std::panic::resume_unwind(panic))
@@ -1415,12 +1417,6 @@ impl Client {
         done
     }
 
-    /// Restart WirePlumber through systemd. The state that follows comes
-    /// as the graph shows BigSound's metadata again.
-    pub async fn restart_wireplumber(&self) -> Result<(), Failure> {
-        restart_units(&[WIREPLUMBER]).await
-    }
-
     /// Restart PipeWire, pipewire-pulse and WirePlumber through systemd,
     /// then dial PipeWire at once: the window's connection would otherwise
     /// wait out its pause between tries. One restart runs at a time, which
@@ -1439,7 +1435,7 @@ impl Client {
         }
         self.restarting.replace(Some(Vec::new()));
         self.present_again();
-        let restarted = restart_units(&SOUND_SERVICE).await;
+        let restarted = sound_service::restart().await;
         if restarted.is_ok()
             && let Some(audio) = self.audio.upgrade()
         {
@@ -1456,90 +1452,6 @@ impl Client {
     fn restarting(&self) -> bool {
         self.restarting.borrow().is_some()
     }
-}
-
-const WIREPLUMBER: &str = "wireplumber.service";
-
-/// The units "Restart the sound service" restarts, in the order
-/// `systemctl --user restart` takes them.
-const SOUND_SERVICE: [&str; 3] = ["pipewire.service", "pipewire-pulse.service", WIREPLUMBER];
-
-/// How long systemd may take to restart the units before the restart is
-/// said to have failed.
-const RESTART_PATIENCE: Duration = Duration::from_secs(30);
-
-const SYSTEMD: &str = "org.freedesktop.systemd1";
-const SYSTEMD_PATH: &str = "/org/freedesktop/systemd1";
-const SYSTEMD_MANAGER: &str = "org.freedesktop.systemd1.Manager";
-
-/// Restart `units` and wait for systemd to finish; a unit that did not
-/// start again is the failure, with systemd's word for it.
-async fn restart_units(units: &[&str]) -> Result<(), Failure> {
-    if let Err(error) = off_main_loop(faults::forget_unclean_starts).await {
-        eprintln!("bigsound-app: {error}");
-    }
-    match glib::future_with_timeout(RESTART_PATIENCE, systemd_restart(units)).await {
-        Err(_) => Err(Failure::Restart(
-            tr("systemd did not finish within {seconds} seconds")
-                .replace("{seconds}", &RESTART_PATIENCE.as_secs().to_string()),
-        )),
-        Ok(Err(error)) => Err(Failure::Bus(error)),
-        Ok(Ok(failed)) if failed.is_empty() => Ok(()),
-        Ok(Ok(failed)) => Err(Failure::Restart(failed.join(", "))),
-    }
-}
-
-/// Restart the person's `units` in order through their systemd user manager,
-/// as `systemctl --user restart` does; the units whose job did not end
-/// "done", each with systemd's result.
-async fn systemd_restart(units: &[&str]) -> zbus::Result<Vec<String>> {
-    let connection = zbus::Connection::session().await?;
-    let ended = zbus::MatchRule::builder()
-        .msg_type(zbus::message::Type::Signal)
-        .sender(SYSTEMD)
-        .interface(SYSTEMD_MANAGER)
-        .member("JobRemoved")
-        .build()?;
-    let mut ended = zbus::MessageStream::for_match_rule(ended, &connection, None).await?;
-    // systemd sends job signals only once a client subscribed.
-    connection
-        .call_method(
-            Some(SYSTEMD),
-            SYSTEMD_PATH,
-            Some(SYSTEMD_MANAGER),
-            "Subscribe",
-            &(),
-        )
-        .await?;
-    let mut jobs = Vec::new();
-    for unit in units {
-        let reply = connection
-            .call_method(
-                Some(SYSTEMD),
-                SYSTEMD_PATH,
-                Some(SYSTEMD_MANAGER),
-                "RestartUnit",
-                &(*unit, "replace"),
-            )
-            .await?;
-        jobs.push(reply.body().deserialize::<zbus::OwnedObjectPath>()?);
-    }
-    let mut failed = Vec::new();
-    while !jobs.is_empty() {
-        let message = poll_fn(|cx| std::pin::Pin::new(&mut ended).poll_next(cx))
-            .await
-            .ok_or_else(|| zbus::Error::Failure("the session bus closed".into()))??;
-        let (_, job, unit, result) = message
-            .body()
-            .deserialize::<(u32, zbus::OwnedObjectPath, String, String)>()?;
-        if let Some(at) = jobs.iter().position(|each| *each == job) {
-            jobs.swap_remove(at);
-            if result != "done" {
-                failed.push(format!("{unit}: {result}"));
-            }
-        }
-    }
-    Ok(failed)
 }
 
 /// The preset file of `name`, or of the settings in use named
@@ -1621,17 +1533,6 @@ pub fn looping(client: &Weak<Client>) -> bool {
         .upgrade()
         .and_then(|client| client.audio.upgrade())
         .is_some_and(|audio| audio.looping())
-}
-
-/// Restart WirePlumber, which loads BigSound's configuration; a failure
-/// shows over `widget`.
-pub fn restart_wireplumber(widget: &impl IsA<gtk::Widget>) {
-    let widget = widget.clone().upcast::<gtk::Widget>();
-    glib::spawn_future_local(async move {
-        if let Err(error) = restart_units(&[WIREPLUMBER]).await {
-            crate::restart_failed(&widget, &error);
-        }
-    });
 }
 
 /// The output the hearing test made neutral, and which test did.

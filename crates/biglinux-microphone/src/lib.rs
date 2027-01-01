@@ -1,12 +1,10 @@
-//! `biglinux-microphone`: AI-powered microphone noise reduction for PipeWire.
+//! The microphone app: the settings of the microphones, what their graphs play,
+//! and the services that measure, level and record them. Its command line,
+//! `biglinux-microphone-cli`, is what BigSound's window and the Plasma applet
+//! run; `bigsound doctor` uses the crate itself.
 //!
-//! This crate exposes the domain logic (settings model, filter-chain generator,
-//! PipeWire graph manipulation, audio monitor) behind the command line
-//! (`biglinux-microphone-cli`), which BigSound's window and the Plasma
-//! applet run, and behind `bigsound doctor`.
-//!
-//! Every program the crate starts runs through `big_os_kit::subprocess`,
-//! by argv within a timeout.
+//! Every program the crate starts runs through `big_os_kit::subprocess`, by
+//! argv within a timeout.
 
 /// Persistent application settings: typed model + JSON load/save.
 pub mod config;
@@ -20,7 +18,7 @@ pub mod services;
 /// End-to-end diagnostic probe (mirrors `biglinux-microphone-cli doctor`).
 pub mod diagnostics;
 
-/// Microphone auto-gain **policy** (no PCM, no hardware I/O; off by default).
+/// The level policy of a calibration pass, without PCM or hardware I/O.
 pub mod gain_policy;
 
 /// Automatic mic-level control loop (off-RT; drives the policy + source volume).

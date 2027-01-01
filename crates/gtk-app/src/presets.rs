@@ -397,33 +397,24 @@ impl Presets {
         let Some(window) = opener.root() else {
             return;
         };
-        let alert = Alert::new(
-            Some(opener),
-            Some(&tr("Delete “{name}”?").replace("{name}", name)),
-            Some(&tr("Its settings are lost.")),
-        );
-        alert.add_response("cancel", &tr("Cancel"));
-        alert.add_response("delete", &tr("Delete"));
-        alert.set_response_appearance("delete", adw::ResponseAppearance::Destructive);
-        alert.set_default_response(Some("cancel"));
-        alert.set_close_response("cancel");
-        let (client, name, opener) = (self.client.clone(), name.to_string(), opener.downgrade());
-        alert.choose(move |response| {
-            if response != "delete" {
-                if let Some(opener) = opener.upgrade() {
-                    opener.grab_focus();
-                }
-                return;
-            }
+        let (client, preset) = (self.client.clone(), name.to_string());
+        let delete = move || {
             let Some(client) = client.upgrade() else {
                 return;
             };
             glib::spawn_future_local(async move {
-                if let Err(error) = client.call(vec![Command::DeleteProfile(name)]).await {
+                if let Err(error) = client.call(vec![Command::DeleteProfile(preset)]).await {
                     show_error(&window, &tr("Could not delete the profile"), &cause(&error));
                 }
             });
-        });
+        };
+        crate::ask_before(
+            opener,
+            &tr("Delete “{name}”?").replace("{name}", name),
+            &tr("Its settings are lost."),
+            (&tr("Cancel"), &tr("Delete")),
+            delete,
+        );
     }
 
     /// `request` for preset files, titled `title`.

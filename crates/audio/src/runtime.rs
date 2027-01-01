@@ -25,13 +25,11 @@ use watch::{
     watch_route_settings, watch_settings,
 };
 
-/// What the thread sends up. The graph arrives whole: it is tens of objects, and
-/// a delta protocol would mean the reader reimplementing the mutation rules that
-/// [`Graph`] already owns and tests.
+/// What the thread sends up. The graph arrives whole: it is tens of objects,
+/// and [`Graph`] alone owns the rules of a change.
 ///
-/// Non-exhaustive: more than one program reads these, and a kind of event
-/// added for one of them must not stop the others from building. A reader
-/// ignores an event it does not know.
+/// Non-exhaustive: more than one program reads these, and ignores an event it
+/// does not know.
 #[derive(Debug)]
 #[non_exhaustive]
 // The graph is the point of the enum and the other variant is an outage. Boxing
@@ -77,14 +75,12 @@ pub enum AudioEvent {
     },
 }
 
-/// What the desktop asks of the sound server, in the words of an intention
-/// rather than of a protocol.
+/// What a program asks of the sound server.
 ///
-/// Every command names a node the caller saw in a [`Graph`]. Where that write
-/// has to land (the card's route, the node's own properties, the metadata)
-/// is worked out here, from the same reading, because the caller getting that
-/// wrong is silent: a `Props` volume on an ALSA sink is accepted and does the
-/// wrong thing.
+/// Every command names a node the caller saw in a [`Graph`]. Where the write
+/// lands (the card's route, the node's own properties, the metadata) is worked
+/// out here from the same reading: the server accepts a `Props` volume on an
+/// ALSA sink, which is the wrong place.
 #[derive(Debug)]
 pub enum AudioCommand {
     /// Put this node at this percentage, keeping whatever balance it has.
@@ -119,10 +115,8 @@ pub enum AudioCommand {
         device: Option<GlobalId>,
     },
     /// Have one program record from somewhere, or hand it back to the default.
-    ///
-    /// A sink is a valid answer: the program then records what that output
-    /// plays, from its monitor ports, which is what pavucontrol lists as
-    /// "Monitor of …".
+    /// From a sink it records what that output plays, which pavucontrol lists
+    /// as "Monitor of …".
     RecordFrom {
         /// The capture stream to move.
         stream: GlobalId,
@@ -130,15 +124,12 @@ pub enum AudioCommand {
         /// the default input".
         device: Option<GlobalId>,
     },
-    /// Watch exactly these nodes' levels and stop watching everything else.
-    ///
-    /// One list rather than an add and a remove: what the caller knows is which
-    /// rows are on screen, and a tap that survives from one reading to the next
-    /// is a tap that does not churn the graph. **An empty list stops metering**,
-    /// which is what closing the card does.
+    /// Watch exactly these nodes' levels and stop watching every other; an
+    /// empty list stops metering. A tap in both the old list and the new one
+    /// stays, so the graph does not change for it.
     WatchLevels {
-        /// The node, and whether it is an output (metered on what it plays)
-        /// rather than an input (metered on what it hears).
+        /// The node, and whether it is an output, metered on what it plays, or
+        /// an input, metered on what it hears.
         nodes: Vec<(GlobalId, bool)>,
         /// The one of `nodes` whose tap keeps it running, so it reads the
         /// level of a microphone nothing records; every other tap is
@@ -152,17 +143,11 @@ pub enum AudioCommand {
         /// The metered node, or `None` for no spectrum.
         node: Option<GlobalId>,
     },
-    /// Send the sound out of one socket of one card.
+    /// Send the sound out of one socket of one card, which may share its sink
+    /// with another socket.
     ///
-    /// The socket, not the sink: the two are not the same thing and this is
-    /// the command that says so: the internal card of this machine has one sink
-    /// and two jacks behind it, so "play on the headphones" cannot be expressed
-    /// as a node at all.
-    ///
-    /// Changing the card's whole profile first, when the socket needs one, is
-    /// part of this command rather than a second one: a profile selected without
-    /// the route that follows leaves the card on its own default socket, and the
-    /// person pressed a row naming a different one.
+    /// A socket in another profile takes the profile and the route together:
+    /// after the profile alone the card would play on its own default socket.
     ChooseOutput {
         /// The card, as the last [`Graph`] numbered it.
         card: GlobalId,
@@ -177,16 +162,9 @@ pub enum AudioCommand {
         /// one device without changing which device plays.
         make_default: bool,
     },
-    /// Put a sound card into one of its profiles, including `off`.
-    ///
-    /// **The whole card and not one socket**, which is what makes it a separate
-    /// command from [`Self::ChooseOutput`]: a profile decides what the card is
-    /// (how many sinks and sources it publishes, and whether it publishes any), and
-    /// choosing an output only changes a profile as a means to reaching a socket.
-    /// A person managing their hardware is doing the first thing.
-    ///
-    /// `off` is a profile like the others: every card enumerates it, so switching a
-    /// card off needs no separate call and no separate state to keep.
+    /// Put a sound card into one of its profiles, `off` included: which sinks
+    /// and sources it publishes, if any. [`Self::ChooseOutput`] changes a
+    /// profile only to reach a socket.
     ChooseProfile {
         /// The card, as the last [`Graph`] numbered it.
         card: GlobalId,
@@ -411,19 +389,15 @@ impl AudioCommand {
 }
 
 /// `-ENOENT` as the server reports it: the object a message named is not there.
-///
-/// Spelled out rather than pulled from `libc`, which this crate does not depend
-/// on and would not gain anything else from. The value is the same everywhere
-/// Linux runs.
+/// The crate does not depend on `libc`.
 pub(crate) const NO_SUCH_OBJECT: i32 = 2;
 
 /// How long to wait before dialing a server that is not there, the first time.
 ///
-/// PipeWire is socket-activated and restarts in well under a second, so the
-/// first retry is soon. Each failure after it doubles the wait up to
-/// [`RETRY_AT_MOST`]: a machine with no PipeWire at all was woken once a second
-/// for the whole session. The wait is spent inside the loop, so shutdown during
-/// it is still immediate.
+/// PipeWire is socket-activated and restarts in well under a second. Each
+/// failure doubles the wait up to [`RETRY_AT_MOST`], so a computer without
+/// PipeWire is not woken every second. The wait is spent inside the loop, so
+/// shutdown ends it at once.
 const RETRY: Duration = Duration::from_secs(1);
 const RETRY_AT_MOST: Duration = Duration::from_secs(60);
 
@@ -472,17 +446,15 @@ struct Building {
     /// Every proxy we asked to be kept informed by, so that dropping the
     /// connection drops them all.
     watched: RefCell<HashMap<GlobalId, Watched>>,
-    /// The live connection, for the commands that need to create something
-    /// rather than write to a proxy we already hold. `None` between servers.
+    /// The live connection, to create an object with. `None` between servers.
     core: RefCell<Option<pw::core::CoreRc>>,
-    /// For the one command that removes an object rather than writing to it.
+    /// To remove an object of the server with.
     registry: RefCell<Option<pw::registry::RegistryRc>>,
     /// The level taps, which belong to the connection and go with it.
     meters: crate::meter::Meters,
-    /// Each connected program's process, as the kernel reported it to the server
-    /// (`pipewire.sec.pid`). A native client such as `pw-record` names its process
-    /// only on the client, never on the node it records with, and without this
-    /// a recording could not be matched to its program.
+    /// Each connected program's process, as the kernel reported it to the
+    /// server (`pipewire.sec.pid`). A native client such as `pw-record` names
+    /// its process only on the client, never on the node it records with.
     client_pids: RefCell<HashMap<GlobalId, u32>>,
     /// The test tone playing, with its number; at most one at a time.
     tone: RefCell<Option<(u64, crate::tone::Tone)>>,
@@ -524,12 +496,9 @@ impl Building {
     }
 }
 
-/// A proxy and the listener reading it. **Order matters**: the listener's hook
-/// points into the proxy, so it is declared first and therefore dropped first.
-///
-/// Holding them is half the effect (the callbacks fire for as long as they are
-/// alive), and the other half is that a write needs the same proxy the reading
-/// came from.
+/// A proxy and the listener reading it, which a write to the same object uses
+/// too. The listener's hook points into the proxy, so it is declared first and
+/// dropped first.
 enum Watched {
     Node {
         _listener: pw::node::NodeListener,
@@ -551,11 +520,8 @@ enum Watched {
 }
 
 impl Building {
-    /// Note a change and ask the server to tell us when the burst is over.
-    ///
-    /// One sync per burst, not one per object: at startup the registry announces
-    /// a few hundred globals, and a roundtrip each would be a few hundred
-    /// roundtrips to publish the same graph once.
+    /// Note a change and ask the server to say when the burst is over: one
+    /// roundtrip for the hundreds of globals the registry announces at startup.
     fn changed(&self, core: &pw::core::CoreRc) {
         if self.dirty.replace(true) {
             return;
@@ -568,12 +534,9 @@ impl Building {
         }
     }
 
-    /// Send the current reading if anything changed since the last one.
-    ///
-    /// A `done` we did not ask for lands here too and is harmless: it publishes
-    /// a graph that already contains every change made so far, and the sync it
-    /// pre-empted then finds nothing left to do. That is why no sequence number
-    /// is tracked.
+    /// Send the current reading if anything changed since the last one. A
+    /// `done` nobody asked for only publishes sooner, so no sequence number is
+    /// kept.
     fn publish(&self) {
         if !self.dirty.replace(false) {
             return;
@@ -588,13 +551,12 @@ impl Building {
         }
     }
 
-    /// Name the sink of the socket a person chose the default output, once
-    /// the card is on it.
+    /// Name the sink of the socket a person chose the default output, once the
+    /// card is on it.
     ///
-    /// A socket in another profile has no sink until the card has switched,
-    /// and WirePlumber keeps playing on the chosen output while that one is
-    /// there; when the switch takes it away, WirePlumber picks an output of
-    /// its own, and the next boot restores the old choice. So the write waits
+    /// A socket in another profile has no sink until the card has switched.
+    /// When the switch takes the chosen output away, WirePlumber picks one of
+    /// its own, and the next boot restores the old choice; so the write waits
     /// for the sink, and gives up after [`SOCKET_SWITCHES_IN`].
     fn name_chosen_socket(&self) {
         let Some((card, route, asked)) = self.choosing.get() else {
@@ -622,9 +584,8 @@ impl Building {
 }
 
 /// Everything that belongs to one connection, dropped as a unit when it breaks.
-///
-/// Listeners before the objects they listen to: fields drop in declaration
-/// order, and a hook outliving its proxy is a use-after-free.
+/// Fields drop in declaration order, listeners before the objects they listen
+/// to: a hook outliving its proxy is a use-after-free.
 struct Live {
     _listeners: Vec<pw::registry::Listener>,
     _core_listener: pw::core::Listener,
@@ -673,11 +634,8 @@ impl Building {
 
     /// Drop everything that belonged to the last connection. The listeners in
     /// `watched` hold this `Building`, so without this it never drops and the
-    /// core stays connected after the thread ends.
-    ///
-    /// A server that went away takes its numbering with it: the next one hands
-    /// out the same ids for different objects, so the old reading and the client
-    /// processes are dropped whole rather than merged into.
+    /// core stays connected after the thread ends. The next server hands out
+    /// the same ids for other objects, so nothing of the old reading is kept.
     fn forget_the_server(&self) {
         self.graph.replace(Graph::default());
         self.watched.borrow_mut().clear();
@@ -777,8 +735,8 @@ fn stay_connected(
     building: &Rc<Building>,
     stopping: &Cell<bool>,
 ) {
-    // Armed only while waiting to redial. Waiting inside the loop rather than in
-    // `thread::sleep` is what keeps a shutdown during the wait instant.
+    // Armed only while waiting to redial, inside the loop so a shutdown ends
+    // the wait at once.
     let redial = mainloop.loop_().add_timer({
         let mainloop = mainloop.clone();
         move |_| mainloop.quit()
@@ -955,16 +913,10 @@ fn core_errored(
         log::debug!("audio: object {id} errored: {message} ({res})");
         return;
     }
-    // **"There is no such object" is not "the connection is broken".** Every
-    // object this crate creates can be removed by the server a moment before we
-    // let go of our proxy (a meter's target ends, a program closes, a card is
-    // unplugged), and the destroy we then send names a resource that has gone.
-    // The server reports it on the core, and treating that as an outage tore
-    // down every meter and every proxy on the machine.
-    //
-    // So this one is a race to be logged, and the connection carries on.
-    // Anything else is still fatal, because anything else is the socket rather
-    // than one object on it.
+    // The server may remove an object of ours a moment before we let go of the
+    // proxy (a meter's target ends, a card is unplugged), and the destroy then
+    // names one that is gone. That is logged; any other error is the
+    // connection's and ends it.
     if res == -NO_SUCH_OBJECT {
         log::info!("audio: {message}: an object went before we let go of it");
         return;
@@ -989,10 +941,8 @@ fn read_global(
     match global.type_ {
         ObjectType::Node => {
             let node = building.with_process(read_node(global.id, props));
-            // Audio, and anything that might be a filter: a filter chain
-            // publishes no class of its own and is exactly what the walk must
-            // not lose. What this skips is the video and MIDI nodes, which have
-            // no level to read and no question asked of them.
+            // Audio, and a node without a class, which a filter chain may be.
+            // This skips video and MIDI nodes.
             let watch = node.kind != NodeKind::Other || node.media_class.is_none();
             building.graph.borrow_mut().upsert_node(node);
             if watch {
@@ -1077,24 +1027,12 @@ fn with_metadata(
     metadata.is_some()
 }
 
-/// A program's name, out of the wrapper that is answering for it.
+/// A program's name, out of the ALSA compatibility layer that answers for it.
 ///
-/// A program using the old ALSA interface never speaks to the sound server itself: a
-/// compatibility layer does, and it announces its own name with the program's in
-/// brackets. So every surface that names a program would say "ALSA plug-in
-/// \[VBoxHeadless\]" where every other row says what a person launched, and
-/// the words in front of the bracket are identical on every such row, which makes them
-/// the one part that cannot tell two of them apart.
-///
-/// **Named and not guessed at.** "Anything before a bracket goes" would turn a program
-/// calling itself "Spotify \[Premium\]" into "Premium", and a person's music player
-/// losing its name is worse than a virtual machine keeping the plumbing in front of
-/// its own. This one string is written by the layer itself (`"ALSA plug-in [%s]"`, a C
-/// format string in `pulseaudio-alsa`), so it is the same in every language.
-///
-/// Here, where the property is read, rather than in each surface that shows it: the
-/// row, the microphone's subtitle and the bar's own tooltip were three copies of the
-/// same wrong name.
+/// A program using ALSA reaches the server through `pulseaudio-alsa`, which
+/// announces "ALSA plug-in \[VBoxHeadless\]" in every language (its C format is
+/// `"ALSA plug-in [%s]"`). Only that wrapper is taken off: a program may call
+/// itself "Spotify \[Premium\]".
 #[must_use]
 pub(crate) fn out_of_the_plumbing(name: &str) -> String {
     let trimmed = name.trim_end();
@@ -1109,12 +1047,8 @@ pub(crate) fn out_of_the_plumbing(name: &str) -> String {
     inside.to_owned()
 }
 
-/// One sound card, or `None` for a device that is not one.
-///
-/// **The registry's devices are not all sound cards.** A webcam shows up as
-/// `Video/Device` nodes named after its microphone ("Lenovo FHD Webcam Audio"), from
-/// v4l2 and libcamera alike; let in, each would be an extra card with no profiles and
-/// a proxy with four param subscriptions asking a camera for its audio routes.
+/// One sound card, or `None` for a device that is not one: v4l2 and libcamera
+/// publish a webcam as a device too, named after its microphone.
 fn read_device(id: u32, props: &DictRef) -> Option<Device> {
     if props.get(*pw::keys::MEDIA_CLASS) != Some("Audio/Device") {
         return None;
@@ -1136,9 +1070,8 @@ fn read_node(id: u32, props: &DictRef) -> Node {
         .get(*pw::keys::NODE_NAME)
         .unwrap_or_default()
         .to_owned();
-    // What to call it in front of a person, best first. The name is the last
-    // resort rather than nothing: a row with an empty title is worse than a row
-    // with a technical one.
+    // What to call it in front of a person, best first; the node's name when it
+    // has nothing better.
     let label = props
         .get(*pw::keys::NODE_DESCRIPTION)
         .or_else(|| props.get(*pw::keys::NODE_NICK))
@@ -1202,8 +1135,7 @@ fn read_node(id: u32, props: &DictRef) -> Node {
     }
 }
 
-/// A port without a direction or an owner is not something the graph can place,
-/// so it is dropped rather than guessed at.
+/// A port without a direction or an owner has no place in the graph.
 fn read_port(id: u32, props: &DictRef) -> Option<Port> {
     let direction = match props.get(*pw::keys::PORT_DIRECTION)? {
         "out" => PortDirection::Output,
@@ -1261,8 +1193,8 @@ mod tests {
         assert_eq!(building.with_process(node).process_id, None);
     }
 
-    /// This machine's graphics card, card 51, on `off`, with its HDMI socket
-    /// (route 0) behind profile 1. The socket.
+    /// A graphics card, card 51, on `off`, with its HDMI socket (route 0)
+    /// behind profile 1. The socket.
     fn card_off_with_hdmi(graph: &mut crate::Graph) -> crate::Route {
         use crate::route::{Availability, Volume};
 
@@ -1316,9 +1248,8 @@ mod tests {
         });
     }
 
-    /// A socket in a profile the card is not on waits for its sink before it
-    /// is named the default, and a choice long past is dropped. The card is
-    /// this machine's graphics card: `off`, and HDMI behind a profile change.
+    /// A socket in a profile the card is not on waits for its sink before it is
+    /// named the default, and a choice long past is dropped.
     #[test]
     fn chosen_socket_waits_for_its_sink() {
         use std::time::Instant;
@@ -1357,8 +1288,8 @@ mod tests {
         assert!(building.choosing.get().is_none());
     }
 
-    /// The sink pipewire-pulse adds while there is no other plays into nothing; a
-    /// null sink somebody made is an output.
+    /// The sink pipewire-pulse adds while there is no other plays into nothing;
+    /// a null sink a person made is an output.
     #[test]
     fn always_sink_is_no_output() {
         for (name, kind) in [("auto_null", NodeKind::Other), ("my_sink", NodeKind::Sink)] {

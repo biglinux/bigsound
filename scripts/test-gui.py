@@ -1275,11 +1275,24 @@ def listen_back(gui):
     return captures
 
 
+def keeps_on_escape(question, *openers):
+    """Escape on `question` keeps things as they are and gives the focus back
+    to one of the buttons `openers`."""
+    wait_for(lambda: accessible(question, 'label'), question)
+    with eis_input().Keyboard() as keys:
+        keys.press('Escape')
+    wait_for(lambda: accessible(question, 'label') is None, f'{question} closed')
+    wait_for(lambda: any(node.get_state_set().contains(Atspi.StateType.FOCUSED)
+                         for name in openers for role in ('button', 'toggle button', 'list item')
+                         for node in accessibles(name, role)), f'the focus back on {openers} after {question}')
+
+
 def hear_my_voice_stays(gui):
     """Hear my voice on Speak stays on until the person turns it off: the
     microphone going away pauses it and its coming back starts it again
     (oracle: the listen-back nodes pw-dump shows), with no line under the
-    tile while it plays."""
+    tile while it plays. The microphone's switch on Microphones shows it on
+    and turns it off."""
     session = gui.session
     every = {'biglinux-mic-monitor-capture', 'biglinux-mic-monitor'}
 
@@ -1302,8 +1315,16 @@ def hear_my_voice_stays(gui):
     wait_for(lambda: gui.run(['pactl', 'set-default-source', SOURCE]) == '', 'the microphone back')
     wait_for(playing, 'Hear my voice playing again with the microphone back', seconds=30)
     assert pressed('Ouvir Microfone interno', 'toggle button'), 'the tile still on'
-    press('Ouvir Microfone interno', 'toggle button')
-    wait_for(lambda: not playing(), 'Hear my voice off when turned off')
+    gui.view('microphones-view')
+    if not pressed('Mais configurações de Microfone interno', 'toggle button'):
+        press('Mais configurações de Microfone interno', 'toggle button')
+    listen = wait_for(lambda: accessible('Ouvir Microfone interno', 'switch', showing=False), 'its switch')
+    assert listen.get_state_set().contains(Atspi.StateType.CHECKED), 'the switch shows the tile on'
+    scroll_to(listen)
+    press('Ouvir Microfone interno', 'switch')
+    wait_for(lambda: not playing(), 'Hear my voice off when its switch is turned off')
+    gui.view('input-view')
+    wait_for(lambda: not pressed('Ouvir Microfone interno', 'toggle button'), 'the tile off with the switch')
 
 
 def volume_unmutes_and_clicks(gui):
@@ -2119,6 +2140,8 @@ def hearing_test(gui, work):
     wait_for(lambda: accessible('Sem som: Alto-falantes no mudo', 'label'), 'the test paused by the mute')
     time.sleep(1)
     assert next(s for s in volume() if s['name'] == SINK)['mute'], 'the mute lifted by the test'
+    press('Parar o teste', 'button')
+    keeps_on_escape('Parar o teste?', 'Parar o teste', 'Continuar')
     gui.run(['pactl', 'set-sink-mute', SINK, '0'])
     press('Continuar', 'button')
     # Long enough for a whole beep to go unseen, and too short for three.
@@ -2197,6 +2220,9 @@ def hearing_test(gui, work):
     # A button row offers a screen reader no action: the pointer presses it.
     remove = accessible('Remover o ajuste', 'button')
     scroll_to(remove)
+    click(remove)
+    keeps_on_escape('Remover o ajuste?', 'Remover o ajuste')
+    assert kept() is not None, 'Escape keeps the adjustment'
     click(remove)
     press('Remover', 'button')
     wait_for(lambda: kept() is None, 'the hearing adjustment removed')
@@ -3318,7 +3344,7 @@ def restore_defaults(gui):
     press('Restaurar o padrão…', 'menu item')
     wait_for(lambda: accessible(heading, 'label'), 'the question')
     captures = [gui.shot('restore-defaults')]
-    answer_alert(heading, 'Cancelar')
+    keeps_on_escape(heading, 'Menu principal')
     assert '(adjusted)' in cli('status'), 'Cancel changes nothing'
     press('Menu principal', 'toggle button')
     press('Restaurar o padrão…', 'menu item')

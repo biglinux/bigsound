@@ -1,17 +1,14 @@
 //! Microphone level policy behind the calibration passes.
 //!
-//! It turns pre-gain dBFS features into a gain in dB. It processes no PCM and
-//! touches no device: `agc::control::PassController` applies the decision as
-//! the source's capture volume through WirePlumber and reads it back.
-//! Constants are engineering starting points, not acoustically validated.
-//!
-//! All dBFS features are measured BEFORE this policy's gain.
+//! It turns dBFS features measured before this policy's gain into a gain in dB.
+//! It processes no samples and touches no device:
+//! `agc::control::PassController` applies the decision as the source's capture
+//! volume and reads it back. The constants are engineering starting points, not
+//! acoustically validated.
 
-/// How far below the speech target an amplified noise floor has to stay.
-///
-/// A margin, not an absolute ceiling: the target is a slider, and at a -6 dBFS
-/// target an absolute -50 dBFS ceiling would demand 44 dB of SNR, which no
-/// consumer microphone delivers, so every microphone would be cut.
+/// How far below the speech target an amplified noise floor has to stay. It is
+/// a margin because the target is a slider: at a -6 dBFS target, an absolute
+/// -50 dBFS ceiling would ask for 44 dB of SNR.
 pub const NOISE_MARGIN_DB: f64 = 27.0;
 
 #[derive(Clone, Copy, Debug)]
@@ -87,8 +84,8 @@ impl Default for Config {
             max_boost_db: 12.0,
             min_digital_db: -24.0,
             noise_ceiling_dbfs: Some(-23.0 - NOISE_MARGIN_DB),
-            // Half the old 4 dB: the whole target slider spans 12 dB, so a 4 dB
-            // comfort zone made most of its positions indistinguishable.
+            // The whole target slider spans 12 dB: a wider zone would make most
+            // of its positions sound alike.
             deadband_db: 2.0,
             rise_db_per_s: 0.4,
             fall_db_per_s: 0.6,
@@ -148,12 +145,10 @@ pub(crate) const TRUSTED_SNR_DB: f64 = 10.0;
 /// How far under the reachable level a voice may still sit before the
 /// controller stops treating it as one. See `reachable` in `update`.
 ///
-/// The two journeys this number sits between, both measured: a microphone at
-/// 30% volume, whose speech lands 16 dB beyond what its 60 dB of available
-/// boost can fix and which this controller must still raise; and a quiet room
-/// at a calibrated volume, whose tone lands 31 dB beyond the 17 dB left in the
-/// actuator and which must never be raised at all. Anything from 17 to 46
-/// separates them; 25 leaves both ends room.
+/// Measured on either side: a microphone at 30% volume, whose speech lands 16
+/// dB beyond the 60 dB of boost left and has to be raised; and a quiet room at
+/// a calibrated volume, whose tone lands 31 dB beyond the 17 dB left and must
+/// not be. Anything from 17 to 46 separates them.
 const UNREACHABLE_SLACK_DB: f64 = 25.0;
 
 impl GainPolicy {
@@ -285,8 +280,8 @@ impl GainPolicy {
         Ok(())
     }
 
-    /// Every reason this frame decides nothing: the source just restarted, or
-    /// somebody is holding the volume by hand.
+    /// Every reason this frame decides nothing: the source just restarted, or a
+    /// person is holding the volume by hand.
     fn halted(&mut self, features: &Features) -> Option<Decision> {
         if features.discontinuity {
             self.interrupt_tracking();
@@ -325,13 +320,11 @@ impl GainPolicy {
         let c = self.config;
         let desired = requested.clamp(c.min_digital_db, c.max_boost_db);
         let delta = desired - self.gain_db;
-        // Non-linear rate law: the further the level sits outside the comfort
-        // zone, the faster we move: gentle near the edge, fast at the extremes
-        // (whisper / shout), so corrections are quick when they matter without
-        // hunting on normal dynamics. `shape = u²` keeps the response flat near
-        // the zone. The comfort zone belongs to the level error, not the
-        // physical stop. Otherwise a weak mic needing MORE than the available
-        // gain would always stop deadband_db short of its actual 300% ceiling.
+        // The further the level sits outside the comfort zone, the faster it
+        // moves: `shape = u²` is gentle near the edge and quick at a whisper or
+        // a shout. The comfort zone belongs to the level error, not to the
+        // physical stop, or a weak microphone would always stop `deadband_db`
+        // short of its 300% ceiling.
         let error = (requested - self.gain_db).abs();
         let excess = error - c.deadband_db;
         self.centering = excess > 0.0 || (self.centering && error > SETTLED_DB);
@@ -423,9 +416,8 @@ impl GainPolicy {
         // primary peak reference; the optional current-peak guard handles
         // outliers.
         let requested = c.target_speech_dbfs - features.speech_dbfs;
-        // Only refuse to amplify noise somebody will actually hear. With a
-        // denoiser downstream the raw floor is not what leaves the chain, and
-        // judging it there blocks every microphone whose own converter hisses.
+        // The boost is refused only over noise that is heard: with a denoiser
+        // after it the raw floor is not what leaves the chain.
         match c.noise_ceiling_dbfs {
             Some(ceiling) => requested.min(ceiling - features.noise_dbfs),
             None => requested,
@@ -434,13 +426,11 @@ impl GainPolicy {
 
     /// Whether this frame is a voice the controller may follow.
     fn is_trusted_speech(&self, features: &Features) -> bool {
-        // A level no reachable volume can bring near the target is not a voice
-        // this controller should chase: room tone (a chair, a keyboard) reads
-        // 60-75 dB under the target, and chasing it would pin the capture at the
-        // top of the calibrated window until somebody spoke. `max_boost_db` is
-        // what the actuator can still give from this
-        // baseline, and the slack keeps the supported journey of a
-        // weak capsule that needs nearly all of it.
+        // A level no reachable volume can bring near the target is room tone (a
+        // chair, a keyboard), 60-75 dB under it, and chasing it would pin the
+        // capture at the top of the calibrated window. `max_boost_db` is what
+        // the volume can still give from this baseline; the slack keeps a weak
+        // capsule that needs nearly all of it.
         let reachable = features.speech_dbfs
             >= self.config.target_speech_dbfs - (self.evidence_max_boost_db + UNREACHABLE_SLACK_DB);
         reachable && features.speech_probability >= 0.8 && features.snr_db >= TRUSTED_SNR_DB

@@ -215,8 +215,8 @@ fn late_driver_blames_device() {
     ));
 }
 
-/// A clean window says so, power saving is only a suspicion, and
-/// interruptions nobody owns are still reported.
+/// A clean window says so, power saving is only a suspicion, and interruptions
+/// of no known node are still reported.
 #[test]
 fn clean_window_and_unattributed() {
     let clean = health_of(&[
@@ -269,7 +269,7 @@ fn profiler_message_reads_per_driver() {
 }
 
 /// What is not a profiler object reads as no cycle, never as an empty one,
-/// which would look like a healthy machine.
+/// which would look healthy.
 #[test]
 fn foreign_pod_is_no_cycle() {
     assert!(cycles_from(&[]).is_empty());

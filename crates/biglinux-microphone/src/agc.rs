@@ -1,14 +1,12 @@
-//! Capture level: short calibration passes, and a daemon that needs none.
+//! Capture level: short calibration passes, and a daemon.
 //!
-//! Two jobs, one loop, because both do the same thing: meter the raw source that
-//! is being actuated, normalize every observation before it becomes history, and
-//! drive the capture volume through `wpctl` with a readback for every write.
+//! Both meter the raw source whose volume they set, normalize every observation
+//! before it becomes history, and read every write back.
 //!
-//! What they do not share is authority. A pass runs for a few seconds while the
-//! person is speaking into their microphone on purpose, so it may move the
-//! volume anywhere. The daemon runs all day next to televisions, other people and
-//! open windows, so it only keeps the voice inside what the microphone takes (see
-//! `input_level`), inside the limits somebody drew, where they drew any. The
+//! A pass runs for a few seconds while the person speaks into the microphone,
+//! so it may move the volume anywhere. The daemon runs all day next to
+//! televisions and other people, so it only keeps the voice inside what the
+//! microphone takes (see `input_level`), inside the limits a person drew. The
 //! voice graph brings the voice to its loudness.
 
 mod calibration;
@@ -45,28 +43,23 @@ use session::WriteResult;
 /// daemon but the graph, the settings file and its own audio frames.
 const CALIBRATION_CHECK: Duration = Duration::from_millis(250);
 const STALE_AUDIO: Duration = Duration::from_millis(250);
-/// Grace period before an idle microphone releases the capture. Short application
-/// relinks (a call app switching devices, a page reload) must not cost a teardown
-/// and a respawn, but an actually idle mic has to reach the point where the USB
-/// device can suspend. Holding the meter open costs about 331 wakeups/s
-/// and keeps the ALSA node out of `S` for as long as it lives.
+/// Grace period before an idle microphone releases the capture: a call that
+/// switches devices or a page that reloads costs no respawn. An open meter
+/// costs about 331 wakeups/s and keeps the USB device from suspending.
 const DEMAND_GRACE: Duration = Duration::from_secs(2);
 /// A pass writes no more often than this; its rate-limited steps accumulate.
 const WRITE_INTERVAL: Duration = Duration::from_millis(200);
 /// How long a failed volume write rests before the daemon reads the volume
 /// again and goes on from it: a busy session answers late.
 const WRITE_RETRY: Duration = Duration::from_secs(5);
-/// A pass ends early once the volume has stopped moving for this long. Nobody
-/// should stand there talking at a finished job.
+/// A pass ends early once the volume has stopped moving for this long.
 const SETTLED_FOR: Duration = Duration::from_millis(1500);
-/// However settled it looks, a pass hears this much speech before it may end:
-/// a volume that never had to move is "settled" from the first tick, and one
-/// syllable with the room behind it is no measurement of how somebody talks.
-/// The window shows it filling as the person speaks.
+/// A pass hears this much speech before it may end: a volume that never had to
+/// move is settled from the first tick, and one syllable does not measure how a
+/// person talks. The window shows it filling as the person speaks.
 pub const WANTED_VOICE_S: f64 = 3.0;
-/// Voiced audio a pass needs before it believes somebody spoke to it. Half a
-/// second of real speech; a door closing is shorter, and a whole pass of nothing
-/// never reaches it.
+/// Voiced audio a pass needs before it believes a person spoke to it; a door
+/// closing is shorter.
 const HEARD_SPEECH_S: f64 = 0.5;
 /// A pass that is still climbing when its time runs out gets this much longer.
 /// A microphone that has to travel from 30% to 300% is doing exactly what it was
@@ -75,8 +68,8 @@ const HEARD_SPEECH_S: f64 = 0.5;
 const PASS_GRACE: Duration = Duration::from_secs(12);
 
 /// What one calibration pass found. `volume` is the `wpctl` fraction it settled
-/// on; `heard_speech` is false when the person never spoke, which is the one
-/// outcome a caller must not save.
+/// on; `heard_speech` is false when the person never spoke, and that volume is
+/// not to be saved.
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct Outcome {
     pub device: String,
@@ -90,12 +83,10 @@ pub struct Outcome {
     pub volume_restored: bool,
 }
 
-/// The raw floor this controller measures is what the microphone's own converter
-/// produces, not what the chain delivers: with noise reduction on, that hiss is
-/// gone by the time anybody hears it. Vetoing a boost over it blocks every mic
-/// whose converter is noisy: most built-in and webcam microphones. The meter
-/// hears the noise filter's output when `filtered`: only a voice heard through
-/// its noise needs a ceiling.
+/// The most noise a boost may bring up. When `filtered`, the meter's raw floor
+/// is the converter's hiss, which the noise filter takes out before it is
+/// heard, and a ceiling on it would refuse the boost on most built-in and
+/// webcam microphones: only a voice heard through its noise needs one.
 fn noise_ceiling(filtered: bool) -> Option<f64> {
     // A margin under the level we are aiming for, not a fixed dBFS.
     (!filtered && !meter_denoises(filtered))
@@ -713,8 +704,8 @@ impl Daemon<'_> {
         Ok(())
     }
 
-    /// Meter only while somebody is actually listening to the microphone, and
-    /// stop a grace period after the last consumer goes away.
+    /// Meter only while a program records the microphone, and stop a grace
+    /// period after the last one leaves.
     fn follow_demand(&mut self) {
         if self.watch.has_consumer() {
             self.idle_since = None;
@@ -908,7 +899,7 @@ impl Daemon<'_> {
         }
     }
 
-    /// Write `volume` where nobody else moved or muted it; whether it was.
+    /// Write `volume` where no other program moved or muted it; whether it was.
     fn write(&mut self, volume: f32) -> Result<bool, String> {
         let expected = (self.level.volume(), self.balance.as_deref());
         self.level.asked(volume);

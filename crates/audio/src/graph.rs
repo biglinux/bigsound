@@ -1,19 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! The graph as this desktop needs to read it: nodes, ports, links, and the two
-//! adjacency lists that make "where does this sound go?" a walk rather than a
-//! search.
+//! The graph as this desktop reads it: nodes, ports, links, and the adjacency
+//! lists that answer "where does this sound go?".
 //!
-//! **Ports, not only nodes.** The settings page that draws sound paths keeps
-//! links as node→node, and that is enough to say "Firefox reaches the
-//! headphones". It is not enough for the question this module exists for:
-//! capturing the output of a sink is captured **on a monitor port**, and a graph
-//! without ports answers "something is recording" where the right answer is
-//! "the speakers are being recorded, nobody is listening to your microphone".
+//! Links join ports: a capture of an output is on one of its monitor ports,
+//! which a graph of nodes alone would show as a recorder like any other.
 //!
-//! Everything here is pure: it is fed by the PipeWire thread and read by the
-//! model, and it can be built by hand in a test. No PipeWire type crosses this
-//! boundary: the runtime translates, so the walking rules can be exercised
-//! without a sound server.
+//! No PipeWire type crosses this boundary. The PipeWire thread translates what
+//! it hears, and a test builds a graph by hand.
 
 use std::collections::{BTreeMap, HashMap, VecDeque};
 
@@ -26,18 +19,16 @@ mod output;
 
 pub use output::{Output, ProfileSwitch};
 
-/// PipeWire's own id for a live object. **Runtime only**: ids are reused after
-/// an object goes away, so nothing may be persisted under one.
+/// PipeWire's own id for a live object, never to be saved: ids are reused after
+/// an object goes away.
 pub type GlobalId = u32;
 
-/// What a node is, as far as the desktop's questions go.
-///
-/// Derived from `media.class`, which is the only classification PipeWire
-/// guarantees; everything finer (microphone versus monitor, application versus
-/// filter) is a property of the path and lives in the classifier, not here.
+/// What a node is, from its `media.class`, the only classification PipeWire
+/// guarantees. Microphone or monitor, application or filter are answers of the
+/// path, which `classify` gives.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum NodeKind {
-    /// `Audio/Sink`: somewhere sound leaves the machine.
+    /// `Audio/Sink`: somewhere sound leaves the computer.
     Sink,
     /// `Audio/Source`: somewhere sound enters it.
     Source,
@@ -45,10 +36,8 @@ pub enum NodeKind {
     PlaybackStream,
     /// `Stream/Input/Audio`: a program recording.
     CaptureStream,
-    /// A node with no `media.class` of its own, or one this desktop does not
-    /// model. Filter chains land here, and they are on the path rather than at
-    /// the end of it: dropping them is how a graph reads "Firefox → speakers"
-    /// on a machine where an equalizer sits in between.
+    /// A node with no `media.class`, or one this desktop does not model. A
+    /// filter chain may be one, in the middle of a path.
     #[default]
     Other,
 }
@@ -66,7 +55,7 @@ impl NodeKind {
         }
     }
 
-    /// Whether this is where sound enters or leaves the machine, as opposed to
+    /// Whether this is where sound enters or leaves the computer, as opposed to
     /// something on the way.
     #[must_use]
     pub const fn is_device(self) -> bool {
@@ -74,13 +63,8 @@ impl NodeKind {
     }
 }
 
-/// One node, with the properties every later question is answered from.
-///
-/// The set is the one the implementation spec lists as the minimum, and each
-/// field earns itself somewhere: `serial` is the only identity that survives an
-/// id being reused, `app_*` is how two streams of one browser become one row,
-/// `capture_sink` and `virtual_node` keep a monitor from being called a
-/// microphone, and `target` is what "this program plays there" is written in.
+/// One node, with the properties the questions about it are answered from.
+/// `serial` is the only identity that survives an id being reused.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Node {
     /// Registry id, good only for this connection.
@@ -94,12 +78,10 @@ pub struct Node {
     /// sends the two in separate events), so a node is `Unknown` for its first
     /// moment.
     pub state: NodeState,
-    /// `media.class` as the server spelled it, for the places that show
-    /// identifiers rather than meaning: a bug report needs
-    /// `Stream/Output/Audio`, and [`NodeKind::Other`] covers several classes
-    /// that are worth telling apart when somebody is diagnosing.
+    /// `media.class` as the server spelled it, for a bug report:
+    /// [`NodeKind::Other`] covers several classes.
     pub media_class: Option<String>,
-    /// `node.name`: stable, machine-facing, and what `target.object` names.
+    /// `node.name`: stable, and what `target.object` names.
     pub name: String,
     /// What to show a person: `node.description`, then the application's name,
     /// then whatever is left. Never empty for a node worth drawing.
@@ -109,12 +91,9 @@ pub struct Node {
     pub given_name: Option<String>,
     /// `node.nick`: a short name the driver gave this node, when it gave one.
     ///
-    /// **The one place a screen's own name arrives.** The HDA driver writes the monitor's
-    /// name from its ELD into the PCM's name, WirePlumber copies that into the nick, and
-    /// nothing else in the graph carries it: `node.description` is
-    /// "TU116 High Definition Audio Controller Stereo digital (HDMI)" and the label is
-    /// that. Useless on anything else (the motherboard's nick is "ALC897 Analog"), so a
-    /// reader has to know it is looking at a display adapter before trusting it.
+    /// The HD Audio driver writes a monitor's own name here, from its ELD, while
+    /// `node.description` names the graphics card. On any other card it is the
+    /// codec's name ("ALC897 Analog").
     pub nick: Option<String>,
     /// `media.role`: Music, Notification, Communication…
     pub media_role: Option<String>,
@@ -124,14 +103,9 @@ pub struct Node {
     pub app_id: Option<String>,
     /// `application.name`.
     pub app_name: Option<String>,
-    /// `application.icon_name`: the icon the program says it has, which is the
-    /// only candidate that works for a program whose binary is not its icon.
-    ///
-    /// Chrome is the case that named it: it is `google-chrome` on disk, its
-    /// binary is `chrome`, and it declares no `application.id`, so a lookup
-    /// through the id and the binary found nothing and fell back to the generic
-    /// executable glyph, while the sound settings window, which reads this
-    /// property, showed the real logo two windows away.
+    /// `application.icon_name`: the icon the program says it has. Chrome needs
+    /// it: its icon is `google-chrome`, its binary `chrome`, and it has no
+    /// `application.id`.
     pub app_icon: Option<String>,
     /// `application.process.binary`: the last resort for grouping streams whose
     /// program declares neither an id nor a name.
@@ -140,32 +114,24 @@ pub struct Node {
     pub process_id: Option<u32>,
     /// Whether this node has told us about itself yet.
     ///
-    /// **The registry announces a node long before it says what it is**: the
-    /// global carries eleven properties and the rest (`node.link-group`,
-    /// `application.*`, `card.profile.device`) arrives in an info event a
-    /// roundtrip later. Anything that decides something about a person from
-    /// those properties has to wait, or it decides from their absence: a first
-    /// reading would call filter chains recorders and one of them a microphone,
-    /// which is the microphone indicator flashing on at login for no reason.
+    /// The registry announces a node with eleven properties; the rest
+    /// (`node.link-group`, `application.*`, `card.profile.device`) arrive a
+    /// roundtrip later. Whoever decides from one of those waits: without them a
+    /// filter chain looks like a recorder.
     pub described: bool,
-    /// `node.link-group`: the several nodes a filter publishes are one thing,
-    /// and this is the string that says so. **The walk cannot cross a filter
-    /// without it**: an echo canceler reads the microphone on one node and
-    /// publishes a source on another, and the graph holds no link between the
-    /// two: the pair shares a link group such as `echo-cancel-1967-21` and
-    /// nothing else joins them.
+    /// `node.link-group`, which the nodes of one filter share. An echo canceler
+    /// reads the microphone on one node and publishes a source on another, with
+    /// no link between them.
     pub link_group: Option<String>,
-    /// `client.id`: which connected program created this node. **Absent means
-    /// the graph is wired this way**: a filter published by a module rather
-    /// than something a program asked for, and that is the difference between
-    /// "somebody is recording you" and "noise reduction is installed".
+    /// `client.id`: which connected program created this node. A node without
+    /// one comes from a PipeWire module, as a filter chain does, and not from a
+    /// program.
     pub client_id: Option<GlobalId>,
-    /// The `Device` global this node belongs to, which is where volume of real
-    /// hardware is written (as a Route) rather than on the node.
+    /// The `Device` global this node belongs to, whose `Route` holds the volume
+    /// of real hardware.
     pub device_id: Option<GlobalId>,
     /// `card.profile.device`: which device of the card's profile this node is.
-    /// A `Route` names the same number, and the pair is the whole matching rule
-    /// between a sink and the volume that belongs to it.
+    /// The `Route` that holds its volume names the same number.
     pub card_profile_device: Option<i32>,
     /// `target.object`: where this stream was told to play. Read as written:
     /// a name or a serial, both spellings occur in the wild.
@@ -220,16 +186,12 @@ impl Node {
     }
 
     /// Whether this node belongs to the program that is `ours`: one of its
-    /// meters or its test tone.
+    /// meters, its test tone or its volume click. The lists of streams hide no
+    /// other node.
     ///
-    /// The only nodes the stream lists may hide, and they hide them by
-    /// identity rather than by guessing from a name: a generic
-    /// "looks like a monitor" rule would hide somebody else's recorder too.
-    ///
-    /// **The name is the fallback for a node whose properties have not arrived**,
-    /// and it has to be a name the program actually publishes: every tap is
-    /// named [`crate::Identity::meter_name`], the tone
-    /// [`crate::TEST_TONE_NODE`] and the click [`crate::VOLUME_CLICK_NODE`].
+    /// A node whose properties have not arrived is told by its name:
+    /// [`crate::Identity::meter_name`], [`crate::TEST_TONE_NODE`] or
+    /// [`crate::VOLUME_CLICK_NODE`].
     #[must_use]
     pub fn is_ours(&self, ours: &crate::Identity) -> bool {
         match self.app_id.as_deref() {
@@ -243,12 +205,8 @@ impl Node {
     }
 }
 
-/// What a node is doing, which is not the same as what it is connected to.
-///
-/// A sink with a stream attached that is not playing anything is **in use** but not
-/// **playing**, and those are different sentences on a card. This is also how a
-/// program that has gone quiet keeps its row instead of vanishing under the
-/// pointer.
+/// What a node is doing: a sink with a stream attached that plays nothing is in
+/// use and not playing.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum NodeState {
     /// Sound is moving through it right now.
@@ -288,20 +246,16 @@ pub struct Port {
     pub channel: Option<String>,
 }
 
-/// A card, for the questions its nodes cannot answer about themselves.
-///
-/// PulseAudio folded the card's properties into every sink; PipeWire keeps them
-/// where they belong, so a sink that wants to know whether it is built into the
-/// laptop has to ask the device.
+/// A card's own properties. PulseAudio folds them into every sink; PipeWire
+/// keeps them on the device, where "is it built in?" is answered.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Device {
     /// Registry id, good only for this connection.
     pub id: GlobalId,
     /// `device.description`: "Built-in Audio".
     pub description: String,
-    /// `device.form-factor`: `internal`, `headset`, `speaker`… **Spelled with
-    /// a hyphen**, unlike PulseAudio's `device.form_factor`; reading the other
-    /// one gives `None` on every machine and no error anywhere.
+    /// `device.form-factor`: `internal`, `headset`, `speaker`… PulseAudio
+    /// spells it `device.form_factor`, a key PipeWire does not have.
     pub form_factor: Option<String>,
     /// `device.bus`: `bluetooth`, `usb`, `pci`…
     pub bus: Option<String>,
@@ -317,8 +271,7 @@ pub struct Link {
     pub id: GlobalId,
     /// Where the sound comes from.
     pub output_node: GlobalId,
-    /// The port it leaves by: a monitor port here means a recording of an
-    /// output rather than of an input.
+    /// The port it leaves by: a monitor port means a recording of an output.
     pub output_port: GlobalId,
     /// Where it arrives.
     pub input_node: GlobalId,
@@ -335,25 +288,17 @@ pub struct Graph {
     nodes: HashMap<GlobalId, Node>,
     ports: HashMap<GlobalId, Port>,
     links: HashMap<GlobalId, Link>,
-    /// Routes by (device global, the route's own `device` number). Keying by
-    /// both is what makes a re-sent route overwrite the one it replaces: the
-    /// server re-announces routes one at a time with no start or end, so a list
-    /// would need boundaries that do not exist in the protocol.
+    /// Routes by (device global, the route's own `device` number), so a route
+    /// sent again replaces the one before: the server sends them one at a time,
+    /// with no start or end.
     routes: HashMap<(GlobalId, i32), Route>,
-    /// Every socket each card **offers**, by (device global, the route's own
-    /// index). Keyed by the route index rather than by the profile-device,
-    /// because two sockets of one card share a profile-device (the line out and
-    /// the headphone jack here are both device 4), and keying by that would let
-    /// one overwrite the other, which is exactly the socket this item is meant
-    /// to reveal.
+    /// Every socket each card offers, by (device global, the route's own
+    /// index). Two sockets of one card may share a profile-device, as a line
+    /// out and a headphone jack do.
     offered: HashMap<(GlobalId, i32), Route>,
-    /// Every whole job each card can be doing, by (device global, profile
-    /// index). **A map and not a list per card, for the same reason the routes
-    /// are**: `EnumProfile` arrives one entry per event with no start and no end,
-    /// so there is no moment at which a list could be published whole. Gathering
-    /// them and waiting for an end that the protocol does not have left the list
-    /// empty and every socket behind a profile change invisible, and
-    /// it is how the USB card's own headphone output stayed hidden.
+    /// Every profile of each card, by (device global, profile index).
+    /// `EnumProfile` arrives one entry per event with no start or end, so a
+    /// list would never be complete.
     profiles: HashMap<(GlobalId, i32), Profile>,
     /// Which job each card is doing. `None` until it has said, a roundtrip after
     /// the registry announced it.
@@ -361,8 +306,8 @@ pub struct Graph {
     /// The cards, by registry id.
     devices: HashMap<GlobalId, Device>,
     /// The codecs each Bluetooth card offers in its current profile, and the
-    /// one it is using. Beside the cards rather than in them, because a card is
-    /// replaced whole whenever it re-describes itself.
+    /// one it is using. Kept beside the cards because a card is replaced whole
+    /// whenever it describes itself again.
     bluetooth_codecs: HashMap<GlobalId, Vec<BluetoothCodec>>,
     bluetooth_codec: HashMap<GlobalId, u32>,
     /// A node's own level, for the nodes that keep one: streams, loopbacks,
@@ -376,21 +321,17 @@ pub struct Graph {
     /// send back.
     default_sink: Option<String>,
     default_source: Option<String>,
-    /// Where a stream has been **told** to play, when somebody told it through
-    /// the metadata rather than in the node's own properties.
+    /// Where a stream was told to play through the metadata, which decides over
+    /// the `target.object` property of the same name.
     ///
-    /// **A node's `target.object` property and the metadata of the same name are
-    /// two different facts, and the second is the one that decides.** A client
-    /// sets the property once when it opens the stream; everything that moves a
-    /// stream afterwards (this crate, `wpctl`, the session manager's own
-    /// restore) writes metadata against the node's id, and the property never
-    /// changes. After "Follow the main output" the metadata reads `-1` while
-    /// the node still names the old sink, so a card reading the property alone
-    /// would mark the device the person had just moved the sound off.
+    /// A client sets the property once, as it opens the stream. What moves the
+    /// stream afterwards (this crate, `wpctl`, the session manager's restore)
+    /// writes the metadata and leaves the property as it was: after "Follow the
+    /// main output" the metadata reads `-1` while the node still names the old
+    /// sink.
     ///
-    /// Kept beside the nodes rather than in them because a node is replaced
-    /// whole every time the server re-describes it, which would drop the
-    /// override a moment after it arrived.
+    /// Kept beside the nodes because a node is replaced whole each time the
+    /// server describes it again.
     targets: HashMap<GlobalId, String>,
     /// WirePlumber's settings as `sm-settings` holds them: every key
     /// with its JSON value, defaults included.
@@ -410,10 +351,8 @@ pub struct Graph {
     named_metadata: HashMap<GlobalId, (String, BTreeMap<String, String>)>,
 }
 
-/// How far a walk may go before the graph is assumed to be lying.
-///
-/// A real chain is two or three hops. Ten is room for an unusual one and a stop
-/// for a graph with a loop in it, which a misconfigured filter can build.
+/// How far a walk may go: a real chain has two or three hops, and a filter set
+/// up wrong can make a loop.
 const DEEPEST: usize = 10;
 
 impl Graph {
@@ -624,12 +563,9 @@ impl Graph {
         self.offered.get(&(card, route))
     }
 
-    /// Every socket a card offers, in no particular order.
-    ///
-    /// For the question a single socket cannot answer: how many of a display adapter's
-    /// sockets have a screen in them. The card declares one of these per socket whatever
-    /// mode it is in, with its own availability, which is the only place that answer
-    /// exists: an inactive socket publishes no node to ask.
+    /// Every socket a card offers, in no particular order: each with its own
+    /// availability, whatever the profile. A socket not in use has no node to
+    /// ask.
     pub fn offered_routes(&self, card: GlobalId) -> impl Iterator<Item = &Route> {
         self.offered
             .iter()
@@ -674,7 +610,7 @@ impl Graph {
     }
 
     /// Record where the metadata says this stream has been told to play. `None`
-    /// forgets the override, which is the metadata key being cleared.
+    /// forgets it, as when the metadata key is cleared.
     pub fn set_target(&mut self, node: GlobalId, target: Option<String>) {
         match target {
             Some(target) => self.targets.insert(node, target),
@@ -682,13 +618,10 @@ impl Graph {
         };
     }
 
-    /// Where this stream has been told to play, as the session manager sees it.
-    ///
-    /// The metadata override first and the node's own property after it; see
-    /// the `targets` field for why those are two facts. `-1` is carried through
-    /// as written rather than turned into `None`: "told to follow the default"
-    /// and "never told anything" are the same behavior and different states,
-    /// and only the caller knows whether it cares.
+    /// Where this stream has been told to play, as the session manager sees it:
+    /// the metadata first, then the node's own property (see the `targets`
+    /// field). `-1`, told to follow the default, is carried through as written,
+    /// so a caller can tell it from never told.
     #[must_use]
     pub fn target_of(&self, node: GlobalId) -> Option<&str> {
         if let Some(told) = self.targets.get(&node) {
@@ -785,8 +718,9 @@ impl Graph {
         }))
     }
 
-    /// The output everything plays to unless it said otherwise. A name that reaches
-    /// no sink, such as the placeholder of a machine with no output, is none.
+    /// The output everything plays to unless it said otherwise. A name that
+    /// reaches no sink, such as the placeholder of a computer with no output,
+    /// is none.
     #[must_use]
     pub fn default_sink(&self) -> Option<&Node> {
         let name = self.default_sink.as_deref()?;
@@ -823,12 +757,9 @@ impl Graph {
             .map(|(_, route)| route)
     }
 
-    /// What this node is playing at, wherever it keeps that.
-    ///
-    /// The route first, because a node that belongs to a card has a `Props`
-    /// volume too and it is not the one the person hears: it is a software gain
-    /// on top of the mixer control, usually sitting at 1.0 while the card is at
-    /// 45%.
+    /// What this node is playing at, wherever it keeps that: the route first. A
+    /// node of a card has a `Props` volume too, a software gain over the mixer
+    /// control which usually sits at 1.0.
     #[must_use]
     pub fn volume_of(&self, node: GlobalId) -> Option<&Volume> {
         if let Some(route) = self.route_of(node) {
@@ -837,12 +768,9 @@ impl Graph {
         self.volumes.get(&node)
     }
 
-    /// Forget an object of any kind, by the id the registry removed; false
-    /// when the reading held nothing of it, so there is nothing to publish.
-    ///
-    /// One entry point rather than three, because the registry's `global_remove`
-    /// carries an id and nothing else: the caller does not know which of the
-    /// three tables it was in, and asking would mean keeping a fourth.
+    /// Forget an object of any kind, by the id the registry removed; false when
+    /// the reading held nothing of it, so there is nothing to publish. The
+    /// registry's `global_remove` does not say the kind.
     pub(crate) fn remove(&mut self, id: GlobalId) -> bool {
         // Every step below only removes, so a changed count is a changed reading.
         let held = |graph: &Self| {
@@ -986,29 +914,12 @@ impl Graph {
             .filter(move |link| link.output_node == node)
     }
 
-    /// Whether anything is playing into this node right now: a sink some
-    /// running program's sound reaches, however many hops away. A program
-    /// paused stays linked and plays nothing.
+    /// Whether a running program's sound reaches this sink, however many hops
+    /// and filters away. A paused program stays linked and plays nothing.
     ///
-    /// This is what the mixer's "In use" says, what decides whether a meter is
-    /// worth opening, and what keeps an output on the card when the list is
-    /// summarized: a sink nothing feeds is silence by construction, and a tap on
-    /// it would measure nothing.
-    ///
-    /// **Through the filters, not only the direct link.** This desktop ships a
-    /// filter chain, so a card playing a video reads
-    /// `vem de jamesdsp_filter ← JamesDSP Sink ← Google Chrome`; asking only for a
-    /// `Stream/Output/Audio` wired straight in would answer "not in use", and the
-    /// output the person is listening to would show no level, say nothing about
-    /// playing, and be the first to be folded away when the list grows.
-    /// **Only a sink can have sound arriving in it**, and that is what keeps a
-    /// recorder out of this answer rather than any rule about the links: a
-    /// capture stream reading a monitor is listening, and walking back from one
-    /// would find the program behind it and call it a destination.
-    ///
-    /// Refusing monitor legs cannot make that distinction: a filter chain reads
-    /// the previous sink's monitor, so refusing those legs would cut the walk one
-    /// hop from the program and the card would still read as silent.
+    /// Only a sink answers yes: walking back from a recorder of a monitor would
+    /// find the program behind it. Refusing monitor links instead would cut the
+    /// walk at the first filter chain, which reads the previous sink's monitor.
     #[must_use]
     pub fn is_in_use(&self, node: GlobalId) -> bool {
         if self.nodes.get(&node).map(|node| node.kind) != Some(NodeKind::Sink) {
@@ -1037,11 +948,7 @@ impl Graph {
     }
 
     /// Walk upstream from `node` and return the nodes the sound in it comes
-    /// from, nearest first.
-    ///
-    /// Cycle-safe and depth-bounded: `visited` because a filter chain can be
-    /// wired back on itself, and `DEEPEST` because a graph that lies must
-    /// still return.
+    /// from, nearest first, each once and ten hops at most.
     #[must_use]
     pub fn upstream(&self, node: GlobalId) -> Vec<GlobalId> {
         let mut found = Vec::new();
@@ -1063,8 +970,8 @@ impl Graph {
         found
     }
 
-    /// Whether the sound arriving at `node` comes through a **monitor port**,
-    /// the signature of recording an output rather than an input.
+    /// Whether the sound arriving at `node` comes through a monitor port: it
+    /// records an output, not an input.
     #[must_use]
     pub fn reads_a_monitor(&self, node: GlobalId) -> bool {
         self.links_into(node).any(|link| {

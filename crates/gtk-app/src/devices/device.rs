@@ -1,13 +1,11 @@
-//! One output or input in Sound outputs or Microphones: its strip, the radio that puts
-//! it in use, and what ⌄ opens (the volume of each channel, the socket, on
-//! an input its volume for the person's voice and its filters, on the
-//! output in use its hearing correction, the extra delay
-//! and, on HDMI,
-//! the formats the receiver decodes).
+//! One output or input in Sound outputs or Microphones: its strip, the radio
+//! that puts it in use, and what ⌄ opens (the volume of each channel, the
+//! socket, on an input its volume for the person's voice and its filters, on
+//! the output in use its hearing correction, the extra delay and, on HDMI, the
+//! formats the receiver decodes).
 use super::Devices;
 use super::chain::Chain;
 use super::formats::formats_row;
-use super::hearing_test::HearingTest;
 use super::leveling::{Leveling, follows};
 use super::listen_back::ListenBack;
 use super::name::GivenName;
@@ -15,10 +13,11 @@ use crate::audio::Audio;
 use crate::choices::{Choice, choices_factory, replace_strings};
 use crate::client::{Command, HEADPHONE, SPEAKER};
 use crate::controls::{self, Unit, number_label, typed_number};
-use crate::hearing::{Hearing, tone_on};
+use crate::hearing::HearingRow;
 use crate::mixer::{self, Strip, Write};
 use crate::naming::{LAPTOP_ICONS, Naming, SCREEN_ICONS, naming, show_icon};
 use crate::processing::kind_card::answer_kind;
+use crate::sound_test::{SoundTest, tone_on};
 use crate::targets::ORIGINAL;
 use crate::tr;
 use bigsound_audio::{
@@ -133,7 +132,7 @@ pub(super) struct Device {
     /// "Speaker or headphones?", on outputs.
     prompt: Option<KindPrompt>,
     /// "Test the sound", on outputs, shown on the one in use.
-    hearing: Option<Rc<Hearing>>,
+    sound_test: Option<Rc<SoundTest>>,
     /// The volume of an input for the person's voice.
     leveling: Option<Rc<Leveling>>,
     /// Listen to the microphone, on an input.
@@ -141,7 +140,7 @@ pub(super) struct Device {
     /// The filters of an input.
     chain: Option<Rc<Chain>>,
     /// "Adjust to my hearing", on outputs, shown on the one in use.
-    hearing_test: Option<HearingTest>,
+    hearing_row: Option<HearingRow>,
     /// "Reached full scale", latched while the page's mark of this device is set.
     clip: gtk::Button,
     /// Whether the device takes the mark (see [`takes_clip_mark`]).
@@ -312,19 +311,19 @@ fn clip_mark() -> (gtk::Button, gtk::Label) {
 /// The tools of the strip of a device of `page`: "Reached full scale" before ⌄,
 /// and on an output "Test the sound" after the volume, shown on the one in
 /// use, with its question and reply under the strip.
-fn mark_and_test(strip: &Strip, page: &Devices) -> (gtk::Button, Option<Rc<Hearing>>) {
+fn mark_and_test(strip: &Strip, page: &Devices) -> (gtk::Button, Option<Rc<SoundTest>>) {
     let (clip, clip_word) = clip_mark();
     strip.tools.append(&clip);
     strip.add_word(&clip_word);
-    let hearing = (page.kind == NodeKind::Sink).then(|| {
-        let hearing = Hearing::new(&page.audio, &page.program_name);
-        hearing.test.set_visible(false);
-        strip.volume_tools.append(&hearing.test);
-        strip.add_word(&hearing.word);
-        strip.after.append(&hearing.answer);
-        hearing
+    let sound_test = (page.kind == NodeKind::Sink).then(|| {
+        let sound_test = SoundTest::new(&page.audio, &page.program_name);
+        sound_test.button.set_visible(false);
+        strip.volume_tools.append(&sound_test.button);
+        strip.add_word(&sound_test.word);
+        strip.after.append(&sound_test.answer);
+        sound_test
     });
-    (clip, hearing)
+    (clip, sound_test)
 }
 
 /// "Speaker or headphones?" under the strip of an output: the question,
@@ -407,7 +406,7 @@ impl Device {
             strip.say_level();
         }
         let (radio, tile) = lead(&strip, &page.radios);
-        let (clip, hearing) = mark_and_test(&strip, page);
+        let (clip, sound_test) = mark_and_test(&strip, page);
         let (more, more_icon) = more_tool(&strip);
         strip.set_words(page.words.get());
 
@@ -420,7 +419,7 @@ impl Device {
             .selection_mode(gtk::SelectionMode::None)
             .css_classes(["strip-details"])
             .build();
-        let given_name = GivenName::new(&page.client);
+        let given_name = GivenName::new();
         list.append(&given_name.row);
         list.append(&strip.channels_section());
         list.append(&port);
@@ -428,7 +427,7 @@ impl Device {
         for row in leveling.iter().flat_map(|leveling| &leveling.rows) {
             list.append(row);
         }
-        let listen_back = (!output).then(ListenBack::new);
+        let listen_back = (!output).then(|| ListenBack::new(&page.played));
         if let Some(listen_back) = &listen_back {
             list.append(&listen_back.row);
         }
@@ -436,9 +435,9 @@ impl Device {
         for row in chain.iter().flat_map(|chain| &chain.rows) {
             list.append(row);
         }
-        let hearing_test = output.then(HearingTest::new);
-        if let Some(hearing_test) = &hearing_test {
-            list.append(&hearing_test.row);
+        let hearing_row = output.then(HearingRow::new);
+        if let Some(hearing_row) = &hearing_row {
+            list.append(&hearing_row.row);
         }
         list.append(&delay.row);
         list.append(&formats_row);
@@ -471,11 +470,11 @@ impl Device {
             formats_group,
             sound_format,
             prompt,
-            hearing,
+            sound_test,
             leveling,
             listen_back,
             chain,
-            hearing_test,
+            hearing_row,
             clip,
             clips: Cell::new(false),
             updating: Cell::new(false),
@@ -736,14 +735,14 @@ impl Device {
         let mark = tr("Reached full scale on {device}").replace("{device}", &naming.name);
         self.clip
             .update_property(&[gtk::accessible::Property::Label(&mark)]);
-        if let Some(hearing) = &self.hearing {
-            hearing.test.set_visible(in_use);
-            hearing
-                .test
+        if let Some(sound_test) = &self.sound_test {
+            sound_test.button.set_visible(in_use);
+            sound_test
+                .button
                 .update_property(&[gtk::accessible::Property::Label(
                     &tr("Test the sound on {device}").replace("{device}", &naming.name),
                 )]);
-            hearing.show(graph, in_use.then_some(node));
+            sound_test.show(graph, in_use.then_some(node));
         }
         self.given_name.show(node, &naming.name);
         self.show_details(graph, node, &naming.name);
@@ -781,8 +780,8 @@ impl Device {
         // line out among them, may have headphones on it.
         let speaker = [LAPTOP_ICONS, SCREEN_ICONS].contains(&naming.icons);
         let for_ears = in_use && !speaker;
-        if let Some(hearing_test) = &self.hearing_test {
-            hearing_test.show(for_ears, state);
+        if let Some(hearing_row) = &self.hearing_row {
+            hearing_row.show(for_ears, state);
         }
         self.show_format(node, &naming.name);
         self.show_more(&naming.name);

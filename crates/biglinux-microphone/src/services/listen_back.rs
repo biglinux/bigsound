@@ -1,16 +1,13 @@
-//! Listen back: a microphone played through the output in use two seconds
-//! late, so the person hears how they sound. Two streams carry it, a
-//! recording that follows the microphone by `node.name` like any recorder,
-//! filters and echo cancellation included, and a playback on the output in
-//! use; this process joins them through two seconds of silence. They are
-//! not linked to each other, so the microphone's card and the output's each
-//! run on their own clock, and neither has to follow the other: a card that
-//! follows another's clock is resynced, a click, whenever a busy machine
-//! lets them drift a period apart.
+//! Listen back: a microphone played through the output in use two seconds late,
+//! so the person hears how they sound. Two streams carry it, a recording that
+//! follows the microphone by `node.name` like any recorder, filters and echo
+//! cancellation included, and a playback on the output in use; this process
+//! joins them through two seconds of silence. They are not linked to each
+//! other, so each card runs on its own clock: a card that follows another's is
+//! resynced, with a click, whenever the two drift a period apart.
 //!
-//! It runs until its standard input closes, which the window's exit does
-//! too, a crash included, or SIGTERM or SIGINT arrives; then it stops both
-//! streams.
+//! It runs until its standard input closes, which the window's exit does too, a
+//! crash included, or SIGTERM or SIGINT arrives; then it stops both streams.
 //! Speakers feed the microphone back into itself: the window asks for
 //! headphones.
 

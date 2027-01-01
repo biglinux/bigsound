@@ -2,7 +2,6 @@
 //! WirePlumber's, so every program shows it, and takes effect when WirePlumber
 //! restarts: each change asks first.
 
-use crate::client::Client;
 use crate::report::rules::write_and_restart;
 use crate::tr;
 use bigsound_audio::Node;
@@ -12,13 +11,12 @@ use gtk::prelude::*;
 use libadwaita as adw;
 use libadwaita::prelude::*;
 use std::cell::RefCell;
-use std::rc::{Rc, Weak};
+use std::rc::Rc;
 
 pub(super) struct GivenName {
     pub(super) row: adw::EntryRow,
     /// Gives the device its own name back; there while it has a given one.
     restore: gtk::Button,
-    client: Weak<Client>,
     node: RefCell<String>,
     /// The device's name as shown last, which a reading compares, so none
     /// takes back what is being typed.
@@ -26,7 +24,7 @@ pub(super) struct GivenName {
 }
 
 impl GivenName {
-    pub(super) fn new(client: &Weak<Client>) -> Rc<Self> {
+    pub(super) fn new() -> Rc<Self> {
         let row = adw::EntryRow::builder()
             .title(tr("Name"))
             .show_apply_button(true)
@@ -42,7 +40,6 @@ impl GivenName {
         let given = Rc::new(GivenName {
             row,
             restore,
-            client: client.clone(),
             node: RefCell::default(),
             shown: RefCell::default(),
         });
@@ -91,11 +88,10 @@ impl GivenName {
             );
             let widget = given.row.clone().upcast::<gtk::Widget>();
             let words = (body.as_str(), tr("Change and restart"));
-            let changed =
-                write_and_restart(&widget, &given.client, (words.0, &words.1), move || {
-                    device_rules::give_name(&node, name.as_deref())
-                })
-                .await;
+            let changed = write_and_restart(&widget, (words.0, &words.1), move || {
+                device_rules::give_name(&node, name.as_deref())
+            })
+            .await;
             if changed.is_none() {
                 given.write_shown();
             }

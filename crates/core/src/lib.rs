@@ -1,56 +1,16 @@
-//! BigSound's state and its rules, without a service: what the window and
-//! the command line share.
+//! BigSound's state and its rules: what the window and the command line share.
 //!
-//! - [`state_files`]: the files under `$XDG_CONFIG_HOME/bigsound`, the
-//!   one locked way every program changes them ([`state_files::write`]),
-//!   and the bounded read and atomic write every file goes through;
-//! - [`controls`]: control names, ranges, defaults and the values a graph
-//!   takes;
-//! - [`profiles`], [`presets`]: profiles, their format versions, what a
-//!   device plays, and the presets the person saves, imports and exports;
-//! - [`adjustments`]: what is remembered per device and per output;
-//! - [`correction`], [`equalizer_apo`]: the headphone correction a device
-//!   keeps, how its graph plays it, and the Equalizer APO file it is read
-//!   from;
-//! - [`head_model`], [`heads`]: the HRTF head models and the SOFA files
-//!   loaded, with the impulse responses built from them;
-//! - [`metadata`]: the entries the writers render into the
-//!   `bigsound-devices` metadata, and what `processing.lua` publishes;
-//! - [`change`]: every change the command line and the window make, each
-//!   run inside [`state_files::write`];
-//! - [`state`]: what they show, from the files, what `processing.lua`
-//!   tells and the node of the device in use;
-//! - [`faults`]: the plugins' fault files;
-//! - [`device_rules`]: the WirePlumber rules written for one output at
-//!   the person's request, each in a file of its own;
-//! - [`microphone_chains`]: each microphone's own chain, kept for the
-//!   microphone app, which renders and changes it;
-//! - [`microphone_leveling`]: whether the microphone app set each
-//!   microphone's volume for the voice, and the range its level daemon
-//!   follows the voice inside, read and changed through its command line;
-//! - [`sound`]: the one module that talks to PipeWire, through
-//!   bigsound-audio: the runtime metadata, the node of the device in use,
-//!   and the `bigsound-devices` mirror a change publishes under the lock.
-//! - [`voice`]: Voice, which playing streams play through the noise filter
-//!   sink, the metadata entries that say so, and what WirePlumber tells of
-//!   the filter;
-//! - [`tool`]: every program started and read, bounded in time and output;
-//! - [`catalog`]: where the window's gettext catalog is read from;
-//! - [`redact`]: what identifies the person or the machine, taken out of a
-//!   text before it is handed to someone else;
-//! - [`assistant`]: the text a person copies into an AI assistant, with
-//!   the units and the journal read for it;
-//! - `sofa`, `hrir`, `confine` (private): reading a SOFA file, building
-//!   the intense and separated impulse responses from it, and the Landlock
-//!   and seccomp confinement of the thread that parses it.
+//! The person's choices are files (see [`state_files`]). [`change`] holds every
+//! change to them, each made under one lock, and publishes what the devices
+//! take in the `bigsound-devices` metadata, which `processing.lua` reads (see
+//! [`metadata`]). [`state`] is what a program shows, from the files, what
+//! `processing.lua` tells and the node of the device in use.
 //!
-//! Outside [`sound`], nothing here talks to PipeWire, and nothing talks to
-//! D-Bus or GTK. Programs start only through [`tool`] (`pw-dump` and
-//! `pw-top` for the doctor, `systemctl` and `journalctl` for the assistant's
-//! text, the microphone app's command line for the
-//! Voice filter's settings and the microphones' chains) and as the confined child that builds a head model
-//! (see [`heads`]). bigsound-audio, the graph crate other programs link,
-//! never depends on this one.
+//! Only [`sound`] talks to PipeWire, through `bigsound-audio`, and nothing here
+//! talks to D-Bus or GTK. Programs start only through [`tool`], bounded in time
+//! and output, and as the confined child that builds a head model (see
+//! [`heads`]). `bigsound-audio`, the graph crate other programs link, never
+//! depends on this one.
 #![warn(missing_docs)]
 
 /// The version BigSound tells people: the package's, which its recipe gives

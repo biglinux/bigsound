@@ -97,12 +97,10 @@ pub fn purge_legacy_files() {
 }
 
 fn purge_legacy_services() {
-    // `-filters.service` hosted both chains in one pwloader and declares
-    // `Conflicts=` against the per-side units, so an enabled copy left by that
-    // release stops mic and output the moment it starts. Upgrading cannot
-    // remove the file (a machine that ran that build carries it unowned under
-    // /usr/lib/systemd/user), but
-    // disabling it defuses the conflict.
+    // `-filters.service` hosted both chains and declares `Conflicts=` against
+    // the per-side units, so an enabled copy left by that release stops
+    // microphone and output as it starts. An upgrade may leave the file,
+    // unowned, under /usr/lib/systemd/user; disabling it is enough.
     const LEGACY_USER_UNITS: &[&str] = &[
         "biglinux-microphone-echocancel.service",
         "biglinux-microphone-filters.service",

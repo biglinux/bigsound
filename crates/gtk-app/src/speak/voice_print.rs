@@ -5,11 +5,9 @@
 mod recording;
 
 use crate::tr;
-use big_gtk_kit::alert::Alert;
 use bigsound_audio::GlobalId;
 use bigsound_core::microphone_chains::{self, Unready, VoicePrint};
 use gtk::{gio, glib};
-use libadwaita as adw;
 use libadwaita::prelude::*;
 pub(crate) use recording::level;
 use std::cell::{Cell, RefCell};
@@ -155,24 +153,8 @@ pub(crate) fn record(widget: &impl IsA<gtk::Widget>, choice: Choice) {
 /// chain turns Only my voice off. A failure says why; `done` runs
 /// after either. Cancel gives the focus back to `opener`.
 pub(crate) fn delete(opener: &impl IsA<gtk::Widget>, done: impl Fn() + 'static) {
-    let alert = Alert::new(
-        Some(opener),
-        Some(&tr("Delete your voice?")),
-        Some(&tr(
-            "Only my voice turns off. To use it again, record your voice once more.",
-        )),
-    );
-    alert.add_response("cancel", &tr("Cancel"));
-    alert.add_response("delete", &gettextrs::pgettext("voice print", "Delete"));
-    alert.set_response_appearance("delete", adw::ResponseAppearance::Destructive);
-    alert.set_default_response(Some("cancel"));
-    alert.set_close_response("cancel");
-    let opener = opener.clone().upcast::<gtk::Widget>();
-    alert.choose(move |response| {
-        if response != "delete" {
-            opener.grab_focus();
-            return;
-        }
+    let shown_over = opener.clone().upcast::<gtk::Widget>();
+    let delete = move || {
         glib::spawn_future_local(async move {
             let forgotten = match gio::spawn_blocking(microphone_chains::forget_voice).await {
                 Ok(forgotten) => {
@@ -181,11 +163,18 @@ pub(crate) fn delete(opener: &impl IsA<gtk::Widget>, done: impl Fn() + 'static) 
                 Err(_) => Err(tr("The deletion stopped unexpectedly")),
             };
             if let Err(cause) = forgotten {
-                crate::show_error(&opener, &tr("Could not delete your voice"), &cause);
+                crate::show_error(&shown_over, &tr("Could not delete your voice"), &cause);
             }
             done();
         });
-    });
+    };
+    crate::ask_before(
+        opener,
+        &tr("Delete your voice?"),
+        &tr("Only my voice turns off. To use it again, record your voice once more."),
+        (&tr("Cancel"), &gettextrs::pgettext("voice print", "Delete")),
+        delete,
+    );
 }
 
 #[cfg(test)]

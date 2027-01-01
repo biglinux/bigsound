@@ -19,11 +19,10 @@ fn voice_over_floor_heard_quickly() {
     // would never authorize anything here.
     let mut fx = FeatureExtractor::new();
     background(&mut fx, -37.0);
-    // Rhythm has to be heard before it can be recognized: the detector needs
-    // about three quarters of a second of syllables before it will authorize
-    // anything, which is why the count below starts at the second half of the
-    // first second rather than at the first frame. The second count asserts
-    // that the voice authorizes something at all.
+    // The detector needs about three quarters of a second of syllables before
+    // it authorizes anything, so the first count starts at the second half of
+    // the first second. The second count asserts that the voice authorizes
+    // something.
     let mut authorized = 0;
     for i in 0..20 {
         if fx
@@ -60,9 +59,8 @@ fn voice_over_floor_heard_quickly() {
 
 #[test]
 fn empty_room_is_never_speech() {
-    // With nobody talking the source reads about -110 dBFS over a floor censored
-    // at -120, which clears the 6 dB margin; taken for speech, it would walk the
-    // capture volume to its ceiling. Silence is not quiet speech.
+    // With no one talking the source reads about -110 dBFS over a floor
+    // censored at -120, which clears the 6 dB margin.
     let mut fx = FeatureExtractor::new();
     fx.observe(-125.0, 0.0, DT, true); // censored: the floor is an upper bound, not a measurement
     let mut authorized = 0;
@@ -85,9 +83,8 @@ fn empty_room_is_never_speech() {
 
 #[test]
 fn weak_mic_quiet_voice_counts() {
-    // The boundary the silence test must not cross: a poor capsule at a low
-    // volume, whose own noise the analyzer cannot even see, so the floor is a
-    // bound too, and the whole point of the daemon is to bring that voice up.
+    // A poor capsule at a low volume, whose own noise the analyzer cannot see,
+    // so the floor is a bound here too: the daemon must bring that voice up.
     let mut fx = FeatureExtractor::new();
     fx.observe(-125.0, 0.0, DT, true);
     let mut authorized = 0;
@@ -137,9 +134,7 @@ fn steady_machine_is_never_speech() {
 
 #[test]
 fn syllable_rate_voice_is_speech() {
-    // The same shape at three very different levels, on what could be three
-    // different microphones: a level statistic that only works at one of them
-    // would be a threshold tuned to somebody's room.
+    // The same shape at three levels, as from three microphones.
     for mean in [-20.0, -40.0, -60.0] {
         let mut fx = FeatureExtractor::new();
         background(&mut fx, mean - 25.0);
@@ -160,8 +155,7 @@ fn syllable_rate_voice_is_speech() {
 #[test]
 fn slammed_door_leaves_speaking_level() {
     // A single frame far above the voice must not become the speaking level:
-    // the envelope is frozen in silence, so it would hold for the whole pass and
-    // turn the microphone down.
+    // the envelope is frozen in silence and would hold it for the whole pass.
     let mut fx = FeatureExtractor::new();
     background(&mut fx, -60.0);
     for i in 0..60 {
@@ -188,11 +182,8 @@ fn slammed_door_leaves_speaking_level() {
 fn word_gap_keeps_speech() {
     let mut fx = FeatureExtractor::new();
     background(&mut fx, -60.0);
-    // Four seconds, not two: the first three quarters of a second is the
-    // modulation detector learning the rhythm, and the envelope only starts
-    // climbing once frames are being authorized. Two seconds left it still
-    // 3 dB short of the voice, which is a measurement of the warm-up and not
-    // of what a word gap does.
+    // Four seconds: the detector learns the rhythm in the first three quarters
+    // of one, and the envelope climbs only once frames are authorized.
     for i in 0..80 {
         fx.observe(voice_peak(i, -25.0), 0.0, DT, true);
     }
